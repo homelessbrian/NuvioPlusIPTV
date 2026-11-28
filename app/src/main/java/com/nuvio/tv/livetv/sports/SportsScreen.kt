@@ -1875,7 +1875,7 @@ private fun GamePage(
     DisposableEffect(lifecycleOwner, ev.id, settings.autoCheckChannels, ev.state) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> if (!gameIsClosing.value && ev.state != GameState.POST && settings.autoCheckChannels) {
+                Lifecycle.Event.ON_RESUME -> if (!gameIsClosing.value && ev.state != GameState.POST) {
                     viewModel.openChannelChecks(ev.id, latestProbeChannels.value, settings.autoCheckChannels)
                 }
                 Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP, Lifecycle.Event.ON_DESTROY -> {
@@ -1893,7 +1893,7 @@ private fun GamePage(
     }
     // Candidate changes update the same lease; they must not undo a playback handoff's stop.
     LaunchedEffect(lifecycleOwner, ev.id, probeChannels, settings.autoCheckChannels, ev.state) {
-        if (!gameIsClosing.value && settings.autoCheckChannels && ev.state != GameState.POST &&
+        if (!gameIsClosing.value && ev.state != GameState.POST &&
             lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             viewModel.openChannelChecks(ev.id, probeChannels, settings.autoCheckChannels)
         }
@@ -2042,6 +2042,7 @@ private fun GamePage(
                 ) {
                     itemsIndexed(displayRows, key = { _, g -> g.first().channel.key }) { i, g ->
                         val m = g[0]
+                        val probe = channelChecks[m.channel.key]
                         SportsChannelRow(
                             m = m,
                             finished = ev.state == GameState.POST,
@@ -2050,8 +2051,8 @@ private fun GamePage(
                             eventStartMs = ev.startMs,
                             use24h = use24h,
                             copies = g.drop(1),
-                            probe = channelChecks[m.channel.key],
-                            showProbe = settings.autoCheckChannels,
+                            probe = probe,
+                            showProbe = settings.autoCheckChannels || probe?.failedOver == true,
                             probePosition = i.takeIf { settings.autoCheckChannels },
                             guide = if (ev.state == GameState.POST || m.channel.sourceId == SportsAddonSource.SOURCE_ID) null
                                 else guideLine(ev, m, guideNow[m.channel.key], now, use24h),

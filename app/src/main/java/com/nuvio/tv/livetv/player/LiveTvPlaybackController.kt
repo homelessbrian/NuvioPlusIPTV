@@ -952,6 +952,15 @@ class LiveTvPlaybackController @Inject constructor(
 
     /** The channel the player is on (as it was when playback started). */
     val playingChannel: LiveChannel? get() = currentChannel
+    /** Source identity before resolving any temporary link, when playing a live channel. */
+    internal val sportsProbeChannel: LiveChannel?
+        get() {
+            if (_state.value.catchupTitle != null || savedRecordingId != null || savedRecordingPlaylist != null ||
+                _recordingPlayback.value != null || replayLocal) return null
+            val channel = currentChannel ?: return null
+            if (channel.sourceId == com.nuvio.tv.livetv.sports.SportsVideos.SOURCE_ID) return null
+            return activeAddonChannel?.takeIf { it.key == channel.key } ?: channel
+        }
     private var currentUrl: String? = null
     /** The link playing now (a backup or catch-up link when one is in use), or null. */
     val playingUrl: String? get() = currentUrl
@@ -2792,6 +2801,8 @@ class LiveTvPlaybackController @Inject constructor(
      * when none are left, or when "Switch to a backup channel" is off. Asked before [onLiveFailure].
      */
     var gameFailover: ((failedKey: String, canTry: (LiveChannel) -> Boolean) -> LiveChannel?)? = null
+    /** Called after automatic playback has accepted a different channel. */
+    internal var onBackupSwitched: ((LiveChannel) -> Unit)? = null
     private val triedBackups = HashSet<String>()
     private val triedBackupUrls = HashSet<String>()
     private var switchingToBackup = false
@@ -2800,6 +2811,7 @@ class LiveTvPlaybackController @Inject constructor(
 
     private fun tryChannelBackup(ch: LiveChannel, why: String, allowStationBackup: Boolean = true): Boolean {
         if (switchingToBackup) return false
+        val failed = sportsProbeChannel?.takeIf { it.key == ch.key }
         triedBackups += ch.key
         directBackupUrl(ch)?.let(triedBackupUrls::add)
         // Format fallback can replace an HLS URL with a TS URL while retaining the channel key.
@@ -2807,13 +2819,14 @@ class LiveTvPlaybackController @Inject constructor(
         val next = runCatching { gameFailover?.invoke(ch.key, ::canTryBackup) }.getOrNull()
         switchingToBackup = true
         try {
-            if (next != null && canTryBackup(next)) {
+            val switched = if (next != null && canTryBackup(next)) {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${ch.name} $why: switched to ${next.name} (${next.group}), same game")
                 com.nuvio.tv.livetv.record.LiveTvNotice.show("${ch.name} isn't working right now. Switched to ${next.name}, showing the same game.")
                 play(next)
-                return true
-            }
-            return allowStationBackup && onLiveFailure?.invoke(ch.key, ::canTryBackup) == true
+                true
+            } else allowStationBackup && onLiveFailure?.invoke(ch.key, ::canTryBackup) == true
+            if (switched && failed != null) onBackupSwitched?.invoke(failed)
+            return switched
         } finally {
             switchingToBackup = false
         }

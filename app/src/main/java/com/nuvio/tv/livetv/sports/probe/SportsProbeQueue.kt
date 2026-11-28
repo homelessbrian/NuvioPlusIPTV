@@ -28,13 +28,11 @@ internal class SportsProbeQueue(
     private val now: () -> Long = System::currentTimeMillis,
     private val publishable: (LiveChannel) -> Boolean = { true },
     private val playingChannelKey: () -> String? = { null },
+    private val cache: SportsProbeCache = SportsProbeCache(),
+    private val profileId: Int = 0,
 ) {
     private data class Key(val channel: LiveChannel, val epoch: Any)
-    private data class Cached(val value: SportsProbeResult, val savedAt: Long)
     private data class Work(val key: Key, val generation: Long)
-    private val cache = object : LinkedHashMap<Key, Cached>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Cached>?) = size > 128
-    }
     private val completed = mutableMapOf<Key, SportsProbeResult>()
     private val changed = Channel<Unit>(Channel.CONFLATED)
     private val _results = MutableStateFlow<Map<String, SportsProbeResult>>(emptyMap())
@@ -43,6 +41,7 @@ internal class SportsProbeQueue(
     val blockedByPlayback: StateFlow<Boolean> = _blockedByPlayback.asStateFlow()
     private var event: String? = null
     private var channels = linkedMapOf<String, LiveChannel>()
+    private var historyKeys = emptyMap<String, String>()
     private var priority = emptyList<String>()
     private var automatic = false
     private var requested = false
@@ -67,6 +66,12 @@ internal class SportsProbeQueue(
                 if (!current(work)) continue
                 if (!permitted) {
                     completed[work.key] = deferred("Channel is no longer available")
+                    continue
+                }
+                val historyKey = historyKeys.getValue(channel.key)
+                val saved = cache.find(historyKey, now())
+                if (saved != null) {
+                    completed[work.key] = saved
                     continue
                 }
                 if (busy()) { seed(); break }
@@ -98,8 +103,7 @@ internal class SportsProbeQueue(
                     continue
                 }
                 val observed = result.copy(checkedAtMs = result.checkedAtMs.takeIf { it > 0 } ?: now())
-                completed[work.key] = observed
-                if (observed.status in CACHEABLE) cache[work.key] = Cached(observed, now())
+                completed[work.key] = cache.remember(historyKey, observed, now())
                 seed()
             }
         }
@@ -117,6 +121,9 @@ internal class SportsProbeQueue(
             if (newPage) priority = emptyList()
             if (newPage || changedAutomatic) requested = automatic
             event = eventId
+            if (changedChannels) historyKeys = next.mapValues { (key, channel) ->
+                historyKeys[key]?.takeIf { this.channels[key] == channel } ?: SportsProbeCache.key(profileId, channel)
+            }
             this.channels = next
             this.automatic = automatic
         }
@@ -128,6 +135,7 @@ internal class SportsProbeQueue(
         cancelCurrent()
         event = null
         channels.clear()
+        historyKeys = emptyMap()
         priority = emptyList()
         requested = false
         completed.clear()
@@ -154,7 +162,6 @@ internal class SportsProbeQueue(
     fun invalidate() {
         if (closed) return
         cancelCurrent()
-        cache.clear()
         completed.clear()
         pageEpoch = epoch()
         refresh()
@@ -185,8 +192,8 @@ internal class SportsProbeQueue(
         closed = true
         event = null
         channels.clear()
+        historyKeys = emptyMap()
         completed.clear()
-        cache.clear()
         _results.value = emptyMap()
         changed.close()
         worker.cancel()
@@ -199,7 +206,6 @@ internal class SportsProbeQueue(
         if (pageEpoch != next) {
             cancelCurrent()
             pageEpoch = next
-            cache.clear()
             completed.clear()
         }
     }
@@ -215,39 +221,36 @@ internal class SportsProbeQueue(
         false
     } catch (_: Exception) { false }
 
-    private fun cached(key: Key): SportsProbeResult? {
-        val entry = cache[key] ?: return null
-        val ttl = if (entry.value.status == SportsProbeStatus.WORKING) 120_000L else 15_000L
-        return entry.value.takeIf { now() - entry.savedAt in 0 until ttl }.also {
-            if (it == null) cache.remove(key)
-        }
-    }
-
     private fun seed() {
         val waiting = requested && busy()
         val playing = playingChannelKey()
+        val time = now()
         val values = linkedMapOf<String, SportsProbeResult>()
         var blocked = false
         for (channel in channels.values) {
             val key = Key(channel, pageEpoch)
             if (!publishable(channel)) {
                 completed.remove(key)
-                cache.remove(key)
                 continue
             }
-            val previous = completed[key] ?: cached(key)?.also { completed[key] = it }
+            val historyKey = historyKeys.getValue(channel.key)
+            val pageResult = completed[key]
+            val sharedResult = cache.find(historyKey, time)
+            val previous = if (sharedResult != null && (sharedResult.failedOver || pageResult?.failedOver == true)) {
+                sharedResult
+            } else pageResult ?: sharedResult
+            if (previous != null) completed[key] = previous
             val observed = observation(channel)?.let { live ->
                 val savedRate = previous?.takeIf { it.width == live.width && it.height == live.height }?.frameRate
                 live.copy(
-                    checkedAtMs = live.checkedAtMs.takeIf { it > 0 } ?: now(),
+                    checkedAtMs = live.checkedAtMs.takeIf { it > 0 } ?: time,
                     frameRate = live.frameRate.takeIf { it > 0f } ?: savedRate ?: 0f
                 )
             }
-            if (observed != null && observed.status in CACHEABLE) {
-                completed[key] = observed
-                cache[key] = Cached(observed, now())
+            if (observed?.status == SportsProbeStatus.WORKING) {
+                completed[key] = cache.remember(historyKey, observed, time)
             }
-            val value = observed ?: previous
+            val value = observed?.takeIf { previous?.failedOver != true || it.playbackVerified } ?: previous
                 ?: when {
                     !requested -> null
                     waiting -> deferred("Video playing").also { blocked = true }
@@ -262,7 +265,4 @@ internal class SportsProbeQueue(
     }
 
     private fun deferred(message: String) = SportsProbeResult(SportsProbeStatus.DEFERRED, detail = message)
-    private companion object {
-        val CACHEABLE = setOf(SportsProbeStatus.WORKING, SportsProbeStatus.UNAVAILABLE, SportsProbeStatus.UNVERIFIED, SportsProbeStatus.PROTECTED)
-    }
 }

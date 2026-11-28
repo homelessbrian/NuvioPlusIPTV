@@ -24,8 +24,16 @@ internal fun sportsProbeChannelRows(
     channelSort: SportsChannelSort? = null,
 ): List<List<ChannelMatch>> {
     val advanced = channelSort?.takeIf { it.enabled }
-    if (!automatic && !bestChannelFirst && advanced == null) return groups
-    val candidates = groups.flatten().distinctBy { it.channel.key }
+    val failedKeys = checks.asSequence().filter { it.value.failedOver }.mapTo(HashSet()) { it.key }
+    // A backup switch is evidence about one feed. Keep its siblings in their existing order and
+    // show the failed copy at the end even when automatic checks are off or a source is preferred.
+    val failedRows = if (failedKeys.isEmpty()) emptyList() else groups.asSequence().flatten()
+        .filter { it.channel.key in failedKeys }.distinctBy { it.channel.key }.map(::listOf).toList()
+    val remaining = if (failedRows.isEmpty()) groups else groups.mapNotNull { group ->
+        group.filterNot { it.channel.key in failedKeys }.takeIf { it.isNotEmpty() }
+    }
+    if (!automatic && !bestChannelFirst && advanced == null) return if (failedRows.isEmpty()) groups else remaining + failedRows
+    val candidates = remaining.flatten().distinctBy { it.channel.key }
     val quality = if (bestChannelFirst || advanced != null) candidates.associate { match ->
         match.channel.key to sportsRowQuality(match, if (automatic) checks[match.channel.key] else null)
     } else emptyMap()
@@ -45,5 +53,6 @@ internal fun sportsProbeChannelRows(
         else -> candidates
     }
     // Show every feed separately and use health and quality as ties within the chosen priorities.
-    return (advanced?.ordered(ranked) { quality[it.channel.key]?.height ?: 0 } ?: ranked).map { listOf(it) }
+    val ordered = (advanced?.ordered(ranked) { quality[it.channel.key]?.height ?: 0 } ?: ranked).map { listOf(it) }
+    return if (failedRows.isEmpty()) ordered else ordered + failedRows
 }
