@@ -71,6 +71,49 @@ class VodDownloadMediaTest {
         }
     }
 
+    @Test fun catalogRequestsKeepCredentialsOnlyOnTheOriginalOrigin() = runBlocking {
+        val calls = OkHttpClient.Builder().followRedirects(false).build()
+        MockWebServer().use { portal ->
+            MockWebServer().use { cdn ->
+                val url = portal.url("/movie").toString()
+                val headers = mapOf(
+                    "Authorization" to "Bearer fixture", "Cookie" to "session=fixture",
+                    "User-Agent" to "catalog agent", "Range" to "bytes=800-", "Accept-Encoding" to "gzip",
+                )
+                portal.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "/signed"))
+                portal.enqueue(MockResponse().setResponseCode(302).setHeader("Location", cdn.url("/file.mp4")))
+                cdn.enqueue(MockResponse().setHeader("Content-Length", "3600").setHeader("Content-Type", "video/mp4"))
+
+                assertEquals(3600L, probeVodFileSize(calls, url, "provider agent", "generic", headers))
+                repeat(2) {
+                    val request = portal.takeRequest()
+                    assertEquals("HEAD", request.method)
+                    assertEquals("Bearer fixture", request.getHeader("Authorization"))
+                    assertEquals("session=fixture", request.getHeader("Cookie"))
+                    assertEquals("catalog agent", request.getHeader("User-Agent"))
+                    assertEquals("identity", request.getHeader("Accept-Encoding"))
+                    assertNull(request.getHeader("Range"))
+                }
+                val sizeRedirect = cdn.takeRequest()
+                assertEquals("generic", sizeRedirect.getHeader("User-Agent"))
+                assertNull(sizeRedirect.getHeader("Authorization"))
+                assertNull(sizeRedirect.getHeader("Cookie"))
+
+                portal.enqueue(MockResponse().setResponseCode(302).setHeader("Location", cdn.url("/file.mp4")))
+                cdn.enqueue(MockResponse().setBody("fixture"))
+                openVodFile(calls, url, "provider agent", "generic", headers) {}.use { assertEquals(200, it.code) }
+                val transfer = portal.takeRequest()
+                assertEquals("GET", transfer.method)
+                assertEquals("Bearer fixture", transfer.getHeader("Authorization"))
+                assertNull(transfer.getHeader("Range"))
+                val transferRedirect = cdn.takeRequest()
+                assertEquals("generic", transferRedirect.getHeader("User-Agent"))
+                assertNull(transferRedirect.getHeader("Authorization"))
+                assertNull(transferRedirect.getHeader("Cookie"))
+            }
+        }
+    }
+
     @Test fun sizeLookupFollowsHeadRedirectWithTheDownloadUserAgentPolicy() = runBlocking {
         val calls = OkHttpClient.Builder().followRedirects(false).build()
         MockWebServer().use { portal ->

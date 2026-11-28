@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.nuvio.stalker.StalkerPlaybackLocator
+import com.nuvio.tv.core.debrid.DirectDebridPlayableResult
+import com.nuvio.tv.core.debrid.DirectDebridResolver
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.livetv.data.ForkDns
 import com.nuvio.tv.livetv.data.ForkHttp
@@ -64,6 +66,7 @@ class VodDownloads @Inject constructor(
     private val prefs: LiveTvPreferences,
     private val profiles: ProfileManager,
     private val stalker: StalkerGateway,
+    private val directDebrid: DirectDebridResolver,
 ) {
     private val io = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val loaded = ConcurrentHashMap.newKeySet<Int>()
@@ -112,21 +115,43 @@ class VodDownloads @Inject constructor(
             if (episode != null && episode.playlistId.isNotEmpty() && episode.playlistId != item.playlistId)
                 return@withContext "Choose an episode from this playlist."
             val folder = store.read(profileId).folder ?: return@withContext "Choose a download folder first."
-            var queued = false
-            store.edit(profileId) { lib ->
-                val prior = lib.items.firstOrNull { it.matches(item, episode) }
-                if (prior != null && prior.view.status != VodDownloadStatus.FAILED) return@edit lib
-                queued = true
-                if (prior != null) return@edit lib.replace(prior.view.id) { it.queued() }
-                val title = if (episode == null) item.name else "${item.name} · S${episode.season} E${episode.episode} · ${episode.title}"
-                val view = VodDownload(UUID.randomUUID().toString(), title, folderLabel = folder.label,
-                    playlist = item.playlistId, category = category(item))
-                lib.copy(items = lib.items + SavedVod(view, item.uid, episode?.id, episode?.season, episode?.episode, folder))
-            }
-            if (queued) start(profileId)
+            val title = if (episode == null) item.name else "${item.name} · S${episode.season} E${episode.episode} · ${episode.title}"
+            val view = VodDownload(UUID.randomUUID().toString(), title, folderLabel = folder.label,
+                playlist = item.playlistId, category = category(item))
+            queue(profileId, SavedVod(view, item.uid, episode?.id, episode?.season, episode?.episode, folder))
             null
         } catch (e: CancellationException) { throw e }
+        catch (e: VodDownloadError) { e.displayMessage }
         catch (_: Exception) { "Could not queue this download. Check the folder and try again." }
+    }
+
+    internal suspend fun enqueue(profileId: Int, pick: CatalogDownloadPick): String? = withContext(Dispatchers.IO) {
+        try {
+            if (!current(profileId) || pick.videoId.isBlank()) return@withContext "This title is unavailable for download."
+            val source = catalogDownloadSource(pick.stream) ?: return@withContext DIRECT_ONLY
+            if (source is CatalogDownloadSource.Debrid && !directDebrid.shouldResolveToPlayableStream(source.stream()))
+                return@withContext "This debrid source is unavailable. Check your debrid account or select another source."
+            val folder = store.read(profileId).folder ?: return@withContext "Choose a download folder first."
+            val view = VodDownload(UUID.randomUUID().toString(), pick.displayTitle, folderLabel = folder.label)
+            queue(profileId, SavedVod(view, pick.videoId, null, pick.season, pick.episode, folder, catalog = source))
+            null
+        } catch (e: CancellationException) { throw e }
+        catch (e: VodDownloadError) { e.displayMessage }
+        catch (_: Exception) { "Could not queue this download. Check the folder and try again." }
+    }
+
+    private fun queue(profileId: Int, row: SavedVod) {
+        var queued = false
+        store.edit(profileId) { lib ->
+            if (!current(profileId)) throw VodDownloadError("Switch back to the original profile.")
+            val prior = lib.items.firstOrNull { it.matches(row) }
+            if (prior != null && prior.view.status != VodDownloadStatus.FAILED) return@edit lib
+            queued = true
+            // A newly selected catalog source can replace an expired link for the same video.
+            if (prior != null) return@edit lib.replace(prior.view.id) { it.copy(catalog = row.catalog).queued() }
+            lib.copy(items = lib.items + row)
+        }
+        if (queued) start(profileId)
     }
 
     private fun category(item: VodItem) = "${item.kind.key}:${item.playlistId}:${item.categoryId}"
@@ -148,19 +173,40 @@ class VodDownloads @Inject constructor(
             val url = if (episode == null) repository.movieUrl(item) else repository.episodeUrl(episode)
             if (url == null || vodIsManifest(url, "") || !current(profileId)) return@withContext null
 
-            val exact = withTimeoutOrNull(DOWNLOAD_SIZE_TIMEOUT_MS) {
-                try {
-                    fileTarget(source, url, probeMimeType = false).use { target ->
-                        if (!current(profileId)) return@use null
-                        probeVodFileSize(target.httpCalls, target.url, target.userAgent, LiveTvRepository.DEFAULT_UA)
-                    }
-                } catch (e: CancellationException) { throw e }
-                catch (_: Exception) { null }
-            }
+            val exact = exactSize(profileId) { fileTarget(source, url, probeMimeType = false) }
             if (!current(profileId)) return@withContext null
             if (exact != null) return@withContext VodDownloadSize(exact, estimated = false)
             val estimate = if (episode == null) repository.cachedMovieSizeEstimate(item) else episode.tech?.estimatedBytes
             estimate?.takeIf { it > 0 }?.let { VodDownloadSize(it, estimated = true) }
+        }
+
+    internal suspend fun downloadSize(profileId: Int, pick: CatalogDownloadPick): VodDownloadSize? =
+        withContext(Dispatchers.IO) {
+            if (!current(profileId) || pick.videoId.isBlank()) return@withContext null
+            val source = catalogDownloadSource(pick.stream) ?: return@withContext null
+            // Checking the size should not add anything to the viewer's debrid account.
+            val http = when (source) {
+                is CatalogDownloadSource.Http -> source
+                is CatalogDownloadSource.Debrid -> directDebrid.cachedPlayableStream(pick.stream, pick.season, pick.episode)
+                    ?.url?.let { catalogDirectDownload(it, emptyMap()) }
+            }
+            val exact = http?.let { exactSize(profileId) { fileTarget(it) } }
+            if (!current(profileId)) return@withContext null
+            if (exact != null) return@withContext VodDownloadSize(exact, estimated = false)
+            // Debrid results may advertise a pack size until the provider selects an individual file.
+            (if (source is CatalogDownloadSource.Http) pick.stream.behaviorHints?.videoSize else null)
+                ?.takeIf { it > 0 }?.let { VodDownloadSize(it, estimated = true) }
+        }
+
+    private suspend fun exactSize(profileId: Int, targetForSize: suspend () -> FileTarget): Long? =
+        withTimeoutOrNull(DOWNLOAD_SIZE_TIMEOUT_MS) {
+            try {
+                targetForSize().use { target ->
+                    if (!current(profileId)) return@use null
+                    probeVodFileSize(target.httpCalls, target.url, target.userAgent, LiveTvRepository.DEFAULT_UA, target.headers)
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { null }
         }
 
     private suspend fun downloadSource(item: VodItem): PlaylistSource? =
@@ -169,7 +215,8 @@ class VodDownloads @Inject constructor(
     private inner class FileTarget(
         val url: String,
         val userAgent: String,
-        private val portal: StalkerPlayback?,
+        private val portal: StalkerPlayback? = null,
+        val headers: Map<String, String> = emptyMap(),
     ) : Closeable {
         val httpCalls: Call.Factory get() = portal?.policy?.mediaCalls() ?: calls
         override fun close() { portal?.policy?.retire() }
@@ -180,6 +227,23 @@ class VodDownloads @Inject constructor(
         val portal = locator?.let { stalker.prepare(it.sourceId, it.stream, probeMimeType) }
         return FileTarget(portal?.url ?: url, source.effectiveUserAgent.ifBlank { LiveTvRepository.DEFAULT_UA }, portal)
     }
+
+    private fun fileTarget(source: CatalogDownloadSource.Http): FileTarget {
+        val checked = catalogDirectDownload(source.url, source.headers) ?: throw VodDownloadError(DIRECT_ONLY)
+        return FileTarget(checked.url, LiveTvRepository.DEFAULT_UA, headers = checked.headers)
+    }
+
+    private suspend fun catalogTarget(source: CatalogDownloadSource, season: Int?, episode: Int?): FileTarget =
+        when (source) {
+            is CatalogDownloadSource.Http -> fileTarget(source)
+            is CatalogDownloadSource.Debrid -> {
+                val result = directDebrid.resolveToPlayableStream(source.stream(), season, episode, forceRefresh = true)
+                val url = (result as? DirectDebridPlayableResult.Success)?.stream?.url
+                    ?: throw VodDownloadError("Could not open this debrid source. Check your account or select another source.")
+                val direct = catalogDirectDownload(url, emptyMap()) ?: throw VodDownloadError(DIRECT_ONLY)
+                fileTarget(direct)
+            }
+        }
 
     private fun start(profile: Int) {
         try {
@@ -276,16 +340,13 @@ class VodDownloads @Inject constructor(
         store.edit(profile) { it.replace(id) { r -> if (r.view.status in pending)
             r.copy(publishingBytes = 0, view = r.view.copy(status = VodDownloadStatus.DOWNLOADING)) else r } }
         checkRunning()
-        val item = repository.itemByUid(row.uid) ?: throw VodDownloadError("This title is no longer in the playlist.")
-        if (!canSave(item)) throw VodDownloadError("This title is unavailable for download.")
-        val source = downloadSource(item) ?: throw VodDownloadError("This playlist is no longer available.")
-        val url = if (row.episodeId == null) repository.movieUrl(item) else {
-            repository.info(item)?.episodes?.firstOrNull { it.id == row.episodeId && it.season == row.season && it.episode == row.number }
-                ?.let { repository.episodeUrl(it) }
-        } ?: throw VodDownloadError("The provider no longer lists this video.")
-        val target = fileTarget(source, url, probeMimeType = true)
+        val catalog = row.catalog
+        val item = if (catalog == null) {
+            repository.itemByUid(row.uid) ?: throw VodDownloadError("This title is no longer in the playlist.")
+        } else null
+        val target = if (catalog != null) catalogTarget(catalog, row.season, row.number) else playlistTarget(row, checkNotNull(item))
         try {
-            openVodFile(target.httpCalls, target.url, target.userAgent, LiveTvRepository.DEFAULT_UA) { call ->
+            openVodFile(target.httpCalls, target.url, target.userAgent, LiveTvRepository.DEFAULT_UA, target.headers) { call ->
                 activeCalls[id] = call
                 checkRunning()
             }.use { response ->
@@ -319,7 +380,7 @@ class VodDownloads @Inject constructor(
                     checkRunning()
                     files.verifyVideo(part)
                     checkRunning()
-                    if (!canSave(item)) throw VodDownloadError("This title is unavailable for download.")
+                    if (item != null && !canSave(item)) throw VodDownloadError("This title is unavailable for download.")
                     if (files.saved(staged) != null) throw VodDownloadError("A file with this name already exists in the folder.")
                     store.edit(profile) { lib -> lib.replace(id) { it.copy(publishingBytes = bytes) } }
                     files.publish(staged, part)
@@ -339,6 +400,16 @@ class VodDownloads @Inject constructor(
             activeCalls.remove(id)
             target.close()
         }
+    }
+
+    private suspend fun playlistTarget(row: SavedVod, item: VodItem): FileTarget {
+        if (!canSave(item)) throw VodDownloadError("This title is unavailable for download.")
+        val source = downloadSource(item) ?: throw VodDownloadError("This playlist is no longer available.")
+        val url = if (row.episodeId == null) repository.movieUrl(item) else {
+            repository.info(item)?.episodes?.firstOrNull { it.id == row.episodeId && it.season == row.season && it.episode == row.number }
+                ?.let { repository.episodeUrl(it) }
+        } ?: throw VodDownloadError("The provider no longer lists this video.")
+        return fileTarget(source, url, probeMimeType = true)
     }
 
     internal fun interruptTransfers() { activeCalls.values.forEach { it.cancel() } }

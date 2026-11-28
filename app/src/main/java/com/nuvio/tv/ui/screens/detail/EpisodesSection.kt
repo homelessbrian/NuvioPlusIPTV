@@ -501,7 +501,7 @@ fun EpisodesRow(
     onEpisodeClick: (Video) -> Unit,
     canPlayEpisode: (Video) -> Boolean = { true },
     onEpisodeManualPlayClick: (Video) -> Unit = onEpisodeClick,
-    onDownload: ((Int?, Int?) -> Unit)? = null,
+    onDownload: ((Video) -> Unit)? = null,
     onEpisodeStartFromBeginningClick: (Video) -> Unit = onEpisodeClick,
     onToggleEpisodeWatched: (Video) -> Unit,
     onMarkEpisodeRewatched: (Video) -> Unit = {},
@@ -728,7 +728,7 @@ fun EpisodesRow(
                 if (onDownload != null && selectedEpisode.season != null && selectedEpisode.episode != null) {
                     add("Download episode" to {
                         optionsEpisode = null
-                        onDownload(selectedEpisode.season, selectedEpisode.episode)
+                        onDownload(selectedEpisode)
                     })
                 }
                 liveTvLines.forEach { (label, action) -> add(label to { optionsEpisode = null; action() }) }

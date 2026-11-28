@@ -22,10 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.record.RecordingStorage
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.components.NuvioDialog
@@ -55,7 +57,7 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
             SettingsActionRow(if (folder == null) "Choose download folder" else "Change download folder",
                 subtitle = folder?.label, modifier = Modifier.focusRequester(folderFocus), onClick = { pickFolder = true })
             if (entries.isEmpty()) {
-                LiveText("Movies and episodes you download from On Demand appear here.", size = 16.sp)
+                LiveText(stringResource(R.string.downloads_empty), size = 16.sp)
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(entries, key = { it.id }) { entry ->
