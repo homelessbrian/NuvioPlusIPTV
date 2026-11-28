@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_match_center">Match Center</string>
+    <string name="sports_match_center_close">Close</string>
+    <string name="sports_match_center_overview">Overview</string>
+    <string name="sports_match_center_timeline">Timeline</string>
+    <string name="sports_match_center_stats">Stats</string>
+    <string name="sports_match_center_lineups">Line-ups</string>
+    <string name="sports_match_center_table">Table</string>
+    <string name="sports_match_center_loading">Loading match details…</string>
+    <string name="sports_match_center_timeline_empty">No timeline events available.</string>
+    <string name="sports_match_center_stats_empty">Team stats aren’t available for this match.</string>
+    <string name="sports_match_center_lineups_empty">Line-ups aren’t available for this match.</string>
+    <string name="sports_match_center_table_empty">Standings aren’t available for this match.</string>
+    <string name="sports_match_center_table_loading">Loading standings…</string>
+    <string name="sports_match_center_table_official">Official standings</string>
+    <string name="sports_match_center_table_projected">Live projected standings</string>
+    <string name="sports_match_center_table_projection_hint">If the current scores hold</string>
+    <string name="sports_match_center_incident_score">Score</string>
+    <string name="sports_match_center_incident_substitution">Substitution</string>
+    <string name="sports_match_center_incident_yellow_card">Yellow card</string>
+    <string name="sports_match_center_incident_red_card">Red card</string>
+    <string name="sports_match_center_incident_card">Card</string>
+    <string name="sports_match_center_incident_injury">Injury</string>
+    <string name="sports_match_center_incident_tactical_change">Tactical change</string>
+</resources>

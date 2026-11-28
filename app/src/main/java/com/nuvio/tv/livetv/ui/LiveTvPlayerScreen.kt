@@ -43,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +70,8 @@ import com.nuvio.tv.livetv.model.matchFrameRate
 import com.nuvio.tv.livetv.player.LiveTrackOption
 import com.nuvio.tv.livetv.player.LiveFrameRateStabilizer
 import com.nuvio.tv.livetv.player.liveFrameRateForSession
+import com.nuvio.tv.livetv.sports.SportsEvent
+import com.nuvio.tv.livetv.sports.SportsMatchCenter
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.remote.RemoteAction
 import com.nuvio.tv.remote.RemoteScreen
@@ -79,6 +82,8 @@ import kotlinx.coroutines.launch
 
 private enum class PlayerDialog { NONE, OPTIONS, AUDIO, SUBTITLES, SCREEN_SIZE, STREAM_INFO, SLEEP, BACKUPS, BACKUP_FLYOUT }
 private enum class ChannelOverlay { NONE, RECENT_CHANNELS, BROWSER, SIMPLE_GUIDE }
+
+private data class OpenMatchCenter(val channelKey: String, val event: SportsEvent, val returnToPlayBar: Boolean)
 
 /** Right twice within this long, in full screen: the backup channels flyout. */
 /** Seconds before the next episode of a recording starts by itself. */
@@ -152,6 +157,7 @@ fun LiveTvPlayerScreen(
     val listVisible = channelOverlay == ChannelOverlay.BROWSER || channelOverlay == ChannelOverlay.SIMPLE_GUIDE
     val simpleOverlay = channelOverlay == ChannelOverlay.RECENT_CHANNELS || channelOverlay == ChannelOverlay.SIMPLE_GUIDE
     var sportsGamesOpen by remember { mutableStateOf(false) }
+    var openMatchCenter by remember { mutableStateOf<OpenMatchCenter?>(null) }
     var selectedSportsSelection by remember {
         mutableStateOf(viewModel.playbackState.value.channelKey?.let { channelKey ->
             com.nuvio.tv.livetv.sports.SportsLaunch.watchingEventId?.let { eventId ->
@@ -445,7 +451,9 @@ fun LiveTvPlayerScreen(
     LaunchedEffect(toast) { toast?.let { t -> delay(if (t.length > 40) 4_000 else 2_000); toast = null } }
     LaunchedEffect(Unit) {
         delay(100)
-        if (!sportsGamesOpen && channelOverlay == ChannelOverlay.NONE) runCatching { rootFocus.requestFocus() }
+        if (!sportsGamesOpen && channelOverlay == ChannelOverlay.NONE && openMatchCenter == null) {
+            runCatching { rootFocus.requestFocus() }
+        }
     }
     LaunchedEffect(numberBuffer) {
         if (numberBuffer.isEmpty()) return@LaunchedEffect
@@ -460,7 +468,7 @@ fun LiveTvPlayerScreen(
             // times (once isn't always enough), or the remote does nothing until you press OK.
             for (wait in longArrayOf(60, 150, 300, 600, 1000)) {
                 delay(wait)
-                if (dialog != PlayerDialog.NONE || sportsGamesOpen || channelOverlay != ChannelOverlay.NONE) break
+                if (dialog != PlayerDialog.NONE || sportsGamesOpen || channelOverlay != ChannelOverlay.NONE || openMatchCenter != null) break
                 runCatching { rootFocus.requestFocus() }
             }
         }
@@ -557,6 +565,39 @@ fun LiveTvPlayerScreen(
             dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, com.nuvio.tv.livetv.sports.SportsEntryPoint::class.java).sportsRepository()
         }.getOrNull()
     }
+    val matchCenterAvailable = liveGameHere != null && sportsRepo != null && !playingRecording
+    fun showMatchCenter(): Boolean {
+        if (!matchCenterAvailable || channelOverlay != ChannelOverlay.NONE || sportsGamesOpen || dialog != PlayerDialog.NONE) return false
+        val game = liveGameHere ?: return false
+        val channel = current ?: return false
+        openMatchCenter = OpenMatchCenter(channel.key, game, returnToPlayBar = panelFull || controlFocus != null)
+        closeFull()
+        bannerVisible = false
+        browseKey = null
+        numberBuffer = ""
+        okHoldJob?.cancel()
+        longPressFired = false
+        return true
+    }
+    fun dismissMatchCenter(restorePlayBar: Boolean = true) {
+        val opened = openMatchCenter ?: return
+        openMatchCenter = null
+        if (restorePlayBar && opened.returnToPlayBar && current != null) {
+            panelFull = true
+            controlFocus = if (matchCenterAvailable) PanelControl.MATCH_CENTER else PanelControl.PLAY
+            showBanner()
+        }
+        scope.launch {
+            withFrameNanos { }
+            if (openMatchCenter == null && channelOverlay == ChannelOverlay.NONE) runCatching { rootFocus.requestFocus() }
+        }
+    }
+    LaunchedEffect(current?.key, playback.catchupTitle, sportsSettings.showInSidebar, liveGameHere?.id) {
+        val opened = openMatchCenter ?: return@LaunchedEffect
+        if (current?.key != opened.channelKey || playback.catchupTitle != null || !sportsSettings.showInSidebar ||
+            (liveGameHere != null && liveGameHere.id != opened.event.id)
+        ) dismissMatchCenter(restorePlayBar = false)
+    }
     // A game's add-on streams play only when that add-on is still on (and the channel rules allow it).
     fun offerAsBackup(ch: LiveChannel): Boolean =
         if (ch.sourceId == com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID) sports.mayPlay(ch) else viewModel.canOfferAsBackup(ch)
@@ -605,7 +646,7 @@ fun LiveTvPlayerScreen(
     RemoteActionHost(
         screen = if (playingRecording) RemoteScreen.MOVIE else RemoteScreen.LIVE_TV,
         enabled = current != null && playback.error == null && upNext == null &&
-            !sportsGamesOpen && !overlayOpen && dialog == PlayerDialog.NONE &&
+            !sportsGamesOpen && !overlayOpen && dialog == PlayerDialog.NONE && openMatchCenter == null &&
             !panelFull && controlFocus == null,
         canHandleAction = {
             RemoteHostDefaults.canHandleLiveAction(it, browsing = browseKey != null, recentChannelsAvailable = recentChannelsAvailable())
@@ -670,6 +711,7 @@ fun LiveTvPlayerScreen(
             RemoteAction.AUDIO -> { openGear("audio"); true }
             RemoteAction.SUBTITLES -> { openGear("subs"); true }
             RemoteAction.MULTIVIEW -> { if (multiviewEligible) openMultiview() else unavailable(); true }
+            RemoteAction.OPEN_MATCH_CENTER -> { if (!showMatchCenter()) unavailable(); true }
             RemoteAction.SEEK_BACK, RemoteAction.SEEK_FORWARD -> {
                 val forward = action == RemoteAction.SEEK_FORWARD
                 when {
@@ -689,6 +731,7 @@ fun LiveTvPlayerScreen(
     }
 
     BackHandler(enabled = listVisible) { channelOverlay = ChannelOverlay.NONE }
+    BackHandler(enabled = openMatchCenter != null) { dismissMatchCenter() }
 
     CompositionLocalProvider(LocalLiveSolidHighlight provides settings.solidHighlight) {
     Box(
@@ -697,6 +740,11 @@ fun LiveTvPlayerScreen(
             .background(if (embedded) Color.Transparent else Color.Black)
             .focusRequester(rootFocus)
             .onPreviewKeyEvent { e ->
+                if (openMatchCenter != null) {
+                    if (e.key != Key.Back) return@onPreviewKeyEvent false
+                    if (e.type == KeyEventType.KeyUp) dismissMatchCenter()
+                    return@onPreviewKeyEvent true
+                }
                 if (sportsGamesOpen || overlayOpen || dialog != PlayerDialog.NONE) return@onPreviewKeyEvent false
                 val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 // ---- "Up next" at the end of a recording: OK plays it now, Back goes back.
@@ -855,7 +903,7 @@ fun LiveTvPlayerScreen(
                         else if (shiftStartedAt != null || (ownTimeline && viewModel.playback.shiftIsBehind())) PanelMode.SHIFT
                         else PanelMode.LIVE
                     val paused = playback.userPaused
-                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible)
+                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, matchCenter = matchCenterAvailable)
                     if (e.type == KeyEventType.KeyUp) return@onPreviewKeyEvent isOk || e.key == Key.Back
                     showBanner()
                     val buttons = list.filter { it != PanelControl.TIMELINE }
@@ -932,6 +980,7 @@ fun LiveTvPlayerScreen(
                                     com.nuvio.tv.livetv.record.LiveTvNotice.show(if (pinned) "Score pinned to the corner" else "Score unpinned")
                                 }
                                 PanelControl.BACKUPS -> dialog = PlayerDialog.BACKUPS
+                                PanelControl.MATCH_CENTER -> showMatchCenter()
                                 PanelControl.SPORTS -> openMultiview()
                                 PanelControl.MORE -> openGear()
                                 PanelControl.TIMELINE, null -> Unit
@@ -1135,7 +1184,7 @@ fun LiveTvPlayerScreen(
         // The always-on corner clock, out of the way while the panel, channel list or a menu is
         // up (the panel shows the time itself).
         // Pinned scoreboards share the corner rules: out of the way while those are up.
-        val pinsCovered = panelFull || overlayOpen || sportsGamesOpen || dialog != PlayerDialog.NONE
+        val pinsCovered = panelFull || overlayOpen || sportsGamesOpen || dialog != PlayerDialog.NONE || openMatchCenter != null
         DisposableEffect(pinsCovered) {
             com.nuvio.tv.livetv.sports.SportsLive.pinsHidden.value = pinsCovered
             onDispose { com.nuvio.tv.livetv.sports.SportsLive.pinsHidden.value = false }
@@ -1143,7 +1192,7 @@ fun LiveTvPlayerScreen(
         OnScreenClock(
             settings = settings,
             visible = current != null && !(bannerVisible || panelFull || pausedNow) && !overlayOpen && !sportsGamesOpen &&
-                dialog == PlayerDialog.NONE
+                dialog == PlayerDialog.NONE && openMatchCenter == null
         )
         // ---- channel surfing: the bar for the channel being looked at
         val browseChannel = browseKey?.let { viewModel.channelByKey(it) }
@@ -1252,7 +1301,7 @@ fun LiveTvPlayerScreen(
             )
         }
         AnimatedVisibility(
-            visible = !simpleOverlay && (bannerVisible || panelFull || pausedNow) && current != null && (browseKey == null || panelFull),
+            visible = !simpleOverlay && openMatchCenter == null && (bannerVisible || panelFull || pausedNow) && current != null && (browseKey == null || panelFull),
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter)
@@ -1382,6 +1431,7 @@ fun LiveTvPlayerScreen(
                 LiveTvPlayerPanel(
                     onBackupsBounds = { backupsAnchor = it },
                     onMultiview = { openMultiview() },
+                    onMatchCenter = { showMatchCenter() },
                     background = settings.panelBackground,
                     channel = ch,
                     mode = mode,
@@ -1401,7 +1451,7 @@ fun LiveTvPlayerScreen(
                     showPosters = settings.showPosters,
                     timeline = timeline,
                     paused = paused,
-                    controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible),
+                    controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, matchCenter = matchCenterAvailable),
                     focused = controlFocus,
                     captionsOn = captionsOn,
                     audioLabel = remember(playback.channelKey, bannerVisible) { viewModel.playback.audioLabel() },
@@ -1444,6 +1494,12 @@ fun LiveTvPlayerScreen(
                     bellOn = liveBell?.on == true,
                     pinOn = pinGame != null && pinGame.id in pinList
                 )
+            }
+        }
+
+        openMatchCenter?.let { opened ->
+            sportsRepo?.let { repo ->
+                SportsMatchCenter(opened.event, sportsSettings, settings.use24HourClock, repo) { dismissMatchCenter() }
             }
         }
 

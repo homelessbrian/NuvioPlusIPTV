@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -73,7 +75,7 @@ internal enum class PanelMode { LIVE, CATCHUP, SHIFT }
  * the timeline, back 30, play/pause, forward 30 and the gear; the rest are kept for the keys
  * that still name them, and live in the gear panel.
  */
-internal enum class PanelControl { TIMELINE, BACK, PLAY, FORWARD, LIVE, CC, AUDIO, SIZE, SLEEP, PIN, BELL, BACKUPS, SPORTS, MORE }
+internal enum class PanelControl { TIMELINE, BACK, PLAY, FORWARD, LIVE, CC, AUDIO, SIZE, SLEEP, PIN, BELL, BACKUPS, MATCH_CENTER, SPORTS, MORE }
 
 /** Timeline: everything in wall-clock milliseconds. */
 internal data class PanelTimeline(
@@ -138,7 +140,16 @@ internal object BarPart {
 }
 
 /** Which controls the bar offers: back 30 / forward 30 only where you can skip, and the gear. */
-internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, bell: Boolean = false, pin: Boolean = false, backups: Boolean = false, sports: Boolean = false): List<PanelControl> = buildList {
+internal fun panelControls(
+    mode: PanelMode,
+    paused: Boolean,
+    canSkip: Boolean,
+    bell: Boolean = false,
+    pin: Boolean = false,
+    backups: Boolean = false,
+    sports: Boolean = false,
+    matchCenter: Boolean = false
+): List<PanelControl> = buildList {
     val transport = mode != PanelMode.LIVE || paused
     // The timeline itself can be grabbed (Up from the buttons) and moved with ◀ / ▶.
     if (transport && canSkip) add(PanelControl.TIMELINE)
@@ -151,6 +162,7 @@ internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, b
     if (bell) add(PanelControl.BELL)
     // Other copies of this channel (same name, any quality or playlist), right before the gear.
     if (backups) add(PanelControl.BACKUPS)
+    if (matchCenter) add(PanelControl.MATCH_CENTER)
     if (sports) add(PanelControl.SPORTS)
     add(PanelControl.MORE)
 }
@@ -250,6 +262,7 @@ internal fun LiveTvPlayerPanel(
     onBackupsBounds: (androidx.compose.ui.geometry.Rect) -> Unit = {},
     /** Opens the Sports games, streams and layout controls from the Now Playing bar. */
     onMultiview: () -> Unit = {},
+    onMatchCenter: () -> Unit = {},
 ) {
     val colors = NuvioTheme.colors
     val accent = colors.Secondary
@@ -415,9 +428,21 @@ internal fun LiveTvPlayerPanel(
                                     }
                                     Spacer(Modifier.width(8.dp))
                                 }
+                                if (PanelControl.MATCH_CENTER in controls) {
+                                    NamedBarButton(
+                                        label = stringResource(R.string.sports_match_center),
+                                        focused = focused == PanelControl.MATCH_CENTER && !inRow,
+                                        onClick = onMatchCenter
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                }
                                 if (PanelControl.SPORTS in controls) {
-                                    MultiviewButton(focused = focused == PanelControl.SPORTS && !inRow,
-                                        onClick = onMultiview)
+                                    NamedBarButton(
+                                        label = "Multiview",
+                                        focused = focused == PanelControl.SPORTS && !inRow,
+                                        onClick = onMultiview,
+                                        icon = Icons.Default.GridView
+                                    )
                                     Spacer(Modifier.width(8.dp))
                                 }
                                 RoundButton(Icons.Default.Settings, focused = focused == PanelControl.MORE && !inRow, big = false)
@@ -474,7 +499,7 @@ private fun GlassChip(text: String) {
 
 /** A named entry beside the normal playback controls, with the same bar highlight. */
 @Composable
-private fun MultiviewButton(focused: Boolean, onClick: () -> Unit) {
+private fun NamedBarButton(label: String, focused: Boolean, onClick: () -> Unit, icon: ImageVector? = null) {
     val shape = RoundedCornerShape(15.dp)
     val foreground = if (focused) Color(0xFF111111) else NuvioTheme.colors.TextPrimary
     Row(
@@ -486,8 +511,8 @@ private fun MultiviewButton(focused: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(Icons.Default.GridView, contentDescription = null, tint = foreground, modifier = Modifier.size(15.dp))
-        LiveText("Multiview", size = 11.sp, weight = FontWeight.Bold, color = foreground)
+        icon?.let { Icon(it, contentDescription = null, tint = foreground, modifier = Modifier.size(15.dp)) }
+        LiveText(label, size = 11.sp, weight = FontWeight.Bold, color = foreground, maxLines = 1)
     }
 }
 

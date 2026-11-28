@@ -45,6 +45,7 @@ internal fun RemoteAction.titleRes(screen: RemoteScreen? = null): Int = when {
     RemoteAction.AUDIO -> R.string.remote_action_audio
     RemoteAction.SUBTITLES -> R.string.remote_action_subtitles
     RemoteAction.MULTIVIEW -> R.string.remote_action_multiview
+    RemoteAction.OPEN_MATCH_CENTER -> R.string.remote_action_match_center
     RemoteAction.SEEK_BACK -> R.string.remote_action_seek_back
     RemoteAction.SEEK_FORWARD -> R.string.remote_action_seek_forward
     RemoteAction.RETURN -> R.string.remote_action_return
@@ -92,6 +93,7 @@ internal fun RemoteAction.helpRes(screen: RemoteScreen? = null): Int = when {
     RemoteAction.AUDIO -> R.string.remote_action_audio_help
     RemoteAction.SUBTITLES -> R.string.remote_action_subtitles_help
     RemoteAction.MULTIVIEW -> R.string.remote_action_multiview_help
+    RemoteAction.OPEN_MATCH_CENTER -> R.string.remote_action_match_center_help
     RemoteAction.SEEK_BACK -> R.string.remote_action_seek_back_help
     RemoteAction.SEEK_FORWARD -> R.string.remote_action_seek_forward_help
     RemoteAction.RETURN -> R.string.remote_action_return_help

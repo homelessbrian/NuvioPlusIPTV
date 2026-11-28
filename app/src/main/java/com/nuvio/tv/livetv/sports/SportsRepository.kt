@@ -71,6 +71,7 @@ class SportsRepository @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val feeds = SportsFeeds()
+    private val matchCenterTables = SportsMatchCenterTables(feeds)
     // Official highlights and condensed games (ESPN, NHL, MLB, YouTube via TheSportsDB).
     private val videos = SportsVideos({ feeds.dataRaw(it) }, youTube)
     // In the app's cache (see SportsDiskCache); made again if "Clear cache" emptied it meanwhile.
@@ -95,7 +96,7 @@ class SportsRepository @Inject constructor(
             override fun get(index: Int): SportsEvent =
                 if (index < current.size) current[index] else restored[index - current.size]
         }
-        return SportsPlaybackPolicy.requiredLeagues(settings.value, f, requiredEvents, SportsLive.pins.value, now)
+        return SportsPlaybackPolicy.requiredLeagues(settings.value, f, requiredEvents, SportsLive.pins.value, now) + matchCenterLeagues.value.keys
     }
 
     private class ScoreRefreshDeferred : RuntimeException(null, null, false, false)
@@ -906,6 +907,7 @@ class SportsRepository @Inject constructor(
     val updatedAt: StateFlow<Long> = _updatedAt.asStateFlow()
 
     private val viewers = MutableStateFlow(0)
+    private val matchCenterLeagues = MutableStateFlow<Map<String, Int>>(emptyMap())
     private val foreground = MutableStateFlow(true)
     private val kick = MutableStateFlow(0)
     @Volatile private var started = false
@@ -1001,6 +1003,20 @@ class SportsRepository @Inject constructor(
         }
     }
 
+    /** Prioritize just this league's scoreboard while its fullscreen Match Center is visible. */
+    fun acquireMatchCenter(leagueId: String): AutoCloseable {
+        start()
+        matchCenterLeagues.update { it + (leagueId to (it[leagueId]?.plus(1) ?: 1)) }
+        kick.update { it + 1 }
+        val closed = java.util.concurrent.atomic.AtomicBoolean()
+        return AutoCloseable {
+            if (closed.compareAndSet(false, true)) matchCenterLeagues.update { leagues ->
+                val remaining = (leagues[leagueId] ?: 0) - 1
+                if (remaining > 0) leagues + (leagueId to remaining) else leagues - leagueId
+            }
+        }
+    }
+
     fun setForeground(on: Boolean) {
         foreground.value = on
         if (on) {
@@ -1068,11 +1084,14 @@ class SportsRepository @Inject constructor(
         var extrasJob: kotlinx.coroutines.Job? = null
         while (true) {
             val active = foreground.value && (settings.value.showInSidebar || viewers.value > 0)
+            val requested = if (foreground.value) matchCenterLeagues.value.keys else emptySet()
             // While video plays (Multiview, Live TV full screen, a movie) the scores are read on
             // the low-priority threads, so the players get to the processor first. With four
             // Multiview panes, score rounds at full priority every 10 s made every pane skip frames.
             val ctx = if (watching()) com.nuvio.tv.livetv.data.BackgroundWork.quiet else Dispatchers.IO
-            if (active) withContext(ctx) { sportsCatching { updateOnce(System.currentTimeMillis()) } }.onFailure { Log.w(TAG, "Sports update failed", it) }
+            if (active || requested.isNotEmpty()) withContext(ctx) {
+                sportsCatching { updateOnce(System.currentTimeMillis(), if (active) null else requested) }
+            }.onFailure { Log.w(TAG, "Sports update failed", it) }
             if (active) withContext(ctx) { sportsCatching { updateRugbyLive(System.currentTimeMillis()) } }.onFailure { Log.w(TAG, "Live rugby update failed", it) }
             // Requested scoreboards and notifications keep their feeds. The catalogue that
             // only helps future browsing waits until the movie or episode closes.
@@ -1124,7 +1143,7 @@ class SportsRepository @Inject constructor(
             // full screen), which still keeps the scores on screen current.
             val wait = when {
                 viewers.value > 0 && !watching() -> 10_000L
-                viewers.value > 0 -> 20_000L
+                viewers.value > 0 || matchCenterLeagues.value.isNotEmpty() -> 20_000L
                 else -> 30_000L
             }
             lastKick = kick.value
@@ -1132,12 +1151,13 @@ class SportsRepository @Inject constructor(
         }
     }
 
-    private suspend fun updateOnce(now: Long) {
+    private suspend fun updateOnce(now: Long, onlyLeagues: Set<String>? = null) {
         val s = settings.value
         val f = follows.value
         val viewing = viewers.value > 0
+        val matchCenter = matchCenterLeagues.value.keys
         val required = requiredDuringPlayback()
-        val force = forceAll.also { forceAll = false }
+        val force = onlyLeagues == null && forceAll.also { forceAll = false }
         val data = leagueData.value
         val playingKey = playback.state.value.channelKey
         val playingLeagues = if (playingKey == null) emptySet() else visiblePlaylistMatches.value
@@ -1154,6 +1174,7 @@ class SportsRepository @Inject constructor(
         // that are needed now (yours, the one on screen, score alerts). The rest wait until it stops.
         val videoHold = smallMemory && !viewing && videoBusy()
         val due = allEspnLeagues().filter { l ->
+            if (onlyLeagues != null && l.id !in onlyLeagues) return@filter false
             if (com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value && l.id !in required) return@filter false
             if (videoHold && l.id !in required && l.id !in playingLeagues && !isMine(l, f)) return@filter false
             val d = data[l.id]
@@ -1162,6 +1183,7 @@ class SportsRepository @Inject constructor(
             val nearNow = d?.events?.any { it.startMs in (now - 6 * HOUR)..(now + 6 * HOUR) } == true
             val mine = isMine(l, f)
             when {
+                l.id in matchCenter -> age >= 20_000L
                 com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value -> age > (if (live) 45_000L else 5 * MINUTE)
                 force -> age > 15_000
                 viewing && (live || nearNow) -> age > (if (live) 30_000 else 5 * MINUTE)
@@ -1177,6 +1199,7 @@ class SportsRepository @Inject constructor(
         }.sortedWith(compareByDescending<League> { l ->
             val evs = data[l.id]?.events.orEmpty()
             when {
+                l.id in matchCenter -> 5
                 l.id in playingLeagues || isMine(l, f) -> 4
                 evs.any { it.state == GameState.LIVE } -> 3
                 evs.any { it.startMs in (now - HOUR)..(now + HOUR) } -> 2
@@ -1201,7 +1224,7 @@ class SportsRepository @Inject constructor(
                     // Playback may have started after the list of due leagues was made.
                     if (com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value && l.id !in required) return@withPermit
                     val nearNow = data[l.id]?.events?.any { it.startMs in (now - 6 * HOUR)..(now + 6 * HOUR) } == true
-                    val useDirect = isMine(l, f) || l.id in playingLeagues ||
+                    val useDirect = l.id in matchCenter || isMine(l, f) || l.id in playingLeagues ||
                         (com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value && l.id in required) ||
                         (viewing && (SportsCatalog.shown(l, s) || nearNow))
                     // Leagues nobody is looking at wait while the guide is being built or channels
@@ -1226,7 +1249,7 @@ class SportsRepository @Inject constructor(
                     val quietNow = held != null && held.none {
                         it.state == GameState.LIVE || it.startMs in (now - 6 * HOUR)..(now + 30 * MINUTE)
                     }
-                    val compact = if (useDirect && !quietNow) null else sportsCatching {
+                    val compact = if (l.id in matchCenter || (useDirect && !quietNow)) null else sportsCatching {
                         fromCompact(l, "d", days, now, leagueData.value[l.id] != null) { i -> if (i == 1) 20 * MINUTE else 90 * MINUTE }
                     }.getOrNull()
                     val r = sportsCatching<List<SportsEvent>?> {
@@ -2964,6 +2987,16 @@ class SportsRepository @Inject constructor(
         if (league.id.startsWith("tsdb/")) Standings.parseTsdb(league, raw, at) else Standings.parseEspn(league, raw, at)
     }.getOrNull()?.takeIf { s -> s.groups.any { it.rows.isNotEmpty() } }
 
+    /** A projection for supported football leagues, or the latest delay-safe official table. */
+    internal suspend fun matchCenterStandings(event: SportsEvent): MatchCenterStandings? {
+        val policy = settings.value
+        if (policy.hideScores) return null
+        val league = SportsCatalog.league(event.leagueId)?.takeIf(::mayHaveTable) ?: return null
+        val table = matchCenterTables.load(league, event, _standings.value[league.id], policy.scoreDelaySeconds * 1_000L) { events.value }
+        val current = settings.value
+        return table.takeIf { !current.hideScores && current.scoreDelaySeconds == policy.scoreDelaySeconds }
+    }
+
     /** The tables My Sports' row headers need ("2nd in Premier League"): your teams' own leagues. */
     suspend fun loadTeamTables() {
         val ids = follows.value.teams.map { it.leagueId }.distinct()
@@ -3111,9 +3144,10 @@ class SportsRepository @Inject constructor(
     }
 
     /** Everything else about the game ESPN has (see [GameExtras]); null when there's nothing to ask. */
-    suspend fun gameExtras(ev: SportsEvent): GameExtras? {
+    suspend fun gameExtras(ev: SportsEvent): GameExtras? = gameExtras(ev, settings.value.scoreDelaySeconds * 1_000L)
+
+    private suspend fun gameExtras(ev: SportsEvent, delayMs: Long): GameExtras? {
         val summary = summaryFor(ev) ?: return null
-        val delayMs = scoreDelayMs.value
         if (delayMs <= 0 || ev.state != GameState.LIVE) return summary.extras
         // Score Delay: live stats and win chances as they were that long ago (none until then).
         return synchronized(delayedExtras) {
@@ -3123,6 +3157,16 @@ class SportsRepository @Inject constructor(
             while (l.size > 1 && l[1].first <= cutoff) l.removeFirst()
             l.first().takeIf { it.first <= cutoff }?.second
         }
+    }
+
+    internal suspend fun matchCenterExtras(event: SportsEvent): GameExtras? {
+        val policy = settings.value
+        if (policy.hideScores) return null
+        val extras = gameExtras(event, policy.scoreDelaySeconds * 1_000L) ?: return null
+        val current = settings.value
+        if (current.hideScores || current.scoreDelaySeconds != policy.scoreDelaySeconds) return null
+        // The scoreboard can still show pregame after the raw summary has started updating.
+        return if (event.state == GameState.PRE) extras.copy(incidents = emptyList()) else extras
     }
 
     /** Score Delay: a live game's extras by when they arrived, oldest first. */

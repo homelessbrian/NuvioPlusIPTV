@@ -38,6 +38,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
@@ -54,9 +57,10 @@ import java.util.Locale
 /** The game's extras, asked again every minute while it's on (once otherwise). */
 @Composable
 internal fun rememberGameExtras(ev: SportsEvent, viewModel: SportsViewModel): GameExtras? {
-    var extras by remember(ev.id) { mutableStateOf<GameExtras?>(null) }
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    var extras by remember(ev.id, settings.scoreDelaySeconds) { mutableStateOf<GameExtras?>(null) }
     val latest = rememberUpdatedState(ev)
-    LaunchedEffect(ev.id, ev.state) {
+    LaunchedEffect(ev.id, ev.state, settings.scoreDelaySeconds) {
         while (true) {
             runCatching { viewModel.extras(latest.value) }.getOrNull()?.let { extras = it }
             if (latest.value.state != GameState.LIVE) break
@@ -129,6 +133,7 @@ internal fun gameExtrasTabs(ev: SportsEvent, x: GameExtras?, settings: SportsSet
     }
     val out = ArrayList<Pair<String, ExtrasPanel>>()
     if (x.stats.isNotEmpty()) out += "Stats" to ExtrasPanel("stats") { StatsPanel(x, sides, awayColor, homeColor) }
+    if (x.incidents.isNotEmpty()) out += stringResource(R.string.sports_match_center_timeline) to ExtrasPanel("timeline") { MatchTimeline(x.incidents) }
     if (x.lineups.isNotEmpty()) out += "Line-ups" to ExtrasPanel("lineups") { LineupsPanel(x) }
     if (x.performers.isNotEmpty()) out += "Top Players" to ExtrasPanel("leaders") { TopPlayersPanel(x, ev, sides, awayColor, homeColor, viewModel) }
     listOfNotNull(table).forEach { out += it }

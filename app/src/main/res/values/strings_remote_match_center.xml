@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_match_center">Open Match Center</string>
+    <string name="remote_action_match_center_help">Open standings and match details over the live game while it keeps playing.</string>
+</resources>

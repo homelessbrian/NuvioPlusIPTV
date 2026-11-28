@@ -71,7 +71,9 @@ data class GameExtras(
     val draw: Double? = null,
     /** The home team's chance through the game (0–1), oldest first. */
     val winHistory: List<Float> = emptyList(),
-    val lineups: List<Lineup> = emptyList()
+    val lineups: List<Lineup> = emptyList(),
+    /** The feed's reported match events in playing order, oldest first. */
+    val incidents: List<MatchIncident> = emptyList()
 ) {
     val hasMatchInfo: Boolean get() = venue != null || tempF != null || referee != null || attendance != null
     val hasOdds: Boolean get() = homeWin != null && awayWin != null
@@ -110,7 +112,8 @@ internal object SportsExtras {
             standouts = runCatching { standouts(root) }.getOrDefault(emptyList()),
             form = runCatching { form(root, ::nameOf) }.getOrDefault(emptyList()),
             meetings = runCatching { meetings(root, ::nameOf) }.getOrDefault(emptyList()),
-            lineups = runCatching { lineups(root, ::nameOf) }.getOrDefault(emptyList())
+            lineups = runCatching { lineups(root, ::nameOf) }.getOrDefault(emptyList()),
+            incidents = runCatching { SportsMatchIncidents.parse(root, ev, sport) }.getOrDefault(emptyList())
         ).let { e -> runCatching { table(root, e, setOfNotNull(homeId, awayId), names.values.toSet()) }.getOrDefault(e) }
             .let { e -> runCatching { info(root, e) }.getOrDefault(e) }
             .let { e -> runCatching { odds(root, e) }.getOrDefault(e) }

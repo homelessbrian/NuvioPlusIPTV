@@ -506,6 +506,8 @@ internal class SportsFeeds {
         fun tsdbSummary(raw: String, ev: SportsEvent): JSONObject {
             val g = JSONObject(raw)
             val out = JSONObject()
+                .put(SportsMatchIncidents.SOURCE_FIELD, MatchIncidentSource.THE_SPORTS_DB.name)
+                .put(SportsMatchIncidents.MOMENTS_FIELD, g.optJSONArray("moments"))
             val homeAbbr = ev.home?.team?.abbr ?: "HOME"
             val awayAbbr = ev.away?.team?.abbr ?: "AWAY"
             var hs = 0
@@ -751,7 +753,7 @@ internal class SportsFeeds {
             return out
         }
 
-        fun parseScoreboard(league: League, raw: String): List<SportsEvent> {
+        fun parseScoreboard(league: League, raw: String, regularSeasonYear: Int? = null): List<SportsEvent> {
             val root = JSONObject(raw)
             if (!leagueLogos.containsKey(league.id)) runCatching {
                 val logos = root.optJSONArray("leagues")?.optJSONObject(0)?.optJSONArray("logos")
@@ -771,6 +773,12 @@ internal class SportsFeeds {
             val out = ArrayList<SportsEvent>()
             for (i in 0 until events.length()) {
                 val ev = events.optJSONObject(i) ?: continue
+                if (regularSeasonYear != null) {
+                    val season = ev.optJSONObject("season") ?: continue
+                    if (season.optInt("year") != regularSeasonYear) continue
+                    // ESPN's Eredivisie feed also includes European qualification playoffs.
+                    if (league.id == "soccer/ned.1" && season.str("slug") != "regular-season") continue
+                }
                 runCatching { parseEvent(league, ev) }.getOrNull()?.let { out += it }
             }
             return out
@@ -1805,7 +1813,7 @@ internal object OtherFeeds {
         val visId = vis.optString("id").ifBlank { vis.optString("team_id") }
         val homeCode = home.optString("code").ifBlank { home.optString("team_code") }
         val visCode = vis.optString("code").ifBlank { vis.optString("team_code") }
-        val out = JSONObject()
+        val out = JSONObject().put(SportsMatchIncidents.SOURCE_FIELD, MatchIncidentSource.HOCKEYTECH.name)
 
         // Goals, in order, with the score after each.
         var hs = 0
@@ -1965,7 +1973,7 @@ internal object OtherFeeds {
         val pk = eventId.removePrefix("milb-")
         val box = JSONObject(get("${MLB}game/$pk/boxscore"))
         val pbp = runCatching { JSONObject(get("${MLB}game/$pk/playByPlay")) }.getOrNull()
-        val out = JSONObject()
+        val out = JSONObject().put(SportsMatchIncidents.SOURCE_FIELD, MatchIncidentSource.MILB.name)
         val teams = box.optJSONObject("teams") ?: JSONObject()
         val home = teams.optJSONObject("home") ?: JSONObject()
         val away = teams.optJSONObject("away") ?: JSONObject()
