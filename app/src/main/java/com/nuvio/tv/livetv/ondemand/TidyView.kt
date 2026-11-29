@@ -155,7 +155,8 @@ class TidyViewSource @Inject constructor(
     suspend fun directors(): List<Director> = withContext(Dispatchers.IO) {
         lock.withLock {
             readSaved()
-            if ((directors.isEmpty() || System.currentTimeMillis() - directorsAt > DIRECTORS_MS) && directorsJob?.isActive != true) {
+            if ((directors.isEmpty() || directorsVersion != repository.version.value || System.currentTimeMillis() - directorsAt > DIRECTORS_MS) &&
+                directorsJob?.isActive != true) {
                 directorsJob = scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) { refreshDirectors() }
             }
             directors
@@ -394,82 +395,176 @@ class TidyViewSource @Inject constructor(
         }
     }
 
+    // What TMDB said, kept between refreshes so new movies in your VOD only cost a lookup for
+    // those movies: each movie's directors, each director's films, and each director's details.
+    private data class Person(val name: String, val photo: String?)
+    private data class Film(val id: Int, val title: String, val year: Int?, val backdrop: String?, val votes: Int)
+    private data class Filmography(val at: Long, val films: List<Film>)
+    private data class Details(val at: Long, val lang: String, val bio: String?, val born: String?, val died: String?, val place: String?)
+    private val movieDirectors = HashMap<Int, List<Int>>()
+    private val people = HashMap<Int, Person>()
+    private val filmographies = HashMap<Int, Filmography>()
+    private val personDetails = HashMap<Int, Details>()
+    private var lookupsLoaded = false
+    private val lookupFile = File(context.filesDir, "tidy_directors.json")
+    /** The catalog version the directors were last worked out for (new VOD = worked out again). */
+    @Volatile private var directorsVersion = -1
+
     /**
      * Directors: the directors of movies you have (their TMDB ids from the provider, and this
      * week's trending ones you have), ranked by how many of those they made; then each one's
-     * films, kept when you have at least two of them.
+     * films, kept when you have at least two of them. Run again whenever your VOD changes; only
+     * movies and directors not looked up before go to TMDB (looked up again after a month).
      */
     private suspend fun refreshDirectors() {
         try {
+            val version = repository.version.value
+            lock.withLock { readLookups() }
+            val now = System.currentTimeMillis()
             val trend = trending(VodKind.MOVIE)
             val picks = trend.take(SAMPLE).map { OnDemandDatabase.TitlePick(it.tmdbId.toString(), it.title, it.year) }
             val owned = repository.inOrder(VodKind.MOVIE, picks, emptySet(), null, SAMPLE).map { picks[it.first].tmdbId!! }
             val sample = (owned + repository.moviesWithTmdb(SAMPLE).mapNotNull { it.tmdbId?.trim() })
                 .mapNotNull { it.toIntOrNull() }.distinct().take(SAMPLE * 2)
-            if (sample.isEmpty()) return
+            if (sample.isEmpty()) { directorsVersion = version; return }
             val gate = Semaphore(6)
-            data class Seen(val name: String, val photo: String?, var hits: Int)
-            val seen = HashMap<Int, Seen>()
+            // Each movie's directors: only movies not looked up before.
+            val newMovies = lock.withLock { sample.filter { it !in movieDirectors } }
             coroutineScope {
-                sample.map { id ->
+                newMovies.map { id ->
                     async {
                         com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
-                        gate.withPermit { runCatching { tmdbApi.getMovieCredits(id, KEY).body()?.crew }.getOrNull().orEmpty() }
+                        id to gate.withPermit { runCatching { tmdbApi.getMovieCredits(id, KEY).body() }.getOrNull() }
                     }
                 }.awaitAll()
-            }.forEach { crew ->
-                crew.filter { it.job == "Director" && it.id != null && !it.name.isNullOrBlank() }.distinctBy { it.id }.forEach { c ->
-                    val s = seen.getOrPut(c.id!!) { Seen(c.name!!, c.profilePath?.let { PHOTO + it }, 0) }
-                    s.hits++
+            }.forEach { (id, credits) ->
+                val crew = credits?.crew ?: return@forEach
+                val found = crew.filter { it.job == "Director" && it.id != null && !it.name.isNullOrBlank() }.distinctBy { it.id }
+                lock.withLock {
+                    movieDirectors[id] = found.map { it.id!! }
+                    found.forEach { c -> people[c.id!!] = Person(c.name!!, c.profilePath?.let { PHOTO + it }) }
                 }
             }
-            val top = seen.entries.sortedByDescending { it.value.hits }.take(CANDIDATES)
-            val found = coroutineScope {
-                top.map { (id, s) ->
+            val hits = HashMap<Int, Int>()
+            lock.withLock { sample.forEach { m -> movieDirectors[m].orEmpty().forEach { hits[it] = (hits[it] ?: 0) + 1 } } }
+            val top = hits.entries.sortedByDescending { it.value }.take(CANDIDATES).map { it.key }
+            // Each candidate's films: from the saved list unless it's a month old.
+            coroutineScope {
+                lock.withLock { top.filter { id -> filmographies[id]?.let { now - it.at > LOOKUP_MS } != false } }.map { id ->
                     async {
                         com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
                         val crew = gate.withPermit { runCatching { tmdbApi.getPersonCombinedCredits(id, KEY).body()?.crew }.getOrNull() }
-                            ?: return@async null
-                        val credits = crew.filter { it.job == "Director" && it.adult != true && (it.mediaType == null || it.mediaType == "movie") }
+                            ?: return@async
+                        val films = crew.filter { it.job == "Director" && it.adult != true && (it.mediaType == null || it.mediaType == "movie") }
                             .distinctBy { it.id }
                             .sortedByDescending { it.releaseDate.orEmpty() }
-                            .filter { !(it.title ?: it.originalTitle).isNullOrBlank() }
-                        val films = credits.map { f -> OnDemandDatabase.TitlePick(f.id.toString(), (f.title ?: f.originalTitle)!!, yearOf(f.releaseDate)) }
-                        val owned = repository.inOrder(VodKind.MOVIE, films, emptySet(), null, films.size).map { it.first }
-                        // The page's picture: the best-known of their films you have (any of theirs if none has one).
-                        val wide = (owned.map { credits[it] }.filter { it.backdropPath != null }.maxByOrNull { it.voteCount ?: 0 }
-                            ?: credits.filter { it.backdropPath != null }.maxByOrNull { it.voteCount ?: 0 })?.backdropPath?.let { BACKDROP + it }
-                        if (owned.size < 2) null else Director(id, s.name, s.photo, films, wide) to owned.size
+                            .mapNotNull { f -> (f.title ?: f.originalTitle)?.takeIf { it.isNotBlank() }?.let { t ->
+                                Film(f.id, t, yearOf(f.releaseDate), f.backdropPath?.let { BACKDROP + it }, f.voteCount ?: 0)
+                            } }
+                        lock.withLock { filmographies[id] = Filmography(now, films) }
                     }
-                }.awaitAll().filterNotNull()
+                }.awaitAll()
+            }
+            val found = top.mapNotNull { id ->
+                val (person, films) = lock.withLock { (people[id] ?: return@mapNotNull null) to (filmographies[id]?.films ?: return@mapNotNull null) }
+                val filmPicks = films.map { OnDemandDatabase.TitlePick(it.id.toString(), it.title, it.year) }
+                val have = repository.inOrder(VodKind.MOVIE, filmPicks, emptySet(), null, filmPicks.size).map { it.first }
+                if (have.size < 2) return@mapNotNull null
+                // The page's picture: the best-known of their films you have (any of theirs if none has one).
+                val wide = (have.map { films[it] }.filter { it.backdrop != null }.maxByOrNull { it.votes }
+                    ?: films.filter { it.backdrop != null }.maxByOrNull { it.votes })?.backdrop
+                Director(id, person.name, person.photo, filmPicks, wide) to have.size
             }
             val lang = com.nuvio.tv.LocaleCache.localeTag.takeIf { it != com.nuvio.tv.LocaleCache.UNSET && it.isNotBlank() }
                 ?: java.util.Locale.getDefault().toLanguageTag()
             val list = coroutineScope {
                 found.sortedByDescending { it.second }.take(MAX_DIRECTORS).map { it.first }.map { d ->
                     async {
-                        com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
-                        val p = gate.withPermit { runCatching { tmdbApi.getPersonDetails(d.id, KEY, lang).body() }.getOrNull() }
-                        val bio = p?.biography?.takeIf { it.isNotBlank() }
-                            ?: if (lang.lowercase().startsWith("en")) null
-                            else gate.withPermit { runCatching { tmdbApi.getPersonDetails(d.id, KEY, "en-US").body()?.biography }.getOrNull() }
-                                ?.takeIf { it.isNotBlank() }
-                        d.copy(bio = bio?.trim(), born = p?.birthday?.takeIf { it.isNotBlank() }, died = p?.deathday?.takeIf { it.isNotBlank() },
-                            place = p?.placeOfBirth?.takeIf { it.isNotBlank() })
+                        val saved = lock.withLock { personDetails[d.id] }?.takeIf { it.lang == lang && now - it.at <= LOOKUP_MS }
+                        val info = saved ?: run {
+                            com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
+                            val p = gate.withPermit { runCatching { tmdbApi.getPersonDetails(d.id, KEY, lang).body() }.getOrNull() }
+                                ?: return@run null
+                            val bio = p.biography?.takeIf { it.isNotBlank() }
+                                ?: if (lang.lowercase().startsWith("en")) null
+                                else gate.withPermit { runCatching { tmdbApi.getPersonDetails(d.id, KEY, "en-US").body()?.biography }.getOrNull() }
+                                    ?.takeIf { it.isNotBlank() }
+                            Details(now, lang, bio?.trim(), p.birthday?.takeIf { it.isNotBlank() }, p.deathday?.takeIf { it.isNotBlank() },
+                                p.placeOfBirth?.takeIf { it.isNotBlank() }).also { lock.withLock { personDetails[d.id] = it } }
+                        }
+                        d.copy(bio = info?.bio, born = info?.born, died = info?.died, place = info?.place)
                     }
                 }.awaitAll()
             }
             lock.withLock {
+                val changed = list != directors
                 directors = list
                 directorsAt = System.currentTimeMillis()
+                directorsVersion = version
                 save()
+                saveLookups()
+                if (changed) _updates.value++
             }
-            _updates.value++
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
+            // Not tried again for this catalog version (no retry on every page draw); the next VOD change or a day later does.
+            directorsVersion = repository.version.value
             Log.w("TidyView", "Could not find directors", e)
         }
+    }
+
+    private fun readLookups() {
+        if (lookupsLoaded) return
+        lookupsLoaded = true
+        runCatching {
+            if (!lookupFile.exists()) return
+            val o = JSONObject(lookupFile.readText())
+            o.optJSONObject("m")?.let { m -> m.keys().forEach { k ->
+                val a = m.getJSONArray(k); movieDirectors[k.toInt()] = (0 until a.length()).map { a.getInt(it) }
+            } }
+            o.optJSONObject("p")?.let { m -> m.keys().forEach { k ->
+                val x = m.getJSONObject(k); people[k.toInt()] = Person(x.getString("n"), x.optString("p").takeIf { it.isNotBlank() })
+            } }
+            o.optJSONObject("f")?.let { m -> m.keys().forEach { k ->
+                val x = m.getJSONObject(k); val a = x.getJSONArray("f")
+                filmographies[k.toInt()] = Filmography(x.optLong("at"), (0 until a.length()).map { i ->
+                    val y = a.getJSONObject(i)
+                    Film(y.getInt("i"), y.getString("t"), y.optInt("y").takeIf { it > 0 }, y.optString("b").takeIf { it.isNotBlank() }, y.optInt("v"))
+                })
+            } }
+            o.optJSONObject("d")?.let { m -> m.keys().forEach { k ->
+                val x = m.getJSONObject(k)
+                personDetails[k.toInt()] = Details(x.optLong("at"), x.optString("l"), x.optString("bio").takeIf { it.isNotBlank() },
+                    x.optString("bd").takeIf { it.isNotBlank() }, x.optString("dd").takeIf { it.isNotBlank() }, x.optString("pl").takeIf { it.isNotBlank() })
+            } }
+        }.onFailure { Log.w("TidyView", "Saved director lookups unreadable", it) }
+    }
+
+    private fun saveLookups() {
+        runCatching {
+            // Only what's still useful: movies in this sample's world stay small (a few hundred).
+            if (movieDirectors.size > 3_000) movieDirectors.clear()
+            if (filmographies.size > 400) filmographies.clear()
+            val o = JSONObject()
+            o.put("m", JSONObject().apply { movieDirectors.forEach { (k, v) -> put(k.toString(), JSONArray(v)) } })
+            val wanted = movieDirectors.values.flatten().toSet() + filmographies.keys
+            people.keys.retainAll(wanted)
+            o.put("p", JSONObject().apply { people.forEach { (k, v) -> put(k.toString(), JSONObject().put("n", v.name).put("p", v.photo.orEmpty())) } })
+            o.put("f", JSONObject().apply { filmographies.forEach { (k, v) ->
+                put(k.toString(), JSONObject().put("at", v.at).put("f", JSONArray().apply {
+                    v.films.forEach { f -> put(JSONObject().put("i", f.id).put("t", f.title).put("y", f.year ?: 0).put("b", f.backdrop.orEmpty()).put("v", f.votes)) }
+                }))
+            } })
+            personDetails.keys.retainAll(filmographies.keys)
+            o.put("d", JSONObject().apply { personDetails.forEach { (k, v) ->
+                put(k.toString(), JSONObject().put("at", v.at).put("l", v.lang).put("bio", v.bio.orEmpty()).put("bd", v.born.orEmpty())
+                    .put("dd", v.died.orEmpty()).put("pl", v.place.orEmpty()))
+            } })
+            val tmp = File(lookupFile.parentFile, lookupFile.name + ".tmp")
+            tmp.writeText(o.toString())
+            if (!tmp.renameTo(lookupFile)) { lookupFile.delete(); tmp.renameTo(lookupFile) }
+        }.onFailure { Log.w("TidyView", "Could not save director lookups", it) }
     }
 
     // ------------------------------------------------------------ saved copy
@@ -555,7 +650,9 @@ class TidyViewSource @Inject constructor(
         /** 25 pages of 20: TMDB's top 500 this week, so ~200 of them are likely in a big catalog. */
         const val TRENDING_PAGES = 25
         const val TRENDING_MS = 6 * 60 * 60 * 1000L
-        const val DIRECTORS_MS = 3 * 24 * 60 * 60 * 1000L
+        const val DIRECTORS_MS = 24 * 60 * 60 * 1000L
+        /** Saved TMDB lookups for directors (their films, their details) are redone after a month. */
+        const val LOOKUP_MS = 30 * 24 * 60 * 60 * 1000L
         const val SAMPLE = 150
         const val CANDIDATES = 80
         const val MAX_DIRECTORS = 40

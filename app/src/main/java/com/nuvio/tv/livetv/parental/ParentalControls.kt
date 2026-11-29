@@ -21,6 +21,17 @@ object ParentalControls {
 
     fun isAdult(name: String): Boolean = ADULT.containsMatchIn(name)
 
+    private val ADULT_TITLE = Regex(
+        """(?i)(\bxxx\b|\bporn|\[\s*18\s*\+\s*]|\(\s*18\s*\+\s*\)|\berotic|\bnsfw\b|\bbrazzers\b|\bhustler\b|\bplayboy\b)"""
+    )
+
+    /**
+     * A single movie or show that is adult content, by its own name or the provider's genre
+     * text ("Adult", "XXX"). Stricter than [isAdult] for names, so "Sex Education" isn't caught.
+     */
+    fun isAdultTitle(name: String, genre: String?): Boolean =
+        ADULT_TITLE.containsMatchIn(name) || (!genre.isNullOrBlank() && isAdult(genre))
+
     fun enabled(s: LiveTvSettings): Boolean = s.parentalPin.length >= 4
 
     /** Whether [id] (named [name]) needs the PIN right now. */

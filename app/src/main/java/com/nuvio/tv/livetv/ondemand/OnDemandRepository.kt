@@ -809,8 +809,9 @@ class OnDemandRepository @Inject constructor(
     data class Version(val item: VodItem, val label: String, val detail: String)
 
     /** Every copy of [item] (other qualities, other categories, other providers). */
-    suspend fun versions(item: VodItem): List<Version> = withContext(Dispatchers.IO) {
-        val all = runCatching { db.versions(item) }.getOrDefault(listOf(item)).ifEmpty { listOf(item) }
+    suspend fun versions(item: VodItem, also: List<VodItem> = emptyList()): List<Version> = withContext(Dispatchers.IO) {
+        val all = (runCatching { db.versions(item) }.getOrDefault(listOf(item)).ifEmpty { listOf(item) } +
+            also.flatMap { runCatching { db.versions(it) }.getOrDefault(listOf(it)) }).distinctBy { it.uid }
         val playlists = prefs.playlists.first().associateBy { it.id }
         val catNames = HashMap<String, Map<String, String>>()
         all.map { v ->
@@ -868,6 +869,9 @@ class OnDemandRepository @Inject constructor(
         val hide = hidingForeign()
         runCatching { db.tidyGenreCounts(kind, exclude, playlist, hide) }.getOrElse { IntArray(TidyGenres.ALL.size + 1) }
     }
+
+    /** Marks titles not looked at yet as adult or not (once after an update; new imports are marked as they come in). */
+    suspend fun tagAdultTitles(): Int = withContext(Dispatchers.IO) { runCatching { db.tagAdultTitles() }.getOrDefault(0) }
 
     /** Tidy View: movies whose TMDB id the provider sent, newest first. */
     suspend fun moviesWithTmdb(limit: Int): List<VodItem> = withContext(Dispatchers.IO) {
