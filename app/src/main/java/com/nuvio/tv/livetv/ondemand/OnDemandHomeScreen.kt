@@ -180,8 +180,17 @@ fun OnDemandHomeScreen(
         val id = folderId ?: return@LaunchedEffect
         if (folderRowIds.isEmpty()) folderId = null else viewModel.openTidyFolderPage(id)
     }
-    val rows = remember(state.rows, wantedType, tidyOn, folderRowIds) {
+    // A genre's Movies and Series rows are read side by side; whichever finished first used to
+    // appear alone and take the highlight. The page waits for its first row (Movies), or for
+    // it to be known empty; a row that never arrives is given up on after a few seconds.
+    var folderWaited by remember(folderId) { mutableStateOf(false) }
+    LaunchedEffect(folderId) { if (folderId != null) { kotlinx.coroutines.delay(6_000); folderWaited = true } }
+    val folderHeld = inFolder && !folderWaited && folderRowIds.firstOrNull()?.let { first ->
+        state.rows.none { it.catalogId == first } && first !in state.emptyFolders
+    } == true
+    val rows = remember(state.rows, wantedType, tidyOn, folderRowIds, folderHeld) {
         when {
+            folderHeld -> emptyList()
             inFolder -> folderRowIds.mapNotNull { uid -> state.rows.firstOrNull { it.catalogId == uid } }
             tidyOn -> state.rows.filter { it.catalogId.endsWith(":" + TidyIds.PLAYLIST + ":trend") }
             else -> state.rows.filter { it.type == wantedType }

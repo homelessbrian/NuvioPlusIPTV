@@ -998,7 +998,7 @@ class OnDemandViewModel @Inject constructor(
             )
         }
         // Directors: movies only (worked out in the background, a few hundred TMDB requests).
-        val directors = if (VodKind.MOVIE in kinds) tidyTry { tidy.directors() } ?: emptyList() else emptyList()
+        val directors = if (VodKind.MOVIE in kinds) tidyTry { tidy.directorsIn(tidyExclude, tidyPlaylist) } ?: emptyList() else emptyList()
         val directorWord = str(R.string.cast_role_director)
         val directorFolders = directors.map { d ->
             val c = TidyIds.director(d)

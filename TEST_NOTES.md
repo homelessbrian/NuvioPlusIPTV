@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 - Add-on channel lists: when an add-on doesn't send its full channel list (PenguPlay's "Channels - TV" stopped loading), the app keeps the channels it already got when a later page of the list fails (PenguPlay sends 200 at a time and doesn't answer the next page), asks for today's list if nothing came at all, and the app log now says why an add-on failed (no answer in time, server error and so on)
+- On Demand Tidy View: opening a genre now always starts on its Movies row (it used to land on Series when Series finished loading first); directors are only listed when you can see at least two of their films, so a director's page is never empty, and adult-film credits are left out
 
 ## Rewind Anytime
 

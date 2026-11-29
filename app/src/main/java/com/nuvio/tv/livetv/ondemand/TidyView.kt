@@ -353,6 +353,21 @@ class TidyViewSource @Inject constructor(
 
     fun director(id: Int): Director? = directors.firstOrNull { it.id == id }
 
+    private var visibleDirectors: Pair<String, List<Director>>? = null
+
+    /**
+     * The directors to show: only those with at least two films in what you can see (the picked
+     * playlist, minus hidden groups), so a director's folder is never empty when opened.
+     */
+    suspend fun directorsIn(exclude: Set<String>, playlist: String?): List<Director> {
+        val all = directors()
+        val key = "${System.identityHashCode(all)}|${exclude.hashCode()}|$playlist|${repository.version.value}"
+        visibleDirectors?.takeIf { it.first == key }?.let { return it.second }
+        val list = all.filter { d -> repository.inOrder(VodKind.MOVIE, d.films, exclude, playlist, 2).size >= 2 }
+        visibleDirectors = key to list
+        return list
+    }
+
     // ------------------------------------------------------------ TMDB
 
     private suspend fun fetchTrending(): Map<VodKind, List<Trend>> = coroutineScope {
@@ -409,7 +424,7 @@ class TidyViewSource @Inject constructor(
                         com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
                         val crew = gate.withPermit { runCatching { tmdbApi.getPersonCombinedCredits(id, KEY).body()?.crew }.getOrNull() }
                             ?: return@async null
-                        val credits = crew.filter { it.job == "Director" && (it.mediaType == null || it.mediaType == "movie") }
+                        val credits = crew.filter { it.job == "Director" && it.adult != true && (it.mediaType == null || it.mediaType == "movie") }
                             .distinctBy { it.id }
                             .sortedByDescending { it.releaseDate.orEmpty() }
                             .filter { !(it.title ?: it.originalTitle).isNullOrBlank() }
