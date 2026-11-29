@@ -17,5 +17,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- On Demand Tidy View opens much faster on big catalogs (it no longer starts over each time something updates in the background), never shows "Nothing to show yet" after you leave and come back mid-load, and genre rows merge copies of a title listed a year apart.
 
 

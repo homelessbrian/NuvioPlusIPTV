@@ -283,7 +283,15 @@ class OnDemandViewModel @Inject constructor(
         // New genres from the background fill: refresh the lists, keep your place.
         viewModelScope.launch { repository.genreUpdates.drop(1).collect { refreshGenres() } }
         // Tidy View: a fresher trending list or new directors came in: redraw the page.
-        viewModelScope.launch { tidy.updates.drop(1).collect { if (homeActive && _home.value.tidy) loadHome() } }
+        // While the page is still being worked out, the redraw waits for it to finish (starting
+        // over each time something came in kept big catalogs loading for minutes).
+        viewModelScope.launch {
+            tidy.updates.drop(1).collect {
+                if (homeActive && _home.value.tidy) {
+                    if (homeLoadJob?.isActive == true) tidyRedrawPending = true else loadHome()
+                }
+            }
+        }
         // Only reload when hidden or locked categories actually change (not on every saved setting).
         viewModelScope.launch {
             prefs.userState.map { listOf(it.vodHiddenCategories, it.lockedGroups, it.hiddenPlaylists, it.vodPlaylist) }
@@ -765,6 +773,7 @@ class OnDemandViewModel @Inject constructor(
         retryJob?.cancel()
         val generation = ++homeGeneration
         homeActive = true
+        tidyRedrawPending = false
         homeLoadJob = viewModelScope.launch {
           try {
             val cats = repository.categories(VodKind.MOVIE) + repository.categories(VodKind.SERIES)
@@ -849,6 +858,9 @@ class OnDemandViewModel @Inject constructor(
             val pending = pendingHomeKinds(rows)
             val labels = groupLabels?.takeIf { it !== labelsBeforeRead } ?: (groupNames to user.vodGroupNames)
             homeGroups = homeGroups.map { (c, n) -> c to if (TidyIds.isTidy(c)) n else labels.first.display(c.name, labels.second[c.uid]) }
+            // A page that was stopped partway (left, or started over) is never shown: it would
+            // look empty ("Nothing to show yet").
+            if (generation != homeGeneration) return@launch
             _home.value = withGroupLabels(VodHomeState(rows = rows, groups = entries, loading = rows.isEmpty() && pending.isNotEmpty(), pendingKinds = pending,
                 tidy = tidyOn, collections = collections, emptyFolders = emptyFolders()), labels)
             if (generation != homeGeneration) return@launch
@@ -856,6 +868,11 @@ class OnDemandViewModel @Inject constructor(
             // groups follow the focused row instead of loading hundreds before first paint.
             VodKind.entries.forEach { requestHomeWindow(it, homeFocusRow) }
             warmHomeWorkingSet()
+            // Something new came in while this page was worked out: redraw it once now.
+            if (tidyRedrawPending && tidyOn) {
+                tidyRedrawPending = false
+                viewModelScope.launch { if (homeActive && generation == homeGeneration && _home.value.tidy) loadHome() }
+            }
           } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
           } catch (e: Exception) {
@@ -873,6 +890,18 @@ class OnDemandViewModel @Inject constructor(
     @Volatile private var tidyExclude: Set<String> = emptySet()
     @Volatile private var tidyPlaylist: String? = null
     @Volatile private var tidyStamp: String = ""
+    /** Tidy View's lists changed while the page was being worked out (redrawn when it's done). */
+    @Volatile private var tidyRedrawPending = false
+
+    /** Like runCatching, but a stopped page stays stopped (its reads aren't taken as "nothing found"). */
+    private inline fun <T> tidyTry(block: () -> T): T? = try {
+        block()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("OnDemand", "Tidy View read failed", e)
+        null
+    }
 
     private class TidyBuild(
         val groups: List<VodCategory>,
@@ -893,7 +922,7 @@ class OnDemandViewModel @Inject constructor(
         val extra = HashMap<String, String>()
         val trendRows = HashMap<VodKind, TidyViewSource.TrendRow>()
         for (k in kinds) {
-            val row = runCatching { tidy.trendRow(k, tidyExclude, tidyPlaylist, tidyStamp) }.getOrNull() ?: continue
+            val row = tidyTry { tidy.trendRow(k, tidyExclude, tidyPlaylist, tidyStamp) } ?: continue
             if (row.items.isEmpty()) continue
             trendRows[k] = row
             val c = TidyIds.trend(k, str(if (k == VodKind.SERIES) R.string.iptv_od_trending_series else R.string.iptv_od_trending_movies))
@@ -904,12 +933,12 @@ class OnDemandViewModel @Inject constructor(
         // background; only genres this playlist really has titles in are shown.
         tidy.ensureGenres()
         val counts = kinds.associateWith { k ->
-            runCatching { tidy.genreCounts(k, tidyExclude, tidyPlaylist) }.getOrNull()
+            tidyTry { tidy.genreCounts(k, tidyExclude, tidyPlaylist) }
                 ?.takeIf { it.size == TidyGenres.ALL.size + 1 } ?: IntArray(TidyGenres.ALL.size + 1)
         }
         val lang = com.nuvio.tv.LocaleCache.localeTag.takeIf { it != com.nuvio.tv.LocaleCache.UNSET && it.isNotBlank() }
             ?: java.util.Locale.getDefault().toLanguageTag()
-        val local = runCatching { tidy.genreNames(lang) }.getOrDefault(emptyMap())
+        val local = tidyTry { tidy.genreNames(lang) } ?: emptyMap()
         fun shown(g: TidyGenres.Genre) = local[g.en.lowercase()] ?: g.en
         val stamp = tidy.genreStamp.toString()
         val shownGenres = TidyGenres.ALL
@@ -923,7 +952,7 @@ class OnDemandViewModel @Inject constructor(
         val trendTitles = trendRows.values.flatMap { row ->
             row.items.mapIndexedNotNull { i, item -> row.backdrops.getOrNull(i)?.let { Triple(i, item.tidyGenres ?: 0, it) } }
         }.sortedBy { it.first }
-        val tmdbTrends = kinds.flatMap { k -> runCatching { tidy.trending(k) }.getOrDefault(emptyList()).withIndex().map { it } }
+        val tmdbTrends = kinds.flatMap { k -> (tidyTry { tidy.trending(k) } ?: emptyList()).withIndex().map { it } }
             .sortedBy { it.index }.mapNotNull { (_, t) -> t.backdrop?.let { t.genres to it } }
         fun pictures(mask: Int): List<String> =
             (trendTitles.filter { it.second and mask != 0 }.map { it.third } + tmdbTrends.filter { it.first and mask != 0 }.map { it.second }).distinct()
@@ -968,7 +997,7 @@ class OnDemandViewModel @Inject constructor(
             )
         }
         // Directors: movies only (worked out in the background, a few hundred TMDB requests).
-        val directors = if (VodKind.MOVIE in kinds) runCatching { tidy.directors() }.getOrDefault(emptyList()) else emptyList()
+        val directors = if (VodKind.MOVIE in kinds) tidyTry { tidy.directors() } ?: emptyList() else emptyList()
         val directorFolders = directors.map { d ->
             val c = TidyIds.director(d)
             groups += c
@@ -1250,7 +1279,8 @@ class OnDemandViewModel @Inject constructor(
             if (n.isEmpty()) return false
             val years = namesSeen[n] ?: return false
             val y = i.year ?: 0
-            return y == 0 || 0 in years || y in years
+            // Copies a year apart are the same title (one provider lists the release, another the premiere).
+            return y == 0 || 0 in years || y in years || (y - 1) in years || (y + 1) in years
         }
         fun note(i: VodItem) {
             i.tmdbId?.takeIf { it.isNotBlank() }?.let { tmdbSeen += it }

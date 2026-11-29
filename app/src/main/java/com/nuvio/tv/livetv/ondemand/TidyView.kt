@@ -170,8 +170,11 @@ class TidyViewSource @Inject constructor(
         val picks = list.map { OnDemandDatabase.TitlePick(it.tmdbId.toString(), it.title, it.year) }
         // Every copy of a trending title is marked with its place, for genre rows (trending first).
         val ranks = "${lock.withLock { trendingAt }}|${repository.version.value}"
-        if (synchronized(rankStamps) { rankStamps[kind] } != ranks) withContext(Dispatchers.IO) {
-            runCatching { db.setTrendRanks(kind, picks) }.onSuccess { synchronized(rankStamps) { rankStamps[kind] = ranks } }
+        // Written in the background: the page doesn't wait for it (or for a genre pass writing).
+        if (synchronized(rankStamps) { rankStamps.put(kind, ranks) } != ranks) {
+            scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) {
+                runCatching { db.setTrendRanks(kind, picks) }.onFailure { synchronized(rankStamps) { rankStamps.remove(kind) } }
+            }
         }
         val found = repository.inOrder(kind, picks, exclude, playlist, TidyIds.TREND_LIMIT)
         val row = TrendRow(found.map { it.second }, found.map { list[it.first].backdrop })

@@ -1160,36 +1160,46 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         limit: Int,
         signal: android.os.CancellationSignal? = null
     ): List<Pair<Int, VodItem>> {
-        val out = ArrayList<Pair<Int, VodItem>>()
-        val seenTmdb = HashSet<String>()
-        val seenNames = HashSet<String>()
+        // Read in a few batches (by TMDB id, then by name), not one query per pick: with the
+        // playlist in the query, SQLite chose the playlist index and went through the whole
+        // playlist for every pick (minutes on a big catalog). "+pl" keeps it on the id/name index.
         val extra = StringBuilder()
         val extraArgs = ArrayList<String>()
         if (hideForeign) extra.append(" AND fl IS NULL")
-        if (playlist != null) { extra.append(" AND pl = ?"); extraArgs += playlist }
+        if (playlist != null) { extra.append(" AND +pl = ?"); extraArgs += playlist }
+        val norms = picks.map { normalize(it.title) }
+        fun readBy(column: String, keys: Collection<String>): Map<String, List<VodItem>> {
+            val out = HashMap<String, MutableList<VodItem>>()
+            keys.chunked(400).forEach { chunk ->
+                signal?.throwIfCanceled()
+                val marks = chunk.joinToString(",") { "?" }
+                val args = ArrayList<String>(chunk.size + 3).apply { add(kind.key); addAll(chunk); addAll(extraArgs) }
+                // Keyed by the stored column (not worked out again from the name).
+                readableDatabase.rawQuery("SELECT * FROM items WHERE kind = ? AND $column IN ($marks)$extra",
+                    args.toTypedArray(), signal).use { c ->
+                    val at = c.getColumnIndexOrThrow(column)
+                    while (c.moveToNext()) out.getOrPut(c.getString(at).orEmpty()) { ArrayList() } += c.toItem()
+                }
+            }
+            return out
+        }
+        val byTmdb = readBy("tmdb", picks.mapNotNullTo(HashSet()) { it.tmdbId?.takeIf { t -> t.isNotBlank() } })
+        val byNorm = readBy("norm", norms.filterTo(HashSet()) { it.isNotEmpty() })
+        val out = ArrayList<Pair<Int, VodItem>>()
+        val seenTmdb = HashSet<String>()
+        val seenNames = HashSet<String>()
         for ((index, pick) in picks.withIndex()) {
             if (out.size >= limit) break
-            signal?.throwIfCanceled()
-            val norm = normalize(pick.title)
+            val norm = norms[index]
             val tmdb = pick.tmdbId?.takeIf { it.isNotBlank() }
             if (norm.isEmpty() && tmdb == null) continue
             if ((tmdb != null && tmdb in seenTmdb) || (norm.isNotEmpty() && norm in seenNames)) continue
-            val where = StringBuilder("kind = ? AND (")
-            val args = arrayListOf(kind.key)
-            if (tmdb != null) { where.append("tmdb = ?"); args += tmdb }
-            if (norm.isNotEmpty()) {
-                if (tmdb != null) where.append(" OR ")
-                where.append("(norm = ?")
-                args += norm
-                pick.year?.let { y ->
-                    where.append(" AND (year IS NULL OR year BETWEEN ? AND ?)")
-                    args += (y - 1).toString(); args += (y + 1).toString()
-                }
-                where.append(")")
-            }
-            where.append(")").append(extra)
-            args += extraArgs
-            val found = query("SELECT * FROM items WHERE $where LIMIT 40", args, signal)
+            val y = pick.year
+            val sameName = if (norm.isEmpty()) emptyList() else byNorm[norm].orEmpty()
+                .filter { y == null || it.year == null || it.year in (y - 1)..(y + 1) }
+            val found = ((if (tmdb != null) byTmdb[tmdb].orEmpty() else emptyList()) + sameName)
+                .distinctBy { it.uid }
+                .take(40)
                 .filter { "${it.kind.key}:${it.playlistId}:${it.categoryId}" !in excludeCategories }
             if (found.isEmpty()) continue
             // Prefer the copy the provider tied to the same TMDB title.
