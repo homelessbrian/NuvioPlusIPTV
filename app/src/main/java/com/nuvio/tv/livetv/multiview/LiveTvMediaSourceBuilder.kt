@@ -88,15 +88,21 @@ internal class LiveTvMediaSourceBuilder(
             buildDrmMediaSource(url, headers, isLive, protection)?.let { return it }
             check(!strictDrm) { "Protected stream could not be prepared" }
         }
+        val item = buildMediaItem(url, isLive)
+        // A stream read in one go (not HLS or DASH pieces): its connection is closed once done
+        // with, never kept for the next request. Some providers send more than they say, and the
+        // leftover was read as the next request's answer ("Unexpected status line"), so the first
+        // catch-up link asked right after another stream failed.
+        val progressive = item.localConfiguration?.mimeType.let { it != MimeTypes.APPLICATION_M3U8 && it != MimeTypes.APPLICATION_MPD }
+        val requestHeaders = headers.filterKeys { it != "User-Agent" }.let { if (progressive) it + ("Connection" to "close") else it }
         val baseHttp = httpFactoryOverride ?: stalkerPolicy?.httpFactory() ?: com.nuvio.tv.core.vpn.protectHttpFactory(LiveDns.httpFactory(DefaultHttpDataSource.Factory()
             .setUserAgent(headers["User-Agent"] ?: LiveTvRepository.DEFAULT_UA)
-            .setDefaultRequestProperties(headers.filterKeys { it != "User-Agent" })
+            .setDefaultRequestProperties(requestHeaders)
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(20_000), headers, headers["User-Agent"] ?: LiveTvRepository.DEFAULT_UA),
             headers, headers["User-Agent"] ?: LiveTvRepository.DEFAULT_UA)
         val http = httpDecorator?.invoke(baseHttp) ?: baseHttp
-        val item = buildMediaItem(url, isLive)
         val configuration = checkNotNull(item.localConfiguration)
         // Closed captions: TV channels usually carry them inside the video (CEA-608/708) without
         // announcing them, so the player never offered them and Subtitles only showed "Off".

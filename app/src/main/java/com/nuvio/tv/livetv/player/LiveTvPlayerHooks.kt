@@ -112,9 +112,25 @@ class LiveTvPlayerHooks @Inject constructor(
         }
         playback.onCatchupLinkWorked = { sourceId, form ->
             // The "other clock" link can play (an earlier show) even when it's wrong: never put it first.
-            if ("+clock" !in form && catchupForms.put(sourceId, form) != form && form != "hls" && form != "ts") {
-                com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: this provider answers the \"$form\" kind of link; trying it first from now on")
+            if ("+clock" !in form) {
+                val before = catchupForms.put(sourceId, form)
+                if (before != form) {
+                    if (form != "hls" && form != "ts") {
+                        com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: this provider answers the \"$form\" kind of link; trying it first from now on")
+                    }
+                    prefs.setCatchupLinkForm(sourceId, form)
+                }
             }
+        }
+        // The kinds of link learned in earlier runs, so the first replay after a restart doesn't
+        // go through every kind again.
+        scope.launch(Dispatchers.IO) {
+            val forms = prefs.catchupLinkForms()
+            forms.forEach { (sourceId, form) -> catchupForms.putIfAbsent(sourceId, form) }
+            val named = forms.filterValues { it != "hls" && it != "ts" }
+            if (named.isNotEmpty()) com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                "Catch-up: link kinds remembered from earlier runs for ${named.size} playlist" + if (named.size == 1) "" else "s"
+            )
         }
         playback.onCatchupHlsWorks = { sourceId ->
             if ((playlistNoHls.value[sourceId] ?: 0L) > 0L) scope.launch {
