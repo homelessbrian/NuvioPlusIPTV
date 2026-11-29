@@ -170,7 +170,10 @@ object BackupOrder {
         val qOrder = qualities(s)
         val preferred = ranking(s)
         fun gRank(ch: LiveChannel) = preferred?.groupRank(ch) ?: 0
-        fun qRank(ch: LiveChannel) = qOrder.indexOf(quality(ch)).let { if (it < 0) qOrder.size else it }
+        val qualityRanks = HashMap<String, Int>()
+        fun qRank(ch: LiveChannel) = qualityRanks.getOrPut(ch.name) {
+            qOrder.indexOf(quality(ch)).let { if (it < 0) qOrder.size else it }
+        }
         val addonNames = channels.filter { isAddon(it) }.map { it.sourceName }.distinct()
         val sOrder = sources(s, playlistNames.keys.toList(), addonNames)
         fun sRank(ch: LiveChannel) = sOrder.indexOf(sourceKey(ch)).let { if (it < 0) sOrder.size else it }

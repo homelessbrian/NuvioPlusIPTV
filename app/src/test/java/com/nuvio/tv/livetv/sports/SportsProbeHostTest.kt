@@ -388,10 +388,36 @@ class SportsProbeHostTest {
         assertEquals(0, fixture.opens)
     }
 
+    @Test fun `guide reuses channel checks only for multiple available feeds`() = runTest {
+        val other = secondFeed()
+        val f = Fixture(backgroundScope, guide = true, otherChannels = listOf(other))
+        f.live.value = f.live.value.copy(groupDuplicateChannels = true)
+        f.known.value = emptyList()
+        f.settings.value = f.settings.value.copy(autoCheckChannels = false)
+        runCurrent()
+        f.host.open(f.channel.key, listOf(f.channel, other), true)
+        runCurrent()
+        assertEquals(0, f.opens)
+
+        f.user.emit(LiveUserState(hiddenChannels = setOf(other.key)))
+        f.settings.value = f.settings.value.copy(autoCheckChannels = true)
+        runCurrent()
+        assertEquals(0, f.opens)
+        f.user.emit(LiveUserState())
+        runCurrent()
+        assertEquals(listOf(f.channel, other), f.checkedChannels.distinct())
+        f.host.close(f.channel.key)
+        val count = f.opens
+        f.host.open(other.key, listOf(other), true)
+        runCurrent()
+        assertEquals(count, f.opens)
+    }
+
     private class Fixture(
         scope: CoroutineScope,
         val channel: LiveChannel = source(),
         publishUser: Boolean = true,
+        guide: Boolean = false,
         installed: List<Addon> = emptyList(),
         otherChannels: List<LiveChannel> = emptyList(),
         history: SportsProbeHistory = SportsProbeHistory(),
@@ -450,8 +476,9 @@ class SportsProbeHostTest {
                 every { vodMatches } returns MutableStateFlow(emptyMap())
                 every { videoMatches } returns videos
             }
-            host = SportsProbeHost(context, engine, playback, recorder, preferences, channelStore, addons, profiles, repository, history)
-                .bind(scope, indexDispatcher = scope.coroutineContext[ContinuationInterceptor] as CoroutineDispatcher)
+            val unbound = SportsProbeHost(context, engine, playback, recorder, preferences, channelStore, addons, profiles, repository, history)
+            host = if (guide) unbound.bindGuide(scope) { key -> channelList.value.find { it.key == key } }
+                else unbound.bind(scope, indexDispatcher = scope.coroutineContext[ContinuationInterceptor] as CoroutineDispatcher)
         }
 
         fun open() = host.open("game", candidates, automatic = settings.value.autoCheckChannels)

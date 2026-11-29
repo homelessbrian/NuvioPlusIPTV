@@ -15,6 +15,17 @@ internal fun sportsGameChannelRows(
     channelSort: SportsChannelSort? = null,
 ): List<List<ChannelMatch>> = sportsProbeChannelRows(groups, checks, automatic, bestChannelFirst, channelSort)
 
+/** In an already ordered list, prefer confirmed feeds, then unchecked ones, then known failures. */
+internal fun probeHealthRank(result: SportsProbeResult?): Int = when (result?.status) {
+    SportsProbeStatus.WORKING -> 0
+    SportsProbeStatus.UNAVAILABLE -> 2
+    else -> 1
+}
+
+internal fun selectCheckedFeed(
+    feeds: List<com.nuvio.tv.livetv.model.LiveChannel>, checks: Map<String, SportsProbeResult>
+) = feeds.minByOrNull { probeHealthRank(checks[it.key]) }
+
 /** Health takes priority. Compare like-status rows by quality when Best Channel First is on. */
 internal fun sportsProbeChannelRows(
     groups: List<List<ChannelMatch>>,
@@ -40,11 +51,7 @@ internal fun sportsProbeChannelRows(
     val byQuality = compareByDescending<ChannelMatch> { quality[it.channel.key]?.height ?: 0 }
         .thenByDescending { quality[it.channel.key]?.frameRate ?: 0f }
     val byHealth = compareBy<ChannelMatch> {
-        when (checks[it.channel.key]?.status) {
-            SportsProbeStatus.WORKING -> 0
-            SportsProbeStatus.UNAVAILABLE -> 2
-            else -> 1
-        }
+        probeHealthRank(checks[it.channel.key])
     }
     val ranked = when {
         automatic && bestChannelFirst -> candidates.sortedWith(byHealth.then(byQuality))

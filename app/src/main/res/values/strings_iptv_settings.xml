@@ -731,4 +731,6 @@
     <string name="iptv_dvr_auto_skip_summary">Jump over marked breaks during recording playback. Rewind to watch a skipped break.</string>
     <string name="iptv_dvr_scanning">Checking recordings for commercials</string>
     <string name="iptv_dvr_scan_action">Detect commercial breaks</string>
+    <string name="iptv_group_duplicate_channels">Group duplicate channels</string>
+    <string name="iptv_group_duplicate_channels_hint">Show one row per station. Check alternate feeds for the highlighted station and keep them in Backups.</string>
 </resources>

@@ -501,10 +501,11 @@ private fun LiveTvGuideScreenBody(
         val slot = (row - listState.firstVisibleItemIndex).coerceAtLeast(0)
         val slotOffset = listState.firstVisibleItemScrollOffset
         viewModel.saveVisibility(all, pendingHidden)
-        savedOrder = shown
+        val rows = ui.stations?.rows(shown)
+        savedOrder = rows?.channels ?: shown
         savedMovedKey = keep?.key
         visibilityMode = false
-        row = shown.indexOfFirst { it.key == keep?.key }.coerceAtLeast(0)
+        row = savedOrder.orEmpty().indexOfFirst { it.key == ui.rowKey(keep?.key, rows) }.coerceAtLeast(0)
         scope.launch {
             delay(40)
             listState.scrollToItem((row - slot).coerceAtLeast(0), if (row - slot >= 0) slotOffset else 0)
@@ -544,7 +545,12 @@ private fun LiveTvGuideScreenBody(
     // coming back from full screen still land on the playing channel: that goes through
     // highlightKey below. The list just changing size keeps the cursor where it is.
     var cursorGroupId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(ui.selectedGroupId, channels.size) {
+    var previousRows by remember { mutableStateOf(emptyList<LiveChannel>()) }
+    var previouslyGrouped by remember { mutableStateOf(false) }
+    LaunchedEffect(ui.selectedGroupId, channels.size, ui.stations) {
+        val keep = if (previouslyGrouped || ui.stations != null) previousRows.getOrNull(row)?.key else null
+        previousRows = channels
+        previouslyGrouped = ui.stations != null
         if (highlightKey != null) return@LaunchedEffect
         val groupChanged = cursorGroupId != null && cursorGroupId != ui.selectedGroupId
         val first = cursorGroupId == null
@@ -553,11 +559,12 @@ private fun LiveTvGuideScreenBody(
             row = 0
             listState.scrollToItem(0)
         } else if (first) {
-            val playingIdx = channels.indexOfFirst { it.key == playback.channelKey }
+            val playingIdx = channels.indexOfFirst { it.key == ui.rowKey(playback.channelKey) }
             row = if (playingIdx >= 0) playingIdx else row.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
             listState.scrollToItem((row - 2).coerceAtLeast(0))
         } else {
-            row = row.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
+            val at = keep?.let { key -> channels.indexOfFirst { it.key == ui.rowKey(key) } } ?: -1
+            row = if (at >= 0) at else row.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
         }
     }
     // Keep the window anchored on "now" while the user is not browsing ahead.
@@ -683,7 +690,7 @@ private fun LiveTvGuideScreenBody(
                 ui.groups.any { it.id == watchedIn } && channelInGroup(playingCh, watchedIn, u)
             ) {
                 viewModel.selectGroup(watchedIn)
-            } else if (channels.none { it.key == playing }) {
+            } else if (channels.none { it.key == ui.rowKey(playing) }) {
                 viewModel.displayChannels.value.firstOrNull { it.key == playing }?.groupId?.let { viewModel.selectGroup(it) }
             }
             highlightKey = playing
@@ -781,7 +788,7 @@ private fun LiveTvGuideScreenBody(
     }
     LaunchedEffect(highlightKey, channels) {
         val key = highlightKey ?: return@LaunchedEffect
-        val idx = channels.indexOfFirst { it.key == key }
+        val idx = channels.indexOfFirst { it.key == ui.rowKey(key) }
         if (idx < 0) return@LaunchedEffect
         row = idx
         column = GuideColumn.CHANNEL
@@ -931,7 +938,7 @@ private fun LiveTvGuideScreenBody(
         val moved = savedMovedKey
         savedOrder = null
         savedMovedKey = null
-        val idx = ui.channels.indexOfFirst { it.key == moved }
+        val idx = ui.channels.indexOfFirst { it.key == ui.rowKey(moved) }
         if (idx >= 0) {
             row = idx
             ensureRowVisible(idx)
@@ -939,8 +946,8 @@ private fun LiveTvGuideScreenBody(
     }
 
     fun playChannel(ch: LiveChannel) {
-        val alreadyPreviewing = playback.channelKey == ch.key && playback.catchupTitle == null
-        viewModel.preview(ch)
+        val alreadyPreviewing = ui.rowKey(playback.channelKey) == ch.key && playback.catchupTitle == null
+        if (!alreadyPreviewing || playback.channelKey == ch.key) viewModel.previewGuideChannel(ch)
         if (!settings.showPreview || settings.openFullscreenOnSelect || alreadyPreviewing) goFullscreen()
     }
 
@@ -1049,6 +1056,10 @@ private fun LiveTvGuideScreenBody(
     val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
     val idleMinutes = GUIDE_IDLE_FULL_SCREEN_MINUTES
     // Coming back from full screen or closing a dialog starts the wait again.
+    if (windowFocused && guideHasFocus && gridFocused && !fullscreen && !groupsOpen && !guideGearOpen &&
+        !visibilityMode && !favoritesMode && !copyPickMode && !reorderActive && !epgUnassignedOnly) {
+        focusedChannel?.let { stationChecks(viewModel, it.key, ui.alternatives(it.key)) }
+    }
     LaunchedEffect(windowFocused, fullscreen) { lastKeyAt = System.currentTimeMillis() }
     // The ⚙ panel open counts as in use, and never stays up over full screen.
     LaunchedEffect(fullscreen) { if (fullscreen) guideGearOpen = false }
@@ -1471,7 +1482,7 @@ private fun LiveTvGuideScreenBody(
                                             event.key == Key.PageDown || event.key == Key.ChannelDown -> moveTo((from + 8).coerceAtMost(reorderList.lastIndex))
                                             event.key == Key.Back && event.nativeKeyEvent.repeatCount == 0 -> {
                                                 viewModel.saveOrder(reorderGroupId, reorderList.map { it.key })
-                                                savedOrder = reorderList
+                                                savedOrder = ui.stations?.rows(reorderList)?.channels ?: reorderList
                                                 savedMovedKey = reorderKey ?: reorderList.getOrNull(row)?.key
                                                 reorderKey = null
                                                 reorderActive = false
@@ -1767,7 +1778,7 @@ private fun LiveTvGuideScreenBody(
                                             now = now,
                                             isFavorite = if (favoritesMode) ch.key in pendingFavorites else ch.key in user.favorites,
                                             // Preview window off: nothing plays behind the guide, so mark the channel last watched.
-                                            isPlaying = ch.key == (playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null),
+                                            isPlaying = ch.key == ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null),
                                             focusColumn = if (index == row && (gridFocused || epgPickerFor != null || logoPickerFor != null) && !nameFocus && !reorderActive) column else null,
                                             focusedBlock = if (index == row) focusedBlock else null,
                                             visible = if (visibilityMode) ch.key !in pendingHidden else null,
@@ -2228,29 +2239,29 @@ private fun LiveTvGuideScreenBody(
                 onReorder = {
                     menuTarget = null
                     reorderGroupId = ui.selectedGroupId
-                    reorderList = channels
+                    reorderList = if (ui.stations == null) channels else ui.ungroupedChannels
                     reorderActive = true
                     reorderKey = target.channel.key
-                    row = channels.indexOfFirst { it.key == target.channel.key }.coerceAtLeast(0)
+                    row = reorderList.indexOfFirst { it.key == target.channel.key }.coerceAtLeast(0)
                     scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
                 },
                 onCopy = { menuTarget = null; copyPickerFor = target.channel },
                 onCopyMany = {
                     menuTarget = null
-                    copyPickChannels = channels
+                    copyPickChannels = if (ui.stations == null) channels else ui.ungroupedChannels
                     copyPicked = setOf(target.channel.key)
                     copyPickMode = true
-                    row = channels.indexOfFirst { it.key == target.channel.key }.coerceAtLeast(0)
+                    row = copyPickChannels.indexOfFirst { it.key == target.channel.key }.coerceAtLeast(0)
                     scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
                 },
                 isCopyHere = viewModel.isCopyIn(ui.selectedGroupId, target.channel),
                 onRemoveCopy = { viewModel.removeCopy(ui.selectedGroupId, target.channel); menuTarget = null },
                 onPickFavorites = {
                     menuTarget = null
-                    favoritesChannels = channels
+                    favoritesChannels = if (ui.stations == null) channels else ui.ungroupedChannels
                     pendingFavorites = user.favorites.toSet() intersect channels.map { it.key }.toSet()
                     favoritesMode = true
-                    row = channels.indexOfFirst { it.key == target.channel.key }.coerceAtLeast(0)
+                    row = favoritesChannels.indexOfFirst { it.key == target.channel.key }.coerceAtLeast(0)
                     scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
                 },
                 onManageVisibility = {

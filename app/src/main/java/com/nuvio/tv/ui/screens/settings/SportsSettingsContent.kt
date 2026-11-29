@@ -63,7 +63,42 @@ private enum class ChannelCheckMode(val title: String, val shortLabel: String, v
     WHILE_WATCHING(
         "Auto with preview",
         "With preview",
-        "Also check during the Sports preview. Uses a second provider connection."
+        "Also check while live video plays. Uses a second provider connection."
+    )
+}
+
+/** One channel-check policy and picker for Sports and grouped Live TV stations. */
+@Composable
+internal fun ChannelChecksSetting(repo: com.nuvio.tv.livetv.sports.SportsRepository) {
+    val s by repo.settings.collectAsStateWithLifecycle()
+    var open by remember { mutableStateOf(false) }
+    val channelCheckMode = when {
+        !s.autoCheckChannels -> ChannelCheckMode.OFF
+        s.checkChannelsDuringPlayback -> ChannelCheckMode.WHILE_WATCHING
+        else -> ChannelCheckMode.IDLE
+    }
+    SettingsActionRow(
+        title = "Channel Checks",
+        subtitle = "Checks channel availability, resolution and FPS.",
+        value = channelCheckMode.shortLabel,
+        leadingIcon = Icons.Default.Tune,
+        onClick = { open = true }
+    )
+    if (open) SettingsSingleChoiceDialog(
+        title = "Channel Checks",
+        options = ChannelCheckMode.entries.map { SettingsPickerOption(it, it.title, description = it.description) },
+        selectedValue = channelCheckMode,
+        onOptionSelected = { mode ->
+            repo.updateSettings {
+                it.copy(
+                    autoCheckChannels = mode != ChannelCheckMode.OFF,
+                    checkChannelsDuringPlayback = mode == ChannelCheckMode.WHILE_WATCHING
+                )
+            }
+            open = false
+        },
+        onDismiss = { open = false },
+        subtitle = "Checks run on game pages and on grouped stations in the TV guide."
     )
 }
 
@@ -82,11 +117,7 @@ fun SportsSettingsContent(
     val shownCount = SportsCatalog.leagues.count { SportsCatalog.shown(it, s) }
     val links = s.networkChannels.size + s.teamChannels.size + s.leagueChannels.size + s.eventChannels.size
     val fixes = links + s.blocked.size
-    val channelCheckMode = when {
-        !s.autoCheckChannels -> ChannelCheckMode.OFF
-        s.checkChannelsDuringPlayback -> ChannelCheckMode.WHILE_WATCHING
-        else -> ChannelCheckMode.IDLE
-    }
+
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -191,13 +222,7 @@ fun SportsSettingsContent(
                         s.bestChannelFirst,
                         { update { it.copy(bestChannelFirst = !it.bestChannelFirst) } }
                     )
-                    SettingsActionRow(
-                        title = "Channel Checks",
-                        subtitle = "Checks channel availability, resolution and FPS.",
-                        value = channelCheckMode.shortLabel,
-                        leadingIcon = Icons.Default.Tune,
-                        onClick = { dialog = "channelChecks" }
-                    )
+                    ChannelChecksSetting(viewModel.repo)
                 }
             }
             item(key = "reminders") {
@@ -321,22 +346,7 @@ fun SportsSettingsContent(
                 onDismiss = close
             )
         }
-        "channelChecks" -> SettingsSingleChoiceDialog(
-            title = "Channel Checks",
-            options = ChannelCheckMode.entries.map { SettingsPickerOption(it, it.title, description = it.description) },
-            selectedValue = channelCheckMode,
-            onOptionSelected = { mode ->
-                update {
-                    it.copy(
-                        autoCheckChannels = mode != ChannelCheckMode.OFF,
-                        checkChannelsDuringPlayback = mode == ChannelCheckMode.WHILE_WATCHING
-                    )
-                }
-                close()
-            },
-            onDismiss = close,
-            subtitle = "Checks run on the game page."
-        )
+
         "region" -> SettingsSingleChoiceDialog(
             title = "Your region",
             options = listOf(SettingsPickerOption("", "Same as this TV (${SportsCatalog.regionName(SportsCatalog.deviceRegion())})")) +

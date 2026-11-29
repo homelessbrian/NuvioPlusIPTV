@@ -17,6 +17,8 @@ data class SportsProbeResult(
     val frameRate: Float = 0f,
     /** Playback left this source for an actual backup. */
     val failedOver: Boolean = false,
+    /** Provider-requested pause for background checks, in milliseconds. */
+    val retryAfterMs: Long = 0L,
 )
 
 fun interface SportsChannelProbe {

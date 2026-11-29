@@ -1926,6 +1926,7 @@ fun LiveTvPlayerScreen(
         )
         // Hidden while a copy's long-press menu is up; it comes back on that copy afterwards.
         PlayerDialog.BACKUPS -> if (!anyBackups) dialog = PlayerDialog.NONE else if (backupMenuFor == null) BackupChannelsDialog(
+            viewModel = viewModel,
             anchor = backupsAnchor,
             channels = backups,
             gameTitle = gameBackups?.title.orEmpty(),
@@ -2072,6 +2073,7 @@ private fun TrackDialog(
  */
 @Composable
 private fun BackupChannelsDialog(
+    viewModel: LiveTvViewModel,
     channels: List<LiveChannel>,
     playingKey: String?,
     gameTitle: String = "",
@@ -2092,6 +2094,7 @@ private fun BackupChannelsDialog(
     val colors = NuvioTheme.colors
     // A game's other channels and this channel's copies together, under the headings chosen in
     // Channel Order (playlist / add-on, quality or none).
+    val checks = if (settings.groupDuplicateChannels) stationChecks(viewModel, playingKey, channels, showResults = true) else emptyMap()
     val copies = channels
     val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames)
     val all = remember(sections) { sections.flatMap { it.channels } }
@@ -2147,6 +2150,7 @@ private fun BackupChannelsDialog(
                                 }
                             }
                             // A game channel: what its guide says about the game, coloured.
+                            checks[ch.key]?.let { com.nuvio.tv.livetv.sports.probe.SportsProbeStatusLine(it, System.currentTimeMillis()) }
                             if (guide != null) {
                                 val gc = if (f) focusedTextColor(f) else com.nuvio.tv.livetv.sports.guideColor(guide.kind, colors.Secondary)
                                 LiveText("● " + guide.text, size = 9.sp, color = gc, weight = FontWeight.Bold, maxLines = 1)
