@@ -308,7 +308,8 @@ internal suspend fun probeSportsMediaSource(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                working ?: sportsProbeFailure(failure)
+                val problem = sportsProbeFailure(failure)
+                working?.copy(retryAfterMs = problem.retryAfterMs) ?: problem
             } finally {
                 // Cancel this check's Calls first. Closing a URLConnection/response alone can
                 // wait behind a blocked body read and delay Back or the next channel start.
@@ -413,7 +414,13 @@ private class ProbeRequestBudget(private val maxBytes: Long) : AutoCloseable {
                         checkOpen()
                         active += upstream
                     }
-                    return upstream.open(dataSpec).also { checkOpen() }
+                    return try {
+                        upstream.open(dataSpec).also { checkOpen() }
+                    } catch (http: HttpDataSource.InvalidResponseCodeException) {
+                        // Media3 can reopen immediately, before its load-error callback reaches us.
+                        if (http.responseCode == 429) failure.compareAndSet(null, http)
+                        throw http
+                    }
                 }
                 override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
                     checkOpen()
@@ -434,7 +441,10 @@ private class ProbeRequestBudget(private val maxBytes: Long) : AutoCloseable {
         }
     }
 
-    private fun checkOpen() { if (closed) throw IOException("Channel check closed") }
+    private fun checkOpen() {
+        if (closed) throw IOException("Channel check closed")
+        failure.get()?.let { throw it }
+    }
     private fun reserve(requested: Int): Int {
         if (requested == 0) return 0
         while (true) {

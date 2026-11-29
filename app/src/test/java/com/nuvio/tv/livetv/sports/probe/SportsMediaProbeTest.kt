@@ -106,9 +106,12 @@ class SportsMediaProbeTest {
 
     @Test fun `provider rate limit pauses only its checks and the stream can still open immediately`() = runBlocking {
         server { server, _ ->
-            server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "12"))
-            server.enqueue(media())
-            server.enqueue(media())
+            val opens = AtomicInteger()
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse = if (opens.getAndIncrement() == 0) {
+                    MockResponse().setResponseCode(429).setHeader("Retry-After", "12")
+                } else media()
+            }
             var elapsed = 1_000L
             val cooldowns = SportsProbeCooldowns { elapsed }
             val limited = cooldowns.check("first") { check(server, "/live.ts") }
@@ -116,11 +119,12 @@ class SportsMediaProbeTest {
             assertEquals("Provider rate limited (HTTP 429)", limited.detail)
             assertEquals(12_000L, limited.retryAfterMs)
             assertEquals(probeHealthRank(null), probeHealthRank(limited))
+            assertEquals("Media3 must not reopen a rate-limited stream", 1, server.requestCount)
+            // The same URL is playable on the very next request, during the background cooldown.
+            assertEquals(SportsProbeStatus.WORKING, check(server, "/live.ts").status)
             elapsed += 11_999L
             assertEquals(SportsProbeStatus.DEFERRED, cooldowns.check("first") { error("Early retry") }.status)
             assertEquals(SportsProbeStatus.WORKING, cooldowns.check("other") { SportsProbeResult(SportsProbeStatus.WORKING) }.status)
-            // Open the exact same URL outside the background cooldown, as a manual tune can.
-            assertEquals(SportsProbeStatus.WORKING, check(server, "/live.ts").status)
             elapsed++
             assertEquals(SportsProbeStatus.WORKING, cooldowns.check("first") { check(server, "/live.ts") }.status)
         }
