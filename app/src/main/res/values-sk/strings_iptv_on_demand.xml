@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">Tento zdroj debrid sa nepodarilo otvoriť. Skontrolujte účet alebo vyberte iný zdroj.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: Trendy filmy</string>
     <string name="iptv_od_trending_genre_series">%1$s: Trendy seriály</string>
+    <string name="iptv_od_adult">Pre dospelých</string>
 </resources>

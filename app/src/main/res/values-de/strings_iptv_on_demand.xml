@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">Diese Debrid-Quelle konnte nicht geöffnet werden. Prüfe dein Konto oder wähle eine andere Quelle.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: Filme im Trend</string>
     <string name="iptv_od_trending_genre_series">%1$s: Serien im Trend</string>
+    <string name="iptv_od_adult">Erwachsene</string>
 </resources>

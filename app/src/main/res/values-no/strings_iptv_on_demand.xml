@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">Kunne ikke åpne denne debrid-kilden. Sjekk kontoen din eller velg en annen kilde.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: Populære filmer nå</string>
     <string name="iptv_od_trending_genre_series">%1$s: Populære serier nå</string>
+    <string name="iptv_od_adult">Voksen</string>
 </resources>

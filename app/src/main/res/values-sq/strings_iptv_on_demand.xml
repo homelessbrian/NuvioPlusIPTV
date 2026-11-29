@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">Ky burim debrid nuk u hap dot. Kontrollo llogarinë ose zgjidh një burim tjetër.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: Filmat në trend</string>
     <string name="iptv_od_trending_genre_series">%1$s: Serialet në trend</string>
+    <string name="iptv_od_adult">Për të rritur</string>
 </resources>

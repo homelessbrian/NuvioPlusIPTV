@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">Bu debrid kaynağı açılamadı. Hesabınızı kontrol edin veya başka bir kaynak seçin.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: Trend Filmler</string>
     <string name="iptv_od_trending_genre_series">%1$s: Trend Diziler</string>
+    <string name="iptv_od_adult">Yetişkin</string>
 </resources>

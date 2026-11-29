@@ -42,8 +42,11 @@ object TidyIds {
     private const val GENRE = "genre:"
     private const val DIRECTOR = "dir:"
     private const val OTHER = "other"
+    private const val ADULT = "adult"
     /** The Genres collection's "Other" folder (titles in none of the genres shown). */
     const val OTHER_FOLDER = "__other"
+    /** The Genres collection's "Adult" folder, last: adult groups, only while they aren't locked. */
+    const val ADULT_FOLDER = "__adult"
     const val GENRES = "tidy_genres"
     const val DIRECTORS = "tidy_directors"
 
@@ -53,6 +56,8 @@ object TidyIds {
     fun trend(kind: VodKind, name: String) = VodCategory(PLAYLIST, kind, TREND, name, 0)
     fun other(kind: VodKind, name: String) = VodCategory(PLAYLIST, kind, OTHER, name, 0)
     fun isOther(c: VodCategory) = isTidy(c) && c.id == OTHER
+    fun adult(kind: VodKind, name: String) = VodCategory(PLAYLIST, kind, ADULT, name, 0)
+    fun isAdult(c: VodCategory) = isTidy(c) && c.id == ADULT
     /** One of [TidyGenres.ALL] ([TidyGenres.Genre.key]); [shown] is the row's name ("Trending Comedy Movies"). */
     fun genre(kind: VodKind, key: String, shown: String) = VodCategory(PLAYLIST, kind, GENRE + key, shown, 0)
     fun director(d: TidyViewSource.Director) = VodCategory(PLAYLIST, VodKind.MOVIE, DIRECTOR + d.id, d.name, d.films.size)
@@ -64,6 +69,7 @@ object TidyIds {
     /** The collection folder a group belongs to ("comedy", [OTHER_FOLDER], "dir138"), or null for a row. */
     fun folderIdOf(c: VodCategory): String? = when {
         isOther(c) -> OTHER_FOLDER
+        isAdult(c) -> ADULT_FOLDER
         genreOf(c) != null -> folderKey(genreOf(c)!!)
         directorOf(c) != null -> "dir" + directorOf(c)
         else -> null

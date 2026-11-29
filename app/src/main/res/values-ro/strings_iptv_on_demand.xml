@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">Sursa debrid nu a putut fi deschisă. Verifică-ți contul sau alege altă sursă.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: Filme în tendințe</string>
     <string name="iptv_od_trending_genre_series">%1$s: Seriale în tendințe</string>
+    <string name="iptv_od_adult">Adulți</string>
 </resources>

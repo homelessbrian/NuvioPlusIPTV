@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">تعذّر فتح مصدر debrid هذا. تحقق من حسابك أو اختر مصدرًا آخر.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: أفلام رائجة</string>
     <string name="iptv_od_trending_genre_series">%1$s: مسلسلات رائجة</string>
+    <string name="iptv_od_adult">للبالغين</string>
 </resources>

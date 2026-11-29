@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">לא ניתן לפתוח את מקור ה-debrid הזה. בדקו את החשבון או בחרו מקור אחר.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: סרטים פופולריים</string>
     <string name="iptv_od_trending_genre_series">%1$s: סדרות פופולריות</string>
+    <string name="iptv_od_adult">מבוגרים</string>
 </resources>

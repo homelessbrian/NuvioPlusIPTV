@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">Ovaj debrid izvor nije moguće otvoriti. Proverite nalog ili izaberite drugi izvor.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: Popularni filmovi</string>
     <string name="iptv_od_trending_genre_series">%1$s: Popularne serije</string>
+    <string name="iptv_od_adult">Za odrasle</string>
 </resources>

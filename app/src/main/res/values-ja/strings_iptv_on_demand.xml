@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">この debrid ソースを開けませんでした。アカウントを確認するか、別のソースを選んでください。</string>
     <string name="iptv_od_trending_genre_movies">%1$s: 話題の映画</string>
     <string name="iptv_od_trending_genre_series">%1$s: 話題のシリーズ</string>
+    <string name="iptv_od_adult">アダルト</string>
 </resources>

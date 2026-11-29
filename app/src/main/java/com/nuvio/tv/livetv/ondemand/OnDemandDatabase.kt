@@ -98,7 +98,9 @@ data class TidyFilter(
     /** Only titles in none of them ("Other"). */
     val other: Boolean = false,
     /** This week's trending titles first, in TMDB's order, then the rest in the sort asked for. */
-    val trendFirst: Boolean = false
+    val trendFirst: Boolean = false,
+    /** Only titles in these groups (uids, "movie:<playlist>:<id>"); empty = any group. */
+    val only: Set<String> = emptySet()
 )
 
 /** An episode listed in an M3U playlist (series built from the playlist's own entries). */
@@ -1065,6 +1067,13 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                 args += tidy.genreMask.toString()
             }
             if (tidy.other) where.append(" AND (tg IS NULL OR (tg & ${TidyGenres.ANY}) = 0)")
+            if (tidy.only.isNotEmpty()) {
+                val picks = tidy.only.sorted().mapNotNull { uid -> uid.split(':', limit = 3).takeIf { it.size == 3 && it[0] == kind.key } }
+                if (picks.isEmpty()) where.append(" AND 0") else {
+                    where.append(picks.joinToString(" OR ", " AND (", ")") { "(pl = ? AND cat = ?)" })
+                    picks.forEach { args += it[1]; args += it[2] }
+                }
+            }
         }
         if (genre != null) {
             where.append(" AND genre LIKE ?")

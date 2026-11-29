@@ -299,7 +299,7 @@ class OnDemandViewModel @Inject constructor(
                 .drop(1)
                 .collect { reload(keepSelection = true) }
         }
-        viewModelScope.launch { ParentalControls.unlocked.drop(1).collect { reload(keepSelection = true) } }
+        viewModelScope.launch { ParentalControls.unlocked.drop(1).collect { reload(keepSelection = true); if (homeActive) loadHome() } }
         // Names change without rereading catalog pages or restarting metadata enrichment.
         viewModelScope.launch {
             kotlinx.coroutines.flow.combine(
@@ -811,7 +811,12 @@ class OnDemandViewModel @Inject constructor(
             if (tidyOn) {
                 // Tidy View: Trending rows and the Genres / Directors folders instead of the groups.
                 val visibleUids = visible.mapTo(HashSet()) { it.uid }
-                tidyExclude = cats.asSequence().filter { it.uid !in visibleUids && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
+                // Adult groups (by name, as parental controls see them) only go in the Adult
+                // folder, and only while they're shown (not locked); never in genres, Trending or Directors.
+                fun adultGroup(c: VodCategory) = ParentalControls.isAdult(c.name) ||
+                    user.vodGroupNames[c.uid]?.let { ParentalControls.isAdult(it) } == true
+                tidyAdult = visible.filter { adultGroup(it) }.map { it.uid }.toSet()
+                tidyExclude = cats.asSequence().filter { (it.uid !in visibleUids || it.uid in tidyAdult) && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
                 tidyPlaylist = picked
                 tidyStamp = "${repository.version.value}|${s.vodHideNonEnglish}|${s.vodMergeDuplicates}"
                 val built = buildTidy(visible)
@@ -889,6 +894,8 @@ class OnDemandViewModel @Inject constructor(
     /** Tidy View's reads: what's left out (hidden, locked, other playlists), the one playlist, the catalog version. */
     @Volatile private var tidyExclude: Set<String> = emptySet()
     @Volatile private var tidyPlaylist: String? = null
+    /** Adult groups that are showing (not locked): Tidy View's Adult folder. */
+    @Volatile private var tidyAdult: Set<String> = emptySet()
     @Volatile private var tidyStamp: String = ""
     /** Tidy View's lists changed while the page was being worked out (redrawn when it's done). */
     @Volatile private var tidyRedrawPending = false
@@ -997,6 +1004,21 @@ class OnDemandViewModel @Inject constructor(
                 tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null)
             )
         }
+        // Adult: last, only while parental controls let its groups show.
+        val adultKinds = kinds.filter { k -> tidyAdult.any { it.startsWith(k.key + ":") } }
+        if (adultKinds.isNotEmpty()) {
+            val adultName = str(R.string.iptv_od_adult)
+            adultKinds.forEach { k ->
+                val c = TidyIds.adult(k, str(if (k == VodKind.SERIES) R.string.iptv_od_series else R.string.iptv_od_movies))
+                groups += c
+                extra[c.uid] = tidyAdult.sorted().hashCode().toString()
+            }
+            folderNames[TidyIds.ADULT_FOLDER] = adultName
+            genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
+                id = TidyIds.ADULT_FOLDER, title = adultName,
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null)
+            )
+        }
         // Directors: movies only (worked out in the background, a few hundred TMDB requests).
         val directors = if (VodKind.MOVIE in kinds) tidyTry { tidy.directorsIn(tidyExclude, tidyPlaylist) } ?: emptyList() else emptyList()
         val directorWord = str(R.string.cast_role_director)
@@ -1039,6 +1061,8 @@ class OnDemandViewModel @Inject constructor(
         }
         if (TidyIds.isOther(c)) return repository.items(c.kind, null, tidyExclude, false, limit, offset, sort, merge = merge, seed = seed,
             playlist = tidyPlaylist, tidy = TidyFilter(other = true, trendFirst = trendFirst))
+        if (TidyIds.isAdult(c)) return repository.items(c.kind, null, emptySet(), false, limit, offset, sort, merge = merge, seed = seed,
+            playlist = tidyPlaylist, tidy = TidyFilter(only = tidyAdult))
         val all = TidyIds.directorOf(c)?.let { id -> tidy.directorItems(id, tidyExclude, tidyPlaylist) }
             ?: tidy.trendRow(c.kind, tidyExclude, tidyPlaylist, tidyStamp).items
         return all.drop(offset).take(limit)

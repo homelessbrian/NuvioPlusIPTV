@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">Не вдалося відкрити це debrid-джерело. Перевірте акаунт або виберіть інше джерело.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: Фільми в тренді</string>
     <string name="iptv_od_trending_genre_series">%1$s: Серіали в тренді</string>
+    <string name="iptv_od_adult">Для дорослих</string>
 </resources>

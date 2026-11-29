@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">无法打开此 debrid 来源。请检查你的账户或选择其他来源。</string>
     <string name="iptv_od_trending_genre_movies">%1$s: 热门电影</string>
     <string name="iptv_od_trending_genre_series">%1$s: 热门剧集</string>
+    <string name="iptv_od_adult">成人</string>
 </resources>

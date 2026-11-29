@@ -143,4 +143,5 @@
     <string name="iptv_od_err_debrid_open">Δεν ήταν δυνατό το άνοιγμα αυτής της πηγής debrid. Ελέγξτε τον λογαριασμό ή επιλέξτε άλλη πηγή.</string>
     <string name="iptv_od_trending_genre_movies">%1$s: Δημοφιλείς ταινίες</string>
     <string name="iptv_od_trending_genre_series">%1$s: Δημοφιλείς σειρές</string>
+    <string name="iptv_od_adult">Ενηλίκων</string>
 </resources>
