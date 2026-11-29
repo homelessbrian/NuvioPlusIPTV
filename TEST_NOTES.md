@@ -16,6 +16,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Found commercial breaks are marked on the seek bar while a recording plays
 
 ## Sports
+- Game page channels: every channel shows its frame rate badge (25fps, 30fps too, not only 50/60), and channel names no longer repeat 4K, UHD, 3840P and the like that the badges already show
 
 ## Other
 

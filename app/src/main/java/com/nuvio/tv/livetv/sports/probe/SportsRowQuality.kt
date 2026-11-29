@@ -27,9 +27,9 @@ internal data class SportsRowQuality(
             else -> null
         }
 
-    /** The frame rate badge ("50fps", "60fps"), only for smooth-motion streams (48 fps or more). */
-    val smoothRate: String?
-        get() = frameRate.takeIf { it >= 47f && it <= 240f }?.let { "${it.roundToInt()}fps" }
+    /** The frame rate badge ("25fps", "30fps", "50fps", "60fps") whenever the rate is known. */
+    val rateBadge: String?
+        get() = frameRate.takeIf { it >= 10f && it <= 240f }?.let { "${it.roundToInt()}fps" }
 
     /** How it ranks for the BEST tag: bigger picture first, then smoother motion. */
     val rank: Int get() = height * 1000 + frameRate.roundToInt()

@@ -1091,7 +1091,7 @@ internal fun SportsChannelRow(
             ).joinToString(" · ")
             Column(Modifier.widthIn(max = 150.dp), horizontalAlignment = Alignment.End) {
                 val tier = quality?.tier
-                val rate = quality?.smoothRate
+                val rate = quality?.rateBadge
                 if (tier != null || rate != null) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (tier != null) QualityBadge(tier, quality?.sizeMeasured == true, accent)
                     if (rate != null) QualityBadge(rate, quality?.rateMeasured == true, accent)
@@ -1157,7 +1157,9 @@ internal fun QualityBadge(text: String, measured: Boolean, accent: Color) {
  * Tags providers put in front of channel names ("UK: ", "VIP: ", "CA: NOW: ", "[HD] ", "US | "),
  * split off for display: the name shows without them and the tags go in the small line under the
  * quality badges. Only short codes count (three letters or fewer, or a quality like FHD/UHD), and
- * a name is never left empty or a single letter.
+ * a name is never left empty or a single letter. Picture-quality words anywhere in the name
+ * ("4K", "UHD", "3840P", "1080p", "50fps", "HEVC", also in raised letters like ᵁᴴᴰ) are dropped
+ * too, since the badges beside the name already show them.
  */
 internal object ChannelNameTags {
     private val QUALITY = setOf("4K", "UHD", "FHD", "HD", "SD", "HEVC")
@@ -1183,8 +1185,49 @@ internal object ChannelNameTags {
             tags += tag.uppercase()
             s = left
         }
-        return tags to s
+        return tags to withoutQualityWords(s)
     }
+
+    private val QUALITY_WORD = Regex(
+        "(?:8k|4k|uhd|qhd|fhd|hd|sd|hevc|h\\.?26[45]|x26[45]|hdr10\\+?|hdr|" +
+            "[0-9]{3,4}[pi](?:[0-9]{2,3}(?:fps)?)?|[0-9]{3,4}[x×][0-9]{3,4}|[0-9]{2,3}(?:[.][0-9]{1,3})?fps)",
+        RegexOption.IGNORE_CASE
+    )
+    private const val EDGE = "[](){}|/•·,:;*-–— "
+
+    /** The name without its picture-quality words; unchanged when that would leave under 2 letters. */
+    fun withoutQualityWords(name: String): String {
+        // Raised or small letters glued to the name ("SPORTSᵁᴴᴰ") become their own word first.
+        val spaced = StringBuilder()
+        var wasRaised: Boolean? = null
+        name.forEach { c ->
+            val raised = c.isRaised()
+            if (wasRaised != null && raised != wasRaised && !c.isWhitespace() && spaced.lastOrNull()?.isWhitespace() == false) spaced.append(' ')
+            spaced.append(c)
+            wasRaised = if (c.isWhitespace()) null else raised
+        }
+        val words = spaced.split(' ').filter { it.isNotEmpty() }
+        val kept = mutableListOf<String>()
+        var i = 0
+        while (i < words.size) {
+            val plain = com.nuvio.tv.livetv.ui.ChannelNameSort.foldFancy(words[i]).trim { it in EDGE }
+            val next = words.getOrNull(i + 1)?.let { com.nuvio.tv.livetv.ui.ChannelNameSort.foldFancy(it).trim { c -> c in EDGE } }
+            when {
+                // "Ultra HD", "Full HD"
+                (plain.equals("ultra", true) || plain.equals("full", true)) && next.equals("hd", true) -> i += 2
+                plain.isNotEmpty() && plain.split('/', '-').all { QUALITY_WORD.matches(it) } -> i++
+                else -> { kept += words[i]; i++ }
+            }
+        }
+        val out = kept.joinToString(" ")
+            .replace(Regex("[(\\[{]\\s*[)\\]}]"), " ")      // brackets left empty
+            .replace(Regex("\\s+"), " ")
+            .trim { it in EDGE }
+        return if (out.count { it.isLetterOrDigit() } >= 2) out else name.trim()
+    }
+
+    private fun Char.isRaised(): Boolean = code == 0x00B2 || code == 0x00B3 || code == 0x00B9 ||
+        code in 0x02B0..0x02E4 || code in 0x1D2C..0x1D6A || code in 0x1D9C..0x1DBF || code in 0x2070..0x209F
 }
 
 /** A text that fits on one line, cut with "…" (for the narrow info strip under the video). */
