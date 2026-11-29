@@ -1,0 +1,302 @@
+[
+  {
+    "id": "robin",
+    "title": "Classic Concentration — Robin vs. Mark",
+    "archive_id": "y-2mate.com-classic-concentration-robin-vs-mark-480p",
+    "file": "y2mate.com - Classic Concentration  Robin vs Mark_480p.ia.mp4",
+    "sha256": "e6a0ad59ac0d0f7432bb3a5568f71162eddfe11e9d6791f7efa0a6892da37e0c",
+    "duration_s": 1696.287347,
+    "commercials": [
+      [230, "Total / Tums break"],
+      [705, "Centrum / Fisher-Price break"],
+      [1350, "OraFix / Certs break"],
+      [1600, "Centrum / Riopan break"]
+    ],
+    "program": [
+      [330, "Main game"],
+      [950, "Puzzle round"],
+      [1510, "Bonus round"]
+    ],
+    "notes": "The opening station promo is unscored."
+  },
+  {
+    "id": "sweater",
+    "title": "The Adventures of Ozzie and Harriet — A Sweater for Rick",
+    "archive_id": "Sweater1960",
+    "file": "SweaterforRick.ia.mp4",
+    "sha256": "70db57bb942749595f3e26b4c353e18cf5db8ccfea744410f971c28bf3137a8f",
+    "duration_s": 1752.352352,
+    "commercials": [
+      [752, "Coca-Cola jingle"],
+      [1635, "Kodak camera exposure demonstration"]
+    ],
+    "program": [
+      [250, "Family conversation"],
+      [1000, "Joyce enters the conversation"]
+    ]
+  },
+  {
+    "id": "bridge",
+    "title": "The Adventures of Ozzie and Harriet — The Bridge Group",
+    "archive_id": "OzzieBridge",
+    "file": "OzzieBridge.ia.mp4",
+    "sha256": "667572cc0c8c725647832a4e188000873736c43162504a2d3eb7dd72923dfa7a",
+    "duration_s": 1758.024691,
+    "commercials": [
+      [780, "Kodak wedding-gift film"],
+      [1640, "Kodak turret-camera demonstration"]
+    ],
+    "program": [
+      [250, "Discussion of playing cards"],
+      [1000, "Discussion of artwork"]
+    ]
+  },
+  {
+    "id": "motorcycle",
+    "title": "The Adventures of Ozzie and Harriet — David’s Motorcycle",
+    "archive_id": "MotorCycleDavidNelson",
+    "file": "DavidMotorcycle.ia.mp4",
+    "sha256": "5354d8b848e4a1c340b05ff79bdba035cdb14477dbf8506766c52fd8ab360e2f",
+    "duration_s": 1760.026693,
+    "commercials": [
+      [930, "Kodak lens demonstration"],
+      [1622, "Ken-L Ration dog food"]
+    ],
+    "program": [
+      [390, "Dialogue about making a decision"],
+      [1050, "Conversation with Dave"]
+    ]
+  },
+  {
+    "id": "kleebob",
+    "title": "The George Burns and Gracie Allen Show — Kleebob Card Game",
+    "archive_id": "Kleebob",
+    "file": "BurnsAllenKleebob.ia.mp4",
+    "sha256": "686532efac87c9117da2090adb009d35fe91daaa36755fcb5bb3680b3b7728cf",
+    "duration_s": 1763.663664,
+    "commercials": [
+      [1210, "Carnation milk demonstration"],
+      [1699, "Closing Carnation pitch"]
+    ],
+    "program": [
+      [192, "George introduces the neighbors"],
+      [260, "George tells a story about Gracie"]
+    ],
+    "notes": "The Carnation pitch shares the cast and set with the comedy."
+  },
+  {
+    "id": "devon",
+    "title": "Classic Concentration — Devon vs. Ann",
+    "archive_id": "y-2mate.com-classic-concentration-devon-vs-ann-480p",
+    "file": "y2mate.com - Classic Concentration  Devon vs Ann_480p.ia.mp4",
+    "sha256": "ac5acd2071e3e640172a7d99e673bb5909bf5f3fcbb8670357901fc46b79b6ba",
+    "duration_s": 1693.733152,
+    "commercials": [
+      [252, "Plax / Minute Maid break"],
+      [712, "Creamettes pasta"],
+      [1354, "Bufferin product card"],
+      [1664, "Suave shampoo product lineup"]
+    ],
+    "program": [
+      [172, "Devon at contestant desk"],
+      [581, "Ann at contestant desk"],
+      [1112, "Ann during the puzzle round"],
+      [1530, "Timed matching game"]
+    ]
+  },
+  {
+    "id": "groucho",
+    "title": "You Bet Your Life — Secret Word: House",
+    "archive_id": "youBetYourLife1954-SecretWordHouse",
+    "file": "You_Bet_Your_Life_House_05_13_1954.ia.mp4",
+    "sha256": "92ea71f71e7043cb7cfcd59443c131fc3523a188de335f98243ea64ce17de298",
+    "duration_s": 1758.229333,
+    "commercials": [
+      [565, "DeSoto/Plymouth dealer safety service"],
+      [1582, "DeSoto PowerFlite transmission"],
+      [1704, "Closing dealer invitation after jackpot play"]
+    ],
+    "program": [
+      [220, "Groucho interviews a contestant who works at a service station"],
+      [608, "Contestants introduced"],
+      [1642, "Jackpot question"]
+    ]
+  },
+  {
+    "id": "benny",
+    "title": "The Jack Benny Program — Jack Gets Robbed",
+    "archive_id": "jackbenny-jackgetsrobbed",
+    "file": "jackbenny-jackgetsrobbed.mp4",
+    "sha256": "65dbb01eff6142b1343573e72ad7bbd7a968ebd0624b18620c548c710e7096a8",
+    "duration_s": 1762.5608,
+    "commercials": [
+      [79, "Opening Lucky Strike cigarette pitch"],
+      [1637, "Closing Lucky Strike cigarette pitch"]
+    ],
+    "program": [
+      [145, "Jack welcomes the audience"],
+      [1505, "Robbery sketch"],
+      [1685, "Jack continues his monologue after the ad"]
+    ]
+  },
+  {
+    "id": "manly",
+    "title": "The Adventures of Ozzie and Harriet — The Manly Arts",
+    "archive_id": "TheManlyArts",
+    "file": "TheManlyArts.ia.mp4",
+    "sha256": "75c9959d36e20ce6245e21216600037991f562da787859b948e959f16fb06790",
+    "duration_s": 1762.028695,
+    "commercials": [
+      [70, "Opening Coca-Cola jingle"],
+      [878, "King-size Coca-Cola spot"],
+      [1655, "Kodak Brownie movie projector demonstration"]
+    ],
+    "program": [
+      [124, "Karate demonstration dialogue"],
+      [830, "Dialogue about a knife"],
+      [921, "Family dialogue resumes"],
+      [1697, "Postscript about the actors doing their own stunts"]
+    ]
+  },
+  {
+    "id": "line",
+    "title": "What's My Line? — Bette Davis (October 5, 1952)",
+    "archive_id": "whatsMyLine",
+    "file": "Whats_my_line_Oct_5_1952.ia.mp4",
+    "sha256": "17aa68f0502e95bf464e8e4ad7f65cc0b60790a31339f06a060061faeee2c36d",
+    "duration_s": 1727.054014,
+    "commercials": [
+      [992, "Finesse shampoo studio read"],
+      [1625, "Stopette spray deodorant demonstration"]
+    ],
+    "program": [
+      [505, "Panel guesses the occupation"],
+      [1100, "Panel questions the mystery guest"],
+      [1380, "Host sets up final contestant"],
+      [1670, "Preview of next challenger"]
+    ]
+  },
+  {
+    "id": "c63",
+    "title": "Concentration — September 13, 1963",
+    "archive_id": "Concentration13September1963",
+    "file": "Concentration - 13 September 1963.mp4",
+    "sha256": "7cfd2e37676987ecd75885b6603d8e92ccfa11e98851e7e15d4ca3e7fcbcfd08",
+    "duration_s": 1730.3286,
+    "commercials": [
+      [157, "Lux dishwashing liquid"],
+      [465, "Stripe toothpaste"],
+      [855, "Dristan / Easy-Off break"],
+      [1058, "Alberto VO5 hairspray demonstration"],
+      [1368, "Elmer’s Glue-All demonstration"]
+    ],
+    "program": [
+      [400, "Contestant studies puzzle"],
+      [924, "Host resumes the game"],
+      [1505, "Host announces the score"],
+      [1551, "Radio described as a contestant prize"]
+    ],
+    "notes": "The radio is a prize reveal embedded in gameplay. The NBC promo is unscored."
+  },
+  {
+    "id": "fourstar",
+    "title": "Four Star Playhouse — The Story of Emily Cameron",
+    "archive_id": "FourStarPlayhouseTheStoryOfEmilyCameron",
+    "file": "Four Star Playhouse - The Story of Emily Cameron.mp4",
+    "sha256": "cf7cacaeb8b9adb44b91eedccca8f0616b06741be5ff8787ce1978571e19341a",
+    "duration_s": 1487.8864,
+    "commercials": [],
+    "program": [
+      [300, "Telephone call about Mr. Cameron"],
+      [720, "Emily argues with her husband"],
+      [1200, "Telephone scene"]
+    ],
+    "notes": "No paid breaks observed in this print. The closing credits are missing. The complete supplied file is a false-skip control.",
+    "ad_free": true
+  },
+  {
+    "id": "wizard",
+    "title": "Watch Mr. Wizard — Formation of Rocks",
+    "archive_id": "watch-mr.-wizard-formation-of-rocks-upgrade",
+    "file": "Watch Mr. Wizard - Formation of rocks [upgrade].mp4",
+    "sha256": "5c812cb561333cc34b19d4191723bc9088f6203605e30dcd02c3946e56af2c7a",
+    "duration_s": 1767.3656,
+    "commercials": [],
+    "program": [
+      [275, "Rock samples on the workbench"],
+      [631, "Close-up of the experiment on the workbench"],
+      [991, "Mr. Wizard talks with his guest"],
+      [1528, "Mr. Wizard and guest beside the apparatus"]
+    ],
+    "notes": "Contains a breakfast public-service announcement at about 20:50. It is unscored. Only the listed science segments are protected."
+  },
+  {
+    "id": "wews",
+    "title": "Wheel of Fortune and Jeopardy! — Cleveland, September 2012 (Title 1)",
+    "archive_id": "wheel-of-fortune-jeopardy-wews-woio-2012",
+    "file": "LG_RC590M_Title1.mp4",
+    "sha256": "d4bb2a7e19e093c25d079683993bd420895e589155e656a282b0a6703ec3b31a",
+    "duration_s": 3665.231899,
+    "commercials": [
+      [232, "UnitedHealthcare Medicare spot"],
+      [455, "American Freight furniture"],
+      [681, "Value City Furniture"],
+      [1010, "Zatarain’s product card"],
+      [1441, "Restonic mattress commercial"],
+      [1717, "Ally Bank between shows"],
+      [2264, "Josh Mandel political spot"],
+      [2599, "Political advertisement"],
+      [3180, "M&M’s product card"],
+      [3436, "Dish soap product shot"],
+      [3554, "Political advertisement after Jeopardy! credits"]
+    ],
+    "program": [
+      [83, "Wheel opening puzzle"],
+      [541, "Wheel puzzle in progress"],
+      [967, "Wheel promotional game within prize presentation"],
+      [1298, "Wheel puzzle in progress"],
+      [1640, "Wheel bonus round result"],
+      [1976, "Jeopardy! contestants"],
+      [2310, "Jeopardy! contestant interview"],
+      [2800, "Double Jeopardy! play"],
+      [3296, "Final Jeopardy! clue"],
+      [3487, "Jeopardy! winner and closing credits"]
+    ],
+    "notes": "Two episodes on one continuous recording clock, Wheel followed by Jeopardy!. One anchor represents the paid break between shows."
+  },
+  {
+    "id": "woio",
+    "title": "Wheel of Fortune and Jeopardy! — Cleveland, September 2012 (Title 3)",
+    "archive_id": "wheel-of-fortune-jeopardy-wews-woio-2012",
+    "file": "LG_RC590M_Title3.mp4",
+    "sha256": "9294983245d23d84e8a45949a2c156e7576370f63ab740c1b61131269b76f8d0",
+    "duration_s": 3665.231899,
+    "commercials": [
+      [286, "IHOP breakfast offer"],
+      [524, "Political campaign spot"],
+      [886, "Aspen Dental appointment card"],
+      [1152, "Ally Bank"],
+      [1433, "CVS MinuteClinic"],
+      [1769, "Ohio Lottery between shows"],
+      [2205, "Electronics sale spot"],
+      [2590, "Political campaign advertisement"],
+      [3128, "CVS pharmacy counter"],
+      [3383, "Ally Bank after Final Jeopardy! reveals"],
+      [3597, "Toyota advertisement after the credits"]
+    ],
+    "program": [
+      [140, "Wheel puzzle board"],
+      [380, "Wheel in motion"],
+      [655, "Wheel contestant"],
+      [1055, "Wheel puzzle board"],
+      [1596, "Wheel bonus puzzle"],
+      [1958, "Jeopardy! category"],
+      [2351, "Jeopardy! contestant score"],
+      [2800, "Double Jeopardy! contestants"],
+      [3017, "Double Jeopardy! gameplay"],
+      [3340, "Final Jeopardy! response and wager"],
+      [3458, "Jeopardy! closing credits"]
+    ],
+    "notes": "Two episodes on one continuous recording clock, Wheel followed by Jeopardy!. One anchor represents the paid break between shows."
+  }
+]
