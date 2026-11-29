@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
+import androidx.compose.ui.res.stringResource
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,7 +79,7 @@ internal fun rememberPlaylistDownloadAction(): (PlaylistDownloadPick) -> Unit {
             try {
                 val item = repository.itemByUid(request.uid)
                 if (item == null || !downloads.canSave(item)) {
-                    notify("This playlist title is unavailable for download.")
+                    notify(context.getString(R.string.iptv_od_dl_unavailable))
                 } else {
                     if (request.chooseVersion) {
                         val copies = repository.versions(item).filter { downloads.canSave(it.item) }
@@ -93,7 +95,7 @@ internal fun rememberPlaylistDownloadAction(): (PlaylistDownloadPick) -> Unit {
                         }
                     } else null
                     if (item.kind == VodKind.SERIES && episode == null) {
-                        notify("This playlist version doesn't include that episode.")
+                        notify(context.getString(R.string.iptv_od_dl_no_episode))
                     } else if (!request.confirmed) {
                         selection = PlaylistDownloadSelection(item, episode)
                         return@LaunchedEffect
@@ -101,13 +103,13 @@ internal fun rememberPlaylistDownloadAction(): (PlaylistDownloadPick) -> Unit {
                         choosingFolder = true
                         return@LaunchedEffect
                     } else {
-                        notify(downloads.enqueue(profile, item, episode) ?: "Added to Downloads")
+                        notify(downloads.enqueue(profile, item, episode) ?: context.getString(R.string.iptv_od_dl_added))
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                notify("Couldn't open this playlist item for download.")
+                notify(context.getString(R.string.iptv_od_dl_cant_open))
             }
             pending = null
         }
@@ -175,17 +177,17 @@ private fun PlaylistDownloadConfirmation(
     }
 
     val sizeText = when (val result = size) {
-        null -> if (checking) "Checking download size…" else "Size unavailable"
+        null -> stringResource(if (checking) R.string.iptv_od_checking_size else R.string.iptv_od_size_unknown)
         else -> {
             val amount = RecordingStorage.sizeLabel(result.bytes)
-            if (result.estimated) "Estimated size · $amount" else "Size · $amount"
+            stringResource(if (result.estimated) R.string.iptv_od_size_estimated else R.string.iptv_od_size, amount)
         }
     }
     val cancelFocus = remember { FocusRequester() }
-    NuvioDialog(onDismiss = onDismiss, title = "Download?", subtitle = title) {
+    NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.iptv_od_download_q), subtitle = title) {
         LiveText(sizeText)
-        SettingsActionRow("Download", subtitle = null, enabled = !checking, onClick = onConfirm)
-        SettingsActionRow("Cancel", subtitle = null, modifier = Modifier.focusRequester(cancelFocus), onClick = onDismiss)
+        SettingsActionRow(stringResource(R.string.iptv_od_download), subtitle = null, enabled = !checking, onClick = onConfirm)
+        SettingsActionRow(stringResource(R.string.iptv_od_cancel), subtitle = null, modifier = Modifier.focusRequester(cancelFocus), onClick = onDismiss)
         LaunchedEffect(Unit) { cancelFocus.requestFocus() }
     }
 }

@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
 import java.io.IOException
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -19,7 +20,7 @@ private val singleByteContentRange = Regex("bytes\\s+0-0/([0-9]+)", RegexOption.
 internal fun openVodFile(
     calls: Call.Factory, url: String, userAgent: String, defaultAgent: String, observe: (Call) -> Unit,
 ): Response {
-    var target = url.toHttpUrlOrNull() ?: throw VodDownloadError("This source does not provide an HTTP video file.")
+    var target = url.toHttpUrlOrNull() ?: throw VodDownloadError(R.string.iptv_od_err_not_http)
     val origin = target
     repeat(11) {
         val call = calls.newCall(vodRequest(target, origin, userAgent, defaultAgent).build())
@@ -28,7 +29,7 @@ internal fun openVodFile(
         if (response.code !in redirectCodes) return response
         target = response.use { vodRedirectTarget(target, it) }
     }
-    throw VodDownloadError("The provider returned too many redirects.")
+    throw VodDownloadError(R.string.iptv_od_err_redirects)
 }
 
 /** Look up the length of a direct video without reading its body or starting a download. */
@@ -93,9 +94,9 @@ private fun vodRequest(target: HttpUrl, origin: HttpUrl, userAgent: String, defa
 
 private fun vodRedirectTarget(target: HttpUrl, response: Response): HttpUrl {
     val next = response.header("Location")?.let(target::resolve)
-        ?: throw VodDownloadError("The provider returned an invalid redirect.")
+        ?: throw VodDownloadError(R.string.iptv_od_err_bad_redirect)
     if (target.isHttps && !next.isHttps)
-        throw VodDownloadError("The provider redirected the download to an insecure connection.")
+        throw VodDownloadError(R.string.iptv_od_err_insecure)
     return next
 }
 

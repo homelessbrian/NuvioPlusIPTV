@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
+import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -44,7 +46,7 @@ internal fun PlaylistDownloadFolderPicker(profile: Int, onChosen: () -> Unit, on
             saving = false
             if (saved) onChosen() else {
                 browse = false
-                problem = "Couldn't write to this folder. Reconnect the drive or choose another folder."
+                problem = context.getString(R.string.iptv_od_folder_write_failed)
             }
         }
     }
@@ -59,10 +61,10 @@ internal fun PlaylistDownloadFolderPicker(profile: Int, onChosen: () -> Unit, on
             try {
                 val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 context.contentResolver.takePersistableUriPermission(uri, flags)
-                val label = DocumentsContract.getTreeDocumentId(uri).substringAfter(':').ifBlank { "Selected folder" }
+                val label = DocumentsContract.getTreeDocumentId(uri).substringAfter(':').ifBlank { context.getString(R.string.iptv_od_selected_folder) }
                 save(uri.toString(), label)
             } catch (_: RuntimeException) {
-                problem = "The device didn't grant access. Choose a writable folder."
+                problem = context.getString(R.string.iptv_od_no_access)
             }
         }
     }
@@ -72,7 +74,7 @@ internal fun PlaylistDownloadFolderPicker(profile: Int, onChosen: () -> Unit, on
             if (waitingForAccess && event == Lifecycle.Event.ON_RESUME) {
                 waitingForAccess = false
                 if (DriveFolders.hasAccess()) browse = true
-                else problem = "Allow file access to browse attached drives."
+                else problem = context.getString(R.string.iptv_od_allow_files)
             }
         }
         lifecycle.addObserver(listener)
@@ -85,21 +87,20 @@ internal fun PlaylistDownloadFolderPicker(profile: Int, onChosen: () -> Unit, on
             if (folder != null) save(id, folder.drive + "/" + folder.path)
         })
     } else {
-        NuvioDialog(onDismiss = onDismiss, title = "Download folder",
-            subtitle = problem ?: "Choose where to save new movies and episodes.") {
-            SettingsActionRow("Choose folder", subtitle = null, enabled = !saving, onClick = {
+        NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.iptv_od_dl_folder),
+            subtitle = problem ?: stringResource(R.string.iptv_od_dl_folder_hint)) {
+            SettingsActionRow(stringResource(R.string.iptv_od_choose_folder), subtitle = null, enabled = !saving, onClick = {
                 try {
                     tree.launch(null)
                 } catch (_: ActivityNotFoundException) {
-                    problem = if (DriveFolders.supported()) "Use Browse drives on this TV."
-                    else "This TV does not provide a folder picker."
+                    problem = context.getString(if (DriveFolders.supported()) R.string.iptv_od_use_browse else R.string.iptv_od_no_picker)
                 }
             })
             if (DriveFolders.supported()) {
-                SettingsActionRow("Browse drives", subtitle = "Internal storage, SD card or USB drive", enabled = !saving, onClick = {
+                SettingsActionRow(stringResource(R.string.iptv_od_browse_drives), subtitle = stringResource(R.string.iptv_od_browse_drives_hint), enabled = !saving, onClick = {
                     if (DriveFolders.hasAccess()) browse = true
                     else if (DriveFolders.openAccessSettings(context)) waitingForAccess = true
-                    else problem = "This TV didn't open file access settings."
+                    else problem = context.getString(R.string.iptv_od_no_file_settings)
                 })
             }
         }

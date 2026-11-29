@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -354,10 +356,10 @@ fun OnDemandHomeScreen(
             (state.loading || (!tidyOn && shownKind in state.pendingKinds) || (tidyOn && state.pendingKinds.isNotEmpty())) && rows.isEmpty() && collections.isEmpty() && seeAllUid == null ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
             rows.isEmpty() && collections.isEmpty() && seeAllUid == null -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                LiveText("Nothing to show yet", size = 20.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextPrimary)
+                LiveText(stringResource(R.string.iptv_od_nothing_yet), size = 20.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextPrimary)
                 Spacer(Modifier.height(6.dp))
                 LiveText(
-                    "Turn on On Demand for a playlist in Settings → Live TV, or show some groups with the settings button.",
+                    stringResource(R.string.iptv_od_nothing_yet_hint),
                     size = 14.sp, color = NuvioTheme.colors.TextSecondary
                 )
             }
@@ -370,7 +372,7 @@ fun OnDemandHomeScreen(
                 val kindButtons: (@Composable () -> Unit)? = if (folderKinds.size < 2) null else {
                     @Composable {
                         folderKinds.forEach { (k, uid) ->
-                            KindTab(if (k == VodKind.SERIES) "Series" else "Movies", selected = uid == seeAllUid) {
+                            KindTab(stringResource(if (k == VodKind.SERIES) R.string.iptv_od_series else R.string.iptv_od_movies), selected = uid == seeAllUid) {
                                 if (uid != seeAllUid) { viewModel.openTidyFolder(uid); seeAllUid = uid }
                             }
                         }
@@ -416,7 +418,7 @@ fun OnDemandHomeScreen(
                     onCatalogItemLongPress = onCatalogLongPress,
                     onRequestTrailerPreview = requestTrailerForItem,
                     onItemFocus = onItemFocus,
-                    catalogSeeAllLabel = "See all",
+                    catalogSeeAllLabel = stringResource(R.string.iptv_od_see_all),
                     onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
                       if (focusEpoch == viewModel.homeFocusEpoch.value) {
                         focusState = focusState.copy(
@@ -445,7 +447,7 @@ fun OnDemandHomeScreen(
                     onCatalogItemLongPress = onCatalogLongPress,
                     posterCardStyle = posterCardStyle,
                     onItemFocus = onItemFocus,
-                    catalogSeeAllLabel = "See all",
+                    catalogSeeAllLabel = stringResource(R.string.iptv_od_see_all),
                     stickyTitle = homeHeader,
                     onSaveGridFocusState = { vi, vo, key ->
                       if (focusEpoch == viewModel.homeFocusEpoch.value) {
@@ -521,11 +523,11 @@ fun OnDemandHomeScreen(
             TidySwitch(on = tidyOn) { viewModel.setTidy(!tidyOn) }
             Spacer(Modifier.size(6.dp))
             if (hasMovies && hasSeries && !tidyOn) {
-                KindTab("Movies", selected = shownKind == VodKind.MOVIE) { switchTo(VodKind.MOVIE) }
-                KindTab("Series", selected = shownKind == VodKind.SERIES) { switchTo(VodKind.SERIES) }
+                KindTab(stringResource(R.string.iptv_od_movies), selected = shownKind == VodKind.MOVIE) { switchTo(VodKind.MOVIE) }
+                KindTab(stringResource(R.string.iptv_od_series), selected = shownKind == VodKind.SERIES) { switchTo(VodKind.SERIES) }
                 Spacer(Modifier.size(6.dp))
             }
-            KindTab("Downloads", selected = false, onClick = onOpenDownloads)
+            KindTab(stringResource(R.string.iptv_od_downloads), selected = false, onClick = onOpenDownloads)
             TopButton(Icons.Default.Search, onClick = onOpenSearch)
             TopButton(Icons.Default.Tune, onClick = { showManage = true })
         }
@@ -536,9 +538,9 @@ fun OnDemandHomeScreen(
     sortingUid?.let { uid ->
         val saved = state.groups.firstOrNull { it.uid == uid }?.sort
         VodSortPicker(
-            title = "Sort " + (state.rows.firstOrNull { it.catalogId == uid }?.catalogName ?: "this group"),
+            title = state.rows.firstOrNull { it.catalogId == uid }?.catalogName?.let { stringResource(R.string.iptv_od_sort_title, it) } ?: stringResource(R.string.iptv_od_sort_this_group),
             current = VodSort.parse(saved)?.first,
-            useDefaultLabel = "Default (${viewModel.defaultSortLabel()})",
+            useDefaultLabel = stringResource(R.string.iptv_od_sort_default, viewModel.defaultSortLabel()),
             onPick = { picked -> sortingUid = null; viewModel.setGroupSort(uid, picked) },
             onDismiss = { sortingUid = null }
         )
@@ -550,8 +552,8 @@ fun OnDemandHomeScreen(
             com.nuvio.tv.livetv.ui.LiveText(OnDemandDatabase.displayTitle(item.name), size = 20.sp, weight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 2)
             androidx.compose.foundation.layout.Spacer(Modifier.height(14.dp))
             androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
-                com.nuvio.tv.livetv.ui.MenuItem("Fix Match", Modifier.focusRequester(first)) { cardMenu = null; fixFor = item }
-                com.nuvio.tv.livetv.ui.MenuItem("Manage VOD Groups") { cardMenu = null; showManage = true }
+                com.nuvio.tv.livetv.ui.MenuItem(stringResource(R.string.iptv_od_fix_match), Modifier.focusRequester(first)) { cardMenu = null; fixFor = item }
+                com.nuvio.tv.livetv.ui.MenuItem(stringResource(R.string.iptv_od_manage_groups)) { cardMenu = null; showManage = true }
             }
         }
         LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
@@ -575,7 +577,7 @@ fun OnDemandHomeScreen(
             onOpenDetail(id, type, addonBaseUrl.ifBlank { null }, optionsUid.orEmpty())
         },
         // Holding OK on a title that found the wrong match: pick the right one.
-        extraLabel = "Fix Match",
+        extraLabel = stringResource(R.string.iptv_od_fix_match),
         onExtra = { optionsItem?.let { fixFor = it } }
     )
     providerItem?.let { item ->
@@ -605,7 +607,7 @@ internal fun FixMatchFor(item: VodItem, viewModel: OnDemandViewModel, onDone: ()
         initialQuery = pin?.meta?.name ?: OnDemandDatabase.displayTitle(item.name).let { OnDemandDatabase.withoutTrailingYear(it) ?: it },
         initialSeries = item.kind == VodKind.SERIES,
         initialYear = if (pin == null) item.year else null,
-        scopeNote = "Its poster, artwork and details, and what it opens",
+        scopeNote = stringResource(R.string.iptv_od_fix_scope),
         hasFix = pin != null,
         current = com.nuvio.tv.livetv.data.TitleMatchFixes.currentOf(pin),
         search = { q, kind, year -> viewModel.searchMatches(q, kind, year) },
@@ -645,7 +647,7 @@ private fun PlaylistPicker(
     var open by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(24.dp)
-    val label = choices.firstOrNull { it.id == picked }?.name ?: "All playlists"
+    val label = choices.firstOrNull { it.id == picked }?.name ?: stringResource(R.string.iptv_od_all_playlists)
     Box {
         Row(
             modifier = Modifier
@@ -679,9 +681,9 @@ private fun PlaylistPicker(
                         .padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    LiveText("SHOW ON DEMAND FROM", size = 12.sp, weight = FontWeight.SemiBold, color = colors.TextSecondary,
+                    LiveText(stringResource(R.string.iptv_od_show_from), size = 12.sp, weight = FontWeight.SemiBold, color = colors.TextSecondary,
                         modifier = Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp))
-                    PlaylistChoiceRow("All playlists", null, selected = picked == null, enabled = true,
+                    PlaylistChoiceRow(stringResource(R.string.iptv_od_all_playlists), null, selected = picked == null, enabled = true,
                         modifier = if (picked == null) Modifier.focusRequester(first) else Modifier) { open = false; onPick(null) }
                     choices.forEach { c ->
                         PlaylistChoiceRow(c.name, c.detail, selected = c.id == picked, enabled = !c.hidden,
@@ -772,7 +774,7 @@ private fun TidySwitch(on: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        LiveText("Tidy View", size = 15.sp, weight = FontWeight.SemiBold, color = if (focused) colors.Background else colors.TextPrimary, maxLines = 1)
+        LiveText(stringResource(R.string.iptv_od_tidy_view), size = 15.sp, weight = FontWeight.SemiBold, color = if (focused) colors.Background else colors.TextPrimary, maxLines = 1)
         // The switch: filled with the theme's accent when on.
         val track = when {
             on && focused -> colors.Background

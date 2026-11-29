@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
+import androidx.compose.ui.res.stringResource
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -152,16 +154,17 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
                 .padding(start = 56.dp, end = 48.dp, top = 32.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LiveText("Downloads", size = 30.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                LiveText(stringResource(R.string.iptv_od_downloads), size = 30.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 folder?.let { f ->
                     LiveText(
-                        "Saving to ${f.label}" + (free?.let { " · ${RecordingStorage.sizeLabel(it)} free" } ?: ""),
+                        free?.let { stringResource(R.string.iptv_od_saving_to_free, f.label, RecordingStorage.sizeLabel(it)) }
+                            ?: stringResource(R.string.iptv_od_saving_to, f.label),
                         size = 15.sp, color = colors.TextSecondary
                     )
                     Spacer(Modifier.width(18.dp))
                 }
                 PillButton(
-                    if (folder == null) "Choose Download Folder" else "Change Folder",
+                    stringResource(if (folder == null) R.string.iptv_od_choose_dl_folder else R.string.iptv_od_change_folder),
                     primary = folder == null,
                     modifier = Modifier.focusRequester(folderButton),
                     onFocus = {},
@@ -174,11 +177,10 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
             if (entries.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        LiveText("No downloads yet", size = 20.sp, weight = FontWeight.SemiBold)
+                        LiveText(stringResource(R.string.iptv_od_no_downloads), size = 20.sp, weight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         LiveText(
-                            if (folder == null) "Choose a download folder, then download movies and episodes from On Demand."
-                            else "Movies and episodes you download from On Demand appear here.",
+                            stringResource(if (folder == null) R.string.iptv_od_no_downloads_folder else R.string.iptv_od_no_downloads_hint),
                             size = 14.sp, color = colors.TextSecondary, maxLines = 3
                         )
                     }
@@ -194,7 +196,7 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
                         DownloadingNowCard(entry, onCancel = { selectedId = entry.id; confirmRemoval = true }, onMenu = { showOptions(entry) })
                     }
                     val more = now.size - 2 + waiting
-                    if (more > 0) LiveText("$more more waiting in Queue", size = 13.sp, color = colors.TextSecondary)
+                    if (more > 0) LiveText(stringResource(R.string.iptv_od_more_waiting, more), size = 13.sp, color = colors.TextSecondary)
                 }
                 Spacer(Modifier.height(16.dp))
             }
@@ -205,15 +207,15 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                RecordingsTab("Movies", movies.size, tab == TAB_MOVIES, Modifier.focusRequester(tabReqs[TAB_MOVIES])) { pickedTab = TAB_MOVIES }
-                RecordingsTab("Series", shows.size, tab == TAB_SERIES, Modifier.focusRequester(tabReqs[TAB_SERIES])) { pickedTab = TAB_SERIES }
-                RecordingsTab("Queue", queue.size, tab == TAB_QUEUE, Modifier.focusRequester(tabReqs[TAB_QUEUE])) { pickedTab = TAB_QUEUE }
+                RecordingsTab(stringResource(R.string.iptv_od_movies), movies.size, tab == TAB_MOVIES, Modifier.focusRequester(tabReqs[TAB_MOVIES])) { pickedTab = TAB_MOVIES }
+                RecordingsTab(stringResource(R.string.iptv_od_series), shows.size, tab == TAB_SERIES, Modifier.focusRequester(tabReqs[TAB_SERIES])) { pickedTab = TAB_SERIES }
+                RecordingsTab(stringResource(R.string.iptv_od_queue), queue.size, tab == TAB_QUEUE, Modifier.focusRequester(tabReqs[TAB_QUEUE])) { pickedTab = TAB_QUEUE }
             }
             Spacer(Modifier.height(18.dp))
 
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 when (tab) {
-                    TAB_MOVIES -> if (movies.isEmpty()) EmptyNote("No movies saved yet.") else LazyVerticalGrid(
+                    TAB_MOVIES -> if (movies.isEmpty()) EmptyNote(stringResource(R.string.iptv_od_no_movies)) else LazyVerticalGrid(
                         columns = GridCells.Fixed(POSTER_COLUMNS),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -227,7 +229,7 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
                             )
                         }
                     }
-                    TAB_SERIES -> if (shows.isEmpty()) EmptyNote("No episodes downloaded yet.") else LazyVerticalGrid(
+                    TAB_SERIES -> if (shows.isEmpty()) EmptyNote(stringResource(R.string.iptv_od_no_episodes_saved)) else LazyVerticalGrid(
                         columns = GridCells.Fixed(POSTER_COLUMNS),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -240,7 +242,7 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
                             )
                         }
                     }
-                    else -> if (queue.isEmpty()) EmptyNote("Nothing waiting. Downloads that are waiting or didn't finish show here.") else LazyColumn(
+                    else -> if (queue.isEmpty()) EmptyNote(stringResource(R.string.iptv_od_queue_empty)) else LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = PaddingValues(top = 4.dp, bottom = 40.dp)
                     ) {
@@ -283,16 +285,17 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
         }
 
         shows.firstOrNull { it.key == confirmShow }?.let { s ->
-            NuvioDialog(onDismiss = { confirmShow = null }, title = "Remove all of ${s.name}?",
-                subtitle = "${s.episodes.size} " + (if (s.episodes.size == 1) "episode" else "episodes") + " and their saved files") {
-                SettingsActionRow("Keep", subtitle = null, onClick = { confirmShow = null })
-                SettingsActionRow("Remove All", subtitle = null, onClick = {
+            val removeFailed = stringResource(R.string.iptv_od_remove_failed)
+            NuvioDialog(onDismiss = { confirmShow = null }, title = stringResource(R.string.iptv_od_remove_all_of, s.name),
+                subtitle = stringResource(R.string.iptv_od_episodes_with_files, s.episodes.size)) {
+                SettingsActionRow(stringResource(R.string.iptv_od_keep), subtitle = null, onClick = { confirmShow = null })
+                SettingsActionRow(stringResource(R.string.iptv_od_remove_all), subtitle = null, onClick = {
                     val ids = s.episodes.map { it.id }
                     confirmShow = null
                     scope.launch {
                         var ok = true
                         ids.forEach { if (!downloads.remove(profile, it)) ok = false }
-                        if (!ok) notify("Some files couldn't be removed. Reconnect the drive and try again.")
+                        if (!ok) notify(removeFailed)
                     }
                 })
             }
@@ -302,24 +305,25 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
             val dismiss = { selectedId = null; confirmRemoval = false; unavailable = false }
             val complete = entry.status == VodDownloadStatus.COMPLETE
             val active = entry.status == VodDownloadStatus.QUEUED || entry.status == VodDownloadStatus.DOWNLOADING
+            val reconnect = stringResource(R.string.iptv_od_reconnect, entry.folderLabel)
             if (confirmRemoval) {
                 NuvioDialog(onDismiss = dismiss,
-                    title = if (active) "Cancel download?" else "Remove download?",
+                    title = stringResource(if (active) R.string.iptv_od_cancel_q else R.string.iptv_od_remove_q),
                     subtitle = entry.title) {
-                    SettingsActionRow("Keep", subtitle = null, onClick = dismiss)
-                    SettingsActionRow(if (active) "Cancel download" else "Remove download", subtitle = null, onClick = {
+                    SettingsActionRow(stringResource(R.string.iptv_od_keep), subtitle = null, onClick = dismiss)
+                    SettingsActionRow(stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download), subtitle = null, onClick = {
                         scope.launch {
                             if (downloads.remove(profile, entry.id)) dismiss()
-                            else notify("Reconnect ${entry.folderLabel} and try again.")
+                            else notify(reconnect)
                         }
                     })
                 }
             } else {
                 NuvioDialog(onDismiss = dismiss, title = entry.title,
-                    subtitle = if (unavailable) "Reconnect ${entry.folderLabel} and check that the saved file is still there."
+                    subtitle = if (unavailable) stringResource(R.string.iptv_od_reconnect_check, entry.folderLabel)
                         else entry.downloadStatusLabel()) {
                     if (complete) {
-                        SettingsActionRow("Play saved file", subtitle = null, onClick = {
+                        SettingsActionRow(stringResource(R.string.iptv_od_play_saved), subtitle = null, onClick = {
                             scope.launch {
                                 val uri = downloads.playbackUri(profile, entry.id)
                                 if (uri == null) unavailable = true
@@ -328,14 +332,14 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
                         })
                     }
                     if (entry.status == VodDownloadStatus.FAILED) {
-                        SettingsActionRow("Retry download", subtitle = null, onClick = {
+                        SettingsActionRow(stringResource(R.string.iptv_od_retry_download), subtitle = null, onClick = {
                             scope.launch {
                                 val problem = downloads.retry(profile, entry.id)
                                 if (problem == null) dismiss() else notify(problem)
                             }
                         })
                     }
-                    SettingsActionRow(if (active) "Cancel download" else "Remove download",
+                    SettingsActionRow(stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download),
                         subtitle = null, onClick = { confirmRemoval = true })
                 }
             }
@@ -380,14 +384,15 @@ internal data class DownloadedShow(
     val episodes: List<VodDownload>
 ) {
     fun savedBytes() = episodes.filter { it.status == VodDownloadStatus.COMPLETE }.sumOf { it.bytes }
+    @Composable
     fun countLabel(): String {
         val n = episodes.size
         val busy = episodes.count { it.status == VodDownloadStatus.DOWNLOADING || it.status == VodDownloadStatus.QUEUED }
         val failed = episodes.count { it.status == VodDownloadStatus.FAILED }
         return listOfNotNull(
-            "$n " + if (n == 1) "episode" else "episodes",
-            "$busy downloading".takeIf { busy > 0 },
-            "$failed failed".takeIf { failed > 0 }
+            stringResource(R.string.iptv_od_episode_count, n),
+            if (busy > 0) stringResource(R.string.iptv_od_downloading_n, busy) else null,
+            if (failed > 0) stringResource(R.string.iptv_od_failed_n, failed) else null
         ).joinToString(" · ")
     }
 }
@@ -402,13 +407,14 @@ private fun groupShows(shown: List<Pair<VodDownload, VodDownloadShown>>): List<D
         }
         .sortedByDescending { s -> s.episodes.maxOf { it.addedMs } }
 
+@Composable
 private fun VodDownload.downloadStatusLabel(): String = when (status) {
-    VodDownloadStatus.QUEUED -> "Queued"
+    VodDownloadStatus.QUEUED -> stringResource(R.string.iptv_od_queued)
     VodDownloadStatus.DOWNLOADING -> if (total > 0) {
-        "Downloading · ${percent()}%"
-    } else "Downloading · ${RecordingStorage.sizeLabel(bytes)}"
-    VodDownloadStatus.COMPLETE -> "Saved · ${RecordingStorage.sizeLabel(bytes)}"
-    VodDownloadStatus.FAILED -> error ?: "Download failed"
+        stringResource(R.string.iptv_od_downloading_pct, percent())
+    } else stringResource(R.string.iptv_od_downloading_size, RecordingStorage.sizeLabel(bytes))
+    VodDownloadStatus.COMPLETE -> stringResource(R.string.iptv_od_saved_size, RecordingStorage.sizeLabel(bytes))
+    VodDownloadStatus.FAILED -> error ?: stringResource(R.string.iptv_od_download_failed)
 }
 
 private fun VodDownload.percent(): Int = if (total > 0) (bytes.toDouble() / total * 100).toInt().coerceIn(0, 100) else 0
@@ -430,7 +436,7 @@ private fun DownloadingNowCard(entry: VodDownload, onCancel: () -> Unit, onMenu:
     val (bg, ring) = cardColors(focused)
     val sh = entry.shown()
     val label = if (sh.series) listOfNotNull(sh.episodeName.ifBlank { null }, sh.show, sh.number()).joinToString(" · ") else sh.show
-    val progress = if (entry.total > 0) "${RecordingStorage.sizeLabel(entry.bytes)} of ${RecordingStorage.sizeLabel(entry.total)} · ${entry.percent()}%"
+    val progress = if (entry.total > 0) stringResource(R.string.iptv_od_progress, RecordingStorage.sizeLabel(entry.bytes), RecordingStorage.sizeLabel(entry.total), entry.percent())
         else RecordingStorage.sizeLabel(entry.bytes)
     Row(
         modifier = Modifier
@@ -448,12 +454,12 @@ private fun DownloadingNowCard(entry: VodDownload, onCancel: () -> Unit, onMenu:
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             LiveText(label, size = 16.sp, weight = FontWeight.Bold, marquee = focused)
-            LiveText((if (sh.series) "Episode" else "Movie") + " · " + progress, size = 13.sp, color = colors.TextSecondary)
+            LiveText(stringResource(if (sh.series) R.string.iptv_od_episode else R.string.iptv_od_movie) + " · " + progress, size = 13.sp, color = colors.TextSecondary)
         }
         Spacer(Modifier.width(14.dp))
         ProgressLine(entry.fraction(), colors.Secondary, Modifier.width(160.dp))
         Spacer(Modifier.width(16.dp))
-        PillButton("Cancel", primary = true, onFocus = { focused = it }, onClick = onCancel, onMenu = onMenu)
+        PillButton(stringResource(R.string.iptv_od_cancel), primary = true, onFocus = { focused = it }, onClick = onCancel, onMenu = onMenu)
     }
 }
 
@@ -570,8 +576,8 @@ private fun DownloadRow(
         }
         Spacer(Modifier.width(12.dp))
         when (entry.status) {
-            VodDownloadStatus.FAILED -> LiveText("OK to retry", size = 13.sp, color = colors.TextTertiary)
-            VodDownloadStatus.QUEUED -> LiveText("Waiting", size = 13.sp, color = colors.TextTertiary)
+            VodDownloadStatus.FAILED -> LiveText(stringResource(R.string.iptv_od_ok_retry), size = 13.sp, color = colors.TextTertiary)
+            VodDownloadStatus.QUEUED -> LiveText(stringResource(R.string.iptv_od_waiting), size = 13.sp, color = colors.TextTertiary)
             else -> Unit
         }
     }
@@ -605,27 +611,27 @@ private fun DownloadShowPage(
         horizontalArrangement = Arrangement.spacedBy(40.dp)
     ) {
         Column(Modifier.width(280.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LiveText("Downloads  ›  ${show.name}", size = 14.sp, color = colors.TextSecondary)
+            LiveText(stringResource(R.string.iptv_od_breadcrumb, show.name), size = 14.sp, color = colors.TextSecondary)
             PosterThumb(show.poster, null, show.name, Modifier.weight(1f, fill = false).widthIn(max = 220.dp).aspectRatio(2f / 3f))
             LiveText(show.name, size = 28.sp, weight = FontWeight.Bold, maxLines = 2)
             LiveText(
                 listOfNotNull(
                     show.countLabel(),
-                    show.savedBytes().takeIf { it > 0 }?.let { RecordingStorage.sizeLabel(it) + " saved" },
+                    show.savedBytes().takeIf { it > 0 }?.let { stringResource(R.string.iptv_od_saved_bytes, RecordingStorage.sizeLabel(it)) },
                     playlistName?.takeIf { it.isNotBlank() }
                 ).joinToString(" · "),
                 size = 14.sp, color = colors.TextSecondary, maxLines = 2
             )
             if (firstSaved != null) {
                 PillButton(
-                    "Play " + (firstSaved.shown().number() ?: "first episode"),
+                    stringResource(R.string.iptv_od_play_named, firstSaved.shown().number() ?: stringResource(R.string.iptv_od_first_episode)),
                     primary = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(first),
                     onFocus = {}, onClick = { onPlay(firstSaved) }, onMenu = { onMenu(firstSaved) }
                 )
             }
             PillButton(
-                "Remove All", primary = false,
+                stringResource(R.string.iptv_od_remove_all), primary = false,
                 modifier = Modifier.fillMaxWidth().then(if (firstSaved == null) Modifier.focusRequester(first) else Modifier),
                 onFocus = {}, onClick = onRemoveAll, onMenu = onRemoveAll
             )
@@ -638,7 +644,7 @@ private fun DownloadShowPage(
             bySeason.forEach { (season, eps) ->
                 item(key = "season:$season") {
                     LiveText(
-                        if (season != null) "SEASON $season" else "EPISODES",
+                        if (season != null) stringResource(R.string.iptv_od_season_caps, season) else stringResource(R.string.iptv_od_episodes_caps),
                         size = 13.sp, weight = FontWeight.SemiBold, color = colors.TextSecondary,
                         modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
                     )

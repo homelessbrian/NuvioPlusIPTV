@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -128,7 +130,7 @@ internal fun OnDemandSeeAll(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = row?.catalogName ?: title ?: "On Demand",
+                text = row?.catalogName ?: title ?: stringResource(R.string.home_rows_type_vod),
                 style = MaterialTheme.typography.headlineLarge,
                 color = NuvioTheme.colors.TextPrimary
             )
@@ -147,7 +149,7 @@ internal fun OnDemandSeeAll(
         if (items.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (empty) com.nuvio.tv.livetv.ui.LiveText(
-                    "Nothing here from your playlists", size = 18.sp, color = NuvioTheme.colors.TextSecondary
+                    stringResource(R.string.iptv_od_folder_empty), size = 18.sp, color = NuvioTheme.colors.TextSecondary
                 ) else LoadingIndicator()
             }
             return@Column
@@ -213,7 +215,7 @@ private fun SortButton(label: String, onClick: () -> Unit) {
         )
         Spacer(Modifier.width(8.dp))
         com.nuvio.tv.livetv.ui.LiveText(
-            "Sort: $label", size = 14.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            stringResource(R.string.iptv_od_sort_button, label), size = 14.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             color = if (focused) colors.Background else colors.TextPrimary
         )
     }

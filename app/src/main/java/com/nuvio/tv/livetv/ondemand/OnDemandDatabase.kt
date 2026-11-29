@@ -828,7 +828,9 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         hideForeign: Boolean = false,
         signal: android.os.CancellationSignal? = null,
         /** Only this playlist's titles (null = every playlist). */
-        playlist: String? = null
+        playlist: String? = null,
+        /** Tidy View's "Other": titles in none of these genres (or with no genre at all). */
+        notGenres: List<String>? = null
     ): List<VodItem> {
         val where = StringBuilder("kind = ?")
         val args = arrayListOf(kind.key)
@@ -836,6 +838,14 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         if (playlist != null) {
             where.append(" AND pl = ?")
             args += playlist
+        }
+        if (notGenres != null) {
+            where.append(" AND (genre IS NULL OR genre = ''")
+            if (notGenres.isNotEmpty()) {
+                where.append(" OR NOT (" + notGenres.joinToString(" OR ") { "genre LIKE ?" } + ")")
+                notGenres.forEach { args += "%$it%" }
+            }
+            where.append(")")
         }
         if (genre != null) {
             where.append(" AND genre LIKE ?")

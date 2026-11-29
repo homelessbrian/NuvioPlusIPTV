@@ -41,25 +41,37 @@ object TidyIds {
     private const val TREND = "trend"
     private const val GENRE = "genre:"
     private const val DIRECTOR = "dir:"
+    private const val OTHER = "other"
+    /** The Genres collection's "Other" folder (titles in none of the genres shown). */
+    const val OTHER_FOLDER = "__other"
     const val GENRES = "tidy_genres"
     const val DIRECTORS = "tidy_directors"
 
     /** How many titles a Trending row shows at most. */
     const val TREND_LIMIT = 200
 
-    fun trend(kind: VodKind) = VodCategory(PLAYLIST, kind, TREND, if (kind == VodKind.SERIES) "Trending Series" else "Trending Movies", 0)
-    fun genre(kind: VodKind, name: String, count: Int) = VodCategory(PLAYLIST, kind, GENRE + name, name, count)
+    fun trend(kind: VodKind, name: String) = VodCategory(PLAYLIST, kind, TREND, name, 0)
+    fun other(kind: VodKind, name: String) = VodCategory(PLAYLIST, kind, OTHER, name, 0)
+    fun isOther(c: VodCategory) = isTidy(c) && c.id == OTHER
+    /** [name] is the genre as the catalog has it (what's looked up); [shown] its name in the app's language. */
+    fun genre(kind: VodKind, name: String, shown: String = name) = VodCategory(PLAYLIST, kind, GENRE + name, shown, 0)
     fun director(d: TidyViewSource.Director) = VodCategory(PLAYLIST, VodKind.MOVIE, DIRECTOR + d.id, d.name, d.films.size)
 
     fun isTidy(c: VodCategory) = c.playlistId == PLAYLIST
     fun isTrend(c: VodCategory) = isTidy(c) && c.id == TREND
     /** A Genres or Directors folder (opened from its collection, never shown as a row). */
     fun isFolder(c: VodCategory) = isTidy(c) && !isTrend(c)
+    /** The collection folder a group belongs to ("action", [OTHER_FOLDER], "dir138"), or null for a row. */
+    fun folderIdOf(c: VodCategory): String? = when {
+        isOther(c) -> OTHER_FOLDER
+        genreOf(c) != null -> folderKey(genreOf(c)!!)
+        directorOf(c) != null -> "dir" + directorOf(c)
+        else -> null
+    }
     fun genreOf(c: VodCategory): String? = c.id.takeIf { isTidy(c) && it.startsWith(GENRE) }?.removePrefix(GENRE)
     fun directorOf(c: VodCategory): Int? = c.id.takeIf { isTidy(c) && it.startsWith(DIRECTOR) }?.removePrefix(DIRECTOR)?.toIntOrNull()
 
     /** A folder's uid for a kind ("movie:tidy:genre:Action"). */
-    fun genreUid(kind: VodKind, name: String) = genre(kind, name, 0).uid
     fun folderKey(name: String) = name.lowercase()
 }
 
@@ -173,6 +185,45 @@ class TidyViewSource @Inject constructor(
         return list
     }
 
+    private val genreNameCache = HashMap<String, Map<String, String>>()
+
+    /**
+     * Genre names in the app's language: TMDB's English genre name (lower case) -> its name in
+     * [lang], from TMDB's own genre lists. Empty for English. Kept on the device.
+     */
+    suspend fun genreNames(lang: String): Map<String, String> = withContext(Dispatchers.IO) {
+        if (lang.isBlank() || lang.lowercase().startsWith("en")) return@withContext emptyMap()
+        lock.withLock {
+            readSaved()
+            genreNameCache[lang]?.let { return@withContext it }
+        }
+        val fetched = withTimeoutOrNull(6_000L) {
+            coroutineScope {
+                fun list(movie: Boolean, language: String) = async {
+                    runCatching {
+                        (if (movie) tmdbApi.getMovieGenres(KEY, language) else tmdbApi.getTvGenres(KEY, language)).body()?.genres
+                    }.getOrNull().orEmpty()
+                }
+                val en = listOf(list(true, "en-US"), list(false, "en-US")).awaitAll().flatten().associate { it.id to it.name }
+                val local = listOf(list(true, lang), list(false, lang)).awaitAll().flatten().associate { it.id to it.name }
+                if (en.isEmpty() || local.isEmpty()) null else buildMap {
+                    en.forEach { (id, name) -> local[id]?.takeIf { it.isNotBlank() }?.let { put(name.lowercase(), it) } }
+                    // TV's joined genres ("Action & Adventure") are split apart in the catalog.
+                    en.forEach { (id, name) ->
+                        val parts = name.split('&').map { it.trim() }
+                        val localParts = local[id]?.split('&')?.map { it.trim() }
+                        if (parts.size == 2 && localParts?.size == 2) parts.zip(localParts).forEach { (a, b) -> putIfAbsent(a.lowercase(), b) }
+                    }
+                }
+            }
+        } ?: return@withContext emptyMap()
+        lock.withLock {
+            genreNameCache[lang] = fetched
+            save()
+        }
+        fetched
+    }
+
     /** A director's films you have, in order (newest first). */
     suspend fun directorItems(id: Int, exclude: Set<String>, playlist: String?): List<VodItem> {
         val d = director(id) ?: return emptyList()
@@ -280,6 +331,12 @@ class TidyViewSource @Inject constructor(
                     Trend(x.getInt("id"), x.getString("t"), x.optInt("y").takeIf { it > 0 }, x.optString("b").takeIf { it.isNotBlank() })
                 }
             }
+            o.optJSONObject("genreNames")?.let { g ->
+                g.keys().forEach { lang ->
+                    val m = g.getJSONObject(lang)
+                    genreNameCache[lang] = m.keys().asSequence().associateWith { m.getString(it) }
+                }
+            }
             val d = o.optJSONArray("directors") ?: JSONArray()
             directors = (0 until d.length()).map { i ->
                 val x = d.getJSONObject(i)
@@ -303,6 +360,9 @@ class TidyViewSource @Inject constructor(
                         list.forEach { t -> put(JSONObject().put("id", t.tmdbId).put("t", t.title).put("y", t.year ?: 0).put("b", t.backdrop.orEmpty())) }
                     })
                 }
+            })
+            o.put("genreNames", JSONObject().apply {
+                genreNameCache.forEach { (lang, m) -> put(lang, JSONObject().apply { m.forEach { (k, v) -> put(k, v) } }) }
             })
             o.put("directors", JSONArray().apply {
                 directors.forEach { d ->

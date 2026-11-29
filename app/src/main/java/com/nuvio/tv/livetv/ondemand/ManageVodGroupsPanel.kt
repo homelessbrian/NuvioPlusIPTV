@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -186,10 +188,10 @@ internal fun ManageVodGroupsPanel(
                         }
                     }
             ) {
-                LiveText("Manage VOD Groups", size = 22.sp, weight = FontWeight.Bold, color = colors.TextPrimary)
+                LiveText(stringResource(R.string.iptv_od_manage_groups), size = 22.sp, weight = FontWeight.Bold, color = colors.TextPrimary)
                 Spacer(Modifier.height(6.dp))
                 LiveText(
-                    "Show, hide, sort, rename and reorder the groups on this page.",
+                    stringResource(R.string.iptv_od_manage_hint),
                     size = 13.sp, color = colors.TextSecondary
                 )
                 Spacer(Modifier.height(14.dp))
@@ -213,10 +215,10 @@ internal fun ManageVodGroupsPanel(
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 LiveText(g.displayName, size = 15.sp, maxLines = 1, color = if (g.visible) colors.TextPrimary else colors.TextSecondary)
-                                LiveText(if (g.kind == VodKind.SERIES) "Series" else "Movies", size = 11.sp, color = colors.TextTertiary)
+                                LiveText(stringResource(if (g.kind == VodKind.SERIES) R.string.iptv_od_series else R.string.iptv_od_movies), size = 11.sp, color = colors.TextTertiary)
                             }
                             SortChip(
-                                label = sortLabel(g.sort) ?: "Default",
+                                label = sortLabel(g.sort) ?: stringResource(R.string.iptv_od_default),
                                 custom = g.sort != null,
                                 focused = onLine && lineSpot?.control == GroupControl.SORT,
                                 onClick = { press(PanelSpot.Line(i, GroupControl.SORT)) }
@@ -232,13 +234,13 @@ internal fun ManageVodGroupsPanel(
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PanelButton("Select all", primary = false, focused = spot == PanelSpot.SelectAll, onClick = { press(PanelSpot.SelectAll) }, modifier = Modifier.weight(1f))
-                    PanelButton("Deselect all", primary = false, focused = spot == PanelSpot.DeselectAll, onClick = { press(PanelSpot.DeselectAll) }, modifier = Modifier.weight(1f))
+                    PanelButton(stringResource(R.string.iptv_od_select_all), primary = false, focused = spot == PanelSpot.SelectAll, onClick = { press(PanelSpot.SelectAll) }, modifier = Modifier.weight(1f))
+                    PanelButton(stringResource(R.string.iptv_od_deselect_all), primary = false, focused = spot == PanelSpot.DeselectAll, onClick = { press(PanelSpot.DeselectAll) }, modifier = Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PanelButton("Reset to Default", primary = false, focused = spot == PanelSpot.Reset, onClick = { press(PanelSpot.Reset) }, modifier = Modifier.weight(1f))
-                    PanelButton("Done", primary = true, focused = spot == PanelSpot.Done, onClick = { press(PanelSpot.Done) }, modifier = Modifier.weight(1f))
+                    PanelButton(stringResource(R.string.iptv_od_reset_default), primary = false, focused = spot == PanelSpot.Reset, onClick = { press(PanelSpot.Reset) }, modifier = Modifier.weight(1f))
+                    PanelButton(stringResource(R.string.iptv_od_done), primary = true, focused = spot == PanelSpot.Done, onClick = { press(PanelSpot.Done) }, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -252,18 +254,18 @@ internal fun ManageVodGroupsPanel(
         }
         com.nuvio.tv.ui.components.NuvioDialog(
             onDismiss = { confirmLeave = false; runCatching { keys.requestFocus() } },
-            title = "Save your changes?",
-            subtitle = "You changed some of your groups. Save them before you go?",
+            title = stringResource(R.string.iptv_od_save_changes),
+            subtitle = stringResource(R.string.iptv_od_save_changes_hint),
             width = 520.dp
         ) {
             com.nuvio.tv.ui.screens.settings.SettingsDialogActionRow {
                 com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton(
-                    text = "Don't Save",
+                    text = stringResource(R.string.iptv_od_dont_save),
                     onClick = { confirmLeave = false; onDismiss() }
                 )
                 Box(Modifier.focusRequester(saveFocus)) {
                     com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton(
-                        text = "Save",
+                        text = stringResource(R.string.iptv_od_save),
                         onClick = { confirmLeave = false; onDone(edited.toList()) },
                         primary = true
                     )
@@ -275,9 +277,9 @@ internal fun ManageVodGroupsPanel(
     sorting?.let { i ->
         val g = edited.getOrNull(i)
         if (g == null) { sorting = null } else VodSortPicker(
-            title = "Sort " + g.displayName,
+            title = stringResource(R.string.iptv_od_sort_title, g.displayName),
             current = VodSort.parse(g.sort)?.first,
-            useDefaultLabel = "Default ($defaultSortLabel)",
+            useDefaultLabel = stringResource(R.string.iptv_od_sort_default, defaultSortLabel),
             onPick = { picked ->
                 edited[i] = g.copy(sort = picked?.let { VodSort.encode(it) })
                 sorting = null
@@ -290,10 +292,10 @@ internal fun ManageVodGroupsPanel(
     renaming?.let { i ->
         val g = edited.getOrNull(i)
         if (g == null) { renaming = null } else com.nuvio.tv.livetv.ui.TextInputDialog(
-            title = "Rename group",
+            title = stringResource(R.string.iptv_od_rename_group),
             initial = g.displayName,
             hint = g.cleanedDefaultName,
-            confirmLabel = "Save",
+            confirmLabel = stringResource(R.string.iptv_od_save),
             onDismiss = { renaming = null; runCatching { keys.requestFocus() } },
             onConfirm = { name ->
                 edited[i] = g.copy(name = name.trim().ifBlank { g.defaultName }, manuallyNamed = name.isNotBlank())

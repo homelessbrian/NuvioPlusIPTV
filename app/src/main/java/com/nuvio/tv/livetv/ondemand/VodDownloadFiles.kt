@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
 import android.content.Context
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -11,7 +13,10 @@ import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 
-internal class VodDownloadError(val displayMessage: String) : IOException(displayMessage)
+/** A download problem to show the user, in the app's language when it's shown. */
+internal class VodDownloadError(@androidx.annotation.StringRes val text: Int, vararg val args: Any) : IOException("download problem $text") {
+    fun displayMessage(context: Context): String = context.withAppLocale().getString(text, *args)
+}
 
 internal class VodDownloadFiles(private val context: Context, folderId: String) {
     private val resolver = context.contentResolver
@@ -47,7 +52,7 @@ internal class VodDownloadFiles(private val context: Context, folderId: String) 
         }.getOrNull()
     })?.takeIf { it > 0 }
 
-    private fun unavailable(): Nothing = throw VodDownloadError("Reconnect the drive or choose a writable download folder.")
+    private fun unavailable(): Nothing = throw VodDownloadError(R.string.iptv_od_err_reconnect_folder)
     private fun native(name: String): File {
         val parent = checkNotNull(directory)
         val file = File(parent, name)
@@ -115,21 +120,21 @@ internal class VodDownloadFiles(private val context: Context, folderId: String) 
         try {
             resolver.openFileDescriptor(uri, "r")?.use { extractor.setDataSource(it.fileDescriptor) } ?: unavailable()
             if (extractor.drmInitData != null || !extractor.psshInfo.isNullOrEmpty())
-                throw VodDownloadError("Protected video cannot be saved for offline playback.")
+                throw VodDownloadError(R.string.iptv_od_err_protected)
             var video = false
             for (index in 0 until extractor.trackCount) {
                 val format = extractor.getTrackFormat(index)
                 if (format.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true) video = true
                 extractor.selectTrack(index)
                 if (extractor.sampleTrackIndex >= 0 && extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED != 0)
-                    throw VodDownloadError("Protected video cannot be saved for offline playback.")
+                    throw VodDownloadError(R.string.iptv_od_err_protected)
                 extractor.unselectTrack(index)
             }
-            if (!video) throw VodDownloadError("The downloaded file contains no readable video track.")
+            if (!video) throw VodDownloadError(R.string.iptv_od_err_no_video)
         } catch (error: VodDownloadError) {
             throw error
         } catch (_: Exception) {
-            throw VodDownloadError("This device could not verify the downloaded video file.")
+            throw VodDownloadError(R.string.iptv_od_err_verify)
         } finally {
             extractor.release()
         }
@@ -143,7 +148,7 @@ internal class VodDownloadFiles(private val context: Context, folderId: String) 
             return
         }
         val renamed = DocumentsContract.renameDocument(resolver, uri, name)
-            ?: throw VodDownloadError("This folder cannot rename completed downloads. Choose another folder.")
+            ?: throw VodDownloadError(R.string.iptv_od_err_rename)
         if (find(name) != renamed) {
             DocumentsContract.deleteDocument(resolver, renamed)
             unavailable()

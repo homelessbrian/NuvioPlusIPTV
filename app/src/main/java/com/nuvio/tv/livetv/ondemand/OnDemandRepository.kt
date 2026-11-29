@@ -779,7 +779,7 @@ class OnDemandRepository @Inject constructor(
      * without the ones that turned out to be in another language.
      */
     @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
-    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0, playlist: String? = null) =
+    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0, playlist: String? = null, notGenres: List<String>? = null) =
         withContext(Dispatchers.IO) {
             val signal = android.os.CancellationSignal()
             val queryContext = coroutineContext
@@ -788,7 +788,7 @@ class OnDemandRepository @Inject constructor(
                 val hide = hidingForeign()
                 fun read(): List<VodItem> = try {
                     signal.throwIfCanceled()
-                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal, playlist)
+                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal, playlist, notGenres)
                 } catch (e: android.os.OperationCanceledException) {
                     queryContext.ensureActive()
                     throw e

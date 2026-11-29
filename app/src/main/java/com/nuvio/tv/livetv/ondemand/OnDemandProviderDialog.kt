@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -121,10 +123,10 @@ internal fun ProviderDetailDialog(
                 if (meta.isNotBlank()) LiveText(meta, color = NuvioTheme.colors.TextSecondary, size = 13.sp)
                 onFixMatch?.let { fix ->
                     Spacer(Modifier.height(8.dp))
-                    DialogPill("Fix Match", selected = false, onClick = fix)
+                    DialogPill(stringResource(R.string.iptv_od_fix_match), selected = false, onClick = fix)
                 }
                 Spacer(Modifier.height(8.dp))
-                LiveText(info?.plot ?: if (info == null) "Loading details…" else "", color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 6)
+                LiveText(info?.plot ?: if (info == null) stringResource(R.string.iptv_od_loading_details) else "", color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 6)
                 Spacer(Modifier.height(12.dp))
                 if (item.kind == VodKind.MOVIE) {
                     val versions by produceState<List<OnDemandRepository.Version>>(initialValue = emptyList(), item.uid) {
@@ -132,13 +134,13 @@ internal fun ProviderDetailDialog(
                     }
                     if (versions.size > 1) {
                         // Several copies: pick one (best quality first).
-                        LiveText("Choose a version", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                        LiveText(stringResource(R.string.iptv_od_choose_version), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
                         Spacer(Modifier.height(4.dp))
                         LazyColumn(modifier = Modifier.heightIn(max = 220.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             items(versions, key = { it.item.uid }) { v ->
                                 ProviderPlayRow(
                                     download = if (canDownload) ({ download(PlaylistDownloadPick(v.item.uid)) }) else null,
-                                    label = "Play · ${v.label}" + if (v.detail.isNotBlank()) "  —  ${v.detail}" else "",
+                                    label = stringResource(R.string.iptv_od_play_version, v.label) + if (v.detail.isNotBlank()) "  —  ${v.detail}" else "",
                                     playModifier = if (v == versions.first()) Modifier.focusRequester(first) else Modifier
                                 ) {
                                     scope.launch { val adult = viewModel.isAdult(item); viewModel.movieUrl(v.item)?.let { onPlay(it, item.name, poster, null, null, null, adult) } }
@@ -146,7 +148,7 @@ internal fun ProviderDetailDialog(
                             }
                         }
                     } else ProviderPlayRow(
-                        label = "Play",
+                        label = stringResource(R.string.iptv_od_play),
                         playModifier = Modifier.focusRequester(first),
                         download = if (canDownload) ({ download(PlaylistDownloadPick(item.uid)) }) else null
                     ) {
@@ -159,7 +161,7 @@ internal fun ProviderDetailDialog(
                     if (seasons.isNotEmpty()) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(seasons) { s ->
-                                DialogPill("Season $s", s == current) { season = s }
+                                DialogPill(stringResource(R.string.iptv_od_season, s), s == current) { season = s }
                             }
                         }
                         Spacer(Modifier.height(8.dp))
@@ -177,7 +179,7 @@ internal fun ProviderDetailDialog(
                             }
                         }
                     } else if (info != null) {
-                        LiveText("The provider didn't list any episodes.", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                        LiveText(stringResource(R.string.iptv_od_no_episodes), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
                     }
                 }
             }
@@ -194,7 +196,7 @@ private fun ProviderPlayRow(label: String, playModifier: Modifier, download: (()
         MenuItem(label, Modifier.weight(1f).then(playModifier).focusRequester(playFocus)
             .focusProperties { if (download != null) right = downloadFocus }, onClick = play)
         if (download != null) {
-            DialogPill("Download", selected = false, focusRequester = downloadFocus,
+            DialogPill(stringResource(R.string.iptv_od_download), selected = false, focusRequester = downloadFocus,
                 modifier = Modifier.focusProperties { left = playFocus }, onClick = download)
         }
     }
