@@ -27,6 +27,7 @@ import androidx.media3.exoplayer.trackselection.FixedTrackSelection
 import androidx.media3.exoplayer.upstream.Allocation
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.DefaultAllocator
+import com.nuvio.tv.core.network.retryAfterDelayMillis
 import com.nuvio.tv.core.vpn.awaitVpnForPlayback
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
@@ -55,6 +56,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Call
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 
 /** One decoder-free, cancellable stream-opening session; no player, surface or audio focus. */
@@ -64,58 +66,79 @@ class AndroidSportsChannelProbe @Inject constructor(
     @ApplicationContext private val context: Context,
     private val stalker: StalkerGateway,
 ) : SportsChannelProbe {
+    private val cooldowns = SportsProbeCooldowns()
+
     override suspend fun check(channel: LiveChannel): SportsProbeResult {
         var verified: SportsProbeResult? = null
         return boundedSportsProbeCheck(verified = { verified }) { preparationComplete ->
-            check(channel, preparationComplete) { verified = it }
+            serial.withLock {
+                if (channel.drm != null) return@withLock result(SportsProbeStatus.PROTECTED)
+                val provider = channel.url.toHttpUrlOrNull()?.host ?: channel.sourceId
+                cooldowns.check(provider) { checkStream(channel, preparationComplete) { verified = it } }
+            }
         }
     }
 
-    private suspend fun check(
+    private suspend fun checkStream(
         channel: LiveChannel,
         preparationComplete: () -> Unit,
         onVerified: (SportsProbeResult) -> Unit,
-    ): SportsProbeResult =
-        serial.withLock {
-            if (channel.drm != null) return@withLock result(SportsProbeStatus.PROTECTED)
-            var prepared: StalkerPlayback? = null
-            val requests = SportsProbeHttpSession()
-            try {
-                if (channel.stalkerRef != null) prepared = stalker.prepare(channel, probeMimeType = false)
-                // An add-on channel: checked on the link the add-on gives for it.
-                val addonLink = if (com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)) com.nuvio.tv.livetv.data.AddonChannels.pick(channel) else null
-                val headers = addonLink?.headers ?: prepared?.headers ?: channel.headers
-                awaitVpnForPlayback(context, addonLink?.url ?: prepared?.url ?: channel.url)
-                preparationComplete()
-                val url = addonLink?.url ?: prepared?.url ?: channel.url
-                if (runCatching { URI(url).scheme?.lowercase() }.getOrNull() !in setOf("http", "https")) {
-                    return@withLock result(SportsProbeStatus.UNVERIFIED, "Unsupported format")
-                }
-                probeSportsMediaSource(onVerified = onVerified, beforeClose = { requests.close(); prepared?.policy?.retire() }) { decorate ->
-                    LiveTvMediaSourceBuilder(
-                        forcedMime = prepared?.mimeType,
-                        observeCaptions = false,
-                        requireHttpSources = true,
-                        stalkerPolicy = prepared?.policy,
-                        continuousTs = true,
-                        httpDecorator = decorate,
-                        requireMediaPreparation = true,
-                        httpFactoryOverride = requests.factory(headers),
-                    ).build(url, headers, isLive = true)
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (failure: Exception) {
-                sportsProbeFailure(failure)
-            } finally {
-                requests.close()
-                prepared?.policy?.retire()
+    ): SportsProbeResult {
+        var prepared: StalkerPlayback? = null
+        val requests = SportsProbeHttpSession()
+        return try {
+            if (channel.stalkerRef != null) prepared = stalker.prepare(channel, probeMimeType = false)
+            // An add-on channel: checked on the link the add-on gives for it.
+            val addonLink = if (com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)) com.nuvio.tv.livetv.data.AddonChannels.pick(channel) else null
+            val headers = addonLink?.headers ?: prepared?.headers ?: channel.headers
+            awaitVpnForPlayback(context, addonLink?.url ?: prepared?.url ?: channel.url)
+            preparationComplete()
+            val url = addonLink?.url ?: prepared?.url ?: channel.url
+            if (runCatching { URI(url).scheme?.lowercase() }.getOrNull() !in setOf("http", "https")) {
+                return result(SportsProbeStatus.UNVERIFIED, "Unsupported format")
             }
+            probeSportsMediaSource(onVerified = onVerified, beforeClose = { requests.close(); prepared?.policy?.retire() }) { decorate ->
+                LiveTvMediaSourceBuilder(
+                    forcedMime = prepared?.mimeType,
+                    observeCaptions = false,
+                    requireHttpSources = true,
+                    stalkerPolicy = prepared?.policy,
+                    continuousTs = true,
+                    httpDecorator = decorate,
+                    requireMediaPreparation = true,
+                    httpFactoryOverride = requests.factory(headers),
+                ).build(url, headers, isLive = true)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            sportsProbeFailure(failure)
+        } finally {
+            requests.close()
+            prepared?.policy?.retire()
         }
+    }
 
     private companion object {
         // Shared even when a test or a second host constructs another adapter.
         val serial = Mutex()
+    }
+}
+
+/** Called under the shared probe mutex. Playback never waits for a probe cooldown. */
+internal class SportsProbeCooldowns(private val elapsedMs: () -> Long = SystemClock::elapsedRealtime) {
+    private val deadlines = androidx.collection.LruCache<String, Long>(128)
+
+    suspend fun check(provider: String, probe: suspend () -> SportsProbeResult): SportsProbeResult {
+        if ((deadlines[provider] ?: 0L) > elapsedMs()) {
+            return result(SportsProbeStatus.DEFERRED, "Provider rate limited")
+        }
+        return probe().also { observed ->
+            if (observed.retryAfterMs > 0) {
+                val now = elapsedMs()
+                deadlines.put(provider, now + minOf(observed.retryAfterMs, Long.MAX_VALUE - now))
+            }
+        }
     }
 }
 
@@ -315,6 +338,12 @@ internal fun sportsProbeFailure(failure: Exception): SportsProbeResult {
     val causes = generateSequence(failure as Throwable?) { it.cause }.take(12).toList()
     val http = causes.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()
     return when {
+        http?.responseCode == 429 -> {
+            val header = http.headerFields.entries.firstOrNull { it.key.equals("Retry-After", ignoreCase = true) }?.value?.firstOrNull()
+            val now = System.currentTimeMillis()
+            SportsProbeResult(SportsProbeStatus.DEFERRED, checkedAtMs = now, detail = "Provider rate limited (HTTP 429)",
+                retryAfterMs = retryAfterDelayMillis(header, now, fallbackDelayMs = 30_000L))
+        }
         http != null -> result(SportsProbeStatus.UNAVAILABLE, "HTTP ${http.responseCode}")
         causes.any { it is ProbeBudgetExceeded || it is SocketTimeoutException } -> result(SportsProbeStatus.UNVERIFIED, "Check limit reached")
         else -> result(SportsProbeStatus.UNVERIFIED)

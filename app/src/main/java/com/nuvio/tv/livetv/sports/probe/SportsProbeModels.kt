@@ -15,6 +15,8 @@ data class SportsProbeResult(
     val playbackVerified: Boolean = false,
     /** Frames per second observed from video presentation timestamps. Zero means unknown. */
     val frameRate: Float = 0f,
+    /** Provider-requested pause for background checks, in milliseconds. */
+    val retryAfterMs: Long = 0L,
 )
 
 fun interface SportsChannelProbe {

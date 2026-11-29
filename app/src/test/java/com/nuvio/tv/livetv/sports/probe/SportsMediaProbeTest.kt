@@ -33,7 +33,7 @@ import java.time.Duration
 
 @UnstableApi
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE, sdk = [34])
+@Config(application = android.app.Application::class, manifest = Config.NONE, sdk = [34])
 @LooperMode(LooperMode.Mode.PAUSED)
 class SportsMediaProbeTest {
     private lateinit var clock: Thread
@@ -101,6 +101,37 @@ class SportsMediaProbeTest {
             assertEquals(SportsProbeStatus.UNAVAILABLE, observed.status)
             assertEquals("HTTP 404", observed.detail)
             assertTrue(requests.any { it.path == "/segment.ts" })
+        }
+    }
+
+    @Test fun `provider rate limit pauses only its checks and the stream can still open immediately`() = runBlocking {
+        server { server, _ ->
+            server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "12"))
+            server.enqueue(media())
+            server.enqueue(media())
+            var elapsed = 1_000L
+            val cooldowns = SportsProbeCooldowns { elapsed }
+            val limited = cooldowns.check("first") { check(server, "/live.ts") }
+            assertEquals(SportsProbeStatus.DEFERRED, limited.status)
+            assertEquals("Provider rate limited (HTTP 429)", limited.detail)
+            assertEquals(12_000L, limited.retryAfterMs)
+            assertEquals(probeHealthRank(null), probeHealthRank(limited))
+            elapsed += 11_999L
+            assertEquals(SportsProbeStatus.DEFERRED, cooldowns.check("first") { error("Early retry") }.status)
+            assertEquals(SportsProbeStatus.WORKING, cooldowns.check("other") { SportsProbeResult(SportsProbeStatus.WORKING) }.status)
+            // Open the exact same URL outside the background cooldown, as a manual tune can.
+            assertEquals(SportsProbeStatus.WORKING, check(server, "/live.ts").status)
+            elapsed++
+            assertEquals(SportsProbeStatus.WORKING, cooldowns.check("first") { check(server, "/live.ts") }.status)
+        }
+    }
+
+    @Test fun `rate limited HLS segment without retry header uses a short probe cooldown`() = runBlocking {
+        server { server, _ ->
+            server.dispatcher = fixtureDispatcher(segmentCode = 429)
+            val observed = check(server, "/master.m3u8")
+            assertEquals(SportsProbeStatus.DEFERRED, observed.status)
+            assertEquals(30_000L, observed.retryAfterMs)
         }
     }
 
