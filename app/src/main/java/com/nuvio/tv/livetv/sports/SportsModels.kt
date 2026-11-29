@@ -191,6 +191,8 @@ data class SportsSettings(
     val scoreOnInfoBar: Boolean = true,
     /** The pin button on Live TV's info bar and the pinned scoreboards in the corner. */
     val pinnedScores: Boolean = true,
+    /** A card when the game you're watching full screen scores (OK on it: the live table). */
+    val goalPopups: Boolean = true,
     val bestChannelFirst: Boolean = true,
     val remindMyTeams: Boolean = true,
     /** Minutes before the start (0 = at the start). */
@@ -236,6 +238,7 @@ data class SportsSettings(
         .put("scoreDelaySeconds", scoreDelaySeconds)
         .put("scoreOnInfoBar", scoreOnInfoBar)
         .put("pinnedScores", pinnedScores)
+        .put("goalPopups", goalPopups)
         .put("bestChannelFirst", bestChannelFirst)
         .put("autoCheckChannels", autoCheckChannels)
         .put("checkChannelsDuringPlayback", checkChannelsDuringPlayback)
@@ -271,6 +274,7 @@ data class SportsSettings(
                     scoreDelaySeconds = o.optInt("scoreDelaySeconds", d.scoreDelaySeconds).coerceAtLeast(0),
                     scoreOnInfoBar = o.optBoolean("scoreOnInfoBar", d.scoreOnInfoBar),
                     pinnedScores = o.optBoolean("pinnedScores", d.pinnedScores),
+                    goalPopups = o.optBoolean("goalPopups", d.goalPopups),
                     bestChannelFirst = o.optBoolean("bestChannelFirst", d.bestChannelFirst),
                     autoCheckChannels = o.optBoolean("autoCheckChannels", d.autoCheckChannels),
                     checkChannelsDuringPlayback = o.optBoolean("checkChannelsDuringPlayback", d.checkChannelsDuringPlayback),

@@ -168,6 +168,12 @@ fun SportsSettingsContent(
                         { update { it.copy(pinnedScores = !it.pinnedScores) } }
                     )
                     SettingsToggleRow(
+                        "Goal Pop-ups While Watching",
+                        "When the game you're watching full screen scores, a card shows the new score and where the team now sits in the live table. OK on it opens the game panel",
+                        s.goalPopups,
+                        { update { it.copy(goalPopups = !it.goalPopups) } }
+                    )
+                    SettingsToggleRow(
                         "Video Window in Sports",
                         "Games play in a window on the Sports page while you browse. Off: games open full screen, and the page uses the whole width",
                         s.videoWindow,

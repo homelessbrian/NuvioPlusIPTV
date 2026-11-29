@@ -533,6 +533,40 @@ internal class SportsFeeds {
             out.put("scoringPlays", plays)
             val homeId = ev.home?.team?.id.orEmpty()
             val awayId = ev.away?.team?.id.orEmpty()
+            // The Events list (goals, cards, substitutions) in the shape of ESPN's key events.
+            val keyEvents = JSONArray()
+            g.optJSONArray("moments")?.let { a ->
+                for (i in 0 until a.length()) {
+                    val m = a.optJSONObject(i) ?: continue
+                    val kind = m.str("kind").orEmpty()
+                    val detail = m.str("detail").orEmpty()
+                    val words = "$kind $detail".lowercase(Locale.ROOT)
+                    val type = when {
+                        words.contains("subst") -> "Substitution"
+                        words.contains("red") && words.contains("card") -> "Red Card"
+                        words.contains("card") -> "Yellow Card"
+                        Regex("(?i)miss|disallow|saved").containsMatchIn(words) -> continue
+                        words.contains("own goal") -> "Own Goal"
+                        words.contains("penalty") && words.contains("goal") -> "Goal - Penalty"
+                        words.contains("goal") || words.contains("try") -> "Goal"
+                        else -> continue
+                    }
+                    val home = m.optBoolean("home")
+                    val player = m.str("player")
+                    val assist = m.str("assist")
+                    // Who came on and who went off isn't told apart in TheSportsDB's list: both, on one line.
+                    val people = if (type == "Substitution") listOfNotNull(listOfNotNull(player, assist).joinToString(" / ").ifBlank { null })
+                        else listOfNotNull(player, assist)
+                    keyEvents.put(JSONObject()
+                        .put("type", JSONObject().put("type", type.lowercase(Locale.ROOT).replace(" ", "-")).put("text", type))
+                        .put("clock", JSONObject().put("displayValue", m.str("min")?.let { "$it'" } ?: ""))
+                        .put("team", JSONObject().put("id", if (home) homeId else awayId))
+                        .put("homeAway", if (home) "home" else "away")
+                        .put("scoringPlay", type.contains("Goal"))
+                        .put("participants", JSONArray(people.map { JSONObject().put("athlete", JSONObject().put("displayName", it)) })))
+                }
+            }
+            if (keyEvents.length() > 0) out.put("keyEvents", keyEvents)
             g.optJSONArray("stats")?.let { a ->
                 fun side(home: Boolean) = JSONArray((0 until a.length()).mapNotNull { a.optJSONObject(it) }.mapNotNull { st ->
                     val name = st.str("name") ?: return@mapNotNull null
