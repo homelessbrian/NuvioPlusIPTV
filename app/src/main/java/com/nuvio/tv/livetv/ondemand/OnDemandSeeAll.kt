@@ -67,7 +67,13 @@ internal fun OnDemandSeeAll(
     /** The watched mark on a card, like Home's. */
     isWatched: (MetaPreview) -> Boolean = { false },
     /** Holding OK on a card: Home's options (details, library, watched). */
-    onLongPress: (MetaPreview) -> Unit = {}
+    onLongPress: (MetaPreview) -> Unit = {},
+    /** The name shown while the titles are still being read (a Tidy View folder). */
+    title: String? = null,
+    /** Read, and nothing in it: says so instead of loading. */
+    empty: Boolean = false,
+    /** More buttons after the name (a genre's Movies / Series). */
+    headerExtra: (@Composable () -> Unit)? = null
 ) {
     BackHandler { onBack() }
 
@@ -122,11 +128,15 @@ internal fun OnDemandSeeAll(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = row?.catalogName ?: "On Demand",
+                text = row?.catalogName ?: title ?: "On Demand",
                 style = MaterialTheme.typography.headlineLarge,
                 color = NuvioTheme.colors.TextPrimary
             )
             // Sort: Up from the first row of posters reaches it.
+            if (headerExtra != null) {
+                Spacer(Modifier.width(NuvioTheme.spacing.lg))
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { headerExtra() }
+            }
             if (sortLabel != null) {
                 Spacer(Modifier.width(NuvioTheme.spacing.lg))
                 SortButton(sortLabel, onSort)
@@ -135,7 +145,11 @@ internal fun OnDemandSeeAll(
         Spacer(Modifier.height(NuvioTheme.spacing.xl))
 
         if (items.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                if (empty) com.nuvio.tv.livetv.ui.LiveText(
+                    "Nothing here from your playlists", size = 18.sp, color = NuvioTheme.colors.TextSecondary
+                ) else LoadingIndicator()
+            }
             return@Column
         }
 

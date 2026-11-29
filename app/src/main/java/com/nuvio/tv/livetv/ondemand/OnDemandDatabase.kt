@@ -826,11 +826,17 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         merge: Boolean = true,
         seed: Long = 0,
         hideForeign: Boolean = false,
-        signal: android.os.CancellationSignal? = null
+        signal: android.os.CancellationSignal? = null,
+        /** Only this playlist's titles (null = every playlist). */
+        playlist: String? = null
     ): List<VodItem> {
         val where = StringBuilder("kind = ?")
         val args = arrayListOf(kind.key)
         if (hideForeign) where.append(" AND fl IS NULL")
+        if (playlist != null) {
+            where.append(" AND pl = ?")
+            args += playlist
+        }
         if (genre != null) {
             where.append(" AND genre LIKE ?")
             args += "%$genre%"
@@ -902,6 +908,69 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         for (i in start until end) byRow[rows.ids[i]]?.let { page += it.copy(copies = rows.copies[i]) }
         return if (browseCache.readable(revision)) page else query(sql, args, signal)
     }
+
+    /** One title from outside the catalog (TMDB's trending list, a director's films) to look for. */
+    data class TitlePick(val tmdbId: String?, val title: String, val year: Int?)
+
+    /**
+     * Tidy View: the catalog's copy of each of [picks] (with the pick's place), in the picks' order (by TMDB id, else the
+     * same name within a year), one card per title, at most [limit]. Titles in [excludeCategories]
+     * (hidden, locked, another playlist's) are left out; [playlist] keeps to one playlist.
+     */
+    fun inOrder(
+        kind: VodKind,
+        picks: List<TitlePick>,
+        excludeCategories: Set<String>,
+        playlist: String?,
+        hideForeign: Boolean,
+        limit: Int,
+        signal: android.os.CancellationSignal? = null
+    ): List<Pair<Int, VodItem>> {
+        val out = ArrayList<Pair<Int, VodItem>>()
+        val seenTmdb = HashSet<String>()
+        val seenNames = HashSet<String>()
+        val extra = StringBuilder()
+        val extraArgs = ArrayList<String>()
+        if (hideForeign) extra.append(" AND fl IS NULL")
+        if (playlist != null) { extra.append(" AND pl = ?"); extraArgs += playlist }
+        for ((index, pick) in picks.withIndex()) {
+            if (out.size >= limit) break
+            signal?.throwIfCanceled()
+            val norm = normalize(pick.title)
+            val tmdb = pick.tmdbId?.takeIf { it.isNotBlank() }
+            if (norm.isEmpty() && tmdb == null) continue
+            if ((tmdb != null && tmdb in seenTmdb) || (norm.isNotEmpty() && norm in seenNames)) continue
+            val where = StringBuilder("kind = ? AND (")
+            val args = arrayListOf(kind.key)
+            if (tmdb != null) { where.append("tmdb = ?"); args += tmdb }
+            if (norm.isNotEmpty()) {
+                if (tmdb != null) where.append(" OR ")
+                where.append("(norm = ?")
+                args += norm
+                pick.year?.let { y ->
+                    where.append(" AND (year IS NULL OR year BETWEEN ? AND ?)")
+                    args += (y - 1).toString(); args += (y + 1).toString()
+                }
+                where.append(")")
+            }
+            where.append(")").append(extra)
+            args += extraArgs
+            val found = query("SELECT * FROM items WHERE $where LIMIT 40", args, signal)
+                .filter { "${it.kind.key}:${it.playlistId}:${it.categoryId}" !in excludeCategories }
+            if (found.isEmpty()) continue
+            // Prefer the copy the provider tied to the same TMDB title.
+            val best = found.firstOrNull { tmdb != null && it.tmdbId == tmdb } ?: found.first()
+            out += index to best.copy(copies = found.size)
+            tmdb?.let { seenTmdb += it }
+            best.tmdbId?.takeIf { it.isNotBlank() }?.let { seenTmdb += it }
+            if (norm.isNotEmpty()) seenNames += norm
+        }
+        return out
+    }
+
+    /** Movies with a TMDB id from the provider, newest first (for finding directors). */
+    fun moviesWithTmdb(limit: Int): List<VodItem> =
+        query("SELECT * FROM items WHERE kind = ? AND tmdb IS NOT NULL AND tmdb != '' GROUP BY tmdb ORDER BY MAX(added) DESC LIMIT $limit", arrayListOf(VodKind.MOVIE.key))
 
     /**
      * Titles matching [text]. Quick even with several big providers: the matches are found in

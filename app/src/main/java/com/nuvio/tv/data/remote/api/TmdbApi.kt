@@ -177,6 +177,14 @@ interface TmdbApi {
         @Query("api_key") apiKey: String
     ): Response<TmdbNetworkDetailsResponse>
 
+    /** Live TV fork: TMDB's trending movies or shows ([mediaType] "movie" or "tv") this week. */
+    @GET("trending/{media_type}/week")
+    suspend fun getTrending(
+        @Path("media_type") mediaType: String,
+        @Query("api_key") apiKey: String,
+        @Query("page") page: Int = 1
+    ): Response<TmdbDiscoverResponse>
+
     @GET("discover/movie")
     suspend fun discoverMovies(
         @Query("api_key") apiKey: String,

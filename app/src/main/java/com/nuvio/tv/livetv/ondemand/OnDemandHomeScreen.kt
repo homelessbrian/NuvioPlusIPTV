@@ -166,7 +166,12 @@ fun OnDemandHomeScreen(
         else -> kind
     }
     val wantedType = if (shownKind == VodKind.SERIES) com.nuvio.tv.domain.model.ContentType.SERIES else com.nuvio.tv.domain.model.ContentType.MOVIE
-    val rows = remember(state.rows, wantedType) { state.rows.filter { it.type == wantedType } }
+    // Tidy View: both Trending rows (movies, then series), then its collections.
+    val tidyOn = state.tidy
+    val rows = remember(state.rows, wantedType, tidyOn) {
+        if (tidyOn) state.rows.filter { it.catalogId.endsWith(":" + TidyIds.PLAYLIST + ":trend") }
+        else state.rows.filter { it.type == wantedType }
+    }
     var focusedRowUid by remember { mutableStateOf<String?>(null) }
     val rowFocused: (String?) -> Unit = { key ->
         rows.firstOrNull { it.stableKey() == key }?.catalogId?.let { uid ->
@@ -185,8 +190,9 @@ fun OnDemandHomeScreen(
         viewModel.homeGridFocusState = gridFocusState
         focusedRowUid = null
     }
-    val homeRows = remember(rows) { rows.map { HomeRow.Catalog(it) } }
-    val gridItems = remember(rows, base.homeLayout) {
+    val collections = if (tidyOn) state.collections else emptyList()
+    val homeRows = remember(rows, collections) { rows.map { HomeRow.Catalog(it) } + collections.map { HomeRow.CollectionRow(it) } }
+    val gridItems = remember(rows, collections, base.homeLayout) {
         if (base.homeLayout != HomeLayout.GRID) emptyList() else buildList {
             rows.forEach { r ->
                 add(GridItem.SectionDivider(r.catalogName, r.catalogId, r.addonBaseUrl, r.addonId, r.apiType))
@@ -196,10 +202,14 @@ fun OnDemandHomeScreen(
                 // the rest of the group couldn't be reached. Any group that may not fit gets one.
                 if (r.hasMore || r.items.size > 6) add(GridItem.SeeAll(r.catalogId, r.addonId, r.addonBaseUrl, r.apiType))
             }
+            collections.forEach { c ->
+                add(GridItem.CollectionHeader(c.id, c.title))
+                c.folders.forEach { f -> add(GridItem.CollectionFolder(c.id, c.title, c.focusGlowEnabled, f)) }
+            }
         }
     }
     val modernCache = remember { ModernCarouselRowBuildCache() }
-    val modernPresentation by produceState(ModernHomePresentationState(), rows, base.homeLayout) {
+    val modernPresentation by produceState(ModernHomePresentationState(), rows, collections, base.homeLayout) {
         if (base.homeLayout != HomeLayout.MODERN) return@produceState
         value = withContext(Dispatchers.Default) {
             buildModernHomePresentation(
@@ -264,6 +274,13 @@ fun OnDemandHomeScreen(
         }
     }
     val onNavigateToDetail: (String, String, String) -> Unit = { id, _, _ -> open(id) }
+    // A Genres or Directors folder: its titles in the See all grid.
+    val openFolder: (String, String) -> Unit = { collectionId, folderId ->
+        viewModel.tidyFolderUid(collectionId, folderId, OnDemandHomeTab.last)?.let { uid ->
+            viewModel.openTidyFolder(uid)
+            seeAllUid = uid
+        }
+    }
     val onItemFocus: (MetaPreview) -> Unit = { lastFocusedCard = it.id; viewModel.focusHome(it.id, seeAllUid ?: focusedRowUid) }
     // Grid layout: "On Demand - <playlist>" at the top, for the title you're on.
     val homeHeader by viewModel.homeHeader.collectAsStateWithLifecycle()
@@ -334,8 +351,9 @@ fun OnDemandHomeScreen(
             }
     ) {
         when {
-            (state.loading || shownKind in state.pendingKinds) && rows.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
-            rows.isEmpty() -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            (state.loading || (!tidyOn && shownKind in state.pendingKinds) || (tidyOn && state.pendingKinds.isNotEmpty())) && rows.isEmpty() && collections.isEmpty() && seeAllUid == null ->
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
+            rows.isEmpty() && collections.isEmpty() && seeAllUid == null -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 LiveText("Nothing to show yet", size = 20.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextPrimary)
                 Spacer(Modifier.height(6.dp))
                 LiveText(
@@ -346,7 +364,22 @@ fun OnDemandHomeScreen(
             seeAllUid != null -> {
                 val seeAllRow = state.rows.firstOrNull { it.catalogId == seeAllUid }
                 LaunchedEffect(seeAllUid, seeAllRow?.items?.size) { seeAllUid?.let { viewModel.enrichSeeAll(it) } }
+                val trendSeeAll = seeAllUid?.endsWith(":" + TidyIds.PLAYLIST + ":trend") == true
+                // A genre with both movies and series: Movies / Series buttons by its name.
+                val folderKinds = remember(seeAllUid, state.collections) { seeAllUid?.let { viewModel.tidyFolderKinds(it) }.orEmpty() }
+                val kindButtons: (@Composable () -> Unit)? = if (folderKinds.size < 2) null else {
+                    @Composable {
+                        folderKinds.forEach { (k, uid) ->
+                            KindTab(if (k == VodKind.SERIES) "Series" else "Movies", selected = uid == seeAllUid) {
+                                if (uid != seeAllUid) { viewModel.openTidyFolder(uid); seeAllUid = uid }
+                            }
+                        }
+                    }
+                }
                 OnDemandSeeAll(
+                    title = seeAllUid?.let { viewModel.tidyFolderTitle(it) },
+                    empty = seeAllUid in state.emptyFolders,
+                    headerExtra = kindButtons,
                     row = seeAllRow,
                     posterCardStyle = posterCardStyle,
                     showLabels = ui.posterLabelsEnabled,
@@ -355,8 +388,9 @@ fun OnDemandHomeScreen(
                     onLoadMore = { seeAllUid?.let { viewModel.loadMoreHome(it) } },
                     onBack = { viewModel.stopSeeAll(); seeAllUid = null },
                     // The group's own sort, else Default Sort Order.
-                    sortLabel = seeAllUid?.let { uid ->
-                        sortLabel(state.groups.firstOrNull { it.uid == uid }?.sort) ?: viewModel.defaultSortLabel()
+                    // Trending keeps TMDB's order: no Sort there.
+                    sortLabel = seeAllUid?.takeIf { !trendSeeAll }?.let { uid ->
+                        sortLabel(state.groups.firstOrNull { it.uid == uid }?.sort ?: viewModel.savedSort(uid)) ?: viewModel.defaultSortLabel()
                     },
                     onSort = { sortingUid = seeAllUid },
                     isWatched = isWatched,
@@ -376,7 +410,7 @@ fun OnDemandHomeScreen(
                     onContinueWatchingPlayManually = {},
                     showContinueWatchingManualPlayOption = false,
                     onNavigateToCatalogSeeAll = { catalogId, _, _ -> seeAllUid = catalogId },
-                    onNavigateToFolderDetail = { _, _ -> },
+                    onNavigateToFolderDetail = openFolder,
                     onRemoveContinueWatching = { _, _, _, _ -> },
                     isCatalogItemWatched = isWatched,
                     onCatalogItemLongPress = onCatalogLongPress,
@@ -405,7 +439,7 @@ fun OnDemandHomeScreen(
                     onContinueWatchingPlayManually = {},
                     showContinueWatchingManualPlayOption = false,
                     onNavigateToCatalogSeeAll = { catalogId, _, _ -> seeAllUid = catalogId },
-                    onNavigateToFolderDetail = { _, _ -> },
+                    onNavigateToFolderDetail = openFolder,
                     onRemoveContinueWatching = { _, _, _, _ -> },
                     isCatalogItemWatched = isWatched,
                     onCatalogItemLongPress = onCatalogLongPress,
@@ -442,7 +476,7 @@ fun OnDemandHomeScreen(
                     onRemoveContinueWatching = { _, _, _, _ -> },
                     isCatalogItemWatched = isWatched,
                     onCatalogItemLongPress = onCatalogLongPress,
-                    onNavigateToFolderDetail = { _, _ -> },
+                    onNavigateToFolderDetail = openFolder,
                     onItemFocus = onItemFocus,
                     onPreloadAdjacentItem = {},
                     onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
@@ -484,7 +518,9 @@ fun OnDemandHomeScreen(
                 PlaylistPicker(choices, picked, onPick = { viewModel.pickPlaylist(it) })
                 Spacer(Modifier.size(6.dp))
             }
-            if (hasMovies && hasSeries) {
+            TidySwitch(on = tidyOn) { viewModel.setTidy(!tidyOn) }
+            Spacer(Modifier.size(6.dp))
+            if (hasMovies && hasSeries && !tidyOn) {
                 KindTab("Movies", selected = shownKind == VodKind.MOVIE) { switchTo(VodKind.MOVIE) }
                 KindTab("Series", selected = shownKind == VodKind.SERIES) { switchTo(VodKind.SERIES) }
                 Spacer(Modifier.size(6.dp))
@@ -718,8 +754,49 @@ object OnDemandHomeTab {
     @Volatile var last: VodKind = VodKind.MOVIE
 }
 
+/** "Tidy View" with a small on/off switch: Trending rows and Genres / Directors instead of the groups. */
 @Composable
-private fun KindTab(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun TidySwitch(on: Boolean, onClick: () -> Unit) {
+    val colors = NuvioTheme.colors
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        modifier = Modifier
+            .height(40.dp)
+            .clip(shape)
+            .background(if (focused) colors.FocusRing else Color.Black.copy(alpha = 0.45f))
+            .border(1.dp, Color.White.copy(alpha = if (focused) 0f else 0.18f), shape)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .padding(start = 18.dp, end = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        LiveText("Tidy View", size = 15.sp, weight = FontWeight.SemiBold, color = if (focused) colors.Background else colors.TextPrimary, maxLines = 1)
+        // The switch: filled with the theme's accent when on.
+        val track = when {
+            on && focused -> colors.Background
+            on -> colors.Secondary
+            focused -> colors.Background.copy(alpha = 0.35f)
+            else -> Color.White.copy(alpha = 0.22f)
+        }
+        val knob = if (on && focused) colors.FocusRing else Color.White
+        Box(
+            Modifier
+                .width(38.dp)
+                .height(22.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(track)
+                .padding(3.dp),
+            contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart
+        ) {
+            Box(Modifier.size(16.dp).clip(RoundedCornerShape(8.dp)).background(knob))
+        }
+    }
+}
+
+@Composable
+internal fun KindTab(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = NuvioTheme.colors
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(24.dp)

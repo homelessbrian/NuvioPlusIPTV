@@ -557,7 +557,7 @@ class OnDemandHomeViewModelTest {
         val metadata = mockk<MetaRepository>()
         return Fixture(repository, metadata, revision, prefs, settingsFlow, userFlow) {
             OnDemandViewModel(repository, prefs, mockk(relaxed = true), mockk(), mockk(), metadata, mockk(), progress, watched,
-                RuntimeEnvironment.getApplication(), layout, matchFixes).also { models += it }
+                RuntimeEnvironment.getApplication(), layout, matchFixes, mockk<TidyViewSource>(relaxed = true) { every { updates } returns MutableStateFlow(0) }).also { models += it }
         }
     }
 

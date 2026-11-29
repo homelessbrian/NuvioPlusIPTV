@@ -21,3 +21,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Other
 - On Demand: playlist button in the top bar (when 2+ playlists have movies or series) to show one playlist or all; saved per profile, hidden playlists listed dimmed
 - Downloads page redone like Recordings: downloading-now strip with Cancel, Movies / Series / Queue tabs, a folder per show with its episodes (name first, number after), space left in the download folder
+- On Demand: Tidy View switch in the top bar (saved per profile): Trending Movies and Trending Series rows (up to 200 of your titles each, in TMDB's trending order this week), then a Genres collection (Movies / Series buttons inside a genre) and a Directors collection (TMDB photo and name; a director shows once you have 2+ of their films; the list is worked out in the background the first time)

@@ -779,7 +779,7 @@ class OnDemandRepository @Inject constructor(
      * without the ones that turned out to be in another language.
      */
     @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
-    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0) =
+    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0, playlist: String? = null) =
         withContext(Dispatchers.IO) {
             val signal = android.os.CancellationSignal()
             val queryContext = coroutineContext
@@ -788,7 +788,7 @@ class OnDemandRepository @Inject constructor(
                 val hide = hidingForeign()
                 fun read(): List<VodItem> = try {
                     signal.throwIfCanceled()
-                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal)
+                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal, playlist)
                 } catch (e: android.os.OperationCanceledException) {
                     queryContext.ensureActive()
                     throw e
@@ -854,6 +854,18 @@ class OnDemandRepository @Inject constructor(
 
     suspend fun genres(kind: VodKind): List<Pair<String, Int>> = withContext(Dispatchers.IO) {
         runCatching { db.genres(kind) }.getOrDefault(emptyList())
+    }
+
+    /** Tidy View: your copies of [picks], in their order (see [OnDemandDatabase.inOrder]). */
+    suspend fun inOrder(kind: VodKind, picks: List<OnDemandDatabase.TitlePick>, exclude: Set<String>, playlist: String?, limit: Int): List<Pair<Int, VodItem>> =
+        withContext(Dispatchers.IO) {
+            val hide = hidingForeign()
+            runCatching { db.inOrder(kind, picks, exclude, playlist, hide, limit) }.getOrDefault(emptyList())
+        }
+
+    /** Tidy View: movies whose TMDB id the provider sent, newest first. */
+    suspend fun moviesWithTmdb(limit: Int): List<VodItem> = withContext(Dispatchers.IO) {
+        runCatching { db.moviesWithTmdb(limit) }.getOrDefault(emptyList())
     }
 
     /** A search that stops as soon as it isn't wanted any more (typing on, leaving the screen). */
