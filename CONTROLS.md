@@ -37,6 +37,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **OK** on what's on now | Play in the preview · again for full screen |
 | **OK** on a later show | Show info · **Remind me** · **Record** |
 | **OK** on an earlier show | Play from catch-up |
+| **OK** on an earlier time with nothing listed (catch-up channels) | Play that hour from catch-up |
 | **◀** (tap) on what's on now | Open the groups |
 | **◀** (hold) | Scroll back through earlier shows (catch-up channels) |
 | **▲ / ▼** · **CH+ / CH−** | Channels · page up / down |

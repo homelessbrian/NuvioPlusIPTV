@@ -8,6 +8,17 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Guide matching: channels named with a frame rate ("BBC One FHD 50FPS") now match the guide's plain name, and name matches stay within one country (an Austrian "AT| TV1" no longer gets Bulgaria's TV1 listings)
+- Channel logos from sites that turned the app away (Wikimedia: many French and other channels) now show, and a logo that can't be loaded falls back to the channel's other one (playlist's or guide's)
+- Guide files get 4 minutes to start coming from a busy provider instead of 90 seconds
+- Catch-up lookups: when a provider says "too many requests", the lookups slow down instead of all stopping for 5 minutes, and speed back up as it answers
+- Guide scrolls more smoothly (less work on every press), and empty "No information" entries are no longer stored (smaller guide database)
+- Channels a guide file lists more than once no longer show two shows on at once
+- Catch-up channels: OK on an earlier time with nothing listed replays that hour
+- Catch-up: the first replay link no longer fails after watching another stream on some providers, and the kind of link a provider answers is remembered after a restart
+- Guide search: new "Shows in the guide" button lists every airing of a show (replays, on now, coming up) with channel and time; OK opens its Information to watch, replay, remind or record
+- The channel playing shows in Android's media controls and Google Home
+- Amlogic boxes (Ugoos and the like): H.264 channels that don't say their frame rate are decoded at the rate the video declares (less judder on 25/50 fps TV)
 
 ## Rewind Anytime
 
