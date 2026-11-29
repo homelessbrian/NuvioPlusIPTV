@@ -19,10 +19,13 @@ import kotlinx.coroutines.withContext
  * inside the OkHttp probe (not by inflating these ceilings). NextLib/extractor only use
  * whatever remains of the total deadline after OkHttp.
  */
-internal const val AFR_PREFLIGHT_OKHTTP_TIMEOUT_MS = 15_000L
-internal const val AFR_PREFLIGHT_NEXTLIB_TIMEOUT_MS = 10_000L
-internal const val AFR_PREFLIGHT_FALLBACK_TIMEOUT_MS = 5_000L
-internal const val AFR_PREFLIGHT_TOTAL_TIMEOUT_MS = 18_000L
+// A movie waits for this check before it starts, so it gets 6 seconds in all (it was 18, and a
+// source that never answered the check held the movie back that long). When the check runs out,
+// the movie starts anyway and the frame rate is matched from the playing video instead.
+internal const val AFR_PREFLIGHT_OKHTTP_TIMEOUT_MS = 4_000L
+internal const val AFR_PREFLIGHT_NEXTLIB_TIMEOUT_MS = 2_000L
+internal const val AFR_PREFLIGHT_FALLBACK_TIMEOUT_MS = 2_000L
+internal const val AFR_PREFLIGHT_TOTAL_TIMEOUT_MS = 6_000L
 /** Minimum remaining time to attempt NextLib / extractor after OkHttp. */
 internal const val AFR_PREFLIGHT_MIN_STAGE_MS = 2_000L
 
