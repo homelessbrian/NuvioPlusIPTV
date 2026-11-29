@@ -119,7 +119,7 @@ class VodDownloads @Inject constructor(
             if (ids.isEmpty()) return@withContext emptyMap()
             val rows = runCatching { store.read(profileId).items }.getOrDefault(emptyList()).filter { it.view.id in ids }
             // Look up each title once (episodes of one show share it), then keep it for the session.
-            val missing = rows.filter { it.catalog == null && it.uid !in posterSources }.map { it.uid }.distinct()
+            val missing = rows.filter { it.catalog == null && !posterSources.containsKey(it.uid) }.map { it.uid }.distinct()
             if (missing.isNotEmpty()) {
                 val items = missing.mapNotNull { uid -> runCatching { repository.itemByUid(uid) }.getOrNull() }
                 val matches = runCatching { repository.savedMatches(items) }.getOrDefault(emptyMap())

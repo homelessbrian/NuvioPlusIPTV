@@ -17,12 +17,15 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Commercial checks fill gaps in provider markers and keep the provider’s timing for breaks it already marked
+- Commercial check progress no longer jumps back to 0% while the station logo is being learned: the recording card shows how much has been looked at, then the percentage bar runs
 - Commercial checks write what they do to the app log: start, pause, carry on, finish, and why a try failed or started over (also a check cut off by the app closing)
 - Seek previews hold off while a commercial check is running (except where you seek), so the check gets the box to itself
 
 ## Sports
 
 ## Other
+- VPN profiles: new "Allow LAN access" switch (off by default) so a stream from a server on your home network (e.g. local AIOStreams) connects directly instead of through the VPN; internet streams still follow your VPN setting
 - Downloads: movies and show folders use your poster provider's posters and the matched poster from On Demand (already-downloaded titles too), instead of grey title cards
 
 
