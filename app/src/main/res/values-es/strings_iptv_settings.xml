@@ -721,4 +721,7 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d días"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Imagen, sonido y pausa"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Dónde se guardan las grabaciones, la carpeta de red y cuánto tiempo se conservan"</string>
+    <string name="iptv_settings_skip_commercials">Omitir anuncios</string>
+    <string name="iptv_settings_skip_commercials_summary">Muestra un botón para saltar los bloques de anuncios marcados en las grabaciones terminadas.</string>
+    <string name="iptv_skip_commercials">Saltar anuncios</string>
 </resources>

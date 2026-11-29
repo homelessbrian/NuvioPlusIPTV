@@ -17,7 +17,9 @@ import java.util.Locale
  */
 internal object HlsPieces {
 
-    data class Piece(val seq: Long, val dur: Double, val uri: String, val disc: Boolean)
+    const val COMMERCIAL_TAG = "#NUVIO-COMMERCIAL"
+
+    data class Piece(val seq: Long, val dur: Double, val uri: String, val disc: Boolean, val commercial: Boolean = false)
 
     data class Media(
         val target: Int,
@@ -42,21 +44,48 @@ internal object HlsPieces {
 
     fun isMaster(text: String): Boolean = text.contains("#EXT-X-STREAM-INF")
 
-    fun parseMedia(text: String, fallbackTarget: Int = 6): Media {
+    fun parseMedia(text: String, fallbackTarget: Int = 6, recordCommercialCues: Boolean = false): Media {
         var seq = MEDIA_SEQ.find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
         val target = TARGET.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: fallbackTarget
         val out = ArrayList<Piece>()
         var dur = target.toDouble()
         var disc = false
         var encrypted = false
+        var breakRemaining = 0.0
+        var unboundedCueStart = -1
         for (raw in text.lines()) {
             val l = raw.trim()
             when {
                 l.startsWith("#EXTINF:") -> dur = l.removePrefix("#EXTINF:").substringBefore(',').trim().toDoubleOrNull() ?: target.toDouble()
+                recordCommercialCues && l == "#EXT-X-CUE-IN" -> {
+                    // Some feeds omit the duration. A matching IN confirms the intervening pieces.
+                    if (unboundedCueStart >= 0) {
+                        for (i in unboundedCueStart until out.size) out[i] = out[i].copy(commercial = true)
+                    }
+                    unboundedCueStart = -1
+                    breakRemaining = 0.0
+                }
+                recordCommercialCues && (l == "#EXT-X-CUE-OUT" || l.startsWith("#EXT-X-CUE-OUT:")) -> {
+                    val seconds = l.substringAfter(':', "").removePrefix("DURATION=").substringBefore(',').toDoubleOrNull()
+                    breakRemaining = seconds?.takeIf { it.isFinite() && it > 0 } ?: 0.0
+                    unboundedCueStart = if (breakRemaining == 0.0) out.size else -1
+                }
+                recordCommercialCues && l.startsWith("#EXT-X-CUE-OUT-CONT:") -> {
+                    // Providers use either elapsed/duration or ElapsedTime=...,Duration=....
+                    val fields = l.substringAfter(':')
+                    val elapsed = (attr(l, "ElapsedTime") ?: fields.substringBefore('/')).toDoubleOrNull()
+                    val total = (attr(l, "Duration") ?: fields.substringAfter('/', "")).toDoubleOrNull()
+                    if (elapsed != null && total != null && elapsed.isFinite() && total.isFinite() && elapsed >= 0) {
+                        breakRemaining = (total - elapsed).coerceAtLeast(0.0)
+                        unboundedCueStart = -1
+                    }
+                }
                 l == "#EXT-X-DISCONTINUITY" -> disc = true
                 l.startsWith("#EXT-X-KEY") -> if (!l.contains("METHOD=NONE")) encrypted = true
                 l.isNotEmpty() && !l.startsWith("#") -> {
-                    out += Piece(seq, dur, l, disc)
+                    val commercial = breakRemaining > 0 && dur > 0 && dur <= breakRemaining + 0.001
+                    out += Piece(seq, dur, l, disc, commercial)
+                    if (breakRemaining > 0) breakRemaining = (breakRemaining - dur).coerceAtLeast(0.0)
                     seq++
                     disc = false
                     dur = target.toDouble()
@@ -183,8 +212,12 @@ internal object HlsPieces {
         private val headers: Map<String, String>,
         private val connect: (String, Map<String, String>) -> HttpURLConnection
     ) {
-        data class Saved(val dur: Double, val name: String, val disc: Boolean) {
-            internal val playlistEntry = LivePlaylistWriter.entry(dur, name, disc)
+        // Only the recording's picture track keeps ad cues. Pause buffers retain their usual manifest.
+        var recordCommercialCues = false
+
+        data class Saved(val dur: Double, val name: String, val disc: Boolean, val commercial: Boolean = false) {
+            internal val playlistEntry = (if (commercial) COMMERCIAL_TAG + "\n" else "") +
+                LivePlaylistWriter.entry(dur, name, disc)
         }
 
         private val savedPieces = ArrayList<Saved>()
@@ -222,7 +255,7 @@ internal object HlsPieces {
             try {
                 val text = connection.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
                 url = connection.url.toString()
-                return HlsPieces.parseMedia(text, target).also { target = it.target }
+                return HlsPieces.parseMedia(text, target, recordCommercialCues).also { target = it.target }
             } finally { connection.disconnect() }
         }
 
@@ -286,7 +319,7 @@ internal object HlsPieces {
                 }
                 if (got == null) continue
                 val dur = p.dur * got
-                savedPieces += Saved(dur, name, saved.isNotEmpty() && (gap || (p.disc && i > from)))
+                savedPieces += Saved(dur, name, saved.isNotEmpty() && (gap || (p.disc && i > from)), recordCommercialCues && p.commercial)
                 retainedSec += dur
                 gap = false
                 named++

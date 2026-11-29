@@ -273,6 +273,10 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **Series:** **Record new episodes only**, and repeating recordings every day, on weekdays or the days you pick.
 - **Choose the padding:** how early recordings start and how long they keep going after the show.
 - **Recordings carry on with the app closed or the box in standby**, and catch-up saves wait for the connection to come back.
+- **Skip commercials in finished recordings:** turn on **Settings → Live TV → Recordings → Commercial skipping**. Open the playback controls during a marked break and choose **Skip commercials**. You can rewind into the break at any time.
+  - New HLS recordings keep supported broadcaster ad cues. For a finished single-file TS recording, you can also run [Comskip](https://github.com/erikkaashoek/Comskip) on a computer with `output_edl=1` and leave the matching file beside the recording, for example `News.ts` and `News.edl`, on local storage, USB, or your network share. Reopen the recording after creating the file.
+  - To process a recording folder on your computer or NAS, install Comskip and run `python tools/detect_recording_commercials.py "/path/to/recordings"` with Python 3.9 or later. The [helper](tools/detect_recording_commercials.py) processes finalized single-file recordings one at a time and leaves existing EDLs in place.
+  - Channels without supported cues need a Comskip EDL to offer the button. The TV reads the markers without scanning or modifying the video.
 - **Watch while it records,** with skipping back and forward.
 - **Recordings button (●)** next to the guide's ⚙.
 - **Size and details** for every recording: channel, air time, length, size and where it's saved, plus the episode's description (from TMDB when the guide had none).
@@ -557,6 +561,8 @@ Nuvio + IPTV is free. If it's made your TV better and you'd like to say thanks, 
 ---
 
 ## 🙏 Credits
+
+- **[Erik Kaashoek and the Comskip contributors](https://github.com/erikkaashoek/Comskip)** develop the commercial detector whose EDL files Nuvio can read. Thanks to **[HypoLuxa](https://github.com/homelessbrian/NuvioPlusIPTV/issues/134)** for suggesting Comskip support for DVR recordings. [Channels DVR](https://getchannels.com/) was the reference for offering a commercial skip during recording playback.
 
 - **🙌 [ghbarker](https://github.com/ghbarker): a huge thank you.** He built the **built-in VPN** (WireGuard and OpenVPN playback protection), **Multiview** and **Stalker / Ministra portals**, and contributed them to this project, along with a lot of speed work. He also made the original [phone port](https://github.com/ghbarker/NuvioMobile-IPTV) that the phone app is built on.
 - **[Nuvio](https://github.com/NuvioMedia/NuvioTV)** by the NuvioMedia team: Nuvio + IPTV is built on their work and follows their releases.

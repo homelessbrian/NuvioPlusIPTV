@@ -672,6 +672,7 @@ data class LiveTvSettings(
     val recordingSpaceRule: String = "STOP",
     /** Recordings: finished ones older than this many days are deleted by themselves (0 = never). */
     val recordingKeepDays: Int = 0,
+    val showCommercialSkip: Boolean = false,
     /** Recordings start this many minutes before the show and keep going this many after. */
     val recordPreMinutes: Int = 2,
     val recordPostMinutes: Int = 5,

@@ -197,8 +197,12 @@ internal class RecordingFiles(
             val show = RecordingNames.showFolder(rec)
             folder.mkdirs(show)
             var n = 1
-            while (folder.fileExists("$show/" + RecordingNames.fileName(if (n == 1) base else "$base ($n)", 1)) ||
-                folder.fileExists("$show/" + RecordingNames.fileName(if (n == 1) base else "$base ($n)", 1) + RecordingNames.IN_PROGRESS)) n++
+            fun nameTaken(n: Int): Boolean {
+                val name = "$show/" + RecordingNames.fileName(if (n == 1) base else "$base ($n)", 1)
+                return folder.fileExists(name) || folder.fileExists(name + RecordingNames.IN_PROGRESS) ||
+                    folder.fileExists(RecordingCommercials.sidecarName(name))
+            }
+            while (nameTaken(n)) n++
             if (n > 1) base = "$base ($n)"
             path = "$show/" + RecordingNames.fileName(base, 1) + RecordingNames.IN_PROGRESS
         } else {
@@ -305,7 +309,11 @@ internal class RecordingFiles(
     /** "Show - S01E02.ts" from "Show - S01E02.ts.part" (with " (2)" if that's taken). */
     private fun finalName(dir: File, f: JoinIndex.JoinFile, folder: SmbFolder?): String {
         val wanted = f.path.removeSuffix(RecordingNames.IN_PROGRESS)
-        fun taken(p: String) = if (f.onNetwork) folder!!.fileExists(p) else File(dir, p).exists()
+        fun taken(p: String): Boolean {
+            val edl = RecordingCommercials.sidecarName(p)
+            return if (f.onNetwork) folder!!.fileExists(p) || folder.fileExists(edl)
+            else File(dir, p).exists() || File(dir, edl).exists()
+        }
         if (!taken(wanted)) return wanted
         val stem = wanted.removeSuffix(".ts")
         var n = 2
@@ -524,6 +532,7 @@ internal class RecordingFiles(
             files.forEach { p ->
                 folder.delete(p)
                 folder.delete(p + RecordingNames.IN_PROGRESS)
+                if (p.endsWith(".ts", ignoreCase = true)) folder.delete(RecordingCommercials.sidecarName(p))
                 p.substringBeforeLast('/', "").takeIf { it.isNotEmpty() }?.let { runCatching { folder.deleteFolderIfEmpty(it) } }
             }
             folder.deleteFolder(remoteDir(id))
@@ -557,8 +566,16 @@ internal class RecordingFiles(
                 val local = File(src, f.path)
                 var name = "$show/" + f.path
                 var n = 2
-                while (folder.fileExists(name)) { name = "$show/" + f.path.removeSuffix(".ts") + " ($n).ts"; n++ }
+                while (folder.fileExists(name) || folder.fileExists(RecordingCommercials.sidecarName(name))) {
+                    name = "$show/" + f.path.removeSuffix(".ts") + " ($n).ts"; n++
+                }
                 val got = folder.upload(local, name)
+                val edl = File(src, RecordingCommercials.sidecarName(f.path))
+                if (edl.isFile) {
+                    check(folder.upload(edl, RecordingCommercials.sidecarName(name)) == edl.length()) {
+                        "The commercial markers could not be copied to the network folder"
+                    }
+                }
                 copied += got; bytes += got
                 onCopied(copied)
                 f.copy(onNetwork = true, path = name)
@@ -618,6 +635,12 @@ internal class RecordingFiles(
                     val expected = folder.size(f.path) ?: throw IllegalStateException("its file is missing from the network folder (${f.path})")
                     val got = folder.download(f.path, File(tmp, name))
                     if (got != expected) throw IllegalStateException("the copy came out the wrong size")
+                    val edlPath = RecordingCommercials.sidecarName(f.path)
+                    folder.size(edlPath)?.let { size ->
+                        check(folder.download(edlPath, File(tmp, RecordingCommercials.sidecarName(name))) == size) {
+                            "The commercial markers could not be copied from the network folder"
+                        }
+                    }
                     copied += got; onCopied(copied)
                     f.copy(onNetwork = false, path = name)
                 }

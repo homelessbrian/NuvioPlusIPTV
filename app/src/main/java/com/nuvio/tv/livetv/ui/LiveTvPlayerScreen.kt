@@ -63,6 +63,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.C
 import androidx.media3.ui.AspectRatioFrameLayout
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.nuvio.tv.livetv.record.CommercialBreak
+import com.nuvio.tv.livetv.record.RecordingStatus
+import com.nuvio.tv.livetv.record.RecordingCommercials
+import com.nuvio.tv.livetv.record.recordingCommercialBreaks
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.PanelRowLists
 import com.nuvio.tv.livetv.model.matchFrameRate
@@ -242,7 +248,8 @@ fun LiveTvPlayerScreen(
         } + listOfNotNull(gamesTabTitle?.let { PanelRowTab(GAMES_ROW, it, PanelRowTab.Kind.GAMES) })
     }
     // A recording from Recordings plays here as its own show: no channel switching, no Quick Channels.
-    val playingRecording = viewModel.catchup.collectAsStateWithLifecycle().value?.recordingId != null
+    val catchupSession by viewModel.catchup.collectAsStateWithLifecycle()
+    val playingRecording = catchupSession?.recordingId != null
     fun recentChannelsAvailable() = current != null && !playingRecording && playback.catchupTitle == null &&
         !viewModel.playback.shiftIsBehind()
     val rowOn = !playingRecording && settings.panelRow != "OFF" && BarPart.RECENT !in BarPart.parse(settings.barHidden) && rowTabs.isNotEmpty()
@@ -376,10 +383,34 @@ fun LiveTvPlayerScreen(
     }
 
     // Catch-up seeking: Left/Right move a target time; the seek happens once you stop pressing.
-    val catchupSession by viewModel.catchup.collectAsStateWithLifecycle()
     var scrubTargetMs by remember { mutableStateOf<Long?>(null) }
     var scrubToken by remember { mutableIntStateOf(0) }
-    var positionMs by remember { mutableStateOf(0L) }
+    val recordingId = catchupSession?.recordingId
+    val finishedRecording = if (settings.showCommercialSkip && recordingId != null) {
+        recordings.firstOrNull { it.id == recordingId && it.status == RecordingStatus.DONE }
+    } else null
+    var positionMs by remember(catchupSession) { mutableStateOf(0L) }
+    var commercialBreaks by remember(recordingId, finishedRecording?.dir) { mutableStateOf(emptyList<CommercialBreak>()) }
+    LaunchedEffect(recordingId, finishedRecording?.dir) {
+        val recording = finishedRecording ?: return@LaunchedEffect
+        commercialBreaks = withContext(Dispatchers.IO) {
+            recordingCommercialBreaks(context, recording, viewModel.recorder.playlistFile(recording))
+        }
+    }
+    val commercial = RecordingCommercials.active(commercialBreaks, positionMs)
+    LaunchedEffect(commercial) {
+        if (commercial == null && controlFocus == PanelControl.COMMERCIAL) controlFocus = PanelControl.PLAY
+    }
+    fun skipCommercial() {
+        if (recordingId == null || viewModel.playback.savedRecordingId != recordingId) return
+        val position = viewModel.catchupPositionMs() ?: return
+        val shown = commercial ?: return
+        if (RecordingCommercials.active(commercialBreaks, position) != shown) return
+        scrubTargetMs = null
+        scrubToken++
+        viewModel.seekCatchupTo(shown.endMs)
+        controlFocus = PanelControl.PLAY
+    }
     // How far you can seek without waiting (saved on the box, or loaded ahead): the bar's lighter part.
     var readyUntilMs by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(playback.catchupTitle, catchupSession) {
@@ -855,7 +886,7 @@ fun LiveTvPlayerScreen(
                         else if (shiftStartedAt != null || (ownTimeline && viewModel.playback.shiftIsBehind())) PanelMode.SHIFT
                         else PanelMode.LIVE
                     val paused = playback.userPaused
-                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible)
+                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, commercial = commercial != null)
                     if (e.type == KeyEventType.KeyUp) return@onPreviewKeyEvent isOk || e.key == Key.Back
                     showBanner()
                     val buttons = list.filter { it != PanelControl.TIMELINE }
@@ -910,7 +941,9 @@ fun LiveTvPlayerScreen(
                         }
                         isOk -> {
                             if (e.nativeKeyEvent.repeatCount > 0) return@onPreviewKeyEvent true
+                            if (cf == PanelControl.COMMERCIAL && commercial == null) return@onPreviewKeyEvent true
                             when (buttons.getOrNull(i)) {
+                                PanelControl.COMMERCIAL -> skipCommercial()
                                 PanelControl.BACK -> if (archive) scrub(forward = false, repeat = 0, stepMs = 30_000L) else viewModel.playback.shiftSeekBy(-30_000)
                                 PanelControl.FORWARD -> if (archive) scrub(forward = true, repeat = 0, stepMs = 30_000L) else viewModel.playback.shiftSeekBy(30_000)
                                 PanelControl.PLAY -> viewModel.playback.togglePause()
@@ -1382,6 +1415,7 @@ fun LiveTvPlayerScreen(
                 LiveTvPlayerPanel(
                     onBackupsBounds = { backupsAnchor = it },
                     onMultiview = { openMultiview() },
+                    onSkipCommercial = ::skipCommercial,
                     background = settings.panelBackground,
                     channel = ch,
                     mode = mode,
@@ -1401,7 +1435,7 @@ fun LiveTvPlayerScreen(
                     showPosters = settings.showPosters,
                     timeline = timeline,
                     paused = paused,
-                    controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible),
+                    controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, commercial = commercial != null),
                     focused = controlFocus,
                     captionsOn = captionsOn,
                     audioLabel = remember(playback.channelKey, bannerVisible) { viewModel.playback.audioLabel() },
