@@ -944,8 +944,9 @@ class OnDemandViewModel @Inject constructor(
         val shownGenres = TidyGenres.ALL
             .map { g -> g to kinds.sumOf { counts[it]!![g.bit] } }
             .filter { it.second > 0 }
-            .sortedByDescending { it.second }
             .map { it.first }
+            // A to Z by the name shown (in the app's language); Other stays last.
+            .sortedWith(compareBy(java.text.Collator.getInstance().apply { strength = java.text.Collator.PRIMARY }) { shown(it) })
         // Each card its own picture: the backdrop of a trending title in that genre (yours first,
         // else any of this week's trending ones), never one another card already has. Genres
         // with the fewest pictures to pick from choose first.
@@ -976,8 +977,8 @@ class OnDemandViewModel @Inject constructor(
             }
             folderNames[TidyIds.genreFolder(g)] = name
             genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
-                id = TidyIds.genreFolder(g), title = name, coverImageUrl = covers[g.key], heroBackdropUrl = covers[g.key],
-                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE
+                id = TidyIds.genreFolder(g), title = name, heroBackdropUrl = covers[g.key],
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(g.key)
             )
         }
         // Other: titles in none of those genres.
@@ -992,12 +993,13 @@ class OnDemandViewModel @Inject constructor(
             val cover = pictures(-1).firstOrNull { it !in used }
             folderNames[TidyIds.OTHER_FOLDER] = otherName
             genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
-                id = TidyIds.OTHER_FOLDER, title = otherName, coverImageUrl = cover, heroBackdropUrl = cover,
-                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE
+                id = TidyIds.OTHER_FOLDER, title = otherName, heroBackdropUrl = cover,
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null)
             )
         }
         // Directors: movies only (worked out in the background, a few hundred TMDB requests).
         val directors = if (VodKind.MOVIE in kinds) tidyTry { tidy.directors() } ?: emptyList() else emptyList()
+        val directorWord = str(R.string.cast_role_director)
         val directorFolders = directors.map { d ->
             val c = TidyIds.director(d)
             groups += c
@@ -1007,7 +1009,10 @@ class OnDemandViewModel @Inject constructor(
             // (a tall headshot there only showed the top of their head).
             com.nuvio.tv.domain.model.CollectionFolder(
                 id = "dir${d.id}", title = d.name, coverImageUrl = d.photo, heroBackdropUrl = d.backdrop,
-                tileShape = com.nuvio.tv.domain.model.PosterShape.POSTER
+                tileShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
+                // While highlighted, the top shows who they are: born (and died), where, and their story.
+                heroDescription = d.bio, heroTypeText = directorWord, heroPlaceText = d.place,
+                heroYearText = d.born?.take(4)?.let { b -> d.died?.take(4)?.let { "$b–$it" } ?: b }
             )
         }
         val collections = buildList {

@@ -18,5 +18,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Other
 - On Demand Tidy View opens much faster on big catalogs (it no longer starts over each time something updates in the background), never shows "Nothing to show yet" after you leave and come back mid-load, and genre rows merge copies of a title listed a year apart.
+- Tidy View: genre cards are now the genre's name on its own soft colour (following your theme), listed A to Z with Other last; highlighting a director shows who they are at the top (born, where, and their story from TMDB, in your language when TMDB has it). Directors already saved are looked up again in the background.
 
 

@@ -40,6 +40,18 @@ object TidyGenres {
 
     fun byKey(key: String): Genre? = ALL.firstOrNull { it.key == key }
 
+    /** Each genre's card colour (a muted hue, ARGB); null key = Other (neutral). */
+    fun tint(key: String?): Long {
+        val hue = when (key) {
+            "action" -> 12f; "animation" -> 95f; "comedy" -> 45f; "crime" -> 215f; "documentary" -> 170f
+            "drama" -> 268f; "family" -> 28f; "fantasy" -> 292f; "scifi" -> 188f; "horror" -> 352f
+            "mystery" -> 240f; "thriller" -> 200f; "romance" -> 330f; "history" -> 38f; "western" -> 22f
+            "music" -> 312f; "reality" -> 150f; else -> 210f
+        }
+        val sat = if (key == null) 0.12f else 0.5f
+        return android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, 0.42f)).toLong() and 0xFFFFFFFFL
+    }
+
     /** TMDB's genre ids (movies and TV) to ours. TV's "Sci-Fi & Fantasy" is both. */
     private val TMDB: Map<Int, Int> = buildMap {
         fun put(id: Int, vararg keys: String) { put(id, keys.fold(0) { m, k -> m or byKey(k)!!.mask }) }

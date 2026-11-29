@@ -93,7 +93,11 @@ class TidyViewSource @Inject constructor(
     data class Trend(val tmdbId: Int, val title: String, val year: Int?, val backdrop: String?, val genres: Int = 0)
 
     /** A director, every film they directed, and a wide picture from one of them (for the page's top). */
-    data class Director(val id: Int, val name: String, val photo: String?, val films: List<OnDemandDatabase.TitlePick>, val backdrop: String? = null)
+    data class Director(
+        val id: Int, val name: String, val photo: String?, val films: List<OnDemandDatabase.TitlePick>, val backdrop: String? = null,
+        /** From TMDB, for the page's top while their card is highlighted (in the app's language, else English). */
+        val bio: String? = null, val born: String? = null, val died: String? = null, val place: String? = null
+    )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
@@ -418,7 +422,22 @@ class TidyViewSource @Inject constructor(
                     }
                 }.awaitAll().filterNotNull()
             }
-            val list = found.sortedByDescending { it.second }.take(MAX_DIRECTORS).map { it.first }
+            val lang = com.nuvio.tv.LocaleCache.localeTag.takeIf { it != com.nuvio.tv.LocaleCache.UNSET && it.isNotBlank() }
+                ?: java.util.Locale.getDefault().toLanguageTag()
+            val list = coroutineScope {
+                found.sortedByDescending { it.second }.take(MAX_DIRECTORS).map { it.first }.map { d ->
+                    async {
+                        com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
+                        val p = gate.withPermit { runCatching { tmdbApi.getPersonDetails(d.id, KEY, lang).body() }.getOrNull() }
+                        val bio = p?.biography?.takeIf { it.isNotBlank() }
+                            ?: if (lang.lowercase().startsWith("en")) null
+                            else gate.withPermit { runCatching { tmdbApi.getPersonDetails(d.id, KEY, "en-US").body()?.biography }.getOrNull() }
+                                ?.takeIf { it.isNotBlank() }
+                        d.copy(bio = bio?.trim(), born = p?.birthday?.takeIf { it.isNotBlank() }, died = p?.deathday?.takeIf { it.isNotBlank() },
+                            place = p?.placeOfBirth?.takeIf { it.isNotBlank() })
+                    }
+                }.awaitAll()
+            }
             lock.withLock {
                 directors = list
                 directorsAt = System.currentTimeMillis()
@@ -464,12 +483,13 @@ class TidyViewSource @Inject constructor(
             directors = (0 until d.length()).map { i ->
                 val x = d.getJSONObject(i)
                 val f = x.getJSONArray("f")
-                // Saved before directors had a wide picture: looked up again in the background.
-                if (!x.has("b")) directorsAt = 0L
+                // Saved before directors had a wide picture or their details: looked up again in the background.
+                if (!x.has("b") || !x.has("bio")) directorsAt = 0L
                 Director(x.getInt("id"), x.getString("n"), x.optString("p").takeIf { it.isNotBlank() }, (0 until f.length()).map { j ->
                     val y = f.getJSONObject(j)
                     OnDemandDatabase.TitlePick(y.optString("i").takeIf { it.isNotBlank() }, y.getString("t"), y.optInt("y").takeIf { it > 0 })
-                }, x.optString("b").takeIf { it.isNotBlank() })
+                }, x.optString("b").takeIf { it.isNotBlank() }, x.optString("bio").takeIf { it.isNotBlank() },
+                    x.optString("bd").takeIf { it.isNotBlank() }, x.optString("dd").takeIf { it.isNotBlank() }, x.optString("pl").takeIf { it.isNotBlank() })
             }
         }.onFailure { Log.w("TidyView", "Saved Tidy View lists unreadable", it) }
     }
@@ -493,7 +513,8 @@ class TidyViewSource @Inject constructor(
             })
             o.put("directors", JSONArray().apply {
                 directors.forEach { d ->
-                    put(JSONObject().put("id", d.id).put("n", d.name).put("p", d.photo.orEmpty()).put("b", d.backdrop.orEmpty()).put("f", JSONArray().apply {
+                    put(JSONObject().put("id", d.id).put("n", d.name).put("p", d.photo.orEmpty()).put("b", d.backdrop.orEmpty())
+                        .put("bio", d.bio.orEmpty()).put("bd", d.born.orEmpty()).put("dd", d.died.orEmpty()).put("pl", d.place.orEmpty()).put("f", JSONArray().apply {
                         d.films.forEach { f -> put(JSONObject().put("i", f.tmdbId.orEmpty()).put("t", f.title).put("y", f.year ?: 0)) }
                     }))
                 }

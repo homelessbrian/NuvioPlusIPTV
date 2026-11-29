@@ -316,6 +316,8 @@ private fun FolderCard(
                     contentScale = ContentScale.FillBounds,
                     onSuccess = { loadedCover.value = it.result.image }
                 )
+            } else if (folder.textCardTint != null) {
+                TextFolderCardFace(title = folder.title, tint = folder.textCardTint)
             } else if (!folder.coverEmoji.isNullOrBlank()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
