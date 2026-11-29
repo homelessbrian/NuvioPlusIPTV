@@ -106,6 +106,32 @@ class RecordingCommercialsTest {
         }
     }
 
+    @Test fun oneProviderBreakKeepsItsTimingAndAllowsTheOtherDetectedBreaks() {
+        val playlist = temp.newFile("index.m3u8")
+        playlist.writeText("""
+            #EXTM3U
+            #EXTINF:654,
+            before.ts
+            #NUVIO-COMMERCIAL
+            #EXTINF:122,
+            break.ts
+            #EXTINF:920,
+            after.ts
+            #EXT-X-ENDLIST
+        """.trimIndent())
+        val detected = "205.23 266.93 0\n654.43 776.17 0\n1312.23 1454.03 0\n1572.37 1633.93 0"
+        val provider = CommercialBreak(654_000, 776_000)
+        assertEquals(listOf(CommercialBreak(205_230, 266_930), provider,
+            CommercialBreak(1_312_230, 1_454_030), CommercialBreak(1_572_370, 1_633_930)),
+            RecordingCommercials.playbackBreaks(playlist, detected, 1_696_000))
+        assertEquals(listOf(provider), RecordingCommercials.playbackBreaks(playlist, null, 1_696_000))
+        // Disjoint detector additions must not push auto-skip past the existing safety limit.
+        assertEquals(listOf(provider), RecordingCommercials.playbackBreaks(playlist,
+            "0 650 0\n780 1200 0", 1_696_000))
+        assertEquals(RecordingCommercials.edl(detected, 1_696_000),
+            RecordingCommercials.playbackBreaks(File(temp.root, "missing.m3u8"), detected, 1_696_000))
+    }
+
     @Test fun rollsAcrossRefreshesAndUsesTheSavedVideoTimeline() {
         val track = HlsPieces.Track("http://example.invalid/video.m3u8", temp.root, "v", emptyMap(), connection)
         track.recordCommercialCues = true

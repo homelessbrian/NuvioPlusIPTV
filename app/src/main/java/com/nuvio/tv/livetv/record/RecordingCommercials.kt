@@ -56,6 +56,26 @@ internal object RecordingCommercials {
         return merged
     }
 
+    /** Keep the provider's boundaries and fill unmarked breaks from the detector. */
+    fun playbackBreaks(playlist: File, detectedEdl: String?, durationMs: Long): List<CommercialBreak> {
+        val cues = runCatching { playlistBreaks(playlist) }.getOrDefault(emptyList())
+        val detected = edl(detectedEdl.orEmpty(), durationMs)
+        if (cues.isEmpty()) return detected
+        if (detected.isEmpty()) return cues
+
+        var cueIndex = 0
+        val extra = detected.filter { interval ->
+            while (cueIndex < cues.size && cues[cueIndex].endMs <= interval.startMs) cueIndex++
+            cueIndex == cues.size || interval.endMs <= cues[cueIndex].startMs
+        }
+        if (extra.isEmpty()) return cues
+        val combined = (cues + extra).sortedBy { it.startMs }
+        return if (exceedsSkipLimit(combined, durationMs)) cues else combined
+    }
+
+    fun exceedsSkipLimit(breaks: List<CommercialBreak>, durationMs: Long): Boolean =
+        breaks.sumOf { it.endMs - it.startMs } > durationMs * 0.65
+
     /** Only marked, saved segments contribute. Gaps or dropped segments have no playback time. */
     fun playlistBreaks(playlist: File): List<CommercialBreak> {
         val video = File(playlist.parentFile, "video.m3u8")

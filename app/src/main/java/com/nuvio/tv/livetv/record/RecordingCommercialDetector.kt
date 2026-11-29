@@ -59,7 +59,7 @@ internal object RecordingCommercialDetector {
             "Scan duration does not match the recording (read ${(scannedMs / 60_000).toInt()} min of ${durationMs / 60_000} min)"
         }
         val breaks = RecordingCommercials.edl(edl, durationMs)
-        if (breaks.sumOf { it.endMs - it.startMs } > durationMs * 0.65) return ""
+        if (RecordingCommercials.exceedsSkipLimit(breaks, durationMs)) return ""
         // Very short black transitions at the credits can look like a full break to Comskip.
         val retained = breaks.filter { it.endMs - it.startMs >= 5_000 }
         return if (retained.isNotEmpty() && retained.size == breaks.size) edl else

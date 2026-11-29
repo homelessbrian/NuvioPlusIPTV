@@ -8,6 +8,13 @@ import java.io.File
 internal fun recordingCommercialBreaks(context: Context, recording: LiveTvRecording, playlist: File): List<CommercialBreak> {
     if (recording.status != RecordingStatus.DONE) return emptyList()
     val dir = playlist.parentFile ?: return emptyList()
+    val durationMs = (recording.durationSec * 1000).toLong()
+    return commercialSidecarBreaks(context, dir, durationMs)
+        ?: RecordingCommercials.playbackBreaks(playlist, recording.detectedCommercials, durationMs)
+}
+
+/** A usable external EDL overrides both provider cues and on-device detection. */
+internal fun commercialSidecarBreaks(context: Context, dir: File, durationMs: Long): List<CommercialBreak>? {
     val limit = RecordingCommercials.MAX_EDL_BYTES.toLong()
     val edl = runCatching {
         // A Comskip EDL times one media file. Multi-part EDLs would need each part's time offset.
@@ -32,11 +39,5 @@ internal fun recordingCommercialBreaks(context: Context, recording: LiveTvRecord
             }
         }
     }.getOrNull()
-    if (edl != null) {
-        val breaks = RecordingCommercials.edl(edl, (recording.durationSec * 1000).toLong())
-        if (breaks.isNotEmpty()) return breaks
-    }
-    val cues = runCatching { RecordingCommercials.playlistBreaks(playlist) }.getOrDefault(emptyList())
-    if (cues.isNotEmpty()) return cues
-    return RecordingCommercials.edl(recording.detectedCommercials.orEmpty(), (recording.durationSec * 1000).toLong())
+    return edl?.let { RecordingCommercials.edl(it, durationMs) }?.takeIf { it.isNotEmpty() }
 }
