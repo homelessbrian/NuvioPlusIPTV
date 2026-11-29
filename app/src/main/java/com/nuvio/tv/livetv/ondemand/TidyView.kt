@@ -206,7 +206,7 @@ class TidyViewSource @Inject constructor(
                 }
                 val en = listOf(list(true, "en-US"), list(false, "en-US")).awaitAll().flatten().associate { it.id to it.name }
                 val local = listOf(list(true, lang), list(false, lang)).awaitAll().flatten().associate { it.id to it.name }
-                if (en.isEmpty() || local.isEmpty()) null else buildMap {
+                if (en.isEmpty() || local.isEmpty()) null else buildMap<String, String> {
                     en.forEach { (id, name) -> local[id]?.takeIf { it.isNotBlank() }?.let { put(name.lowercase(), it) } }
                     // TV's joined genres ("Action & Adventure") are split apart in the catalog.
                     en.forEach { (id, name) ->
