@@ -56,7 +56,7 @@ internal object RecordingCommercialDetector {
         check(rate > 0 && frames > 0 && durationMs > 0 &&
             scannedMs >= durationMs - maxOf(30_000.0, durationMs * 0.05) &&
             scannedMs <= durationMs * 1.25 + 30_000) {
-            "Scan duration does not match the recording"
+            "Scan duration does not match the recording (read ${(scannedMs / 60_000).toInt()} min of ${durationMs / 60_000} min)"
         }
         val breaks = RecordingCommercials.edl(edl, durationMs)
         if (breaks.sumOf { it.endMs - it.startMs } > durationMs * 0.65) return ""
@@ -66,6 +66,28 @@ internal object RecordingCommercialDetector {
             retained.joinToString("\n") { "${it.startMs / 1000.0}\t${it.endMs / 1000.0}\t0" }
     }
 
+    /** What went wrong with a try, in plain words for the app's log. */
+    internal fun plainReason(e: Throwable): String {
+        val m = e.message.orEmpty()
+        return when {
+            e is Dropped -> "it was paused and the TV ran low on memory"
+            m.startsWith("Commercial scan timed out") -> "it ran out of time"
+            m.startsWith("Commercial detector exited with code ") -> {
+                val code = m.removePrefix("Commercial detector exited with code ").substringBefore(' ').toIntOrNull()
+                when {
+                    code == 137 || code == 9 -> "Android shut the commercial finder down (usually to free memory)"
+                    code == 139 || code == 134 || code == 11 || code == 6 -> "the commercial finder crashed (code $code)"
+                    else -> "the commercial finder stopped with an error (code $code)"
+                }
+            }
+            m.startsWith("Incomplete commercial scan") -> "the commercial finder didn't finish reading the recording"
+            m.startsWith("Scan duration does not match") -> "the commercial finder's length didn't match the recording, " + m.substringAfter('(').removeSuffix(")")
+            m.startsWith("On-device commercial detector unavailable") -> "the commercial finder is missing from this build"
+            m.contains("unfinished") || m.contains("Non-local") -> "the recording's files aren't complete"
+            else -> "${e.javaClass.simpleName}${if (m.isNotEmpty()) ": $m" else ""}"
+        }
+    }
+
     /** The system ran short of memory while the check was paused: it's dropped and starts again later. */
     class Dropped : IOException("Paused commercial scan dropped to free memory")
 
@@ -73,7 +95,7 @@ internal object RecordingCommercialDetector {
      * Decoding threads: most of the box (the check only runs while nothing plays), one core left
      * free. Each thread holds frames, so small-memory boxes use fewer.
      */
-    private fun threads(context: Context): Int {
+    internal fun threads(context: Context): Int {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
         val small = am == null || am.isLowRamDevice || am.memoryClass <= 192
         return (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, if (small) 2 else 4)
@@ -88,6 +110,18 @@ internal object RecordingCommercialDetector {
         if (fps <= 1.0 || durationMs <= 0) return null
         return (frames * 1000 / fps / durationMs).toFloat().coerceIn(0f, 0.99f)
     }
+
+    /**
+     * A check that was under way when the app last closed leaves its scratch folder behind:
+     * "<title>" and how far it had got, or null. Read before the next check clears it.
+     */
+    internal fun leftover(context: Context): Pair<String, Float?>? = runCatching {
+        val work = File(context.cacheDir, "dvr-comskip")
+        val about = File(work, "for").takeIf { it.isFile }?.readLines() ?: return null
+        val title = about.getOrNull(0)?.takeIf { it.isNotBlank() } ?: return null
+        val durationMs = about.getOrNull(1)?.toLongOrNull() ?: 0L
+        title to runCatching { progress(File(work, "progress").readText(), durationMs) }.getOrNull()
+    }.getOrNull()
 
     private fun signal(pid: Int, sig: Int): Boolean = pid > 0 && runCatching { Os.kill(pid, sig) }.isSuccess
 
@@ -104,6 +138,7 @@ internal object RecordingCommercialDetector {
         val work = File(context.cacheDir, "dvr-comskip")
         check(work.deleteRecursively() && work.mkdirs())
         try {
+            File(work, "for").writeText("${recording.title.replace('\n', ' ')}\n${(recording.durationSec * 1000).toLong()}\n")
             File(work, "comskip.ini").writeText("output_edl=1\nedl_skip_field=0\nedl_offset=0\noutput_default=1\nverbose=0\n")
             // Read finalized local/USB media directly. Virtual pieces and SMB use the DVR server.
             val joined = JoinIndex.read(dir)
@@ -120,6 +155,10 @@ internal object RecordingCommercialDetector {
                 .directory(work).redirectErrorStream(true).apply {
                     environment()["LD_LIBRARY_PATH"] = context.applicationInfo.nativeLibraryDir
                 }.start()
+            // Keep reading what the detector prints, so a full pipe can never hold it up.
+            val drain = Thread {
+                runCatching { child.inputStream.bufferedReader().use { r -> while (r.readLine() != null) Unit } }
+            }.apply { isDaemon = true; start() }
             var pid = 0
             var stopped = false
             // A paused detector still holds its memory: give it up if the system runs short.
@@ -170,6 +209,7 @@ internal object RecordingCommercialDetector {
                     if (stopped) signal(pid, OsConstants.SIGCONT)
                     if (Build.VERSION.SDK_INT >= 26) child.destroyForcibly() else child.destroy()
                     child.waitFor()
+                    drain.join(2_000)
                     child.inputStream.close()
                     child.errorStream.close()
                 }

@@ -5,6 +5,7 @@ import android.util.Log
 import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.stalker.StalkerPlayback
 import com.nuvio.tv.livetv.stalker.StalkerMediaPolicy
 import com.nuvio.tv.livetv.stalker.StalkerMimeProbe
@@ -511,6 +512,28 @@ class LiveTvRecorder @Inject constructor(
     private fun scanIdle(): Boolean = !BackgroundWork.nuvioPlaying.value && LiveWatching.active.value == null &&
         _move.value == null && recordings.value.none { it.isRecording && !it.fromOtherTv }
 
+    /** Why a check is paused, in plain words for the app's log. */
+    private fun scanBusyReason(): String = when {
+        recordings.value.any { it.isRecording && !it.fromOtherTv } -> "a recording is under way"
+        LiveWatching.active.value != null -> "live TV is playing"
+        else -> "something is playing"
+    }
+
+    /** Why a check under way was called off, in plain words for the app's log. */
+    private fun scanStopReason(rec: LiveTvRecording): String {
+        val now = recordings.value.firstOrNull { it.id == rec.id }
+        return when {
+            !settings.detectCommercials -> "commercial detection was turned off"
+            _move.value != null -> "recordings are being moved"
+            now == null -> "the recording left the recordings list"
+            !now.commercialScanPending -> "the recording is no longer waiting for a check"
+            now.status != RecordingStatus.DONE -> "the recording is no longer marked finished (${now.status.name.lowercase()})"
+            now.dir != rec.dir -> "the recording's folder changed"
+            now.startedAtMs != rec.startedAtMs -> "the recording's details changed"
+            else -> "the app stopped it"
+        }
+    }
+
     private fun queuedForScan(rec: LiveTvRecording): Boolean =
         rec.commercialScanPending && rec.status == RecordingStatus.DONE && !rec.fromOtherTv
 
@@ -521,6 +544,11 @@ class LiveTvRecorder @Inject constructor(
             playing || live != null || list.any { it.isRecording && !it.fromOtherTv }
         }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, true)
         scope.launch {
+            // A check cut off by the app closing (or being shut down) leaves its scratch behind.
+            RecordingCommercialDetector.leftover(context)?.let { (title, done) ->
+                LiveTvLoadReport.add("Commercial check: \"$title\" was cut off when the app last closed" +
+                    (done?.let { " (at ${(it * 100).toInt()}%)" } ?: "") + "; it starts again from the beginning")
+            }
             combine(recordings, prefs.settings.map { it.detectCommercials }.distinctUntilChanged(),
                 scanBusy, move) { list, enabled, busy, moving ->
                 // A move can take the folder away, so it's the one thing that stops a check.
@@ -552,9 +580,19 @@ class LiveTvRecorder @Inject constructor(
         RecordingCommercials.scanProgress.value = 0f
         RecordingCommercials.scanning.value = rec.id
         // Keep the app awake for the check whenever it's going (again, after a pause).
+        val began = android.os.SystemClock.elapsedRealtime()
+        fun pct() = "${(RecordingCommercials.scanProgress.value * 100).toInt()}%"
+        fun took() = ((android.os.SystemClock.elapsedRealtime() - began) / 1000).let { if (it >= 60) "${it / 60} min ${it % 60} s" else "$it s" }
+        LiveTvLoadReport.add("Commercial check: started \"${rec.title}\" (${(rec.durationSec / 60).toInt()} min, " +
+            "${RecordingCommercialDetector.threads(context)} threads)")
         val awake = launch {
+            var first = true
             busy.collect { paused ->
                 RecordingCommercials.scanPaused.value = paused
+                if (!first || paused) LiveTvLoadReport.add(
+                    if (paused) "Commercial check: paused at ${pct()} (${scanBusyReason()})"
+                    else "Commercial check: carrying on from ${pct()}")
+                first = false
                 if (!paused) LiveTvRecordingService.start(context, scanning = true)
             }
         }
@@ -568,15 +606,23 @@ class LiveTvRecorder @Inject constructor(
                         edl = RecordingCommercialDetector.scan(context, rec, busy) { RecordingCommercials.scanProgress.value = it }
                         RecordingCommercials.edl(edl.orEmpty(), (rec.durationSec * 1000).toLong()).size
                     } else known.size
+                    LiveTvLoadReport.add("Commercial check: finished \"${rec.title}\" in ${took()}: " +
+                        if (found > 0) "$found commercial break${if (found == 1) "" else "s"}" else "no commercial breaks found")
                     break
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    LiveTvLoadReport.add("Commercial check: stopped at ${pct()} after ${took()} (${scanStopReason(rec)}); it starts again from the beginning")
                     throw cancelled
                 } catch (dropped: RecordingCommercialDetector.Dropped) {
                     // Not a failed try: it starts again once nothing is playing.
                     Log.i(TAG, "Commercial scan dropped while paused to free memory")
+                    LiveTvLoadReport.add("Commercial check: dropped at ${pct()} because ${RecordingCommercialDetector.plainReason(dropped)}; it starts again from the beginning")
                     RecordingCommercials.scanProgress.value = 0f
                 } catch (e: Exception) {
                     Log.w(TAG, "Commercial scan attempt $attempt failed", e)
+                    LiveTvLoadReport.add("Commercial check: try $attempt of 3 failed at ${pct()} after ${took()} because " +
+                        RecordingCommercialDetector.plainReason(e) +
+                        if (attempt < 3) "; trying again from the beginning in ${30 * attempt} s" else "; giving up (shows Couldn't check)")
+                    RecordingCommercials.scanProgress.value = 0f
                     if (attempt < 3) delay(30_000L * attempt)
                     attempt++
                 }
