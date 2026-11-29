@@ -736,6 +736,9 @@
     <string name="iptv_dvr_status_waiting">Đang chờ kiểm tra quảng cáo</string>
     <string name="iptv_dvr_status_checking">Đang kiểm tra quảng cáo…</string>
     <string name="iptv_dvr_status_checking_percent">Đang kiểm tra quảng cáo… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Đang nhận diện logo kênh… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Đã tạm dừng nhận diện logo</string>
+    <string name="iptv_dvr_status_memory_restart">Thiếu bộ nhớ — đang chờ kiểm tra lại</string>
     <string name="iptv_dvr_status_paused">Đã tạm dừng kiểm tra quảng cáo: %1$d%%</string>
     <string name="iptv_dvr_status_found">Đoạn quảng cáo: %1$d</string>
     <string name="iptv_dvr_status_none">Không tìm thấy đoạn quảng cáo</string>

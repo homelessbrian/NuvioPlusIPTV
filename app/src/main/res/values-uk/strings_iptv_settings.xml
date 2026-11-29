@@ -736,6 +736,9 @@
     <string name="iptv_dvr_status_waiting">Очікує пошуку реклами</string>
     <string name="iptv_dvr_status_checking">Пошук реклами…</string>
     <string name="iptv_dvr_status_checking_percent">Пошук реклами… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Розпізнавання логотипа каналу… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Розпізнавання логотипа призупинено</string>
+    <string name="iptv_dvr_status_memory_restart">Бракує пам’яті — очікування на повторну перевірку</string>
     <string name="iptv_dvr_status_paused">Пошук реклами призупинено: %1$d%%</string>
     <string name="iptv_dvr_status_found">Рекламні паузи: %1$d</string>
     <string name="iptv_dvr_status_none">Рекламних пауз не знайдено</string>

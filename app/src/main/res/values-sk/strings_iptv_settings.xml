@@ -15,6 +15,9 @@
     <string name="iptv_dvr_status_waiting">Čaká na kontrolu reklám</string>
     <string name="iptv_dvr_status_checking">Kontrola reklám…</string>
     <string name="iptv_dvr_status_checking_percent">Kontrola reklám… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Rozpoznávanie loga kanála… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Rozpoznávanie loga je pozastavené</string>
+    <string name="iptv_dvr_status_memory_restart">Nedostatok pamäte — čaká sa na zopakovanie kontroly</string>
     <string name="iptv_dvr_status_paused">Kontrola reklám pozastavená: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklamné prestávky: %1$d</string>
     <string name="iptv_dvr_status_none">Nenašli sa žiadne reklamné prestávky</string>

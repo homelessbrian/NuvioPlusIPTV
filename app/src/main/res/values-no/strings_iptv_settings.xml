@@ -15,6 +15,9 @@
     <string name="iptv_dvr_status_waiting">Venter på å se etter reklame</string>
     <string name="iptv_dvr_status_checking">Ser etter reklame…</string>
     <string name="iptv_dvr_status_checking_percent">Ser etter reklame… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Gjenkjenner kanallogoen… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Logogjenkjenning er satt på pause</string>
+    <string name="iptv_dvr_status_memory_restart">Lite minne — venter på å starte kontrollen på nytt</string>
     <string name="iptv_dvr_status_paused">Reklamesøk satt på pause: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklamepauser: %1$d</string>
     <string name="iptv_dvr_status_none">Fant ingen reklamepauser</string>

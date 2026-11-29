@@ -736,6 +736,9 @@
     <string name="iptv_dvr_status_waiting">Reklam kontrolü bekleniyor</string>
     <string name="iptv_dvr_status_checking">Reklamlar aranıyor…</string>
     <string name="iptv_dvr_status_checking_percent">Reklamlar aranıyor… %%%1$d</string>
+    <string name="iptv_dvr_status_logo">Kanal logosu tanınıyor… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Logo tanıma duraklatıldı</string>
+    <string name="iptv_dvr_status_memory_restart">Bellek az — denetimin yeniden başlatılması bekleniyor</string>
     <string name="iptv_dvr_status_paused">Reklam araması duraklatıldı: %%%1$d</string>
     <string name="iptv_dvr_status_found">Reklam araları: %1$d</string>
     <string name="iptv_dvr_status_none">Reklam arası bulunamadı</string>

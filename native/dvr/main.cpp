@@ -18,6 +18,9 @@ extern "C" int comskip_main(int, char **);
 // Comskip's own counters: frames decoded so far and the video's frame rate.
 extern "C" long frame_count;
 extern "C" double fps;
+// Comskip declares its C boolean flags as int in platform.h.
+extern "C" int commDetectMethod, startOverAfterLogoInfoAvail, logoInfoAvailable;
+static constexpr int LOGO_METHOD = 2;
 
 // Small files in the private working directory the app reads: who we are, and how far along.
 static void publish(const char *name, const char *text, int length) {
@@ -32,11 +35,24 @@ static void publish(const char *name, const char *text, int length) {
 
 static void *report_progress(void *) {
     char line[64];
+    bool wasLearning = false;
+    long furthestLogoFrame = 0;
     for (;;) {
         sleep(1);
         double rate;
         __atomic_load(&fps, &rate, __ATOMIC_RELAXED);
-        int n = snprintf(line, sizeof line, "%ld %.4f\n", __atomic_load_n(&frame_count, __ATOMIC_RELAXED), rate);
+        bool learning = (__atomic_load_n(&commDetectMethod, __ATOMIC_RELAXED) & LOGO_METHOD) &&
+            __atomic_load_n(&startOverAfterLogoInfoAvail, __ATOMIC_RELAXED) &&
+            !__atomic_load_n(&logoInfoAvailable, __ATOMIC_RELAXED);
+        // The logo is published just before the decoder rewinds. Let that transition settle.
+        bool showLogo = learning || wasLearning;
+        long frames = __atomic_load_n(&frame_count, __ATOMIC_RELAXED);
+        if (showLogo) {
+            if (frames > furthestLogoFrame) furthestLogoFrame = frames;
+            frames = furthestLogoFrame;
+        }
+        int n = snprintf(line, sizeof line, "%ld %.4f %s\n", frames, rate, showLogo ? "logo" : "scan");
+        wasLearning = learning;
         if (n > 0 && n < (int) sizeof line) publish("progress", line, n);
     }
     return nullptr;

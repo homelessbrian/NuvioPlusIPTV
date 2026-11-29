@@ -15,6 +15,9 @@
     <string name="iptv_dvr_status_waiting">Laukiama reklamų paieškos</string>
     <string name="iptv_dvr_status_checking">Ieškoma reklamų…</string>
     <string name="iptv_dvr_status_checking_percent">Ieškoma reklamų… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Atpažįstamas kanalo logotipas… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Logotipo atpažinimas pristabdytas</string>
+    <string name="iptv_dvr_status_memory_restart">Trūksta atminties — laukiama pakartotinės patikros</string>
     <string name="iptv_dvr_status_paused">Reklamų paieška pristabdyta: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklamų pertraukos: %1$d</string>
     <string name="iptv_dvr_status_none">Reklamų pertraukų nerasta</string>

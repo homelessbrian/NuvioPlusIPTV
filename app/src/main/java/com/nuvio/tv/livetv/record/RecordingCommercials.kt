@@ -13,11 +13,16 @@ internal class RecordingAutoSkip {
     fun claim(interval: CommercialBreak): Boolean = skipped.add(interval)
 }
 
+internal sealed interface CommercialScanProgress {
+    data class LearningLogo(val seconds: Long = 0) : CommercialScanProgress
+    data object RestartAfterLowMemory : CommercialScanProgress
+    data class Scanning(val fraction: Float) : CommercialScanProgress
+}
+
 internal object RecordingCommercials {
     /** The recording being checked for commercials right now (Recordings shows "Checking…"), or null. */
     val scanning = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
-    /** How far that check has got, 0 to 1. */
-    val scanProgress = kotlinx.coroutines.flow.MutableStateFlow(0f)
+    val scanProgress = kotlinx.coroutines.flow.MutableStateFlow<CommercialScanProgress>(CommercialScanProgress.LearningLogo())
     /** That check is paused while something plays or records; it carries on from there. */
     val scanPaused = kotlinx.coroutines.flow.MutableStateFlow(false)
     // Several thousand EDL entries fit in this limit. Never read an unbounded network sidecar.

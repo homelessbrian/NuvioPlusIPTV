@@ -736,6 +736,9 @@
     <string name="iptv_dvr_status_waiting">Menunggu pemeriksaan iklan</string>
     <string name="iptv_dvr_status_checking">Memeriksa iklan…</string>
     <string name="iptv_dvr_status_checking_percent">Memeriksa iklan… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Mengenali logo saluran… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Pengenalan logo dijeda</string>
+    <string name="iptv_dvr_status_memory_restart">Memori hampir habis — menunggu untuk mengulang pemeriksaan</string>
     <string name="iptv_dvr_status_paused">Pemeriksaan iklan dijeda: %1$d%%</string>
     <string name="iptv_dvr_status_found">Jeda iklan: %1$d</string>
     <string name="iptv_dvr_status_none">Tidak ada jeda iklan</string>

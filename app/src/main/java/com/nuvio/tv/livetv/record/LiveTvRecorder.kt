@@ -577,11 +577,15 @@ class LiveTvRecorder @Inject constructor(
         var edl = rec.detectedCommercials
         // -1 until a try finishes: every try failing shows "Couldn't check" on the recording.
         var found = -1
-        RecordingCommercials.scanProgress.value = 0f
+        RecordingCommercials.scanProgress.value = CommercialScanProgress.LearningLogo()
         RecordingCommercials.scanning.value = rec.id
         // Keep the app awake for the check whenever it's going (again, after a pause).
         val began = android.os.SystemClock.elapsedRealtime()
-        fun pct() = "${(RecordingCommercials.scanProgress.value * 100).toInt()}%"
+        fun pct() = when (val progress = RecordingCommercials.scanProgress.value) {
+            is CommercialScanProgress.LearningLogo -> "logo analysis (${progress.seconds} s checked)"
+            CommercialScanProgress.RestartAfterLowMemory -> "restart after low memory"
+            is CommercialScanProgress.Scanning -> "${(progress.fraction * 100).toInt()}%"
+        }
         fun took() = ((android.os.SystemClock.elapsedRealtime() - began) / 1000).let { if (it >= 60) "${it / 60} min ${it % 60} s" else "$it s" }
         LiveTvLoadReport.add("Commercial check: started \"${rec.title}\" (${(rec.durationSec / 60).toInt()} min, " +
             "${RecordingCommercialDetector.threads(context)} threads)")
@@ -616,13 +620,13 @@ class LiveTvRecorder @Inject constructor(
                     // Not a failed try: it starts again once nothing is playing.
                     Log.i(TAG, "Commercial scan dropped while paused to free memory")
                     LiveTvLoadReport.add("Commercial check: dropped at ${pct()} because ${RecordingCommercialDetector.plainReason(dropped)}; it starts again from the beginning")
-                    RecordingCommercials.scanProgress.value = 0f
+                    RecordingCommercials.scanProgress.value = CommercialScanProgress.RestartAfterLowMemory
                 } catch (e: Exception) {
                     Log.w(TAG, "Commercial scan attempt $attempt failed", e)
                     LiveTvLoadReport.add("Commercial check: try $attempt of 3 failed at ${pct()} after ${took()} because " +
                         RecordingCommercialDetector.plainReason(e) +
                         if (attempt < 3) "; trying again from the beginning in ${30 * attempt} s" else "; giving up (shows Couldn't check)")
-                    RecordingCommercials.scanProgress.value = 0f
+                    RecordingCommercials.scanProgress.value = CommercialScanProgress.LearningLogo()
                     if (attempt < 3) delay(30_000L * attempt)
                     attempt++
                 }
@@ -632,7 +636,7 @@ class LiveTvRecorder @Inject constructor(
             if (RecordingCommercials.scanning.value == rec.id) {
                 RecordingCommercials.scanning.value = null
                 RecordingCommercials.scanPaused.value = false
-                RecordingCommercials.scanProgress.value = 0f
+                RecordingCommercials.scanProgress.value = CommercialScanProgress.LearningLogo()
             }
         }
         currentCoroutineContext().ensureActive()
