@@ -563,7 +563,6 @@ Nuvio + IPTV is free. If it's made your TV better and you'd like to say thanks, 
 ## 🙏 Credits
 
 - **[Erik Kaashoek and the Comskip contributors](https://github.com/erikkaashoek/Comskip)** develop the commercial detector that produces the EDL files Nuvio reads.
-- **[HypoLuxa](https://github.com/homelessbrian/NuvioPlusIPTV/issues/134)** requested optional commercial skipping and pointed to UHF on Apple devices as an example. [Channels DVR](https://getchannels.com/) also informed the manual skip control.
 
 - **🙌 [ghbarker](https://github.com/ghbarker): a huge thank you.** He built the **built-in VPN** (WireGuard and OpenVPN playback protection), **Multiview** and **Stalker / Ministra portals**, and contributed them to this project, along with a lot of speed work. He also made the original [phone port](https://github.com/ghbarker/NuvioMobile-IPTV) that the phone app is built on.
 - **[Nuvio](https://github.com/NuvioMedia/NuvioTV)** by the NuvioMedia team: Nuvio + IPTV is built on their work and follows their releases.
