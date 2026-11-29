@@ -96,12 +96,18 @@ internal fun guideLine(ev: SportsEvent, m: ChannelMatch, onNow: EpgProgram?, now
 
 /** A coloured dot and the guide's words, on one line. */
 @Composable
-internal fun GuideLineText(line: GuideLine, size: androidx.compose.ui.unit.TextUnit = 10.sp, modifier: Modifier = Modifier) {
+internal fun GuideLineText(
+    line: GuideLine,
+    size: androidx.compose.ui.unit.TextUnit = 10.sp,
+    modifier: Modifier = Modifier,
+    /** The words in another colour (the dot keeps the guide's colour). */
+    textColor: Color? = null,
+) {
     val color = guideColor(line.kind, NuvioTheme.colors.Secondary)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(5.dp))
-        LiveText(line.text, color = color, size = size, weight = FontWeight.Bold, maxLines = 1)
+        LiveText(line.text, color = textColor ?: color, size = size, weight = FontWeight.Bold, maxLines = 1)
     }
 }
 

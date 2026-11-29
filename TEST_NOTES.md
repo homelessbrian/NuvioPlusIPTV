@@ -17,6 +17,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Recordings missing a description now get the guide's one when the guide's end time had moved, are checked against the guide again when Recordings opens, and can find TMDB's by the episode's name when the guide gave no season/episode number
 
 ## Sports
+- Game page channel list redesigned: compact rows with the full channel name (tags like "UK:" or "VIP:" now sit in small text with the playlist), picture quality as small 4K / FHD / HD / SD badges plus 50/60 fps (solid = measured, dashed = guessed), a BEST tag on the best working channel, one "7 of 8 working" line above the list instead of a status on every row (only problems show on a row), and the Sort channels and region buttons now the same size
 - New game panel while watching a live game full screen (play bar's Game button, the goal pop-up, or OK on the watched game in the Games list): live table (as if every game ended now, with places moved), events (goals, cards, subs), stats, line-ups, top players. Video keeps playing; Back closes it
 - Goal pop-up when the game you're watching scores, with where the team now sits in the live table; switch in Settings › Sports › Watching
 

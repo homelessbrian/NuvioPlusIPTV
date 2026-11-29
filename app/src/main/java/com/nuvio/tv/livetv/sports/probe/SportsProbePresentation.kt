@@ -43,3 +43,48 @@ internal fun SportsProbeStatusLine(result: SportsProbeResult?, now: Long, modifi
         modifier = modifier, color = color, size = 10.sp, weight = FontWeight.Medium, maxLines = 1,
     )
 }
+
+/**
+ * One line for the whole channel list's stream check, above the rows: "Checking channels…" while it
+ * runs, then "7 of 8 working · checked 2m ago" (green when all work, amber when some don't).
+ * Null before anything has been checked.
+ */
+internal fun checkSummary(results: List<SportsProbeResult?>, now: Long): Pair<String, Color>? {
+    val done = results.filterNotNull()
+    if (done.isEmpty()) return null
+    val busy = done.any { it.status == SportsProbeStatus.QUEUED || it.status == SportsProbeStatus.CHECKING }
+    val working = done.count { it.status == SportsProbeStatus.WORKING }
+    val finished = done.count { it.status != SportsProbeStatus.QUEUED && it.status != SportsProbeStatus.CHECKING && it.status != SportsProbeStatus.DEFERRED }
+    if (busy && finished == 0) return "Checking channels…" to SportsLook.Dim
+    val total = results.size
+    val count = if (working == total) (if (total == 1) "Working" else "All $total working") else "$working of $total working"
+    val newest = done.maxOf { it.checkedAtMs }
+    val seconds = if (newest > 0) (now - newest).coerceAtLeast(0) / 1_000 else -1
+    val age = when {
+        busy -> "checking…"
+        seconds < 0 -> null
+        seconds < 60 -> "checked just now"
+        seconds < 3_600 -> "checked ${seconds / 60}m ago"
+        else -> "checked ${seconds / 3_600}h ago"
+    }
+    val color = if (working == total) Color(0xFF5FD38D) else Color(0xFFF0C36A)
+    return listOfNotNull(count, age).joinToString(" · ") to color
+}
+
+/**
+ * The channel to tag BEST: of the ones not found broken, the biggest picture, then the smoothest.
+ * Null when there's only one channel, nothing says its quality, or the top ones are all the same
+ * (a BEST that doesn't pick anything out would only add noise).
+ */
+internal fun bestChannelKey(rows: List<com.nuvio.tv.livetv.sports.ChannelMatch>, checks: Map<String, SportsProbeResult>?): String? {
+    if (rows.size < 2) return null
+    val ranked = rows.mapNotNull { m ->
+        val check = checks?.get(m.channel.key)
+        if (check?.status == SportsProbeStatus.UNAVAILABLE) return@mapNotNull null
+        val q = sportsRowQuality(m, check) ?: return@mapNotNull null
+        q.rank.takeIf { it > 0 }?.let { m.channel.key to it }
+    }
+    val top = ranked.maxOfOrNull { it.second } ?: return null
+    if (ranked.size == rows.size && ranked.all { it.second == top }) return null
+    return ranked.first { it.second == top }.first
+}

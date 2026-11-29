@@ -92,6 +92,8 @@ import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.BackupOrder
 import com.nuvio.tv.ui.screens.settings.BackupOrderDialog
 import com.nuvio.tv.livetv.sports.probe.sportsGameChannelRows
+import com.nuvio.tv.livetv.sports.probe.bestChannelKey
+import com.nuvio.tv.livetv.sports.probe.checkSummary
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.ChannelLogo
 import com.nuvio.tv.livetv.ui.LivePlayerSurface
@@ -1869,6 +1871,10 @@ private fun GamePage(
     val displayRows = remember(shownRows, settings.autoCheckChannels, settings.bestChannelFirst, channelChecks, channelSort) {
         sportsGameChannelRows(shownRows, channelChecks, settings.autoCheckChannels, settings.bestChannelFirst, channelSort)
     }
+    // BEST: the working channel with the biggest, smoothest picture, when the list's channels differ.
+    val bestKey = remember(displayRows, channelChecks, settings.autoCheckChannels) {
+        bestChannelKey(displayRows.map { it[0] }, channelChecks.takeIf { settings.autoCheckChannels })
+    }
     val probeChannels = remember(shownRows) { shownRows.flatten().map { it.channel }.distinctBy { it.key } }
     val latestProbeChannels = androidx.compose.runtime.rememberUpdatedState(probeChannels)
     val channelListState = remember(ev.id) { LazyListState() }
@@ -2014,18 +2020,29 @@ private fun GamePage(
     val watchOn: @Composable (Modifier) -> Unit = { mod ->
         Column(mod) {
             if (ev.state == GameState.POST) { replaysBlock(); return@Column }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionHeader("WATCH ON YOUR CHANNELS", modifier = Modifier.weight(1f))
+            Row(Modifier.padding(top = SportsSpace.SectionTop, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                SectionHeader("YOUR CHANNELS", modifier = Modifier.weight(1f), top = 0.dp, bottom = 0.dp)
                 if (sortButton) SportsAction(
                     androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_sort_sources),
-                    modifier = Modifier.padding(end = 4.dp).focusRequester(sortFocus).focusProperties {
+                    modifier = Modifier.padding(end = 6.dp).focusRequester(sortFocus).focusProperties {
                         if (displayRows.isNotEmpty()) down = first
                     },
                 ) { sortSources = true }
                 if (regionButton) RegionButton(
                     regionChoice,
-                    Modifier.padding(top = 6.dp, end = 6.dp).focusRequester(regionFocus).focusProperties { down = first }
+                    Modifier.padding(end = 6.dp).focusRequester(regionFocus).focusProperties { down = first }
                 ) { pickRegion = true }
+            }
+            // "● 7 of 8 working · checked 2m ago": the stream check's result for the whole list, so the
+            // rows only speak up when one has a problem.
+            if (settings.autoCheckChannels && displayRows.isNotEmpty()) {
+                checkSummary(displayRows.map { channelChecks[it[0].channel.key] }, now)?.let { (text, color) ->
+                    Row(Modifier.padding(start = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(color))
+                        Spacer(Modifier.width(6.dp))
+                        LiveText(text, color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Bold, maxLines = 1)
+                    }
+                }
             }
             if (noneInRegion) LiveText(
                 "None of your ${ChannelRegions.shortName(regionChoice)} channels list this game, so here are all of them.",
@@ -2053,6 +2070,7 @@ private fun GamePage(
                             probe = channelChecks[m.channel.key],
                             showProbe = settings.autoCheckChannels,
                             probePosition = i.takeIf { settings.autoCheckChannels },
+                            best = m.channel.key == bestKey,
                             guide = if (ev.state == GameState.POST || m.channel.sourceId == SportsAddonSource.SOURCE_ID) null
                                 else guideLine(ev, m, guideNow[m.channel.key], now, use24h),
                             modifier = if (i == 0 && (regionButton || sortButton))
