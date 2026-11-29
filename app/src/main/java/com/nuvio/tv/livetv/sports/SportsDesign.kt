@@ -993,6 +993,8 @@ internal fun SportsChannelRow(
     probePosition: Int? = null,
     /** The best picture of this game's channels: a small BEST beside the name. */
     best: Boolean = false,
+    /** Picked, waiting for the channel check to let go of the provider: shows STARTING. */
+    starting: Boolean = false,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -1035,6 +1037,7 @@ internal fun SportsChannelRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LiveText(name, modifier = Modifier.weight(1f, fill = false), color = ink, size = 13.sp, weight = FontWeight.ExtraBold, maxLines = 1)
                     when {
+                        starting && !playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent, text = "STARTING…") }
                         playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent) }
                         // The guide line already says whether it's on: the badge only flags a guess.
                         m.sure && withGuide -> Unit

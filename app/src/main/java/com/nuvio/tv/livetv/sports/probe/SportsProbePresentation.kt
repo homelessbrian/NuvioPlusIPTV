@@ -54,10 +54,20 @@ internal fun checkSummary(results: List<SportsProbeResult?>, now: Long): Pair<St
     if (done.isEmpty()) return null
     val busy = done.any { it.status == SportsProbeStatus.QUEUED || it.status == SportsProbeStatus.CHECKING }
     val working = done.count { it.status == SportsProbeStatus.WORKING }
-    val finished = done.count { it.status != SportsProbeStatus.QUEUED && it.status != SportsProbeStatus.CHECKING && it.status != SportsProbeStatus.DEFERRED }
-    if (busy && finished == 0) return "Checking channels…" to SportsLook.Dim
+    // Only a channel that was checked and found broken counts against the list. One the check
+    // couldn't finish (timed out, protected, waiting) is "not checked", not "not working".
+    val broken = done.count { it.status == SportsProbeStatus.UNAVAILABLE }
+    if (busy && working + broken == 0) return "Checking channels…" to SportsLook.Dim
     val total = results.size
-    val count = if (working == total) (if (total == 1) "Working" else "All $total working") else "$working of $total working"
+    val notChecked = total - working - broken -
+        done.count { it.status == SportsProbeStatus.QUEUED || it.status == SportsProbeStatus.CHECKING }
+    val count = when {
+        working == total -> if (total == 1) "Working" else "All $total working"
+        working + broken == 0 -> null
+        broken == 0 -> "$working working"
+        else -> "$working of ${working + broken} working"
+    }
+    val unchecked = if (!busy && notChecked > 0) "$notChecked not checked" else null
     val newest = done.maxOf { it.checkedAtMs }
     val seconds = if (newest > 0) (now - newest).coerceAtLeast(0) / 1_000 else -1
     val age = when {
@@ -67,8 +77,9 @@ internal fun checkSummary(results: List<SportsProbeResult?>, now: Long): Pair<St
         seconds < 3_600 -> "checked ${seconds / 60}m ago"
         else -> "checked ${seconds / 3_600}h ago"
     }
-    val color = if (working == total) Color(0xFF5FD38D) else Color(0xFFF0C36A)
-    return listOfNotNull(count, age).joinToString(" · ") to color
+    val color = if (broken == 0) Color(0xFF5FD38D) else Color(0xFFF0C36A)
+    val parts = listOfNotNull(count, unchecked, age)
+    return if (count == null && unchecked == null) null else parts.joinToString(" · ") to color
 }
 
 /**

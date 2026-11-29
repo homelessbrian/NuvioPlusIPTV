@@ -7,6 +7,7 @@ import android.net.Network
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
+import com.nuvio.tv.livetv.ui.LiveTvFullscreen
 import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.data.ForkDns
 import com.nuvio.tv.livetv.data.LiveTvChannelStore
@@ -109,6 +110,7 @@ class SportsProbeHost @Inject constructor(
         watch(playback.state) { queue.refresh() }
         watch(BackgroundWork.nuvioPlaying) { queue.refresh() }
         watch(BackgroundWork.onDemandPlaying) { queue.refresh() }
+        watch(LiveTvFullscreen.active) { queue.refresh() }
         watch(recorder.recordings) { queue.refresh() }
         watch(probeHistory.cache.backupSwitches) { queue.refresh() }
         watch(profiles.activeProfileId) { invalidate() }
@@ -252,7 +254,7 @@ class SportsProbeHost @Inject constructor(
     }
 
     private fun busy(): Boolean {
-        if (BackgroundWork.nuvioPlaying.value || BackgroundWork.onDemandPlaying.value ||
+        if (BackgroundWork.nuvioPlaying.value || BackgroundWork.onDemandPlaying.value || LiveTvFullscreen.active.value ||
             recorder.recordings.value.any { it.isRecording }) return true
         val state = playback.state.value
         if (state.channelKey == null) return false

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Call on the owning scope's dispatcher. Only the engine switches dispatchers. */
 internal class SportsProbeQueue(
@@ -173,10 +174,14 @@ internal class SportsProbeQueue(
         seed()
     }
 
+    /**
+     * Stop for playback. The check drops its connection as soon as it's cancelled; its own
+     * clean-up can take longer on a slow box, so playback waits at most [HANDOFF_WAIT_MS].
+     */
     suspend fun stopAndJoin() {
         val previous = active
         stop()
-        previous?.join()
+        if (previous != null) withTimeoutOrNull(HANDOFF_WAIT_MS) { previous.join() }
     }
 
     /** Resume an in-page check after the preview has taken over its provider connection. */
@@ -265,4 +270,9 @@ internal class SportsProbeQueue(
     }
 
     private fun deferred(message: String) = SportsProbeResult(SportsProbeStatus.DEFERRED, detail = message)
+
+    companion object {
+        /** How long a picked channel waits for a cancelled check before it starts anyway. */
+        const val HANDOFF_WAIT_MS = 1_000L
+    }
 }

@@ -52,6 +52,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -73,7 +74,14 @@ class AndroidSportsChannelProbe @Inject constructor(
 
     override suspend fun check(channel: LiveChannel): SportsProbeResult {
         var verified: SportsProbeResult? = null
-        return boundedSportsProbeCheck(verified = { verified }) { preparationComplete ->
+        // Add-on links often go through a server that takes a few seconds to answer the first
+        // time; normal playback waits for it, so the check does too.
+        val addon = channel.sourceId == com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID ||
+            com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)
+        return boundedSportsProbeCheck(
+            timeoutMs = if (addon) SPORTS_ADDON_PROBE_TIMEOUT_MS else SPORTS_PROBE_TIMEOUT_MS,
+            verified = { verified },
+        ) { preparationComplete ->
             serial.withLock {
                 if (channel.drm != null) return@withLock result(SportsProbeStatus.PROTECTED)
                 val provider = channel.url.toHttpUrlOrNull()?.host ?: channel.sourceId
@@ -93,6 +101,8 @@ class AndroidSportsChannelProbe @Inject constructor(
             if (channel.stalkerRef != null) prepared = stalker.prepare(channel, probeMimeType = false)
             // An add-on channel: checked on the link the add-on gives for it.
             val addonLink = if (com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)) com.nuvio.tv.livetv.data.AddonChannels.pick(channel) else null
+            val mediaTimeoutMs = if (addonLink != null || channel.sourceId == com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID)
+                SPORTS_ADDON_PROBE_TIMEOUT_MS else SPORTS_PROBE_TIMEOUT_MS
             val headers = addonLink?.headers ?: prepared?.headers ?: channel.headers
             awaitVpnForPlayback(context, addonLink?.url ?: prepared?.url ?: channel.url)
             preparationComplete()
@@ -100,20 +110,40 @@ class AndroidSportsChannelProbe @Inject constructor(
             if (runCatching { URI(url).scheme?.lowercase() }.getOrNull() !in setOf("http", "https")) {
                 return result(SportsProbeStatus.UNVERIFIED, "Unsupported format")
             }
-            val mediaRequests = prepared?.policy?.let { SportsProbeHttpSession(it.mediaCalls()) } ?: SportsProbeHttpSession()
-            requests = mediaRequests
-            probeSportsMediaSource(onVerified = onVerified, beforeClose = { mediaRequests.close(); prepared?.policy?.retire() }) { decorate ->
-                LiveTvMediaSourceBuilder(
-                    forcedMime = prepared?.mimeType,
-                    observeCaptions = false,
-                    requireHttpSources = true,
-                    stalkerPolicy = prepared?.policy,
-                    continuousTs = true,
-                    httpDecorator = decorate,
-                    requireMediaPreparation = true,
-                    httpFactoryOverride = mediaRequests.factory(if (prepared == null) headers else emptyMap()),
-                ).build(url, headers, isLive = true)
+            // A link that doesn't say what kind of stream it is: tried as HLS, then DASH, like
+            // the player does, instead of being reported as not working.
+            var forcedMime = prepared?.mimeType
+            val guesses = (if (prepared?.mimeType == null) com.nuvio.tv.livetv.player.LiveStreamFormats.FORMAT_GUESSES else emptyList()).iterator()
+            while (true) {
+                val mediaRequests = prepared?.policy?.let { SportsProbeHttpSession(it.mediaCalls()) } ?: SportsProbeHttpSession()
+                requests = mediaRequests
+                val mime = forcedMime
+                val observed = kotlinx.coroutines.coroutineScope {
+                    // Drop the check's connection the moment it's cancelled (a channel was picked),
+                    // instead of after the check's own clean-up, so the provider is free at once.
+                    val cut = launch(Dispatchers.Default) {
+                        try { kotlinx.coroutines.awaitCancellation() } finally { mediaRequests.close() }
+                    }
+                    try {
+                        probeSportsMediaSource(timeoutMs = mediaTimeoutMs, onVerified = onVerified, beforeClose = { mediaRequests.close(); prepared?.policy?.retire() }) { decorate ->
+                            LiveTvMediaSourceBuilder(
+                                forcedMime = mime,
+                                observeCaptions = false,
+                                requireHttpSources = true,
+                                stalkerPolicy = prepared?.policy,
+                                continuousTs = true,
+                                httpDecorator = decorate,
+                                requireMediaPreparation = true,
+                                httpFactoryOverride = mediaRequests.factory(if (prepared == null) headers else emptyMap()),
+                            ).build(url, headers, isLive = true)
+                        }
+                    } finally { cut.cancel() }
+                }
+                mediaRequests.close()
+                if (observed.detail != SPORTS_PROBE_UNKNOWN_FORMAT || !guesses.hasNext()) return observed
+                forcedMime = guesses.next()
             }
+            @Suppress("UNREACHABLE_CODE") result(SportsProbeStatus.UNVERIFIED)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
@@ -148,6 +178,10 @@ internal class SportsProbeCooldowns(private val elapsedMs: () -> Long = SystemCl
 }
 
 internal const val SPORTS_PROBE_TIMEOUT_MS = 7_000L
+/** Add-on links: their server may take a few seconds to hand over the stream. */
+internal const val SPORTS_ADDON_PROBE_TIMEOUT_MS = 15_000L
+/** The stream didn't say what kind it is (read as a plain file); another format may work. */
+internal const val SPORTS_PROBE_UNKNOWN_FORMAT = "Unknown stream format"
 // Enough for the first usable samples of a high-bitrate 4K segment in local fixtures.
 internal const val SPORTS_PROBE_MAX_READ_BYTES = 1536L * 1024
 
@@ -368,6 +402,9 @@ internal fun sportsProbeFailure(failure: Exception): SportsProbeResult {
         }
         http != null -> result(SportsProbeStatus.UNAVAILABLE, "HTTP ${http.responseCode}")
         causes.any { it is ProbeBudgetExceeded || it is SocketTimeoutException } -> result(SportsProbeStatus.UNVERIFIED, "Check limit reached")
+        causes.any { it is androidx.media3.exoplayer.source.UnrecognizedInputFormatException ||
+            (it is androidx.media3.common.ParserException && it.message?.contains("ontainer", true) == true) } ->
+            result(SportsProbeStatus.UNVERIFIED, SPORTS_PROBE_UNKNOWN_FORMAT)
         else -> result(SportsProbeStatus.UNVERIFIED)
     }
 }

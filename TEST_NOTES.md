@@ -23,6 +23,10 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Seek previews hold off while a commercial check is running (except where you seek), so the check gets the box to itself
 
 ## Sports
+- Game page: picking a channel while its quality is still being checked starts it within about a second (the row says STARTING…), instead of waiting for the check to finish
+- Game page: Back from watching puts the highlight on the channel you were watching, not the top of the list
+- Channel checks pause while Live TV is full screen and carry on when you come out, so they no longer cause a short stutter
+- Channel checks give add-on channels more time and try links that don't say what kind of stream they are as HLS/DASH like the player; the count only counts channels found broken ("12 of 13 working · 3 not checked")
 
 ## Other
 - VPN profiles: new "Allow LAN access" switch (off by default) so a stream from a server on your home network (e.g. local AIOStreams) connects directly instead of through the VPN; internet streams still follow your VPN setting

@@ -1752,13 +1752,20 @@ private fun GamePage(
         action()
     }
     BackHandler { leaveGame(onClose) }
-    fun playAfterChecks(action: () -> Unit) {
+    // The channel picked while a check lets go of the provider: its row says STARTING.
+    var startingKey by remember(ev.id) { mutableStateOf<String?>(null) }
+    fun playAfterChecks(startKey: String? = null, action: () -> Unit) {
         pendingPlay?.cancel()
+        startingKey = startKey
         pendingPlay = playScope.launch {
-            viewModel.stopChannelChecksForPlayback()
-            coroutineContext.ensureActive()
-            if (!gameIsClosing.value && latestEventId.value == ev.id &&
-                lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) action()
+            try {
+                viewModel.stopChannelChecksForPlayback()
+                coroutineContext.ensureActive()
+                if (!gameIsClosing.value && latestEventId.value == ev.id &&
+                    lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) action()
+            } finally {
+                if (startingKey == startKey) startingKey = null
+            }
         }
     }
     // A team's card: Up to the teams at the top, OK on one.
@@ -1827,10 +1834,6 @@ private fun GamePage(
         }
     }
     val plays = rememberScoringPlays(ev, settings.hideScores, viewModel)
-    LaunchedEffect(ev.id, settings.autoCheckChannels) {
-        delay(120)
-        runCatching { if (matches.isNotEmpty() && ev.state != GameState.POST) first.requestFocus() else firstAction.requestFocus() }
-    }
 
     // More about the game, in the space under it all (see SportsGameExtras), and before it
     // starts, each team's place, form and chances beside its name.
@@ -1878,6 +1881,24 @@ private fun GamePage(
     val probeChannels = remember(shownRows) { shownRows.flatten().map { it.channel }.distinctBy { it.key } }
     val latestProbeChannels = androidx.compose.runtime.rememberUpdatedState(probeChannels)
     val channelListState = remember(ev.id) { LazyListState() }
+    val latestPlayingRow = androidx.compose.runtime.rememberUpdatedState(
+        if (playingKey == null) -1 else displayRows.indexOfFirst { g -> g.any { it.channel.key == playingKey } }
+    )
+    // Back from watching one of these channels: the highlight goes back on it, wherever the
+    // checks have moved it in the list (not on the top row).
+    val playingRow = remember(ev.id) { FocusRequester() }
+    LaunchedEffect(ev.id, settings.autoCheckChannels) {
+        delay(120)
+        if (matches.isNotEmpty() && ev.state != GameState.POST) {
+            val playing = latestPlayingRow.value
+            if (playing >= 0) {
+                runCatching { channelListState.scrollToItem(playing) }
+                androidx.compose.runtime.withFrameNanos { }
+                if (runCatching { playingRow.requestFocus() }.isSuccess) return@LaunchedEffect
+            }
+            runCatching { first.requestFocus() }
+        } else runCatching { firstAction.requestFocus() }
+    }
     DisposableEffect(lifecycleOwner, ev.id, settings.autoCheckChannels, ev.state) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -2074,9 +2095,11 @@ private fun GamePage(
                             best = m.channel.key == bestKey,
                             guide = if (ev.state == GameState.POST || m.channel.sourceId == SportsAddonSource.SOURCE_ID) null
                                 else guideLine(ev, m, guideNow[m.channel.key], now, use24h),
-                            modifier = if (i == 0 && (regionButton || sortButton))
-                                Modifier.focusProperties { up = if (sortButton) sortFocus else regionFocus } else Modifier,
-                            onClick = { playAfterChecks { onChoose(m) } }
+                            modifier = (if (i == 0 && (regionButton || sortButton))
+                                Modifier.focusProperties { up = if (sortButton) sortFocus else regionFocus } else Modifier)
+                                .then(if (playingKey != null && g.any { it.channel.key == playingKey }) Modifier.focusRequester(playingRow) else Modifier),
+                            starting = startingKey == m.channel.key,
+                            onClick = { playAfterChecks(m.channel.key) { onChoose(m) } }
                         )
                     }
                     if (regionChoice.isNotBlank() && !noneInRegion && elsewhere > 0) item(key = "other-regions") {
