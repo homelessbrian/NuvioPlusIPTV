@@ -111,29 +111,52 @@ object AddonChannels {
      * list brings its own guide.
      */
     suspend fun download(pl: PlaylistSource, out: Appendable): Downloaded = withContext(Dispatchers.IO) {
-        val manifest = runCatching { getJson(manifestUrl(pl.url)) }.getOrElse { throw unreachable(pl.name, it) }
+        val manifest = runCatching { getJson(manifestUrl(pl.url)) }.getOrElse {
+            LiveTvLoadReport.add("Add-on list \"${pl.name}\": the add-on's details couldn't be read (${reason(it)})")
+            throw unreachable(pl.name, it)
+        }
         val catalog = (0 until (manifest.optJSONArray("catalogs")?.length() ?: 0))
             .mapNotNull { manifest.optJSONArray("catalogs")?.optJSONObject(it) }
             .firstOrNull { it.optString("id") == pl.addonCatalog && it.optString("type").equals(pl.addonType, true) }
             ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
         val genres = genreOptions(catalog)
         val listName = pl.name
-        val seenTotal = ConcurrentHashMap.newKeySet<String>()
+        var seenTotal = ConcurrentHashMap.newKeySet<String>()
         val failed = java.util.concurrent.atomic.AtomicInteger()
+        val firstError = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
         val gate = Semaphore(PARALLEL)
-        val groups: List<Pair<String, List<Meta>>> = coroutineScope {
+        var groups: List<Pair<String, List<Meta>>> = coroutineScope {
             (genres.ifEmpty { listOf<String?>(null) }).map { genre ->
                 async {
                     gate.withPermit {
                         val result = runCatching { readAll(pl, genre, seenTotal) }
-                        if (result.isFailure) failed.incrementAndGet()
+                        result.exceptionOrNull()?.let { if (it is kotlinx.coroutines.CancellationException) throw it; failed.incrementAndGet(); firstError.compareAndSet(null, it) }
                         (genre ?: "") to result.getOrDefault(emptyList())
                     }
                 }
             }.awaitAll()
         }
-        val failures = failed.get()
-        if (groups.all { it.second.isEmpty() } && failures > 0) throw unreachable(pl.name, null)
+        var failures = failed.get()
+        firstError.get()?.let {
+            LiveTvLoadReport.add("Add-on list \"${pl.name}\": $failures of ${genres.size.coerceAtLeast(1)} request(s) failed (${reason(it)})")
+        }
+        // Nothing came back the usual way, but the list can also be asked for one day (lists with
+        // their own guide, like PenguPlay's "Channels - TV"): that answer lists the same channels.
+        if (groups.all { it.second.isEmpty() } && "date" in extraNames(catalog)) {
+            val today = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
+            seenTotal = ConcurrentHashMap.newKeySet()
+            val byDay = runCatching { readAll(pl, null, seenTotal, date = today) }
+            byDay.exceptionOrNull()?.let { if (it is kotlinx.coroutines.CancellationException) throw it }
+            val metas = byDay.getOrDefault(emptyList())
+            LiveTvLoadReport.add("Add-on list \"${pl.name}\": asked for today's list instead: " +
+                (byDay.exceptionOrNull()?.let { "failed too (${reason(it)})" } ?: "${metas.size} channels"))
+            if (metas.isNotEmpty()) {
+                groups = listOf("" to metas)
+                failures = 0
+            } else if (byDay.isFailure) failures++
+        }
+        if (groups.all { it.second.isEmpty() } && failures > 0) throw unreachable(pl.name, firstError.get())
         val order = ArrayList<String>()
         var count = 0
         out.append("#EXTM3U\n")
@@ -179,7 +202,7 @@ object AddonChannels {
     }
 
     /** Every page of one group (or of the whole list): until a page is empty or brings nothing new. */
-    private suspend fun readAll(pl: PlaylistSource, genre: String?, seenTotal: MutableSet<String>): List<Meta> {
+    private suspend fun readAll(pl: PlaylistSource, genre: String?, seenTotal: MutableSet<String>, date: String? = null): List<Meta> {
         val list = ArrayList<Meta>()
         val seen = HashSet<String>()
         var skip = 0
@@ -187,10 +210,11 @@ object AddonChannels {
             coroutineContext.ensureActive()
             val extra = buildList {
                 genre?.let { add("genre" to it) }
+                date?.let { add("date" to it) }
                 if (skip > 0) add("skip" to skip.toString())
             }
             val json = getJson(catalogUrl(pl.url, pl.addonType, pl.addonCatalog, extra))
-            val metas = json.optJSONArray("metas") ?: JSONArray()
+            val metas = json.optJSONArray("metas") ?: json.optJSONArray("metasDetailed") ?: JSONArray()
             var added = 0
             for (i in 0 until metas.length()) {
                 val m = metas.optJSONObject(i) ?: continue
@@ -313,7 +337,10 @@ object AddonChannels {
             d += dayMs
             days++
         }
-        if (answered == 0) throw unreachable(pl.name, lastError)
+        if (answered == 0) {
+            LiveTvLoadReport.add("Add-on guide \"${pl.name}\": no day could be read (${lastError?.let { reason(it) } ?: "no answer"})")
+            throw unreachable(pl.name, lastError)
+        }
         val stamp = java.text.SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = utc }
         val at = java.util.Date(0L)
         fun ts(ms: Long): String { at.time = ms; return stamp.format(at) }
@@ -420,6 +447,15 @@ object AddonChannels {
     /** The message for a link that couldn't be got (the player and Multiview show it). */
     fun failureMessage(e: Throwable, channel: LiveChannel): String =
         (e as? AddonLinkException)?.message ?: unreachable(channel.sourceName.ifBlank { "this add-on" }, e).message.orEmpty()
+
+    /** Why a request to an add-on failed, in a few words for the report. */
+    private fun reason(e: Throwable): String = when (e) {
+        is java.net.SocketTimeoutException, is java.io.InterruptedIOException -> "no answer in time"
+        is java.net.ConnectException -> "couldn't connect"
+        is java.net.UnknownHostException -> "address not found"
+        is org.json.JSONException -> "answer wasn't readable"
+        else -> e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
+    }
 
     private fun unreachable(listName: String, cause: Throwable?): AddonLinkException {
         if (cause is AddonLinkException) return cause

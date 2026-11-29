@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Add-on channel lists: when an add-on doesn't send its full channel list (PenguPlay's "Channels - TV" stopped loading), the app asks for today's list instead, and the app log now says why an add-on failed (no answer in time, server error and so on)
 
 ## Rewind Anytime
 
