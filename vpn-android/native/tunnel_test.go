@@ -34,6 +34,7 @@ const testToken = "a-temporary-test-token-not-a-vpn-key"
 func testProxy(t *testing.T, dial func(context.Context, string, string) (net.Conn, error)) (*httpTunnel, *url.URL) {
 	t.Helper()
 	tunnel := &httpTunnel{token: testToken, hijacked: make(map[net.Conn]bool),
+		direct:    &http.Transport{DialContext: (&net.Dialer{}).DialContext},
 		transport: &http.Transport{Proxy: nil, DialContext: dial, DisableCompression: true}}
 	server := httptest.NewServer(tunnel)
 	tunnel.server, tunnel.listener = server.Config, server.Listener
@@ -122,6 +123,88 @@ func TestFailedTunnelDoesNotReturnDirectContent(t *testing.T) {
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusBadGateway || attempts.Load() != 1 {
 		t.Fatal("failed protected request was not blocked")
+	}
+}
+
+func TestLANPlaybackRechecksRedirectDestination(t *testing.T) {
+	for _, scheme := range []string{"http", "https"} {
+		t.Run(scheme, func(t *testing.T) {
+			const localHost = "192.168.62.4"
+			const publicHost = "cdn.example"
+			origin := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/resolve" {
+					http.Redirect(w, r, scheme+"://"+publicHost+"/movie", http.StatusFound)
+					return
+				}
+				_, _ = io.WriteString(w, r.Host)
+			})
+			var server *httptest.Server
+			if scheme == "https" {
+				server = httptest.NewTLSServer(origin)
+			} else {
+				server = httptest.NewServer(origin)
+			}
+			t.Cleanup(server.Close)
+			transportFor := func(host string) *http.Transport {
+				return &http.Transport{DialContext: func(ctx context.Context, network, target string) (net.Conn, error) {
+					actual, _, err := net.SplitHostPort(target)
+					if err != nil || actual != host {
+						t.Errorf("transport for %s received %s", host, target)
+						return nil, errors.New("unexpected route")
+					}
+					return (&net.Dialer{}).DialContext(ctx, network, server.Listener.Addr().String())
+				}}
+			}
+			tunnel := &httpTunnel{token: testToken, tunnelHTTPS: true, direct: transportFor(localHost), hijacked: make(map[net.Conn]bool)}
+			proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				tunnel.servePlayback(w, r, func(_ context.Context, rawURL string) playbackPreparation {
+					target, err := url.Parse(rawURL)
+					if err != nil {
+						return blockPlayback
+					}
+					if target.Hostname() == localHost {
+						return useLocalNetwork
+					}
+					return useProxyScope
+				})
+			}))
+			t.Cleanup(proxy.Close)
+			t.Cleanup(tunnel.direct.CloseIdleConnections)
+			proxyURL, _ := url.Parse(proxy.URL)
+			client := proxyClient(t, proxyURL, true)
+			client.CheckRedirect = nil
+			if scheme == "https" {
+				tlsConfig := server.Client().Transport.(*http.Transport).TLSClientConfig.Clone()
+				tlsConfig.ServerName = "example.com" // the test server's certificate
+				client.Transport.(*http.Transport).TLSClientConfig = tlsConfig
+			}
+			get := func(path string) (string, error) {
+				response, err := client.Get(scheme + "://" + localHost + path)
+				if err != nil {
+					return "", err
+				}
+				defer response.Body.Close()
+				if response.StatusCode != http.StatusOK {
+					return "", fmt.Errorf("response status %d", response.StatusCode)
+				}
+				b, err := io.ReadAll(response.Body)
+				return string(b), err
+			}
+			if body, err := get("/local"); err != nil || body != localHost {
+				t.Fatalf("local playback needed a tunnel: %q, %v", body, err)
+			}
+			if body, err := get("/resolve"); err == nil {
+				t.Fatalf("public redirect succeeded without a tunnel: %q", body)
+			}
+			protected := transportFor(publicHost)
+			t.Cleanup(protected.CloseIdleConnections)
+			tunnel.mu.Lock()
+			tunnel.transport = protected
+			tunnel.mu.Unlock()
+			if body, err := get("/resolve"); err != nil || body != publicHost {
+				t.Fatalf("public redirect did not use the tunnel: %q, %v", body, err)
+			}
+		})
 	}
 }
 

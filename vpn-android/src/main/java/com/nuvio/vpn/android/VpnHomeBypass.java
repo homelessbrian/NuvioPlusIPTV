@@ -2,21 +2,26 @@ package com.nuvio.vpn.android;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.RouteInfo;
+import android.os.Build;
+import android.os.Process;
 import com.nuvio.vpn.core.ProtectionMode;
+import com.nuvio.vpn.core.StreamRoutePolicy;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.TreeSet;
 
 /**
- * Full app mode sends everything the app does through the VPN, and the VPN can't reach the home
- * network: so a network folder (a NAS or computer at home where recordings are saved) couldn't
- * be reached. The host names that folder's address here, and Full app tunnels then route every
- * IPv4 address except it, so the app reaches it directly. Only that address, only home-network
- * (private) addresses, and never one the VPN uses itself (its own addresses, routes or DNS):
- * then it stays in the tunnel, as before, and [skipped] says why.
- *
- * Streams-only modes never carry the app's other connections, so they're unaffected.
+ * Full app IPv4 routing for saved recording folders and optional access to the connected LAN.
+ * Addresses, routes and DNS owned by the VPN always have priority.
  */
 public final class VpnHomeBypass {
     private static final String PREFS = "nuvio_vpn_home_bypass";
@@ -75,6 +80,49 @@ public final class VpnHomeBypass {
      */
     public static String skipped() { return skipped; }
 
+    static void lanAccessChanged(Context context) {
+        VpnConnectionService.refreshLan(context);
+    }
+
+    /** Report the installed route to session-based portals that need one network identity. */
+    static StreamRoutePolicy.Route fullAppRoute(Context context, URI destination) {
+        long ip = HomeBypassRoutes.parse(destination.getHost());
+        if (!HomeBypassRoutes.isHomeAddress(ip)
+                || (!VpnLanAccess.enabled(context) && !wanted(context).contains(ip)))
+            return StreamRoutePolicy.Route.TUNNEL;
+        try {
+            ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+            Network active = manager == null ? null : manager.getActiveNetwork();
+            if (active == null) return StreamRoutePolicy.Route.BLOCK;
+            NetworkCapabilities caps = manager.getNetworkCapabilities(active);
+            if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                    || (Build.VERSION.SDK_INT >= 30 && caps.getOwnerUid() != Process.myUid())
+                    || VpnConnectionService.snapshot().mode != ProtectionMode.APP_WIDE)
+                return StreamRoutePolicy.Route.BLOCK;
+            InetAddress address = InetAddress.getByAddress(new byte[] {
+                    (byte)(ip >>> 24), (byte)(ip >>> 16), (byte)(ip >>> 8), (byte)ip });
+            StreamRoutePolicy.Route route = installedRoute(manager.getLinkProperties(active), address);
+            return active.equals(manager.getActiveNetwork()) ? route : StreamRoutePolicy.Route.BLOCK;
+        } catch (java.net.UnknownHostException | RuntimeException unavailable) {
+            return StreamRoutePolicy.Route.BLOCK;
+        }
+    }
+
+    static StreamRoutePolicy.Route installedRoute(LinkProperties link, InetAddress address) {
+        if (link == null || link.getLinkAddresses().stream().noneMatch(a -> a.getAddress() instanceof Inet4Address))
+            return StreamRoutePolicy.Route.BLOCK;
+        RouteInfo best = null;
+        for (RouteInfo route : link.getRoutes()) {
+            if (route.matches(address) && (best == null ||
+                    route.getDestination().getPrefixLength() > best.getDestination().getPrefixLength()))
+                best = route;
+        }
+        if (best == null) return StreamRoutePolicy.Route.DIRECT;
+        if (Build.VERSION.SDK_INT >= 33 && best.getType() != RouteInfo.RTN_UNICAST)
+            return StreamRoutePolicy.Route.BLOCK;
+        return StreamRoutePolicy.Route.TUNNEL;
+    }
+
     /**
      * For the network folder's Test: a tip when the Full app VPN is on and the folder can't skip
      * it (a computer name instead of an IP address, a clash with the VPN, or an address outside
@@ -119,10 +167,10 @@ public final class VpnHomeBypass {
      * profile names besides the default one) and DNS servers [dns]: everything, minus the home
      * addresses that can safely skip it.
      */
-    static List<HomeBypassRoutes.Cidr> ipv4Routes(Context context, Collection<String> tunnel, Collection<String> dns) {
+    static List<HomeBypassRoutes.Cidr> ipv4Routes(Context context, Collection<String> tunnel, Collection<String> dns,
+                                                 Collection<HomeBypassRoutes.Cidr> connectedLan) {
         appliedKey = key(context);
         List<Long> wanted = wanted(context);
-        if (wanted.isEmpty()) { skipped = null; return HomeBypassRoutes.allExcept(new ArrayList<>()); }
         List<HomeBypassRoutes.Cidr> own = new ArrayList<>();
         if (tunnel != null) for (String t : tunnel) { HomeBypassRoutes.Cidr c = HomeBypassRoutes.parseCidr(t); if (c != null) own.add(c); }
         List<Long> dnsAddresses = new ArrayList<>();
@@ -134,6 +182,6 @@ public final class VpnHomeBypass {
         } else skipped = null;
         VpnPlaybackProtection.report(usable.isEmpty() ? "home_bypass=none" + (skipped != null ? "; clashes_with_vpn" : "")
             : "home_bypass=" + usable.size() + " address" + (usable.size() == 1 ? "" : "es"));
-        return HomeBypassRoutes.allExcept(usable);
+        return HomeBypassRoutes.tunnelRoutes(usable, connectedLan, own, dnsAddresses);
     }
 }

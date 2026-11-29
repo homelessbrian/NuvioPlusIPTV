@@ -41,7 +41,7 @@ public final class VpnSettingsController {
     }
 
     public static final class State {
-        public final boolean busy, shared, loaded;
+        public final boolean busy, shared, loaded, allowLan;
         public final int mode;
         public final List<Profile> profiles;
         /** Result of the last action, already worded for the person. Null when there is none. */
@@ -49,14 +49,14 @@ public final class VpnSettingsController {
         public final boolean noticeIsError;
         /** Set after importing an OpenVPN profile that still needs its service login. */
         public final String askCredentialsFor;
-        State(boolean busy, boolean loaded, boolean shared, int mode, List<Profile> profiles,
+        State(boolean busy, boolean loaded, boolean shared, boolean allowLan, int mode, List<Profile> profiles,
               String notice, boolean noticeIsError, String askCredentialsFor) {
             this.busy = busy; this.loaded = loaded; this.shared = shared; this.mode = mode;
-            this.profiles = profiles; this.notice = notice; this.noticeIsError = noticeIsError;
+            this.allowLan = allowLan; this.profiles = profiles; this.notice = notice; this.noticeIsError = noticeIsError;
             this.askCredentialsFor = askCredentialsFor;
         }
         State with(boolean busyValue) {
-            return new State(busyValue, loaded, shared, mode, profiles, notice, noticeIsError, askCredentialsFor);
+            return new State(busyValue, loaded, shared, allowLan, mode, profiles, notice, noticeIsError, askCredentialsFor);
         }
     }
 
@@ -73,7 +73,7 @@ public final class VpnSettingsController {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final AndroidProfileStore store;
-    private volatile State state = new State(false, false, true, MODE_OFF, Collections.<Profile>emptyList(), null, false, null);
+    private volatile State state = new State(false, false, true, false, MODE_OFF, Collections.<Profile>emptyList(), null, false, null);
     private volatile ProtectionMode savedMode = ProtectionMode.OFF;
     private volatile String selectedId;
     private volatile boolean needsCredentials;
@@ -164,10 +164,10 @@ public final class VpnSettingsController {
                 boolean failed = error;
                 if (!available) failed = false;
                 if (shown != null && reason != null) shown = shown + "\n\n" + app.getString(R.string.vpn_profiles_import_reason, reason);
-                publish(new State(false, true, shared, modeCode(savedMode), Collections.unmodifiableList(list),
+                publish(new State(false, true, shared, VpnLanAccess.enabled(app), modeCode(savedMode), Collections.unmodifiableList(list),
                         shown, failed, askCredentials));
             } catch (Exception e) {
-                publish(new State(false, true, state.shared, state.mode, state.profiles,
+                publish(new State(false, true, state.shared, state.allowLan, state.mode, state.profiles,
                         text(R.string.vpn_profiles_storage_failed), true, null));
             }
         });
@@ -234,6 +234,15 @@ public final class VpnSettingsController {
         });
     }
 
+    public void setAllowLan(boolean allowLan) {
+        if (state.busy) return;
+        setBusy(true);
+        run(() -> {
+            boolean saved = VpnLanAccess.setEnabled(app, allowLan);
+            refreshWith(saved ? 0 : R.string.vpn_allow_lan_failed, !saved, null, null);
+        });
+    }
+
     public void setShared(boolean shared) {
         if (state.busy) return;
         setBusy(true);
@@ -261,12 +270,12 @@ public final class VpnSettingsController {
     public void importProfile(Uri uri, boolean openVpn) {
         if (state.busy) return;
         if (uri == null || !"content".equalsIgnoreCase(uri.getScheme())) {
-            publish(new State(false, true, state.shared, state.mode, state.profiles,
+            publish(new State(false, true, state.shared, state.allowLan, state.mode, state.profiles,
                     text(R.string.vpn_profiles_import_failed), true, null));
             return;
         }
         ProfileImport.Protocol protocol = openVpn ? ProfileImport.Protocol.OPENVPN : ProfileImport.Protocol.WIREGUARD;
-        publish(new State(true, true, state.shared, state.mode, state.profiles,
+        publish(new State(true, true, state.shared, state.allowLan, state.mode, state.profiles,
                 text(R.string.vpn_profiles_importing), false, null));
         run(() -> {
             int message = R.string.vpn_profiles_imported;

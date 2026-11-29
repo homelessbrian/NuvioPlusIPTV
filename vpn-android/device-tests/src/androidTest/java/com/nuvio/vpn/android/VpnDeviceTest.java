@@ -21,6 +21,23 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import com.nuvio.vpn.core.StreamRoutePolicy;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.net.URI;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import org.junit.Assume;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -53,6 +70,135 @@ public final class VpnDeviceTest {
         assertEquals(456L, value.txBytes());
         assertEquals(789L, value.latestHandshakeEpochMillis());
         assertEquals(value, new com.wireguard.android.backend.Statistics.PeerStats(123, 456, 789));
+    }
+
+    /** Requires consent for this standalone test package. No responding VPN peer is needed
+     * to inspect the actual Android routes that WireGuard installs for its UID. */
+    @Test public void fullAppInstallsLocalExceptionAndProtectsVpnDestinations() throws Exception {
+        org.junit.Assume.assumeTrue(android.net.VpnService.prepare(context) == null);
+        boolean previous = VpnLanAccess.enabled(context);
+        try {
+            assertTrue(VpnLanAccess.setEnabled(context, true));
+            List<HomeBypassRoutes.Cidr> connected = VpnLanAccess.connectedPrefixes(context);
+            org.junit.Assume.assumeTrue(!connected.isEmpty() && connected.get(0).prefix <= 29);
+            long subnet = connected.get(0).first();
+            String local = HomeBypassRoutes.format(subnet + 4);
+            String vpnDns = HomeBypassRoutes.format(subnet + 5);
+            String vpnRoute = HomeBypassRoutes.format(subnet + 6);
+            String profile = CONFIG.replace("Address = 10.0.0.2/32", "Address = 198.18.0.2/32")
+                    .replace("DNS = 10.0.0.1", "DNS = " + vpnDns)
+                    .replace("AllowedIPs = 0.0.0.0/0", "AllowedIPs = 0.0.0.0/0, " + vpnRoute + "/32");
+            try (ProfileImport.Candidate candidate = ProfileImport.read(new ByteArrayInputStream(
+                    profile.getBytes(StandardCharsets.UTF_8)), ProfileImport.Protocol.WIREGUARD)) {
+                new AndroidProfileStore(context).save(ID, "Test app VPN", candidate);
+            }
+            android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+            Activity screen = instrumentation.startActivitySync(new Intent(context, VpnProfilesActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            try {
+                new AndroidVpnSettings(context).save(new VpnPreferences(ProtectionMode.APP_WIDE, ID));
+                VpnConnectionService.connect(context, ID);
+                android.net.LinkProperties installed = awaitVpnRoute(local, false);
+                assertEquals(connected, VpnLanAccess.connectedPrefixes(context));
+                assertFalse(hasRoute(installed, local));
+                assertTrue(hasRoute(installed, vpnDns));
+                assertTrue(hasRoute(installed, vpnRoute));
+                assertTrue(hasRoute(installed, "1.1.1.1"));
+                assertTrue(hasRoute(installed, "2001:db8::5"));
+                assertTrue(installed.getDnsServers().contains(java.net.InetAddress.getByName(vpnDns)));
+                assertTrue(VpnLanAccess.setEnabled(context, false));
+                assertTrue(hasRoute(awaitVpnRoute(local, true), local));
+            } finally {
+                VpnConnectionService.disconnect(context);
+                long deadline = SystemClock.elapsedRealtime() + 8000;
+                while (VpnConnectionService.isRunning() && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(50);
+                instrumentation.runOnMainSync(screen::finish);
+            }
+        } finally {
+            VpnLanAccess.setEnabled(context, previous);
+        }
+    }
+
+    private android.net.LinkProperties awaitVpnRoute(String address, boolean included) throws Exception {
+        android.net.ConnectivityManager manager = context.getSystemService(android.net.ConnectivityManager.class);
+        long deadline = SystemClock.elapsedRealtime() + 15000;
+        do {
+            android.net.Network active = manager.getActiveNetwork();
+            android.net.NetworkCapabilities caps = manager.getNetworkCapabilities(active);
+            if (caps != null && caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)) {
+                android.net.LinkProperties link = manager.getLinkProperties(active);
+                if (link != null && hasRoute(link, address) == included) return link;
+            }
+            SystemClock.sleep(50);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        throw new AssertionError("Android did not publish the requested VPN routes");
+    }
+
+    private static boolean hasRoute(android.net.LinkProperties properties, String address) throws Exception {
+        java.net.InetAddress destination = java.net.InetAddress.getByName(address);
+        for (android.net.RouteInfo route : properties.getRoutes()) {
+            if (route.matches(destination)) return true;
+        }
+        return false;
+    }
+
+    @Test public void localPlaybackUsesTheWifiAddressWithoutStartingProtection() throws Exception {
+        ConnectivityManager connectivity = context.getSystemService(ConnectivityManager.class);
+        LinkProperties link = connectivity.getLinkProperties(connectivity.getActiveNetwork());
+        Assume.assumeNotNull(link);
+        assertTrue(VpnLanAccess.setEnabled(context, true));
+        try {
+            InetAddress local = null;
+            for (LinkAddress candidate : link.getLinkAddresses()) {
+                InetAddress ip = candidate.getAddress();
+                if (ip instanceof Inet4Address && VpnLanAccess.isLocalDestination(
+                        context, URI.create("http://" + ip.getHostAddress()))) {
+                    local = ip;
+                    break;
+                }
+            }
+            Assume.assumeNotNull(local);
+            AndroidProfileStore store = new AndroidProfileStore(context);
+            try (ProfileImport.Candidate candidate = ProfileImport.read(
+                    new ByteArrayInputStream(CONFIG.getBytes(StandardCharsets.UTF_8)), ProfileImport.Protocol.WIREGUARD)) {
+                store.save(ID, "LAN test", candidate);
+            }
+            new AndroidVpnSettings(context).save(new VpnPreferences(ProtectionMode.HTTP_HTTPS, ID));
+            assertEquals(ProtectionMode.HTTP_HTTPS, VpnPlaybackProtection.settings().getMode());
+
+            try (ServerSocket origin = new ServerSocket(0, 1, local)) {
+                origin.setSoTimeout(5_000);
+                FutureTask<Void> serve = new FutureTask<>(() -> {
+                    try (Socket peer = origin.accept()) {
+                        peer.setSoTimeout(5_000);
+                        BufferedReader input = new BufferedReader(
+                                new InputStreamReader(peer.getInputStream(), StandardCharsets.US_ASCII));
+                        assertEquals("GET /manifest.json HTTP/1.1", input.readLine());
+                        String header;
+                        while ((header = input.readLine()) != null && !header.isEmpty()) { /* consume headers */ }
+                        peer.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n"
+                                + "Connection: close\r\n\r\n{}").getBytes(StandardCharsets.US_ASCII));
+                    }
+                    return null;
+                });
+                new Thread(serve, "lan-test-origin").start();
+                String url = "http://" + local.getHostAddress() + ":" + origin.getLocalPort() + "/manifest.json";
+                Request request = new Request.Builder().url(url).build();
+                OkHttpClient client = new OkHttpClient.Builder()
+                        .callTimeout(7, TimeUnit.SECONDS).build();
+                try (Response response = VpnHttpClient.wrap(client).newCall(request).execute()) {
+                    assertEquals(200, response.code());
+                    assertEquals("{}", response.body().string());
+                }
+                serve.get(5, TimeUnit.SECONDS);
+                assertFalse(VpnConnectionService.isRunning());
+                assertEquals(StreamRoutePolicy.Route.TUNNEL, VpnPlaybackProtection.playbackRoute(
+                        URI.create("https://stream.example/movie"), ProtectionMode.HTTP_HTTPS));
+                assertTrue(VpnLanAccess.setEnabled(context, false));
+                assertEquals(StreamRoutePolicy.Route.TUNNEL, VpnPlaybackProtection.playbackRoute(
+                        URI.create(url), ProtectionMode.HTTP_HTTPS));
+            }
+        } finally { VpnLanAccess.setEnabled(context, false); }
     }
 
     @Test public void realWireGuardParserAndHostScope() throws Exception {

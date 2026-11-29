@@ -22,13 +22,13 @@ var nativeTunnels = map[int64]*httpTunnel{}
 var requestContexts sync.Map
 var nextRequest atomic.Int64
 
-func preparePlayback(ctx context.Context, address string) bool {
+func preparePlayback(ctx context.Context, address string) playbackPreparation {
 	id := nextRequest.Add(1)
 	requestContexts.Store(id, ctx)
 	defer requestContexts.Delete(id)
 	text := C.CString(address)
 	defer C.free(unsafe.Pointer(text))
-	return C.nuvioPreparePlayback(text, C.longlong(id)) != 0
+	return playbackPreparation(C.nuvioPreparePlayback(text, C.longlong(id)))
 }
 
 //export nuvioRequestCancelled

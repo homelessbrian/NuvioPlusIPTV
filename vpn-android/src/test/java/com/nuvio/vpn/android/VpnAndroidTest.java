@@ -44,6 +44,10 @@ public final class VpnAndroidTest {
         WireGuardProfileChecks.main(new String[0]);
     }
 
+    @Test public void splitIpv4RouteKeepsIpv6Protected() throws Exception {
+        WireGuardProfileChecks.checkConnectedLan(context);
+    }
+
     @Test public void openVpnCompatibilityManagementFailsClosed() throws Exception {
         OpenVpn2ManagementChecks.main(new String[0]);
     }

@@ -196,7 +196,7 @@ public final class OpenVpn2ManagementChecks {
         session.line(">NEED-OK:Need 'PROTECTFD' confirmation MSG:0");
         session.line(">NEED-OK:Need 'IFCONFIG' confirmation MSG:192.0.2.2 255.255.255.0 1500 subnet");
         session.line(">NEED-OK:Need 'DNSSERVER' confirmation MSG:192.0.2.1");
-        session.line(">NEED-OK:Need 'ROUTE' confirmation MSG:untrusted-route-ignored");
+        session.line(">NEED-OK:Need 'ROUTE' confirmation MSG:192.168.1.128 255.255.255.192 192.0.2.1");
         session.line(">NEED-OK:Need 'PERSIST_TUN_ACTION' confirmation MSG:");
         session.line(">NEED-OK:Need 'OPENTUN' confirmation MSG:tun");
     }
@@ -209,8 +209,9 @@ public final class OpenVpn2ManagementChecks {
             if (rejectProtect) throw new IOException("Protection refused.");
             protectedCount++;
         }
-        @Override public void openTun(String[] addresses, String[] dns, int mtu) {
+        @Override public void openTun(String[] addresses, String[] dns, String[] routes, int mtu) {
             check(addresses.length == 1 && addresses[0].endsWith("/24") && dns.length == 1 && mtu == 1500);
+            check(Arrays.equals(routes, new String[]{"192.168.1.128/26"}));
             opened++;
         }
         @Override public void credentials() { credentials++; }

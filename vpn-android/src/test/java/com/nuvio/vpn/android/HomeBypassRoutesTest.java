@@ -2,6 +2,7 @@ package com.nuvio.vpn.android;
 
 import static org.junit.Assert.*;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -51,5 +52,33 @@ public class HomeBypassRoutesTest {
         assertFalse(HomeBypassRoutes.isHomeAddress(ip("172.32.0.1")));
         assertTrue(HomeBypassRoutes.isHomeAddress(ip("172.31.0.1")));
         assertTrue(ip("nas.local") < 0);
+    }
+
+    @Test public void connectedLanAndFolderBypassOnlyTheirAddressesAndNeverVpnRoutesOrDns() {
+        List<HomeBypassRoutes.Cidr> routes = HomeBypassRoutes.tunnelRoutes(
+                Collections.singletonList(ip("10.20.30.40")),
+                Arrays.asList(HomeBypassRoutes.parseCidr("192.168.1.27/24"),
+                        HomeBypassRoutes.parseCidr("0.0.0.0/0"), HomeBypassRoutes.parseCidr("8.8.8.0/24")),
+                Arrays.asList(HomeBypassRoutes.parseCidr("192.168.1.128/27"),
+                        HomeBypassRoutes.parseCidr("192.168.1.222/32"), HomeBypassRoutes.parseCidr("0.0.0.0/0")),
+                Collections.singletonList(ip("192.168.1.53")));
+        for (int i = 0; i < 256; i++) {
+            boolean vpn = i >= 128 && i < 160 || i == 222 || i == 53;
+            assertEquals(vpn ? 1 : 0, hits(routes, ip("192.168.1." + i)));
+        }
+        assertEquals(0, hits(routes, ip("10.20.30.40")));
+        for (String address : Arrays.asList("10.20.30.41", "192.168.2.20", "8.8.8.20", "0.0.0.0", "255.255.255.255"))
+            assertEquals(1, hits(routes, ip(address)));
+        long total = 0;
+        for (HomeBypassRoutes.Cidr route : routes) total += 1L << (32 - route.prefix);
+        assertEquals((1L << 32) - 256 + 34 - 1, total);
+    }
+
+    @Test public void fullyOverlappingTunnelKeepsSingleDefaultRoute() {
+        List<HomeBypassRoutes.Cidr> routes = HomeBypassRoutes.tunnelRoutes(Collections.emptyList(),
+                Collections.singletonList(HomeBypassRoutes.parseCidr("10.0.4.0/24")),
+                Collections.singletonList(HomeBypassRoutes.parseCidr("10.0.0.0/8")), Collections.emptyList());
+        assertEquals(1, routes.size());
+        assertEquals("0.0.0.0/0", routes.get(0).toString());
     }
 }
