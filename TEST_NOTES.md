@@ -18,5 +18,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- Downloads: movies and show folders use your poster provider's posters and the matched poster from On Demand (already-downloaded titles too), instead of grey title cards
 
 

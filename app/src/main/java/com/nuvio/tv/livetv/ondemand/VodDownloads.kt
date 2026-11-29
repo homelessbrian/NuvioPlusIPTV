@@ -39,7 +39,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -70,6 +72,7 @@ class VodDownloads @Inject constructor(
     private val profiles: ProfileManager,
     private val stalker: StalkerGateway,
     private val directDebrid: DirectDebridResolver,
+    private val layoutPrefs: com.nuvio.tv.data.local.LayoutPreferenceDataStore,
 ) {
     private val io = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private fun text(@androidx.annotation.StringRes id: Int, vararg args: Any): String = context.withAppLocale().getString(id, *args)
@@ -92,6 +95,63 @@ class VodDownloads @Inject constructor(
     /** Playlist id -> its name, for the Downloads page. */
     val playlistNames: kotlinx.coroutines.flow.Flow<Map<String, String>> =
         prefs.playlists.map { list -> list.associate { it.id to it.name } }
+
+    /** Your poster provider's pattern (Settings › Layout › custom posters), as On Demand cards use it. */
+    private val posterPattern = combine(layoutPrefs.customPosterUrlPattern, layoutPrefs.customPosterEnabledScreens) { pattern, screens ->
+        com.nuvio.tv.core.poster.patternForScreen(pattern, com.nuvio.tv.core.poster.CustomPosterScreen.HOME, screens)
+    }
+    /** A download's title as On Demand knows it (null for catalog downloads or a title that's gone), and its match. */
+    private data class PosterSource(val item: VodItem?, val matched: com.nuvio.tv.domain.model.MetaPreview?)
+    private val posterSources = ConcurrentHashMap<String, PosterSource>()
+
+    /**
+     * Download id -> the poster to show: your poster provider's (as on On Demand cards), else
+     * what the download saved, else the matched title's poster. Missing ids show the saved one.
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    fun posters(profileId: Int): kotlinx.coroutines.flow.Flow<Map<String, String>> =
+        combine(entries(profileId), posterPattern) { list, pattern -> list.map { it.id }.toSet() to pattern }
+            .distinctUntilChanged()
+            .mapLatest { (ids, pattern) -> resolvePosters(profileId, ids, pattern) }
+
+    private suspend fun resolvePosters(profileId: Int, ids: Set<String>, pattern: String): Map<String, String> =
+        withContext(Dispatchers.IO) {
+            if (ids.isEmpty()) return@withContext emptyMap()
+            val rows = runCatching { store.read(profileId).items }.getOrDefault(emptyList()).filter { it.view.id in ids }
+            // Look up each title once (episodes of one show share it), then keep it for the session.
+            val missing = rows.filter { it.catalog == null && it.uid !in posterSources }.map { it.uid }.distinct()
+            if (missing.isNotEmpty()) {
+                val items = missing.mapNotNull { uid -> runCatching { repository.itemByUid(uid) }.getOrNull() }
+                val matches = runCatching { repository.savedMatches(items) }.getOrDefault(emptyMap())
+                val byUid = items.associateBy { it.uid }
+                missing.forEach { uid -> posterSources[uid] = PosterSource(byUid[uid], matches[uid]?.first?.meta) }
+            }
+            rows.mapNotNull { row ->
+                val v = row.view
+                val custom = if (pattern.isBlank()) null else if (row.catalog != null) {
+                    catalogPosterId(row.uid)?.let { id ->
+                        com.nuvio.tv.core.poster.CustomPosterUrlResolver.resolve(
+                            pattern = pattern,
+                            ids = com.nuvio.tv.core.poster.CustomPosterUrlResolver.extractIds(id),
+                            type = if (v.series) "series" else "movie",
+                            shape = "poster"
+                        )
+                    }
+                } else posterSources[row.uid]?.let { src ->
+                    src.item?.let { VodHomeIds.customPoster(it, src.matched, pattern) }
+                }
+                val poster = custom ?: v.poster ?: posterSources[row.uid]?.matched?.poster?.takeIf { it.isNotBlank() }
+                poster?.let { v.id to it }
+            }.toMap()
+        }
+
+    /** A catalog download's title id ("tt123", "tmdb:456") from its video id ("tt123:1:2"). */
+    private fun catalogPosterId(videoId: String): String? = when {
+        videoId.startsWith("tt") -> videoId.substringBefore(':')
+        videoId.startsWith("tmdb:") -> "tmdb:" + videoId.removePrefix("tmdb:").substringBefore(':')
+        else -> null
+    }?.takeIf { it.length > 2 && it != "tmdb:" }
+
     fun folder(profileId: Int): StateFlow<VodDownloadFolder?> = store.folder(profileId).also { load(profileId) }
     suspend fun currentFolder(profileId: Int): VodDownloadFolder? = withContext(Dispatchers.IO) {
         if (current(profileId)) store.read(profileId).folder else null
