@@ -1881,6 +1881,26 @@ internal fun LiveTvSettingsContent(
                             onClick = { pickingNetworkSpace = true }
                         )
                     }
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_settings_skip_commercials),
+                        context.getString(R.string.iptv_settings_skip_commercials_summary),
+                        s.showCommercialSkip,
+                        { update { it.copy(showCommercialSkip = !it.showCommercialSkip) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_dvr_detect),
+                        context.getString(R.string.iptv_dvr_detect_summary),
+                        s.detectCommercials,
+                        { update { it.copy(detectCommercials = !it.detectCommercials,
+                            showCommercialSkip = it.showCommercialSkip || !it.detectCommercials) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_dvr_auto_skip),
+                        context.getString(R.string.iptv_dvr_auto_skip_summary),
+                        s.autoSkipCommercials,
+                        { update { it.copy(autoSkipCommercials = !it.autoSkipCommercials,
+                            detectCommercials = it.detectCommercials || !it.autoSkipCommercials) } }
+                    )
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_start_recording_early),
                         subtitle = context.getString(R.string.iptv_settings_starts_this_long_before_the_show_in_case),

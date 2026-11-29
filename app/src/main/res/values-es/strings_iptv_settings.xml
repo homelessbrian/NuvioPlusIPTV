@@ -721,4 +721,13 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d días"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Imagen, sonido y pausa"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Dónde se guardan las grabaciones, la carpeta de red y cuánto tiempo se conservan"</string>
+    <string name="iptv_settings_skip_commercials">Mostrar el botón Omitir anuncios</string>
+    <string name="iptv_settings_skip_commercials_summary">Muestra un botón para saltar los bloques de anuncios marcados en las grabaciones terminadas.</string>
+    <string name="iptv_skip_commercials">Saltar anuncios</string>
+    <string name="iptv_dvr_detect">Detectar anuncios en este dispositivo</string>
+    <string name="iptv_dvr_detect_summary">Buscar bloques de anuncios en las grabaciones nuevas cuando este dispositivo esté inactivo.</string>
+    <string name="iptv_dvr_auto_skip">Saltar anuncios automáticamente</string>
+    <string name="iptv_dvr_auto_skip_summary">Salta los bloques marcados al reproducir una grabación. Retrocede para ver un bloque omitido.</string>
+    <string name="iptv_dvr_scanning">Buscando anuncios en las grabaciones</string>
+    <string name="iptv_dvr_scan_action">Detectar bloques de anuncios</string>
 </resources>

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FilterNone
+import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
@@ -74,7 +75,7 @@ internal enum class PanelMode { LIVE, CATCHUP, SHIFT }
  * the timeline, back 30, play/pause, forward 30 and the gear; the rest are kept for the keys
  * that still name them, and live in the gear panel.
  */
-internal enum class PanelControl { TIMELINE, BACK, PLAY, FORWARD, LIVE, CC, AUDIO, SIZE, SLEEP, GAME, PIN, BELL, BACKUPS, SPORTS, MORE }
+internal enum class PanelControl { TIMELINE, BACK, PLAY, FORWARD, COMMERCIAL, LIVE, CC, AUDIO, SIZE, SLEEP, GAME, PIN, BELL, BACKUPS, SPORTS, MORE }
 
 /** Timeline: everything in wall-clock milliseconds. */
 internal data class PanelTimeline(
@@ -139,13 +140,14 @@ internal object BarPart {
 }
 
 /** Which controls the bar offers: back 30 / forward 30 only where you can skip, and the gear. */
-internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, bell: Boolean = false, pin: Boolean = false, backups: Boolean = false, sports: Boolean = false, game: Boolean = false): List<PanelControl> = buildList {
+internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, bell: Boolean = false, pin: Boolean = false, backups: Boolean = false, sports: Boolean = false, game: Boolean = false, commercial: Boolean = false): List<PanelControl> = buildList {
     val transport = mode != PanelMode.LIVE || paused
     // The timeline itself can be grabbed (Up from the buttons) and moved with ◀ / ▶.
     if (transport && canSkip) add(PanelControl.TIMELINE)
     if (transport && canSkip) add(PanelControl.BACK)
     add(PanelControl.PLAY)
     if (transport && canSkip) add(PanelControl.FORWARD)
+    if (mode == PanelMode.CATCHUP && commercial) add(PanelControl.COMMERCIAL)
     // Sports: the game panel over the video (live table, events, stats), only while a live game is on.
     if (game) add(PanelControl.GAME)
     // Sports: pin the live game's score to the corner.
@@ -253,6 +255,7 @@ internal fun LiveTvPlayerPanel(
     onBackupsBounds: (androidx.compose.ui.geometry.Rect) -> Unit = {},
     /** Opens the Sports games, streams and layout controls from the Now Playing bar. */
     onMultiview: () -> Unit = {},
+    onSkipCommercial: () -> Unit = {},
 ) {
     val colors = NuvioTheme.colors
     val accent = colors.Secondary
@@ -398,6 +401,15 @@ internal fun LiveTvPlayerPanel(
                             }
                             if (full) {
                                 Spacer(Modifier.width(10.dp))
+                                if (PanelControl.COMMERCIAL in controls) {
+                                    PillButton(
+                                        Icons.Default.SkipNext,
+                                        androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_skip_commercials),
+                                        focused = focused == PanelControl.COMMERCIAL && !inRow,
+                                        onClick = onSkipCommercial
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                }
                                 if (PanelControl.GAME in controls) {
                                     PillButton(Icons.Default.Leaderboard, "Game", focused = focused == PanelControl.GAME && !inRow)
                                     Spacer(Modifier.width(8.dp))

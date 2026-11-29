@@ -273,6 +273,9 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **Series:** **Record new episodes only**, and repeating recordings every day, on weekdays or the days you pick.
 - **Choose the padding:** how early recordings start and how long they keep going after the show.
 - **Recordings carry on with the app closed or the box in standby**, and catch-up saves wait for the connection to come back.
+- **Commercial skipping in finished recordings:** under **Settings → Live TV → Recordings**, enable **Auto-skip commercials** to jump past marked breaks. This also turns on **Detect commercials on this device**. Rewinding into a skipped break lets you watch it. Enable **Show Skip commercials button** to skip a break manually from the playback controls.
+  - Nuvio uses supported broadcaster cues or a matching Comskip EDL first. With detection enabled, the TV checks new finished recordings one at a time when playback and recording are idle. For an older recording, select **Detect commercial breaks** in its menu. Native Comskip reads the saved recording, including recordings on a USB drive or configured network share. It saves break times in the recording details and keeps the original video.
+  - A computer or NAS can optionally supply its own EDL for a finished single-file TS recording. Enable `output_edl=1` in Comskip and place, for example, `News.edl` beside `News.ts`. The [folder helper](tools/detect_recording_commercials.py) can process finalized recordings with Python 3.9+ and Comskip.
 - **Watch while it records,** with skipping back and forward.
 - **Recordings button (●)** next to the guide's ⚙.
 - **Size and details** for every recording: channel, air time, length, size and where it's saved, plus the episode's description (from TMDB when the guide had none).
@@ -557,6 +560,8 @@ Nuvio + IPTV is free. If it's made your TV better and you'd like to say thanks, 
 ---
 
 ## 🙏 Credits
+
+- **[Erik Kaashoek and the Comskip contributors](https://github.com/erikkaashoek/Comskip)** develop the detector used for on-device recording analysis and external EDL files. The detector uses [Argtable3](https://github.com/argtable/argtable3) and the [FFmpeg](https://ffmpeg.org/) libraries shipped with Nuvio’s player.
 
 - **🙌 [ghbarker](https://github.com/ghbarker): a huge thank you.** He built the **built-in VPN** (WireGuard and OpenVPN playback protection), **Multiview** and **Stalker / Ministra portals**, and contributed them to this project, along with a lot of speed work. He also made the original [phone port](https://github.com/ghbarker/NuvioMobile-IPTV) that the phone app is built on.
 - **[Nuvio](https://github.com/NuvioMedia/NuvioTV)** by the NuvioMedia team: Nuvio + IPTV is built on their work and follows their releases.

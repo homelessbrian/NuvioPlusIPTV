@@ -629,6 +629,13 @@ class LiveTvPlaybackController @Inject constructor(
         }
     }
 
+    /** A commercial seek must follow the initial or recovered resume seek for this recording. */
+    suspend fun awaitRecordingPosition(id: String): Boolean {
+        if (savedRecordingId != id) return false
+        shiftJob?.join()
+        return savedRecordingId == id
+    }
+
     /** Reloads of the recording playing ([playSavedRecording]) since it last played smoothly. */
     private var recordingReloads = 0
     /** Where the recording was at the last stall check, and since when it hasn't moved (-1: not watching). */

@@ -41,7 +41,10 @@ data class LiveTvRecording(
     /** Recorded by another TV that uses the same network folder (shown here, not saved by this TV). */
     val fromOtherTv: Boolean = false,
     /** Kept for good: "Delete recordings after" never removes it. */
-    val keepForever: Boolean = false
+    val keepForever: Boolean = false,
+    val commercialScanPending: Boolean = false,
+    /** Verified Comskip EDL for this recording's playback timeline. Empty means no usable breaks. */
+    val detectedCommercials: String? = null
 ) {
     val isRecording: Boolean get() = status == RecordingStatus.RECORDING
 
@@ -58,6 +61,8 @@ data class LiveTvRecording(
         put("fromCatchup", fromCatchup)
         put("expectedSec", expectedSec)
         put("keepForever", keepForever)
+        if (commercialScanPending) put("commercialScanPending", true)
+        detectedCommercials?.let { put("detectedCommercials", it) }
     }
 
     companion object {
@@ -83,7 +88,10 @@ data class LiveTvRecording(
                 seriesId = o.optString("seriesId").ifBlank { null },
                 fromCatchup = o.optBoolean("fromCatchup", false),
                 expectedSec = o.optDouble("expectedSec", 0.0).takeIf { !it.isNaN() } ?: 0.0,
-                keepForever = o.optBoolean("keepForever", false)
+                keepForever = o.optBoolean("keepForever", false),
+                commercialScanPending = o.optBoolean("commercialScanPending", false),
+                detectedCommercials = if (o.isNull("detectedCommercials")) null else
+                    o.optString("detectedCommercials").takeIf { it.length <= RecordingCommercials.MAX_EDL_BYTES }
             )
         }.getOrNull()
     }
