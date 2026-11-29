@@ -7,6 +7,12 @@ import kotlin.math.roundToLong
 /** Recording-relative times. Keep the video untouched so the viewer can always seek back. */
 internal data class CommercialBreak(val startMs: Long, val endMs: Long)
 
+/** One jump per break per viewing. Seeking back explicitly lets the viewer watch that break. */
+internal class RecordingAutoSkip {
+    private val skipped = mutableSetOf<CommercialBreak>()
+    fun claim(interval: CommercialBreak): Boolean = skipped.add(interval)
+}
+
 internal object RecordingCommercials {
     // Several thousand EDL entries fit in this limit. Never read an unbounded network sidecar.
     const val MAX_EDL_BYTES = 256 * 1024

@@ -67,6 +67,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.nuvio.tv.livetv.record.CommercialBreak
 import com.nuvio.tv.livetv.record.RecordingStatus
+import com.nuvio.tv.livetv.record.RecordingAutoSkip
 import com.nuvio.tv.livetv.record.RecordingCommercials
 import com.nuvio.tv.livetv.record.recordingCommercialBreaks
 import com.nuvio.tv.livetv.model.LiveChannel
@@ -389,18 +390,27 @@ fun LiveTvPlayerScreen(
     var scrubTargetMs by remember { mutableStateOf<Long?>(null) }
     var scrubToken by remember { mutableIntStateOf(0) }
     val recordingId = catchupSession?.recordingId
-    val finishedRecording = if (settings.showCommercialSkip && recordingId != null) {
+    val finishedRecording = if ((settings.showCommercialSkip || settings.autoSkipCommercials) && recordingId != null) {
         recordings.firstOrNull { it.id == recordingId && it.status == RecordingStatus.DONE }
     } else null
     var positionMs by remember(catchupSession) { mutableStateOf(0L) }
     var commercialBreaks by remember(recordingId, finishedRecording?.dir) { mutableStateOf(emptyList<CommercialBreak>()) }
-    LaunchedEffect(recordingId, finishedRecording?.dir) {
+    LaunchedEffect(recordingId, finishedRecording?.dir, finishedRecording?.detectedCommercials) {
         val recording = finishedRecording ?: return@LaunchedEffect
         commercialBreaks = withContext(Dispatchers.IO) {
             recordingCommercialBreaks(context, recording, viewModel.recorder.playlistFile(recording))
         }
     }
-    val commercial = RecordingCommercials.active(commercialBreaks, positionMs)
+    val activeBreak = RecordingCommercials.active(commercialBreaks, positionMs)
+    val commercial = activeBreak.takeIf { settings.showCommercialSkip }
+    val autoSkipper = remember(recordingId) { RecordingAutoSkip() }
+    LaunchedEffect(activeBreak, settings.autoSkipCommercials, playback.isPlaying, scrubTargetMs) {
+        if (activeBreak == null || !settings.autoSkipCommercials || !playback.isPlaying || scrubTargetMs != null ||
+            recordingId == null || !viewModel.playback.awaitRecordingPosition(recordingId)) return@LaunchedEffect
+        val current = viewModel.catchupPositionMs() ?: return@LaunchedEffect
+        val actual = RecordingCommercials.active(commercialBreaks, current)
+        if (actual != null && actual == activeBreak && autoSkipper.claim(actual)) viewModel.seekCatchupTo(actual.endMs)
+    }
     LaunchedEffect(commercial) {
         if (commercial == null && controlFocus == PanelControl.COMMERCIAL) controlFocus = PanelControl.PLAY
     }
@@ -411,6 +421,7 @@ fun LiveTvPlayerScreen(
         if (RecordingCommercials.active(commercialBreaks, position) != shown) return
         scrubTargetMs = null
         scrubToken++
+        autoSkipper.claim(shown)
         viewModel.seekCatchupTo(shown.endMs)
         controlFocus = PanelControl.PLAY
     }

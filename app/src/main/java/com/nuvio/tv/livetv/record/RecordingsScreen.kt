@@ -77,6 +77,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -443,6 +444,11 @@ class RecordingsViewModel @Inject constructor(
         runCatching { artPrefs.edit().remove(rec.id).apply() }
         runCatching { aboutPrefs.edit().remove(rec.id).apply() }
     }
+
+    fun requestCommercialScan(rec: LiveTvRecording) {
+        viewModelScope.launch(Dispatchers.IO) { recorder.requestCommercialScan(rec.id) }
+    }
+
     fun setKeepForever(rec: LiveTvRecording, keep: Boolean) = recorder.setKeepForever(rec.id, keep)
     suspend fun rename(rec: LiveTvRecording, title: String): String? = recorder.rename(rec, title)
     suspend fun refreshRecordingTitles() = recorder.refreshRecordingTitles()
@@ -951,6 +957,7 @@ fun RecordingsScreen(
     }
 
     menuFor?.let { rec ->
+        val scanLabel = androidx.compose.ui.res.stringResource(R.string.iptv_dvr_scan_action)
         val renameLabel = androidx.compose.ui.res.stringResource(R.string.iptv_rec_rename)
         val actions = buildList<Pair<String, () -> Unit>> {
             if (rec.status != RecordingStatus.FAILED) {
@@ -970,6 +977,8 @@ fun RecordingsScreen(
                 })
             }
             add("Information" to { menuFor = null; infoFor = rec })
+            if (liveSettings.detectCommercials && !rec.fromOtherTv && rec.status == RecordingStatus.DONE && !rec.commercialScanPending)
+                add(scanLabel to { menuFor = null; viewModel.requestCommercialScan(rec) })
             if (!rec.isRecording) add(renameLabel to { menuFor = null; renameFor = rec })
             // Wrong poster or artwork (a film instead of the show, the US version of a UK show):
             // pick the right one; it's used for every recording of this show.

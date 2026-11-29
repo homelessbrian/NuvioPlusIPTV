@@ -212,6 +212,8 @@ class LiveTvPreferences @Inject constructor(
         val recordingSpaceRule = stringPreferencesKey("recording_space_rule")
         val recordingKeepDays = intPreferencesKey("recording_keep_days")
         val showCommercialSkip = booleanPreferencesKey("show_commercial_skip")
+        val detectCommercials = booleanPreferencesKey("detect_recording_commercials")
+        val autoSkipCommercials = booleanPreferencesKey("auto_skip_commercials")
         val recordPre = intPreferencesKey("record_pre_minutes")
         val recordPost = intPreferencesKey("record_post_minutes")
         val vodSorts = stringPreferencesKey("vod_sorts")
@@ -735,6 +737,8 @@ class LiveTvPreferences @Inject constructor(
             recordingSpaceRule = p[Keys.recordingSpaceRule] ?: d.recordingSpaceRule,
             recordingKeepDays = p[Keys.recordingKeepDays] ?: d.recordingKeepDays,
             showCommercialSkip = p[Keys.showCommercialSkip] ?: d.showCommercialSkip,
+            detectCommercials = p[Keys.detectCommercials] ?: d.detectCommercials,
+            autoSkipCommercials = p[Keys.autoSkipCommercials] ?: d.autoSkipCommercials,
             recordPreMinutes = p[Keys.recordPre] ?: d.recordPreMinutes,
             recordPostMinutes = p[Keys.recordPost] ?: d.recordPostMinutes,
             // The row used to be on/off for the whole app. Turned off before (with no per-profile
@@ -1099,6 +1103,8 @@ class LiveTvPreferences @Inject constructor(
         p[Keys.recordingSpaceRule] = s.recordingSpaceRule
         p[Keys.recordingKeepDays] = s.recordingKeepDays
         p[Keys.showCommercialSkip] = s.showCommercialSkip
+        p[Keys.detectCommercials] = s.detectCommercials
+        p[Keys.autoSkipCommercials] = s.autoSkipCommercials
         p[Keys.recordPre] = s.recordPreMinutes
         p[Keys.recordPost] = s.recordPostMinutes
         p[Keys.homeRowEnabled] = s.homeRowEnabled
@@ -2273,7 +2279,7 @@ class LiveTvPreferences @Inject constructor(
          * connection and memory, so each TV keeps its own.
          */
         private val SYNC_EXCLUDED_BASE = setOf(
-            "last_channel", "previous_channel", "last_group", "recent", "on_demand_imports", "channel_quality", "developer_tools", "recording_storage",
+            "last_channel", "previous_channel", "last_group", "recent", "on_demand_imports", "channel_quality", "developer_tools", "recording_storage", "detect_recording_commercials",
             "audio_passthrough", "buffer_size", "adaptive_live_buffer", "match_frame_rate", "frame_rate_mode", "aspect_mode", "remote_buttons_v1"
         )
         private val PROFILE_SUFFIX = Regex("""_p\d+$""")

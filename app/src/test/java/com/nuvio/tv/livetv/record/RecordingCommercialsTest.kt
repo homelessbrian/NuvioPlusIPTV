@@ -13,6 +13,58 @@ import org.junit.rules.TemporaryFolder
 class RecordingCommercialsTest {
     @get:Rule val temp = TemporaryFolder()
 
+    @Test fun autoSkipJumpsOnceAndAllowsRewindingIntoEachBreak() {
+        val breaks = listOf(CommercialBreak(5_000, 15_000), CommercialBreak(90_000, 120_000))
+        val session = RecordingAutoSkip()
+        fun jump(position: Long) = RecordingCommercials.active(breaks, position)?.takeIf(session::claim)?.endMs
+        assertNull(jump(4_999))
+        assertEquals(15_000L, jump(5_000))
+        assertNull(jump(5_500)) // delayed seek or deliberately rewound into the break
+        assertNull(jump(15_000))
+        assertEquals(120_000L, jump(91_000))
+        assertTrue(RecordingAutoSkip().claim(breaks.first())) // new playback session
+    }
+
+    @Test fun acceptsCompleteDetectorOutputButNeverSkipsMostOfARecording() {
+        val summary = "FILE PROCESSING COMPLETE  17999 FRAMES AT  2500"
+        val edl = "300.04\t360.00\t0\n"
+        assertEquals(edl, RecordingCommercialDetector.verifiedEdl(summary, edl, 720_000))
+        val withEndTransition = edl + "718.72 720.00 0"
+        assertEquals(listOf(CommercialBreak(300_040, 360_000)),
+            RecordingCommercials.edl(RecordingCommercialDetector.verifiedEdl(summary, withEndTransition, 720_000), 720_000))
+        assertEquals("", RecordingCommercialDetector.verifiedEdl(summary, "0 719.9 0", 720_000))
+        assertEquals("", RecordingCommercialDetector.verifiedEdl(summary, "", 720_000))
+        assertTrue(runCatching { RecordingCommercialDetector.verifiedEdl(summary, edl, 1_800_000) }.isFailure)
+        assertTrue(runCatching { RecordingCommercialDetector.verifiedEdl("incomplete", edl, 720_000) }.isFailure)
+    }
+
+    @Test fun detectorOnlyFollowsFinishedLocalPlaylists() {
+        val master = temp.newFile("index.m3u8")
+        val video = temp.newFile("video.m3u8")
+        master.writeText("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=400000\nvideo.m3u8")
+        video.writeText("#EXTM3U\n#EXTINF:6,\nv1.ts")
+        assertTrue(runCatching { RecordingCommercialDetector.validatePlaylist(master) }.isFailure)
+        video.appendText("\n#EXT-X-ENDLIST")
+        RecordingCommercialDetector.validatePlaylist(master)
+        for (uri in listOf("../v1.ts", "https://example.invalid/v1.ts", "/tmp/v1.ts")) {
+            video.writeText("#EXTM3U\n#EXTINF:6,\n$uri\n#EXT-X-ENDLIST")
+            assertTrue(runCatching { RecordingCommercialDetector.validatePlaylist(master) }.isFailure)
+        }
+    }
+
+    @Test fun oldRecordingsAndPendingScansRoundTrip() {
+        val rec = LiveTvRecording("id", "ch", "Channel", null, "Show", startedAtMs = 10, stopAtMs = 20,
+            status = RecordingStatus.DONE, dir = temp.root.path)
+        fun roundTrip(value: LiveTvRecording) = LiveTvRecording.fromJson(value.toJson(), value.dir)
+        assertFalse(rec.toJson().has("commercialScanPending"))
+        assertFalse(rec.toJson().has("detectedCommercials"))
+        assertEquals(rec, roundTrip(rec))
+        val queued = rec.copy(commercialScanPending = true)
+        assertEquals(queued, roundTrip(queued))
+        val marked = rec.copy(detectedCommercials = "10 60 0")
+        assertEquals(marked, roundTrip(marked))
+    }
+
     @Test fun comskipActionsAndBoundaries() {
         val breaks = RecordingCommercials.edl("""
             05.25   10.500   0

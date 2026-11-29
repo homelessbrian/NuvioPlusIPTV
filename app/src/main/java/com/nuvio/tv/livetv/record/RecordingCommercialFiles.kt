@@ -36,5 +36,7 @@ internal fun recordingCommercialBreaks(context: Context, recording: LiveTvRecord
         val breaks = RecordingCommercials.edl(edl, (recording.durationSec * 1000).toLong())
         if (breaks.isNotEmpty()) return breaks
     }
-    return runCatching { RecordingCommercials.playlistBreaks(playlist) }.getOrDefault(emptyList())
+    val cues = runCatching { RecordingCommercials.playlistBreaks(playlist) }.getOrDefault(emptyList())
+    if (cues.isNotEmpty()) return cues
+    return RecordingCommercials.edl(recording.detectedCommercials.orEmpty(), (recording.durationSec * 1000).toLong())
 }
