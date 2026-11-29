@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">הספק הפנה את ההורדה לחיבור לא מאובטח.</string>
     <string name="iptv_od_err_debrid_unavailable">מקור ה-debrid הזה לא זמין. בדקו את חשבון ה-debrid או בחרו מקור אחר.</string>
     <string name="iptv_od_err_debrid_open">לא ניתן לפתוח את מקור ה-debrid הזה. בדקו את החשבון או בחרו מקור אחר.</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: סרטים פופולריים</string>
+    <string name="iptv_od_trending_genre_series">%1$s: סדרות פופולריות</string>
 </resources>

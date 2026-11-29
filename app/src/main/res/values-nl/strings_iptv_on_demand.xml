@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">De aanbieder leidde de download om naar een onveilige verbinding.</string>
     <string name="iptv_od_err_debrid_unavailable">Deze debrid-bron is niet beschikbaar. Controleer je debrid-account of kies een andere bron.</string>
     <string name="iptv_od_err_debrid_open">Kan deze debrid-bron niet openen. Controleer je account of kies een andere bron.</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: Films in trend</string>
+    <string name="iptv_od_trending_genre_series">%1$s: Series in trend</string>
 </resources>

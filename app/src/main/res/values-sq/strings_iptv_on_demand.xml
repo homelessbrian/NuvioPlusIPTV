@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">Ofruesi e ridrejtoi shkarkimin te një lidhje e pasigurt.</string>
     <string name="iptv_od_err_debrid_unavailable">Ky burim debrid nuk është i disponueshëm. Kontrollo llogarinë debrid ose zgjidh një burim tjetër.</string>
     <string name="iptv_od_err_debrid_open">Ky burim debrid nuk u hap dot. Kontrollo llogarinë ose zgjidh një burim tjetër.</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: Filmat në trend</string>
+    <string name="iptv_od_trending_genre_series">%1$s: Serialet në trend</string>
 </resources>

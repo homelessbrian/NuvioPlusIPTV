@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">A szolgáltató nem biztonságos kapcsolatra irányította át a letöltést.</string>
     <string name="iptv_od_err_debrid_unavailable">Ez a debrid forrás nem érhető el. Ellenőrizd a debrid fiókodat, vagy válassz másik forrást.</string>
     <string name="iptv_od_err_debrid_open">Ez a debrid forrás nem nyitható meg. Ellenőrizd a fiókodat, vagy válassz másik forrást.</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: Felkapott filmek</string>
+    <string name="iptv_od_trending_genre_series">%1$s: Felkapott sorozatok</string>
 </resources>

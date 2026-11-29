@@ -141,4 +141,6 @@
     <string name="iptv_od_err_redirects">The provider returned too many redirects.</string>
     <string name="iptv_od_err_bad_redirect">The provider returned an invalid redirect.</string>
     <string name="iptv_od_err_insecure">The provider redirected the download to an insecure connection.</string>
+    <string name="iptv_od_trending_genre_movies">Trending %1$s Movies</string>
+    <string name="iptv_od_trending_genre_series">Trending %1$s Series</string>
 </resources>

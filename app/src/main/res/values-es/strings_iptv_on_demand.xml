@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">El proveedor redirigió la descarga a una conexión no segura.</string>
     <string name="iptv_od_err_debrid_unavailable">Esta fuente debrid no está disponible. Revisa tu cuenta debrid o elige otra fuente.</string>
     <string name="iptv_od_err_debrid_open">No se pudo abrir esta fuente debrid. Revisa tu cuenta o elige otra fuente.</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: Películas en tendencia</string>
+    <string name="iptv_od_trending_genre_series">%1$s: Series en tendencia</string>
 </resources>

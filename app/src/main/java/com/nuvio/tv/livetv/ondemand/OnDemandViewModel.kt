@@ -820,7 +820,7 @@ class OnDemandViewModel @Inject constructor(
             val allowed = shownGroups.mapTo(HashSet()) { it.uid }
             val readSpecs = shownGroups.associate { c -> c.uid to HomeRowReadSpec(repository.version.value, c,
                 VodSort.parse(user.vodSorts[c.uid]) ?: VodSort.parse(s.vodDefaultSort) ?: (VodSort.DEFAULT to 1L),
-                s.vodMergeDuplicates, s.vodHideNonEnglish, tidyExtra[c.uid].orEmpty() + "|" + (if (TidyIds.isTidy(c)) tidyExclude.hashCode() else 0)) }
+                s.vodMergeDuplicates, s.vodHideNonEnglish, tidyExtra[c.uid].orEmpty() + "|" + (if (TidyIds.isTidy(c)) "${tidyExclude.hashCode()}|$tidyPlaylist" else "0")) }
             val changed = readSpecs.filter { (uid, spec) -> homeReadSpecs[uid] != spec }.keys
             if (homeReadSpecs.isNotEmpty() && homeReadSpecs != readSpecs) {
                 // A saved far-card position belongs to its old query. Re-anchor only
@@ -888,6 +888,7 @@ class OnDemandViewModel @Inject constructor(
      */
     private suspend fun buildTidy(visible: List<VodCategory>): TidyBuild {
         val kinds = VodKind.entries.filter { k -> visible.any { it.kind == k } }
+        val folderNames = LinkedHashMap<String, String>()
         val groups = ArrayList<VodCategory>()
         val extra = HashMap<String, String>()
         val trendRows = HashMap<VodKind, TidyViewSource.TrendRow>()
@@ -899,57 +900,70 @@ class OnDemandViewModel @Inject constructor(
             groups += c
             extra[c.uid] = "${row.items.size}:${row.items.firstOrNull()?.uid}:${row.items.lastOrNull()?.uid}"
         }
-        // Genres: the catalog's own genres (from the provider or the title's TMDB match), named
-        // in the app's language when TMDB knows the genre.
-        val version = repository.version.value
-        val byKind = kinds.associateWith { k -> runCatching { tidy.genres(k, version) }.getOrDefault(emptyList()).take(MAX_GENRES) }
-        tidyGenres = byKind.mapValues { (_, list) -> list.map { it.first } }
+        // Genres: one short, fixed list (TidyGenres), each title's genres worked out in the
+        // background; only genres this playlist really has titles in are shown.
+        tidy.ensureGenres()
+        val counts = kinds.associateWith { k ->
+            runCatching { tidy.genreCounts(k, tidyExclude, tidyPlaylist) }.getOrNull()
+                ?.takeIf { it.size == TidyGenres.ALL.size + 1 } ?: IntArray(TidyGenres.ALL.size + 1)
+        }
         val lang = com.nuvio.tv.LocaleCache.localeTag.takeIf { it != com.nuvio.tv.LocaleCache.UNSET && it.isNotBlank() }
             ?: java.util.Locale.getDefault().toLanguageTag()
         val local = runCatching { tidy.genreNames(lang) }.getOrDefault(emptyMap())
-        fun shown(g: String) = local[g.lowercase()] ?: g
-        val names = LinkedHashMap<String, Pair<String, Int>>()
-        byKind.forEach { (_, list) -> list.forEach { (g, n) ->
-            val key = TidyIds.folderKey(g)
-            val old = names[key]
-            names[key] = (old?.first ?: g) to ((old?.second ?: 0) + n)
-        } }
-        fun matches(item: VodItem, g: String) =
-            item.genre?.split(',', '/', '|', '&', ';')?.any { it.trim().equals(g, ignoreCase = true) } == true
-        // A tile's picture: the backdrop of your most-trending title in it.
-        fun cover(test: (VodItem) -> Boolean): String? = trendRows.values.firstNotNullOfOrNull { row ->
-            row.items.withIndex().firstOrNull { (_, item) -> test(item) }?.let { row.backdrops.getOrNull(it.index) }
+        fun shown(g: TidyGenres.Genre) = local[g.en.lowercase()] ?: g.en
+        val stamp = tidy.genreStamp.toString()
+        val shownGenres = TidyGenres.ALL
+            .map { g -> g to kinds.sumOf { counts[it]!![g.bit] } }
+            .filter { it.second > 0 }
+            .sortedByDescending { it.second }
+            .map { it.first }
+        // Each card its own picture: the backdrop of a trending title in that genre (yours first,
+        // else any of this week's trending ones), never one another card already has. Genres
+        // with the fewest pictures to pick from choose first.
+        val trendTitles = trendRows.values.flatMap { row ->
+            row.items.mapIndexedNotNull { i, item -> row.backdrops.getOrNull(i)?.let { Triple(i, item.tidyGenres ?: 0, it) } }
+        }.sortedBy { it.first }
+        val tmdbTrends = kinds.flatMap { k -> runCatching { tidy.trending(k) }.getOrDefault(emptyList()).withIndex().map { it } }
+            .sortedBy { it.index }.mapNotNull { (_, t) -> t.backdrop?.let { t.genres to it } }
+        fun pictures(mask: Int): List<String> =
+            (trendTitles.filter { it.second and mask != 0 }.map { it.third } + tmdbTrends.filter { it.first and mask != 0 }.map { it.second }).distinct()
+        val used = HashSet<String>()
+        val covers = HashMap<String, String?>()
+        val choices = shownGenres.associateWith { pictures(it.mask) }
+        shownGenres.sortedBy { choices[it]!!.size }.forEach { g ->
+            val pick = choices[g]!!.firstOrNull { it !in used } ?: choices[g]!!.firstOrNull()
+            pick?.let { used += it }
+            covers[g.key] = pick
         }
         val genreFolders = ArrayList<com.nuvio.tv.domain.model.CollectionFolder>()
-        names.values.sortedByDescending { it.second }.forEach { (g, _) ->
+        shownGenres.forEach { g ->
+            val name = shown(g)
             kinds.forEach { k ->
-                byKind[k].orEmpty().firstOrNull { TidyIds.folderKey(it.first) == TidyIds.folderKey(g) }?.let { (raw, _) ->
-                    groups += TidyIds.genre(k, raw, shown(g))
+                if (counts[k]!![g.bit] > 0) {
+                    val c = TidyIds.genre(k, g.key, str(if (k == VodKind.SERIES) R.string.iptv_od_trending_genre_series else R.string.iptv_od_trending_genre_movies, name))
+                    groups += c
+                    extra[c.uid] = stamp
                 }
             }
+            folderNames[TidyIds.genreFolder(g)] = name
             genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
-                id = TidyIds.folderKey(g), title = shown(g), coverImageUrl = cover { matches(it, g) },
+                id = TidyIds.genreFolder(g), title = name, coverImageUrl = covers[g.key], heroBackdropUrl = covers[g.key],
                 tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE
             )
         }
-        // Other: titles that land in none of those genres (or have no genre at all).
+        // Other: titles in none of those genres.
         val otherName = str(R.string.iptv_od_other)
-        val otherKinds = kinds.filter { k ->
-            runCatching {
-                repository.items(k, null, tidyExclude, false, 1, 0, merge = false, playlist = tidyPlaylist, notGenres = tidyGenres[k].orEmpty())
-                    .isNotEmpty()
-            }.getOrDefault(false)
-        }
+        val otherKinds = kinds.filter { k -> counts[k]!![TidyGenres.ALL.size] > 0 }
         if (otherKinds.isNotEmpty()) {
             otherKinds.forEach { k ->
-                val c = TidyIds.other(k, otherName)
+                val c = TidyIds.other(k, str(if (k == VodKind.SERIES) R.string.iptv_od_series else R.string.iptv_od_movies))
                 groups += c
-                extra[c.uid] = tidyGenres[k].orEmpty().hashCode().toString()
+                extra[c.uid] = stamp
             }
-            val shownGenres = tidyGenres.values.flatten()
+            val cover = pictures(-1).firstOrNull { it !in used }
+            folderNames[TidyIds.OTHER_FOLDER] = otherName
             genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
-                id = TidyIds.OTHER_FOLDER, title = otherName,
-                coverImageUrl = cover { item -> shownGenres.none { g -> item.genre?.contains(g, ignoreCase = true) == true } },
+                id = TidyIds.OTHER_FOLDER, title = otherName, coverImageUrl = cover, heroBackdropUrl = cover,
                 tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE
             )
         }
@@ -959,8 +973,11 @@ class OnDemandViewModel @Inject constructor(
             val c = TidyIds.director(d)
             groups += c
             extra[c.uid] = d.films.size.toString()
+            folderNames["dir${d.id}"] = d.name
+            // The headshot is the card; the page's top shows a wide picture from one of their films
+            // (a tall headshot there only showed the top of their head).
             com.nuvio.tv.domain.model.CollectionFolder(
-                id = "dir${d.id}", title = d.name, coverImageUrl = d.photo,
+                id = "dir${d.id}", title = d.name, coverImageUrl = d.photo, heroBackdropUrl = d.backdrop,
                 tileShape = com.nuvio.tv.domain.model.PosterShape.POSTER
             )
         }
@@ -968,38 +985,43 @@ class OnDemandViewModel @Inject constructor(
             if (genreFolders.isNotEmpty()) add(com.nuvio.tv.domain.model.Collection(id = TidyIds.GENRES, title = str(R.string.iptv_od_genres), folders = genreFolders))
             if (directorFolders.isNotEmpty()) add(com.nuvio.tv.domain.model.Collection(id = TidyIds.DIRECTORS, title = str(R.string.iptv_od_directors), folders = directorFolders))
         }
+        tidyFolderNames = folderNames
         return TidyBuild(groups, collections, extra)
     }
 
-    /** The genres Tidy View shows, per kind, as the catalog has them ("Other" is everything else). */
-    @Volatile private var tidyGenres: Map<VodKind, List<String>> = emptyMap()
+    /** Tidy View's folders' names, by folder id (the folder page's title). */
+    @Volatile private var tidyFolderNames: Map<String, String> = emptyMap()
 
     /** One page of a row: the provider's group, or a Tidy View row or folder. */
     private suspend fun readHomePage(c: VodCategory, limit: Int, offset: Int, sort: VodSort, seed: Long): List<VodItem> {
         val merge = settings.value.vodMergeDuplicates
         if (!TidyIds.isTidy(c)) return repository.items(c.kind, c, emptySet(), false, limit, offset, sort, merge = merge, seed = seed)
-        TidyIds.genreOf(c)?.let { g ->
-            return repository.items(c.kind, null, tidyExclude, false, limit, offset, sort, genre = g, merge = merge, seed = seed, playlist = tidyPlaylist)
+        // Genre rows: what's trending first, then the rest (or only the sort picked in See all).
+        val trendFirst = homeSorts[c.uid] == null
+        TidyIds.genreOf(c)?.let { key ->
+            val g = TidyGenres.byKey(key) ?: return emptyList()
+            return repository.items(c.kind, null, tidyExclude, false, limit, offset, sort, merge = merge, seed = seed, playlist = tidyPlaylist,
+                tidy = TidyFilter(genreMask = g.mask, trendFirst = trendFirst))
         }
         if (TidyIds.isOther(c)) return repository.items(c.kind, null, tidyExclude, false, limit, offset, sort, merge = merge, seed = seed,
-            playlist = tidyPlaylist, notGenres = tidyGenres[c.kind].orEmpty())
+            playlist = tidyPlaylist, tidy = TidyFilter(other = true, trendFirst = trendFirst))
         val all = TidyIds.directorOf(c)?.let { id -> tidy.directorItems(id, tidyExclude, tidyPlaylist) }
             ?: tidy.trendRow(c.kind, tidyExclude, tidyPlaylist, tidyStamp).items
         return all.drop(offset).take(limit)
     }
 
-    /** The uid a Tidy View folder opens ([kind] when it has both movies and series). */
-    fun tidyFolderUid(collectionId: String, folderId: String, kind: VodKind? = null): String? {
-        if (collectionId != TidyIds.GENRES && collectionId != TidyIds.DIRECTORS) return null
-        val matches = homeGroups.map { it.first }.filter { TidyIds.folderIdOf(it) == folderId }
-        return (matches.firstOrNull { it.kind == kind } ?: matches.firstOrNull())?.uid
-    }
+    /** A Tidy View folder's rows (a genre's movies, then its series), by uid. */
+    fun tidyFolderRows(folderId: String): List<String> =
+        homeGroups.map { it.first }.filter { TidyIds.folderIdOf(it) == folderId }.sortedBy { it.kind.ordinal }.map { it.uid }
 
-    /** Both kinds a genre folder has, for the Movies / Series buttons in its See all. */
-    fun tidyFolderKinds(uid: String): List<Pair<VodKind, String>> {
-        val c = homeGroups.firstOrNull { it.first.uid == uid }?.first ?: return emptyList()
-        val folder = TidyIds.folderIdOf(c) ?: return emptyList()
-        return homeGroups.map { it.first }.filter { TidyIds.folderIdOf(it) == folder }.map { it.kind to it.uid }
+    /** A Tidy View folder's name ("Comedy", a director's name). */
+    fun tidyFolderName(folderId: String): String? = tidyFolderNames[folderId]
+
+    /** A Tidy View folder was opened: read the first page of each of its rows now. */
+    fun openTidyFolderPage(folderId: String) {
+        val rows = tidyFolderRows(folderId)
+        homeFocusRow = rows.firstOrNull()
+        rows.forEach { uid -> homeGroups.firstOrNull { it.first.uid == uid }?.first?.let { loadInitialHomeRow(it) } }
     }
 
     /** A Tidy View row's or folder's name (shown while its titles are read). */
@@ -1007,13 +1029,6 @@ class OnDemandViewModel @Inject constructor(
 
     /** The sort saved for a row that isn't one of the provider's groups (a Tidy View folder). */
     fun savedSort(uid: String): String? = homeSorts[uid]
-
-    /** A Tidy View folder was opened: read its first page now. */
-    fun openTidyFolder(uid: String) {
-        val c = homeGroups.firstOrNull { it.first.uid == uid }?.first ?: return
-        homeFocusRow = uid
-        loadInitialHomeRow(c)
-    }
 
     /** Folders that were read and have nothing in them (their See all says so instead of loading). */
     private fun emptyFolders(): Set<String> = homeGroups.asSequence().map { it.first }
@@ -2139,8 +2154,6 @@ class OnDemandViewModel @Inject constructor(
     private companion object {
         const val HOME_PAGE = 30
         const val HOME_PREFETCH_ROWS = 4
-        /** Genres per kind in Tidy View's Genres collection (the most common ones). */
-        const val MAX_GENRES = 30
         const val HOME_DETAIL_ITEMS = 512
         const val HOME_DETAIL_CHARS = 1_048_576L
         private val AFTER_SEPARATOR = Regex("""^.{1,40}?\s(?:-|–|—|:)\s+(.+)$""")

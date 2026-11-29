@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">提供商将下载重定向到不安全的连接。</string>
     <string name="iptv_od_err_debrid_unavailable">此 debrid 来源不可用。请检查你的 debrid 账户或选择其他来源。</string>
     <string name="iptv_od_err_debrid_open">无法打开此 debrid 来源。请检查你的账户或选择其他来源。</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: 热门电影</string>
+    <string name="iptv_od_trending_genre_series">%1$s: 热门剧集</string>
 </resources>

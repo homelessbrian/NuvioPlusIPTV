@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">Penyedia mengalihkan unduhan ke koneksi yang tidak aman.</string>
     <string name="iptv_od_err_debrid_unavailable">Sumber debrid ini tidak tersedia. Periksa akun debrid Anda atau pilih sumber lain.</string>
     <string name="iptv_od_err_debrid_open">Tidak dapat membuka sumber debrid ini. Periksa akun Anda atau pilih sumber lain.</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: Film yang Sedang Tren</string>
+    <string name="iptv_od_trending_genre_series">%1$s: Serial yang Sedang Tren</string>
 </resources>

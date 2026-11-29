@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">प्रदाता ने डाउनलोड को असुरक्षित कनेक्शन पर भेज दिया।</string>
     <string name="iptv_od_err_debrid_unavailable">यह debrid स्रोत उपलब्ध नहीं है। अपना debrid खाता जाँचें या दूसरा स्रोत चुनें।</string>
     <string name="iptv_od_err_debrid_open">यह debrid स्रोत नहीं खुल सका। अपना खाता जाँचें या दूसरा स्रोत चुनें।</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: ट्रेंडिंग फ़िल्में</string>
+    <string name="iptv_od_trending_genre_series">%1$s: ट्रेंडिंग सीरीज़</string>
 </resources>

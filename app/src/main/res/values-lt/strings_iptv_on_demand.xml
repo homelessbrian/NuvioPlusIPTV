@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">Teikėjas peradresavo atsisiuntimą į nesaugų ryšį.</string>
     <string name="iptv_od_err_debrid_unavailable">Šis debrid šaltinis nepasiekiamas. Patikrinkite debrid paskyrą arba pasirinkite kitą šaltinį.</string>
     <string name="iptv_od_err_debrid_open">Nepavyko atidaryti šio debrid šaltinio. Patikrinkite paskyrą arba pasirinkite kitą šaltinį.</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: Populiarūs filmai</string>
+    <string name="iptv_od_trending_genre_series">%1$s: Populiarūs serialai</string>
 </resources>

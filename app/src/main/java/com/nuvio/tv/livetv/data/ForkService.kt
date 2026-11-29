@@ -14,7 +14,7 @@ internal object ForkService {
     const val HEADER = "X-App-Key"
 
     private const val PUBLIC_DATA = "https://raw.githubusercontent.com/homelessbrian/nuvio-data/main/"
-    private val DATA_FOLDERS = listOf("sportsdb/", "espn/", "football/")
+    private val DATA_FOLDERS = listOf("sportsdb/", "espn/", "football/", "genres/")
 
     val appKey: String = BuildConfig.LIVETV_APP_KEY.trim()
     val hasKey: Boolean get() = appKey.isNotEmpty()
@@ -24,7 +24,7 @@ internal object ForkService {
         if (hasKey && v1Path.startsWith("/v1/")) "/v2/" + v1Path.removePrefix("/v1/") else v1Path
 
     /**
-     * Sends requests for the public nuvio-data sports files to the service's /v2/data/ instead,
+     * Sends requests for the public nuvio-data files (sports, and On Demand's genre file) to the service's /v2/data/ instead,
      * with the key. Everything else (and every request in a build without the key) goes out as is.
      */
     val dataInterceptor = Interceptor { chain ->

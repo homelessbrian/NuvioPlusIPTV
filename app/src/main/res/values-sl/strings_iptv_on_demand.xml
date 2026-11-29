@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">Ponudnik je prenos preusmeril na nevarno povezavo.</string>
     <string name="iptv_od_err_debrid_unavailable">Ta vir debrid ni na voljo. Preverite svoj račun debrid ali izberite drug vir.</string>
     <string name="iptv_od_err_debrid_open">Tega vira debrid ni bilo mogoče odpreti. Preverite račun ali izberite drug vir.</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: Priljubljeni filmi</string>
+    <string name="iptv_od_trending_genre_series">%1$s: Priljubljene serije</string>
 </resources>

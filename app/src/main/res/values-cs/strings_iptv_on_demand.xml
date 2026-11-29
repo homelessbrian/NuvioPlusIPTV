@@ -141,4 +141,6 @@
     <string name="iptv_od_err_insecure">Poskytovatel přesměroval stahování na nezabezpečené připojení.</string>
     <string name="iptv_od_err_debrid_unavailable">Tento zdroj debrid není dostupný. Zkontrolujte účet debrid nebo vyberte jiný zdroj.</string>
     <string name="iptv_od_err_debrid_open">Tento zdroj debrid nelze otevřít. Zkontrolujte účet nebo vyberte jiný zdroj.</string>
+    <string name="iptv_od_trending_genre_movies">%1$s: Trendy filmy</string>
+    <string name="iptv_od_trending_genre_series">%1$s: Trendy seriály</string>
 </resources>

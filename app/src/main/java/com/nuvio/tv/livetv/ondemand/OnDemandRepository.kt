@@ -779,7 +779,7 @@ class OnDemandRepository @Inject constructor(
      * without the ones that turned out to be in another language.
      */
     @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
-    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0, playlist: String? = null, notGenres: List<String>? = null) =
+    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0, playlist: String? = null, tidy: TidyFilter? = null) =
         withContext(Dispatchers.IO) {
             val signal = android.os.CancellationSignal()
             val queryContext = coroutineContext
@@ -788,7 +788,7 @@ class OnDemandRepository @Inject constructor(
                 val hide = hidingForeign()
                 fun read(): List<VodItem> = try {
                     signal.throwIfCanceled()
-                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal, playlist, notGenres)
+                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal, playlist, tidy)
                 } catch (e: android.os.OperationCanceledException) {
                     queryContext.ensureActive()
                     throw e
@@ -862,6 +862,12 @@ class OnDemandRepository @Inject constructor(
             val hide = hidingForeign()
             runCatching { db.inOrder(kind, picks, exclude, playlist, hide, limit) }.getOrDefault(emptyList())
         }
+
+    /** Tidy View: how many titles are in each genre (see [OnDemandDatabase.tidyGenreCounts]). */
+    suspend fun tidyGenreCounts(kind: VodKind, exclude: Set<String>, playlist: String?): IntArray = withContext(Dispatchers.IO) {
+        val hide = hidingForeign()
+        runCatching { db.tidyGenreCounts(kind, exclude, playlist, hide) }.getOrElse { IntArray(TidyGenres.ALL.size + 1) }
+    }
 
     /** Tidy View: movies whose TMDB id the provider sent, newest first. */
     suspend fun moviesWithTmdb(limit: Int): List<VodItem> = withContext(Dispatchers.IO) {
