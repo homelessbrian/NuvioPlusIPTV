@@ -96,6 +96,9 @@ class LiveTvRepository @Inject constructor(
         .apply { ForgivingTls.trustManager?.let { tm -> ForgivingTls.socketFactory?.let { sslSocketFactory(it, tm) } } }
         .build()
 
+    /** Guide files: a busy provider can take minutes to start sending one (playlists keep 90 s). */
+    private val guideHttp: OkHttpClient by lazy { http.newBuilder().readTimeout(4, TimeUnit.MINUTES).build() }
+
     private val baseDir = File(context.filesDir, "livetv")
     private val playlistDir = File(baseDir, "playlists")
     private val epgDir = File(baseDir, "epg")
@@ -2689,8 +2692,13 @@ class LiveTvRepository @Inject constructor(
             fun matchList(xmlChannels: Collection<Pair<String, List<String>>>) {
                 xmlChannels.forEach { (id, names) ->
                     byTvgId[id.lowercase()]?.let { idHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                    // Names match only within the same country: "AT| TV1" isn't Bulgaria's "TV1.bg".
+                    val theirs = guideCountry(id)
                     (names.map { normalize(it) } + normalize(id) + idName(id)).distinct().forEach { k ->
-                        byName[k]?.let { nameHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                        byName[k]?.let { l ->
+                            val ok = sameCountry(l, theirs)
+                            if (ok.isNotEmpty()) nameHits.getOrPut(id) { LinkedHashSet() }.addAll(ok)
+                        }
                     }
                 }
             }
@@ -2703,7 +2711,10 @@ class LiveTvRepository @Inject constructor(
                     // Guide had no <channel> list before programs: match program channel ids directly.
                     meta.keys.forEach { id ->
                         byTvgId[id.lowercase()]?.let { idHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
-                        (byName[normalize(id)] ?: byName[idName(id)])?.let { nameHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                        (byName[normalize(id)] ?: byName[idName(id)])?.let { l ->
+                            val ok = sameCountry(l, guideCountry(id))
+                            if (ok.isNotEmpty()) nameHits.getOrPut(id) { LinkedHashSet() }.addAll(ok)
+                        }
                     }
                 }
                 return GuideRead(target, order, entries, meta, idHits, nameHits, reused)
@@ -3388,7 +3399,7 @@ class LiveTvRepository @Inject constructor(
                 if (lastModified.isNotBlank()) header("If-Modified-Since", lastModified)
             }
             .build()
-        http.newCall(request).execute().use { response ->
+        (if (reportAs != null) guideHttp else http).newCall(request).execute().use { response ->
             if (response.code == 304 && target.exists()) {
                 DownloadContent.touch(target) // checked again after the usual interval
                 reportAs?.let { LIVE_REPORT.add("Guide \"$it\": server said not changed since last time; kept the copy we have") }
@@ -4344,7 +4355,7 @@ class LiveTvRepository @Inject constructor(
         /** Answers a guide server gives a user agent it doesn't like (see downloadGuide). */
         private val GUIDE_AGENT_RETRY_CODES = setOf(401, 403, 404, 406, 451, 884)
 
-        private val qualityTokens = Regex("""\b(fhd|uhd|hd|sd|4k|8k|hevc|h265|h264|1080p|720p|backup|raw)\b""")
+        private val qualityTokens = Regex("""\b(fhd|uhd|hd|sd|4k|8k|hevc|h265|h264|1080p|720p|backup|raw|\d{2,3}\s?fps)\b""")
         private val prefixToken = Regex("""^[a-z]{2,3}\s*[:|]\s*""")
         private val bracketed = Regex("""\[.*?]|\(.*?\)""")
 
@@ -4352,6 +4363,38 @@ class LiveTvRepository @Inject constructor(
 
         /** A guide or tvg-id as a name: "GloboSP.br" -> "globosp". */
         internal fun idName(id: String): String = normalize(id.trim().replace(countryEnd, ""))
+
+        /**
+         * Country codes a guide id or a channel's tag can name, as the area they belong to. Places
+         * whose providers often mix each other's channels under one tag share an area (Germany,
+         * Austria and Switzerland; the UK and Ireland; the US and Canada; Australia and New
+         * Zealand), so only clearly different countries are told apart. Codes that are just as
+         * often a language (EN, ES, AR, PT…) aren't here: those never block a match.
+         */
+        private val COUNTRY_AREA: Map<String, String> = buildMap {
+            listOf("de", "at", "ch").forEach { put(it, "dach") }
+            listOf("uk", "gb", "ie").forEach { put(it, "ukie") }
+            listOf("us", "ca").forEach { put(it, "usca") }
+            listOf("au", "nz").forEach { put(it, "aunz") }
+            listOf("fr", "it", "nl", "be", "pl", "bg", "ro", "hu", "gr", "tr", "se", "no", "dk", "fi", "cz", "sk",
+                "hr", "rs", "si", "ba", "mk", "al", "ua", "lt", "lv", "ee", "in", "pk", "br", "mx", "il", "za")
+                .forEach { put(it, it) }
+        }
+        private val guideCountryRx = Regex("""\.([a-z]{2})(?:@.*)?$""", RegexOption.IGNORE_CASE)
+        private val tagCountryRx = Regex("""^\s*[\[(]?([A-Za-z]{2})[\])]?\s*[|:\-]""")
+
+        /** "TV1.bg" -> Bulgaria's area; null when the id names no country (or a language-like code). */
+        internal fun guideCountry(id: String): String? =
+            guideCountryRx.find(id.trim())?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+
+        /** "AT| TV1 HD" (or a group "AT | Sport") -> Austria's area; null when it doesn't say. */
+        internal fun channelCountry(c: LiveChannel): String? =
+            tagCountryRx.find(c.name)?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+                ?: tagCountryRx.find(c.group)?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+
+        /** [list] without the channels that clearly belong to another country than [area]. */
+        internal fun sameCountry(list: Collection<LiveChannel>, area: String?): Collection<LiveChannel> =
+            if (area == null) list else list.filter { c -> channelCountry(c).let { it == null || it == area } }
 
         internal fun normalize(name: String): String {
             var n = name.lowercase().trim()

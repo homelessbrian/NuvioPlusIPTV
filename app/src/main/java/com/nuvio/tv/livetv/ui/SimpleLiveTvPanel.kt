@@ -135,7 +135,7 @@ internal fun SimpleLiveTvPanel(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
                     onClick = { onChannel(channel) }
                 ) { focused ->
-                    ChannelLogo(channel.logo, size = 32.dp)
+                    ChannelLogo(channel.logo, backup = channel.logoBackup, size = 32.dp)
                     Column(Modifier.weight(1f)) {
                         LiveText(
                             channel.name,

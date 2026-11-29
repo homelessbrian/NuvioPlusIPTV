@@ -1029,7 +1029,7 @@ internal fun SportsChannelRow(
                 Modifier.size(width = 50.dp, height = 34.dp).clip(RoundedCornerShape(6.dp))
                     .background(Color.White.copy(alpha = 0.08f)),
                 contentAlignment = Alignment.Center
-            ) { ChannelLogo(m.channel.logo, 26.dp) }
+            ) { ChannelLogo(m.channel.logo, backup = m.channel.logoBackup, size = 26.dp) }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
