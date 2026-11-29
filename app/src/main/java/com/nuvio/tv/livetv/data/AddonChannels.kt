@@ -213,7 +213,13 @@ object AddonChannels {
                 date?.let { add("date" to it) }
                 if (skip > 0) add("skip" to skip.toString())
             }
-            val json = getJson(catalogUrl(pl.url, pl.addonType, pl.addonCatalog, extra))
+            val json = try { getJson(catalogUrl(pl.url, pl.addonType, pl.addonCatalog, extra)) } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException || page == 0) throw e
+                // A later page that fails (some add-ons don't do pages and hang or error on
+                // "skip"): keep the channels already read instead of losing the whole list.
+                LiveTvLoadReport.add("Add-on list \"${pl.name}\"${genre?.let { " ($it)" } ?: ""}: page ${page + 1} couldn't be read (${reason(e)}); kept the ${list.size} channels read before it")
+                break
+            }
             val metas = json.optJSONArray("metas") ?: json.optJSONArray("metasDetailed") ?: JSONArray()
             var added = 0
             for (i in 0 until metas.length()) {
