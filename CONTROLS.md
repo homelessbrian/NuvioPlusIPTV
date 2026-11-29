@@ -4,7 +4,7 @@ How to get around Nuvio + IPTV with your TV remote. [Back to the README](README.
 
 ### Your remote
 
-Open **Settings → Playback → Your remote** to learn what each button does. Choose
+Open **Settings → Live TV → Setup → Your remote** to learn what each button does. Choose
 the screen you use it on, then a button and **Press once** or **Press and hold**.
 Press **OK** to open its explanation and options. The button's name and selected
 press stay visible as you scroll. After a change, the guide also shows its original action.
@@ -41,6 +41,7 @@ Drive backup includes the layout for an explicit restore.
 | **0–9** | Jump to a channel number |
 | **Long-press OK** | Channel menu: favorites, **Remind me**, **Add to Multiview**, **Record**, **Watch from the beginning**, hide, **Manage visibility**, **Reorder**, **Copy**, rename, renumber, **Assign EPG** |
 | **Hold Back** or **Play/Pause** | Back to full screen on what's playing |
+| **Long-press OK** on an add-on list's playlist heading (in the groups) | **Guide matching** on/off · **Update now** |
 | **◀** at the left edge of a long list | Back up to the top first · again opens the menu |
 | **Back** | Back to "now" → the group list → the side menu · from a search, back to your group |
 
@@ -58,6 +59,12 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 | **⏪ / ⏩** | Catch-up and paused live TV: 30 seconds back / forward (hold to go faster) |
 | **Long-press OK** or **Menu** | Audio, subtitles, screen size, picture shape, stream info, sleep timer, record, **Add to Multiview**, watch from the beginning, find & stream |
 | **Back** | Back to the guide |
+
+### Simple Live TV
+
+Turn on **Simple Live TV** in **Settings → Live TV → Playback → Opening & Channel Surfing → Moving Around**. While watching live TV in full screen, press **OK** to open **Recent Channels** with **TV Guide** highlighted. Press **OK** again to open the guide, or use the arrows to highlight a recent channel and press **OK** to watch it. **Back** closes Recent Channels. **Hold OK** opens playback options.
+
+**Your remote** shows **Open recent channels** as the default short OK action in Simple Live TV. You can also assign it to another button on the Live TV screen.
 
 ### Overlay mode
 | Button | Action |

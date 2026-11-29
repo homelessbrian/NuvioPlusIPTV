@@ -15,6 +15,7 @@ import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.matchFrameRate
 import com.nuvio.tv.livetv.model.CustomGroup
 import com.nuvio.tv.livetv.model.EpgSource
+import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.model.PlaylistSource
@@ -231,6 +232,8 @@ class LiveTvPreferences @Inject constructor(
         val timeshiftMinutes = intPreferencesKey("timeshift_minutes")
         val rewindAlways = booleanPreferencesKey("rewind_always")
         val captionsByDefault = booleanPreferencesKey("captions_by_default")
+        val subtitleSizePercent = intPreferencesKey("subtitle_size_percent")
+        val subtitleVerticalOffsetPercent = intPreferencesKey("subtitle_vertical_offset_percent")
         val clockMode = stringPreferencesKey("clock_mode")
         val playlistAccounts = stringPreferencesKey("playlist_accounts")
         val clockPosition = stringPreferencesKey("clock_position")
@@ -248,6 +251,8 @@ class LiveTvPreferences @Inject constructor(
         val backupGroupBy = stringPreferencesKey("backup_group_by")
         val backupSourceOrder = stringPreferencesKey("backup_source_order")
         val backupQualityOrder = stringPreferencesKey("backup_quality_order")
+        val backupGroupOrder = stringPreferencesKey("backup_group_order")
+        val simpleLiveTv = booleanPreferencesKey("simple_live_tv")
         val channelSurf = booleanPreferencesKey("channel_surf")
         val barHidden = stringPreferencesKey("bar_hidden")
         val guideInfoHidden = stringPreferencesKey("guide_info_hidden")
@@ -751,6 +756,10 @@ class LiveTvPreferences @Inject constructor(
             timeshiftMinutes = p[Keys.timeshiftMinutes] ?: d.timeshiftMinutes,
             rewindAlways = p[Keys.rewindAlways] ?: d.rewindAlways,
             captionsByDefault = p[Keys.captionsByDefault] ?: d.captionsByDefault,
+            subtitleAppearance = LiveSubtitleAppearance(
+                sizePercent = p[Keys.subtitleSizePercent] ?: d.subtitleAppearance.sizePercent,
+                verticalOffsetPercent = p[Keys.subtitleVerticalOffsetPercent] ?: d.subtitleAppearance.verticalOffsetPercent
+            ).clamped(),
             clockMode = p[Keys.clockMode] ?: d.clockMode,
             clockPosition = p[Keys.clockPosition] ?: d.clockPosition,
             clockSize = p[Keys.clockSize] ?: d.clockSize,
@@ -768,6 +777,8 @@ class LiveTvPreferences @Inject constructor(
             backupGroupBy = p[Keys.backupGroupBy] ?: d.backupGroupBy,
             backupSourceOrder = p[Keys.backupSourceOrder] ?: d.backupSourceOrder,
             backupQualityOrder = p[Keys.backupQualityOrder] ?: d.backupQualityOrder,
+            backupGroupOrder = p[Keys.backupGroupOrder] ?: d.backupGroupOrder,
+            simpleLiveTv = p[Keys.simpleLiveTv] ?: d.simpleLiveTv,
             channelSurf = p[Keys.channelSurf] ?: d.channelSurf,
             barHidden = p[Keys.barHidden] ?: d.barHidden,
             guideInfoHidden = p[Keys.guideInfoHidden] ?: d.guideInfoHidden,
@@ -1107,6 +1118,9 @@ class LiveTvPreferences @Inject constructor(
         p[Keys.timeshiftMinutes] = s.timeshiftMinutes
         p[Keys.rewindAlways] = s.rewindAlways
         p[Keys.captionsByDefault] = s.captionsByDefault
+        val subtitleAppearance = s.subtitleAppearance.clamped()
+        p[Keys.subtitleSizePercent] = subtitleAppearance.sizePercent
+        p[Keys.subtitleVerticalOffsetPercent] = subtitleAppearance.verticalOffsetPercent
         p[Keys.clockMode] = s.clockMode
         p[Keys.clockPosition] = s.clockPosition
         p[Keys.clockSize] = s.clockSize
@@ -1123,6 +1137,8 @@ class LiveTvPreferences @Inject constructor(
         p[Keys.backupGroupBy] = s.backupGroupBy
         p[Keys.backupSourceOrder] = s.backupSourceOrder
         p[Keys.backupQualityOrder] = s.backupQualityOrder
+        p[Keys.backupGroupOrder] = s.backupGroupOrder
+        p[Keys.simpleLiveTv] = s.simpleLiveTv
         p[Keys.channelSurf] = s.channelSurf
         p[Keys.barHidden] = s.barHidden
         p[Keys.guideInfoHidden] = s.guideInfoHidden
@@ -2048,6 +2064,19 @@ class LiveTvPreferences @Inject constructor(
                 val name = nativeName ?: wire
                 if (nativeName == null && (name in SYNC_EXCLUDED || isExternalBackupKey(name))) return@forEach
                 val e = data.optJSONObject(wire) ?: return@forEach
+                val subtitleRange = when (name) {
+                    Keys.subtitleSizePercent.name -> LiveSubtitleAppearance.SIZE_RANGE
+                    Keys.subtitleVerticalOffsetPercent.name -> LiveSubtitleAppearance.VERTICAL_OFFSET_RANGE
+                    else -> null
+                }
+                if (subtitleRange != null) {
+                    val value = e.opt("v") as? Number
+                    if (e.optString("t") == "i" && value != null) {
+                        p[intPreferencesKey(name)] =
+                            value.toLong().coerceIn(subtitleRange.first.toLong(), subtitleRange.last.toLong()).toInt()
+                    }
+                    return@forEach
+                }
                 when (e.optString("t")) {
                     "b" -> p[booleanPreferencesKey(name)] = e.optBoolean("v")
                     "i" -> p[intPreferencesKey(name)] = e.optInt("v")
@@ -2140,6 +2169,9 @@ class LiveTvPreferences @Inject constructor(
                     linkPassword = o.optString("linkPassword"),
                     vodInPlaylist = o.optBoolean("vodInPlaylist", false),
                     vodSwitchSet = o.optBoolean("vodSwitchSet", false),
+                    addonType = o.optString("addonType"),
+                    addonCatalog = o.optString("addonCatalog"),
+                    guideNameMatch = o.optBoolean("guideNameMatch", true),
                     dispatcharr = o.optBoolean("dispatcharr", false)
                 )
             }
@@ -2172,6 +2204,8 @@ class LiveTvPreferences @Inject constructor(
                     .put("catchupShiftMinutes", s.catchupShiftMinutes)
                     .apply {
                         if (s.dispatcharr) put("dispatcharr", true)
+                        if (s.addonCatalog.isNotBlank()) put("addonType", s.addonType).put("addonCatalog", s.addonCatalog)
+                        if (!s.guideNameMatch) put("guideNameMatch", false)
                         if (s.guidesOff.isNotEmpty()) put("guidesOff", JSONArray(s.guidesOff.sorted()))
                         val type = if (s.isStalker) "stalker" else s.sourceType
                         if (type.isNotBlank()) put("sourceType", type)

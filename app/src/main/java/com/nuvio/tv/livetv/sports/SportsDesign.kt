@@ -296,12 +296,12 @@ internal fun playingEventId(
         ))?.id
 }
 
-/** A score: fixed-width digits, dimmed when behind, and a short yellow flash when it changes. */
+/** A score that flashes briefly when the same game or team's score changes. */
 @Composable
-internal fun ScoreLabel(score: String, dim: Boolean, size: TextUnit) {
-    var last by remember { mutableStateOf(score) }
-    var flash by remember { mutableStateOf(false) }
-    LaunchedEffect(score) {
+internal fun ScoreLabel(eventId: String, score: String, dim: Boolean, size: TextUnit, teamId: String? = null) {
+    var last by remember(eventId, teamId) { mutableStateOf(score) }
+    var flash by remember(eventId, teamId) { mutableStateOf(false) }
+    LaunchedEffect(eventId, teamId, score) {
         if (score != last) {
             last = score
             flash = true
@@ -351,6 +351,7 @@ internal fun HeroTeamName(side: Side, sport: Sport, live: Boolean, hideScores: B
 /** One team on its own band in its colour: logo, name (★ when followed), record, and the score. */
 @Composable
 internal fun TeamBand(
+    eventId: String,
     side: Side,
     showScore: Boolean,
     dim: Boolean,
@@ -384,7 +385,7 @@ internal fun TeamBand(
             extra?.takeIf { it.isNotBlank() }?.let { LiveText(it, color = Color.White.copy(alpha = 0.6f), size = name * 0.68f, weight = FontWeight.SemiBold) }
         }
         if (side.onOffense) OffensiveMarker(offenseSport, side, name)
-        if (showScore) ScoreLabel(side.score.orEmpty(), dim, score)
+        if (showScore) ScoreLabel(eventId, side.score.orEmpty(), dim, score, teamId = side.team.id)
         else trailing?.invoke()
     }
 }
@@ -525,6 +526,7 @@ internal fun GameCard(
                     val tied = showScore && sides[0].score == sides[1].score
                     sides.forEach { side ->
                         TeamBand(
+                            eventId = ev.id,
                             side = side,
                             showScore = showScore,
                             dim = showScore && !tied && side != lead,
@@ -952,7 +954,7 @@ internal fun GameHeaderBands(ev: SportsEvent, hideScores: Boolean) {
         val tied = showScore && sides[0].score == sides[1].score
         Column(Modifier.fillMaxWidth()) {
             sides.forEach { s ->
-                TeamBand(s, showScore, showScore && !tied && s != lead, followed = false, modifier = Modifier.height(46.dp), logo = 32.dp, name = 15.sp, score = 22.sp,
+                TeamBand(ev.id, s, showScore, showScore && !tied && s != lead, followed = false, modifier = Modifier.height(46.dp), logo = 32.dp, name = 15.sp, score = 22.sp,
                     offenseSport = sport.takeIf { ev.state == GameState.LIVE && !hideScores })
             }
         }
@@ -999,16 +1001,20 @@ internal fun SportsChannelRow(
     val ink = Color.White
     val sub = SportsLook.Dim
     val withGuide = guide != null && !finished
+    val probeHeight = if (showProbe) 18.dp else 0.dp
     Box(
         modifier
             .bringIntoViewRequester(bringIntoView)
             .fillMaxWidth()
-            .height((if (withGuide) 66.dp else 56.dp) + if (showProbe) 18.dp else 0.dp)
+            .height((if (withGuide) 66.dp else 56.dp) + probeHeight)
             .sportsFrame(focused, false, accent, radius = 12.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
     ) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, bottom = probeHeight),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Box(
                 Modifier.size(width = 46.dp, height = 30.dp).clip(RoundedCornerShape(6.dp))
                     .background(Color.White.copy(alpha = 0.08f)),
@@ -1043,7 +1049,6 @@ internal fun SportsChannelRow(
                     GuideLineText(guide, modifier = Modifier.padding(vertical = 1.dp))
                     LiveText(if (focused && !m.sure) line else guide.detail ?: line, color = sub, size = 10.sp, maxLines = 1)
                 } else LiveText(line, color = sub, size = 10.sp, maxLines = 1)
-                if (showProbe) SportsProbeStatusLine(probe, now)
             }
             Spacer(Modifier.width(8.dp))
             when {
@@ -1079,6 +1084,10 @@ internal fun SportsChannelRow(
                 )
             }
         }
+        if (showProbe) SportsProbeStatusLine(
+            probe, now,
+            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 3.dp)
+        )
         m.program?.takeIf { !finished && now in it.startMs until it.stopMs }?.let { p ->
             val f = ((now - p.startMs).toFloat() / (p.stopMs - p.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(f).height(2.dp).background(accent.copy(alpha = if (m.sure) 1f else 0.5f)))

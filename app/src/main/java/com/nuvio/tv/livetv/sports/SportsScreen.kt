@@ -2,17 +2,20 @@
 
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.R
 import com.nuvio.tv.remote.RemoteAction
 import com.nuvio.tv.remote.RemoteScreen
 import com.nuvio.tv.remote.host.RemoteActionHost
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,11 +36,13 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +75,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -81,8 +88,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.BackupOrder
-import com.nuvio.tv.ui.screens.settings.SportsSourceOrderDialog
+import com.nuvio.tv.ui.screens.settings.BackupOrderDialog
 import com.nuvio.tv.livetv.sports.probe.sportsGameChannelRows
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.ChannelLogo
@@ -102,6 +110,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -208,6 +217,7 @@ private val LIST_WIDTH = 470.dp
  * The window is the same video player as Live TV's preview and full screen, so the picture
  * carries on without restarting from the list to the game page, to full screen and back.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SportsScreen(
     /** Live TV is playing the picked channel: open it full screen. */
@@ -249,6 +259,9 @@ fun SportsScreen(
     val hubFocus = remember { mutableStateOf<String?>(null) }
     val gameCardFocus = remember { GameCardFocus() }
     var focusedGameId by remember { mutableStateOf<String?>(null) }
+    val hasFocusedGame by remember {
+        derivedStateOf(structuralEqualityPolicy()) { focusedGameId != null }
+    }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     // The page the open game came from (the Calendar): Back goes back there, not to the hub.
     var fromRoute by rememberSaveable { mutableStateOf<String?>(null) }
@@ -282,8 +295,9 @@ fun SportsScreen(
     var returnTo by remember { mutableStateOf<String?>(null) }
     // Kept while a game is open, so the list is where you left it when you come back.
     val listState = rememberLazyListState()
-    // My Teams rows: where each row and the page were, and the card last highlighted.
-    val rowsState = rememberLazyListState()
+    // My Sports shows about two rows. Keep nearby rows ready when focus scrolls back to them.
+    val rowsCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 1f) }
+    val rowsState = rememberLazyListState(cacheWindow = rowsCacheWindow)
     val rowStates = remember { HashMap<String, androidx.compose.foundation.lazy.LazyListState>() }
     // The card last highlighted (not page state: moving the highlight mustn't redraw the page).
     val rowFocus = remember { arrayOfNulls<String>(1) }
@@ -446,7 +460,7 @@ fun SportsScreen(
     val remoteContext = androidx.compose.ui.platform.LocalContext.current
     RemoteActionHost(
         screen = RemoteScreen.SPORTS,
-        enabled = focusedGameId != null && !picker && fixFor == null && tableReq == null &&
+        enabled = hasFocusedGame && !picker && fixFor == null && tableReq == null &&
             openId == null && !topBarFocused
     ) { action ->
         fun unavailable() = LiveTvNotice.show(remoteContext.getString(com.nuvio.tv.R.string.remote_action_unavailable))
@@ -655,11 +669,16 @@ fun SportsScreen(
         }
         // The picture, on top of the page where its slot is (one view for every page, so it
         // never restarts), then the rounded corners and the "nothing playing" note over it.
-        if (videoOn) VideoLayer(
-            slot, root, playerRef, playing = playingKey != null, backdrop = backdrop,
-            onAttached = { viewModel.onSurfaceAttached() },
-            onHidden = { viewModel.setPictureHidden(it) }
-        )
+        if (videoOn) {
+            val subtitleAppearance by remember(viewModel) {
+                viewModel.liveSettings.map { it.subtitleAppearance }.distinctUntilChanged()
+            }.collectAsStateWithLifecycle(initialValue = LiveSubtitleAppearance())
+            VideoLayer(
+                slot, root, playerRef, subtitleAppearance, playing = playingKey != null, backdrop = backdrop,
+                onAttached = { viewModel.onSurfaceAttached() },
+                onHidden = { viewModel.setPictureHidden(it) }
+            )
+        }
     }
     overtimeFor?.let { ev ->
         EndedGameChannelsDialog(ev, matches[ev.id].orEmpty(), viewModel, onDismiss = { overtimeFor = null }) { channel ->
@@ -692,7 +711,8 @@ private fun VideoSlot(modifier: Modifier, onBounds: (Rect?) -> Unit) {
 
 @Composable
 private fun VideoLayer(
-    slot: Rect?, root: Rect?, player: androidx.media3.common.Player?, playing: Boolean, backdrop: String,
+    slot: Rect?, root: Rect?, player: androidx.media3.common.Player?, subtitleAppearance: LiveSubtitleAppearance,
+    playing: Boolean, backdrop: String,
     onAttached: () -> Unit, onHidden: (Boolean) -> Unit
 ) {
     val density = LocalDensity.current
@@ -717,7 +737,9 @@ private fun VideoLayer(
             .offset { IntOffset((slot!!.left - root!!.left).toInt(), (slot.top - root.top).toInt()) }
             .size(slot!!.width.toDp(), slot.height.toDp())
     } else Modifier.size(1.dp)
-    if (!hidden || placed) LivePlayerSurface(player = player, useSurfaceView = true, modifier = place, onAttached = onAttached)
+    if (!hidden || placed) LivePlayerSurface(
+        player = player, subtitleAppearance = subtitleAppearance, useSurfaceView = true, modifier = place, onAttached = onAttached
+    )
     if (!placed) return
     val bg = NuvioTheme.colors.Background
     val backdropResolved = com.nuvio.tv.livetv.ui.resolveBackdrop(backdrop)
@@ -858,9 +880,9 @@ private fun SportsHub(
             val index = when (effectiveChip) {
                 CHIP_MINE -> 0
                 CHIP_ALL -> 1
-                CHIP_TABLES -> 2
-                CHIP_NETWORKS -> 3
-                else -> followedSports.indexOfFirst { CHIP_SPORT + it.name == effectiveChip }.takeIf { it >= 0 && followedSports.size > 1 }?.plus(6)
+                CHIP_TABLES -> 3
+                CHIP_NETWORKS -> 4
+                else -> followedSports.indexOfFirst { CHIP_SPORT + it.name == effectiveChip }.takeIf { it >= 0 && followedSports.size > 1 }?.plus(7)
             }
             if (index != null && topBarState.layoutInfo.visibleItemsInfo.none { it.key == key }) {
                 runCatching { topBarState.scrollToItem(index) }
@@ -1052,6 +1074,11 @@ private fun SportsHub(
                     "▦", if (sections.liveCount > 0) "All Events · ${sections.liveCount} live" else "All Events",
                     effectiveChip == CHIP_ALL, on(CHIP_ALL).then(upTo), withLabel = true, labelPadding = labelPadding
                 ) { pickChip(CHIP_ALL) }
+            }
+            item(key = "score-visibility") {
+                SportsScoresToggle(settings.hideScores, labelPadding = labelPadding) {
+                    viewModel.repo.updateSettings { it.copy(hideScores = !it.hideScores) }
+                }
             }
             // Your leagues' tables.
             item(key = CHIP_TABLES) { FilterIcon("🏆", "Tables", effectiveChip == CHIP_TABLES, on(CHIP_TABLES).then(upTo), withLabel = true, labelPadding = labelPadding) { pickChip(CHIP_TABLES) } }
@@ -1260,6 +1287,24 @@ private fun SportsHub(
         )
     }
     }
+}
+
+@Composable
+internal fun SportsScoresToggle(
+    hideScores: Boolean,
+    modifier: Modifier = Modifier,
+    labelPadding: Dp = 12.dp,
+    onToggle: () -> Unit
+) {
+    FilterIcon(
+        icon = "👁",
+        label = stringResource(if (hideScores) R.string.sports_hub_show_scores else R.string.sports_hub_hide_scores),
+        selected = hideScores,
+        modifier = modifier,
+        withLabel = true,
+        labelPadding = labelPadding,
+        onClick = onToggle
+    )
 }
 
 @Composable
@@ -1602,6 +1647,7 @@ internal fun ScoreboardStrip(
                 val tied = showScore && sides[0].score == sides[1].score
                 sides.forEach { s ->
                     TeamBand(
+                        eventId = ev.id,
                         side = s, showScore = showScore, dim = showScore && !tied && s != lead, followed = false,
                         modifier = Modifier.weight(1f)
                             .then(if (downTo != null && s == sides.last()) Modifier.focusProperties { down = downTo } else Modifier)
@@ -1812,19 +1858,16 @@ private fun GamePage(
     val addonNames = remember(matches) {
         matches.map { it.channel }.filter(BackupOrder::isAddon).map { it.sourceName }.distinct()
     }
-    val playlistIds = remember(playlists, matches) {
-        (playlists.orEmpty().map { it.id } + matches.map { it.channel }.filterNot(BackupOrder::isAddon).map { it.sourceId }).distinct()
-    }
-    val sourceOrder = remember(liveSettings?.backupGroupBy, liveSettings?.backupSourceOrder, playlistIds, addonNames) {
-        liveSettings?.let { BackupOrder.gameSourceOrder(it, playlistIds, addonNames) }.orEmpty()
-    }
-    val shownRows = remember(shown, playingKey, sourceOrder.isNotEmpty()) {
-        if (sourceOrder.isNotEmpty()) shown.map { listOf(it) } else SportsMatcher.groupCopies(shown, playingKey)
+    // Your channel order (Channel Order): once set, every feed is its own row in that order.
+    val channelSort by viewModel.repo.channelOrder.collectAsStateWithLifecycle()
+    val separateFeeds = channelSort.enabled
+    val shownRows = remember(shown, playingKey, separateFeeds) {
+        if (separateFeeds) shown.map { listOf(it) } else SportsMatcher.groupCopies(shown, playingKey)
     }
     val channelChecks by viewModel.channelChecks.collectAsStateWithLifecycle()
     // Each actual provider/copy is playable. Verified working sources lead, unavailable ones trail.
-    val displayRows = remember(shownRows, settings.autoCheckChannels, settings.bestChannelFirst, channelChecks, sourceOrder) {
-        sportsGameChannelRows(shownRows, channelChecks, settings.autoCheckChannels, settings.bestChannelFirst, sourceOrder)
+    val displayRows = remember(shownRows, settings.autoCheckChannels, settings.bestChannelFirst, channelChecks, channelSort) {
+        sportsGameChannelRows(shownRows, channelChecks, settings.autoCheckChannels, settings.bestChannelFirst, channelSort)
     }
     val probeChannels = remember(shownRows) { shownRows.flatten().map { it.channel }.distinctBy { it.key } }
     val latestProbeChannels = androidx.compose.runtime.rememberUpdatedState(probeChannels)
@@ -1884,7 +1927,7 @@ private fun GamePage(
         sortSources = false
         restoreSortFocus = true
     }
-    LaunchedEffect(sortSources, restoreSortFocus) {
+    LaunchedEffect(sortSources, restoreSortFocus, sortButton) {
         if (!sortSources && restoreSortFocus && sortButton && ev.state != GameState.POST) {
             androidx.compose.runtime.withFrameNanos { }
             sortFocus.requestFocus()
@@ -1892,14 +1935,12 @@ private fun GamePage(
         }
     }
     if (sortSources && sortButton && ev.state != GameState.POST) {
-        val installedAddons by androidx.compose.runtime.produceState<List<String>?>(initialValue = null) {
-            value = viewModel.repo.liveStreamAddonNames()
-        }
-        SportsSourceOrderDialog(
+        // The same Channel Order screen as Live TV settings and Sports settings.
+        BackupOrderDialog(
             settings = checkNotNull(liveSettings), playlists = playlists.orEmpty(),
-            addonNames = (installedAddons.orEmpty() + addonNames).distinct(), loading = installedAddons == null,
-            onSave = { order -> viewModel.saveGameSourceOrder(order); dismissSort() },
-            onReset = { viewModel.saveGameSourceOrder(emptyList()); dismissSort() }, onDismiss = ::dismissSort,
+            addonNames = { (viewModel.repo.liveStreamAddonNames() + addonNames).distinct() },
+            groupNames = viewModel::groupNames,
+            onUpdate = viewModel::updateLiveSettings, onDismiss = ::dismissSort,
         )
     }
     // What each channel's guide says now (the "Watch on" list's coloured lines), checked every minute.
@@ -2144,7 +2185,9 @@ private fun GamePage(
             }
             Column(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 12.dp, vertical = 9.dp)) {
                 when {
-                    settings.hideScores && ev.state != GameState.PRE -> LiveText("Scores are hidden (Sports settings).", color = SportsLook.Dim, size = 12.sp)
+                    settings.hideScores && ev.state != GameState.PRE -> LiveText(
+                        stringResource(R.string.sports_hub_show_scores_hint), color = SportsLook.Dim, size = 12.sp, maxLines = 2
+                    )
                     ev.standings.isNotEmpty() -> {
                         // A race's finishing order (running order while it's on), a golf leaderboard.
                         LiveText(
@@ -2233,38 +2276,72 @@ private fun GamePage(
             Spacer(Modifier.height(6.dp))
         }
         top()
-        Row(Modifier.weight(1f).fillMaxWidth()) {
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                if (showVideo) {
-                    // Something in the window: the picture where the score was, the score beside it.
-                    Row(Modifier.fillMaxWidth()) {
-                        videoSlot(Modifier.height(GAME_VIDEO_HEIGHT).aspectRatio(16f / 9f))
-                        Spacer(Modifier.width(12.dp))
-                        GameScoreColumn(ev, sides, settings.hideScores, now, use24h, sport, Modifier.weight(1f).height(GAME_VIDEO_HEIGHT))
-                    }
-                } else scoreboard()
-                Spacer(Modifier.height(8.dp))
-                actions()
-                Spacer(Modifier.height(4.dp))
-                tabRow()
-                Spacer(Modifier.height(6.dp))
-                tabContent(Modifier.weight(1f).fillMaxWidth().padding(start = 6.dp, bottom = 14.dp))
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val watchWidth = minOf(WATCH_WIDTH, maxWidth * 0.42f)
+            Row(Modifier.fillMaxSize()) {
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    if (showVideo) {
+                        GamePreviewHeader(ev, sides, settings.hideScores, now, use24h, sport, videoSlot)
+                    } else scoreboard()
+                    Spacer(Modifier.height(8.dp))
+                    actions()
+                    Spacer(Modifier.height(4.dp))
+                    tabRow()
+                    Spacer(Modifier.height(6.dp))
+                    tabContent(Modifier.weight(1f).fillMaxWidth().padding(start = 6.dp, bottom = 14.dp))
+                }
+                Spacer(Modifier.width(18.dp))
+                watchOn(Modifier.width(watchWidth).fillMaxHeight().padding(bottom = 14.dp))
             }
-            Spacer(Modifier.width(18.dp))
-            watchOn(Modifier.width(WATCH_WIDTH).fillMaxHeight().padding(bottom = 14.dp))
         }
     }
     }
 }
 
-/** The video's height on a game page (16:9), leaving room for the tabs under it. */
+/** The video's height on a wide game page (16:9), leaving room for the tabs under it. */
 private val GAME_VIDEO_HEIGHT = 216.dp
+private const val GAME_VIDEO_ASPECT_RATIO = 16f / 9f
+private val GAME_SCORE_MIN_WIDTH = 144.dp
+private val GAME_VIDEO_MIN_WIDTH = 160.dp
+private val GAME_SCORE_GAP = 12.dp
 
 /** The game page's "Watch on" column. */
 private val WATCH_WIDTH = 360.dp
 
 /** How far down the page the teams' colours reach while something plays. */
 private val TEAM_WASH_HEIGHT = 300.dp
+
+@Composable
+internal fun GamePreviewHeader(
+    ev: SportsEvent,
+    sides: List<Side>,
+    hideScores: Boolean,
+    now: Long,
+    use24h: Boolean,
+    sport: Sport,
+    videoSlot: @Composable (Modifier) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val availableVideoWidth = maxWidth - GAME_SCORE_MIN_WIDTH - GAME_SCORE_GAP
+        if (availableVideoWidth >= GAME_VIDEO_MIN_WIDTH) {
+            val videoWidth = minOf(GAME_VIDEO_HEIGHT * GAME_VIDEO_ASPECT_RATIO, availableVideoWidth)
+            Row(Modifier.fillMaxWidth()) {
+                videoSlot(Modifier.width(videoWidth).aspectRatio(GAME_VIDEO_ASPECT_RATIO))
+                Spacer(Modifier.width(GAME_SCORE_GAP))
+                GameScoreColumn(
+                    ev, sides, hideScores, now, use24h, sport,
+                    Modifier.weight(1f).heightIn(min = videoWidth / GAME_VIDEO_ASPECT_RATIO)
+                )
+            }
+        } else {
+            val videoWidth = minOf(maxWidth, GAME_VIDEO_MIN_WIDTH)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                GameScoreColumn(ev, sides, hideScores, now, use24h, sport, Modifier.fillMaxWidth(), compact = true)
+                videoSlot(Modifier.width(videoWidth).aspectRatio(GAME_VIDEO_ASPECT_RATIO))
+            }
+        }
+    }
+}
 
 /** The two teams' colours across the top of a game page, one each side, fading out downwards. */
 @Composable
@@ -2296,24 +2373,38 @@ private fun TeamColourWash(sides: List<Side>, modifier: Modifier) {
  * small version (abbreviations and scores).
  */
 @Composable
-private fun GameScoreColumn(ev: SportsEvent, sides: List<Side>, hideScores: Boolean, now: Long, use24h: Boolean, sport: Sport, modifier: Modifier) {
+private fun GameScoreColumn(
+    ev: SportsEvent,
+    sides: List<Side>,
+    hideScores: Boolean,
+    now: Long,
+    use24h: Boolean,
+    sport: Sport,
+    modifier: Modifier,
+    compact: Boolean = false,
+) {
     val showScore = ev.hasScore && !hideScores && ev.state != GameState.PRE
     val live = ev.state == GameState.LIVE
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
-        val wide = maxWidth >= 240.dp && sides.size == 2
+    BoxWithConstraints(modifier, propagateMinConstraints = true) {
+        val wide = !compact && maxWidth >= 240.dp && sides.size == 2
         if (!wide) {
             Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (sides.size == 2) {
                     sides.forEach { s ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            TeamLogo(s.team, 22.dp)
-                            Spacer(Modifier.width(6.dp))
-                            Column(Modifier.weight(1f)) {
-                                LiveText(s.rankedName(s.team.abbr.ifBlank { s.team.name }), color = Color.White, size = 13.sp, weight = FontWeight.ExtraBold)
-                                if (sport == Sport.AMERICAN_FOOTBALL && !hideScores) s.record?.let { LiveText(it, size = 9.sp, color = SportsLook.Dim) }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                                TeamLogo(s.team, 22.dp)
+                                Spacer(Modifier.width(6.dp))
+                                Column(Modifier.weight(1f)) {
+                                    LiveText(s.rankedName(s.team.abbr.ifBlank { s.team.name }), color = Color.White, size = 13.sp, weight = FontWeight.ExtraBold)
+                                    if (sport == Sport.AMERICAN_FOOTBALL && !hideScores) s.record?.let { LiveText(it, size = 9.sp, color = SportsLook.Dim) }
+                                }
+                                if (s.onOffense && live && !hideScores) OffensiveMarker(sport, s, 13.sp)
                             }
-                            if (s.onOffense && live && !hideScores) OffensiveMarker(sport, s, 13.sp)
-                            if (showScore) LiveText(s.score.orEmpty(), color = Color.White, size = 18.sp, weight = FontWeight.Black)
+                            if (showScore) {
+                                LiveText(s.score.orEmpty(), modifier = Modifier.padding(start = 4.dp),
+                                    color = Color.White, size = 18.sp, weight = FontWeight.Black)
+                            }
                         }
                     }
                 } else {
@@ -2330,7 +2421,7 @@ private fun GameScoreColumn(ev: SportsEvent, sides: List<Side>, hideScores: Bool
         val lead = if (showScore) sides.maxByOrNull { it.score?.toDoubleOrNull() ?: 0.0 } else null
         val tied = showScore && sides[0].score == sides[1].score
         val periods = showScore && sides.any { it.periods.isNotEmpty() } && (sport != Sport.RUGBY || periodsAddUp(sides))
-        Column(Modifier.fillMaxSize().padding(start = 6.dp, end = 4.dp), verticalArrangement = Arrangement.Center) {
+        Column(Modifier.fillMaxWidth().padding(start = 6.dp, end = 4.dp), verticalArrangement = Arrangement.Center) {
             sides.forEach { s ->
                 val dim = showScore && !tied && s != lead && ev.state == GameState.POST
                 Row(
@@ -2764,5 +2855,5 @@ private fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean, viewModel
             delay(30_000)
         }
     }
-    return plays
+    return if (hideScores) emptyList() else plays
 }

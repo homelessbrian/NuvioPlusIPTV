@@ -59,9 +59,16 @@ class SportsViewModel @Inject constructor(
     val settings = repo.settings
     internal val liveSettings = livePrefs.settings
     internal val playlists = livePrefs.playlists
-    internal fun saveGameSourceOrder(order: List<String>) {
-        viewModelScope.launch { livePrefs.updateSettings { BackupOrder.withGameSourceOrder(it, order) } }
+    /** Changes to your channel order (Backups & Game Channels), from a game page's Sort button. */
+    internal fun updateLiveSettings(change: (com.nuvio.tv.livetv.model.LiveTvSettings) -> com.nuvio.tv.livetv.model.LiveTvSettings) {
+        viewModelScope.launch { livePrefs.updateSettings(change) }
     }
+
+    /** A playlist's channel groups, for picking preferred groups. */
+    internal suspend fun groupNames(playlistId: String): List<String> =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            BackupOrder.groupNames(repo.channelsForPicker(), playlistId)
+        }
     val follows = repo.follows
     val events = repo.events
     private val _now = MutableStateFlow(System.currentTimeMillis())
@@ -223,12 +230,14 @@ class SportsViewModel @Inject constructor(
     /** Plays the channel in the Sports page's window (no full screen), remembered as last watched. */
     fun playHere(m: ChannelMatch) {
         previewReturn.cancel()
+        val resumeChecks = channelProbeHost.previewCheckResumption()
         if (playback.playingChannel?.key == m.channel.key && playingKey.value != null) {
             cancelPendingPlayback()
             channelProbeHost.stop()
+            resumeChecks()
             return
         }
-        playAfterChecks(m, rememberWatched = true)
+        playAfterChecks(m, rememberWatched = true, onStarted = resumeChecks)
     }
 
     /**
