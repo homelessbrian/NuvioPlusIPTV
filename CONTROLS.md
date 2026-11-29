@@ -85,6 +85,16 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **◀** from the first column, or **Back** | Categories again |
 | **Long-press a poster** | Details, library and watched options, **Fix Match** |
 | **Long-press a category** | Manage visibility · Lock with PIN |
+| **OK** on the playlist button (top bar) | Pick which playlist On Demand shows, or **All playlists** · **Back** closes the list |
+
+### Downloads
+| Button | Action |
+|---|---|
+| **◀ / ▶** on the tabs | **Movies**, **Series** and **Queue** |
+| **OK** on a movie or episode | Play the saved file (on a failed download: try it again) |
+| **OK** on a show | Open its folder · **Back** returns |
+| **Long-press OK** or **Menu** | Play, retry, cancel or remove |
+| **Cancel** on the download strip | Cancel the download going now |
 
 ### Sports
 | Button | Action |

@@ -36,6 +36,17 @@ internal class VodDownloadFiles(private val context: Context, folderId: String) 
         }
     }
 
+    /** Space left where downloads are saved, or null when the folder can't say. */
+    fun freeBytes(): Long? = (directory?.let { runCatching { it.usableSpace }.getOrNull() } ?: tree?.let { t ->
+        runCatching {
+            val doc = DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t))
+            resolver.openFileDescriptor(doc, "r")?.use { fd ->
+                val st = android.system.Os.fstatvfs(fd.fileDescriptor)
+                st.f_bavail * st.f_frsize
+            }
+        }.getOrNull()
+    })?.takeIf { it > 0 }
+
     private fun unavailable(): Nothing = throw VodDownloadError("Reconnect the drive or choose a writable download folder.")
     private fun native(name: String): File {
         val parent = checkNotNull(directory)

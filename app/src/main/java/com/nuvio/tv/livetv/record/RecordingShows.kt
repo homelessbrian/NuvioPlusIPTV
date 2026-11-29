@@ -119,6 +119,17 @@ internal data class EpisodeState(val watched: Boolean, val resumeMs: Long?)
 internal fun episodeLabel(rec: LiveTvRecording): String =
     rec.episode?.takeIf { it.isNotBlank() } ?: shortDayLabel(airedMs(rec))
 
+/**
+ * The episode's own name: the guide's sub-title when it gave one (and it isn't just the show's
+ * name again), else the name Nuvio's metadata (TMDB) has for that season and episode.
+ */
+internal fun recordingEpisodeName(rec: LiveTvRecording, names: Map<String, String>): String? {
+    val d = rec.description
+    val guide = if (d != null && d.isNotEmpty() && d[0] == com.nuvio.tv.livetv.model.SUB_TITLE_MARK)
+        d.substring(1).substringBefore('\n').trim().takeIf { it.isNotEmpty() } else null
+    return guide?.takeIf { !it.equals(rec.title.trim(), ignoreCase = true) } ?: names[rec.id]?.takeIf { it.isNotBlank() }
+}
+
 private fun newestOf(show: RecordedShow): LiveTvRecording = show.episodes.maxByOrNull { airedMs(it) } ?: show.episodes.first()
 
 /** A folder in the Recorded tab: the show's poster stacked, how many episodes, how many are new. */
@@ -204,6 +215,8 @@ internal fun RecordedShowPage(
     show: RecordedShow,
     art: Map<String, RecordingArt>,
     about: Map<String, String> = emptyMap(),
+    /** Recording id -> episode name from Nuvio's metadata, for guides that gave none. */
+    episodeNames: Map<String, String> = emptyMap(),
     resumeTick: Int,
     resumeOf: (LiveTvRecording) -> Long?,
     isWatched: (LiveTvRecording) -> Boolean,
@@ -327,6 +340,7 @@ internal fun RecordedShowPage(
                             rec = rec,
                             art = art[rec.id],
                             about = recordingAbout(rec, about),
+                            name = recordingEpisodeName(rec, episodeNames),
                             state = states[rec.id] ?: EpisodeState(false, null),
                             modifier = Modifier.focusRequester(episodeFocus.getValue(rec.id))
                                 .onFocusChanged { if (it.isFocused) lastEpisodeId = rec.id },
@@ -376,6 +390,8 @@ private fun EpisodeRow(
     rec: LiveTvRecording,
     art: RecordingArt?,
     about: String?,
+    /** The episode's name: shown first, with its number (or date) smaller after it. */
+    name: String?,
     state: EpisodeState,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -425,7 +441,18 @@ private fun EpisodeRow(
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            LiveText(
+            if (name != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                LiveText(
+                    name,
+                    size = 17.sp,
+                    weight = FontWeight.SemiBold,
+                    color = if (state.watched) colors.TextSecondary else colors.TextPrimary,
+                    marquee = focused,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                Spacer(Modifier.width(10.dp))
+                LiveText(episodeLabel(rec), size = 13.sp, weight = FontWeight.Medium, color = colors.TextSecondary, maxLines = 1)
+            } else LiveText(
                 episodeLabel(rec),
                 size = 17.sp,
                 weight = FontWeight.SemiBold,

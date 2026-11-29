@@ -10,11 +10,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
@@ -473,6 +477,13 @@ fun OnDemandHomeScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Which playlist the page shows: only when two or more have movies or series.
+            val choices by viewModel.playlistChoices.collectAsStateWithLifecycle()
+            val picked by viewModel.pickedPlaylist.collectAsStateWithLifecycle()
+            if (choices.count { !it.hidden } > 1) {
+                PlaylistPicker(choices, picked, onPick = { viewModel.pickPlaylist(it) })
+                Spacer(Modifier.size(6.dp))
+            }
             if (hasMovies && hasSeries) {
                 KindTab("Movies", selected = shownKind == VodKind.MOVIE) { switchTo(VodKind.MOVIE) }
                 KindTab("Series", selected = shownKind == VodKind.SERIES) { switchTo(VodKind.SERIES) }
@@ -584,6 +595,113 @@ private fun TopButton(icon: ImageVector, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = null, tint = if (focused) colors.Background else colors.TextPrimary, modifier = Modifier.size(24.dp))
+    }
+}
+
+/** The playlist button at the top of the page and its list, opened just below it. */
+@Composable
+private fun PlaylistPicker(
+    choices: List<OnDemandViewModel.VodPlaylistChoice>,
+    picked: String?,
+    onPick: (String?) -> Unit
+) {
+    val colors = NuvioTheme.colors
+    var open by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(24.dp)
+    val label = choices.firstOrNull { it.id == picked }?.name ?: "All playlists"
+    Box {
+        Row(
+            modifier = Modifier
+                .height(40.dp)
+                .clip(shape)
+                .background(if (focused) colors.FocusRing else Color.Black.copy(alpha = 0.45f))
+                .border(1.dp, Color.White.copy(alpha = if (focused) 0f else 0.18f), shape)
+                .onFocusChanged { focused = it.isFocused }
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { open = true }
+                .padding(start = 18.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            LiveText(label, size = 15.sp, weight = FontWeight.SemiBold, color = if (focused) colors.Background else colors.TextPrimary, maxLines = 1)
+            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = if (focused) colors.Background else colors.TextPrimary, modifier = Modifier.size(20.dp))
+        }
+        if (open) {
+            val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
+            androidx.compose.ui.window.Popup(
+                popupPositionProvider = remember(gap) { BelowButton(gap) },
+                onDismissRequest = { open = false },
+                properties = androidx.compose.ui.window.PopupProperties(focusable = true)
+            ) {
+                val first = remember { androidx.compose.ui.focus.FocusRequester() }
+                Column(
+                    Modifier
+                        .width(340.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.BackgroundElevated)
+                        .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    LiveText("SHOW ON DEMAND FROM", size = 12.sp, weight = FontWeight.SemiBold, color = colors.TextSecondary,
+                        modifier = Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp))
+                    PlaylistChoiceRow("All playlists", null, selected = picked == null, enabled = true,
+                        modifier = if (picked == null) Modifier.focusRequester(first) else Modifier) { open = false; onPick(null) }
+                    choices.forEach { c ->
+                        PlaylistChoiceRow(c.name, c.detail, selected = c.id == picked, enabled = !c.hidden,
+                            modifier = if (c.id == picked) Modifier.focusRequester(first) else Modifier) { open = false; onPick(c.id) }
+                    }
+                }
+                LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaylistChoiceRow(name: String, detail: String?, selected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val colors = NuvioTheme.colors
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(10.dp)
+    val text = when {
+        focused -> colors.Background
+        !enabled -> colors.TextTertiary
+        else -> colors.TextPrimary
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(shape)
+            .background(if (focused) colors.FocusRing else Color.Transparent)
+            .onFocusChanged { focused = it.isFocused }
+            // A hidden playlist can still be highlighted (to read why it's dimmed) but not picked.
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (enabled) onClick() }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+            if (selected) Icon(Icons.Default.Check, contentDescription = null, tint = if (focused) colors.Background else colors.Secondary, modifier = Modifier.size(20.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            LiveText(name, size = 16.sp, weight = if (selected) FontWeight.SemiBold else FontWeight.Medium, color = text, maxLines = 1)
+            if (detail != null) LiveText(detail, size = 12.sp, color = if (focused) colors.Background.copy(alpha = 0.75f) else colors.TextSecondary, maxLines = 1)
+        }
+    }
+}
+
+/** Puts the playlist list just below its button, left edges lined up, kept on screen. */
+private class BelowButton(private val gapPx: Int) : androidx.compose.ui.window.PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: androidx.compose.ui.unit.IntRect,
+        windowSize: androidx.compose.ui.unit.IntSize,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        popupContentSize: androidx.compose.ui.unit.IntSize
+    ): androidx.compose.ui.unit.IntOffset {
+        val x = anchorBounds.left.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
+        val y = (anchorBounds.bottom + gapPx).coerceAtMost((windowSize.height - popupContentSize.height).coerceAtLeast(0))
+        return androidx.compose.ui.unit.IntOffset(x, y)
     }
 }
 

@@ -12,9 +12,12 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- In a show's folder, each episode shows its name first with the season and episode number smaller after it (name from the guide, else from TMDB)
 
 ## Sports
 - New game panel while watching a live game full screen (play bar's Game button, the goal pop-up, or OK on the watched game in the Games list): live table (as if every game ended now, with places moved), events (goals, cards, subs), stats, line-ups, top players. Video keeps playing; Back closes it
 - Goal pop-up when the game you're watching scores, with where the team now sits in the live table; switch in Settings › Sports › Watching
 
 ## Other
+- On Demand: playlist button in the top bar (when 2+ playlists have movies or series) to show one playlist or all; saved per profile, hidden playlists listed dimmed
+- Downloads page redone like Recordings: downloading-now strip with Cancel, Movies / Series / Queue tabs, a folder per show with its episodes (name first, number after), space left in the download folder

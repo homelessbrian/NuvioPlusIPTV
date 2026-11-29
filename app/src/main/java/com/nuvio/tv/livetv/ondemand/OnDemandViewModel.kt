@@ -281,7 +281,7 @@ class OnDemandViewModel @Inject constructor(
         viewModelScope.launch { repository.genreUpdates.drop(1).collect { refreshGenres() } }
         // Only reload when hidden or locked categories actually change (not on every saved setting).
         viewModelScope.launch {
-            prefs.userState.map { Triple(it.vodHiddenCategories, it.lockedGroups, it.hiddenPlaylists) }
+            prefs.userState.map { listOf(it.vodHiddenCategories, it.lockedGroups, it.hiddenPlaylists, it.vodPlaylist) }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { reload(keepSelection = true) }
@@ -508,15 +508,16 @@ class OnDemandViewModel @Inject constructor(
             val names = playlistNames.value
             val all = repository.categories(kind)
             val multi = all.map { it.playlistId }.distinct().size > 1
-            val visible = all.filter { !user.hidesVodCategory(it.uid) }
-                .map { OnDemandSection.Category(it, if (multi) names[it.playlistId] else null) }
+            val picked = pickedPlaylistOf(user, all)
+            val visible = all.filter { !user.hidesVodCategory(it.uid) && (picked == null || it.playlistId == picked) }
+                .map { OnDemandSection.Category(it, if (multi && picked == null) names[it.playlistId] else null) }
             val genres = repository.genres(kind)
             val byGenre = _ui.value.byGenre && genres.isNotEmpty()
             val sections = listOf(OnDemandSection.All, OnDemandSection.Recent) +
                 if (byGenre) genres.map { (g, n) -> OnDemandSection.Genre(g, n) } else visible
             val s = prefs.settings.first()
             excludedNow = user.vodHiddenCategories + all.filter { c ->
-                c.playlistId in user.hiddenPlaylists ||
+                c.playlistId in user.hiddenPlaylists || (picked != null && c.playlistId != picked) ||
                 ParentalControls.isLocked("vod:${c.uid}", c.name, s, user.lockedGroups)
             }.map { it.uid }
             val selected = _ui.value.selectedKey.takeIf { k -> keepSelection && sections.any { it.key == k } }
@@ -783,8 +784,11 @@ class OnDemandViewModel @Inject constructor(
                     manuallyNamed = !user.vodGroupNames[c.uid].isNullOrBlank()
                 )
             }
+            // The playlist picked at the top of the page (every playlist when none is).
+            val picked = pickedPlaylistOf(user, cats)
+            publishPlaylistChoices(user, cats, picked)
             val visible = ordered.filter { c ->
-                !user.hidesVodCategory(c.uid) &&
+                !user.hidesVodCategory(c.uid) && (picked == null || c.playlistId == picked) &&
                     !ParentalControls.isLocked("vod:${c.uid}", c.name, settings.value, user.lockedGroups)
             }
             homeGroups = visible.map { it to groupNames.display(it.name, user.vodGroupNames[it.uid]) }
@@ -837,6 +841,54 @@ class OnDemandViewModel @Inject constructor(
                 android.util.Log.w("OnDemand", "Could not load home groups", e)
             }
           }
+        }
+    }
+
+    // ---- The playlist picker at the top of the page
+
+    /** One playlist in the picker: hidden ones are listed dimmed, with the reason, and can't be picked. */
+    data class VodPlaylistChoice(val id: String, val name: String, val detail: String, val hidden: Boolean)
+
+    private val _playlistChoices = MutableStateFlow<List<VodPlaylistChoice>>(emptyList())
+    /** Playlists with movies or series; the picker only shows when there are two or more. */
+    val playlistChoices: StateFlow<List<VodPlaylistChoice>> = _playlistChoices.asStateFlow()
+    private val _pickedPlaylist = MutableStateFlow<String?>(null)
+    /** The playlist shown on the page, or null for every playlist. */
+    val pickedPlaylist: StateFlow<String?> = _pickedPlaylist.asStateFlow()
+
+    /** The saved pick, while that playlist still has On Demand and this profile shows it. */
+    private fun pickedPlaylistOf(user: LiveUserState, cats: List<VodCategory>): String? =
+        user.vodPlaylist?.takeIf { id -> id !in user.hiddenPlaylists && cats.any { it.playlistId == id } }
+
+    private fun publishPlaylistChoices(user: LiveUserState, cats: List<VodCategory>, picked: String?) {
+        val names = playlistNames.value
+        val byPlaylist = cats.groupBy { it.playlistId }
+        _playlistChoices.value = byPlaylist.map { (id, list) ->
+            val movies = list.any { it.kind == VodKind.MOVIE }
+            val series = list.any { it.kind == VodKind.SERIES }
+            val hidden = id in user.hiddenPlaylists
+            VodPlaylistChoice(
+                id = id,
+                name = names[id]?.takeIf { it.isNotBlank() } ?: "Playlist",
+                detail = when {
+                    hidden -> "Hidden for this profile"
+                    movies && series -> "Movies & series"
+                    movies -> "Movies only"
+                    else -> "Series only"
+                },
+                hidden = hidden
+            )
+        }
+        _pickedPlaylist.value = picked
+    }
+
+    /** Show only [playlistId] on the page (null = every playlist); saved for this profile. */
+    fun pickPlaylist(playlistId: String?) {
+        if (playlistId == _pickedPlaylist.value) return
+        _pickedPlaylist.value = playlistId
+        viewModelScope.launch {
+            prefs.setVodPlaylist(playlistId)
+            if (homeActive) loadHome()
         }
     }
 

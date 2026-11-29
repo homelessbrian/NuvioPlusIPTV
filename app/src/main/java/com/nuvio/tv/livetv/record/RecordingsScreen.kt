@@ -323,6 +323,48 @@ class RecordingsViewModel @Inject constructor(
         return RecordingArt(backdrop, logo)
     }
 
+    // ---- Episode names, for recordings whose guide gave none (shown first in a show's folder).
+    private val _episodeNames = MutableStateFlow<Map<String, String>>(emptyMap())
+    /** Recording id -> the episode's name from Nuvio's own metadata (TMDB). */
+    val episodeNames: StateFlow<Map<String, String>> = _episodeNames.asStateFlow()
+    private val triedNames = HashSet<String>()
+    private val namePrefs = recorder.appContext.getSharedPreferences("livetv_recording_episode_names", android.content.Context.MODE_PRIVATE)
+
+    fun loadEpisodeNames(list: List<LiveTvRecording>) {
+        val todo = list.filter { r ->
+            r.title.isNotBlank() && recordingEpisodeName(r, emptyMap()) == null &&
+                r.episode?.let { RECORDING_EPISODE_NUMBERS.containsMatchIn(it) } == true && triedNames.add(r.id)
+        }
+        if (todo.isEmpty()) return
+        val saved = HashMap<String, String>()
+        todo.forEach { r ->
+            runCatching { namePrefs.getString(r.id, null) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { saved[r.id] = it }
+        }
+        if (saved.isNotEmpty()) _episodeNames.value = _episodeNames.value + saved
+        viewModelScope.launch {
+            for (r in todo) {
+                if (r.id in saved) continue
+                if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(r.channelName, r.title)) continue
+                val name = runCatching { findEpisodeName(r) }.getOrNull()?.trim()?.takeIf { it.isNotBlank() } ?: continue
+                if (!currentTitle(r)) continue
+                _episodeNames.value = _episodeNames.value + (r.id to name)
+                runCatching { namePrefs.edit().putString(r.id, name).apply() }
+            }
+        }
+    }
+
+    /** The same show Nuvio would open (Fix match pick, else your addons' match), then TMDB's name for the episode. */
+    private suspend fun findEpisodeName(r: LiveTvRecording): String? {
+        val (season, episode) = r.episode?.let { RECORDING_EPISODE_NUMBERS.find(it) }
+            ?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() } ?: return null
+        val hit = pickedHit(r.title, r.channelName, true)
+            ?: posterResolver.titleFor(r.title, hintFor(true)) ?: return null
+        if (hit.type.equals("movie", ignoreCase = true)) return null
+        val tmdbId = runCatching { tmdbService.ensureTmdbId(hit.meta.id, "series") }.getOrNull() ?: return null
+        val episodes = runCatching { tmdbMetadataService.fetchEpisodeEnrichment(tmdbId, listOf(season)) }.getOrNull()
+        return episodes?.get(season to episode)?.title
+    }
+
     // ---- About: what the episode or movie is about, for recordings the guide gave no description.
     private val _about = MutableStateFlow<Map<String, String>>(emptyMap())
     /** Recording id -> description from Nuvio's own metadata (TMDB, else your addons). */
@@ -414,7 +456,7 @@ class RecordingsViewModel @Inject constructor(
         val titles = lastTitles.filter { hit(it.title) }
         titles.forEach { triedTitles.remove(posterKey(it.title)) }
         _titlePosters.value = _titlePosters.value - titles.map { posterKey(it.title) }.toSet()
-        if (recs.isNotEmpty()) { loadPosters(lastRecordings); loadArt(lastRecordings); loadAbout(lastRecordings) }
+        if (recs.isNotEmpty()) { loadPosters(lastRecordings); loadArt(lastRecordings); loadAbout(lastRecordings); loadEpisodeNames(lastRecordings) }
         if (titles.isNotEmpty()) loadTitlePosters(lastTitles)
     }
 
@@ -425,13 +467,15 @@ class RecordingsViewModel @Inject constructor(
     private fun invalidateRecordingArt(recs: List<LiveTvRecording>) {
         if (recs.isEmpty()) return
         recs.forEach { r ->
-            tried.remove(r.id); triedArt.remove(r.id); triedAbout.remove(r.id)
+            tried.remove(r.id); triedArt.remove(r.id); triedAbout.remove(r.id); triedNames.remove(r.id)
             runCatching { artPrefs.edit().remove(r.id).apply() }
             runCatching { aboutPrefs.edit().remove(r.id).apply() }
+            runCatching { namePrefs.edit().remove(r.id).apply() }
         }
         _posters.value = _posters.value - recs.map { it.id }.toSet()
         _art.value = _art.value - recs.map { it.id }.toSet()
         _about.value = _about.value - recs.map { it.id }.toSet()
+        _episodeNames.value = _episodeNames.value - recs.map { it.id }.toSet()
     }
 
     fun playUrl(rec: LiveTvRecording): String = recorder.playUrl(rec)
@@ -475,6 +519,7 @@ fun RecordingsScreen(
     val posters by viewModel.posters.collectAsStateWithLifecycle()
     val art by viewModel.art.collectAsStateWithLifecycle()
     val about by viewModel.about.collectAsStateWithLifecycle()
+    val episodeNames by viewModel.episodeNames.collectAsStateWithLifecycle()
     var scheduleMenu by remember { mutableStateOf<RecordingSchedule?>(null) }
     // Back from the player: read where you got to again (the progress bars).
     var resumeTick by remember { mutableStateOf(0) }
@@ -507,7 +552,7 @@ fun RecordingsScreen(
     val showPlaylist = playlistNames.size > 1
     fun withPlaylist(channelName: String, sourceId: String): String =
         if (showPlaylist) listOfNotNull(channelName, playlistOf(sourceId)).joinToString(" · ") else channelName
-    LaunchedEffect(recordings) { viewModel.loadPosters(recordings); viewModel.loadArt(recordings); viewModel.loadAbout(recordings) }
+    LaunchedEffect(recordings) { viewModel.loadPosters(recordings); viewModel.loadArt(recordings); viewModel.loadAbout(recordings); viewModel.loadEpisodeNames(recordings) }
     var menuFor by remember { mutableStateOf<LiveTvRecording?>(null) }
     var renameFor by remember { mutableStateOf<LiveTvRecording?>(null) }
     LaunchedEffect(Unit) { viewModel.refreshRecordingTitles() }
@@ -802,6 +847,7 @@ fun RecordingsScreen(
                 show = show,
                 art = art,
                 about = about,
+                episodeNames = episodeNames,
                 resumeTick = resumeTick,
                 resumeOf = { viewModel.resume(it) },
                 isWatched = { viewModel.isWatched(it) },
@@ -1360,7 +1406,7 @@ internal fun posterKey(title: String): String = title.trim().lowercase(Locale.RO
 
 /** Recorded, Scheduled or Series: the one you're on filled in, the highlight its own ring. Highlighting it opens it. */
 @Composable
-private fun RecordingsTab(label: String, count: Int, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
+internal fun RecordingsTab(label: String, count: Int, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val colors = NuvioTheme.colors
     val accent = colors.Secondary

@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -82,6 +83,9 @@ class VodDownloads @Inject constructor(
             else emptyList()
         }.stateIn(io, SharingStarted.WhileSubscribed(5_000L, 0L), emptyList())
     }.also { load(profileId) }
+    /** Playlist id -> its name, for the Downloads page. */
+    val playlistNames: kotlinx.coroutines.flow.Flow<Map<String, String>> =
+        prefs.playlists.map { list -> list.associate { it.id to it.name } }
     fun folder(profileId: Int): StateFlow<VodDownloadFolder?> = store.folder(profileId).also { load(profileId) }
     suspend fun currentFolder(profileId: Int): VodDownloadFolder? = withContext(Dispatchers.IO) {
         if (current(profileId)) store.read(profileId).folder else null
@@ -120,7 +124,11 @@ class VodDownloads @Inject constructor(
                 if (prior != null) return@edit lib.replace(prior.view.id) { it.queued() }
                 val title = if (episode == null) item.name else "${item.name} · S${episode.season} E${episode.episode} · ${episode.title}"
                 val view = VodDownload(UUID.randomUUID().toString(), title, folderLabel = folder.label,
-                    playlist = item.playlistId, category = category(item))
+                    playlist = item.playlistId, category = category(item),
+                    show = item.name, season = episode?.season, episode = episode?.episode,
+                    episodeName = episode?.title.orEmpty(), poster = item.icon?.takeIf { it.isNotBlank() },
+                    still = episode?.image?.takeIf { it.isNotBlank() }, year = item.year,
+                    series = episode != null, addedMs = System.currentTimeMillis())
                 lib.copy(items = lib.items + SavedVod(view, item.uid, episode?.id, episode?.season, episode?.episode, folder))
             }
             if (queued) start(profileId)
@@ -190,6 +198,12 @@ class VodDownloads @Inject constructor(
             }) }
             throw error
         }
+    }
+
+    /** Space left in the download folder (null when it isn't set, isn't connected or can't say). */
+    suspend fun freeBytes(profileId: Int): Long? = withContext(Dispatchers.IO) {
+        val folder = (if (current(profileId)) store.read(profileId).folder else null) ?: return@withContext null
+        runCatching { VodDownloadFiles(context, folder.id).freeBytes() }.getOrNull()
     }
 
     suspend fun retry(profileId: Int, id: String): String? = withContext(Dispatchers.IO) {

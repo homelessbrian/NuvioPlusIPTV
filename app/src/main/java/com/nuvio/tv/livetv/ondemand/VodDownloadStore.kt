@@ -33,6 +33,16 @@ data class VodDownload(
     val folderLabel: String = "",
     internal val playlist: String = "",
     internal val category: String = "",
+    /** For the Downloads page (older downloads have none; see [VodDownloadShown]). */
+    val show: String = "",
+    val season: Int? = null,
+    val episode: Int? = null,
+    val episodeName: String = "",
+    val poster: String? = null,
+    val still: String? = null,
+    val year: Int? = null,
+    val series: Boolean = false,
+    val addedMs: Long = 0,
 )
 
 // Even a catalogue uid can contain a provider login (M3U movie ids include the original URL).
