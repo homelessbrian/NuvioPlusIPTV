@@ -804,8 +804,17 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
     /** Titles whose Tidy View genres aren't worked out yet (or only guessed, when [orGuessed]). */
     fun needsTidyGenres(orGuessed: Boolean): Boolean {
         val guessed = if (orGuessed) " OR (tg & ${TidyGenres.GUESS}) != 0" else ""
-        return readableDatabase.rawQuery("SELECT 1 FROM items WHERE tg IS NULL$guessed LIMIT 1", null).use { it.moveToFirst() }
+        val open = readableDatabase.rawQuery("SELECT 1 FROM items WHERE tg IS NULL$guessed LIMIT 1", null).use { it.moveToFirst() }
+        return open || hasMatchGenresToUse()
     }
+
+    private val matchJoin = "matches m ON m.uid = items.kind || ':' || items.pl || ':' || items.id"
+
+    /** Guessed titles whose poster match (from your addons or TMDB) has saved genres to take instead. */
+    private fun hasMatchGenresToUse(): Boolean =
+        readableDatabase.rawQuery(
+            "SELECT 1 FROM items JOIN $matchJoin WHERE (items.tg & ${TidyGenres.GUESS}) != 0 AND m.meta LIKE '%\"g\":[%' LIMIT 1", null
+        ).use { it.moveToFirst() }
 
     /**
      * Works out Tidy View's genres for every title that doesn't have them yet: from the genre
@@ -832,6 +841,25 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                     """UPDATE items SET tg = (SELECT g.bits FROM tidy_genres g WHERE $sameName ORDER BY g.year IS NULL LIMIT 1)
                        WHERE $open AND norm != '' AND EXISTS (SELECT 1 FROM tidy_genres g WHERE $sameName)"""
                 ).use { it.executeUpdateDelete() }
+            }
+            // Titles already matched for their poster (your addons or TMDB) carry real genres.
+            val fromMatch = ArrayList<Pair<Long, Int>>()
+            db.rawQuery(
+                "SELECT items.rowid, m.meta FROM items JOIN $matchJoin WHERE (items.tg IS NULL OR (items.tg & ${TidyGenres.GUESS}) != 0) AND m.meta LIKE '%\"g\":[%'", null
+            ).use { c ->
+                while (c.moveToNext()) {
+                    val genres = runCatching { org.json.JSONObject(c.getString(1)).optJSONArray("g") }.getOrNull() ?: continue
+                    val bits = TidyGenres.fromText((0 until genres.length()).joinToString(", ") { genres.optString(it) })
+                    if (bits != 0) fromMatch += c.getLong(0) to bits
+                }
+            }
+            if (fromMatch.isNotEmpty()) {
+                val set = db.compileStatement("UPDATE items SET tg = ? WHERE rowid = ?")
+                for ((row, bits) in fromMatch) {
+                    set.clearBindings(); set.bindLong(1, bits.toLong()); set.bindLong(2, row)
+                    done += set.executeUpdateDelete()
+                }
+                set.close()
             }
             // The rest: the provider's genre text and the group's name, once per group and text.
             val groups = HashMap<String, String>()

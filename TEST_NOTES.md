@@ -24,3 +24,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Tidy View: a shorter, tidier genre list, each genre card with its own picture, and genres open as their own page with the hero and "Trending (genre) Movies" / "Trending (genre) Series" rows (trending titles first, then the rest)
 - Tidy View: director pages show a wide picture from one of their films at the top instead of a cut-off headshot
 
+- Tidy View: titles that already have a poster match now take their genres from it, so they land in the right genre sooner
