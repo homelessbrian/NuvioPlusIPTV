@@ -43,7 +43,7 @@ object AddonChannels {
     /** Pages read per group (or per list, when it has no groups): enough for a 30,000 list at 200 a page. */
     private const val MAX_PAGES = 150
     /** Channels asked for per page from add-ons whose lists take a "limit" (PenguPlay's 200 otherwise). */
-    private const val PAGE_LIMIT = 5000
+    private const val PAGE_LIMIT = 2000
     /**
      * Background requests (lists, guides) to one add-on server per minute. Add-ons on the internet
      * limit how often they're asked (PenguPlay: 15 a minute); this stays under that and leaves room
