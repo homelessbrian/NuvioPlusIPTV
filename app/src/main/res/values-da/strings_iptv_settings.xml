@@ -15,6 +15,9 @@
     <string name="iptv_dvr_status_waiting">Venter på at søge efter reklamer</string>
     <string name="iptv_dvr_status_checking">Søger efter reklamer…</string>
     <string name="iptv_dvr_status_checking_percent">Søger efter reklamer… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Genkender kanalens logo… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Logogenkendelse er sat på pause</string>
+    <string name="iptv_dvr_status_memory_restart">For lidt hukommelse — venter på at gentage kontrollen</string>
     <string name="iptv_dvr_status_paused">Reklamesøgning sat på pause: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklamepauser: %1$d</string>
     <string name="iptv_dvr_status_none">Ingen reklamepauser fundet</string>

@@ -736,6 +736,9 @@
     <string name="iptv_dvr_status_waiting">Wacht op controle op reclame</string>
     <string name="iptv_dvr_status_checking">Zoekt naar reclame…</string>
     <string name="iptv_dvr_status_checking_percent">Zoekt naar reclame… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Zenderlogo herkennen… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Logoherkenning gepauzeerd</string>
+    <string name="iptv_dvr_status_memory_restart">Te weinig geheugen — wachten tot de controle opnieuw kan starten</string>
     <string name="iptv_dvr_status_paused">Reclamecontrole gepauzeerd: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reclameblokken: %1$d</string>
     <string name="iptv_dvr_status_none">Geen reclameblokken gevonden</string>

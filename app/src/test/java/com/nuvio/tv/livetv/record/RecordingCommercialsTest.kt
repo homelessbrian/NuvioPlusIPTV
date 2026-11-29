@@ -42,8 +42,10 @@ class RecordingCommercialsTest {
     }
 
     @Test fun detectorProgressFollowsDecodedTime() {
-        assertEquals(0.5f, RecordingCommercialDetector.progress("9000 30.0000\n", 600_000)!!, 0.001f)
-        assertEquals(0.99f, RecordingCommercialDetector.progress("20000 30.0000", 600_000)!!, 0.001f)
+        assertEquals(CommercialScanProgress.LearningLogo(300), RecordingCommercialDetector.progress("9000 30.0000 logo", 600_000))
+        assertEquals(CommercialScanProgress.Scanning(0.5f), RecordingCommercialDetector.progress("9000 30.0000 scan", 600_000))
+        assertEquals(CommercialScanProgress.Scanning(0.5f), RecordingCommercialDetector.progress("9000 30.0000\n", 600_000))
+        assertEquals(CommercialScanProgress.Scanning(0.99f), RecordingCommercialDetector.progress("20000 30.0000 scan", 600_000))
         assertEquals(null, RecordingCommercialDetector.progress("500 1.0000", 600_000))
         assertEquals(null, RecordingCommercialDetector.progress("", 600_000))
     }

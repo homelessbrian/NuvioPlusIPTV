@@ -15,6 +15,9 @@
     <string name="iptv_dvr_status_waiting">Se așteaptă căutarea reclamelor</string>
     <string name="iptv_dvr_status_checking">Se caută reclame…</string>
     <string name="iptv_dvr_status_checking_percent">Se caută reclame… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Se identifică sigla canalului… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Identificarea siglei este întreruptă</string>
+    <string name="iptv_dvr_status_memory_restart">Memorie insuficientă — se așteaptă reluarea verificării de la început</string>
     <string name="iptv_dvr_status_paused">Căutarea reclamelor e în pauză: %1$d%%</string>
     <string name="iptv_dvr_status_found">Pauze publicitare: %1$d</string>
     <string name="iptv_dvr_status_none">Nu s-au găsit pauze publicitare</string>

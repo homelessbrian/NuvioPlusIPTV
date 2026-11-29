@@ -15,6 +15,9 @@
     <string name="iptv_dvr_status_waiting">Aguardando para procurar comerciais</string>
     <string name="iptv_dvr_status_checking">Procurando comerciais…</string>
     <string name="iptv_dvr_status_checking_percent">Procurando comerciais… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Reconhecendo o logotipo do canal… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Reconhecimento do logotipo pausado</string>
+    <string name="iptv_dvr_status_memory_restart">Pouca memória — aguardando para reiniciar a verificação</string>
     <string name="iptv_dvr_status_paused">Busca de comerciais pausada: %1$d%%</string>
     <string name="iptv_dvr_status_found">Intervalos comerciais: %1$d</string>
     <string name="iptv_dvr_status_none">Nenhum intervalo comercial encontrado</string>

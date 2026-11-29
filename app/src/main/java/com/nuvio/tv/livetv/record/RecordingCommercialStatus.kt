@@ -34,9 +34,15 @@ internal fun commercialStatusLabel(rec: LiveTvRecording): String? {
     return when {
         rec.commercialScanPending && !rec.fromOtherTv ->
             if (scanning == rec.id) {
-                val percent = (progress * 100).toInt()
-                if (paused) stringResource(R.string.iptv_dvr_status_paused, percent)
-                else stringResource(R.string.iptv_dvr_status_checking_percent, percent)
+                when (val stage = progress) {
+                    CommercialScanProgress.RestartAfterLowMemory -> stringResource(R.string.iptv_dvr_status_memory_restart)
+                    is CommercialScanProgress.LearningLogo -> if (paused) stringResource(R.string.iptv_dvr_status_logo_paused)
+                        else stringResource(R.string.iptv_dvr_status_logo, stage.seconds / 60, stage.seconds % 60)
+                    is CommercialScanProgress.Scanning -> stringResource(
+                        if (paused) R.string.iptv_dvr_status_paused else R.string.iptv_dvr_status_checking_percent,
+                        (stage.fraction * 100).toInt()
+                    )
+                }
             }
             else stringResource(R.string.iptv_dvr_status_waiting)
         rec.commercialScanFailed -> stringResource(R.string.iptv_dvr_status_failed)
@@ -55,8 +61,9 @@ internal fun CommercialStatusLine(rec: LiveTvRecording) {
     val colors = NuvioTheme.colors
     Column {
         LiveText(label, size = 12.sp, color = colors.TextTertiary, maxLines = 1)
-        if (scanning == rec.id && rec.commercialScanPending) {
-            ProgressLine(progress, colors.Secondary, Modifier.padding(top = 3.dp).width(160.dp))
+        val stage = progress
+        if (scanning == rec.id && rec.commercialScanPending && stage is CommercialScanProgress.Scanning) {
+            ProgressLine(stage.fraction, colors.Secondary, Modifier.padding(top = 3.dp).width(160.dp))
         }
     }
 }

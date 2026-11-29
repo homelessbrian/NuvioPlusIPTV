@@ -736,6 +736,9 @@
     <string name="iptv_dvr_status_waiting">Esperando para buscar anuncios</string>
     <string name="iptv_dvr_status_checking">Buscando anuncios…</string>
     <string name="iptv_dvr_status_checking_percent">Buscando anuncios… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Reconociendo el logotipo del canal… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Reconocimiento del logotipo en pausa</string>
+    <string name="iptv_dvr_status_memory_restart">Poca memoria — esperando para reiniciar el análisis</string>
     <string name="iptv_dvr_status_paused">Búsqueda de anuncios en pausa: %1$d%%</string>
     <string name="iptv_dvr_status_found">Pausas publicitarias: %1$d</string>
     <string name="iptv_dvr_status_none">No se encontraron pausas publicitarias</string>

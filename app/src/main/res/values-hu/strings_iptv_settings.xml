@@ -15,6 +15,9 @@
     <string name="iptv_dvr_status_waiting">Reklámkeresésre vár</string>
     <string name="iptv_dvr_status_checking">Reklámok keresése…</string>
     <string name="iptv_dvr_status_checking_percent">Reklámok keresése… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">A csatornalogó felismerése… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">A logófelismerés szünetel</string>
+    <string name="iptv_dvr_status_memory_restart">Kevés a memória — várakozás az ellenőrzés újraindítására</string>
     <string name="iptv_dvr_status_paused">Reklámkeresés szüneteltetve: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklámszünetek: %1$d</string>
     <string name="iptv_dvr_status_none">Nem található reklámszünet</string>

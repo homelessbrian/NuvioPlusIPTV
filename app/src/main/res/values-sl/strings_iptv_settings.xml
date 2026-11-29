@@ -15,6 +15,9 @@
     <string name="iptv_dvr_status_waiting">Čaka na iskanje oglasov</string>
     <string name="iptv_dvr_status_checking">Iskanje oglasov…</string>
     <string name="iptv_dvr_status_checking_percent">Iskanje oglasov… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Prepoznavanje logotipa kanala… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Prepoznavanje logotipa je začasno ustavljeno</string>
+    <string name="iptv_dvr_status_memory_restart">Premalo pomnilnika — čakanje na ponovni pregled</string>
     <string name="iptv_dvr_status_paused">Iskanje oglasov začasno ustavljeno: %1$d%%</string>
     <string name="iptv_dvr_status_found">Oglasni bloki: %1$d</string>
     <string name="iptv_dvr_status_none">Ni najdenih oglasnih blokov</string>

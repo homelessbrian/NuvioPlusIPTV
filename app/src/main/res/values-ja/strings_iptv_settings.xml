@@ -736,6 +736,9 @@
     <string name="iptv_dvr_status_waiting">CMの検出を待っています</string>
     <string name="iptv_dvr_status_checking">CMを検出中…</string>
     <string name="iptv_dvr_status_checking_percent">CMを検出中… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">チャンネルロゴを識別中… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">ロゴの識別を一時停止中</string>
+    <string name="iptv_dvr_status_memory_restart">メモリ不足のため再チェックを待機中</string>
     <string name="iptv_dvr_status_paused">CM検出を一時停止中: %1$d%%</string>
     <string name="iptv_dvr_status_found">CM: %1$d 回</string>
     <string name="iptv_dvr_status_none">CMは見つかりませんでした</string>

@@ -101,14 +101,19 @@ internal object RecordingCommercialDetector {
         return (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, if (small) 2 else 4)
     }
 
-    /** The detector's own report of how far it has decoded: "<frames> <fps>". */
-    internal fun progress(text: String, durationMs: Long): Float? {
+    /** The detector's own report of how far it has decoded: "<frames> <fps> <phase>". */
+    internal fun progress(text: String, durationMs: Long): CommercialScanProgress? {
         val parts = text.trim().split(' ')
         val frames = parts.getOrNull(0)?.toLongOrNull() ?: return null
         val fps = parts.getOrNull(1)?.toDoubleOrNull() ?: return null
         // 1.0 is the detector's value before it has read the video's frame rate.
-        if (fps <= 1.0 || durationMs <= 0) return null
-        return (frames * 1000 / fps / durationMs).toFloat().coerceIn(0f, 0.99f)
+        if (!fps.isFinite() || fps <= 1.0 || frames < 0 || durationMs <= 0) return null
+        return when (parts.getOrNull(2)) {
+            "logo" -> CommercialScanProgress.LearningLogo((frames / fps).toLong())
+            // A report left behind by an earlier build has no phase field.
+            "scan", null -> CommercialScanProgress.Scanning((frames * 1000.0 / fps / durationMs).toFloat().coerceIn(0f, 0.99f))
+            else -> null
+        }
     }
 
     /**
@@ -120,7 +125,8 @@ internal object RecordingCommercialDetector {
         val about = File(work, "for").takeIf { it.isFile }?.readLines() ?: return null
         val title = about.getOrNull(0)?.takeIf { it.isNotBlank() } ?: return null
         val durationMs = about.getOrNull(1)?.toLongOrNull() ?: 0L
-        title to runCatching { progress(File(work, "progress").readText(), durationMs) }.getOrNull()
+        val last = runCatching { progress(File(work, "progress").readText(), durationMs) }.getOrNull()
+        title to (last as? CommercialScanProgress.Scanning)?.fraction
     }.getOrNull()
 
     private fun signal(pid: Int, sig: Int): Boolean = pid > 0 && runCatching { Os.kill(pid, sig) }.isSuccess
@@ -129,7 +135,7 @@ internal object RecordingCommercialDetector {
      * [paused] true stops the detector where it is (nothing is lost) and false lets it carry on,
      * so playback and recording get the box to themselves without the check starting over.
      */
-    suspend fun scan(context: Context, recording: LiveTvRecording, paused: StateFlow<Boolean>, onProgress: (Float) -> Unit): String = withContext(Dispatchers.IO) {
+    suspend fun scan(context: Context, recording: LiveTvRecording, paused: StateFlow<Boolean>, onProgress: (CommercialScanProgress) -> Unit): String = withContext(Dispatchers.IO) {
         val dir = File(recording.dir)
         validatePlaylist(File(dir, "index.m3u8"))
         val binary = File(context.applicationInfo.nativeLibraryDir, "libnuvio_comskip.so")
@@ -214,11 +220,12 @@ internal object RecordingCommercialDetector {
                     child.errorStream.close()
                 }
             }
-            onProgress(1f)
             val summary = File(work, "$name.txt").useLines { it.firstOrNull().orEmpty() }
             val edl = File(work, "$name.edl")
             check(edl.length() <= RecordingCommercials.MAX_EDL_BYTES)
-            verifiedEdl(summary, if (edl.isFile) edl.readText() else "", (recording.durationSec * 1000).toLong())
+            verifiedEdl(summary, if (edl.isFile) edl.readText() else "", durationMs).also {
+                onProgress(CommercialScanProgress.Scanning(1f))
+            }
         } finally {
             work.deleteRecursively()
         }

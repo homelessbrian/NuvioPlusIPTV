@@ -737,6 +737,9 @@
     <string name="iptv_dvr_status_waiting">Waiting to check for commercials</string>
     <string name="iptv_dvr_status_checking">Checking for commercials…</string>
     <string name="iptv_dvr_status_checking_percent">Checking for commercials… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Learning channel logo… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Channel logo check paused</string>
+    <string name="iptv_dvr_status_memory_restart">Low memory — waiting to restart check</string>
     <string name="iptv_dvr_status_paused">Commercial check paused: %1$d%%</string>
     <string name="iptv_dvr_status_found">Commercial breaks: %1$d</string>
     <string name="iptv_dvr_status_none">No commercial breaks found</string>

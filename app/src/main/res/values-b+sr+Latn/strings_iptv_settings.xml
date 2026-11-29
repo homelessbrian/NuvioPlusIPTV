@@ -15,6 +15,9 @@
     <string name="iptv_dvr_status_waiting">Čeka na proveru reklama</string>
     <string name="iptv_dvr_status_checking">Provera reklama…</string>
     <string name="iptv_dvr_status_checking_percent">Provera reklama… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Prepoznavanje logotipa kanala… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Prepoznavanje logotipa je pauzirano</string>
+    <string name="iptv_dvr_status_memory_restart">Malo memorije — čeka se ponovna provera</string>
     <string name="iptv_dvr_status_paused">Provera reklama pauzirana: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklamni blokovi: %1$d</string>
     <string name="iptv_dvr_status_none">Nisu pronađeni reklamni blokovi</string>
