@@ -135,6 +135,8 @@
     <string name="iptv_od_err_no_video">The downloaded file contains no readable video track.</string>
     <string name="iptv_od_err_verify">This device could not verify the downloaded video file.</string>
     <string name="iptv_od_err_rename">This folder cannot rename completed downloads. Choose another folder.</string>
+    <string name="iptv_od_err_debrid_unavailable">This debrid source is unavailable. Check your debrid account or choose another source.</string>
+    <string name="iptv_od_err_debrid_open">Could not open this debrid source. Check your account or choose another source.</string>
     <string name="iptv_od_err_not_http">This source does not provide an HTTP video file.</string>
     <string name="iptv_od_err_redirects">The provider returned too many redirects.</string>
     <string name="iptv_od_err_bad_redirect">The provider returned an invalid redirect.</string>

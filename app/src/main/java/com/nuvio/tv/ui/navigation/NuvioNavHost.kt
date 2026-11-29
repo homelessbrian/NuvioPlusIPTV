@@ -44,11 +44,14 @@ import androidx.navigation.navArgument
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.party.PartyMedia
 import com.nuvio.tv.domain.model.ExperienceMode
+import com.nuvio.tv.domain.model.Meta
+import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.data.mediaserver.ServerCatalog
 import com.nuvio.tv.ui.screens.CatalogSeeAllScreen
 import com.nuvio.tv.ui.screens.ExperienceModeSelectionScreen
 import com.nuvio.tv.ui.screens.LayoutSelectionScreen
 import com.nuvio.tv.ui.screens.detail.MetaDetailsScreen
+import com.nuvio.tv.ui.screens.detail.EpisodeDownloadChooser
 import com.nuvio.tv.ui.screens.home.HomeScreen
 import com.nuvio.tv.ui.screens.addon.AddonManagerScreen
 import com.nuvio.tv.ui.screens.addon.CatalogOrderScreen
@@ -288,11 +291,12 @@ private fun PlaybackNavHost(
             fun createContinueWatchingRoute(
                 item: ContinueWatchingItem,
                 manualSelection: Boolean = false,
-                startFromBeginning: Boolean = false
+                startFromBeginning: Boolean = false,
+                downloadMode: Boolean = false
             ): String {
                 return when (item) {
                     is ContinueWatchingItem.InProgress -> Screen.Stream.createRoute(
-                        videoId = item.progress.videoId,
+                        videoId = item.progress.videoId.ifBlank { if (downloadMode) item.progress.contentId else "" },
                         contentType = item.progress.contentType,
                         title = item.progress.name,
                         poster = item.progress.poster,
@@ -310,10 +314,11 @@ private fun PlaybackNavHost(
                         returnToDetailOnBack = item.progress.contentType.equals("series", ignoreCase = true),
                         returnToHomeOnBack = true,
                         startFromBeginning = startFromBeginning,
-                        contentLanguage = item.contentLanguage
+                        contentLanguage = item.contentLanguage,
+                        downloadMode = downloadMode
                     )
                     is ContinueWatchingItem.NextUp -> Screen.Stream.createRoute(
-                        videoId = item.info.videoId,
+                        videoId = item.info.videoId.ifBlank { if (downloadMode) item.info.contentId else "" },
                         contentType = item.info.contentType,
                         title = item.info.name,
                         poster = item.info.poster,
@@ -331,7 +336,8 @@ private fun PlaybackNavHost(
                         returnToDetailOnBack = item.info.contentType.equals("series", ignoreCase = true),
                         returnToHomeOnBack = true,
                         startFromBeginning = startFromBeginning,
-                        contentLanguage = item.info.contentLanguage
+                        contentLanguage = item.info.contentLanguage,
+                        downloadMode = downloadMode
                     )
                 }
             }
@@ -373,6 +379,14 @@ private fun PlaybackNavHost(
             com.nuvio.tv.livetv.home.HomeVodRowsHost(
                 onOpenDetail = { itemId, itemType, addonBaseUrl, onDemandUid ->
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                        com.nuvio.tv.livetv.ondemand.OnDemandPlay.KEY, onDemandUid
+                    )
+                },
+                onOpenDownloadEpisodes = { itemId, itemType, addonBaseUrl, onDemandUid ->
+                    navController.navigate(Screen.Detail.createRoute(
+                        itemId, itemType, addonBaseUrl, chooseDownloadEpisode = true
+                    ))
                     navController.currentBackStackEntry?.savedStateHandle?.set(
                         com.nuvio.tv.livetv.ondemand.OnDemandPlay.KEY, onDemandUid
                     )
@@ -440,6 +454,26 @@ private fun PlaybackNavHost(
                         createContinueWatchingRoute(item, manualSelection = true)
                     )
                 },
+                onDownloadCatalogMovie = { item ->
+                    navController.navigate(Screen.Stream.createRoute(
+                        videoId = item.id,
+                        contentType = item.apiType,
+                        title = item.name,
+                        poster = item.poster,
+                        backdrop = item.backdropUrl,
+                        logo = item.logo,
+                        contentId = item.id,
+                        downloadMode = true
+                    ))
+                },
+                onDownloadCatalogSeries = { item, addonBaseUrl ->
+                    navController.navigate(Screen.Detail.createRoute(
+                        item.id, item.apiType, addonBaseUrl, chooseDownloadEpisode = true
+                    ))
+                },
+                onDownloadContinueWatching = { item ->
+                    navController.navigate(createContinueWatchingRoute(item, downloadMode = true))
+                },
                 onNavigateToCatalogSeeAll = { catalogId, addonId, type ->
                     navController.navigate(Screen.CatalogSeeAll.createRoute(catalogId, addonId, type))
                 },
@@ -490,6 +524,10 @@ private fun PlaybackNavHost(
                     type = NavType.StringType
                     nullable = true
                     defaultValue = "false"
+                },
+                navArgument("chooseDownloadEpisode") {
+                    type = NavType.StringType
+                    defaultValue = "false"
                 }
             )
         ) { backStackEntry ->
@@ -529,8 +567,16 @@ private fun PlaybackNavHost(
             val playlistUid by savedState.getStateFlow<String?>(
                 com.nuvio.tv.livetv.ondemand.OnDemandPlay.KEY, null
             ).collectAsState()
-            val download = playlistUid?.let { uid ->
+            val playlistDownload = playlistUid?.let { uid ->
                 com.nuvio.tv.livetv.ondemand.rememberMatchedDownloadAction(uid)
+            }
+            val download: (Meta, Video?) -> Unit = { meta, video ->
+                if (playlistDownload != null) playlistDownload(video?.season, video?.episode)
+                else navController.navigate(catalogDownloadRoute(meta, video))
+            }
+            if (detailArgs?.getString("chooseDownloadEpisode")?.toBooleanStrictOrNull() == true) {
+                EpisodeDownloadChooser(onDismiss = { navController.popBackStack() }, onDownload = download)
+                return@composable
             }
             DetailChildHost(parentNavController = navController) { childNav ->
             MetaDetailsScreen(
@@ -786,6 +832,10 @@ private fun PlaybackNavHost(
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
+                },
+                navArgument("downloadMode") {
+                    type = NavType.StringType
+                    defaultValue = "false"
                 }
             )
         ) { backStackEntry ->
@@ -803,13 +853,18 @@ private fun PlaybackNavHost(
             val startFromBeginning = streamArgs
                 ?.getString("startFromBeginning")
                 ?.toBooleanStrictOrNull() == true
+            val downloadMode = streamArgs?.getString("downloadMode")?.toBooleanStrictOrNull() == true
             StreamScreen(
                 startFromBeginning = startFromBeginning,
                 restoreSourceSelection = restoreSourceSelection,
                 onSourceSelectionRestoreHandled = {
                     streamSavedState[SOURCE_SELECTION_RESTORE_STATE_KEY] = false
                 },
-                onBackPress = {
+                onBackPress = onBackPress@{
+                    if (downloadMode) {
+                        navController.popBackStack()
+                        return@onBackPress
+                    }
                     val streamContentType = streamArgs?.getString("contentType").orEmpty()
                     val streamContentId = streamArgs?.getString("contentId").orEmpty()
                     val season = streamArgs?.getString("season")?.toIntOrNull()

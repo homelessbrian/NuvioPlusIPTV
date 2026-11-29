@@ -56,9 +56,10 @@ internal data class SavedVod(
     val destination: VodDownloadFolder,
     val extension: String = "",
     val publishingBytes: Long = 0,
+    val catalog: CatalogDownloadSource? = null,
 ) {
-    fun matches(item: VodItem, episode: VodEpisode?) = uid == item.uid && episodeId == episode?.id &&
-        season == episode?.season && number == episode?.episode
+    fun matches(other: SavedVod) = (catalog == null) == (other.catalog == null) &&
+        uid == other.uid && episodeId == other.episodeId && season == other.season && number == other.number
 }
 
 @Serializable

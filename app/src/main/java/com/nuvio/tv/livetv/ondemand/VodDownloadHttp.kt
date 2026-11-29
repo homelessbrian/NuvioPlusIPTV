@@ -15,15 +15,21 @@ import okhttp3.Response
 private val redirectCodes = setOf(300, 301, 302, 303, 307, 308)
 private val singleByteContentRange = Regex("bytes\\s+0-0/([0-9]+)", RegexOption.IGNORE_CASE)
 
-/** With redirects disabled on [calls], re-enter the VPN call factory on each hop. A signed CDN
- * redirect supplies its own URL; never forward a provider's custom user-agent or URI credentials. */
+/** With redirects disabled on [calls], re-enter the VPN call factory on each hop.
+ * A signed CDN redirect receives the default user agent and no original provider headers. */
 internal fun openVodFile(
     calls: Call.Factory, url: String, userAgent: String, defaultAgent: String, observe: (Call) -> Unit,
+): Response = openVodFile(calls, url, userAgent, defaultAgent, emptyMap(), observe)
+
+internal fun openVodFile(
+    calls: Call.Factory, url: String, userAgent: String, defaultAgent: String,
+    requestHeaders: Map<String, String>, observe: (Call) -> Unit,
 ): Response {
     var target = url.toHttpUrlOrNull() ?: throw VodDownloadError(R.string.iptv_od_err_not_http)
     val origin = target
+    val headers = safeCatalogDownloadHeaders(requestHeaders)
     repeat(11) {
-        val call = calls.newCall(vodRequest(target, origin, userAgent, defaultAgent).build())
+        val call = calls.newCall(vodRequest(target, origin, userAgent, defaultAgent, headers).build())
         observe(call)
         val response = call.execute()
         if (response.code !in redirectCodes) return response
@@ -35,24 +41,31 @@ internal fun openVodFile(
 /** Look up the length of a direct video without reading its body or starting a download. */
 internal suspend fun probeVodFileSize(
     calls: Call.Factory, url: String, userAgent: String, defaultAgent: String,
+): Long? = probeVodFileSize(calls, url, userAgent, defaultAgent, emptyMap())
+
+internal suspend fun probeVodFileSize(
+    calls: Call.Factory, url: String, userAgent: String, defaultAgent: String,
+    requestHeaders: Map<String, String>,
 ): Long? {
     val origin = url.toHttpUrlOrNull() ?: return null
-    val head = withTimeoutOrNull(1_500L) { vodSizeHeaders(calls, origin, userAgent, defaultAgent, head = true) }
+    val headers = safeCatalogDownloadHeaders(requestHeaders)
+    val head = withTimeoutOrNull(1_500L) { vodSizeHeaders(calls, origin, userAgent, defaultAgent, headers, head = true) }
     if (head?.manifest == true) return null
     return head?.size ?: withTimeoutOrNull(2_500L) {
-        vodSizeHeaders(calls, origin, userAgent, defaultAgent, head = false)?.size
+        vodSizeHeaders(calls, origin, userAgent, defaultAgent, headers, head = false)?.size
     }
 }
 
 private data class VodSizeHeaders(val size: Long? = null, val manifest: Boolean = false)
 
 private suspend fun vodSizeHeaders(
-    calls: Call.Factory, origin: HttpUrl, userAgent: String, defaultAgent: String, head: Boolean,
+    calls: Call.Factory, origin: HttpUrl, userAgent: String, defaultAgent: String,
+    headers: Map<String, String>, head: Boolean,
 ): VodSizeHeaders? {
     var target = origin
     try {
         repeat(11) {
-            val builder = vodRequest(target, origin, userAgent, defaultAgent)
+            val builder = vodRequest(target, origin, userAgent, defaultAgent, headers)
             if (head) builder.head() else builder.header("Range", "bytes=0-0")
             val call = calls.newCall(builder.build())
             val response = call.awaitVodHeaders()
@@ -86,10 +99,13 @@ private suspend fun vodSizeHeaders(
     return null
 }
 
-private fun vodRequest(target: HttpUrl, origin: HttpUrl, userAgent: String, defaultAgent: String): Request.Builder {
+private fun vodRequest(
+    target: HttpUrl, origin: HttpUrl, userAgent: String, defaultAgent: String, headers: Map<String, String>,
+): Request.Builder {
     val sameOrigin = target.scheme == origin.scheme && target.host == origin.host && target.port == origin.port
     return Request.Builder().url(target).header("Accept-Encoding", "identity")
         .header("User-Agent", if (sameOrigin) userAgent else defaultAgent)
+        .apply { if (sameOrigin) headers.forEach { (name, value) -> header(name, value) } }
 }
 
 private fun vodRedirectTarget(target: HttpUrl, response: Response): HttpUrl {
