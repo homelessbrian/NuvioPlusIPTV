@@ -1,5 +1,6 @@
 #include <sys/resource.h>
 #ifdef __ANDROID__
+#include <fcntl.h>
 #include <signal.h>
 #include <sys/prctl.h>
 #include <unistd.h>
@@ -15,6 +16,10 @@ extern "C" int comskip_main(int, char **);
 
 int main(int argc, char **argv) {
 #ifdef __ANDROID__
+    // API 24/25 ProcessBuilder cannot redirect output. Reports and markers go to files.
+    int sink = open("/dev/null", O_WRONLY | O_CLOEXEC);
+    if (sink < 0 || dup2(sink, STDOUT_FILENO) < 0 || dup2(sink, STDERR_FILENO) < 0) return 3;
+    if (sink > STDERR_FILENO) close(sink);
     // A killed app must not leave a decoder competing with the next player session.
     if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() == 1) return 3;
     if ((avcodec_version() >> 16) != LIBAVCODEC_VERSION_MAJOR ||

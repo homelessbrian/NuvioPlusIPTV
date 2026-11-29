@@ -81,7 +81,7 @@ internal object RecordingCommercialDetector {
             val input = local?.absolutePath ?: LiveTvRecordingServer.urlFor(recording.id, dir)
             val name = local?.nameWithoutExtension ?: "index"
             val child = ProcessBuilder(binary.absolutePath, "--threads=1", "--playnice", "--ini=comskip.ini", "--output=.", input)
-                .directory(work).redirectErrorStream(true).redirectOutput(File("/dev/null")).apply {
+                .directory(work).redirectErrorStream(true).apply {
                     environment()["LD_LIBRARY_PATH"] = context.applicationInfo.nativeLibraryDir
                 }.start()
             try {
@@ -100,6 +100,8 @@ internal object RecordingCommercialDetector {
                 withContext(NonCancellable) {
                     if (Build.VERSION.SDK_INT >= 26) child.destroyForcibly() else child.destroy()
                     child.waitFor()
+                    child.inputStream.close()
+                    child.errorStream.close()
                 }
             }
             val summary = File(work, "$name.txt").useLines { it.firstOrNull().orEmpty() }
