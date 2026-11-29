@@ -37,7 +37,8 @@ class GuideStations private constructor(
         private val prefix = Regex("""^\s*([a-z]{2,3})\s*(?:[:|]|\s-\s)""", RegexOption.IGNORE_CASE)
         private val countrySuffix = Regex("""\.([a-z]{2})$""")
         private val timeFeed = Regex("""(?:east|west)(?=$|[.\-_])""")
-        private val genericLocal = setOf("abc", "cbs", "nbc", "fox", "pbs", "cw", "the cw", "my network tv", "univision", "telemundo")
+        // Network labels and provider placeholders can refer to entirely different stations.
+        private val ambiguousName = Regex("""(?:(?:abc|cbs|nbc|fox|pbs|cw|the cw|my network tv|univision|telemundo)(?:\s*\d+)?|(?:channel|stream|event|match|ppv|live)(?:\s*\d+)?|\d+)""")
 
         internal fun build(channels: List<LiveChannel>, settings: LiveTvSettings, playlists: List<String>): GuideStations {
             val byName = LinkedHashMap<String, MutableList<LiveChannel>>()
@@ -57,9 +58,10 @@ class GuideStations private constructor(
                         ?: prefix.find(ch.name)?.groupValues?.get(1)?.lowercase(Locale.ROOT)
                 }
                 val countries = candidates.mapNotNull(::region).distinct()
+                val needsGuideId = ambiguousName.matches(name)
                 val sets = candidates.groupBy { ch ->
                     val id = ch.tvgId.orEmpty().trim().lowercase(Locale.ROOT)
-                    val localId = if (name in genericLocal) id.ifBlank { ch.key } else ""
+                    val localId = if (needsGuideId) id.ifBlank { ch.key } else ""
                     Triple(if (countries.size > 1) region(ch) else null, timeFeed.find(id)?.value, localId)
                 }
                 for (feeds in sets.values) {

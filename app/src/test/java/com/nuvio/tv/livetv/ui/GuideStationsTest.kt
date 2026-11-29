@@ -52,6 +52,7 @@ class GuideStationsTest {
     @Test fun stationIdentityPreservesRegionsAffiliatesAndTimeShifts() {
         val list = listOf(feed(1, "ESPN [East]"), feed(2, "ESPN (West)"), feed(3, "ESPN+"), feed(4, "ESPN +1"),
             feed(1, "FOX (WNYW)"), feed(2, "FOX (KTTV)"), feed(1, "ABC", "WABC.us"), feed(2, "ABC", "KABC.us"),
+            feed(1, "NBC4", "WRC.us"), feed(2, "NBC4", "KNBC.us"), feed(1, "Event 1"), feed(2, "Event 1"),
             feed(1, "US: Movie", "movie.us"), feed(2, "UK: Movie", "movie.uk"), feed(1, "TNT", "TNTEast.us"), feed(2, "TNT", "TNTWest.us"))
         val index = GuideStations.build(list, options, sources)
         assertEquals(list, index.rows(list).channels)
