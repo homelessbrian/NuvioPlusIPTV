@@ -29,6 +29,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Your remote: new Open game panel action for the Live TV screen
 
 ## Other
+- Remote buttons is now its own section in Settings (no longer under Live TV › Setup): tabs for each screen, every button's Press and Hold side by side, OK on one to pick a new action (saves straight away with Undo; asks only if a feature would lose its last button), Use on every screen where it works
+- App buttons (Netflix, YouTube, music…): if one opens its app while Remote buttons is listening, Nuvio offers to turn on the Nuvio button helper in Android's Accessibility settings, then listens again; with it on, those buttons can do things in Nuvio and still open their apps everywhere else. Settings › Remote buttons › More › App buttons
 - On Demand: playlist button in the top bar (when 2+ playlists have movies or series) to show one playlist or all; saved per profile, hidden playlists listed dimmed
 - Downloads page redone like Recordings: downloading-now strip with Cancel, Movies / Series / Queue tabs, a folder per show with its episodes (name first, number after), space left in the download folder
 - On Demand: Tidy View switch in the top bar (saved per profile): Trending Movies and Trending Series rows (up to 200 of your titles each, in TMDB's trending order this week), then a Genres collection (Movies / Series buttons inside a genre) and a Directors collection (TMDB photo and name; a director shows once you have 2+ of their films; the list is worked out in the background the first time)

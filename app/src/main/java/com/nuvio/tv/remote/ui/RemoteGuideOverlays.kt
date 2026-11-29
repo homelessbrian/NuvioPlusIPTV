@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,7 +70,10 @@ internal fun RemoteGuideOverlays(
     onReset: () -> Unit,
     onRename: (String) -> Unit,
     foundButton: RemoteButton? = null,
-    onAddFound: () -> Unit = {}
+    onAddFound: () -> Unit = {},
+    allScreens: Boolean = false,
+    onToggleAllScreens: () -> Unit = {},
+    onRenameButton: (() -> Unit)? = null
 ) {
     if (pane == null) return
     val context = LocalContext.current
@@ -98,18 +103,38 @@ internal fun RemoteGuideOverlays(
         GuidePane.ACTIONS -> {
             val editing = draft ?: return
             val buttonName = remoteButtonName(context, editing.button, editing.before)
+            val original = RemoteCatalog.defaultAction(editing.screen, editing.press, editing.button, editing.defaults)
+            val current = RemoteCatalog.effectiveAction(editing.before, editing.screen, editing.press, editing.button, editing.defaults)
+            val changed = editing.before.bindings.any {
+                it.screen == editing.screen && it.press == editing.press && it.button.canonical() == editing.button.canonical()
+            }
+            val actions = RemoteCatalog.supportedActions(editing.screen)
+            // The highlight starts on what the button does now, so one press of OK changes nothing.
+            val startOn = current?.takeIf { it in actions } ?: actions.first()
             GuideSheet(stringResource(R.string.remote_guide_choose_action, buttonName), onDismiss, onKey,
                 width = 680.dp, footer = { GuideRow(stringResource(R.string.remote_guide_cancel), onDismiss, style = GuideRowStyle.QUIET) }) {
                 GuideText(stringResource(R.string.remote_guide_review_context, context.getString(editing.press.labelRes()), context.getString(editing.screen.titleRes())), secondary = true)
-                val original = RemoteCatalog.defaultAction(editing.screen, editing.press, editing.button, editing.defaults)
-                GuideRow(stringResource(R.string.remote_guide_keep_original), { onAction(null) },
-                    Modifier.focusRequester(firstFocus).testTag("remote_action_original"),
+                GuideRow(stringResource(R.string.remote_picker_all_screens), onToggleAllScreens,
+                    Modifier.testTag("remote_all_screens"),
+                    detail = stringResource(R.string.remote_picker_all_screens_detail),
+                    value = stringResource(if (allScreens) R.string.remote_value_on else R.string.remote_value_off),
+                    style = GuideRowStyle.CHOICE)
+                if (changed) GuideRow(stringResource(R.string.remote_guide_keep_original), { onAction(null) },
+                    Modifier.testTag("remote_action_original"),
                     detail = original?.let { context.getString(it.titleRes(editing.screen)) } ?: context.getString(R.string.remote_guide_unknown_title),
                     style = GuideRowStyle.CHOICE)
-                RemoteCatalog.supportedActions(editing.screen).forEach { action ->
+                actions.forEach { action ->
                     GuideRow(context.getString(action.titleRes(editing.screen)), { onAction(action) },
-                        Modifier.testTag("remote_action_${action.name}"), detail = context.getString(action.helpRes(editing.screen)))
+                        (if (action == startOn) Modifier.focusRequester(firstFocus) else Modifier).testTag("remote_action_${action.name}"),
+                        detail = context.getString(action.helpRes(editing.screen)),
+                        value = when (action) {
+                            current -> stringResource(R.string.remote_picker_current)
+                            original -> stringResource(R.string.remote_picker_original)
+                            else -> null
+                        })
                 }
+                if (onRenameButton != null) GuideRow(stringResource(R.string.remote_guide_rename), onRenameButton,
+                    leadingIcon = Icons.Default.Edit, style = GuideRowStyle.QUIET)
             }
         }
         GuidePane.REVIEW -> {
@@ -159,6 +184,7 @@ internal fun RemoteGuideOverlays(
                 GuideText(stringResource(R.string.remote_guide_review_safe_navigation), secondary = true)
             }
         }
+        GuidePane.ADD, GuidePane.APP_HELPER -> Unit
         GuidePane.CHECK -> RemoteGuideChecks(screen, configuration, defaults, captureAction, captureTimedOut,
             status, firstFocus, onKey, onDismiss, onCancelCapture, onButton, onReplacement)
         GuidePane.RESET -> GuideSheet(stringResource(R.string.remote_guide_reset_title), onDismiss, onKey,

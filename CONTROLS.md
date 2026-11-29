@@ -2,32 +2,34 @@
 
 How to get around Nuvio + IPTV with your TV remote. [Back to the README](README.md)
 
-### Your remote
+### Remote buttons
 
-Open **Settings → Live TV → Setup → Your remote** to learn what each button does. Choose
-the screen you use it on, then a button and **Press once** or **Press and hold**.
-Press **OK** to open its explanation and options. The button's name and selected
-press stay visible as you scroll. After a change, the guide also shows its original action.
+Open **Settings → Remote buttons** to see and change what each button does. The tabs along
+the top pick the screen (Watching Live TV, TV Guide, Sports, Multi-view, Watching a movie);
+the list shows every button with its **Press once** and **Press and hold** action side by side.
+Changed ones are marked **Changed**, and ones that can't be changed here (like Back) are marked **Fixed**.
 
-Choose **Find a button** to identify a button by pressing it on your remote.
-A recognized button opens its explanation with **Press once** selected; nothing is
-saved. A new button asks you to **Add to your guide** or **Cancel** first.
-**Back** cancels finding a button; **Press and hold** remains available in the guide.
+Press **OK** on an action to pick a new one. The highlight starts on what it does now, the original
+is marked, and **Put back to normal** appears once it's been changed. Picking saves straight away;
+**Undo last change** is shown at the top. It only asks first when the change would leave a feature
+with no button, and then lets you give that feature another button.
+**Use on every screen where it works** (at the top of the list) sets the same press on the other screens
+that have that action, but never takes another screen's only button for a feature.
 
-For a button not shown in the picture, choose **Add another button** and press it
-once on your remote. This only identifies the button; it does not change its action.
-Buttons already recognized are highlighted instead of being added twice.
+**Find a button**: press any button on your remote to jump to it. Nothing changes.
+**Add another button**: press a button the list doesn't show (colour, number or app buttons) to add it.
+**Back** cancels either one. At the bottom: **Check buttons and shortcuts** and **Put all buttons back to normal**.
 
-Choose **Change what this button does** to select an action. Review the change
-before saving; the review identifies actions that would lose their last button
-shortcut. You can also check unused buttons and features without shortcuts separately.
-**Undo last change**, restoring one press, and **Put all buttons back to normal**
-provide a way back.
+App buttons like Netflix, YouTube or music are used by your TV before apps see them. If one opens
+another app while Nuvio is listening for it, Nuvio offers to set up the **Nuvio button helper**
+(Android's Accessibility settings), then listens for it again. With it on, those buttons do what you
+set **only while you're in Nuvio**; everywhere else they open their apps as normal. It's also under
+**More → App buttons**. Home, Power and volume can't be changed. Some TVs (including some Fire TVs)
+don't let apps use their app buttons at all.
 
-Custom controls apply only to the selected screen. Navigation in settings,
-menus and pickers stays unchanged. This TV keeps its own layout across app profiles;
-automatic setup sync does not replace another TV's remote. A deliberate file or
-Drive backup includes the layout for an explicit restore.
+A change applies to the selected screen (or every screen where it works, with that switch on). Navigation in settings, menus and pickers stays
+unchanged. This TV keeps its own layout across app profiles; automatic setup sync does not replace
+another TV's remote. A deliberate file or Drive backup includes the layout for an explicit restore.
 
 ### In the guide
 | Button | Action |
@@ -64,7 +66,7 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 
 Turn on **Simple Live TV** in **Settings → Live TV → Playback → Opening & Channel Surfing → Moving Around**. While watching live TV in full screen, press **OK** to open **Recent Channels** with **TV Guide** highlighted. Press **OK** again to open the guide, or use the arrows to highlight a recent channel and press **OK** to watch it. **Back** closes Recent Channels. **Hold OK** opens playback options.
 
-**Your remote** shows **Open recent channels** as the default short OK action in Simple Live TV. You can also assign it to another button on the Live TV screen.
+**Remote buttons** shows **Open recent channels** as the default short OK action in Simple Live TV. You can also assign it to another button on the Live TV screen.
 
 ### Overlay mode
 | Button | Action |
