@@ -32,7 +32,7 @@ public:
         env->GetJavaVM(&vm);
         owner = env->NewGlobalRef(instance);
         jclass type = env->GetObjectClass(instance);
-        establish = env->GetMethodID(type, "establish", "([Ljava/lang/String;[Ljava/lang/String;I)I");
+        establish = env->GetMethodID(type, "establish", "([Ljava/lang/String;[Ljava/lang/String;[Ljava/lang/String;I)I");
         protect = env->GetMethodID(type, "protectSocket", "(I)Z");
     }
     void run() {
@@ -57,20 +57,24 @@ public:
         return !clearException() && ok;
     }
     bool tun_builder_new() override {
-        addresses.clear(); dns.clear(); mtu = 1500; authenticated = 0; return true;
+        addresses.clear(); dns.clear(); routes.clear(); mtu = 1500; authenticated = 0; return true;
     }
     bool tun_builder_set_layer(int layer) override {
         if (layer != 3) note("profile uses layer " + std::to_string(layer) + " (dev tap), not supported");
         return layer == 3;
     }
     bool tun_builder_set_remote_address(const std::string &, bool) override { return true; }
-    bool tun_builder_add_address(const std::string &ip, int prefix, const std::string &, bool, bool) override {
+    bool tun_builder_add_address(const std::string &ip, int prefix, const std::string &gateway, bool ipv6, bool) override {
         if (addresses.size() >= 8) return false;
+        if (!ipv6 && !gateway.empty()) routes.push_back(gateway + "/32");
         addresses.push_back(ip + "/" + std::to_string(prefix)); return true;
     }
     // Each engine installs the app's full-route policy itself; never copy a pushed bypass.
     bool tun_builder_reroute_gw(bool, bool, unsigned int) override { return true; }
-    bool tun_builder_add_route(const std::string &, int, int, bool) override { return true; }
+    bool tun_builder_add_route(const std::string &ip, int prefix, int, bool ipv6) override {
+        if (!ipv6 && prefix > 0) routes.push_back(ip + "/" + std::to_string(prefix));
+        return true;
+    }
     bool tun_builder_exclude_route(const std::string &, int, int, bool) override { return true; }
     bool tun_builder_set_allow_family(int, bool) override { return true; }
     bool tun_builder_set_session_name(const std::string &) override { return true; }
@@ -97,8 +101,8 @@ public:
             return -1;
         }
         if (callbackEnv->PushLocalFrame(32) < 0) return -1;
-        auto addrArray = strings(addresses), dnsArray = strings(dns);
-        int fd = addrArray && dnsArray ? callbackEnv->CallIntMethod(owner, establish, addrArray, dnsArray, mtu) : -1;
+        auto addrArray = strings(addresses), dnsArray = strings(dns), routeArray = strings(routes);
+        int fd = addrArray && dnsArray && routeArray ? callbackEnv->CallIntMethod(owner, establish, addrArray, dnsArray, routeArray, mtu) : -1;
         if (clearException()) fd = -1;
         callbackEnv->PopLocalFrame(nullptr); return fd;
     }
@@ -130,7 +134,7 @@ public:
     void external_pki_sign_request(core::ExternalPKISignRequest &r) override { r.error = true; }
 private:
     JNIEnv *callbackEnv = nullptr;
-    std::vector<std::string> addresses, dns;
+    std::vector<std::string> addresses, dns, routes;
     std::mutex detailLock;
     std::string detail;
     int mtu = 1500;

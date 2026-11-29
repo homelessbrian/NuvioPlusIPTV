@@ -70,9 +70,15 @@ final class HttpStreamTunnel implements TunnelEngine {
                     .put("token", token).put("tunnelHttps", tunnelHttps).toString();
         } catch (JSONException failure) { throw new IOException("WireGuard configuration could not be prepared."); }
     }
-    private static boolean preparePlayback(String address, long request) {
-        try { VpnPlaybackProtection.beforeRequest(address, () -> requestCancelledNative(request)); return true; }
-        catch (IOException | RuntimeException failure) { return false; }
+    // Native playbackPreparation: 0 blocks, 1 keeps the proxy's scope, 2 permits this LAN target.
+    private static int preparePlayback(String address, long request) {
+        try {
+            VpnPlaybackProtection.beforeRequest(address, () -> requestCancelledNative(request));
+            java.net.URI uri = java.net.URI.create(address);
+            return VpnPlaybackProtection.isLanDestination(uri) ? 2 : 1;
+        } catch (IOException | RuntimeException failure) {
+            return 0;
+        }
     }
 
     @Override public boolean isUp() { return handle != 0 && (openVpn == null || openVpn.isUp()); }

@@ -97,6 +97,18 @@ final class AndroidVpnSettings {
     VpnPreferences read() { throw new AssertionError("Android settings used in host parser check"); }
 }
 JAVA
+cat > "$work_dir/src/com/nuvio/vpn/android/VpnHomeBypass.java" <<'JAVA'
+package com.nuvio.vpn.android;
+import android.content.Context;
+import java.util.Collection;
+import java.util.List;
+final class VpnHomeBypass {
+    static List<HomeBypassRoutes.Cidr> ipv4Routes(Context context, Collection<String> tunnel,
+            Collection<String> dns, Collection<HomeBypassRoutes.Cidr> lan) {
+        throw new AssertionError("Android routing used in host parser check");
+    }
+}
+JAVA
 
 mapfile -d '' -t core_sources < <(find "$repo_root/vpn-core/src/main/java" -name '*.java' -print0)
 mapfile -d '' -t core_test_sources < <(find "$repo_root/vpn-core/src/test/java" -name '*.java' -print0)
@@ -107,6 +119,7 @@ mapfile -d '' -t core_test_sources < <(find "$repo_root/vpn-core/src/test/java" 
 mapfile -d '' -t host_sources < <(find "$work_dir/src" -name '*.java' -print0)
 "$javac_cmd" --release 8 -cp "$work_dir/classes:$work_dir/wireguard.jar" -d "$work_dir/classes" \
     "${host_sources[@]}" \
+    "$repo_root/vpn-android/src/main/java/com/nuvio/vpn/android/HomeBypassRoutes.java" \
     "$repo_root/vpn-android/src/main/java/com/nuvio/vpn/android/WireGuardProfiles.java" \
     "$repo_root/vpn-android/src/sharedTest/java/com/nuvio/vpn/android/WireGuardProfileChecks.java"
 "$java_cmd" -cp "$work_dir/classes:$work_dir/wireguard.jar" com.nuvio.vpn.android.WireGuardProfileChecks

@@ -19,6 +19,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
+import android.widget.Switch;
 import android.widget.TextView;
 import java.util.Locale;
 
@@ -98,6 +99,14 @@ final class VpnSettingsViews {
 
         return button;
     }
+    Switch toggle(String title, String detail) {
+        Switch toggle = new Switch(context);
+        decorate(toggle, title, detail);
+        toggle.setSwitchPadding(dp(14));
+        toggle.setSaveEnabled(false);
+        return toggle;
+    }
+
     RadioButton option(String title, String detail) {
         RadioButton button = new RadioButton(context);
         button.setButtonDrawable((Drawable) null);
