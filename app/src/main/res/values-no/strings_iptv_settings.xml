@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Vis knappen Hopp over reklame</string>
+    <string name="iptv_settings_skip_commercials_summary">Viser en knapp for å hoppe over markerte reklamepauser i ferdige opptak.</string>
+    <string name="iptv_skip_commercials">Hopp over reklame</string>
+    <string name="iptv_dvr_detect">Finn reklame på denne enheten</string>
+    <string name="iptv_dvr_detect_summary">Ser etter reklamepauser i nye opptak når enheten ikke er i bruk.</string>
+    <string name="iptv_dvr_auto_skip">Hopp over reklame automatisk</string>
+    <string name="iptv_dvr_auto_skip_summary">Hopper over markerte pauser når et opptak spilles av. Spol tilbake for å se en pause som ble hoppet over.</string>
+    <string name="iptv_dvr_scanning">Ser etter reklame i opptak</string>
+    <string name="iptv_dvr_scan_action">Finn reklamepauser</string>
+    <string name="iptv_group_duplicate_channels">Slå sammen like kanaler</string>
+    <string name="iptv_group_duplicate_channels_hint">Én rad per kanal. Andre strømmer for den markerte kanalen sjekkes og beholdes blant reservene.</string>
+</resources>

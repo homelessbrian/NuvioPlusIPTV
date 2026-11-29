@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">O provedor retornou redirecionamentos demais.</string>
     <string name="iptv_od_err_bad_redirect">O provedor retornou um redirecionamento inválido.</string>
     <string name="iptv_od_err_insecure">O provedor redirecionou o download para uma conexão não segura.</string>
+    <string name="iptv_od_err_debrid_unavailable">Esta fonte debrid não está disponível. Verifique sua conta debrid ou escolha outra fonte.</string>
+    <string name="iptv_od_err_debrid_open">Não foi possível abrir esta fonte debrid. Verifique sua conta ou escolha outra fonte.</string>
 </resources>

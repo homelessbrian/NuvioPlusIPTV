@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">供應商回傳了過多重新導向。</string>
     <string name="iptv_od_err_bad_redirect">供應商回傳了無效的重新導向。</string>
     <string name="iptv_od_err_insecure">供應商將下載重新導向到不安全的連線。</string>
+    <string name="iptv_od_err_debrid_unavailable">此 debrid 來源無法使用。請檢查你的 debrid 帳戶或選擇其他來源。</string>
+    <string name="iptv_od_err_debrid_open">無法開啟此 debrid 來源。請檢查你的帳戶或選擇其他來源。</string>
 </resources>

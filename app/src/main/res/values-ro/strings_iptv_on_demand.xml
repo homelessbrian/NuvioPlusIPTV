@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Furnizorul a returnat prea multe redirecționări.</string>
     <string name="iptv_od_err_bad_redirect">Furnizorul a returnat o redirecționare nevalidă.</string>
     <string name="iptv_od_err_insecure">Furnizorul a redirecționat descărcarea către o conexiune nesigură.</string>
+    <string name="iptv_od_err_debrid_unavailable">Această sursă debrid nu este disponibilă. Verifică-ți contul debrid sau alege altă sursă.</string>
+    <string name="iptv_od_err_debrid_open">Sursa debrid nu a putut fi deschisă. Verifică-ți contul sau alege altă sursă.</string>
 </resources>

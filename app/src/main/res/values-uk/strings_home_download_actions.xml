@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Завантажити фільм</string>
+    <string name="home_action_download_episodes">Завантажити серії</string>
+    <string name="home_action_download_episode">Завантажити серію</string>
+</resources>

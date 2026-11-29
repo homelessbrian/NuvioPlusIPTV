@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">أعاد المزوّد عددًا كبيرًا جدًا من عمليات إعادة التوجيه.</string>
     <string name="iptv_od_err_bad_redirect">أعاد المزوّد إعادة توجيه غير صالحة.</string>
     <string name="iptv_od_err_insecure">أعاد المزوّد توجيه التنزيل إلى اتصال غير آمن.</string>
+    <string name="iptv_od_err_debrid_unavailable">مصدر debrid هذا غير متاح. تحقق من حساب debrid أو اختر مصدرًا آخر.</string>
+    <string name="iptv_od_err_debrid_open">تعذّر فتح مصدر debrid هذا. تحقق من حسابك أو اختر مصدرًا آخر.</string>
 </resources>

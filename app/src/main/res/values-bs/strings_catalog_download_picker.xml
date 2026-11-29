@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Odaberite izvor preuzimanja</string>
+    <string name="catalog_download_no_sources">Nisu pronađeni izvori za preuzimanje</string>
+    <string name="catalog_download_no_sources_hint">Za preuzimanje je potrebna direktna video datoteka ili podržani debrid izvor.</string>
+</resources>

@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">De aanbieder gaf te veel doorverwijzingen terug.</string>
     <string name="iptv_od_err_bad_redirect">De aanbieder gaf een ongeldige doorverwijzing terug.</string>
     <string name="iptv_od_err_insecure">De aanbieder leidde de download om naar een onveilige verbinding.</string>
+    <string name="iptv_od_err_debrid_unavailable">Deze debrid-bron is niet beschikbaar. Controleer je debrid-account of kies een andere bron.</string>
+    <string name="iptv_od_err_debrid_open">Kan deze debrid-bron niet openen. Controleer je account of kies een andere bron.</string>
 </resources>

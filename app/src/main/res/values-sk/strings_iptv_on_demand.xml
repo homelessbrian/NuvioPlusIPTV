@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Poskytovateľ vrátil príliš veľa presmerovaní.</string>
     <string name="iptv_od_err_bad_redirect">Poskytovateľ vrátil neplatné presmerovanie.</string>
     <string name="iptv_od_err_insecure">Poskytovateľ presmeroval sťahovanie na nezabezpečené pripojenie.</string>
+    <string name="iptv_od_err_debrid_unavailable">Tento zdroj debrid nie je dostupný. Skontrolujte účet debrid alebo vyberte iný zdroj.</string>
+    <string name="iptv_od_err_debrid_open">Tento zdroj debrid sa nepodarilo otvoriť. Skontrolujte účet alebo vyberte iný zdroj.</string>
 </resources>

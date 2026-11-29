@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Descarcă filmul</string>
+    <string name="home_action_download_episodes">Descarcă episoade</string>
+    <string name="home_action_download_episode">Descarcă episodul</string>
+</resources>

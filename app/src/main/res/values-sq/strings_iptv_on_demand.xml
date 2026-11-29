@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Ofruesi ktheu shumë ridrejtime.</string>
     <string name="iptv_od_err_bad_redirect">Ofruesi ktheu një ridrejtim të pavlefshëm.</string>
     <string name="iptv_od_err_insecure">Ofruesi e ridrejtoi shkarkimin te një lidhje e pasigurt.</string>
+    <string name="iptv_od_err_debrid_unavailable">Ky burim debrid nuk është i disponueshëm. Kontrollo llogarinë debrid ose zgjidh një burim tjetër.</string>
+    <string name="iptv_od_err_debrid_open">Ky burim debrid nuk u hap dot. Kontrollo llogarinë ose zgjidh një burim tjetër.</string>
 </resources>

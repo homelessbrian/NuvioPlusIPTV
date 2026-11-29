@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Preuzmi film</string>
+    <string name="home_action_download_episodes">Preuzmi epizode</string>
+    <string name="home_action_download_episode">Preuzmi epizodu</string>
+</resources>

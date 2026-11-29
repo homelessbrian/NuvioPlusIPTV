@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Ο πάροχος επέστρεψε πάρα πολλές ανακατευθύνσεις.</string>
     <string name="iptv_od_err_bad_redirect">Ο πάροχος επέστρεψε μη έγκυρη ανακατεύθυνση.</string>
     <string name="iptv_od_err_insecure">Ο πάροχος ανακατεύθυνε τη λήψη σε μη ασφαλή σύνδεση.</string>
+    <string name="iptv_od_err_debrid_unavailable">Αυτή η πηγή debrid δεν είναι διαθέσιμη. Ελέγξτε τον λογαριασμό debrid ή επιλέξτε άλλη πηγή.</string>
+    <string name="iptv_od_err_debrid_open">Δεν ήταν δυνατό το άνοιγμα αυτής της πηγής debrid. Ελέγξτε τον λογαριασμό ή επιλέξτε άλλη πηγή.</string>
 </resources>

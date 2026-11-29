@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Pružatelj je vratio previše preusmjeravanja.</string>
     <string name="iptv_od_err_bad_redirect">Pružatelj je vratio nevažeće preusmjeravanje.</string>
     <string name="iptv_od_err_insecure">Pružatelj je preusmjerio preuzimanje na nesigurnu vezu.</string>
+    <string name="iptv_od_err_debrid_unavailable">Ovaj debrid izvor nije dostupan. Provjerite svoj debrid račun ili odaberite drugi izvor.</string>
+    <string name="iptv_od_err_debrid_open">Ovaj debrid izvor nije moguće otvoriti. Provjerite račun ili odaberite drugi izvor.</string>
 </resources>

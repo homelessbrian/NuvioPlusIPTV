@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Dostawca zwrócił zbyt wiele przekierowań.</string>
     <string name="iptv_od_err_bad_redirect">Dostawca zwrócił nieprawidłowe przekierowanie.</string>
     <string name="iptv_od_err_insecure">Dostawca przekierował pobieranie na niezabezpieczone połączenie.</string>
+    <string name="iptv_od_err_debrid_unavailable">To źródło debrid jest niedostępne. Sprawdź konto debrid lub wybierz inne źródło.</string>
+    <string name="iptv_od_err_debrid_open">Nie można otworzyć tego źródła debrid. Sprawdź konto lub wybierz inne źródło.</string>
 </resources>

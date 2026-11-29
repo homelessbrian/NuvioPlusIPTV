@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">A szolgáltató túl sok átirányítást adott vissza.</string>
     <string name="iptv_od_err_bad_redirect">A szolgáltató érvénytelen átirányítást adott vissza.</string>
     <string name="iptv_od_err_insecure">A szolgáltató nem biztonságos kapcsolatra irányította át a letöltést.</string>
+    <string name="iptv_od_err_debrid_unavailable">Ez a debrid forrás nem érhető el. Ellenőrizd a debrid fiókodat, vagy válassz másik forrást.</string>
+    <string name="iptv_od_err_debrid_open">Ez a debrid forrás nem nyitható meg. Ellenőrizd a fiókodat, vagy válassz másik forrást.</string>
 </resources>

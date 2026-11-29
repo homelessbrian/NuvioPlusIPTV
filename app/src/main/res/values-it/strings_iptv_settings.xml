@@ -721,4 +721,15 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d giorni"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Immagine, audio e pausa"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Dove vengono salvate le registrazioni, la cartella di rete e per quanto tempo restano"</string>
+    <string name="iptv_settings_skip_commercials">Mostra il pulsante Salta pubblicità</string>
+    <string name="iptv_settings_skip_commercials_summary">Mostra un pulsante per saltare le pause pubblicitarie segnate nelle registrazioni finite.</string>
+    <string name="iptv_skip_commercials">Salta pubblicità</string>
+    <string name="iptv_dvr_detect">Rileva la pubblicità su questo dispositivo</string>
+    <string name="iptv_dvr_detect_summary">Cerca le pause pubblicitarie nelle nuove registrazioni quando il dispositivo è inattivo.</string>
+    <string name="iptv_dvr_auto_skip">Salta la pubblicità in automatico</string>
+    <string name="iptv_dvr_auto_skip_summary">Salta le pause segnate durante la riproduzione di una registrazione. Torna indietro per vedere una pausa saltata.</string>
+    <string name="iptv_dvr_scanning">Ricerca della pubblicità nelle registrazioni</string>
+    <string name="iptv_dvr_scan_action">Rileva le pause pubblicitarie</string>
+    <string name="iptv_group_duplicate_channels">Raggruppa i canali doppi</string>
+    <string name="iptv_group_duplicate_channels_hint">Una riga per canale. Gli altri flussi del canale evidenziato vengono controllati e tenuti nelle riserve.</string>
 </resources>

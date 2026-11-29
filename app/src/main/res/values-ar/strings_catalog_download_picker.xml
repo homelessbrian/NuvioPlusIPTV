@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">اختر مصدر التنزيل</string>
+    <string name="catalog_download_no_sources">لم يُعثر على مصادر قابلة للتنزيل</string>
+    <string name="catalog_download_no_sources_hint">يتطلب التنزيل ملف فيديو مباشرًا أو مصدر debrid مدعومًا.</string>
+</resources>

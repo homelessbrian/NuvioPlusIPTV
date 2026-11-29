@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Доставчикът върна твърде много пренасочвания.</string>
     <string name="iptv_od_err_bad_redirect">Доставчикът върна невалидно пренасочване.</string>
     <string name="iptv_od_err_insecure">Доставчикът пренасочи изтеглянето към незащитена връзка.</string>
+    <string name="iptv_od_err_debrid_unavailable">Този debrid източник не е наличен. Провери debrid профила си или избери друг източник.</string>
+    <string name="iptv_od_err_debrid_open">Този debrid източник не можа да се отвори. Провери профила си или избери друг източник.</string>
 </resources>

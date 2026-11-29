@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Penyedia mengembalikan terlalu banyak pengalihan.</string>
     <string name="iptv_od_err_bad_redirect">Penyedia mengembalikan pengalihan yang tidak valid.</string>
     <string name="iptv_od_err_insecure">Penyedia mengalihkan unduhan ke koneksi yang tidak aman.</string>
+    <string name="iptv_od_err_debrid_unavailable">Sumber debrid ini tidak tersedia. Periksa akun debrid Anda atau pilih sumber lain.</string>
+    <string name="iptv_od_err_debrid_open">Tidak dapat membuka sumber debrid ini. Periksa akun Anda atau pilih sumber lain.</string>
 </resources>

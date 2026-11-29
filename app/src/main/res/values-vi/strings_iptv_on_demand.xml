@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Nhà cung cấp trả về quá nhiều lần chuyển hướng.</string>
     <string name="iptv_od_err_bad_redirect">Nhà cung cấp trả về chuyển hướng không hợp lệ.</string>
     <string name="iptv_od_err_insecure">Nhà cung cấp chuyển hướng việc tải xuống sang kết nối không an toàn.</string>
+    <string name="iptv_od_err_debrid_unavailable">Nguồn debrid này không khả dụng. Kiểm tra tài khoản debrid hoặc chọn nguồn khác.</string>
+    <string name="iptv_od_err_debrid_open">Không mở được nguồn debrid này. Kiểm tra tài khoản hoặc chọn nguồn khác.</string>
 </resources>

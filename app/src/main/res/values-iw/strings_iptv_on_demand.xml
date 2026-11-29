@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">הספק החזיר יותר מדי הפניות.</string>
     <string name="iptv_od_err_bad_redirect">הספק החזיר הפניה לא תקינה.</string>
     <string name="iptv_od_err_insecure">הספק הפנה את ההורדה לחיבור לא מאובטח.</string>
+    <string name="iptv_od_err_debrid_unavailable">מקור ה-debrid הזה לא זמין. בדקו את חשבון ה-debrid או בחרו מקור אחר.</string>
+    <string name="iptv_od_err_debrid_open">לא ניתן לפתוח את מקור ה-debrid הזה. בדקו את החשבון או בחרו מקור אחר.</string>
 </resources>

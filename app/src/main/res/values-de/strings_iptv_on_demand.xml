@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Der Anbieter hat zu viele Weiterleitungen zurückgegeben.</string>
     <string name="iptv_od_err_bad_redirect">Der Anbieter hat eine ungültige Weiterleitung zurückgegeben.</string>
     <string name="iptv_od_err_insecure">Der Anbieter hat den Download auf eine unsichere Verbindung umgeleitet.</string>
+    <string name="iptv_od_err_debrid_unavailable">Diese Debrid-Quelle ist nicht verfügbar. Prüfe dein Debrid-Konto oder wähle eine andere Quelle.</string>
+    <string name="iptv_od_err_debrid_open">Diese Debrid-Quelle konnte nicht geöffnet werden. Prüfe dein Konto oder wähle eine andere Quelle.</string>
 </resources>

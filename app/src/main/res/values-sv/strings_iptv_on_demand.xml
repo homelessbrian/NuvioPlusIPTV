@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Leverantören svarade med för många omdirigeringar.</string>
     <string name="iptv_od_err_bad_redirect">Leverantören svarade med en ogiltig omdirigering.</string>
     <string name="iptv_od_err_insecure">Leverantören omdirigerade nedladdningen till en osäker anslutning.</string>
+    <string name="iptv_od_err_debrid_unavailable">Den här debrid-källan är inte tillgänglig. Kontrollera ditt debrid-konto eller välj en annan källa.</string>
+    <string name="iptv_od_err_debrid_open">Det gick inte att öppna den här debrid-källan. Kontrollera ditt konto eller välj en annan källa.</string>
 </resources>

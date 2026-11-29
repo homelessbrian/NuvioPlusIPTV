@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Alege o sursă de descărcare</string>
+    <string name="catalog_download_no_sources">Nu s-au găsit surse de descărcat</string>
+    <string name="catalog_download_no_sources_hint">Descărcarea necesită un fișier video direct sau o sursă debrid acceptată.</string>
+</resources>

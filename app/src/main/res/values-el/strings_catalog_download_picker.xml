@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Επιλέξτε πηγή λήψης</string>
+    <string name="catalog_download_no_sources">Δεν βρέθηκαν πηγές για λήψη</string>
+    <string name="catalog_download_no_sources_hint">Για λήψη χρειάζεται απευθείας αρχείο βίντεο ή υποστηριζόμενη πηγή debrid.</string>
+</resources>

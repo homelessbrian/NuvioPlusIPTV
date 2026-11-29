@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Провайдер повернув забагато перенаправлень.</string>
     <string name="iptv_od_err_bad_redirect">Провайдер повернув неправильне перенаправлення.</string>
     <string name="iptv_od_err_insecure">Провайдер перенаправив завантаження на незахищене з’єднання.</string>
+    <string name="iptv_od_err_debrid_unavailable">Це debrid-джерело недоступне. Перевірте свій debrid-акаунт або виберіть інше джерело.</string>
+    <string name="iptv_od_err_debrid_open">Не вдалося відкрити це debrid-джерело. Перевірте акаунт або виберіть інше джерело.</string>
 </resources>

@@ -721,4 +721,15 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d ימים"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"תמונה, צליל והשהיה"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"היכן נשמרות ההקלטות, תיקיית הרשת וכמה זמן הן נשמרות"</string>
+    <string name="iptv_settings_skip_commercials">הצגת הכפתור \'דילוג על פרסומות\'</string>
+    <string name="iptv_settings_skip_commercials_summary">מציג כפתור דילוג בהפסקות פרסומות מסומנות בהקלטות שהסתיימו.</string>
+    <string name="iptv_skip_commercials">דילוג על פרסומות</string>
+    <string name="iptv_dvr_detect">זיהוי פרסומות במכשיר הזה</string>
+    <string name="iptv_dvr_detect_summary">מחפש הפסקות פרסומות בהקלטות חדשות כשהמכשיר לא בשימוש.</string>
+    <string name="iptv_dvr_auto_skip">דילוג אוטומטי על פרסומות</string>
+    <string name="iptv_dvr_auto_skip_summary">מדלג על הפסקות מסומנות בזמן ניגון הקלטה. חזרו אחורה כדי לצפות בהפסקה שדולגה.</string>
+    <string name="iptv_dvr_scanning">מחפש פרסומות בהקלטות</string>
+    <string name="iptv_dvr_scan_action">זיהוי הפסקות פרסומות</string>
+    <string name="iptv_group_duplicate_channels">איחוד ערוצים כפולים</string>
+    <string name="iptv_group_duplicate_channels_hint">שורה אחת לכל תחנה. שידורים אחרים של התחנה המסומנת נבדקים ונשמרים בגיבויים.</string>
 </resources>

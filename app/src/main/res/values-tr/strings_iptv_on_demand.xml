@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">Sağlayıcı çok fazla yönlendirme döndürdü.</string>
     <string name="iptv_od_err_bad_redirect">Sağlayıcı geçersiz bir yönlendirme döndürdü.</string>
     <string name="iptv_od_err_insecure">Sağlayıcı indirmeyi güvenli olmayan bir bağlantıya yönlendirdi.</string>
+    <string name="iptv_od_err_debrid_unavailable">Bu debrid kaynağı kullanılamıyor. Debrid hesabınızı kontrol edin veya başka bir kaynak seçin.</string>
+    <string name="iptv_od_err_debrid_open">Bu debrid kaynağı açılamadı. Hesabınızı kontrol edin veya başka bir kaynak seçin.</string>
 </resources>

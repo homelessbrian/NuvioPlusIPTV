@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">வழங்குநர் அதிகமான வழிமாற்றங்களைத் திருப்பி அனுப்பினார்.</string>
     <string name="iptv_od_err_bad_redirect">வழங்குநர் தவறான வழிமாற்றத்தைத் திருப்பி அனுப்பினார்.</string>
     <string name="iptv_od_err_insecure">வழங்குநர் பதிவிறக்கத்தைப் பாதுகாப்பற்ற இணைப்புக்கு வழிமாற்றினார்.</string>
+    <string name="iptv_od_err_debrid_unavailable">இந்த debrid மூலம் கிடைக்கவில்லை. உங்கள் debrid கணக்கைச் சரிபார்க்கவும் அல்லது வேறு மூலத்தைத் தேர்வுசெய்யவும்.</string>
+    <string name="iptv_od_err_debrid_open">இந்த debrid மூலத்தைத் திறக்க முடியவில்லை. உங்கள் கணக்கைச் சரிபார்க்கவும் அல்லது வேறு மூலத்தைத் தேர்வுசெய்யவும்.</string>
 </resources>

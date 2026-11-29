@@ -139,4 +139,6 @@
     <string name="iptv_od_err_redirects">プロバイダーがリダイレクトを返しすぎました。</string>
     <string name="iptv_od_err_bad_redirect">プロバイダーが無効なリダイレクトを返しました。</string>
     <string name="iptv_od_err_insecure">プロバイダーがダウンロードを安全でない接続にリダイレクトしました。</string>
+    <string name="iptv_od_err_debrid_unavailable">この debrid ソースは利用できません。debrid アカウントを確認するか、別のソースを選んでください。</string>
+    <string name="iptv_od_err_debrid_open">この debrid ソースを開けませんでした。アカウントを確認するか、別のソースを選んでください。</string>
 </resources>
