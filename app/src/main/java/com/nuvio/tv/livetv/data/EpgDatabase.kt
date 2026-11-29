@@ -361,6 +361,47 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         error("Unreachable")
     }
 
+    /**
+     * Every airing of a show whose title contains [query] between [fromMs] and [toMs], on
+     * [channels], soonest first (at most [limit]): (channel key, show). A guide channel several
+     * playlist channels share is listed once, under the first of them in [channels].
+     */
+    fun titleAirings(
+        fromMs: Long,
+        toMs: Long,
+        query: String,
+        channels: List<String>,
+        limit: Int,
+        checkpoint: (() -> Unit)? = null
+    ): List<Pair<String, EpgProgram>> {
+        val order = HashMap<String, Int>(channels.size * 2)
+        channels.forEachIndexed { i, k -> order.putIfAbsent(k, i) }
+        val out = ArrayList<Pair<String, EpgProgram>>()
+        val identities = ProgrammeIdentityPool()
+        // LIKE narrows it down inside SQLite (letters A-Z without case); contains() decides.
+        val like = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        for (group in groups(links(channels))) {
+            val from = fromMs - group.shiftMs
+            for (part in group.byGid.keys.chunked(GID_CHUNK)) {
+                checkpoint?.invoke()
+                readableDatabase.rawQuery(
+                    "SELECT $LIGHT_COLUMNS FROM listings WHERE gid IN (${part.joinToString(",")}) AND start < ? AND stop > ? AND title LIKE ? ESCAPE '\\'",
+                    arrayOf((toMs - group.shiftMs).toString(), from.toString(), like)
+                ).use { c ->
+                    var read = 0
+                    while (c.moveToNext()) {
+                        if (read++ % 256 == 0) checkpoint?.invoke()
+                        if (!c.getString(3).contains(query, ignoreCase = true)) continue
+                        val key = group.byGid[c.getLong(0)]?.minByOrNull { order[it] ?: Int.MAX_VALUE } ?: continue
+                        out += key to lightProgram(c, group.shiftMs, identities)
+                    }
+                }
+            }
+        }
+        out.sortWith(compareBy<Pair<String, EpgProgram>> { it.second.startMs }.thenBy { order[it.first] ?: Int.MAX_VALUE })
+        return if (out.size > limit) out.subList(0, limit).toList() else out
+    }
+
     private fun lightProgram(c: Cursor, shift: Long, identities: ProgrammeIdentityPool) = EpgProgram(
         startMs = c.getLong(1) + shift,
         stopMs = c.getLong(2) + shift,

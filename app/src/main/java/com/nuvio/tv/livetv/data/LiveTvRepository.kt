@@ -1514,6 +1514,27 @@ class LiveTvRepository @Inject constructor(
         }
 
     /** Search reads its full requested window from SQLite, independent of the browsing cache. */
+    /** Every airing of shows whose title contains [query] (see EpgDatabase.titleAirings). */
+    suspend fun searchAirings(query: String, channelKeys: List<String>, fromMs: Long, toMs: Long, limit: Int): List<Pair<String, EpgProgram>> =
+        withContext(Dispatchers.IO) {
+            if (query.isBlank() || channelKeys.isEmpty()) return@withContext emptyList()
+            if (guideInDb) try {
+                return@withContext BackgroundWork.browsingRead { checkpoint ->
+                    guideDb.titleAirings(fromMs, toMs, query, channelKeys, limit, checkpoint)
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Log.w(TAG, "Couldn't search stored listings", failure)
+            }
+            val loaded = _programs.value
+            channelKeys.asSequence().flatMap { key ->
+                loaded[key].orEmpty().asSequence()
+                    .filter { it.stopMs > fromMs && it.startMs < toMs && it.title.contains(query, ignoreCase = true) }
+                    .map { key to it }
+            }.sortedBy { it.second.startMs }.take(limit).toList()
+        }
+
     suspend fun searchListings(query: String, channelKeys: Collection<String>, fromMs: Long, toMs: Long): Map<String, EpgProgram> =
         withContext(Dispatchers.IO) {
             if (query.isBlank() || channelKeys.isEmpty()) return@withContext emptyMap()

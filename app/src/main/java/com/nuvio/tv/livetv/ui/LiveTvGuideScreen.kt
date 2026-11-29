@@ -459,6 +459,10 @@ private fun LiveTvGuideScreenBody(
     var infoFromMenu by remember { mutableStateOf(false) }
     var menuOnInfo by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
+    // Shows search: the words searched for while its results are open, and kept while one of
+    // them is open in Information (Back there goes back to the results).
+    var showsQuery by remember { mutableStateOf<String?>(null) }
+    var showsReopen by remember { mutableStateOf<String?>(null) }
     var textPrompt by remember { mutableStateOf<TextPrompt?>(null) }
     var groupMenu by remember { mutableStateOf<ChannelGroup?>(null) }
     // An add-on list's heading held: its menu (guide matching, update now).
@@ -2343,6 +2347,8 @@ private fun LiveTvGuideScreenBody(
                 onDismiss = {
                     infoTarget = null
                     if (infoFromMenu) { menuOnInfo = true; menuTarget = target }
+                    showsReopen?.let { showsQuery = it }
+                    showsReopen = null
                 },
                 onFind = { p -> infoTarget = null; findInNuvio(p, target.channel) },
                 onWatch = { infoTarget = null; playChannel(target.channel) },
@@ -2561,9 +2567,28 @@ private fun LiveTvGuideScreenBody(
                 onDismiss = { groupMenu = null }
             )
         }
+        // Left Information some other way (watching, a reminder…): the results aren't reopened later.
+        LaunchedEffect(infoTarget) { if (infoTarget == null) showsReopen = null }
+        showsQuery?.let { q ->
+            GuideShowResults(
+                query = q,
+                viewModel = viewModel,
+                channels = ui.allVisibleChannels,
+                now = now,
+                use24h = settings.use24HourClock,
+                onPick = { ch, p ->
+                    showsReopen = q
+                    showsQuery = null
+                    infoFromMenu = false
+                    infoTarget = MenuTarget(ch, GuideBlock(p.startMs, p.stopMs, p))
+                },
+                onDismiss = { showsQuery = null }
+            )
+        }
         if (searchOpen) {
             SearchDialog(
                 initial = ui.searchQuery,
+                onShows = { q -> searchOpen = false; showsQuery = q },
                 onDismiss = { searchOpen = false },
                 onSearch = { q ->
                     searchOpen = false
@@ -4707,15 +4732,94 @@ private fun ProgramInfoDialog(
 }
 
 @Composable
-internal fun SearchDialog(initial: String, onDismiss: () -> Unit, onSearch: (String) -> Unit) {
-    TextInputDialog(
-        title = "Search channels",
-        initial = initial,
-        hint = "Channel name or number",
-        confirmLabel = "Search",
-        onDismiss = onDismiss,
-        onConfirm = onSearch
-    )
+internal fun SearchDialog(initial: String, onDismiss: () -> Unit, onSearch: (String) -> Unit, onShows: ((String) -> Unit)? = null) {
+    if (onShows == null) {
+        TextInputDialog(
+            title = "Search channels",
+            initial = initial,
+            hint = "Channel name or number",
+            confirmLabel = "Search",
+            onDismiss = onDismiss,
+            onConfirm = onSearch
+        )
+        return
+    }
+    var text by remember { mutableStateOf(initial) }
+    val fieldFocus = remember { FocusRequester() }
+    LiveDialog(onDismiss = onDismiss) {
+        LiveText("Search", size = 20.sp, weight = FontWeight.Bold)
+        Spacer(Modifier.height(12.dp))
+        LiveTextField(value = text, onValueChange = { text = it }, hint = "Channel, number or show", focusRequester = fieldFocus, onDone = { onSearch(text) })
+        Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            LiveFocusRow(onClick = { onSearch(text) }) { f -> LiveText("Channels", color = focusedTextColor(f)) }
+            LiveFocusRow(onClick = { if (text.trim().length >= 2) onShows(text.trim()) }) { f -> LiveText("Shows in the guide", color = focusedTextColor(f)) }
+            LiveFocusRow(onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
+        }
+    }
+    LaunchedEffect(Unit) { delay(80); runCatching { fieldFocus.requestFocus() } }
+}
+
+/**
+ * Every airing of the shows matching [query] in the guide (catch-up and past kept, now, and the
+ * days ahead), soonest first. OK opens the show's Information (watch, replay, reminder, record).
+ */
+@Composable
+private fun GuideShowResults(
+    query: String,
+    viewModel: LiveTvViewModel,
+    channels: List<LiveChannel>,
+    now: Long,
+    use24h: Boolean,
+    onPick: (LiveChannel, EpgProgram) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val dayLabels = rememberGuideDayLabels()
+    var results by remember(query) { mutableStateOf<List<Pair<LiveChannel, EpgProgram>>?>(null) }
+    LaunchedEffect(query, channels) {
+        results = runCatching { viewModel.searchGuideAirings(query, channels, System.currentTimeMillis()) }.getOrDefault(emptyList())
+    }
+    val firstFocus = remember { FocusRequester() }
+    LiveDialog(onDismiss = onDismiss, width = 680.dp) {
+        LiveText("Shows matching \u201C$query\u201D", size = 20.sp, weight = FontWeight.Bold, maxLines = 2)
+        Spacer(Modifier.height(10.dp))
+        val list = results
+        when {
+            list == null -> LiveText("Searching the guide\u2026", color = NuvioTheme.colors.TextSecondary)
+            list.isEmpty() -> LiveText("Nothing in the guide by that name", color = NuvioTheme.colors.TextSecondary)
+            else -> androidx.compose.foundation.lazy.LazyColumn(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(list.size) { i ->
+                    val (ch, p) = list[i]
+                    val tag = when {
+                        now >= p.startMs && now < p.stopMs -> "ON NOW"
+                        p.stopMs <= now && CatchupUrlBuilder.isAvailable(ch, p, now) -> "REPLAY"
+                        else -> null
+                    }
+                    LiveFocusRow(
+                        modifier = if (i == 0) Modifier.focusRequester(firstFocus) else Modifier,
+                        onClick = { onPick(ch, p) }
+                    ) { f ->
+                        Column(Modifier.weight(1f)) {
+                            LiveText(p.title, color = focusedTextColor(f), weight = FontWeight.SemiBold)
+                            LiveText(
+                                ch.name + " \u00B7 " + dayLabels.dayClock(p.startMs, now, use24h) + " \u2013 " + formatClock(p.stopMs, use24h),
+                                color = focusedSecondaryTextColor(f), size = 13.sp
+                            )
+                        }
+                        if (tag != null) LiveText(tag, color = focusedSecondaryTextColor(f), size = 12.sp, weight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        if (list != null && list.size >= 150) {
+            Spacer(Modifier.height(6.dp))
+            LiveText("Showing the first 150: type more of the name to narrow it down", color = NuvioTheme.colors.TextTertiary, size = 12.sp)
+        }
+    }
+    LaunchedEffect(results) { if (!results.isNullOrEmpty()) { delay(80); runCatching { firstFocus.requestFocus() } } }
 }
 
 @Composable

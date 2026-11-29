@@ -1104,6 +1104,22 @@ class LiveTvViewModel @Inject constructor(
         repository.ensureRange(fromMs - shift, toMs - shift, channelKeys)
     }
 
+    /**
+     * Every airing of a show in the guide: from as far back as catch-up or the past kept goes, to
+     * the guide's last day. (channel, show) pairs, soonest first, with the guide's time shift.
+     */
+    suspend fun searchGuideAirings(query: String, channels: List<LiveChannel>, nowMs: Long): List<Pair<LiveChannel, EpgProgram>> {
+        val s = settings.value
+        val shift = s.epgOffsetMinutes * 60_000L
+        val byKey = channels.associateBy { it.key }
+        val from = nowMs - s.epgPastHours.coerceAtLeast(1) * 3_600_000L - shift
+        val to = nowMs + s.epgFutureDays.coerceAtLeast(1) * 24 * 3_600_000L - shift
+        return repository.searchAirings(query, channels.map { it.key }, from, to, limit = 150).mapNotNull { (key, p) ->
+            val ch = byKey[key] ?: return@mapNotNull null
+            ch to if (shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift)
+        }
+    }
+
     suspend fun searchUpcomingGuide(query: String, channelKeys: List<String>, nowMs: Long, windowMs: Long): Map<String, EpgProgram> {
         val shift = settings.value.epgOffsetMinutes * 60_000L
         val found = repository.searchListings(query, channelKeys, nowMs - shift, nowMs + windowMs - shift)
