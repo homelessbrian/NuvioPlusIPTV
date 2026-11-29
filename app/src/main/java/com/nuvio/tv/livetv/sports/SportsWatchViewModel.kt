@@ -42,6 +42,7 @@ class SportsWatchViewModel @Inject constructor(
 
     /** The game panel over the video: the game's details, scoring and its league's table. */
     suspend fun extras(ev: SportsEvent): GameExtras? = if (profileStillCurrent()) repo.gameExtras(ev) else null
+    suspend fun heldExtras(ev: SportsEvent): SportsRepository.HeldExtras? = if (profileStillCurrent()) repo.heldExtras(ev) else null
     suspend fun scoringPlays(ev: SportsEvent): List<ScoringPlay> = if (profileStillCurrent()) repo.scoringPlays(ev) else emptyList()
     suspend fun table(leagueId: String, force: Boolean = false): Standings? = if (profileStillCurrent()) repo.standings(leagueId, force) else null
 

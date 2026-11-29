@@ -65,7 +65,13 @@ internal fun TopPlayersPanel(
     sides: List<Side>,
     awayColor: Color,
     homeColor: Color,
-    viewModel: SportsViewModel?
+    viewModel: SportsViewModel?,
+    /**
+     * False inside something that already scrolls (the game panel over the video): the leaders
+     * then take the height they need and the panel scrolls them. A list that scrolls itself
+     * inside one that scrolls has no height to work to and closes the app.
+     */
+    scrollsItself: Boolean = true
 ) {
     val perf = x.performers
     if (perf.isEmpty()) return
@@ -105,9 +111,10 @@ internal fun TopPlayersPanel(
     val shownNames = perf.map { it.name }.toSet()
     val standouts = x.standouts.filter { it.name !in shownNames }.take(3)
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val ownScroll = rememberScrollState()
+    BoxWithConstraints(if (scrollsItself) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
         val wide = maxWidth >= 560.dp
-        Row(Modifier.fillMaxSize()) {
+        Row(if (scrollsItself) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
             if (wide && hero != null) {
                 HeroCard(
                     hero, perf.filter { sameAs(it, hero) }, ev, colorOf(hero.teamId), teamName(hero.teamId),
@@ -117,7 +124,7 @@ internal fun TopPlayersPanel(
                 Spacer(Modifier.width(12.dp))
             }
             Column(
-                Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                Modifier.weight(1f).then(if (scrollsItself) Modifier.fillMaxHeight().verticalScroll(ownScroll) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 // Whose side is whose.

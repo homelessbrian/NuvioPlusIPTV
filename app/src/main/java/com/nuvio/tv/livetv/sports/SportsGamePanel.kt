@@ -6,6 +6,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,9 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -68,7 +70,16 @@ internal object GamePanelTab {
     const val EVENTS = "events"
 }
 
-private class PanelTab(val key: String, val label: String, val content: @Composable () -> Unit)
+/**
+ * One tab: [content] is shown whole, [rows] (long lists) a screenful at a time, so only the rows on
+ * screen are built.
+ */
+private class PanelTab(
+    val key: String,
+    val label: String,
+    val rows: (LazyListScope.() -> Unit)? = null,
+    val content: @Composable () -> Unit = {}
+)
 
 @Composable
 internal fun LiveGamePanel(
@@ -87,15 +98,23 @@ internal fun LiveGamePanel(
     val latest = rememberUpdatedState(game)
 
     // The game's details, asked again every 30 seconds while the panel is open (the summary is
-    // shared with the game page's, see SportsRepository.summaryFor).
+    // shared with the game page's, see SportsRepository.summaryFor). With Score Delay on, the
+    // details are held back until they're as old as the delay: the tabs show straight away with
+    // "catching up" in them ([held]), and the panel looks again as soon as they're due.
     var extras by remember(game.id) { mutableStateOf<GameExtras?>(null) }
+    var held by remember(game.id) { mutableStateOf<GameExtras?>(null) }
     var plays by remember(game.id) { mutableStateOf<List<ScoringPlay>>(emptyList()) }
     LaunchedEffect(game.id) {
         while (true) {
-            runCatching { vm.extras(latest.value) }.getOrNull()?.let { extras = it }
+            var next = 30_000L
+            runCatching { vm.heldExtras(latest.value) }.getOrNull()?.let { h ->
+                h.shown?.let { extras = it }
+                held = if (h.shown == null && extras == null) h.waiting else null
+                if (h.shown == null && h.readyInMs > 0) next = (h.readyInMs + 1_000L).coerceIn(2_000L, 30_000L)
+            }
             runCatching { vm.scoringPlays(latest.value) }.getOrNull()?.let { plays = it }
             if (latest.value.state != GameState.LIVE) break
-            delay(30_000)
+            delay(next)
         }
     }
 
@@ -117,17 +136,19 @@ internal fun LiveGamePanel(
 
     val home = game.home?.team
     val away = game.away?.team
-    val extrasTabs = gameExtrasTabs(game, extras, settings)
+    // Held back by Score Delay: the tabs this game will have, each saying it's catching up.
+    val catchingUp = extras == null && held != null
+    val extrasTabs = gameExtrasTabs(game, extras ?: held, settings, inPanel = true)
     val tabs = buildList {
         if (!settings.hideScores && live != null) add(PanelTab(GamePanelTab.TABLE, "Live table") { LiveTableView(live, game.leagueId) })
         val moments = extras?.moments.orEmpty()
         val incidents = extras?.incidents.orEmpty()
         if (!settings.hideScores && (moments.isNotEmpty() || incidents.isNotEmpty() || plays.isNotEmpty()))
-            add(PanelTab(GamePanelTab.EVENTS, "Events") { EventsView(moments, incidents, plays, home, away) })
+            add(PanelTab(GamePanelTab.EVENTS, "Events", rows = { eventRows(moments, incidents, plays, home, away) }))
         extrasTabs.forEach { (label, panel) ->
             // The live table already is the table; Events has its own tab here.
             if (panel.key == "table" && live != null || panel.key == "events") return@forEach
-            add(PanelTab(panel.key, label) { panel.content() })
+            add(PanelTab(panel.key, label) { if (catchingUp) CatchingUp() else panel.content() })
         }
     }
 
@@ -150,7 +171,8 @@ internal fun LiveGamePanel(
 
     // Where the remote is: the tabs (0), the tab's contents (1), the button under them (2).
     var zone by remember { mutableIntStateOf(0) }
-    val scroll = rememberScrollState()
+    val list = rememberLazyListState()
+    fun scrolls() = list.canScrollForward || list.canScrollBackward
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -161,7 +183,7 @@ internal fun LiveGamePanel(
     fun moveTab(by: Int) {
         if (tabs.isEmpty()) return
         val next = (tabIndex + by).coerceIn(0, tabs.lastIndex)
-        if (next != tabIndex) { tabIndex = next; scope.launch { scroll.scrollTo(0) } }
+        if (next != tabIndex) { tabIndex = next; scope.launch { list.scrollToItem(0) } }
     }
 
     Box(
@@ -186,13 +208,13 @@ internal fun LiveGamePanel(
                     Key.DirectionLeft -> if (zone != 2) moveTab(-1)
                     Key.DirectionRight -> if (zone != 2) moveTab(1)
                     Key.DirectionDown -> when (zone) {
-                        0 -> zone = if (scroll.maxValue > 0) 1 else 2
-                        1 -> if (scroll.value < scroll.maxValue) scope.launch { scroll.animateScrollBy(180f) } else zone = 2
+                        0 -> zone = if (scrolls()) 1 else 2
+                        1 -> if (list.canScrollForward) scope.launch { list.animateScrollBy(180f) } else zone = 2
                         else -> Unit
                     }
                     Key.DirectionUp -> when (zone) {
-                        2 -> zone = if (scroll.maxValue > 0) 1 else 0
-                        1 -> if (scroll.value > 0) scope.launch { scroll.animateScrollBy(-180f) } else zone = 0
+                        2 -> zone = if (scrolls()) 1 else 0
+                        1 -> if (list.canScrollBackward) scope.launch { list.animateScrollBy(-180f) } else zone = 0
                         else -> Unit
                     }
                     else -> Unit
@@ -211,11 +233,15 @@ internal fun LiveGamePanel(
                 Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp))
                     .border(if (zone == 1) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.Transparent), RoundedCornerShape(12.dp))
             ) {
-                Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(4.dp)) {
+                // A list built a screenful at a time: a long tab (every basket of a basketball game)
+                // only builds the rows on screen, and a refresh only redraws the rows that changed.
+                val rows = shown?.rows
+                LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(4.dp)) {
                     when {
-                        shown != null -> shown.content()
-                        extras == null && tabs.isEmpty() -> LiveText("Loading the game's details…", color = SportsLook.Dim, size = 13.sp)
-                        else -> LiveText("Nothing more about this game yet.", color = SportsLook.Dim, size = 13.sp)
+                        rows != null -> rows()
+                        shown != null -> item(key = "tab:" + shown.key) { Column(Modifier.fillMaxWidth()) { shown.content() } }
+                        extras == null && tabs.isEmpty() -> item(key = "loading") { LiveText("Loading the game's details…", color = SportsLook.Dim, size = 13.sp) }
+                        else -> item(key = "nothing") { LiveText("Nothing more about this game yet.", color = SportsLook.Dim, size = 13.sp) }
                     }
                 }
             }
@@ -336,34 +362,73 @@ private fun LiveTableView(t: LiveTable, leagueId: String) {
 @Composable
 internal fun EventsView(moments: List<GameMoment>, incidents: List<MatchIncident>, plays: List<ScoringPlay>, home: TeamInfo?, away: TeamInfo?) {
     if (moments.isNotEmpty()) {
-        LiveText("Newest first", color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp))
-        Spacer(Modifier.height(4.dp))
+        EventsHeading("Newest first")
         withExtraMoments(moments, incidents, home?.id).asReversed().forEach { m -> MomentRow(m, if (m.home == true) home else if (m.home == false) away else null) }
         return
     }
     // Hockey, basketball, baseball and the rest: what the feed reports (scores, penalties, subs…).
     if (incidents.isNotEmpty()) {
-        LiveText("Newest first", color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp))
-        Spacer(Modifier.height(4.dp))
-        incidents.asReversed().take(MAX_EVENT_ROWS).forEach { i ->
-            IncidentRow(i, when (i.teamId) { null -> null; home?.id -> home; away?.id -> away; else -> null })
-        }
+        EventsHeading("Newest first")
+        incidents.asReversed().take(MAX_EVENT_ROWS).forEach { i -> IncidentRow(i, teamOf(i, home, away)) }
         return
     }
     // Other sports: the scoring plays (touchdowns, goals, runs…), newest first.
-    LiveText("Scoring, newest first", color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp))
-    Spacer(Modifier.height(4.dp))
-    plays.asReversed().forEach { p ->
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            LiveText(p.clock, color = Color(0xFFC9CCD6), size = 11.sp, weight = FontWeight.Bold, modifier = Modifier.width(74.dp))
-            LiveText(p.teamAbbr.orEmpty(), color = Color.White, size = 11.sp, weight = FontWeight.Black, modifier = Modifier.width(44.dp))
-            LiveText(p.text, color = Color.White, size = 12.sp, maxLines = 2, modifier = Modifier.weight(1f))
-            if (p.awayScore != null && p.homeScore != null) {
-                Spacer(Modifier.width(6.dp))
-                LiveText("${p.awayScore}–${p.homeScore}", color = Color.White, size = 12.sp, weight = FontWeight.Black)
-            }
+    EventsHeading("Scoring, newest first")
+    plays.asReversed().forEach { p -> PlayRow(p) }
+}
+
+/**
+ * The game panel's Events tab as list rows, newest first, the same as [EventsView]. Each row is
+ * keyed by its place counted from the oldest, so a refresh that adds new plays only builds those.
+ */
+private fun LazyListScope.eventRows(moments: List<GameMoment>, incidents: List<MatchIncident>, plays: List<ScoringPlay>, home: TeamInfo?, away: TeamInfo?) {
+    if (moments.isNotEmpty()) {
+        val rows = withExtraMoments(moments, incidents, home?.id)
+        item(key = "ev:head") { EventsHeading("Newest first") }
+        items(rows.size, key = { "ev:m" + (rows.size - 1 - it) }) { i ->
+            val m = rows[rows.size - 1 - i]
+            MomentRow(m, if (m.home == true) home else if (m.home == false) away else null)
+        }
+        return
+    }
+    if (incidents.isNotEmpty()) {
+        val rows = incidents.takeLast(MAX_EVENT_ROWS)
+        item(key = "ev:head") { EventsHeading("Newest first") }
+        items(rows.size, key = { "ev:i" + (incidents.size - 1 - it) }) { i -> rows[rows.size - 1 - i].let { IncidentRow(it, teamOf(it, home, away)) } }
+        return
+    }
+    item(key = "ev:head") { EventsHeading("Scoring, newest first") }
+    items(plays.size, key = { "ev:p" + (plays.size - 1 - it) }) { i -> PlayRow(plays[plays.size - 1 - i]) }
+}
+
+private fun teamOf(i: MatchIncident, home: TeamInfo?, away: TeamInfo?): TeamInfo? =
+    when (i.teamId) { null -> null; home?.id -> home; away?.id -> away; else -> null }
+
+@Composable
+private fun EventsHeading(text: String) {
+    LiveText(text, color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 4.dp))
+}
+
+@Composable
+private fun PlayRow(p: ScoringPlay) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        LiveText(p.clock, color = Color(0xFFC9CCD6), size = 11.sp, weight = FontWeight.Bold, modifier = Modifier.width(74.dp))
+        LiveText(p.teamAbbr.orEmpty(), color = Color.White, size = 11.sp, weight = FontWeight.Black, modifier = Modifier.width(44.dp))
+        LiveText(p.text, color = Color.White, size = 12.sp, maxLines = 2, modifier = Modifier.weight(1f))
+        if (p.awayScore != null && p.homeScore != null) {
+            Spacer(Modifier.width(6.dp))
+            LiveText("${p.awayScore}–${p.homeScore}", color = Color.White, size = 12.sp, weight = FontWeight.Black)
         }
     }
+}
+
+/** A tab held back by Score Delay: its details show once they're as old as the delay. */
+@Composable
+private fun CatchingUp() {
+    LiveText(
+        "Catching up to your Score Delay. This shows as soon as it's due.",
+        color = SportsLook.Dim, size = 13.sp, modifier = Modifier.padding(6.dp)
+    )
 }
 
 @Composable

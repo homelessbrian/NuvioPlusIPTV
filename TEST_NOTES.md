@@ -27,6 +27,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Game page: Back from watching puts the highlight on the channel you were watching, not the top of the list
 - Channel checks pause while Live TV is full screen and carry on when you come out, so they no longer cause a short stutter
 - Channel checks give add-on channels more time and try links that don't say what kind of stream they are as HLS/DASH like the player; the count only counts channels found broken ("12 of 13 working · 3 not checked")
+- Game panel over the video: Top Players no longer closes the app
+- Game panel: with Score Delay on, every tab shows straight away and says it's catching up, then fills in as soon as the delay allows (it used to show only Events for a minute or more); the full game page also fills in sooner
+- Game panel: the Events list (every basket in basketball) only draws the rows on screen and a refresh only adds the new plays, so the video no longer stutters while it loads; live games also skip reading highlight videos they don't use
 
 ## Other
 - VPN profiles: new "Allow LAN access" switch (off by default) so a stream from a server on your home network (e.g. local AIOStreams) connects directly instead of through the VPN; internet streams still follow your VPN setting

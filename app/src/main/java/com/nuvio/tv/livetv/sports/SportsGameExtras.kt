@@ -58,9 +58,14 @@ internal fun rememberGameExtras(ev: SportsEvent, viewModel: SportsViewModel): Ga
     val latest = rememberUpdatedState(ev)
     LaunchedEffect(ev.id, ev.state) {
         while (true) {
-            runCatching { viewModel.extras(latest.value) }.getOrNull()?.let { extras = it }
+            // Held back by Score Delay: look again as soon as the details are due, not a minute on.
+            var next = 60_000L
+            runCatching { viewModel.repo.heldExtras(latest.value) }.getOrNull()?.let { h ->
+                h.shown?.let { extras = it }
+                if (h.shown == null && h.readyInMs > 0) next = (h.readyInMs + 1_000L).coerceIn(2_000L, 60_000L)
+            }
             if (latest.value.state != GameState.LIVE) break
-            delay(60_000)
+            delay(next)
         }
     }
     return extras
@@ -110,7 +115,11 @@ internal fun gameExtrasPanels(
  * same panels as [gameExtrasPanels] with none left out; the Table tab's OK is the page's own.
  */
 @Composable
-internal fun gameExtrasTabs(ev: SportsEvent, x: GameExtras?, settings: SportsSettings, viewModel: SportsViewModel? = null): List<Pair<String, ExtrasPanel>> {
+internal fun gameExtrasTabs(
+    ev: SportsEvent, x: GameExtras?, settings: SportsSettings, viewModel: SportsViewModel? = null,
+    /** In the game panel over the video, where the tab sits in the panel's own scrolling list. */
+    inPanel: Boolean = false
+): List<Pair<String, ExtrasPanel>> {
     if (x == null) return emptyList()
     val sport = SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
@@ -133,7 +142,7 @@ internal fun gameExtrasTabs(ev: SportsEvent, x: GameExtras?, settings: SportsSet
     if (!settings.hideScores && (x.moments.isNotEmpty() || x.incidents.isNotEmpty()))
         out += "Events" to ExtrasPanel("events") { EventsView(x.moments, x.incidents, emptyList(), ev.home?.team, ev.away?.team) }
     if (x.lineups.isNotEmpty()) out += "Line-ups" to ExtrasPanel("lineups") { LineupsPanel(x) }
-    if (x.performers.isNotEmpty()) out += "Top Players" to ExtrasPanel("leaders") { TopPlayersPanel(x, ev, sides, awayColor, homeColor, viewModel) }
+    if (x.performers.isNotEmpty()) out += "Top Players" to ExtrasPanel("leaders") { TopPlayersPanel(x, ev, sides, awayColor, homeColor, viewModel, scrollsItself = !inPanel) }
     listOfNotNull(table).forEach { out += it }
     if (x.winHistory.size >= 2 || x.hasOdds) out += "Win Chance" to ExtrasPanel("chance") { ChancePanel(ev, x, awayColor, homeColor) }
     listOfNotNull(info, form).forEach { out += it }
