@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">বিজ্ঞাপন বিরতি শনাক্ত করুন</string>
     <string name="iptv_group_duplicate_channels">একই চ্যানেল একসাথে রাখুন</string>
     <string name="iptv_group_duplicate_channels_hint">প্রতিটি স্টেশনের এক সারি। বাছাই করা স্টেশনের অন্য ফিড পরীক্ষা করে ব্যাকআপে রাখা হয়।</string>
+    <string name="iptv_dvr_status_title">বিজ্ঞাপন</string>
+    <string name="iptv_dvr_status_waiting">বিজ্ঞাপন পরীক্ষার অপেক্ষায়</string>
+    <string name="iptv_dvr_status_checking">বিজ্ঞাপন পরীক্ষা করা হচ্ছে…</string>
+    <string name="iptv_dvr_status_found">বিজ্ঞাপন বিরতি: %1$d</string>
+    <string name="iptv_dvr_status_none">কোনো বিজ্ঞাপন বিরতি পাওয়া যায়নি</string>
+    <string name="iptv_dvr_status_failed">বিজ্ঞাপন পরীক্ষা করা যায়নি</string>
 </resources>

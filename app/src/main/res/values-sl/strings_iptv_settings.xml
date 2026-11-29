@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">Zaznaj oglasne premore</string>
     <string name="iptv_group_duplicate_channels">Združi podvojene kanale</string>
     <string name="iptv_group_duplicate_channels_hint">Ena vrstica na postajo. Drugi pretoki označene postaje se preverijo in ostanejo med rezervnimi.</string>
+    <string name="iptv_dvr_status_title">Oglasi</string>
+    <string name="iptv_dvr_status_waiting">Čaka na iskanje oglasov</string>
+    <string name="iptv_dvr_status_checking">Iskanje oglasov…</string>
+    <string name="iptv_dvr_status_found">Oglasni bloki: %1$d</string>
+    <string name="iptv_dvr_status_none">Ni najdenih oglasnih blokov</string>
+    <string name="iptv_dvr_status_failed">Iskanje oglasov ni uspelo</string>
 </resources>

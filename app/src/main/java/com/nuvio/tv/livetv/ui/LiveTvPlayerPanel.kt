@@ -89,7 +89,9 @@ internal data class PanelTimeline(
     val leftLabel: String,
     val rightLabel: String,
     val status: String,
-    val statusLive: Boolean = false
+    val statusLive: Boolean = false,
+    /** Commercial breaks found in a recording (start to end, same clock as the rest), marked on the bar. */
+    val breaks: List<Pair<Long, Long>> = emptyList()
 )
 
 /** The parts of the bar you can switch off (⚙ → Play bar layout). Saved by these names. */
@@ -565,6 +567,14 @@ private fun GlassTimeline(t: PanelTimeline, grabbed: Boolean, hint: Boolean = fa
                 Box(Modifier.align(Alignment.CenterStart).width(w * frac(r)).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.36f)))
             }
             Box(Modifier.align(Alignment.CenterStart).width(w * frac(t.positionMs)).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color.White))
+            // Commercial breaks, over the played part too, so you can see what's coming and what you skipped.
+            t.breaks.forEach { (from, to) ->
+                val x = w * frac(from)
+                Box(
+                    Modifier.align(Alignment.CenterStart).offset(x = x).width((w * frac(to) - x).coerceAtLeast(2.dp))
+                        .height(5.dp).background(colors.Secondary.copy(alpha = 0.9f))
+                )
+            }
             t.liveMs?.let { l ->
                 Box(Modifier.align(Alignment.CenterStart).offset(x = (w * frac(l)) - 1.dp).width(2.dp).fillMaxHeight().background(LIVE_RED))
             }

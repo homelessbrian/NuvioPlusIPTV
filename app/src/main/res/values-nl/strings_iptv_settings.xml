@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">Reclameblokken herkennen</string>
     <string name="iptv_group_duplicate_channels">Dubbele zenders samenvoegen</string>
     <string name="iptv_group_duplicate_channels_hint">Eén rij per zender. Andere streams van de gemarkeerde zender worden gecontroleerd en bij de back-ups bewaard.</string>
+    <string name="iptv_dvr_status_title">Reclame</string>
+    <string name="iptv_dvr_status_waiting">Wacht op controle op reclame</string>
+    <string name="iptv_dvr_status_checking">Zoekt naar reclame…</string>
+    <string name="iptv_dvr_status_found">Reclameblokken: %1$d</string>
+    <string name="iptv_dvr_status_none">Geen reclameblokken gevonden</string>
+    <string name="iptv_dvr_status_failed">Kon niet op reclame controleren</string>
 </resources>

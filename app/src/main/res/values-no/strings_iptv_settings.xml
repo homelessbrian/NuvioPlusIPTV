@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">Finn reklamepauser</string>
     <string name="iptv_group_duplicate_channels">Slå sammen like kanaler</string>
     <string name="iptv_group_duplicate_channels_hint">Én rad per kanal. Andre strømmer for den markerte kanalen sjekkes og beholdes blant reservene.</string>
+    <string name="iptv_dvr_status_title">Reklame</string>
+    <string name="iptv_dvr_status_waiting">Venter på å se etter reklame</string>
+    <string name="iptv_dvr_status_checking">Ser etter reklame…</string>
+    <string name="iptv_dvr_status_found">Reklamepauser: %1$d</string>
+    <string name="iptv_dvr_status_none">Fant ingen reklamepauser</string>
+    <string name="iptv_dvr_status_failed">Kunne ikke se etter reklame</string>
 </resources>

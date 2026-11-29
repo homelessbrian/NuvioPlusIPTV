@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">Détecter les coupures pub</string>
     <string name="iptv_group_duplicate_channels">Regrouper les chaînes en double</string>
     <string name="iptv_group_duplicate_channels_hint">Une ligne par chaîne. Les autres flux de la chaîne en surbrillance sont vérifiés et gardés dans Secours.</string>
+    <string name="iptv_dvr_status_title">Publicités</string>
+    <string name="iptv_dvr_status_waiting">En attente de recherche des publicités</string>
+    <string name="iptv_dvr_status_checking">Recherche des publicités…</string>
+    <string name="iptv_dvr_status_found">Pages de publicité : %1$d</string>
+    <string name="iptv_dvr_status_none">Aucune page de publicité trouvée</string>
+    <string name="iptv_dvr_status_failed">Impossible de rechercher les publicités</string>
 </resources>

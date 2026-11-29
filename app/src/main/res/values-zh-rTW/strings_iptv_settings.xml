@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">偵測廣告時段</string>
     <string name="iptv_group_duplicate_channels">合併重複頻道</string>
     <string name="iptv_group_duplicate_channels_hint">每個電視台一列。所選電視台的其他線路會被檢查並保留在備用中。</string>
+    <string name="iptv_dvr_status_title">廣告</string>
+    <string name="iptv_dvr_status_waiting">等待偵測廣告</string>
+    <string name="iptv_dvr_status_checking">正在偵測廣告…</string>
+    <string name="iptv_dvr_status_found">廣告時段：%1$d</string>
+    <string name="iptv_dvr_status_none">未發現廣告時段</string>
+    <string name="iptv_dvr_status_failed">無法偵測廣告</string>
 </resources>

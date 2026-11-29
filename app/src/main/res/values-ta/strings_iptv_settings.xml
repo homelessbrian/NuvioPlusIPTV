@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">விளம்பர இடைவேளைகளைக் கண்டறி</string>
     <string name="iptv_group_duplicate_channels">ஒரே சேனல்களை ஒன்றாக்கு</string>
     <string name="iptv_group_duplicate_channels_hint">ஒவ்வொரு நிலையத்துக்கும் ஒரு வரிசை. தேர்ந்த நிலையத்தின் பிற ஒளிபரப்புகள் சரிபார்க்கப்பட்டு காப்பில் வைக்கப்படும்.</string>
+    <string name="iptv_dvr_status_title">விளம்பரங்கள்</string>
+    <string name="iptv_dvr_status_waiting">விளம்பரச் சரிபார்ப்புக்குக் காத்திருக்கிறது</string>
+    <string name="iptv_dvr_status_checking">விளம்பரங்கள் சரிபார்க்கப்படுகின்றன…</string>
+    <string name="iptv_dvr_status_found">விளம்பர இடைவேளைகள்: %1$d</string>
+    <string name="iptv_dvr_status_none">விளம்பர இடைவேளைகள் இல்லை</string>
+    <string name="iptv_dvr_status_failed">விளம்பரங்களைச் சரிபார்க்க முடியவில்லை</string>
 </resources>

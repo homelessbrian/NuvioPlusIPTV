@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">Detectează pauzele publicitare</string>
     <string name="iptv_group_duplicate_channels">Grupează canalele duplicate</string>
     <string name="iptv_group_duplicate_channels_hint">Un rând pe post. Celelalte fluxuri ale postului evidențiat sunt verificate și păstrate la rezerve.</string>
+    <string name="iptv_dvr_status_title">Reclame</string>
+    <string name="iptv_dvr_status_waiting">Se așteaptă căutarea reclamelor</string>
+    <string name="iptv_dvr_status_checking">Se caută reclame…</string>
+    <string name="iptv_dvr_status_found">Pauze publicitare: %1$d</string>
+    <string name="iptv_dvr_status_none">Nu s-au găsit pauze publicitare</string>
+    <string name="iptv_dvr_status_failed">Nu s-au putut căuta reclamele</string>
 </resources>

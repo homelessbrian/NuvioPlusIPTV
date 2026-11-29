@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">विज्ञापन ब्रेक पहचानें</string>
     <string name="iptv_group_duplicate_channels">एक जैसे चैनल एक साथ रखें</string>
     <string name="iptv_group_duplicate_channels_hint">हर स्टेशन की एक पंक्ति। चुने गए स्टेशन की दूसरी फ़ीड जाँची जाती हैं और बैकअप में रहती हैं।</string>
+    <string name="iptv_dvr_status_title">विज्ञापन</string>
+    <string name="iptv_dvr_status_waiting">विज्ञापन जाँच की प्रतीक्षा</string>
+    <string name="iptv_dvr_status_checking">विज्ञापन जाँचे जा रहे हैं…</string>
+    <string name="iptv_dvr_status_found">विज्ञापन ब्रेक: %1$d</string>
+    <string name="iptv_dvr_status_none">कोई विज्ञापन ब्रेक नहीं मिला</string>
+    <string name="iptv_dvr_status_failed">विज्ञापन नहीं जाँचे जा सके</string>
 </resources>

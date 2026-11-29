@@ -44,7 +44,11 @@ data class LiveTvRecording(
     val keepForever: Boolean = false,
     val commercialScanPending: Boolean = false,
     /** Verified Comskip EDL for this recording's playback timeline. Empty means no usable breaks. */
-    val detectedCommercials: String? = null
+    val detectedCommercials: String? = null,
+    /** Breaks the last commercial check found (-1: never checked, or checked before this was kept). */
+    val commercialBreakCount: Int = -1,
+    /** The last commercial check couldn't finish (the detector failed every try). */
+    val commercialScanFailed: Boolean = false
 ) {
     val isRecording: Boolean get() = status == RecordingStatus.RECORDING
 
@@ -63,6 +67,8 @@ data class LiveTvRecording(
         put("keepForever", keepForever)
         if (commercialScanPending) put("commercialScanPending", true)
         detectedCommercials?.let { put("detectedCommercials", it) }
+        if (commercialBreakCount >= 0) put("commercialBreakCount", commercialBreakCount)
+        if (commercialScanFailed) put("commercialScanFailed", true)
     }
 
     companion object {
@@ -91,7 +97,9 @@ data class LiveTvRecording(
                 keepForever = o.optBoolean("keepForever", false),
                 commercialScanPending = o.optBoolean("commercialScanPending", false),
                 detectedCommercials = if (o.isNull("detectedCommercials")) null else
-                    o.optString("detectedCommercials").takeIf { it.length <= RecordingCommercials.MAX_EDL_BYTES }
+                    o.optString("detectedCommercials").takeIf { it.length <= RecordingCommercials.MAX_EDL_BYTES },
+                commercialBreakCount = o.optInt("commercialBreakCount", -1).coerceAtLeast(-1),
+                commercialScanFailed = o.optBoolean("commercialScanFailed", false)
             )
         }.getOrNull()
     }

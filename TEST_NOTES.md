@@ -12,6 +12,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Each recording now shows where its commercial check is up to: waiting, checking now, how many breaks were found, none found, or couldn't check (also in Information)
+- Found commercial breaks are marked on the seek bar while a recording plays
 
 ## Sports
 

@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">检测广告时段</string>
     <string name="iptv_group_duplicate_channels">合并重复频道</string>
     <string name="iptv_group_duplicate_channels_hint">每个电视台一行。所选电视台的其他线路会被检查并保留在备用中。</string>
+    <string name="iptv_dvr_status_title">广告</string>
+    <string name="iptv_dvr_status_waiting">等待检测广告</string>
+    <string name="iptv_dvr_status_checking">正在检测广告…</string>
+    <string name="iptv_dvr_status_found">广告时段：%1$d</string>
+    <string name="iptv_dvr_status_none">未发现广告时段</string>
+    <string name="iptv_dvr_status_failed">无法检测广告</string>
 </resources>

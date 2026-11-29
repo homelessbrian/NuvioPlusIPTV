@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">Rozpoznat reklamní přestávky</string>
     <string name="iptv_group_duplicate_channels">Seskupit duplicitní kanály</string>
     <string name="iptv_group_duplicate_channels_hint">Jeden řádek na stanici. Další streamy zvýrazněné stanice se zkontrolují a zůstanou v záložních.</string>
+    <string name="iptv_dvr_status_title">Reklamy</string>
+    <string name="iptv_dvr_status_waiting">Čeká na kontrolu reklam</string>
+    <string name="iptv_dvr_status_checking">Kontrola reklam…</string>
+    <string name="iptv_dvr_status_found">Reklamní přestávky: %1$d</string>
+    <string name="iptv_dvr_status_none">Nenalezeny žádné reklamní přestávky</string>
+    <string name="iptv_dvr_status_failed">Reklamy se nepodařilo zkontrolovat</string>
 </resources>

@@ -1817,6 +1817,7 @@ internal fun RecordedCard(
             size = 12.sp,
             color = if (failed) colors.Error else colors.TextSecondary
         )
+        commercialStatusLabel(rec)?.let { LiveText(it, size = 12.sp, color = colors.TextTertiary, maxLines = 1) }
     }
 }
 
@@ -1855,6 +1856,8 @@ internal fun RecordingActionDialog(
 /** Hold OK → Information: what a recording is, how big it is and where it's kept. */
 @Composable
 private fun RecordingInfoDialog(rec: LiveTvRecording, savedOn: String, playlist: String?, about: String?, onDismiss: () -> Unit) {
+    val commercials = commercialStatusLabel(rec)
+    val commercialsTitle = androidx.compose.ui.res.stringResource(R.string.iptv_dvr_status_title)
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
     val day = SimpleDateFormat("EEE d MMM", Locale.getDefault())
@@ -1880,6 +1883,7 @@ private fun RecordingInfoDialog(rec: LiveTvRecording, savedOn: String, playlist:
         add("Saved on" to savedOn)
         if (rec.keepForever) add("Kept" to "Forever (never deleted by age)")
         rec.problem?.let { add("Note" to it) }
+        commercials?.let { add(commercialsTitle to it) }
     }
     com.nuvio.tv.livetv.ui.LiveDialog(onDismiss = onDismiss, width = 520.dp) {
         LiveText(rec.title, size = 20.sp, weight = FontWeight.Bold, maxLines = 2)

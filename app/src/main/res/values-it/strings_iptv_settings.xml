@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">Rileva le pause pubblicitarie</string>
     <string name="iptv_group_duplicate_channels">Raggruppa i canali doppi</string>
     <string name="iptv_group_duplicate_channels_hint">Una riga per canale. Gli altri flussi del canale evidenziato vengono controllati e tenuti nelle riserve.</string>
+    <string name="iptv_dvr_status_title">Pubblicità</string>
+    <string name="iptv_dvr_status_waiting">In attesa di cercare la pubblicità</string>
+    <string name="iptv_dvr_status_checking">Ricerca della pubblicità…</string>
+    <string name="iptv_dvr_status_found">Interruzioni pubblicitarie: %1$d</string>
+    <string name="iptv_dvr_status_none">Nessuna interruzione pubblicitaria trovata</string>
+    <string name="iptv_dvr_status_failed">Impossibile cercare la pubblicità</string>
 </resources>

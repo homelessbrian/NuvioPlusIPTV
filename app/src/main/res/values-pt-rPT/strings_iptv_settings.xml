@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">Detetar intervalos publicitários</string>
     <string name="iptv_group_duplicate_channels">Agrupar canais duplicados</string>
     <string name="iptv_group_duplicate_channels_hint">Uma linha por canal. Os outros sinais do canal destacado são verificados e mantidos nas reservas.</string>
+    <string name="iptv_dvr_status_title">Anúncios</string>
+    <string name="iptv_dvr_status_waiting">A aguardar a procura de anúncios</string>
+    <string name="iptv_dvr_status_checking">A procurar anúncios…</string>
+    <string name="iptv_dvr_status_found">Intervalos publicitários: %1$d</string>
+    <string name="iptv_dvr_status_none">Nenhum intervalo publicitário encontrado</string>
+    <string name="iptv_dvr_status_failed">Não foi possível procurar anúncios</string>
 </resources>

@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">Prepoznaj reklamne stanke</string>
     <string name="iptv_group_duplicate_channels">Grupiraj duple kanale</string>
     <string name="iptv_group_duplicate_channels_hint">Jedan red po postaji. Ostali streamovi označene postaje provjeravaju se i ostaju u rezervnima.</string>
+    <string name="iptv_dvr_status_title">Reklame</string>
+    <string name="iptv_dvr_status_waiting">Čeka provjeru reklama</string>
+    <string name="iptv_dvr_status_checking">Provjera reklama…</string>
+    <string name="iptv_dvr_status_found">Reklamni blokovi: %1$d</string>
+    <string name="iptv_dvr_status_none">Nisu pronađeni reklamni blokovi</string>
+    <string name="iptv_dvr_status_failed">Provjera reklama nije uspjela</string>
 </resources>

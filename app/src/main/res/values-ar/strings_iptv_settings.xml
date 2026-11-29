@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">اكتشاف فواصل الإعلانات</string>
     <string name="iptv_group_duplicate_channels">تجميع القنوات المكررة</string>
     <string name="iptv_group_duplicate_channels_hint">صف واحد لكل محطة. تُفحص البثوث الأخرى للمحطة المحددة وتُحفظ في البدائل.</string>
+    <string name="iptv_dvr_status_title">الإعلانات</string>
+    <string name="iptv_dvr_status_waiting">في انتظار البحث عن الإعلانات</string>
+    <string name="iptv_dvr_status_checking">جارٍ البحث عن الإعلانات…</string>
+    <string name="iptv_dvr_status_found">الفواصل الإعلانية: %1$d</string>
+    <string name="iptv_dvr_status_none">لم يتم العثور على فواصل إعلانية</string>
+    <string name="iptv_dvr_status_failed">تعذّر البحث عن الإعلانات</string>
 </resources>

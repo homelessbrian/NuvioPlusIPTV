@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">Detectar bloques de anuncios</string>
     <string name="iptv_group_duplicate_channels">Agrupar canales duplicados</string>
     <string name="iptv_group_duplicate_channels_hint">Muestra una fila por emisora. Comprueba las señales alternativas de la emisora resaltada y las conserva en los canales de respaldo.</string>
+    <string name="iptv_dvr_status_title">Anuncios</string>
+    <string name="iptv_dvr_status_waiting">Esperando para buscar anuncios</string>
+    <string name="iptv_dvr_status_checking">Buscando anuncios…</string>
+    <string name="iptv_dvr_status_found">Pausas publicitarias: %1$d</string>
+    <string name="iptv_dvr_status_none">No se encontraron pausas publicitarias</string>
+    <string name="iptv_dvr_status_failed">No se pudieron buscar anuncios</string>
 </resources>

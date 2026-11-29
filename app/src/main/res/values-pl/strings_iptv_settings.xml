@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">Wykryj przerwy reklamowe</string>
     <string name="iptv_group_duplicate_channels">Grupuj zduplikowane kanały</string>
     <string name="iptv_group_duplicate_channels_hint">Jeden wiersz na stację. Inne strumienie zaznaczonej stacji są sprawdzane i trzymane w zapasowych.</string>
+    <string name="iptv_dvr_status_title">Reklamy</string>
+    <string name="iptv_dvr_status_waiting">Oczekuje na sprawdzenie reklam</string>
+    <string name="iptv_dvr_status_checking">Sprawdzanie reklam…</string>
+    <string name="iptv_dvr_status_found">Bloki reklamowe: %1$d</string>
+    <string name="iptv_dvr_status_none">Nie znaleziono bloków reklamowych</string>
+    <string name="iptv_dvr_status_failed">Nie udało się sprawdzić reklam</string>
 </resources>

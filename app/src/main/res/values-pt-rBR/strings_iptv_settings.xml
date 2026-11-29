@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">Detectar intervalos comerciais</string>
     <string name="iptv_group_duplicate_channels">Agrupar canais duplicados</string>
     <string name="iptv_group_duplicate_channels_hint">Uma linha por canal. Os outros sinais do canal destacado são verificados e mantidos nas reservas.</string>
+    <string name="iptv_dvr_status_title">Comerciais</string>
+    <string name="iptv_dvr_status_waiting">Aguardando para procurar comerciais</string>
+    <string name="iptv_dvr_status_checking">Procurando comerciais…</string>
+    <string name="iptv_dvr_status_found">Intervalos comerciais: %1$d</string>
+    <string name="iptv_dvr_status_none">Nenhum intervalo comercial encontrado</string>
+    <string name="iptv_dvr_status_failed">Não foi possível procurar comerciais</string>
 </resources>

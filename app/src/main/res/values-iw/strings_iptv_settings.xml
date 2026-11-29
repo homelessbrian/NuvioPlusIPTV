@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">זיהוי הפסקות פרסומות</string>
     <string name="iptv_group_duplicate_channels">איחוד ערוצים כפולים</string>
     <string name="iptv_group_duplicate_channels_hint">שורה אחת לכל תחנה. שידורים אחרים של התחנה המסומנת נבדקים ונשמרים בגיבויים.</string>
+    <string name="iptv_dvr_status_title">פרסומות</string>
+    <string name="iptv_dvr_status_waiting">ממתין לבדיקת פרסומות</string>
+    <string name="iptv_dvr_status_checking">בודק פרסומות…</string>
+    <string name="iptv_dvr_status_found">הפסקות פרסומות: %1$d</string>
+    <string name="iptv_dvr_status_none">לא נמצאו הפסקות פרסומות</string>
+    <string name="iptv_dvr_status_failed">לא ניתן היה לבדוק פרסומות</string>
 </resources>

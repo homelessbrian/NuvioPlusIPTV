@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">Откриване на рекламни паузи</string>
     <string name="iptv_group_duplicate_channels">Групиране на дублирани канали</string>
     <string name="iptv_group_duplicate_channels_hint">По един ред за канал. Другите потоци на маркирания канал се проверяват и остават в резервните.</string>
+    <string name="iptv_dvr_status_title">Реклами</string>
+    <string name="iptv_dvr_status_waiting">Изчаква проверка за реклами</string>
+    <string name="iptv_dvr_status_checking">Проверка за реклами…</string>
+    <string name="iptv_dvr_status_found">Рекламни паузи: %1$d</string>
+    <string name="iptv_dvr_status_none">Няма открити рекламни паузи</string>
+    <string name="iptv_dvr_status_failed">Проверката за реклами не бе успешна</string>
 </resources>

@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">Reklam aralarını algıla</string>
     <string name="iptv_group_duplicate_channels">Yinelenen kanalları grupla</string>
     <string name="iptv_group_duplicate_channels_hint">Her kanal için tek satır. Seçili kanalın diğer yayınları kontrol edilir ve yedeklerde tutulur.</string>
+    <string name="iptv_dvr_status_title">Reklamlar</string>
+    <string name="iptv_dvr_status_waiting">Reklam kontrolü bekleniyor</string>
+    <string name="iptv_dvr_status_checking">Reklamlar aranıyor…</string>
+    <string name="iptv_dvr_status_found">Reklam araları: %1$d</string>
+    <string name="iptv_dvr_status_none">Reklam arası bulunamadı</string>
+    <string name="iptv_dvr_status_failed">Reklamlar kontrol edilemedi</string>
 </resources>

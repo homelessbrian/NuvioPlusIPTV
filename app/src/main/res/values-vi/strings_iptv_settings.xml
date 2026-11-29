@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">Phát hiện đoạn quảng cáo</string>
     <string name="iptv_group_duplicate_channels">Gộp kênh trùng</string>
     <string name="iptv_group_duplicate_channels_hint">Mỗi đài một hàng. Các luồng khác của đài đang chọn được kiểm tra và giữ trong kênh dự phòng.</string>
+    <string name="iptv_dvr_status_title">Quảng cáo</string>
+    <string name="iptv_dvr_status_waiting">Đang chờ kiểm tra quảng cáo</string>
+    <string name="iptv_dvr_status_checking">Đang kiểm tra quảng cáo…</string>
+    <string name="iptv_dvr_status_found">Đoạn quảng cáo: %1$d</string>
+    <string name="iptv_dvr_status_none">Không tìm thấy đoạn quảng cáo</string>
+    <string name="iptv_dvr_status_failed">Không thể kiểm tra quảng cáo</string>
 </resources>

@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">CMを検出</string>
     <string name="iptv_group_duplicate_channels">重複チャンネルをまとめる</string>
     <string name="iptv_group_duplicate_channels_hint">局ごとに1行で表示。選択中の局のほかの配信は確認され、予備に残ります。</string>
+    <string name="iptv_dvr_status_title">CM</string>
+    <string name="iptv_dvr_status_waiting">CMの検出を待っています</string>
+    <string name="iptv_dvr_status_checking">CMを検出中…</string>
+    <string name="iptv_dvr_status_found">CM: %1$d 回</string>
+    <string name="iptv_dvr_status_none">CMは見つかりませんでした</string>
+    <string name="iptv_dvr_status_failed">CMを検出できませんでした</string>
 </resources>

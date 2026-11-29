@@ -732,4 +732,10 @@
     <string name="iptv_dvr_scan_action">Знайти рекламні паузи</string>
     <string name="iptv_group_duplicate_channels">Об’єднувати однакові канали</string>
     <string name="iptv_group_duplicate_channels_hint">Один рядок на канал. Інші потоки виділеного каналу перевіряються й зберігаються в резервних.</string>
+    <string name="iptv_dvr_status_title">Реклама</string>
+    <string name="iptv_dvr_status_waiting">Очікує пошуку реклами</string>
+    <string name="iptv_dvr_status_checking">Пошук реклами…</string>
+    <string name="iptv_dvr_status_found">Рекламні паузи: %1$d</string>
+    <string name="iptv_dvr_status_none">Рекламних пауз не знайдено</string>
+    <string name="iptv_dvr_status_failed">Не вдалося знайти рекламу</string>
 </resources>

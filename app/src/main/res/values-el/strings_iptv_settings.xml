@@ -11,4 +11,10 @@
     <string name="iptv_dvr_scan_action">Εντοπισμός διαφημιστικών διαλειμμάτων</string>
     <string name="iptv_group_duplicate_channels">Ομαδοποίηση διπλών καναλιών</string>
     <string name="iptv_group_duplicate_channels_hint">Μία γραμμή ανά σταθμό. Οι άλλες ροές του επιλεγμένου σταθμού ελέγχονται και μένουν στα εφεδρικά.</string>
+    <string name="iptv_dvr_status_title">Διαφημίσεις</string>
+    <string name="iptv_dvr_status_waiting">Αναμονή για έλεγχο διαφημίσεων</string>
+    <string name="iptv_dvr_status_checking">Έλεγχος για διαφημίσεις…</string>
+    <string name="iptv_dvr_status_found">Διαφημιστικά διαλείμματα: %1$d</string>
+    <string name="iptv_dvr_status_none">Δεν βρέθηκαν διαφημιστικά διαλείμματα</string>
+    <string name="iptv_dvr_status_failed">Δεν ήταν δυνατός ο έλεγχος διαφημίσεων</string>
 </resources>

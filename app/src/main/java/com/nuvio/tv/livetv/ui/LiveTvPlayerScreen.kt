@@ -1421,7 +1421,10 @@ fun LiveTvPlayerScreen(
                             rightLabel = formatClock(session.program.stopMs, use24h),
                             status = formatDuration(pos) + " / " + formatDuration(len) +
                                 (if (behind < 12 * 3_600_000L) "  ·  " + formatDuration(behind) + " behind live" else ""),
-                            statusLive = stillOn
+                            statusLive = stillOn,
+                            breaks = if (session.recordingId != null && session.recordingId == recordingId)
+                                commercialBreaks.map { (session.program.startMs + it.startMs) to (session.program.startMs + it.endMs) }
+                            else emptyList()
                         )
                     }
                     PanelMode.SHIFT -> if (ownTimeline) viewModel.playback.ownTimelineNow()?.let { o ->

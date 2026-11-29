@@ -536,24 +536,36 @@ class LiveTvRecorder @Inject constructor(
         while (recordingFiles.isBusy(dir)) delay(2000)
         LiveTvRecordingService.start(context, scanning = true)
         var edl = rec.detectedCommercials
-        for (attempt in 1..3) {
-            try {
-                val known = recordingCommercialBreaks(context, rec.copy(detectedCommercials = null), playlistFile(rec))
-                if (known.isEmpty()) edl = RecordingCommercialDetector.scan(context, rec)
-                break
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                throw cancelled
-            } catch (e: Exception) {
-                Log.w(TAG, "Commercial scan attempt $attempt failed", e)
-                if (attempt < 3) delay(30_000L * attempt)
+        // -1 until a try finishes: every try failing shows "Couldn't check" on the recording.
+        var found = -1
+        RecordingCommercials.scanning.value = rec.id
+        try {
+            for (attempt in 1..3) {
+                try {
+                    val known = recordingCommercialBreaks(context, rec.copy(detectedCommercials = null), playlistFile(rec))
+                    found = if (known.isEmpty()) {
+                        edl = RecordingCommercialDetector.scan(context, rec)
+                        RecordingCommercials.edl(edl.orEmpty(), (rec.durationSec * 1000).toLong()).size
+                    } else known.size
+                    break
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (e: Exception) {
+                    Log.w(TAG, "Commercial scan attempt $attempt failed", e)
+                    if (attempt < 3) delay(30_000L * attempt)
+                }
             }
+        } finally {
+            if (RecordingCommercials.scanning.value == rec.id) RecordingCommercials.scanning.value = null
         }
         currentCoroutineContext().ensureActive()
         synchronized(this) {
             val current = recordings.value.firstOrNull { it.id == rec.id && it.dir == rec.dir &&
                 it.startedAtMs == rec.startedAtMs && queuedForScan(it) } ?: return
             if (!scanIdle()) return
-            val completed = current.copy(commercialScanPending = false, detectedCommercials = edl)
+            val completed = current.copy(commercialScanPending = false, detectedCommercials = edl,
+                commercialBreakCount = if (found >= 0) found else current.commercialBreakCount,
+                commercialScanFailed = found < 0)
             val saved = dir.isDirectory && save(completed)
             update(completed)
             if (!saved) Log.w(TAG, "Couldn't persist commercial markers for ${rec.id}")
