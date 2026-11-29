@@ -13,7 +13,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - On Demand Tidy View: adult content only ever shows in the Adult folder at the end of Genres (never in other genres, Trending or Directors), and with a parental PIN set (and Lock Adult Content on) the Adult card shows at the end of Genres with a lock and no picture: OK asks for the PIN, and the right PIN opens it and shows adult groups on the normal On Demand page too, until the app is closed. Adult movies sitting in ordinary groups ("XXX" in the name, or an Adult genre from the provider) count too
 - On Demand: the same movie from two playlists shows as one card, also when the playlists name it differently (once both match the same title); with Play Straight from My Provider on, Play asks which copy (and from which playlist) to use, listing every playlist's copy
 - On Demand Tidy View: Directors update when new movies come into your VOD (not every 3 days), only looking up the new movies
-- Movies: with frame rate matching on, a movie no longer waits up to 18 seconds before starting when the frame-rate check gets no answer from the source; it waits at most 6 seconds, then starts and matches the frame rate from the playing video
 
 ## Rewind Anytime
 
@@ -33,6 +32,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Game panel: the Events list (every basket in basketball) only draws the rows on screen and a refresh only adds the new plays, so the video no longer stutters while it loads; live games also skip reading highlight videos they don't use
 
 ## Other
+- Movies: with frame rate matching on, a movie no longer waits up to 18 seconds before starting when the frame-rate check gets no answer from the source; it waits at most 6 seconds, then starts and matches the frame rate from the playing video
 - VPN profiles: new "Allow LAN access" switch (off by default) so a stream from a server on your home network (e.g. local AIOStreams) connects directly instead of through the VPN; internet streams still follow your VPN setting
 - Downloads: movies and show folders use your poster provider's posters and the matched poster from On Demand (already-downloaded titles too), instead of grey title cards
 
