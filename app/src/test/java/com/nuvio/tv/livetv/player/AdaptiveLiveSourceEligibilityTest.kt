@@ -144,15 +144,18 @@ class AdaptiveLiveSourceEligibilityTest {
         setField(controller, "currentChannel", original)
         setField(controller, "currentUrl", resolvedDuplicate.url)
         val triedAtStation = mutableListOf<Set<String>>()
+        val switchedFrom = mutableListOf<LiveChannel>()
         val candidates = listOf(duplicate, resolvedDuplicate, original, backup)
         controller.gameFailover = { _, canTry -> candidates.firstOrNull(canTry) }
         controller.onLiveFailure = { _, canTry -> triedAtStation += candidates.filterNot(canTry).map { it.key }.toSet(); false }
+        controller.onBackupSwitched = { switchedFrom += it }
 
         assertTrue(offerBackup(original))
         assertEquals(backup.key, controller.playingChannel?.key)
         assertTrue(triedAtStation.isEmpty())
         assertFalse(offerBackup(backup))
         assertEquals(listOf(candidates.map { it.key }.toSet()), triedAtStation)
+        assertEquals(listOf(original), switchedFrom)
         verify(exactly = 1) { player.setMediaSource(any()) }
         verify(exactly = 1) { player.prepare() }
     }

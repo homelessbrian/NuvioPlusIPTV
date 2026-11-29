@@ -1,7 +1,9 @@
 package com.nuvio.tv.livetv.sports.probe
 
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.sports.ChannelMatch
+import com.nuvio.tv.livetv.sports.SportsChannelSort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -33,6 +35,37 @@ class SportsProbeOrderTest {
             copy.channel.key to SportsProbeResult(SportsProbeStatus.WORKING))
         assertEquals(original.flatten(), sportsProbeChannelRows(original, checks, automatic = false).flatten())
         assertSame(original, sportsProbeChannelRows(original, checks, automatic = false, bestChannelFirst = false))
+    }
+
+    @Test
+    fun `actual backup switch moves only the failed copy below preferred channels`() {
+        val failed = match("preferred").copy(score = 200)
+        val sibling = match("sibling")
+        val other = match("another")
+        val groups = listOf(listOf(failed, sibling), listOf(other))
+        val ranking = SportsChannelSort.from(LiveTvSettings(backupSourceOrder = "preferred\nsibling\nanother"))
+        val unavailable = SportsProbeResult(SportsProbeStatus.UNAVAILABLE)
+        val checks = mapOf(failed.channel.key to unavailable)
+        assertEquals(listOf(failed, sibling, other), sportsProbeChannelRows(groups, checks, automatic = true,
+            channelSort = ranking).flatten())
+
+        val failedOver = checks + (failed.channel.key to unavailable.copy(failedOver = true))
+        assertEquals(listOf(listOf(sibling), listOf(other), listOf(failed)),
+            sportsProbeChannelRows(groups, failedOver, automatic = true, channelSort = ranking))
+    }
+
+    @Test
+    fun `with checks off actual backup switch still demotes the failed copy and leaves other copies folded`() {
+        val failed = match("failure")
+        val sibling = match("sibling")
+        val anotherCopy = match("another-copy")
+        val other = match("independent")
+        val groups = listOf(listOf(failed, sibling, anotherCopy), listOf(other))
+        val checks = mapOf(failed.channel.key to SportsProbeResult(SportsProbeStatus.UNAVAILABLE, failedOver = true),
+            other.channel.key to SportsProbeResult(SportsProbeStatus.UNAVAILABLE))
+
+        assertEquals(listOf(listOf(sibling, anotherCopy), listOf(other), listOf(failed)),
+            sportsProbeChannelRows(groups, checks, automatic = false, bestChannelFirst = false))
     }
 
     @Test
