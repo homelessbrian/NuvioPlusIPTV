@@ -45,7 +45,7 @@ class GuideStations private constructor(
             val knownNames = HashMap<String, String>()
             for (ch in channels) {
                 // Keep callsigns, language, regions and delayed (+1) feeds; strip only presentation tags.
-                val name = knownNames.getOrPut(ch.name) { backupName(ch.name.replace(brackets, " ").replace("+", " plus ")) }
+                val name = knownNames.getOrPut(ch.name) { guideStationName(ch.name.replace(brackets, " ").replace("+", " plus ")) }
                 if (name.length >= 2) byName.getOrPut(name) { ArrayList() }.add(ch)
             }
             val stationByFeed = HashMap<String, String>()
@@ -54,8 +54,9 @@ class GuideStations private constructor(
                 if (candidates.size < 2) continue
                 fun region(ch: LiveChannel): String? {
                     val id = ch.tvgId.orEmpty().lowercase(Locale.ROOT)
-                    return countrySuffix.find(id)?.groupValues?.get(1)
+                    val tag = countrySuffix.find(id)?.groupValues?.get(1)
                         ?: prefix.find(ch.name)?.groupValues?.get(1)?.lowercase(Locale.ROOT)
+                    return when (tag) { "usa" -> "us"; "uk" -> "gb"; else -> tag }
                 }
                 val countries = candidates.mapNotNull(::region).distinct()
                 val needsGuideId = ambiguousName.matches(name)

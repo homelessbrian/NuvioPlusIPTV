@@ -35,6 +35,11 @@ class GuideStationsTest {
         assertEquals(list, buildUi(list, LiveUserState(), LiveTvSettings(), ChannelGroup.ALL, "", true).channels)
     }
 
+    @Test fun countryAliasesAndResolutionTagsStillMatchWithoutEpgIds() {
+        val channels = listOf(feed(1, "USA: ESPN 720p"), feed(2, "US: ESPN 1080p"), feed(3, "ESPN HD"))
+        assertEquals(1, GuideStations.build(channels, options, sources).rows(channels).channels.size)
+    }
+
     @Test fun groupVisibilityAndFavoritesAreAppliedBeforeRanking() {
         val index = GuideStations.build(espn, options, sources)
         val user = LiveUserState(hiddenChannels = setOf(espn.last().key), lockedGroups = setOf(espn[3].groupId),
