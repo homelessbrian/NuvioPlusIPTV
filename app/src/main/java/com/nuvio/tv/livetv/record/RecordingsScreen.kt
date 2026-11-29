@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.guideDescriptionText
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,7 +95,8 @@ class RecordingsViewModel @Inject constructor(
     private val tmdbMetadataService: com.nuvio.tv.core.tmdb.TmdbMetadataService,
     private val liveRepository: com.nuvio.tv.livetv.data.LiveTvRepository,
     private val livePrefs: com.nuvio.tv.livetv.data.LiveTvPreferences,
-    private val matchFixes: com.nuvio.tv.livetv.data.TitleMatchFixes
+    private val matchFixes: com.nuvio.tv.livetv.data.TitleMatchFixes,
+    private val tmdbApi: com.nuvio.tv.data.remote.api.TmdbApi
 ) : ViewModel() {
     val recordings = recorder.recordings
     /** How far a move between drives has got (null when nothing is moving). */
@@ -385,8 +387,9 @@ class RecordingsViewModel @Inject constructor(
         viewModelScope.launch {
             for (r in todo) {
                 if (r.id in saved) continue
-                if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(r.channelName, r.title)) continue
-                val text = runCatching { findAbout(r) }.getOrNull()?.trim()?.takeIf { it.isNotBlank() } ?: continue
+                // Sports: only the guide's own text (a title lookup finds the wrong things for games).
+                val sports = com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(r.channelName, r.title)
+                val text = runCatching { if (sports) guideAbout(r) else findAbout(r) }.getOrNull()?.trim()?.takeIf { it.isNotBlank() } ?: continue
                 if (!currentTitle(r)) continue
                 _about.value = _about.value + (r.id to text)
                 runCatching { aboutPrefs.edit().putString(r.id, text).apply() }
@@ -395,19 +398,24 @@ class RecordingsViewModel @Inject constructor(
     }
 
     /**
-     * The same title Nuvio would open (Fix match pick, else your addons' match), then TMDB:
-     * an episode's own description when the guide gave its season and episode, a movie's
-     * description otherwise. A show with no episode numbers gets nothing (its general
-     * description would read as if it were this episode's).
+     * The guide's own listing for this airing first (it may have had a description by the time
+     * the recording finished, or one a guide update moved). Then the same title Nuvio would open
+     * (Fix match pick, else your addons' match) and TMDB: an episode's own description by its
+     * season and episode, else by the episode's name; a movie's description. A show with no
+     * episode numbers or name gets nothing (its general description would read as if it were
+     * this episode's).
      */
     private suspend fun findAbout(r: LiveTvRecording): String? {
+        guideAbout(r)?.let { return it }
         val ask = askOf(r)
         val hit = pickedHit(ask.title, ask.channelName, ask.series)
             ?: posterResolver.titleFor(ask.title, hintFor(ask.series)) ?: return null
         val movie = hit.type.equals("movie", ignoreCase = true)
         val numbers = r.episode?.let { RECORDING_EPISODE_NUMBERS.find(it) }
             ?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
-        if (!movie && numbers == null) return null
+        val episodeName = if (movie || numbers != null) null
+            else (recordingEpisodeName(r, emptyMap()) ?: recordingTitleRest(r.title))
+        if (!movie && numbers == null && episodeName == null) return null
         val tmdbId = runCatching { tmdbService.ensureTmdbId(hit.meta.id, if (movie) "movie" else "series") }.getOrNull()
         if (movie) {
             val tmdb = tmdbId?.let {
@@ -416,8 +424,32 @@ class RecordingsViewModel @Inject constructor(
             return tmdb?.description ?: hit.meta.description
         }
         val id = tmdbId ?: return null
-        val episodes = runCatching { tmdbMetadataService.fetchEpisodeEnrichment(id, listOf(numbers!!.first)) }.getOrNull()
-        return episodes?.get(numbers!!)?.overview
+        if (numbers == null) return episodeAboutByName(id, episodeName ?: return null)
+        val episodes = runCatching { tmdbMetadataService.fetchEpisodeEnrichment(id, listOf(numbers.first)) }.getOrNull()
+        return episodes?.get(numbers)?.overview
+    }
+
+    /** The guide's listing for the recorded airing, when it's still in the guide and has a description. */
+    private suspend fun guideAbout(r: LiveTvRecording): String? {
+        if (r.programStartMs <= 0L) return null
+        val offset = runCatching { livePrefs.settings.first().epgOffsetMinutes * 60_000L }.getOrNull() ?: return null
+        val listing = com.nuvio.tv.livetv.model.EpgProgram(r.programStartMs, r.programStopMs, r.title, r.description, episode = r.episode)
+        val full = runCatching {
+            listing.withRecordingGuideDetails(offset) { liveRepository.recordingProgramDetails(r.channelKey, it) }
+        }.getOrNull() ?: return null
+        return guideDescriptionText(full.description)?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    /** An episode found by its name across the show's seasons (for guides that give a name but no numbers). */
+    private suspend fun episodeAboutByName(tmdbId: String, name: String): String? {
+        fun key(t: String) = t.lowercase(java.util.Locale.ROOT).filter { it.isLetterOrDigit() }
+        val wanted = key(name).takeIf { it.length >= 3 } ?: return null
+        val seasons = runCatching {
+            tmdbApi.getTvDetails(tmdbId.toInt(), com.nuvio.tv.BuildConfig.TMDB_API_KEY).body()?.seasons
+        }.getOrNull().orEmpty().mapNotNull { it.seasonNumber }.filter { it >= 0 }
+        if (seasons.isEmpty()) return null
+        val episodes = runCatching { tmdbMetadataService.fetchEpisodeEnrichment(tmdbId, seasons) }.getOrNull() ?: return null
+        return episodes.values.firstOrNull { e -> e.title?.let { key(it) == wanted } == true }?.overview?.takeIf { it.isNotBlank() }
     }
 
     // ---- Fix match
@@ -573,7 +605,7 @@ fun RecordingsScreen(
 
     val now = recordings.filter { it.isRecording }
     val done = recordings.filter { !it.isRecording }
-    val entries = remember(done) { groupRecorded(done) }
+    val entries = remember(done, posters) { groupRecorded(done, posters) }
     val recContext = androidx.compose.ui.platform.LocalContext.current
     // A folder that's open, a move being chosen, and a whole folder being deleted.
     // Kept while a recording plays (Recordings leaves the screen), so Back returns to the folder.

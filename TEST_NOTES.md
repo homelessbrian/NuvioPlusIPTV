@@ -13,6 +13,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Recordings
 - In a show's folder, each episode shows its name first with the season and episode number smaller after it (name from the guide, else from TMDB)
+- Recordings of the same show go in one folder even when the guide added a part to one title ("South Park - City Endings" with "South Park"), when both matched the same show
+- Recordings missing a description now get the guide's one when the guide's end time had moved, are checked against the guide again when Recordings opens, and can find TMDB's by the episode's name when the guide gave no season/episode number
 
 ## Sports
 - New game panel while watching a live game full screen (play bar's Game button, the goal pop-up, or OK on the watched game in the Games list): live table (as if every game ended now, with places moved), events (goals, cards, subs), stats, line-ups, top players. Video keeps playing; Back closes it

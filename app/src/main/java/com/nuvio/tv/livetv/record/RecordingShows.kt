@@ -92,22 +92,48 @@ private val EPISODE_ORDER = compareBy<LiveTvRecording>(
     { airedMs(it) }
 )
 
+/** Where a guide title splits into the show and the rest: "South Park - City Endings", "Show: Special". */
+private val SHOW_PART_SPLIT = Regex("""\s+[-\u2013\u2014|]\s+|:\s+""")
+
+/** The show's part of a guide title ("south park" for "south park - city endings"), or null if it has none. */
+internal fun recordingShowPart(title: String): String? =
+    SHOW_PART_SPLIT.find(title)?.let { title.substring(0, it.range.first).trim() }?.takeIf { it.length >= 2 }
+
+/** The rest of a guide title after the show's part ("City Endings"), or null. */
+internal fun recordingTitleRest(title: String): String? =
+    SHOW_PART_SPLIT.find(title)?.let { title.substring(it.range.last + 1).trim() }?.takeIf { it.isNotEmpty() }
+
 /**
- * Finished recordings with the same title (two or more) go into one folder, placed where the
+ * Finished recordings of the same show (two or more) go into one folder, placed where the
  * newest of them would have been. Everything else stays a single tile. A recording that failed
- * is never put in a folder.
+ * is never put in a folder. The same show: the same title, or a title that is another
+ * recording's title plus a part ("South Park - City Endings" with "South Park") when both
+ * matched the same show in Nuvio ([posters]: the same poster).
  */
-internal fun groupRecorded(done: List<LiveTvRecording>): List<RecordedEntry> {
+internal fun groupRecorded(done: List<LiveTvRecording>, posters: Map<String, String> = emptyMap()): List<RecordedEntry> {
     fun norm(t: String) = t.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
     fun foldable(r: LiveTvRecording) = r.status == RecordingStatus.DONE && r.title.isNotBlank()
-    val byTitle = done.filter { foldable(it) }.groupBy { norm(it.title) }.filterValues { it.size >= 2 }
+    val byTitle = done.filter { foldable(it) }.groupBy { norm(it.title) }
+    fun showOf(r: LiveTvRecording): String {
+        val t = norm(r.title)
+        val base = recordingShowPart(t) ?: return t
+        val poster = posters[r.id] ?: return t
+        val same = byTitle[base]?.any { posters[it.id] == poster } == true
+        return if (same) base else t
+    }
+    val keyOf = HashMap<String, String>()
+    done.filter { foldable(it) }.forEach { keyOf[it.id] = showOf(it) }
+    val groups = done.filter { foldable(it) }.groupBy { keyOf.getValue(it.id) }.filterValues { it.size >= 2 }
     val placed = HashSet<String>()
     val out = ArrayList<RecordedEntry>()
     for (rec in done) {
-        val k = norm(rec.title)
-        val group = byTitle[k]
-        if (group != null && foldable(rec)) {
-            if (placed.add(k)) out += RecordedShow("show:$k", group.first().title, group.sortedWith(EPISODE_ORDER))
+        val k = keyOf[rec.id]
+        val group = k?.let { groups[it] }
+        if (group != null) {
+            if (placed.add(k)) {
+                val name = group.firstOrNull { norm(it.title) == k }?.title ?: group.first().title
+                out += RecordedShow("show:$k", name, group.sortedWith(EPISODE_ORDER))
+            }
         } else out += SingleRecording(rec)
     }
     return out
@@ -340,7 +366,7 @@ internal fun RecordedShowPage(
                             rec = rec,
                             art = art[rec.id],
                             about = recordingAbout(rec, about),
-                            name = recordingEpisodeName(rec, episodeNames),
+                            name = recordingEpisodeName(rec, episodeNames) ?: recordingTitleRest(rec.title),
                             state = states[rec.id] ?: EpisodeState(false, null),
                             modifier = Modifier.focusRequester(episodeFocus.getValue(rec.id))
                                 .onFocusChanged { if (it.isFocused) lastEpisodeId = rec.id },
