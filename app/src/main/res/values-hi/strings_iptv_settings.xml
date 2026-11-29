@@ -14,6 +14,8 @@
     <string name="iptv_dvr_status_title">विज्ञापन</string>
     <string name="iptv_dvr_status_waiting">विज्ञापन जाँच की प्रतीक्षा</string>
     <string name="iptv_dvr_status_checking">विज्ञापन जाँचे जा रहे हैं…</string>
+    <string name="iptv_dvr_status_checking_percent">विज्ञापन जाँचे जा रहे हैं… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">विज्ञापन जाँच रुकी हुई है: %1$d%%</string>
     <string name="iptv_dvr_status_found">विज्ञापन ब्रेक: %1$d</string>
     <string name="iptv_dvr_status_none">कोई विज्ञापन ब्रेक नहीं मिला</string>
     <string name="iptv_dvr_status_failed">विज्ञापन नहीं जाँचे जा सके</string>

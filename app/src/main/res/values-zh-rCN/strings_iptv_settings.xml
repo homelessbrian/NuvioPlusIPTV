@@ -735,6 +735,8 @@
     <string name="iptv_dvr_status_title">广告</string>
     <string name="iptv_dvr_status_waiting">等待检测广告</string>
     <string name="iptv_dvr_status_checking">正在检测广告…</string>
+    <string name="iptv_dvr_status_checking_percent">正在检测广告… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">广告检测已暂停：%1$d%%</string>
     <string name="iptv_dvr_status_found">广告时段：%1$d</string>
     <string name="iptv_dvr_status_none">未发现广告时段</string>
     <string name="iptv_dvr_status_failed">无法检测广告</string>

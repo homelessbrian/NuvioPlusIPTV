@@ -26,6 +26,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -511,58 +515,85 @@ class LiveTvRecorder @Inject constructor(
         rec.commercialScanPending && rec.status == RecordingStatus.DONE && !rec.fromOtherTv
 
     init {
+        // Something playing or recording here: a commercial check under way pauses where it is
+        // (and carries on from there afterwards) rather than starting over.
+        val scanBusy = combine(recordings, BackgroundWork.nuvioPlaying, LiveWatching.active) { list, playing, live ->
+            playing || live != null || list.any { it.isRecording && !it.fromOtherTv }
+        }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, true)
         scope.launch {
             combine(recordings, prefs.settings.map { it.detectCommercials }.distinctUntilChanged(),
-                BackgroundWork.nuvioPlaying, LiveWatching.active, move) { list, enabled, playing, live, moving ->
-                if (!enabled || playing || live != null || moving != null || list.any { it.isRecording && !it.fromOtherTv }) null
-                else {
-                    val pending = list.asReversed().filter(::queuedForScan)
-                    pending.firstOrNull { !recordingFiles.isBusy(File(it.dir)) } ?: pending.firstOrNull()
+                scanBusy, move) { list, enabled, busy, moving ->
+                // A move can take the folder away, so it's the one thing that stops a check.
+                if (!enabled || moving != null) null
+                else list.firstOrNull { it.id == RecordingCommercials.scanning.value && queuedForScan(it) }
+                    ?: if (busy) null else {
+                        val pending = list.asReversed().filter(::queuedForScan)
+                        pending.firstOrNull { !recordingFiles.isBusy(File(it.dir)) } ?: pending.firstOrNull()
+                    }
+            }.distinctUntilChanged { a, b -> a?.id == b?.id && a?.dir == b?.dir && a?.startedAtMs == b?.startedAtMs }
+                .collectLatest { rec ->
+                    if (rec != null) try {
+                        scanRecording(rec, scanBusy)
+                    } finally {
+                        stopServiceIfIdle()
+                    }
                 }
-            }.distinctUntilChanged().collectLatest { rec ->
-                if (rec != null) try {
-                    scanRecording(rec)
-                } finally {
-                    stopServiceIfIdle()
-                }
-            }
         }
     }
 
-    private suspend fun scanRecording(rec: LiveTvRecording) {
+    private suspend fun scanRecording(rec: LiveTvRecording, busy: StateFlow<Boolean>): Unit = coroutineScope {
         val dir = File(rec.dir)
         // Let joins, uploads and rapid channel changes settle before occupying a decoder.
         delay(1500)
         while (recordingFiles.isBusy(dir)) delay(2000)
-        LiveTvRecordingService.start(context, scanning = true)
         var edl = rec.detectedCommercials
         // -1 until a try finishes: every try failing shows "Couldn't check" on the recording.
         var found = -1
+        RecordingCommercials.scanProgress.value = 0f
         RecordingCommercials.scanning.value = rec.id
+        // Keep the app awake for the check whenever it's going (again, after a pause).
+        val awake = launch {
+            busy.collect { paused ->
+                RecordingCommercials.scanPaused.value = paused
+                if (!paused) LiveTvRecordingService.start(context, scanning = true)
+            }
+        }
         try {
-            for (attempt in 1..3) {
+            var attempt = 1
+            while (attempt <= 3) {
+                busy.first { !it }
                 try {
                     val known = recordingCommercialBreaks(context, rec.copy(detectedCommercials = null), playlistFile(rec))
                     found = if (known.isEmpty()) {
-                        edl = RecordingCommercialDetector.scan(context, rec)
+                        edl = RecordingCommercialDetector.scan(context, rec, busy) { RecordingCommercials.scanProgress.value = it }
                         RecordingCommercials.edl(edl.orEmpty(), (rec.durationSec * 1000).toLong()).size
                     } else known.size
                     break
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
+                } catch (dropped: RecordingCommercialDetector.Dropped) {
+                    // Not a failed try: it starts again once nothing is playing.
+                    Log.i(TAG, "Commercial scan dropped while paused to free memory")
+                    RecordingCommercials.scanProgress.value = 0f
                 } catch (e: Exception) {
                     Log.w(TAG, "Commercial scan attempt $attempt failed", e)
                     if (attempt < 3) delay(30_000L * attempt)
+                    attempt++
                 }
             }
         } finally {
-            if (RecordingCommercials.scanning.value == rec.id) RecordingCommercials.scanning.value = null
+            awake.cancel()
+            if (RecordingCommercials.scanning.value == rec.id) {
+                RecordingCommercials.scanning.value = null
+                RecordingCommercials.scanPaused.value = false
+                RecordingCommercials.scanProgress.value = 0f
+            }
         }
         currentCoroutineContext().ensureActive()
-        synchronized(this) {
+        synchronized(this@LiveTvRecorder) {
             val current = recordings.value.firstOrNull { it.id == rec.id && it.dir == rec.dir &&
-                it.startedAtMs == rec.startedAtMs && queuedForScan(it) } ?: return
-            if (!scanIdle()) return
+                it.startedAtMs == rec.startedAtMs && queuedForScan(it) } ?: return@coroutineScope
+            if (_move.value != null) return@coroutineScope
             val completed = current.copy(commercialScanPending = false, detectedCommercials = edl,
                 commercialBreakCount = if (found >= 0) found else current.commercialBreakCount,
                 commercialScanFailed = found < 0)

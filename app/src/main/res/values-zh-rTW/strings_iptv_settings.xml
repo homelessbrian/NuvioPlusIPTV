@@ -735,6 +735,8 @@
     <string name="iptv_dvr_status_title">廣告</string>
     <string name="iptv_dvr_status_waiting">等待偵測廣告</string>
     <string name="iptv_dvr_status_checking">正在偵測廣告…</string>
+    <string name="iptv_dvr_status_checking_percent">正在偵測廣告… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">廣告偵測已暫停：%1$d%%</string>
     <string name="iptv_dvr_status_found">廣告時段：%1$d</string>
     <string name="iptv_dvr_status_none">未發現廣告時段</string>
     <string name="iptv_dvr_status_failed">無法偵測廣告</string>

@@ -14,6 +14,8 @@
     <string name="iptv_dvr_status_title">Reklam</string>
     <string name="iptv_dvr_status_waiting">Väntar på att leta efter reklam</string>
     <string name="iptv_dvr_status_checking">Letar efter reklam…</string>
+    <string name="iptv_dvr_status_checking_percent">Letar efter reklam… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Reklamsökning pausad: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklampauser: %1$d</string>
     <string name="iptv_dvr_status_none">Inga reklampauser hittades</string>
     <string name="iptv_dvr_status_failed">Kunde inte leta efter reklam</string>

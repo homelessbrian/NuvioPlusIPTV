@@ -14,6 +14,8 @@
     <string name="iptv_dvr_status_title">বিজ্ঞাপন</string>
     <string name="iptv_dvr_status_waiting">বিজ্ঞাপন পরীক্ষার অপেক্ষায়</string>
     <string name="iptv_dvr_status_checking">বিজ্ঞাপন পরীক্ষা করা হচ্ছে…</string>
+    <string name="iptv_dvr_status_checking_percent">বিজ্ঞাপন পরীক্ষা করা হচ্ছে… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">বিজ্ঞাপন পরীক্ষা থামানো আছে: %1$d%%</string>
     <string name="iptv_dvr_status_found">বিজ্ঞাপন বিরতি: %1$d</string>
     <string name="iptv_dvr_status_none">কোনো বিজ্ঞাপন বিরতি পাওয়া যায়নি</string>
     <string name="iptv_dvr_status_failed">বিজ্ঞাপন পরীক্ষা করা যায়নি</string>

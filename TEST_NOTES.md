@@ -13,6 +13,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Commercial checks are much faster (they use more of the box while nothing is playing), pause where they are when you watch or record something and carry on from there afterwards instead of starting over, and show how far along they are with a percentage and a bar. Recordings from live channels that dropped a few frames are no longer turned away at the end as "Couldn't check".
 
 ## Sports
 

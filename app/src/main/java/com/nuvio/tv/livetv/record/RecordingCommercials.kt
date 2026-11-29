@@ -16,6 +16,10 @@ internal class RecordingAutoSkip {
 internal object RecordingCommercials {
     /** The recording being checked for commercials right now (Recordings shows "Checking…"), or null. */
     val scanning = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    /** How far that check has got, 0 to 1. */
+    val scanProgress = kotlinx.coroutines.flow.MutableStateFlow(0f)
+    /** That check is paused while something plays or records; it carries on from there. */
+    val scanPaused = kotlinx.coroutines.flow.MutableStateFlow(false)
     // Several thousand EDL entries fit in this limit. Never read an unbounded network sidecar.
     const val MAX_EDL_BYTES = 256 * 1024
     private val fields = Regex("\\s+")

@@ -1817,7 +1817,7 @@ internal fun RecordedCard(
             size = 12.sp,
             color = if (failed) colors.Error else colors.TextSecondary
         )
-        commercialStatusLabel(rec)?.let { LiveText(it, size = 12.sp, color = colors.TextTertiary, maxLines = 1) }
+        CommercialStatusLine(rec)
     }
 }
 

@@ -14,6 +14,8 @@
     <string name="iptv_dvr_status_title">Comerciais</string>
     <string name="iptv_dvr_status_waiting">Aguardando para procurar comerciais</string>
     <string name="iptv_dvr_status_checking">Procurando comerciais…</string>
+    <string name="iptv_dvr_status_checking_percent">Procurando comerciais… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Busca de comerciais pausada: %1$d%%</string>
     <string name="iptv_dvr_status_found">Intervalos comerciais: %1$d</string>
     <string name="iptv_dvr_status_none">Nenhum intervalo comercial encontrado</string>
     <string name="iptv_dvr_status_failed">Não foi possível procurar comerciais</string>

@@ -36,6 +36,16 @@ class RecordingCommercialsTest {
         assertEquals("", RecordingCommercialDetector.verifiedEdl(summary, "", 720_000))
         assertTrue(runCatching { RecordingCommercialDetector.verifiedEdl(summary, edl, 1_800_000) }.isFailure)
         assertTrue(runCatching { RecordingCommercialDetector.verifiedEdl("incomplete", edl, 720_000) }.isFailure)
+        // A live stream's dropped frames leave the count a little short of the saved length.
+        assertEquals(edl, RecordingCommercialDetector.verifiedEdl(summary, edl, 745_000))
+        assertTrue(runCatching { RecordingCommercialDetector.verifiedEdl(summary, edl, 500_000) }.isFailure)
+    }
+
+    @Test fun detectorProgressFollowsDecodedTime() {
+        assertEquals(0.5f, RecordingCommercialDetector.progress("9000 30.0000\n", 600_000)!!, 0.001f)
+        assertEquals(0.99f, RecordingCommercialDetector.progress("20000 30.0000", 600_000)!!, 0.001f)
+        assertEquals(null, RecordingCommercialDetector.progress("500 1.0000", 600_000))
+        assertEquals(null, RecordingCommercialDetector.progress("", 600_000))
     }
 
     @Test fun detectorOnlyFollowsFinishedLocalPlaylists() {

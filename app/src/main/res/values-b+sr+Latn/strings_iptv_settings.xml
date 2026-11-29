@@ -14,6 +14,8 @@
     <string name="iptv_dvr_status_title">Reklame</string>
     <string name="iptv_dvr_status_waiting">Čeka na proveru reklama</string>
     <string name="iptv_dvr_status_checking">Provera reklama…</string>
+    <string name="iptv_dvr_status_checking_percent">Provera reklama… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Provera reklama pauzirana: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklamni blokovi: %1$d</string>
     <string name="iptv_dvr_status_none">Nisu pronađeni reklamni blokovi</string>
     <string name="iptv_dvr_status_failed">Provera reklama nije uspela</string>

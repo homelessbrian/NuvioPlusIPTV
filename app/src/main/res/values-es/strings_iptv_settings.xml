@@ -735,6 +735,8 @@
     <string name="iptv_dvr_status_title">Anuncios</string>
     <string name="iptv_dvr_status_waiting">Esperando para buscar anuncios</string>
     <string name="iptv_dvr_status_checking">Buscando anuncios…</string>
+    <string name="iptv_dvr_status_checking_percent">Buscando anuncios… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Búsqueda de anuncios en pausa: %1$d%%</string>
     <string name="iptv_dvr_status_found">Pausas publicitarias: %1$d</string>
     <string name="iptv_dvr_status_none">No se encontraron pausas publicitarias</string>
     <string name="iptv_dvr_status_failed">No se pudieron buscar anuncios</string>

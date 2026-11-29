@@ -14,6 +14,8 @@
     <string name="iptv_dvr_status_title">Reklamos</string>
     <string name="iptv_dvr_status_waiting">Laukiama reklamų paieškos</string>
     <string name="iptv_dvr_status_checking">Ieškoma reklamų…</string>
+    <string name="iptv_dvr_status_checking_percent">Ieškoma reklamų… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Reklamų paieška pristabdyta: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklamų pertraukos: %1$d</string>
     <string name="iptv_dvr_status_none">Reklamų pertraukų nerasta</string>
     <string name="iptv_dvr_status_failed">Nepavyko ieškoti reklamų</string>

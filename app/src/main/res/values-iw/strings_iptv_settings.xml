@@ -735,6 +735,8 @@
     <string name="iptv_dvr_status_title">פרסומות</string>
     <string name="iptv_dvr_status_waiting">ממתין לבדיקת פרסומות</string>
     <string name="iptv_dvr_status_checking">בודק פרסומות…</string>
+    <string name="iptv_dvr_status_checking_percent">בודק פרסומות… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">בדיקת הפרסומות מושהית: %1$d%%</string>
     <string name="iptv_dvr_status_found">הפסקות פרסומות: %1$d</string>
     <string name="iptv_dvr_status_none">לא נמצאו הפסקות פרסומות</string>
     <string name="iptv_dvr_status_failed">לא ניתן היה לבדוק פרסומות</string>

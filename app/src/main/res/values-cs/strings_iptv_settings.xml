@@ -735,6 +735,8 @@
     <string name="iptv_dvr_status_title">Reklamy</string>
     <string name="iptv_dvr_status_waiting">Čeká na kontrolu reklam</string>
     <string name="iptv_dvr_status_checking">Kontrola reklam…</string>
+    <string name="iptv_dvr_status_checking_percent">Kontrola reklam… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Kontrola reklam pozastavena: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reklamní přestávky: %1$d</string>
     <string name="iptv_dvr_status_none">Nenalezeny žádné reklamní přestávky</string>
     <string name="iptv_dvr_status_failed">Reklamy se nepodařilo zkontrolovat</string>

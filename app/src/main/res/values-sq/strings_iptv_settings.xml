@@ -14,6 +14,8 @@
     <string name="iptv_dvr_status_title">Reklamat</string>
     <string name="iptv_dvr_status_waiting">Në pritje për kontrollin e reklamave</string>
     <string name="iptv_dvr_status_checking">Po kontrollohen reklamat…</string>
+    <string name="iptv_dvr_status_checking_percent">Po kontrollohen reklamat… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Kontrolli i reklamave në pauzë: %1$d%%</string>
     <string name="iptv_dvr_status_found">Pushime reklamash: %1$d</string>
     <string name="iptv_dvr_status_none">Nuk u gjetën pushime reklamash</string>
     <string name="iptv_dvr_status_failed">Reklamat nuk mund të kontrolloheshin</string>

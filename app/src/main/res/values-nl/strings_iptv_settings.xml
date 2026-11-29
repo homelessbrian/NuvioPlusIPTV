@@ -735,6 +735,8 @@
     <string name="iptv_dvr_status_title">Reclame</string>
     <string name="iptv_dvr_status_waiting">Wacht op controle op reclame</string>
     <string name="iptv_dvr_status_checking">Zoekt naar reclame…</string>
+    <string name="iptv_dvr_status_checking_percent">Zoekt naar reclame… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Reclamecontrole gepauzeerd: %1$d%%</string>
     <string name="iptv_dvr_status_found">Reclameblokken: %1$d</string>
     <string name="iptv_dvr_status_none">Geen reclameblokken gevonden</string>
     <string name="iptv_dvr_status_failed">Kon niet op reclame controleren</string>

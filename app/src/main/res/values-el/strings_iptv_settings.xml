@@ -14,6 +14,8 @@
     <string name="iptv_dvr_status_title">Διαφημίσεις</string>
     <string name="iptv_dvr_status_waiting">Αναμονή για έλεγχο διαφημίσεων</string>
     <string name="iptv_dvr_status_checking">Έλεγχος για διαφημίσεις…</string>
+    <string name="iptv_dvr_status_checking_percent">Έλεγχος για διαφημίσεις… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Ο έλεγχος διαφημίσεων σε παύση: %1$d%%</string>
     <string name="iptv_dvr_status_found">Διαφημιστικά διαλείμματα: %1$d</string>
     <string name="iptv_dvr_status_none">Δεν βρέθηκαν διαφημιστικά διαλείμματα</string>
     <string name="iptv_dvr_status_failed">Δεν ήταν δυνατός ο έλεγχος διαφημίσεων</string>

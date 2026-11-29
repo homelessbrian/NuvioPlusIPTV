@@ -735,6 +735,8 @@
     <string name="iptv_dvr_status_title">Quảng cáo</string>
     <string name="iptv_dvr_status_waiting">Đang chờ kiểm tra quảng cáo</string>
     <string name="iptv_dvr_status_checking">Đang kiểm tra quảng cáo…</string>
+    <string name="iptv_dvr_status_checking_percent">Đang kiểm tra quảng cáo… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Đã tạm dừng kiểm tra quảng cáo: %1$d%%</string>
     <string name="iptv_dvr_status_found">Đoạn quảng cáo: %1$d</string>
     <string name="iptv_dvr_status_none">Không tìm thấy đoạn quảng cáo</string>
     <string name="iptv_dvr_status_failed">Không thể kiểm tra quảng cáo</string>

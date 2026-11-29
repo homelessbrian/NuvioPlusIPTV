@@ -736,6 +736,8 @@
     <string name="iptv_dvr_status_title">Commercials</string>
     <string name="iptv_dvr_status_waiting">Waiting to check for commercials</string>
     <string name="iptv_dvr_status_checking">Checking for commercials…</string>
+    <string name="iptv_dvr_status_checking_percent">Checking for commercials… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Commercial check paused: %1$d%%</string>
     <string name="iptv_dvr_status_found">Commercial breaks: %1$d</string>
     <string name="iptv_dvr_status_none">No commercial breaks found</string>
     <string name="iptv_dvr_status_failed">Couldn\'t check for commercials</string>

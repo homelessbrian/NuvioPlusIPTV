@@ -7,10 +7,12 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
-import kotlin.math.abs
+import android.system.Os
+import android.system.OsConstants
 
 /** Run Comskip on a finished recording and keep its recording-relative markers. */
 internal object RecordingCommercialDetector {
@@ -49,7 +51,11 @@ internal object RecordingCommercialDetector {
         val frames = counts.groupValues[1].toDouble()
         val rate = counts.groupValues[2].toDouble() / 100
         val scannedMs = frames * 1000 / rate
-        check(rate > 0 && frames > 0 && durationMs > 0 && abs(scannedMs - durationMs) <= maxOf(5_000.0, durationMs * 0.02)) {
+        // Live streams drop and repeat frames, so the frame count runs a little off the saved
+        // length. A scan that stopped well short of the end (a cut-off read) is still refused.
+        check(rate > 0 && frames > 0 && durationMs > 0 &&
+            scannedMs >= durationMs - maxOf(30_000.0, durationMs * 0.05) &&
+            scannedMs <= durationMs * 1.25 + 30_000) {
             "Scan duration does not match the recording"
         }
         val breaks = RecordingCommercials.edl(edl, durationMs)
@@ -60,7 +66,36 @@ internal object RecordingCommercialDetector {
             retained.joinToString("\n") { "${it.startMs / 1000.0}\t${it.endMs / 1000.0}\t0" }
     }
 
-    suspend fun scan(context: Context, recording: LiveTvRecording): String = withContext(Dispatchers.IO) {
+    /** The system ran short of memory while the check was paused: it's dropped and starts again later. */
+    class Dropped : IOException("Paused commercial scan dropped to free memory")
+
+    /**
+     * Decoding threads: most of the box (the check only runs while nothing plays), one core left
+     * free. Each thread holds frames, so small-memory boxes use fewer.
+     */
+    private fun threads(context: Context): Int {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+        val small = am == null || am.isLowRamDevice || am.memoryClass <= 192
+        return (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, if (small) 2 else 4)
+    }
+
+    /** The detector's own report of how far it has decoded: "<frames> <fps>". */
+    internal fun progress(text: String, durationMs: Long): Float? {
+        val parts = text.trim().split(' ')
+        val frames = parts.getOrNull(0)?.toLongOrNull() ?: return null
+        val fps = parts.getOrNull(1)?.toDoubleOrNull() ?: return null
+        // 1.0 is the detector's value before it has read the video's frame rate.
+        if (fps <= 1.0 || durationMs <= 0) return null
+        return (frames * 1000 / fps / durationMs).toFloat().coerceIn(0f, 0.99f)
+    }
+
+    private fun signal(pid: Int, sig: Int): Boolean = pid > 0 && runCatching { Os.kill(pid, sig) }.isSuccess
+
+    /**
+     * [paused] true stops the detector where it is (nothing is lost) and false lets it carry on,
+     * so playback and recording get the box to themselves without the check starting over.
+     */
+    suspend fun scan(context: Context, recording: LiveTvRecording, paused: StateFlow<Boolean>, onProgress: (Float) -> Unit): String = withContext(Dispatchers.IO) {
         val dir = File(recording.dir)
         validatePlaylist(File(dir, "index.m3u8"))
         val binary = File(context.applicationInfo.nativeLibraryDir, "libnuvio_comskip.so")
@@ -80,30 +115,66 @@ internal object RecordingCommercialDetector {
             })?.takeIf { it.absolutePath.toByteArray().size < 180 }
             val input = local?.absolutePath ?: LiveTvRecordingServer.urlFor(recording.id, dir)
             val name = local?.nameWithoutExtension ?: "index"
-            val child = ProcessBuilder(binary.absolutePath, "--threads=1", "--playnice", "--ini=comskip.ini", "--output=.", input)
+            val durationMs = (recording.durationSec * 1000).toLong()
+            val child = ProcessBuilder(binary.absolutePath, "--threads=${threads(context)}", "--ini=comskip.ini", "--output=.", input)
                 .directory(work).redirectErrorStream(true).apply {
                     environment()["LD_LIBRARY_PATH"] = context.applicationInfo.nativeLibraryDir
                 }.start()
+            var pid = 0
+            var stopped = false
+            // A paused detector still holds its memory: give it up if the system runs short.
+            val memoryLow = java.util.concurrent.atomic.AtomicBoolean(false)
+            val trim = object : android.content.ComponentCallbacks2 {
+                override fun onTrimMemory(level: Int) {
+                    // Running low / critical, or the app's own memory wanted back (not just leaving the screen).
+                    if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+                        level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+                        level >= android.content.ComponentCallbacks2.TRIM_MEMORY_MODERATE) memoryLow.set(true)
+                }
+                override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {}
+                @Deprecated("Deprecated in Java")
+                override fun onLowMemory() { memoryLow.set(true) }
+            }
+            context.applicationContext.registerComponentCallbacks(trim)
             try {
-                val started = android.os.SystemClock.elapsedRealtime()
+                // Only time spent decoding counts: a pause doesn't use up the time allowed.
                 val budgetMs = (recording.durationSec * 3000).toLong().coerceIn(300_000L, 24 * 3600_000L)
+                var ranMs = 0L
+                var last = android.os.SystemClock.elapsedRealtime()
+                val pidFile = File(work, "pid")
+                val progressFile = File(work, "progress")
                 child.outputStream.close()
                 var exit: Int?
                 do {
                     currentCoroutineContext().ensureActive()
-                    check(android.os.SystemClock.elapsedRealtime() - started < budgetMs) { "Commercial scan timed out" }
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (!stopped) ranMs += now - last
+                    last = now
+                    check(ranMs < budgetMs) { "Commercial scan timed out" }
+                    if (stopped && memoryLow.get()) throw Dropped()
+                    if (!stopped) memoryLow.set(false)
                     exit = try { child.exitValue() } catch (_: IllegalThreadStateException) { null }
-                    if (exit == null) delay(300)
+                    if (exit == null) {
+                        if (pid <= 0) pid = runCatching { pidFile.readText().trim().toInt() }.getOrDefault(0)
+                        val pause = paused.value
+                        if (pause != stopped && signal(pid, if (pause) OsConstants.SIGSTOP else OsConstants.SIGCONT)) stopped = pause
+                        if (!stopped) runCatching { progress(progressFile.readText(), durationMs) }.getOrNull()?.let(onProgress)
+                        delay(if (stopped) 200 else 500)
+                    }
                 } while (exit == null)
                 check(exit == 0 || exit == 1) { "Commercial detector exited with code $exit" }
             } finally {
+                context.applicationContext.unregisterComponentCallbacks(trim)
                 withContext(NonCancellable) {
+                    // A stopped detector only acts on a plain stop request once it's let go.
+                    if (stopped) signal(pid, OsConstants.SIGCONT)
                     if (Build.VERSION.SDK_INT >= 26) child.destroyForcibly() else child.destroy()
                     child.waitFor()
                     child.inputStream.close()
                     child.errorStream.close()
                 }
             }
+            onProgress(1f)
             val summary = File(work, "$name.txt").useLines { it.firstOrNull().orEmpty() }
             val edl = File(work, "$name.edl")
             check(edl.length() <= RecordingCommercials.MAX_EDL_BYTES)

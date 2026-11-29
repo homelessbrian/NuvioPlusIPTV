@@ -735,6 +735,8 @@
     <string name="iptv_dvr_status_title">Реклама</string>
     <string name="iptv_dvr_status_waiting">Ожидает поиска рекламы</string>
     <string name="iptv_dvr_status_checking">Поиск рекламы…</string>
+    <string name="iptv_dvr_status_checking_percent">Поиск рекламы… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">Поиск рекламы приостановлен: %1$d%%</string>
     <string name="iptv_dvr_status_found">Рекламные паузы: %1$d</string>
     <string name="iptv_dvr_status_none">Рекламные паузы не найдены</string>
     <string name="iptv_dvr_status_failed">Не удалось найти рекламу</string>

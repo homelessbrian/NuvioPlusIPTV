@@ -495,7 +495,7 @@ private fun EpisodeRow(
                 size = 13.sp,
                 color = if (failed) colors.Error else colors.TextSecondary
             )
-            commercialStatusLabel(rec)?.let { LiveText(it, size = 12.sp, color = colors.TextTertiary, maxLines = 1) }
+            CommercialStatusLine(rec)
             // What the episode is about: only on the highlighted one, so the list stays short.
             if (focused && !failed && about != null) {
                 LiveText(about, size = 13.sp, color = colors.TextPrimary, maxLines = 3, modifier = Modifier.padding(top = 2.dp))

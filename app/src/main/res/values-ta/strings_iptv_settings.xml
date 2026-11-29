@@ -14,6 +14,8 @@
     <string name="iptv_dvr_status_title">விளம்பரங்கள்</string>
     <string name="iptv_dvr_status_waiting">விளம்பரச் சரிபார்ப்புக்குக் காத்திருக்கிறது</string>
     <string name="iptv_dvr_status_checking">விளம்பரங்கள் சரிபார்க்கப்படுகின்றன…</string>
+    <string name="iptv_dvr_status_checking_percent">விளம்பரங்கள் சரிபார்க்கப்படுகின்றன… %1$d%%</string>
+    <string name="iptv_dvr_status_paused">விளம்பரச் சரிபார்ப்பு இடைநிறுத்தப்பட்டது: %1$d%%</string>
     <string name="iptv_dvr_status_found">விளம்பர இடைவேளைகள்: %1$d</string>
     <string name="iptv_dvr_status_none">விளம்பர இடைவேளைகள் இல்லை</string>
     <string name="iptv_dvr_status_failed">விளம்பரங்களைச் சரிபார்க்க முடியவில்லை</string>
