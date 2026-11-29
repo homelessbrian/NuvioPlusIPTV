@@ -1228,6 +1228,18 @@ class LiveTvRepository @Inject constructor(
     private val guideNowNext = GuideNowNext()
     @Volatile private var mappedGuideCache: Pair<Long, Set<String>>? = null
 
+    /** The shown channels' keys that have a guide; kept until the channels or the guide change. */
+    @Volatile private var liveGuideKeysCache: Triple<List<LiveChannel>, Set<String>, Set<String>>? = null
+
+    private fun liveGuideKeys(): Set<String> {
+        val chans = _channels.value
+        val mapped = mappedGuideKeys()
+        liveGuideKeysCache?.let { (c, m, live) -> if (c === chans && m === mapped) return live }
+        val live = mapped.intersect(chans.mapTo(HashSet(chans.size * 2)) { it.key })
+        liveGuideKeysCache = Triple(chans, mapped, live)
+        return live
+    }
+
     private fun mappedGuideKeys(): Set<String> {
         val revision = guideDb.changes
         mappedGuideCache?.takeIf { it.first == revision }?.let { return it.second }
@@ -1323,7 +1335,7 @@ class LiveTvRepository @Inject constructor(
     private suspend fun loadBaseChannels(keys: List<String>) {
         val token = guideShowing.get()
         val at = guideClock()
-        val live = mappedGuideKeys().intersect(_channels.value.mapTo(HashSet()) { it.key })
+        val live = liveGuideKeys()
         val request = rangeMutex.withLock {
             guideNowNext.retainKeys(live)
             val missing = guideNowNext.due(keys.filter { it in live }, at)
@@ -1431,7 +1443,7 @@ class LiveTvRepository @Inject constructor(
         scope.launch(BackgroundWork.reads) {
           try {
             val t0 = System.currentTimeMillis()
-            val keys = mappedGuideKeys().intersect(_channels.value.mapTo(HashSet()) { it.key })
+            val keys = liveGuideKeys()
             val queryAt = guideClock()
             val request = rangeMutex.withLock { guideNowNext.request(keys, queryAt) }
             // Priority aliases reuse the first read, including an empty result. Every other
@@ -1545,7 +1557,7 @@ class LiveTvRepository @Inject constructor(
         scope.launch(BackgroundWork.reads) {
           try {
             val at = guideClock()
-            val live = mappedGuideKeys().intersect(_channels.value.mapTo(HashSet()) { it.key })
+            val live = liveGuideKeys()
             val keys = rangeMutex.withLock {
                 guideNowNext.retainKeys(live)
                 guideNowNext.due(live, at)
@@ -3310,7 +3322,7 @@ class LiveTvRepository @Inject constructor(
           try {
             // A remap during startup invalidated its unfinished bulk read. Finish populating
             // every channel's now/next, keeping the current guide visible meanwhile.
-            val keys = mappedGuideKeys().intersect(_channels.value.mapTo(HashSet()) { it.key })
+            val keys = liveGuideKeys()
             val queryAt = guideClock()
             val request = rangeMutex.withLock { guideNowNext.request(keys, queryAt) }
             val got = browsingNowNext(queryAt, keys) ?: return@launch

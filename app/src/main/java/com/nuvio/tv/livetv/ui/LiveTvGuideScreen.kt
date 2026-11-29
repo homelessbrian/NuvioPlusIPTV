@@ -528,8 +528,12 @@ private fun LiveTvGuideScreenBody(
     val guideGeneration by viewModel.guideGeneration.collectAsStateWithLifecycle()
     // Read extra hours only for the displayed rows and a small scroll margin. This also
     // covers rows beyond the group's first 400 without keeping every channel's future days.
-    val rangeKeys = remember(channels, row) {
-        channels.drop((row - 8).coerceAtLeast(0)).take(32).map { it.key }
+    // In steps of 8 rows (a window of 40 that always covers 8 above and 24 below): asked again
+    // every 8 rows instead of at every press, without copying the whole group each time.
+    val rangeStep = row / 8
+    val rangeKeys = remember(channels, rangeStep) {
+        val from = (rangeStep * 8 - 8).coerceIn(0, channels.size)
+        channels.subList(from, minOf(from + 40, channels.size)).map { it.key }
     }
     LaunchedEffect(windowStart, rangeKeys, guideGeneration, settings.epgOffsetMinutes) {
         viewModel.ensureGuideRange(windowStart - 2 * 3_600_000L,
@@ -853,6 +857,13 @@ private fun LiveTvGuideScreenBody(
         // of Right to get past it), like a show with no information.
         val before = list.lastOrNull { it.stopMs <= at }
         val after = list.firstOrNull { it.startMs > at }
+        // Already aired on a catch-up channel: an hour at a time, so each part can be replayed.
+        if (at < now && focusedChannel?.catchup != null) {
+            val hourStart = at - Math.floorMod(at, 3_600_000L)
+            val s = maxOf(hourStart, before?.stopMs ?: Long.MIN_VALUE)
+            val e = minOf(hourStart + 3_600_000L, after?.startMs ?: Long.MAX_VALUE, now)
+            if (e > s) return GuideBlock(s, e, null)
+        }
         if (before != null && after != null) return GuideBlock(before.stopMs, after.startMs, null)
         // Before the first or after the last listing (or no listings at all): 30 minute slots,
         // trimmed against the neighbouring show.
@@ -961,6 +972,12 @@ private fun LiveTvGuideScreenBody(
             block.stopMs <= now && block.program != null &&
                 CatchupUrlBuilder.isAvailable(ch, block.program, now) -> {
                 if (viewModel.playCatchup(ch, block.program)) goFullscreen()
+            }
+            // A time with nothing listed (or only "No information"): replayed by the clock,
+            // named after the channel. Portals replay listed shows only.
+            block.stopMs <= now && block.program == null && ch.stalkerRef == null &&
+                CatchupUrlBuilder.isAvailable(ch.catchup, block.startMs, now) -> {
+                if (viewModel.playCatchup(ch, EpgProgram(startMs = block.startMs, stopMs = block.stopMs, title = ch.name))) goFullscreen()
             }
             else -> { infoFromMenu = false; infoTarget = MenuTarget(ch, block) }
         }
@@ -1191,6 +1208,7 @@ private fun LiveTvGuideScreenBody(
             // Stops before the channel rows, so the guide itself keeps the theme's own colors.
             ThemeGlow(settings.guideBackdrop, Modifier.fillMaxWidth().height(if (settings.smallHeader) 150.dp else 220.dp))
         }
+        BoxPart { // Its own part of the guide screen (see [BoxPart]).
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -1231,6 +1249,7 @@ private fun LiveTvGuideScreenBody(
             )
 
             // ---------------------------------------------------------------- groups + guide
+            ColumnPart { // Its own part of the guide screen (see [BoxPart]).
             Row(
                 modifier = Modifier
                     .weight(1f)
@@ -1370,6 +1389,7 @@ private fun LiveTvGuideScreenBody(
                         runCatching { gridFocus.requestFocus() }
                     }
                 ) }
+                RowPart { // Its own part of the guide screen (see [BoxPart]).
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     // ---------------------------------------------------------------- time ruler
                     val dayLabels = rememberGuideDayLabels()
@@ -1829,10 +1849,14 @@ private fun LiveTvGuideScreenBody(
                         }
                     }
                 }
+                }
             }
+            }
+        }
         }
 
         // Loading status in the top corner (the clock now sits above the channel list).
+        BoxPart { // Its own part of the guide screen (see [BoxPart]).
         // ---------------------------------------------------------------- the video
         // One video view for the preview window and full screen: it just changes size. Drawn
         // right after the guide itself, so menus and panels (Assign EPG, channel menu…) cover
@@ -1948,6 +1972,8 @@ private fun LiveTvGuideScreenBody(
                 }
             }
         }
+        }
+        BoxPart { // Its own part of the guide screen (see [BoxPart]).
         if (settings.showImportProgress && !fullscreen && (settings.showProgramDetails || settings.showPreview) && status.loading && !status.silent) {
             status.message?.let {
                 LiveText(
@@ -2155,7 +2181,9 @@ private fun LiveTvGuideScreenBody(
                 focusTick = logoPanelFocusTick
             )
         }
+        }
 
+        BoxPart { // Its own part of the guide screen (see [BoxPart]).
         // ---------------------------------------------------------------- dialogs
         manualRecordingFor?.let { ch ->
             com.nuvio.tv.livetv.record.ManualRecordingDialog(
@@ -2333,6 +2361,8 @@ private fun LiveTvGuideScreenBody(
                 }
             )
         }
+        }
+        BoxPart { // Its own part of the guide screen (see [BoxPart]).
         textPrompt?.let { prompt ->
             TextInputDialog(
                 title = prompt.title,
@@ -2557,7 +2587,9 @@ private fun LiveTvGuideScreenBody(
                 LiveText(numberBuffer, size = 34.sp, weight = FontWeight.Bold)
             }
         }
+        }
     
+        BoxPart { // Its own part of the guide screen (see [BoxPart]).
         // ---------------------------------------------------------------- full screen
         if (fullscreen) {
             LiveTvPlayerScreen(
@@ -2602,6 +2634,7 @@ private fun LiveTvGuideScreenBody(
                 },
                 viewModel = viewModel
             )
+        }
         }
     }
     }
@@ -5254,3 +5287,27 @@ private fun LogoFromPhoneDialog(channelName: String, onDismiss: () -> Unit, onUr
         MenuItem("Close", onClick = onDismiss)
     }
 }
+
+/**
+ * A part of the guide screen in a function of its own. The guide screen's body was one block of
+ * code too big for Android to compile (over its size limit, so it always ran in the slow,
+ * interpreted way), and all of it ran again at every key press. In parts, each part is compiled
+ * and can run again on its own. [ColumnPart] and [RowPart] are the same inside a Column and a Row
+ * (their content can still use weight and alignment).
+ */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.BoxPart(
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit
+) = content()
+
+/** [BoxPart] inside a Column. */
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.ColumnPart(
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) = content()
+
+/** [BoxPart] inside a Row. */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.RowPart(
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit
+) = content()
