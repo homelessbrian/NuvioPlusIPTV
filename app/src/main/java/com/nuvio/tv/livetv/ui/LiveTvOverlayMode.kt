@@ -135,6 +135,7 @@ private fun OverlayModeContent(
     val collapsed by viewModel.collapsedPlaylists.collectAsStateWithLifecycle()
     val use24h = settings.use24HourClock
 
+    val playingRow = ui.rowKey(playback.channelKey)
     val channels = ui.channels
     val groups = remember(ui.groups) { ui.groups.filter { it.id != ChannelGroup.SEARCH } }
 
@@ -142,7 +143,7 @@ private fun OverlayModeContent(
     // Widths of the whole overlay and of its panels, for sizing the show card beside them.
     var overlayWidthPx by remember { mutableStateOf(0) }
     var panelsWidthPx by remember { mutableStateOf(0) }
-    var chIndex by remember { mutableIntStateOf(channels.indexOfFirst { it.key == playback.channelKey }.coerceAtLeast(0)) }
+    var chIndex by remember { mutableIntStateOf(channels.indexOfFirst { it.key == playingRow }.coerceAtLeast(0)) }
     var groupIndex by remember { mutableIntStateOf(groups.indexOfFirst { it.id == ui.selectedGroupId }.coerceAtLeast(0)) }
     // Group by Playlist (more than one playlist): playlist headings in the group list, which
     // OK folds and unfolds like in the guide. [headingAt] is the heading highlighted, if any.
@@ -173,13 +174,20 @@ private fun OverlayModeContent(
     var shownGroup by remember { mutableStateOf<String?>(null) }
     // Set while opening switches to the playing channel's group: the cursor goes on that channel.
     var landOnPlaying by remember { mutableStateOf(false) }
-    LaunchedEffect(ui.selectedGroupId, channels.size) {
+    var previousRows by remember { mutableStateOf(emptyList<LiveChannel>()) }
+    var previouslyGrouped by remember { mutableStateOf(false) }
+    LaunchedEffect(ui.selectedGroupId, channels.size, ui.stations) {
+        val keep = if (previouslyGrouped || ui.stations != null) previousRows.getOrNull(chIndex)?.key else null
+        previousRows = channels
+        previouslyGrouped = ui.stations != null
         val changed = shownGroup != null && shownGroup != ui.selectedGroupId
         shownGroup = ui.selectedGroupId
-        val playing = channels.indexOfFirst { it.key == playback.channelKey }
+        val playing = channels.indexOfFirst { it.key == playingRow }
+        val keptRow = keep?.let { key -> channels.indexOfFirst { it.key == ui.rowKey(key) } } ?: -1
         chIndex = when {
             changed && landOnPlaying && playing >= 0 -> { landOnPlaying = false; playing }
             changed -> 0
+            keptRow >= 0 -> keptRow
             playing >= 0 -> playing
             else -> chIndex.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
         }
@@ -202,6 +210,9 @@ private fun OverlayModeContent(
     }
 
     val focusedChannel = channels.getOrNull(chIndex)
+    if (level == OverlayLevel.CHANNELS && recordMenu == null && futurePrompt == null) {
+        focusedChannel?.let { stationChecks(viewModel, it.key, ui.alternatives(it.key)) }
+    }
     // The schedule preview and show details follow the highlight once it settles, not on
     // every step while scrolling (that redrew both panels many times a second).
     var settledChannel by remember { mutableStateOf(focusedChannel) }
@@ -329,9 +340,9 @@ private fun OverlayModeContent(
 
     fun pickChannel(ch: LiveChannel) {
         // "Keep list open": switch and stay on the list; OK on the playing one closes it.
-        if (settings.overlayKeepOpen && ch.key != playback.channelKey) viewModel.preview(ch)
+        if (settings.overlayKeepOpen && ch.key != playingRow) viewModel.previewGuideChannel(ch)
         else {
-            if (ch.key != playback.channelKey) viewModel.preview(ch)
+            if (ch.key != playingRow) viewModel.previewGuideChannel(ch)
             onClose()
         }
     }
@@ -433,15 +444,15 @@ private fun OverlayModeContent(
                 OverlayLevel.GROUPS -> {
                     GroupsPanel(groups, groupRows, groupIndex, headingAt, settings.showGroupCounts, playlistNames, collapsed)
                     ChannelsPanel(ui.groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "Channels",
-                        channels, chIndex, focused = false, playback.channelKey, programs, now, user.favorites, settings.showChannelNumbers, settings.showChannelLogos)
+                        channels, chIndex, focused = false, playingRow, programs, now, user.favorites, settings.showChannelNumbers, settings.showChannelLogos)
                 }
                 OverlayLevel.CHANNELS -> {
                     ChannelsPanel(ui.groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "Channels",
-                        channels, chIndex, focused = true, playback.channelKey, programs, now, user.favorites, settings.showChannelNumbers, settings.showChannelLogos)
+                        channels, chIndex, focused = true, playingRow, programs, now, user.favorites, settings.showChannelNumbers, settings.showChannelLogos)
                     if (settings.overlayShowDetails) settledChannel?.let { SchedulePreview(it, programs[it.key].orEmpty(), now, use24h) }
                 }
                 OverlayLevel.SCHEDULE, OverlayLevel.DATES -> scheduleChannel?.let { ch ->
-                    SchedulePanel(ch, schedule, rowIndex, focused = level == OverlayLevel.SCHEDULE, playback.channelKey, now, use24h, dayLabels)
+                    SchedulePanel(ch, schedule, rowIndex, focused = level == OverlayLevel.SCHEDULE, playingRow, now, use24h, dayLabels)
                     DatesPanel(days, dateIndex, focused = level == OverlayLevel.DATES, today = startOfDay(now), dayLabels = dayLabels)
                 }
             }
@@ -1152,6 +1163,7 @@ private fun BackupFlyoutContent(
     val now by viewModel.now.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val playlistNames by viewModel.playlistNames.collectAsStateWithLifecycle()
+    val checks = if (settings.groupDuplicateChannels) stationChecks(viewModel, playingKey, copies, showResults = true) else emptyMap()
     // A game's other channels and this channel's copies together, under the headings chosen in
     // Channel Order (playlist / add-on, quality or none); one list to move through.
     val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames)
@@ -1273,6 +1285,7 @@ private fun BackupFlyoutContent(
                     FlyoutRow(
                         viewModel, ch, i == index, i == restingIndex, playingKey, programs, now, settings.showChannelLogos, playlistNames,
                         gameGuide = if (ch.key in gameKeys) gameGuide else null,
+                        check = checks[ch.key],
                         sameChannel = ch.key in sameKeys
                     )
                 }
@@ -1323,6 +1336,7 @@ private fun FlyoutRow(
     /** A game channel: what its guide says about the game, coloured, before what's on. */
     gameGuide: ((LiveChannel, EpgProgram?) -> com.nuvio.tv.livetv.sports.GuideLine?)? = null,
     /** A copy of the playing channel in a list that also has a game's other channels. */
+    check: com.nuvio.tv.livetv.sports.probe.SportsProbeResult? = null,
     sameChannel: Boolean = false
 ) {
     val p = programs[ch.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }
@@ -1358,6 +1372,7 @@ private fun FlyoutRow(
                 }
             }
             val from = playlistNames[ch.sourceId] ?: ch.sourceName
+            check?.let { com.nuvio.tv.livetv.sports.probe.SportsProbeStatusLine(it, now) }
             // The group always shows here (even when hidden on the play bar): it's what tells
             // same-named copies apart (UK, World, another language).
             LiveText(

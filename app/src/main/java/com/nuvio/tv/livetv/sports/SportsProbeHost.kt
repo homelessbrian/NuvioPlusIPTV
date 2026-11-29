@@ -19,6 +19,7 @@ import com.nuvio.tv.livetv.parental.ParentalControls
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.record.LiveTvRecorder
 import com.nuvio.tv.livetv.sports.probe.AndroidSportsChannelProbe
+import com.nuvio.tv.livetv.sports.probe.selectCheckedFeed
 import com.nuvio.tv.livetv.sports.probe.SportsProbeQueue
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
 import com.nuvio.tv.livetv.sports.probe.SportsProbeStatus
@@ -76,6 +77,14 @@ class SportsProbeHost @Inject constructor(
     internal val results get() = queue.results
     internal val blockedByPlayback get() = queue.blockedByPlayback
 
+    private var guideCandidates = emptyList<LiveChannel>()
+    private var guideSource: ((String) -> LiveChannel?)? = null
+
+    internal fun bindGuide(owner: CoroutineScope, resolve: (String) -> LiveChannel?): SportsProbeHost {
+        guideSource = resolve
+        return bind(owner)
+    }
+
     internal fun bind(owner: CoroutineScope, indexDispatcher: CoroutineDispatcher = Dispatchers.Default): SportsProbeHost {
         check(!this::queue.isInitialized)
         scope = owner
@@ -87,7 +96,9 @@ class SportsProbeHost @Inject constructor(
         enabledAddons = addons.getInstalledAddons().map { list ->
             list.enabledAddons().mapTo(HashSet()) { "addon:${Integer.toHexString(it.baseUrl.hashCode())}:" } as Set<String>
         }.distinctUntilChanged().stateIn(owner, SharingStarted.Eagerly, null)
-        queue = SportsProbeQueue(owner, engine, { allowed(it) }, ::busy, ::observed,
+        queue = SportsProbeQueue(owner, engine, { channel ->
+            allowed(channel) && (guideSource == null || guideCandidates.asSequence().filter { allowed(it) }.take(2).count() == 2)
+        }, ::busy, ::observed,
             epoch = { listOf(revision, VpnPlaybackProtection.settingsRevision(), VpnPlaybackProtection.networkRecoveryRevision(), ForkDns.choice.name) },
             publishable = { allowed(it) },
             playingChannelKey = { playback.state.value.channelKey })
@@ -98,7 +109,7 @@ class SportsProbeHost @Inject constructor(
         watch(profiles.activeProfileId) { invalidate() }
         watch(profiles.activeProfileReady) { invalidate() }
         watch(sources) { invalidate() }
-        watch(channels.displayChannels) { rebuildSourceIndex(); invalidate() }
+        watch(channels.displayChannels) { if (guideSource == null) rebuildSourceIndex(); invalidate() }
         watch(user.distinctUntilChanged { a, b ->
             a?.hiddenChannels == b?.hiddenChannels && a?.hiddenGroups == b?.hiddenGroups &&
                 a?.hiddenPlaylists == b?.hiddenPlaylists && a?.lockedGroups == b?.lockedGroups
@@ -111,11 +122,14 @@ class SportsProbeHost @Inject constructor(
         var automatic = repository.settings.value.autoCheckChannels
         watch(repository.settings) {
             val next = repository.settings.value.autoCheckChannels
-            if (automatic && !next) queue.stop()
+            if (automatic != next) {
+                if (!next) queue.stop()
+                if (guideSource != null) gameId?.let { queue.open(it, guideCandidates, next) }
+            }
             automatic = next
             invalidate()
         }
-        watch(repository.matches) {
+        if (guideSource == null) watch(repository.matches) {
             val fresh = gameId?.let { repository.matches.value[it] }.orEmpty().map { it.channel }
             if (fresh != lastMatches) { lastMatches = fresh; invalidate() }
         }
@@ -142,22 +156,35 @@ class SportsProbeHost @Inject constructor(
     private fun <T> watch(flow: Flow<T>, changed: () -> Unit) { scope.launch { flow.collect { changed() } } }
 
     internal fun open(id: String, candidates: List<LiveChannel>, automatic: Boolean) {
+        if (guideSource != null && candidates.distinctBy { it.key }.size < 2) {
+            gameId?.let(::close)
+            return
+        }
         gameId = id
-        lastMatches = repository.matches.value[id].orEmpty().map { it.channel }
+        if (guideSource == null) lastMatches = repository.matches.value[id].orEmpty().map { it.channel }
         val keys = candidates.filter { it.sourceId != SportsAddonSource.SOURCE_ID }.mapTo(HashSet()) { it.key }
         if (keys != sourceKeys || sourceIndex?.input !== channels.displayChannels.value || keys.any { it !in sourceIndex?.values.orEmpty() }) {
             sourceKeys = keys
-            rebuildSourceIndex()
+            if (guideSource == null) rebuildSourceIndex()
         }
-        queue.open(id, candidates, automatic)
+        if (guideSource != null) guideCandidates = candidates
+        queue.open(id, candidates, if (guideSource != null) repository.settings.value.autoCheckChannels else automatic)
     }
 
     internal fun close(id: String) {
         if (gameId != id) return
         gameId = null
+        guideCandidates = emptyList()
         lastMatches = emptyList()
         indexJob?.cancel()
         queue.close(id)
+    }
+
+    /** The guide's highlighted station; preserve Channel Order among equally healthy feeds. */
+    internal fun checkedGuideFeed(preferred: LiveChannel, feeds: List<LiveChannel>): LiveChannel {
+        if (!repository.settings.value.autoCheckChannels || guideSource == null || gameId != preferred.key || feeds.size < 2) return preferred
+        val eligible = feeds.filter { allowed(it) }
+        return selectCheckedFeed(eligible, results.value) ?: preferred
     }
 
     internal fun prioritize(keys: List<String>) = queue.prioritize(keys)
@@ -265,6 +292,15 @@ class SportsProbeHost @Inject constructor(
     private fun allowed(candidate: LiveChannel, selectedGame: String? = gameId): Boolean {
         if (!profiles.activeProfileReady.value || profiles.activeProfileId.value != openingProfile) return false
         val id = selectedGame ?: return false
+        guideSource?.let { resolve ->
+            val settings = live.value ?: return false
+            val profile = user.value ?: return false
+            val source = sources.value?.firstOrNull { it.id == candidate.sourceId } ?: return false
+            return settings.groupDuplicateChannels && candidate.key in sourceKeys && source.enabled && source.liveEnabled &&
+                resolve(candidate.key)?.let { sameTransport(it, candidate) } == true && candidate.key !in profile.hiddenChannels &&
+                !profile.hidesPlaylistOf(candidate) && candidate.groupId !in profile.hiddenGroups &&
+                !ParentalControls.isLocked(candidate.groupId, candidate.group, settings, profile.lockedGroups)
+        }
         val event = event(id) ?: return false
         val sports = repository.settings.value
         if (event.state == GameState.POST || !sports.showInSidebar || event.leagueId in sports.hiddenLeagues) return false

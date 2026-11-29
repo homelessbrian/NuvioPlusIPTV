@@ -540,6 +540,8 @@ data class LiveTvSettings(
     val smallHeader: Boolean = false,
     /** Full-screen picture size, using Nuvio's own modes (Fit, Crop, Stretch, Cinema Zoom, …). */
     val aspectMode: String = "ORIGINAL",
+    /** Show one preferred feed per station in the guide and channel overlay. */
+    val groupDuplicateChannels: Boolean = false,
     /** Number channels 1, 2, 3… in the order they appear in each group (TiviMate's override). */
     val sequentialNumbers: Boolean = false,
     /** Left while watching opens overlay mode; off: Left returns to the guide's group list. */

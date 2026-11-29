@@ -721,4 +721,6 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d días"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Imagen, sonido y pausa"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Dónde se guardan las grabaciones, la carpeta de red y cuánto tiempo se conservan"</string>
+    <string name="iptv_group_duplicate_channels">Agrupar canales duplicados</string>
+    <string name="iptv_group_duplicate_channels_hint">Muestra una fila por emisora. Comprueba las señales alternativas de la emisora resaltada y las conserva en los canales de respaldo.</string>
 </resources>

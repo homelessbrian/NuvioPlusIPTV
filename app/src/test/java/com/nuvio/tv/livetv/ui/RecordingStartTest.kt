@@ -204,7 +204,7 @@ class RecordingStartTest {
             every { recorder.start(channel = any(), url = any(), title = any(), episode = any(), description = any(),
                 programStartMs = any(), programStopMs = any(), stopAtMs = any(), startDelayMs = any(), preparedStorage = any()) } returns recording
             viewModel = LiveTvViewModel(repository, prefs, playback, LiveTvSession(), channels, mockk(relaxed = true),
-                mockk(relaxed = true), layout, mockk(relaxed = true), recorder, scheduler, mockk(relaxed = true))
+                mockk(relaxed = true), layout, mockk(relaxed = true), recorder, scheduler, mockk(relaxed = true), mockk(relaxed = true))
             store.put("recording", viewModel)
         }
     }

@@ -818,6 +818,13 @@ internal fun LiveTvSettingsContent(
                         }
                     )
                     SubHeading(context.getString(R.string.iptv_settings_channels_in_a_group))
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_group_duplicate_channels),
+                        context.getString(R.string.iptv_group_duplicate_channels_hint),
+                        s.groupDuplicateChannels,
+                        { update { it.copy(groupDuplicateChannels = !it.groupDuplicateChannels) } }
+                    )
+                    if (s.groupDuplicateChannels) ChannelChecksSetting(viewModel.channelChecksRepository)
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_channel_order),
                         subtitle = context.getString(R.string.iptv_settings_how_channels_are_sorted_in_every_group_favorites),
