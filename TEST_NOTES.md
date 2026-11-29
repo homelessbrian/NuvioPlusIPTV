@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Add-on channel lists with their own guide (Stremio's native EPG, like PenguPlay's "Channels - TV") now fill the guide with the add-on's own schedule, matched to each channel exactly; name matching only fills in channels the add-on has no schedule for. Lists added before this pick it up after Update now.
 
 ## Rewind Anytime
 

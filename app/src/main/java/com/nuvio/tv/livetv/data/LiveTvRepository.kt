@@ -375,6 +375,7 @@ class LiveTvRepository @Inject constructor(
         stalker.invalidate(id)
         File(playlistDir, "$id.m3u").delete()
         groupOrderFile(id).delete()
+        addonGuideFile(id).delete()
         embeddedEpgUrls.remove(id)
         dropPlaylistNow(id)
         // Its hidden groups, favorites, custom groups' channels, reminders and so on go with it.
@@ -816,6 +817,10 @@ class LiveTvRepository @Inject constructor(
                         val source = playlists.firstOrNull { it.id == target.playlistId }
                             ?: throw com.nuvio.stalker.StalkerException(com.nuvio.stalker.StalkerError.STALE_SESSION)
                         downloadStalkerGuide(source, file, settings)
+                    } else if (target.url.startsWith("addon:")) {
+                        val source = playlists.firstOrNull { it.id == target.playlistId }
+                            ?: throw AddonChannels.AddonLinkException("This add-on list was removed.")
+                        downloadAddonGuide(source, file, settings)
                     } else downloadGuide(
                         target, file,
                         // Also whole when the guide has gone stale: a provider that keeps answering
@@ -825,6 +830,7 @@ class LiveTvRepository @Inject constructor(
                 }
                 if (result.getOrNull() == true) changed = true
                 val isStalkerGuide = target.url.startsWith("stalker:")
+                val isAddonGuide = target.url.startsWith("addon:")
                 val err = result.exceptionOrNull()?.let {
                     if (isStalkerGuide) com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateError(it) else it.message ?: it.javaClass.simpleName
                 }
@@ -834,7 +840,7 @@ class LiveTvRepository @Inject constructor(
                     }
                 }
                 if (err != null) {
-                    LiveTvNotice.show(statusText(R.string.iptv_repository_status_guide_update_failed, target.name, if (isStalkerGuide) err else result.exceptionOrNull()?.let { plainDownloadError(it) }.orEmpty()))
+                    LiveTvNotice.show(statusText(R.string.iptv_repository_status_guide_update_failed, target.name, if (isStalkerGuide || isAddonGuide) err else result.exceptionOrNull()?.let { plainDownloadError(it) }.orEmpty()))
                     Log.w(TAG, "EPG ${target.name} failed: $err")
                     LIVE_REPORT.add("Guide \"${target.name}\" failed: $err")
                 }
@@ -2322,6 +2328,14 @@ class LiveTvRepository @Inject constructor(
         }
         val playlists = prefs.currentPlaylists().filter { it.liveEnabled && it.useEmbeddedEpg }
         for (pl in playlists) {
+            if (pl.isAddon) {
+                // The add-on's own guide, when its list has one (Stremio's native EPG).
+                if (addonGuideFile(pl.id).exists()) {
+                    targets += EpgTarget("auto_addon_${pl.id}", null, "${pl.name} (built-in)", "addon:${pl.id}", "",
+                        playlistId = pl.id, shiftMs = pl.guideShiftMinutes * 60_000L)
+                }
+                continue
+            }
             if (pl.isStalker) {
                 val identity = pl.stalkerConfig?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.configIdentity(it) } ?: "invalid"
                 targets += EpgTarget("auto_stalker_${pl.id}_$identity", null, "${pl.name} (built-in)", "stalker:${pl.id}", "",
@@ -2334,7 +2348,7 @@ class LiveTvRepository @Inject constructor(
             urls.distinctBy { guideKey(it) }.forEach { link ->
                 // The same guide as one already in the list (even written differently): that one
                 // is this playlist's built-in guide too, so it isn't downloaded and read twice.
-                val existing = targets.firstOrNull { !it.url.startsWith("stalker:") && it.url.isNotBlank() && guideKey(it.url) == guideKey(link) }
+                val existing = targets.firstOrNull { !it.url.startsWith("stalker:") && !it.url.startsWith("addon:") && it.url.isNotBlank() && guideKey(it.url) == guideKey(link) }
                 val url = existing?.url ?: link
                 ownersByUrl.getOrPut(url) { HashSet() } += pl.id
                 if (existing == null) {
@@ -2351,7 +2365,7 @@ class LiveTvRepository @Inject constructor(
         val live = allPlaylists.filter { it.liveEnabled }
         val users = HashMap<String, Set<String>>()
         for (t in targets) {
-            val owners = if (t.url.startsWith("stalker:")) setOfNotNull(t.playlistId) else ownersByUrl[t.url].orEmpty()
+            val owners = if (t.url.startsWith("stalker:") || t.url.startsWith("addon:")) setOfNotNull(t.playlistId) else ownersByUrl[t.url].orEmpty()
             val key = t.sourceId ?: t.playlistId?.let { PlaylistSource.builtInGuideKey(it) }
             users[t.fileId] = live.filter { it.id in owners || key == null || key !in it.guidesOff }.mapTo(HashSet()) { it.id }
         }
@@ -2398,9 +2412,9 @@ class LiveTvRepository @Inject constructor(
 
     private val embeddedEpgUrls = HashMap<String, List<String>>()
 
-    /** Playlists that bring a guide of their own (Xtream and Stalker logins, M3U links whose header names one). */
+    /** Playlists that bring a guide of their own (Xtream and Stalker logins, M3U links whose header names one, add-on lists with a guide). */
     fun playlistsWithOwnGuide(playlists: List<PlaylistSource>): Set<String> =
-        playlists.filter { it.isXtream || it.isStalker || !embeddedEpgUrls[it.id].isNullOrEmpty() }.mapTo(HashSet()) { it.id }
+        playlists.filter { it.isXtream || it.isStalker || !embeddedEpgUrls[it.id].isNullOrEmpty() || (it.isAddon && addonGuideFile(it.id).exists()) }.mapTo(HashSet()) { it.id }
 
     /** Channel key → stream link from an out-of-date saved channel list (see [loadSavedChannels]). */
     private var previousLinks: Map<String, String> = emptyMap()
@@ -2688,6 +2702,16 @@ class LiveTvRepository @Inject constructor(
         val noNameMatch = nameMatchOff()
         if (targets.isNotEmpty()) channels.forEach { c ->
             if (c.key in overrides) return@forEach
+            // An add-on channel's own id: its list's own guide (when it has one) lists it under that.
+            val addonId = if (c.tvgId.isNullOrBlank()) AddonChannels.channelId(c.url) else null
+            if (addonId != null) {
+                byTvgId.getOrPut(addonId.lowercase()) { ArrayList() }.add(c)
+                // Guide matching off: only the add-on's own guide (by id), no matching by name.
+                if (c.sourceId in noNameMatch) return@forEach
+                normalize(c.tvgName ?: "").takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
+                normalize(c.name).takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
+                return@forEach
+            }
             if (c.sourceId in noNameMatch) return@forEach
             c.tvgId?.lowercase()?.let { byTvgId.getOrPut(it) { ArrayList() }.add(c) }
             normalize(c.tvgName ?: "").takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
@@ -3244,7 +3268,7 @@ class LiveTvRepository @Inject constructor(
                 val list = lists.firstOrNull { it.sourceId == t.fileId } ?: return@forEachIndexed
                 chans.forEach { c ->
                     if (!guideFor(t.fileId, c.sourceId)) return@forEach // switched off for its playlist
-                    val tvg = c.tvgId?.lowercase()?.takeIf { it.isNotBlank() }
+                    val tvg = (c.tvgId?.takeIf { it.isNotBlank() } ?: AddonChannels.channelId(c.url))?.lowercase()
                     val names = listOfNotNull(c.tvgName, c.name).map { normalize(it) }.filter { it.isNotEmpty() }.toSet()
                     list.channels.forEach { e ->
                         val idMatch = tvg != null && e.id.lowercase() == tvg
@@ -3391,6 +3415,8 @@ class LiveTvRepository @Inject constructor(
     private fun playlistFile(id: String) = File(playlistDir, "$id.m3u")
     /** An Xtream login's group names in the provider's order (see [PlaylistGroupOrder]). */
     private fun groupOrderFile(id: String) = File(playlistDir, "$id.groups")
+    /** Present for an add-on list that brings its own guide (found when the list is read). */
+    private fun addonGuideFile(id: String) = File(playlistDir, "$id.addonguide")
 
     /** The providers' own group order, for the guide's group list. */
     private suspend fun loadGroupOrder() {
@@ -3868,11 +3894,35 @@ class LiveTvRepository @Inject constructor(
      * placeholders the add-on is asked about when a channel is tuned (see [AddonChannels]).
      * Written to a side file first, so a list cut off half-way leaves the saved one as it was.
      */
+    /**
+     * An add-on list's own guide (Stremio's native EPG), saved as a guide file like any other, so
+     * storing, matching, Assign EPG and time shifts all work the same. Its channels are matched to
+     * it by their add-on id. Days from the guide's past hours to its days ahead are asked for.
+     */
+    private suspend fun downloadAddonGuide(pl: PlaylistSource, file: File, settings: LiveTvSettings): Boolean {
+        val now = System.currentTimeMillis()
+        val from = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
+        val to = now + settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR
+        file.parentFile?.mkdirs()
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        try {
+            tmp.outputStream().use { AddonChannels.writeGuide(pl, from, to, it) }
+            val unchanged = file.exists() && sameDecoded(file, tmp)
+            if (unchanged) { file.setLastModified(System.currentTimeMillis()); return false }
+            if (!tmp.renameTo(file)) { tmp.copyTo(file, overwrite = true) }
+            markChanged(file)
+            return true
+        } finally { tmp.delete() }
+    }
+
     private suspend fun downloadAddonList(pl: PlaylistSource, target: File) {
         target.parentFile?.mkdirs()
         val tmp = File(target.parentFile, target.name + ".tmp")
         try {
-            val order = fastGzip(tmp.outputStream()).bufferedWriter().use { out -> AddonChannels.download(pl, out) }
+            val result = fastGzip(tmp.outputStream()).bufferedWriter().use { out -> AddonChannels.download(pl, out) }
+            val order = result.order
+            // Lists that bring their own guide (Stremio's native EPG) get it as their built-in guide.
+            runCatching { if (result.guide) addonGuideFile(pl.id).writeText("1") else addonGuideFile(pl.id).delete() }
             if (order.isNotEmpty()) runCatching {
                 groupOrderFile(pl.id).writeText(order.joinToString("\n") { it.replace('\n', ' ').replace('\r', ' ') })
             }

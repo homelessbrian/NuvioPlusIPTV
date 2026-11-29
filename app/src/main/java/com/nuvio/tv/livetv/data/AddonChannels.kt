@@ -100,13 +100,17 @@ object AddonChannels {
 
     // ------------------------------------------------------------------ reading a list
 
+    /** What [download] found: the groups in the add-on's order, and whether the list brings its own guide. */
+    class Downloaded(val order: List<String>, val guide: Boolean)
+
     /**
      * The list's channels written as an M3U playlist into [out] (the same file every playlist is
      * saved in). Groups come from the list's own choices (countries, "24/7"…), in the add-on's
      * order, which is also returned; a list without them is one group, named after the channels'
-     * own genre when they say one. Throws when nothing could be read at all.
+     * own genre when they say one. Throws when nothing could be read at all. Also says whether the
+     * list brings its own guide.
      */
-    suspend fun download(pl: PlaylistSource, out: Appendable): List<String> = withContext(Dispatchers.IO) {
+    suspend fun download(pl: PlaylistSource, out: Appendable): Downloaded = withContext(Dispatchers.IO) {
         val manifest = runCatching { getJson(manifestUrl(pl.url)) }.getOrElse { throw unreachable(pl.name, it) }
         val catalog = (0 until (manifest.optJSONArray("catalogs")?.length() ?: 0))
             .mapNotNull { manifest.optJSONArray("catalogs")?.optJSONObject(it) }
@@ -147,7 +151,9 @@ object AddonChannels {
         }
         LiveTvLoadReport.add("Add-on list \"${pl.name}\": $count channels in ${order.size} group(s)" +
             (if (failures > 0) ", $failures group(s) couldn't be read" else ""))
-        order
+        val guide = hasGuide(manifest, catalog)
+        if (guide) LiveTvLoadReport.add("Add-on list \"${pl.name}\": brings its own guide")
+        Downloaded(order, guide)
     }
 
     private data class Meta(val id: String, val type: String, val name: String, val logo: String?, val genre: String?)
@@ -203,6 +209,154 @@ object AddonChannels {
             skip += metas.length()
         }
         return list
+    }
+
+    // ------------------------------------------------------------------ the add-on's own guide
+
+    /** Days asked for at most (an add-on usually has a day or two, a few have a week). */
+    private const val MAX_GUIDE_DAYS = 8
+    /** Pages read per day, for guides that come in pages. */
+    private const val MAX_GUIDE_PAGES = 40
+
+    /**
+     * Whether a list brings its own guide (Stremio's native EPG): the add-on says it provides one
+     * and the list can be asked for a day ("date"). Its channels then get their listings from the
+     * add-on itself, matched by the channel's own id rather than by name.
+     */
+    private fun hasGuide(manifest: JSONObject, catalog: JSONObject): Boolean {
+        if (manifest.optJSONObject("behaviorHints")?.optBoolean("epgProvider") != true) return false
+        return extraNames(catalog).contains("date")
+    }
+
+    private fun extraNames(catalog: JSONObject): Set<String> {
+        val names = HashSet<String>()
+        catalog.optJSONArray("extra")?.let { e ->
+            for (i in 0 until e.length()) e.optJSONObject(i)?.optString("name")?.lowercase(Locale.ROOT)?.let { names += it }
+        }
+        catalog.optJSONArray("extraSupported")?.let { e ->
+            for (i in 0 until e.length()) names += e.optString(i).lowercase(Locale.ROOT)
+        }
+        return names
+    }
+
+    /** The add-on's id for an add-on channel (what its guide lists the channel under), or null. */
+    fun channelId(url: String?): String? = if (isRef(url)) decode(url!!)?.id else null
+
+    /**
+     * The list's own guide, written into [out] as an XMLTV guide (zipped), so it goes through the
+     * same storage and matching as any guide. Each day between [fromMs] and [toMs] is asked for
+     * (Stremio's days are UTC days); shows are listed under the channel's own add-on id. Returns
+     * how many shows were written. Throws when the add-on couldn't be reached at all.
+     */
+    suspend fun writeGuide(pl: PlaylistSource, fromMs: Long, toMs: Long, out: java.io.OutputStream): Int = withContext(Dispatchers.IO) {
+        val manifest = runCatching { getJson(manifestUrl(pl.url)) }.getOrElse { throw unreachable(pl.name, it) }
+        val catalog = (0 until (manifest.optJSONArray("catalogs")?.length() ?: 0))
+            .mapNotNull { manifest.optJSONArray("catalogs")?.optJSONObject(it) }
+            .firstOrNull { it.optString("id") == pl.addonCatalog && it.optString("type").equals(pl.addonType, true) }
+            ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
+        val paged = "skip" in extraNames(catalog)
+        val utc = java.util.TimeZone.getTimeZone("UTC")
+        val day = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = utc }
+        val dayMs = 24 * 60 * 60_000L
+        var d = fromMs - Math.floorMod(fromMs, dayMs)
+        val channels = LinkedHashMap<String, Pair<String, String?>>()
+        // Channel id -> its shows by start time (the same show from two days is kept once).
+        val shows = HashMap<String, java.util.TreeMap<Long, Show>>()
+        var answered = 0
+        var lastError: Throwable? = null
+        var emptyAhead = 0
+        var days = 0
+        while (d < toMs && days < MAX_GUIDE_DAYS) {
+            coroutineContext.ensureActive()
+            val date = day.format(java.util.Date(d))
+            val before = shows.values.sumOf { it.size }
+            var skip = 0
+            var gotDay = false
+            for (page in 0 until (if (paged) MAX_GUIDE_PAGES else 1)) {
+                val extra = buildList {
+                    add("date" to date)
+                    if (skip > 0) add("skip" to skip.toString())
+                }
+                val json = try { getJson(catalogUrl(pl.url, pl.addonType, pl.addonCatalog, extra)) } catch (e: Exception) {
+                    lastError = e; break
+                }
+                gotDay = true
+                val metas = json.optJSONArray("metasDetailed") ?: json.optJSONArray("metas") ?: JSONArray()
+                if (metas.length() == 0) break
+                for (i in 0 until metas.length()) {
+                    val m = metas.optJSONObject(i) ?: continue
+                    val id = m.optString("id").trim().ifBlank { null } ?: continue
+                    val name = m.optString("name").trim()
+                    if (id !in channels) channels[id] = name to m.optString("logo").ifBlank { m.optString("poster") }.trim().ifBlank { null }
+                    val videos = m.optJSONArray("videos") ?: continue
+                    val list = shows.getOrPut(id) { java.util.TreeMap() }
+                    for (j in 0 until videos.length()) {
+                        val v = videos.optJSONObject(j) ?: continue
+                        val start = time(v.opt("startTime")) ?: continue
+                        val stop = time(v.opt("endTime")) ?: continue
+                        if (stop <= start) continue
+                        val title = v.optString("title").trim().ifBlank { v.optString("name").trim() }.ifBlank { null } ?: continue
+                        list[start] = Show(
+                            start, stop, title,
+                            v.optString("overview").trim().ifBlank { v.optString("description").trim() }.ifBlank { null },
+                            v.optJSONArray("genres")?.optString(0)?.trim()?.ifBlank { null },
+                            v.optString("thumbnail").trim().takeIf { it.startsWith("http://") || it.startsWith("https://") }
+                        )
+                    }
+                }
+                skip += metas.length()
+            }
+            if (gotDay) answered++
+            // Past today, two days in a row with nothing: the add-on's guide ends there.
+            val added = shows.values.sumOf { it.size } - before
+            if (d > System.currentTimeMillis() && added == 0) { if (++emptyAhead >= 2) break } else emptyAhead = 0
+            d += dayMs
+            days++
+        }
+        if (answered == 0) throw unreachable(pl.name, lastError)
+        val stamp = java.text.SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = utc }
+        val at = java.util.Date(0L)
+        fun ts(ms: Long): String { at.time = ms; return stamp.format(at) }
+        var count = 0
+        java.util.zip.GZIPOutputStream(out).use { gz ->
+            val xml = android.util.Xml.newSerializer().apply { setOutput(gz, "UTF-8") }
+            fun text(tag: String, value: String?) { if (!value.isNullOrBlank()) { xml.startTag(null, tag); xml.text(value); xml.endTag(null, tag) } }
+            xml.startDocument("UTF-8", true); xml.startTag(null, "tv")
+            for ((id, info) in channels) {
+                xml.startTag(null, "channel"); xml.attribute(null, "id", id)
+                text("display-name", info.first.ifBlank { id })
+                info.second?.takeIf { it.startsWith("http://") || it.startsWith("https://") }?.let {
+                    xml.startTag(null, "icon"); xml.attribute(null, "src", it); xml.endTag(null, "icon")
+                }
+                xml.endTag(null, "channel")
+            }
+            for ((id, list) in shows) for (s in list.values) {
+                xml.startTag(null, "programme"); xml.attribute(null, "channel", id)
+                xml.attribute(null, "start", ts(s.start)); xml.attribute(null, "stop", ts(s.stop))
+                text("title", s.title); text("desc", s.desc); text("category", s.category)
+                s.image?.let { xml.startTag(null, "icon"); xml.attribute(null, "src", it); xml.endTag(null, "icon") }
+                xml.endTag(null, "programme")
+                count++
+            }
+            xml.endTag(null, "tv"); xml.endDocument(); xml.flush()
+        }
+        LiveTvLoadReport.add("Add-on guide \"${pl.name}\": $count shows for ${shows.count { it.value.isNotEmpty() }} of ${channels.size} channels over $answered day(s)")
+        count
+    }
+
+    private class Show(val start: Long, val stop: Long, val title: String, val desc: String?, val category: String?, val image: String?)
+
+    /** An ISO 8601 time ("2026-09-12T18:00:00.000Z", "…+01:00") or epoch time (seconds or ms). */
+    private fun time(v: Any?): Long? {
+        when (v) {
+            null, JSONObject.NULL -> return null
+            is Number -> return v.toLong().let { if (it < 100_000_000_000L) it * 1000 else it }
+        }
+        val s = v.toString().trim().ifBlank { return null }
+        s.toLongOrNull()?.let { return if (it < 100_000_000_000L) it * 1000 else it }
+        return runCatching { java.time.OffsetDateTime.parse(s).toInstant().toEpochMilli() }.getOrNull()
+            ?: runCatching { java.time.Instant.parse(s).toEpochMilli() }.getOrNull()
+            ?: runCatching { java.time.LocalDateTime.parse(s).toInstant(java.time.ZoneOffset.UTC).toEpochMilli() }.getOrNull()
     }
 
     // ------------------------------------------------------------------ links
