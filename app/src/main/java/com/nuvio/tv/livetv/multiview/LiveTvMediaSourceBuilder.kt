@@ -71,6 +71,8 @@ internal class LiveTvMediaSourceBuilder(
     private val httpFactoryOverride: androidx.media3.datasource.HttpDataSource.Factory? = null,
     private val mediaId: String? = null,
     private val trackProgressiveHttp: ((HttpDataSource.Factory) -> HttpDataSource.Factory)? = null,
+    /** "Now playing" (channel name, logo) for the player's MediaSession: Android's media controls, Google Home. */
+    private val mediaMetadata: androidx.media3.common.MediaMetadata? = null,
 ) {
     private fun captionExtractor(factory: DefaultHlsExtractorFactory): HlsExtractorFactory =
         if (observeCaptions) LiveCaptions.Hls(factory) else factory
@@ -264,6 +266,7 @@ internal class LiveTvMediaSourceBuilder(
     private fun buildMediaItem(url: String, isLive: Boolean): MediaItem {
         val builder = MediaItem.Builder().setUri(Uri.parse(url))
         mediaId?.let(builder::setMediaId)
+        mediaMetadata?.let(builder::setMediaMetadata)
         val lower = url.lowercase().substringBefore('?')
         when {
             forcedMime != null -> builder.setMimeType(forcedMime)

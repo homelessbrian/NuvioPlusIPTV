@@ -1033,7 +1033,7 @@ class LiveTvPlaybackController @Inject constructor(
         releaseJob?.cancel()
         attachCount++
         if (!watchingFullscreen) { watchingFullscreen = true; watchFullscreen() }
-        return _player ?: buildPlayer().also { _player = it; adaptiveBuffer.attach(it) }
+        return _player ?: buildPlayer().also { _player = it; adaptiveBuffer.attach(it); installMediaSession(it) }
     }
 
     /** Releases the player shortly after the last screen detaches (lets route changes hand it over). */
@@ -2189,6 +2189,17 @@ class LiveTvPlaybackController @Inject constructor(
                     .build()
                 return sink?.let { adaptiveBuffer.wrapAudioSink(it, enableAudioTrackPlaybackParams) }
             }
+
+            // Amlogic: H.264 channels that don't announce a frame rate get the one their video
+            // declares, handed to the decoder (see LiveH264Cadence). Other boxes: as before.
+            override fun getCodecAdapterFactory(): androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory {
+                val base = super.getCodecAdapterFactory()
+                if (!com.nuvio.tv.livetv.multiview.MultiviewVideoWindows.isAmlogic) return base
+                return androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory { configuration ->
+                    configuration.mediaFormat?.let { LiveH264Cadence.apply(it) }
+                    base.createAdapter(configuration)
+                }
+            }
         }
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             .setEnableDecoderFallback(true)
@@ -2926,7 +2937,48 @@ class LiveTvPlaybackController @Inject constructor(
                     channel.sourceId != com.nuvio.tv.livetv.sports.SportsVideos.SOURCE_ID &&
                         channel.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID
                 } == true,
+            mediaMetadata = nowPlayingMetadata(),
         ).build(url, headers, isLive)
+    }
+
+    // ---------------------------------------------------------------- now playing (MediaSession)
+
+    /**
+     * Tells Android which channel is playing (name, group, logo), like Nuvio's own player does
+     * for films and series: Google TV passes it on to Google Home / Cast and other media
+     * controls. Lives and dies with the player.
+     */
+    private var mediaSession: androidx.media3.session.MediaSession? = null
+
+    private fun nowPlayingMetadata(): androidx.media3.common.MediaMetadata? {
+        val channel = currentChannel ?: return null
+        val logo = channel.logo?.takeIf { it.isNotBlank() }?.let { runCatching { android.net.Uri.parse(it) }.getOrNull() }
+        return androidx.media3.common.MediaMetadata.Builder()
+            .setTitle(channel.name)
+            .setDisplayTitle(channel.name)
+            .setStation(channel.name)
+            .setArtist(channel.group.takeIf { it.isNotBlank() })
+            .setArtworkUri(logo)
+            .setMediaType(androidx.media3.common.MediaMetadata.MEDIA_TYPE_TV_CHANNEL)
+            .setIsBrowsable(false)
+            .setIsPlayable(true)
+            .build()
+    }
+
+    private fun installMediaSession(player: ExoPlayer) {
+        releaseMediaSession()
+        if (!player.canAdvertiseSession()) return
+        mediaSession = runCatching {
+            androidx.media3.session.MediaSession.Builder(context, com.nuvio.tv.ui.screens.player.SafeMediaSessionPlayer(player))
+                // Nuvio's own player has the default session; ids must differ within the app.
+                .setId("nuvio-livetv")
+                .build()
+        }.onFailure { Log.w(TAG, "Live TV media session not created", it) }.getOrNull()
+    }
+
+    private fun releaseMediaSession() {
+        runCatching { mediaSession?.release() }
+        mediaSession = null
     }
 
     private fun isAdaptiveRemoteLiveSource(): Boolean {
@@ -2984,6 +3036,7 @@ class LiveTvPlaybackController @Inject constructor(
         stallJob?.cancel()
         stallJob = null
         _player?.removeListener(listener)
+        releaseMediaSession()
         _player?.release()
         _player = null
         currentChannel = null
