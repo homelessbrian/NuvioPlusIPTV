@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Phim thịnh hành</string>
     <string name="iptv_od_trending_genre_series">%1$s: Phim bộ thịnh hành</string>
     <string name="iptv_od_adult">Người lớn</string>
+    <string name="iptv_od_unlock">Mở khóa</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

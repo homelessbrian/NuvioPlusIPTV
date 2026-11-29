@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: டிரெண்டிங் திரைப்படங்கள்</string>
     <string name="iptv_od_trending_genre_series">%1$s: டிரெண்டிங் தொடர்கள்</string>
     <string name="iptv_od_adult">பெரியவர்கள்</string>
+    <string name="iptv_od_unlock">திற</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

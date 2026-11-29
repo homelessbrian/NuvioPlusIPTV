@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Film yang Sedang Tren</string>
     <string name="iptv_od_trending_genre_series">%1$s: Serial yang Sedang Tren</string>
     <string name="iptv_od_adult">Dewasa</string>
+    <string name="iptv_od_unlock">Buka</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

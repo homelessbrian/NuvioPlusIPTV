@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Felkapott filmek</string>
     <string name="iptv_od_trending_genre_series">%1$s: Felkapott sorozatok</string>
     <string name="iptv_od_adult">Felnőtt</string>
+    <string name="iptv_od_unlock">Feloldás</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

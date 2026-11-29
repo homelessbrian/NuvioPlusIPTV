@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: ট্রেন্ডিং সিনেমা</string>
     <string name="iptv_od_trending_genre_series">%1$s: ট্রেন্ডিং সিরিজ</string>
     <string name="iptv_od_adult">প্রাপ্তবয়স্ক</string>
+    <string name="iptv_od_unlock">আনলক</string>
+    <string name="iptv_od_pin">পিন</string>
 </resources>

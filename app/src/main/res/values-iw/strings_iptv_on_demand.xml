@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: סרטים פופולריים</string>
     <string name="iptv_od_trending_genre_series">%1$s: סדרות פופולריות</string>
     <string name="iptv_od_adult">מבוגרים</string>
+    <string name="iptv_od_unlock">ביטול נעילה</string>
+    <string name="iptv_od_pin">קוד PIN</string>
 </resources>

@@ -95,7 +95,8 @@ sealed class ModernPayload {
         val heroVideoUrl: String?,
         val titleLogoUrl: String?,
         val coverEmoji: String? = null,
-        val textCardTint: Long? = null
+        val textCardTint: Long? = null,
+        val textCardLocked: Boolean = false
     ) : ModernPayload()
 }
 
@@ -607,7 +608,8 @@ internal fun buildCollectionFolderItem(
             heroVideoUrl = folder.heroVideoUrl,
             titleLogoUrl = folder.titleLogoUrl,
             coverEmoji = folder.coverEmoji,
-            textCardTint = folder.textCardTint
+            textCardTint = folder.textCardTint,
+            textCardLocked = folder.textCardLocked
         )
     )
 }

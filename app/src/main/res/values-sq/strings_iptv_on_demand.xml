@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Filmat në trend</string>
     <string name="iptv_od_trending_genre_series">%1$s: Serialet në trend</string>
     <string name="iptv_od_adult">Për të rritur</string>
+    <string name="iptv_od_unlock">Zhblloko</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

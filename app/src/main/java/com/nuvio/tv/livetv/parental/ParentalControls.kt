@@ -37,6 +37,8 @@ object ParentalControls {
     /** Whether [id] (named [name]) needs the PIN right now. */
     fun isLocked(id: String, name: String, s: LiveTvSettings, lockedIds: Set<String>): Boolean {
         if (!enabled(s) || id in _unlocked.value) return false
+        // On Demand's adult content, opened with the PIN (Tidy View's Adult card).
+        if (_adultUnlocked.value && id.startsWith("vod:") && isAdult(name)) return false
         return id in lockedIds || (s.lockAdultContent && isAdult(name))
     }
 
@@ -48,6 +50,21 @@ object ParentalControls {
     }
 
     fun checkPin(pin: String, s: LiveTvSettings): Boolean = pin.trim() == s.parentalPin
+
+    // On Demand's adult content (adult groups and adult titles) behind the PIN: once entered it
+    // stays open until the app is closed, in Tidy View and the normal On Demand page alike.
+    private val _adultUnlocked = MutableStateFlow(false)
+    val adultUnlocked: StateFlow<Boolean> = _adultUnlocked.asStateFlow()
+
+    /** Whether On Demand's adult content needs the PIN right now. */
+    fun adultLocked(s: LiveTvSettings): Boolean = enabled(s) && s.lockAdultContent && !_adultUnlocked.value
+
+    /** True (and adult content stays open) if [pin] is right. */
+    fun unlockAdult(pin: String, s: LiveTvSettings): Boolean {
+        if (!checkPin(pin, s)) return false
+        _adultUnlocked.value = true
+        return true
+    }
 
     // Playlist logins (server, username, password, playlist and guide links, backups) behind the
     // PIN. Off unless the user turns it on; once the PIN is entered they stay open until the app

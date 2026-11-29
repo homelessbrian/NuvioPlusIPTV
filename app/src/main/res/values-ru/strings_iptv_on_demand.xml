@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Фильмы в тренде</string>
     <string name="iptv_od_trending_genre_series">%1$s: Сериалы в тренде</string>
     <string name="iptv_od_adult">Для взрослых</string>
+    <string name="iptv_od_unlock">Разблокировать</string>
+    <string name="iptv_od_pin">ПИН-код</string>
 </resources>

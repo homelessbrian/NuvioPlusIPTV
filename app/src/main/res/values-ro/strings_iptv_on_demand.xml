@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Filme în tendințe</string>
     <string name="iptv_od_trending_genre_series">%1$s: Seriale în tendințe</string>
     <string name="iptv_od_adult">Adulți</string>
+    <string name="iptv_od_unlock">Deblochează</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

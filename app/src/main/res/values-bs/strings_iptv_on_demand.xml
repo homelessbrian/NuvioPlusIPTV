@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Popularni filmovi</string>
     <string name="iptv_od_trending_genre_series">%1$s: Popularne serije</string>
     <string name="iptv_od_adult">Za odrasle</string>
+    <string name="iptv_od_unlock">Otključaj</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

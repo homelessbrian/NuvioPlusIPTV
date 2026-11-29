@@ -1135,7 +1135,7 @@ private fun GridCollectionFolderCard(
                     onSuccess = { loadedCover.value = it.result.image }
                 )
             } else if (folder.textCardTint != null) {
-                com.nuvio.tv.ui.components.TextFolderCardFace(title = folder.title, tint = folder.textCardTint)
+                com.nuvio.tv.ui.components.TextFolderCardFace(title = folder.title, tint = folder.textCardTint, locked = folder.textCardLocked)
             } else if (!folder.coverEmoji.isNullOrBlank()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(text = folder.coverEmoji, fontSize = 36.sp)

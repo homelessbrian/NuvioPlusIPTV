@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Populiarūs filmai</string>
     <string name="iptv_od_trending_genre_series">%1$s: Populiarūs serialai</string>
     <string name="iptv_od_adult">Suaugusiems</string>
+    <string name="iptv_od_unlock">Atrakinti</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

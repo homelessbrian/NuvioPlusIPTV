@@ -300,6 +300,7 @@ class OnDemandViewModel @Inject constructor(
                 .collect { reload(keepSelection = true) }
         }
         viewModelScope.launch { ParentalControls.unlocked.drop(1).collect { reload(keepSelection = true); if (homeActive) loadHome() } }
+        viewModelScope.launch { ParentalControls.adultUnlocked.drop(1).collect { reload(keepSelection = true); if (homeActive) loadHome() } }
         // Names change without rereading catalog pages or restarting metadata enrichment.
         viewModelScope.launch {
             kotlinx.coroutines.flow.combine(
@@ -817,8 +818,13 @@ class OnDemandViewModel @Inject constructor(
                     user.vodGroupNames[c.uid]?.let { ParentalControls.isAdult(it) } == true
                 tidyAdult = visible.filter { adultGroup(it) }.map { it.uid }.toSet()
                 // Adult titles in ordinary groups: in the Adult folder only while adult content isn't locked.
-                tidyAdultTitles = !(ParentalControls.enabled(s) && s.lockAdultContent) ||
-                    ParentalControls.unlocked.value.any { id -> id.startsWith("vod:") && cats.any { "vod:${it.uid}" == id && adultGroup(it) } }
+                tidyAdultLocked = ParentalControls.adultLocked(s)
+                tidyAdultTitles = !tidyAdultLocked
+                // Locked adult groups (not ones this profile hid): the Adult card still shows, with a lock.
+                tidyAdultHidden = cats.any { c ->
+                    adultGroup(c) && c.uid !in visibleUids && !user.hidesVodCategory(c.uid) &&
+                        c.playlistId !in user.hiddenPlaylists && (picked == null || c.playlistId == picked)
+                }
                 repository.tagAdultTitles()
                 tidyExclude = cats.asSequence().filter { (it.uid !in visibleUids || it.uid in tidyAdult) && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
                 tidyPlaylist = picked
@@ -901,6 +907,14 @@ class OnDemandViewModel @Inject constructor(
     /** Adult groups that are showing (not locked): Tidy View's Adult folder. */
     @Volatile private var tidyAdult: Set<String> = emptySet()
     @Volatile private var tidyAdultTitles = false
+    @Volatile private var tidyAdultLocked = false
+    @Volatile private var tidyAdultHidden = false
+
+    /** Tidy View's Adult card is locked: opening it asks for the parental PIN. */
+    fun isTidyFolderLocked(folderId: String): Boolean = folderId == TidyIds.ADULT_FOLDER && tidyAdultLocked
+
+    /** The parental PIN for On Demand's adult content (stays open until the app closes); the page redraws. */
+    fun unlockAdult(pin: String): Boolean = ParentalControls.unlockAdult(pin, settings.value)
     private fun adultFilter() = TidyFilter(adult = true, adultGroups = tidyAdult, adultTitles = tidyAdultTitles)
     @Volatile private var tidyStamp: String = ""
     /** Tidy View's lists changed while the page was being worked out (redrawn when it's done). */
@@ -1016,7 +1030,19 @@ class OnDemandViewModel @Inject constructor(
                 repository.items(k, null, tidyExclude - tidyAdult, false, 1, 0, playlist = tidyPlaylist, tidy = adultFilter())
             } ?: emptyList()).isNotEmpty())
         }
-        if (adultKinds.isNotEmpty()) {
+        // Locked: the card alone (no rows, no picture), when there's adult content behind the lock.
+        val adultBehindLock = tidyAdultLocked && (tidyAdultHidden || kinds.any { k ->
+            (tidyTry { repository.items(k, null, tidyExclude - tidyAdult, false, 1, 0, playlist = tidyPlaylist,
+                tidy = TidyFilter(adult = true, adultTitles = true)) } ?: emptyList()).isNotEmpty()
+        })
+        if (adultBehindLock) {
+            val adultName = str(R.string.iptv_od_adult)
+            folderNames[TidyIds.ADULT_FOLDER] = adultName
+            genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
+                id = TidyIds.ADULT_FOLDER, title = adultName,
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null), textCardLocked = true
+            )
+        } else if (adultKinds.isNotEmpty()) {
             val adultName = str(R.string.iptv_od_adult)
             adultKinds.forEach { k ->
                 val c = TidyIds.adult(k, str(if (k == VodKind.SERIES) R.string.iptv_od_series else R.string.iptv_od_movies))

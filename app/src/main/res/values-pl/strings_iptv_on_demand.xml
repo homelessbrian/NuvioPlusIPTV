@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Popularne filmy</string>
     <string name="iptv_od_trending_genre_series">%1$s: Popularne seriale</string>
     <string name="iptv_od_adult">Dla dorosłych</string>
+    <string name="iptv_od_unlock">Odblokuj</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

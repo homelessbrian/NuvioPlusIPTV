@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Filmes em alta</string>
     <string name="iptv_od_trending_genre_series">%1$s: Séries em alta</string>
     <string name="iptv_od_adult">Adulto</string>
+    <string name="iptv_od_unlock">Desbloquear</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: 熱門電影</string>
     <string name="iptv_od_trending_genre_series">%1$s: 熱門影集</string>
     <string name="iptv_od_adult">成人</string>
+    <string name="iptv_od_unlock">解鎖</string>
+    <string name="iptv_od_pin">PIN 碼</string>
 </resources>

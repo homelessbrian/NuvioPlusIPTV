@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,7 +40,7 @@ private fun firstNonBlank(vararg candidates: String?): String? {
  * into the theme's card colour, so it follows the theme like every other card.
  */
 @Composable
-fun TextFolderCardFace(title: String, tint: Long, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+fun TextFolderCardFace(title: String, tint: Long, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, locked: Boolean = false) {
     val color = androidx.compose.ui.graphics.Color(tint)
     androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = modifier
@@ -49,6 +50,12 @@ fun TextFolderCardFace(title: String, tint: Long, modifier: androidx.compose.ui.
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
         val size = (maxHeight.value * 0.2f).coerceIn(14f, 30f)
+        androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        if (locked) androidx.tv.material3.Icon(
+            androidx.compose.material.icons.Icons.Default.Lock, contentDescription = null,
+            tint = com.nuvio.tv.ui.theme.NuvioTheme.colors.TextSecondary,
+            modifier = androidx.compose.ui.Modifier.padding(bottom = 4.dp).size((size * 0.9f).dp)
+        )
         androidx.tv.material3.Text(
             text = title,
             fontSize = size.sp,
@@ -60,5 +67,6 @@ fun TextFolderCardFace(title: String, tint: Long, modifier: androidx.compose.ui.
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp)
         )
+        }
     }
 }

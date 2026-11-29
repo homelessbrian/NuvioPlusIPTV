@@ -1443,7 +1443,7 @@ private fun ModernCarouselCard(
                             }
                         )
                     } else if (payload?.textCardTint != null) {
-                        com.nuvio.tv.ui.components.TextFolderCardFace(title = item.title, tint = payload.textCardTint)
+                        com.nuvio.tv.ui.components.TextFolderCardFace(title = item.title, tint = payload.textCardTint, locked = payload.textCardLocked)
                     } else if (isCollectionFolder && !payload?.coverEmoji.isNullOrBlank()) {
                         Box(
                             modifier = Modifier.fillMaxSize(),

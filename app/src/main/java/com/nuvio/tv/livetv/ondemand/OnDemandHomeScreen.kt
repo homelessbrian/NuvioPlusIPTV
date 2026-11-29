@@ -304,9 +304,25 @@ fun OnDemandHomeScreen(
         }
     }
     val onNavigateToDetail: (String, String, String) -> Unit = { id, _, _ -> open(id) }
+    // The locked Adult card: the parental PIN first; once right, the page redraws with the
+    // Adult rows and the folder opens by itself.
+    var adultPin by remember { mutableStateOf(false) }
+    var adultPinWrong by remember { mutableStateOf(false) }
+    var pendingFolder by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(pendingFolder, state.collections) {
+        val id = pendingFolder ?: return@LaunchedEffect
+        if (!viewModel.isTidyFolderLocked(id) && viewModel.tidyFolderRows(id).isNotEmpty()) {
+            pendingFolder = null
+            viewModel.openTidyFolderPage(id)
+            folderId = id
+        }
+    }
     // A Genres or Directors folder: its own page (a genre's movies and series rows, trending first).
     val openFolder: (String, String) -> Unit = { collectionId, id ->
-        if (collectionId == TidyIds.GENRES || collectionId == TidyIds.DIRECTORS) {
+        if (collectionId == TidyIds.GENRES && viewModel.isTidyFolderLocked(id)) {
+            adultPinWrong = false
+            adultPin = true
+        } else if (collectionId == TidyIds.GENRES || collectionId == TidyIds.DIRECTORS) {
             viewModel.openTidyFolderPage(id)
             folderId = id
         }
@@ -368,6 +384,23 @@ fun OnDemandHomeScreen(
     // In a folder's page: Back returns to Tidy View (See all over it handles its own Back).
     androidx.activity.compose.BackHandler(enabled = inFolder && seeAllUid == null) { folderId = null }
 
+    if (adultPin) {
+        com.nuvio.tv.livetv.ui.TextInputDialog(
+            title = if (adultPinWrong) stringResource(R.string.account_error_incorrect_pin)
+                else stringResource(R.string.profile_pin_unlock_title, stringResource(R.string.iptv_od_adult)),
+            initial = "",
+            hint = stringResource(R.string.iptv_od_pin),
+            confirmLabel = stringResource(R.string.iptv_od_unlock),
+            numeric = true,
+            onDismiss = { adultPin = false },
+            onConfirm = { pin ->
+                if (viewModel.unlockAdult(pin)) {
+                    adultPin = false
+                    pendingFolder = TidyIds.ADULT_FOLDER
+                } else adultPinWrong = true
+            }
+        )
+    }
     androidx.compose.runtime.CompositionLocalProvider(com.nuvio.tv.core.player.LocalTrailerPlayerPool provides ownPool) {
     Box(
         modifier = Modifier

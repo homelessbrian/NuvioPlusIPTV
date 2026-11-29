@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Δημοφιλείς ταινίες</string>
     <string name="iptv_od_trending_genre_series">%1$s: Δημοφιλείς σειρές</string>
     <string name="iptv_od_adult">Ενηλίκων</string>
+    <string name="iptv_od_unlock">Ξεκλείδωμα</string>
+    <string name="iptv_od_pin">PIN</string>
 </resources>

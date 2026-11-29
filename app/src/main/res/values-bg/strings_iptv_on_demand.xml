@@ -144,4 +144,6 @@
     <string name="iptv_od_trending_genre_movies">%1$s: Популярни филми</string>
     <string name="iptv_od_trending_genre_series">%1$s: Популярни сериали</string>
     <string name="iptv_od_adult">За възрастни</string>
+    <string name="iptv_od_unlock">Отключи</string>
+    <string name="iptv_od_pin">ПИН</string>
 </resources>
