@@ -12,6 +12,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Commercial checks fill gaps in provider markers and keep the provider’s timing for breaks it already marked
 - Commercial checks write what they do to the app log: start, pause, carry on, finish, and why a try failed or started over (also a check cut off by the app closing)
 - Seek previews hold off while a commercial check is running (except where you seek), so the check gets the box to itself
 

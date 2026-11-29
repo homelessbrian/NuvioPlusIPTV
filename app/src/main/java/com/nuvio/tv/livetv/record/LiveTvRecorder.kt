@@ -601,11 +601,12 @@ class LiveTvRecorder @Inject constructor(
             while (attempt <= 3) {
                 busy.first { !it }
                 try {
-                    val known = recordingCommercialBreaks(context, rec.copy(detectedCommercials = null), playlistFile(rec))
-                    found = if (known.isEmpty()) {
+                    val durationMs = (rec.durationSec * 1000).toLong()
+                    val sidecar = commercialSidecarBreaks(context, dir, durationMs)
+                    found = if (sidecar == null) {
                         edl = RecordingCommercialDetector.scan(context, rec, busy) { RecordingCommercials.scanProgress.value = it }
-                        RecordingCommercials.edl(edl.orEmpty(), (rec.durationSec * 1000).toLong()).size
-                    } else known.size
+                        RecordingCommercials.playbackBreaks(playlistFile(rec), edl, durationMs).size
+                    } else sidecar.size
                     LiveTvLoadReport.add("Commercial check: finished \"${rec.title}\" in ${took()}: " +
                         if (found > 0) "$found commercial break${if (found == 1) "" else "s"}" else "no commercial breaks found")
                     break
