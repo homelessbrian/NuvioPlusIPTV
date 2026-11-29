@@ -121,11 +121,12 @@ internal fun LiveGamePanel(
     val tabs = buildList {
         if (!settings.hideScores && live != null) add(PanelTab(GamePanelTab.TABLE, "Live table") { LiveTableView(live, game.leagueId) })
         val moments = extras?.moments.orEmpty()
-        if (!settings.hideScores && (moments.isNotEmpty() || plays.isNotEmpty()))
-            add(PanelTab(GamePanelTab.EVENTS, "Events") { EventsView(moments, plays, home, away) })
+        val incidents = extras?.incidents.orEmpty()
+        if (!settings.hideScores && (moments.isNotEmpty() || incidents.isNotEmpty() || plays.isNotEmpty()))
+            add(PanelTab(GamePanelTab.EVENTS, "Events") { EventsView(moments, incidents, plays, home, away) })
         extrasTabs.forEach { (label, panel) ->
-            // The live table already is the table.
-            if (panel.key == "table" && live != null) return@forEach
+            // The live table already is the table; Events has its own tab here.
+            if (panel.key == "table" && live != null || panel.key == "events") return@forEach
             add(PanelTab(panel.key, label) { panel.content() })
         }
     }
@@ -333,11 +334,20 @@ private fun LiveTableView(t: LiveTable, leagueId: String) {
 // ------------------------------------------------------------------ events
 
 @Composable
-private fun EventsView(moments: List<GameMoment>, plays: List<ScoringPlay>, home: TeamInfo?, away: TeamInfo?) {
+internal fun EventsView(moments: List<GameMoment>, incidents: List<MatchIncident>, plays: List<ScoringPlay>, home: TeamInfo?, away: TeamInfo?) {
     if (moments.isNotEmpty()) {
         LiveText("Newest first", color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp))
         Spacer(Modifier.height(4.dp))
-        moments.asReversed().forEach { m -> MomentRow(m, if (m.home == true) home else if (m.home == false) away else null) }
+        withExtraMoments(moments, incidents, home?.id).asReversed().forEach { m -> MomentRow(m, if (m.home == true) home else if (m.home == false) away else null) }
+        return
+    }
+    // Hockey, basketball, baseball and the rest: what the feed reports (scores, penalties, subs…).
+    if (incidents.isNotEmpty()) {
+        LiveText("Newest first", color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp))
+        Spacer(Modifier.height(4.dp))
+        incidents.asReversed().take(MAX_EVENT_ROWS).forEach { i ->
+            IncidentRow(i, when (i.teamId) { null -> null; home?.id -> home; away?.id -> away; else -> null })
+        }
         return
     }
     // Other sports: the scoring plays (touchdowns, goals, runs…), newest first.
@@ -378,6 +388,8 @@ private fun MomentRow(m: GameMoment, team: TeamInfo?) {
                 MomentKind.SUB -> SportsBadge("SUB", Color(0xFF2A3448), Color(0xFFC9D0DC))
                 MomentKind.YELLOW -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF2C230)))
                 MomentKind.RED -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFE5483C)))
+                MomentKind.INJURY -> SportsBadge("INJ", Color(0xFF4A2A2E), Color(0xFFF0B8B8))
+                MomentKind.TACTIC -> SportsBadge("TAC", Color(0xFF2A3448), Color(0xFFC9D0DC))
                 MomentKind.BREAK -> Unit
             }
         }
@@ -388,6 +400,72 @@ private fun MomentRow(m: GameMoment, team: TeamInfo?) {
         }
     }
 }
+
+/**
+ * Football and rugby: ESPN's key events, plus the injuries and tactical changes only the wider
+ * match feed reports, each put in at its minute.
+ */
+private fun withExtraMoments(moments: List<GameMoment>, incidents: List<MatchIncident>, homeId: String?): List<GameMoment> {
+    val extra = incidents.mapNotNull { i ->
+        val kind = when (i.kind) {
+            MatchIncidentKind.INJURY -> MomentKind.INJURY
+            MatchIncidentKind.TACTICAL_CHANGE -> MomentKind.TACTIC
+            else -> return@mapNotNull null
+        }
+        GameMoment(i.clock, kind, i.teamId?.let { it == homeId }, i.text)
+    }
+    if (extra.isEmpty()) return moments
+    val out = moments.toMutableList()
+    for (m in extra) {
+        val at = minuteOf(m.clock)
+        if (at == null) { out += m; continue }
+        val index = out.indexOfFirst { o -> (minuteOf(o.clock) ?: return@indexOfFirst false) > at }
+        if (index < 0) out += m else out.add(index, m)
+    }
+    return out
+}
+
+/** "67'" → 67.0, "45'+2'" → 45.02; null when there's no minute (breaks). */
+private val MINUTE = Regex("""(\d{1,3})\s*['’]?\s*(?:\+\s*(\d{1,2}))?""")
+
+private fun minuteOf(clock: String): Double? {
+    val m = MINUTE.find(clock) ?: return null
+    return m.groupValues[1].toDouble() + (m.groupValues[2].toIntOrNull() ?: 0) / 100.0
+}
+
+@Composable
+private fun IncidentRow(i: MatchIncident, team: TeamInfo?) {
+    val scored = i.kind == MatchIncidentKind.SCORE
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+            .background(if (scored) Color(0xFF7FD99A).copy(alpha = 0.10f) else Color.Transparent)
+            .padding(horizontal = 6.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        LiveText(i.clock, color = Color(0xFFC9CCD6), size = 11.sp, weight = FontWeight.Bold, maxLines = 1, modifier = Modifier.width(64.dp))
+        Box(Modifier.width(46.dp), contentAlignment = Alignment.CenterStart) {
+            when (i.kind) {
+                MatchIncidentKind.SCORE -> SportsBadge("SCORE", Color(0xFF7FD99A), SportsLook.Ink)
+                MatchIncidentKind.SUBSTITUTION -> SportsBadge("SUB", Color(0xFF2A3448), Color(0xFFC9D0DC))
+                MatchIncidentKind.INJURY -> SportsBadge("INJ", Color(0xFF4A2A2E), Color(0xFFF0B8B8))
+                MatchIncidentKind.TACTICAL_CHANGE -> SportsBadge("TAC", Color(0xFF2A3448), Color(0xFFC9D0DC))
+                MatchIncidentKind.YELLOW_CARD -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF2C230)))
+                MatchIncidentKind.RED_CARD -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFE5483C)))
+                MatchIncidentKind.CARD -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF9AA3B2)))
+            }
+        }
+        if (team != null) { TeamLogo(team, 20.dp); Spacer(Modifier.width(8.dp)) }
+        else if (i.teamAbbr != null) LiveText(i.teamAbbr, color = Color.White, size = 11.sp, weight = FontWeight.Black, modifier = Modifier.width(44.dp))
+        LiveText(i.text, color = Color.White, size = 12.sp, weight = if (scored) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 2, modifier = Modifier.weight(1f))
+        if (i.awayScore != null && i.homeScore != null) {
+            Spacer(Modifier.width(6.dp))
+            LiveText("${i.awayScore}–${i.homeScore}", color = Color.White, size = 12.sp, weight = FontWeight.Black)
+        }
+    }
+}
+
+// Basketball feeds list every basket; the panel shows the latest ones.
+private const val MAX_EVENT_ROWS = 60
 
 // ------------------------------------------------------------------ goal pop-up
 

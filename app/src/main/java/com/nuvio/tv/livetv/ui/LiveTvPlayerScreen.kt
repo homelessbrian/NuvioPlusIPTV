@@ -767,6 +767,7 @@ fun LiveTvPlayerScreen(
             RemoteAction.AUDIO -> { openGear("audio"); true }
             RemoteAction.SUBTITLES -> { openGear("subs"); true }
             RemoteAction.MULTIVIEW -> { if (multiviewEligible) openMultiview() else unavailable(); true }
+            RemoteAction.GAME_PANEL -> { if (gameButton) openGamePanel(null) else unavailable(); true }
             RemoteAction.SEEK_BACK, RemoteAction.SEEK_FORWARD -> {
                 val forward = action == RemoteAction.SEEK_FORWARD
                 when {

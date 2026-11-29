@@ -116,6 +116,7 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **◀ / ▶** in the game panel | The tabs |
 | **▼ / ▲** in the game panel | Down through the tab, then **Open full game page** (**OK**) |
 | **Back** in the game panel | Closes it |
+| A button set to **Open game panel** in **Your remote** | The game panel straight away while a live game is on |
 
 ### A game's page
 | Button | Action |

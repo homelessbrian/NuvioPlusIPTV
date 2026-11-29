@@ -42,7 +42,8 @@ object RemoteCatalog {
             RemoteAction.NEXT_CHANNEL, RemoteAction.PREVIOUS_CHANNEL, RemoteAction.LAST_CHANNEL,
             RemoteAction.BROWSE_NEXT_CHANNEL, RemoteAction.BROWSE_PREVIOUS_CHANNEL, RemoteAction.PLAY_PAUSE,
             RemoteAction.OPTIONS, RemoteAction.AUDIO, RemoteAction.SUBTITLES, RemoteAction.MULTIVIEW,
-            RemoteAction.SEEK_BACK, RemoteAction.SEEK_FORWARD, RemoteAction.RETURN, RemoteAction.NONE)
+            RemoteAction.SEEK_BACK, RemoteAction.SEEK_FORWARD, RemoteAction.RETURN, RemoteAction.GAME_PANEL,
+            RemoteAction.NONE)
         RemoteScreen.TV_GUIDE -> listOf(RemoteAction.ACTIVATE, RemoteAction.CHANNEL_MENU, RemoteAction.RETURN_FULLSCREEN,
             RemoteAction.SEARCH, RemoteAction.PAGE_UP, RemoteAction.PAGE_DOWN, RemoteAction.LAST_CHANNEL, RemoteAction.NONE)
         RemoteScreen.SPORTS -> listOf(RemoteAction.SHOW_INFO, RemoteAction.ACTIVATE, RemoteAction.RETURN_FULLSCREEN, RemoteAction.PLAY_PAUSE, RemoteAction.NONE)

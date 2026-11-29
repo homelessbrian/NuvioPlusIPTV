@@ -51,7 +51,7 @@ data class TableRow(
 data class Lineup(val team: String, val teamId: String?, val formation: String?, val players: List<String>)
 
 /** What happened in a game, for its Events list: goals, cards, substitutions and the breaks. */
-enum class MomentKind { GOAL, YELLOW, RED, SUB, BREAK }
+enum class MomentKind { GOAL, YELLOW, RED, SUB, BREAK, INJURY, TACTIC }
 
 /**
  * One moment of a game ("67' · GOAL · Erling Haaland · Assist: Phil Foden"). [home]: which side it
@@ -83,7 +83,9 @@ data class GameExtras(
     val winHistory: List<Float> = emptyList(),
     val lineups: List<Lineup> = emptyList(),
     /** Goals, cards, substitutions and breaks, in game order (football and rugby; see [GameMoment]). */
-    val moments: List<GameMoment> = emptyList()
+    val moments: List<GameMoment> = emptyList(),
+    /** Every sport's reported events (scores, cards, subs, injuries, tactical changes), oldest first. */
+    val incidents: List<MatchIncident> = emptyList()
 ) {
     val hasMatchInfo: Boolean get() = venue != null || tempF != null || referee != null || attendance != null
     val hasOdds: Boolean get() = homeWin != null && awayWin != null
@@ -123,7 +125,8 @@ internal object SportsExtras {
             form = runCatching { form(root, ::nameOf) }.getOrDefault(emptyList()),
             meetings = runCatching { meetings(root, ::nameOf) }.getOrDefault(emptyList()),
             lineups = runCatching { lineups(root, ::nameOf) }.getOrDefault(emptyList()),
-            moments = runCatching { moments(root, homeId) }.getOrDefault(emptyList())
+            moments = runCatching { moments(root, homeId) }.getOrDefault(emptyList()),
+            incidents = runCatching { SportsMatchIncidents.parse(root, ev, sport) }.getOrDefault(emptyList())
         ).let { e -> runCatching { table(root, e, setOfNotNull(homeId, awayId), names.values.toSet()) }.getOrDefault(e) }
             .let { e -> runCatching { info(root, e) }.getOrDefault(e) }
             .let { e -> runCatching { odds(root, e) }.getOrDefault(e) }

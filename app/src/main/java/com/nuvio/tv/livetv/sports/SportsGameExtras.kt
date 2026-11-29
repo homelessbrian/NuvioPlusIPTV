@@ -129,6 +129,9 @@ internal fun gameExtrasTabs(ev: SportsEvent, x: GameExtras?, settings: SportsSet
     }
     val out = ArrayList<Pair<String, ExtrasPanel>>()
     if (x.stats.isNotEmpty()) out += "Stats" to ExtrasPanel("stats") { StatsPanel(x, sides, awayColor, homeColor) }
+    // Cards, substitutions, injuries, tactical changes (and every sport's reported events).
+    if (!settings.hideScores && (x.moments.isNotEmpty() || x.incidents.isNotEmpty()))
+        out += "Events" to ExtrasPanel("events") { EventsView(x.moments, x.incidents, emptyList(), ev.home?.team, ev.away?.team) }
     if (x.lineups.isNotEmpty()) out += "Line-ups" to ExtrasPanel("lineups") { LineupsPanel(x) }
     if (x.performers.isNotEmpty()) out += "Top Players" to ExtrasPanel("leaders") { TopPlayersPanel(x, ev, sides, awayColor, homeColor, viewModel) }
     listOfNotNull(table).forEach { out += it }
