@@ -18,6 +18,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Skip commercials is now a pop-up like YouTube's "Skip ad": it appears bottom right during a marked break, already highlighted, so just press OK to skip (it's no longer a button in the play bar). It hides while the play bar is open; Back closes the bar and it's highlighted again
 - The three commercial settings in Live TV › Recordings are now marked (BETA)
 - Recorded tab: single recordings now line up with show folders next to them (the poster, title and text sat a little higher than the folders)
+- Recording optimization (from bArKEr), Settings › Live TV › Recordings, Off by default: set to HEVC and new finished recordings and catch-up downloads on this TV or a USB drive are shrunk to HEVC while the app is open and nothing is playing or recording. Progress and Cancel show in Recordings. Only progressive H.264 recordings with one audio track are converted; anything else, or a copy that isn't smaller, keeps the original. Network-folder recordings are left alone. The choice stays on each TV (not synced). Check a recording with it Off plays as before, then one with HEVC on
 
 ## Sports
 
