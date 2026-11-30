@@ -17,6 +17,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Recordings
 
 ## Sports
+- Tidier top bar: the pages keep their names on the left (My Sports, All Events, Tables, League Networks), then your sports. Hide Scores, Multiview and Follow Teams & Leagues are now small round buttons on the right that show their name while highlighted, the clock is plain text in the corner, the live count is a small red number on All Events, and the big "Sports" title is gone to make room
 
 ## Other
 - On Demand playlist menu: playlists are now listed in your own playlist order (as in Settings and Live TV)

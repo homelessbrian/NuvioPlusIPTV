@@ -73,6 +73,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.SettingsInputAntenna
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -1057,9 +1066,10 @@ private fun SportsHub(
             }
         }
     }
-    // Make room for the clock beside Follow Teams & Leagues on standard 960dp TV layouts.
-    val compactHeader = rowsPage && LocalConfiguration.current.screenWidthDp < 1080
-    val labelPadding = if (compactHeader) 5.dp else 12.dp
+    // Narrower pills on standard 960dp TV layouts, so the pages and your sports fit beside the
+    // round buttons and the clock.
+    val compactHeader = LocalConfiguration.current.screenWidthDp < 1080
+    val labelPadding = if (compactHeader) 7.dp else 12.dp
     val filters: @Composable (Modifier) -> Unit = { m ->
         // Switching pages swaps one top bar for another while it has the highlight, and the old
         // one never hears it lost it: without this, Back thought the highlight was still up here
@@ -1067,30 +1077,38 @@ private fun SportsHub(
         DisposableEffect(Unit) { onDispose { onTopBarFocus(false) } }
         // The button of the page you're on (Back brings the highlight up to it).
         fun on(c: String): Modifier = if (effectiveChip == c) Modifier.focusRequester(pageChip) else Modifier
-        LazyRow(m.keepFocusWhileHeld(vertical = false).onFocusChanged { onTopBarFocus(it.hasFocus) }, state = topBarState, horizontalArrangement = Arrangement.spacedBy(if (compactHeader) 5.dp else 7.dp), verticalAlignment = Alignment.CenterVertically, contentPadding = PaddingValues(horizontal = 4.dp, vertical = SportsSpace.RowPad)) {
-            val upTo: Modifier = Modifier
-            item(key = CHIP_MINE) { FilterIcon("★", "My Sports", effectiveChip == CHIP_MINE, Modifier.focusRequester(firstChip).then(on(CHIP_MINE)).then(upTo), withLabel = true, labelPadding = labelPadding) { pickChip(CHIP_MINE) } }
-            // Everything on, day by day (live games first), with how many are on now.
-            item(key = CHIP_ALL) {
-                FilterIcon(
-                    "▦", if (sections.liveCount > 0) "All Events · ${sections.liveCount} live" else "All Events",
-                    effectiveChip == CHIP_ALL, on(CHIP_ALL).then(upTo), withLabel = true, labelPadding = labelPadding
-                ) { pickChip(CHIP_ALL) }
+        val gap = if (compactHeader) 5.dp else 7.dp
+        // Pages (with their names) and your sports on the left; the round buttons on the right,
+        // each showing its name only while it has the highlight.
+        Row(m.keepFocusWhileHeld(vertical = false).onFocusChanged { onTopBarFocus(it.hasFocus) }, verticalAlignment = Alignment.CenterVertically) {
+            LazyRow(Modifier.weight(1f), state = topBarState, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically, contentPadding = PaddingValues(horizontal = 4.dp, vertical = SportsSpace.RowPad)) {
+                item(key = CHIP_MINE) { FilterIcon("", "My Sports", effectiveChip == CHIP_MINE, Modifier.focusRequester(firstChip).then(on(CHIP_MINE)), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.StarOutline) { pickChip(CHIP_MINE) } }
+                // Everything on, day by day (live games first), with how many are on now.
+                item(key = CHIP_ALL) {
+                    FilterIcon(
+                        "", "All Events", effectiveChip == CHIP_ALL, on(CHIP_ALL), withLabel = true, labelPadding = labelPadding,
+                        vector = Icons.Outlined.Event, badge = sections.liveCount
+                    ) { pickChip(CHIP_ALL) }
+                }
+                // Your leagues' tables.
+                item(key = CHIP_TABLES) { FilterIcon("", "Tables", effectiveChip == CHIP_TABLES, on(CHIP_TABLES), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.EmojiEvents) { pickChip(CHIP_TABLES) } }
+                // Each league's own channel (NFL Network, NBA TV…).
+                item(key = CHIP_NETWORKS) { FilterIcon("", "League Networks", effectiveChip == CHIP_NETWORKS, on(CHIP_NETWORKS), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.SettingsInputAntenna) { pickChip(CHIP_NETWORKS) } }
+                // Sports you follow: My Teams for that sport only.
+                if (followedSports.size > 1) {
+                    item(key = "sep1") { ChipGap() }
+                    items(followedSports, key = { CHIP_SPORT + it.name }) { s -> FilterIcon(s.icon, s.label, effectiveChip == CHIP_SPORT + s.name, on(CHIP_SPORT + s.name)) { pickChip(CHIP_SPORT + s.name) } }
+                }
             }
-            item(key = "score-visibility") {
+            Spacer(Modifier.width(gap))
+            Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
                 SportsScoresToggle(settings.hideScores, labelPadding = labelPadding) {
                     viewModel.repo.updateSettings { it.copy(hideScores = !it.hideScores) }
                 }
-            }
-            // Your leagues' tables.
-            item(key = CHIP_TABLES) { FilterIcon("🏆", "Tables", effectiveChip == CHIP_TABLES, on(CHIP_TABLES).then(upTo), withLabel = true, labelPadding = labelPadding) { pickChip(CHIP_TABLES) } }
-            // Each league's own channel (NFL Network, NBA TV…).
-            item(key = CHIP_NETWORKS) { FilterIcon("📡", "League Networks", effectiveChip == CHIP_NETWORKS, on(CHIP_NETWORKS).then(upTo), withLabel = true, labelPadding = labelPadding) { pickChip(CHIP_NETWORKS) } }
-            item(key = "multiview") { FilterIcon("▦", "Multiview", false, upTo, withLabel = true, labelPadding = labelPadding, onClick = onOpenMultiview) }
-            // Sports you follow: My Teams for that sport only.
-            if (followedSports.size > 1) {
-                item(key = "sep1") { ChipGap() }
-                items(followedSports, key = { CHIP_SPORT + it.name }) { s -> FilterIcon(s.icon, s.label, effectiveChip == CHIP_SPORT + s.name, on(CHIP_SPORT + s.name).then(upTo)) { pickChip(CHIP_SPORT + s.name) } }
+                FilterIcon("", "Multiview", false, labelPadding = labelPadding, vector = Icons.Outlined.GridView, labelOnFocus = true, onClick = onOpenMultiview)
+                if (rowsPage) {
+                    FilterIcon("", "Follow Teams & Leagues", false, labelPadding = labelPadding, vector = Icons.Outlined.Edit, labelOnFocus = true, onClick = onPick)
+                }
             }
         }
     }
@@ -1203,7 +1221,7 @@ private fun SportsHub(
                 videoSlot = videoSlot,
                 windowInUse = windowInUse,
                 viewModel = viewModel,
-                header = { SportsHubHeader(now, use24h, filters, onPick, labelPadding) },
+                header = { SportsHubHeader(now, use24h, filters) },
                 columnState = rowsState,
                 rowState = rowState,
                 requesterFor = requesterFor,
@@ -1299,39 +1317,31 @@ internal fun SportsScoresToggle(
     onToggle: () -> Unit
 ) {
     FilterIcon(
-        icon = "👁",
+        icon = "",
         label = stringResource(if (hideScores) R.string.sports_hub_show_scores else R.string.sports_hub_hide_scores),
         selected = hideScores,
         modifier = modifier,
-        withLabel = true,
         labelPadding = labelPadding,
+        vector = if (hideScores) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+        labelOnFocus = true,
         onClick = onToggle
     )
 }
 
+/** The top bar of every Sports page: the pages and buttons ([filters]), then the time. */
 @Composable
 internal fun SportsHubHeader(
     now: Long,
     use24h: Boolean,
-    filters: @Composable (Modifier) -> Unit,
-    onPick: (() -> Unit)? = null,
-    labelPadding: Dp = 12.dp
+    filters: @Composable (Modifier) -> Unit
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        LiveText("Sports", size = 26.sp, weight = FontWeight.Black)
-        Spacer(Modifier.width(14.dp))
         filters(Modifier.weight(1f))
-        if (onPick != null) {
-            FilterIcon("✎", "Follow Teams & Leagues", selected = false, withLabel = true, labelPadding = labelPadding, onClick = onPick)
-        }
         Box(
-            modifier = Modifier.padding(start = 8.dp)
-                .widthIn(min = if (use24h) 58.dp else 78.dp)
-                .border(1.dp, SportsLook.Border, RoundedCornerShape(50))
-                .padding(horizontal = 9.dp, vertical = 4.dp),
-            contentAlignment = Alignment.Center
+            modifier = Modifier.padding(start = 12.dp).widthIn(min = if (use24h) 46.dp else 64.dp),
+            contentAlignment = Alignment.CenterEnd
         ) {
-            LiveText(formatClock(now, use24h), size = 14.sp, weight = FontWeight.SemiBold)
+            LiveText(formatClock(now, use24h), size = 15.sp, weight = FontWeight.SemiBold)
         }
     }
 }

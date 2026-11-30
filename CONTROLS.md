@@ -109,7 +109,7 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **Hold OK** on a game | Watch it in the video window (again: full screen) |
 | **◀ / ▶** on the big card | Your next games |
 | **◀** on the first game in a row | Stays there (use **Back** to go up to the top) |
-| **▲** from the games | The top bar: My Sports, All Events, 🏆 Tables, your sports (and the day tabs on All Events) |
+| **▲** from the games | The top bar: My Sports, All Events, Tables, League Networks, your sports, then the round buttons on the right (Hide Scores, Multiview, Follow Teams & Leagues), which show their name while highlighted (and the day tabs on All Events) |
 | **Hold Back** | Full screen on the game in the video window |
 | **Back** | First back up to the top (the highlight, or the My Sports button) · again opens the side menu |
 

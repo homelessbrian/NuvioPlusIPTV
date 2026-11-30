@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -65,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.tv.material3.Icon
 import coil3.compose.AsyncImage
 import com.nuvio.tv.livetv.ui.ChannelLogo
 import com.nuvio.tv.livetv.ui.LiveText
@@ -761,10 +763,16 @@ internal fun FilterIcon(
     iconColor: Color? = null,
     withLabel: Boolean = false,
     labelPadding: Dp = 12.dp,
+    vector: ImageVector? = null,
+    badge: Int? = null,
+    labelOnFocus: Boolean = false,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(50)
+    // [labelOnFocus]: a round icon button that only spells out its name while it has the highlight.
+    val showLabel = withLabel || (labelOnFocus && focused)
+    val tint = iconColor ?: if (selected) SportsLook.Ink else Color(0xFFD7DAE3)
     Row(
         modifier
             .height(SportsSpace.Control)
@@ -780,14 +788,28 @@ internal fun FilterIcon(
             .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, SportsLook.Border), shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(horizontal = if (withLabel) labelPadding else 0.dp),
+            .then(if (labelOnFocus) Modifier.animateContentSize() else Modifier)
+            .padding(horizontal = if (showLabel) labelPadding else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        LiveText(icon, color = iconColor ?: if (selected) SportsLook.Ink else Color(0xFFD7DAE3), size = 14.sp, weight = FontWeight.Bold)
-        if (withLabel) {
+        if (vector != null) {
+            Icon(vector, contentDescription = if (showLabel) null else label, tint = tint, modifier = Modifier.size(17.dp))
+        } else {
+            LiveText(icon, color = tint, size = 14.sp, weight = FontWeight.Bold)
+        }
+        if (showLabel) {
             Spacer(Modifier.width(6.dp))
             LiveText(label, color = if (selected) SportsLook.Ink else Color.White, size = 12.sp, weight = FontWeight.ExtraBold)
+        }
+        if (badge != null && badge > 0) {
+            Spacer(Modifier.width(6.dp))
+            Box(
+                Modifier.height(16.dp).widthIn(min = 16.dp).clip(RoundedCornerShape(50)).background(SportsLook.Live).padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                LiveText(badge.toString(), color = Color.White, size = 10.sp, weight = FontWeight.ExtraBold)
+            }
         }
     }
 }
