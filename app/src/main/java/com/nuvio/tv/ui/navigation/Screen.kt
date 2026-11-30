@@ -150,6 +150,8 @@ sealed class Screen(val route: String) {
     data object PlaylistDownloads : Screen("playlist_downloads") {
         const val CONTENT_TYPE = "playlist_download"
     }
+    /** Live TV fork: the same Downloads page, opened from the side menu (a menu page). */
+    data object DownloadsPage : Screen("downloads")
     data object Settings : Screen("settings")
     data object LiveTv : Screen("live_tv")
     data object LiveTvPlayer : Screen("live_tv_player")

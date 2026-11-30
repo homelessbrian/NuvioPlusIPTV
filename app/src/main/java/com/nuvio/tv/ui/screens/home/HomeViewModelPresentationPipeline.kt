@@ -565,11 +565,14 @@ private const val VOD_MATCH_WAIT_STEP_MS = 400L
  * knows: their matched title's id instead, or null (no request) when the card has no match.
  */
 private fun addonLookupId(id: String): String? =
-    if (com.nuvio.tv.livetv.ondemand.VodHomeIds.uidOf(id) != null) com.nuvio.tv.livetv.ondemand.VodHomeIds.addonId(id) else id
+    if (com.nuvio.tv.livetv.ondemand.VodHomeIds.uidOf(id) != null) com.nuvio.tv.livetv.ondemand.VodHomeIds.addonId(id)
+    // Downloaded and Recordings cards: nothing for your addons to look up.
+    else if (com.nuvio.tv.livetv.home.SavedHomeIds.isSaved(id)) null
+    else id
 
 /** Live TV fork: an On Demand card on Home (its rows aren't in the catalog index). */
 internal fun HomeViewModel.findVodCard(itemId: String): MetaPreview? {
-    if (com.nuvio.tv.livetv.ondemand.VodHomeIds.uidOf(itemId) == null) return null
+    if (com.nuvio.tv.livetv.ondemand.VodHomeIds.uidOf(itemId) == null && !com.nuvio.tv.livetv.home.SavedHomeIds.isSaved(itemId)) return null
     return vodRowsCache.values.firstNotNullOfOrNull { row -> row.items.firstOrNull { it.id == itemId } }
 }
 
@@ -605,6 +608,12 @@ internal fun HomeViewModel.onItemFocusPipeline(item: MetaPreview) {
         return
     }
     vodMatchWaitJob?.cancel()
+    // Live TV fork: a Downloaded or Recordings card shows what it carries (no look-ups).
+    if (com.nuvio.tv.livetv.home.SavedHomeIds.isSaved(item.id)) {
+        if (item.id !in _enrichedPreviews.value) addEnrichedPreview(item.id, item)
+        if (_enrichingItemId.value == item.id) setEnrichingItemId(null)
+        return
+    }
     // Live TV fork: an On Demand card. On Demand is asked to match it right away; until it knows
     // which title the card is, a look-up here would find nothing and be remembered as nothing,
     // so the hero waits (as it does while a movie's details load) and looks it up once known.
@@ -807,6 +816,8 @@ internal fun HomeViewModel.onItemFocusPipeline(item: MetaPreview) {
  */
 internal fun HomeViewModel.preloadAdjacentItemPipeline(item: MetaPreview) {
     if (startupGracePeriodActive) return
+    // Live TV fork: Downloaded and Recordings cards have nothing to look up.
+    if (com.nuvio.tv.livetv.home.SavedHomeIds.isSaved(item.id)) return
     if (item.id in prefetchedTmdbIds || item.id in prefetchedExternalMetaIds) return
     if (pendingTmdbEnrichItemId == item.id || pendingAdjacentPrefetchItemId == item.id) return
 

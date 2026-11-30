@@ -118,4 +118,10 @@
     <string name="home_hero_starts_in_hours">"Через %1$d ч %2$d мин"</string>
     <string name="home_hero_watch_on">"Смотреть на"</string>
     <string name="home_hero_next">"ДАЛЕЕ"</string>
+    <string name="home_rows_section_saved">"Сохранённое"</string>
+    <string name="home_rows_downloads_title">"Скачанное"</string>
+    <string name="home_rows_pick_downloads_hint">"Скачанные фильмы и сериалы, сначала новые"</string>
+    <string name="home_rows_recordings_title">"Записи"</string>
+    <string name="home_rows_pick_recordings_hint">"Передачи, записанные из Live TV, сначала новые"</string>
+    <string name="home_rows_options_saved_subtitle">"Строка сохранённого"</string>
 </resources>

@@ -617,9 +617,13 @@ fun RecordingsScreen(
     // A folder that's open, a move being chosen, and a whole folder being deleted.
     // Kept while a recording plays (Recordings leaves the screen), so Back returns to the folder.
     var openShowKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    // A show's folder picked on a Home row card: open on it (also when the page comes back as it was).
+    LaunchedEffect(Unit) { RecordingsLaunch.takeShow()?.let { openShowKey = it } }
     val openShow = entries.firstOrNull { it.key == openShowKey } as? RecordedShow
     LaunchedEffect(openShow == null) {
         if (openShow == null) {
+            // (Opened from Home: give the list a moment to be read before giving up on the folder.)
+            if (openShowKey != null) kotlinx.coroutines.delay(1_500)
             openShowKey = null
             // Back from a folder: the highlight returns to the top of the Recorded tab.
             kotlinx.coroutines.delay(120)

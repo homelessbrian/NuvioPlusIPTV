@@ -117,4 +117,10 @@
     <string name="home_hero_starts_in_hours">"Empieza en %1$d h %2$d min"</string>
     <string name="home_hero_watch_on">"Ver en"</string>
     <string name="home_hero_next">"SIGUIENTE"</string>
+    <string name="home_rows_section_saved">"Guardado"</string>
+    <string name="home_rows_downloads_title">"Descargado"</string>
+    <string name="home_rows_pick_downloads_hint">"Películas y series que has descargado, lo más reciente primero"</string>
+    <string name="home_rows_recordings_title">"Grabaciones"</string>
+    <string name="home_rows_pick_recordings_hint">"Programas que has grabado de Live TV, lo más reciente primero"</string>
+    <string name="home_rows_options_saved_subtitle">"Fila de guardados"</string>
 </resources>

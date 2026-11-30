@@ -36,7 +36,7 @@ import javax.inject.Singleton
 @Immutable
 data class HomeLiveRow(
     val id: String,
-    /** [KIND_CHANNELS], [KIND_SPORTS] or [KIND_VOD]. */
+    /** [KIND_CHANNELS], [KIND_SPORTS], [KIND_VOD], [KIND_DOWNLOADS] or [KIND_RECORDINGS]. */
     val kind: String,
     /**
      * Channels: the group (Favorites, Recently watched, a playlist group or one of your own).
@@ -72,6 +72,12 @@ data class HomeLiveRow(
 ) {
     val key: String get() = KEY_PREFIX + id
 
+    /** Drawn by Home itself as a row of posters (On Demand, Downloaded, Recordings). */
+    val isPosterRow: Boolean get() = kind == KIND_VOD || isSavedRow
+
+    /** Downloaded or Recordings: what you've saved, shown whatever's on the side menu. */
+    val isSavedRow: Boolean get() = kind == KIND_DOWNLOADS || kind == KIND_RECORDINGS
+
     /** [list] cut to this row's number of cards (all of it when the row shows all). */
     fun <T> capped(list: List<T>): List<T> = if (limit == ALL) list else list.take(limit)
 
@@ -80,6 +86,10 @@ data class HomeLiveRow(
         const val KIND_CHANNELS = "channels"
         const val KIND_SPORTS = "sports"
         const val KIND_VOD = "ondemand"
+        /** What this profile has downloaded (movies, and a folder per show). */
+        const val KIND_DOWNLOADS = "downloads"
+        /** What you've recorded from Live TV (a recording, or a folder per show). */
+        const val KIND_RECORDINGS = "recordings"
         const val VOD_RECENT_MOVIES = "recent:movie"
         const val VOD_RECENT_SERIES = "recent:series"
         /** The On Demand titles you started and haven't finished, last watched first. */
@@ -92,12 +102,16 @@ data class HomeLiveRow(
         const val MAX_LIMIT = 500
         const val ALL = 0
 
+        private val KINDS = setOf(KIND_CHANNELS, KIND_SPORTS, KIND_VOD, KIND_DOWNLOADS, KIND_RECORDINGS)
+
         fun isKey(key: String): Boolean = key.startsWith(KEY_PREFIX)
         fun idOf(key: String): String? = key.takeIf(::isKey)?.removePrefix(KEY_PREFIX)
 
         fun channels(group: String) = HomeLiveRow(newId(), KIND_CHANNELS, group)
         fun sports(source: String = "") = HomeLiveRow(newId(), KIND_SPORTS, source)
         fun vod(source: String, label: String = "") = HomeLiveRow(newId(), KIND_VOD, source, label = label)
+        fun downloads() = HomeLiveRow(newId(), KIND_DOWNLOADS, "")
+        fun recordings() = HomeLiveRow(newId(), KIND_RECORDINGS, "")
 
         private fun newId(): String =
             java.lang.Long.toString(System.currentTimeMillis(), 36) +
@@ -110,7 +124,7 @@ data class HomeLiveRow(
                 (0 until arr.length()).mapNotNull { i ->
                     val o = arr.optJSONObject(i) ?: return@mapNotNull null
                     val id = o.optString("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                    val kind = o.optString("kind").takeIf { it == KIND_CHANNELS || it == KIND_SPORTS || it == KIND_VOD }
+                    val kind = o.optString("kind").takeIf { it in KINDS }
                         ?: return@mapNotNull null
                     HomeLiveRow(
                         id = id,
@@ -175,11 +189,12 @@ class HomeLiveRows @Inject constructor(
         .distinctUntilChanged()
 
     /**
-     * The rows as Home needs them: none while Live TV is hidden from the side menu (the same
-     * as the tucked-away Live TV row).
+     * The rows as Home needs them: while Live TV is hidden from the side menu, only Downloaded
+     * and Recordings (what you've saved stays reachable; the rest goes, like the tucked-away
+     * Live TV row).
      */
     val shownRows: Flow<List<HomeLiveRow>> = combine(rows, prefs.settings) { r, s ->
-        if (s.showInSidebar) r else emptyList()
+        if (s.showInSidebar) r else r.filter { it.isSavedRow }
     }.distinctUntilChanged()
 
     // Resolve current provider labels, including rows added by an older client that saved a
@@ -220,6 +235,8 @@ class HomeLiveRows @Inject constructor(
             row.id to row.title.ifBlank {
                 when (row.kind) {
                     HomeLiveRow.KIND_SPORTS -> sportsTitle(ctx, row.source)
+                    HomeLiveRow.KIND_DOWNLOADS -> ctx.getString(R.string.home_rows_downloads_title)
+                    HomeLiveRow.KIND_RECORDINGS -> ctx.getString(R.string.home_rows_recordings_title)
                     HomeLiveRow.KIND_VOD -> when (row.source) {
                         HomeLiveRow.VOD_RECENT_MOVIES -> ctx.getString(R.string.home_rows_vod_recent_movies_title)
                         HomeLiveRow.VOD_RECENT_SERIES -> ctx.getString(R.string.home_rows_vod_recent_series_title)
@@ -255,17 +272,23 @@ class HomeLiveRows @Inject constructor(
 
     private val _emptyLive = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
     private val _vodRows = kotlinx.coroutines.flow.MutableStateFlow<Map<String, com.nuvio.tv.domain.model.CatalogRow>>(emptyMap())
+    private val _savedRows = kotlinx.coroutines.flow.MutableStateFlow<Map<String, com.nuvio.tv.domain.model.CatalogRow>>(emptyMap())
 
-    /** Each On Demand row's titles, as Nuvio's own catalog row (by row id; missing = nothing yet). */
-    val vodRows: StateFlow<Map<String, com.nuvio.tv.domain.model.CatalogRow>> = _vodRows
+    /**
+     * Each On Demand, Downloaded and Recordings row's cards, as Nuvio's own catalog row (by row
+     * id; missing = nothing yet).
+     */
+    val vodRows: StateFlow<Map<String, com.nuvio.tv.domain.model.CatalogRow>> =
+        combine(_vodRows, _savedRows) { vod, saved -> if (saved.isEmpty()) vod else vod + saved }
+            .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     /**
      * Rows with nothing to show right now (by row id): Home leaves them out altogether, and
      * Reorder Home Catalogs says so under them.
      */
-    val emptyRowIds: StateFlow<Set<String>> = combine(rows, _emptyLive, _vodRows) { list, live, vod ->
+    val emptyRowIds: StateFlow<Set<String>> = combine(rows, _emptyLive, vodRows) { list, live, vod ->
         list.filter { r ->
-            if (r.kind == HomeLiveRow.KIND_VOD) vod[r.id]?.items.isNullOrEmpty() else r.id in live
+            if (r.isPosterRow) vod[r.id]?.items.isNullOrEmpty() else r.id in live
         }.mapTo(HashSet()) { it.id } as Set<String>
     }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptySet())
 
@@ -273,6 +296,9 @@ class HomeLiveRows @Inject constructor(
     fun setEmptyLiveRows(ids: Set<String>) { _emptyLive.value = ids }
 
     fun setVodRows(rows: Map<String, com.nuvio.tv.domain.model.CatalogRow>) { _vodRows.value = rows }
+
+    /** Downloaded and Recordings rows' cards (by row id). */
+    fun setSavedRows(rows: Map<String, com.nuvio.tv.domain.model.CatalogRow>) { _savedRows.value = rows }
 
     @Volatile private var placesStarted = false
 
