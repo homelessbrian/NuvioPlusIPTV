@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">Ενηλίκων</string>
     <string name="iptv_od_unlock">Ξεκλείδωμα</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Οι πιο δημοφιλείς ταινίες</string>
+    <string name="iptv_od_popular_series">Οι πιο δημοφιλείς σειρές</string>
+    <string name="iptv_od_top_rated_movies">Ταινίες με την υψηλότερη βαθμολογία</string>
+    <string name="iptv_od_top_rated_series">Σειρές με την υψηλότερη βαθμολογία</string>
+    <string name="iptv_od_sorting_genres">Ταξινόμηση ανά είδος…</string>
+    <string name="iptv_od_sorting_genres_info">Οι ταινίες και οι σειρές σας ταξινομούνται ανά είδος. Αυτό γίνεται μόνο την πρώτη φορά.</string>
+    <string name="iptv_od_finding_directors">Αναζήτηση σκηνοθετών…</string>
+    <string name="iptv_od_finding_directors_info">Αναζητούνται οι σκηνοθέτες των ταινιών σας. Αυτό γίνεται μόνο την πρώτη φορά.</string>
+    <string name="iptv_od_part_trending">Δημοφιλή</string>
+    <string name="iptv_od_part_popular">Τα πιο δημοφιλή</string>
+    <string name="iptv_od_part_top_rated">Υψηλότερη βαθμολογία</string>
+    <string name="iptv_od_tidy_hidden">Κρυφά στην τακτοποιημένη προβολή</string>
+    <string name="iptv_od_tidy_hidden_none">Τίποτα κρυφό. Κρατήστε πατημένο το OK σε είδος ή σκηνοθέτη για να το κρύψετε.</string>
+    <string name="iptv_od_unhide">Εμφάνιση ξανά</string>
+    <string name="iptv_od_groups">Ομάδες</string>
+    <string name="iptv_od_hide">Απόκρυψη</string>
 </resources>

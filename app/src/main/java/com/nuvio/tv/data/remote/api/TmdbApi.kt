@@ -185,6 +185,15 @@ interface TmdbApi {
         @Query("page") page: Int = 1
     ): Response<TmdbDiscoverResponse>
 
+    /** Live TV fork: TMDB's popular or top rated movies or shows ([list] "popular" or "top_rated"). */
+    @GET("{media_type}/{list}")
+    suspend fun getTitleList(
+        @Path("media_type") mediaType: String,
+        @Path("list") list: String,
+        @Query("api_key") apiKey: String,
+        @Query("page") page: Int = 1
+    ): Response<TmdbDiscoverResponse>
+
     @GET("discover/movie")
     suspend fun discoverMovies(
         @Query("api_key") apiKey: String,

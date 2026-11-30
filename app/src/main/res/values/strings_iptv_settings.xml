@@ -657,7 +657,7 @@
     <string name="iptv_settings_guides_own">"Its own built-in guide"</string>
     <string name="iptv_settings_guides_none_added">"No other guides added yet. Add one under EPG sources."</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · about %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"If a channel won\'t play, switch to another channel with the same name from another group or playlist (like \"ESPN\" and \"ESPN Backup\"). During a live game, also when it keeps freezing, moving on to the next channel showing the game"</string>
+    <string name="iptv_settings_backup_channel_description">"If a channel won\'t start or a direct feed keeps freezing, try another feed for the same station. During a live game, try another channel showing the game first."</string>
     <string name="iptv_settings_missing_drive_help">"Android itself hasn\'t found the drive. Check that the box shows it in its own settings (Storage). Large drives often need more power than a TV box\'s USB port gives: use a drive with its own power supply or a powered USB hub. The drive should be formatted as exFAT (NTFS is read only on many boxes, and FAT32 can\'t hold files over 4 GB). Don\'t set it up as \"device storage\": use it as removable storage."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
     <string name="iptv_settings_backdrop_original">"Original"</string>
@@ -722,12 +722,12 @@
     <string name="iptv_settings_adaptive_live_buffer_description">Builds toward 20 seconds of buffered video. Playback slows progressively below that target, down to 0.90× at 10 seconds or less. Voices keep their pitch. Enable backup channels to switch feeds if the buffer stays low.</string>
     <string name="iptv_settings_clean_vod_group_names">Clean On Demand group names</string>
     <string name="iptv_settings_clean_vod_group_names_description">Use the same cleanup words for movie and series groups. Your custom names stay as you set them.</string>
-    <string name="iptv_settings_skip_commercials">Show Skip commercials button</string>
+    <string name="iptv_settings_skip_commercials">Show Skip commercials button (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Show a skip button during marked commercial breaks in finished recordings.</string>
     <string name="iptv_skip_commercials">Skip commercials</string>
-    <string name="iptv_dvr_detect">Detect commercials on this device</string>
+    <string name="iptv_dvr_detect">Detect commercials on this device (BETA)</string>
     <string name="iptv_dvr_detect_summary">Check new recordings for commercial breaks when this device is idle.</string>
-    <string name="iptv_dvr_auto_skip">Auto-skip commercials</string>
+    <string name="iptv_dvr_auto_skip">Auto-skip commercials (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Jump over marked breaks during recording playback. Rewind to watch a skipped break.</string>
     <string name="iptv_dvr_scanning">Checking recordings for commercials</string>
     <string name="iptv_dvr_scan_action">Detect commercial breaks</string>

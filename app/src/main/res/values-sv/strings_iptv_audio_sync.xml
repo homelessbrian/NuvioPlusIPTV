@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Ljudsynkronisering</string>
+    <string name="iptv_audio_sync_later">Ljud %1$d ms senare</string>
+    <string name="iptv_audio_sync_earlier">Ljud %1$d ms tidigare</string>
+    <string name="iptv_audio_sync_off">Synkroniserat</string>
+    <string name="iptv_audio_sync_reset">Återställ ljudsynkronisering</string>
+    <string name="iptv_audio_sync_settings">Ljudsynkronisering per kanal</string>
+    <string name="iptv_audio_sync_settings_hint">Ställs in medan du tittar: ⚙ › Ljud › Ljudsynkronisering. Sparas för varje kanal på denna TV</string>
+    <string name="iptv_audio_sync_none">Ingen</string>
+    <string name="iptv_audio_sync_reset_all">%1$d kanaler · Återställ alla</string>
+</resources>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_skip_commercials">विज्ञापन छोड़ें बटन दिखाएँ</string>
+    <string name="iptv_settings_skip_commercials">विज्ञापन छोड़ें बटन दिखाएँ (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">पूरी हुई रिकॉर्डिंग में चिह्नित विज्ञापन ब्रेक के दौरान छोड़ने का बटन दिखाता है।</string>
     <string name="iptv_skip_commercials">विज्ञापन छोड़ें</string>
-    <string name="iptv_dvr_detect">इस डिवाइस पर विज्ञापन पहचानें</string>
+    <string name="iptv_dvr_detect">इस डिवाइस पर विज्ञापन पहचानें (BETA)</string>
     <string name="iptv_dvr_detect_summary">डिवाइस खाली होने पर नई रिकॉर्डिंग में विज्ञापन ब्रेक ढूँढता है।</string>
-    <string name="iptv_dvr_auto_skip">विज्ञापन अपने-आप छोड़ें</string>
+    <string name="iptv_dvr_auto_skip">विज्ञापन अपने-आप छोड़ें (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">रिकॉर्डिंग चलाते समय चिह्नित ब्रेक पार कर जाता है। छोड़ा गया ब्रेक देखने के लिए पीछे जाएँ।</string>
     <string name="iptv_dvr_scanning">रिकॉर्डिंग में विज्ञापन जाँचे जा रहे हैं</string>
     <string name="iptv_dvr_scan_action">विज्ञापन ब्रेक पहचानें</string>

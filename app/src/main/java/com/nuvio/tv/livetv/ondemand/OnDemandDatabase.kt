@@ -1307,29 +1307,44 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         return (byTmdb + byName).distinctBy { it.uid }.ifEmpty { listOf(item) }
     }
 
-    /** Marks titles not looked at yet as adult or not ([com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle]). */
+    /**
+     * Marks titles not looked at yet as adult or not ([com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle]),
+     * and checks titles marked adult again, so ones the genre file knows as regular movies or
+     * shows (XXX, Archer) come back out once it's there or the check has changed. Returns titles changed.
+     */
     fun tagAdultTitles(): Int {
         val db = writableDatabase
         val todo = ArrayList<Pair<Long, Boolean>>()
-        db.rawQuery("SELECT rowid, name, genre FROM items WHERE ad IS NULL", null).use { c ->
-            while (c.moveToNext()) todo += c.getLong(0) to com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(c.getString(1), c.getString(2))
+        val known = if (!hasGenreFile()) "0" else
+            """(EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind AND items.tmdb IS NOT NULL AND items.tmdb != '' AND g.tmdb = items.tmdb)
+               OR (items.norm != '' AND EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind AND g.norm = items.norm
+                   AND (items.year IS NULL OR g.year IS NULL OR g.year BETWEEN items.year - 1 AND items.year + 1))))"""
+        db.rawQuery("SELECT rowid, name, genre, ad, $known FROM items WHERE ad IS NULL OR ad = 1", null).use { c ->
+            while (c.moveToNext()) {
+                val adult = com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(c.getString(1), c.getString(2), c.getInt(4) == 1)
+                if (c.isNull(3) || !adult) todo += c.getLong(0) to adult
+            }
         }
         if (todo.isEmpty()) return 0
-        var adult = 0
         mutateBrowseCache {
             db.beginTransaction()
             try {
                 db.compileStatement("UPDATE items SET ad = ? WHERE rowid = ?").use { st ->
                     for ((row, isAdult) in todo) {
                         st.clearBindings(); st.bindLong(1, if (isAdult) 1L else 0L); st.bindLong(2, row); st.executeUpdateDelete()
-                        if (isAdult) adult++
                     }
                 }
                 db.setTransactionSuccessful()
             } finally { db.endTransaction() }
         }
-        return adult
+        return todo.size
     }
+
+    /** A title's adult mark (null = not checked yet). */
+    fun adultMark(kind: VodKind, playlistId: String, id: String): Boolean? =
+        readableDatabase.rawQuery("SELECT ad FROM items WHERE kind = ? AND pl = ? AND id = ?", arrayOf(kind.key, playlistId, id)).use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getInt(0) == 1 else null
+        }
 
     /** Category names by id, for describing versions. */
     fun categoryNames(playlistId: String, kind: VodKind): Map<String, String> {

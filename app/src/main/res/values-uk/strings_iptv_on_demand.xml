@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">Для дорослих</string>
     <string name="iptv_od_unlock">Розблокувати</string>
     <string name="iptv_od_pin">PIN-код</string>
+    <string name="iptv_od_popular_movies">Популярні фільми</string>
+    <string name="iptv_od_popular_series">Популярні серіали</string>
+    <string name="iptv_od_top_rated_movies">Фільми з найвищим рейтингом</string>
+    <string name="iptv_od_top_rated_series">Серіали з найвищим рейтингом</string>
+    <string name="iptv_od_sorting_genres">Сортування за жанрами…</string>
+    <string name="iptv_od_sorting_genres_info">Ваші фільми й серіали сортуються за жанрами. Це відбувається лише першого разу.</string>
+    <string name="iptv_od_finding_directors">Пошук режисерів…</string>
+    <string name="iptv_od_finding_directors_info">Шукаємо режисерів ваших фільмів. Це відбувається лише першого разу.</string>
+    <string name="iptv_od_part_trending">У тренді</string>
+    <string name="iptv_od_part_popular">Популярне</string>
+    <string name="iptv_od_part_top_rated">З найвищим рейтингом</string>
+    <string name="iptv_od_tidy_hidden">Приховано в охайному вигляді</string>
+    <string name="iptv_od_tidy_hidden_none">Нічого не приховано. Утримуйте OK на жанрі чи режисері, щоб приховати його.</string>
+    <string name="iptv_od_unhide">Показати знову</string>
+    <string name="iptv_od_groups">Групи</string>
+    <string name="iptv_od_hide">Приховати</string>
 </resources>

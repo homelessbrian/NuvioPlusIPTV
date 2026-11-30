@@ -58,11 +58,12 @@ internal class SyncParts(private val store: SharedPreferences) {
     private fun allOn() = SyncPart.values().all { isOn(it) }
 
     private fun keyIsOn(key: String): Boolean =
-        !key.startsWith(TvSharedSettingsSync.OTHER_PLATFORM) && (partOf(key)?.let { isOn(it) } ?: true)
+        !DeviceSettingsBackup.isRecordingOptimization(key) &&
+            !key.startsWith(TvSharedSettingsSync.OTHER_PLATFORM) && (partOf(key)?.let { isOn(it) } ?: true)
 
     /** [data] without the parts that are off. */
     fun strip(data: JSONObject): JSONObject {
-        if (allOn() && data.keys().asSequence().none { it.startsWith(TvSharedSettingsSync.OTHER_PLATFORM) }) return data
+        if (allOn() && data.keys().asSequence().all(::keyIsOn)) return data
         val out = JSONObject()
         data.keys().forEach { k -> if (keyIsOn(k)) out.put(k, data.get(k)) }
         return out
@@ -70,10 +71,11 @@ internal class SyncParts(private val store: SharedPreferences) {
 
     /** [view] plus the entries of the parts that are off, taken from [from]. */
     fun keep(view: JSONObject, from: JSONObject): JSONObject {
-        if (allOn() && from.keys().asSequence().none { it.startsWith(TvSharedSettingsSync.OTHER_PLATFORM) }) return view
+        if (allOn() && from.keys().asSequence().all(::keyIsOn) &&
+            view.keys().asSequence().none(DeviceSettingsBackup::isRecordingOptimization)) return view
         val out = JSONObject()
-        view.keys().forEach { k -> out.put(k, view.get(k)) }
-        from.keys().forEach { k -> if (!keyIsOn(k)) out.put(k, from.get(k)) }
+        view.keys().forEach { k -> if (!DeviceSettingsBackup.isRecordingOptimization(k)) out.put(k, view.get(k)) }
+        from.keys().forEach { k -> if (!DeviceSettingsBackup.isRecordingOptimization(k) && !keyIsOn(k)) out.put(k, from.get(k)) }
         return out
     }
 
@@ -83,9 +85,10 @@ internal class SyncParts(private val store: SharedPreferences) {
      */
     fun freshen(local: JSONObject, remote: JSONObject): JSONObject {
         val fresh = SyncPart.values().filter { isOn(it) && store.getBoolean(FRESH + it.name, false) }
-        if (fresh.isEmpty()) return local
+        if (fresh.isEmpty() && local.keys().asSequence().none(DeviceSettingsBackup::isRecordingOptimization)) return local
         val out = JSONObject()
         local.keys().forEach { k ->
+            if (DeviceSettingsBackup.isRecordingOptimization(k)) return@forEach
             val base = k.replace(PROFILE_SUFFIX, "")
             val takeSaved = base != "playlists" && base != "epg_sources" &&
                 partOf(k)?.let { it in fresh } == true && remote.has(k)
@@ -131,7 +134,7 @@ internal class SyncParts(private val store: SharedPreferences) {
             "favorites", "hidden_channels", "hidden_groups", "hidden_playlists", "channel_names", "channel_logos", "channel_numbers",
             "group_names", "group_order", "custom_groups", "channel_order", "channel_copies", "channel_audio",
             "picture_shapes", "locked_groups", "favorite_groups", "name_removals", "reminders",
-            "vod_hidden_categories", "vod_group_order", "vod_group_names", "vod_playlist", "vod_tidy", "title_match_fixes"
+            "vod_hidden_categories", "vod_group_order", "vod_group_names", "vod_playlist", "vod_tidy", "vod_tidy_hidden", "title_match_fixes"
         )
         private val SPORTS_KEYS = setOf("sports", "sports_mine")
         /** The Home rows and the "add the playlist's name" choice for them. */
@@ -146,7 +149,7 @@ internal class SyncParts(private val store: SharedPreferences) {
             "record_pre_minutes", "record_post_minutes", "recording_space_rule", "recording_keep_days", "show_commercial_skip", "auto_skip_commercials", "record_series_keep", "reminder_lead_minutes",
             "catchup_prefer_hls", "catchup_cache", "catchup_shift_minutes", "timeshift_enabled", "timeshift_minutes",
             "auto_reconnect", "auto_backup_channel", "hide_stray_entries", "captions_by_default",
-            "channel_sort", "group_sort", "group_duplicate_channels", "vod_default_sort", "vod_sorts", "vod_merge_duplicates", "vod_hide_non_english",
+            "channel_sort", "group_sort", "group_duplicate_channels", "guide_filter_language", "guide_filter_include_unknown", "guide_filter_listings", "vod_default_sort", "vod_sorts", "vod_merge_duplicates", "vod_hide_non_english",
             "calendar_hide_spoilers", "calendar_hide_watched", "calendar_skip_news_talk", "calendar_sports", "calendar_new_episode_cards",
             "guide_search_catalog", "guide_search_live", "guide_search_ondemand",
             "vod_search_catalog", "vod_search_live", "vod_search_ondemand", "search_order", "logo_sources_off",
@@ -160,10 +163,11 @@ internal class SyncParts(private val store: SharedPreferences) {
         /** Always synced, whatever is switched off: the parental lock and the profile set-up marker. */
         private val ALWAYS_KEYS = setOf("parental_pin", "lock_adult_content", "lock_logins", "profile_seeded", "profile_match_groups")
 
-        /** Which part a stored key belongs to, or null when it is always synced. Everything not named above is "Look and layout". */
+        /** Which portable part a key belongs to; device-local compression has no sync category. */
         fun partOf(key: String): SyncPart? {
             val base = key.replace(PROFILE_SUFFIX, "")
             return when {
+                DeviceSettingsBackup.isRecordingOptimization(key) -> null
                 base == "vpn_profiles_v1" -> SyncPart.VPN
                 base in ALWAYS_KEYS -> null
                 base in LOGIN_KEYS -> SyncPart.LOGINS

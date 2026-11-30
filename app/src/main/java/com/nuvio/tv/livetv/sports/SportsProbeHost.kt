@@ -79,6 +79,7 @@ class SportsProbeHost @Inject constructor(
     private var eventCache: EventCache? = null
     internal val results get() = queue.results
     internal val blockedByPlayback get() = queue.blockedByPlayback
+    internal val rechecking get() = queue.rechecking
 
     private var guideCandidates = emptyList<LiveChannel>()
     private var guideSource: ((String) -> LiveChannel?)? = null
@@ -203,6 +204,13 @@ class SportsProbeHost @Inject constructor(
     }
 
     internal fun prioritize(keys: List<String>) = queue.prioritize(keys)
+
+    internal fun recheck(id: String): Boolean {
+        if (guideSource != null || gameId != id) return false
+        val state = event(id)?.state
+        return (state == GameState.PRE || state == GameState.LIVE) && queue.recheck(id)
+    }
+
     internal fun stop() = queue.stop()
     internal suspend fun stopAndJoin() = queue.stopAndJoin()
 

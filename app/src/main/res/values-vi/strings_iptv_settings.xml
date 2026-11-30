@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"Lịch có sẵn của chính nó"</string>
     <string name="iptv_settings_guides_none_added">"Chưa thêm lịch nào khác. Thêm một lịch trong Nguồn EPG."</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · khoảng %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Nếu một kênh không phát được, chuyển sang kênh khác cùng tên từ nhóm hoặc danh sách phát khác (như \"ESPN\" và \"ESPN Backup\"). Khi đang có trận trực tiếp, kể cả khi kênh cứ đứng hình, sẽ chuyển sang kênh tiếp theo đang chiếu trận đó"</string>
+    <string name="iptv_settings_backup_channel_description">"Nếu một kênh không phát được hoặc luồng trực tiếp cứ đứng hình, thử luồng khác của cùng đài. Khi đang có trận trực tiếp, thử trước kênh khác đang chiếu trận đó."</string>
     <string name="iptv_settings_missing_drive_help">"Chính Android chưa nhận ổ. Hãy kiểm tra hộp có hiện ổ trong cài đặt của nó (Bộ nhớ). Ổ dung lượng lớn thường cần nhiều điện hơn cổng USB của hộp TV cấp: dùng ổ có nguồn riêng hoặc bộ chia USB có nguồn. Ổ nên được định dạng exFAT (NTFS chỉ đọc trên nhiều hộp, và FAT32 không chứa được tệp trên 4 GB). Đừng thiết lập làm \"bộ nhớ thiết bị\": hãy dùng làm bộ nhớ di động."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
     <string name="iptv_settings_backdrop_original">"Nguyên bản"</string>
@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d ngày"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Hình ảnh, âm thanh và tạm dừng"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Nơi lưu bản ghi, thư mục mạng và thời gian giữ lại"</string>
-    <string name="iptv_settings_skip_commercials">Hiện nút Bỏ qua quảng cáo</string>
+    <string name="iptv_settings_skip_commercials">Hiện nút Bỏ qua quảng cáo (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Hiện nút bỏ qua trong các đoạn quảng cáo đã đánh dấu ở bản ghi đã xong.</string>
     <string name="iptv_skip_commercials">Bỏ qua quảng cáo</string>
-    <string name="iptv_dvr_detect">Phát hiện quảng cáo trên thiết bị này</string>
+    <string name="iptv_dvr_detect">Phát hiện quảng cáo trên thiết bị này (BETA)</string>
     <string name="iptv_dvr_detect_summary">Tìm đoạn quảng cáo trong bản ghi mới khi thiết bị không dùng.</string>
-    <string name="iptv_dvr_auto_skip">Tự động bỏ qua quảng cáo</string>
+    <string name="iptv_dvr_auto_skip">Tự động bỏ qua quảng cáo (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Nhảy qua các đoạn đã đánh dấu khi phát bản ghi. Tua lại để xem đoạn đã bỏ qua.</string>
     <string name="iptv_dvr_scanning">Đang tìm quảng cáo trong bản ghi</string>
     <string name="iptv_dvr_scan_action">Phát hiện đoạn quảng cáo</string>

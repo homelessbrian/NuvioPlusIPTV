@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">Për të rritur</string>
     <string name="iptv_od_unlock">Zhblloko</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Filmat popullorë</string>
+    <string name="iptv_od_popular_series">Serialet popullore</string>
+    <string name="iptv_od_top_rated_movies">Filmat më të vlerësuar</string>
+    <string name="iptv_od_top_rated_series">Serialet më të vlerësuara</string>
+    <string name="iptv_od_sorting_genres">Po renditen sipas zhanrit…</string>
+    <string name="iptv_od_sorting_genres_info">Filmat dhe serialet e tua po renditen sipas zhanrit. Kjo ndodh vetëm herën e parë.</string>
+    <string name="iptv_od_finding_directors">Po kërkohen regjisorët…</string>
+    <string name="iptv_od_finding_directors_info">Po kërkohen regjisorët e filmave të tu. Kjo ndodh vetëm herën e parë.</string>
+    <string name="iptv_od_part_trending">Në trend</string>
+    <string name="iptv_od_part_popular">Popullore</string>
+    <string name="iptv_od_part_top_rated">Më të vlerësuarat</string>
+    <string name="iptv_od_tidy_hidden">Të fshehura në pamjen e rregullt</string>
+    <string name="iptv_od_tidy_hidden_none">Asgjë e fshehur. Mbaj OK mbi një zhanër ose regjisor për ta fshehur.</string>
+    <string name="iptv_od_unhide">Shfaq përsëri</string>
+    <string name="iptv_od_groups">Grupet</string>
+    <string name="iptv_od_hide">Fshih</string>
 </resources>

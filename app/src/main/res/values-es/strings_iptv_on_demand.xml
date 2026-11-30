@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">Adultos</string>
     <string name="iptv_od_unlock">Desbloquear</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Películas populares</string>
+    <string name="iptv_od_popular_series">Series populares</string>
+    <string name="iptv_od_top_rated_movies">Películas mejor valoradas</string>
+    <string name="iptv_od_top_rated_series">Series mejor valoradas</string>
+    <string name="iptv_od_sorting_genres">Ordenando por géneros…</string>
+    <string name="iptv_od_sorting_genres_info">Tus películas y series se están ordenando por géneros. Esto solo ocurre la primera vez.</string>
+    <string name="iptv_od_finding_directors">Buscando directores…</string>
+    <string name="iptv_od_finding_directors_info">Buscando a los directores de tus películas. Esto solo ocurre la primera vez.</string>
+    <string name="iptv_od_part_trending">Tendencias</string>
+    <string name="iptv_od_part_popular">Populares</string>
+    <string name="iptv_od_part_top_rated">Mejor valoradas</string>
+    <string name="iptv_od_tidy_hidden">Oculto en Vista ordenada</string>
+    <string name="iptv_od_tidy_hidden_none">Nada oculto. Mantén pulsado OK en un género o director para ocultarlo.</string>
+    <string name="iptv_od_unhide">Mostrar de nuevo</string>
+    <string name="iptv_od_groups">Grupos</string>
+    <string name="iptv_od_hide">Ocultar</string>
 </resources>

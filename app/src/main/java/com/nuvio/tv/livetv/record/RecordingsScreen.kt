@@ -100,6 +100,7 @@ class RecordingsViewModel @Inject constructor(
     private val tmdbApi: com.nuvio.tv.data.remote.api.TmdbApi
 ) : ViewModel() {
     val recordings = recorder.recordings
+    internal val optimization = recorder.optimization
     /** How far a move between drives has got (null when nothing is moving). */
     val move = recorder.move
 
@@ -630,6 +631,11 @@ fun RecordingsScreen(
     var movePick by remember { mutableStateOf<List<LiveTvRecording>?>(null) }
     var confirmDeleteShow by remember { mutableStateOf<RecordedShow?>(null) }
     val moving by viewModel.move.collectAsStateWithLifecycle()
+    val optimization by viewModel.optimization.collectAsStateWithLifecycle()
+    var showOptimization by remember(optimization) { mutableStateOf(true) }
+    LaunchedEffect(optimization) {
+        if (optimization?.cancellable == false) { kotlinx.coroutines.delay(10_000); showOptimization = false }
+    }
     val playNow: (LiveTvRecording) -> Unit = { rec ->
         // Nothing saved yet (it's still connecting): say so instead of an error.
         if (rec.durationSec <= 0) LiveTvNotice.show(
@@ -899,6 +905,20 @@ fun RecordingsScreen(
                 pageFocus = folderFocus
             )
         }
+        if (moving == null && showOptimization) optimization?.let { state ->
+            Column(
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 28.dp).width(360.dp)
+                    .clip(RoundedCornerShape(liveCorner())).background(com.nuvio.tv.livetv.ui.guideSurface())
+                    .border(1.dp, com.nuvio.tv.livetv.ui.GuideGlassEdge, RoundedCornerShape(liveCorner())).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                LiveText(androidx.compose.ui.platform.LocalContext.current.getString(R.string.iptv_recording_optimization_heading), size = 14.sp, weight = FontWeight.Bold)
+                LiveText(state.title, size = 13.sp, color = colors.TextSecondary)
+                LiveText(state.message + (state.progress?.let { " · $it%" } ?: ""), size = 12.sp, color = colors.TextTertiary)
+                state.progress?.let { ProgressLine(it / 100f, colors.Secondary, Modifier.fillMaxWidth()) }
+                if (state.cancellable) LiveText("To cancel, hold OK on this recording", size = 12.sp, color = colors.TextTertiary)
+            }
+        }
         // A move between drives: what's moving and how far along.
         moving?.let { m ->
             Column(
@@ -1038,6 +1058,11 @@ fun RecordingsScreen(
         val scanLabel = androidx.compose.ui.res.stringResource(R.string.iptv_dvr_scan_action)
         val renameLabel = androidx.compose.ui.res.stringResource(R.string.iptv_rec_rename)
         val actions = buildList<Pair<String, () -> Unit>> {
+            if (optimization?.id == rec.id && optimization?.cancellable == true) add(
+                androidx.compose.ui.platform.LocalContext.current.getString(R.string.iptv_recording_optimization_cancel) to {
+                    menuFor = null; viewModel.recorder.cancelOptimization(rec.id)
+                }
+            )
             if (rec.status != RecordingStatus.FAILED) {
                 val resumeAt = viewModel.resume(rec)
                 add((if (resumeAt != null) "Resume" else "Play") to { menuFor = null; onPlay(viewModel.playUrl(rec), rec.title, posters[rec.id], rec.id, false) })
@@ -1784,6 +1809,8 @@ internal fun RecordedCard(
         PosterThumb(
             poster, rec.channelLogo, rec.title,
             Modifier
+                // The same room a show folder leaves for its stacked edge, so posters line up.
+                .padding(top = 10.dp)
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
                 .border(2.dp, if (focused) colors.FocusRing else Color.Transparent, shape)

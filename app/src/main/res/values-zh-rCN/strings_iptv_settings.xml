@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"它自己的内置节目指南"</string>
     <string name="iptv_settings_guides_none_added">"尚未添加其他节目指南。可在 EPG 来源下添加。"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · 约 %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"频道无法播放时，切换到其他分组或播放列表中同名的频道（如“ESPN”和“ESPN Backup”）。直播比赛期间，频道持续卡顿时也会切换到下一个播放该比赛的频道"</string>
+    <string name="iptv_settings_backup_channel_description">"频道无法启动或直接播放源持续卡顿时，尝试同一电视台的其他播放源。直播比赛期间，优先尝试其他播放该比赛的频道。"</string>
     <string name="iptv_settings_missing_drive_help">"Android 本身没有找到该存储设备。请在盒子自己的设置（存储）中确认能看到它。大容量硬盘通常需要比电视盒 USB 接口更多的电力：请使用自带电源的硬盘或带电源的 USB 集线器。硬盘应格式化为 exFAT（NTFS 在很多盒子上只读，FAT32 不能存放超过 4 GB 的文件）。不要设置为“设备存储”：请作为可移动存储使用。"</string>
     <string name="iptv_settings_backdrop_onyx">"缟玛瑙"</string>
     <string name="iptv_settings_backdrop_original">"原始"</string>
@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d 天"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"画面、声音和暂停"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"录制的保存位置、网络文件夹以及保留时长"</string>
-    <string name="iptv_settings_skip_commercials">显示“跳过广告”按钮</string>
+    <string name="iptv_settings_skip_commercials">显示“跳过广告”按钮 (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">在已完成的录像中，于标记的广告时段显示跳过按钮。</string>
     <string name="iptv_skip_commercials">跳过广告</string>
-    <string name="iptv_dvr_detect">在此设备上检测广告</string>
+    <string name="iptv_dvr_detect">在此设备上检测广告 (BETA)</string>
     <string name="iptv_dvr_detect_summary">设备空闲时检查新录像中的广告时段。</string>
-    <string name="iptv_dvr_auto_skip">自动跳过广告</string>
+    <string name="iptv_dvr_auto_skip">自动跳过广告 (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">播放录像时跳过标记的广告时段。倒回即可观看跳过的广告。</string>
     <string name="iptv_dvr_scanning">正在检查录像中的广告</string>
     <string name="iptv_dvr_scan_action">检测广告时段</string>

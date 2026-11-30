@@ -59,6 +59,9 @@ private enum class GroupControl { TOGGLE, SORT, RENAME, UP, DOWN }
 /** Where the highlight is: a control on a group's line, or a footer action. */
 private sealed interface PanelSpot {
     data class Line(val index: Int, val control: GroupControl) : PanelSpot
+    /** Tidy View (only while it's on): a part's switch, or a hidden genre / director (OK brings it back). */
+    data class Part(val index: Int) : PanelSpot
+    data class Hidden(val index: Int) : PanelSpot
     data object SelectAll : PanelSpot
     data object DeselectAll : PanelSpot
     data object Reset : PanelSpot
@@ -70,32 +73,60 @@ private sealed interface PanelSpot {
  * page. With the remote: Down/Up move to the same control on the next/previous group (to switch
  * many groups off quickly), Left/Right move along a line, Right from the last control goes to
  * Done. Down from the last group reaches Select all / Deselect all, then Reset / Done.
- * Changes apply on Done.
+ * With Tidy View on, its own part comes first: a switch for each of its parts, then what you
+ * hid (hold OK on a genre or director), where OK shows it again. Changes apply on Done.
  */
 @Composable
 internal fun ManageVodGroupsPanel(
     groups: List<VodGroupEntry>,
     /** Default Sort Order's name, shown on groups that follow it. */
     defaultSortLabel: String = VodSort.DEFAULT.label,
-    onDone: (List<VodGroupEntry>) -> Unit,
+    /** Tidy View's parts and what's hidden there; null while Tidy View is off (no Tidy View part). */
+    tidy: OnDemandViewModel.TidySettings? = null,
+    /** Done: groups, and (with [tidy]) Tidy View's parts switched off and hidden genres / directors. */
+    onDone: (List<VodGroupEntry>, Set<String>?) -> Unit,
     onReset: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = NuvioTheme.colors
     val edited = remember(groups) { mutableStateListOf<VodGroupEntry>().apply { addAll(groups) } }
-    var spot by remember { mutableStateOf<PanelSpot>(if (groups.isEmpty()) PanelSpot.SelectAll else PanelSpot.Line(0, GroupControl.TOGGLE)) }
+    val parts = remember(tidy) { mutableStateListOf<OnDemandViewModel.TidyPart>().apply { addAll(tidy?.parts.orEmpty()) } }
+    val hidden = remember(tidy) { mutableStateListOf<OnDemandViewModel.TidyHiddenEntry>().apply { addAll(tidy?.hidden.orEmpty()) } }
+    fun tidySet(): Set<String>? = tidy?.let { parts.filter { !it.on }.map { it.id }.toSet() + hidden.map { it.id } }
+    val tidyBefore = remember(tidy) { tidySet() }
+    var spot by remember { mutableStateOf<PanelSpot>(when {
+        tidy != null -> PanelSpot.Part(0)
+        groups.isEmpty() -> PanelSpot.SelectAll
+        else -> PanelSpot.Line(0, GroupControl.TOGGLE)
+    }) }
+    // Where each spot sits in the list: Tidy View's title, its parts, "Hidden" and its lines, "Groups", then the groups.
+    val hiddenStart = if (tidy != null) 1 + parts.size + 1 else 0
+    val groupStart = if (tidy != null) hiddenStart + maxOf(hidden.size, 1) + 1 else 0
+    /** The last Tidy View spot (Up from the first group goes there). */
+    fun lastTidySpot(): PanelSpot? = when {
+        tidy == null -> null
+        hidden.isNotEmpty() -> PanelSpot.Hidden(hidden.lastIndex)
+        else -> PanelSpot.Part(parts.lastIndex)
+    }
+    fun firstGroupSpot(): PanelSpot = if (edited.isEmpty()) PanelSpot.SelectAll else PanelSpot.Line(0, GroupControl.TOGGLE)
     var renaming by remember { mutableStateOf<Int?>(null) }
     var sorting by remember { mutableStateOf<Int?>(null) }
     // Back with unsaved changes: ask before throwing them away.
     var confirmLeave by remember { mutableStateOf(false) }
-    fun leave() { if (edited.toList() != groups) confirmLeave = true else onDismiss() }
+    fun leave() { if (edited.toList() != groups || tidySet() != tidyBefore) confirmLeave = true else onDismiss() }
+    fun finish() = onDone(edited.toList(), tidySet())
     val listState = rememberLazyListState()
     val keys = remember { FocusRequester() }
 
     LaunchedEffect(Unit) { runCatching { keys.requestFocus() } }
     // Keep the highlighted group in view.
     LaunchedEffect(spot) {
-        val line = (spot as? PanelSpot.Line)?.index ?: return@LaunchedEffect
+        val line = when (val s = spot) {
+            is PanelSpot.Line -> groupStart + s.index
+            is PanelSpot.Part -> 1 + s.index
+            is PanelSpot.Hidden -> hiddenStart + s.index
+            else -> return@LaunchedEffect
+        }
         val visible = listState.layoutInfo.visibleItemsInfo
         val first = visible.firstOrNull()?.index ?: 0
         val last = visible.lastOrNull()?.index ?: 0
@@ -122,10 +153,15 @@ internal fun ManageVodGroupsPanel(
                     }
                 }
             }
+            is PanelSpot.Part -> parts.getOrNull(s.index)?.let { parts[s.index] = it.copy(on = !it.on) }
+            is PanelSpot.Hidden -> if (s.index in hidden.indices) {
+                hidden.removeAt(s.index)
+                spot = if (hidden.isEmpty()) PanelSpot.Part(parts.lastIndex) else PanelSpot.Hidden(s.index.coerceAtMost(hidden.lastIndex))
+            }
             PanelSpot.SelectAll -> edited.indices.forEach { i -> edited[i] = edited[i].copy(visible = true) }
             PanelSpot.DeselectAll -> edited.indices.forEach { i -> edited[i] = edited[i].copy(visible = false) }
             PanelSpot.Reset -> onReset()
-            PanelSpot.Done -> onDone(edited.toList())
+            PanelSpot.Done -> finish()
         }
     }
 
@@ -151,6 +187,12 @@ internal fun ManageVodGroupsPanel(
                             Key.DirectionDown -> {
                                 spot = when (s) {
                                     is PanelSpot.Line -> if (s.index < last) s.copy(index = s.index + 1) else PanelSpot.SelectAll
+                                    is PanelSpot.Part -> when {
+                                        s.index < parts.lastIndex -> s.copy(index = s.index + 1)
+                                        hidden.isNotEmpty() -> PanelSpot.Hidden(0)
+                                        else -> firstGroupSpot()
+                                    }
+                                    is PanelSpot.Hidden -> if (s.index < hidden.lastIndex) s.copy(index = s.index + 1) else firstGroupSpot()
                                     PanelSpot.SelectAll -> PanelSpot.Reset
                                     PanelSpot.DeselectAll -> PanelSpot.Done
                                     else -> s
@@ -158,10 +200,12 @@ internal fun ManageVodGroupsPanel(
                             }
                             Key.DirectionUp -> {
                                 spot = when (s) {
-                                    is PanelSpot.Line -> if (s.index > 0) s.copy(index = s.index - 1) else s
+                                    is PanelSpot.Line -> if (s.index > 0) s.copy(index = s.index - 1) else lastTidySpot() ?: s
+                                    is PanelSpot.Part -> if (s.index > 0) s.copy(index = s.index - 1) else s
+                                    is PanelSpot.Hidden -> if (s.index > 0) s.copy(index = s.index - 1) else PanelSpot.Part(parts.lastIndex)
                                     PanelSpot.Reset -> PanelSpot.SelectAll
                                     PanelSpot.Done -> PanelSpot.DeselectAll
-                                    else -> if (last >= 0) PanelSpot.Line(last, GroupControl.TOGGLE) else s
+                                    else -> if (last >= 0) PanelSpot.Line(last, GroupControl.TOGGLE) else lastTidySpot() ?: s
                                 }; true
                             }
                             Key.DirectionLeft -> {
@@ -177,6 +221,7 @@ internal fun ManageVodGroupsPanel(
                                     // Right from the last control on a line: straight to Done.
                                     is PanelSpot.Line -> if (s.control == GroupControl.DOWN) PanelSpot.Done
                                         else s.copy(control = GroupControl.entries[s.control.ordinal + 1])
+                                    is PanelSpot.Part, is PanelSpot.Hidden -> PanelSpot.Done
                                     PanelSpot.Reset -> PanelSpot.Done
                                     PanelSpot.SelectAll -> PanelSpot.DeselectAll
                                     else -> s
@@ -196,6 +241,48 @@ internal fun ManageVodGroupsPanel(
                 )
                 Spacer(Modifier.height(14.dp))
                 LazyColumn(state = listState, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (tidy != null) {
+                        item(key = "tidy_title") { SectionTitle(stringResource(R.string.iptv_od_tidy_view)) }
+                        itemsIndexed(parts, key = { _, p -> "part_" + p.id }) { i, p ->
+                            val on = spot == PanelSpot.Part(i)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (on) Color.White.copy(alpha = 0.06f) else Color.Transparent)
+                                    .clickable { press(PanelSpot.Part(i)) }
+                                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                ToggleSwitch(on = p.on, focused = on, onClick = { press(PanelSpot.Part(i)) })
+                                Spacer(Modifier.width(12.dp))
+                                LiveText(p.label, size = 15.sp, maxLines = 1, color = if (p.on) colors.TextPrimary else colors.TextSecondary)
+                            }
+                        }
+                        item(key = "tidy_hidden_title") { SectionTitle(stringResource(R.string.iptv_od_tidy_hidden)) }
+                        if (hidden.isEmpty()) item(key = "tidy_hidden_none") {
+                            LiveText(stringResource(R.string.iptv_od_tidy_hidden_none), size = 13.sp, color = colors.TextTertiary,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                        }
+                        itemsIndexed(hidden, key = { _, h -> "hidden_" + h.id }) { i, h ->
+                            val on = spot == PanelSpot.Hidden(i)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (on) Color.White.copy(alpha = 0.06f) else Color.Transparent)
+                                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    LiveText(h.name, size = 15.sp, maxLines = 1, color = colors.TextPrimary)
+                                    LiveText(stringResource(if (h.director) R.string.iptv_od_directors else R.string.iptv_od_genres), size = 11.sp, color = colors.TextTertiary)
+                                }
+                                SortChip(label = stringResource(R.string.iptv_od_unhide), custom = false, focused = on, onClick = { press(PanelSpot.Hidden(i)) })
+                            }
+                        }
+                        item(key = "groups_title") { SectionTitle(stringResource(R.string.iptv_od_groups)) }
+                    }
                     itemsIndexed(edited, key = { _, g -> g.uid }) { i, g ->
                         val lineSpot = spot as? PanelSpot.Line
                         val onLine = lineSpot?.index == i
@@ -266,7 +353,7 @@ internal fun ManageVodGroupsPanel(
                 Box(Modifier.focusRequester(saveFocus)) {
                     com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton(
                         text = stringResource(R.string.iptv_od_save),
-                        onClick = { confirmLeave = false; onDone(edited.toList()) },
+                        onClick = { confirmLeave = false; finish() },
                         primary = true
                     )
                 }
@@ -304,6 +391,15 @@ internal fun ManageVodGroupsPanel(
             }
         )
     }
+}
+
+/** A heading inside the list (Tidy View, Hidden, Groups). */
+@Composable
+private fun SectionTitle(text: String) {
+    LiveText(
+        text.uppercase(), size = 12.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextSecondary,
+        modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 2.dp)
+    )
 }
 
 @Composable

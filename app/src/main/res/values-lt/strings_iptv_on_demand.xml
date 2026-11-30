@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">Suaugusiems</string>
     <string name="iptv_od_unlock">Atrakinti</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Žiūrimiausi filmai</string>
+    <string name="iptv_od_popular_series">Žiūrimiausi serialai</string>
+    <string name="iptv_od_top_rated_movies">Geriausiai įvertinti filmai</string>
+    <string name="iptv_od_top_rated_series">Geriausiai įvertinti serialai</string>
+    <string name="iptv_od_sorting_genres">Rūšiuojama pagal žanrus…</string>
+    <string name="iptv_od_sorting_genres_info">Jūsų filmai ir serialai rūšiuojami pagal žanrus. Tai vyksta tik pirmą kartą.</string>
+    <string name="iptv_od_finding_directors">Ieškoma režisierių…</string>
+    <string name="iptv_od_finding_directors_info">Ieškoma jūsų filmų režisierių. Tai vyksta tik pirmą kartą.</string>
+    <string name="iptv_od_part_trending">Populiaru</string>
+    <string name="iptv_od_part_popular">Žiūrimiausi</string>
+    <string name="iptv_od_part_top_rated">Geriausiai įvertinti</string>
+    <string name="iptv_od_tidy_hidden">Paslėpta tvarkingame rodinyje</string>
+    <string name="iptv_od_tidy_hidden_none">Nieko nepaslėpta. Laikykite OK ant žanro ar režisieriaus, kad jį paslėptumėte.</string>
+    <string name="iptv_od_unhide">Rodyti vėl</string>
+    <string name="iptv_od_groups">Grupės</string>
+    <string name="iptv_od_hide">Slėpti</string>
 </resources>

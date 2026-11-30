@@ -344,7 +344,9 @@ data class LiveChannel(
      * The channel's other logo (the guide's when [logo] is the playlist's, or the other way
      * round), shown when [logo] can't be loaded. Only on channels as displayed.
      */
-    val logoBackup: String? = null
+    val logoBackup: String? = null,
+    /** Audio language declared by the playlist, if present. */
+    val guideLanguage: String? = null
 )
 
 /**
@@ -359,6 +361,9 @@ data class DrmInfo(
     /** "mpd", "hls"… when the playlist says what kind of stream it is. */
     val manifestType: String? = null
 )
+
+/** A guide display entry derived from a named event slot. Never written to the EPG store. */
+enum class ChannelNameSchedule { KNOWN_END, ESTIMATED_END }
 
 data class EpgProgram(
     val startMs: Long,
@@ -375,7 +380,12 @@ data class EpgProgram(
     /** Provider archive identifier, retained through guide storage and time shifts. */
     val providerProgramId: String? = null,
     /** Portal identity which issued the archive id; other guides can still provide the text. */
-    val providerSourceIdentity: String? = null
+    val providerSourceIdentity: String? = null,
+    val channelNameSchedule: ChannelNameSchedule? = null,
+    /** Provider title preferred in the English event guide, including a usable untagged alternate. */
+    val englishTitle: String? = null,
+    /** XMLTV language tags or the offered titles' text ruled out every title for the English guide. */
+    val onlyNonEnglishTitles: Boolean = false
 ) {
     fun isLive(nowMs: Long): Boolean = nowMs in startMs until stopMs
     fun progress(nowMs: Long): Float {
@@ -547,6 +557,10 @@ data class LiveTvSettings(
     val aspectMode: String = "ORIGINAL",
     /** Show one preferred feed per station in the guide and channel overlay. */
     val groupDuplicateChannels: Boolean = false,
+    /** Guide Channel filters (kept until cleared): language code ("" = all), unlabeled feeds too, and provider listings. */
+    val guideFilterLanguage: String = "",
+    val guideFilterIncludeUnknown: Boolean = true,
+    val guideFilterListings: String = "ALL",
     /** Number channels 1, 2, 3… in the order they appear in each group (TiviMate's override). */
     val sequentialNumbers: Boolean = false,
     /** Left while watching opens overlay mode; off: Left returns to the guide's group list. */
@@ -682,6 +696,8 @@ data class LiveTvSettings(
     val showCommercialSkip: Boolean = false,
     val detectCommercials: Boolean = false,
     val autoSkipCommercials: Boolean = false,
+    /** Finished recordings: OFF, or hardware HEVC compression while this app is idle. */
+    val recordingOptimization: String = "OFF",
     /** Recordings start this many minutes before the show and keep going this many after. */
     val recordPreMinutes: Int = 2,
     val recordPostMinutes: Int = 5,
@@ -820,6 +836,8 @@ data class LiveUserState(
     val vodPlaylist: String? = null,
     /** On Demand: Tidy View (Trending rows, Genres and Directors collections) instead of the provider's groups. */
     val vodTidy: Boolean = false,
+    /** On Demand Tidy View: parts switched off ("part:trend", "part:genres"…) and hidden genres / directors (folder ids). */
+    val vodTidyHidden: Set<String> = emptySet(),
     /** Playlists this profile doesn't show (their ids): no channels, On Demand or Sports from them. */
     val hiddenPlaylists: Set<String> = emptySet()
 ) {
@@ -1098,7 +1116,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-11-29 23:27"
+    const val KIT_STAMP = "2026-11-30 19:35"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

@@ -650,7 +650,7 @@
     <string name="iptv_settings_added_items">"Dodano: %1$s"</string>
     <string name="iptv_settings_added_playlist_guide">"Playlista „%1$s” i jej przewodnik"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · około %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Jeśli kanał nie działa, przełącz na inny kanał o tej samej nazwie z innej grupy lub playlisty (np. „ESPN” i „ESPN Backup”). Podczas meczu na żywo także wtedy, gdy ciągle się zawiesza: przejdź do następnego kanału pokazującego mecz"</string>
+    <string name="iptv_settings_backup_channel_description">"Jeśli kanał się nie uruchamia lub bezpośredni strumień ciągle się zawiesza, spróbuj innego strumienia tej samej stacji. Podczas meczu na żywo najpierw spróbuj innego kanału pokazującego mecz."</string>
     <string name="iptv_settings_missing_drive_help">"Sam Android nie wykrył dysku. Sprawdź, czy przystawka pokazuje go we własnych ustawieniach (Pamięć). Duże dyski często potrzebują więcej prądu, niż daje port USB przystawki TV: użyj dysku z własnym zasilaniem lub zasilanego huba USB. Dysk powinien być sformatowany jako exFAT (NTFS na wielu przystawkach jest tylko do odczytu, a FAT32 nie mieści plików powyżej 4 GB). Nie konfiguruj go jako „pamięć urządzenia”: używaj go jako pamięci wymiennej."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyks"</string>
     <string name="iptv_settings_backdrop_original">"Oryginalne"</string>
@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d dniach"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Obraz, dźwięk i pauza"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Gdzie zapisywane są nagrania, folder sieciowy i jak długo są przechowywane"</string>
-    <string name="iptv_settings_skip_commercials">Pokaż przycisk Pomiń reklamy</string>
+    <string name="iptv_settings_skip_commercials">Pokaż przycisk Pomiń reklamy (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Pokazuje przycisk pomijania oznaczonych przerw reklamowych w zakończonych nagraniach.</string>
     <string name="iptv_skip_commercials">Pomiń reklamy</string>
-    <string name="iptv_dvr_detect">Wykrywaj reklamy na tym urządzeniu</string>
+    <string name="iptv_dvr_detect">Wykrywaj reklamy na tym urządzeniu (BETA)</string>
     <string name="iptv_dvr_detect_summary">Szuka przerw reklamowych w nowych nagraniach, gdy urządzenie jest bezczynne.</string>
-    <string name="iptv_dvr_auto_skip">Automatycznie pomijaj reklamy</string>
+    <string name="iptv_dvr_auto_skip">Automatycznie pomijaj reklamy (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Przeskakuje oznaczone przerwy podczas odtwarzania nagrania. Przewiń wstecz, aby obejrzeć pominiętą przerwę.</string>
     <string name="iptv_dvr_scanning">Sprawdzanie nagrań pod kątem reklam</string>
     <string name="iptv_dvr_scan_action">Wykryj przerwy reklamowe</string>

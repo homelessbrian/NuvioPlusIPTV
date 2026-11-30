@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">ஆடியோ ஒத்திசைவு</string>
+    <string name="iptv_audio_sync_later">ஒலி %1$d ms தாமதமாக</string>
+    <string name="iptv_audio_sync_earlier">ஒலி %1$d ms முன்னதாக</string>
+    <string name="iptv_audio_sync_off">ஒத்திசைவில்</string>
+    <string name="iptv_audio_sync_reset">ஆடியோ ஒத்திசைவை மீட்டமை</string>
+    <string name="iptv_audio_sync_settings">ஒவ்வொரு சேனலுக்கும் ஆடியோ ஒத்திசைவு</string>
+    <string name="iptv_audio_sync_settings_hint">பார்க்கும்போது அமைக்கவும்: ⚙ › ஆடியோ › ஆடியோ ஒத்திசைவு. இந்த டிவியில் ஒவ்வொரு சேனலுக்கும் சேமிக்கப்படும்</string>
+    <string name="iptv_audio_sync_none">இல்லை</string>
+    <string name="iptv_audio_sync_reset_all">%1$d சேனல்கள் · அனைத்தையும் மீட்டமை</string>
+</resources>

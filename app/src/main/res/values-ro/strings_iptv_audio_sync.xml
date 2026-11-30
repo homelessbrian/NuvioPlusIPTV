@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Sincronizare audio</string>
+    <string name="iptv_audio_sync_later">Sunet cu %1$d ms mai târziu</string>
+    <string name="iptv_audio_sync_earlier">Sunet cu %1$d ms mai devreme</string>
+    <string name="iptv_audio_sync_off">Sincronizat</string>
+    <string name="iptv_audio_sync_reset">Resetează sincronizarea audio</string>
+    <string name="iptv_audio_sync_settings">Sincronizare audio pe canal</string>
+    <string name="iptv_audio_sync_settings_hint">Se setează în timpul vizionării: ⚙ › Audio › Sincronizare audio. Păstrat pentru fiecare canal pe acest televizor</string>
+    <string name="iptv_audio_sync_none">Niciunul</string>
+    <string name="iptv_audio_sync_reset_all">%1$d canale · Resetează tot</string>
+</resources>

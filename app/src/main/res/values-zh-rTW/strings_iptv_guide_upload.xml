@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">或從此手機傳送節目表檔案（.xml 或 .xml.gz）</string>
+    <string name="iptv_phone_epg_file_too_big">檔案太大，電視無法接收（超過 1 GB）</string>
+    <string name="iptv_phone_epg_file_failed">檔案未完整送達，或不是電視節目表（XMLTV）。請再試一次</string>
+    <string name="iptv_phone_epg_file_sending">正在傳送檔案…</string>
+    <string name="iptv_guide_file_other_device">此節目表檔案已傳送到其他裝置。請從「從手機新增」頁面也傳送到這台電視</string>
+</resources>

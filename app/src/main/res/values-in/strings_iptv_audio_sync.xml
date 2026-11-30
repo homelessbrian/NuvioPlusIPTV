@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Sinkronisasi audio</string>
+    <string name="iptv_audio_sync_later">Suara %1$d md lebih lambat</string>
+    <string name="iptv_audio_sync_earlier">Suara %1$d md lebih awal</string>
+    <string name="iptv_audio_sync_off">Sinkron</string>
+    <string name="iptv_audio_sync_reset">Atur ulang sinkronisasi audio</string>
+    <string name="iptv_audio_sync_settings">Sinkronisasi audio per saluran</string>
+    <string name="iptv_audio_sync_settings_hint">Atur saat menonton: ⚙ › Audio › Sinkronisasi audio. Disimpan untuk tiap saluran di TV ini</string>
+    <string name="iptv_audio_sync_none">Tidak ada</string>
+    <string name="iptv_audio_sync_reset_all">%1$d saluran · Atur ulang semua</string>
+</resources>

@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">アダルト</string>
     <string name="iptv_od_unlock">ロック解除</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">人気の映画</string>
+    <string name="iptv_od_popular_series">人気のシリーズ</string>
+    <string name="iptv_od_top_rated_movies">高評価の映画</string>
+    <string name="iptv_od_top_rated_series">高評価のシリーズ</string>
+    <string name="iptv_od_sorting_genres">ジャンル別に整理中…</string>
+    <string name="iptv_od_sorting_genres_info">映画とシリーズをジャンル別に整理しています。これは初回のみです。</string>
+    <string name="iptv_od_finding_directors">監督を検索中…</string>
+    <string name="iptv_od_finding_directors_info">映画の監督を検索しています。これは初回のみです。</string>
+    <string name="iptv_od_part_trending">話題</string>
+    <string name="iptv_od_part_popular">人気</string>
+    <string name="iptv_od_part_top_rated">高評価</string>
+    <string name="iptv_od_tidy_hidden">整理ビューで非表示</string>
+    <string name="iptv_od_tidy_hidden_none">非表示の項目はありません。ジャンルや監督でOKを長押しすると非表示にできます。</string>
+    <string name="iptv_od_unhide">再表示</string>
+    <string name="iptv_od_groups">グループ</string>
+    <string name="iptv_od_hide">非表示</string>
 </resources>

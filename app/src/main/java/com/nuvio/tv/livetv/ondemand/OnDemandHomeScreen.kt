@@ -170,7 +170,7 @@ fun OnDemandHomeScreen(
         else -> kind
     }
     val wantedType = if (shownKind == VodKind.SERIES) com.nuvio.tv.domain.model.ContentType.SERIES else com.nuvio.tv.domain.model.ContentType.MOVIE
-    // Tidy View: both Trending rows (movies, then series), then its collections.
+    // Tidy View: its Trending, Popular and Top Rated rows (movies, then series), then its collections.
     val tidyOn = state.tidy
     LaunchedEffect(tidyOn) { if (!tidyOn) folderId = null }
     val inFolder = tidyOn && folderId != null
@@ -192,7 +192,7 @@ fun OnDemandHomeScreen(
         when {
             folderHeld -> emptyList()
             inFolder -> folderRowIds.mapNotNull { uid -> state.rows.firstOrNull { it.catalogId == uid } }
-            tidyOn -> state.rows.filter { it.catalogId.endsWith(":" + TidyIds.PLAYLIST + ":trend") }
+            tidyOn -> state.rows.filter { TidyIds.isListUid(it.catalogId) }
             else -> state.rows.filter { it.type == wantedType }
         }
     }
@@ -322,10 +322,16 @@ fun OnDemandHomeScreen(
         if (collectionId == TidyIds.GENRES && viewModel.isTidyFolderLocked(id)) {
             adultPinWrong = false
             adultPin = true
-        } else if (collectionId == TidyIds.GENRES || collectionId == TidyIds.DIRECTORS) {
+        } else if ((collectionId == TidyIds.GENRES || collectionId == TidyIds.DIRECTORS) && viewModel.tidyFolderRows(id).isNotEmpty()) {
+            // (The first-time "Sorting into genres" / "Finding directors" cards have nothing to open.)
             viewModel.openTidyFolderPage(id)
             folderId = id
         }
+    }
+    // Holding OK on a genre or director: hide it (Manage VOD Groups shows what's hidden and brings it back).
+    var folderMenu by remember { mutableStateOf<String?>(null) }
+    val folderLongPress: ((String, String) -> Unit)? = if (!tidyOn) null else { collectionId, id ->
+        if ((collectionId == TidyIds.GENRES || collectionId == TidyIds.DIRECTORS) && viewModel.canHideTidyFolder(id)) folderMenu = id
     }
     val onItemFocus: (MetaPreview) -> Unit = { lastFocusedCard = it.id; viewModel.focusHome(it.id, seeAllUid ?: focusedRowUid) }
     // Grid layout: "On Demand - <playlist>" at the top, for the title you're on.
@@ -435,7 +441,7 @@ fun OnDemandHomeScreen(
             seeAllUid != null -> {
                 val seeAllRow = state.rows.firstOrNull { it.catalogId == seeAllUid }
                 LaunchedEffect(seeAllUid, seeAllRow?.items?.size) { seeAllUid?.let { viewModel.enrichSeeAll(it) } }
-                val trendSeeAll = seeAllUid?.endsWith(":" + TidyIds.PLAYLIST + ":trend") == true
+                val trendSeeAll = seeAllUid?.let { TidyIds.isListUid(it) } == true
                 OnDemandSeeAll(
                     title = seeAllUid?.let { viewModel.tidyFolderTitle(it) },
                     empty = seeAllUid in state.emptyFolders,
@@ -447,7 +453,7 @@ fun OnDemandHomeScreen(
                     onLoadMore = { seeAllUid?.let { viewModel.loadMoreHome(it) } },
                     onBack = { viewModel.stopSeeAll(); seeAllUid = null },
                     // The group's own sort, else Default Sort Order.
-                    // Trending keeps TMDB's order: no Sort there.
+                    // Trending, Popular and Top Rated keep TMDB's order: no Sort there.
                     sortLabel = seeAllUid?.takeIf { !trendSeeAll }?.let { uid ->
                         sortLabel(state.groups.firstOrNull { it.uid == uid }?.sort ?: viewModel.savedSort(uid)) ?: viewModel.defaultSortLabel()
                     },
@@ -470,6 +476,7 @@ fun OnDemandHomeScreen(
                     showContinueWatchingManualPlayOption = false,
                     onNavigateToCatalogSeeAll = { catalogId, _, _ -> seeAllUid = catalogId },
                     onNavigateToFolderDetail = openFolder,
+                    onFolderLongPress = folderLongPress,
                     onRemoveContinueWatching = { _, _, _, _ -> },
                     isCatalogItemWatched = isWatched,
                     onCatalogItemLongPress = onCatalogLongPress,
@@ -505,6 +512,7 @@ fun OnDemandHomeScreen(
                     showContinueWatchingManualPlayOption = false,
                     onNavigateToCatalogSeeAll = { catalogId, _, _ -> seeAllUid = catalogId },
                     onNavigateToFolderDetail = openFolder,
+                    onFolderLongPress = folderLongPress,
                     onRemoveContinueWatching = { _, _, _, _ -> },
                     isCatalogItemWatched = isWatched,
                     onCatalogItemLongPress = onCatalogLongPress,
@@ -544,6 +552,7 @@ fun OnDemandHomeScreen(
                     isCatalogItemWatched = isWatched,
                     onCatalogItemLongPress = onCatalogLongPress,
                     onNavigateToFolderDetail = openFolder,
+                    onFolderLongPress = folderLongPress,
                     onItemFocus = onItemFocus,
                     onPreloadAdjacentItem = {},
                     onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
@@ -629,15 +638,30 @@ fun OnDemandHomeScreen(
         }
         LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
     }
+    folderMenu?.let { id ->
+        val first = remember { androidx.compose.ui.focus.FocusRequester() }
+        com.nuvio.tv.livetv.ui.LiveDialog(onDismiss = { folderMenu = null }, width = 460.dp) {
+            com.nuvio.tv.livetv.ui.LiveText(viewModel.tidyFolderName(id).orEmpty(), size = 20.sp, weight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 2)
+            androidx.compose.foundation.layout.Spacer(Modifier.height(14.dp))
+            androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+                com.nuvio.tv.livetv.ui.MenuItem(stringResource(R.string.iptv_od_hide), Modifier.focusRequester(first)) { folderMenu = null; viewModel.hideTidyFolder(id) }
+                com.nuvio.tv.livetv.ui.MenuItem(stringResource(R.string.iptv_od_manage_groups)) { folderMenu = null; showManage = true }
+            }
+        }
+        LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
+    }
     fixFor?.let { item ->
         FixMatchFor(item, viewModel) { fixFor = null }
     }
     if (showManage) {
+        // With Tidy View on, its parts and what you hid there come first.
+        val tidySettings = remember { if (tidyOn) viewModel.tidySettings() else null }
         ManageVodGroupsPanel(
             groups = state.groups,
             defaultSortLabel = viewModel.defaultSortLabel(),
-            onDone = { edited -> showManage = false; viewModel.saveGroups(edited) },
-            onReset = { showManage = false; viewModel.resetGroups() },
+            tidy = tidySettings,
+            onDone = { edited, tidyHidden -> showManage = false; viewModel.saveGroups(edited, tidyHidden) },
+            onReset = { showManage = false; viewModel.resetGroups(tidyToo = tidySettings != null) },
             onDismiss = { showManage = false }
         )
     }

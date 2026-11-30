@@ -89,7 +89,8 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **Long-press a poster** | Details, library and watched options, **Fix Match** |
 | **Long-press a category** | Manage visibility · Lock with PIN |
 | **OK** on the playlist button (top bar) | Pick which playlist On Demand shows, or **All playlists** · **Back** closes the list |
-| **OK** on a genre or director (Tidy View) | Open its page: a **Movies** row and a **Series** row, trending titles first · **Back** returns to Tidy View |
+| **OK** on a genre or director (Tidy View) | Open its page: a **Movies** row and a **Series** row, trending titles first · **Back** returns to Tidy View · the first-time "Sorting into genres" / "Finding directors" cards don't open |
+| **Hold OK** on a genre or director (Tidy View) | **Hide** it (or open Manage VOD Groups); Manage VOD Groups' Tidy View part lists what's hidden, **OK** there shows it again |
 | **See all** at the end of a row | Every title in that row, with **Sort** · **Back** returns to the row |
 
 ### Downloads
@@ -108,7 +109,7 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **Hold OK** on a game | Watch it in the video window (again: full screen) |
 | **◀ / ▶** on the big card | Your next games |
 | **◀** on the first game in a row | Stays there (use **Back** to go up to the top) |
-| **▲** from the games | The top bar: My Sports, All Events, 🏆 Tables, your sports (and the day tabs on All Events) |
+| **▲** from the games | The top bar: My Sports, All Events, Tables, League Networks, your sports, then the round buttons on the right (Hide Scores, Multiview, Follow Teams & Leagues), which show their name while highlighted (and the day tabs on All Events) |
 | **Hold Back** | Full screen on the game in the video window |
 | **Back** | First back up to the top (the highlight, or the My Sports button) · again opens the side menu |
 
@@ -147,6 +148,7 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **Long-press OK** | The menu, without playing first: play from the beginning, stop recording, **Information**, **Fix Match**, delete |
 | **Gear** in the header | Recordings settings · **Back** returns |
 | **OK** on "Couldn't play this recording" (while watching one) | Try it again from the same spot |
+| **OK** while **Skip commercials** pops up (bottom right, while watching one) | Skip to the end of the commercial break · any other button works as usual |
 
 ### Multiview
 | Button | Action |

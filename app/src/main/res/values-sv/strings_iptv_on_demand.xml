@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">Vuxen</string>
     <string name="iptv_od_unlock">Lås upp</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Populära filmer</string>
+    <string name="iptv_od_popular_series">Populära serier</string>
+    <string name="iptv_od_top_rated_movies">Högst rankade filmer</string>
+    <string name="iptv_od_top_rated_series">Högst rankade serier</string>
+    <string name="iptv_od_sorting_genres">Sorterar i genrer…</string>
+    <string name="iptv_od_sorting_genres_info">Dina filmer och serier sorteras i genrer. Det händer bara första gången.</string>
+    <string name="iptv_od_finding_directors">Letar efter regissörer…</string>
+    <string name="iptv_od_finding_directors_info">Letar upp regissörerna bakom dina filmer. Det händer bara första gången.</string>
+    <string name="iptv_od_part_trending">Trendande</string>
+    <string name="iptv_od_part_popular">Populära</string>
+    <string name="iptv_od_part_top_rated">Högst rankade</string>
+    <string name="iptv_od_tidy_hidden">Dolt i städad vy</string>
+    <string name="iptv_od_tidy_hidden_none">Inget dolt. Håll ned OK på en genre eller regissör för att dölja den.</string>
+    <string name="iptv_od_unhide">Visa igen</string>
+    <string name="iptv_od_groups">Grupper</string>
+    <string name="iptv_od_hide">Dölj</string>
 </resources>

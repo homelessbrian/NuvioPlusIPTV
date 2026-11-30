@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">অথবা এই ফোন থেকে একটি গাইড ফাইল পাঠান (.xml বা .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">ফাইলটি টিভির জন্য খুব বড় (১ GB-এর বেশি)</string>
+    <string name="iptv_phone_epg_file_failed">ফাইলটি পুরো আসেনি, বা এটি টিভি গাইড (XMLTV) নয়। আবার চেষ্টা করুন</string>
+    <string name="iptv_phone_epg_file_sending">ফাইল পাঠানো হচ্ছে…</string>
+    <string name="iptv_guide_file_other_device">এই গাইড ফাইলটি অন্য ডিভাইসে পাঠানো হয়েছে। ফোন থেকে যোগ করার পাতা থেকে এই টিভিতেও পাঠান</string>
+</resources>

@@ -4,7 +4,6 @@ package com.nuvio.tv.livetv.ondemand
 
 import com.nuvio.tv.R
 import androidx.compose.ui.res.stringResource
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,7 +85,7 @@ private const val POSTER_COLUMNS = 6
  * Movies (posters), Series (a folder per show) and Queue (waiting and failed).
  */
 @Composable
-internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
+internal fun PlaylistDownloadsScreen(onPlay: (VodDownloadPlay) -> Unit) {
     val profile = activeDownloadProfile() ?: return
     key(profile) {
         val context = LocalContext.current
@@ -138,8 +137,8 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
         }
         fun play(entry: VodDownload) {
             scope.launch {
-                val uri = downloads.playbackUri(profile, entry.id)
-                if (uri == null) { unavailable = true; selectedId = entry.id } else onPlay(uri, entry.title)
+                val play = downloads.playback(profile, entry.id)
+                if (play == null) { unavailable = true; selectedId = entry.id } else onPlay(play)
             }
         }
         // OK: play what's saved, try a failed one again; anything else opens its options.
@@ -332,9 +331,9 @@ internal fun PlaylistDownloadsScreen(onPlay: (Uri, String) -> Unit) {
                     if (complete) {
                         SettingsActionRow(stringResource(R.string.iptv_od_play_saved), subtitle = null, onClick = {
                             scope.launch {
-                                val uri = downloads.playbackUri(profile, entry.id)
-                                if (uri == null) unavailable = true
-                                else { dismiss(); onPlay(uri, entry.title) }
+                                val play = downloads.playback(profile, entry.id)
+                                if (play == null) unavailable = true
+                                else { dismiss(); onPlay(play) }
                             }
                         })
                     }

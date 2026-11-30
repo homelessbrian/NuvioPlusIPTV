@@ -32,6 +32,8 @@ object LiveTvRecordingServer {
     /** The link for a recording's playlist (starts the server if needed). */
     fun urlFor(id: String, dir: File): String {
         dirs[id] = dir
+        // Reserve the recording before a player starts fetching its playlist.
+        lastServed[id] = System.currentTimeMillis()
         val port = ensure()
         return "http://127.0.0.1:$port/$id/index.m3u8"
     }

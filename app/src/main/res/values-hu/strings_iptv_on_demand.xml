@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">Felnőtt</string>
     <string name="iptv_od_unlock">Feloldás</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Népszerű filmek</string>
+    <string name="iptv_od_popular_series">Népszerű sorozatok</string>
+    <string name="iptv_od_top_rated_movies">Legjobbra értékelt filmek</string>
+    <string name="iptv_od_top_rated_series">Legjobbra értékelt sorozatok</string>
+    <string name="iptv_od_sorting_genres">Rendezés műfajok szerint…</string>
+    <string name="iptv_od_sorting_genres_info">A filmjeid és sorozataid műfajok szerint rendeződnek. Ez csak az első alkalommal történik.</string>
+    <string name="iptv_od_finding_directors">Rendezők keresése…</string>
+    <string name="iptv_od_finding_directors_info">A filmjeid rendezőinek keresése. Ez csak az első alkalommal történik.</string>
+    <string name="iptv_od_part_trending">Felkapott</string>
+    <string name="iptv_od_part_popular">Népszerű</string>
+    <string name="iptv_od_part_top_rated">Legjobbra értékelt</string>
+    <string name="iptv_od_tidy_hidden">Rendezett nézetben elrejtve</string>
+    <string name="iptv_od_tidy_hidden_none">Nincs elrejtve semmi. Tartsd lenyomva az OK gombot egy műfajon vagy rendezőn az elrejtéshez.</string>
+    <string name="iptv_od_unhide">Megjelenítés újra</string>
+    <string name="iptv_od_groups">Csoportok</string>
+    <string name="iptv_od_hide">Elrejtés</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.runtime.collectAsState
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -1389,6 +1390,16 @@ internal fun LiveTvSettingsContent(
                             }
                         }
                     )
+                    // Audio sync is set per channel from the play bar's Audio page; here it can be cleared everywhere.
+                    com.nuvio.tv.livetv.player.ChannelAudioSync.init(context)
+                    val audioSynced = com.nuvio.tv.livetv.player.ChannelAudioSync.values.collectAsState().value.size
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_audio_sync_settings),
+                        subtitle = context.getString(R.string.iptv_audio_sync_settings_hint),
+                        value = if (audioSynced == 0) context.getString(R.string.iptv_audio_sync_none)
+                            else context.getString(R.string.iptv_audio_sync_reset_all, audioSynced),
+                        onClick = { if (audioSynced > 0) com.nuvio.tv.livetv.player.ChannelAudioSync.clearAll() }
+                    )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_audio_passthrough),
                         context.getString(R.string.iptv_settings_sends_dolby_audio_untouched_to_your_tv_or),
@@ -1801,6 +1812,7 @@ internal fun LiveTvSettingsContent(
                     if (c.isNetwork && c.totalBytes <= 0) c.label
                     else c.label + " · " + com.nuvio.tv.livetv.record.RecordingStorage.sizeLabel(c.freeBytes, context.settingsLocale) + context.getString(R.string.iptv_settings_free)
                 var pickingDrive by remember { mutableStateOf(false) }
+                var pickingOptimization by remember { mutableStateOf(false) }
                 var pickingFolder by remember { mutableStateOf(false) }
                 // The drive open in "where on this drive" (its key), and the drive a folder is being picked on.
                 var openPlace by remember { mutableStateOf<String?>(null) }
@@ -1928,6 +1940,20 @@ internal fun LiveTvSettingsContent(
                                 context.getString(R.string.iptv_settings_turn_on)
                             ) { update { it.copy(recordingSpaceRule = "DELETE_OLDEST") } }
                         }
+                    )
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_recording_optimization),
+                        subtitle = context.getString(R.string.iptv_recording_optimization_note),
+                        value = if (s.recordingOptimization == "HEVC") "HEVC" else context.getString(R.string.iptv_recording_optimization_off),
+                        onClick = { pickingOptimization = true }
+                    )
+                    if (pickingOptimization) SettingsSingleChoiceDialog(
+                        title = context.getString(R.string.iptv_recording_optimization),
+                        options = listOf(SettingsPickerOption("OFF", context.getString(R.string.iptv_recording_optimization_off)), SettingsPickerOption("HEVC", "HEVC")),
+                        selectedValue = s.recordingOptimization,
+                        onOptionSelected = { mode -> pickingOptimization = false; update { it.copy(recordingOptimization = mode) } },
+                        onDismiss = { pickingOptimization = false },
+                        subtitle = context.getString(R.string.iptv_recording_optimization_note)
                     )
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_delete_recordings_after),
@@ -3221,6 +3247,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
     androidx.compose.runtime.DisposableEffect(phoneTexts, phoneLocale, logoBytes, accentArgb, viewModel) {
         fun receipt(id: Int, vararg args: Any): String =
             String.format(phoneLocale, receiptTemplates.getValue(id), *args)
+        com.nuvio.tv.livetv.data.GuideUploads.init(context.filesDir)
         val h = com.nuvio.tv.livetv.crash.AddFromPhoneServer.start(
             texts = phoneTexts,
             accent = String.format(java.util.Locale.US, "#%06X", accentArgb and 0xFFFFFF),
@@ -3245,6 +3272,15 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                 "epg" -> {
                     val name = e.name.ifBlank { "EPG" }
                     viewModel.addEpg(name, e.url, e.userAgent)
+                    receipt(R.string.iptv_settings_tv_guide_1_s, name)
+                }
+                // A guide file from the phone: a newer file with the same name replaces that guide's copy.
+                "epgfile" -> {
+                    val name = e.name.ifBlank { "EPG" }
+                    val same = viewModel.epgSources.value.firstOrNull {
+                        com.nuvio.tv.livetv.data.GuideUploads.isUpload(it.url) && it.name.equals(name, ignoreCase = true)
+                    }
+                    if (same != null) viewModel.saveEpg(same.copy(url = e.url, lastError = null)) else viewModel.addEpg(name, e.url)
                     receipt(R.string.iptv_settings_tv_guide_1_s, name)
                 }
                 else -> {

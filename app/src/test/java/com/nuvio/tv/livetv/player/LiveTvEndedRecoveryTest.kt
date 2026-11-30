@@ -2,6 +2,7 @@ package com.nuvio.tv.livetv.player
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionParameters
@@ -35,7 +36,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-/** The real controller listener/reconnect owner, with only source creation and the player replaced. */
+/** The real controller listener and stall watchdog, with source creation and the player replaced. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveTvEndedRecoveryTest {
     @get:Rule val main = MainDispatcherRule()
@@ -57,7 +58,9 @@ class LiveTvEndedRecoveryTest {
         val context = mockk<Context> {
             every { cacheDir } returns temporary.root
             every { getSharedPreferences("livetv_start_guard", Context.MODE_PRIVATE) } returns preferences
+            every { getSharedPreferences("livetv_audio_sync", Context.MODE_PRIVATE) } returns preferences
         }
+        every { context.applicationContext } returns context
         controller = LiveTvPlaybackController(context, mockk(relaxed = true))
         player = mockk(relaxed = true) {
             every { playbackState } returns Player.STATE_ENDED
@@ -94,7 +97,7 @@ class LiveTvEndedRecoveryTest {
         advanceTimeBy(1)
         runCurrent()
         assertEquals(listOf(SourceRequest(effectiveUrl, channel.headers, live = true)), requests)
-        verify(exactly = 1) { player.setMediaSource(source) }
+        verify(exactly = 1) { player.setMediaSource(any<MediaSource>()) }
         verify(exactly = 1) { player.prepare() }
         verify(exactly = 1) { player.playWhenReady = true }
         verify(exactly = 0) { player.seekTo(any<Long>()) }
@@ -113,6 +116,49 @@ class LiveTvEndedRecoveryTest {
         assertEquals(listOf(SourceRequest(channel.url, channel.headers, live = true)), requests)
         verify(exactly = 1) { player.prepare() }
         verify(exactly = 0) { player.seekTo(any<Long>()) }
+    }
+
+    @Test fun `a direct live channel reloads once before requesting a station backup after another stall`() {
+        val alternate = channel("alternate", extension = "m3u8")
+        val channel = channel("direct", extension = "m3u8")
+        seedLiveStall(channel)
+        val backupRequests = mutableListOf<String>()
+        controller.onLiveFailure = { key, canTry ->
+            assertFalse(canTry(channel))
+            assertFalse(canTry(channel.copy(key = "duplicate-link")))
+            assertTrue(canTry(alternate))
+            backupRequests += key
+            true
+        }
+
+        mockkStatic(SystemClock::class) {
+            checkStallAt(16_000L)
+            assertTrue(backupRequests.isEmpty())
+            assertEquals(listOf(SourceRequest(channel.url, channel.headers, live = true)), requests)
+
+            checkStallAt(32_000L)
+            assertEquals(listOf(channel.key), backupRequests)
+            assertEquals(1, requests.size)
+        }
+    }
+
+    @Test fun `a started Dispatcharr channel still reloads the same source after repeated stalls`() {
+        val channel = channel("dispatcharr", extension = "m3u8")
+        seedLiveStall(channel)
+        controller.dispatcharrSources = { setOf(channel.sourceId) }
+        val backupRequests = mutableListOf<String>()
+        controller.onLiveFailure = { key, _ ->
+            backupRequests += key
+            true
+        }
+
+        mockkStatic(SystemClock::class) {
+            checkStallAt(16_000L)
+            checkStallAt(32_000L)
+        }
+
+        assertTrue(backupRequests.isEmpty())
+        assertEquals(List(2) { SourceRequest(channel.url, channel.headers, live = true) }, requests)
     }
 
     @Test fun `turning off automatic reconnect leaves clean EOF stopped`() = runTest {
@@ -255,6 +301,19 @@ class LiveTvEndedRecoveryTest {
     }
 
     private fun ended() = (field(controller, "listener") as Player.Listener).onPlaybackStateChanged(Player.STATE_ENDED)
+
+    private fun seedLiveStall(channel: LiveChannel) {
+        seed(channel)
+        set(controller, "awaitingFrame", false)
+        every { player.playWhenReady } returns true
+        every { player.playbackState } returns Player.STATE_BUFFERING
+        every { player.bufferedPosition } returns 0L
+    }
+
+    private fun checkStallAt(nowMs: Long) {
+        every { SystemClock.elapsedRealtime() } returns nowMs
+        controller.javaClass.getDeclaredMethod("checkStall").apply { isAccessible = true }.invoke(controller)
+    }
 
     private fun channel(id: String, extension: String = "ts") = LiveChannel(
         key = id, sourceId = "fixture-playlist", sourceName = "Fixture playlist", name = "Fixture $id",

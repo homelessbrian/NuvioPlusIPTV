@@ -33,21 +33,24 @@ type tunnelInput struct {
 	TunnelHTTPS bool     `json:"tunnelHttps"`
 }
 
+const refreshProxyHeader = "X-Nuvio-Vpn-Refresh"
+
 type httpTunnel struct {
-	device      *device.Device
-	packetLink  io.Closer
-	transport   *http.Transport
-	direct      *http.Transport
-	server      *http.Server
-	listener    net.Listener
-	token       string
-	tunnelHTTPS bool
-	mu          sync.Mutex
-	closed      bool
-	probeGate   chan struct{}
-	probeCancel context.CancelFunc
-	hijacked    map[net.Conn]bool
-	once        sync.Once
+	device           *device.Device
+	packetLink       io.Closer
+	transport        *http.Transport
+	refreshTransport *http.Transport
+	direct           *http.Transport
+	server           *http.Server
+	listener         net.Listener
+	token            string
+	tunnelHTTPS      bool
+	mu               sync.Mutex
+	closed           bool
+	probeGate        chan struct{}
+	probeCancel      context.CancelFunc
+	hijacked         map[net.Conn]bool
+	once             sync.Once
 }
 
 func decodeInput(encoded string) (tunnelInput, error) {
@@ -118,14 +121,16 @@ func (t *httpTunnel) configure(input tunnelInput) error {
 		return errors.New("wireguard initialization")
 	}
 	transport := privateTransport(network.DialContext)
+	refresh := newRefreshTransport(transport)
 	t.mu.Lock()
 	if t.closed || t.device != nil {
 		t.mu.Unlock()
 		transport.CloseIdleConnections()
+		refresh.CloseIdleConnections()
 		dev.Close()
 		return errors.New("session unavailable")
 	}
-	t.device, t.transport = dev, transport
+	t.device, t.transport, t.refreshTransport = dev, transport, refresh
 	t.mu.Unlock()
 	return nil
 }
@@ -134,6 +139,13 @@ func privateTransport(dial func(context.Context, string, string) (net.Conn, erro
 	return &http.Transport{Proxy: nil, DialContext: tunnelDial(dial, 15*time.Second, 250*time.Millisecond), DisableCompression: true,
 		TLSHandshakeTimeout: 5 * time.Second, ResponseHeaderTimeout: 20 * time.Second,
 		MaxIdleConns: 64, MaxIdleConnsPerHost: 32, IdleConnTimeout: 60 * time.Second}
+}
+
+func newRefreshTransport(playback *http.Transport) *http.Transport {
+	refresh := playback.Clone()
+	// Some provider EPGs spend minutes generating the document before sending headers.
+	refresh.ResponseHeaderTimeout = 4 * time.Minute
+	return refresh
 }
 
 func parseAddresses(values []string) ([]netip.Addr, error) {
@@ -193,6 +205,8 @@ func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepa
 	transport := t.transport
 	if decision == useLocalNetwork || isLoopback(r.URL.Hostname()) {
 		transport = t.direct
+	} else if r.Header.Get(refreshProxyHeader) == "1" {
+		transport = t.refreshTransport
 	}
 	t.mu.Unlock()
 	if transport == nil {
@@ -202,6 +216,7 @@ func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepa
 	proxy := &httputil.ReverseProxy{
 		Rewrite: func(request *httputil.ProxyRequest) {
 			request.Out.Header.Del("Proxy-Authorization")
+			request.Out.Header.Del(refreshProxyHeader)
 			// Signed stream queries and caller-supplied forwarding headers stay intact.
 			request.Out.URL.RawQuery = request.In.URL.RawQuery
 			for _, name := range []string{"Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto"} {
@@ -428,6 +443,9 @@ func (t *httpTunnel) close() {
 		}
 		if t.transport != nil {
 			t.transport.CloseIdleConnections()
+		}
+		if t.refreshTransport != nil {
+			t.refreshTransport.CloseIdleConnections()
 		}
 		if t.direct != nil {
 			t.direct.CloseIdleConnections()

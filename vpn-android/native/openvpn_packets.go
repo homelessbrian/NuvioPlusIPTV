@@ -70,11 +70,15 @@ func (t *httpTunnel) attachOpenVPN(encoded string) (int, error) {
 		unix.Close(pair[1])
 		return -1, errors.New("session changed")
 	}
-	previous, oldTransport := t.packetLink, t.transport
+	previous, oldTransport, oldRefresh := t.packetLink, t.transport, t.refreshTransport
 	t.packetLink, t.transport = link, privateTransport(network.DialContext)
+	t.refreshTransport = newRefreshTransport(t.transport)
 	t.mu.Unlock()
 	if oldTransport != nil {
 		oldTransport.CloseIdleConnections()
+	}
+	if oldRefresh != nil {
+		oldRefresh.CloseIdleConnections()
 	}
 	if previous != nil {
 		previous.Close()

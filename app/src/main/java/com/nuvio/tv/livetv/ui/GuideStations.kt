@@ -3,7 +3,6 @@ package com.nuvio.tv.livetv.ui
 import com.nuvio.tv.livetv.model.BackupOrder
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
-import java.util.Locale
 
 /** Built from provider names before display renames. Only feeds with a confirmed sibling are retained. */
 class GuideStations private constructor(
@@ -33,38 +32,29 @@ class GuideStations private constructor(
     }
 
     companion object {
-        private val brackets = Regex("""[\[\]()]""")
-        private val prefix = Regex("""^\s*([a-z]{2,3})\s*(?:[:|]|\s-\s)""", RegexOption.IGNORE_CASE)
-        private val countrySuffix = Regex("""\.([a-z]{2})$""")
-        private val timeFeed = Regex("""(?:east|west)(?=$|[.\-_])""")
-        // Network labels and provider placeholders can refer to entirely different stations.
-        private val ambiguousName = Regex("""(?:(?:abc|cbs|nbc|fox|pbs|cw|the cw|my network tv|univision|telemundo)(?:\s*\d+)?|(?:channel|stream|event|match|ppv|live)(?:\s*\d+)?|\d+)""")
+        // Bare network labels need evidence of which affiliate the feed actually carries.
+        private val ambiguousName = Regex("""(?:(?:abc|cbs|nbc|fox|pbs|cw|the cw|my network tv|univision|telemundo|channel)(?:\s*\d+)?|\d+)""")
+        private val eventSlot = Regex("""(?:stream|event|match|ppv|live)(?:\s*\d+)?""")
 
         internal fun build(channels: List<LiveChannel>, settings: LiveTvSettings, playlists: List<String>): GuideStations {
-            val byName = LinkedHashMap<String, MutableList<LiveChannel>>()
-            val knownNames = HashMap<String, String>()
+            val byName = LinkedHashMap<String, MutableList<Pair<LiveChannel, GuideStationIdentity>>>()
             for (ch in channels) {
-                // Keep callsigns, language, regions and delayed (+1) feeds; strip only presentation tags.
-                val name = knownNames.getOrPut(ch.name) { guideStationName(ch.name.replace(brackets, " ").replace("+", " plus ")) }
-                if (name.length >= 2) byName.getOrPut(name) { ArrayList() }.add(ch)
+                val identity = GuideStationIdentity.from(ch) ?: continue
+                if (!eventSlot.matches(identity.name)) byName.getOrPut(identity.name) { ArrayList() }.add(ch to identity)
             }
             val stationByFeed = HashMap<String, String>()
             val siblings = HashMap<String, List<LiveChannel>>()
             for ((name, candidates) in byName) {
                 if (candidates.size < 2) continue
-                fun region(ch: LiveChannel): String? {
-                    val id = ch.tvgId.orEmpty().lowercase(Locale.ROOT)
-                    val tag = countrySuffix.find(id)?.groupValues?.get(1)
-                        ?: prefix.find(ch.name)?.groupValues?.get(1)?.lowercase(Locale.ROOT)
-                    return when (tag) { "usa" -> "us"; "uk" -> "gb"; else -> tag }
-                }
-                val countries = candidates.mapNotNull(::region).distinct()
+                val countries = candidates.mapNotNull { it.second.region }.distinct()
                 val needsGuideId = ambiguousName.matches(name)
-                val sets = candidates.groupBy { ch ->
-                    val id = ch.tvgId.orEmpty().trim().lowercase(Locale.ROOT)
-                    val localId = if (needsGuideId) id.ifBlank { ch.key } else ""
-                    Triple(if (countries.size > 1) region(ch) else null, timeFeed.find(id)?.value, localId)
-                }
+                val sets = candidates.groupBy(
+                    keySelector = { (ch, identity) ->
+                        val localId = if (needsGuideId) identity.guideId.ifBlank { ch.key } else ""
+                        Triple(if (countries.size > 1) identity.region else null, identity.timeFeed, localId)
+                    },
+                    valueTransform = { it.first },
+                )
                 for (feeds in sets.values) {
                     val distinct = feeds.distinctBy { it.key }
                     if (distinct.size < 2) continue

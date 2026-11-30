@@ -40,12 +40,15 @@ internal class SportsProbeQueue(
     val results: StateFlow<Map<String, SportsProbeResult>> = _results.asStateFlow()
     private val _blockedByPlayback = MutableStateFlow(false)
     val blockedByPlayback: StateFlow<Boolean> = _blockedByPlayback.asStateFlow()
+    private val _rechecking = MutableStateFlow(false)
+    val rechecking: StateFlow<Boolean> = _rechecking.asStateFlow()
     private var event: String? = null
     private var channels = linkedMapOf<String, LiveChannel>()
     private var historyKeys = emptyMap<String, String>()
     private var priority = emptyList<String>()
     private var automatic = false
     private var requested = false
+    private val pendingRecheck = mutableSetOf<String>()
     private var closed = false
     private var generation = 0L
     private var pageEpoch: Any = epoch()
@@ -66,11 +69,12 @@ internal class SportsProbeQueue(
                 val permitted = permitted(channel)
                 if (!current(work)) continue
                 if (!permitted) {
+                    pendingRecheck.remove(channel.key)
                     completed[work.key] = deferred("Channel is no longer available")
                     continue
                 }
                 val historyKey = historyKeys.getValue(channel.key)
-                val saved = cache.find(historyKey, now())
+                val saved = if (channel.key in pendingRecheck) null else cache.find(historyKey, now())
                 if (saved != null) {
                     completed[work.key] = saved
                     continue
@@ -94,17 +98,24 @@ internal class SportsProbeQueue(
                     }
                 } catch (cancelled: CancellationException) {
                     currentCoroutineContext().ensureActive()
-                    if (current(work) && !busy() && !cancelledForPlayback) completed[work.key] = deferred("Check cancelled")
+                    if (current(work) && !busy() && !cancelledForPlayback) {
+                        pendingRecheck.remove(channel.key)
+                        completed[work.key] = deferred("Check cancelled")
+                    }
                     continue
                 } catch (_: Exception) {
                     SportsProbeResult(SportsProbeStatus.UNVERIFIED)
                 }
                 if (!current(work) || !permitted(channel) || !current(work)) {
-                    if (current(work)) completed[work.key] = deferred("Channel changed; check again")
+                    if (current(work)) {
+                        pendingRecheck.remove(channel.key)
+                        completed[work.key] = deferred("Channel changed; check again")
+                    }
                     continue
                 }
                 val observed = result.copy(checkedAtMs = result.checkedAtMs.takeIf { it > 0 } ?: now())
-                completed[work.key] = cache.remember(historyKey, observed, now())
+                val rechecked = pendingRecheck.remove(channel.key)
+                completed[work.key] = cache.remember(historyKey, observed, now(), refreshAge = rechecked)
                 seed()
             }
         }
@@ -120,7 +131,12 @@ internal class SportsProbeQueue(
             cancelCurrent()
             completed.clear()
             if (newPage) priority = emptyList()
-            if (newPage || changedAutomatic) requested = automatic
+            if (newPage || changedAutomatic) {
+                pendingRecheck.clear()
+                requested = automatic
+            } else {
+                pendingRecheck.removeAll { key -> this.channels[key] != next[key] }
+            }
             event = eventId
             if (changedChannels) historyKeys = next.mapValues { (key, channel) ->
                 historyKeys[key]?.takeIf { this.channels[key] == channel } ?: SportsProbeCache.key(profileId, channel)
@@ -131,6 +147,20 @@ internal class SportsProbeQueue(
         refresh()
     }
 
+    /** Retry the current game's failed, unverified and unchecked streams. */
+    fun recheck(eventId: String): Boolean {
+        if (closed || event != eventId || pendingRecheck.isNotEmpty()) return false
+        val checks = _results.value
+        for (channel in channels.values) {
+            if (checks[channel.key].needsRecheck() && publishable(channel)) pendingRecheck += channel.key
+        }
+        if (pendingRecheck.isEmpty()) return false
+        completed.keys.removeAll { it.channel.key in pendingRecheck }
+        // An active check is already reading a fresh result. Keep it, then recheck the other streams in order.
+        refresh()
+        return true
+    }
+
     fun close(eventId: String) {
         if (event != eventId) return
         cancelCurrent()
@@ -139,6 +169,7 @@ internal class SportsProbeQueue(
         historyKeys = emptyMap()
         priority = emptyList()
         requested = false
+        pendingRecheck.clear()
         completed.clear()
         seed()
     }
@@ -170,6 +201,7 @@ internal class SportsProbeQueue(
 
     fun stop() {
         requested = false
+        pendingRecheck.clear()
         cancelCurrent()
         seed()
     }
@@ -215,7 +247,7 @@ internal class SportsProbeQueue(
         }
     }
 
-    private fun current(work: Work): Boolean = !closed && requested && event != null &&
+    private fun current(work: Work): Boolean = !closed && (requested || work.key.channel.key in pendingRecheck) && event != null &&
         work.generation == generation && work.key.epoch == epoch() &&
         channels[work.key.channel.key] == work.key.channel && publishable(work.key.channel)
 
@@ -227,7 +259,7 @@ internal class SportsProbeQueue(
     } catch (_: Exception) { false }
 
     private fun seed() {
-        val waiting = requested && busy()
+        val waiting = (requested || pendingRecheck.isNotEmpty()) && busy()
         val playing = playingChannelKey()
         val time = now()
         val values = linkedMapOf<String, SportsProbeResult>()
@@ -235,12 +267,13 @@ internal class SportsProbeQueue(
         for (channel in channels.values) {
             val key = Key(channel, pageEpoch)
             if (!publishable(channel)) {
+                pendingRecheck.remove(channel.key)
                 completed.remove(key)
                 continue
             }
             val historyKey = historyKeys.getValue(channel.key)
             val pageResult = completed[key]
-            val sharedResult = cache.find(historyKey, time)
+            val sharedResult = if (channel.key in pendingRecheck) null else cache.find(historyKey, time)
             val previous = if (sharedResult != null && (sharedResult.failedOver || pageResult?.failedOver == true)) {
                 sharedResult
             } else pageResult ?: sharedResult
@@ -253,11 +286,12 @@ internal class SportsProbeQueue(
                 )
             }
             if (observed?.status == SportsProbeStatus.WORKING) {
+                pendingRecheck.remove(channel.key)
                 completed[key] = cache.remember(historyKey, observed, time)
             }
             val value = observed?.takeIf { previous?.failedOver != true || it.playbackVerified } ?: previous
                 ?: when {
-                    !requested -> null
+                    !requested && channel.key !in pendingRecheck -> null
                     waiting -> deferred("Video playing").also { blocked = true }
                     channel.key == playing -> deferred("Video info pending")
                     activeWork?.let { current(it) && it.key == key } == true -> SportsProbeResult(SportsProbeStatus.CHECKING)
@@ -267,6 +301,7 @@ internal class SportsProbeQueue(
         }
         _results.value = values
         _blockedByPlayback.value = blocked
+        _rechecking.value = pendingRecheck.isNotEmpty()
     }
 
     private fun deferred(message: String) = SportsProbeResult(SportsProbeStatus.DEFERRED, detail = message)

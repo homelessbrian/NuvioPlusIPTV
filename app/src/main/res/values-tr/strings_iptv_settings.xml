@@ -650,7 +650,7 @@
     <string name="iptv_settings_added_items">"Eklendi: %1$s"</string>
     <string name="iptv_settings_added_playlist_guide">"\"%1$s\" oynatma listesi ve rehberi"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · yaklaşık %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Bir kanal oynamazsa, başka bir gruptan veya oynatma listesinden aynı adlı başka bir kanala geç (\"ESPN\" ve \"ESPN Backup\" gibi). Canlı bir maç sırasında sürekli donuyorsa da maçı gösteren sonraki kanala geç"</string>
+    <string name="iptv_settings_backup_channel_description">"Bir kanal başlamazsa veya doğrudan yayın sürekli donarsa, aynı istasyonun başka bir yayınını dene. Canlı bir maç sırasında önce maçı gösteren başka bir kanalı dene."</string>
     <string name="iptv_settings_missing_drive_help">"Android sürücüyü kendisi bulamadı. Kutunun kendi ayarlarında (Depolama) gösterip göstermediğini kontrol et. Büyük sürücüler çoğu zaman bir TV kutusunun USB portunun verdiğinden fazla güç ister: kendi güç kaynağı olan bir sürücü veya güç beslemeli bir USB hub kullan. Sürücü exFAT olarak biçimlendirilmeli (NTFS birçok kutuda salt okunurdur, FAT32 ise 4 GB üzeri dosyaları tutamaz). Onu \"cihaz depolaması\" olarak kurma: çıkarılabilir depolama olarak kullan."</string>
     <string name="iptv_settings_backdrop_onyx">"Oniks"</string>
     <string name="iptv_settings_backdrop_original">"Orijinal"</string>
@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d gün"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Görüntü, ses ve duraklatma"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Kayıtların kaydedildiği yer, ağ klasörü ve ne kadar süre tutulacakları"</string>
-    <string name="iptv_settings_skip_commercials">Reklamları atla düğmesini göster</string>
+    <string name="iptv_settings_skip_commercials">Reklamları atla düğmesini göster (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Biten kayıtlarda işaretli reklam aralarında bir atlama düğmesi gösterir.</string>
     <string name="iptv_skip_commercials">Reklamları atla</string>
-    <string name="iptv_dvr_detect">Bu cihazda reklamları algıla</string>
+    <string name="iptv_dvr_detect">Bu cihazda reklamları algıla (BETA)</string>
     <string name="iptv_dvr_detect_summary">Cihaz boştayken yeni kayıtlarda reklam aralarını arar.</string>
-    <string name="iptv_dvr_auto_skip">Reklamları otomatik atla</string>
+    <string name="iptv_dvr_auto_skip">Reklamları otomatik atla (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Kayıt oynatılırken işaretli araları atlar. Atlanan bir arayı izlemek için geri sarın.</string>
     <string name="iptv_dvr_scanning">Kayıtlarda reklam aranıyor</string>
     <string name="iptv_dvr_scan_action">Reklam aralarını algıla</string>

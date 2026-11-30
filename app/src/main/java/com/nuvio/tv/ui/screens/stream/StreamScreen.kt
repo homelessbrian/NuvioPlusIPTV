@@ -95,6 +95,7 @@ import com.nuvio.tv.core.streams.StreamBadgeSettings
 import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.livetv.ondemand.rememberCatalogDownloadAction
+import com.nuvio.tv.livetv.ondemand.rememberPlaylistDownloadAction
 import com.nuvio.tv.ui.components.SourceChipItem
 import com.nuvio.tv.ui.components.SourceChipStatus
 import com.nuvio.tv.ui.components.P2pConsentDialog
@@ -137,6 +138,7 @@ fun StreamScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val downloadMode = viewModel.downloadMode
     val downloadAction = if (downloadMode) rememberCatalogDownloadAction() else null
+    val onDemandDownloadAction = if (downloadMode) rememberPlaylistDownloadAction("stream-list") else null
     val watchProgress = if (downloadMode) null else viewModel.watchProgress.collectAsStateWithLifecycle().value
     val resumeProgress = streamResumeProgress(watchProgress, startFromBeginning)
     val resumePositionMs = resumeProgress?.position?.takeIf { it > 0L }
@@ -542,7 +544,9 @@ fun StreamScreen(
                             focusedStreamIndex = currentIndex
                         }
                         if (downloadAction != null) {
-                            viewModel.catalogDownloadPick(stream)?.let(downloadAction)
+                            val onDemandPick = viewModel.onDemandDownloadPick(stream)
+                            if (onDemandPick != null) onDemandDownloadAction?.invoke(onDemandPick)
+                            else viewModel.catalogDownloadPick(stream)?.let(downloadAction)
                         } else {
                             scope.coroutineLaunch {
                                 val playbackInfo = viewModel.resolveStreamForPlayback(

@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">За възрастни</string>
     <string name="iptv_od_unlock">Отключи</string>
     <string name="iptv_od_pin">ПИН</string>
+    <string name="iptv_od_popular_movies">Най-гледани филми</string>
+    <string name="iptv_od_popular_series">Най-гледани сериали</string>
+    <string name="iptv_od_top_rated_movies">Най-високо оценени филми</string>
+    <string name="iptv_od_top_rated_series">Най-високо оценени сериали</string>
+    <string name="iptv_od_sorting_genres">Сортиране по жанрове…</string>
+    <string name="iptv_od_sorting_genres_info">Филмите и сериалите ви се сортират по жанрове. Това става само първия път.</string>
+    <string name="iptv_od_finding_directors">Търсене на режисьори…</string>
+    <string name="iptv_od_finding_directors_info">Търсят се режисьорите на вашите филми. Това става само първия път.</string>
+    <string name="iptv_od_part_trending">Популярни</string>
+    <string name="iptv_od_part_popular">Най-гледани</string>
+    <string name="iptv_od_part_top_rated">Най-високо оценени</string>
+    <string name="iptv_od_tidy_hidden">Скрити в подредения изглед</string>
+    <string name="iptv_od_tidy_hidden_none">Няма скрити. Задръжте OK върху жанр или режисьор, за да го скриете.</string>
+    <string name="iptv_od_unhide">Покажи отново</string>
+    <string name="iptv_od_groups">Групи</string>
+    <string name="iptv_od_hide">Скрий</string>
 </resources>

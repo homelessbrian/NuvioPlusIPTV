@@ -116,6 +116,108 @@ class SportsProbeQueueTest {
         queue.close()
     }
 
+    @Test fun `manual recheck bypasses saved unverified results and skips working and protected streams`() = runTest {
+        val source = channel("unverified")
+        val good = channel("working")
+        val locked = channel("protected")
+        val unrelated = channel("unrelated")
+        var now = 100L
+        val cache = SportsProbeCache()
+        val sourceKey = SportsProbeCache.key(0, source)
+        val unrelatedKey = SportsProbeCache.key(0, unrelated)
+        val unverified = SportsProbeResult(SportsProbeStatus.UNVERIFIED)
+        cache.remember(sourceKey, unverified.copy(checkedAtMs = now), now)
+        cache.remember(SportsProbeCache.key(0, good), working().copy(checkedAtMs = now), now)
+        cache.remember(SportsProbeCache.key(0, locked), SportsProbeResult(SportsProbeStatus.PROTECTED, checkedAtMs = now), now)
+        cache.remember(unrelatedKey, working().copy(checkedAtMs = now), now)
+        val calls = mutableListOf<String>()
+        val queue = SportsProbeQueue(backgroundScope, SportsChannelProbe { calls += it.key; unverified },
+            { true }, { false }, now = { now }, cache = cache)
+
+        queue.open("game", listOf(source, good, locked), false)
+        runCurrent()
+        assertFalse(queue.recheck("other-game"))
+        assertEquals(100L, queue.results.value.getValue(source.key).checkedAtMs)
+        assertTrue(calls.isEmpty())
+
+        now = 200L
+        assertTrue(queue.recheck("game"))
+        runCurrent()
+        assertEquals(listOf(source.key), calls)
+        assertEquals(200L, queue.results.value.getValue(source.key).checkedAtMs)
+        assertEquals(100L, cache.find(unrelatedKey, now)?.checkedAtMs)
+        assertEquals(100L, queue.results.value.getValue(good.key).checkedAtMs)
+        assertEquals(100L, queue.results.value.getValue(locked.key).checkedAtMs)
+
+        val added = channel("added")
+        queue.open("game", listOf(source, added), false)
+        queue.resume("game")
+        runCurrent()
+        assertEquals(listOf(source.key), calls)
+        assertEquals(setOf(source.key), queue.results.value.keys)
+        queue.close()
+    }
+
+    @Test fun `manual recheck waits for playback and ignores later additions and repeat presses`() = runTest {
+        var busy = true
+        val first = channel("first")
+        val added = channel("added")
+        val finish = CompletableDeferred<Unit>()
+        val calls = mutableListOf<String>()
+        val queue = SportsProbeQueue(backgroundScope, SportsChannelProbe {
+            calls += it.key
+            finish.await()
+            working()
+        }, { true }, { busy })
+
+        queue.open("game", listOf(first), false)
+        assertTrue(queue.recheck("game"))
+        queue.open("game", listOf(first, added), false)
+        assertFalse(queue.recheck("game"))
+        runCurrent()
+        assertTrue(calls.isEmpty())
+        assertTrue(queue.blockedByPlayback.value)
+        assertTrue(queue.rechecking.value)
+
+        busy = false
+        queue.refresh()
+        runCurrent()
+        assertEquals(listOf(first.key), calls)
+        assertFalse(queue.recheck("game"))
+        finish.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(first.key), calls)
+        assertEquals(setOf(first.key), queue.results.value.keys)
+        assertFalse(queue.rechecking.value)
+        queue.close()
+    }
+
+    @Test fun `manual recheck skips the in-flight automatic probe and preserves recorded playback failures`() = runTest {
+        val first = channel("first")
+        val backup = channel("backup")
+        val calls = mutableListOf<String>()
+        val finish = CompletableDeferred<Unit>()
+        val cache = SportsProbeCache()
+        cache.recordBackup(SportsProbeCache.key(0, backup), 100L)
+        val queue = SportsProbeQueue(backgroundScope, SportsChannelProbe {
+            calls += it.key
+            if (it == first) finish.await()
+            working()
+        }, { true }, { false }, now = { 200L }, cache = cache)
+
+        queue.open("game", listOf(first, backup), true)
+        runCurrent()
+        assertEquals(listOf(first.key), calls)
+        assertTrue(queue.recheck("game"))
+        runCurrent()
+        assertEquals(listOf(first.key), calls)
+        finish.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(first.key, backup.key), calls)
+        assertTrue(queue.results.value.getValue(backup.key).failedOver)
+        queue.close()
+    }
+
     @Test fun `busy playback uses its observation and defers other network checks until idle`() = runTest {
         val played = channel("playing")
         val other = channel("other")

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Audio sync</string>
+    <string name="iptv_audio_sync_later">Sound %1$d ms later</string>
+    <string name="iptv_audio_sync_earlier">Sound %1$d ms earlier</string>
+    <string name="iptv_audio_sync_off">In sync</string>
+    <string name="iptv_audio_sync_reset">Reset audio sync</string>
+    <string name="iptv_audio_sync_settings">Audio sync per channel</string>
+    <string name="iptv_audio_sync_settings_hint">Set while watching: play bar ⚙ › Audio › Audio sync. Kept for each channel on this TV</string>
+    <string name="iptv_audio_sync_none">None set</string>
+    <string name="iptv_audio_sync_reset_all">%1$d channels · Reset all</string>
+</resources>

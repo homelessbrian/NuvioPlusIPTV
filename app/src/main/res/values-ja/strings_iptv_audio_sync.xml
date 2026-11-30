@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">音声の同期</string>
+    <string name="iptv_audio_sync_later">音声を%1$dミリ秒遅らせる</string>
+    <string name="iptv_audio_sync_earlier">音声を%1$dミリ秒早める</string>
+    <string name="iptv_audio_sync_off">同期済み</string>
+    <string name="iptv_audio_sync_reset">音声の同期をリセット</string>
+    <string name="iptv_audio_sync_settings">チャンネルごとの音声同期</string>
+    <string name="iptv_audio_sync_settings_hint">視聴中に設定：⚙ › 音声 › 音声の同期。このテレビでチャンネルごとに保存</string>
+    <string name="iptv_audio_sync_none">なし</string>
+    <string name="iptv_audio_sync_reset_all">%1$dチャンネル · すべてリセット</string>
+</resources>

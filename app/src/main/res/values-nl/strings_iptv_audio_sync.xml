@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Geluidssynchronisatie</string>
+    <string name="iptv_audio_sync_later">Geluid %1$d ms later</string>
+    <string name="iptv_audio_sync_earlier">Geluid %1$d ms eerder</string>
+    <string name="iptv_audio_sync_off">Synchroon</string>
+    <string name="iptv_audio_sync_reset">Geluidssynchronisatie herstellen</string>
+    <string name="iptv_audio_sync_settings">Geluidssynchronisatie per zender</string>
+    <string name="iptv_audio_sync_settings_hint">Instellen tijdens het kijken: ⚙ › Audio › Geluidssynchronisatie. Bewaard per zender op deze tv</string>
+    <string name="iptv_audio_sync_none">Geen</string>
+    <string name="iptv_audio_sync_reset_all">%1$d zenders · Alles herstellen</string>
+</resources>

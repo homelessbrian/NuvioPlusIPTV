@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">அல்லது இந்த ஃபோனிலிருந்து ஒரு வழிகாட்டி கோப்பை அனுப்பவும் (.xml அல்லது .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">கோப்பு டிவிக்கு மிகப் பெரியது (1 GB-க்கு மேல்)</string>
+    <string name="iptv_phone_epg_file_failed">கோப்பு முழுமையாக வரவில்லை, அல்லது அது டிவி வழிகாட்டி (XMLTV) அல்ல. மீண்டும் முயலவும்</string>
+    <string name="iptv_phone_epg_file_sending">கோப்பு அனுப்பப்படுகிறது…</string>
+    <string name="iptv_guide_file_other_device">இந்த வழிகாட்டி கோப்பு வேறு சாதனத்துக்கு அனுப்பப்பட்டது. ஃபோனிலிருந்து சேர் பக்கத்தில் இருந்து இந்த டிவிக்கும் அனுப்பவும்</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">অডিও সিঙ্ক</string>
+    <string name="iptv_audio_sync_later">শব্দ %1$d ms পরে</string>
+    <string name="iptv_audio_sync_earlier">শব্দ %1$d ms আগে</string>
+    <string name="iptv_audio_sync_off">সিঙ্কে আছে</string>
+    <string name="iptv_audio_sync_reset">অডিও সিঙ্ক রিসেট</string>
+    <string name="iptv_audio_sync_settings">প্রতি চ্যানেলে অডিও সিঙ্ক</string>
+    <string name="iptv_audio_sync_settings_hint">দেখার সময় সেট করুন: ⚙ › অডিও › অডিও সিঙ্ক। এই টিভিতে প্রতিটি চ্যানেলের জন্য রাখা হয়</string>
+    <string name="iptv_audio_sync_none">কিছু সেট নেই</string>
+    <string name="iptv_audio_sync_reset_all">%1$dটি চ্যানেল · সব রিসেট</string>
+</resources>

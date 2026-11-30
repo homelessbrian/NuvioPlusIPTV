@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Garso sinchronizavimas</string>
+    <string name="iptv_audio_sync_later">Garsas %1$d ms vėliau</string>
+    <string name="iptv_audio_sync_earlier">Garsas %1$d ms anksčiau</string>
+    <string name="iptv_audio_sync_off">Sinchronizuota</string>
+    <string name="iptv_audio_sync_reset">Atstatyti garso sinchronizavimą</string>
+    <string name="iptv_audio_sync_settings">Garso sinchronizavimas kanalui</string>
+    <string name="iptv_audio_sync_settings_hint">Nustatoma žiūrint: ⚙ › Garsas › Garso sinchronizavimas. Išsaugoma kiekvienam kanalui šiame televizoriuje</string>
+    <string name="iptv_audio_sync_none">Nėra</string>
+    <string name="iptv_audio_sync_reset_all">%1$d kanalai · Atstatyti visus</string>
+</resources>

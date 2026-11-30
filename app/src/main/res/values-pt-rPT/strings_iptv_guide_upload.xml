@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Ou envie um ficheiro de guia deste telemóvel (.xml ou .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">O ficheiro é demasiado grande para a TV (mais de 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">O ficheiro não chegou completo ou não é um guia de TV (XMLTV). Tente de novo</string>
+    <string name="iptv_phone_epg_file_sending">A enviar o ficheiro…</string>
+    <string name="iptv_guide_file_other_device">Este ficheiro de guia foi enviado para outro dispositivo. Envie-o também para esta TV na página de adicionar pelo telemóvel</string>
+</resources>

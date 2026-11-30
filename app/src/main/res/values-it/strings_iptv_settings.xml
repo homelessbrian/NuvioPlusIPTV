@@ -650,7 +650,7 @@
     <string name="iptv_settings_added_items">"Aggiunto: %1$s"</string>
     <string name="iptv_settings_added_playlist_guide">"Playlist \"%1$s\" e la sua guida"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · circa %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Se un canale non parte, passa a un altro canale con lo stesso nome da un altro gruppo o playlist (come \"ESPN\" ed \"ESPN Backup\"). Durante una partita in diretta, anche quando continua a bloccarsi, passa al canale successivo che trasmette la partita"</string>
+    <string name="iptv_settings_backup_channel_description">"Se un canale non parte o un flusso diretto continua a bloccarsi, prova un altro flusso della stessa emittente. Durante una partita in diretta, prova prima un altro canale che trasmette la partita."</string>
     <string name="iptv_settings_missing_drive_help">"Android stesso non ha trovato l’unità. Controlla che il box la mostri nelle sue impostazioni (Memoria). Le unità grandi spesso richiedono più corrente di quella fornita dalla porta USB di un box TV: usa un’unità con alimentazione propria o un hub USB alimentato. L’unità dovrebbe essere formattata in exFAT (NTFS è di sola lettura su molti box, e FAT32 non può contenere file oltre i 4 GB). Non configurarla come \"memoria del dispositivo\": usala come memoria rimovibile."</string>
     <string name="iptv_settings_backdrop_onyx">"Onice"</string>
     <string name="iptv_settings_backdrop_original">"Originale"</string>
@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d giorni"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Immagine, audio e pausa"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Dove vengono salvate le registrazioni, la cartella di rete e per quanto tempo restano"</string>
-    <string name="iptv_settings_skip_commercials">Mostra il pulsante Salta pubblicità</string>
+    <string name="iptv_settings_skip_commercials">Mostra il pulsante Salta pubblicità (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Mostra un pulsante per saltare le pause pubblicitarie segnate nelle registrazioni finite.</string>
     <string name="iptv_skip_commercials">Salta pubblicità</string>
-    <string name="iptv_dvr_detect">Rileva la pubblicità su questo dispositivo</string>
+    <string name="iptv_dvr_detect">Rileva la pubblicità su questo dispositivo (BETA)</string>
     <string name="iptv_dvr_detect_summary">Cerca le pause pubblicitarie nelle nuove registrazioni quando il dispositivo è inattivo.</string>
-    <string name="iptv_dvr_auto_skip">Salta la pubblicità in automatico</string>
+    <string name="iptv_dvr_auto_skip">Salta la pubblicità in automatico (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Salta le pause segnate durante la riproduzione di una registrazione. Torna indietro per vedere una pausa saltata.</string>
     <string name="iptv_dvr_scanning">Ricerca della pubblicità nelle registrazioni</string>
     <string name="iptv_dvr_scan_action">Rileva le pause pubblicitarie</string>

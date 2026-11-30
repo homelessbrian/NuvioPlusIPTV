@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">वयस्क</string>
     <string name="iptv_od_unlock">अनलॉक</string>
     <string name="iptv_od_pin">पिन</string>
+    <string name="iptv_od_popular_movies">लोकप्रिय फ़िल्में</string>
+    <string name="iptv_od_popular_series">लोकप्रिय सीरीज़</string>
+    <string name="iptv_od_top_rated_movies">सबसे ज़्यादा रेटिंग वाली फ़िल्में</string>
+    <string name="iptv_od_top_rated_series">सबसे ज़्यादा रेटिंग वाली सीरीज़</string>
+    <string name="iptv_od_sorting_genres">शैली के अनुसार छाँटा जा रहा है…</string>
+    <string name="iptv_od_sorting_genres_info">आपकी फ़िल्में और सीरीज़ शैली के अनुसार छाँटी जा रही हैं। यह सिर्फ़ पहली बार होता है।</string>
+    <string name="iptv_od_finding_directors">निर्देशक खोजे जा रहे हैं…</string>
+    <string name="iptv_od_finding_directors_info">आपकी फ़िल्मों के निर्देशक खोजे जा रहे हैं। यह सिर्फ़ पहली बार होता है।</string>
+    <string name="iptv_od_part_trending">ट्रेंडिंग</string>
+    <string name="iptv_od_part_popular">लोकप्रिय</string>
+    <string name="iptv_od_part_top_rated">सबसे ज़्यादा रेटिंग वाली</string>
+    <string name="iptv_od_tidy_hidden">टाइडी व्यू में छिपे हुए</string>
+    <string name="iptv_od_tidy_hidden_none">कुछ भी छिपा नहीं है। किसी शैली या निर्देशक को छिपाने के लिए उस पर OK दबाए रखें।</string>
+    <string name="iptv_od_unhide">फिर से दिखाएँ</string>
+    <string name="iptv_od_groups">समूह</string>
+    <string name="iptv_od_hide">छिपाएँ</string>
 </resources>

@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">للبالغين</string>
     <string name="iptv_od_unlock">فتح</string>
     <string name="iptv_od_pin">رمز PIN</string>
+    <string name="iptv_od_popular_movies">أفلام شائعة</string>
+    <string name="iptv_od_popular_series">مسلسلات شائعة</string>
+    <string name="iptv_od_top_rated_movies">الأفلام الأعلى تقييمًا</string>
+    <string name="iptv_od_top_rated_series">المسلسلات الأعلى تقييمًا</string>
+    <string name="iptv_od_sorting_genres">جارٍ الفرز حسب النوع…</string>
+    <string name="iptv_od_sorting_genres_info">يجري فرز أفلامك ومسلسلاتك حسب النوع. يحدث هذا في المرة الأولى فقط.</string>
+    <string name="iptv_od_finding_directors">جارٍ البحث عن المخرجين…</string>
+    <string name="iptv_od_finding_directors_info">جارٍ البحث عن مخرجي أفلامك. يحدث هذا في المرة الأولى فقط.</string>
+    <string name="iptv_od_part_trending">رائج</string>
+    <string name="iptv_od_part_popular">شائع</string>
+    <string name="iptv_od_part_top_rated">الأعلى تقييمًا</string>
+    <string name="iptv_od_tidy_hidden">مخفي في العرض المرتب</string>
+    <string name="iptv_od_tidy_hidden_none">لا شيء مخفي. اضغط مطولًا على OK فوق نوع أو مخرج لإخفائه.</string>
+    <string name="iptv_od_unhide">إظهار مجددًا</string>
+    <string name="iptv_od_groups">المجموعات</string>
+    <string name="iptv_od_hide">إخفاء</string>
 </resources>

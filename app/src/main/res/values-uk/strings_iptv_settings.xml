@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"Власний вбудований телегід"</string>
     <string name="iptv_settings_guides_none_added">"Інших телегідів ще не додано. Додайте в «Джерела EPG»."</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · близько %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Якщо канал не відтворюється, перемикає на інший канал із тією самою назвою з іншої групи чи плейлиста (як «ESPN» і «ESPN Backup»). Під час прямої трансляції матчу, а також коли канал постійно зависає, переходить на наступний канал, що показує цей матч"</string>
+    <string name="iptv_settings_backup_channel_description">"Якщо канал не запускається або прямий потік постійно зависає, пробує інший потік того самого каналу. Під час прямої трансляції матчу спершу пробує інший канал, що показує цей матч."</string>
     <string name="iptv_settings_missing_drive_help">"Android сам не знайшов диск. Перевірте, чи приставка показує його у своїх налаштуваннях (Пам’ять). Великим дискам часто потрібно більше живлення, ніж дає USB-порт ТВ-приставки: використовуйте диск із власним живленням або USB-хаб із живленням. Диск має бути відформатований у exFAT (NTFS на багатьох приставках лише для читання, а FAT32 не тримає файли понад 4 ГБ). Не налаштовуйте його як «пам’ять пристрою»: використовуйте як знімний носій."</string>
     <string name="iptv_settings_backdrop_onyx">"Онікс"</string>
     <string name="iptv_settings_backdrop_original">"Оригінал"</string>
@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d дн."</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Зображення, звук і пауза"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Де зберігаються записи, мережева тека і як довго їх тримати"</string>
-    <string name="iptv_settings_skip_commercials">Показувати кнопку «Пропустити рекламу»</string>
+    <string name="iptv_settings_skip_commercials">Показувати кнопку «Пропустити рекламу» (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Показує кнопку пропуску позначених рекламних пауз у готових записах.</string>
     <string name="iptv_skip_commercials">Пропустити рекламу</string>
-    <string name="iptv_dvr_detect">Знаходити рекламу на цьому пристрої</string>
+    <string name="iptv_dvr_detect">Знаходити рекламу на цьому пристрої (BETA)</string>
     <string name="iptv_dvr_detect_summary">Шукати рекламні паузи в нових записах, коли пристрій простоює.</string>
-    <string name="iptv_dvr_auto_skip">Пропускати рекламу автоматично</string>
+    <string name="iptv_dvr_auto_skip">Пропускати рекламу автоматично (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Перескакує позначені паузи під час перегляду запису. Перемотайте назад, щоб переглянути пропущену паузу.</string>
     <string name="iptv_dvr_scanning">Пошук реклами в записах</string>
     <string name="iptv_dvr_scan_action">Знайти рекламні паузи</string>

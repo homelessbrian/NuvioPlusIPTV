@@ -146,4 +146,20 @@
     <string name="iptv_od_adult">Yetişkin</string>
     <string name="iptv_od_unlock">Kilidi aç</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Popüler Filmler</string>
+    <string name="iptv_od_popular_series">Popüler Diziler</string>
+    <string name="iptv_od_top_rated_movies">En Yüksek Puanlı Filmler</string>
+    <string name="iptv_od_top_rated_series">En Yüksek Puanlı Diziler</string>
+    <string name="iptv_od_sorting_genres">Türlere ayrılıyor…</string>
+    <string name="iptv_od_sorting_genres_info">Filmleriniz ve dizileriniz türlere ayrılıyor. Bu yalnızca ilk seferde olur.</string>
+    <string name="iptv_od_finding_directors">Yönetmenler aranıyor…</string>
+    <string name="iptv_od_finding_directors_info">Filmlerinizin yönetmenleri aranıyor. Bu yalnızca ilk seferde olur.</string>
+    <string name="iptv_od_part_trending">Trend</string>
+    <string name="iptv_od_part_popular">Popüler</string>
+    <string name="iptv_od_part_top_rated">En Yüksek Puanlı</string>
+    <string name="iptv_od_tidy_hidden">Düzenli Görünümde Gizlenenler</string>
+    <string name="iptv_od_tidy_hidden_none">Gizlenen bir şey yok. Gizlemek için bir türün veya yönetmenin üzerinde OK tuşunu basılı tutun.</string>
+    <string name="iptv_od_unhide">Yeniden göster</string>
+    <string name="iptv_od_groups">Gruplar</string>
+    <string name="iptv_od_hide">Gizle</string>
 </resources>

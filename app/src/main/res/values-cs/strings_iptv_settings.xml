@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"Vlastní vestavěný průvodce"</string>
     <string name="iptv_settings_guides_none_added">"Zatím nejsou přidáni žádní další průvodci. Přidejte jednoho ve zdrojích EPG."</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · asi %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Když kanál nehraje, přepne na jiný kanál se stejným názvem z jiné skupiny nebo playlistu (např. „ESPN“ a „ESPN Backup“). Během živého zápasu také, když opakovaně zamrzá, přejde na další kanál, který zápas vysílá"</string>
+    <string name="iptv_settings_backup_channel_description">"Když se kanál nespustí nebo přímý stream opakovaně zamrzá, zkusí jiný zdroj stejné stanice. Během živého zápasu nejdřív zkusí jiný kanál, který zápas vysílá."</string>
     <string name="iptv_settings_missing_drive_help">"Android sám disk nenašel. Zkontrolujte, že jej box ukazuje ve vlastním nastavení (Úložiště). Velké disky často potřebují víc energie, než dá USB port TV boxu: použijte disk s vlastním napájením nebo napájený USB hub. Disk by měl být naformátován na exFAT (NTFS je na mnoha boxech jen pro čtení a FAT32 neudrží soubory nad 4 GB). Nenastavujte jej jako „úložiště zařízení“: používejte jej jako vyměnitelné úložiště."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
     <string name="iptv_settings_backdrop_original">"Originál"</string>
@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d dní"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Obraz, zvuk a pozastavení"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Kam se ukládají nahrávky, síťová složka a jak dlouho se uchovávají"</string>
-    <string name="iptv_settings_skip_commercials">Zobrazit tlačítko Přeskočit reklamy</string>
+    <string name="iptv_settings_skip_commercials">Zobrazit tlačítko Přeskočit reklamy (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Zobrazí tlačítko pro přeskočení označených reklamních přestávek v dokončených nahrávkách.</string>
     <string name="iptv_skip_commercials">Přeskočit reklamy</string>
-    <string name="iptv_dvr_detect">Rozpoznávat reklamy v tomto zařízení</string>
+    <string name="iptv_dvr_detect">Rozpoznávat reklamy v tomto zařízení (BETA)</string>
     <string name="iptv_dvr_detect_summary">Hledá reklamní přestávky v nových nahrávkách, když se zařízení nepoužívá.</string>
-    <string name="iptv_dvr_auto_skip">Automaticky přeskakovat reklamy</string>
+    <string name="iptv_dvr_auto_skip">Automaticky přeskakovat reklamy (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Při přehrávání nahrávky přeskočí označené přestávky. Přetočte zpět, abyste přeskočenou přestávku viděli.</string>
     <string name="iptv_dvr_scanning">Hledání reklam v nahrávkách</string>
     <string name="iptv_dvr_scan_action">Rozpoznat reklamní přestávky</string>

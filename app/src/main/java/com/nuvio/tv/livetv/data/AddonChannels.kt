@@ -6,6 +6,7 @@ import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.model.PlaylistSource
+import com.nuvio.vpn.android.VpnHttpClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -16,6 +17,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import okhttp3.Call
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -45,6 +47,12 @@ object AddonChannels {
     /** Channels asked for per page from add-ons whose lists take a "limit" (PenguPlay's 200 otherwise). */
     private const val PAGE_LIMIT = 2000
     /**
+     * Channels asked for per page of a list's own guide: guide pages carry each channel's shows
+     * too (several times bigger than list pages), so fewer at once keeps each page small enough
+     * for low-memory TVs (PenguPlay: ~11,700 channels with a guide).
+     */
+    private const val GUIDE_PAGE_LIMIT = 1000
+    /**
      * Background requests (lists, guides) to one add-on server per minute. Add-ons on the internet
      * limit how often they're asked (PenguPlay: 15 a minute); this stays under that and leaves room
      * for tuning channels, which never wait. Add-ons on this TV or the home network aren't paced.
@@ -70,6 +78,7 @@ object AddonChannels {
             .dns(ForkDns.provider)
             .build()
     }
+    private val refreshHttp by lazy { VpnHttpClient.wrapForRefresh(http) }
 
     /** One channel list an add-on offers, as shown when adding one. */
     data class ListChoice(val addon: Addon, val catalog: CatalogDescriptor) {
@@ -255,7 +264,7 @@ object AddonChannels {
     // ------------------------------------------------------------------ the add-on's own guide
 
     /** Days asked for at most (an add-on usually has a day or two, a few have a week). */
-    private const val MAX_GUIDE_DAYS = 8
+    private const val MAX_GUIDE_DAYS = 9
     /** Pages read per day, for guides that come in pages (30,000 channels at 200 a page). */
     private const val MAX_GUIDE_PAGES = 150
 
@@ -298,11 +307,14 @@ object AddonChannels {
             .mapNotNull { manifest.optJSONArray("catalogs")?.optJSONObject(it) }
             .firstOrNull { it.optString("id") == pl.addonCatalog && it.optString("type").equals(pl.addonType, true) }
             ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
-        val limit = pageLimit(catalog)
+        val limit = pageLimit(catalog)?.let { GUIDE_PAGE_LIMIT }
         val utc = java.util.TimeZone.getTimeZone("UTC")
         val day = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = utc }
         val dayMs = 24 * 60 * 60_000L
-        var d = fromMs - Math.floorMod(fromMs, dayMs)
+        // Add-on guides hold today and the days ahead, not weeks back: start no earlier than yesterday,
+        // so a long "past hours" setting doesn't use up the days asked for on days that are empty.
+        val startMs = maxOf(fromMs, System.currentTimeMillis() - dayMs)
+        var d = startMs - Math.floorMod(startMs, dayMs)
         val channels = LinkedHashMap<String, Pair<String, String?>>()
         // Channel id -> its shows by start time (the same show from two days is kept once).
         val shows = HashMap<String, java.util.TreeMap<Long, Show>>()
@@ -569,12 +581,13 @@ object AddonChannels {
      */
     private suspend fun fetch(url: String, background: Boolean = true): JSONObject {
         val host = hostOf(url)
+        val client = if (background) refreshHttp else http
         var busyTries = 0
         var retried = false
         while (true) {
             if (background) pace(host) else note(host, System.currentTimeMillis())
             try {
-                return getJson(url)
+                return getJson(url, client)
             } catch (e: TooManyRequests) {
                 val wait = ((e.retryAfterSec ?: 20L).coerceIn(5L, 60L)) * 1000L
                 holdUntil[host] = System.currentTimeMillis() + wait
@@ -593,9 +606,9 @@ object AddonChannels {
     /** The add-on said it's being asked too often ("too many requests"). */
     private class TooManyRequests(val retryAfterSec: Long?) : IOException("HTTP 429")
 
-    private fun getJson(url: String): JSONObject {
+    private fun getJson(url: String, client: Call.Factory): JSONObject {
         val request = Request.Builder().url(url).header("User-Agent", LiveTvRepository.DEFAULT_UA).build()
-        http.newCall(request).execute().use { response ->
+        client.newCall(request).execute().use { response ->
             if (response.code == 429) throw TooManyRequests(response.header("Retry-After")?.trim()?.toLongOrNull())
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             val text = response.body?.string() ?: throw IOException("Empty response")

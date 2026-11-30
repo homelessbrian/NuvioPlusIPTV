@@ -8,6 +8,7 @@ internal object CloudPreferencePatch {
     private val profileSuffix = Regex("""_p\d+$""")
 
     private fun isChoice(key: String, entry: JSONObject?): Boolean {
+        if (DeviceSettingsBackup.isRecordingOptimization(key)) return false
         val name = key.replace(profileSuffix, "")
         if (name == "network_folder") {
             // A shared NAS can be configured without an IPTV playlist. Only a configured folder
@@ -55,7 +56,7 @@ internal object CloudPreferencePatch {
 
     /** Preserve everything outside a partial restore, including this device's playlists and VPN. */
     fun overlay(current: JSONObject, patch: JSONObject): JSONObject = JSONObject().apply {
-        current.keys().forEach { put(it, current.get(it)) }
+        current.keys().forEach { if (!DeviceSettingsBackup.isRecordingOptimization(it)) put(it, current.get(it)) }
         patch.keys().forEach { if (isChoice(it, patch.optJSONObject(it))) put(it, patch.get(it)) }
     }
 }

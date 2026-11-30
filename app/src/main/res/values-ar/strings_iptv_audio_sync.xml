@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">مزامنة الصوت</string>
+    <string name="iptv_audio_sync_later">الصوت متأخر %1$d مللي ث</string>
+    <string name="iptv_audio_sync_earlier">الصوت أبكر %1$d مللي ث</string>
+    <string name="iptv_audio_sync_off">متزامن</string>
+    <string name="iptv_audio_sync_reset">إعادة ضبط مزامنة الصوت</string>
+    <string name="iptv_audio_sync_settings">مزامنة الصوت لكل قناة</string>
+    <string name="iptv_audio_sync_settings_hint">يُضبط أثناء المشاهدة: ⚙ في شريط التشغيل › الصوت › مزامنة الصوت. يُحفظ لكل قناة على هذا التلفاز</string>
+    <string name="iptv_audio_sync_none">لا شيء</string>
+    <string name="iptv_audio_sync_reset_all">%1$d قناة · إعادة ضبط الكل</string>
+</resources>

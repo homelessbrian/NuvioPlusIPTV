@@ -82,6 +82,9 @@ internal fun GearPanel(
     moreSubtitleOptions: List<com.nuvio.tv.livetv.player.LiveTrackOption>,
     subtitleNote: String?,
     onPickAudio: (com.nuvio.tv.livetv.player.LiveTrackOption) -> Unit,
+    /** This channel's audio sync in ms (+ = sound later) and changing it; null: not offered. */
+    audioSyncMs: Int = 0,
+    onAudioSync: ((Int) -> Unit)? = null,
     /** null = captions off. */
     onPickSubtitle: (com.nuvio.tv.livetv.player.LiveTrackOption?) -> Unit,
     /** null = off. */
@@ -217,6 +220,22 @@ internal fun GearPanel(
                             if (audioOptions.isEmpty()) LiveText("No tracks available", size = 13.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(10.dp))
                             val at = audioOptions.indexOfFirst { it.selected }.coerceAtLeast(0)
                             audioOptions.forEachIndexed { i, o -> choice(o.label, o.selected, i == at) { onPickAudio(o) } }
+                            if (onAudioSync != null) {
+                                // Some channels' sound runs ahead of or behind the picture: ◀ ▶ in 50 ms steps, kept for this channel.
+                                SubtitleAdjustmentRow(
+                                    label = stringResource(R.string.iptv_audio_sync),
+                                    valueLabel = when {
+                                        audioSyncMs > 0 -> stringResource(R.string.iptv_audio_sync_later, audioSyncMs)
+                                        audioSyncMs < 0 -> stringResource(R.string.iptv_audio_sync_earlier, -audioSyncMs)
+                                        else -> stringResource(R.string.iptv_audio_sync_off)
+                                    },
+                                    value = audioSyncMs,
+                                    range = com.nuvio.tv.livetv.player.ChannelAudioSync.MIN_MS..com.nuvio.tv.livetv.player.ChannelAudioSync.MAX_MS,
+                                    step = com.nuvio.tv.livetv.player.ChannelAudioSync.STEP_MS,
+                                    onChange = onAudioSync,
+                                )
+                                if (audioSyncMs != 0) choice(stringResource(R.string.iptv_audio_sync_reset), false, false) { onAudioSync(0) }
+                            }
                         }
                         "subs" -> {
                             subtitleNote?.let { LiveText(it, size = 12.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) }
