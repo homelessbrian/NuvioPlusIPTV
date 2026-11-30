@@ -55,7 +55,7 @@ class EpgSourceWriterTest {
         }
     }
 
-    @Test fun `split runs and equal times keep insertion order while count-only channels keep metadata`() {
+    @Test fun `split runs keep the first listing in a repeated slot while count-only channels keep metadata`() {
         val writer = database.startSource(source)
         val first = List(81) { program(it).copy(startMs = 1000, stopMs = 2000) }
         val last = List(83) { program(81 + it).copy(startMs = 1000, stopMs = 2000) }
@@ -67,7 +67,7 @@ class EpgSourceWriterTest {
         writer.add("count-only", counted, { it == "Placeholder" }, keepRows = false)
         assertEquals(243L to other.maxOf { it.stopMs }, writer.progress())
         val meta = writer.finish("split", channels() + Triple("other", listOf("Other"), null), setOf(xid, "other", "count-only", "empty"))
-        assertEquals(first + last, stored(xid))
+        assertEquals(listOf(first.first()), stored(xid))
         assertEquals(other, stored("other"))
         assertTrue(stored("count-only").isEmpty())
         assertFalse(meta.getValue("count-only").hasRows)
@@ -77,7 +77,7 @@ class EpgSourceWriterTest {
         assertEquals(0, meta.getValue("empty").count)
         assertTrue(meta.getValue("empty").hasRows)
         assertEquals(listOf(xid, "other"), database.sourceChannels(source).map { it.first })
-        assertEquals(243, scalar("SELECT COUNT(*) FROM listings").toInt())
+        assertEquals(1 + other.size, scalar("SELECT COUNT(*) FROM listings").toInt())
         assertClean()
     }
 
