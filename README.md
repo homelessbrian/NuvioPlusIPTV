@@ -15,9 +15,6 @@
 
 [What's new](#-new-in-this-update) · [Multiview](#-multiview) · [Sports hub](#-sports-hub) · [On Demand](#-on-demand) · [Calendar](#-calendar) · [VPN](#-built-in-vpn) · [Sync](#-your-setup-everywhere) · [Phone app](#-on-your-phone-too) · [Download](#-installation) · [Features](#-features) · [Setup](#-getting-started) · [Remote controls](CONTROLS.md) · [Report a bug](#-reporting-bugs-and-requesting-features) · [Discord](https://discord.gg/QjrhNt3pK5) · [Support](#-support-the-project)
 
-> ### 🙌 Big thanks to [ghbarker](https://github.com/ghbarker)
-> The **built-in VPN**, **Multiview** and **Stalker / Ministra portals** are his work. He wrote them and contributed them to this project. Thank you!
-
 </div>
 
 ---
