@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Live TV guide: renaming a playlist from its heading -->
+    <string name="iptv_guide_rename_playlist">"שינוי שם הפלייליסט…"</string>
+    <string name="iptv_guide_rename_playlist_title">"שינוי שם הפלייליסט"</string>
+    <string name="iptv_guide_playlist_name_hint">"שם הפלייליסט"</string>
+</resources>

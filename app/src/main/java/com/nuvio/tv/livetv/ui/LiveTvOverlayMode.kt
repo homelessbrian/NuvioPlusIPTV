@@ -59,17 +59,14 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 /** Where you are in overlay mode (TiviMate's name for it). */
 private enum class OverlayLevel { CHANNELS, GROUPS, SCHEDULE, DATES }
 
 /** A row of a channel's schedule: a day heading, or a program. */
 private sealed interface ScheduleRow {
-    data class Day(val label: String, val dayStart: Long) : ScheduleRow
+    data class Day(val dayStart: Long) : ScheduleRow
     data class Show(val program: EpgProgram, val dayStart: Long) : ScheduleRow
 }
 
@@ -84,6 +81,7 @@ private sealed interface ScheduleRow {
 @Composable
 internal fun LiveTvOverlayMode(
     viewModel: LiveTvViewModel,
+    simpleControls: Boolean,
     onClose: () -> Unit,
     onFindInNuvio: (EpgProgram, LiveChannel) -> Unit
 ) {
@@ -96,10 +94,10 @@ internal fun LiveTvOverlayMode(
         else -> 1f to 1f
     }
     androidx.compose.runtime.CompositionLocalProvider(
-        LocalOverlayScale provides textScale,
-        LocalOverlayRowScale provides rowScale
+        LocalOverlayScale provides if (simpleControls) textScale.coerceAtLeast(1.2f) else textScale,
+        LocalOverlayRowScale provides if (simpleControls) rowScale.coerceAtLeast(1.2f) else rowScale
     ) {
-        OverlayModeContent(viewModel, onClose, onFindInNuvio)
+        OverlayModeContent(viewModel, onClose, onFindInNuvio, autoClose = !simpleControls)
     }
 }
 
@@ -124,7 +122,8 @@ private fun odp(v: Float): androidx.compose.ui.unit.Dp = (v * LocalOverlayScale.
 private fun OverlayModeContent(
     viewModel: LiveTvViewModel,
     onClose: () -> Unit,
-    onFindInNuvio: (EpgProgram, LiveChannel) -> Unit
+    onFindInNuvio: (EpgProgram, LiveChannel) -> Unit,
+    autoClose: Boolean
 ) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val programs by viewModel.programs.collectAsStateWithLifecycle()
@@ -136,6 +135,7 @@ private fun OverlayModeContent(
     val collapsed by viewModel.collapsedPlaylists.collectAsStateWithLifecycle()
     val use24h = settings.use24HourClock
 
+    val playingRow = ui.rowKey(playback.channelKey)
     val channels = ui.channels
     val groups = remember(ui.groups) { ui.groups.filter { it.id != ChannelGroup.SEARCH } }
 
@@ -143,7 +143,7 @@ private fun OverlayModeContent(
     // Widths of the whole overlay and of its panels, for sizing the show card beside them.
     var overlayWidthPx by remember { mutableStateOf(0) }
     var panelsWidthPx by remember { mutableStateOf(0) }
-    var chIndex by remember { mutableIntStateOf(channels.indexOfFirst { it.key == playback.channelKey }.coerceAtLeast(0)) }
+    var chIndex by remember { mutableIntStateOf(channels.indexOfFirst { it.key == playingRow }.coerceAtLeast(0)) }
     var groupIndex by remember { mutableIntStateOf(groups.indexOfFirst { it.id == ui.selectedGroupId }.coerceAtLeast(0)) }
     // Group by Playlist (more than one playlist): playlist headings in the group list, which
     // OK folds and unfolds like in the guide. [headingAt] is the heading highlighted, if any.
@@ -174,13 +174,20 @@ private fun OverlayModeContent(
     var shownGroup by remember { mutableStateOf<String?>(null) }
     // Set while opening switches to the playing channel's group: the cursor goes on that channel.
     var landOnPlaying by remember { mutableStateOf(false) }
-    LaunchedEffect(ui.selectedGroupId, channels.size) {
+    var previousRows by remember { mutableStateOf(emptyList<LiveChannel>()) }
+    var previouslyGrouped by remember { mutableStateOf(false) }
+    LaunchedEffect(ui.selectedGroupId, channels.size, ui.stations) {
+        val keep = if (previouslyGrouped || ui.stations != null) previousRows.getOrNull(chIndex)?.key else null
+        previousRows = channels
+        previouslyGrouped = ui.stations != null
         val changed = shownGroup != null && shownGroup != ui.selectedGroupId
         shownGroup = ui.selectedGroupId
-        val playing = channels.indexOfFirst { it.key == playback.channelKey }
+        val playing = channels.indexOfFirst { it.key == playingRow }
+        val keptRow = keep?.let { key -> channels.indexOfFirst { it.key == ui.rowKey(key) } } ?: -1
         chIndex = when {
             changed && landOnPlaying && playing >= 0 -> { landOnPlaying = false; playing }
             changed -> 0
+            keptRow >= 0 -> keptRow
             playing >= 0 -> playing
             else -> chIndex.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
         }
@@ -197,12 +204,15 @@ private fun OverlayModeContent(
     }
     LaunchedEffect(Unit) { delay(60); runCatching { focus.requestFocus() } }
     // Closes itself after a while without a key press.
-    LaunchedEffect(activity) {
+    if (autoClose) LaunchedEffect(activity) {
         delay(15_000)
         if (futurePrompt == null && recordMenu == null && infoMenu == null) onClose()
     }
 
     val focusedChannel = channels.getOrNull(chIndex)
+    if (level == OverlayLevel.CHANNELS && recordMenu == null && futurePrompt == null) {
+        focusedChannel?.let { stationChecks(viewModel, it.key, ui.alternatives(it.key)) }
+    }
     // The schedule preview and show details follow the highlight once it settles, not on
     // every step while scrolling (that redrew both panels many times a second).
     var settledChannel by remember { mutableStateOf(focusedChannel) }
@@ -212,7 +222,8 @@ private fun OverlayModeContent(
     }
 
     // ---- schedule of one channel, grouped by day
-    val schedule: List<ScheduleRow> = remember(scheduleChannel, programs) {
+    val dayLabels = rememberGuideDayLabels()
+    val schedule: List<ScheduleRow> = remember(scheduleChannel, programs, dayLabels) {
         val ch = scheduleChannel ?: return@remember emptyList()
         val out = ArrayList<ScheduleRow>()
         var lastDay = Long.MIN_VALUE
@@ -221,7 +232,7 @@ private fun OverlayModeContent(
         programs[ch.key].orEmpty().forEach { p ->
             val day = startOfDay(p.startMs)
             if (day != lastDay) {
-                out += ScheduleRow.Day(dayLabel(day, now), day)
+                out += ScheduleRow.Day(day)
                 lastDay = day
             }
             out += ScheduleRow.Show(p, day)
@@ -329,9 +340,9 @@ private fun OverlayModeContent(
 
     fun pickChannel(ch: LiveChannel) {
         // "Keep list open": switch and stay on the list; OK on the playing one closes it.
-        if (settings.overlayKeepOpen && ch.key != playback.channelKey) viewModel.preview(ch)
+        if (settings.overlayKeepOpen && ch.key != playingRow) viewModel.previewGuideChannel(ch)
         else {
-            if (ch.key != playback.channelKey) viewModel.preview(ch)
+            if (ch.key != playingRow) viewModel.previewGuideChannel(ch)
             onClose()
         }
     }
@@ -433,16 +444,16 @@ private fun OverlayModeContent(
                 OverlayLevel.GROUPS -> {
                     GroupsPanel(groups, groupRows, groupIndex, headingAt, settings.showGroupCounts, playlistNames, collapsed)
                     ChannelsPanel(ui.groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "Channels",
-                        channels, chIndex, focused = false, playback.channelKey, programs, now, user.favorites, settings.showChannelNumbers, settings.showChannelLogos)
+                        channels, chIndex, focused = false, playingRow, programs, now, user.favorites, settings.showChannelNumbers, settings.showChannelLogos)
                 }
                 OverlayLevel.CHANNELS -> {
                     ChannelsPanel(ui.groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "Channels",
-                        channels, chIndex, focused = true, playback.channelKey, programs, now, user.favorites, settings.showChannelNumbers, settings.showChannelLogos)
+                        channels, chIndex, focused = true, playingRow, programs, now, user.favorites, settings.showChannelNumbers, settings.showChannelLogos)
                     if (settings.overlayShowDetails) settledChannel?.let { SchedulePreview(it, programs[it.key].orEmpty(), now, use24h) }
                 }
                 OverlayLevel.SCHEDULE, OverlayLevel.DATES -> scheduleChannel?.let { ch ->
-                    SchedulePanel(ch, schedule, rowIndex, focused = level == OverlayLevel.SCHEDULE, playback.channelKey, now, use24h)
-                    DatesPanel(days, dateIndex, focused = level == OverlayLevel.DATES, today = startOfDay(now))
+                    SchedulePanel(ch, schedule, rowIndex, focused = level == OverlayLevel.SCHEDULE, playingRow, now, use24h, dayLabels)
+                    DatesPanel(days, dateIndex, focused = level == OverlayLevel.DATES, today = startOfDay(now), dayLabels = dayLabels)
                 }
             }
         }
@@ -496,7 +507,7 @@ private fun OverlayModeContent(
                 Spacer(Modifier.height(6.dp))
                 val live = now >= p.startMs && now < p.stopMs
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    val range = (if (startOfDay(p.startMs) != startOfDay(now)) "${dayLabel(startOfDay(p.startMs), now)}, " else "") +
+                    val range = (if (startOfDay(p.startMs) != startOfDay(now)) "${dayLabels.label(p.startMs, now, fullWeekday = true)}, " else "") +
                         formatRange(p.startMs, p.stopMs, use24h)
                     LiveText(range, color = NuvioTheme.colors.TextSecondary, size = osp(14f))
                     if (live) {
@@ -520,7 +531,7 @@ private fun OverlayModeContent(
         LiveDialog(onDismiss = { futurePrompt = null; activity++ }, width = 460.dp) {
             LiveText(titleMarks(p.title).title, size = osp(20f), weight = FontWeight.Bold, maxLines = 2)
             LiveText(
-                "${dayLabel(startOfDay(p.startMs), now)}, ${formatRange(p.startMs, p.stopMs, use24h)} · ${ch.name}",
+                "${dayLabels.label(p.startMs, now, fullWeekday = true)}, ${formatRange(p.startMs, p.stopMs, use24h)} · ${ch.name}",
                 color = NuvioTheme.colors.TextSecondary, size = osp(13f)
             )
             Spacer(Modifier.height(14.dp))
@@ -567,12 +578,12 @@ private fun OverlayModeContent(
         }
         val seriesLabel = if (p.stopMs <= now) null else {
             val n = com.nuvio.tv.livetv.data.LiveTvRepository.normalize(titleMarks(p.title).title)
-            if (seriesList.any { it.channel.key == ch.key && it.norm == n }) "Stop recording series" else "Record series"
+            if (seriesList.any { !it.matchKeyword && it.channel.key == ch.key && it.norm == n }) "Stop recording series" else "Record series"
         }
         LiveDialog(onDismiss = { recordMenu = null; activity++ }, width = 460.dp) {
             LiveText(titleMarks(p.title).title, size = osp(20f), weight = FontWeight.Bold, maxLines = 2)
             LiveText(
-                "${dayLabel(startOfDay(p.startMs), now)}, ${formatRange(p.startMs, p.stopMs, use24h)} · ${ch.name}",
+                "${dayLabels.label(p.startMs, now, fullWeekday = true)}, ${formatRange(p.startMs, p.stopMs, use24h)} · ${ch.name}",
                 color = NuvioTheme.colors.TextSecondary, size = osp(13f)
             )
             Spacer(Modifier.height(14.dp))
@@ -641,7 +652,7 @@ private fun OverlayModeContent(
                 LiveText(titleMarks(p.title).title, size = osp(22f), weight = FontWeight.Bold, maxLines = 2)
                 Spacer(Modifier.height(6.dp))
                 val meta = listOfNotNull(
-                    "${dayLabel(startOfDay(p.startMs), now)}, ${formatRange(p.startMs, p.stopMs, use24h)}",
+                    "${dayLabels.label(p.startMs, now, fullWeekday = true)}, ${formatRange(p.startMs, p.stopMs, use24h)}",
                     ch.name,
                     p.episode?.takeIf { settings.showEpisodeNumbers && it.isNotBlank() },
                     p.category?.takeIf { it.isNotBlank() }
@@ -777,7 +788,7 @@ private fun ChannelsPanel(
                         Spacer(Modifier.width(8.dp))
                     }
                     if (showLogos) {
-                        ChannelLogo(ch.logo, 32.dp)
+                        ChannelLogo(ch.logo, backup = ch.logoBackup, size = 32.dp)
                         Spacer(Modifier.width(8.dp))
                     }
                     Column(modifier = Modifier.weight(1f)) {
@@ -923,7 +934,7 @@ private fun SchedulePreview(channel: LiveChannel, list: List<EpgProgram>, now: L
     Column(modifier = Modifier.width(320.dp).fillMaxHeight().background(PanelMid)) {
         PanelHeader {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ChannelLogo(channel.logo, 26.dp)
+                ChannelLogo(channel.logo, backup = channel.logoBackup, size = 26.dp)
                 Spacer(Modifier.width(10.dp))
                 Column {
                     LiveText(channel.name, size = osp(15f), weight = FontWeight.SemiBold)
@@ -974,14 +985,15 @@ private fun SchedulePanel(
     focused: Boolean,
     playingKey: String?,
     now: Long,
-    use24h: Boolean
+    use24h: Boolean,
+    dayLabels: GuideDayLabels,
 ) {
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (index - 3).coerceAtLeast(0))
     keepVisible(state, index)
     Column(modifier = Modifier.width(460.dp).fillMaxHeight().background(PanelDark)) {
         PanelHeader {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ChannelLogo(channel.logo, 28.dp)
+                ChannelLogo(channel.logo, backup = channel.logoBackup, size = 28.dp)
                 Spacer(Modifier.width(10.dp))
                 Column {
                     LiveText(channel.name, size = osp(16f), weight = FontWeight.SemiBold)
@@ -996,7 +1008,7 @@ private fun SchedulePanel(
             itemsIndexed(rows) { i, row ->
                 when (row) {
                     is ScheduleRow.Day -> LiveText(
-                        row.label,
+                        dayLabels.label(row.dayStart, now, fullWeekday = true),
                         color = NuvioTheme.colors.Secondary,
                         size = osp(14f),
                         weight = FontWeight.SemiBold,
@@ -1056,10 +1068,9 @@ private fun SchedulePanel(
 }
 
 @Composable
-private fun DatesPanel(days: List<Long>, index: Int, focused: Boolean, today: Long) {
+private fun DatesPanel(days: List<Long>, index: Int, focused: Boolean, today: Long, dayLabels: GuideDayLabels) {
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (index - 3).coerceAtLeast(0))
     keepVisible(state, index)
-    val fmt = remember { SimpleDateFormat("EEE,\nMMM d", Locale.getDefault()) }
     Column(modifier = Modifier.width(100.dp).fillMaxHeight().background(PanelMid).padding(top = 56.dp)) {
         LazyColumn(state = state, modifier = Modifier.fillMaxSize()) {
             itemsIndexed(days) { i, day ->
@@ -1077,7 +1088,7 @@ private fun DatesPanel(days: List<Long>, index: Int, focused: Boolean, today: Lo
                     contentAlignment = Alignment.Center
                 ) {
                     LiveText(
-                        fmt.format(Date(day)),
+                        dayLabels.twoLineDate(day),
                         color = if (day == today && !(isSelected && focused)) NuvioTheme.colors.Secondary else colors.text,
                         size = osp(13f),
                         maxLines = 2,
@@ -1095,17 +1106,6 @@ private fun startOfDay(ms: Long): Long = Calendar.getInstance().apply {
     timeInMillis = ms
     set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
 }.timeInMillis
-
-private fun dayLabel(dayStart: Long, now: Long): String {
-    val today = startOfDay(now)
-    val diffDays = Math.round((dayStart - today) / 86_400_000.0).toInt()
-    return when (diffDays) {
-        0 -> "Today"
-        -1 -> "Yesterday"
-        1 -> "Tomorrow"
-        else -> SimpleDateFormat("EEEE, MMM d", Locale.getDefault()).format(Date(dayStart))
-    }
-}
 
 // ==================================================================== backup channels flyout
 
@@ -1163,8 +1163,9 @@ private fun BackupFlyoutContent(
     val now by viewModel.now.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val playlistNames by viewModel.playlistNames.collectAsStateWithLifecycle()
+    val checks = if (settings.groupDuplicateChannels) stationChecks(viewModel, playingKey, copies, showResults = true) else emptyMap()
     // A game's other channels and this channel's copies together, under the headings chosen in
-    // Backups & Game Channels (playlist / add-on, quality or none); one list to move through.
+    // Channel Order (playlist / add-on, quality or none); one list to move through.
     val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames)
     val channels = remember(sections) { sections.flatMap { it.channels } }
     val gameKeys = remember(gameChannels) { gameChannels.mapTo(HashSet()) { it.key } }
@@ -1181,6 +1182,13 @@ private fun BackupFlyoutContent(
     fun rowAt(i: Int): Int = rowOf.getOrElse(i) { i }
     // Opens on the first copy that isn't the one playing.
     var index by remember { mutableIntStateOf(channels.indexOfFirst { it.key != playingKey }.coerceAtLeast(0)) }
+    // The list can gain a row while it stays open ("Keep list open"): the cursor stays on its channel.
+    var shownChannels by remember { mutableStateOf(channels) }
+    if (shownChannels !== channels) {
+        val k = shownChannels.getOrNull(index)?.key
+        shownChannels = channels
+        channels.indexOfFirst { it.key == k }.takeIf { it >= 0 }?.let { index = it }
+    }
     var activity by remember { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (rowAt(index) - 3).coerceAtLeast(0))
@@ -1277,6 +1285,7 @@ private fun BackupFlyoutContent(
                     FlyoutRow(
                         viewModel, ch, i == index, i == restingIndex, playingKey, programs, now, settings.showChannelLogos, playlistNames,
                         gameGuide = if (ch.key in gameKeys) gameGuide else null,
+                        check = checks[ch.key],
                         sameChannel = ch.key in sameKeys
                     )
                 }
@@ -1327,6 +1336,7 @@ private fun FlyoutRow(
     /** A game channel: what its guide says about the game, coloured, before what's on. */
     gameGuide: ((LiveChannel, EpgProgram?) -> com.nuvio.tv.livetv.sports.GuideLine?)? = null,
     /** A copy of the playing channel in a list that also has a game's other channels. */
+    check: com.nuvio.tv.livetv.sports.probe.SportsProbeResult? = null,
     sameChannel: Boolean = false
 ) {
     val p = programs[ch.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }
@@ -1350,7 +1360,7 @@ private fun FlyoutRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showLogos) {
-            ChannelLogo(ch.logo, 32.dp)
+            ChannelLogo(ch.logo, backup = ch.logoBackup, size = 32.dp)
             Spacer(Modifier.width(8.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -1362,6 +1372,7 @@ private fun FlyoutRow(
                 }
             }
             val from = playlistNames[ch.sourceId] ?: ch.sourceName
+            check?.let { com.nuvio.tv.livetv.sports.probe.SportsProbeStatusLine(it, now) }
             // The group always shows here (even when hidden on the play bar): it's what tells
             // same-named copies apart (UK, World, another language).
             LiveText(

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Atau kirim file panduan dari ponsel ini (.xml atau .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">File terlalu besar untuk TV (lebih dari 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">File tidak terkirim utuh atau bukan panduan TV (XMLTV). Coba lagi</string>
+    <string name="iptv_phone_epg_file_sending">Mengirim file…</string>
+    <string name="iptv_guide_file_other_device">File panduan ini dikirim ke perangkat lain. Kirim juga ke TV ini dari halaman tambah dari ponsel</string>
+</resources>

@@ -44,6 +44,7 @@ class MultiviewViewModel @Inject constructor(
     private val guideDb: EpgDatabase,
     private val preferences: LiveTvPreferences,
     private val hooks: com.nuvio.tv.livetv.player.LiveTvPlayerHooks,
+    internal val watchStats: com.nuvio.tv.data.watchstats.WatchStatsRepository,
 ) : ViewModel() {
     init {
         // A restored route may bypass both the guide and the optional Live TV startup preload.
@@ -113,6 +114,10 @@ class MultiviewViewModel @Inject constructor(
     private fun allowedKeys(visible: List<LiveChannel>): Set<String> = visible.mapTo(HashSet(visible.size)) { it.key }
 
     val use24HourClock: StateFlow<Boolean> = preferences.settings.map { it.use24HourClock }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** "Keep list open when changing channel" (Settings → Live TV): the channel picker stays after a pick. */
+    val keepListOpen: StateFlow<Boolean> = preferences.settings.map { it.overlayKeepOpen }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** The Live TV "Backup channel" setting (switch to another copy when a channel won't play). */

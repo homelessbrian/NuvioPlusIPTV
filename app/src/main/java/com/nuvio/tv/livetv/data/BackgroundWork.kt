@@ -16,6 +16,11 @@ import kotlinx.coroutines.sync.withLock
  * player closes. Updates you start yourself (Update now) aren't held back.
  */
 object BackgroundWork {
+    /** Published by the current UI lifecycle, including when the recorder is created after Resume. */
+    val appResumed = MutableStateFlow(false)
+    /** A visible idle conversion keeps the display awake until its work has stopped. */
+    val recordingConversionActive = MutableStateFlow(false)
+
     /** Nuvio's player is open (set from the app's navigation). */
     val nuvioPlaying = MutableStateFlow(false)
 

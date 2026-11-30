@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Vyberte zdroj stahování</string>
+    <string name="catalog_download_no_sources">Nenalezeny žádné zdroje ke stažení</string>
+    <string name="catalog_download_no_sources_hint">Ke stažení je potřeba přímý videosoubor nebo podporovaný zdroj debrid.</string>
+</resources>

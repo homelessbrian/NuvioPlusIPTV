@@ -489,6 +489,8 @@ internal fun ModernRowSection(
     onLoadMoreCatalog: (String, String, String) -> Unit,
     onBackdropInteraction: () -> Unit,
     onExpandedCatalogFocusKeyChange: (String?) -> Unit,
+    /** Holding OK on a collection folder (null = nothing happens, as on Home). */
+    onFolderLongPress: ((String, String) -> Unit)? = null,
     sharedPlaceholderShimmerOffsetState: State<Float>?,
     itemFocusRequesters: StableRef<MutableMap<Int, FocusRequester>> = StableRef(mutableMapOf())
 ) {
@@ -1005,6 +1007,10 @@ internal fun ModernRowSection(
                                         Unit
                                     }
                                 }
+                                payload is ModernPayload.CollectionFolder && onFolderLongPress != null ->
+                                    remember(payload.collectionId, payload.folderId, onFolderLongPress) {
+                                        { onFolderLongPress(payload.collectionId, payload.folderId) }
+                                    }
                                 else -> remember(Unit) { {} }
                             }
                             val expandedFocusKey = when (payload) {
@@ -1167,7 +1173,10 @@ private fun ModernCarouselCard(
     val useLandscapeAsExpanded = focusedPosterBackdropExpandEnabled && isBackdropExpanded &&
         !alwaysShowLandscapeClearlogo &&
         !item.metaPreview?.landscapePoster.isNullOrBlank()
-    val baseImageUrl = if (focusedPosterBackdropExpandEnabled && isBackdropExpanded) {
+    val baseImageUrl = if (payload?.textCardTint != null) {
+        // A name-only card (Tidy View's genres): no picture, the hero keeps its own.
+        null
+    } else if (focusedPosterBackdropExpandEnabled && isBackdropExpanded) {
         if (useLandscapeOverlayTreatment) {
             if (effectiveIgnoreLandscapePoster) {
                 effectiveBackdropUrl ?: item.heroPreview.backdrop ?: item.imageUrl ?: item.heroPreview.poster
@@ -1439,6 +1448,8 @@ private fun ModernCarouselCard(
                                 }
                             }
                         )
+                    } else if (payload?.textCardTint != null) {
+                        com.nuvio.tv.ui.components.TextFolderCardFace(title = item.title, tint = payload.textCardTint, locked = payload.textCardLocked)
                     } else if (isCollectionFolder && !payload?.coverEmoji.isNullOrBlank()) {
                         Box(
                             modifier = Modifier.fillMaxSize(),

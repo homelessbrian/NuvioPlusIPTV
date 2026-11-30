@@ -23,3 +23,12 @@ object RecordingLaunch {
 
     fun clearReturn() { returnTo = null }
 }
+
+/** The show folder Recordings opens on when a Home row card sends you there (taken once). */
+object RecordingsLaunch {
+    @Volatile private var showKey: String? = null
+
+    fun openShow(key: String) { showKey = key }
+
+    fun takeShow(): String? = showKey.also { showKey = null }
+}

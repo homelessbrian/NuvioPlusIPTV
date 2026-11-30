@@ -128,6 +128,7 @@ class OnDemandRepository @Inject constructor(
         .callTimeout(40, TimeUnit.MINUTES)
         .dns(com.nuvio.tv.livetv.data.ForkDns.provider)
         .build()
+    private val refreshHttp = com.nuvio.vpn.android.VpnHttpClient.wrapForRefresh(http)
 
     /**
      * One title's details (a movie's file info, a series' episode list): small answers, so a
@@ -594,7 +595,7 @@ class OnDemandRepository @Inject constructor(
         val what = if (kind == VodKind.MOVIE) "movies" else "series"
         val categories = ArrayList<Pair<String, String>>()
         runCatching {
-            val arr = org.json.JSONArray(getText("$api&action=$catAction", pl.userAgent))
+            val arr = org.json.JSONArray(getText("$api&action=$catAction", pl.userAgent, refreshHttp))
             for (i in 0 until arr.length()) {
                 val c = arr.optJSONObject(i) ?: continue
                 categories += c.optString("category_id") to c.optString("category_name").ifBlank { "Other" }
@@ -682,7 +683,7 @@ class OnDemandRepository @Inject constructor(
         val request = Request.Builder().url(url)
             .header("User-Agent", pl.userAgent.ifBlank { LiveTvRepository.DEFAULT_UA }).build()
         val response = try {
-            http.newCall(request).execute()
+            refreshHttp.newCall(request).execute()
         } catch (e: Exception) {
             onStop(e); return@sequence
         }
@@ -779,7 +780,7 @@ class OnDemandRepository @Inject constructor(
      * without the ones that turned out to be in another language.
      */
     @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
-    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0) =
+    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0, playlist: String? = null, tidy: TidyFilter? = null) =
         withContext(Dispatchers.IO) {
             val signal = android.os.CancellationSignal()
             val queryContext = coroutineContext
@@ -788,7 +789,7 @@ class OnDemandRepository @Inject constructor(
                 val hide = hidingForeign()
                 fun read(): List<VodItem> = try {
                     signal.throwIfCanceled()
-                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal)
+                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal, playlist, tidy)
                 } catch (e: android.os.OperationCanceledException) {
                     queryContext.ensureActive()
                     throw e
@@ -809,8 +810,9 @@ class OnDemandRepository @Inject constructor(
     data class Version(val item: VodItem, val label: String, val detail: String)
 
     /** Every copy of [item] (other qualities, other categories, other providers). */
-    suspend fun versions(item: VodItem): List<Version> = withContext(Dispatchers.IO) {
-        val all = runCatching { db.versions(item) }.getOrDefault(listOf(item)).ifEmpty { listOf(item) }
+    suspend fun versions(item: VodItem, also: List<VodItem> = emptyList()): List<Version> = withContext(Dispatchers.IO) {
+        val all = (runCatching { db.versions(item) }.getOrDefault(listOf(item)).ifEmpty { listOf(item) } +
+            also.flatMap { runCatching { db.versions(it) }.getOrDefault(listOf(it)) }).distinctBy { it.uid }
         val playlists = prefs.playlists.first().associateBy { it.id }
         val catNames = HashMap<String, Map<String, String>>()
         all.map { v ->
@@ -856,6 +858,28 @@ class OnDemandRepository @Inject constructor(
         runCatching { db.genres(kind) }.getOrDefault(emptyList())
     }
 
+    /** Tidy View: your copies of [picks], in their order (see [OnDemandDatabase.inOrder]). */
+    suspend fun inOrder(kind: VodKind, picks: List<OnDemandDatabase.TitlePick>, exclude: Set<String>, playlist: String?, limit: Int): List<Pair<Int, VodItem>> =
+        withContext(Dispatchers.IO) {
+            val hide = hidingForeign()
+            runCatching { db.inOrder(kind, picks, exclude, playlist, hide, limit) }.getOrDefault(emptyList())
+        }
+
+    /** Tidy View: how many titles are in each genre (see [OnDemandDatabase.tidyGenreCounts]). */
+    suspend fun tidyGenreCounts(kind: VodKind, exclude: Set<String>, playlist: String?): IntArray = withContext(Dispatchers.IO) {
+        val hide = hidingForeign()
+        runCatching { db.tidyGenreCounts(kind, exclude, playlist, hide) }.getOrElse { IntArray(TidyGenres.ALL.size + 1) }
+    }
+
+    /** Marks titles not looked at yet as adult or not (once after an update; new imports are marked as they come in). */
+    /** Titles whose adult mark changed, or -1 when they couldn't be checked. */
+    suspend fun tagAdultTitles(adultGroups: Set<String>): Int = withContext(Dispatchers.IO) { runCatching { db.tagAdultTitles(adultGroups) }.getOrDefault(-1) }
+
+    /** Tidy View: movies whose TMDB id the provider sent, newest first. */
+    suspend fun moviesWithTmdb(limit: Int): List<VodItem> = withContext(Dispatchers.IO) {
+        runCatching { db.moviesWithTmdb(limit) }.getOrDefault(emptyList())
+    }
+
     /** A search that stops as soon as it isn't wanted any more (typing on, leaving the screen). */
     @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
     suspend fun search(kind: VodKind, text: String, hidden: Set<String>, sort: VodSort = VodSort.DEFAULT, merge: Boolean = true): List<VodItem> = withContext(Dispatchers.IO) {
@@ -875,11 +899,12 @@ class OnDemandRepository @Inject constructor(
     private suspend fun playlist(id: String): PlaylistSource? = prefs.playlists.first().firstOrNull { it.id == id }?.withVodLogin()
 
     /**
-     * Adult titles (by their own name or their category's name). These only ever play straight
+     * Adult titles (marked adult, see [OnDemandDatabase.tagAdultTitles], or in an adult category). These only ever play straight
      * from your provider, so they never land in Continue watching, the library or your watched list.
      */
     suspend fun isAdult(item: VodItem): Boolean {
-        if (com.nuvio.tv.livetv.parental.ParentalControls.isAdult(item.name)) return true
+        val mark = withContext(Dispatchers.IO) { runCatching { db.adultMark(item.kind, item.playlistId, item.id) }.getOrNull() }
+        if (mark ?: com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(item.name, item.genre)) return true
         val cat = withContext(Dispatchers.IO) {
             runCatching { db.categoryNames(item.playlistId, item.kind)[item.categoryId] }.getOrNull()
         }
@@ -932,6 +957,9 @@ class OnDemandRepository @Inject constructor(
         return VodInfo(item.providerPlot, item.icon, null, item.genre, item.year?.toString(),
             item.providerDurationSeconds?.let { "${it / 60} min" }, episodes.sortedWith(compareBy({ it.season }, { it.episode })))
     }
+
+    /** Reuses movie metadata already loaded from the provider. */
+    internal fun cachedMovieSizeEstimate(item: VodItem): Long? = infoCache[item.uid]?.tech?.estimatedBytes
 
     /** Provider details for a movie or series (series include every episode). Cached. */
     suspend fun info(item: VodItem): VodInfo? = withContext(Dispatchers.IO) {
@@ -1038,7 +1066,12 @@ class OnDemandRepository @Inject constructor(
         val providerName: String = "",
         val ext: String? = null,
         val tech: VodTech? = null,
-        val episodeTag: String? = null
+        val episodeTag: String? = null,
+        /** The title (and episode) in your On Demand, so the copy can be downloaded from the stream list. */
+        val uid: String = "",
+        val season: Int? = null,
+        val episode: Int? = null,
+        val episodeId: String? = null
     )
 
     /**
@@ -1124,7 +1157,8 @@ class OnDemandRepository @Inject constructor(
             val tech = kotlinx.coroutines.withTimeoutOrNull(MOVIE_INFO_WAIT_MS) { details.await() }?.tech
             return OnDemandSource(
                 "${pl.name} · ${(item.ext ?: "mp4").uppercase()}", url, headers,
-                title = item.name, year = item.year, providerName = pl.name, ext = item.ext ?: "mp4", tech = tech
+                title = item.name, year = item.year, providerName = pl.name, ext = item.ext ?: "mp4", tech = tech,
+                uid = item.uid
             )
         }
         if (season == null || episode == null) return null
@@ -1138,7 +1172,8 @@ class OnDemandRepository @Inject constructor(
         return OnDemandSource(
             "${pl.name} · S${season}E${episode} · ${ep.ext.uppercase()}", episodeUrl(ep) ?: return null, headers,
             title = item.name, year = item.year, providerName = pl.name, ext = ep.ext, tech = ep.tech,
-            episodeTag = "S%02dE%02d".format(season, episode)
+            episodeTag = "S%02dE%02d".format(season, episode),
+            uid = item.uid, season = ep.season, episode = ep.episode, episodeId = ep.id
         )
     }
 
@@ -1153,7 +1188,7 @@ class OnDemandRepository @Inject constructor(
 
     // ------------------------------------------------------------------ helpers
 
-    private fun getText(url: String, userAgent: String, client: okhttp3.OkHttpClient = http): String {
+    private fun getText(url: String, userAgent: String, client: okhttp3.Call.Factory = http): String {
         val request = Request.Builder().url(url).header("User-Agent", userAgent.ifBlank { LiveTvRepository.DEFAULT_UA }).build()
         client.newCall(request).execute().use { r ->
             if (!r.isSuccessful) error("HTTP ${r.code}")

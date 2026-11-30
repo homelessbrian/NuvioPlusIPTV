@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Hangszinkron</string>
+    <string name="iptv_audio_sync_later">Hang %1$d ms-mal később</string>
+    <string name="iptv_audio_sync_earlier">Hang %1$d ms-mal korábban</string>
+    <string name="iptv_audio_sync_off">Szinkronban</string>
+    <string name="iptv_audio_sync_reset">Hangszinkron visszaállítása</string>
+    <string name="iptv_audio_sync_settings">Hangszinkron csatornánként</string>
+    <string name="iptv_audio_sync_settings_hint">Nézés közben állítható: ⚙ › Hang › Hangszinkron. Csatornánként megmarad ezen a tévén</string>
+    <string name="iptv_audio_sync_none">Nincs</string>
+    <string name="iptv_audio_sync_reset_all">%1$d csatorna · Mind visszaállítása</string>
+</resources>

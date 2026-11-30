@@ -120,4 +120,10 @@
     <string name="home_hero_starts_in_hours">"يبدأ بعد %1$d س %2$d د"</string>
     <string name="home_hero_watch_on">"شاهد على"</string>
     <string name="home_hero_next">"التالي"</string>
+    <string name="home_rows_section_saved">"المحفوظات"</string>
+    <string name="home_rows_downloads_title">"تم تنزيله"</string>
+    <string name="home_rows_pick_downloads_hint">"الأفلام والمسلسلات التي نزّلتها، الأحدث أولاً"</string>
+    <string name="home_rows_recordings_title">"التسجيلات"</string>
+    <string name="home_rows_pick_recordings_hint">"البرامج التي سجّلتها من Live TV، الأحدث أولاً"</string>
+    <string name="home_rows_options_saved_subtitle">"صف المحفوظات"</string>
 </resources>

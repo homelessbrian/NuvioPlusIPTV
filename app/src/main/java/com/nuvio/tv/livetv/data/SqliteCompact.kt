@@ -27,6 +27,14 @@ internal object SqliteCompact {
         val free = pragma("PRAGMA freelist_count")
         val freeBytes = free * pageSize
         if (freeBytes < MIN_FREE_BYTES || free < pages * emptyShare) return@runCatching 0L
+        // Rewriting needs room for a copy of what's in use (twice, with the write-ahead file).
+        // On a nearly full TV it waits: the last space is left for playback, recordings and updates.
+        val inUse = (pages - free) * pageSize
+        val dir = db.path?.let { java.io.File(it).parentFile }
+        if (dir != null && dir.usableSpace < inUse * 2 + 64L * 1024 * 1024) {
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Left the $label database as it is for now: not enough free space to compact it (${freeBytes / (1024 * 1024)} MB reusable inside it)")
+            return@runCatching 0L
+        }
         db.execSQL("VACUUM")
         checkpoint()
         val mb = freeBytes / (1024 * 1024)

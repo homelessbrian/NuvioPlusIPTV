@@ -136,8 +136,8 @@ fun HomeLiveRowSection(
     val height = if (landscape) style.landscapeHeight else style.portraitHeight
     when (row.kind) {
         HomeLiveRow.KIND_SPORTS -> SportsRow(row, title, style, landscape, width, height, modifier, viewModel)
-        // On Demand rows are drawn by Home itself, as poster rows.
-        HomeLiveRow.KIND_VOD -> Unit
+        // On Demand, Downloaded and Recordings rows are drawn by Home itself, as poster rows.
+        HomeLiveRow.KIND_VOD, HomeLiveRow.KIND_DOWNLOADS, HomeLiveRow.KIND_RECORDINGS -> Unit
         else -> ChannelsRow(row, title, style, landscape, width, height, modifier, viewModel)
     }
 }
@@ -740,6 +740,7 @@ private fun TallGameCard(
             val tied = showScore && sides[0].score == sides[1].score
             sides.forEach { side ->
                 TeamBand(
+                    eventId = ev.id,
                     side = side,
                     showScore = showScore,
                     dim = showScore && !tied && side != lead,

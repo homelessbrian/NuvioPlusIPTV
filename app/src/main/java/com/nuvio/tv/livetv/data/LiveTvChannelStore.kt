@@ -66,9 +66,11 @@ class LiveTvChannelStore @Inject constructor(
         if (epgLogos.isEmpty()) return channels
         return channels.map { c ->
             val fromGuide = epgLogos[c.key]
-            val logo = if (c.sourceId in preferEpg) fromGuide ?: c.logo
-            else c.logo?.takeIf { it.isNotBlank() } ?: fromGuide
-            if (logo == c.logo) c else c.copy(logo = logo)
+            val own = c.logo?.takeIf { it.isNotBlank() }
+            val logo = if (c.sourceId in preferEpg) fromGuide ?: c.logo else own ?: fromGuide
+            // The one not chosen stands behind it, for when the chosen one can't be loaded.
+            val backup = (if (logo == fromGuide) own else fromGuide)?.takeIf { it != logo }
+            if (logo == c.logo && backup == c.logoBackup) c else c.copy(logo = logo, logoBackup = backup)
         }
     }
 
@@ -206,7 +208,8 @@ class LiveTvChannelStore @Inject constructor(
         val byId = stableIndex(picked.filterKeys { it !in current })
         return channels.map { c ->
             val logo = picked[c.key] ?: stableId(c.key)?.let { byId[it] }
-            if (logo == null || logo == c.logo) c else c.copy(logo = logo)
+            if (logo == null || logo == c.logo) c
+            else c.copy(logo = logo, logoBackup = c.logo?.takeIf { it.isNotBlank() } ?: c.logoBackup)
         }
     }
 

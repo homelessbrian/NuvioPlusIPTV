@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Выберите источник загрузки</string>
+    <string name="catalog_download_no_sources">Источники для загрузки не найдены</string>
+    <string name="catalog_download_no_sources_hint">Для загрузки нужен прямой видеофайл или поддерживаемый debrid-источник.</string>
+</resources>

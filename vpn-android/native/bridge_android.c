@@ -24,14 +24,14 @@ int nuvioPreparePlayback(const char *address, long long request) {
         attached = 1;
     }
     jstring target = (*env)->NewStringUTF(env, address);
-    jboolean allowed = JNI_FALSE;
+    jint route = 0;
     if (target != NULL) {
-        allowed = (*env)->CallStaticBooleanMethod(env, type, barrier, target, (jlong)request);
+        route = (*env)->CallStaticIntMethod(env, type, barrier, target, (jlong)request);
         (*env)->DeleteLocalRef(env, target);
     }
-    if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); allowed = JNI_FALSE; }
+    if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); route = 0; }
     if (attached) (*vm)->DetachCurrentThread(vm);
-    return allowed == JNI_TRUE;
+    return route;
 }
 
 JNIEXPORT jlong JNICALL Java_com_nuvio_vpn_android_HttpStreamTunnel_startNative(JNIEnv *env, jclass type, jstring input) {
@@ -40,7 +40,7 @@ JNIEXPORT jlong JNICALL Java_com_nuvio_vpn_android_HttpStreamTunnel_startNative(
     if (playbackClass == NULL) {
         if ((*env)->GetJavaVM(env, &playbackVm) != JNI_OK) { pthread_mutex_unlock(&playbackInit); return 0; }
         playbackClass = (*env)->NewGlobalRef(env, type);
-        playbackBarrier = (*env)->GetStaticMethodID(env, type, "preparePlayback", "(Ljava/lang/String;J)Z");
+        playbackBarrier = (*env)->GetStaticMethodID(env, type, "preparePlayback", "(Ljava/lang/String;J)I");
     }
     int ready = playbackClass != NULL && playbackBarrier != NULL;
     pthread_mutex_unlock(&playbackInit);
@@ -78,8 +78,11 @@ JNIEXPORT jlongArray JNICALL Java_com_nuvio_vpn_android_HttpStreamTunnel_statsNa
     return array;
 }
 
-JNIEXPORT jboolean JNICALL Java_com_nuvio_vpn_android_HttpStreamTunnel_probeNative(JNIEnv *env, jclass type, jlong handle) {
-    return nuvioProbe((long long)handle) ? JNI_TRUE : JNI_FALSE;
+JNIEXPORT jstring JNICALL Java_com_nuvio_vpn_android_HttpStreamTunnel_probeDetailNative(JNIEnv *env, jclass type, jlong handle) {
+    char *detail = nuvioProbe((long long)handle);
+    jstring result = (*env)->NewStringUTF(env, detail);
+    free(detail);
+    return result;
 }
 
 JNIEXPORT jstring JNICALL Java_com_nuvio_vpn_android_HttpStreamTunnel_egressNative(JNIEnv *env, jclass type, jlong handle) {

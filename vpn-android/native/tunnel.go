@@ -33,21 +33,24 @@ type tunnelInput struct {
 	TunnelHTTPS bool     `json:"tunnelHttps"`
 }
 
+const refreshProxyHeader = "X-Nuvio-Vpn-Refresh"
+
 type httpTunnel struct {
-	device      *device.Device
-	packetLink  io.Closer
-	transport   *http.Transport
-	direct      *http.Transport
-	server      *http.Server
-	listener    net.Listener
-	token       string
-	tunnelHTTPS bool
-	mu          sync.Mutex
-	closed      bool
-	probeGate   chan struct{}
-	probeCancel context.CancelFunc
-	hijacked    map[net.Conn]bool
-	once        sync.Once
+	device           *device.Device
+	packetLink       io.Closer
+	transport        *http.Transport
+	refreshTransport *http.Transport
+	direct           *http.Transport
+	server           *http.Server
+	listener         net.Listener
+	token            string
+	tunnelHTTPS      bool
+	mu               sync.Mutex
+	closed           bool
+	probeGate        chan struct{}
+	probeCancel      context.CancelFunc
+	hijacked         map[net.Conn]bool
+	once             sync.Once
 }
 
 func decodeInput(encoded string) (tunnelInput, error) {
@@ -118,14 +121,16 @@ func (t *httpTunnel) configure(input tunnelInput) error {
 		return errors.New("wireguard initialization")
 	}
 	transport := privateTransport(network.DialContext)
+	refresh := newRefreshTransport(transport)
 	t.mu.Lock()
 	if t.closed || t.device != nil {
 		t.mu.Unlock()
 		transport.CloseIdleConnections()
+		refresh.CloseIdleConnections()
 		dev.Close()
 		return errors.New("session unavailable")
 	}
-	t.device, t.transport = dev, transport
+	t.device, t.transport, t.refreshTransport = dev, transport, refresh
 	t.mu.Unlock()
 	return nil
 }
@@ -134,6 +139,13 @@ func privateTransport(dial func(context.Context, string, string) (net.Conn, erro
 	return &http.Transport{Proxy: nil, DialContext: tunnelDial(dial, 15*time.Second, 250*time.Millisecond), DisableCompression: true,
 		TLSHandshakeTimeout: 5 * time.Second, ResponseHeaderTimeout: 20 * time.Second,
 		MaxIdleConns: 64, MaxIdleConnsPerHost: 32, IdleConnTimeout: 60 * time.Second}
+}
+
+func newRefreshTransport(playback *http.Transport) *http.Transport {
+	refresh := playback.Clone()
+	// Some provider EPGs spend minutes generating the document before sending headers.
+	refresh.ResponseHeaderTimeout = 4 * time.Minute
+	return refresh
 }
 
 func parseAddresses(values []string) ([]netip.Addr, error) {
@@ -153,33 +165,48 @@ func parseAddresses(values []string) ([]netip.Addr, error) {
 
 func (t *httpTunnel) port() int { return t.listener.Addr().(*net.TCPAddr).Port }
 
+// Values shared with HttpStreamTunnel.preparePlayback. Unknown values fail closed.
+type playbackPreparation int
+
+const (
+	blockPlayback playbackPreparation = iota
+	useProxyScope
+	useLocalNetwork
+)
+
 func (t *httpTunnel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	t.servePlayback(w, r, preparePlayback)
+}
+
+func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepare func(context.Context, string) playbackPreparation) {
 	wanted := "Basic " + base64.StdEncoding.EncodeToString([]byte("nuvio:"+t.token))
 	if subtle.ConstantTimeCompare([]byte(r.Header.Get("Proxy-Authorization")), []byte(wanted)) != 1 {
 		w.Header().Set("Proxy-Authenticate", `Basic realm="Nuvio playback"`)
 		http.Error(w, "Proxy authentication required", http.StatusProxyAuthRequired)
 		return
 	}
+	address := r.URL.String()
 	if r.Method == http.MethodConnect {
-		if !preparePlayback(r.Context(), "https://"+r.Host) || t.isClosed() {
-			http.Error(w, "Playback unavailable", 503)
-			return
-		}
-		t.connectDirect(w, r)
-		return
-	}
-	if r.URL.Scheme != "http" || r.URL.Host == "" || r.URL.User != nil {
+		address = "https://" + r.Host
+	} else if r.URL.Scheme != "http" || r.URL.Host == "" || r.URL.User != nil {
 		http.Error(w, "Unsupported proxy request", http.StatusBadRequest)
 		return
 	}
-	if !preparePlayback(r.Context(), r.URL.String()) || t.isClosed() {
+	decision := prepare(r.Context(), address)
+	if (decision != useProxyScope && decision != useLocalNetwork) || t.isClosed() {
 		http.Error(w, "Protected stream unavailable", 503)
+		return
+	}
+	if r.Method == http.MethodConnect {
+		t.connect(w, r, decision)
 		return
 	}
 	t.mu.Lock()
 	transport := t.transport
-	if isLoopback(r.URL.Hostname()) {
+	if decision == useLocalNetwork || isLoopback(r.URL.Hostname()) {
 		transport = t.direct
+	} else if r.Header.Get(refreshProxyHeader) == "1" {
+		transport = t.refreshTransport
 	}
 	t.mu.Unlock()
 	if transport == nil {
@@ -189,6 +216,7 @@ func (t *httpTunnel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	proxy := &httputil.ReverseProxy{
 		Rewrite: func(request *httputil.ProxyRequest) {
 			request.Out.Header.Del("Proxy-Authorization")
+			request.Out.Header.Del(refreshProxyHeader)
 			// Signed stream queries and caller-supplied forwarding headers stay intact.
 			request.Out.URL.RawQuery = request.In.URL.RawQuery
 			for _, name := range []string{"Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto"} {
@@ -208,24 +236,23 @@ func (t *httpTunnel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // Native players may send HTTPS CONNECT to their configured proxy. Preserve
 // their TLS handshake/certificate behavior and keep HTTPS outside HTTP-only VPN.
-func (t *httpTunnel) connectDirect(w http.ResponseWriter, r *http.Request) {
+func (t *httpTunnel) connect(w http.ResponseWriter, r *http.Request, decision playbackPreparation) {
 	if _, _, err := net.SplitHostPort(r.Host); err != nil {
 		http.Error(w, "Invalid CONNECT target", http.StatusBadRequest)
 		return
 	}
 	host, _, _ := net.SplitHostPort(r.Host)
-	dial := (&net.Dialer{Timeout: 15 * time.Second}).DialContext
 	t.mu.Lock()
-	if t.tunnelHTTPS && !isLoopback(host) {
-		if t.transport == nil {
-			t.mu.Unlock()
-			http.Error(w, "Protected stream unavailable", 503)
-			return
-		}
-		dial = t.transport.DialContext
+	transport := t.direct
+	if t.tunnelHTTPS && decision != useLocalNetwork && !isLoopback(host) {
+		transport = t.transport
 	}
 	t.mu.Unlock()
-	upstream, err := dial(r.Context(), "tcp", r.Host)
+	if transport == nil {
+		http.Error(w, "Protected stream unavailable", 503)
+		return
+	}
+	upstream, err := transport.DialContext(r.Context(), "tcp", r.Host)
 	if err != nil {
 		http.Error(w, "Stream unavailable", http.StatusBadGateway)
 		return
@@ -308,13 +335,13 @@ func (t *httpTunnel) stats() (rx, tx, handshake int64) {
 	return rx, tx, seconds*1000 + nanos/1000000
 }
 
-func (t *httpTunnel) probe() bool {
+func (t *httpTunnel) probe() string {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	return t.probeContext(ctx)
 }
 
-func (t *httpTunnel) probeContext(parent context.Context) bool {
+func (t *httpTunnel) probeContext(parent context.Context) string {
 	t.mu.Lock()
 	if t.probeGate == nil {
 		t.probeGate = make(chan struct{}, 1)
@@ -325,15 +352,19 @@ func (t *httpTunnel) probeContext(parent context.Context) bool {
 	case gate <- struct{}{}:
 		defer func() { <-gate }()
 	case <-parent.Done():
-		return false
+		return probeContextDetail(parent.Err())
 	}
 	ctx, cancel := context.WithCancel(parent)
 	t.mu.Lock()
 	transport := t.transport
 	if t.closed || transport == nil || ctx.Err() != nil {
 		t.mu.Unlock()
+		reason := "unavailable"
+		if ctx.Err() != nil {
+			reason = probeContextDetail(ctx.Err())
+		}
 		cancel()
-		return false
+		return reason
 	}
 	t.probeCancel = cancel
 	t.mu.Unlock()
@@ -343,21 +374,27 @@ func (t *httpTunnel) probeContext(parent context.Context) bool {
 		t.probeCancel = nil
 		t.mu.Unlock()
 	}()
-	if !probeHTTPS(ctx, transport) || ctx.Err() != nil {
-		return false
+	if result := probeHTTPS(ctx, transport); result != probeOK {
+		return result
+	}
+	if ctx.Err() != nil {
+		return probeContextDetail(ctx.Err())
 	}
 	t.mu.Lock()
 	openVPN := t.packetLink != nil
 	available := !t.closed && t.transport == transport
 	t.mu.Unlock()
 	if !available {
-		return false
+		return "unavailable"
 	}
 	if openVPN {
-		return true
+		return probeOK
 	}
 	rx, _, handshake := t.stats()
-	return rx > 0 && handshake > 0 && time.Now().UnixMilli()-handshake <= 180000
+	if rx > 0 && handshake > 0 && time.Now().UnixMilli()-handshake <= 180000 {
+		return probeOK
+	}
+	return "handshake_unverified"
 }
 
 func (t *httpTunnel) egress() string {
@@ -406,6 +443,9 @@ func (t *httpTunnel) close() {
 		}
 		if t.transport != nil {
 			t.transport.CloseIdleConnections()
+		}
+		if t.refreshTransport != nil {
+			t.refreshTransport.CloseIdleConnections()
 		}
 		if t.direct != nil {
 			t.direct.CloseIdleConnections()

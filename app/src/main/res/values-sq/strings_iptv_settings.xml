@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Shfaq butonin Kapërce reklamat (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Shfaq një buton për të kapërcyer pushimet reklamuese të shënuara në regjistrimet e përfunduara.</string>
+    <string name="iptv_skip_commercials">Kapërce reklamat</string>
+    <string name="iptv_dvr_detect">Zbulo reklamat në këtë pajisje (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Kërkon pushime reklamuese në regjistrimet e reja kur pajisja nuk përdoret.</string>
+    <string name="iptv_dvr_auto_skip">Kapërce reklamat automatikisht (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Kapërcen pushimet e shënuara gjatë luajtjes së një regjistrimi. Kthehu pas për të parë një pushim të kapërcyer.</string>
+    <string name="iptv_dvr_scanning">Po kërkohen reklama në regjistrime</string>
+    <string name="iptv_dvr_scan_action">Zbulo pushimet reklamuese</string>
+    <string name="iptv_group_duplicate_channels">Grupo kanalet e dyfishta</string>
+    <string name="iptv_group_duplicate_channels_hint">Një rresht për stacion. Transmetimet e tjera të stacionit të theksuar kontrollohen dhe mbahen te rezervat.</string>
+    <string name="iptv_dvr_status_title">Reklamat</string>
+    <string name="iptv_dvr_status_waiting">Në pritje për kontrollin e reklamave</string>
+    <string name="iptv_dvr_status_checking">Po kontrollohen reklamat…</string>
+    <string name="iptv_dvr_status_checking_percent">Po kontrollohen reklamat… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Po njihet logoja e kanalit… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Njohja e logos është pezulluar</string>
+    <string name="iptv_dvr_status_memory_restart">Memorie e pamjaftueshme — në pritje të rinisjes së kontrollit</string>
+    <string name="iptv_dvr_status_paused">Kontrolli i reklamave në pauzë: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Pushime reklamash: %1$d</string>
+    <string name="iptv_dvr_status_none">Nuk u gjetën pushime reklamash</string>
+    <string name="iptv_dvr_status_failed">Reklamat nuk mund të kontrolloheshin</string>
+</resources>

@@ -130,7 +130,7 @@ Have a sports addon installed in Nuvio, like **HighFly** or **StremVerse**? Spor
   - **Channels from:** show only one region's or language's channels (UK, US, Ireland, Canada, Australia, English, or a language), with the rest one click away. Game reminders and Watch now use them first too.
 - **Games list in Quick Channels:** while you watch a live game, a **Games** list shows the league's other games. OK on one shows its channels.
 - **Switch when a channel fails:** during a live game, if a channel won't start, drops or keeps freezing, the next channel showing it takes over.
-- **Fix Channel:** pick the right channel once, for one game, every game on that network, or every game for a team. It's remembered. Each network can have its own link, listed under **Your Channel Links**, and games with a link skip the guide search.
+- **Fix Channel:** pick the right channel once, for one game, every game on that network, or every game for a team. Each network can have its own link under **Your Channel Links**. Choose **Find Channels** to look for more broadcasts of this game, even if you've already picked a channel.
 - **Video window:** hold OK on a game to watch it on the Sports page while you keep browsing. Hold Back for full screen.
 - **Watch from the start** on channels with catch-up.
 - **Game pages:**
@@ -200,7 +200,8 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **A new TV in minutes:** sign in with the QR code and everything comes back by itself.
 - **Encrypted:** your saved setup, including your IPTV logins, is encrypted before it's stored. Nothing is written to Nuvio's own servers.
 - **In your control:** **Settings → Live TV → Setup Sync** has Sync Now, Restore Earlier Copy, Turn Off and Delete Saved Setup.
-- **Per TV:** audio passthrough, buffer size, match frame rate and aspect ratio stay on each TV, since they depend on its screen and sound.
+- **Seek preview:** Setup Sync remembers whether previews are on, when to make them and the storage limit. A new TV or Android phone can restore these choices even without a playlist. **Include 4K** stays on each device, and each device makes its own preview pictures.
+- **Per TV:** audio passthrough, buffer size, match frame rate, aspect ratio, decoder and Dolby Vision options, and other choices that depend on a TV's screen, sound or memory stay on each TV. A backup file you restore yourself still carries them.
 - **Combined, not overwritten:** favorites, hidden channels and your own groups are combined between devices item by item, and your channel and guide order stays the way you set it.
 - **Profiles:** **Copy Settings** copies a profile's Live TV favorites, groups, channel order, hidden items, Sports and Calendar choices to another profile. **Keep Matched** keeps profiles the same, so a change on one applies to all (turn it off with **Stop Matching** in Profile Options).
 - **Coming from Google Drive sync?** **Import from Google Drive** moves your Drive backup over in one step. Drive sync keeps working too.
@@ -252,7 +253,9 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
   - **Watch past shows** with a seek bar, or **restart what's on now**. Skips land where you aimed, even with providers that are slow to jump.
   - **Follow-on playback:** carries straight on into the next show.
   - **Guide time shift** and **Catch-up time shift** (up to 24 hours) for providers that are off.
-- **Backup channels:** a button on the info bar lists the other copies of the channel you're watching, hidden ones included, so you can switch when one is having trouble. Copies match even when the name has a sound layout like 5.1. **Backups & Game Channels** (Settings → Live TV → Playback, or the play bar's gear) groups the list by playlist, add-on or quality, in the order you pick.
+- **Group duplicate channels** in **Settings → Live TV → Groups** to show one row per station in the guide and channel overlay. Five providers carrying ESPN can share a row. ESPN2, time-shifted feeds and identified local affiliates keep their own rows. A playlist group or Favorites picks from its own feeds.
+- With **Channel Checks** enabled under the grouping switch, pausing on a row with multiple eligible feeds checks them one at a time using the Sports stream checker. Press OK at any time. A confirmed working feed takes priority, with **Channel Order** deciding between equally healthy feeds. **Backups** shows the individual feeds and their check status. The guide and Sports share the same three modes: **Off**, **Auto when idle**, and **Auto with preview**. Checks pause during recording.
+- **Backup channels:** a button on the info bar lists the other copies of the channel you're watching, hidden ones included, so you can switch when one is having trouble. Copies match even when the name has a sound layout like 5.1. **Channel Order** (Settings → Live TV → Playback, Sports settings, a game page's **Sort channels** button, or the play bar's gear) groups the list by playlist, add-on or quality, in the order you pick, with preferred channel groups to break ties. Sports uses the same order for a game's channels, for the channel it tunes by itself, and for which channels a game keeps when it has many.
 - **DNS:** System (your network's normal lookup), Cloudflare or Google, for when channels say your provider's server can't be found or your internet company blocks IPTV. On System, the app tries Cloudflare and Google by itself when it needs to. The VPN takes care of this while it's on.
 - **Update now** downloads your playlist again in full, and **deleting a playlist** clears everything it left behind.
 - **Include movies & series (On Demand)** switch for M3U playlists, when you add or edit one.
@@ -272,6 +275,9 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **Series:** **Record new episodes only**, and repeating recordings every day, on weekdays or the days you pick.
 - **Choose the padding:** how early recordings start and how long they keep going after the show.
 - **Recordings carry on with the app closed or the box in standby**, and catch-up saves wait for the connection to come back.
+- **Commercial skipping in finished recordings:** under **Settings → Live TV → Recordings**, enable **Auto-skip commercials** to jump past marked breaks. This also turns on **Detect commercials on this device**. Rewinding into a skipped break lets you watch it. Enable **Show Skip commercials button** to skip a break manually from the playback controls.
+  - Nuvio uses supported broadcaster cues or a matching Comskip EDL first. With detection enabled, the TV checks new finished recordings one at a time when playback and recording are idle. For an older recording, select **Detect commercial breaks** in its menu. Native Comskip reads the saved recording, including recordings on a USB drive or configured network share. It saves break times in the recording details and keeps the original video.
+  - A computer or NAS can optionally supply its own EDL for a finished single-file TS recording. Enable `output_edl=1` in Comskip and place, for example, `News.edl` beside `News.ts`. The [folder helper](tools/detect_recording_commercials.py) can process finalized recordings with Python 3.9+ and Comskip.
 - **Watch while it records,** with skipping back and forward.
 - **Recordings button (●)** next to the guide's ⚙.
 - **Size and details** for every recording: channel, air time, length, size and where it's saved, plus the episode's description (from TMDB when the guide had none).
@@ -434,7 +440,7 @@ Some internet companies block IPTV servers. Open **Settings → Live TV → DNS*
 <details>
 <summary><b>Sports shows the wrong channel for a game, or none at all.</b></summary>
 
-Open the game and press **Fix channel**. Pick the right channel for that game, for every game on that network, or for every game a team plays. It's remembered from then on. **MAYBE** means the app wasn't sure; a channel whose guide lists the game is marked **SHOWING IT**.
+Open the game and press **Fix channel → Find Channels** to search your current guide and playlist for that game again. If you already know the channel, choose **Pick the right channel** and save it for this game, its network or a team. **MAYBE** means the app was unsure. A channel whose guide lists the game is marked **SHOWING IT**.
 </details>
 
 <details>
@@ -556,6 +562,8 @@ Nuvio + IPTV is free. If it's made your TV better and you'd like to say thanks, 
 ---
 
 ## 🙏 Credits
+
+- **[Erik Kaashoek and the Comskip contributors](https://github.com/erikkaashoek/Comskip)** develop the detector used for on-device recording analysis and external EDL files. The detector uses [Argtable3](https://github.com/argtable/argtable3) and the [FFmpeg](https://ffmpeg.org/) libraries shipped with Nuvio’s player.
 
 - **🙌 [ghbarker](https://github.com/ghbarker): a huge thank you.** He built the **built-in VPN** (WireGuard and OpenVPN playback protection), **Multiview** and **Stalker / Ministra portals**, and contributed them to this project, along with a lot of speed work. He also made the original [phone port](https://github.com/ghbarker/NuvioMobile-IPTV) that the phone app is built on.
 - **[Nuvio](https://github.com/NuvioMedia/NuvioTV)** by the NuvioMedia team: Nuvio + IPTV is built on their work and follows their releases.

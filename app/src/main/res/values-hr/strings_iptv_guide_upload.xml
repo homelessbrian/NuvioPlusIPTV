@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Ili pošaljite datoteku vodiča s ovog telefona (.xml ili .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">Datoteka je prevelika za TV (više od 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">Datoteka nije stigla cijela ili nije TV vodič (XMLTV). Pokušajte ponovno</string>
+    <string name="iptv_phone_epg_file_sending">Slanje datoteke…</string>
+    <string name="iptv_guide_file_other_device">Ova datoteka vodiča poslana je na drugi uređaj. Pošaljite je i na ovaj TV sa stranice za dodavanje s telefona</string>
+</resources>

@@ -61,6 +61,8 @@ import kotlinx.coroutines.delay
 internal fun GuideGearPanel(
     settings: LiveTvSettings,
     onChange: ((LiveTvSettings) -> LiveTvSettings) -> Unit,
+    filtersActive: Boolean,
+    onFilters: () -> Unit,
     onSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -196,6 +198,14 @@ internal fun GuideGearPanel(
                 }
             }
             Box(Modifier.padding(vertical = 6.dp, horizontal = 4.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.10f)))
+            GearRow(Modifier.fillMaxWidth(), onClick = onFilters) { focused ->
+                LiveText(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_guide_filters),
+                    size = 13.sp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f)
+                )
+                if (filtersActive) LiveText("✓", size = 15.sp, color = gearText(focused))
+                LiveText("›", size = 15.sp, color = gearText(focused, dim = true))
+            }
             GearRow(Modifier.fillMaxWidth(), onClick = onSettings) { focused ->
                 LiveText("All Live TV settings", size = 13.sp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
                 LiveText("›", size = 15.sp, color = gearText(focused, dim = true))

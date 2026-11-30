@@ -105,8 +105,12 @@ data class Side(
     val winner: Boolean,
     val home: Boolean,
     /** Score per quarter / period / inning / half. */
-    val periods: List<String> = emptyList()
-)
+    val periods: List<String> = emptyList(),
+    val collegeRank: Int? = null,
+    val onOffense: Boolean = false
+) {
+    fun rankedName(name: String = team.name): String = collegeRank?.let { "#$it $name" } ?: name
+}
 
 enum class GameState { PRE, LIVE, POST, OFF }
 
@@ -168,7 +172,9 @@ data class ChannelMatch(
     val how: String,
     val program: EpgProgram?,
     val quality: String?,
-    val catchup: Boolean
+    val catchup: Boolean,
+    /** Original guide title in the saved match list, which omits full programme details. */
+    val cachedGuideTitle: String? = null
 ) {
     val sure: Boolean get() = score >= 80
 }
@@ -185,6 +191,8 @@ data class SportsSettings(
     val scoreOnInfoBar: Boolean = true,
     /** The pin button on Live TV's info bar and the pinned scoreboards in the corner. */
     val pinnedScores: Boolean = true,
+    /** A card when the game you're watching full screen scores (OK on it: the live table). */
+    val goalPopups: Boolean = true,
     val bestChannelFirst: Boolean = true,
     val remindMyTeams: Boolean = true,
     /** Minutes before the start (0 = at the start). */
@@ -217,7 +225,11 @@ data class SportsSettings(
     /** A finished game's page lists highlights, recaps and single plays (off: replays only). */
     val showHighlights: Boolean = true,
     /** A finished game's page lists condensed games. */
-    val showCondensed: Boolean = true
+    val showCondensed: Boolean = true,
+    /** Automatically check the open game's channels. Each check uses a provider connection. */
+    val autoCheckChannels: Boolean = false,
+    /** Allow an automatic channel check while another stream is open. */
+    val checkChannelsDuringPlayback: Boolean = false
 ) {
     fun toJson(): String = JSONObject()
         .put("showInSidebar", showInSidebar)
@@ -226,7 +238,10 @@ data class SportsSettings(
         .put("scoreDelaySeconds", scoreDelaySeconds)
         .put("scoreOnInfoBar", scoreOnInfoBar)
         .put("pinnedScores", pinnedScores)
+        .put("goalPopups", goalPopups)
         .put("bestChannelFirst", bestChannelFirst)
+        .put("autoCheckChannels", autoCheckChannels)
+        .put("checkChannelsDuringPlayback", checkChannelsDuringPlayback)
         .put("remindMyTeams", remindMyTeams)
         .put("remindMinutes", remindMinutes)
         .put("autoSwitch", autoSwitch)
@@ -259,7 +274,10 @@ data class SportsSettings(
                     scoreDelaySeconds = o.optInt("scoreDelaySeconds", d.scoreDelaySeconds).coerceAtLeast(0),
                     scoreOnInfoBar = o.optBoolean("scoreOnInfoBar", d.scoreOnInfoBar),
                     pinnedScores = o.optBoolean("pinnedScores", d.pinnedScores),
+                    goalPopups = o.optBoolean("goalPopups", d.goalPopups),
                     bestChannelFirst = o.optBoolean("bestChannelFirst", d.bestChannelFirst),
+                    autoCheckChannels = o.optBoolean("autoCheckChannels", d.autoCheckChannels),
+                    checkChannelsDuringPlayback = o.optBoolean("checkChannelsDuringPlayback", d.checkChannelsDuringPlayback),
                     remindMyTeams = o.optBoolean("remindMyTeams", d.remindMyTeams),
                     remindMinutes = o.optInt("remindMinutes", d.remindMinutes),
                     autoSwitch = o.optBoolean("autoSwitch", d.autoSwitch),
@@ -322,9 +340,20 @@ data class SportsFollows(
      */
     val order: List<String> = emptyList(),
     /** Single games with score alerts on (Score alerts on the game page). */
-    val alertGames: List<GameAlertPick> = emptyList()
+    val alertGames: List<GameAlertPick> = emptyList(),
+    val excludedGuideTitles: List<String> = emptyList(),
+    /** Which event cards a league shows; an absent choice keeps both sources. */
+    val listingSources: Map<String, SportsListingSource> = emptyMap()
 ) {
     val isEmpty: Boolean get() = teams.isEmpty() && leagues.isEmpty() && words.isEmpty() && pins.isEmpty()
+
+    fun listingSource(leagueId: String): SportsListingSource = listingSources[leagueId] ?: SportsListingSource.BOTH
+
+    fun withListingSource(leagueId: String, source: SportsListingSource): SportsFollows = when {
+        leagueId.isBlank() -> this
+        source == SportsListingSource.BOTH -> copy(listingSources = listingSources - leagueId)
+        else -> copy(listingSources = listingSources + (leagueId to source))
+    }
 
     /**
      * Following [teamId]: in its own league, and in every competition it plays in (a football
@@ -343,6 +372,16 @@ data class SportsFollows(
         return teams.firstOrNull { it.teamId == team.id && (it.leagueId == team.leagueId || SportsCatalog.teamFamily(it.leagueId) == family) }
     }
 
+    internal fun withExcludedGuideTitle(previous: String?, value: String): SportsFollows {
+        val title = value.trim()
+        val key = SportsGuideTitleExclusions.key(title)
+        if (key.isEmpty() || excludedGuideTitles.any { it != previous && SportsGuideTitleExclusions.key(it) == key }) return this
+        val titles = if (previous == null) excludedGuideTitles + title else excludedGuideTitles.map { if (it == previous) title else it }
+        return copy(excludedGuideTitles = titles)
+    }
+
+    internal fun withoutExcludedGuideTitle(title: String) = copy(excludedGuideTitles = excludedGuideTitles - title)
+
     fun toJson(): String = JSONObject()
         .put("teams", JSONArray().also { a ->
             teams.forEach { t ->
@@ -352,6 +391,7 @@ data class SportsFollows(
         })
         .put("leagues", JSONArray(leagues.toList()))
         .put("words", JSONArray(words))
+        .put("excludedGuideTitles", JSONArray(excludedGuideTitles))
         .put("reminders", JSONArray().also { a ->
             reminders.forEach { r -> a.put(JSONObject().put("e", r.eventId).put("t", r.title).put("s", r.startMs).also { o -> r.autoSwitch?.let { o.put("a", it) } }) }
         })
@@ -362,6 +402,11 @@ data class SportsFollows(
         .put("alertGames", JSONArray().also { a ->
             alertGames.forEach { g -> a.put(JSONObject().put("e", g.eventId).put("l", g.leagueId).put("s", g.startMs)) }
         })
+        .also { o ->
+            if (listingSources.isNotEmpty()) o.put("listingSources", JSONObject().also { sources ->
+                listingSources.forEach { (id, source) -> if (id.isNotBlank()) sources.put(id, source.name) }
+            })
+        }
         .toString()
 
     companion object {
@@ -390,6 +435,7 @@ data class SportsFollows(
                     teams = teams,
                     leagues = emptySet(),
                     words = o.optJSONArray("words").strings(),
+                    excludedGuideTitles = SportsGuideTitleExclusions.unique(o.optJSONArray("excludedGuideTitles").strings()),
                     reminders = reminders,
                     setUp = o.optBoolean("setUp", false),
                     // "Every game" leagues (from before there was one Follow) are followed leagues now.
@@ -401,6 +447,13 @@ data class SportsFollows(
                             val g = a.optJSONObject(i) ?: return@mapNotNull null
                             GameAlertPick(g.optString("e").ifBlank { return@mapNotNull null }, g.optString("l"), g.optLong("s"))
                         }
+                    }.orEmpty(),
+                    listingSources = o.optJSONObject("listingSources")?.let { sources ->
+                        sources.keys().asSequence().mapNotNull { id ->
+                            val value = sources.opt(id) as? String
+                            val source = SportsListingSource.entries.firstOrNull { it.name == value }
+                            if (id.isBlank() || source == null) null else id to source
+                        }.toMap()
                     }.orEmpty()
                 )
             }.getOrDefault(SportsFollows())

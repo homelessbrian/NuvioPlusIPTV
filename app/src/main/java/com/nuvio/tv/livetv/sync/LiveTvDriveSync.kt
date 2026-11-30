@@ -274,19 +274,20 @@ class LiveTvDriveSync @Inject constructor(
         _state.value = _state.value.copy(autoSync = enabled)
     }
 
-    fun backUpNow() { scope.launch { push(force = true) } }
+    fun backUpNow() { scope.launch { push(force = true, explicitBackup = true) } }
     @Volatile private var emptyRefused = false
     fun restoreNow() { scope.launch { pull(force = true) } }
 
     // ------------------------------------------------------------------ backup / restore
 
     /** Uploads this TV's setup. Skips the upload when nothing changed since the last one. */
-    private suspend fun push(force: Boolean) = mutex.withLock {
+    private suspend fun push(force: Boolean, explicitBackup: Boolean = false) = mutex.withLock {
         val token = token() ?: return@withLock
         emptyRefused = false
         _state.value = _state.value.copy(busy = true, message = if (force) text(R.string.iptv_status_backing_up) else null)
         val result = runCatching {
             var data = if (force) prefs.exportForBackup() else prefs.exportForSync()
+            if (!explicitBackup) data = DeviceSettingsBackup.withoutRecordingOptimization(data, stripDeviceSnapshot = true)
             val removedHere = prefs.removedSourceIds()
             val hash0 = sha(data.toString())
             if (!force && hash0 == store.getString(KEY_LAST_HASH, null)) return@runCatching false
@@ -297,7 +298,12 @@ class LiveTvDriveSync @Inject constructor(
             // without the playlists they had added (which then vanished from every TV).
             remoteCopy(token)?.let { remote ->
                 val remoteData = remote.optJSONObject("data")
-                if (!force && remoteData != null) DeviceSettingsBackup.keepSaved(data, remoteData)
+                if (remoteData != null) {
+                    if (!force) DeviceSettingsBackup.keepSaved(data, remoteData)
+                    remoteData.keys().forEach { key ->
+                        if (TvSharedSettingsSync.isFamily(key) && !data.has(key)) data.put(key, remoteData.get(key))
+                    }
+                }
                 // An unreadable comparison cache uses the same merge as a first sync.
                 val base = readBase()
                 if (remoteData != null && remoteData.toString() != base?.toString()) {
@@ -315,6 +321,7 @@ class LiveTvDriveSync @Inject constructor(
                 if (force) emptyRefused = true
                 return@runCatching false
             }
+            data = DeviceSettingsBackup.withoutRecordingOptimization(data)
             val hash = sha(data.toString())
             val now = System.currentTimeMillis()
             val body = JSONObject()
@@ -431,10 +438,10 @@ class LiveTvDriveSync @Inject constructor(
         applying = true
         appliedAtMs = System.currentTimeMillis()
         try {
-            val before = prefs.exportForSync()
+            val before = if (includeDeviceSettings) prefs.exportForBackup() else prefs.exportForSync()
             val playlistsBefore = prefs.currentPlaylists()
             val changed = if (includeDeviceSettings) prefs.importFromBackup(data) else prefs.importFromSync(data)
-            val after = prefs.exportForSync()
+            val after = if (includeDeviceSettings) prefs.exportForBackup() else prefs.exportForSync()
             com.nuvio.tv.livetv.model.PlaylistServerChanges.lines(playlistsBefore, prefs.currentPlaylists())
                 .forEach { com.nuvio.tv.livetv.model.LiveTvLoadReport.add(it) }
             // What really changed here. Nothing: no reload at all (it used to reload Live TV,
@@ -497,7 +504,7 @@ class LiveTvDriveSync @Inject constructor(
             // Older backups and devices can lack newer external settings. An absent family
             // must not erase the copy held by the other device on the first reconciliation.
             second.keys().forEach { key ->
-                if (!out.has(key) && (UsenetBackup.isKey(key) || PlaybackSettingsBackup.isKey(key) || key == DeviceSettingsBackup.KEY)) {
+                if (!out.has(key) && (UsenetBackup.isKey(key) || PlaybackSettingsBackup.isKey(key) || TvSharedSettingsSync.isFamily(key) || key == DeviceSettingsBackup.KEY)) {
                     out.put(key, second.get(key))
                 }
             }
@@ -508,7 +515,7 @@ class LiveTvDriveSync @Inject constructor(
                 runCatching { unionSources(a?.optString("v") ?: "[]", b?.optString("v") ?: "[]", removedHere, local.optJSONObject(k)?.optString("v")) }.getOrNull()
                     ?.let { out.put(k, JSONObject(shell.toString()).put("v", it)) }
             }
-            return out
+            return DeviceSettingsBackup.withoutRecordingOptimization(out)
         }
         val out = JSONObject(remote.toString())
         val keys = HashSet<String>().apply {
@@ -516,12 +523,15 @@ class LiveTvDriveSync @Inject constructor(
             base.keys().forEach { add(it) }
         }
         keys.forEach { k ->
-            if (UsenetBackup.isKey(k) || PlaybackSettingsBackup.isKey(k) || k == DeviceSettingsBackup.KEY) {
+            if (UsenetBackup.isKey(k) || PlaybackSettingsBackup.isKey(k) || TvSharedSettingsSync.isFamily(k) || k == DeviceSettingsBackup.KEY) {
                 // An older app omits settings it cannot store. Explicit empty source
                 // configurations reset them; absence alone is never a credential deletion.
                 if (!local.has(k)) return@forEach
                 if (!remote.has(k)) { out.put(k, local.get(k)); return@forEach }
             }
+            // On an upgrade both peers can have settings unknown to the common base. Prefer the
+            // saved setting until this TV has observed it, just as it would on a new installation.
+            if (TvSharedSettingsSync.isFamily(k) && !base.has(k) && remote.has(k)) return@forEach
             val l = local.opt(k)?.toString()
             val b = base.opt(k)?.toString()
             if (l != b) {
@@ -554,7 +564,7 @@ class LiveTvDriveSync @Inject constructor(
                 }
             }
         }
-        return out
+        return DeviceSettingsBackup.withoutRecordingOptimization(out)
     }
 
     /**

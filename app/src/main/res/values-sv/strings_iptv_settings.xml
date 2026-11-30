@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Visa knappen Hoppa över reklam (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Visar en knapp för att hoppa över markerade reklampauser i färdiga inspelningar.</string>
+    <string name="iptv_skip_commercials">Hoppa över reklam</string>
+    <string name="iptv_dvr_detect">Hitta reklam på den här enheten (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Letar efter reklampauser i nya inspelningar när enheten inte används.</string>
+    <string name="iptv_dvr_auto_skip">Hoppa över reklam automatiskt (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Hoppar över markerade pauser när en inspelning spelas upp. Spola tillbaka för att se en överhoppad paus.</string>
+    <string name="iptv_dvr_scanning">Letar efter reklam i inspelningar</string>
+    <string name="iptv_dvr_scan_action">Hitta reklampauser</string>
+    <string name="iptv_group_duplicate_channels">Slå ihop dubbla kanaler</string>
+    <string name="iptv_group_duplicate_channels_hint">En rad per kanal. Andra strömmar för den markerade kanalen kontrolleras och sparas bland reserverna.</string>
+    <string name="iptv_dvr_status_title">Reklam</string>
+    <string name="iptv_dvr_status_waiting">Väntar på att leta efter reklam</string>
+    <string name="iptv_dvr_status_checking">Letar efter reklam…</string>
+    <string name="iptv_dvr_status_checking_percent">Letar efter reklam… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Identifierar kanalens logotyp… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Logotypidentifieringen har pausats</string>
+    <string name="iptv_dvr_status_memory_restart">Ont om minne — väntar på att starta om kontrollen</string>
+    <string name="iptv_dvr_status_paused">Reklamsökning pausad: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Reklampauser: %1$d</string>
+    <string name="iptv_dvr_status_none">Inga reklampauser hittades</string>
+    <string name="iptv_dvr_status_failed">Kunde inte leta efter reklam</string>
+</resources>

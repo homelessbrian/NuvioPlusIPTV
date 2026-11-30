@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Изтегляне на филма</string>
+    <string name="home_action_download_episodes">Изтегляне на епизоди</string>
+    <string name="home_action_download_episode">Изтегляне на епизода</string>
+</resources>

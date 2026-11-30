@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Lub wyślij plik przewodnika z tego telefonu (.xml lub .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">Plik jest za duży dla telewizora (ponad 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">Plik nie dotarł w całości lub nie jest przewodnikiem TV (XMLTV). Spróbuj ponownie</string>
+    <string name="iptv_phone_epg_file_sending">Wysyłanie pliku…</string>
+    <string name="iptv_guide_file_other_device">Ten plik przewodnika wysłano na inne urządzenie. Wyślij go też na ten telewizor ze strony dodawania z telefonu</string>
+</resources>

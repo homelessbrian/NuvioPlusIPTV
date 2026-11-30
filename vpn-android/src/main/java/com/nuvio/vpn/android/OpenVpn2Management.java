@@ -10,15 +10,17 @@ final class OpenVpn2Management {
     interface Callbacks {
         void command(String command) throws IOException;
         void protect() throws IOException;
-        void openTun(String[] addresses, String[] dns, int mtu) throws IOException;
+        void openTun(String[] addresses, String[] dns, String[] routes, int mtu) throws IOException;
         void credentials() throws IOException;
     }
 
     private final Callbacks callbacks;
     private final List<String> addresses = new ArrayList<>(), dns = new ArrayList<>();
+    private final List<String> routes = new ArrayList<>();
     private boolean authenticated, authRejected, ended, protectedTransport, tunEstablished;
     private long received, sent, generation;
     private int mtu = 1500;
+    private String lastState = "STARTING";
 
     OpenVpn2Management(Callbacks callbacks) { this.callbacks = callbacks; }
 
@@ -45,17 +47,19 @@ final class OpenVpn2Management {
                 generation++;
                 authenticated = true;
             } else if (fields[1].equals("RECONNECTING")) {
-                addresses.clear(); dns.clear(); mtu = 1500; tunEstablished = false;
+                addresses.clear(); dns.clear(); routes.clear(); mtu = 1500; tunEstablished = false;
             } else if (fields[1].equals("EXITING")) {
                 ended = true;
             }
+            lastState = reportableState(fields[1]);
         } else if (line.startsWith(">BYTECOUNT:")) {
             String[] fields = line.substring(11).split(",", -1);
             if (fields.length != 2) throw new IOException("Invalid OpenVPN byte count.");
             received = positiveLong(fields[0]); sent = positiveLong(fields[1]);
         } else if (line.startsWith(">HOLD:")) {
             authenticated = false;
-            addresses.clear(); dns.clear(); mtu = 1500; tunEstablished = false;
+            lastState = "HOLD";
+            addresses.clear(); dns.clear(); routes.clear(); mtu = 1500; tunEstablished = false;
             callbacks.command("state on\nbytecount 1\nhold release\n");
         } else if (line.startsWith(">PASSWORD:")) {
             String request = line.substring(10);
@@ -63,10 +67,12 @@ final class OpenVpn2Management {
             authenticated = false;
             if (request.startsWith("Verification Failed:")) {
                 authRejected = true;
+                lastState = "AUTH_FAILED";
                 throw new IOException("The OpenVPN service credentials were rejected.");
             }
             if (!request.equals("Need 'Auth' username/password"))
                 throw new IOException("This OpenVPN profile requires unsupported interactive authentication.");
+            lastState = "AUTH";
             callbacks.credentials();
         } else if (line.startsWith(">NEED-OK:")) {
             need(line.substring(9));
@@ -111,6 +117,7 @@ final class OpenVpn2Management {
                 throw new IOException("The VPN server supplied unsupported IPv4 settings.");
             mtu = mtu(fields[2]);
             int prefix = fields[3].equals("subnet") ? maskPrefix(fields[1]) : 32;
+            if (!fields[3].equals("subnet")) routes.add(fields[1] + "/32");
             addAddress(fields[0] + "/" + prefix);
         } else if (kind.equals("IFCONFIG6")) {
             String[] fields = extra.split(" +", -1);
@@ -122,8 +129,14 @@ final class OpenVpn2Management {
             if (prefix < 0 || prefix > 128) throw new IOException("Invalid IPv6 prefix.");
             mtu = mtu(fields[1]);
             addAddress(fields[0]);
-        } else if (kind.equals("ROUTE") || kind.equals("ROUTE6")) {
-            // Same as Core3: the host installs its complete routes, never a pushed bypass.
+        } else if (kind.equals("ROUTE")) {
+            String[] fields = extra.split(" +", 3);
+            if (fields.length < 2 || !OpenVpnTun.numericAddress(fields[0]) || fields[0].contains(":")
+                    || !OpenVpnTun.numericAddress(fields[1]) || fields[1].contains(":"))
+                throw new IOException("The VPN server supplied an invalid IPv4 route.");
+            routes.add(fields[0] + "/" + maskPrefix(fields[1]));
+        } else if (kind.equals("ROUTE6")) {
+            // All IPv6 traffic stays in the VPN.
         } else if (kind.equals("PERSIST_TUN_ACTION")) {
             // Reopen even when the provider requests persistent TUN; never reuse a stale private stack.
             callbacks.command("needok 'PERSIST_TUN_ACTION' OPEN_BEFORE_CLOSE\n");
@@ -131,7 +144,7 @@ final class OpenVpn2Management {
         } else if (kind.equals("OPENTUN")) {
             if (!extra.equals("tun") || addresses.isEmpty() || dns.isEmpty() || !protectedTransport)
                 throw new IOException("The VPN server did not supply a protected IP tunnel with DNS.");
-            callbacks.openTun(addresses.toArray(new String[0]), dns.toArray(new String[0]), mtu);
+            callbacks.openTun(addresses.toArray(new String[0]), dns.toArray(new String[0]), routes.toArray(new String[0]), mtu);
             tunEstablished = true;
             return; // The callback sends its acknowledgement atomically with the TUN fd.
         } else {
@@ -171,7 +184,21 @@ final class OpenVpn2Management {
         catch (NumberFormatException invalid) { throw new IOException("Invalid VPN byte count."); }
     }
 
-    synchronized TunnelTraffic statistics() { return new TunnelTraffic(received, sent, authenticated && !ended, authenticated ? generation : 0); }
+    /** Only the standard management state name is shareable. Other fields can contain private connection details. */
+    private static String reportableState(String state) {
+        switch (state) {
+            case "CONNECTING": case "RESOLVE": case "TCP_CONNECT": case "WAIT": case "AUTH":
+            case "AUTH_PENDING": case "GET_CONFIG": case "ASSIGN_IP": case "ADD_ROUTES":
+            case "CONNECTED": case "RECONNECTING": case "EXITING":
+                return state;
+            default:
+                return "OTHER";
+        }
+    }
+
+    synchronized TunnelTraffic statistics() {
+        return new TunnelTraffic(received, sent, authenticated && !ended, authenticated ? generation : 0, lastState);
+    }
     synchronized boolean ended() { return ended; }
     synchronized boolean authRejected() { return authRejected; }
     synchronized void end() { authenticated = false; ended = true; }

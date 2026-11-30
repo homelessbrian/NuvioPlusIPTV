@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Synchronizácia zvuku</string>
+    <string name="iptv_audio_sync_later">Zvuk o %1$d ms neskôr</string>
+    <string name="iptv_audio_sync_earlier">Zvuk o %1$d ms skôr</string>
+    <string name="iptv_audio_sync_off">Synchronizované</string>
+    <string name="iptv_audio_sync_reset">Obnoviť synchronizáciu zvuku</string>
+    <string name="iptv_audio_sync_settings">Synchronizácia zvuku pre kanál</string>
+    <string name="iptv_audio_sync_settings_hint">Nastavuje sa pri sledovaní: ⚙ › Zvuk › Synchronizácia zvuku. Ukladá sa pre každý kanál na tomto TV</string>
+    <string name="iptv_audio_sync_none">Žiadne</string>
+    <string name="iptv_audio_sync_reset_all">%1$d kanálov · Obnoviť všetko</string>
+</resources>

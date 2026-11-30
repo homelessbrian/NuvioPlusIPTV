@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">音訊同步</string>
+    <string name="iptv_audio_sync_later">聲音延後 %1$d 毫秒</string>
+    <string name="iptv_audio_sync_earlier">聲音提前 %1$d 毫秒</string>
+    <string name="iptv_audio_sync_off">已同步</string>
+    <string name="iptv_audio_sync_reset">重設音訊同步</string>
+    <string name="iptv_audio_sync_settings">依頻道音訊同步</string>
+    <string name="iptv_audio_sync_settings_hint">觀看時設定：⚙ › 音訊 › 音訊同步。在此電視上依頻道保存</string>
+    <string name="iptv_audio_sync_none">無</string>
+    <string name="iptv_audio_sync_reset_all">%1$d 個頻道 · 全部重設</string>
+</resources>

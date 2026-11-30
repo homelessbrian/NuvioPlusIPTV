@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Prikaži gumb Preskoči reklame (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Prikazuje gumb za preskakanje označenih reklamnih stanki u gotovim snimkama.</string>
+    <string name="iptv_skip_commercials">Preskoči reklame</string>
+    <string name="iptv_dvr_detect">Prepoznaj reklame na ovom uređaju (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Traži reklamne stanke u novim snimkama dok se uređaj ne koristi.</string>
+    <string name="iptv_dvr_auto_skip">Automatski preskoči reklame (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Preskače označene stanke tijekom reprodukcije snimke. Premotaj unatrag za gledanje preskočene stanke.</string>
+    <string name="iptv_dvr_scanning">Traženje reklama u snimkama</string>
+    <string name="iptv_dvr_scan_action">Prepoznaj reklamne stanke</string>
+    <string name="iptv_group_duplicate_channels">Grupiraj duple kanale</string>
+    <string name="iptv_group_duplicate_channels_hint">Jedan red po postaji. Ostali streamovi označene postaje provjeravaju se i ostaju u rezervnima.</string>
+    <string name="iptv_dvr_status_title">Reklame</string>
+    <string name="iptv_dvr_status_waiting">Čeka provjeru reklama</string>
+    <string name="iptv_dvr_status_checking">Provjera reklama…</string>
+    <string name="iptv_dvr_status_checking_percent">Provjera reklama… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Prepoznavanje logotipa kanala… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Prepoznavanje logotipa je pauzirano</string>
+    <string name="iptv_dvr_status_memory_restart">Premalo memorije — čeka se ponovna provjera</string>
+    <string name="iptv_dvr_status_paused">Provjera reklama pauzirana: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Reklamni blokovi: %1$d</string>
+    <string name="iptv_dvr_status_none">Nisu pronađeni reklamni blokovi</string>
+    <string name="iptv_dvr_status_failed">Provjera reklama nije uspjela</string>
+</resources>

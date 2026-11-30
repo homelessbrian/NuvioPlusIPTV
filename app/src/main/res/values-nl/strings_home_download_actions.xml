@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Film downloaden</string>
+    <string name="home_action_download_episodes">Afleveringen downloaden</string>
+    <string name="home_action_download_episode">Aflevering downloaden</string>
+</resources>

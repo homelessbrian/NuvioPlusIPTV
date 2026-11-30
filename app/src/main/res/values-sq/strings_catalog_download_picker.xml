@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Zgjidh një burim shkarkimi</string>
+    <string name="catalog_download_no_sources">Nuk u gjet asnjë burim për shkarkim</string>
+    <string name="catalog_download_no_sources_hint">Shkarkimi kërkon një skedar video të drejtpërdrejtë ose një burim debrid të mbështetur.</string>
+</resources>

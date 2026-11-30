@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">下載電影</string>
+    <string name="home_action_download_episodes">下載劇集</string>
+    <string name="home_action_download_episode">下載這一集</string>
+</resources>

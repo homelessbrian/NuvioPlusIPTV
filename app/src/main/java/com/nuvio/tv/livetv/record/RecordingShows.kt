@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import com.nuvio.tv.livetv.model.guideDescriptionText
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +79,7 @@ private val EPISODE_NUMBERS = RECORDING_EPISODE_NUMBERS
 
 /** What a recording is about: the guide's description, else the one found for it (TMDB / your addons). */
 internal fun recordingAbout(rec: LiveTvRecording, found: Map<String, String>): String? =
-    rec.description?.trim()?.takeIf { it.isNotBlank() } ?: found[rec.id]
+    guideDescriptionText(rec.description)?.trim()?.takeIf { it.isNotEmpty() } ?: found[rec.id]
 
 private fun episodeNumbers(episode: String?): Pair<Int, Int>? =
     episode?.let { EPISODE_NUMBERS.find(it) }?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
@@ -91,22 +92,48 @@ private val EPISODE_ORDER = compareBy<LiveTvRecording>(
     { airedMs(it) }
 )
 
+/** Where a guide title splits into the show and the rest: "South Park - City Endings", "Show: Special". */
+private val SHOW_PART_SPLIT = Regex("""\s+[-\u2013\u2014|]\s+|:\s+""")
+
+/** The show's part of a guide title ("south park" for "south park - city endings"), or null if it has none. */
+internal fun recordingShowPart(title: String): String? =
+    SHOW_PART_SPLIT.find(title)?.let { title.substring(0, it.range.first).trim() }?.takeIf { it.length >= 2 }
+
+/** The rest of a guide title after the show's part ("City Endings"), or null. */
+internal fun recordingTitleRest(title: String): String? =
+    SHOW_PART_SPLIT.find(title)?.let { title.substring(it.range.last + 1).trim() }?.takeIf { it.isNotEmpty() }
+
 /**
- * Finished recordings with the same title (two or more) go into one folder, placed where the
+ * Finished recordings of the same show (two or more) go into one folder, placed where the
  * newest of them would have been. Everything else stays a single tile. A recording that failed
- * is never put in a folder.
+ * is never put in a folder. The same show: the same title, or a title that is another
+ * recording's title plus a part ("South Park - City Endings" with "South Park") when both
+ * matched the same show in Nuvio ([posters]: the same poster).
  */
-internal fun groupRecorded(done: List<LiveTvRecording>): List<RecordedEntry> {
+internal fun groupRecorded(done: List<LiveTvRecording>, posters: Map<String, String> = emptyMap()): List<RecordedEntry> {
     fun norm(t: String) = t.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
     fun foldable(r: LiveTvRecording) = r.status == RecordingStatus.DONE && r.title.isNotBlank()
-    val byTitle = done.filter { foldable(it) }.groupBy { norm(it.title) }.filterValues { it.size >= 2 }
+    val byTitle = done.filter { foldable(it) }.groupBy { norm(it.title) }
+    fun showOf(r: LiveTvRecording): String {
+        val t = norm(r.title)
+        val base = recordingShowPart(t) ?: return t
+        val poster = posters[r.id] ?: return t
+        val same = byTitle[base]?.any { posters[it.id] == poster } == true
+        return if (same) base else t
+    }
+    val keyOf = HashMap<String, String>()
+    done.filter { foldable(it) }.forEach { keyOf[it.id] = showOf(it) }
+    val groups = done.filter { foldable(it) }.groupBy { keyOf.getValue(it.id) }.filterValues { it.size >= 2 }
     val placed = HashSet<String>()
     val out = ArrayList<RecordedEntry>()
     for (rec in done) {
-        val k = norm(rec.title)
-        val group = byTitle[k]
-        if (group != null && foldable(rec)) {
-            if (placed.add(k)) out += RecordedShow("show:$k", group.first().title, group.sortedWith(EPISODE_ORDER))
+        val k = keyOf[rec.id]
+        val group = k?.let { groups[it] }
+        if (group != null) {
+            if (placed.add(k)) {
+                val name = group.firstOrNull { norm(it.title) == k }?.title ?: group.first().title
+                out += RecordedShow("show:$k", name, group.sortedWith(EPISODE_ORDER))
+            }
         } else out += SingleRecording(rec)
     }
     return out
@@ -117,6 +144,17 @@ internal data class EpisodeState(val watched: Boolean, val resumeMs: Long?)
 
 internal fun episodeLabel(rec: LiveTvRecording): String =
     rec.episode?.takeIf { it.isNotBlank() } ?: shortDayLabel(airedMs(rec))
+
+/**
+ * The episode's own name: the guide's sub-title when it gave one (and it isn't just the show's
+ * name again), else the name Nuvio's metadata (TMDB) has for that season and episode.
+ */
+internal fun recordingEpisodeName(rec: LiveTvRecording, names: Map<String, String>): String? {
+    val d = rec.description
+    val guide = if (d != null && d.isNotEmpty() && d[0] == com.nuvio.tv.livetv.model.SUB_TITLE_MARK)
+        d.substring(1).substringBefore('\n').trim().takeIf { it.isNotEmpty() } else null
+    return guide?.takeIf { !it.equals(rec.title.trim(), ignoreCase = true) } ?: names[rec.id]?.takeIf { it.isNotBlank() }
+}
 
 private fun newestOf(show: RecordedShow): LiveTvRecording = show.episodes.maxByOrNull { airedMs(it) } ?: show.episodes.first()
 
@@ -203,6 +241,8 @@ internal fun RecordedShowPage(
     show: RecordedShow,
     art: Map<String, RecordingArt>,
     about: Map<String, String> = emptyMap(),
+    /** Recording id -> episode name from Nuvio's metadata, for guides that gave none. */
+    episodeNames: Map<String, String> = emptyMap(),
     resumeTick: Int,
     resumeOf: (LiveTvRecording) -> Long?,
     isWatched: (LiveTvRecording) -> Boolean,
@@ -259,7 +299,7 @@ internal fun RecordedShowPage(
             }
             .focusGroup()
     ) {
-        com.nuvio.tv.livetv.ui.ThemeGlow(Modifier.fillMaxWidth().height(260.dp))
+        com.nuvio.tv.livetv.ui.ThemeGlow(backdrop, Modifier.fillMaxWidth().height(260.dp))
         Row(
             Modifier.fillMaxSize().padding(start = 56.dp, end = 48.dp, top = 32.dp),
             horizontalArrangement = Arrangement.spacedBy(40.dp)
@@ -326,6 +366,7 @@ internal fun RecordedShowPage(
                             rec = rec,
                             art = art[rec.id],
                             about = recordingAbout(rec, about),
+                            name = recordingEpisodeName(rec, episodeNames) ?: recordingTitleRest(rec.title),
                             state = states[rec.id] ?: EpisodeState(false, null),
                             modifier = Modifier.focusRequester(episodeFocus.getValue(rec.id))
                                 .onFocusChanged { if (it.isFocused) lastEpisodeId = rec.id },
@@ -375,6 +416,8 @@ private fun EpisodeRow(
     rec: LiveTvRecording,
     art: RecordingArt?,
     about: String?,
+    /** The episode's name: shown first, with its number (or date) smaller after it. */
+    name: String?,
     state: EpisodeState,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -424,7 +467,18 @@ private fun EpisodeRow(
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            LiveText(
+            if (name != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                LiveText(
+                    name,
+                    size = 17.sp,
+                    weight = FontWeight.SemiBold,
+                    color = if (state.watched) colors.TextSecondary else colors.TextPrimary,
+                    marquee = focused,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                Spacer(Modifier.width(10.dp))
+                LiveText(episodeLabel(rec), size = 13.sp, weight = FontWeight.Medium, color = colors.TextSecondary, maxLines = 1)
+            } else LiveText(
                 episodeLabel(rec),
                 size = 17.sp,
                 weight = FontWeight.SemiBold,
@@ -441,6 +495,7 @@ private fun EpisodeRow(
                 size = 13.sp,
                 color = if (failed) colors.Error else colors.TextSecondary
             )
+            CommercialStatusLine(rec)
             // What the episode is about: only on the highlighted one, so the list stays short.
             if (focused && !failed && about != null) {
                 LiveText(about, size = 13.sp, color = colors.TextPrimary, maxLines = 3, modifier = Modifier.padding(top = 2.dp))

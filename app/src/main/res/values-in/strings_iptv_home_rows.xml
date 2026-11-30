@@ -115,4 +115,10 @@
     <string name="home_hero_starts_in_hours">"Mulai dalam %1$d j %2$d mnt"</string>
     <string name="home_hero_watch_on">"Tonton di"</string>
     <string name="home_hero_next">"BERIKUTNYA"</string>
+    <string name="home_rows_section_saved">"Tersimpan"</string>
+    <string name="home_rows_downloads_title">"Diunduh"</string>
+    <string name="home_rows_pick_downloads_hint">"Film dan acara yang Anda unduh, terbaru dulu"</string>
+    <string name="home_rows_recordings_title">"Rekaman"</string>
+    <string name="home_rows_pick_recordings_hint">"Acara yang Anda rekam dari Live TV, terbaru dulu"</string>
+    <string name="home_rows_options_saved_subtitle">"Baris tersimpan"</string>
 </resources>

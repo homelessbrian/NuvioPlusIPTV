@@ -11,6 +11,8 @@ import android.os.SystemClock;
 import com.nuvio.vpn.core.ProtectionMode;
 import com.nuvio.vpn.core.VpnPreferences;
 import com.wireguard.config.Config;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -24,6 +26,7 @@ public final class VpnConnectionService extends android.net.VpnService {
     private static final String DISCONNECT = "com.nuvio.vpn.DISCONNECT";
     private static final String DISABLE = "com.nuvio.vpn.DISABLE";
     private static final String CHANGED = "com.nuvio.vpn.SETTINGS_CHANGED";
+    private static final String LAN_CHANGED = "com.nuvio.vpn.LAN_CHANGED";
     private static final String DEMAND_HTTP = "com.nuvio.vpn.DEMAND_HTTP";
     private static final String RELEASE_PROXY = "com.nuvio.vpn.RELEASE_PROXY";
     private static final String CHANNEL = "nuvio-vpn";
@@ -119,6 +122,10 @@ public final class VpnConnectionService extends android.net.VpnService {
         if (running) context.startService(new Intent(context, VpnConnectionService.class).setAction(CHANGED));
         VpnPlaybackProtection.requestAutomaticAppWide(false);
     }
+    static void refreshLan(Context context) {
+        if (running && (requestedMode == ProtectionMode.APP_WIDE || requestedMode.isPlaybackScoped()))
+            context.startService(new Intent(context, VpnConnectionService.class).setAction(LAN_CHANGED));
+    }
 
     // Tunnel control SDK/JNI calls are serialized across service destruction and recreation.
     private static final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor();
@@ -142,6 +149,8 @@ public final class VpnConnectionService extends android.net.VpnService {
     private String profile;
     /** The home-network addresses this Full app connection lets skip the tunnel (VpnHomeBypass). */
     private String bypassKey = "";
+    private volatile List<HomeBypassRoutes.Cidr> connectedLan = Collections.emptyList();
+    List<HomeBypassRoutes.Cidr> connectedLan() { return connectedLan; }
     private ProtectionMode scope = ProtectionMode.OFF;
     private volatile boolean destroyed;
     private long started, lastProbe, lastEgressProbe;
@@ -156,6 +165,7 @@ public final class VpnConnectionService extends android.net.VpnService {
     /** The connection was working and then stopped (or dropped); its next success counts as a recovery. */
     private boolean lostAfterWorking;
     private long verifiedSession;
+    private VpnVerificationReport verificationReport = new VpnVerificationReport();
     private boolean demandFailed;
     private String egress;
 
@@ -186,7 +196,8 @@ public final class VpnConnectionService extends android.net.VpnService {
             startForeground(NOTIFICATION, notification());
             ProtectionMode expectedMode = mode;
             boolean standby = intent.getBooleanExtra("standby", false) && mode.isPlaybackScoped();
-            worker.execute(() -> begin(expected, expectedMode, standby, token));
+            worker.execute(() -> begin(expected, expectedMode, standby, token,
+                    expectedMode == ProtectionMode.APP_WIDE ? VpnLanAccess.connectedPrefixes(this) : Collections.emptyList()));
         } else if (DEMAND_HTTP.equals(action)) {
             String expected = intent.getStringExtra("profile");
             worker.execute(() -> {
@@ -218,6 +229,13 @@ public final class VpnConnectionService extends android.net.VpnService {
                         && !proxy.isConfigured() && VpnPlaybackProtection.retireUnusedProxy(proxy)) end();
                 else if (engine == null) stopSelf();
             });
+        } else if (LAN_CHANGED.equals(action)) {
+            worker.execute(() -> {
+                // Close established native proxy connections when permission to use the LAN
+                // is withdrawn. The next playback request starts a fresh proxy on demand.
+                if (scope.isPlaybackScoped() && !VpnLanAccess.enabled(this)) end();
+                else if (scope == ProtectionMode.APP_WIDE) poll();
+            });
         } else if (DISCONNECT.equals(action)) {
             current = new Snapshot(Phase.IDLE, 0, 0);
             requestedProfile = null;
@@ -239,7 +257,8 @@ public final class VpnConnectionService extends android.net.VpnService {
         }
         return START_NOT_STICKY;
     }
-    private void begin(String expected, ProtectionMode mode, boolean standby, long token) {
+    private void begin(String expected, ProtectionMode mode, boolean standby, long token,
+                       List<HomeBypassRoutes.Cidr> lan) {
         try {
             if (engine != null) throw new IllegalStateException("Disconnect before reconnecting.");
             VpnPreferences settings = new AndroidVpnSettings(this).read();
@@ -251,8 +270,10 @@ public final class VpnConnectionService extends android.net.VpnService {
             profile = expected;
             scope = mode;
             bypassKey = VpnHomeBypass.key(this);
+            connectedLan = lan;
             started = SystemClock.elapsedRealtime();
             VpnPlaybackDiagnostics.INSTANCE.resetConnection();
+            verificationReport = new VpnVerificationReport();
             lastProbe = lastEgressProbe = 0;
             probeVerified = false;
             unverifiedSince = started;
@@ -271,7 +292,7 @@ public final class VpnConnectionService extends android.net.VpnService {
                 engine = OpenVpnSession.selected(this, expected, null);
             } else {
                 // Only the connection itself (not the checks before it) lets the network folder past the tunnel.
-                Config config = WireGuardProfiles.withHomeBypass(this, WireGuardProfiles.prepareSelected(this, mode));
+                Config config = WireGuardProfiles.withHomeBypass(this, WireGuardProfiles.prepareSelected(this, mode), connectedLan);
                 engine = new AppWideWireGuardEngine(this, config, failed -> {
                         if (destroyed || engine != failed) return;
                         generation.incrementAndGet();
@@ -335,6 +356,8 @@ public final class VpnConnectionService extends android.net.VpnService {
             }
             long now = SystemClock.elapsedRealtime();
             TunnelTraffic stats = engine.statistics();
+            if (scope == ProtectionMode.APP_WIDE && (!connectedLan.isEmpty() || stats.authenticated)
+                    && refreshLanRoutes(token)) return;
             if (!stats.authenticated || stats.session != verifiedSession) {
                 probeVerified = false;
                 egress = null;
@@ -351,7 +374,7 @@ public final class VpnConnectionService extends android.net.VpnService {
                 checkSoon = false;
                 lastProbe = now;
                 verifiedSession = stats.session;
-                probeVerified = engine.probe();
+                probeVerified = runProbe();
                 stats = engine.statistics();
                 lastReceived = stats.received; // the check's own reply is not stream traffic
             }
@@ -370,7 +393,7 @@ public final class VpnConnectionService extends android.net.VpnService {
             } else if (probeVerified && !stallPassed && receivedGrewAt > 0 && now - receivedGrewAt >= STALL_CHECK_MS
                     && (stallFailures == 0 || now - lastStallCheck >= STALL_RETRY_MS)) {
                 lastStallCheck = now;
-                boolean working = engine.probe();
+                boolean working = runProbe();
                 stats = engine.statistics();
                 lastReceived = stats.received; // the check's own reply is not stream traffic
                 if (working) {
@@ -398,6 +421,7 @@ public final class VpnConnectionService extends android.net.VpnService {
             }
             if (destroyed || generation.get() != token || !engine.isUp()) return;
             Phase phase = verified ? Phase.CONNECTED : now - started > 30000 ? Phase.WAITING : Phase.CONNECTING;
+            boolean enteredWaiting = phase == Phase.WAITING && current.phase != phase;
             if (phase != current.phase) event(verified ? "vpn_handshake_and_tunneled_probe_verified" : "vpn_waiting_for_verified_connection");
             if (current.phase == Phase.CONNECTED && phase != Phase.CONNECTED) lostAfterWorking = true;
             if (verified && current.phase != Phase.CONNECTED && lostAfterWorking) {
@@ -415,7 +439,7 @@ public final class VpnConnectionService extends android.net.VpnService {
                 lastEgressProbe = now;
                 loadEgress(token, engine, verifiedSession);
             }
-            reportTraffic(stats, phase, now);
+            reportTraffic(stats, phase, now, enteredWaiting);
             updateNotification();
         } catch (Exception | LinkageError failure) {
             if (destroyed) return;
@@ -424,7 +448,29 @@ public final class VpnConnectionService extends android.net.VpnService {
             updateNotification();
         }
     }
-    private void reportTraffic(TunnelTraffic stats, Phase phase, long now) {
+    private boolean refreshLanRoutes(long token) {
+        List<HomeBypassRoutes.Cidr> next = VpnLanAccess.connectedPrefixes(this);
+        if (connectedLan.equals(next) || !ownsProfile(profile, scope)) return false;
+        // Keep the prefixes observed with the VPN up. Rediscovering them after dropping
+        // the VPN can loop on devices that cannot identify a VPN's physical underlay.
+        String expected = profile;
+        current = new Snapshot(Phase.CONNECTING, 0, 0);
+        epoch.incrementAndGet();
+        closeEngine();
+        VpnHttpClient.invalidate();
+        worker.execute(() -> {
+            if (!destroyed && token == generation.get() && ownsProfile(expected, ProtectionMode.APP_WIDE))
+                begin(expected, ProtectionMode.APP_WIDE, false, token, next);
+        });
+        return true;
+    }
+    private boolean runProbe() {
+        long start = SystemClock.elapsedRealtime();
+        boolean passed = engine.probe();
+        verificationReport.probeFinished(passed, start, SystemClock.elapsedRealtime());
+        return passed;
+    }
+    private void reportTraffic(TunnelTraffic stats, Phase phase, long now, boolean enteredWaiting) {
         try {
             String type = engine instanceof HttpStreamTunnel ? ((HttpStreamTunnel) engine).diagnosticEngine()
                     : engine instanceof OpenVpn2Session ? "openvpn2" : engine instanceof OpenVpnEngine ? "openvpn3"
@@ -432,6 +478,9 @@ public final class VpnConnectionService extends android.net.VpnService {
             String line = VpnPlaybackDiagnostics.INSTANCE.sample(stats.received, stats.sent, stats.session,
                     scope.name(), type, phase.name(), now - started);
             if (line != null) event(line);
+            String waiting = verificationReport.sample(phase, enteredWaiting, SystemClock.elapsedRealtime(), stats,
+                    verifiedSession, probeVerified, () -> engine instanceof HttpStreamTunnel ? ((HttpStreamTunnel) engine).lastProbeDetail() : null);
+            if (waiting != null) event(waiting + "; scope=" + scope.name() + "; engine=" + type);
         } catch (RuntimeException | LinkageError ignored) { /* A diagnostic failure never changes protection. */ }
     }
     private void loadEgress(long token, TunnelEngine connection, long session) {

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Vis knappen Spring reklamer over (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Viser en knap til at springe markerede reklamepauser over i færdige optagelser.</string>
+    <string name="iptv_skip_commercials">Spring reklamer over</string>
+    <string name="iptv_dvr_detect">Find reklamer på denne enhed (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Søger efter reklamepauser i nye optagelser, når enheden ikke er i brug.</string>
+    <string name="iptv_dvr_auto_skip">Spring reklamer over automatisk (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Springer markerede pauser over under afspilning af en optagelse. Spol tilbage for at se en oversprunget pause.</string>
+    <string name="iptv_dvr_scanning">Søger efter reklamer i optagelser</string>
+    <string name="iptv_dvr_scan_action">Find reklamepauser</string>
+    <string name="iptv_group_duplicate_channels">Saml dobbelte kanaler</string>
+    <string name="iptv_group_duplicate_channels_hint">Én række pr. kanal. Andre streams for den markerede kanal tjekkes og gemmes under reserver.</string>
+    <string name="iptv_dvr_status_title">Reklamer</string>
+    <string name="iptv_dvr_status_waiting">Venter på at søge efter reklamer</string>
+    <string name="iptv_dvr_status_checking">Søger efter reklamer…</string>
+    <string name="iptv_dvr_status_checking_percent">Søger efter reklamer… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Genkender kanalens logo… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Logogenkendelse er sat på pause</string>
+    <string name="iptv_dvr_status_memory_restart">For lidt hukommelse — venter på at gentage kontrollen</string>
+    <string name="iptv_dvr_status_paused">Reklamesøgning sat på pause: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Reklamepauser: %1$d</string>
+    <string name="iptv_dvr_status_none">Ingen reklamepauser fundet</string>
+    <string name="iptv_dvr_status_failed">Kunne ikke søge efter reklamer</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Hoặc gửi tệp lịch phát sóng từ điện thoại này (.xml hoặc .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">Tệp quá lớn cho TV (trên 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">Tệp chưa đến đủ hoặc không phải lịch phát sóng (XMLTV). Hãy thử lại</string>
+    <string name="iptv_phone_epg_file_sending">Đang gửi tệp…</string>
+    <string name="iptv_guide_file_other_device">Tệp lịch phát sóng này đã được gửi tới thiết bị khác. Hãy gửi cả tới TV này từ trang thêm từ điện thoại</string>
+</resources>

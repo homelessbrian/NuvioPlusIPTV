@@ -76,7 +76,7 @@ internal fun HomeViewModel.observeLiveRowsPipeline() {
         ) { rows, names, empty, vod ->
             LiveRowsInput(
                 rows = rows.map { it.key to (names[it.id] ?: it.title) },
-                vodKeys = rows.filter { it.kind == com.nuvio.tv.livetv.home.HomeLiveRow.KIND_VOD }.mapTo(HashSet()) { it.key },
+                vodKeys = rows.filter { it.isPosterRow }.mapTo(HashSet()) { it.key },
                 empty = rows.filter { it.id in empty }.mapTo(HashSet()) { it.key },
                 // On Demand rows under the row's own name (renaming it on Home renames it here).
                 vod = rows.mapNotNull { r -> vod[r.id]?.let { r.key to it.copy(catalogName = names[r.id] ?: it.catalogName) } }.toMap()

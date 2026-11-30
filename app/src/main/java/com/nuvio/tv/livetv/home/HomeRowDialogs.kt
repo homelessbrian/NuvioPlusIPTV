@@ -16,6 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
@@ -162,7 +164,7 @@ fun AddHomeRowDialog(
                         groups = vodGroups,
                         first = requester("first"),
                         onFocused = { pos, count -> position = pos; total = count },
-                        onPick = { add(HomeLiveRow.vod(it.source, it.name)) }
+                        onPick = { add(HomeLiveRow.vod(it.source, it.rawName)) }
                     )
                     PickerOption.VOD_RECENT -> vodRecentChoices(
                         first = requester("first"),
@@ -287,7 +289,8 @@ private fun Choice(
 private val MAIN_INDEX = mapOf(
     "fav" to 1, "recent" to 2, "group" to 3, "mine" to 4,
     "sports_all" to 6, "sports_one" to 7,
-    "vod_group" to 9, "vod_recent" to 10, "vod_continue" to 11
+    "vod_group" to 9, "vod_recent" to 10, "vod_continue" to 11,
+    "downloads" to 13, "recordings" to 14
 )
 
 private fun LazyListScope.mainChoices(
@@ -297,7 +300,7 @@ private fun LazyListScope.mainChoices(
     onAdd: (HomeLiveRow) -> Unit,
     onOpen: (PickerOption, String) -> Unit
 ) {
-    val count = 9
+    val count = 11
     item(key = "h_live") { Heading(stringResource(R.string.home_rows_section_live)) }
     item(key = "fav") {
         Choice(
@@ -395,6 +398,27 @@ private fun LazyListScope.mainChoices(
             modifier = Modifier.focusRequester(requester("vod_continue")),
             onFocused = { onFocused(9, count) },
             onClick = { onAdd(HomeLiveRow.vod(HomeLiveRow.VOD_CONTINUE)) }
+        )
+    }
+    item(key = "h_saved") { Heading(stringResource(R.string.home_rows_section_saved)) }
+    item(key = "downloads") {
+        Choice(
+            icon = Icons.Default.Download,
+            title = stringResource(R.string.home_rows_downloads_title),
+            subtitle = stringResource(R.string.home_rows_pick_downloads_hint),
+            modifier = Modifier.focusRequester(requester("downloads")),
+            onFocused = { onFocused(10, count) },
+            onClick = { onAdd(HomeLiveRow.downloads()) }
+        )
+    }
+    item(key = "recordings") {
+        Choice(
+            icon = Icons.Default.RadioButtonChecked,
+            title = stringResource(R.string.home_rows_recordings_title),
+            subtitle = stringResource(R.string.home_rows_pick_recordings_hint),
+            modifier = Modifier.focusRequester(requester("recordings")),
+            onFocused = { onFocused(11, count) },
+            onClick = { onAdd(HomeLiveRow.recordings()) }
         )
     }
 }
@@ -558,6 +582,8 @@ fun HomeRowOptionsDialog(
     fun save(r: HomeLiveRow) = viewModel.update(r)
     val sports = row.kind == HomeLiveRow.KIND_SPORTS
     val vod = row.kind == HomeLiveRow.KIND_VOD
+    // Downloaded and Recordings: only a name, card shape and Remove (what they show is fixed).
+    val saved = row.isSavedRow
     val name = names[row.id] ?: row.title
 
     if (renaming) {
@@ -609,7 +635,7 @@ fun HomeRowOptionsDialog(
                 choices = choices, current = row.source,
                 onPick = { picked ->
                     // A group's own name goes with it (shown until you rename the row).
-                    save(row.copy(source = picked, label = vodGroups.firstOrNull { it.source == picked }?.name.orEmpty()))
+                    save(row.copy(source = picked, label = vodGroups.firstOrNull { it.source == picked }?.rawName.orEmpty()))
                 }, onDismiss = { choosing = null }
             )
             return
@@ -661,7 +687,7 @@ fun HomeRowOptionsDialog(
     NuvioDialog(
         onDismiss = onDismiss,
         title = name,
-        subtitle = stringResource(if (vod) R.string.home_rows_options_vod_subtitle else if (sports) R.string.home_rows_options_sports_subtitle else R.string.home_rows_options_channels_subtitle),
+        subtitle = stringResource(if (saved) R.string.home_rows_options_saved_subtitle else if (vod) R.string.home_rows_options_vod_subtitle else if (sports) R.string.home_rows_options_sports_subtitle else R.string.home_rows_options_channels_subtitle),
         width = 640.dp
     ) {
         LazyColumn(
@@ -677,7 +703,7 @@ fun HomeRowOptionsDialog(
                     modifier = Modifier.focusRequester(first)
                 )
             }
-            item(key = "source") {
+            if (!saved) item(key = "source") {
                 SettingsActionRow(
                     title = stringResource(if (vod) R.string.home_rows_option_vod else if (sports) R.string.home_rows_option_sports else R.string.home_rows_option_channels),
                     subtitle = null,
@@ -685,8 +711,8 @@ fun HomeRowOptionsDialog(
                     onClick = { choosing = "source" }
                 )
             }
-            if (vod) {
-                // On Demand rows are Nuvio's own poster rows: OK works as on Home.
+            if (vod || saved) {
+                // On Demand, Downloaded and Recordings rows are Nuvio's own poster rows: OK works as on Home.
             } else if (sports) {
                 item(key = "soon") {
                     SettingsToggleRow(

@@ -1,0 +1,32 @@
+package com.nuvio.tv.livetv.sports.probe
+
+import com.nuvio.tv.livetv.model.LiveChannel
+
+/** Transport evidence for one actual source, separate from the guide's game matching. */
+enum class SportsProbeStatus { QUEUED, CHECKING, WORKING, UNAVAILABLE, UNVERIFIED, PROTECTED, DEFERRED }
+
+data class SportsProbeResult(
+    val status: SportsProbeStatus,
+    val width: Int = 0,
+    val height: Int = 0,
+    val checkedAtMs: Long = 0,
+    /** Controlled, credential-free wording; never an exception message or stream URL. */
+    val detail: String? = null,
+    val playbackVerified: Boolean = false,
+    /** Frames per second observed from video presentation timestamps. Zero means unknown. */
+    val frameRate: Float = 0f,
+    /** Playback left this source for an actual backup. */
+    val failedOver: Boolean = false,
+    /** Provider-requested pause for background checks, in milliseconds. */
+    val retryAfterMs: Long = 0L,
+)
+
+internal fun SportsProbeResult?.needsRecheck(): Boolean = when (this?.status) {
+    null, SportsProbeStatus.UNAVAILABLE, SportsProbeStatus.UNVERIFIED, SportsProbeStatus.QUEUED, SportsProbeStatus.DEFERRED -> true
+    SportsProbeStatus.WORKING, SportsProbeStatus.PROTECTED, SportsProbeStatus.CHECKING -> false
+}
+
+fun interface SportsChannelProbe {
+    /** Must release its network/media resources before cancellation completes. */
+    suspend fun check(channel: LiveChannel): SportsProbeResult
+}

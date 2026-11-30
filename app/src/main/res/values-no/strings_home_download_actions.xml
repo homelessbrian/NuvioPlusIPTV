@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Last ned film</string>
+    <string name="home_action_download_episodes">Last ned episoder</string>
+    <string name="home_action_download_episode">Last ned episode</string>
+</resources>

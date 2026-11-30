@@ -34,9 +34,10 @@ class LiveTvRecordingService : Service() {
          */
         @Volatile private var running = false
 
-        fun start(context: Context) {
-            if (running) return
-            val intent = Intent(context, LiveTvRecordingService::class.java)
+        @Volatile private var scanNotification = false
+        fun start(context: Context, scanning: Boolean = false) {
+            if (running && scanNotification == scanning) return
+            val intent = Intent(context, LiveTvRecordingService::class.java).putExtra("commercialScan", scanning)
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
                 else context.startService(intent)
@@ -65,9 +66,10 @@ class LiveTvRecordingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        scanNotification = intent?.getBooleanExtra("commercialScan", false) == true
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText("Recording Live TV")
+            .setContentText(if (scanNotification) getString(R.string.iptv_dvr_scanning) else "Recording Live TV")
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

@@ -80,6 +80,11 @@ internal object LiveRowsWebPage {
             put("sectionLive", s(R.string.home_rows_section_live))
             put("sectionSports", s(R.string.home_rows_section_sports))
             put("sectionVod", s(R.string.home_rows_section_vod))
+            put("sectionSaved", s(R.string.home_rows_section_saved))
+            put("downloadsTitle", s(R.string.home_rows_downloads_title))
+            put("downloadsHint", s(R.string.home_rows_pick_downloads_hint))
+            put("recordingsTitle", s(R.string.home_rows_recordings_title))
+            put("recordingsHint", s(R.string.home_rows_pick_recordings_hint))
             put("favorites", s(R.string.home_rows_pick_favorites))
             put("favoritesHint", s(R.string.home_rows_pick_favorites_hint))
             put("recent", s(R.string.home_rows_pick_recent))
@@ -202,7 +207,11 @@ function liveFill(template, a, b) {
   return String(template).replace('%1${'$'}s', a).replace('%2${'$'}d', b).replace('%1${'$'}d', a);
 }
 
+/** Downloaded and Recordings: what you've saved (no source, number or OK choices). */
+function isSavedKind(kind) { return kind === 'downloads' || kind === 'recordings'; }
+
 function liveTypeName(kind) {
+  if (isSavedKind(kind)) return liveI18n.sectionSaved;
   if (kind === 'sports') return liveI18n.typeSports;
   if (kind === 'ondemand') return liveI18n.typeVod;
   return liveI18n.typeLive;
@@ -210,6 +219,8 @@ function liveTypeName(kind) {
 
 /** The row's own name when you haven't named it (as the TV works it out). */
 function liveDefaultName(r) {
+  if (r.kind === 'downloads') return liveI18n.downloadsTitle;
+  if (r.kind === 'recordings') return liveI18n.recordingsTitle;
   if (r.kind === 'sports') {
     if (!r.source) return liveI18n.sportsTitle;
     var sp = liveChoices.sports.filter(function(c) { return c.source === r.source; })[0];
@@ -240,7 +251,9 @@ function liveCatalogMeta(c) {
   var r = liveRowOfCatalog(c);
   if (!r) return '';
   var line;
-  if (r.kind === 'sports') line = liveFill(liveI18n.descSports, r.startingSoon ? liveI18n.sportsAllHint : liveI18n.typeSports, r.limit);
+  if (r.kind === 'downloads') line = liveI18n.downloadsHint;
+  else if (r.kind === 'recordings') line = liveI18n.recordingsHint;
+  else if (r.kind === 'sports') line = liveFill(liveI18n.descSports, r.startingSoon ? liveI18n.sportsAllHint : liveI18n.typeSports, r.limit);
   else if (r.kind === 'ondemand') line = liveFill(liveI18n.descVod, liveI18n.typeVod, r.limit);
   else line = liveFill(liveI18n.descChannels, liveI18n.typeLive, r.limit);
   var html = escapeHtml(line);
@@ -302,7 +315,10 @@ function openAddRow() {
     liveHeading(liveI18n.sectionVod) +
     liveChoiceHtml('&#127916;', liveI18n.vodGroup, liveI18n.vodGroupHint, '', true, "openLivePick('vod')") +
     liveChoiceHtml('&#10024;', liveI18n.vodRecent, liveI18n.vodRecentHint, '', true, "openLivePick('recent')") +
-    liveChoiceHtml('&#9654;', liveI18n.vodContinue, liveI18n.vodContinueHint, '', false, "addLiveRow('ondemand','continue')");
+    liveChoiceHtml('&#9654;', liveI18n.vodContinue, liveI18n.vodContinueHint, '', false, "addLiveRow('ondemand','continue')") +
+    liveHeading(liveI18n.sectionSaved) +
+    liveChoiceHtml('&#11015;', liveI18n.downloadsTitle, liveI18n.downloadsHint, '', false, "addLiveRow('downloads','')") +
+    liveChoiceHtml('&#9673;', liveI18n.recordingsTitle, liveI18n.recordingsHint, '', false, "addLiveRow('recordings','')");
   openLiveSheet(liveI18n.addTitle, liveI18n.addSubtitle, h, false, liveI18n.cancel);
 }
 
@@ -346,7 +362,7 @@ function openLivePick(what) {
 
 function addLiveGroup(i) { var g = liveChoices.groups[i]; if (g) addLiveRow('channels', g.id); }
 function addLiveSport(i) { var c = liveChoices.sports[i]; if (c) addLiveRow('sports', c.source); }
-function addLiveVod(i) { var c = liveChoices.vodGroups[i]; if (c) addLiveRow('ondemand', c.source, c.name); }
+function addLiveVod(i) { var c = liveChoices.vodGroups[i]; if (c) addLiveRow('ondemand', c.source, c.rawName); }
 
 function newLiveId() {
   return Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
@@ -411,8 +427,10 @@ function openEditRow(index) {
   var limits = [10, 20, 30, 50];
   if (limits.indexOf(r.limit) < 0) limits.push(r.limit);
   var h = liveField(liveI18n.optName, '<input type="text" id="liveName" value="' + escapeAttr(r.title || '') + '" placeholder="' + escapeAttr(liveDefaultName(r)) + '" oninput="liveEditChanged()">') +
-    '<div class="catalog-meta" style="margin:-0.5rem 0 0.9rem">' + escapeHtml(liveI18n.optNameHint) + '</div>' +
-    liveField(r.kind === 'ondemand' ? liveI18n.optVod : (r.kind === 'sports' ? liveI18n.optSports : liveI18n.optChannels), liveSelect('liveSource', r.source, sources));
+    '<div class="catalog-meta" style="margin:-0.5rem 0 0.9rem">' + escapeHtml(liveI18n.optNameHint) + '</div>';
+  // Downloaded and Recordings: name, card shape and Remove only (as on the TV).
+  var saved = isSavedKind(r.kind);
+  if (!saved) h += liveField(r.kind === 'ondemand' ? liveI18n.optVod : (r.kind === 'sports' ? liveI18n.optSports : liveI18n.optChannels), liveSelect('liveSource', r.source, sources));
   if (r.kind === 'sports') {
     h += liveSwitch('liveSoon', r.startingSoon, liveI18n.optSoon, liveI18n.optSoonHint) +
       liveField(liveI18n.optOk, liveSelect('liveOk', r.playsGame ? 'play' : 'page', [['page', liveI18n.okPage], ['play', liveI18n.okPlays]]));
@@ -422,7 +440,7 @@ function openEditRow(index) {
       liveSwitch('liveHideEmpty', r.hidePlaceholders, liveI18n.optHideEmpty, liveI18n.optHideEmptyHint) +
       liveField(liveI18n.optOk, liveSelect('liveOk', r.opensGuide ? 'guide' : 'full', [['full', liveI18n.okFull], ['guide', liveI18n.okGuide]]));
   }
-  h += liveField(liveI18n.optLimit, liveSelect('liveLimit', String(r.limit), limits.map(function(n) { return [String(n), String(n)]; })));
+  if (!saved) h += liveField(liveI18n.optLimit, liveSelect('liveLimit', String(r.limit), limits.map(function(n) { return [String(n), String(n)]; })));
   if (r.kind !== 'ondemand') {
     h += liveField(liveI18n.optShape, liveSelect('liveShape', r.shape, [['auto', liveI18n.shapeAuto], ['portrait', liveI18n.shapePortrait], ['landscape', liveI18n.shapeLandscape]]));
   }
@@ -443,7 +461,7 @@ function liveEditChanged() {
     r.source = source;
     if (r.kind === 'ondemand') {
       var v = liveChoices.vodGroups.filter(function(c) { return c.source === source; })[0];
-      r.label = v ? v.name : '';
+      r.label = v ? v.rawName : '';
     }
   }
   r.title = (liveVal('liveName') || '').trim();

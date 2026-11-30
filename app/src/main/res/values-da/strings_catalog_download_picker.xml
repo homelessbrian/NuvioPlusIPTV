@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Vælg en downloadkilde</string>
+    <string name="catalog_download_no_sources">Ingen kilder at downloade fundet</string>
+    <string name="catalog_download_no_sources_hint">Download kræver en direkte videofil eller en understøttet debrid-kilde.</string>
+</resources>

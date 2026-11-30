@@ -50,6 +50,16 @@ data class TableRow(
 /** A team's starting line-up (football). */
 data class Lineup(val team: String, val teamId: String?, val formation: String?, val players: List<String>)
 
+/** What happened in a game, for its Events list: goals, cards, substitutions and the breaks. */
+enum class MomentKind { GOAL, YELLOW, RED, SUB, BREAK, INJURY, TACTIC }
+
+/**
+ * One moment of a game ("67' · GOAL · Erling Haaland · Assist: Phil Foden"). [home]: which side it
+ * was (null for the breaks: half time, full time). [title]: who; [detail]: the rest ("Penalty",
+ * "Off: Jiménez"), when there's any.
+ */
+data class GameMoment(val clock: String, val kind: MomentKind, val home: Boolean?, val title: String, val detail: String? = null)
+
 data class GameExtras(
     val stats: List<StatLine> = emptyList(),
     val performers: List<Performer> = emptyList(),
@@ -71,7 +81,11 @@ data class GameExtras(
     val draw: Double? = null,
     /** The home team's chance through the game (0–1), oldest first. */
     val winHistory: List<Float> = emptyList(),
-    val lineups: List<Lineup> = emptyList()
+    val lineups: List<Lineup> = emptyList(),
+    /** Goals, cards, substitutions and breaks, in game order (football and rugby; see [GameMoment]). */
+    val moments: List<GameMoment> = emptyList(),
+    /** Every sport's reported events (scores, cards, subs, injuries, tactical changes), oldest first. */
+    val incidents: List<MatchIncident> = emptyList()
 ) {
     val hasMatchInfo: Boolean get() = venue != null || tempF != null || referee != null || attendance != null
     val hasOdds: Boolean get() = homeWin != null && awayWin != null
@@ -110,7 +124,9 @@ internal object SportsExtras {
             standouts = runCatching { standouts(root) }.getOrDefault(emptyList()),
             form = runCatching { form(root, ::nameOf) }.getOrDefault(emptyList()),
             meetings = runCatching { meetings(root, ::nameOf) }.getOrDefault(emptyList()),
-            lineups = runCatching { lineups(root, ::nameOf) }.getOrDefault(emptyList())
+            lineups = runCatching { lineups(root, ::nameOf) }.getOrDefault(emptyList()),
+            moments = runCatching { moments(root, homeId) }.getOrDefault(emptyList()),
+            incidents = runCatching { SportsMatchIncidents.parse(root, ev, sport) }.getOrDefault(emptyList())
         ).let { e -> runCatching { table(root, e, setOfNotNull(homeId, awayId), names.values.toSet()) }.getOrDefault(e) }
             .let { e -> runCatching { info(root, e) }.getOrDefault(e) }
             .let { e -> runCatching { odds(root, e) }.getOrDefault(e) }
@@ -249,6 +265,60 @@ internal object SportsExtras {
             }
             if (starters.size < 5) null else Lineup(nameOf(team?.s("id"), team?.s("displayName")), team?.s("id"), r.s("formation"), starters)
         }.take(2)
+
+    // ---- the Events list: ESPN's key events (football, rugby), or the same shape from TheSportsDB
+    // (see SportsFeeds.tsdbSummary). Delays, kick-off and other bookkeeping are left out.
+    private val MISSED = Regex("(?i)miss|saved|disallow|cancel")
+
+    /** Half time, the second half, full time…: the breaks worth a line (null for anything else). */
+    private fun breakName(slug: String, words: String): String? = when {
+        slug == "halftime" || slug == "end-1st-half" || words.contains("half time") || words.contains("halftime") -> "Half time"
+        slug.startsWith("start-2nd") -> "Second half"
+        slug.startsWith("start-extra") || slug == "start-1st-extra-time" -> "Extra time"
+        slug.startsWith("start-shootout") || slug.contains("shootout") && slug.startsWith("start") -> "Penalties"
+        slug == "end-regular-time" || slug == "end-extra-time" || slug == "end-game" || slug == "end" ||
+            words.contains("full time") || words.contains("full-time") -> "Full time"
+        else -> null
+    }
+
+    internal fun moments(root: JSONObject, homeId: String?): List<GameMoment> =
+        root.optJSONArray("keyEvents").objs().mapNotNull { k ->
+            val type = k.optJSONObject("type")
+            val slug = (type?.s("type") ?: "").lowercase(Locale.ROOT)
+            val label = type?.s("text") ?: ""
+            val words = "$slug $label".lowercase(Locale.ROOT)
+            val breakName = breakName(slug, words)
+            val kind = when {
+                words.contains("delay") -> return@mapNotNull null
+                breakName != null -> MomentKind.BREAK
+                words.contains("substitution") -> MomentKind.SUB
+                words.contains("red card") || words.contains("red-card") -> MomentKind.RED
+                words.contains("yellow card") || words.contains("yellow-card") -> MomentKind.YELLOW
+                (k.optBoolean("scoringPlay", false) || words.contains("goal") || words.contains("try")) && !MISSED.containsMatchIn(words) -> MomentKind.GOAL
+                else -> return@mapNotNull null
+            }
+            val clock = k.optJSONObject("clock")?.s("displayValue") ?: ""
+            val teamId = k.optJSONObject("team")?.s("id")
+            val home = if (kind == MomentKind.BREAK || teamId == null) null else (k.s("homeAway")?.let { it == "home" } ?: (homeId != null && teamId == homeId))
+            val people = k.optJSONArray("participants").objs().mapNotNull { it.optJSONObject("athlete")?.let { a -> a.s("displayName") ?: a.s("shortName") } }
+            when (kind) {
+                MomentKind.BREAK -> GameMoment(clock, kind, null, breakName ?: "")
+                MomentKind.SUB -> {
+                    // "Substitution, Arsenal. Harry Maguire replaces Bryan Mbeumo." — on first, off second.
+                    val on = people.getOrNull(0) ?: Regex("""\.\s*(.+?) replaces""").find(k.s("text") ?: "")?.groupValues?.get(1)
+                    val off = people.getOrNull(1) ?: Regex("""replaces (.+?)\.?$""").find(k.s("text") ?: "")?.groupValues?.get(1)
+                    GameMoment(clock, kind, home, on ?: "Substitution", off?.let { "Off: $it" })
+                }
+                MomentKind.GOAL -> {
+                    val how = label.substringAfter(" - ", "").takeIf { it.isNotBlank() && label.contains(" - ") }
+                    val own = words.contains("own goal") || words.contains("own-goal")
+                    val assist = people.getOrNull(1)?.takeIf { !own }
+                    GameMoment(clock, kind, home, people.firstOrNull() ?: label.ifBlank { "Goal" },
+                        listOfNotNull(if (own) "Own goal" else how, assist?.let { "Assist: $it" }, k.s("detail")).joinToString(" · ").ifBlank { null })
+                }
+                else -> GameMoment(clock, kind, home, people.firstOrNull() ?: k.s("shortText") ?: label, k.s("detail"))
+            }
+        }
 
     // ---- standings: the top three and the rows around this game's teams
     private fun table(root: JSONObject, e: GameExtras, ids: Set<String>, teamNames: Set<String>): GameExtras {

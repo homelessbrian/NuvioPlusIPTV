@@ -84,10 +84,30 @@ data class VodItem(
     val stalkerRef: com.nuvio.stalker.StalkerStreamRef? = null,
     val stalkerSeriesVariant: String? = null,
     val providerPlot: String? = null,
-    val providerDurationSeconds: Long? = null
+    val providerDurationSeconds: Long? = null,
+    /** Tidy View's genres ([TidyGenres] bits), null until they're worked out. */
+    val tidyGenres: Int? = null
 ) {
     val uid: String get() = "${kind.key}:$playlistId:$id"
 }
+
+/** Tidy View's genre folders and Other, and Trending-first order (see [OnDemandDatabase.items]). */
+data class TidyFilter(
+    /** Only titles in any of these [TidyGenres] (0 = any). */
+    val genreMask: Int = 0,
+    /** Only titles in none of them ("Other"). */
+    val other: Boolean = false,
+    /** This week's trending titles first, in TMDB's order, then the rest in the sort asked for. */
+    val trendFirst: Boolean = false,
+    /**
+     * The Adult folder: titles in the adult groups [adultGroups] (uids, "movie:<playlist>:<id>"),
+     * plus adult titles in other groups when [adultTitles]. Every other Tidy View list leaves
+     * adult titles out.
+     */
+    val adult: Boolean = false,
+    val adultGroups: Set<String> = emptySet(),
+    val adultTitles: Boolean = false
+)
 
 /** An episode listed in an M3U playlist (series built from the playlist's own entries). */
 data class M3uEpisodeRow(
@@ -117,7 +137,7 @@ data class VodCategory(
  */
 @Singleton
 class OnDemandDatabase @Inject constructor(@ApplicationContext private val appContext: Context) :
-    SQLiteOpenHelper(appContext, "livetv_on_demand.db", null, 12) {
+    SQLiteOpenHelper(appContext, "livetv_on_demand.db", null, 14) {
 
     private val browseCache = VodBrowseCache()
 
@@ -145,9 +165,10 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                 name TEXT NOT NULL, norm TEXT NOT NULL, icon TEXT, cat TEXT NOT NULL,
                 ext TEXT, tmdb TEXT, year INTEGER, rating TEXT, added INTEGER NOT NULL DEFAULT 0,
                 genre TEXT, h INTEGER, stalker_ref TEXT, stalker_variant TEXT, provider_plot TEXT, provider_duration INTEGER,
-                fl INTEGER,
+                fl INTEGER, tg INTEGER, tr INTEGER, ad INTEGER,
                 PRIMARY KEY (pl, kind, id))"""
         )
+        createTidyGenreTable(db)
         db.execSQL("CREATE INDEX items_cat ON items(kind, pl, cat)")
         db.execSQL("CREATE INDEX items_norm ON items(kind, norm)")
         db.execSQL("CREATE INDEX items_tmdb ON items(kind, tmdb)")
@@ -220,6 +241,24 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
             createMatchTable(db)
             createLanguageTable(db)
         }
+        // Version 13: Tidy View's genres (tg) and this week's trending order (tr) on each title,
+        // and the genre file they're read from. Worked out again in the background: nothing lost.
+        if (oldVersion < 13) {
+            runCatching { db.execSQL("ALTER TABLE items ADD COLUMN tg INTEGER") }
+            runCatching { db.execSQL("ALTER TABLE items ADD COLUMN tr INTEGER") }
+            createTidyGenreTable(db)
+        }
+        // Version 14: adult titles marked (ad = 1) so Tidy View keeps them in its Adult folder only.
+        // Existing titles are marked by [tagAdultTitles] before Tidy View is next shown.
+        if (oldVersion < 14) runCatching { db.execSQL("ALTER TABLE items ADD COLUMN ad INTEGER") }
+    }
+
+    private fun createTidyGenreTable(db: SQLiteDatabase) {
+        // nuvio-data's genre file: k = kind key, tmdb = TMDB id, norm = [normalize]d title (one row
+        // per title, a second for its original title), bits = [TidyGenres] bits.
+        db.execSQL("CREATE TABLE IF NOT EXISTS tidy_genres (k TEXT NOT NULL, tmdb TEXT NOT NULL, norm TEXT, year INTEGER, bits INTEGER NOT NULL)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS tidy_genres_tmdb ON tidy_genres(k, tmdb)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS tidy_genres_norm ON tidy_genres(k, norm)")
     }
 
     private fun createMatchTable(db: SQLiteDatabase) {
@@ -609,8 +648,9 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                     put("pl", playlistId); put("kind", kind.key); put("id", id); put("name", name); put("position", i)
                 }, SQLiteDatabase.CONFLICT_REPLACE)
             }
+            val adultCats = categories.filter { (_, name) -> com.nuvio.tv.livetv.parental.ParentalControls.isAdult(name) }.mapTo(HashSet()) { it.first }
             val stmt = db.compileStatement(
-                "INSERT OR REPLACE INTO items (pl, kind, id, name, norm, icon, cat, ext, tmdb, year, rating, added, genre, h, stalker_ref, stalker_variant, provider_plot, provider_duration) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                "INSERT OR REPLACE INTO items (pl, kind, id, name, norm, icon, cat, ext, tmdb, year, rating, added, genre, h, stalker_ref, stalker_variant, provider_plot, provider_duration, ad) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
             )
             items.forEach { it ->
                 count++
@@ -640,6 +680,8 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                 it.stalkerSeriesVariant?.let { v -> stmt.bindString(16, v) } ?: stmt.bindNull(16)
                 it.providerPlot?.let { v -> stmt.bindString(17, v) } ?: stmt.bindNull(17)
                 it.providerDurationSeconds?.let { v -> stmt.bindLong(18, v) } ?: stmt.bindNull(18)
+                // 2 = looks adult (its name or its group), checked properly by [tagAdultTitles]; null = not checked yet.
+                if (it.categoryId in adultCats || com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(it.name, it.genre)) stmt.bindLong(19, 2L) else stmt.bindNull(19)
                 stmt.executeInsert()
                 if (previous == null) existing[it.id] = ImportedItem(h, seen = true)
                 else previous.fingerprint = h // identical duplicates are written once; changed ones keep the last value
@@ -729,6 +771,199 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
             }
         }
         return counts.entries.filter { it.value >= 3 }.sortedByDescending { it.value }.map { display[it.key]!! to it.value }
+    }
+
+    // ------------------------------------------------------------------ Tidy View's genres
+
+    /** One title from the genre file: TMDB id, year, [TidyGenres] bits, title and original title. */
+    class GenreFileRow(val kind: VodKind, val tmdb: String, val year: Int?, val bits: Int, val title: String, val original: String?)
+
+    /** Replaces the saved genre file with [rows] (read as they're written). */
+    fun replaceGenreFile(rows: Sequence<GenreFileRow>): Int {
+        val db = writableDatabase
+        var n = 0
+        db.beginTransaction()
+        try {
+            db.execSQL("DROP INDEX IF EXISTS tidy_genres_tmdb")
+            db.execSQL("DROP INDEX IF EXISTS tidy_genres_norm")
+            db.delete("tidy_genres", null, null)
+            val stmt = db.compileStatement("INSERT INTO tidy_genres (k, tmdb, norm, year, bits) VALUES (?,?,?,?,?)")
+            fun add(r: GenreFileRow, title: String) {
+                val norm = normalize(title)
+                stmt.clearBindings()
+                stmt.bindString(1, r.kind.key)
+                stmt.bindString(2, r.tmdb)
+                if (norm.isEmpty()) stmt.bindNull(3) else stmt.bindString(3, norm)
+                r.year?.let { stmt.bindLong(4, it.toLong()) } ?: stmt.bindNull(4)
+                stmt.bindLong(5, r.bits.toLong())
+                stmt.executeInsert()
+            }
+            rows.forEach { r ->
+                add(r, r.title)
+                r.original?.takeIf { it.isNotBlank() && !it.equals(r.title, ignoreCase = true) }?.let { add(r, it) }
+                n++
+            }
+            db.execSQL("CREATE INDEX IF NOT EXISTS tidy_genres_tmdb ON tidy_genres(k, tmdb)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS tidy_genres_norm ON tidy_genres(k, norm)")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return n
+    }
+
+    fun hasGenreFile(): Boolean =
+        readableDatabase.rawQuery("SELECT 1 FROM tidy_genres LIMIT 1", null).use { it.moveToFirst() }
+
+    /** Titles whose Tidy View genres aren't worked out yet (or only guessed, when [orGuessed]). */
+    fun needsTidyGenres(orGuessed: Boolean): Boolean {
+        val guessed = if (orGuessed) " OR (tg & ${TidyGenres.GUESS}) != 0" else ""
+        val open = readableDatabase.rawQuery("SELECT 1 FROM items WHERE tg IS NULL$guessed LIMIT 1", null).use { it.moveToFirst() }
+        return open || hasMatchGenresToUse()
+    }
+
+    private val matchJoin = "matches m ON m.uid = items.kind || ':' || items.pl || ':' || items.id"
+
+    /** Guessed titles whose poster match (from your addons or TMDB) has saved genres to take instead. */
+    private fun hasMatchGenresToUse(): Boolean =
+        readableDatabase.rawQuery(
+            "SELECT 1 FROM items JOIN $matchJoin WHERE (items.tg & ${TidyGenres.GUESS}) != 0 AND m.meta LIKE '%\"g\":[%' LIMIT 1", null
+        ).use { it.moveToFirst() }
+
+    /**
+     * Works out Tidy View's genres for every title that doesn't have them yet: from the genre
+     * file by TMDB id, else by the same name within a year; titles the file doesn't have (or with
+     * no file yet) from the provider's genre text and the name of their group, marked as guessed
+     * so a genre file can replace them. A few seconds even for a big catalog. Returns titles done.
+     */
+    fun tagTidyGenres(): Int = mutateBrowseCache {
+        val db = writableDatabase
+        var done = 0
+        val open = "(tg IS NULL OR (tg & ${TidyGenres.GUESS}) != 0)"
+        val hasFile = hasGenreFile()
+        db.beginTransaction()
+        try {
+            if (hasFile) {
+                done += db.compileStatement(
+                    """UPDATE items SET tg = (SELECT g.bits FROM tidy_genres g WHERE g.k = items.kind AND g.tmdb = items.tmdb LIMIT 1)
+                       WHERE $open AND tmdb IS NOT NULL AND tmdb != ''
+                       AND EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind AND g.tmdb = items.tmdb)"""
+                ).use { it.executeUpdateDelete() }
+                val sameName = """g.k = items.kind AND g.norm = items.norm
+                       AND (items.year IS NULL OR g.year IS NULL OR g.year BETWEEN items.year - 1 AND items.year + 1)"""
+                done += db.compileStatement(
+                    """UPDATE items SET tg = (SELECT g.bits FROM tidy_genres g WHERE $sameName ORDER BY g.year IS NULL LIMIT 1)
+                       WHERE $open AND norm != '' AND EXISTS (SELECT 1 FROM tidy_genres g WHERE $sameName)"""
+                ).use { it.executeUpdateDelete() }
+            }
+            // Titles already matched for their poster (your addons or TMDB) carry real genres.
+            val fromMatch = ArrayList<Pair<Long, Int>>()
+            db.rawQuery(
+                "SELECT items.rowid, m.meta FROM items JOIN $matchJoin WHERE (items.tg IS NULL OR (items.tg & ${TidyGenres.GUESS}) != 0) AND m.meta LIKE '%\"g\":[%'", null
+            ).use { c ->
+                while (c.moveToNext()) {
+                    val genres = runCatching { org.json.JSONObject(c.getString(1)).optJSONArray("g") }.getOrNull() ?: continue
+                    val bits = TidyGenres.fromText((0 until genres.length()).joinToString(", ") { genres.optString(it) })
+                    if (bits != 0) fromMatch += c.getLong(0) to bits
+                }
+            }
+            if (fromMatch.isNotEmpty()) {
+                val set = db.compileStatement("UPDATE items SET tg = ? WHERE rowid = ?")
+                for ((row, bits) in fromMatch) {
+                    set.clearBindings(); set.bindLong(1, bits.toLong()); set.bindLong(2, row)
+                    done += set.executeUpdateDelete()
+                }
+                set.close()
+            }
+            // The rest: the provider's genre text and the group's name, once per group and text.
+            val groups = HashMap<String, String>()
+            db.rawQuery("SELECT pl, kind, id, name FROM categories", null).use { c ->
+                while (c.moveToNext()) groups["${c.getString(0)}|${c.getString(1)}|${c.getString(2)}"] = c.getString(3)
+            }
+            val update = db.compileStatement(
+                "UPDATE items SET tg = ? WHERE tg IS NULL AND pl = ? AND kind = ? AND cat = ? AND IFNULL(genre, '') = ?"
+            )
+            // Read first, then written (a list being read mustn't change under it).
+            val todo = ArrayList<Array<String>>()
+            db.rawQuery("SELECT DISTINCT pl, kind, cat, IFNULL(genre, '') FROM items WHERE tg IS NULL", null).use { c ->
+                while (c.moveToNext()) todo += arrayOf(c.getString(0), c.getString(1), c.getString(2), c.getString(3))
+            }
+            val fromGroup = HashMap<String, Int>()
+            for ((pl, kind, cat, genre) in todo) {
+                var bits = TidyGenres.fromText(genre)
+                if (bits == 0) bits = fromGroup.getOrPut("$pl|$kind|$cat") { TidyGenres.fromText(groups["$pl|$kind|$cat"]) }
+                update.clearBindings()
+                update.bindLong(1, (bits or TidyGenres.GUESS).toLong())
+                update.bindString(2, pl); update.bindString(3, kind); update.bindString(4, cat); update.bindString(5, genre)
+                done += update.executeUpdateDelete()
+            }
+            update.close()
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        done
+    }
+
+    /**
+     * How many titles of [kind] are in each of [TidyGenres.ALL] (by bit), and in none ([TidyGenres.ALL].size):
+     * with the same playlist, hidden groups and language as the folders' own lists.
+     */
+    fun tidyGenreCounts(kind: VodKind, excludeCategories: Set<String>, playlist: String?, hideForeign: Boolean): IntArray {
+        val out = IntArray(TidyGenres.ALL.size + 1)
+        val where = StringBuilder("kind = ?")
+        val args = arrayListOf(kind.key)
+        if (hideForeign) where.append(" AND fl IS NULL")
+        if (playlist != null) { where.append(" AND pl = ?"); args += playlist }
+        excludeCategories.sorted().forEach { uid ->
+            val parts = uid.split(':', limit = 3)
+            if (parts.size == 3 && parts[0] == kind.key) {
+                where.append(" AND NOT (pl = ? AND cat = ?)")
+                args += parts[1]; args += parts[2]
+            }
+        }
+        where.append(" AND IFNULL(ad, 0) = 0")
+        readableDatabase.rawQuery("SELECT IFNULL(tg, 0), COUNT(*) FROM items WHERE $where GROUP BY tg", args.toTypedArray()).use { c ->
+            while (c.moveToNext()) {
+                val tg = c.getInt(0); val n = c.getInt(1)
+                if (tg and TidyGenres.ANY == 0) out[TidyGenres.ALL.size] += n
+                else TidyGenres.ALL.forEach { g -> if (tg and g.mask != 0) out[g.bit] += n }
+            }
+        }
+        return out
+    }
+
+    /**
+     * Marks this week's trending titles of [kind] with their place (1st, 2nd…), for genre rows that
+     * start with what's trending: every copy, by TMDB id, else the same name within a year.
+     */
+    fun setTrendRanks(kind: VodKind, picks: List<TitlePick>) = mutateBrowseCache {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL("UPDATE items SET tr = NULL WHERE kind = ? AND tr IS NOT NULL", arrayOf(kind.key))
+            val byTmdb = db.compileStatement("UPDATE items SET tr = ? WHERE kind = ? AND tmdb = ? AND tr IS NULL")
+            val byName = db.compileStatement(
+                "UPDATE items SET tr = ? WHERE kind = ? AND norm = ? AND tr IS NULL AND (tmdb IS NULL OR tmdb = '') AND (year IS NULL OR year BETWEEN ? AND ?)"
+            )
+            picks.forEachIndexed { i, p ->
+                p.tmdbId?.takeIf { it.isNotBlank() }?.let { id ->
+                    byTmdb.clearBindings(); byTmdb.bindLong(1, i.toLong()); byTmdb.bindString(2, kind.key); byTmdb.bindString(3, id)
+                    byTmdb.executeUpdateDelete()
+                }
+                val norm = normalize(p.title)
+                if (norm.isNotEmpty()) {
+                    val y = p.year
+                    byName.clearBindings(); byName.bindLong(1, i.toLong()); byName.bindString(2, kind.key); byName.bindString(3, norm)
+                    byName.bindLong(4, ((y ?: 0) - 1).toLong()); byName.bindLong(5, (if (y == null) 9999 else y + 1).toLong())
+                    byName.executeUpdateDelete()
+                }
+            }
+            byTmdb.close(); byName.close()
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     private fun createM3uEpisodeTable(db: SQLiteDatabase) {
@@ -826,11 +1061,38 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         merge: Boolean = true,
         seed: Long = 0,
         hideForeign: Boolean = false,
-        signal: android.os.CancellationSignal? = null
+        signal: android.os.CancellationSignal? = null,
+        /** Only this playlist's titles (null = every playlist). */
+        playlist: String? = null,
+        /** Tidy View's genre folders, Other and Trending-first order. */
+        tidy: TidyFilter? = null
     ): List<VodItem> {
         val where = StringBuilder("kind = ?")
         val args = arrayListOf(kind.key)
         if (hideForeign) where.append(" AND fl IS NULL")
+        if (playlist != null) {
+            where.append(" AND pl = ?")
+            args += playlist
+        }
+        if (tidy != null) {
+            if (tidy.genreMask != 0) {
+                where.append(" AND (tg & ?) != 0")
+                args += tidy.genreMask.toString()
+            }
+            if (tidy.other) where.append(" AND (tg IS NULL OR (tg & ${TidyGenres.ANY}) = 0)")
+            if (tidy.adult) {
+                val picks = tidy.adultGroups.sorted().mapNotNull { uid -> uid.split(':', limit = 3).takeIf { it.size == 3 && it[0] == kind.key } }
+                // Only titles marked adult: regular movies and shows in an adult group go in their genres instead.
+                when {
+                    tidy.adultTitles -> where.append(" AND ad != 0")
+                    picks.isEmpty() -> where.append(" AND 0")
+                    else -> {
+                        where.append(picks.joinToString(" OR ", " AND ad != 0 AND (", ")") { "(pl = ? AND cat = ?)" })
+                        picks.forEach { args += it[1]; args += it[2] }
+                    }
+                }
+            } else where.append(" AND IFNULL(ad, 0) = 0")
+        }
         if (genre != null) {
             where.append(" AND genre LIKE ?")
             args += "%$genre%"
@@ -846,8 +1108,13 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                 args += parts[1]; args += parts[2]
             }
         }
-        val order = sort.orderBy(if (newestFirst) "added DESC" else "rowid", seed)
         val group = if (merge) " GROUP BY $DUP_KEY" else ""
+        val trendFirst = when {
+            tidy?.trendFirst != true -> ""
+            merge -> "(MIN(tr) IS NULL), MIN(tr), "
+            else -> "(tr IS NULL), tr, "
+        }
+        val order = trendFirst + sort.orderBy(if (newestFirst) "added DESC" else "rowid", seed)
         val copies = if (merge) ", COUNT(*) AS copies" else ""
         // A fixed last tie-break: titles that sort the same (same year, same date added) must
         // come back in the same order on every page, or a title shows on two pages and another
@@ -903,6 +1170,79 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         return if (browseCache.readable(revision)) page else query(sql, args, signal)
     }
 
+    /** One title from outside the catalog (TMDB's trending list, a director's films) to look for. */
+    data class TitlePick(val tmdbId: String?, val title: String, val year: Int?)
+
+    /**
+     * Tidy View: the catalog's copy of each of [picks] (with the pick's place), in the picks' order (by TMDB id, else the
+     * same name within a year), one card per title, at most [limit]. Titles in [excludeCategories]
+     * (hidden, locked, another playlist's) are left out; [playlist] keeps to one playlist.
+     */
+    fun inOrder(
+        kind: VodKind,
+        picks: List<TitlePick>,
+        excludeCategories: Set<String>,
+        playlist: String?,
+        hideForeign: Boolean,
+        limit: Int,
+        signal: android.os.CancellationSignal? = null
+    ): List<Pair<Int, VodItem>> {
+        // Read in a few batches (by TMDB id, then by name), not one query per pick: with the
+        // playlist in the query, SQLite chose the playlist index and went through the whole
+        // playlist for every pick (minutes on a big catalog). "+pl" keeps it on the id/name index.
+        val extra = StringBuilder(" AND IFNULL(ad, 0) = 0")
+        val extraArgs = ArrayList<String>()
+        if (hideForeign) extra.append(" AND fl IS NULL")
+        if (playlist != null) { extra.append(" AND +pl = ?"); extraArgs += playlist }
+        val norms = picks.map { normalize(it.title) }
+        fun readBy(column: String, keys: Collection<String>): Map<String, List<VodItem>> {
+            val out = HashMap<String, MutableList<VodItem>>()
+            keys.chunked(400).forEach { chunk ->
+                signal?.throwIfCanceled()
+                val marks = chunk.joinToString(",") { "?" }
+                val args = ArrayList<String>(chunk.size + 3).apply { add(kind.key); addAll(chunk); addAll(extraArgs) }
+                // Keyed by the stored column (not worked out again from the name).
+                readableDatabase.rawQuery("SELECT * FROM items WHERE kind = ? AND $column IN ($marks)$extra",
+                    args.toTypedArray(), signal).use { c ->
+                    val at = c.getColumnIndexOrThrow(column)
+                    while (c.moveToNext()) out.getOrPut(c.getString(at).orEmpty()) { ArrayList() } += c.toItem()
+                }
+            }
+            return out
+        }
+        val byTmdb = readBy("tmdb", picks.mapNotNullTo(HashSet()) { it.tmdbId?.takeIf { t -> t.isNotBlank() } })
+        val byNorm = readBy("norm", norms.filterTo(HashSet()) { it.isNotEmpty() })
+        val out = ArrayList<Pair<Int, VodItem>>()
+        val seenTmdb = HashSet<String>()
+        val seenNames = HashSet<String>()
+        for ((index, pick) in picks.withIndex()) {
+            if (out.size >= limit) break
+            val norm = norms[index]
+            val tmdb = pick.tmdbId?.takeIf { it.isNotBlank() }
+            if (norm.isEmpty() && tmdb == null) continue
+            if ((tmdb != null && tmdb in seenTmdb) || (norm.isNotEmpty() && norm in seenNames)) continue
+            val y = pick.year
+            val sameName = if (norm.isEmpty()) emptyList() else byNorm[norm].orEmpty()
+                .filter { y == null || it.year == null || it.year in (y - 1)..(y + 1) }
+            val found = ((if (tmdb != null) byTmdb[tmdb].orEmpty() else emptyList()) + sameName)
+                .distinctBy { it.uid }
+                .take(40)
+                .filter { "${it.kind.key}:${it.playlistId}:${it.categoryId}" !in excludeCategories }
+            if (found.isEmpty()) continue
+            // Prefer the copy the provider tied to the same TMDB title.
+            val best = found.firstOrNull { tmdb != null && it.tmdbId == tmdb } ?: found.first()
+            out += index to best.copy(copies = found.size)
+            tmdb?.let { seenTmdb += it }
+            best.tmdbId?.takeIf { it.isNotBlank() }?.let { seenTmdb += it }
+            if (norm.isNotEmpty()) seenNames += norm
+        }
+        return out
+    }
+
+    /** Movies with a TMDB id from the provider, newest first (for finding directors). */
+    fun moviesWithTmdb(limit: Int): List<VodItem> =
+        query("SELECT * FROM items WHERE kind = ? AND tmdb IS NOT NULL AND tmdb != '' AND IFNULL(ad, 0) = 0 GROUP BY tmdb ORDER BY MAX(added) DESC LIMIT $limit", arrayListOf(VodKind.MOVIE.key))
+
     /**
      * Titles matching [text]. Quick even with several big providers: the matches are found in
      * the small name index (not the whole table), titles that start with what was typed first
@@ -954,12 +1294,87 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
     }
 
     /** Every copy of a title: same TMDB id, or same name and year (other quality, other provider). */
-    fun versions(item: VodItem): List<VodItem> =
-        if (!item.tmdbId.isNullOrBlank()) query("SELECT * FROM items WHERE kind = ? AND tmdb = ?", arrayListOf(item.kind.key, item.tmdbId))
-        else query(
-            "SELECT * FROM items WHERE kind = ? AND (tmdb IS NULL OR tmdb = '') AND norm = ? AND IFNULL(year, 0) = ?",
-            arrayListOf(item.kind.key, normalize(item.name), (item.year ?: 0).toString())
-        )
+    /**
+     * Every copy of [item] in every playlist: the same TMDB id, or the same name within a year
+     * (the same rule that shows them as one card), so a copy without a TMDB id isn't missed.
+     */
+    fun versions(item: VodItem): List<VodItem> {
+        val byTmdb = if (!item.tmdbId.isNullOrBlank()) query("SELECT * FROM items WHERE kind = ? AND tmdb = ?", arrayListOf(item.kind.key, item.tmdbId)) else emptyList()
+        val norm = normalize(item.name)
+        val ids = (byTmdb.mapNotNull { it.tmdbId?.takeIf { t -> t.isNotBlank() } } + listOfNotNull(item.tmdbId?.takeIf { it.isNotBlank() })).toSet()
+        val years = (byTmdb + item).mapNotNull { it.year }.toSet()
+        val byName = if (norm.isEmpty()) emptyList() else query("SELECT * FROM items WHERE kind = ? AND norm = ?", arrayListOf(item.kind.key, norm))
+            .filter { v ->
+                // Another TMDB id is another title (a remake); otherwise within a year, or no year.
+                val t = v.tmdbId?.takeIf { it.isNotBlank() }
+                (t == null || ids.isEmpty() || t in ids) &&
+                    (v.year == null || years.isEmpty() || years.any { y -> v.year in (y - 1)..(y + 1) })
+            }
+        return (byTmdb + byName).distinctBy { it.uid }.ifEmpty { listOf(item) }
+    }
+
+    /**
+     * Marks titles adult (ad = 1) or not (0) for Tidy View. Adult: in an adult group ([adultGroups],
+     * category uids) or adult by name / genre text ([com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle]).
+     * A title TMDB lists as a regular movie or show (the genre file has its TMDB id, or its name with
+     * the same year) is never adult, wherever the provider put it. A title the genre file knows by
+     * name only, or that matched a regular title for its poster, isn't adult by its name alone.
+     * Titles not looked at yet (null) or only marked on import (2) are checked every time; everything
+     * again when the adult groups, the genre file or these rules change. Returns titles changed.
+     */
+    fun tagAdultTitles(adultGroups: Set<String>): Int {
+        val db = writableDatabase
+        val hasFile = hasGenreFile()
+        val keys = adultGroups.mapNotNull { uid ->
+            uid.split(':', limit = 3).takeIf { it.size == 3 }?.let { "${it[1]}|${it[0]}|${it[2]}" }
+        }.sorted()
+        val inGroup = if (keys.isEmpty()) "0" else
+            keys.joinToString(",", "((items.pl || '|' || items.kind || '|' || items.cat) IN (", "))") { "'" + it.replace("'", "''") + "'" }
+        val fileStamp = if (!hasFile) "0" else db.rawQuery("SELECT rowid, tmdb FROM tidy_genres ORDER BY rowid DESC LIMIT 1", null).use { c ->
+            if (c.moveToFirst()) "${c.getLong(0)}:${c.getString(1)}" else "0"
+        }
+        val prefs = appContext.getSharedPreferences("vod_adult_marks", Context.MODE_PRIVATE)
+        val stamp = "$ADULT_RULES|$fileStamp|${keys.hashCode()}"
+        val full = prefs.getString("stamp", null) != stamp
+        val tmdbHit = "EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind AND items.tmdb IS NOT NULL AND items.tmdb != '' AND g.tmdb = items.tmdb)"
+        val sure = if (!hasFile) "0" else
+            """($tmdbHit OR (items.norm != '' AND items.year IS NOT NULL AND EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind
+                AND g.norm = items.norm AND g.year BETWEEN items.year - 1 AND items.year + 1)))"""
+        val known = if (!hasFile) "0" else
+            """($tmdbHit OR (items.norm != '' AND EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind AND g.norm = items.norm
+                AND (items.year IS NULL OR g.year IS NULL OR g.year BETWEEN items.year - 1 AND items.year + 1))))"""
+        val matched = """EXISTS (SELECT 1 FROM matches m WHERE m.uid = items.kind || ':' || items.pl || ':' || items.id
+            AND (m.meta LIKE '%"id":"tt%' OR m.meta LIKE '%"id":"tmdb%' OR m.meta LIKE '%"im":"tt%'))"""
+        val which = if (full) "ad IS NULL OR ad != 0 OR $inGroup" else "ad IS NULL OR ad = 2 OR (ad = 1 AND NOT $inGroup)"
+        val todo = ArrayList<Pair<Long, Boolean>>()
+        db.rawQuery("SELECT rowid, name, genre, ad, $sure, $known OR $matched, $inGroup FROM items WHERE $which", null).use { c ->
+            while (c.moveToNext()) {
+                val adult = c.getInt(4) != 1 && (c.getInt(6) == 1 ||
+                    com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(c.getString(1), c.getString(2), c.getInt(5) == 1))
+                val now = if (c.isNull(3)) -1 else c.getInt(3)
+                if (now != (if (adult) 1 else 0)) todo += c.getLong(0) to adult
+            }
+        }
+        if (todo.isNotEmpty()) mutateBrowseCache {
+            db.beginTransaction()
+            try {
+                db.compileStatement("UPDATE items SET ad = ? WHERE rowid = ?").use { st ->
+                    for ((row, isAdult) in todo) {
+                        st.clearBindings(); st.bindLong(1, if (isAdult) 1L else 0L); st.bindLong(2, row); st.executeUpdateDelete()
+                    }
+                }
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+        if (full) prefs.edit().putString("stamp", stamp).apply()
+        return todo.size
+    }
+
+    /** A title's adult mark (null = not checked yet). */
+    fun adultMark(kind: VodKind, playlistId: String, id: String): Boolean? =
+        readableDatabase.rawQuery("SELECT ad FROM items WHERE kind = ? AND pl = ? AND id = ?", arrayOf(kind.key, playlistId, id)).use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getInt(0) != 0 else null
+        }
 
     /** Category names by id, for describing versions. */
     fun categoryNames(playlistId: String, kind: VodKind): Map<String, String> {
@@ -1011,13 +1426,17 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         stalkerRef = getStringOrNull("stalker_ref")?.let(com.nuvio.stalker.StalkerStreamRef::decode),
         stalkerSeriesVariant = getStringOrNull("stalker_variant"),
         providerPlot = getStringOrNull("provider_plot"),
-        providerDurationSeconds = getColumnIndexOrThrow("provider_duration").let { i -> if (isNull(i)) null else getLong(i) }
+        providerDurationSeconds = getColumnIndexOrThrow("provider_duration").let { i -> if (isNull(i)) null else getLong(i) },
+        tidyGenres = getColumnIndex("tg").takeIf { it >= 0 }?.let { i -> if (isNull(i)) null else getInt(i) }
     )
 
     private fun Cursor.getStringOrNull(col: String): String? =
         getColumnIndexOrThrow(col).let { i -> if (isNull(i)) null else getString(i) }
 
     companion object {
+        /** Goes up when the adult rules change, so every title's adult mark is worked out again. */
+        private const val ADULT_RULES = 2
+
         /** Lower case, letters and digits only, with years and quality tags taken out. */
         fun normalize(s: String): String = normalizeWords(s).joinToString("")
 

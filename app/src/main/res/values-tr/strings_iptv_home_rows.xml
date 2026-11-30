@@ -116,4 +116,10 @@
     <string name="home_hero_starts_in_hours">"%1$d sa %2$d dk sonra başlıyor"</string>
     <string name="home_hero_watch_on">"Şurada izle"</string>
     <string name="home_hero_next">"SONRAKİ"</string>
+    <string name="home_rows_section_saved">"Kaydedilenler"</string>
+    <string name="home_rows_downloads_title">"İndirilenler"</string>
+    <string name="home_rows_pick_downloads_hint">"İndirdiğiniz filmler ve diziler, en yeniler önce"</string>
+    <string name="home_rows_recordings_title">"Kayıtlar"</string>
+    <string name="home_rows_pick_recordings_hint">"Live TV\'den kaydettiğiniz programlar, en yeniler önce"</string>
+    <string name="home_rows_options_saved_subtitle">"Kaydedilenler satırı"</string>
 </resources>

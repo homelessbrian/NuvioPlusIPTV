@@ -156,6 +156,11 @@ internal object ChannelNameSort {
         0x1D3C to 'O', 0x1D3E to 'P', 0x1D3F to 'R', 0x1D40 to 'T', 0x1D41 to 'U', 0x1D42 to 'W',
         0x2070 to '0', 0x00B9 to '1', 0x00B2 to '2', 0x00B3 to '3', 0x2074 to '4', 0x2075 to '5',
         0x2076 to '6', 0x2077 to '7', 0x2078 to '8', 0x2079 to '9',
+        0x1D43 to 'a', 0x1D47 to 'b', 0x1D9C to 'c', 0x1D48 to 'd', 0x1D49 to 'e', 0x1DA0 to 'f',
+        0x1D4D to 'g', 0x02B0 to 'h', 0x2071 to 'i', 0x02B2 to 'j', 0x1D4F to 'k', 0x02E1 to 'l',
+        0x1D50 to 'm', 0x207F to 'n', 0x1D52 to 'o', 0x1D56 to 'p', 0x02B3 to 'r', 0x02E2 to 's',
+        0x1D57 to 't', 0x1D58 to 'u', 0x1D5B to 'v', 0x02B7 to 'w', 0x02E3 to 'x', 0x02B8 to 'y',
+        0x1DBB to 'z', 0x2C7D to 'V',
     )
 
     private val SEPARATORS = setOf(':', '|', '│', '┃', '¦', '»', '►', '▶')

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Ali pošljite datoteko vodnika s tega telefona (.xml ali .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">Datoteka je prevelika za TV (več kot 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">Datoteka ni prispela v celoti ali ni TV vodnik (XMLTV). Poskusite znova</string>
+    <string name="iptv_phone_epg_file_sending">Pošiljanje datoteke…</string>
+    <string name="iptv_guide_file_other_device">Ta datoteka vodnika je bila poslana na drugo napravo. Pošljite jo tudi na ta TV s strani za dodajanje s telefona</string>
+</resources>

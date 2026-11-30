@@ -116,4 +116,10 @@
     <string name="home_hero_starts_in_hours">"Begint over %1$d u %2$d min"</string>
     <string name="home_hero_watch_on">"Kijk op"</string>
     <string name="home_hero_next">"HIERNA"</string>
+    <string name="home_rows_section_saved">"Opgeslagen"</string>
+    <string name="home_rows_downloads_title">"Gedownload"</string>
+    <string name="home_rows_pick_downloads_hint">"Films en series die je hebt gedownload, nieuwste eerst"</string>
+    <string name="home_rows_recordings_title">"Opnames"</string>
+    <string name="home_rows_pick_recordings_hint">"Programma\'s die je van Live TV hebt opgenomen, nieuwste eerst"</string>
+    <string name="home_rows_options_saved_subtitle">"Rij met opgeslagen items"</string>
 </resources>

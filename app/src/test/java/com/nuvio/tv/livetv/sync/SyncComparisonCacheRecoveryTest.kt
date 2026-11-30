@@ -11,6 +11,7 @@ import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.vpn.android.VpnBackup
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.user.UserSession
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -60,6 +61,7 @@ class SyncComparisonCacheRecoveryTest {
     private val owners = mutableListOf<Any>()
     private val clients = mutableListOf<OkHttpClient>()
     private var cryptoMocked = false
+    private var sessionOwner = "account-a"
     private val removed = setOf("removed", "removed-guide", "readded", "readded-guide")
 
     @Before fun setUp() {
@@ -191,6 +193,7 @@ class SyncComparisonCacheRecoveryTest {
     }
 
     @Test fun `failed Cloud sealing never relabels an undeletable cache from another account`() {
+        sessionOwner = "current-account"
         val drive = newDrive()
         val cloud = newCloud(drive)
         val old = setup(listOf("previous-account"), emptyList())
@@ -225,7 +228,7 @@ class SyncComparisonCacheRecoveryTest {
                 else -> error("Unexpected in-memory request: ${request.method}")
             }
         }
-        suspendInvoke<Unit>(drive, "push", false)
+        suspendInvoke<Unit>(drive, "push", false, false)
         assertSourcesMerged(checkNotNull(uploaded))
         assertSourcesMerged(applied.single())
         assertTrue(driveStore().contains("last_sync"))
@@ -280,6 +283,69 @@ class SyncComparisonCacheRecoveryTest {
         coVerify(exactly = 1) { prefs.forgetRemovedSources(removed) }
     }
 
+    @Test fun `account sync saves seek choices without a playlist and restores a fresh installation`() {
+        local = JSONObject().put("seek_thumbs_enabled", JSONObject().put("t", "b").put("v", true))
+            .put("seek_thumbs_include_4k", JSONObject().put("t", "b").put("v", false))
+            .put("seek_thumbs_when", entry("SEEKING"))
+            .put("seek_thumbs_storage_mb", JSONObject().put("t", "i").put("v", 250))
+            .put("vpn_profiles_v1", entry("""{"profiles":[]}"""))
+        val choices = CloudPreferencePatch.onlyChoices(local)
+        var snapshot = JSONObject()
+        var revision = 0
+        var saves = 0
+        fun cloud(): LiveTvCloudSync = newCloud(newDrive()).also { client ->
+            transport(client) { request ->
+                if (request.method == "PUT") {
+                    val payload = body(request)
+                    assertEquals(revision, payload.getInt("baseRevision"))
+                    snapshot = payload.getJSONObject("data")
+                    saves++
+                    revision++
+                }
+                JSONObject().put("revision", revision).put("data", snapshot)
+            }
+        }
+        suspendInvoke<Unit>(cloud(), "decideFirstTime", "account-a", true)
+        assertEquals(choices.toString(), snapshot.toString())
+        assertEquals(1, saves)
+
+        cloudStore().edit().clear().commit()
+        local = JSONObject().put("group_playlist_headings", JSONObject().put("t", "b").put("v", true))
+        val fresh = cloud()
+        suspendInvoke<Unit>(fresh, "decideFirstTime", "account-a", false)
+        choices.keys().forEach { key ->
+            assertEquals(choices.get(key).toString(), applied.single().get(key).toString())
+        }
+        assertTrue(applied.single().has("group_playlist_headings"))
+        assertEquals(1, saves)
+        assertNull(fresh.state.value.prompt)
+    }
+
+    @Test fun `forced first Drive upload omits compression while explicit backup carries it`() {
+        every { prefs.canRestoreBackup(any()) } returns true
+        for (explicitBackup in listOf(false, true)) {
+            val backup = copy(local).put(DeviceSettingsBackup.KEY, DeviceSettingsBackup.encode(
+                JSONObject().put("recording_optimization", entry("HEVC")).put("aspect_mode", entry("FIT")), JSONObject()))
+            coEvery { prefs.exportForBackup() } answers { copy(backup) }
+            val drive = newDrive()
+            prepareDrive(drive)
+            var uploaded: JSONObject? = null
+            transport(drive) { request ->
+                when (request.method) {
+                    "GET" -> envelope(copy(local))
+                    "PATCH" -> { uploaded = body(request).getJSONObject("data"); JSONObject() }
+                    else -> error("Unexpected in-memory request: ${request.method}")
+                }
+            }
+            suspendInvoke<Unit>(drive, "push", true, explicitBackup)
+            assertNotNull(uploaded)
+            val live = DeviceSettingsBackup.decode(uploaded!!)!!.getJSONObject("liveTv")
+            assertEquals(explicitBackup, live.has("recording_optimization"))
+            assertEquals("FIT", live.getJSONObject("aspect_mode").getString("v"))
+            if (explicitBackup) assertEquals("HEVC", live.getJSONObject("recording_optimization").getString("v"))
+        }
+    }
+
     private fun newDrive(): LiveTvDriveSync {
         val owner = spyk(LiveTvDriveSync(context, prefs, mockk<LiveTvRepository>()), recordPrivateCalls = true)
         owners += owner
@@ -290,9 +356,33 @@ class SyncComparisonCacheRecoveryTest {
         return owner
     }
 
+    @Test fun `changing accounts while the setup request is in flight discards the response`() {
+        val cloud = newCloud(newDrive())
+        val requests = mutableListOf<String>()
+        transport(cloud) { request ->
+            requests += request.method
+            assertEquals("Bearer fixture-account-a", request.header("Authorization"))
+            sessionOwner = "account-b"
+            JSONObject().put("revision", 1).put("data", setup(listOf("remote"), emptyList()))
+        }
+        suspendInvoke<Unit>(cloud, "reconcileAndReport", "account-a", null)
+        assertEquals(listOf("GET"), requests)
+        assertTrue(applied.isEmpty())
+        assertFalse(cloudStore().contains("base_user"))
+        assertFalse(cloudStore().contains("last_sync"))
+        coVerify(exactly = 0) { prefs.forgetRemovedSources(any()) }
+        assertNull(read(cloud, "account-b"))
+    }
+
     private fun newCloud(drive: LiveTvDriveSync): LiveTvCloudSync {
         val auth = mockk<Auth>()
-        every { auth.currentAccessTokenOrNull() } returns "synthetic-access-token"
+        every { auth.currentSessionOrNull() } answers {
+            val owner = sessionOwner
+            mockk<UserSession> {
+                every { user } returns mockk { every { id } returns owner }
+                every { accessToken } returns "fixture-$owner"
+            }
+        }
         val configuration = ServerConfiguration("https://api.nuvio.tv", "synthetic-key", ServerCapabilities(true, true), false)
         return spyk(LiveTvCloudSync(context, prefs, drive, mockk<AuthManager>(), auth, configuration), recordPrivateCalls = true)
             .also { owners += it }

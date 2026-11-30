@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.livetv.data.LiveTvPosterResolver
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -77,7 +80,8 @@ class OnDemandViewModel @Inject constructor(
     private val watchedSeriesStateHolder: com.nuvio.tv.data.local.WatchedSeriesStateHolder,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     private val layoutPrefs: com.nuvio.tv.data.local.LayoutPreferenceDataStore,
-    private val matchFixes: com.nuvio.tv.livetv.data.TitleMatchFixes
+    private val matchFixes: com.nuvio.tv.livetv.data.TitleMatchFixes,
+    private val tidy: TidyViewSource
 ) : ViewModel() {
 
     /** The title picked with Fix match for this one, if any (it always wins). */
@@ -255,6 +259,8 @@ class OnDemandViewModel @Inject constructor(
         id?.let { names[it] }?.takeIf { it.isNotBlank() }?.let { "On Demand - $it" } ?: "On Demand"
     }.stateIn(viewModelScope, SharingStarted.Eagerly, "On Demand")
 
+    private var groupLabels: Pair<VodGroupNames, Map<String, String>>? = null
+
     private var loadJob: Job? = null
     /** Hidden and locked categories as of the last reload (the settings flow can lag behind). */
     @Volatile private var excludedNow: Set<String> = emptySet()
@@ -276,14 +282,40 @@ class OnDemandViewModel @Inject constructor(
         viewModelScope.launch { repository.version.collect { reload() } }
         // New genres from the background fill: refresh the lists, keep your place.
         viewModelScope.launch { repository.genreUpdates.drop(1).collect { refreshGenres() } }
+        // Tidy View: a fresher trending list or new directors came in: redraw the page.
+        // While the page is still being worked out, the redraw waits for it to finish (starting
+        // over each time something came in kept big catalogs loading for minutes).
+        viewModelScope.launch {
+            tidy.updates.drop(1).collect {
+                if (homeActive && _home.value.tidy) {
+                    if (homeLoadJob?.isActive == true) tidyRedrawPending = true else loadHome()
+                }
+            }
+        }
         // Only reload when hidden or locked categories actually change (not on every saved setting).
         viewModelScope.launch {
-            prefs.userState.map { Triple(it.vodHiddenCategories, it.lockedGroups, it.hiddenPlaylists) }
+            prefs.userState.map { listOf(it.vodHiddenCategories, it.lockedGroups, it.hiddenPlaylists, it.vodPlaylist) }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { reload(keepSelection = true) }
         }
-        viewModelScope.launch { ParentalControls.unlocked.drop(1).collect { reload(keepSelection = true) } }
+        viewModelScope.launch { ParentalControls.unlocked.drop(1).collect { reload(keepSelection = true); if (homeActive) loadHome() } }
+        viewModelScope.launch { ParentalControls.adultUnlocked.drop(1).collect { reload(keepSelection = true); if (homeActive) loadHome() } }
+        // Names change without rereading catalog pages or restarting metadata enrichment.
+        viewModelScope.launch {
+            kotlinx.coroutines.flow.combine(
+                prefs.settings.map { VodGroupNames.from(it) }.distinctUntilChanged(),
+                prefs.userState.map { it.vodGroupNames }.distinctUntilChanged()
+            ) { policy, renamed -> policy to renamed }
+                .onEach { groupLabels = it }
+                .drop(1)
+                .collect { (policy, renamed) ->
+                    // Invalidate an older asynchronous card build, then change only labels.
+                    homePublishVersion.incrementAndGet()
+                    homeGroups = homeGroups.map { (c, n) -> c to if (TidyIds.isTidy(c)) n else policy.display(c.name, renamed[c.uid]) }
+                    _home.value = withGroupLabels(_home.value)
+                }
+        }
     }
 
     fun selectKind(kind: VodKind) {
@@ -490,15 +522,16 @@ class OnDemandViewModel @Inject constructor(
             val names = playlistNames.value
             val all = repository.categories(kind)
             val multi = all.map { it.playlistId }.distinct().size > 1
-            val visible = all.filter { !user.hidesVodCategory(it.uid) }
-                .map { OnDemandSection.Category(it, if (multi) names[it.playlistId] else null) }
+            val picked = pickedPlaylistOf(user, all)
+            val visible = all.filter { !user.hidesVodCategory(it.uid) && (picked == null || it.playlistId == picked) }
+                .map { OnDemandSection.Category(it, if (multi && picked == null) names[it.playlistId] else null) }
             val genres = repository.genres(kind)
             val byGenre = _ui.value.byGenre && genres.isNotEmpty()
             val sections = listOf(OnDemandSection.All, OnDemandSection.Recent) +
                 if (byGenre) genres.map { (g, n) -> OnDemandSection.Genre(g, n) } else visible
             val s = prefs.settings.first()
             excludedNow = user.vodHiddenCategories + all.filter { c ->
-                c.playlistId in user.hiddenPlaylists ||
+                c.playlistId in user.hiddenPlaylists || (picked != null && c.playlistId != picked) ||
                 ParentalControls.isLocked("vod:${c.uid}", c.name, s, user.lockedGroups)
             }.map { it.uid }
             val selected = _ui.value.selectedKey.takeIf { k -> keepSelection && sections.any { it.key == k } }
@@ -555,7 +588,7 @@ class OnDemandViewModel @Inject constructor(
         val pattern: String, val hasMore: Boolean, val row: com.nuvio.tv.domain.model.CatalogRow
     )
     private val homeRowCache = ConcurrentHashMap<String, CachedHomeRow>()
-    private data class HomeRowReadSpec(val revision: Int, val category: VodCategory, val sort: Pair<VodSort, Long>, val merge: Boolean, val english: Boolean)
+    private data class HomeRowReadSpec(val revision: Int, val category: VodCategory, val sort: Pair<VodSort, Long>, val merge: Boolean, val english: Boolean, val extra: String = "")
     private val homeReadSpecs = HashMap<String, HomeRowReadSpec>()
     internal var homeFocusState = com.nuvio.tv.ui.screens.home.HomeScreenFocusState()
     internal var homeGridFocusState = com.nuvio.tv.ui.screens.home.HomeScreenFocusState()
@@ -712,6 +745,22 @@ class OnDemandViewModel @Inject constructor(
         revision
     }
 
+    /** Apply the latest display policy at publication, even if a catalogue read was in flight. */
+    private fun withGroupLabels(state: VodHomeState, labels: Pair<VodGroupNames, Map<String, String>>? = groupLabels): VodHomeState {
+        val (policy, renamed) = labels ?: return state
+        val groups = state.groups.map { g ->
+            g.copy(name = renamed[g.uid]?.takeIf { it.isNotBlank() } ?: g.defaultName,
+                cleanedDefaultName = policy.display(g.defaultName),
+                manuallyNamed = !renamed[g.uid].isNullOrBlank())
+        }
+        val names = groups.associate { it.uid to it.displayName }
+        val rows = state.rows.map { row ->
+            val name = names[row.catalogId]
+            if (name == null || name == row.catalogName) row else row.copy(catalogName = name)
+        }
+        return state.copy(groups = groups, rows = rows)
+    }
+
     /** Builds the page: every group in your order, hidden and locked ones left out. */
     fun loadHome() {
         homeLoadJob?.cancel()
@@ -725,15 +774,18 @@ class OnDemandViewModel @Inject constructor(
         retryJob?.cancel()
         val generation = ++homeGeneration
         homeActive = true
+        tidyRedrawPending = false
         homeLoadJob = viewModelScope.launch {
           try {
+            val cats = repository.categories(VodKind.MOVIE) + repository.categories(VodKind.SERIES)
+            val labelsBeforeRead = groupLabels
             val user = prefs.userState.first()
             val s = prefs.settings.first()
-            val cats = repository.categories(VodKind.MOVIE) + repository.categories(VodKind.SERIES)
             val orderIndex = user.vodGroupOrder.withIndex().associate { (i, uid) -> uid to i }
             val ordered = cats.withIndex()
                 .sortedWith(compareBy({ orderIndex[it.value.uid] ?: Int.MAX_VALUE }, { it.index }))
                 .map { it.value }
+            val groupNames = VodGroupNames.from(s)
             // Groups of a playlist this profile doesn't show aren't listed at all.
             val entries = ordered.filter { it.playlistId !in user.hiddenPlaylists }.map { c ->
                 VodGroupEntry(
@@ -742,28 +794,69 @@ class OnDemandViewModel @Inject constructor(
                     name = user.vodGroupNames[c.uid]?.takeIf { it.isNotBlank() } ?: c.name,
                     visible = c.uid !in user.vodHiddenCategories,
                     kind = c.kind,
-                    sort = user.vodSorts[c.uid]
+                    sort = user.vodSorts[c.uid],
+                    cleanedDefaultName = groupNames.display(c.name),
+                    manuallyNamed = !user.vodGroupNames[c.uid].isNullOrBlank()
                 )
             }
+            // The playlist picked at the top of the page (every playlist when none is).
+            val picked = pickedPlaylistOf(user, cats)
+            publishPlaylistChoices(user, cats, picked)
             val visible = ordered.filter { c ->
-                !user.hidesVodCategory(c.uid) &&
+                !user.hidesVodCategory(c.uid) && (picked == null || c.playlistId == picked) &&
                     !ParentalControls.isLocked("vod:${c.uid}", c.name, settings.value, user.lockedGroups)
             }
-            homeGroups = visible.map { it to (user.vodGroupNames[it.uid]?.takeIf { n -> n.isNotBlank() } ?: it.name) }
+            val tidyOn = user.vodTidy
+            var collections: List<com.nuvio.tv.domain.model.Collection> = emptyList()
+            var tidyExtra: Map<String, String> = emptyMap()
+            if (tidyOn) {
+                // Tidy View: Trending rows and the Genres / Directors folders instead of the groups.
+                val visibleUids = visible.mapTo(HashSet()) { it.uid }
+                // Adult groups (by name, as parental controls see them) only go in the Adult
+                // folder, and only while they're shown (not locked); never in genres, Trending or Directors.
+                fun adultGroup(c: VodCategory) = ParentalControls.isAdult(c.name) ||
+                    user.vodGroupNames[c.uid]?.let { ParentalControls.isAdult(it) } == true
+                tidyAdult = visible.filter { adultGroup(it) }.map { it.uid }.toSet()
+                // Adult titles in ordinary groups: in the Adult folder only while adult content isn't locked.
+                tidyAdultLocked = ParentalControls.adultLocked(s)
+                tidyAdultTitles = !tidyAdultLocked
+                // Locked adult groups (not ones this profile hid): the Adult card still shows, with a lock.
+                tidyAdultHidden = cats.any { c ->
+                    adultGroup(c) && c.uid !in visibleUids && !user.hidesVodCategory(c.uid) &&
+                        c.playlistId !in user.hiddenPlaylists && (picked == null || c.playlistId == picked)
+                }
+                // Titles in adult groups are marked adult, except regular movies and shows (TMDB
+                // knows them): those go in their genres like any other title.
+                // If they couldn't be checked, adult groups are left out of everything as before.
+                val marked = repository.tagAdultTitles(cats.filter { adultGroup(it) }.mapTo(HashSet()) { it.uid })
+                if (marked > 0) adultRev++
+                tidyExclude = cats.asSequence().filter { (it.uid !in visibleUids || (marked < 0 && it.uid in tidyAdult)) && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
+                tidyPlaylist = picked
+                tidyHidden = user.vodTidyHidden
+                tidyStamp = "${repository.version.value}|${s.vodHideNonEnglish}|${s.vodMergeDuplicates}|$adultRev"
+                val built = buildTidy(visible)
+                homeGroups = built.groups.map { it to it.name }
+                collections = built.collections
+                tidyExtra = built.extra
+            } else {
+                homeGroups = visible.map { it to groupNames.display(it.name, user.vodGroupNames[it.uid]) }
+            }
             // Before anything is highlighted, the header names the first group's playlist.
             if (focusedPlaylist.value == null) focusedPlaylist.value = homeGroups.firstOrNull()?.first?.playlistId
             // Keep usable rows while refreshing. Removed, hidden and locked groups are
             // dropped immediately; Home's separately configured VOD rows have their own keys.
-            val allowed = visible.mapTo(HashSet()) { it.uid }
-            val readSpecs = visible.associate { c -> c.uid to HomeRowReadSpec(repository.version.value, c,
+            val shownGroups = homeGroups.map { it.first }
+            val allowed = shownGroups.mapTo(HashSet()) { it.uid }
+            val readSpecs = shownGroups.associate { c -> c.uid to HomeRowReadSpec(repository.version.value, c,
                 VodSort.parse(user.vodSorts[c.uid]) ?: VodSort.parse(s.vodDefaultSort) ?: (VodSort.DEFAULT to 1L),
-                s.vodMergeDuplicates, s.vodHideNonEnglish) }
+                s.vodMergeDuplicates, s.vodHideNonEnglish, tidyExtra[c.uid].orEmpty() + "|" + (if (TidyIds.isTidy(c)) "${tidyExclude.hashCode()}|$tidyPlaylist" else "0")) }
             val changed = readSpecs.filter { (uid, spec) -> homeReadSpecs[uid] != spec }.keys
             if (homeReadSpecs.isNotEmpty() && homeReadSpecs != readSpecs) {
                 // A saved far-card position belongs to its old query. Re-anchor only
                 // once the first row in this tab has its authoritative replacement;
                 // unchanged re-entry keeps every prefix and focus snapshot intact.
-                homeFocusRow = visible.firstOrNull { it.kind == OnDemandHomeTab.last }?.uid ?: visible.firstOrNull()?.uid
+                homeFocusRow = if (tidyOn) shownGroups.firstOrNull()?.uid
+                    else visible.firstOrNull { it.kind == OnDemandHomeTab.last }?.uid ?: visible.firstOrNull()?.uid
                 homeFocusResetRow = homeFocusRow?.takeIf { it in changed }
                 if (homeFocusResetRow == null) resetHomePageFocus()
             }
@@ -783,12 +876,23 @@ class OnDemandViewModel @Inject constructor(
             homeSorts = user.vodSorts
             val rows = buildHomeRows()
             val pending = pendingHomeKinds(rows)
-            _home.value = VodHomeState(rows = rows, groups = entries, loading = rows.isEmpty() && pending.isNotEmpty(), pendingKinds = pending)
+            val labels = groupLabels?.takeIf { it !== labelsBeforeRead } ?: (groupNames to user.vodGroupNames)
+            homeGroups = homeGroups.map { (c, n) -> c to if (TidyIds.isTidy(c)) n else labels.first.display(c.name, labels.second[c.uid]) }
+            // A page that was stopped partway (left, or started over) is never shown: it would
+            // look empty ("Nothing to show yet").
+            if (generation != homeGeneration) return@launch
+            _home.value = withGroupLabels(VodHomeState(rows = rows, groups = entries, loading = rows.isEmpty() && pending.isNotEmpty(), pendingKinds = pending,
+                tidy = tidyOn, collections = collections, emptyFolders = emptyFolders()), labels)
             if (generation != homeGeneration) return@launch
             // Only a screenful per tab initially. Each completed row is published; more
             // groups follow the focused row instead of loading hundreds before first paint.
             VodKind.entries.forEach { requestHomeWindow(it, homeFocusRow) }
             warmHomeWorkingSet()
+            // Something new came in while this page was worked out: redraw it once now.
+            if (tidyRedrawPending && tidyOn) {
+                tidyRedrawPending = false
+                viewModelScope.launch { if (homeActive && generation == homeGeneration && _home.value.tidy) loadHome() }
+            }
           } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
           } catch (e: Exception) {
@@ -800,9 +904,390 @@ class OnDemandViewModel @Inject constructor(
         }
     }
 
+    // ---- Tidy View
+
+    /** Tidy View's reads: what's left out (hidden, locked, other playlists), the one playlist, the catalog version. */
+    @Volatile private var tidyExclude: Set<String> = emptySet()
+    @Volatile private var tidyPlaylist: String? = null
+    /** Adult groups that are showing (not locked): Tidy View's Adult folder. */
+    @Volatile private var tidyAdult: Set<String> = emptySet()
+    @Volatile private var tidyAdultTitles = false
+    @Volatile private var tidyAdultLocked = false
+    @Volatile private var tidyAdultHidden = false
+
+    /** Tidy View's Adult card is locked: opening it asks for the parental PIN. */
+    fun isTidyFolderLocked(folderId: String): Boolean = folderId == TidyIds.ADULT_FOLDER && tidyAdultLocked
+
+    /** The parental PIN for On Demand's adult content (stays open until the app closes); the page redraws. */
+    fun unlockAdult(pin: String): Boolean = ParentalControls.unlockAdult(pin, settings.value)
+    private fun adultFilter() = TidyFilter(adult = true, adultGroups = tidyAdult, adultTitles = tidyAdultTitles)
+    @Volatile private var tidyStamp: String = ""
+    /** Goes up when titles' adult marks change, so Tidy View's rows are worked out again. */
+    @Volatile private var adultRev = 0
+    /** Tidy View parts switched off ("part:<id>") and hidden genres / directors (folder ids), for this profile. */
+    @Volatile private var tidyHidden: Set<String> = emptySet()
+    /** Every genre's and director's name by folder id (also hidden ones), for the hidden list in the settings. */
+    @Volatile private var tidyAllNames: Map<String, Pair<String, Boolean>> = emptyMap()
+    /** Tidy View's lists changed while the page was being worked out (redrawn when it's done). */
+    @Volatile private var tidyRedrawPending = false
+
+    /** Like runCatching, but a stopped page stays stopped (its reads aren't taken as "nothing found"). */
+    private inline fun <T> tidyTry(block: () -> T): T? = try {
+        block()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("OnDemand", "Tidy View read failed", e)
+        null
+    }
+
+    private class TidyBuild(
+        val groups: List<VodCategory>,
+        val collections: List<com.nuvio.tv.domain.model.Collection>,
+        /** Per group, what its titles depend on besides the catalog (the trending list, a director's films). */
+        val extra: Map<String, String>
+    )
+
+    /**
+     * Tidy View's rows and folders: Trending Movies, Trending Series, then the Genres collection
+     * (one folder per genre, movies and series) and the Directors collection. Everything here
+     * comes from lists kept on the device, so the page doesn't wait for TMDB.
+     */
+    private suspend fun buildTidy(visible: List<VodCategory>): TidyBuild {
+        val kinds = VodKind.entries.filter { k -> visible.any { it.kind == k } }
+        val folderNames = LinkedHashMap<String, String>()
+        val groups = ArrayList<VodCategory>()
+        val extra = HashMap<String, String>()
+        val trendRows = HashMap<VodKind, TidyViewSource.TrendRow>()
+        // Genres: one short, fixed list (TidyGenres), each title's genres worked out in the
+        // background. The very first time, the page waits a little for that (alongside Trending)
+        // and otherwise shows a "Sorting" card until it's done, never a half-sorted list.
+        val genresReady = kotlinx.coroutines.coroutineScope {
+            val ready = async { tidyTry { tidy.genresReady(TIDY_FIRST_SORT_WAIT_MS) } ?: true }
+            tidyTry { tidy.warmLists() }
+            // Trending, Popular and Top Rated: a Movies row and a Series row each.
+            for (which in TidyList.entries) for (k in kinds) {
+                if (TidyParts.of(which) in tidyHidden) continue
+                val row = tidyTry { tidy.listRow(which, k, tidyExclude, tidyPlaylist, tidyStamp) } ?: continue
+                if (row.items.isEmpty()) continue
+                if (which == TidyList.TRENDING) trendRows[k] = row
+                val series = k == VodKind.SERIES
+                val c = TidyIds.list(which, k, str(when (which) {
+                    TidyList.TRENDING -> if (series) R.string.iptv_od_trending_series else R.string.iptv_od_trending_movies
+                    TidyList.POPULAR -> if (series) R.string.iptv_od_popular_series else R.string.iptv_od_popular_movies
+                    TidyList.TOP_RATED -> if (series) R.string.iptv_od_top_rated_series else R.string.iptv_od_top_rated_movies
+                }))
+                groups += c
+                extra[c.uid] = "${row.items.size}:${row.items.firstOrNull()?.uid}:${row.items.lastOrNull()?.uid}"
+            }
+            ready.await()
+        }
+        val genresOn = TidyParts.GENRES !in tidyHidden
+        // Only genres this playlist really has titles in are shown.
+        val counts = kinds.associateWith { k ->
+            (if (genresReady && genresOn) tidyTry { tidy.genreCounts(k, tidyExclude, tidyPlaylist) } else null)
+                ?.takeIf { it.size == TidyGenres.ALL.size + 1 } ?: IntArray(TidyGenres.ALL.size + 1)
+        }
+        val lang = com.nuvio.tv.LocaleCache.localeTag.takeIf { it != com.nuvio.tv.LocaleCache.UNSET && it.isNotBlank() }
+            ?: java.util.Locale.getDefault().toLanguageTag()
+        val local = tidyTry { tidy.genreNames(lang) } ?: emptyMap()
+        fun shown(g: TidyGenres.Genre) = local[g.en.lowercase()] ?: g.en
+        val stamp = tidy.genreStamp.toString()
+        val shownGenres = TidyGenres.ALL
+            .map { g -> g to kinds.sumOf { counts[it]!![g.bit] } }
+            .filter { it.second > 0 }
+            .map { it.first }
+            // Ones you hid (hold OK on the card) stay out.
+            .filter { TidyIds.genreFolder(it) !in tidyHidden }
+            // A to Z by the name shown (in the app's language); Other stays last.
+            .sortedWith(compareBy(java.text.Collator.getInstance().apply { strength = java.text.Collator.PRIMARY }) { shown(it) })
+        // Each card its own picture: the backdrop of a trending title in that genre (yours first,
+        // else any of this week's trending ones), never one another card already has. Genres
+        // with the fewest pictures to pick from choose first.
+        val trendTitles = trendRows.values.flatMap { row ->
+            row.items.mapIndexedNotNull { i, item -> row.backdrops.getOrNull(i)?.let { Triple(i, item.tidyGenres ?: 0, it) } }
+        }.sortedBy { it.first }
+        val tmdbTrends = kinds.flatMap { k -> (tidyTry { tidy.trending(k) } ?: emptyList()).withIndex().map { it } }
+            .sortedBy { it.index }.mapNotNull { (_, t) -> t.backdrop?.let { t.genres to it } }
+        fun pictures(mask: Int): List<String> =
+            (trendTitles.filter { it.second and mask != 0 }.map { it.third } + tmdbTrends.filter { it.first and mask != 0 }.map { it.second }).distinct()
+        val used = HashSet<String>()
+        val covers = HashMap<String, String?>()
+        val choices = shownGenres.associateWith { pictures(it.mask) }
+        shownGenres.sortedBy { choices[it]!!.size }.forEach { g ->
+            val pick = choices[g]!!.firstOrNull { it !in used } ?: choices[g]!!.firstOrNull()
+            pick?.let { used += it }
+            covers[g.key] = pick
+        }
+        val genreFolders = ArrayList<com.nuvio.tv.domain.model.CollectionFolder>()
+        if (!genresReady && genresOn && kinds.isNotEmpty()) {
+            genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
+                id = TidyIds.SORTING_FOLDER, title = str(R.string.iptv_od_sorting_genres),
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null),
+                heroDescription = str(R.string.iptv_od_sorting_genres_info)
+            )
+        }
+        shownGenres.forEach { g ->
+            val name = shown(g)
+            kinds.forEach { k ->
+                if (counts[k]!![g.bit] > 0) {
+                    val c = TidyIds.genre(k, g.key, str(if (k == VodKind.SERIES) R.string.iptv_od_trending_genre_series else R.string.iptv_od_trending_genre_movies, name))
+                    groups += c
+                    extra[c.uid] = stamp
+                }
+            }
+            folderNames[TidyIds.genreFolder(g)] = name
+            genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
+                id = TidyIds.genreFolder(g), title = name, heroBackdropUrl = covers[g.key],
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(g.key)
+            )
+        }
+        // Other: titles in none of those genres.
+        val otherName = str(R.string.iptv_od_other)
+        val otherKinds = if (TidyIds.OTHER_FOLDER in tidyHidden) emptyList() else kinds.filter { k -> counts[k]!![TidyGenres.ALL.size] > 0 }
+        if (otherKinds.isNotEmpty()) {
+            otherKinds.forEach { k ->
+                val c = TidyIds.other(k, str(if (k == VodKind.SERIES) R.string.iptv_od_series else R.string.iptv_od_movies))
+                groups += c
+                extra[c.uid] = stamp
+            }
+            val cover = pictures(-1).firstOrNull { it !in used }
+            folderNames[TidyIds.OTHER_FOLDER] = otherName
+            genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
+                id = TidyIds.OTHER_FOLDER, title = otherName, heroBackdropUrl = cover,
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null)
+            )
+        }
+        // Adult: last, only while parental controls let its groups show.
+        val adultOn = genresOn && TidyIds.ADULT_FOLDER !in tidyHidden
+        val adultKinds = if (!adultOn) emptyList() else kinds.filter { k ->
+            (tidyAdultTitles || tidyAdult.any { it.startsWith(k.key + ":") }) && (tidyTry {
+                repository.items(k, null, tidyExclude - tidyAdult, false, 1, 0, playlist = tidyPlaylist, tidy = adultFilter())
+            } ?: emptyList()).isNotEmpty()
+        }
+        // Locked: the card alone (no rows, no picture), when there's adult content behind the lock.
+        val adultBehindLock = adultOn && tidyAdultLocked && (tidyAdultHidden || kinds.any { k ->
+            (tidyTry { repository.items(k, null, tidyExclude - tidyAdult, false, 1, 0, playlist = tidyPlaylist,
+                tidy = TidyFilter(adult = true, adultTitles = true)) } ?: emptyList()).isNotEmpty()
+        })
+        if (adultBehindLock) {
+            val adultName = str(R.string.iptv_od_adult)
+            folderNames[TidyIds.ADULT_FOLDER] = adultName
+            genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
+                id = TidyIds.ADULT_FOLDER, title = adultName,
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null), textCardLocked = true
+            )
+        } else if (adultKinds.isNotEmpty()) {
+            val adultName = str(R.string.iptv_od_adult)
+            adultKinds.forEach { k ->
+                val c = TidyIds.adult(k, str(if (k == VodKind.SERIES) R.string.iptv_od_series else R.string.iptv_od_movies))
+                groups += c
+                extra[c.uid] = "${tidyAdult.sorted().hashCode()}|$tidyAdultTitles"
+            }
+            folderNames[TidyIds.ADULT_FOLDER] = adultName
+            genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
+                id = TidyIds.ADULT_FOLDER, title = adultName,
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null)
+            )
+        }
+        // Directors: movies only (worked out in the background, a few hundred TMDB requests).
+        val directorsOn = TidyParts.DIRECTORS !in tidyHidden
+        val directors = (if (VodKind.MOVIE in kinds && directorsOn) tidyTry { tidy.directorsIn(tidyExclude, tidyPlaylist) } ?: emptyList() else emptyList())
+            .filter { "dir${it.id}" !in tidyHidden }
+        // Names for the settings' hidden list (genres in the app's language, directors by name).
+        tidyAllNames = buildMap {
+            TidyGenres.ALL.forEach { put(TidyIds.genreFolder(it), shown(it) to false) }
+            put(TidyIds.OTHER_FOLDER, str(R.string.iptv_od_other) to false)
+            put(TidyIds.ADULT_FOLDER, str(R.string.iptv_od_adult) to false)
+            if (tidyHidden.any { it.startsWith("dir") }) (tidyTry { tidy.directors() } ?: emptyList()).forEach { put("dir${it.id}", it.name to true) }
+        }
+        val directorWord = str(R.string.cast_role_director)
+        // The very first look for directors (a few hundred TMDB lookups): a card says so meanwhile.
+        val findingDirectors = directors.isEmpty() && directorsOn && VodKind.MOVIE in kinds && tidy.directorsPending()
+        val directorFolders = if (findingDirectors) listOf(com.nuvio.tv.domain.model.CollectionFolder(
+            id = TidyIds.FINDING_FOLDER, title = str(R.string.iptv_od_finding_directors),
+            tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null),
+            heroDescription = str(R.string.iptv_od_finding_directors_info)
+        )) else directors.map { d ->
+            val c = TidyIds.director(d)
+            groups += c
+            extra[c.uid] = d.films.size.toString()
+            folderNames["dir${d.id}"] = d.name
+            // The headshot is the card; the page's top shows a wide picture from one of their films
+            // (a tall headshot there only showed the top of their head).
+            com.nuvio.tv.domain.model.CollectionFolder(
+                id = "dir${d.id}", title = d.name, coverImageUrl = d.photo, heroBackdropUrl = d.backdrop,
+                tileShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
+                // While highlighted, the top shows who they are: born (and died), where, and their story.
+                heroDescription = d.bio, heroTypeText = directorWord, heroPlaceText = d.place,
+                heroYearText = d.born?.take(4)?.let { b -> d.died?.take(4)?.let { "$b–$it" } ?: b }
+            )
+        }
+        val collections = buildList {
+            if (genreFolders.isNotEmpty()) add(com.nuvio.tv.domain.model.Collection(id = TidyIds.GENRES, title = str(R.string.iptv_od_genres), folders = genreFolders))
+            if (directorFolders.isNotEmpty()) add(com.nuvio.tv.domain.model.Collection(id = TidyIds.DIRECTORS, title = str(R.string.iptv_od_directors), folders = directorFolders))
+        }
+        tidyFolderNames = folderNames
+        return TidyBuild(groups, collections, extra)
+    }
+
+    /** One line of Tidy View's part of the On Demand settings: a part with its switch. */
+    data class TidyPart(val id: String, val label: String, val on: Boolean)
+    /** Something hidden in Tidy View: a genre or a director (its folder id), with its name. */
+    data class TidyHiddenEntry(val id: String, val name: String, val director: Boolean)
+    data class TidySettings(val parts: List<TidyPart>, val hidden: List<TidyHiddenEntry>)
+
+    /** Tidy View's parts (on or off) and what's hidden, for the top of the On Demand settings. */
+    fun tidySettings(): TidySettings {
+        val hidden = tidyHidden
+        val parts = listOf(
+            TidyParts.of(TidyList.TRENDING) to R.string.iptv_od_part_trending,
+            TidyParts.of(TidyList.POPULAR) to R.string.iptv_od_part_popular,
+            TidyParts.of(TidyList.TOP_RATED) to R.string.iptv_od_part_top_rated,
+            TidyParts.GENRES to R.string.iptv_od_genres,
+            TidyParts.DIRECTORS to R.string.iptv_od_directors
+        ).map { (id, res) -> TidyPart(id, str(res), id !in hidden) }
+        val names = tidyAllNames
+        val folders = hidden.filterNot { it.startsWith(TidyParts.PREFIX) }.map { id ->
+            val known = names[id]
+            TidyHiddenEntry(id, known?.first ?: id.removePrefix("dir"), known?.second ?: id.startsWith("dir"))
+        }.sortedWith(compareBy({ it.director }, { it.name.lowercase() }))
+        return TidySettings(parts, folders)
+    }
+
+    /** A Genres or Directors card you can hide (not the first-time "Sorting" / "Finding" cards). */
+    fun canHideTidyFolder(folderId: String): Boolean =
+        folderId != TidyIds.SORTING_FOLDER && folderId != TidyIds.FINDING_FOLDER
+
+    /** Hold OK on a genre or director → Hide: kept out of Tidy View for this profile (the settings can bring it back). */
+    fun hideTidyFolder(folderId: String) {
+        if (!canHideTidyFolder(folderId)) return
+        saveTidyHidden(tidyHidden + folderId)
+    }
+
+    /** The settings' Tidy View part: parts switched off and genres / directors hidden. */
+    fun saveTidyHidden(hidden: Set<String>) {
+        if (hidden == tidyHidden) return
+        tidyHidden = hidden
+        viewModelScope.launch {
+            prefs.setVodTidyHidden(hidden)
+            if (homeActive) loadHome()
+        }
+    }
+
+    /** Tidy View's folders' names, by folder id (the folder page's title). */
+    @Volatile private var tidyFolderNames: Map<String, String> = emptyMap()
+
+    /** One page of a row: the provider's group, or a Tidy View row or folder. */
+    private suspend fun readHomePage(c: VodCategory, limit: Int, offset: Int, sort: VodSort, seed: Long): List<VodItem> {
+        val merge = settings.value.vodMergeDuplicates
+        if (!TidyIds.isTidy(c)) return repository.items(c.kind, c, emptySet(), false, limit, offset, sort, merge = merge, seed = seed)
+        // Genre rows: what's trending first, then the rest (or only the sort picked in See all).
+        val trendFirst = homeSorts[c.uid] == null
+        TidyIds.genreOf(c)?.let { key ->
+            val g = TidyGenres.byKey(key) ?: return emptyList()
+            return repository.items(c.kind, null, tidyExclude, false, limit, offset, sort, merge = merge, seed = seed, playlist = tidyPlaylist,
+                tidy = TidyFilter(genreMask = g.mask, trendFirst = trendFirst))
+        }
+        if (TidyIds.isOther(c)) return repository.items(c.kind, null, tidyExclude, false, limit, offset, sort, merge = merge, seed = seed,
+            playlist = tidyPlaylist, tidy = TidyFilter(other = true, trendFirst = trendFirst))
+        if (TidyIds.isAdult(c)) return repository.items(c.kind, null, tidyExclude - tidyAdult, false, limit, offset, sort, merge = merge, seed = seed,
+            playlist = tidyPlaylist, tidy = adultFilter())
+        val all = TidyIds.directorOf(c)?.let { id -> tidy.directorItems(id, tidyExclude, tidyPlaylist) }
+            ?: tidy.listRow(TidyIds.listOfRow(c) ?: TidyList.TRENDING, c.kind, tidyExclude, tidyPlaylist, tidyStamp).items
+        return all.drop(offset).take(limit)
+    }
+
+    /** A Tidy View folder's rows (a genre's movies, then its series), by uid. */
+    fun tidyFolderRows(folderId: String): List<String> =
+        homeGroups.map { it.first }.filter { TidyIds.folderIdOf(it) == folderId }.sortedBy { it.kind.ordinal }.map { it.uid }
+
+    /** A Tidy View folder's name ("Comedy", a director's name). */
+    fun tidyFolderName(folderId: String): String? = tidyFolderNames[folderId]
+
+    /** A Tidy View folder was opened: read the first page of each of its rows now. */
+    fun openTidyFolderPage(folderId: String) {
+        val rows = tidyFolderRows(folderId)
+        homeFocusRow = rows.firstOrNull()
+        rows.forEach { uid -> homeGroups.firstOrNull { it.first.uid == uid }?.first?.let { loadInitialHomeRow(it) } }
+    }
+
+    /** A Tidy View row's or folder's name (shown while its titles are read). */
+    fun tidyFolderTitle(uid: String): String? = homeGroups.firstOrNull { it.first.uid == uid && TidyIds.isTidy(it.first) }?.second
+
+    /** The sort saved for a row that isn't one of the provider's groups (a Tidy View folder). */
+    fun savedSort(uid: String): String? = homeSorts[uid]
+
+    /** Folders that were read and have nothing in them (their See all says so instead of loading). */
+    private fun emptyFolders(): Set<String> = homeGroups.asSequence().map { it.first }
+        .filter { TidyIds.isFolder(it) && it.uid !in homeRefreshNeeded && homeItems[it.uid].isNullOrEmpty() }
+        .map { it.uid }.toSet()
+
+    /** Tidy View on or off (saved for this profile); the page is rebuilt. */
+    fun setTidy(on: Boolean) {
+        if (on == _home.value.tidy) return
+        _home.value = _home.value.copy(tidy = on, rows = emptyList(), collections = emptyList(), loading = true)
+        viewModelScope.launch {
+            prefs.setVodTidy(on)
+            if (homeActive) loadHome()
+        }
+    }
+
+    // ---- The playlist picker at the top of the page
+
+    /** One playlist in the picker: hidden ones are listed dimmed, with the reason, and can't be picked. */
+    data class VodPlaylistChoice(val id: String, val name: String, val detail: String, val hidden: Boolean)
+
+    private val _playlistChoices = MutableStateFlow<List<VodPlaylistChoice>>(emptyList())
+    /** Playlists with movies or series; the picker only shows when there are two or more. */
+    val playlistChoices: StateFlow<List<VodPlaylistChoice>> = _playlistChoices.asStateFlow()
+    private val _pickedPlaylist = MutableStateFlow<String?>(null)
+    /** The playlist shown on the page, or null for every playlist. */
+    val pickedPlaylist: StateFlow<String?> = _pickedPlaylist.asStateFlow()
+
+    /** The saved pick, while that playlist still has On Demand and this profile shows it. */
+    private fun pickedPlaylistOf(user: LiveUserState, cats: List<VodCategory>): String? =
+        user.vodPlaylist?.takeIf { id -> id !in user.hiddenPlaylists && cats.any { it.playlistId == id } }
+
+    private fun publishPlaylistChoices(user: LiveUserState, cats: List<VodCategory>, picked: String?) {
+        val names = playlistNames.value
+        // In the order of your playlists (Settings and Live TV), not the order their groups were saved in.
+        val place = names.keys.withIndex().associate { (i, id) -> id to i }
+        val byPlaylist = cats.groupBy { it.playlistId }.entries.sortedBy { place[it.key] ?: Int.MAX_VALUE }
+        _playlistChoices.value = byPlaylist.map { (id, list) ->
+            val movies = list.any { it.kind == VodKind.MOVIE }
+            val series = list.any { it.kind == VodKind.SERIES }
+            val hidden = id in user.hiddenPlaylists
+            VodPlaylistChoice(
+                id = id,
+                name = names[id]?.takeIf { it.isNotBlank() } ?: str(R.string.iptv_od_playlist),
+                detail = str(when {
+                    hidden -> R.string.iptv_od_pl_hidden
+                    movies && series -> R.string.iptv_od_pl_both
+                    movies -> R.string.iptv_od_pl_movies
+                    else -> R.string.iptv_od_pl_series
+                }),
+                hidden = hidden
+            )
+        }
+        _pickedPlaylist.value = picked
+    }
+
+    /** Show only [playlistId] on the page (null = every playlist); saved for this profile. */
+    fun pickPlaylist(playlistId: String?) {
+        if (playlistId == _pickedPlaylist.value) return
+        _pickedPlaylist.value = playlistId
+        viewModelScope.launch {
+            prefs.setVodPlaylist(playlistId)
+            if (homeActive) loadHome()
+        }
+    }
+
     private fun requestHomeWindow(kind: VodKind, focused: String? = null) {
         if (!homeActive) return
-        vodHomeWindow(homeGroups.map { it.first }, kind, focused, HOME_PREFETCH_ROWS).forEach { loadInitialHomeRow(it) }
+        // Tidy View's folders are only read when one is opened.
+        val rows = homeGroups.map { it.first }.filterNot { TidyIds.isFolder(it) }
+        vodHomeWindow(rows, kind, focused?.takeIf { f -> rows.any { it.uid == f } }, HOME_PREFETCH_ROWS).forEach { loadInitialHomeRow(it) }
     }
 
     private fun loadInitialHomeRow(category: VodCategory) {
@@ -814,7 +1299,7 @@ class OnDemandViewModel @Inject constructor(
             try {
                 homeReadGate.withPermit {
                     val (sort, seed) = sortOf(uid)
-                    val raw = repository.items(category.kind, category, emptySet(), false, HOME_PAGE, 0, sort, merge = settings.value.vodMergeDuplicates, seed = seed)
+                    val raw = readHomePage(category, HOME_PAGE, 0, sort, seed)
                     val page = dedupe(emptyList(), raw)
                     primePosters(page)
                     if (generation != homeGeneration || revision != repository.version.value) return@withPermit
@@ -851,7 +1336,7 @@ class OnDemandViewModel @Inject constructor(
     }
 
     private fun loadNextHomeRow(kind: VodKind) {
-        homeGroups.asSequence().map { it.first }.firstOrNull {
+        homeGroups.asSequence().map { it.first }.filterNot { TidyIds.isFolder(it) }.firstOrNull {
             it.kind == kind && it.uid in homeRefreshNeeded && (homeReadFailures[it.uid] ?: 0) < 2 && homeInitialJobs[it.uid]?.isActive != true
         }?.let { loadInitialHomeRow(it) }
     }
@@ -907,7 +1392,7 @@ class OnDemandViewModel @Inject constructor(
             var pages = 0
             var ended = uid in homeEnded
             while (true) {
-                val raw = repository.items(c.kind, c, emptySet(), false, HOME_PAGE, offset, sort, merge = settings.value.vodMergeDuplicates, seed = seed)
+                val raw = readHomePage(c, HOME_PAGE, offset, sort, seed)
                 offset += raw.size
                 if (raw.size < HOME_PAGE) ended = true
                 more = dedupe(have, raw)
@@ -955,7 +1440,8 @@ class OnDemandViewModel @Inject constructor(
             if (n.isEmpty()) return false
             val years = namesSeen[n] ?: return false
             val y = i.year ?: 0
-            return y == 0 || 0 in years || y in years
+            // Copies a year apart are the same title (one provider lists the release, another the premiere).
+            return y == 0 || 0 in years || y in years || (y - 1) in years || (y + 1) in years
         }
         fun note(i: VodItem) {
             i.tmdbId?.takeIf { it.isNotBlank() }?.let { tmdbSeen += it }
@@ -974,7 +1460,11 @@ class OnDemandViewModel @Inject constructor(
     fun currentSort(uid: String): VodSort = sortOf(uid).first
 
     /** The default sort's name, for "Default (…)" in the sort list. */
-    fun defaultSortLabel(): String = (VodSort.parse(settings.value.vodDefaultSort)?.first ?: VodSort.DEFAULT).label
+    fun defaultSortLabel(): String = str(vodSortLabelResource(VodSort.parse(settings.value.vodDefaultSort)?.first ?: VodSort.DEFAULT))
+
+    /** Text in the app's language. */
+    private fun str(@androidx.annotation.StringRes id: Int, vararg args: Any): String =
+        appContext.withAppLocale().getString(id, *args)
 
     /**
      * Sort picked for one group (null = back to the default). Saved for this profile, and the
@@ -992,7 +1482,7 @@ class OnDemandViewModel @Inject constructor(
             prefs.setVodSort(uid, saved)
             val (c, _) = homeGroups.firstOrNull { it.first.uid == uid } ?: return@launch
             val (s, seed) = sortOf(uid)
-            val raw = repository.items(c.kind, c, emptySet(), false, HOME_PAGE, 0, s, merge = settings.value.vodMergeDuplicates, seed = seed)
+            val raw = readHomePage(c, HOME_PAGE, 0, s, seed)
             val page = dedupe(emptyList(), raw)
             primePosters(page)
             if (generation != homeGeneration || revision != repository.version.value) return@launch
@@ -1169,7 +1659,7 @@ class OnDemandViewModel @Inject constructor(
         val rows = buildHomeRows()
         if (request != homePublishVersion.get()) return
         val pending = pendingHomeKinds(rows)
-        _home.value = _home.value.copy(rows = rows, loading = rows.isEmpty() && pending.isNotEmpty(), pendingKinds = pending)
+        _home.value = _home.value.copy(rows = rows, loading = rows.isEmpty() && pending.isNotEmpty(), pendingKinds = pending, emptyFolders = emptyFolders())
         homeFocusResetRow?.takeIf { it !in homeRefreshNeeded }?.let { resetRow ->
             val kind = homeGroups.firstOrNull { it.first.uid == resetRow }?.first?.kind
             val type = if (kind == VodKind.SERIES) com.nuvio.tv.domain.model.ContentType.SERIES else com.nuvio.tv.domain.model.ContentType.MOVIE
@@ -1185,7 +1675,7 @@ class OnDemandViewModel @Inject constructor(
 
     private fun pendingHomeKinds(rows: List<com.nuvio.tv.domain.model.CatalogRow>): Set<VodKind> =
         homeGroups.asSequence().map { it.first }
-            .filter { it.uid in homeRefreshNeeded && (homeReadFailures[it.uid] ?: 0) < 2 }
+            .filter { !TidyIds.isFolder(it) && it.uid in homeRefreshNeeded && (homeReadFailures[it.uid] ?: 0) < 2 }
             .map { it.kind }.filter { kind ->
                 val type = if (kind == VodKind.MOVIE) com.nuvio.tv.domain.model.ContentType.MOVIE else com.nuvio.tv.domain.model.ContentType.SERIES
                 rows.none { it.type == type }
@@ -1436,26 +1926,52 @@ class OnDemandViewModel @Inject constructor(
     private suspend fun buildHomeRows(): List<com.nuvio.tv.domain.model.CatalogRow> =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { buildHomeRowsNow() }
 
+    /**
+     * Copies that are the same title but weren't caught by name or TMDB id (one playlist names it
+     * differently, or sends no TMDB id): once both are matched to the same title in Nuvio, only the
+     * first shows. Play asks which copy to use (see [VodTwins]).
+     */
+    private fun mergeMatched(items: List<VodItem>): List<VodItem> {
+        if (!settings.value.vodMergeDuplicates || items.size < 2) return items
+        val first = HashMap<String, String>()
+        var dropped = false
+        val out = items.filter { item ->
+            val id = homeMatched[item.uid]?.id?.takeIf { it.isNotBlank() } ?: return@filter true
+            val kept = first.putIfAbsent(id, item.uid) ?: return@filter true
+            VodTwins.note(kept, item.uid)
+            dropped = true
+            false
+        }
+        return if (dropped) out else items
+    }
+
     private fun buildHomeRowsNow(): List<com.nuvio.tv.domain.model.CatalogRow> = homeGroups.mapNotNull { (c, name) ->
-        val items = homeItems[c.uid].orEmpty()
-        if (items.isEmpty()) return@mapNotNull null
+        val stored = homeItems[c.uid].orEmpty()
+        if (stored.isEmpty()) return@mapNotNull null
+        val items = stored
         val stamp = homeRowVersions[c.uid] ?: 0L
         val pattern = posterPattern
         val hasMore = c.uid !in homeEnded
         val cached = homeRowCache[c.uid]
-        if (cached != null && cached.items === items && cached.metadataVersion == stamp && cached.name == name &&
-            cached.pattern == pattern && cached.hasMore == hasMore) return@mapNotNull cached.row
+        if (cached != null && cached.items === stored && cached.metadataVersion == stamp &&
+            cached.pattern == pattern && cached.hasMore == hasMore) {
+            if (cached.name == name) return@mapNotNull cached.row
+            // A label edit retains the cards, focus keys and metadata already on screen.
+            val renamed = cached.row.copy(catalogName = name)
+            homeRowCache[c.uid] = cached.copy(name = name, row = renamed)
+            return@mapNotNull renamed
+        }
+        val shown = mergeMatched(items)
+        val previous = if (cached?.pattern == pattern) cached.row.items.associateBy { VodHomeIds.uidOf(it.id) } else emptyMap()
         val row = VodHomeIds.row(
             uid = c.uid,
             name = name,
             kind = c.kind,
-            items = items.mapIndexed { i, item ->
-                homeCard(item, pattern, false, if (cached?.pattern == pattern) cached.row.items.getOrNull(i) else null)
-            },
+            items = shown.map { item -> homeCard(item, pattern, false, previous[item.uid]) },
             hasMore = hasMore,
             page = (items.size + HOME_PAGE - 1) / HOME_PAGE
         )
-        homeRowCache[c.uid] = CachedHomeRow(items, stamp, name, pattern, hasMore, row)
+        homeRowCache[c.uid] = CachedHomeRow(stored, stamp, name, pattern, hasMore, row)
         row
     }
 
@@ -1787,12 +2303,17 @@ class OnDemandViewModel @Inject constructor(
     }
 
     /** Manage VOD Groups: save which groups show, their order and names, then rebuild. */
-    fun saveGroups(entries: List<VodGroupEntry>) {
+    fun saveGroups(entries: List<VodGroupEntry>, tidyHidden: Set<String>? = null) {
         viewModelScope.launch {
+            // Tidy View's part of the settings (only shown while it's on).
+            if (tidyHidden != null && tidyHidden != this@OnDemandViewModel.tidyHidden) {
+                this@OnDemandViewModel.tidyHidden = tidyHidden
+                prefs.setVodTidyHidden(tidyHidden)
+            }
             prefs.saveVodGroups(
                 hidden = entries.filter { !it.visible }.map { it.uid }.toSet(),
                 order = entries.map { it.uid },
-                names = entries.filter { it.name.isNotBlank() && it.name != it.defaultName }.associate { it.uid to it.name }
+                names = entries.filter { it.name.isNotBlank() && (it.manuallyNamed || it.name != it.defaultName) }.associate { it.uid to it.name }
             )
             prefs.setVodSorts(entries.mapNotNull { e -> e.sort?.let { e.uid to it } }.toMap())
             loadHome()
@@ -1800,8 +2321,13 @@ class OnDemandViewModel @Inject constructor(
     }
 
     /** Manage VOD Groups → Reset to Default: every group shown, provider order and names. */
-    fun resetGroups() {
+    fun resetGroups(tidyToo: Boolean = false) {
         viewModelScope.launch {
+            // With Tidy View on: every part back on, nothing hidden there either.
+            if (tidyToo) {
+                tidyHidden = emptySet()
+                prefs.setVodTidyHidden(emptySet())
+            }
             prefs.saveVodGroups(hidden = emptySet(), order = emptyList(), names = emptyMap())
             prefs.setVodSorts(emptyMap())
             loadHome()
@@ -1849,6 +2375,8 @@ class OnDemandViewModel @Inject constructor(
     private companion object {
         const val HOME_PAGE = 30
         const val HOME_PREFETCH_ROWS = 4
+        /** The very first Tidy View open waits this long for titles to be sorted into genres. */
+        const val TIDY_FIRST_SORT_WAIT_MS = 10_000L
         const val HOME_DETAIL_ITEMS = 512
         const val HOME_DETAIL_CHARS = 1_048_576L
         private val AFTER_SEPARATOR = Regex("""^.{1,40}?\s(?:-|–|—|:)\s+(.+)$""")

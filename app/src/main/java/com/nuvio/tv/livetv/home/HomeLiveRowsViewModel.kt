@@ -355,6 +355,8 @@ class HomeLiveRowsViewModel @Inject constructor(
     /** Home's On Demand rows, as Nuvio catalog rows (by row id). */
     fun setVodRows(rows: Map<String, com.nuvio.tv.domain.model.CatalogRow>) = homeRows.setVodRows(rows)
 
+    fun setSavedRows(rows: Map<String, com.nuvio.tv.domain.model.CatalogRow>) = homeRows.setSavedRows(rows)
+
     fun markFullscreenOpened() {
         session.returningFromFullscreen = true
     }

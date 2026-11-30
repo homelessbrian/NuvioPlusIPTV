@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Wybierz źródło pobierania</string>
+    <string name="catalog_download_no_sources">Nie znaleziono źródeł do pobrania</string>
+    <string name="catalog_download_no_sources_hint">Do pobrania potrzebny jest bezpośredni plik wideo lub obsługiwane źródło debrid.</string>
+</resources>

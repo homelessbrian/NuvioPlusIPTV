@@ -2,8 +2,10 @@ package com.nuvio.tv.livetv.record
 
 import android.content.Context
 import android.util.Log
+import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.stalker.StalkerPlayback
 import com.nuvio.tv.livetv.stalker.StalkerMediaPolicy
 import com.nuvio.tv.livetv.stalker.StalkerMimeProbe
@@ -21,8 +23,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -62,7 +75,7 @@ class LiveTvRecorder @Inject constructor(
      * Joins each recording into one file per show as it records, copies network folder
      * recordings across, and keeps other TVs' recordings on the network folder in the list.
      */
-    private val recordingFiles = RecordingFiles(context, scope, onLibraryChanged = { load() }, onIdle = { stopServiceIfIdle() })
+    private val recordingFiles = RecordingFiles(context, scope, onLibraryChanged = { load() }, onIdle = { stopServiceIfIdle(); optimizationWorker.changed() })
     /** Catch-up downloads going on: recording id -> the provider (playlist) it's from. */
     private val catchupSources = ConcurrentHashMap<String, String>()
 
@@ -79,6 +92,31 @@ class LiveTvRecorder @Inject constructor(
     /** The Recordings settings (where to save, what to do when space runs low), kept up to date. */
     @Volatile private var settings = com.nuvio.tv.livetv.model.LiveTvSettings()
 
+    private val _move = MutableStateFlow<MoveProgress?>(null)
+    val move: StateFlow<MoveProgress?> = _move.asStateFlow()
+
+    private val optimizationWorker = RecordingHevcQueue(context, scope, recordings,
+        enabled = { settings.recordingOptimization == "HEVC" },
+        busy = { recordingOptimizationBusy(it) },
+        commit = { rec, source, output, duration ->
+            synchronized(this) {
+                check(!recordingOptimizationBusy(rec) && File(rec.dir, RecordingHevcQueue.PENDING).isFile) { "The recording is busy or conversion was cancelled" }
+                check(_recordings.value.any { it.id == rec.id && it.dir == rec.dir && it.startedAtMs == rec.startedAtMs && it.status == RecordingStatus.DONE }) { "The recording changed" }
+                RecordingHevcBundle.commit(File(rec.dir), source, output, duration)
+                val current = _recordings.value.firstOrNull { it.id == rec.id && it.dir == rec.dir }
+                current?.let { update(it.copy(sizeBytes = dirSize(File(rec.dir)))) }
+            }
+        })
+    internal val optimization: StateFlow<RecordingHevcQueue.State?> get() = optimizationWorker.state
+    internal fun cancelOptimization(id: String) = optimizationWorker.cancel(id)
+
+    private fun recordingOptimizationBusy(rec: LiveTvRecording): Boolean =
+        jobs.isNotEmpty() || forced.isNotEmpty() || _recordings.value.any { it.isRecording } || _move.value != null ||
+            RecordingCommercials.scanning.value != null || (settings.detectCommercials && _recordings.value.any(::queuedForScan)) ||
+            recordingFiles.isBusy(File(rec.dir)) || !JoinIndex.finished(File(rec.dir)) ||
+            com.nuvio.tv.livetv.data.BackgroundWork.nuvioPlaying.value || com.nuvio.tv.livetv.data.BackgroundWork.liveHold.value ||
+            LiveWatching.active.value != null || LiveTvRecordingServer.playedRecently(rec.id, PLAYING_GRACE_MS)
+
     /** Where new recordings go: the chosen drive, or this device if it isn't plugged in. */
     fun currentStorage(): RecordingStorage.Choice = RecordingStorage.resolve(context, settings.recordingStorage)
 
@@ -89,11 +127,16 @@ class LiveTvRecorder @Inject constructor(
         scope.launch {
             settings = runCatching { prefs.currentSettings() }.getOrDefault(settings)
             load()
+            optimizationWorker.changed()
             clearOld()
             prefs.settings.collect {
                 val daysChanged = it.recordingKeepDays != settings.recordingKeepDays
+                val detectionDisabled = settings.detectCommercials && !it.detectCommercials
+                val optimizationChanged = it.recordingOptimization != settings.recordingOptimization
                 settings = it
                 if (daysChanged) clearOld()
+                if (detectionDisabled) stopServiceIfIdle()
+                if (optimizationChanged || detectionDisabled) optimizationWorker.changed()
             }
         }
         // "Delete recordings after": checked when the app opens (above) and then twice a day.
@@ -138,7 +181,11 @@ class LiveTvRecorder @Inject constructor(
     fun playlistFile(rec: LiveTvRecording): File = File(rec.dir, "index.m3u8")
 
     /** A link the player can open (recordings are served to the player on this device only). */
-    fun playUrl(rec: LiveTvRecording): String = LiveTvRecordingServer.urlFor(rec.id, File(rec.dir))
+    @Synchronized
+    fun playUrl(rec: LiveTvRecording): String {
+        optimizationWorker.changed()
+        return LiveTvRecordingServer.urlFor(rec.id, File(rec.dir))
+    }
 
     /**
      * Roughly how much room there is where new recordings go (Long.MAX_VALUE: a network folder
@@ -289,7 +336,11 @@ class LiveTvRecorder @Inject constructor(
             // Accounts with one connection can refuse a new one while the old is still closing.
             if (startDelayMs > 0) delay(startDelayMs)
             try {
-                record(rec, url, channel.headers, finite, fallbacks, onFinished, channel.sourceId, resumeFrom, expectedSec,
+                // An add-on channel: recorded from the link the add-on gives for it now.
+                val addonLink = if (com.nuvio.tv.livetv.data.AddonChannels.isRef(url)) runCatching {
+                    com.nuvio.tv.livetv.data.AddonChannels.pick(channel)
+                }.onFailure { LiveTvNotice.show(com.nuvio.tv.livetv.data.AddonChannels.failureMessage(it, channel)) }.getOrNull() else null
+                record(rec, addonLink?.url ?: url, addonLink?.headers ?: channel.headers, finite, fallbacks, onFinished, channel.sourceId, resumeFrom, expectedSec,
                     stalkerStream?.let { ref -> { stalker.prepare(channel.sourceId, ref) } })
             } finally {
                 catchupSources.remove(id)
@@ -341,6 +392,7 @@ class LiveTvRecorder @Inject constructor(
         val hasPieces = playlistFileOf(dir).exists()
         if (hasPieces) runCatching { ensureEnded(playlistFileOf(dir)) }
         val done = latest.copy(
+            commercialScanPending = settings.detectCommercials && hasPieces,
             status = if (hasPieces) RecordingStatus.DONE else RecordingStatus.FAILED,
             endedAtMs = System.currentTimeMillis(),
             sizeBytes = dirSize(dir),
@@ -349,6 +401,7 @@ class LiveTvRecorder @Inject constructor(
         forced += id
         stopReasons.remove(id)
         save(done); update(done)
+        optimizationWorker.request(done)
         recordingFiles.track(dir)
         jobs.remove(id)?.cancel()
         catchupSources.remove(id)
@@ -358,7 +411,9 @@ class LiveTvRecorder @Inject constructor(
     }
 
     /** Deletes a recording (stopping it first if it's still going). */
+    @Synchronized
     fun delete(id: String) {
+        optimizationWorker.cancel(id)
         val target = _recordings.value.firstOrNull { it.id == id }
         if (target?.fromOtherTv == true && target.isRecording) {
             LiveTvNotice.show("That's still being recorded on another TV: delete it once it's finished")
@@ -387,11 +442,54 @@ class LiveTvRecorder @Inject constructor(
     }
 
     /** Keeps [id] for good (never removed by "Delete recordings after"), or lets it go again. */
+    @Synchronized
     fun setKeepForever(id: String, keep: Boolean) {
         val rec = _recordings.value.firstOrNull { it.id == id && !it.fromOtherTv } ?: return
         val changed = rec.copy(keepForever = keep)
         update(changed)
-        scope.launch { save(changed) }
+        scope.launch {
+            synchronized(this@LiveTvRecorder) {
+                // A rename or another keep choice may have happened while this save waited.
+                _recordings.value.firstOrNull { it.id == id && !it.fromOtherTv }?.let { save(it) }
+            }
+        }
+    }
+
+    /** Saves first, then publishes the new label. Never reports a failed disk/network write as saved. */
+    suspend fun rename(expected: LiveTvRecording, title: String): String? = withContext(Dispatchers.IO) {
+        synchronized(this@LiveTvRecorder) {
+            try {
+                fun current() = _move.value == null && _recordings.value.any {
+                    it.id == expected.id && it.dir == expected.dir && it.startedAtMs == expected.startedAtMs &&
+                        it.title == expected.title && it.status == expected.status && !it.isRecording
+                }
+                val saved = recordingFiles.rename(expected, title, ::current)
+                val renamed = JSONObject(saved).getString("title")
+                _recordings.update { list -> list.map { r ->
+                    if (r.id == expected.id && r.dir == expected.dir && r.startedAtMs == expected.startedAtMs &&
+                        r.title == expected.title && !r.isRecording) r.copy(title = renamed) else r
+                } }
+                null
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { e.message ?: "The recording name could not be saved" }
+        }
+    }
+
+    suspend fun refreshRecordingTitles() = withContext(Dispatchers.IO) {
+        val job = currentCoroutineContext()[Job]
+        val result = runCatching {
+            recordingFiles.refreshTitles(publish = { expected, title, commit ->
+                synchronized(this@LiveTvRecorder) {
+                    commit()
+                    _recordings.update { list -> list.map { r ->
+                        if (r.id == expected.id && r.dir == expected.dir && r.startedAtMs == expected.startedAtMs &&
+                            r.title == expected.title && r.status == expected.status) r.copy(title = title) else r
+                    } }
+                }
+            }) { job?.isActive != false }
+        }
+        currentCoroutineContext().ensureActive()
+        if (result.isFailure) LiveTvNotice.show("Recording names could not be refreshed from the network folder. Try opening Recordings again")
     }
 
     /**
@@ -442,8 +540,161 @@ class LiveTvRecorder @Inject constructor(
         _move.value = m.copy(stopping = true)
     }
 
-    private val _move = MutableStateFlow<MoveProgress?>(null)
-    val move: StateFlow<MoveProgress?> = _move.asStateFlow()
+    private fun scanIdle(): Boolean = !BackgroundWork.nuvioPlaying.value && LiveWatching.active.value == null &&
+        !BackgroundWork.recordingConversionActive.value && _move.value == null && recordings.value.none { it.isRecording && !it.fromOtherTv }
+
+    /** Why a check is paused, in plain words for the app's log. */
+    private fun scanBusyReason(): String = when {
+        recordings.value.any { it.isRecording && !it.fromOtherTv } -> "a recording is under way"
+        LiveWatching.active.value != null -> "live TV is playing"
+        else -> "something is playing"
+    }
+
+    /** Why a check under way was called off, in plain words for the app's log. */
+    private fun scanStopReason(rec: LiveTvRecording): String {
+        val now = recordings.value.firstOrNull { it.id == rec.id }
+        return when {
+            !settings.detectCommercials -> "commercial detection was turned off"
+            _move.value != null -> "recordings are being moved"
+            now == null -> "the recording left the recordings list"
+            !now.commercialScanPending -> "the recording is no longer waiting for a check"
+            now.status != RecordingStatus.DONE -> "the recording is no longer marked finished (${now.status.name.lowercase()})"
+            now.dir != rec.dir -> "the recording's folder changed"
+            now.startedAtMs != rec.startedAtMs -> "the recording's details changed"
+            else -> "the app stopped it"
+        }
+    }
+
+    private fun queuedForScan(rec: LiveTvRecording): Boolean =
+        rec.commercialScanPending && rec.status == RecordingStatus.DONE && !rec.fromOtherTv
+
+    init {
+        // Something playing or recording here: a commercial check under way pauses where it is
+        // (and carries on from there afterwards) rather than starting over.
+        val scanBusy = combine(recordings, BackgroundWork.nuvioPlaying, LiveWatching.active,
+            BackgroundWork.recordingConversionActive) { list, playing, live, converting ->
+            playing || live != null || converting || list.any { it.isRecording && !it.fromOtherTv }
+        }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, true)
+        scope.launch {
+            // A check cut off by the app closing (or being shut down) leaves its scratch behind.
+            RecordingCommercialDetector.leftover(context)?.let { (title, done) ->
+                LiveTvLoadReport.add("Commercial check: \"$title\" was cut off when the app last closed" +
+                    (done?.let { " (at ${(it * 100).toInt()}%)" } ?: "") + "; it starts again from the beginning")
+            }
+            combine(recordings, prefs.settings.map { it.detectCommercials }.distinctUntilChanged(),
+                scanBusy, move) { list, enabled, busy, moving ->
+                // A move can take the folder away, so it's the one thing that stops a check.
+                if (!enabled || moving != null) null
+                else list.firstOrNull { it.id == RecordingCommercials.scanning.value && queuedForScan(it) }
+                    ?: if (busy) null else {
+                        val pending = list.asReversed().filter(::queuedForScan)
+                        pending.firstOrNull { !recordingFiles.isBusy(File(it.dir)) } ?: pending.firstOrNull()
+                    }
+            }.distinctUntilChanged { a, b -> a?.id == b?.id && a?.dir == b?.dir && a?.startedAtMs == b?.startedAtMs }
+                .collectLatest { rec ->
+                    if (rec != null) try {
+                        scanRecording(rec, scanBusy)
+                    } finally {
+                        stopServiceIfIdle()
+                    }
+                }
+        }
+    }
+
+    private suspend fun scanRecording(rec: LiveTvRecording, busy: StateFlow<Boolean>): Unit = coroutineScope {
+        val dir = File(rec.dir)
+        // Let joins, uploads and rapid channel changes settle before occupying a decoder.
+        delay(1500)
+        while (recordingFiles.isBusy(dir)) delay(2000)
+        var edl = rec.detectedCommercials
+        // -1 until a try finishes: every try failing shows "Couldn't check" on the recording.
+        var found = -1
+        RecordingCommercials.scanProgress.value = CommercialScanProgress.LearningLogo()
+        RecordingCommercials.scanning.value = rec.id
+        // Keep the app awake for the check whenever it's going (again, after a pause).
+        val began = android.os.SystemClock.elapsedRealtime()
+        fun pct() = when (val progress = RecordingCommercials.scanProgress.value) {
+            is CommercialScanProgress.LearningLogo -> "logo analysis (${progress.seconds} s checked)"
+            CommercialScanProgress.RestartAfterLowMemory -> "restart after low memory"
+            is CommercialScanProgress.Scanning -> "${(progress.fraction * 100).toInt()}%"
+        }
+        fun took() = ((android.os.SystemClock.elapsedRealtime() - began) / 1000).let { if (it >= 60) "${it / 60} min ${it % 60} s" else "$it s" }
+        LiveTvLoadReport.add("Commercial check: started \"${rec.title}\" (${(rec.durationSec / 60).toInt()} min, " +
+            "${RecordingCommercialDetector.threads(context)} threads)")
+        val awake = launch {
+            var first = true
+            busy.collect { paused ->
+                RecordingCommercials.scanPaused.value = paused
+                if (!first || paused) LiveTvLoadReport.add(
+                    if (paused) "Commercial check: paused at ${pct()} (${scanBusyReason()})"
+                    else "Commercial check: carrying on from ${pct()}")
+                first = false
+                if (!paused) LiveTvRecordingService.start(context, scanning = true)
+            }
+        }
+        try {
+            var attempt = 1
+            while (attempt <= 3) {
+                busy.first { !it }
+                try {
+                    val durationMs = (rec.durationSec * 1000).toLong()
+                    val sidecar = commercialSidecarBreaks(context, dir, durationMs)
+                    found = if (sidecar == null) {
+                        edl = RecordingCommercialDetector.scan(context, rec, busy) { RecordingCommercials.scanProgress.value = it }
+                        RecordingCommercials.playbackBreaks(playlistFile(rec), edl, durationMs).size
+                    } else sidecar.size
+                    LiveTvLoadReport.add("Commercial check: finished \"${rec.title}\" in ${took()}: " +
+                        if (found > 0) "$found commercial break${if (found == 1) "" else "s"}" else "no commercial breaks found")
+                    break
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    LiveTvLoadReport.add("Commercial check: stopped at ${pct()} after ${took()} (${scanStopReason(rec)}); it starts again from the beginning")
+                    throw cancelled
+                } catch (dropped: RecordingCommercialDetector.Dropped) {
+                    // Not a failed try: it starts again once nothing is playing.
+                    Log.i(TAG, "Commercial scan dropped while paused to free memory")
+                    LiveTvLoadReport.add("Commercial check: dropped at ${pct()} because ${RecordingCommercialDetector.plainReason(dropped)}; it starts again from the beginning")
+                    RecordingCommercials.scanProgress.value = CommercialScanProgress.RestartAfterLowMemory
+                } catch (e: Exception) {
+                    Log.w(TAG, "Commercial scan attempt $attempt failed", e)
+                    LiveTvLoadReport.add("Commercial check: try $attempt of 3 failed at ${pct()} after ${took()} because " +
+                        RecordingCommercialDetector.plainReason(e) +
+                        if (attempt < 3) "; trying again from the beginning in ${30 * attempt} s" else "; giving up (shows Couldn't check)")
+                    RecordingCommercials.scanProgress.value = CommercialScanProgress.LearningLogo()
+                    if (attempt < 3) delay(30_000L * attempt)
+                    attempt++
+                }
+            }
+        } finally {
+            awake.cancel()
+            if (RecordingCommercials.scanning.value == rec.id) {
+                RecordingCommercials.scanning.value = null
+                RecordingCommercials.scanPaused.value = false
+                RecordingCommercials.scanProgress.value = CommercialScanProgress.LearningLogo()
+            }
+        }
+        currentCoroutineContext().ensureActive()
+        synchronized(this@LiveTvRecorder) {
+            val current = recordings.value.firstOrNull { it.id == rec.id && it.dir == rec.dir &&
+                it.startedAtMs == rec.startedAtMs && queuedForScan(it) } ?: return@coroutineScope
+            if (_move.value != null) return@coroutineScope
+            val completed = current.copy(commercialScanPending = false, detectedCommercials = edl,
+                commercialBreakCount = if (found >= 0) found else current.commercialBreakCount,
+                commercialScanFailed = found < 0)
+            val saved = dir.isDirectory && save(completed)
+            update(completed)
+            optimizationWorker.changed()
+            if (!saved) Log.w(TAG, "Couldn't persist commercial markers for ${rec.id}")
+            if (saved && NetworkFolderStore.isNetworkDir(dir)) recordingFiles.track(dir)
+        }
+    }
+
+    @Synchronized
+    fun requestCommercialScan(id: String) {
+        val rec = recordings.value.firstOrNull { it.id == id && !it.fromOtherTv && it.status == RecordingStatus.DONE } ?: return
+        if (rec.commercialScanPending || !settings.detectCommercials || _move.value != null) return
+        val queued = rec.copy(commercialScanPending = true)
+        if (save(queued)) { update(queued); optimizationWorker.changed() }
+    }
 
     /** The drive id a recording is on ("" for this device), or null if its drive isn't plugged in. */
     fun storageIdOf(rec: LiveTvRecording): String? =
@@ -456,6 +707,7 @@ class LiveTvRecorder @Inject constructor(
      * copied across, checked, and only then removed from where it was. One move at a time.
      * A recording still being recorded is left where it is.
      */
+    @Synchronized
     fun moveTo(ids: List<String>, target: RecordingStorage.Choice) {
         if (_move.value != null) { LiveTvNotice.show("Already moving recordings: wait for it to finish"); return }
         val list = ids.mapNotNull { id -> _recordings.value.firstOrNull { it.id == id } }
@@ -471,6 +723,7 @@ class LiveTvRecorder @Inject constructor(
         stopMoveAsked = false
         val network = toNetwork || list.any { NetworkFolderStore.isNetworkDir(File(it.dir)) }
         _move.value = MoveProgress(list.first().title, 0, total, 1, list.size, network = network)
+        optimizationWorker.changed()
         scope.launch {
             if (toNetwork) {
                 val folder = NetworkFolderStore.folder(context)
@@ -508,6 +761,7 @@ class LiveTvRecorder @Inject constructor(
                 }
             } finally {
                 _move.value = null
+                optimizationWorker.changed()
                 stopMoveAsked = false
             }
             LiveTvNotice.show(
@@ -526,6 +780,7 @@ class LiveTvRecorder @Inject constructor(
     private fun moveOne(rec: LiveTvRecording, target: RecordingStorage.Choice, onCopied: (Long) -> Unit): Boolean {
         val src = File(rec.dir)
         if (!src.isDirectory) return false
+        if (!NetworkFolderStore.isNetworkDir(src)) RecordingHevcBundle.recover(src)
         // Its pieces are still being joined (or copied across) just after it finished.
         if (recordingFiles.isBusy(src)) throw IllegalStateException("\"${rec.title}\" is still being saved. Try again in a minute")
         // To or from the network folder: copied across (or down) and checked, then removed from where it was.
@@ -781,6 +1036,7 @@ class LiveTvRecorder @Inject constructor(
                 val incompleteArchive = resolveStream != null && finite && !byHand && expectedSec != null && latest.durationSec < expectedSec - SHORT_SLACK_SEC
                 if (hasPieces) ensureEnded(playlistFileOf(dir))
                 val done = latest.copy(
+                    commercialScanPending = settings.detectCommercials && hasPieces && !incompleteArchive,
                     status = if (hasPieces && !incompleteArchive) RecordingStatus.DONE else RecordingStatus.FAILED,
                     endedAtMs = System.currentTimeMillis(),
                     sizeBytes = dirSize(dir),
@@ -789,8 +1045,9 @@ class LiveTvRecorder @Inject constructor(
                     else if (byHand) "Stopped before anything was recorded"
                     else (problem ?: "Nothing could be recorded from this channel")
                 )
-                if (_recordings.value.any { it.id == done.id }) { save(done); update(done) }
+                if (_recordings.value.any { it.id == done.id }) { save(done); update(done); optimizationWorker.request(done) }
                 jobs.remove(rec.id)
+                optimizationWorker.changed()
                 stopRequested.remove(rec.id)
                 stopServiceIfIdle()
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" finished: ${done.status}" + (done.problem?.let { " ($it)" } ?: ""))
@@ -883,6 +1140,7 @@ class LiveTvRecorder @Inject constructor(
         val videoUrl = choice?.videoUrl ?: firstUrl
         val audioUrl = choice?.audioUrl
         val video = com.nuvio.tv.livetv.player.HlsPieces.Track(videoUrl, dir, if (audioUrl != null) "v" else "", headers, connect)
+        video.recordCommercialCues = true
         val audio = audioUrl?.let { com.nuvio.tv.livetv.player.HlsPieces.Track(it, dir, "a", headers, connect) }
         fun nothingYet() = canGiveUp && video.saved.isEmpty() && System.currentTimeMillis() - began > HLS_GIVE_UP_MS
         // A stop (or an HLS replay that's sent nothing) cuts a piece part way instead of waiting
@@ -894,7 +1152,7 @@ class LiveTvRecorder @Inject constructor(
         val playlist = playlistFileOf(dir)
         val videoFile = if (audio != null) File(dir, "video.m3u8") else playlist
         val audioFile = File(dir, "audio.m3u8")
-        var vm = if (choice == null) hls.parseMedia(firstText) else video.fetch()
+        var vm = if (choice == null) hls.parseMedia(firstText, recordCommercialCues = true) else video.fetch()
         var am = audio?.fetch()
         if (vm.encrypted || am?.encrypted == true) return "This channel is encrypted and can't be recorded"
         var masterWritten = false
@@ -923,7 +1181,7 @@ class LiveTvRecorder @Inject constructor(
             if ((refreshed?.audioUrl != null) != (audio != null)) throw IllegalStateException("The portal changed its audio format during recording.")
             video.url = refreshed?.videoUrl ?: servedAt
             audio?.url = refreshed?.audioUrl ?: audio?.url.orEmpty()
-            vm = if (refreshed == null) hls.parseMedia(text) else video.fetch()
+            vm = if (refreshed == null) hls.parseMedia(text, recordCommercialCues = true) else video.fetch()
             am = audio?.fetch()
             if (vm.encrypted || am?.encrypted == true) throw IllegalStateException("Encrypted portal streams cannot be recorded.")
             lastProgressAt = System.currentTimeMillis()
@@ -1000,14 +1258,14 @@ class LiveTvRecorder @Inject constructor(
         runCatching { dir.listFiles()?.sumOf { it.length() } ?: 0L }.getOrDefault(0L) +
             (if (NetworkFolderStore.isNetworkDir(dir)) NetworkMarker.bytes(dir) else 0L)
 
-    private fun save(rec: LiveTvRecording) {
-        runCatching {
+    private fun save(rec: LiveTvRecording): Boolean {
+        return runCatching {
             val dir = File(rec.dir).apply { mkdirs() }
             val tmp = File(dir, "info.json.tmp")
             tmp.writeText(rec.toJson().toString())
             val f = File(dir, "info.json")
             if (!tmp.renameTo(f)) { tmp.copyTo(f, overwrite = true); tmp.delete() }
-        }
+        }.isSuccess
     }
 
     private fun update(rec: LiveTvRecording) {
@@ -1058,6 +1316,8 @@ class LiveTvRecorder @Inject constructor(
             // Network recordings stay listed even if the folder's set-up was removed.
             NetworkFolderStore.root(context)
         folders.distinctBy { it.absolutePath }.flatMap { root -> root.listFiles()?.filter { it.isDirectory }.orEmpty() }.forEach { d ->
+            if (!NetworkFolderStore.isNetworkDir(d)) runCatching { RecordingHevcBundle.recover(d) }
+                .onFailure { com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording optimization cleanup is pending (${it.javaClass.simpleName})") }
             val info = File(d, "info.json")
             val read = runCatching { LiveTvRecording.fromJson(JSONObject(info.readText()), d.absolutePath) }.getOrNull() ?: return@forEach
             // Another TV's recording on the network folder: shown as it is there, never changed here.
@@ -1077,7 +1337,7 @@ class LiveTvRecorder @Inject constructor(
                 val playlist = playlistFileOf(d)
                 val fixed = if (playlist.exists()) {
                     ensureEnded(playlist)
-                    rec.copy(status = RecordingStatus.DONE, endedAtMs = d.lastModified(), sizeBytes = dirSize(d),
+                    rec.copy(status = RecordingStatus.DONE, commercialScanPending = settings.detectCommercials, endedAtMs = d.lastModified(), sizeBytes = dirSize(d),
                         problem = "The app closed before it finished, so it stops early")
                 } else rec.copy(status = RecordingStatus.FAILED, problem = "The app closed before anything was recorded")
                 save(fixed)
@@ -1094,6 +1354,11 @@ class LiveTvRecorder @Inject constructor(
     fun stopServiceIfIdle() {
         // A recording that's done here can still be going across to the network folder (a fast
         // catch-up download outruns the copy): the service keeps the app awake until it's there.
+        if (settings.detectCommercials && scanIdle() && recordingFiles.problem == null &&
+            recordings.value.any(::queuedForScan)) {
+            LiveTvRecordingService.start(context, scanning = true)
+            return
+        }
         if (recordingFiles.hasNetworkWork()) return
         if (jobs.isEmpty() || _recordings.value.none { it.isRecording && !it.fromOtherTv }) LiveTvRecordingService.stop(context)
     }

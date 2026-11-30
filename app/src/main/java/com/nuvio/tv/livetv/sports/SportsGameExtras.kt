@@ -58,9 +58,14 @@ internal fun rememberGameExtras(ev: SportsEvent, viewModel: SportsViewModel): Ga
     val latest = rememberUpdatedState(ev)
     LaunchedEffect(ev.id, ev.state) {
         while (true) {
-            runCatching { viewModel.extras(latest.value) }.getOrNull()?.let { extras = it }
+            // Held back by Score Delay: look again as soon as the details are due, not a minute on.
+            var next = 60_000L
+            runCatching { viewModel.repo.heldExtras(latest.value) }.getOrNull()?.let { h ->
+                h.shown?.let { extras = it }
+                if (h.shown == null && h.readyInMs > 0) next = (h.readyInMs + 1_000L).coerceIn(2_000L, 60_000L)
+            }
             if (latest.value.state != GameState.LIVE) break
-            delay(60_000)
+            delay(next)
         }
     }
     return extras
@@ -85,12 +90,13 @@ internal fun gameExtrasPanels(
     val awayColor = teamColor(ev.away, Color(0xFF5B8DEF))
     val homeColor = teamColor(ev.home, Color(0xFFE5484D))
     val us = SportsCatalog.regionOf(settings) == "US"
+    val info = if (x.hasMatchInfo || (x.hasOdds && !settings.hideScores)) ExtrasPanel("info") { InfoPanel(ev, x, us, showOdds = !settings.hideScores, awayColor, homeColor) } else null
+    if (settings.hideScores) return listOfNotNull(info)
+
     val out = ArrayList<ExtrasPanel>()
     val form = if (x.form.isNotEmpty() || x.meetings.isNotEmpty()) ExtrasPanel("form") { FormPanel(x) } else null
-    val info = if (x.hasMatchInfo || (x.hasOdds && !settings.hideScores)) ExtrasPanel("info") { InfoPanel(ev, x, us, showOdds = !settings.hideScores, awayColor, homeColor) } else null
     val table = if (x.table.isNotEmpty()) ExtrasPanel("table", onTable) { TablePanel(x, opens = onTable != null) } else null
-    if (ev.state == GameState.PRE || settings.hideScores) {
-        // Before it starts (or with scores hidden: nothing that gives the result away).
+    if (ev.state == GameState.PRE) {
         listOfNotNull(form, info, table).forEach { out += it }
     } else {
         if (x.stats.isNotEmpty()) out += ExtrasPanel("stats") { StatsPanel(x, sides, awayColor, homeColor) }
@@ -109,26 +115,34 @@ internal fun gameExtrasPanels(
  * same panels as [gameExtrasPanels] with none left out; the Table tab's OK is the page's own.
  */
 @Composable
-internal fun gameExtrasTabs(ev: SportsEvent, x: GameExtras?, settings: SportsSettings, viewModel: SportsViewModel? = null): List<Pair<String, ExtrasPanel>> {
+internal fun gameExtrasTabs(
+    ev: SportsEvent, x: GameExtras?, settings: SportsSettings, viewModel: SportsViewModel? = null,
+    /** In the game panel over the video, where the tab sits in the panel's own scrolling list. */
+    inPanel: Boolean = false
+): List<Pair<String, ExtrasPanel>> {
     if (x == null) return emptyList()
     val sport = SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
     val awayColor = teamColor(ev.away, Color(0xFF5B8DEF))
     val homeColor = teamColor(ev.home, Color(0xFFE5484D))
     val us = SportsCatalog.regionOf(settings) == "US"
-    val form = if (x.form.isNotEmpty() || x.meetings.isNotEmpty())
-        (if (x.meetings.isNotEmpty()) "Head to Head" else "Form") to ExtrasPanel("form") { FormPanel(x) } else null
     val info = if (x.hasMatchInfo || (x.hasOdds && !settings.hideScores))
         "Match Info" to ExtrasPanel("info") { InfoPanel(ev, x, us, showOdds = !settings.hideScores, awayColor, homeColor) } else null
+    if (settings.hideScores) return listOfNotNull(info)
+
+    val form = if (x.form.isNotEmpty() || x.meetings.isNotEmpty())
+        (if (x.meetings.isNotEmpty()) "Head to Head" else "Form") to ExtrasPanel("form") { FormPanel(x) } else null
     val table = if (x.table.isNotEmpty()) "Table" to ExtrasPanel("table") { TablePanel(x, opens = true) } else null
-    if (ev.state == GameState.PRE || settings.hideScores) {
-        // Before it starts (or with scores hidden: nothing that gives the result away).
+    if (ev.state == GameState.PRE) {
         return listOfNotNull(form, table, info)
     }
     val out = ArrayList<Pair<String, ExtrasPanel>>()
     if (x.stats.isNotEmpty()) out += "Stats" to ExtrasPanel("stats") { StatsPanel(x, sides, awayColor, homeColor) }
+    // Cards, substitutions, injuries, tactical changes (and every sport's reported events).
+    if (!settings.hideScores && (x.moments.isNotEmpty() || x.incidents.isNotEmpty()))
+        out += "Events" to ExtrasPanel("events") { EventsView(x.moments, x.incidents, emptyList(), ev.home?.team, ev.away?.team) }
     if (x.lineups.isNotEmpty()) out += "Line-ups" to ExtrasPanel("lineups") { LineupsPanel(x) }
-    if (x.performers.isNotEmpty()) out += "Top Players" to ExtrasPanel("leaders") { TopPlayersPanel(x, ev, sides, awayColor, homeColor, viewModel) }
+    if (x.performers.isNotEmpty()) out += "Top Players" to ExtrasPanel("leaders") { TopPlayersPanel(x, ev, sides, awayColor, homeColor, viewModel, scrollsItself = !inPanel) }
     listOfNotNull(table).forEach { out += it }
     if (x.winHistory.size >= 2 || x.hasOdds) out += "Win Chance" to ExtrasPanel("chance") { ChancePanel(ev, x, awayColor, homeColor) }
     listOfNotNull(info, form).forEach { out += it }
