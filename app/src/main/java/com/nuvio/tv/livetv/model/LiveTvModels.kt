@@ -344,7 +344,9 @@ data class LiveChannel(
      * The channel's other logo (the guide's when [logo] is the playlist's, or the other way
      * round), shown when [logo] can't be loaded. Only on channels as displayed.
      */
-    val logoBackup: String? = null
+    val logoBackup: String? = null,
+    /** Audio language declared by the playlist, if present. */
+    val guideLanguage: String? = null
 )
 
 /**
@@ -359,6 +361,9 @@ data class DrmInfo(
     /** "mpd", "hls"… when the playlist says what kind of stream it is. */
     val manifestType: String? = null
 )
+
+/** A guide display entry derived from a named event slot. Never written to the EPG store. */
+enum class ChannelNameSchedule { KNOWN_END, ESTIMATED_END }
 
 data class EpgProgram(
     val startMs: Long,
@@ -375,7 +380,12 @@ data class EpgProgram(
     /** Provider archive identifier, retained through guide storage and time shifts. */
     val providerProgramId: String? = null,
     /** Portal identity which issued the archive id; other guides can still provide the text. */
-    val providerSourceIdentity: String? = null
+    val providerSourceIdentity: String? = null,
+    val channelNameSchedule: ChannelNameSchedule? = null,
+    /** Provider title preferred in the English event guide, including a usable untagged alternate. */
+    val englishTitle: String? = null,
+    /** XMLTV language tags or the offered titles' text ruled out every title for the English guide. */
+    val onlyNonEnglishTitles: Boolean = false
 ) {
     fun isLive(nowMs: Long): Boolean = nowMs in startMs until stopMs
     fun progress(nowMs: Long): Float {

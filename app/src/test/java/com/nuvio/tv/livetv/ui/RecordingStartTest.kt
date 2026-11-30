@@ -16,6 +16,7 @@ import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.record.LiveTvRecorder
 import com.nuvio.tv.livetv.record.LiveTvRecording
 import com.nuvio.tv.livetv.record.LiveTvRecordingScheduler
+import com.nuvio.tv.livetv.sports.SportsRepository
 import io.mockk.every
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -179,6 +180,7 @@ class RecordingStartTest {
             coEvery { prefs.currentSettings() } returns LiveTvSettings()
             coEvery { prefs.collapsedPlaylists() } returns emptySet()
             every { repository.status } returns MutableStateFlow(LiveTvStatus())
+            every { repository.channels } returns MutableStateFlow(emptyList())
             every { repository.programs } returns programs
             every { repository.epgSources } returns MutableStateFlow(emptyList())
             every { repository.epgListsLoading } returns MutableStateFlow(false)
@@ -203,8 +205,12 @@ class RecordingStartTest {
             every { recorder.playlistFile(any()) } returns File("unused-test-recording/index.m3u8")
             every { recorder.start(channel = any(), url = any(), title = any(), episode = any(), description = any(),
                 programStartMs = any(), programStopMs = any(), stopAtMs = any(), startDelayMs = any(), preparedStorage = any()) } returns recording
-            viewModel = LiveTvViewModel(repository, prefs, playback, LiveTvSession(), channels, mockk(relaxed = true),
-                mockk(relaxed = true), layout, mockk(relaxed = true), recorder, scheduler, mockk(relaxed = true), mockk(relaxed = true))
+            val sports = mockk<SportsRepository> {
+                every { known } returns MutableStateFlow(emptyList())
+                every { matches } returns MutableStateFlow(emptyMap())
+            }
+            viewModel = LiveTvViewModel(repository, prefs, playback, LiveTvSession(repository, prefs), channels, mockk(relaxed = true),
+                mockk(relaxed = true), layout, mockk(relaxed = true), recorder, scheduler, mockk(relaxed = true), sports, mockk(relaxed = true))
             store.put("recording", viewModel)
         }
     }

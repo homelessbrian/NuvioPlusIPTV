@@ -49,7 +49,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +81,7 @@ import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.livetv.model.completePlaylistAddress
 import com.nuvio.tv.livetv.model.playlistAddressPrefix
 import com.nuvio.tv.livetv.model.ZapMode
+import com.nuvio.tv.livetv.ui.GuideFiltersPanel
 import com.nuvio.tv.livetv.ui.LiveTvSettingsViewModel
 import com.nuvio.tv.livetv.ui.TextInputDialog
 import com.nuvio.tv.ui.components.NuvioDialog
@@ -231,6 +234,7 @@ private sealed interface LiveDialog {
     data class EditEpg(val source: EpgSource) : LiveDialog
     data object HiddenChannels : LiveDialog
     data object HiddenGroups : LiveDialog
+    data object ChannelFilters : LiveDialog
     data class PlaylistGuideShift(val source: PlaylistSource) : LiveDialog
     data class PlaylistGuides(val playlistId: String) : LiveDialog
     data class PlaylistProfiles(val playlistId: String) : LiveDialog
@@ -387,6 +391,8 @@ internal fun LiveTvSettingsContent(
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val hiddenPlaylistsByProfile by viewModel.hiddenPlaylistsByProfile.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<LiveDialog?>(null) }
+    val filterRowFocus = remember { FocusRequester() }
+    val dialogScope = rememberCoroutineScope()
     /** The backup file section's last result ("Saved to …", "Restored"), shown as its summary. */
     var backupMessage by remember { mutableStateOf<String?>(null) }
     var dnsChoice by remember { mutableStateOf(com.nuvio.tv.livetv.data.ForkDns.choice) }
@@ -458,6 +464,18 @@ internal fun LiveTvSettingsContent(
             contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
+            if (show(LiveTvPage.GUIDE)) item(key = "channel_filters") {
+                SettingsGroupCard {
+                    val pageFocus = firstFocus(LiveTvPage.GUIDE)
+                    SettingsActionRow(
+                        title = stringResource(R.string.livetv_guide_filters),
+                        subtitle = stringResource(R.string.livetv_guide_filter_settings_help),
+                        onClick = { dialog = LiveDialog.ChannelFilters },
+                        modifier = Modifier.focusRequester(filterRowFocus)
+                            .then(if (pageFocus != null) Modifier.focusRequester(pageFocus) else Modifier)
+                    )
+                }
+            }
             // ------------------------------------------------------------ Setup Sync
             if (show(LiveTvPage.MAIN) && cloud.available) item(key = "cloud") {
                 CloudSyncCard(
@@ -940,8 +958,7 @@ internal fun LiveTvSettingsContent(
                     summary = context.getString(R.string.iptv_settings_what_the_guide_shows_and_how_much_fits),
                     icon = Icons.Default.GridView,
                     open = "layout" in open,
-                    onToggle = { toggle("layout") },
-                    focusFirst = firstFocus(LiveTvPage.GUIDE)
+                    onToggle = { toggle("layout") }
                 ) {
                     SubHeading(context.getString(R.string.iptv_settings_top_of_the_guide))
                     SettingsToggleRow(
@@ -2155,6 +2172,16 @@ internal fun LiveTvSettingsContent(
     val close = { dialog = null }
     when (val d = dialog) {
         null -> Unit
+        LiveDialog.ChannelFilters -> GuideFiltersPanel(
+            state = viewModel.guideFilterSession,
+            onDismiss = {
+                close()
+                dialogScope.launch {
+                    withFrameNanos { }
+                    runCatching { filterRowFocus.requestFocus() }
+                }
+            }
+        )
         LiveDialog.AddM3u -> SourceFormDialog(
             title = context.getString(R.string.iptv_settings_add_m3u_playlist_2),
             fields = listOf(

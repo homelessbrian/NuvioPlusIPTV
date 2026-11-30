@@ -3584,4 +3584,26 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clips</item>
     </plurals>
+    <string name="livetv_guide_filters">Channel filters</string>
+    <string name="livetv_guide_filter_settings_help">Filter the guide by language or provider listings.</string>
+    <string name="livetv_guide_filter_language">Language</string>
+    <string name="livetv_guide_filter_listings">Provider listings</string>
+    <string name="livetv_guide_filter_all">All</string>
+    <string name="livetv_guide_filter_unknown">Unknown language</string>
+    <string name="livetv_guide_filter_include_unknown">Include unknown languages</string>
+    <string name="livetv_guide_filter_on">On</string>
+    <string name="livetv_guide_filter_off">Off</string>
+    <string name="livetv_guide_filter_has_listings">Has listings</string>
+    <string name="livetv_guide_filter_no_listings">No listings</string>
+    <string name="livetv_guide_filter_placeholder">Channel name or placeholder only</string>
+    <string name="livetv_guide_filter_clear">Clear filters</string>
+    <string name="livetv_guide_filter_language_help">Uses playlist language labels. The English guide shows an English event title when available and hides dedicated events with clearly non-English titles. Other unlabeled feeds follow Include unknown languages.</string>
+    <string name="livetv_guide_dedicated_event">Live event</string>
+    <string name="livetv_guide_filter_listings_help">Checks your provider guide for the next 24 hours.</string>
+    <string name="livetv_guide_filter_checking">Checking provider listings…</string>
+    <string name="livetv_guide_filter_unavailable">Provider listings are unavailable</string>
+    <string name="livetv_guide_filter_empty">No channels match these filters</string>
+    <string name="livetv_guide_filter_empty_help">Use Channel filters in the guide settings to show more feeds.</string>
+    <string name="livetv_guide_channel_name_schedule">From channel name</string>
+    <string name="livetv_guide_channel_name_estimated">From channel name · estimated end</string>
 </resources>

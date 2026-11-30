@@ -111,6 +111,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.LocalContentFocusRequester
 import com.nuvio.tv.livetv.data.CatchupUrlBuilder
 import com.nuvio.tv.livetv.model.ChannelGroup
+import com.nuvio.tv.livetv.model.ChannelNameSchedule
+import com.nuvio.tv.livetv.guide.GuideEventTitles
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.descriptionText
 import com.nuvio.tv.livetv.model.guideTitleWithSub
@@ -136,6 +138,18 @@ private enum class GuideColumn { CHANNEL, PROGRAM }
 private data class GuideBlock(val startMs: Long, val stopMs: Long, val program: EpgProgram?)
 
 private data class MenuTarget(val channel: LiveChannel, val block: GuideBlock?)
+
+private fun EpgProgram.titleForGuide(englishEvent: Boolean): String =
+    if (englishEvent) preferredEnglishEventTitle() ?: title else title
+
+private fun EpgProgram.infoTitleForGuide(englishEvent: Boolean): String {
+    val displayTitle = titleForGuide(englishEvent)
+    val text = titleMarks(displayTitle).title
+    val subtitle = subTitle?.takeUnless {
+        englishEvent && (displayTitle != title || GuideEventTitles.isClearlyNonEnglish(it))
+    }
+    return guideTitleWithSub(text, subtitle)
+}
 
 private fun floorSlot(ms: Long) = ms - Math.floorMod(ms, SLOT_MS)
 
@@ -260,6 +274,8 @@ private fun LiveTvGuideScreenBody(
         fullscreenShown = true
     }
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val channelFilters by viewModel.guideFilters.collectAsStateWithLifecycle()
+    val filterCoverage by viewModel.guideFilterCoverage.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val user by viewModel.userState.collectAsStateWithLifecycle()
     // Channels being recorded, and the show being recorded (for the REC dot). Uses the show's own
@@ -290,6 +306,7 @@ private fun LiveTvGuideScreenBody(
     /** The Record item for a show, or null when it can't be recorded (already over, no catch-up). */
     fun recordLabel(ch: LiveChannel, p: EpgProgram?): String? {
         p ?: return null
+        if (p.channelNameSchedule != null) return null
         val nowMs = System.currentTimeMillis()
         val onNow = nowMs >= p.startMs && nowMs < p.stopMs
         return when {
@@ -301,6 +318,7 @@ private fun LiveTvGuideScreenBody(
     }
     fun seriesLabel(ch: LiveChannel, p: EpgProgram?): String? {
         p ?: return null
+        if (p.channelNameSchedule != null) return null
         if (p.stopMs <= System.currentTimeMillis()) return null
         val n = com.nuvio.tv.livetv.data.LiveTvRepository.normalize(titleMarks(p.title).title)
         return if (seriesList.any { !it.matchKeyword && it.channel.key == ch.key && it.norm == n }) "Stop recording series" else "Record series"
@@ -314,6 +332,14 @@ private fun LiveTvGuideScreenBody(
         com.nuvio.tv.livetv.record.LiveTvNotice.show(viewModel.toggleSeries(ch, p, newOnly))
     }
     val programs by viewModel.programs.collectAsStateWithLifecycle()
+    val presentation by viewModel.guidePresentation.collectAsStateWithLifecycle()
+    val displayPrograms = presentation.programOverrides
+    val liveEventName = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_guide_dedicated_event)
+    fun guideChannelName(ch: LiveChannel): String {
+        val label = presentation.eventLabels[ch.key]
+        return if (label?.replaceName == true && ch.key !in user.channelNames) label.englishName ?: liveEventName
+        else ch.name
+    }
     val status by viewModel.status.collectAsStateWithLifecycle()
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     // A channel playing in the preview window: keep the TV awake (no screen saver), like full
@@ -457,6 +483,7 @@ private fun LiveTvGuideScreenBody(
     val groupsListState = rememberLazyListState()
     var menuTarget by remember { mutableStateOf<MenuTarget?>(null) }
     var guideGearOpen by remember { mutableStateOf(false) }
+    var guideFiltersOpen by remember { mutableStateOf(false) }
     val guideGearFocus = remember { FocusRequester() }
     val groupSearchFocus = remember { FocusRequester() }
     /** Schedule a Recording (long-press menu): the channel it's for. */
@@ -860,7 +887,10 @@ private fun LiveTvGuideScreenBody(
     }
 
     val focusedChannel = channels.getOrNull(row)
-    val focusedPrograms = rememberGuidePrograms(focusedChannel, programs[focusedChannel?.key].orEmpty(), now, settings.epgPastHours)
+    val focusedPrograms = rememberGuidePrograms(
+        focusedChannel, (displayPrograms[focusedChannel?.key] ?: programs[focusedChannel?.key]).orEmpty(),
+        now, settings.epgPastHours,
+    )
 
     fun blockAt(list: List<EpgProgram>, at: Long): GuideBlock {
         list.firstOrNull { at >= it.startMs && at < it.stopMs }?.let { return GuideBlock(it.startMs, it.stopMs, it) }
@@ -891,11 +921,11 @@ private fun LiveTvGuideScreenBody(
 
     // A future portal listing may gain its archive id only after it airs. Refresh the
     // selected past schedule when browsing it; opening the guide does not fan out requests.
-    LaunchedEffect(focusedChannel?.key, focusedBlock?.program?.startMs,
+    LaunchedEffect(focusedChannel?.key, focusedBlock?.program?.startMs, focusedBlock?.program?.channelNameSchedule,
         focusedBlock?.program?.providerSourceIdentity, focusedBlock?.program?.providerProgramId, column) {
         val channel = focusedChannel ?: return@LaunchedEffect
         val program = focusedBlock?.program ?: return@LaunchedEffect
-        if (column != GuideColumn.PROGRAM || channel.stalkerRef == null ||
+        if (program.channelNameSchedule != null || column != GuideColumn.PROGRAM || channel.stalkerRef == null ||
             program.stopMs > System.currentTimeMillis() || (!program.providerProgramId.isNullOrBlank() &&
                 program.providerSourceIdentity == channel.stalkerRef.sourceIdentity)
         ) return@LaunchedEffect
@@ -911,13 +941,13 @@ private fun LiveTvGuideScreenBody(
     val headerChannel = if (browsingGroups && playingChannel != null) playingChannel else focusedChannel
     val headerBlock = if (browsingGroups && playingChannel != null) {
         val headerPrograms = if (playingChannel.key == focusedChannel?.key) focusedPrograms
-        else rememberGuidePrograms(playingChannel, programs[playingChannel.key].orEmpty(), now, settings.epgPastHours)
+        else rememberGuidePrograms(playingChannel, (displayPrograms[playingChannel.key] ?: programs[playingChannel.key]).orEmpty(), now, settings.epgPastHours)
         blockAt(headerPrograms, now)
     } else focusedBlock
     val headerProgramKey = headerChannel?.key to headerBlock?.program?.startMs
-    val headerPoster by androidx.compose.runtime.produceState<String?>(initialValue = null, headerProgramKey) {
+    val headerPoster by androidx.compose.runtime.produceState<String?>(initialValue = null, headerProgramKey, headerBlock?.program?.channelNameSchedule) {
         value = null
-        if (!settings.showProgramDetails) return@produceState
+        if (!settings.showProgramDetails || headerBlock?.program?.channelNameSchedule != null) return@produceState
         // 24/7 channels with no real listings (no guide, or one long block named after the
         // channel): the show's poster, by the channel's name.
         val ch = headerChannel
@@ -1090,7 +1120,12 @@ private fun LiveTvGuideScreenBody(
     }
     LaunchedEffect(windowFocused, fullscreen) { lastKeyAt = System.currentTimeMillis() }
     // The ⚙ panel open counts as in use, and never stays up over full screen.
-    LaunchedEffect(fullscreen) { if (fullscreen) guideGearOpen = false }
+    LaunchedEffect(fullscreen) {
+        if (fullscreen) {
+            guideGearOpen = false
+            guideFiltersOpen = false
+        }
+    }
     LaunchedEffect(idleMinutes, lastKeyAt, fullscreen, guideHasFocus, windowFocused, playback.channelKey, guideGearOpen) {
         if (idleMinutes <= 0 || fullscreen || guideGearOpen || !guideHasFocus || !windowFocused || playback.channelKey == null) return@LaunchedEffect
         val wait = idleMinutes * 60_000L - (System.currentTimeMillis() - lastKeyAt)
@@ -1231,6 +1266,8 @@ private fun LiveTvGuideScreenBody(
             // ---------------------------------------------------------------- header
             GuideHeader(
                 channel = headerChannel,
+                channelName = headerChannel?.let(::guideChannelName).orEmpty(),
+                englishEvent = headerChannel?.key in presentation.eventLabels,
                 block = headerBlock,
                 poster = headerPoster,
                 onSurfaceAttached = { viewModel.playback.onSurfaceAttached() },
@@ -1765,6 +1802,11 @@ private fun LiveTvGuideScreenBody(
                                 body = "Large playlists and guides can take several minutes the first time. It keeps going if you leave this screen, and next time it opens straight away.",
                                 action = null
                             )
+                            channels.isEmpty() && channelFilters.active -> EmptyGuideMessage(
+                                title = guideFilterMessage(channelFilters, filterCoverage),
+                                body = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_guide_filter_empty_help),
+                                action = null
+                            )
                             channels.isEmpty() && ui.selectedGroupId == ChannelGroup.SEARCH -> EmptyGuideMessage(
                                 title = if (ui.searchQuery.isBlank()) "Search channels" else "No channels match \"${ui.searchQuery}\"",
                                 body = "Press OK on Search in the group list, or the search key on your remote.",
@@ -1800,7 +1842,9 @@ private fun LiveTvGuideScreenBody(
                                     itemsIndexed(channels, key = { _, c -> c.key }) { index, ch ->
                                         androidx.compose.runtime.CompositionLocalProvider(LocalGuideScale provides guideScale(settings)) { GuideRow(
                                             channel = ch,
-                                            programs = rememberGuidePrograms(ch, programs[ch.key].orEmpty(), now, settings.epgPastHours),
+                                            channelName = guideChannelName(ch),
+                                            englishEvent = ch.key in presentation.eventLabels,
+                                            programs = rememberGuidePrograms(ch, (displayPrograms[ch.key] ?: programs[ch.key]).orEmpty(), now, settings.epgPastHours),
                                             settings = settings,
                                             rowHeight = rowHeight,
                                             channelColWidth = channelColWidth,
@@ -2215,6 +2259,8 @@ private fun LiveTvGuideScreenBody(
         menuTarget?.let { target ->
             ChannelContextMenu(
                 target = target,
+                channelName = guideChannelName(target.channel),
+                englishEvent = target.channel.key in presentation.eventLabels,
                 reminderSet = target.block?.program?.let { p -> user.reminders.any { it.channelKey == target.channel.key && it.startMs == p.startMs } } == true,
                 onRemind = { p -> viewModel.toggleReminder(target.channel, p); menuTarget = null },
                 recordLabel = recordLabel(target.channel, target.block?.program),
@@ -2329,7 +2375,8 @@ private fun LiveTvGuideScreenBody(
                 },
                 onProgramInfo = { menuTarget = null; infoFromMenu = true; infoTarget = target },
                 focusProgramInfo = menuOnInfo,
-                streamProgram = target.block?.program ?: viewModel.currentProgram(target.channel.key),
+                streamProgram = if (target.block?.program?.channelNameSchedule != null) null
+                    else target.block?.program ?: viewModel.currentProgram(target.channel.key),
                 onFindInNuvio = { p -> menuTarget = null; findInNuvio(p, target.channel) },
                 onSearch = { menuTarget = null; LiveTvSearchBridge.origin.value = LiveTvSearchBridge.GUIDE; onOpenNuvioSearch() },
                 onRefresh = { menuTarget = null; viewModel.refresh() },
@@ -2337,10 +2384,17 @@ private fun LiveTvGuideScreenBody(
                 onSettings = { menuTarget = null; onOpenSettings() }
             )
         }
-        if (guideGearOpen) {
+        if (guideGearOpen && guideFiltersOpen) {
+            GuideFiltersPanel(
+                state = viewModel.guideFilterSession,
+                onDismiss = { guideFiltersOpen = false }
+            )
+        } else if (guideGearOpen) {
             GuideGearPanel(
                 settings = settings,
                 onChange = { f -> viewModel.updateSettings(f) },
+                filtersActive = channelFilters.active,
+                onFilters = { guideFiltersOpen = true },
                 onSettings = { guideGearOpen = false; onOpenSettings() },
                 onDismiss = { guideGearOpen = false; scope.launch { delay(60); runCatching { gridFocus.requestFocus() } } }
             )
@@ -2348,6 +2402,8 @@ private fun LiveTvGuideScreenBody(
         infoTarget?.let { target ->
             ProgramInfoDialog(
                 target = target,
+                channelName = guideChannelName(target.channel),
+                englishEvent = target.channel.key in presentation.eventLabels,
                 now = now,
                 use24h = settings.use24HourClock,
                 showEpisode = settings.showEpisodeNumbers,
@@ -2686,8 +2742,17 @@ private fun channelColumnWidth(s: LiveTvSettings): Dp {
 // ==================================================================== header
 
 @Composable
+private fun channelNameScheduleLabel(schedule: ChannelNameSchedule): String =
+    androidx.compose.ui.res.stringResource(
+        if (schedule == ChannelNameSchedule.ESTIMATED_END) com.nuvio.tv.R.string.livetv_guide_channel_name_estimated
+        else com.nuvio.tv.R.string.livetv_guide_channel_name_schedule,
+    )
+
+@Composable
 private fun GuideHeader(
     channel: LiveChannel?,
+    channelName: String,
+    englishEvent: Boolean,
     block: GuideBlock?,
     poster: String?,
     /** Which playlist the channel comes from (setting "Show playlist in info panel"). */
@@ -2800,17 +2865,18 @@ private fun GuideHeader(
                         }
                         val label = buildString {
                             if (settings.showChannelNumbers) append("${channel.number}  ")
-                            append(channel.name)
+                            append(channelName)
                             playlistName?.let { append("  ·  $it") }
                         }
                         LiveText(label, color = NuvioTheme.colors.TextSecondary, size = 14.sp, weight = FontWeight.Medium)
                         }
                         // On now (red LIVE tag) and catch-up, as tags beside the channel.
-                        if (GuideInfoPart.TAGS !in hid && block != null && now in block.startMs until block.stopMs) {
+                        if (GuideInfoPart.TAGS !in hid && block != null && block.program?.channelNameSchedule == null &&
+                            now in block.startMs until block.stopMs) {
                             Spacer(Modifier.width(10.dp))
                             LiveTag("LIVE", LIVE_RED, Color.White)
                         }
-                        if (GuideInfoPart.TAGS !in hid && channel.catchup != null) {
+                        if (GuideInfoPart.TAGS !in hid && channel.catchup != null && block?.program?.channelNameSchedule == null) {
                             Spacer(Modifier.width(6.dp))
                             LiveTag("CATCH-UP", Color.Transparent, NuvioTheme.colors.TextSecondary,
                                 Modifier.border(1.dp, NuvioTheme.colors.Border, RoundedCornerShape(5.dp)))
@@ -2818,10 +2884,11 @@ private fun GuideHeader(
                     }
                     Spacer(Modifier.height(6.dp))
                 }
-                val p = rememberShowDetails(channel.key, block?.program)
+                val schedule = block?.program?.channelNameSchedule
+                val p = if (schedule == null) rememberShowDetails(channel.key, block?.program) else block?.program
                 if (GuideInfoPart.TITLE !in hid) {
                     LiveText(
-                        text = p?.title?.let { guideTitleWithSub(titleMarks(it).title, p.subTitle) } ?: channel.name,
+                        text = p?.infoTitleForGuide(englishEvent) ?: channelName,
                         modifier = Modifier.fillMaxWidth(),
                         size = if (small) 22.sp else 28.sp,
                         weight = FontWeight.ExtraBold,
@@ -2832,25 +2899,27 @@ private fun GuideHeader(
                 }
                 if (block != null) {
                     val dayLabels = rememberGuideDayLabels()
+                    val sourceLabel = schedule?.let { channelNameScheduleLabel(it) }
                     val meta = buildList {
                         if (GuideInfoPart.TIME !in hid) add(dayLabels.dayClock(block.startMs, now, settings.use24HourClock) + " – " + formatClock(block.stopMs, settings.use24HourClock))
-                        if (GuideInfoPart.LEFT !in hid && now in block.startMs until block.stopMs) add(minutesLeftLabel(block.stopMs, now))
+                        if (schedule == null && GuideInfoPart.LEFT !in hid && now in block.startMs until block.stopMs) add(minutesLeftLabel(block.stopMs, now))
+                        sourceLabel?.let { add(it) }
                         p?.episode?.takeIf { settings.showEpisodeNumbers }?.let { add(it) }
                         if (GuideInfoPart.CATEGORY !in hid) p?.category?.let { add(it) }
                         // The standard panel shows catch-up as a tag; the small one has no room for it.
-                        if (small && channel.catchup != null) add("Catch-up")
+                        if (small && channel.catchup != null && schedule == null) add("Catch-up")
                         // The small info panel has no channel line, so the playlist goes here.
                         if (small) playlistName?.let { add(it) }
                     }.joinToString("  ·  ")
                     if (meta.isNotBlank()) LiveText(meta, color = NuvioTheme.colors.TextSecondary, size = if (small) 13.sp else 14.sp)
-                    if (GuideInfoPart.PROGRESS !in hid && now in block.startMs until block.stopMs) {
+                    if (schedule == null && GuideInfoPart.PROGRESS !in hid && now in block.startMs until block.stopMs) {
                         Spacer(Modifier.height(if (small) 4.dp else 6.dp))
                         ProgressBar(fraction = ((now - block.startMs).toFloat() / (block.stopMs - block.startMs).coerceAtLeast(1)).coerceIn(0f, 1f))
                     }
                 }
                 Spacer(Modifier.height(if (small) 4.dp else 6.dp))
                 // 24/7 channels (no episode info): what the channel plays, from your addons.
-                val about = rememberChannelAbout(channel, p)
+                val about = if (schedule == null) rememberChannelAbout(channel, p) else null
                 if (GuideInfoPart.DESCRIPTION !in hid && about != null) {
                     aboutLine(about).takeIf { it.isNotBlank() }?.let {
                         LiveText(it, color = NuvioTheme.colors.TextSecondary, size = if (small) 13.sp else 14.sp)
@@ -2951,6 +3020,8 @@ internal fun ProgressBar(
 @Composable
 private fun GuideRow(
     channel: LiveChannel,
+    channelName: String,
+    englishEvent: Boolean,
     programs: List<EpgProgram>,
     settings: LiveTvSettings,
     rowHeight: Dp,
@@ -3043,7 +3114,7 @@ private fun GuideRow(
             if (settings.showChannelNames) {
                 val twoLines = settings.twoLineChannelNames
                 LiveText(
-                    channel.name,
+                    channelName,
                     modifier = Modifier.weight(1f),
                     color = cell.text,
                     size = gsp(14f),
@@ -3157,7 +3228,7 @@ private fun GuideRow(
                     androidx.compose.material3.Text(
                         // The channel's name, so you can see what the row is (24/7 channels'
                         // names also say what's on). Dim and italic: nothing's actually listed.
-                        text = channel.name,
+                        text = channelName,
                         color = if (emptyRowFocused) emptyColors.text else NuvioTheme.colors.TextTertiary,
                         fontSize = gsp(14f),
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
@@ -3190,16 +3261,21 @@ private fun GuideRow(
             visible.forEach { p ->
                 val x = xOf(p.startMs)
                 val w = (xOf(p.stopMs) - x).coerceAtLeast(2.dp)
-                val live = now >= p.startMs && now < p.stopMs
+                val schedule = p.channelNameSchedule
+                val live = schedule == null && now >= p.startMs && now < p.stopMs
                 val past = p.stopMs <= now
                 val isFocused = focusColumn != null && focusedBlock?.program == p
-                val marks = titleMarks(p.title)
-                val subtitle = if (settings.showProgramTimes && w > 64.dp) formatRange(p.startMs, p.stopMs, settings.use24HourClock) else null
+                val marks = titleMarks(p.titleForGuide(englishEvent))
+                val subtitle = when {
+                    schedule != null -> channelNameScheduleLabel(schedule)
+                    settings.showProgramTimes && w > 64.dp -> formatRange(p.startMs, p.stopMs, settings.use24HourClock)
+                    else -> null
+                }
                 val episode = p.episode?.takeIf { settings.showEpisodeNumbers && it.length <= 12 }
-                val reminder = p.startMs in reminderStarts
-                val recording = (recordingSpan != null && p.stopMs > recordingSpan.first && p.startMs < recordingSpan.second) ||
-                    p.startMs in scheduledStarts
-                val catchup = past && channel.catchup != null
+                val reminder = schedule == null && p.startMs in reminderStarts
+                val recording = schedule == null && ((recordingSpan != null && p.stopMs > recordingSpan.first && p.startMs < recordingSpan.second) ||
+                    p.startMs in scheduledStarts)
+                val catchup = schedule == null && past && channel.catchup != null
                 if (isFocused) {
                     val colors = liveCellColors(
                         focused = true,
@@ -3216,8 +3292,8 @@ private fun GuideRow(
                             focused = true,
                             progress = if (live) p.progress(now) else null,
                             continuesLeft = p.startMs < windowStart,
-                            liveTag = marks.live && !past,
-                            newTag = marks.isNew,
+                            liveTag = schedule == null && marks.live && !past,
+                            newTag = schedule == null && marks.isNew,
                             episode = episode,
                             reminder = reminder,
                             recording = recording,
@@ -3233,8 +3309,8 @@ private fun GuideRow(
                         fill = idleFill, edge = GuideGlassEdge,
                         text = if (past) NuvioTheme.colors.TextSecondary else NuvioTheme.colors.TextPrimary,
                         progress = if (live) p.progress(now) else null,
-                        liveTag = marks.live && !past,
-                        newTag = marks.isNew,
+                        liveTag = schedule == null && marks.live && !past,
+                        newTag = schedule == null && marks.isNew,
                         episode = episode,
                         reminder = reminder,
                         catchup = catchup,
@@ -3883,6 +3959,8 @@ private fun GroupItem(
 @Composable
 private fun ChannelContextMenu(
     target: MenuTarget,
+    channelName: String,
+    englishEvent: Boolean,
     isFavorite: Boolean,
     inFavoritesGroup: Boolean,
     now: Long,
@@ -3940,11 +4018,12 @@ private fun ChannelContextMenu(
     val infoItem = remember { FocusRequester() }
     val ch = target.channel
     val program = target.block?.program
+    val generated = program?.channelNameSchedule != null
     val canCatchup = program != null && program.stopMs <= now && CatchupUrlBuilder.isAvailable(ch, program, now)
     // The Calendar's bell: follow this show, or put this movie's airing on the Calendar.
-    val bell = com.nuvio.tv.livetv.calendar.rememberLiveBell(program ?: streamProgram, ch)
+    val bell = if (generated) null else com.nuvio.tv.livetv.calendar.rememberLiveBell(program ?: streamProgram, ch)
     LiveDialog(onDismiss = onDismiss, width = 460.dp) {
-        LiveText("${ch.number}  ${ch.name}", size = 20.sp, weight = FontWeight.Bold)
+        LiveText("${ch.number}  $channelName", size = 20.sp, weight = FontWeight.Bold)
         LiveText(ch.group, color = NuvioTheme.colors.TextSecondary, size = 13.sp)
         Spacer(Modifier.height(14.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -3952,19 +4031,19 @@ private fun ChannelContextMenu(
             item { MenuItem("Watch full screen", Modifier.focusRequester(first), onWatch) }
             item { MenuItem("Add to Multiview", onClick = { com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(ch.key); onDismiss() }) }
             // On now, with catch-up or a recording running: start it over (right under Watch).
-            if (canRestart && (program == null || (now >= program.startMs && now < program.stopMs))) item {
+            if (!generated && canRestart && (program == null || (now >= program.startMs && now < program.stopMs))) item {
                 MenuItem(restartLabel, onClick = onRestart)
             }
-            if (canCatchup) item { MenuItem("Play from archive: ${titleMarks(program!!.title).title}", onClick = { onCatchup(program!!) }) }
+            if (canCatchup) item { MenuItem("Play from archive: ${titleMarks(program!!.titleForGuide(englishEvent)).title}", onClick = { onCatchup(program!!) }) }
             if (program != null || streamProgram != null) {
                 item { MenuHeader("This show") }
                 if (program != null) item { MenuItem("Program info", Modifier.focusRequester(infoItem), onClick = onProgramInfo) }
                 if (bell != null) item { MenuItem(bell.label, onClick = { bell.toggle(); onDismiss() }) }
                 if (streamProgram != null) {
-                    item { MenuItem("Find & stream \"${titleMarks(streamProgram.title).title}\" in Nuvio", onClick = { onFindInNuvio(streamProgram) }) }
+                    item { MenuItem("Find & stream \"${titleMarks(streamProgram.titleForGuide(englishEvent)).title}\" in Nuvio", onClick = { onFindInNuvio(streamProgram) }) }
                 }
                 // Upcoming show: Remind me (or Cancel reminder), right in the long-press menu.
-                if (program != null && program.startMs > now) item {
+                if (!generated && program != null && program.startMs > now) item {
                     MenuItem(if (reminderSet) "Cancel reminder" else "Remind me", onClick = { onRemind(program) })
                 }
             }
@@ -4648,6 +4727,8 @@ internal fun MenuItem(label: String, modifier: Modifier = Modifier, onClick: () 
 @Composable
 private fun ProgramInfoDialog(
     target: MenuTarget,
+    channelName: String,
+    englishEvent: Boolean,
     now: Long,
     use24h: Boolean,
     showEpisode: Boolean = true,
@@ -4664,20 +4745,21 @@ private fun ProgramInfoDialog(
 ) {
     val first = remember { FocusRequester() }
     val block = target.block
-    val p = rememberShowDetails(target.channel.key, block?.program)
-    val infoBell = com.nuvio.tv.livetv.calendar.rememberLiveBell(p, target.channel)
+    val schedule = block?.program?.channelNameSchedule
+    val p = if (schedule == null) rememberShowDetails(target.channel.key, block?.program) else block?.program
+    val infoBell = if (schedule == null) com.nuvio.tv.livetv.calendar.rememberLiveBell(p, target.channel) else null
     val scroll = androidx.compose.foundation.rememberScrollState()
     val scope = rememberCoroutineScope()
     val stepPx = with(androidx.compose.ui.platform.LocalDensity.current) { (16.sp * 1.3f).toPx() } * 3
     LiveDialog(onDismiss = onDismiss, width = 640.dp) {
       Column(Modifier.dpadScrollsText(scroll, scope, stepPx)) {
-        LiveText(p?.title?.let { guideTitleWithSub(titleMarks(it).title, p.subTitle) } ?: target.channel.name, size = 24.sp, weight = FontWeight.Bold, maxLines = 2)
+        LiveText(p?.infoTitleForGuide(englishEvent) ?: channelName, size = 24.sp, weight = FontWeight.Bold, maxLines = 2)
         Spacer(Modifier.height(6.dp))
         if (block != null) {
             val meta = listOfNotNull(
-                "${target.channel.number}  ${target.channel.name}",
+                "${target.channel.number}  $channelName",
                 rememberGuideDayLabels().dayClock(block.startMs, now, use24h) + " – " + formatClock(block.stopMs, use24h),
-                p?.episode?.takeIf { showEpisode }, p?.category
+                p?.episode?.takeIf { showEpisode }, p?.category, schedule?.let { channelNameScheduleLabel(it) }
             ).joinToString("  ·  ")
             LiveText(meta, color = NuvioTheme.colors.TextSecondary, size = 14.sp, maxLines = 2)
         }
@@ -4690,9 +4772,9 @@ private fun ProgramInfoDialog(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())
         ) {
-            val live = block != null && now >= block.startMs && now < block.stopMs
+            val live = schedule == null && block != null && now >= block.startMs && now < block.stopMs
             val archive = p != null && p.stopMs <= now && CatchupUrlBuilder.isAvailable(target.channel, p, now)
-            val upcoming = p != null && block != null && block.startMs > now
+            val upcoming = schedule == null && p != null && block != null && block.startMs > now
             // For a show that hasn't started, streaming it through Nuvio is the main action.
             if (upcoming) {
                 LiveFocusRow(modifier = Modifier.focusRequester(first), onClick = { onFind(p!!) }) { f ->
@@ -4705,11 +4787,11 @@ private fun ProgramInfoDialog(
                 upcoming -> LiveFocusRow(onClick = onWatch) { f -> LiveText("Watch channel now", color = focusedTextColor(f)) }
                 else -> LiveFocusRow(modifier = Modifier.focusRequester(first), onClick = onWatch) { f -> LiveText("Watch channel now", color = focusedTextColor(f)) }
             }
-            if (p != null && !upcoming) {
+            if (schedule == null && p != null && !upcoming) {
                 LiveFocusRow(onClick = { onFind(p) }) { f -> LiveText("Find & stream in Nuvio", color = focusedTextColor(f)) }
             }
             // On now, on a catch-up channel: start it over.
-            if (p != null && now >= p.startMs && now < p.stopMs && canRestart) {
+            if (schedule == null && p != null && now >= p.startMs && now < p.stopMs && canRestart) {
                 LiveFocusRow(onClick = onRestart) { f -> LiveText("Watch from the beginning", color = focusedTextColor(f)) }
             }
             // Reminders: a message a minute before it starts, wherever you are in Nuvio.
