@@ -19,6 +19,7 @@ import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.livetv.model.PlaylistGroupOrder
 import com.nuvio.tv.livetv.model.PlaylistAccount
+import com.nuvio.vpn.android.VpnHttpClient
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +39,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -83,7 +83,7 @@ class LiveTvRepository @Inject constructor(
 
     private val mutex = Mutex()
 
-    private val http: OkHttpClient = ForkHttp.builder()
+    private val playlistClient = ForkHttp.builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS)
         // A provider that trickles data forever would otherwise hold up every other update
@@ -96,8 +96,12 @@ class LiveTvRepository @Inject constructor(
         .apply { ForgivingTls.trustManager?.let { tm -> ForgivingTls.socketFactory?.let { sslSocketFactory(it, tm) } } }
         .build()
 
+    private val http = VpnHttpClient.wrapForRefresh(playlistClient)
+
     /** Guide files: a busy provider can take minutes to start sending one (playlists keep 90 s). */
-    private val guideHttp: OkHttpClient by lazy { http.newBuilder().readTimeout(4, TimeUnit.MINUTES).build() }
+    private val guideHttp by lazy {
+        VpnHttpClient.wrapForRefresh(playlistClient.newBuilder().readTimeout(4, TimeUnit.MINUTES).build())
+    }
 
     private val baseDir = File(context.filesDir, "livetv")
     private val playlistDir = File(baseDir, "playlists")

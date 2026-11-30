@@ -128,6 +128,7 @@ class OnDemandRepository @Inject constructor(
         .callTimeout(40, TimeUnit.MINUTES)
         .dns(com.nuvio.tv.livetv.data.ForkDns.provider)
         .build()
+    private val refreshHttp = com.nuvio.vpn.android.VpnHttpClient.wrapForRefresh(http)
 
     /**
      * One title's details (a movie's file info, a series' episode list): small answers, so a
@@ -594,7 +595,7 @@ class OnDemandRepository @Inject constructor(
         val what = if (kind == VodKind.MOVIE) "movies" else "series"
         val categories = ArrayList<Pair<String, String>>()
         runCatching {
-            val arr = org.json.JSONArray(getText("$api&action=$catAction", pl.userAgent))
+            val arr = org.json.JSONArray(getText("$api&action=$catAction", pl.userAgent, refreshHttp))
             for (i in 0 until arr.length()) {
                 val c = arr.optJSONObject(i) ?: continue
                 categories += c.optString("category_id") to c.optString("category_name").ifBlank { "Other" }
@@ -682,7 +683,7 @@ class OnDemandRepository @Inject constructor(
         val request = Request.Builder().url(url)
             .header("User-Agent", pl.userAgent.ifBlank { LiveTvRepository.DEFAULT_UA }).build()
         val response = try {
-            http.newCall(request).execute()
+            refreshHttp.newCall(request).execute()
         } catch (e: Exception) {
             onStop(e); return@sequence
         }
@@ -1178,7 +1179,7 @@ class OnDemandRepository @Inject constructor(
 
     // ------------------------------------------------------------------ helpers
 
-    private fun getText(url: String, userAgent: String, client: okhttp3.OkHttpClient = http): String {
+    private fun getText(url: String, userAgent: String, client: okhttp3.Call.Factory = http): String {
         val request = Request.Builder().url(url).header("User-Agent", userAgent.ifBlank { LiveTvRepository.DEFAULT_UA }).build()
         client.newCall(request).execute().use { r ->
             if (!r.isSuccessful) error("HTTP ${r.code}")
