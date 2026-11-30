@@ -511,6 +511,33 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
     }
 
+    /** Stream provider titles and a show-details flag, without retrieving descriptions. */
+    internal fun scanCoverage(
+        fromMs: Long,
+        toMs: Long,
+        checkpoint: () -> Unit,
+        onRow: (channels: List<String>, title: String, hasShowDetails: Boolean) -> Unit
+    ) {
+        for (group in allGroups()) {
+            val shift = group.shiftMs
+            val args = arrayOf((toMs - shift).toString(), (fromMs - shift).toString())
+            group.byGid.keys.chunked(GID_CHUNK).forEach { part ->
+                checkpoint()
+                val sql = """SELECT gid, title,
+                    (COALESCE(TRIM(descr), '') COLLATE NOCASE NOT IN ('', TRIM(title)) OR COALESCE(TRIM(ep), '') <> '')
+                    FROM listings WHERE gid IN (${part.joinToString(",")})
+                    AND start < ? AND stop > ? AND stop > start"""
+                readableDatabase.rawQuery(sql, args).use { c ->
+                    while (c.moveToNext()) {
+                        if (c.position % 128 == 0) checkpoint()
+                        val keys = group.byGid[c.getLong(0)] ?: continue
+                        onRow(keys, c.getString(1), c.getInt(2) != 0)
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * Sports: listings starting in [fromMs, toMs) and still on at [minStopMs] whose title (or, with
      * [inDescription], description) contains any of [words], ignoring case. Channel key -> show.

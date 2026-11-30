@@ -9,6 +9,9 @@ import com.nuvio.tv.livetv.data.LiveTvStatus
 import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.EpgProgram
+import com.nuvio.tv.livetv.model.GuideChannelFilters
+import com.nuvio.tv.livetv.model.GuideChannelLanguages
+import com.nuvio.tv.livetv.model.GuideListings
 import com.nuvio.tv.livetv.record.withRecordingGuideDetails
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
@@ -26,6 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -34,6 +38,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -41,6 +46,14 @@ import javax.inject.Singleton
 
 /** Matches Nuvio's side-menu setting: classic drawer, modern floating panel, or modern with blur. */
 enum class LiveMenuStyle { CLASSIC, MODERN, MODERN_BLUR }
+
+internal data class GuideFilterCoverage(
+    val listingByKey: Map<String, GuideListings>? = null,
+    val checking: Boolean = false
+) {
+    fun includes(key: String, requested: GuideListings): Boolean =
+        requested == GuideListings.ALL || listingByKey?.let { (it[key] ?: GuideListings.MISSING) == requested } == true
+}
 
 /**
  * Counts each time the app is opened (MainActivity created fresh). Android TV usually keeps the
@@ -115,6 +128,7 @@ class LiveTvViewModel @Inject constructor(
     val recorder: com.nuvio.tv.livetv.record.LiveTvRecorder,
     val scheduler: com.nuvio.tv.livetv.record.LiveTvRecordingScheduler,
     private val guideProbeProvider: javax.inject.Provider<com.nuvio.tv.livetv.sports.SportsProbeHost>,
+    sportsRepository: com.nuvio.tv.livetv.sports.SportsRepository,
     private val hooks: com.nuvio.tv.livetv.player.LiveTvPlayerHooks
 ) : ViewModel(), com.nuvio.tv.livetv.player.LiveTvPlayerHooks.Owner {
 
@@ -208,6 +222,26 @@ class LiveTvViewModel @Inject constructor(
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    private val channelNameSchedules = combine(
+        repository.channels.map(EventGuidePrograms::slots).distinctUntilChanged(),
+        sportsRepository.known,
+        sportsRepository.matches,
+        prefs.playlists.map { list -> list.associate { it.id to it.lastUpdatedMs } }.distinctUntilChanged(),
+        now,
+    ) { slots, events, matches, updated, time ->
+        EventGuidePrograms.infer(slots, events, matches, updated, time)
+    }.distinctUntilChanged()
+
+    /** Only guide rows with inferred entries. Other rows use [programs] directly. */
+    val guideDisplayPrograms: StateFlow<Map<String, List<EpgProgram>>> = combine(
+        programs,
+        channelNameSchedules,
+        userState.map { it.epgOverrides.keys }.distinctUntilChanged(),
+    ) { listings, inferred, assigned ->
+        EventGuidePrograms.merge(listings, inferred, assigned)
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), emptyMap())
+
     private val hasSources: StateFlow<Boolean> = prefs.playlists.map { it.isNotEmpty() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
@@ -217,6 +251,55 @@ class LiveTvViewModel @Inject constructor(
      */
     val displayChannels: StateFlow<List<LiveChannel>> = channelStore.displayChannels
     private val channelKeyLookup = ChannelKeyLookup<LiveChannel> { it.key }
+
+    private val filters = MutableStateFlow(GuideChannelFilters())
+    internal val guideFilters = filters.asStateFlow()
+    internal val guideFilterLanguages = repository.channels.map { channels ->
+        channels.asSequence().flatMap { channel ->
+            GuideChannelLanguages.forFeed(channel.name, channel.group, channel.guideLanguage).asSequence()
+        }.toSet() + GuideChannelLanguages.codes
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GuideChannelLanguages.codes)
+
+    internal fun updateGuideFilters(value: GuideChannelFilters) {
+        filters.value = value
+    }
+
+    private class CoverageRequest(
+        val enabled: Boolean, val channels: List<LiveChannel>, val loaded: Boolean, val offset: Int
+    )
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    internal val guideFilterCoverage = combine(
+        guideFilters.map { it.listings != GuideListings.ALL }.distinctUntilChanged(),
+        repository.channels,
+        repository.guideGeneration,
+        status.map { it.loadedOnce }.distinctUntilChanged(),
+        combine(
+            now.map { it / (30 * 60_000L) }.distinctUntilChanged(),
+            settings.map { it.epgOffsetMinutes }.distinctUntilChanged()
+        ) { _, offset -> offset }
+    ) { enabled, channels, _, loaded, offset -> CoverageRequest(enabled, channels, loaded, offset) }
+        .transformLatest<CoverageRequest, GuideFilterCoverage> { request ->
+            emit(GuideFilterCoverage(checking = request.enabled))
+            if (request.enabled && request.loaded) {
+                val start = System.currentTimeMillis() - request.offset * 60_000L
+                val listings = repository.providerGuideCoverage(request.channels, start, start + 24 * 3_600_000L)
+                emit(GuideFilterCoverage(listingByKey = listings))
+            }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, GuideFilterCoverage())
+
+    private val guideFilteredChannels = combine(
+        displayChannels, repository.channels, guideFilters, guideFilterCoverage
+    ) { shown, original, filter, coverage ->
+        if (!filter.active) shown else {
+            val allowed = original.asSequence().filter { channel ->
+                filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage) &&
+                    coverage.includes(channel.key, filter.listings)
+            }.mapTo(HashSet()) { it.key }
+            shown.filter { it.key in allowed }
+        }
+    }.flowOn(Dispatchers.Default)
 
     private val stationIndex = combine(repository.channels, prefs.playlists.map { list -> list.map { it.id } }.distinctUntilChanged(),
         settings.distinctUntilChanged { a, b -> a.groupDuplicateChannels == b.groupDuplicateChannels &&
@@ -230,7 +313,7 @@ class LiveTvViewModel @Inject constructor(
         // Only what the lists use: saving the last channel, its picture quality or audio track
         // (on every channel change) used to rebuild every list over every channel, right when a
         // slower box needed its processor to start the new channel.
-        combine(displayChannels, userState.distinctUntilChanged { a, b -> sameForLists(a, b) }, settings) { a, b, c -> Triple(a, b, c) },
+        combine(guideFilteredChannels, userState.distinctUntilChanged { a, b -> sameForLists(a, b) }, settings) { a, b, c -> Triple(a, b, c) },
         session.currentGroupId,
         searchQuery,
         combine(hasSources, com.nuvio.tv.livetv.parental.ParentalControls.unlocked) { h, _ -> h },
@@ -408,7 +491,8 @@ class LiveTvViewModel @Inject constructor(
     fun backupsFor(ch: LiveChannel): List<LiveChannel> {
         uiState.value.stations?.let { stations ->
             val feeds = stations.backups(ch.key) ?: return emptyList()
-            val others = feeds.filter { it.key != ch.key }.mapNotNull { channelByKey(it.key) }.filter(::canOfferAsBackup)
+            val others = feeds.filter { it.key != ch.key && guideBackupLanguage(it) }
+                .mapNotNull { channelByKey(it.key) }.filter(::canOfferAsBackup)
             return if (others.isEmpty()) emptyList() else listOf(ch) + others
         }
         val index = backupIndex ?: return emptyList()
@@ -419,12 +503,17 @@ class LiveTvViewModel @Inject constructor(
         val note = stationNote(ch.name)
         val others = index[name].orEmpty().asSequence()
             .filter { it.key != ch.key }
+            .filter(::guideBackupLanguage)
             .filter { c -> val b = stationNote(c.name); note == null || b == null || note == b }
             .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, s, locked) }
             .distinctBy { it.key }
             .sortedBy { if (it.sourceId != ch.sourceId) 0 else 1 }
             .toList()
         return if (others.isEmpty()) emptyList() else listOf(ch) + others
+    }
+
+    private fun guideBackupLanguage(ch: LiveChannel): Boolean {
+        return guideFilters.value.matchesLanguage(ch.name, ch.group, ch.guideLanguage)
     }
 
     /** Backup lists: false for channels in a locked group (as in [backupsFor]). */
@@ -718,6 +807,7 @@ class LiveTvViewModel @Inject constructor(
 
     /** Plays [program] from the archive, starting [offsetMs] into it. */
     fun playCatchup(channel: LiveChannel, program: EpgProgram, offsetMs: Long = 0L): Boolean {
+        if (program.channelNameSchedule != null) return false
         val catchup = channel.catchup ?: return false
         val now = System.currentTimeMillis()
         if (!CatchupUrlBuilder.isAvailable(catchup, program.startMs, now)) return false

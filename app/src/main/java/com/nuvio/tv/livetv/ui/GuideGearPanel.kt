@@ -61,6 +61,8 @@ import kotlinx.coroutines.delay
 internal fun GuideGearPanel(
     settings: LiveTvSettings,
     onChange: ((LiveTvSettings) -> LiveTvSettings) -> Unit,
+    filtersActive: Boolean,
+    onFilters: () -> Unit,
     onSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -110,6 +112,14 @@ internal fun GuideGearPanel(
                 LiveText("The guide changes as you go", size = 11.sp, color = Color.White.copy(alpha = 0.55f))
             }
             Spacer(Modifier.height(6.dp))
+            GearRow(Modifier.fillMaxWidth().focusRequester(first), onClick = onFilters) { focused ->
+                LiveText(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_guide_filters),
+                    size = 13.sp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f)
+                )
+                if (filtersActive) LiveText("✓", size = 15.sp, color = gearText(focused))
+                LiveText("›", size = 15.sp, color = gearText(focused, dim = true))
+            }
             val hidden = BarPart.parse(settings.guideInfoHidden)
             fun flip(key: String) = onChange {
                 val cur = BarPart.parse(it.guideInfoHidden)
@@ -126,7 +136,7 @@ internal fun GuideGearPanel(
             Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                 heading("Info panel")
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    toggle(Modifier.weight(1f).focusRequester(first), "Show info panel", "Off hides all of it", settings.showProgramDetails) {
+                    toggle(Modifier.weight(1f), "Show info panel", "Off hides all of it", settings.showProgramDetails) {
                         onChange { it.copy(showProgramDetails = !it.showProgramDetails) }
                     }
                     toggle(Modifier.weight(1f), "Poster", "Off: channel logo", settings.showPosters) {
