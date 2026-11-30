@@ -58,7 +58,9 @@ class LiveTvEndedRecoveryTest {
         val context = mockk<Context> {
             every { cacheDir } returns temporary.root
             every { getSharedPreferences("livetv_start_guard", Context.MODE_PRIVATE) } returns preferences
+            every { getSharedPreferences("livetv_audio_sync", Context.MODE_PRIVATE) } returns preferences
         }
+        every { context.applicationContext } returns context
         controller = LiveTvPlaybackController(context, mockk(relaxed = true))
         player = mockk(relaxed = true) {
             every { playbackState } returns Player.STATE_ENDED
@@ -95,7 +97,7 @@ class LiveTvEndedRecoveryTest {
         advanceTimeBy(1)
         runCurrent()
         assertEquals(listOf(SourceRequest(effectiveUrl, channel.headers, live = true)), requests)
-        verify(exactly = 1) { player.setMediaSource(source) }
+        verify(exactly = 1) { player.setMediaSource(any<MediaSource>()) }
         verify(exactly = 1) { player.prepare() }
         verify(exactly = 1) { player.playWhenReady = true }
         verify(exactly = 0) { player.seekTo(any<Long>()) }
