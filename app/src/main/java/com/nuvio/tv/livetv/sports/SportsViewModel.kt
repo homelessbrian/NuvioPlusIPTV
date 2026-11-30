@@ -38,8 +38,10 @@ class SportsViewModel @Inject constructor(
     private val channelProbeHost = probeHost.bind(viewModelScope)
     internal val channelChecks get() = channelProbeHost.results
     internal val probeBlockedByPlayback get() = channelProbeHost.blockedByPlayback
+    internal val recheckingChannels get() = channelProbeHost.rechecking
     internal fun openChannelChecks(eventId: String, channels: List<LiveChannel>, automatic: Boolean) = channelProbeHost.open(eventId, channels, automatic)
     internal fun closeChannelChecks(eventId: String) = channelProbeHost.close(eventId)
+    internal fun recheckChannels(eventId: String) = channelProbeHost.recheck(eventId)
     internal fun prioritizeChannelChecks(keys: List<String>) = channelProbeHost.prioritize(keys)
     internal suspend fun stopChannelChecksForPlayback() = channelProbeHost.stopAndJoin()
     internal val previewReturn = SportsPreviewReturn()

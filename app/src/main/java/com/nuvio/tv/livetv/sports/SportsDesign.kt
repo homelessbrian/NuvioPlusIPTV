@@ -849,6 +849,7 @@ internal fun SportsAction(
     dot: Color? = null,
     /** A team's colour behind the button (a game page's follow buttons). */
     tint: Color? = null,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -865,9 +866,9 @@ internal fun SportsAction(
                     shape
                 )
                 .onFocusChanged { focused = it.isFocused }
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+                .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 7.dp),
-            color = Color.White,
+            color = Color.White.copy(alpha = if (enabled) 1f else 0.45f),
             size = 12.sp, weight = FontWeight.ExtraBold
         )
         return
@@ -883,13 +884,13 @@ internal fun SportsAction(
                     shape
                 )
                 .onFocusChanged { focused = it.isFocused }
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+                .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.size(10.dp).clip(RoundedCornerShape(50)).background(dot))
             Spacer(Modifier.width(7.dp))
-            LiveText(text, color = Color.White, size = 12.sp, weight = FontWeight.ExtraBold)
+            LiveText(text, color = Color.White.copy(alpha = if (enabled) 1f else 0.45f), size = 12.sp, weight = FontWeight.ExtraBold)
         }
         return
     }
@@ -904,9 +905,9 @@ internal fun SportsAction(
                 shape
             )
             .onFocusChanged { focused = it.isFocused }
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
-        color = Color.White,
+        color = Color.White.copy(alpha = if (enabled) 1f else 0.45f),
         size = 12.sp, weight = FontWeight.ExtraBold
     )
 }
