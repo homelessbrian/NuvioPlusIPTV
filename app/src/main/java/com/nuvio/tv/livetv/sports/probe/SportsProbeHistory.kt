@@ -35,14 +35,14 @@ internal class SportsProbeCache {
     }
 
     @Synchronized
-    fun remember(key: String, result: SportsProbeResult, now: Long): SportsProbeResult {
+    fun remember(key: String, result: SportsProbeResult, now: Long, refreshAge: Boolean = false): SportsProbeResult {
         if (result.status !in COMPLETED) return result
         val old = find(key, now)
         // A stream check cannot overturn a playback failure. A new rendered playback can.
         if (old?.failedOver == true && !result.playbackVerified) return old
         val saved = if (result.playbackVerified) result.copy(playbackVerified = false, detail = null) else result
         // Playback state can emit repeatedly. Only new evidence starts a new retention window.
-        if (old != null && old.copy(checkedAtMs = saved.checkedAtMs) == saved) return old
+        if (!refreshAge && old != null && old.copy(checkedAtMs = saved.checkedAtMs) == saved) return old
         entries[key] = Entry(saved, now)
         return saved
     }

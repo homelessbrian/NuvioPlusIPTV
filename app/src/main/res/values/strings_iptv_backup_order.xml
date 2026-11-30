@@ -15,6 +15,9 @@
     <string name="iptv_backup_order_no_headings">"No headings"</string>
     <string name="iptv_backup_order_sources">"Playlist &amp; add-on order"</string>
     <string name="iptv_sports_sort_sources">"Sort channels"</string>
+    <string name="iptv_sports_recheck">Recheck</string>
+    <string name="iptv_sports_recheck_unavailable">No channels are ready to check.</string>
+    <string name="iptv_sports_recheck_paused">Checks paused during playback or recording</string>
     <string name="iptv_backup_order_sources_hint">"the arrows move one; new ones go at the bottom"</string>
     <string name="iptv_backup_order_qualities">"Quality order"</string>
     <string name="iptv_backup_order_qualities_hint">"put FHD above 4K if 4K struggles on this TV"</string>

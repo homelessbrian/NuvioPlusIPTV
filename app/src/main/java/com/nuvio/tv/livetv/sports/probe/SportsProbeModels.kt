@@ -21,6 +21,11 @@ data class SportsProbeResult(
     val retryAfterMs: Long = 0L,
 )
 
+internal fun SportsProbeResult?.needsRecheck(): Boolean = when (this?.status) {
+    null, SportsProbeStatus.UNAVAILABLE, SportsProbeStatus.UNVERIFIED, SportsProbeStatus.QUEUED, SportsProbeStatus.DEFERRED -> true
+    SportsProbeStatus.WORKING, SportsProbeStatus.PROTECTED, SportsProbeStatus.CHECKING -> false
+}
+
 fun interface SportsChannelProbe {
     /** Must release its network/media resources before cancellation completes. */
     suspend fun check(channel: LiveChannel): SportsProbeResult
