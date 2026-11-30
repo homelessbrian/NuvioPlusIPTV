@@ -34,8 +34,11 @@ class LiveTvSettingsViewModel @Inject constructor(
     private val profileManager: com.nuvio.tv.core.profile.ProfileManager,
     private val sportsSettingsRepo: dagger.Lazy<com.nuvio.tv.livetv.sports.SportsRepository>,
     private val sportsAddons: com.nuvio.tv.livetv.sports.SportsAddonSource,
-    private val addons: com.nuvio.tv.domain.repository.AddonRepository
+    private val addons: com.nuvio.tv.domain.repository.AddonRepository,
+    session: LiveTvSession
 ) : ViewModel() {
+
+    internal val guideFilterSession = session.guideFilters
 
     internal val channelChecksRepository get() = sportsSettingsRepo.get()
 

@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.GuideChannelFilters
 import com.nuvio.tv.livetv.model.GuideChannelLanguages
@@ -30,12 +31,12 @@ private enum class FilterPage { FILTERS, LANGUAGE, LISTINGS }
 
 @Composable
 internal fun GuideFiltersPanel(
-    filters: GuideChannelFilters,
-    languages: Set<String>,
-    coverage: GuideFilterCoverage,
-    onChange: (GuideChannelFilters) -> Unit,
+    state: GuideFilterSession,
     onDismiss: () -> Unit
 ) {
+    val filters by state.selection.collectAsStateWithLifecycle()
+    val languages by state.languages.collectAsStateWithLifecycle()
+    val coverage by state.coverage.collectAsStateWithLifecycle()
     var page by remember { mutableStateOf(FilterPage.FILTERS) }
     val selectedFocus = remember(page) { FocusRequester() }
     val languageName = guideLanguageLabel(filters.language)
@@ -60,7 +61,7 @@ internal fun GuideFiltersPanel(
                 if (filters.language.isNotEmpty() && filters.language != GuideChannelLanguages.UNKNOWN) {
                     filterRow(label = stringResource(R.string.livetv_guide_filter_include_unknown), value = stringResource(
                         if (filters.includeUnknown) R.string.livetv_guide_filter_on else R.string.livetv_guide_filter_off
-                    )) { onChange(filters.copy(includeUnknown = !filters.includeUnknown)) }
+                    )) { state.update(filters.copy(includeUnknown = !filters.includeUnknown)) }
                 }
                 filterRow(label = stringResource(R.string.livetv_guide_filter_listings), value = listingsName) {
                     page = FilterPage.LISTINGS
@@ -69,7 +70,7 @@ internal fun GuideFiltersPanel(
                     LiveText(guideFilterMessage(filters, coverage), size = 12.sp)
                 }
                 if (filters.active) filterRow(label = stringResource(R.string.livetv_guide_filter_clear)) {
-                    onChange(GuideChannelFilters())
+                    state.update(GuideChannelFilters())
                     runCatching { selectedFocus.requestFocus() }
                 }
             }
@@ -83,7 +84,7 @@ internal fun GuideFiltersPanel(
                         key(code) {
                             val selected = code == filters.language
                             filterRow(if (selected) Modifier.focusRequester(selectedFocus) else Modifier, name, if (selected) "✓" else "") {
-                                onChange(filters.copy(language = code))
+                                state.update(filters.copy(language = code))
                                 page = FilterPage.FILTERS
                             }
                         }
@@ -95,7 +96,7 @@ internal fun GuideFiltersPanel(
                 GuideListings.entries.forEach { choice ->
                     val selected = choice == filters.listings
                     filterRow(if (selected) Modifier.focusRequester(selectedFocus) else Modifier, guideListingsLabel(choice), if (selected) "✓" else "") {
-                        onChange(filters.copy(listings = choice))
+                        state.update(filters.copy(listings = choice))
                         page = FilterPage.FILTERS
                     }
                 }

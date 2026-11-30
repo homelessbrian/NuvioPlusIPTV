@@ -2352,12 +2352,8 @@ private fun LiveTvGuideScreenBody(
             )
         }
         if (guideGearOpen && guideFiltersOpen) {
-            val filterLanguages by viewModel.guideFilterLanguages.collectAsStateWithLifecycle()
             GuideFiltersPanel(
-                filters = channelFilters,
-                languages = filterLanguages,
-                coverage = filterCoverage,
-                onChange = viewModel::updateGuideFilters,
+                state = viewModel.guideFilterSession,
                 onDismiss = { guideFiltersOpen = false }
             )
         } else if (guideGearOpen) {

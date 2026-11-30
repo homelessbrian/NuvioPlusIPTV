@@ -3585,6 +3585,7 @@
         <item quantity="other">%d clips</item>
     </plurals>
     <string name="livetv_guide_filters">Channel filters</string>
+    <string name="livetv_guide_filter_settings_help">Filter the guide by language or provider listings.</string>
     <string name="livetv_guide_filter_language">Language</string>
     <string name="livetv_guide_filter_listings">Provider listings</string>
     <string name="livetv_guide_filter_all">All</string>

@@ -9,9 +9,6 @@ import com.nuvio.tv.livetv.data.LiveTvStatus
 import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.EpgProgram
-import com.nuvio.tv.livetv.model.GuideChannelFilters
-import com.nuvio.tv.livetv.model.GuideChannelLanguages
-import com.nuvio.tv.livetv.model.GuideListings
 import com.nuvio.tv.livetv.record.withRecordingGuideDetails
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
@@ -29,7 +26,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -38,7 +34,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -46,14 +41,6 @@ import javax.inject.Singleton
 
 /** Matches Nuvio's side-menu setting: classic drawer, modern floating panel, or modern with blur. */
 enum class LiveMenuStyle { CLASSIC, MODERN, MODERN_BLUR }
-
-internal data class GuideFilterCoverage(
-    val listingByKey: Map<String, GuideListings>? = null,
-    val checking: Boolean = false
-) {
-    fun includes(key: String, requested: GuideListings): Boolean =
-        requested == GuideListings.ALL || listingByKey?.let { (it[key] ?: GuideListings.MISSING) == requested } == true
-}
 
 /**
  * Counts each time the app is opened (MainActivity created fresh). Android TV usually keeps the
@@ -64,9 +51,10 @@ object LiveTvAppOpens {
     @Volatile var count = 0
 }
 
-/** In-memory session shared by the guide and the full-screen player (current group, etc). */
+/** In-memory session shared by the guide, the full-screen player and Live TV settings. */
 @Singleton
-class LiveTvSession @Inject constructor() {
+class LiveTvSession @Inject constructor(repository: LiveTvRepository, prefs: LiveTvPreferences) {
+    internal val guideFilters by lazy { GuideFilterSession(repository, prefs) }
     val currentGroupId = MutableStateFlow<String?>(null)
     /** The [LiveTvAppOpens.count] that "Start in Full Screen" last ran for. */
     var autoPlayedForOpen = -1
@@ -252,42 +240,9 @@ class LiveTvViewModel @Inject constructor(
     val displayChannels: StateFlow<List<LiveChannel>> = channelStore.displayChannels
     private val channelKeyLookup = ChannelKeyLookup<LiveChannel> { it.key }
 
-    private val filters = MutableStateFlow(GuideChannelFilters())
-    internal val guideFilters = filters.asStateFlow()
-    internal val guideFilterLanguages = repository.channels.map { channels ->
-        channels.asSequence().flatMap { channel ->
-            GuideChannelLanguages.forFeed(channel.name, channel.group, channel.guideLanguage).asSequence()
-        }.toSet() + GuideChannelLanguages.codes
-    }.flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GuideChannelLanguages.codes)
-
-    internal fun updateGuideFilters(value: GuideChannelFilters) {
-        filters.value = value
-    }
-
-    private class CoverageRequest(
-        val enabled: Boolean, val channels: List<LiveChannel>, val loaded: Boolean, val offset: Int
-    )
-
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    internal val guideFilterCoverage = combine(
-        guideFilters.map { it.listings != GuideListings.ALL }.distinctUntilChanged(),
-        repository.channels,
-        repository.guideGeneration,
-        status.map { it.loadedOnce }.distinctUntilChanged(),
-        combine(
-            now.map { it / (30 * 60_000L) }.distinctUntilChanged(),
-            settings.map { it.epgOffsetMinutes }.distinctUntilChanged()
-        ) { _, offset -> offset }
-    ) { enabled, channels, _, loaded, offset -> CoverageRequest(enabled, channels, loaded, offset) }
-        .transformLatest<CoverageRequest, GuideFilterCoverage> { request ->
-            emit(GuideFilterCoverage(checking = request.enabled))
-            if (request.enabled && request.loaded) {
-                val start = System.currentTimeMillis() - request.offset * 60_000L
-                val listings = repository.providerGuideCoverage(request.channels, start, start + 24 * 3_600_000L)
-                emit(GuideFilterCoverage(listingByKey = listings))
-            }
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, GuideFilterCoverage())
+    internal val guideFilterSession = session.guideFilters
+    internal val guideFilters = guideFilterSession.selection
+    internal val guideFilterCoverage = guideFilterSession.coverage
 
     private val guideFilteredChannels = combine(
         displayChannels, repository.channels, guideFilters, guideFilterCoverage
