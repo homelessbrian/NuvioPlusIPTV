@@ -499,7 +499,7 @@ private fun LiveTvGuideScreenBody(
     var showsReopen by remember { mutableStateOf<String?>(null) }
     var textPrompt by remember { mutableStateOf<TextPrompt?>(null) }
     var groupMenu by remember { mutableStateOf<ChannelGroup?>(null) }
-    // An add-on list's heading held: its menu (guide matching, update now).
+    // A playlist's heading held: its menu (rename; add-on lists also guide matching, update now).
     var playlistMenu by remember { mutableStateOf<String?>(null) }
     var epgPickerFor by remember { mutableStateOf<LiveChannel?>(null) }
     var logoPickerFor by remember { mutableStateOf<LiveChannel?>(null) }
@@ -1350,7 +1350,7 @@ private fun LiveTvGuideScreenBody(
                     showPlaylistHeadings = settings.groupPlaylistHeadings,
                     collapsed = collapsedPlaylists,
                     onToggleCollapse = { viewModel.togglePlaylistCollapsed(it) },
-                    menuPlaylists = addonPlaylists.keys,
+                    menuPlaylists = playlistNames.keys,
                     onPlaylistMenu = { playlistMenu = it },
                     reorderingId = groupReorderId,
                     reorderMode = groupReorderMode,
@@ -2520,22 +2520,38 @@ private fun LiveTvGuideScreenBody(
             )
         }
         playlistMenu?.let { id ->
-            val matching = addonPlaylists[id]
-            if (matching == null) {
+            val name = playlistNames[id]
+            if (name == null) {
                 playlistMenu = null
             } else {
+                // Add-on lists also get their guide matching switch and Update now.
+                val matching = addonPlaylists[id]
                 val onText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_addon_guide_matching_on)
                 val offText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_addon_guide_matching_off)
                 val updateText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_update_now)
+                val renameText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_rename_playlist)
+                val renameTitle = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_rename_playlist_title)
+                val renameHint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_playlist_name_hint)
                 ActionMenuDialog(
-                    title = playlistNames[id] ?: "Playlist",
-                    actions = listOf(
-                        // Listings by channel name: off when they're wrong for this list.
-                        (if (matching) onText else offText) to {
-                            viewModel.setGuideNameMatch(id, !matching); playlistMenu = null
-                        },
-                        updateText to { viewModel.updatePlaylistNow(id); playlistMenu = null }
-                    ),
+                    title = name,
+                    actions = buildList {
+                        add(renameText to {
+                            playlistMenu = null
+                            textPrompt = TextPrompt(
+                                title = renameTitle,
+                                initial = name,
+                                hint = renameHint,
+                                onConfirm = { viewModel.renamePlaylist(id, it) }
+                            )
+                        })
+                        if (matching != null) {
+                            // Listings by channel name: off when they're wrong for this list.
+                            add((if (matching) onText else offText) to {
+                                viewModel.setGuideNameMatch(id, !matching); playlistMenu = null
+                            })
+                            add(updateText to { viewModel.updatePlaylistNow(id); playlistMenu = null })
+                        }
+                    },
                     onDismiss = { playlistMenu = null }
                 )
             }
@@ -3518,7 +3534,7 @@ private fun GroupColumn(
     playlistNames: Map<String, String> = emptyMap(),
     collapsed: Set<String> = emptySet(),
     onToggleCollapse: (String) -> Unit = {},
-    /** Playlists whose heading has a menu when OK is held (add-on lists). */
+    /** Playlists whose heading has a menu when OK is held. */
     menuPlaylists: Set<String> = emptySet(),
     onPlaylistMenu: (String) -> Unit = {},
     reorderingId: String? = null,

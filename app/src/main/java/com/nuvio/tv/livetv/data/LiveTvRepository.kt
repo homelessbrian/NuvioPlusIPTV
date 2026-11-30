@@ -357,7 +357,14 @@ class LiveTvRepository @Inject constructor(
                 xtreamPassword = input.xtreamPassword.trim().ifBlank { fromLink?.second.orEmpty() }
             )
         } else input
-        val wasLive = prefs.currentPlaylists().firstOrNull { it.id == source.id }?.liveEnabled == true
+        val saved = prefs.currentPlaylists().firstOrNull { it.id == source.id }
+        // Only the name changed: nothing to download again (an add-on list was asked for again
+        // and could fail with "no longer offers" while its channels were fine).
+        if (saved != null && saved.name != source.name && sameSetup(saved, source)) {
+            renamePlaylist(source.id, source.name)
+            return
+        }
+        val wasLive = saved?.liveEnabled == true
         prefs.updatePlaylists { list -> list.map { if (it.id == source.id) source else it } }
         stalker.invalidate(source.id)
         if (!source.liveEnabled) {
@@ -372,6 +379,28 @@ class LiveTvRepository @Inject constructor(
             rebuild()
             refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOf(source.id))
         }
+    }
+
+    /**
+     * A playlist's name changed (Settings › Edit, or holding OK on its heading in the guide).
+     * The channel list is made again from the saved playlist so the new name shows everywhere;
+     * nothing is downloaded.
+     */
+    suspend fun renamePlaylist(id: String, name: String) {
+        val clean = name.trim()
+        if (clean.isBlank()) return
+        var changed = false
+        prefs.updatePlaylists { list ->
+            list.map { if (it.id == id && it.name != clean) { changed = true; it.copy(name = clean) } else it }
+        }
+        if (changed) scope.launch { rebuild() }
+    }
+
+    /** The same playlist apart from its name and what the app notes about it after each update. */
+    private fun sameSetup(a: PlaylistSource, b: PlaylistSource): Boolean {
+        fun PlaylistSource.setup() = copy(name = "", lastUpdatedMs = 0L, lastError = null, channelCount = 0,
+            fallbackUserAgent = "", serverTimezone = "")
+        return a.setup() == b.setup()
     }
 
     suspend fun removePlaylist(id: String) {

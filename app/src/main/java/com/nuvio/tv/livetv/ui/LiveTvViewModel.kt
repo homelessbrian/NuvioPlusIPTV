@@ -1568,6 +1568,8 @@ class LiveTvViewModel @Inject constructor(
 
     fun updatePlaylistNow(playlistId: String) = repository.updatePlaylistNow(playlistId)
 
+    fun renamePlaylist(playlistId: String, name: String) = viewModelScope.launch { repository.renamePlaylist(playlistId, name) }
+
     /** Playlists folded away in the group list (saved, so they stay folded next time). */
     val collapsedPlaylists = session.collapsedPlaylists
 
