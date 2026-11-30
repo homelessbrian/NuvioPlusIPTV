@@ -4,6 +4,9 @@ import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamClientResolve
 import com.nuvio.tv.domain.model.StreamClientResolveRaw
 import com.nuvio.tv.domain.model.StreamClientResolveStream
+import com.nuvio.tv.domain.model.StreamBehaviorHints
+import com.nuvio.tv.domain.model.StreamDebridCacheState
+import com.nuvio.tv.domain.model.StreamDebridCacheStatus
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import okhttp3.Credentials
@@ -36,6 +39,11 @@ internal data class CatalogDownloadPick(
 
 @Serializable
 internal sealed class CatalogDownloadSource {
+    /** Sources opened through the viewer's debrid account when the download starts, like playback does. */
+    sealed interface Resolved {
+        fun stream(): Stream
+    }
+
     @Serializable
     @SerialName("http")
     data class Http(val url: String, val headers: Map<String, String> = emptyMap()) : CatalogDownloadSource() {
@@ -55,8 +63,8 @@ internal sealed class CatalogDownloadSource {
         val rawFilename: String? = null,
         val season: Int? = null,
         val episode: Int? = null,
-    ) : CatalogDownloadSource() {
-        fun stream(): Stream = Stream(
+    ) : CatalogDownloadSource(), Resolved {
+        override fun stream(): Stream = Stream(
             name = null, title = null, description = null, url = null, ytId = null, infoHash = null,
             fileIdx = null, externalUrl = null, behaviorHints = null, addonName = "", addonLogo = null,
             clientResolve = StreamClientResolve(
@@ -72,6 +80,34 @@ internal sealed class CatalogDownloadSource {
 
         override fun toString() = "Debrid(<redacted>)"
     }
+
+    /**
+     * A plain torrent result the viewer's own debrid account (Settings > Debrid) had cached when it
+     * was picked. Played the same way: the account turns it into a file link when the download starts.
+     */
+    @Serializable
+    @SerialName("torrent")
+    data class Torrent(
+        val infoHash: String?,
+        val magnetUri: String?,
+        val sources: List<String>? = null,
+        val fileIdx: Int? = null,
+        val filename: String? = null,
+        val providerId: String,
+        val providerName: String = "",
+    ) : CatalogDownloadSource(), Resolved {
+        override fun stream(): Stream = Stream(
+            name = null, title = null, description = null, url = magnetUri, ytId = null, infoHash = infoHash,
+            fileIdx = fileIdx, externalUrl = null,
+            behaviorHints = filename?.let {
+                StreamBehaviorHints(notWebReady = null, bingeGroup = null, countryWhitelist = null, proxyHeaders = null, filename = it)
+            },
+            addonName = "", addonLogo = null, sources = sources,
+            debridCacheStatus = StreamDebridCacheStatus(providerId, providerName, StreamDebridCacheState.CACHED),
+        )
+
+        override fun toString() = "Torrent(<redacted>)"
+    }
 }
 
 internal fun canDownloadCatalogStream(stream: Stream): Boolean = catalogDownloadSource(stream) != null
@@ -81,6 +117,22 @@ internal fun catalogDownloadSource(stream: Stream): CatalogDownloadSource? {
     if (stream.addonName == OnDemandStreams.GROUP_NAME || stream.behaviorHints?.bingeGroup == OnDemandStreams.BINGE_GROUP ||
         stream.isYouTube() || stream.isUsenet() || stream.isExternal() || stream.serverTarget != null
     ) return null
+    // Cached torrents play through the viewer's debrid account; downloads use the same account.
+    if (stream.needsLocalDebridResolve()) {
+        val cache = stream.debridCacheStatus?.takeIf { it.state == StreamDebridCacheState.CACHED } ?: return null
+        val hash = stream.getEffectiveInfoHash()?.trim()?.takeIf { it.isNotEmpty() }
+        val magnet = stream.torrentMagnetUri()?.trim()?.takeIf { it.isNotEmpty() }
+        if (hash == null && magnet == null) return null
+        return CatalogDownloadSource.Torrent(
+            infoHash = hash,
+            magnetUri = magnet,
+            sources = stream.sources,
+            fileIdx = stream.getEffectiveFileIdx(),
+            filename = stream.behaviorHints?.filename,
+            providerId = cache.providerId,
+            providerName = cache.providerName,
+        )
+    }
     stream.url?.let { url ->
         return catalogDirectDownload(url, stream.behaviorHints?.proxyHeaders?.request.orEmpty())
     }

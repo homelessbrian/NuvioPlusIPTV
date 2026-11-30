@@ -224,7 +224,7 @@ class VodDownloads @Inject constructor(
         try {
             if (!current(profileId) || pick.videoId.isBlank()) return@withContext text(R.string.iptv_od_dl_unavailable)
             val source = catalogDownloadSource(pick.stream) ?: return@withContext text(R.string.iptv_od_err_direct_only)
-            if (source is CatalogDownloadSource.Debrid && !directDebrid.shouldResolveToPlayableStream(source.stream()))
+            if (source is CatalogDownloadSource.Resolved && !directDebrid.shouldResolveToPlayableStream(source.stream()))
                 return@withContext text(R.string.iptv_od_err_debrid_unavailable)
             val folder = store.read(profileId).folder ?: return@withContext text(R.string.iptv_od_err_choose_folder)
             // Same details as a playlist download, so it lands in the right Movies / Series folder.
@@ -287,7 +287,8 @@ class VodDownloads @Inject constructor(
             // Checking the size should not add anything to the viewer's debrid account.
             val http = when (source) {
                 is CatalogDownloadSource.Http -> source
-                is CatalogDownloadSource.Debrid -> directDebrid.cachedPlayableStream(pick.stream, pick.season, pick.episode)
+                is CatalogDownloadSource.Debrid, is CatalogDownloadSource.Torrent ->
+                    directDebrid.cachedPlayableStream(pick.stream, pick.season, pick.episode)
                     ?.url?.let { catalogDirectDownload(it, emptyMap()) }
             }
             val exact = http?.let { exactSize(profileId) { fileTarget(it) } }
@@ -336,8 +337,9 @@ class VodDownloads @Inject constructor(
     private suspend fun catalogTarget(source: CatalogDownloadSource, season: Int?, episode: Int?): FileTarget =
         when (source) {
             is CatalogDownloadSource.Http -> fileTarget(source)
-            is CatalogDownloadSource.Debrid -> {
-                val result = directDebrid.resolveToPlayableStream(source.stream(), season, episode, forceRefresh = true)
+            is CatalogDownloadSource.Debrid, is CatalogDownloadSource.Torrent -> {
+                val stream = (source as CatalogDownloadSource.Resolved).stream()
+                val result = directDebrid.resolveToPlayableStream(stream, season, episode, forceRefresh = true)
                 val url = (result as? DirectDebridPlayableResult.Success)?.stream?.url
                     ?: throw VodDownloadError(R.string.iptv_od_err_debrid_open)
                 val direct = catalogDirectDownload(url, emptyMap()) ?: throw VodDownloadError(R.string.iptv_od_err_direct_only)

@@ -1,6 +1,9 @@
 package com.nuvio.tv.livetv.ondemand
 
 import com.nuvio.tv.domain.model.Stream
+import com.nuvio.tv.domain.model.StreamBehaviorHints
+import com.nuvio.tv.domain.model.StreamDebridCacheState
+import com.nuvio.tv.domain.model.StreamDebridCacheStatus
 import kotlinx.serialization.json.Json
 import okhttp3.Credentials
 import org.junit.Assert.assertEquals
@@ -51,6 +54,25 @@ class CatalogDownloadTest {
         assertEquals(source, catalogDownloadSource(stream))
         assertNull(stream.getStreamUrl())
         assertEquals("Show · S1 E5 · Episode", CatalogDownloadPick("show:1:5", "Show", 1, 5, stream, "Episode").displayTitle)
+    }
+
+    @Test fun cachedTorrentUsesTheViewersDebridAccount() {
+        val torrent = direct.copy(
+            url = null, infoHash = "2".repeat(40), fileIdx = 1, sources = listOf("tracker:https://tracker.example/announce"),
+            behaviorHints = StreamBehaviorHints(null, null, null, null, filename = "Film.2026.mkv"),
+            debridCacheStatus = StreamDebridCacheStatus("torbox", "Torbox", StreamDebridCacheState.CACHED),
+        )
+        val source = catalogDownloadSource(torrent) as CatalogDownloadSource.Torrent
+        val restored = Json.decodeFromString<CatalogDownloadSource>(Json.encodeToString<CatalogDownloadSource>(source))
+        assertEquals(source, restored)
+        val stream = (restored as CatalogDownloadSource.Torrent).stream()
+        assertTrue(stream.needsLocalDebridResolve())
+        assertEquals("2".repeat(40), stream.getEffectiveInfoHash())
+        assertEquals(1, stream.getEffectiveFileIdx())
+        assertEquals(source, catalogDownloadSource(stream))
+        for (state in listOf(StreamDebridCacheState.NOT_CACHED, StreamDebridCacheState.CHECKING, StreamDebridCacheState.UNKNOWN)) {
+            assertFalse(canDownloadCatalogStream(torrent.copy(debridCacheStatus = torrent.debridCacheStatus!!.copy(state = state))))
+        }
     }
 
     @Test fun legacyRowsLoadAndStaySeparateFromCatalogRows() {

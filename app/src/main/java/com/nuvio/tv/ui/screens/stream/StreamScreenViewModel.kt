@@ -48,6 +48,7 @@ import com.nuvio.tv.domain.repository.WatchProgressRepository
 import com.nuvio.tv.livetv.ondemand.CatalogDownloadPick
 import com.nuvio.tv.livetv.ondemand.OnDemandStreams
 import com.nuvio.tv.livetv.ondemand.canDownloadCatalogStream
+import com.nuvio.tv.livetv.ondemand.PlaylistDownloadPick
 import com.nuvio.tv.ui.components.SourceChipItem
 import com.nuvio.tv.ui.components.SourceChipStatus
 import com.nuvio.tv.ui.screens.player.AutoPlayResolveAttempt
@@ -359,6 +360,14 @@ class StreamScreenViewModel @Inject constructor(
     private fun SavedStateHandle.getOptionalString(key: String): String? {
         return get<String>(key)?.takeIf { it.isNotBlank() }
     }
+
+    /** A source the download list can offer: a file link, a debrid result, or your provider's On Demand copy. */
+    private fun canDownloadFromList(stream: Stream): Boolean =
+        canDownloadCatalogStream(stream) || OnDemandStreams.downloadPick(stream) != null
+
+    /** Your provider's copy of this title, handed to the On Demand downloader. */
+    internal fun onDemandDownloadPick(stream: Stream): PlaylistDownloadPick? =
+        if (downloadMode && playbackProfileId == currentProfileId.value) OnDemandStreams.downloadPick(stream) else null
 
     internal fun catalogDownloadPick(stream: Stream): CatalogDownloadPick? {
         if (!downloadMode || playbackProfileId != currentProfileId.value ||
@@ -682,7 +691,7 @@ class StreamScreenViewModel @Inject constructor(
                 } else addonStreamGroups
                 val visibleGroups = if (downloadMode) {
                     sourceGroups.mapNotNull { group ->
-                        val streams = group.streams.filter(::canDownloadCatalogStream)
+                        val streams = group.streams.filter(::canDownloadFromList)
                         streams.takeIf { it.isNotEmpty() }?.let { group.copy(streams = it) }
                     }
                 } else sourceGroups
@@ -855,7 +864,7 @@ class StreamScreenViewModel @Inject constructor(
 
             if (shouldAttemptEmbeddedMetaStreamLookup()) {
                 getEmbeddedStreamsFromMeta()?.takeIf { group ->
-                    !downloadMode || group.streams.any(::canDownloadCatalogStream)
+                    !downloadMode || group.streams.any(::canDownloadFromList)
                 }?.let { embeddedAddonStreams ->
                     Log.d(
                         TAG,
@@ -951,8 +960,9 @@ class StreamScreenViewModel @Inject constructor(
                     priorityBingeGroup = persistedBingeGroup,
                     contentId = contentId
                 )
-                // Playlist downloads resolve provider access through their own download action.
-                val sources = if (downloadMode) catalogSources else OnDemandStreams.withOnDemand(
+                // Your provider's copies are listed for downloading too; picking one hands it to the
+                // On Demand downloader, which checks provider access itself.
+                val sources = OnDemandStreams.withOnDemand(
                     context = context,
                     source = catalogSources,
                     type = contentType,

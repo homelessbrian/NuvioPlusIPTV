@@ -1064,7 +1064,12 @@ class OnDemandRepository @Inject constructor(
         val providerName: String = "",
         val ext: String? = null,
         val tech: VodTech? = null,
-        val episodeTag: String? = null
+        val episodeTag: String? = null,
+        /** The title (and episode) in your On Demand, so the copy can be downloaded from the stream list. */
+        val uid: String = "",
+        val season: Int? = null,
+        val episode: Int? = null,
+        val episodeId: String? = null
     )
 
     /**
@@ -1150,7 +1155,8 @@ class OnDemandRepository @Inject constructor(
             val tech = kotlinx.coroutines.withTimeoutOrNull(MOVIE_INFO_WAIT_MS) { details.await() }?.tech
             return OnDemandSource(
                 "${pl.name} · ${(item.ext ?: "mp4").uppercase()}", url, headers,
-                title = item.name, year = item.year, providerName = pl.name, ext = item.ext ?: "mp4", tech = tech
+                title = item.name, year = item.year, providerName = pl.name, ext = item.ext ?: "mp4", tech = tech,
+                uid = item.uid
             )
         }
         if (season == null || episode == null) return null
@@ -1164,7 +1170,8 @@ class OnDemandRepository @Inject constructor(
         return OnDemandSource(
             "${pl.name} · S${season}E${episode} · ${ep.ext.uppercase()}", episodeUrl(ep) ?: return null, headers,
             title = item.name, year = item.year, providerName = pl.name, ext = ep.ext, tech = ep.tech,
-            episodeTag = "S%02dE%02d".format(season, episode)
+            episodeTag = "S%02dE%02d".format(season, episode),
+            uid = item.uid, season = ep.season, episode = ep.episode, episodeId = ep.id
         )
     }
 
