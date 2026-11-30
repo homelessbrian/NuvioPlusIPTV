@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.runtime.collectAsState
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -1388,6 +1389,16 @@ internal fun LiveTvSettingsContent(
                                 it.copy(subtitleAppearance = it.subtitleAppearance.copy(verticalOffsetPercent = offset))
                             }
                         }
+                    )
+                    // Audio sync is set per channel from the play bar's Audio page; here it can be cleared everywhere.
+                    com.nuvio.tv.livetv.player.ChannelAudioSync.init(context)
+                    val audioSynced = com.nuvio.tv.livetv.player.ChannelAudioSync.values.collectAsState().value.size
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_audio_sync_settings),
+                        subtitle = context.getString(R.string.iptv_audio_sync_settings_hint),
+                        value = if (audioSynced == 0) context.getString(R.string.iptv_audio_sync_none)
+                            else context.getString(R.string.iptv_audio_sync_reset_all, audioSynced),
+                        onClick = { if (audioSynced > 0) com.nuvio.tv.livetv.player.ChannelAudioSync.clearAll() }
                     )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_audio_passthrough),

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Đồng bộ âm thanh</string>
+    <string name="iptv_audio_sync_later">Âm thanh chậm %1$d ms</string>
+    <string name="iptv_audio_sync_earlier">Âm thanh sớm %1$d ms</string>
+    <string name="iptv_audio_sync_off">Đồng bộ</string>
+    <string name="iptv_audio_sync_reset">Đặt lại đồng bộ âm thanh</string>
+    <string name="iptv_audio_sync_settings">Đồng bộ âm thanh theo kênh</string>
+    <string name="iptv_audio_sync_settings_hint">Đặt khi đang xem: ⚙ › Âm thanh › Đồng bộ âm thanh. Lưu cho từng kênh trên TV này</string>
+    <string name="iptv_audio_sync_none">Không có</string>
+    <string name="iptv_audio_sync_reset_all">%1$d kênh · Đặt lại tất cả</string>
+</resources>

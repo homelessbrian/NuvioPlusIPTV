@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Συγχρονισμός ήχου</string>
+    <string name="iptv_audio_sync_later">Ήχος %1$d ms αργότερα</string>
+    <string name="iptv_audio_sync_earlier">Ήχος %1$d ms νωρίτερα</string>
+    <string name="iptv_audio_sync_off">Συγχρονισμένο</string>
+    <string name="iptv_audio_sync_reset">Επαναφορά συγχρονισμού ήχου</string>
+    <string name="iptv_audio_sync_settings">Συγχρονισμός ήχου ανά κανάλι</string>
+    <string name="iptv_audio_sync_settings_hint">Ρυθμίζεται κατά την προβολή: ⚙ › Ήχος › Συγχρονισμός ήχου. Αποθηκεύεται για κάθε κανάλι σε αυτή την τηλεόραση</string>
+    <string name="iptv_audio_sync_none">Καμία</string>
+    <string name="iptv_audio_sync_reset_all">%1$d κανάλια · Επαναφορά όλων</string>
+</resources>

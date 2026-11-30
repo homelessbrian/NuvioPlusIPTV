@@ -128,6 +128,7 @@ fun LiveTvPlayerScreen(
     val sportsSettings by sports.settings.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
+    val audioSync by com.nuvio.tv.livetv.player.ChannelAudioSync.values.collectAsStateWithLifecycle()
     val user by viewModel.userState.collectAsStateWithLifecycle()
     val pictureShapes by viewModel.pictureShapes.collectAsStateWithLifecycle()
     val pictureShape = com.nuvio.tv.livetv.player.PictureShape.of(playback.channelKey?.let { pictureShapes[it] })
@@ -1797,6 +1798,8 @@ fun LiveTvPlayerScreen(
                 moreSubtitleOptions = viewModel.playback.moreCaptionTracks(),
                 subtitleNote = viewModel.playback.captionsNote(),
                 onPickAudio = { o -> viewModel.playback.pickAudio(o); dialog = PlayerDialog.NONE },
+                audioSyncMs = audioSync[ch.key] ?: 0,
+                onAudioSync = { ms -> com.nuvio.tv.livetv.player.ChannelAudioSync.set(ch.key, ms) },
                 onPickSubtitle = { o ->
                     viewModel.playback.pickSubtitle(o)
                     captionsOn = viewModel.playback.captionsOn()

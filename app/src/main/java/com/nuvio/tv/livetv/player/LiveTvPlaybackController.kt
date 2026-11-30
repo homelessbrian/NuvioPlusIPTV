@@ -83,6 +83,17 @@ class LiveTvPlaybackController @Inject constructor(
         currentChannel?.let { tryChannelBackup(it, "could not rebuild its live buffer") }
     }
 
+    init { ChannelAudioSync.init(context) }
+
+    /**
+     * The playing channel's audio sync (see [ChannelAudioSync]), read as the sound is played so a
+     * change applies at once. Channels with none set cost nothing.
+     */
+    private fun withAudioSync(source: androidx.media3.exoplayer.source.MediaSource): androidx.media3.exoplayer.source.MediaSource =
+        // AudioDelayMediaSource moves the sound earlier by what it's given (it makes up for a
+        // Bluetooth headset's lag in movies); our value is "sound later", so it goes in negative.
+        com.nuvio.tv.ui.screens.player.AudioDelayMediaSource(source) { -ChannelAudioSync.ms(currentChannel?.key) * 1000L }
+
     var adaptiveLiveBufferEnabled: Boolean = false
         set(value) { field = value; adaptiveBuffer.enabled = value }
 
@@ -247,7 +258,7 @@ class LiveTvPlaybackController @Inject constructor(
             adaptiveBuffer.sourceChanged()
             val source = androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(
                 factory, com.nuvio.tv.livetv.multiview.liveTsExtractors()
-            ).createMediaSource(item)
+            ).createMediaSource(item).let(::withAudioSync)
             p.setMediaSource(source)
             p.prepare()
             p.playWhenReady = true
@@ -893,6 +904,7 @@ class LiveTvPlaybackController @Inject constructor(
                 )
             )
             .createMediaSource(item)
+            .let(::withAudioSync)
     }
 
     /** Skip back or forward in the recording. */
@@ -2938,7 +2950,7 @@ class LiveTvPlaybackController @Inject constructor(
                         channel.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID
                 } == true,
             mediaMetadata = nowPlayingMetadata(),
-        ).build(url, headers, isLive)
+        ).build(url, headers, isLive).let(::withAudioSync)
     }
 
     // ---------------------------------------------------------------- now playing (MediaSession)
