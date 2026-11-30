@@ -1,6 +1,12 @@
 package com.nuvio.tv.livetv.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -123,7 +129,7 @@ internal fun guideFilterMessage(filters: GuideChannelFilters, coverage: GuideFil
 )
 
 @Composable
-private fun guideLanguageLabel(code: String): String = when (code) {
+internal fun guideLanguageLabel(code: String): String = when (code) {
     "" -> stringResource(R.string.livetv_guide_filter_all)
     GuideChannelLanguages.UNKNOWN -> stringResource(R.string.livetv_guide_filter_unknown)
     else -> Locale.forLanguageTag(code).displayLanguage.replaceFirstChar { it.titlecase(Locale.getDefault()) }
@@ -136,3 +142,30 @@ private fun guideListingsLabel(value: GuideListings): String = stringResource(wh
     GuideListings.MISSING -> R.string.livetv_guide_filter_no_listings
     GuideListings.PLACEHOLDER -> R.string.livetv_guide_filter_placeholder
 })
+
+/**
+ * The small tag after the day above the channel list while Channel filters are on, so channels a
+ * filter leaves out aren't mistaken for missing ones. Names the language when that's the only
+ * filter, else just "Filtered". In the theme's highlight colors.
+ */
+@Composable
+internal fun GuideFilteredTag(filters: GuideChannelFilters, scale: Float, modifier: Modifier = Modifier) {
+    if (!filters.active) return
+    val text = if (filters.listings == GuideListings.ALL) guideLanguageLabel(filters.language)
+        else stringResource(R.string.livetv_guide_filtered)
+    val color = com.nuvio.tv.ui.theme.NuvioTheme.colors.FocusRing
+    androidx.compose.foundation.layout.Row(
+        modifier = modifier
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+            .background(com.nuvio.tv.ui.theme.NuvioTheme.colors.FocusBackground)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        androidx.compose.material3.Icon(
+            androidx.compose.material.icons.Icons.Outlined.FilterAlt, contentDescription = null,
+            tint = color, modifier = Modifier.size((12f * scale).dp)
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.width(3.dp))
+        LiveText(text, color = color, size = (11f * scale).sp, weight = FontWeight.Bold, maxLines = 1)
+    }
+}

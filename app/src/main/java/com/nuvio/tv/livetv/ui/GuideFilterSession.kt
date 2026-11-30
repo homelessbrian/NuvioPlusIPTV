@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.launch
 
 internal data class GuideFilterCoverage(
     val listingByKey: Map<String, GuideListings>? = null,
@@ -35,8 +36,24 @@ internal class GuideFilterSession(repository: LiveTvRepository, prefs: LiveTvPre
     private val filters = MutableStateFlow(GuideChannelFilters())
     val selection = filters.asStateFlow()
 
+    init {
+        // Kept until cleared (and synced like the other guide choices): follow what's saved.
+        scope.launch {
+            prefs.settings.map { it.guideChannelFilters() }.distinctUntilChanged().collect { filters.value = it }
+        }
+    }
+
     fun update(value: GuideChannelFilters) {
         filters.value = value
+        scope.launch {
+            prefs.updateSettings {
+                it.copy(
+                    guideFilterLanguage = value.language,
+                    guideFilterIncludeUnknown = value.includeUnknown,
+                    guideFilterListings = value.listings.name
+                )
+            }
+        }
     }
 
     val languages = repository.channels.map { channels ->
@@ -77,3 +94,9 @@ internal class GuideFilterSession(repository: LiveTvRepository, prefs: LiveTvPre
             }
         }.stateIn(scope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), GuideFilterCoverage())
 }
+
+internal fun com.nuvio.tv.livetv.model.LiveTvSettings.guideChannelFilters() = GuideChannelFilters(
+    language = guideFilterLanguage,
+    includeUnknown = guideFilterIncludeUnknown,
+    listings = GuideListings.entries.firstOrNull { it.name == guideFilterListings } ?: GuideListings.ALL
+)

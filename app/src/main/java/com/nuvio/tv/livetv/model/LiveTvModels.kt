@@ -557,6 +557,10 @@ data class LiveTvSettings(
     val aspectMode: String = "ORIGINAL",
     /** Show one preferred feed per station in the guide and channel overlay. */
     val groupDuplicateChannels: Boolean = false,
+    /** Guide Channel filters (kept until cleared): language code ("" = all), unlabeled feeds too, and provider listings. */
+    val guideFilterLanguage: String = "",
+    val guideFilterIncludeUnknown: Boolean = true,
+    val guideFilterListings: String = "ALL",
     /** Number channels 1, 2, 3… in the order they appear in each group (TiviMate's override). */
     val sequentialNumbers: Boolean = false,
     /** Left while watching opens overlay mode; off: Left returns to the guide's group list. */
@@ -1110,7 +1114,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-11-30 15:15"
+    const val KIT_STAMP = "2026-11-30 15:20"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

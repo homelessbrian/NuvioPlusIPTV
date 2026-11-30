@@ -3585,7 +3585,7 @@
         <item quantity="other">%d clips</item>
     </plurals>
     <string name="livetv_guide_filters">Channel filters</string>
-    <string name="livetv_guide_filter_settings_help">Filter the guide by language or provider listings.</string>
+    <string name="livetv_guide_filtered">Filtered</string>
     <string name="livetv_guide_filter_language">Language</string>
     <string name="livetv_guide_filter_listings">Provider listings</string>
     <string name="livetv_guide_filter_all">All</string>
@@ -3603,7 +3603,7 @@
     <string name="livetv_guide_filter_checking">Checking provider listings…</string>
     <string name="livetv_guide_filter_unavailable">Provider listings are unavailable</string>
     <string name="livetv_guide_filter_empty">No channels match these filters</string>
-    <string name="livetv_guide_filter_empty_help">Use Channel filters in the guide settings to show more feeds.</string>
+    <string name="livetv_guide_filter_empty_help">Change or clear Channel filters in the guide\'s ⚙ menu to show more channels.</string>
     <string name="livetv_guide_channel_name_schedule">From channel name</string>
     <string name="livetv_guide_channel_name_estimated">From channel name · estimated end</string>
 </resources>

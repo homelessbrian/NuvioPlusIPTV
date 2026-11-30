@@ -1454,13 +1454,19 @@ private fun LiveTvGuideScreenBody(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // Date and time above the channels (like TiviMate), or the Unassigned filter.
-                        Box(Modifier.width(channelColWidth).padding(start = 8.dp)) {
+                        Row(Modifier.width(channelColWidth).padding(start = 8.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             LiveText(
                                 if (epgUnassignedOnly) "Unassigned channels" else dayLabels.label(windowStart, now),
                                 color = NuvioTheme.colors.TextPrimary,
                                 size = (13f * guideScale(settings)).sp,
-                                weight = FontWeight.Bold
+                                weight = FontWeight.Bold,
+                                maxLines = 1
                             )
+                            // Channel filters on: a small reminder, so filtered-out channels don't look missing.
+                            if (!epgUnassignedOnly && channelFilters.active) {
+                                Spacer(Modifier.width(6.dp))
+                                GuideFilteredTag(channelFilters, guideScale(settings), Modifier.weight(1f, fill = false))
+                            }
                         }
                         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight()) {
                             val w = maxWidth
