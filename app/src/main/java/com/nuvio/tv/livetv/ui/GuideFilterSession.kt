@@ -31,7 +31,7 @@ internal data class GuideFilterCoverage(
 }
 
 /** One set of filters and scan results for the guide and Settings, across navigation. */
-internal class GuideFilterSession(repository: LiveTvRepository, prefs: LiveTvPreferences) {
+internal class GuideFilterSession(repository: LiveTvRepository, private val prefs: LiveTvPreferences) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val filters = MutableStateFlow(GuideChannelFilters())
     val selection = filters.asStateFlow()
