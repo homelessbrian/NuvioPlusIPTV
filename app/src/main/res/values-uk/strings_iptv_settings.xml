@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"Власний вбудований телегід"</string>
     <string name="iptv_settings_guides_none_added">"Інших телегідів ще не додано. Додайте в «Джерела EPG»."</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · близько %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Якщо канал не відтворюється, перемикає на інший канал із тією самою назвою з іншої групи чи плейлиста (як «ESPN» і «ESPN Backup»). Під час прямої трансляції матчу, а також коли канал постійно зависає, переходить на наступний канал, що показує цей матч"</string>
+    <string name="iptv_settings_backup_channel_description">"Якщо канал не запускається або прямий потік постійно зависає, пробує інший потік того самого каналу. Під час прямої трансляції матчу спершу пробує інший канал, що показує цей матч."</string>
     <string name="iptv_settings_missing_drive_help">"Android сам не знайшов диск. Перевірте, чи приставка показує його у своїх налаштуваннях (Пам’ять). Великим дискам часто потрібно більше живлення, ніж дає USB-порт ТВ-приставки: використовуйте диск із власним живленням або USB-хаб із живленням. Диск має бути відформатований у exFAT (NTFS на багатьох приставках лише для читання, а FAT32 не тримає файли понад 4 ГБ). Не налаштовуйте його як «пам’ять пристрою»: використовуйте як знімний носій."</string>
     <string name="iptv_settings_backdrop_onyx">"Онікс"</string>
     <string name="iptv_settings_backdrop_original">"Оригінал"</string>

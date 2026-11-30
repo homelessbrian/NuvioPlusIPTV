@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"自身の内蔵番組表"</string>
     <string name="iptv_settings_guides_none_added">"他の番組表はまだ追加されていません。EPG ソースで追加してください。"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · 約 %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"チャンネルが再生できないとき、別のグループやプレイリストにある同じ名前のチャンネル（「ESPN」と「ESPN Backup」など）に切り替えます。ライブの試合中は、何度も止まるときにも、その試合を放送している次のチャンネルに移ります"</string>
+    <string name="iptv_settings_backup_channel_description">"チャンネルが始まらないときや、直接の配信が何度も止まるときは、同じ局の別の配信を試します。ライブの試合中は、まずその試合を放送している別のチャンネルを試します。"</string>
     <string name="iptv_settings_missing_drive_help">"Android がドライブを認識していません。端末自体の設定（ストレージ）に表示されているか確認してください。大容量のドライブは、テレビボックスの USB ポートより多くの電力を必要とすることがよくあります: 電源付きのドライブか、電源付き USB ハブを使ってください。ドライブは exFAT でフォーマットしてください（NTFS は多くの端末で読み取り専用で、FAT32 は 4 GB を超えるファイルを保存できません）。「デバイスのストレージ」として設定せず、取り外し可能なストレージとして使ってください。"</string>
     <string name="iptv_settings_backdrop_onyx">"オニキス"</string>
     <string name="iptv_settings_backdrop_original">"オリジナル"</string>

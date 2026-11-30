@@ -650,7 +650,7 @@
     <string name="iptv_settings_added_items">"Добавлено: %1$s"</string>
     <string name="iptv_settings_added_playlist_guide">"Плейлист «%1$s» и его телегид"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · около %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Если канал не воспроизводится, переключиться на другой канал с тем же названием из другой группы или плейлиста (например, «ESPN» и «ESPN Backup»). Во время матча в прямом эфире — и когда он постоянно зависает: перейти на следующий канал, показывающий матч"</string>
+    <string name="iptv_settings_backup_channel_description">"Если канал не запускается или прямой поток постоянно зависает, попробовать другой поток того же канала. Во время матча в прямом эфире сначала попробовать другой канал, показывающий матч."</string>
     <string name="iptv_settings_missing_drive_help">"Android сам не обнаружил диск. Проверьте, виден ли он в собственных настройках приставки (Хранилище). Большим дискам часто нужно больше питания, чем даёт USB-порт ТВ-приставки: используйте диск с собственным питанием или USB-хаб с питанием. Диск должен быть отформатирован в exFAT (NTFS на многих приставках только для чтения, а FAT32 не вмещает файлы больше 4 ГБ). Не настраивайте его как «внутреннюю память»: используйте его как съёмный накопитель."</string>
     <string name="iptv_settings_backdrop_onyx">"Оникс"</string>
     <string name="iptv_settings_backdrop_original">"Оригинальный"</string>

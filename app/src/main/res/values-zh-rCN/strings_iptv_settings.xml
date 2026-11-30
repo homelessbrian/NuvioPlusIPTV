@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"它自己的内置节目指南"</string>
     <string name="iptv_settings_guides_none_added">"尚未添加其他节目指南。可在 EPG 来源下添加。"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · 约 %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"频道无法播放时，切换到其他分组或播放列表中同名的频道（如“ESPN”和“ESPN Backup”）。直播比赛期间，频道持续卡顿时也会切换到下一个播放该比赛的频道"</string>
+    <string name="iptv_settings_backup_channel_description">"频道无法启动或直接播放源持续卡顿时，尝试同一电视台的其他播放源。直播比赛期间，优先尝试其他播放该比赛的频道。"</string>
     <string name="iptv_settings_missing_drive_help">"Android 本身没有找到该存储设备。请在盒子自己的设置（存储）中确认能看到它。大容量硬盘通常需要比电视盒 USB 接口更多的电力：请使用自带电源的硬盘或带电源的 USB 集线器。硬盘应格式化为 exFAT（NTFS 在很多盒子上只读，FAT32 不能存放超过 4 GB 的文件）。不要设置为“设备存储”：请作为可移动存储使用。"</string>
     <string name="iptv_settings_backdrop_onyx">"缟玛瑙"</string>
     <string name="iptv_settings_backdrop_original">"原始"</string>

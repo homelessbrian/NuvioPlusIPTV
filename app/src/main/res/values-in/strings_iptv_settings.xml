@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"Panduan bawaannya sendiri"</string>
     <string name="iptv_settings_guides_none_added">"Belum ada panduan lain. Tambahkan di Sumber EPG."</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · sekitar %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Jika saluran tidak mau diputar, beralih ke saluran lain dengan nama sama dari grup atau playlist lain (seperti \"ESPN\" dan \"ESPN Backup\"). Saat pertandingan langsung, juga ketika terus macet, beralih ke saluran berikutnya yang menayangkan pertandingan itu"</string>
+    <string name="iptv_settings_backup_channel_description">"Jika saluran tidak mau mulai atau siaran langsung terus macet, coba siaran lain dari stasiun yang sama. Saat pertandingan langsung, coba dulu saluran lain yang menayangkan pertandingan itu."</string>
     <string name="iptv_settings_missing_drive_help">"Android sendiri belum menemukan penyimpanannya. Pastikan box menampilkannya di pengaturannya sendiri (Penyimpanan). Drive besar sering butuh daya lebih dari yang diberikan port USB TV box: gunakan drive dengan catu daya sendiri atau hub USB berdaya. Drive harus diformat exFAT (NTFS hanya-baca di banyak box, dan FAT32 tidak bisa menyimpan file di atas 4 GB). Jangan atur sebagai \"penyimpanan perangkat\": gunakan sebagai penyimpanan lepas."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
     <string name="iptv_settings_backdrop_original">"Asli"</string>

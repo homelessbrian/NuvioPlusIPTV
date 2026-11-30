@@ -650,7 +650,7 @@
     <string name="iptv_settings_added_items">"Ajouté : %1$s"</string>
     <string name="iptv_settings_added_playlist_guide">"Playlist « %1$s » et son guide"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · environ %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Si une chaîne ne se lance pas, passer à une autre chaîne du même nom d’un autre groupe ou d’une autre playlist (comme « ESPN » et « ESPN Backup »). Pendant un match en direct, aussi quand elle se fige sans arrêt, passer à la chaîne suivante qui diffuse le match"</string>
+    <string name="iptv_settings_backup_channel_description">"Si une chaîne ne démarre pas ou si un flux direct se fige sans arrêt, essayer un autre flux de la même chaîne. Pendant un match en direct, essayer d’abord une autre chaîne qui diffuse le match."</string>
     <string name="iptv_settings_missing_drive_help">"Android lui-même n’a pas trouvé le disque. Vérifiez que le boîtier l’affiche dans ses propres paramètres (Stockage). Les gros disques demandent souvent plus de courant que le port USB d’un boîtier TV n’en fournit : utilisez un disque avec sa propre alimentation ou un hub USB alimenté. Le disque doit être formaté en exFAT (le NTFS est en lecture seule sur beaucoup de boîtiers, et le FAT32 ne peut pas contenir de fichiers de plus de 4 Go). Ne le configurez pas comme « stockage de l’appareil » : utilisez-le comme stockage amovible."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
     <string name="iptv_settings_backdrop_original">"Original"</string>

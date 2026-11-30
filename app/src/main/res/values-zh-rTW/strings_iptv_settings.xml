@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"它自己的內建節目指南"</string>
     <string name="iptv_settings_guides_none_added">"尚未新增其他節目指南。可在 EPG 來源下新增。"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · 約 %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"頻道無法播放時，切換到其他分組或播放清單中同名的頻道（如“ESPN”和“ESPN Backup”）。直播比賽期間，頻道持續卡頓時也會切換到下一個播放該比賽的頻道"</string>
+    <string name="iptv_settings_backup_channel_description">"頻道無法啟動或直接播放來源持續卡頓時，嘗試同一電視台的其他播放來源。直播比賽期間，優先嘗試其他播放該比賽的頻道。"</string>
     <string name="iptv_settings_missing_drive_help">"Android 本身沒有找到該儲存裝置。請在盒子自己的設定（儲存）中確認能看到它。大容量硬碟通常需要比電視盒 USB 介面更多的電力：請使用自帶電源的硬碟或帶電源的 USB 集線器。硬碟應格式化為 exFAT（NTFS 在很多盒子上只讀，FAT32 不能存放超過 4 GB 的檔案）。不要設定為“裝置儲存”：請作為可移動儲存使用。"</string>
     <string name="iptv_settings_backdrop_onyx">"縞瑪瑙"</string>
     <string name="iptv_settings_backdrop_original">"原始"</string>

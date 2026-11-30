@@ -650,7 +650,7 @@
     <string name="iptv_settings_added_items">"Hinzugefügt: %1$s"</string>
     <string name="iptv_settings_added_playlist_guide">"Playlist „%1$s“ und ihr Programmführer"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · etwa %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Wenn ein Sender nicht abspielt, wechsle zu einem anderen Sender mit demselben Namen aus einer anderen Gruppe oder Playlist (z. B. „ESPN“ und „ESPN Backup“). Während eines Live-Spiels auch, wenn er immer wieder hängt, weiter zum nächsten Sender, der das Spiel zeigt"</string>
+    <string name="iptv_settings_backup_channel_description">"Wenn ein Sender nicht startet oder ein direkter Stream immer wieder hängt, einen anderen Stream desselben Senders versuchen. Während eines Live-Spiels zuerst einen anderen Sender versuchen, der das Spiel zeigt."</string>
     <string name="iptv_settings_missing_drive_help">"Android selbst hat das Laufwerk nicht gefunden. Prüfe, ob die Box es in ihren eigenen Einstellungen (Speicher) anzeigt. Große Laufwerke brauchen oft mehr Strom, als der USB-Anschluss einer TV-Box liefert: Nutze ein Laufwerk mit eigenem Netzteil oder einen USB-Hub mit Stromversorgung. Das Laufwerk sollte als exFAT formatiert sein (NTFS ist auf vielen Boxen nur lesbar, und FAT32 kann keine Dateien über 4 GB speichern). Richte es nicht als „Gerätespeicher“ ein: Nutze es als Wechselspeicher."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
     <string name="iptv_settings_backdrop_original">"Original"</string>

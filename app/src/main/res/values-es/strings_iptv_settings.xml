@@ -650,7 +650,7 @@
     <string name="iptv_settings_added_items">"Añadido: %1$s"</string>
     <string name="iptv_settings_added_playlist_guide">"Lista «%1$s» y su guía"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · unos %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Si un canal no se reproduce, cambia a otro canal con el mismo nombre de otro grupo o lista de reproducción (como «ESPN» y «ESPN Backup»). Durante un partido en directo, también cambia al siguiente canal que emita el partido si la imagen se congela continuamente"</string>
+    <string name="iptv_settings_backup_channel_description">"Si un canal no arranca o una emisión directa se congela continuamente, prueba otra emisión de la misma cadena. Durante un partido en directo, prueba primero otro canal que emita el partido."</string>
     <string name="iptv_settings_missing_drive_help">"Android no ha detectado la unidad. Comprueba que aparezca en los ajustes del dispositivo (Almacenamiento). Las unidades grandes suelen necesitar más energía de la que proporciona el puerto USB del televisor: usa una unidad con alimentación propia o un concentrador USB con alimentación. La unidad debe estar formateada como exFAT (NTFS es de solo lectura en muchos dispositivos y FAT32 no admite archivos de más de 4 GB). No la configures como «almacenamiento del dispositivo»: úsala como almacenamiento extraíble."</string>
     <string name="iptv_settings_backdrop_onyx">"Ónix"</string>
     <string name="iptv_settings_backdrop_original">"Original"</string>

@@ -650,7 +650,7 @@
     <string name="iptv_settings_added_items">"Eklendi: %1$s"</string>
     <string name="iptv_settings_added_playlist_guide">"\"%1$s\" oynatma listesi ve rehberi"</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · yaklaşık %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"Bir kanal oynamazsa, başka bir gruptan veya oynatma listesinden aynı adlı başka bir kanala geç (\"ESPN\" ve \"ESPN Backup\" gibi). Canlı bir maç sırasında sürekli donuyorsa da maçı gösteren sonraki kanala geç"</string>
+    <string name="iptv_settings_backup_channel_description">"Bir kanal başlamazsa veya doğrudan yayın sürekli donarsa, aynı istasyonun başka bir yayınını dene. Canlı bir maç sırasında önce maçı gösteren başka bir kanalı dene."</string>
     <string name="iptv_settings_missing_drive_help">"Android sürücüyü kendisi bulamadı. Kutunun kendi ayarlarında (Depolama) gösterip göstermediğini kontrol et. Büyük sürücüler çoğu zaman bir TV kutusunun USB portunun verdiğinden fazla güç ister: kendi güç kaynağı olan bir sürücü veya güç beslemeli bir USB hub kullan. Sürücü exFAT olarak biçimlendirilmeli (NTFS birçok kutuda salt okunurdur, FAT32 ise 4 GB üzeri dosyaları tutamaz). Onu \"cihaz depolaması\" olarak kurma: çıkarılabilir depolama olarak kullan."</string>
     <string name="iptv_settings_backdrop_onyx">"Oniks"</string>
     <string name="iptv_settings_backdrop_original">"Orijinal"</string>

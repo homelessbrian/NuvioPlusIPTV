@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"המדריך המובנה שלה"</string>
     <string name="iptv_settings_guides_none_added">"עוד לא נוספו מדריכים אחרים. הוסיפו אחד תחת מקורות EPG."</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · בערך %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"אם ערוץ לא מתנגן, עוברים לערוץ אחר באותו שם מקבוצה או רשימה אחרת (כמו \"ESPN\" ו-\"ESPN Backup\"). במשחק חי, גם כשהוא ממשיך לקפוא, עוברים לערוץ הבא שמשדר את המשחק"</string>
+    <string name="iptv_settings_backup_channel_description">"אם ערוץ לא מתחיל או ששידור ישיר ממשיך לקפוא, מנסים שידור אחר של אותה תחנה. במשחק חי, מנסים קודם ערוץ אחר שמשדר את המשחק."</string>
     <string name="iptv_settings_missing_drive_help">"Android עצמו לא מצא את הכונן. בדקו שהממיר מציג אותו בהגדרות שלו (אחסון). כוננים גדולים צריכים לעתים קרובות יותר חשמל ממה שיציאת ה-USB של ממיר טלוויזיה נותנת: השתמשו בכונן עם ספק כוח משלו או במפצל USB מוזן. הכונן צריך להיות מפורמט כ-exFAT (‏NTFS לקריאה בלבד בממירים רבים, ו-FAT32 לא מחזיק קבצים מעל 4 GB). אל תגדירו אותו כ\"אחסון המכשיר\": השתמשו בו כאחסון נשלף."</string>
     <string name="iptv_settings_backdrop_onyx">"אוניקס"</string>
     <string name="iptv_settings_backdrop_original">"מקורי"</string>

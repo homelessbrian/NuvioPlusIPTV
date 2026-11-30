@@ -660,7 +660,7 @@
     <string name="iptv_settings_guides_own">"دليله المدمج"</string>
     <string name="iptv_settings_guides_none_added">"لم تُضف أدلة أخرى بعد. أضف واحدًا من مصادر EPG."</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · نحو %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"إذا لم تعمل قناة، انتقل إلى قناة أخرى بنفس الاسم من مجموعة أو قائمة أخرى (مثل \"ESPN\" و\"ESPN Backup\"). أثناء مباراة مباشرة، وأيضًا عندما تتجمد باستمرار، ينتقل إلى القناة التالية التي تعرض المباراة"</string>
+    <string name="iptv_settings_backup_channel_description">"إذا لم تبدأ قناة أو استمر بث مباشر في التجمد، تجربة بث آخر للمحطة نفسها. أثناء مباراة مباشرة، تجربة قناة أخرى تعرض المباراة أولاً."</string>
     <string name="iptv_settings_missing_drive_help">"لم يعثر Android نفسه على وحدة التخزين. تأكد أن الجهاز يعرضها في إعداداته (التخزين). الوحدات الكبيرة تحتاج غالبًا طاقة أكثر مما يعطيه منفذ USB في جهاز التلفاز: استخدم وحدة بمصدر طاقة خاص أو موزّع USB بطاقة. يجب أن تكون مهيأة بصيغة exFAT (NTFS للقراءة فقط في أجهزة كثيرة، وFAT32 لا يحمل ملفات أكبر من 4 غ.ب). لا تُعدّها \"كتخزين للجهاز\": استخدمها كتخزين قابل للإزالة."</string>
     <string name="iptv_settings_backdrop_onyx">"أونيكس"</string>
     <string name="iptv_settings_backdrop_original">"الأصلي"</string>
