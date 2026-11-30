@@ -238,7 +238,8 @@ class EpgSourceWriterTest {
             """<title lang="fr">Les Lions</title><title lang="en">Прямая трансляция</title>""",
             """<title>مباراة اليوم</title><title>Evening football</title>""",
             """<title>Barcelona vs Lyon</title><title lang="en">Прямая трансляция</title>""",
-            """<title lang="fr">Les Lions</title><title>مباراة اليوم</title>"""
+            """<title lang="fr">Les Lions</title><title>مباراة اليوم</title>""",
+            """<title lang="en">Hokej na ledu (M): Bruins - Canucks</title><title lang="en-US">Bruins at Canucks</title>"""
         )
         fun time(hour: Int) = "20261130" + hour.toString().padStart(2, '0') + "0000 +0000"
         val xml = titles.mapIndexed { i, fields ->
@@ -248,10 +249,11 @@ class EpgSourceWriterTest {
         assertNull(parsed.error)
         val shows = parsed.programs.getValue(xid)
         assertEquals(listOf("Final española (New)", "English first", "Le match", "La final", "Derby", "English only",
-            "Финал", "Прямая трансляция", "Les Lions", "مباراة اليوم", "Barcelona vs Lyon", "Les Lions"), shows.map { it.title })
+            "Финал", "Прямая трансляция", "Les Lions", "مباراة اليوم", "Barcelona vs Lyon", "Les Lions",
+            "Hokej na ledu (M): Bruins - Canucks"), shows.map { it.title })
         assertEquals(listOf("Spanish final (New)", "English first", null, "Final", null, "English only",
-            null, "Live basketball", null, "Evening football", null, null), shows.map { it.englishTitle })
-        assertEquals(listOf(false, false, true, false, false, false, true, false, true, false, false, true), shows.map { it.onlyNonEnglishTitles })
+            null, "Live basketball", null, "Evening football", null, null, "Bruins at Canucks"), shows.map { it.englishTitle })
+        assertEquals(listOf(false, false, true, false, false, false, true, false, true, false, false, true, false), shows.map { it.onlyNonEnglishTitles })
         database.startSource(source).apply {
             add(xid, shows, { false })
             finish("multilingual", channels(), setOf(xid))
@@ -292,6 +294,19 @@ class EpgSourceWriterTest {
         }
         assertFalse(database.hasPendingTitleMigration())
         assertEquals(updated, database.channelRange(channel, -1, Long.MAX_VALUE))
+    }
+
+    @Test fun `existing language choices can be recomputed from retained XMLTV after an upgrade`() {
+        val old = seedLive()
+        assertFalse(database.hasPendingTitleMigration())
+        database.writableDatabase.version = 3
+        database.close()
+        database = EpgDatabase(RuntimeEnvironment.getApplication())
+
+        assertTrue(database.hasPendingTitleMigration())
+        assertEquals(old, database.channelRange(channel, -1, Long.MAX_VALUE))
+        assertNextImportWorks()
+        assertFalse(database.hasPendingTitleMigration())
     }
 
     private fun seedLive(): List<EpgProgram> {

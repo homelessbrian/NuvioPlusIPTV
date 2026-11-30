@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 @Singleton
 class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
-    SQLiteOpenHelper(context, "livetv_guide2.db", null, 3) {
+    SQLiteOpenHelper(context, "livetv_guide2.db", null, 4) {
 
     /**
      * Goes up whenever listings are written or removed: things worked out from the guide (Sports'
@@ -90,7 +90,10 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         if (oldVersion < 3) {
             db.execSQL("ALTER TABLE listings ADD COLUMN english_title TEXT")
             db.execSQL("ALTER TABLE listings ADD COLUMN only_non_english INTEGER NOT NULL DEFAULT 0")
-            // Keep old rows live until that source's next successful, atomic parse replaces its stamp.
+        }
+        if (oldVersion < 4) {
+            // The previous parser could store a localized sports heading as the English alternative.
+            // Keep the guide live while each retained XMLTV file is read again for its other titles.
             db.execSQL("UPDATE guide_src SET stamp = ''")
         }
     }

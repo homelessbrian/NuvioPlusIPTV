@@ -55,6 +55,49 @@ class GuideEventTitlesTest {
         ).forEach { assertFalse(it, GuideEventTitles.isClearlyNonEnglish(it)) }
     }
 
+    @Test fun localizedSportHeadingsApplyToEnglishTeamNamesAndNumericSeasons() {
+        listOf(
+            "Hokej na ledu (M): B. Bruins - Canucks, NHL 2026/2027 - Hokej: NHL: Boston Bruins - Vancouver Canucks (Trex · SI| ARENA SPORT 3)",
+            "Hokej na ledu – NHL: Boston – Vancouver (Trex · HR| ARENA SPORT 5 …",
+            "Košarka - Euroleague: Real Madrid - Crvena zvezda", "Košarka (ž) - Kv. za EP 2027: Holandija - Srbija",
+            "Koszykówka mężczyzn: NBA - mecz: San Antonio Spurs - Golden State Warriors",
+            "Jääkiekko: NHL - Vancouver Canucks - New York Rangers", "Ishockey: NHL - Seattle Kraken - Carolina Hurricanes",
+            "Basketboll: Procredit Superliga Peja - Sigal Prishtina", "Basketbols. EuroCup. Aris - Rīgas Zeļļi",
+            "Nogomet: Real Madrid - Barcelona", "Odbojka (Ž): Zagreb - Split", "Rukomet: Nantes - Berlin",
+            "Fútbol: Miami vs Seattle", "Fußball: Köln - Bayern", "Američki fudbal - NFL: New York Giants - Washington Commanders",
+            "Μπάσκετ: Real Madrid - Barcelona", "Баскетбол: San Antonio Spurs - Golden State Warriors",
+            "كرة السلة: Boston - Toronto", "篮球：Boston - Toronto",
+            "Άρης - Ρίγα Ζέλι : EuroCup 2026/27",
+        ).forEach { assertTrue(it, GuideEventTitles.isClearlyNonEnglish(it)) }
+    }
+
+    @Test fun nativeCompetitionAndMarkedGenreLabelsSurviveNestedOrTruncatedFeedFooters() {
+        listOf(
+            "EVROLIGA: Real Madrid - Crvena zvezda, košarka (Strong8K · PL VIP: POLSAT SPORT)",
+            "Bugarska - Hrvatska, Košarka, Kvalifikacije za EP (Ž)", "NFL: New York Giants - Washington Commanders, američki fudbal",
+            "Roma - Ulm (košarka)", "14:00 Samara - CSKA Košarka VTB LIGA",
+            "Euroliga de baloncesto - Panathinaikos Atenas - Barça", "Liga Mistrzów w hokeju - HC Davos - HC Plzen",
+            "Vitória Guimarães x FC Porto - Liga Betclic Basquetebol Masculino : Vitória Guimarães x FC Porto",
+            "Copa Mundial de Béisbol Sub-23 WBSC 2026 - Súper Ronda: Puerto Rico vs. Venezuela",
+            "Férfi kosárlabda NB I - Atomerőmű SE - Alba Fehérvár mérkőzés",
+            "Basketball: EM-kvalifikation for kvinder - Danmark-Portugal", "Basket 3x3 - World Tour: Zaisan, grupna faza",
+            "決勝 (Trex · US| VEGAS34 (KMCC) LAS VEGAS)", "決勝 (Dream 4K · |SLOV| TV 3",
+        ).forEach { assertTrue(it, GuideEventTitles.isClearlyNonEnglish(it)) }
+    }
+
+    @Test fun translatedSegmentsNeutralRegionalFeedsAndForeignProperNamesStayVisible() {
+        listOf(
+            "Hokej na ledu – NHL: Boston – Vancouver | Bruins at Canucks",
+            "Jääkiekko: NHL - Boston - Seattle / NHL Hockey: Boston at Seattle",
+            "Hokej: NHL: Boston - Seattle - Ice Hockey: Boston at Seattle",
+            "NHL 26/27: Vancouver Canucks - New York Rangers (Trex · NOR| SPORT 1)",
+            "NHL Hockey : Nashville Predators at Vegas Golden Knights (Trex · US| VEGAS34 (KMCC) LAS VEGAS)",
+            "Basketball: NBA - Philadelphia 76ers-Boston Celtics", "EuroLeague Basketball - Paris - Fenerbahçe Tarfin İstanbul",
+            "Fútbol Club Barcelona vs Chelsea", "Inside the World of Fútbol", "Hokej Academy at Boston",
+            "Capitanes de Ciudad de México vs. Laketown Squadron", "Seattle at Toronto (Dream 4K · |GR| FÚTBOL)",
+        ).forEach { assertFalse(it, GuideEventTitles.isClearlyNonEnglish(it)) }
+    }
+
     @Test fun feedRegionPictureQualityAndNewMarksAreNotEnglishTranslations() {
         listOf("BG | NFL: Синсинати - Ню Орлиънс (New)", "NEW: [JP] ＮＢＡ 決勝 (HD)",
             "[GR] Τελικός | 4K HDR 50 FPS", "(IL) גמר הגביע [UHD]", "FR: نهائي | 1080p60 FHD",
