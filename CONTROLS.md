@@ -113,7 +113,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **OK** on a downloaded show | Open its folder on the Downloads page · **Back** returns to Home |
 | **Hold OK** on a downloaded movie | Its options on the Downloads page (play, remove) |
 | **OK** on a recording | Play it (or resume) · **Back** returns to Home |
-| **OK** on a recorded show | Open its folder on Recordings |
+| **OK** on a recorded show | Open its folder on Recordings · **Back** returns to Home |
 | **Hold OK** on a recording | Open Recordings |
 | **See all** | The Downloads page, or Recordings |
 

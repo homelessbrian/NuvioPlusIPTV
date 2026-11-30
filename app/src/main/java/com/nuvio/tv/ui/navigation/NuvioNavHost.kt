@@ -142,6 +142,18 @@ internal fun playDownload(navController: NavHostController, play: com.nuvio.tv.l
     ))
 }
 
+/** Live TV fork: the Recordings page; a recording played from it comes back to [route]. */
+@Composable
+private fun RecordingsRoute(navController: NavHostController, route: String) {
+    com.nuvio.tv.livetv.record.RecordingsScreen(
+        onPlay = { _, _, poster, recordingId, fromStart ->
+            com.nuvio.tv.livetv.record.RecordingLaunch.open(recordingId, fromStart, route, poster)
+            navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
+        },
+        onOpenSettings = { navController.navigate(Screen.RecordingSettings.route) { launchSingleTop = true } }
+    )
+}
+
 /**
  * Live TV fork pages that can be menu pages (Live TV, Recordings, On Demand, Sports, Calendar):
  * moved aside for the older side menu only while the menu is showing (not in Live TV full screen,
@@ -436,13 +448,8 @@ private fun PlaybackNavHost(
                     com.nuvio.tv.livetv.record.RecordingLaunch.open(recordingId, false, Screen.Home.route, poster)
                     navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
                 },
-                onOpenRecordings = {
-                    navController.navigate(Screen.Recordings.route) {
-                        popUpTo(navController.graph.startDestinationId) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
+                // Not as a menu page: Back comes straight back to Home.
+                onOpenRecordings = { navController.navigate(Screen.RecordingsOpened.route) { launchSingleTop = true } }
             ) {
             HomeScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
@@ -1695,13 +1702,12 @@ private fun PlaybackNavHost(
         forkPageComposable(Screen.Recordings.route) {
             // Live TV fork: recorded shows, played full screen in Live TV's own player (its seek
             // bar, 30 s skips); Back comes back here.
-            com.nuvio.tv.livetv.record.RecordingsScreen(
-                onPlay = { _, _, poster, recordingId, fromStart ->
-                    com.nuvio.tv.livetv.record.RecordingLaunch.open(recordingId, fromStart, Screen.Recordings.route, poster)
-                    navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
-                },
-                onOpenSettings = { navController.navigate(Screen.RecordingSettings.route) { launchSingleTop = true } }
-            )
+            RecordingsRoute(navController, Screen.Recordings.route)
+        }
+
+        // The same page opened from a Home row card: not a menu page, so Back returns to Home.
+        composable(Screen.RecordingsOpened.route) {
+            RecordingsRoute(navController, Screen.RecordingsOpened.route)
         }
 
         composable(Screen.RecordingSettings.route) {

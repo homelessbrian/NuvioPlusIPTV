@@ -161,6 +161,8 @@ sealed class Screen(val route: String) {
     data object OnDemand : Screen("on_demand")
     /** Live TV fork: recorded shows. */
     data object Recordings : Screen("recordings")
+    /** Live TV fork: Recordings opened from a Home row card (Back returns to Home). */
+    data object RecordingsOpened : Screen("recordings_opened")
     /** Live TV fork: Recordings settings on their own, from the gear on Recordings. */
     data object RecordingSettings : Screen("recording_settings")
     /** Live TV fork: release dates of your shows and movies. */

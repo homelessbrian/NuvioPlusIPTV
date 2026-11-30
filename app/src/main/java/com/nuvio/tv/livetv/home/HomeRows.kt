@@ -78,6 +78,9 @@ data class HomeLiveRow(
     /** Downloaded or Recordings: what you've saved, shown whatever's on the side menu. */
     val isSavedRow: Boolean get() = kind == KIND_DOWNLOADS || kind == KIND_RECORDINGS
 
+    /** A kind this app knows how to show (a newer device's kinds are kept, not shown). */
+    val isKnown: Boolean get() = kind in KINDS
+
     /** [list] cut to this row's number of cards (all of it when the row shows all). */
     fun <T> capped(list: List<T>): List<T> = if (limit == ALL) list else list.take(limit)
 
@@ -124,8 +127,9 @@ data class HomeLiveRow(
                 (0 until arr.length()).mapNotNull { i ->
                     val o = arr.optJSONObject(i) ?: return@mapNotNull null
                     val id = o.optString("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                    val kind = o.optString("kind").takeIf { it in KINDS }
-                        ?: return@mapNotNull null
+                    // Any kind is kept, even one this app doesn't know yet (added on a newer phone or TV),
+                    // so saving the list here never drops another device's rows. [isKnown] says which show.
+                    val kind = o.optString("kind").takeIf { it.isNotBlank() } ?: return@mapNotNull null
                     HomeLiveRow(
                         id = id,
                         kind = kind,
@@ -184,8 +188,9 @@ class HomeLiveRows @Inject constructor(
 ) {
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default)
 
+    /** The rows this app can show (a kind from a newer device stays saved, but isn't listed). */
     val rows: Flow<List<HomeLiveRow>> = prefs.homeRowsJson
-        .map { HomeLiveRow.decode(it) }
+        .map { HomeLiveRow.decode(it).filter { r -> r.isKnown } }
         .distinctUntilChanged()
 
     /**
@@ -355,7 +360,12 @@ class HomeLiveRows @Inject constructor(
     suspend fun remove(id: String) = edit { list -> list.filterNot { it.id == id } }
 
     /** Replaces every row at once (the add-ons phone page sends the whole list back). */
-    suspend fun setAll(rows: List<HomeLiveRow>) = edit { rows.distinctBy { it.id } }
+    suspend fun setAll(rows: List<HomeLiveRow>) = edit { old ->
+        // Rows of a kind this app doesn't show (from a newer device) weren't on the page: kept.
+        rows.distinctBy { it.id } + old.filterNot { it.isKnown || listed(it.id, rows) }
+    }
+
+    private fun listed(id: String, rows: List<HomeLiveRow>) = rows.any { it.id == id }
 
     private suspend fun edit(transform: (List<HomeLiveRow>) -> List<HomeLiveRow>) {
         prefs.editHomeRows { HomeLiveRow.encode(transform(HomeLiveRow.decode(it))) }
