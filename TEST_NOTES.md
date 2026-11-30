@@ -21,6 +21,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Other
 - On Demand playlist menu: playlists are now listed in your own playlist order (as in Settings and Live TV)
 - Tidy View: new Popular Movies, Popular Series, Top Rated Movies and Top Rated Series rows under Trending (your own copies, in TMDB's order). They appear a few seconds after the first open and update by themselves
+- Tidy View: hold OK on a genre or director (also Other and Adult) and choose Hide to take it off the page. The settings button (top right) now starts with a Tidy View part while Tidy View is on: a switch for each part (Trending, Popular, Top Rated, Genres, Directors) and the list of what you hid, where OK shows it again. Saved per profile and synced with your favorites. Reset to Default there also turns everything back on
 - Tidy View, first time only: instead of a half-sorted page (only "Other" and "Adult"), the page now waits a little while titles are sorted into genres and, if it takes longer, shows a "Sorting into genres…" card (and "Finding directors…") that turns into the real genres/directors by itself
 
 

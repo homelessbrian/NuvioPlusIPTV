@@ -93,6 +93,8 @@ internal fun ModernHomeRowsList(
     onRowItemFocusedInternal: (String, Int, Boolean) -> Unit,
     onNavigateToDetail: (String, String, String) -> Unit,
     onNavigateToFolderDetail: (String, String) -> Unit,
+    /** Holding OK on a collection folder (null = nothing happens, as on Home). */
+    onFolderLongPress: ((String, String) -> Unit)? = null,
     onLoadMoreCatalog: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
     onContinueWatchingOptions: (ContinueWatchingItem) -> Unit,
@@ -512,6 +514,7 @@ internal fun ModernHomeRowsList(
                     onCatalogSelectionFocused = stableOnCatalogSelectionFocused,
                     onNavigateToDetail = onNavigateToDetail,
                     onNavigateToFolderDetail = onNavigateToFolderDetail,
+                    onFolderLongPress = onFolderLongPress,
                     onLoadMoreCatalog = onLoadMoreCatalog,
                     onBackdropInteraction = onBackdropInteraction,
                     onExpandedCatalogFocusKeyChange = onExpandedCatalogFocusKeyChange,

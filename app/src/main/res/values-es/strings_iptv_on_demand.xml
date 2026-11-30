@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">Tus películas y series se están ordenando por géneros. Esto solo ocurre la primera vez.</string>
     <string name="iptv_od_finding_directors">Buscando directores…</string>
     <string name="iptv_od_finding_directors_info">Buscando a los directores de tus películas. Esto solo ocurre la primera vez.</string>
+    <string name="iptv_od_part_trending">Tendencias</string>
+    <string name="iptv_od_part_popular">Populares</string>
+    <string name="iptv_od_part_top_rated">Mejor valoradas</string>
+    <string name="iptv_od_tidy_hidden">Oculto en Vista ordenada</string>
+    <string name="iptv_od_tidy_hidden_none">Nada oculto. Mantén pulsado OK en un género o director para ocultarlo.</string>
+    <string name="iptv_od_unhide">Mostrar de nuevo</string>
+    <string name="iptv_od_groups">Grupos</string>
+    <string name="iptv_od_hide">Ocultar</string>
 </resources>

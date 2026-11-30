@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">Filmene og seriene dine sorteres i sjangre. Dette skjer bare første gang.</string>
     <string name="iptv_od_finding_directors">Finner regissører…</string>
     <string name="iptv_od_finding_directors_info">Finner regissørene bak filmene dine. Dette skjer bare første gang.</string>
+    <string name="iptv_od_part_trending">Populært nå</string>
+    <string name="iptv_od_part_popular">Populære</string>
+    <string name="iptv_od_part_top_rated">Best vurderte</string>
+    <string name="iptv_od_tidy_hidden">Skjult i ryddig visning</string>
+    <string name="iptv_od_tidy_hidden_none">Ingenting skjult. Hold inne OK på en sjanger eller regissør for å skjule den.</string>
+    <string name="iptv_od_unhide">Vis igjen</string>
+    <string name="iptv_od_groups">Grupper</string>
+    <string name="iptv_od_hide">Skjul</string>
 </resources>

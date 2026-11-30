@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">আপনার সিনেমা ও সিরিজ ধরন অনুযায়ী সাজানো হচ্ছে। এটি শুধু প্রথমবার হয়।</string>
     <string name="iptv_od_finding_directors">পরিচালকদের খোঁজা হচ্ছে…</string>
     <string name="iptv_od_finding_directors_info">আপনার সিনেমার পরিচালকদের খোঁজা হচ্ছে। এটি শুধু প্রথমবার হয়।</string>
+    <string name="iptv_od_part_trending">ট্রেন্ডিং</string>
+    <string name="iptv_od_part_popular">জনপ্রিয়</string>
+    <string name="iptv_od_part_top_rated">সর্বোচ্চ রেটিংপ্রাপ্ত</string>
+    <string name="iptv_od_tidy_hidden">গোছানো ভিউতে লুকানো</string>
+    <string name="iptv_od_tidy_hidden_none">কিছু লুকানো নেই। লুকাতে কোনো ধরন বা পরিচালকের ওপর OK চেপে ধরুন।</string>
+    <string name="iptv_od_unhide">আবার দেখান</string>
+    <string name="iptv_od_groups">গ্রুপ</string>
+    <string name="iptv_od_hide">লুকান</string>
 </resources>

@@ -273,6 +273,8 @@ class LiveTvPreferences @Inject constructor(
         val channelAudio = stringPreferencesKey("channel_audio")
         val channelCaptions = stringPreferencesKey("channel_captions")
         val vodHiddenCategories = stringSetPreferencesKey("vod_hidden_categories")
+        /** On Demand Tidy View: parts switched off ("part:<id>") and genres / directors hidden (their folder ids). */
+        val vodTidyHidden = stringSetPreferencesKey("vod_tidy_hidden")
         val vodGroupOrder = stringPreferencesKey("vod_group_order")
         val vodGroupNames = stringPreferencesKey("vod_group_names")
         val onDemandImports = stringPreferencesKey("on_demand_imports")
@@ -322,7 +324,7 @@ class LiveTvPreferences @Inject constructor(
         Keys.vodGroupOrder, Keys.vodSorts, Keys.vodPlaylist, Keys.vodTidy, Keys.sportsMine, Keys.homeRows
     )
     private val personalSetKeys: List<Preferences.Key<Set<String>>> = listOf(
-        Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups, Keys.hiddenPlaylists
+        Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups, Keys.hiddenPlaylists, Keys.vodTidyHidden
     )
 
     /**
@@ -864,7 +866,8 @@ class LiveTvPreferences @Inject constructor(
             vodGroupNames = decodeStringMap(p[Keys.vodGroupNames]),
             vodSorts = decodeStringMap(p[Keys.vodSorts]),
             vodPlaylist = p[Keys.vodPlaylist]?.takeIf { it.isNotBlank() },
-            vodTidy = p[Keys.vodTidy] == "1"
+            vodTidy = p[Keys.vodTidy] == "1",
+            vodTidyHidden = p[Keys.vodTidyHidden] ?: emptySet()
         )
 
     suspend fun currentPlaylists(): List<PlaylistSource> = playlists.first()
@@ -1406,6 +1409,11 @@ class LiveTvPreferences @Inject constructor(
     /** On Demand: show only this playlist there (null = every playlist). */
     suspend fun setVodPlaylist(playlistId: String?) {
         store.edit { p -> if (playlistId.isNullOrBlank()) p.remove(my(Keys.vodPlaylist)) else p[my(Keys.vodPlaylist)] = playlistId }
+    }
+
+    /** On Demand Tidy View: what this profile has switched off or hidden (see [Keys.vodTidyHidden]). */
+    suspend fun setVodTidyHidden(hidden: Set<String>) {
+        store.edit { p -> if (hidden.isEmpty()) p.remove(my(Keys.vodTidyHidden)) else p[my(Keys.vodTidyHidden)] = hidden }
     }
 
     /** On Demand: Tidy View on or off for this profile. */

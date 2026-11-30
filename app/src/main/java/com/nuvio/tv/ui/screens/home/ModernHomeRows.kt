@@ -489,6 +489,8 @@ internal fun ModernRowSection(
     onLoadMoreCatalog: (String, String, String) -> Unit,
     onBackdropInteraction: () -> Unit,
     onExpandedCatalogFocusKeyChange: (String?) -> Unit,
+    /** Holding OK on a collection folder (null = nothing happens, as on Home). */
+    onFolderLongPress: ((String, String) -> Unit)? = null,
     sharedPlaceholderShimmerOffsetState: State<Float>?,
     itemFocusRequesters: StableRef<MutableMap<Int, FocusRequester>> = StableRef(mutableMapOf())
 ) {
@@ -1005,6 +1007,10 @@ internal fun ModernRowSection(
                                         Unit
                                     }
                                 }
+                                payload is ModernPayload.CollectionFolder && onFolderLongPress != null ->
+                                    remember(payload.collectionId, payload.folderId, onFolderLongPress) {
+                                        { onFolderLongPress(payload.collectionId, payload.folderId) }
+                                    }
                                 else -> remember(Unit) { {} }
                             }
                             val expandedFocusKey = when (payload) {

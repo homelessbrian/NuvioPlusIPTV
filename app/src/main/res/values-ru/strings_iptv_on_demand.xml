@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">Ваши фильмы и сериалы сортируются по жанрам. Это происходит только в первый раз.</string>
     <string name="iptv_od_finding_directors">Поиск режиссёров…</string>
     <string name="iptv_od_finding_directors_info">Ищем режиссёров ваших фильмов. Это происходит только в первый раз.</string>
+    <string name="iptv_od_part_trending">В тренде</string>
+    <string name="iptv_od_part_popular">Популярное</string>
+    <string name="iptv_od_part_top_rated">С высоким рейтингом</string>
+    <string name="iptv_od_tidy_hidden">Скрыто в аккуратном виде</string>
+    <string name="iptv_od_tidy_hidden_none">Ничего не скрыто. Удерживайте OK на жанре или режиссёре, чтобы скрыть его.</string>
+    <string name="iptv_od_unhide">Показать снова</string>
+    <string name="iptv_od_groups">Группы</string>
+    <string name="iptv_od_hide">Скрыть</string>
 </resources>

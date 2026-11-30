@@ -828,6 +828,7 @@ class OnDemandViewModel @Inject constructor(
                 repository.tagAdultTitles()
                 tidyExclude = cats.asSequence().filter { (it.uid !in visibleUids || it.uid in tidyAdult) && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
                 tidyPlaylist = picked
+                tidyHidden = user.vodTidyHidden
                 tidyStamp = "${repository.version.value}|${s.vodHideNonEnglish}|${s.vodMergeDuplicates}"
                 val built = buildTidy(visible)
                 homeGroups = built.groups.map { it to it.name }
@@ -917,6 +918,10 @@ class OnDemandViewModel @Inject constructor(
     fun unlockAdult(pin: String): Boolean = ParentalControls.unlockAdult(pin, settings.value)
     private fun adultFilter() = TidyFilter(adult = true, adultGroups = tidyAdult, adultTitles = tidyAdultTitles)
     @Volatile private var tidyStamp: String = ""
+    /** Tidy View parts switched off ("part:<id>") and hidden genres / directors (folder ids), for this profile. */
+    @Volatile private var tidyHidden: Set<String> = emptySet()
+    /** Every genre's and director's name by folder id (also hidden ones), for the hidden list in the settings. */
+    @Volatile private var tidyAllNames: Map<String, Pair<String, Boolean>> = emptyMap()
     /** Tidy View's lists changed while the page was being worked out (redrawn when it's done). */
     @Volatile private var tidyRedrawPending = false
 
@@ -956,6 +961,7 @@ class OnDemandViewModel @Inject constructor(
             tidyTry { tidy.warmLists() }
             // Trending, Popular and Top Rated: a Movies row and a Series row each.
             for (which in TidyList.entries) for (k in kinds) {
+                if (TidyParts.of(which) in tidyHidden) continue
                 val row = tidyTry { tidy.listRow(which, k, tidyExclude, tidyPlaylist, tidyStamp) } ?: continue
                 if (row.items.isEmpty()) continue
                 if (which == TidyList.TRENDING) trendRows[k] = row
@@ -970,9 +976,10 @@ class OnDemandViewModel @Inject constructor(
             }
             ready.await()
         }
+        val genresOn = TidyParts.GENRES !in tidyHidden
         // Only genres this playlist really has titles in are shown.
         val counts = kinds.associateWith { k ->
-            (if (genresReady) tidyTry { tidy.genreCounts(k, tidyExclude, tidyPlaylist) } else null)
+            (if (genresReady && genresOn) tidyTry { tidy.genreCounts(k, tidyExclude, tidyPlaylist) } else null)
                 ?.takeIf { it.size == TidyGenres.ALL.size + 1 } ?: IntArray(TidyGenres.ALL.size + 1)
         }
         val lang = com.nuvio.tv.LocaleCache.localeTag.takeIf { it != com.nuvio.tv.LocaleCache.UNSET && it.isNotBlank() }
@@ -984,6 +991,8 @@ class OnDemandViewModel @Inject constructor(
             .map { g -> g to kinds.sumOf { counts[it]!![g.bit] } }
             .filter { it.second > 0 }
             .map { it.first }
+            // Ones you hid (hold OK on the card) stay out.
+            .filter { TidyIds.genreFolder(it) !in tidyHidden }
             // A to Z by the name shown (in the app's language); Other stays last.
             .sortedWith(compareBy(java.text.Collator.getInstance().apply { strength = java.text.Collator.PRIMARY }) { shown(it) })
         // Each card its own picture: the backdrop of a trending title in that genre (yours first,
@@ -1005,7 +1014,7 @@ class OnDemandViewModel @Inject constructor(
             covers[g.key] = pick
         }
         val genreFolders = ArrayList<com.nuvio.tv.domain.model.CollectionFolder>()
-        if (!genresReady && kinds.isNotEmpty()) {
+        if (!genresReady && genresOn && kinds.isNotEmpty()) {
             genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
                 id = TidyIds.SORTING_FOLDER, title = str(R.string.iptv_od_sorting_genres),
                 tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null),
@@ -1029,7 +1038,7 @@ class OnDemandViewModel @Inject constructor(
         }
         // Other: titles in none of those genres.
         val otherName = str(R.string.iptv_od_other)
-        val otherKinds = kinds.filter { k -> counts[k]!![TidyGenres.ALL.size] > 0 }
+        val otherKinds = if (TidyIds.OTHER_FOLDER in tidyHidden) emptyList() else kinds.filter { k -> counts[k]!![TidyGenres.ALL.size] > 0 }
         if (otherKinds.isNotEmpty()) {
             otherKinds.forEach { k ->
                 val c = TidyIds.other(k, str(if (k == VodKind.SERIES) R.string.iptv_od_series else R.string.iptv_od_movies))
@@ -1044,13 +1053,14 @@ class OnDemandViewModel @Inject constructor(
             )
         }
         // Adult: last, only while parental controls let its groups show.
-        val adultKinds = kinds.filter { k ->
+        val adultOn = genresOn && TidyIds.ADULT_FOLDER !in tidyHidden
+        val adultKinds = if (!adultOn) emptyList() else kinds.filter { k ->
             tidyAdult.any { it.startsWith(k.key + ":") } || (tidyAdultTitles && (tidyTry {
                 repository.items(k, null, tidyExclude - tidyAdult, false, 1, 0, playlist = tidyPlaylist, tidy = adultFilter())
             } ?: emptyList()).isNotEmpty())
         }
         // Locked: the card alone (no rows, no picture), when there's adult content behind the lock.
-        val adultBehindLock = tidyAdultLocked && (tidyAdultHidden || kinds.any { k ->
+        val adultBehindLock = adultOn && tidyAdultLocked && (tidyAdultHidden || kinds.any { k ->
             (tidyTry { repository.items(k, null, tidyExclude - tidyAdult, false, 1, 0, playlist = tidyPlaylist,
                 tidy = TidyFilter(adult = true, adultTitles = true)) } ?: emptyList()).isNotEmpty()
         })
@@ -1075,10 +1085,19 @@ class OnDemandViewModel @Inject constructor(
             )
         }
         // Directors: movies only (worked out in the background, a few hundred TMDB requests).
-        val directors = if (VodKind.MOVIE in kinds) tidyTry { tidy.directorsIn(tidyExclude, tidyPlaylist) } ?: emptyList() else emptyList()
+        val directorsOn = TidyParts.DIRECTORS !in tidyHidden
+        val directors = (if (VodKind.MOVIE in kinds && directorsOn) tidyTry { tidy.directorsIn(tidyExclude, tidyPlaylist) } ?: emptyList() else emptyList())
+            .filter { "dir${it.id}" !in tidyHidden }
+        // Names for the settings' hidden list (genres in the app's language, directors by name).
+        tidyAllNames = buildMap {
+            TidyGenres.ALL.forEach { put(TidyIds.genreFolder(it), shown(it) to false) }
+            put(TidyIds.OTHER_FOLDER, str(R.string.iptv_od_other) to false)
+            put(TidyIds.ADULT_FOLDER, str(R.string.iptv_od_adult) to false)
+            if (tidyHidden.any { it.startsWith("dir") }) (tidyTry { tidy.directors() } ?: emptyList()).forEach { put("dir${it.id}", it.name to true) }
+        }
         val directorWord = str(R.string.cast_role_director)
         // The very first look for directors (a few hundred TMDB lookups): a card says so meanwhile.
-        val findingDirectors = directors.isEmpty() && VodKind.MOVIE in kinds && tidy.directorsPending()
+        val findingDirectors = directors.isEmpty() && directorsOn && VodKind.MOVIE in kinds && tidy.directorsPending()
         val directorFolders = if (findingDirectors) listOf(com.nuvio.tv.domain.model.CollectionFolder(
             id = TidyIds.FINDING_FOLDER, title = str(R.string.iptv_od_finding_directors),
             tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null),
@@ -1104,6 +1123,50 @@ class OnDemandViewModel @Inject constructor(
         }
         tidyFolderNames = folderNames
         return TidyBuild(groups, collections, extra)
+    }
+
+    /** One line of Tidy View's part of the On Demand settings: a part with its switch. */
+    data class TidyPart(val id: String, val label: String, val on: Boolean)
+    /** Something hidden in Tidy View: a genre or a director (its folder id), with its name. */
+    data class TidyHiddenEntry(val id: String, val name: String, val director: Boolean)
+    data class TidySettings(val parts: List<TidyPart>, val hidden: List<TidyHiddenEntry>)
+
+    /** Tidy View's parts (on or off) and what's hidden, for the top of the On Demand settings. */
+    fun tidySettings(): TidySettings {
+        val hidden = tidyHidden
+        val parts = listOf(
+            TidyParts.of(TidyList.TRENDING) to R.string.iptv_od_part_trending,
+            TidyParts.of(TidyList.POPULAR) to R.string.iptv_od_part_popular,
+            TidyParts.of(TidyList.TOP_RATED) to R.string.iptv_od_part_top_rated,
+            TidyParts.GENRES to R.string.iptv_od_genres,
+            TidyParts.DIRECTORS to R.string.iptv_od_directors
+        ).map { (id, res) -> TidyPart(id, str(res), id !in hidden) }
+        val names = tidyAllNames
+        val folders = hidden.filterNot { it.startsWith(TidyParts.PREFIX) }.map { id ->
+            val known = names[id]
+            TidyHiddenEntry(id, known?.first ?: id.removePrefix("dir"), known?.second ?: id.startsWith("dir"))
+        }.sortedWith(compareBy({ it.director }, { it.name.lowercase() }))
+        return TidySettings(parts, folders)
+    }
+
+    /** A Genres or Directors card you can hide (not the first-time "Sorting" / "Finding" cards). */
+    fun canHideTidyFolder(folderId: String): Boolean =
+        folderId != TidyIds.SORTING_FOLDER && folderId != TidyIds.FINDING_FOLDER
+
+    /** Hold OK on a genre or director → Hide: kept out of Tidy View for this profile (the settings can bring it back). */
+    fun hideTidyFolder(folderId: String) {
+        if (!canHideTidyFolder(folderId)) return
+        saveTidyHidden(tidyHidden + folderId)
+    }
+
+    /** The settings' Tidy View part: parts switched off and genres / directors hidden. */
+    fun saveTidyHidden(hidden: Set<String>) {
+        if (hidden == tidyHidden) return
+        tidyHidden = hidden
+        viewModelScope.launch {
+            prefs.setVodTidyHidden(hidden)
+            if (homeActive) loadHome()
+        }
     }
 
     /** Tidy View's folders' names, by folder id (the folder page's title). */
@@ -2234,8 +2297,13 @@ class OnDemandViewModel @Inject constructor(
     }
 
     /** Manage VOD Groups: save which groups show, their order and names, then rebuild. */
-    fun saveGroups(entries: List<VodGroupEntry>) {
+    fun saveGroups(entries: List<VodGroupEntry>, tidyHidden: Set<String>? = null) {
         viewModelScope.launch {
+            // Tidy View's part of the settings (only shown while it's on).
+            if (tidyHidden != null && tidyHidden != this@OnDemandViewModel.tidyHidden) {
+                this@OnDemandViewModel.tidyHidden = tidyHidden
+                prefs.setVodTidyHidden(tidyHidden)
+            }
             prefs.saveVodGroups(
                 hidden = entries.filter { !it.visible }.map { it.uid }.toSet(),
                 order = entries.map { it.uid },
@@ -2247,8 +2315,13 @@ class OnDemandViewModel @Inject constructor(
     }
 
     /** Manage VOD Groups → Reset to Default: every group shown, provider order and names. */
-    fun resetGroups() {
+    fun resetGroups(tidyToo: Boolean = false) {
         viewModelScope.launch {
+            // With Tidy View on: every part back on, nothing hidden there either.
+            if (tidyToo) {
+                tidyHidden = emptySet()
+                prefs.setVodTidyHidden(emptySet())
+            }
             prefs.saveVodGroups(hidden = emptySet(), order = emptyList(), names = emptyMap())
             prefs.setVodSorts(emptyMap())
             loadHome()

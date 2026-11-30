@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">映画とシリーズをジャンル別に整理しています。これは初回のみです。</string>
     <string name="iptv_od_finding_directors">監督を検索中…</string>
     <string name="iptv_od_finding_directors_info">映画の監督を検索しています。これは初回のみです。</string>
+    <string name="iptv_od_part_trending">話題</string>
+    <string name="iptv_od_part_popular">人気</string>
+    <string name="iptv_od_part_top_rated">高評価</string>
+    <string name="iptv_od_tidy_hidden">整理ビューで非表示</string>
+    <string name="iptv_od_tidy_hidden_none">非表示の項目はありません。ジャンルや監督でOKを長押しすると非表示にできます。</string>
+    <string name="iptv_od_unhide">再表示</string>
+    <string name="iptv_od_groups">グループ</string>
+    <string name="iptv_od_hide">非表示</string>
 </resources>

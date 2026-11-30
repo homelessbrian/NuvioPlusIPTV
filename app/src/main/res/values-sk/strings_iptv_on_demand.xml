@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">Vaše filmy a seriály sa triedia podľa žánrov. Deje sa to len prvýkrát.</string>
     <string name="iptv_od_finding_directors">Hľadanie režisérov…</string>
     <string name="iptv_od_finding_directors_info">Hľadajú sa režiséri vašich filmov. Deje sa to len prvýkrát.</string>
+    <string name="iptv_od_part_trending">Trendy</string>
+    <string name="iptv_od_part_popular">Populárne</string>
+    <string name="iptv_od_part_top_rated">Najlepšie hodnotené</string>
+    <string name="iptv_od_tidy_hidden">Skryté v upratanom zobrazení</string>
+    <string name="iptv_od_tidy_hidden_none">Nič nie je skryté. Podržaním OK na žánri alebo režisérovi ho skryjete.</string>
+    <string name="iptv_od_unhide">Znova zobraziť</string>
+    <string name="iptv_od_groups">Skupiny</string>
+    <string name="iptv_od_hide">Skryť</string>
 </resources>

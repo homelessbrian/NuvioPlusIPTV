@@ -328,6 +328,11 @@ fun OnDemandHomeScreen(
             folderId = id
         }
     }
+    // Holding OK on a genre or director: hide it (Manage VOD Groups shows what's hidden and brings it back).
+    var folderMenu by remember { mutableStateOf<String?>(null) }
+    val folderLongPress: ((String, String) -> Unit)? = if (!tidyOn) null else { collectionId, id ->
+        if ((collectionId == TidyIds.GENRES || collectionId == TidyIds.DIRECTORS) && viewModel.canHideTidyFolder(id)) folderMenu = id
+    }
     val onItemFocus: (MetaPreview) -> Unit = { lastFocusedCard = it.id; viewModel.focusHome(it.id, seeAllUid ?: focusedRowUid) }
     // Grid layout: "On Demand - <playlist>" at the top, for the title you're on.
     val homeHeader by viewModel.homeHeader.collectAsStateWithLifecycle()
@@ -471,6 +476,7 @@ fun OnDemandHomeScreen(
                     showContinueWatchingManualPlayOption = false,
                     onNavigateToCatalogSeeAll = { catalogId, _, _ -> seeAllUid = catalogId },
                     onNavigateToFolderDetail = openFolder,
+                    onFolderLongPress = folderLongPress,
                     onRemoveContinueWatching = { _, _, _, _ -> },
                     isCatalogItemWatched = isWatched,
                     onCatalogItemLongPress = onCatalogLongPress,
@@ -506,6 +512,7 @@ fun OnDemandHomeScreen(
                     showContinueWatchingManualPlayOption = false,
                     onNavigateToCatalogSeeAll = { catalogId, _, _ -> seeAllUid = catalogId },
                     onNavigateToFolderDetail = openFolder,
+                    onFolderLongPress = folderLongPress,
                     onRemoveContinueWatching = { _, _, _, _ -> },
                     isCatalogItemWatched = isWatched,
                     onCatalogItemLongPress = onCatalogLongPress,
@@ -545,6 +552,7 @@ fun OnDemandHomeScreen(
                     isCatalogItemWatched = isWatched,
                     onCatalogItemLongPress = onCatalogLongPress,
                     onNavigateToFolderDetail = openFolder,
+                    onFolderLongPress = folderLongPress,
                     onItemFocus = onItemFocus,
                     onPreloadAdjacentItem = {},
                     onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
@@ -630,15 +638,30 @@ fun OnDemandHomeScreen(
         }
         LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
     }
+    folderMenu?.let { id ->
+        val first = remember { androidx.compose.ui.focus.FocusRequester() }
+        com.nuvio.tv.livetv.ui.LiveDialog(onDismiss = { folderMenu = null }, width = 460.dp) {
+            com.nuvio.tv.livetv.ui.LiveText(viewModel.tidyFolderName(id).orEmpty(), size = 20.sp, weight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 2)
+            androidx.compose.foundation.layout.Spacer(Modifier.height(14.dp))
+            androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+                com.nuvio.tv.livetv.ui.MenuItem(stringResource(R.string.iptv_od_hide), Modifier.focusRequester(first)) { folderMenu = null; viewModel.hideTidyFolder(id) }
+                com.nuvio.tv.livetv.ui.MenuItem(stringResource(R.string.iptv_od_manage_groups)) { folderMenu = null; showManage = true }
+            }
+        }
+        LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
+    }
     fixFor?.let { item ->
         FixMatchFor(item, viewModel) { fixFor = null }
     }
     if (showManage) {
+        // With Tidy View on, its parts and what you hid there come first.
+        val tidySettings = remember { if (tidyOn) viewModel.tidySettings() else null }
         ManageVodGroupsPanel(
             groups = state.groups,
             defaultSortLabel = viewModel.defaultSortLabel(),
-            onDone = { edited -> showManage = false; viewModel.saveGroups(edited) },
-            onReset = { showManage = false; viewModel.resetGroups() },
+            tidy = tidySettings,
+            onDone = { edited, tidyHidden -> showManage = false; viewModel.saveGroups(edited, tidyHidden) },
+            onReset = { showManage = false; viewModel.resetGroups(tidyToo = tidySettings != null) },
             onDismiss = { showManage = false }
         )
     }

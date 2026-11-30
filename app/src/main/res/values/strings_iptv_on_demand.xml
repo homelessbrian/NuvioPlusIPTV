@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">Your movies and series are being sorted into genres. This only happens the first time.</string>
     <string name="iptv_od_finding_directors">Finding directors…</string>
     <string name="iptv_od_finding_directors_info">Looking up the directors of your movies. This only happens the first time.</string>
+    <string name="iptv_od_part_trending">Trending</string>
+    <string name="iptv_od_part_popular">Popular</string>
+    <string name="iptv_od_part_top_rated">Top Rated</string>
+    <string name="iptv_od_tidy_hidden">Hidden in Tidy View</string>
+    <string name="iptv_od_tidy_hidden_none">Nothing hidden. Hold OK on a genre or director to hide it.</string>
+    <string name="iptv_od_unhide">Show again</string>
+    <string name="iptv_od_groups">Groups</string>
+    <string name="iptv_od_hide">Hide</string>
 </resources>

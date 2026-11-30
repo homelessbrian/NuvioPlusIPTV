@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">正在依類型整理你的電影和影集。僅首次需要。</string>
     <string name="iptv_od_finding_directors">正在尋找導演…</string>
     <string name="iptv_od_finding_directors_info">正在尋找你的電影的導演。僅首次需要。</string>
+    <string name="iptv_od_part_trending">熱門</string>
+    <string name="iptv_od_part_popular">最受歡迎</string>
+    <string name="iptv_od_part_top_rated">高分</string>
+    <string name="iptv_od_tidy_hidden">整潔檢視中已隱藏</string>
+    <string name="iptv_od_tidy_hidden_none">沒有隱藏的內容。在類型或導演上長按 OK 即可隱藏。</string>
+    <string name="iptv_od_unhide">重新顯示</string>
+    <string name="iptv_od_groups">群組</string>
+    <string name="iptv_od_hide">隱藏</string>
 </resources>

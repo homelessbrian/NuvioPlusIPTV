@@ -90,6 +90,7 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **Long-press a category** | Manage visibility · Lock with PIN |
 | **OK** on the playlist button (top bar) | Pick which playlist On Demand shows, or **All playlists** · **Back** closes the list |
 | **OK** on a genre or director (Tidy View) | Open its page: a **Movies** row and a **Series** row, trending titles first · **Back** returns to Tidy View · the first-time "Sorting into genres" / "Finding directors" cards don't open |
+| **Hold OK** on a genre or director (Tidy View) | **Hide** it (or open Manage VOD Groups); Manage VOD Groups' Tidy View part lists what's hidden, **OK** there shows it again |
 | **See all** at the end of a row | Every title in that row, with **Sort** · **Back** returns to the row |
 
 ### Downloads

@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">Je films en series worden op genre gesorteerd. Dit gebeurt alleen de eerste keer.</string>
     <string name="iptv_od_finding_directors">Regisseurs zoeken…</string>
     <string name="iptv_od_finding_directors_info">De regisseurs van je films worden opgezocht. Dit gebeurt alleen de eerste keer.</string>
+    <string name="iptv_od_part_trending">In trend</string>
+    <string name="iptv_od_part_popular">Populair</string>
+    <string name="iptv_od_part_top_rated">Best beoordeeld</string>
+    <string name="iptv_od_tidy_hidden">Verborgen in opgeruimde weergave</string>
+    <string name="iptv_od_tidy_hidden_none">Niets verborgen. Houd OK ingedrukt op een genre of regisseur om het te verbergen.</string>
+    <string name="iptv_od_unhide">Weer tonen</string>
+    <string name="iptv_od_groups">Groepen</string>
+    <string name="iptv_od_hide">Verbergen</string>
 </resources>

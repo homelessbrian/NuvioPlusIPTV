@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">Vaši filmi in serije se razvrščajo po žanrih. To se zgodi samo prvič.</string>
     <string name="iptv_od_finding_directors">Iskanje režiserjev…</string>
     <string name="iptv_od_finding_directors_info">Iščemo režiserje vaših filmov. To se zgodi samo prvič.</string>
+    <string name="iptv_od_part_trending">Priljubljeno</string>
+    <string name="iptv_od_part_popular">Najbolj gledano</string>
+    <string name="iptv_od_part_top_rated">Najbolje ocenjeno</string>
+    <string name="iptv_od_tidy_hidden">Skrito v urejenem pogledu</string>
+    <string name="iptv_od_tidy_hidden_none">Nič ni skrito. Pridržite OK na žanru ali režiserju, da ga skrijete.</string>
+    <string name="iptv_od_unhide">Znova prikaži</string>
+    <string name="iptv_od_groups">Skupine</string>
+    <string name="iptv_od_hide">Skrij</string>
 </resources>

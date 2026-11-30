@@ -34,6 +34,14 @@ enum class TidyList(val id: String, val tmdbPath: String?) {
     TRENDING("trend", null), POPULAR("popular", "popular"), TOP_RATED("top", "top_rated")
 }
 
+/** What can be switched off in Tidy View (the On Demand settings): saved as these ids. */
+object TidyParts {
+    const val PREFIX = "part:"
+    const val GENRES = "part:genres"
+    const val DIRECTORS = "part:directors"
+    fun of(list: TidyList) = PREFIX + list.id
+}
+
 /**
  * Tidy View on the On Demand page: instead of the provider's own groups, Trending, Popular and
  * Top Rated rows of movies and series (your titles, in TMDB's order), then a Genres collection

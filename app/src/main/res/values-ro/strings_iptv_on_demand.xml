@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">Filmele și serialele tale sunt sortate pe genuri. Asta se întâmplă doar prima dată.</string>
     <string name="iptv_od_finding_directors">Se caută regizorii…</string>
     <string name="iptv_od_finding_directors_info">Se caută regizorii filmelor tale. Asta se întâmplă doar prima dată.</string>
+    <string name="iptv_od_part_trending">În tendințe</string>
+    <string name="iptv_od_part_popular">Populare</string>
+    <string name="iptv_od_part_top_rated">Cele mai bine cotate</string>
+    <string name="iptv_od_tidy_hidden">Ascunse în vizualizarea ordonată</string>
+    <string name="iptv_od_tidy_hidden_none">Nimic ascuns. Ține apăsat OK pe un gen sau un regizor ca să-l ascunzi.</string>
+    <string name="iptv_od_unhide">Afișează din nou</string>
+    <string name="iptv_od_groups">Grupuri</string>
+    <string name="iptv_od_hide">Ascunde</string>
 </resources>

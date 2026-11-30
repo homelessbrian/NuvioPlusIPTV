@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">Vos films et séries sont triés par genre. Cela ne se produit que la première fois.</string>
     <string name="iptv_od_finding_directors">Recherche des réalisateurs…</string>
     <string name="iptv_od_finding_directors_info">Recherche des réalisateurs de vos films. Cela ne se produit que la première fois.</string>
+    <string name="iptv_od_part_trending">Tendances</string>
+    <string name="iptv_od_part_popular">Populaires</string>
+    <string name="iptv_od_part_top_rated">Les mieux notés</string>
+    <string name="iptv_od_tidy_hidden">Masqué dans la vue épurée</string>
+    <string name="iptv_od_tidy_hidden_none">Rien de masqué. Maintenez OK sur un genre ou un réalisateur pour le masquer.</string>
+    <string name="iptv_od_unhide">Afficher à nouveau</string>
+    <string name="iptv_od_groups">Groupes</string>
+    <string name="iptv_od_hide">Masquer</string>
 </resources>

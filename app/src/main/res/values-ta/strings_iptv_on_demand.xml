@@ -154,4 +154,12 @@
     <string name="iptv_od_sorting_genres_info">உங்கள் திரைப்படங்களும் தொடர்களும் வகை வாரியாக வரிசைப்படுத்தப்படுகின்றன. இது முதல் முறை மட்டுமே நடக்கும்.</string>
     <string name="iptv_od_finding_directors">இயக்குநர்கள் தேடப்படுகிறார்கள்…</string>
     <string name="iptv_od_finding_directors_info">உங்கள் திரைப்படங்களின் இயக்குநர்கள் தேடப்படுகிறார்கள். இது முதல் முறை மட்டுமே நடக்கும்.</string>
+    <string name="iptv_od_part_trending">டிரெண்டிங்</string>
+    <string name="iptv_od_part_popular">பிரபலமானவை</string>
+    <string name="iptv_od_part_top_rated">அதிக மதிப்பீடு பெற்றவை</string>
+    <string name="iptv_od_tidy_hidden">ஒழுங்கான காட்சியில் மறைக்கப்பட்டவை</string>
+    <string name="iptv_od_tidy_hidden_none">எதுவும் மறைக்கப்படவில்லை. மறைக்க ஒரு வகை அல்லது இயக்குநரின் மீது OK-ஐ அழுத்திப் பிடிக்கவும்.</string>
+    <string name="iptv_od_unhide">மீண்டும் காட்டு</string>
+    <string name="iptv_od_groups">குழுக்கள்</string>
+    <string name="iptv_od_hide">மறை</string>
 </resources>
