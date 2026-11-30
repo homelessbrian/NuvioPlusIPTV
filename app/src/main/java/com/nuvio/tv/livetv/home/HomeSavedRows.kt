@@ -54,6 +54,26 @@ object SavedHomeIds {
     internal fun downloadShowOf(id: String) = id.takeIf { it.startsWith(DOWNLOAD_SHOW) }?.removePrefix(DOWNLOAD_SHOW)
     internal fun recordingOf(id: String) = id.takeIf { it.startsWith(RECORDING) }?.removePrefix(RECORDING)
     internal fun recordingShowOf(id: String) = id.takeIf { it.startsWith(RECORDING_SHOW) }?.removePrefix(RECORDING_SHOW)
+
+    /** Card id -> its title's real id ("tt123", "tmdb:456" or a matched addon id). */
+    private val realIds = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    internal fun rememberReal(cardId: String, realId: String?) {
+        if (realId.isNullOrBlank()) realIds.remove(cardId) else realIds[cardId] = realId
+    }
+
+    /**
+     * For Home's look-ups (TMDB backdrop, logo, description, trailer; your addons' details) on a
+     * Downloaded or Recordings card: its title's real id. Null for a card with none, which shows
+     * what it carries.
+     */
+    fun lookupId(cardId: String): String? = if (isSaved(cardId)) realIds[cardId] else null
+
+    /**
+     * A single recording keeps its own description (that episode's, not the show's) when Home
+     * looks its title up; folders and downloads take the title's.
+     */
+    fun keepsOwnDescription(cardId: String): Boolean = cardId.startsWith(RECORDING)
 }
 
 /** One card, before it's shaped for its row. */
@@ -67,7 +87,9 @@ private data class SavedCard(
     val background: String? = null,
     val logo: String? = null,
     val description: String? = null,
-    val releaseInfo: String? = null
+    val releaseInfo: String? = null,
+    /** The title's real id, so Home looks its details up like any other card. */
+    val realId: String? = null
 ) {
     fun toMeta(wideRow: Boolean): MetaPreview = MetaPreview(
         id = id,
@@ -169,6 +191,7 @@ internal fun rememberSavedHomeRows(
 
     val latestRecordings = recordings
     SideEffect {
+        (dlCards + recCards).forEach { SavedHomeIds.rememberReal(it.id, it.realId) }
         saved.openDownloads = onOpenDownloads
         saved.openRecordings = onOpenRecordings
         saved.openDownloadShow = { key -> DownloadsLaunch.open(showKey = key); onOpenDownloads() }
@@ -199,7 +222,9 @@ private fun downloadCards(profile: Int): List<SavedCard> {
     val entries by remember(downloads, profile) { downloads.entries(profile) }.collectAsStateWithLifecycle()
     // Posters from your poster provider (as on the Downloads page and On Demand cards).
     val posters by remember(downloads, profile) { downloads.posters(profile) }.collectAsStateWithLifecycle(emptyMap())
-    return remember(entries, posters, context) {
+    // Each title's backdrop, logo and description, and its real id for Home's own look-ups.
+    val titles by remember(downloads, profile) { downloads.titles(profile) }.collectAsStateWithLifecycle(emptyMap())
+    return remember(entries, posters, titles, context) {
         val ctx = context.withAppLocale()
         val shown = entries
             .map { e -> posters[e.id]?.takeIf { it != e.poster }?.let { e.copy(poster = it) } ?: e }
@@ -207,18 +232,24 @@ private fun downloadCards(profile: Int): List<SavedCard> {
         val movies = shown
             .filter { (d, s) -> !s.series && d.status == VodDownloadStatus.COMPLETE }
             .map { (d, s) ->
+                val t = titles[d.id]
                 d.addedMs to SavedCard(
                     id = SavedHomeIds.download(d.id), name = s.show, series = false,
-                    poster = d.poster, wide = d.still, releaseInfo = d.year?.toString()
+                    poster = d.poster, wide = d.still ?: t?.background,
+                    background = t?.background ?: d.still, logo = t?.logo, description = t?.description,
+                    releaseInfo = d.year?.toString(), realId = t?.realId
                 )
             }
         val shows = groupShows(shown).mapNotNull { show ->
             val done = show.episodes.filter { it.status == VodDownloadStatus.COMPLETE }
             if (done.isEmpty()) return@mapNotNull null
+            val t = show.episodes.firstNotNullOfOrNull { e -> titles[e.id]?.takeIf { it.realId != null || it.background != null } }
+            val still = done.firstNotNullOfOrNull { it.still }
             done.maxOf { it.addedMs } to SavedCard(
                 id = SavedHomeIds.downloadShow(show.key), name = show.name, series = true,
-                poster = show.poster, wide = done.firstNotNullOfOrNull { it.still },
-                releaseInfo = ctx.getString(R.string.iptv_od_episode_count, done.size)
+                poster = show.poster, wide = t?.background ?: still,
+                background = t?.background ?: still, logo = t?.logo, description = t?.description,
+                releaseInfo = ctx.getString(R.string.iptv_od_episode_count, done.size), realId = t?.realId
             )
         }
         (movies + shows).sortedByDescending { it.first }.map { it.second }
@@ -239,9 +270,11 @@ private fun recordingCards(): RecordingCards {
     val recordings by viewModel.recordings.collectAsStateWithLifecycle()
     val posters by viewModel.posters.collectAsStateWithLifecycle()
     val art by viewModel.art.collectAsStateWithLifecycle()
+    // Episode descriptions from Nuvio's metadata when the guide gave none (as on Recordings).
+    val about by viewModel.about.collectAsStateWithLifecycle()
     val done = remember(recordings) { recordings.filter { it.status == RecordingStatus.DONE } }
-    LaunchedEffect(done) { viewModel.loadPosters(done); viewModel.loadArt(done) }
-    return remember(done, posters, art, context) {
+    LaunchedEffect(done) { viewModel.loadPosters(done); viewModel.loadArt(done); viewModel.loadAbout(done) }
+    return remember(done, posters, art, about, context) {
         val ctx = context.withAppLocale()
         val cards = groupRecorded(done, posters).map { entry ->
             when (entry) {
@@ -251,8 +284,8 @@ private fun recordingCards(): RecordingCards {
                         id = SavedHomeIds.recording(r.id), name = r.title, series = !r.episode.isNullOrBlank(),
                         poster = posters[r.id] ?: r.channelLogo, wide = art[r.id]?.backdrop,
                         background = art[r.id]?.backdrop, logo = art[r.id]?.logo,
-                        description = com.nuvio.tv.livetv.record.recordingAbout(r, emptyMap()),
-                        releaseInfo = r.episode ?: r.channelName
+                        description = com.nuvio.tv.livetv.record.recordingAbout(r, about) ?: art[r.id]?.about,
+                        releaseInfo = r.episode ?: r.channelName, realId = art[r.id]?.titleId
                     )
                 }
                 is RecordedShow -> SavedCard(
@@ -261,7 +294,10 @@ private fun recordingCards(): RecordingCards {
                     wide = entry.episodes.firstNotNullOfOrNull { art[it.id]?.backdrop },
                     background = entry.episodes.firstNotNullOfOrNull { art[it.id]?.backdrop },
                     logo = entry.episodes.firstNotNullOfOrNull { art[it.id]?.logo },
-                    releaseInfo = ctx.getString(R.string.iptv_od_episode_count, entry.episodes.size)
+                    // The show's own description (not one episode's).
+                    description = entry.episodes.firstNotNullOfOrNull { art[it.id]?.about },
+                    releaseInfo = ctx.getString(R.string.iptv_od_episode_count, entry.episodes.size),
+                    realId = entry.episodes.firstNotNullOfOrNull { art[it.id]?.titleId }
                 )
             }
         }
