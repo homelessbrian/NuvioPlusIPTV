@@ -33,7 +33,7 @@ class SportsHubClockTest {
         val use24h = mutableStateOf(false)
         compose.setContent {
             NuvioTheme {
-                SportsHubHeader(now.longValue, use24h.value, filters = { Spacer(it) }, onPick = {})
+                SportsHubHeader(now.longValue, use24h.value, filters = { Spacer(it) })
             }
         }
         fun checkTime(time: Long, pattern: String) {
@@ -46,6 +46,5 @@ class SportsHubClockTest {
         checkTime(start + 60_000L, "h:mm a")
         compose.runOnIdle { use24h.value = true }
         checkTime(start + 60_000L, "HH:mm")
-        compose.onNodeWithText("Follow Teams & Leagues").assertIsDisplayed()
     }
 }
