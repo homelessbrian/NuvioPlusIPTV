@@ -810,6 +810,7 @@ internal class RecordingFiles(
 
         fun isMeta(f: File): Boolean =
             f.name == "info.json" || f.name == NetworkMarker.NAME || f.name == JoinIndex.NAME || f.name == JoinIndex.DONE_NAME ||
+                f.name == RecordingHevcQueue.PENDING || f.name == "hevc-transaction.json" || f.name.endsWith(".hevc-tmp") ||
                 f.name.endsWith(".m3u8") || f.name.endsWith(".tmp") || f.name.endsWith(".part")
 
         /** Join index, then playlists, then info.json (it says the rest is complete). */

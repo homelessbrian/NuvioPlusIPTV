@@ -228,7 +228,7 @@ class SyncComparisonCacheRecoveryTest {
                 else -> error("Unexpected in-memory request: ${request.method}")
             }
         }
-        suspendInvoke<Unit>(drive, "push", false)
+        suspendInvoke<Unit>(drive, "push", false, false)
         assertSourcesMerged(checkNotNull(uploaded))
         assertSourcesMerged(applied.single())
         assertTrue(driveStore().contains("last_sync"))
@@ -319,6 +319,31 @@ class SyncComparisonCacheRecoveryTest {
         assertTrue(applied.single().has("group_playlist_headings"))
         assertEquals(1, saves)
         assertNull(fresh.state.value.prompt)
+    }
+
+    @Test fun `forced first Drive upload omits compression while explicit backup carries it`() {
+        every { prefs.canRestoreBackup(any()) } returns true
+        for (explicitBackup in listOf(false, true)) {
+            val backup = copy(local).put(DeviceSettingsBackup.KEY, DeviceSettingsBackup.encode(
+                JSONObject().put("recording_optimization", entry("HEVC")).put("aspect_mode", entry("FIT")), JSONObject()))
+            coEvery { prefs.exportForBackup() } answers { copy(backup) }
+            val drive = newDrive()
+            prepareDrive(drive)
+            var uploaded: JSONObject? = null
+            transport(drive) { request ->
+                when (request.method) {
+                    "GET" -> envelope(copy(local))
+                    "PATCH" -> { uploaded = body(request).getJSONObject("data"); JSONObject() }
+                    else -> error("Unexpected in-memory request: ${request.method}")
+                }
+            }
+            suspendInvoke<Unit>(drive, "push", true, explicitBackup)
+            assertNotNull(uploaded)
+            val live = DeviceSettingsBackup.decode(uploaded!!)!!.getJSONObject("liveTv")
+            assertEquals(explicitBackup, live.has("recording_optimization"))
+            assertEquals("FIT", live.getJSONObject("aspect_mode").getString("v"))
+            if (explicitBackup) assertEquals("HEVC", live.getJSONObject("recording_optimization").getString("v"))
+        }
     }
 
     private fun newDrive(): LiveTvDriveSync {

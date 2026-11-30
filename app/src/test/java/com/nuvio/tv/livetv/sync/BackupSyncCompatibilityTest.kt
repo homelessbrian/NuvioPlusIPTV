@@ -1,7 +1,24 @@
 package com.nuvio.tv.livetv.sync
 
 import android.content.Context
+import android.content.ContextWrapper
+import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.domain.model.UserProfile
+import com.nuvio.tv.livetv.data.LiveTvPreferences
+import com.nuvio.tv.livetv.data.LiveTvRepository
+import com.nuvio.tv.livetv.model.LiveTvLoadReport
+import com.nuvio.vpn.android.VpnBackup
+import io.mockk.Runs
+import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
+import java.io.File
+import java.nio.file.Files
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -89,5 +106,65 @@ class BackupSyncCompatibilityTest {
         assertEquals("device-options", automatic.getJSONObject(DeviceSettingsBackup.KEY).getString("v"))
         DeviceSettingsBackup.keepSaved(automatic, JSONObject())
         assertFalse(automatic.has(DeviceSettingsBackup.KEY))
+    }
+
+    @Test fun `first and later Drive merges never republish stale portable compression aliases`() {
+        val drive = LiveTvDriveSync(RuntimeEnvironment.getApplication(), mockk(), mockk())
+        val names = listOf("recording_optimization", "recording_optimization_p2",
+            "tv_setting_v1_live_recording_optimization", "tv_setting_v1_live_recording_optimization_p2",
+            "mobile_setting_v1_layout_recording_optimization", "mobile_setting_v1_layout_recording_optimization_p2")
+        val stale = JSONObject().put("guide_text", entry("large"))
+        names.forEach { stale.put(it, entry("HEVC")) }
+        val local = JSONObject().put("guide_text", entry("small"))
+        for (base in listOf(null, JSONObject(), JSONObject(stale.toString()))) {
+            for (preferLocal in listOf(true, false)) {
+                for ((left, right) in listOf(local to stale, stale to local)) {
+                    val merged = drive.merge(base, left, right, preferLocal, emptySet())
+                    names.forEach { assertFalse(merged.has(it)) }
+                    assertTrue(merged.has("guide_text"))
+                }
+            }
+        }
+    }
+
+    @Test fun `explicit compression only restore reports a change while automatic restore keeps local choice`() = runBlocking {
+        val directory = Files.createTempDirectory("compression-drive-restore").toFile()
+        val context = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = directory
+        }
+        val profileManager = mockk<ProfileManager> {
+            every { activeProfileId } returns MutableStateFlow(1)
+            every { profiles } returns MutableStateFlow(listOf(UserProfile(1, "Primary", "#1E88E5")))
+        }
+        val playback = mockk<PlaybackSettingsBackup>(relaxed = true) {
+            every { exportDeviceSettings() } answers { JSONObject() }
+        }
+        val preferences = LiveTvPreferences(context, profileManager, mockk(relaxed = true), playback,
+            mockk(relaxed = true), mockk(relaxed = true))
+        val repository = mockk<LiveTvRepository>(relaxed = true)
+        val drive = LiveTvDriveSync(context, preferences, repository)
+        mockkStatic(VpnBackup::class)
+        every { VpnBackup.prepareExport(any<Context>(), null) } returns "{\"version\":1,\"profiles\":[]}"
+        every { VpnBackup.restoreSetup(any<Context>(), any<String>()) } just Runs
+        try {
+            // Keep portable choices stable so this restore changes compression alone.
+            preferences.updateSettings { it }
+            val backup = preferences.exportForBackup()
+            preferences.updateSettings { it.copy(recordingOptimization = "HEVC") }
+            drive.applyLocally(backup, includeDeviceSettings = true)
+            assertEquals("OFF", preferences.currentSettings().recordingOptimization)
+            verify(exactly = 1) { repository.reloadAfterSync(emptySet()) }
+            assertTrue(LiveTvLoadReport.lines.value.last().contains("applied changes"))
+
+            preferences.updateSettings { it.copy(recordingOptimization = "HEVC") }
+            drive.applyLocally(backup)
+            assertEquals("HEVC", preferences.currentSettings().recordingOptimization)
+            verify(exactly = 1) { repository.reloadAfterSync(any()) }
+            assertTrue(LiveTvLoadReport.lines.value.last().contains("nothing to reload"))
+        } finally {
+            unmockkStatic(VpnBackup::class)
+            directory.deleteRecursively()
+        }
     }
 }

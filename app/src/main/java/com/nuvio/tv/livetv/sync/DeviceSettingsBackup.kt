@@ -6,10 +6,43 @@ import org.json.JSONObject
 internal object DeviceSettingsBackup {
     const val KEY = "device_settings_v1"
     private val booleanKeys = setOf("audio_passthrough", "adaptive_live_buffer", "match_frame_rate")
-    private val stringKeys = setOf("buffer_size", "frame_rate_mode", "aspect_mode", "remote_buttons_v1")
+    private val stringKeys = setOf("buffer_size", "frame_rate_mode", "aspect_mode", "remote_buttons_v1", "recording_optimization")
     private val profileSuffix = Regex("""_p\d+$""")
 
     private const val LIVE_PREFIX = "tv_setting_v1_live_"
+    /** Encoder and storage capabilities belong to this device, even in old portable payloads. */
+    fun isRecordingOptimization(name: String): Boolean =
+        name.removePrefix(LIVE_PREFIX).removePrefix("mobile_setting_v1_layout_").replace(profileSuffix, "") == "recording_optimization"
+
+    fun withoutRecordingOptimization(data: JSONObject, stripDeviceSnapshot: Boolean = false): JSONObject = JSONObject().apply {
+        data.keys().forEach { name -> if (!isRecordingOptimization(name)) put(name, data.get(name)) }
+        if (stripDeviceSnapshot) {
+            // A forced first sign-in upload is still automatic. Preserve every prior device
+            // setting while leaving this newly added encoder choice out of its snapshot.
+            val entry = optJSONObject(KEY)
+            val snapshot = entry?.optString("v")?.let { runCatching { JSONObject(it) }.getOrNull() }
+            snapshot?.optJSONObject("liveTv")?.let { live ->
+                snapshot.put("liveTv", withoutRecordingOptimization(live))
+                put(KEY, JSONObject(entry.toString()).put("v", snapshot.toString()))
+            }
+        }
+    }
+
+    /** The first recording-compression backups carried this choice at the top level. */
+    fun legacyRecordingOptimization(data: JSONObject): JSONObject = JSONObject().apply {
+        data.keys().forEach { name ->
+            if (name.replace(profileSuffix, "") == "recording_optimization") {
+                val entry = data.getJSONObject(name)
+                validateRecordingOptimization(entry)
+                put(name, entry)
+            }
+        }
+    }
+
+    private fun validateRecordingOptimization(entry: JSONObject) {
+        require(entry.getString("t") == "str" && entry.get("v") is String &&
+            entry.getString("v") in setOf("OFF", "HEVC")) { "Invalid recording optimization backup" }
+    }
     /**
      * These choices depend on each TV's screen, sound system, memory and remote, so automatic
      * Setup Sync never carries them (an explicit backup still does). Kept for older copies that
@@ -56,6 +89,7 @@ internal object DeviceSettingsBackup {
                 if (base == "remote_buttons_v1") {
                     com.nuvio.tv.remote.RemoteControlCodec.validate(setting.getString("v"))
                 }
+                if (base == "recording_optimization") validateRecordingOptimization(setting)
             }
         }
         return value

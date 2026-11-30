@@ -3606,4 +3606,9 @@
     <string name="livetv_guide_filter_empty_help">Change or clear Channel filters in the guide\'s ⚙ menu to show more channels.</string>
     <string name="livetv_guide_channel_name_schedule">From channel name</string>
     <string name="livetv_guide_channel_name_estimated">From channel name · estimated end</string>
+    <string name="iptv_recording_optimization">Recording optimization</string>
+    <string name="iptv_recording_optimization_off">Off</string>
+    <string name="iptv_recording_optimization_note">Compress new finished recordings on this device or USB to HEVC. This choice stays on this device. Some picture detail may be lost. Runs while the app is open and playback is stopped. The screen stays awake during conversion. Requires a supported hardware encoder and temporary free space. The original is kept if conversion is unsupported or does not save space. Shared-folder recordings stay in their original format.</string>
+    <string name="iptv_recording_optimization_cancel">Cancel HEVC conversion</string>
+    <string name="iptv_recording_optimization_heading">Recording optimization</string>
 </resources>
