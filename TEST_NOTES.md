@@ -20,6 +20,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Recorded tab: single recordings now line up with show folders next to them (the poster, title and text sat a little higher than the folders)
 
 ## Sports
 - Tidier top bar: the pages keep their names on the left (My Sports, All Events, Tables, League Networks), then your sports. Hide Scores, Multiview and Follow Teams & Leagues are now small round buttons on the right that show their name while highlighted, the clock is plain text in the corner, the live count is a small red number on All Events, and the big "Sports" title is gone to make room

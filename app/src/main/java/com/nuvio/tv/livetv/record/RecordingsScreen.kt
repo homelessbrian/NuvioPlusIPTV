@@ -1784,6 +1784,8 @@ internal fun RecordedCard(
         PosterThumb(
             poster, rec.channelLogo, rec.title,
             Modifier
+                // The same room a show folder leaves for its stacked edge, so posters line up.
+                .padding(top = 10.dp)
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
                 .border(2.dp, if (focused) colors.FocusRing else Color.Transparent, shape)
