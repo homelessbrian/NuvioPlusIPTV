@@ -1682,15 +1682,18 @@ class LiveTvPlaybackController @Inject constructor(
         }
         Log.w(TAG, "Stream stalled on ${ch.name}; reloading")
         if (!archive && awaitingFrame) neverStartedCount++
-        // A live game: a channel that won't start, or that froze twice in a few minutes, moves on
-        // to the next channel showing the game (its other copies first). Other channels keep
-        // reloading as before.
+        // After two stalls, try another feed. Sports can look for the same game first.
+        // Dispatcharr gets to handle post-start stalls within its own stream pool.
         if (!archive && !awaitingFrame) {
             recentStalls.addLast(now)
             while (recentStalls.isNotEmpty() && now - recentStalls.first() > FREEZE_WINDOW_MS) recentStalls.removeFirst()
         }
         if (!archive && ((awaitingFrame && neverStartedCount >= 2) || (!awaitingFrame && recentStalls.size >= 2)) &&
-            tryChannelBackup(ch, if (awaitingFrame) "never started" else "kept freezing", allowStationBackup = awaitingFrame)
+            tryChannelBackup(
+                ch,
+                if (awaitingFrame) "never started" else "kept freezing",
+                allowStationBackup = awaitingFrame || (!slowStarter() && !playingClip()),
+            )
         ) return
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
             "Channel ${ch.name} " + (if (awaitingFrame) "never started (nothing came in for ${STALL_MS / 1000}s)" else "stalled") +
@@ -3112,7 +3115,7 @@ class LiveTvPlaybackController @Inject constructor(
         private const val STALL_MS = 15_000L
         /** How far a replay's own clock may be from the time asked for before it counts as a different show. */
         private const val WRONG_SHOW_SLACK_MS = 10 * 60_000L
-        /** Two freezes within this long: the channel counts as failing (live games only). */
+        /** Two freezes within this long: the live feed counts as failing. */
         private const val FREEZE_WINDOW_MS = 3 * 60_000L
         private val FORMAT_GUESSES = LiveStreamFormats.FORMAT_GUESSES
         /** Hardware decoder failures worth one try on a software decoder (not "taken away"). */
