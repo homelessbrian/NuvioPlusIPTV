@@ -648,6 +648,7 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                     put("pl", playlistId); put("kind", kind.key); put("id", id); put("name", name); put("position", i)
                 }, SQLiteDatabase.CONFLICT_REPLACE)
             }
+            val adultCats = categories.filter { (_, name) -> com.nuvio.tv.livetv.parental.ParentalControls.isAdult(name) }.mapTo(HashSet()) { it.first }
             val stmt = db.compileStatement(
                 "INSERT OR REPLACE INTO items (pl, kind, id, name, norm, icon, cat, ext, tmdb, year, rating, added, genre, h, stalker_ref, stalker_variant, provider_plot, provider_duration, ad) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
             )
@@ -679,7 +680,8 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                 it.stalkerSeriesVariant?.let { v -> stmt.bindString(16, v) } ?: stmt.bindNull(16)
                 it.providerPlot?.let { v -> stmt.bindString(17, v) } ?: stmt.bindNull(17)
                 it.providerDurationSeconds?.let { v -> stmt.bindLong(18, v) } ?: stmt.bindNull(18)
-                stmt.bindLong(19, if (com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(it.name, it.genre)) 1L else 0L)
+                // 2 = looks adult (its name or its group), checked properly by [tagAdultTitles]; null = not checked yet.
+                if (it.categoryId in adultCats || com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(it.name, it.genre)) stmt.bindLong(19, 2L) else stmt.bindNull(19)
                 stmt.executeInsert()
                 if (previous == null) existing[it.id] = ImportedItem(h, seen = true)
                 else previous.fingerprint = h // identical duplicates are written once; changed ones keep the last value
@@ -1080,10 +1082,14 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
             if (tidy.other) where.append(" AND (tg IS NULL OR (tg & ${TidyGenres.ANY}) = 0)")
             if (tidy.adult) {
                 val picks = tidy.adultGroups.sorted().mapNotNull { uid -> uid.split(':', limit = 3).takeIf { it.size == 3 && it[0] == kind.key } }
-                val parts = picks.map { "(pl = ? AND cat = ?)" } + listOfNotNull("ad = 1".takeIf { tidy.adultTitles })
-                if (parts.isEmpty()) where.append(" AND 0") else {
-                    where.append(parts.joinToString(" OR ", " AND (", ")"))
-                    picks.forEach { args += it[1]; args += it[2] }
+                // Only titles marked adult: regular movies and shows in an adult group go in their genres instead.
+                when {
+                    tidy.adultTitles -> where.append(" AND ad != 0")
+                    picks.isEmpty() -> where.append(" AND 0")
+                    else -> {
+                        where.append(picks.joinToString(" OR ", " AND ad != 0 AND (", ")") { "(pl = ? AND cat = ?)" })
+                        picks.forEach { args += it[1]; args += it[2] }
+                    }
                 }
             } else where.append(" AND IFNULL(ad, 0) = 0")
         }
@@ -1308,25 +1314,48 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
     }
 
     /**
-     * Marks titles not looked at yet as adult or not ([com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle]),
-     * and checks titles marked adult again, so ones the genre file knows as regular movies or
-     * shows (XXX, Archer) come back out once it's there or the check has changed. Returns titles changed.
+     * Marks titles adult (ad = 1) or not (0) for Tidy View. Adult: in an adult group ([adultGroups],
+     * category uids) or adult by name / genre text ([com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle]).
+     * A title TMDB lists as a regular movie or show (the genre file has its TMDB id, or its name with
+     * the same year) is never adult, wherever the provider put it. A title the genre file knows by
+     * name only, or that matched a regular title for its poster, isn't adult by its name alone.
+     * Titles not looked at yet (null) or only marked on import (2) are checked every time; everything
+     * again when the adult groups, the genre file or these rules change. Returns titles changed.
      */
-    fun tagAdultTitles(): Int {
+    fun tagAdultTitles(adultGroups: Set<String>): Int {
         val db = writableDatabase
+        val hasFile = hasGenreFile()
+        val keys = adultGroups.mapNotNull { uid ->
+            uid.split(':', limit = 3).takeIf { it.size == 3 }?.let { "${it[1]}|${it[0]}|${it[2]}" }
+        }.sorted()
+        val inGroup = if (keys.isEmpty()) "0" else
+            keys.joinToString(",", "((items.pl || '|' || items.kind || '|' || items.cat) IN (", "))") { "'" + it.replace("'", "''") + "'" }
+        val fileStamp = if (!hasFile) "0" else db.rawQuery("SELECT rowid, tmdb FROM tidy_genres ORDER BY rowid DESC LIMIT 1", null).use { c ->
+            if (c.moveToFirst()) "${c.getLong(0)}:${c.getString(1)}" else "0"
+        }
+        val prefs = appContext.getSharedPreferences("vod_adult_marks", Context.MODE_PRIVATE)
+        val stamp = "$ADULT_RULES|$fileStamp|${keys.hashCode()}"
+        val full = prefs.getString("stamp", null) != stamp
+        val tmdbHit = "EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind AND items.tmdb IS NOT NULL AND items.tmdb != '' AND g.tmdb = items.tmdb)"
+        val sure = if (!hasFile) "0" else
+            """($tmdbHit OR (items.norm != '' AND items.year IS NOT NULL AND EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind
+                AND g.norm = items.norm AND g.year BETWEEN items.year - 1 AND items.year + 1)))"""
+        val known = if (!hasFile) "0" else
+            """($tmdbHit OR (items.norm != '' AND EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind AND g.norm = items.norm
+                AND (items.year IS NULL OR g.year IS NULL OR g.year BETWEEN items.year - 1 AND items.year + 1))))"""
+        val matched = """EXISTS (SELECT 1 FROM matches m WHERE m.uid = items.kind || ':' || items.pl || ':' || items.id
+            AND (m.meta LIKE '%"id":"tt%' OR m.meta LIKE '%"id":"tmdb%' OR m.meta LIKE '%"im":"tt%'))"""
+        val which = if (full) "ad IS NULL OR ad != 0 OR $inGroup" else "ad IS NULL OR ad = 2 OR (ad = 1 AND NOT $inGroup)"
         val todo = ArrayList<Pair<Long, Boolean>>()
-        val known = if (!hasGenreFile()) "0" else
-            """(EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind AND items.tmdb IS NOT NULL AND items.tmdb != '' AND g.tmdb = items.tmdb)
-               OR (items.norm != '' AND EXISTS (SELECT 1 FROM tidy_genres g WHERE g.k = items.kind AND g.norm = items.norm
-                   AND (items.year IS NULL OR g.year IS NULL OR g.year BETWEEN items.year - 1 AND items.year + 1))))"""
-        db.rawQuery("SELECT rowid, name, genre, ad, $known FROM items WHERE ad IS NULL OR ad = 1", null).use { c ->
+        db.rawQuery("SELECT rowid, name, genre, ad, $sure, $known OR $matched, $inGroup FROM items WHERE $which", null).use { c ->
             while (c.moveToNext()) {
-                val adult = com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(c.getString(1), c.getString(2), c.getInt(4) == 1)
-                if (c.isNull(3) || !adult) todo += c.getLong(0) to adult
+                val adult = c.getInt(4) != 1 && (c.getInt(6) == 1 ||
+                    com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(c.getString(1), c.getString(2), c.getInt(5) == 1))
+                val now = if (c.isNull(3)) -1 else c.getInt(3)
+                if (now != (if (adult) 1 else 0)) todo += c.getLong(0) to adult
             }
         }
-        if (todo.isEmpty()) return 0
-        mutateBrowseCache {
+        if (todo.isNotEmpty()) mutateBrowseCache {
             db.beginTransaction()
             try {
                 db.compileStatement("UPDATE items SET ad = ? WHERE rowid = ?").use { st ->
@@ -1337,13 +1366,14 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                 db.setTransactionSuccessful()
             } finally { db.endTransaction() }
         }
+        if (full) prefs.edit().putString("stamp", stamp).apply()
         return todo.size
     }
 
     /** A title's adult mark (null = not checked yet). */
     fun adultMark(kind: VodKind, playlistId: String, id: String): Boolean? =
         readableDatabase.rawQuery("SELECT ad FROM items WHERE kind = ? AND pl = ? AND id = ?", arrayOf(kind.key, playlistId, id)).use { c ->
-            if (c.moveToFirst() && !c.isNull(0)) c.getInt(0) == 1 else null
+            if (c.moveToFirst() && !c.isNull(0)) c.getInt(0) != 0 else null
         }
 
     /** Category names by id, for describing versions. */
@@ -1404,6 +1434,9 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         getColumnIndexOrThrow(col).let { i -> if (isNull(i)) null else getString(i) }
 
     companion object {
+        /** Goes up when the adult rules change, so every title's adult mark is worked out again. */
+        private const val ADULT_RULES = 2
+
         /** Lower case, letters and digits only, with years and quality tags taken out. */
         fun normalize(s: String): String = normalizeWords(s).joinToString("")
 

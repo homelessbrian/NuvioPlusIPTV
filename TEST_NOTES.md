@@ -18,3 +18,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- On Demand Tidy View, Adult folder: regular movies and shows no longer end up there because of a word in the title (Death of a Porn Crew, My Dad Wrote a Porno, The Hustler…), a genre label, or because your provider put them in an adult-named group (Archer, BoJack Horseman, Big Mouth, Solar Opposites…). Anything TMDB knows as a regular title goes back into its normal genres on the next open. Groups like "Adult Animations", "Animation (Adult)" or "Cartoons for Adults" no longer count as adult either
