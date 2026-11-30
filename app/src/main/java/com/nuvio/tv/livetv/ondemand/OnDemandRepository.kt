@@ -898,11 +898,12 @@ class OnDemandRepository @Inject constructor(
     private suspend fun playlist(id: String): PlaylistSource? = prefs.playlists.first().firstOrNull { it.id == id }?.withVodLogin()
 
     /**
-     * Adult titles (by their own name or their category's name). These only ever play straight
+     * Adult titles (marked adult, see [OnDemandDatabase.tagAdultTitles], or in an adult category). These only ever play straight
      * from your provider, so they never land in Continue watching, the library or your watched list.
      */
     suspend fun isAdult(item: VodItem): Boolean {
-        if (com.nuvio.tv.livetv.parental.ParentalControls.isAdult(item.name)) return true
+        val mark = withContext(Dispatchers.IO) { runCatching { db.adultMark(item.kind, item.playlistId, item.id) }.getOrNull() }
+        if (mark ?: com.nuvio.tv.livetv.parental.ParentalControls.isAdultTitle(item.name, item.genre)) return true
         val cat = withContext(Dispatchers.IO) {
             runCatching { db.categoryNames(item.playlistId, item.kind)[item.categoryId] }.getOrNull()
         }

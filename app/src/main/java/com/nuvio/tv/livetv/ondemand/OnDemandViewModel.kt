@@ -825,11 +825,11 @@ class OnDemandViewModel @Inject constructor(
                     adultGroup(c) && c.uid !in visibleUids && !user.hidesVodCategory(c.uid) &&
                         c.playlistId !in user.hiddenPlaylists && (picked == null || c.playlistId == picked)
                 }
-                repository.tagAdultTitles()
+                if (repository.tagAdultTitles() > 0) adultRev++
                 tidyExclude = cats.asSequence().filter { (it.uid !in visibleUids || it.uid in tidyAdult) && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
                 tidyPlaylist = picked
                 tidyHidden = user.vodTidyHidden
-                tidyStamp = "${repository.version.value}|${s.vodHideNonEnglish}|${s.vodMergeDuplicates}"
+                tidyStamp = "${repository.version.value}|${s.vodHideNonEnglish}|${s.vodMergeDuplicates}|$adultRev"
                 val built = buildTidy(visible)
                 homeGroups = built.groups.map { it to it.name }
                 collections = built.collections
@@ -918,6 +918,8 @@ class OnDemandViewModel @Inject constructor(
     fun unlockAdult(pin: String): Boolean = ParentalControls.unlockAdult(pin, settings.value)
     private fun adultFilter() = TidyFilter(adult = true, adultGroups = tidyAdult, adultTitles = tidyAdultTitles)
     @Volatile private var tidyStamp: String = ""
+    /** Goes up when titles' adult marks change, so Tidy View's rows are worked out again. */
+    @Volatile private var adultRev = 0
     /** Tidy View parts switched off ("part:<id>") and hidden genres / directors (folder ids), for this profile. */
     @Volatile private var tidyHidden: Set<String> = emptySet()
     /** Every genre's and director's name by folder id (also hidden ones), for the hidden list in the settings. */

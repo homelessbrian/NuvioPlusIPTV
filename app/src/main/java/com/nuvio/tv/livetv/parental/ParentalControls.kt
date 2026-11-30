@@ -19,7 +19,13 @@ object ParentalControls {
     /** Group ids unlocked with the PIN since the app started. */
     val unlocked: StateFlow<Set<String>> = _unlocked.asStateFlow()
 
-    fun isAdult(name: String): Boolean = ADULT.containsMatchIn(name)
+    // Ordinary labels that only contain the word "adult": "Adult Animation" (Archer, BoJack),
+    // "Adult Swim", "Young Adult" and the like aren't adult content.
+    private val NOT_ADULT = Regex(
+        """(?i)\b(adult\s*(animation|animated|anime|cartoons?|swim|comed(y|ies)|drama|education|contemporary|fiction)|(young|new)\s+adults?)\b"""
+    )
+
+    fun isAdult(name: String): Boolean = ADULT.containsMatchIn(NOT_ADULT.replace(name, " "))
 
     private val ADULT_TITLE = Regex(
         """(?i)(\bxxx\b|\bporn|\[\s*18\s*\+\s*]|\(\s*18\s*\+\s*\)|\berotic|\bnsfw\b|\bbrazzers\b|\bhustler\b|\bplayboy\b)"""
@@ -28,9 +34,11 @@ object ParentalControls {
     /**
      * A single movie or show that is adult content, by its own name or the provider's genre
      * text ("Adult", "XXX"). Stricter than [isAdult] for names, so "Sex Education" isn't caught.
+     * [known] = a regular movie or show the genre file knows (XXX, Zack and Miri Make a Porno,
+     * American Playboy): its name alone never makes it adult.
      */
-    fun isAdultTitle(name: String, genre: String?): Boolean =
-        ADULT_TITLE.containsMatchIn(name) || (!genre.isNullOrBlank() && isAdult(genre))
+    fun isAdultTitle(name: String, genre: String?, known: Boolean = false): Boolean =
+        (!known && ADULT_TITLE.containsMatchIn(name)) || (!genre.isNullOrBlank() && isAdult(genre))
 
     fun enabled(s: LiveTvSettings): Boolean = s.parentalPin.length >= 4
 
