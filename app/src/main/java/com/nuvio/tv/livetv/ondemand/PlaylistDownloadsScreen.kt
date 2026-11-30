@@ -85,7 +85,11 @@ private const val POSTER_COLUMNS = 6
  * Movies (posters), Series (a folder per show) and Queue (waiting and failed).
  */
 @Composable
-internal fun PlaylistDownloadsScreen(onPlay: (VodDownloadPlay) -> Unit) {
+internal fun PlaylistDownloadsScreen(
+    /** Leaves the page: Back from a show's folder that a Home row card opened goes back to Home. */
+    onLeave: (() -> Unit)? = null,
+    onPlay: (VodDownloadPlay) -> Unit
+) {
     val profile = activeDownloadProfile() ?: return
     key(profile) {
         val context = LocalContext.current
@@ -107,6 +111,8 @@ internal fun PlaylistDownloadsScreen(onPlay: (VodDownloadPlay) -> Unit) {
         var confirmRemoval by rememberSaveable { mutableStateOf(false) }
         var confirmShow by rememberSaveable { mutableStateOf<String?>(null) }
         var openShow by rememberSaveable { mutableStateOf(launch?.showKey) }
+        // The folder a Home card opened: Back from it returns to Home, not to the Downloads list.
+        var launchedShow by rememberSaveable { mutableStateOf(launch?.showKey) }
         var unavailable by remember { mutableStateOf(false) }
         var pickedTab by rememberSaveable { mutableStateOf(if (launch?.showKey != null) TAB_SERIES else null) }
         val folderButton = remember { FocusRequester() }
@@ -278,7 +284,13 @@ internal fun PlaylistDownloadsScreen(onPlay: (VodDownloadPlay) -> Unit) {
                 onOk = { ok(it) },
                 onMenu = { showOptions(it) },
                 onRemoveAll = { confirmShow = s.key },
-                onClose = { openShow = null }
+                onClose = {
+                    val leave = onLeave
+                    if (leave != null && openShow != null && openShow == launchedShow) {
+                        launchedShow = null
+                        leave()
+                    } else openShow = null
+                }
             )
         }
         // The page takes the highlight on its tab: on opening, and back from a show's folder.

@@ -150,7 +150,8 @@ private fun RecordingsRoute(navController: NavHostController, route: String) {
             com.nuvio.tv.livetv.record.RecordingLaunch.open(recordingId, fromStart, route, poster)
             navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
         },
-        onOpenSettings = { navController.navigate(Screen.RecordingSettings.route) { launchSingleTop = true } }
+        onOpenSettings = { navController.navigate(Screen.RecordingSettings.route) { launchSingleTop = true } },
+        onLeave = if (route == Screen.RecordingsOpened.route) ({ navController.popBackStack() }) else null
     )
 }
 
@@ -1600,7 +1601,9 @@ private fun PlaybackNavHost(
         }
 
         composable(Screen.PlaylistDownloads.route) {
-            com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen { play -> playDownload(navController, play) }
+            com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen(
+                onLeave = { navController.popBackStack() }
+            ) { play -> playDownload(navController, play) }
         }
 
         // The same page from the side menu: a menu page (Back opens the menu).
