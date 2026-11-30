@@ -10,6 +10,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Live TV
 
 ## Rewind Anytime
+- Faster Rewind Anytime start is now on in the release app too, not just test builds: channels show their picture right away while the rewind history fills in behind
 
 ## Recordings
 
