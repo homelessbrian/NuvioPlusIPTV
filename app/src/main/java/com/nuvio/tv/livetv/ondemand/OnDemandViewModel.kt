@@ -948,19 +948,31 @@ class OnDemandViewModel @Inject constructor(
         val groups = ArrayList<VodCategory>()
         val extra = HashMap<String, String>()
         val trendRows = HashMap<VodKind, TidyViewSource.TrendRow>()
-        for (k in kinds) {
-            val row = tidyTry { tidy.trendRow(k, tidyExclude, tidyPlaylist, tidyStamp) } ?: continue
-            if (row.items.isEmpty()) continue
-            trendRows[k] = row
-            val c = TidyIds.trend(k, str(if (k == VodKind.SERIES) R.string.iptv_od_trending_series else R.string.iptv_od_trending_movies))
-            groups += c
-            extra[c.uid] = "${row.items.size}:${row.items.firstOrNull()?.uid}:${row.items.lastOrNull()?.uid}"
-        }
         // Genres: one short, fixed list (TidyGenres), each title's genres worked out in the
-        // background; only genres this playlist really has titles in are shown.
-        tidy.ensureGenres()
+        // background. The very first time, the page waits a little for that (alongside Trending)
+        // and otherwise shows a "Sorting" card until it's done, never a half-sorted list.
+        val genresReady = kotlinx.coroutines.coroutineScope {
+            val ready = async { tidyTry { tidy.genresReady(TIDY_FIRST_SORT_WAIT_MS) } ?: true }
+            tidyTry { tidy.warmLists() }
+            // Trending, Popular and Top Rated: a Movies row and a Series row each.
+            for (which in TidyList.entries) for (k in kinds) {
+                val row = tidyTry { tidy.listRow(which, k, tidyExclude, tidyPlaylist, tidyStamp) } ?: continue
+                if (row.items.isEmpty()) continue
+                if (which == TidyList.TRENDING) trendRows[k] = row
+                val series = k == VodKind.SERIES
+                val c = TidyIds.list(which, k, str(when (which) {
+                    TidyList.TRENDING -> if (series) R.string.iptv_od_trending_series else R.string.iptv_od_trending_movies
+                    TidyList.POPULAR -> if (series) R.string.iptv_od_popular_series else R.string.iptv_od_popular_movies
+                    TidyList.TOP_RATED -> if (series) R.string.iptv_od_top_rated_series else R.string.iptv_od_top_rated_movies
+                }))
+                groups += c
+                extra[c.uid] = "${row.items.size}:${row.items.firstOrNull()?.uid}:${row.items.lastOrNull()?.uid}"
+            }
+            ready.await()
+        }
+        // Only genres this playlist really has titles in are shown.
         val counts = kinds.associateWith { k ->
-            tidyTry { tidy.genreCounts(k, tidyExclude, tidyPlaylist) }
+            (if (genresReady) tidyTry { tidy.genreCounts(k, tidyExclude, tidyPlaylist) } else null)
                 ?.takeIf { it.size == TidyGenres.ALL.size + 1 } ?: IntArray(TidyGenres.ALL.size + 1)
         }
         val lang = com.nuvio.tv.LocaleCache.localeTag.takeIf { it != com.nuvio.tv.LocaleCache.UNSET && it.isNotBlank() }
@@ -993,6 +1005,13 @@ class OnDemandViewModel @Inject constructor(
             covers[g.key] = pick
         }
         val genreFolders = ArrayList<com.nuvio.tv.domain.model.CollectionFolder>()
+        if (!genresReady && kinds.isNotEmpty()) {
+            genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
+                id = TidyIds.SORTING_FOLDER, title = str(R.string.iptv_od_sorting_genres),
+                tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null),
+                heroDescription = str(R.string.iptv_od_sorting_genres_info)
+            )
+        }
         shownGenres.forEach { g ->
             val name = shown(g)
             kinds.forEach { k ->
@@ -1058,7 +1077,13 @@ class OnDemandViewModel @Inject constructor(
         // Directors: movies only (worked out in the background, a few hundred TMDB requests).
         val directors = if (VodKind.MOVIE in kinds) tidyTry { tidy.directorsIn(tidyExclude, tidyPlaylist) } ?: emptyList() else emptyList()
         val directorWord = str(R.string.cast_role_director)
-        val directorFolders = directors.map { d ->
+        // The very first look for directors (a few hundred TMDB lookups): a card says so meanwhile.
+        val findingDirectors = directors.isEmpty() && VodKind.MOVIE in kinds && tidy.directorsPending()
+        val directorFolders = if (findingDirectors) listOf(com.nuvio.tv.domain.model.CollectionFolder(
+            id = TidyIds.FINDING_FOLDER, title = str(R.string.iptv_od_finding_directors),
+            tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null),
+            heroDescription = str(R.string.iptv_od_finding_directors_info)
+        )) else directors.map { d ->
             val c = TidyIds.director(d)
             groups += c
             extra[c.uid] = d.films.size.toString()
@@ -1100,7 +1125,7 @@ class OnDemandViewModel @Inject constructor(
         if (TidyIds.isAdult(c)) return repository.items(c.kind, null, tidyExclude - tidyAdult, false, limit, offset, sort, merge = merge, seed = seed,
             playlist = tidyPlaylist, tidy = adultFilter())
         val all = TidyIds.directorOf(c)?.let { id -> tidy.directorItems(id, tidyExclude, tidyPlaylist) }
-            ?: tidy.trendRow(c.kind, tidyExclude, tidyPlaylist, tidyStamp).items
+            ?: tidy.listRow(TidyIds.listOfRow(c) ?: TidyList.TRENDING, c.kind, tidyExclude, tidyPlaylist, tidyStamp).items
         return all.drop(offset).take(limit)
     }
 
@@ -1157,7 +1182,9 @@ class OnDemandViewModel @Inject constructor(
 
     private fun publishPlaylistChoices(user: LiveUserState, cats: List<VodCategory>, picked: String?) {
         val names = playlistNames.value
-        val byPlaylist = cats.groupBy { it.playlistId }
+        // In the order of your playlists (Settings and Live TV), not the order their groups were saved in.
+        val place = names.keys.withIndex().associate { (i, id) -> id to i }
+        val byPlaylist = cats.groupBy { it.playlistId }.entries.sortedBy { place[it.key] ?: Int.MAX_VALUE }
         _playlistChoices.value = byPlaylist.map { (id, list) ->
             val movies = list.any { it.kind == VodKind.MOVIE }
             val series = list.any { it.kind == VodKind.SERIES }
@@ -2269,6 +2296,8 @@ class OnDemandViewModel @Inject constructor(
     private companion object {
         const val HOME_PAGE = 30
         const val HOME_PREFETCH_ROWS = 4
+        /** The very first Tidy View open waits this long for titles to be sorted into genres. */
+        const val TIDY_FIRST_SORT_WAIT_MS = 10_000L
         const val HOME_DETAIL_ITEMS = 512
         const val HOME_DETAIL_CHARS = 1_048_576L
         private val AFTER_SEPARATOR = Regex("""^.{1,40}?\s(?:-|–|—|:)\s+(.+)$""")

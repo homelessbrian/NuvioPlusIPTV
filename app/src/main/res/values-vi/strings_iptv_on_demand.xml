@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">Người lớn</string>
     <string name="iptv_od_unlock">Mở khóa</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Phim phổ biến</string>
+    <string name="iptv_od_popular_series">Phim bộ phổ biến</string>
+    <string name="iptv_od_top_rated_movies">Phim được đánh giá cao nhất</string>
+    <string name="iptv_od_top_rated_series">Phim bộ được đánh giá cao nhất</string>
+    <string name="iptv_od_sorting_genres">Đang sắp xếp theo thể loại…</string>
+    <string name="iptv_od_sorting_genres_info">Phim và phim bộ của bạn đang được sắp xếp theo thể loại. Việc này chỉ diễn ra lần đầu.</string>
+    <string name="iptv_od_finding_directors">Đang tìm đạo diễn…</string>
+    <string name="iptv_od_finding_directors_info">Đang tìm đạo diễn của các phim của bạn. Việc này chỉ diễn ra lần đầu.</string>
 </resources>

@@ -170,7 +170,7 @@ fun OnDemandHomeScreen(
         else -> kind
     }
     val wantedType = if (shownKind == VodKind.SERIES) com.nuvio.tv.domain.model.ContentType.SERIES else com.nuvio.tv.domain.model.ContentType.MOVIE
-    // Tidy View: both Trending rows (movies, then series), then its collections.
+    // Tidy View: its Trending, Popular and Top Rated rows (movies, then series), then its collections.
     val tidyOn = state.tidy
     LaunchedEffect(tidyOn) { if (!tidyOn) folderId = null }
     val inFolder = tidyOn && folderId != null
@@ -192,7 +192,7 @@ fun OnDemandHomeScreen(
         when {
             folderHeld -> emptyList()
             inFolder -> folderRowIds.mapNotNull { uid -> state.rows.firstOrNull { it.catalogId == uid } }
-            tidyOn -> state.rows.filter { it.catalogId.endsWith(":" + TidyIds.PLAYLIST + ":trend") }
+            tidyOn -> state.rows.filter { TidyIds.isListUid(it.catalogId) }
             else -> state.rows.filter { it.type == wantedType }
         }
     }
@@ -322,7 +322,8 @@ fun OnDemandHomeScreen(
         if (collectionId == TidyIds.GENRES && viewModel.isTidyFolderLocked(id)) {
             adultPinWrong = false
             adultPin = true
-        } else if (collectionId == TidyIds.GENRES || collectionId == TidyIds.DIRECTORS) {
+        } else if ((collectionId == TidyIds.GENRES || collectionId == TidyIds.DIRECTORS) && viewModel.tidyFolderRows(id).isNotEmpty()) {
+            // (The first-time "Sorting into genres" / "Finding directors" cards have nothing to open.)
             viewModel.openTidyFolderPage(id)
             folderId = id
         }
@@ -435,7 +436,7 @@ fun OnDemandHomeScreen(
             seeAllUid != null -> {
                 val seeAllRow = state.rows.firstOrNull { it.catalogId == seeAllUid }
                 LaunchedEffect(seeAllUid, seeAllRow?.items?.size) { seeAllUid?.let { viewModel.enrichSeeAll(it) } }
-                val trendSeeAll = seeAllUid?.endsWith(":" + TidyIds.PLAYLIST + ":trend") == true
+                val trendSeeAll = seeAllUid?.let { TidyIds.isListUid(it) } == true
                 OnDemandSeeAll(
                     title = seeAllUid?.let { viewModel.tidyFolderTitle(it) },
                     empty = seeAllUid in state.emptyFolders,
@@ -447,7 +448,7 @@ fun OnDemandHomeScreen(
                     onLoadMore = { seeAllUid?.let { viewModel.loadMoreHome(it) } },
                     onBack = { viewModel.stopSeeAll(); seeAllUid = null },
                     // The group's own sort, else Default Sort Order.
-                    // Trending keeps TMDB's order: no Sort there.
+                    // Trending, Popular and Top Rated keep TMDB's order: no Sort there.
                     sortLabel = seeAllUid?.takeIf { !trendSeeAll }?.let { uid ->
                         sortLabel(state.groups.firstOrNull { it.uid == uid }?.sort ?: viewModel.savedSort(uid)) ?: viewModel.defaultSortLabel()
                     },

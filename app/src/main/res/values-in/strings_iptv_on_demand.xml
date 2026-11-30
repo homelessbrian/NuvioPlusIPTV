@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">Dewasa</string>
     <string name="iptv_od_unlock">Buka</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Film Populer</string>
+    <string name="iptv_od_popular_series">Serial Populer</string>
+    <string name="iptv_od_top_rated_movies">Film dengan Rating Tertinggi</string>
+    <string name="iptv_od_top_rated_series">Serial dengan Rating Tertinggi</string>
+    <string name="iptv_od_sorting_genres">Mengurutkan ke genre…</string>
+    <string name="iptv_od_sorting_genres_info">Film dan serial Anda sedang diurutkan ke genre. Ini hanya terjadi pertama kali.</string>
+    <string name="iptv_od_finding_directors">Mencari sutradara…</string>
+    <string name="iptv_od_finding_directors_info">Mencari sutradara film Anda. Ini hanya terjadi pertama kali.</string>
 </resources>

@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">成人</string>
     <string name="iptv_od_unlock">解锁</string>
     <string name="iptv_od_pin">PIN 码</string>
+    <string name="iptv_od_popular_movies">最受欢迎的电影</string>
+    <string name="iptv_od_popular_series">最受欢迎的剧集</string>
+    <string name="iptv_od_top_rated_movies">高分电影</string>
+    <string name="iptv_od_top_rated_series">高分剧集</string>
+    <string name="iptv_od_sorting_genres">正在按类型整理…</string>
+    <string name="iptv_od_sorting_genres_info">正在按类型整理你的电影和剧集。仅首次需要。</string>
+    <string name="iptv_od_finding_directors">正在查找导演…</string>
+    <string name="iptv_od_finding_directors_info">正在查找你的电影的导演。仅首次需要。</string>
 </resources>

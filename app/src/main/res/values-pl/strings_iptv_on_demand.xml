@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">Dla dorosłych</string>
     <string name="iptv_od_unlock">Odblokuj</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Najpopularniejsze filmy</string>
+    <string name="iptv_od_popular_series">Najpopularniejsze seriale</string>
+    <string name="iptv_od_top_rated_movies">Najwyżej oceniane filmy</string>
+    <string name="iptv_od_top_rated_series">Najwyżej oceniane seriale</string>
+    <string name="iptv_od_sorting_genres">Sortowanie według gatunków…</string>
+    <string name="iptv_od_sorting_genres_info">Twoje filmy i seriale są sortowane według gatunków. Dzieje się to tylko za pierwszym razem.</string>
+    <string name="iptv_od_finding_directors">Szukanie reżyserów…</string>
+    <string name="iptv_od_finding_directors_info">Szukamy reżyserów Twoich filmów. Dzieje się to tylko za pierwszym razem.</string>
 </resources>

@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">מבוגרים</string>
     <string name="iptv_od_unlock">ביטול נעילה</string>
     <string name="iptv_od_pin">קוד PIN</string>
+    <string name="iptv_od_popular_movies">הסרטים הנצפים ביותר</string>
+    <string name="iptv_od_popular_series">הסדרות הנצפות ביותר</string>
+    <string name="iptv_od_top_rated_movies">הסרטים המדורגים ביותר</string>
+    <string name="iptv_od_top_rated_series">הסדרות המדורגות ביותר</string>
+    <string name="iptv_od_sorting_genres">ממיין לפי ז׳אנרים…</string>
+    <string name="iptv_od_sorting_genres_info">הסרטים והסדרות שלך ממוינים לפי ז׳אנרים. זה קורה רק בפעם הראשונה.</string>
+    <string name="iptv_od_finding_directors">מחפש במאים…</string>
+    <string name="iptv_od_finding_directors_info">מחפש את הבמאים של הסרטים שלך. זה קורה רק בפעם הראשונה.</string>
 </resources>

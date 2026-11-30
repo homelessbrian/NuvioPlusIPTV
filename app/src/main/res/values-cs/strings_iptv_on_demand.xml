@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">Pro dospělé</string>
     <string name="iptv_od_unlock">Odemknout</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Populární filmy</string>
+    <string name="iptv_od_popular_series">Populární seriály</string>
+    <string name="iptv_od_top_rated_movies">Nejlépe hodnocené filmy</string>
+    <string name="iptv_od_top_rated_series">Nejlépe hodnocené seriály</string>
+    <string name="iptv_od_sorting_genres">Řazení podle žánrů…</string>
+    <string name="iptv_od_sorting_genres_info">Vaše filmy a seriály se řadí podle žánrů. Děje se to jen poprvé.</string>
+    <string name="iptv_od_finding_directors">Hledání režisérů…</string>
+    <string name="iptv_od_finding_directors_info">Hledají se režiséři vašich filmů. Děje se to jen poprvé.</string>
 </resources>

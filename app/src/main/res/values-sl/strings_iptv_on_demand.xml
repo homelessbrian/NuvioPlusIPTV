@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">Za odrasle</string>
     <string name="iptv_od_unlock">Odkleni</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Najbolj gledani filmi</string>
+    <string name="iptv_od_popular_series">Najbolj gledane serije</string>
+    <string name="iptv_od_top_rated_movies">Najbolje ocenjeni filmi</string>
+    <string name="iptv_od_top_rated_series">Najbolje ocenjene serije</string>
+    <string name="iptv_od_sorting_genres">Razvrščanje po žanrih…</string>
+    <string name="iptv_od_sorting_genres_info">Vaši filmi in serije se razvrščajo po žanrih. To se zgodi samo prvič.</string>
+    <string name="iptv_od_finding_directors">Iskanje režiserjev…</string>
+    <string name="iptv_od_finding_directors_info">Iščemo režiserje vaših filmov. To se zgodi samo prvič.</string>
 </resources>

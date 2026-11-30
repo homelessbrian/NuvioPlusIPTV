@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">প্রাপ্তবয়স্ক</string>
     <string name="iptv_od_unlock">আনলক</string>
     <string name="iptv_od_pin">পিন</string>
+    <string name="iptv_od_popular_movies">জনপ্রিয় সিনেমা</string>
+    <string name="iptv_od_popular_series">জনপ্রিয় সিরিজ</string>
+    <string name="iptv_od_top_rated_movies">সর্বোচ্চ রেটিংপ্রাপ্ত সিনেমা</string>
+    <string name="iptv_od_top_rated_series">সর্বোচ্চ রেটিংপ্রাপ্ত সিরিজ</string>
+    <string name="iptv_od_sorting_genres">ধরন অনুযায়ী সাজানো হচ্ছে…</string>
+    <string name="iptv_od_sorting_genres_info">আপনার সিনেমা ও সিরিজ ধরন অনুযায়ী সাজানো হচ্ছে। এটি শুধু প্রথমবার হয়।</string>
+    <string name="iptv_od_finding_directors">পরিচালকদের খোঁজা হচ্ছে…</string>
+    <string name="iptv_od_finding_directors_info">আপনার সিনেমার পরিচালকদের খোঁজা হচ্ছে। এটি শুধু প্রথমবার হয়।</string>
 </resources>

@@ -15,6 +15,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -28,10 +29,15 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Tidy View's TMDB lists, each shown as a Movies row and a Series row, in this order. */
+enum class TidyList(val id: String, val tmdbPath: String?) {
+    TRENDING("trend", null), POPULAR("popular", "popular"), TOP_RATED("top", "top_rated")
+}
+
 /**
- * Tidy View on the On Demand page: instead of the provider's own groups, Trending Movies and
- * Trending Series rows (your titles, in TMDB's trending order), then a Genres collection and a
- * Directors collection, each folder opening every matching title you have.
+ * Tidy View on the On Demand page: instead of the provider's own groups, Trending, Popular and
+ * Top Rated rows of movies and series (your titles, in TMDB's order), then a Genres collection
+ * and a Directors collection, each folder opening every matching title you have.
  *
  * Its rows and folders are drawn by the page's usual machinery as made-up groups ([VodCategory]
  * with playlist [PLAYLIST]); this object names them.
@@ -47,6 +53,9 @@ object TidyIds {
     const val OTHER_FOLDER = "__other"
     /** The Genres collection's "Adult" folder, last: adult groups, only while they aren't locked. */
     const val ADULT_FOLDER = "__adult"
+    /** Cards shown only the first time, while titles are sorted into genres / directors are found (they don't open). */
+    const val SORTING_FOLDER = "__sorting"
+    const val FINDING_FOLDER = "__finding"
     const val GENRES = "tidy_genres"
     const val DIRECTORS = "tidy_directors"
 
@@ -54,6 +63,12 @@ object TidyIds {
     const val TREND_LIMIT = 200
 
     fun trend(kind: VodKind, name: String) = VodCategory(PLAYLIST, kind, TREND, name, 0)
+    /** A Trending / Popular / Top Rated row. */
+    fun list(which: TidyList, kind: VodKind, name: String) = VodCategory(PLAYLIST, kind, which.id, name, 0)
+    /** Which TMDB list a row shows, or null when it isn't one of those rows. */
+    fun listOfRow(c: VodCategory): TidyList? = if (!isTidy(c)) null else TidyList.entries.firstOrNull { it.id == c.id }
+    /** A Trending / Popular / Top Rated row's uid ("movie:tidy:popular"): TMDB's order, no Sort. */
+    fun isListUid(uid: String) = TidyList.entries.any { uid.endsWith(":$PLAYLIST:${it.id}") }
     fun other(kind: VodKind, name: String) = VodCategory(PLAYLIST, kind, OTHER, name, 0)
     fun isOther(c: VodCategory) = isTidy(c) && c.id == OTHER
     fun adult(kind: VodKind, name: String) = VodCategory(PLAYLIST, kind, ADULT, name, 0)
@@ -65,7 +80,7 @@ object TidyIds {
     fun isTidy(c: VodCategory) = c.playlistId == PLAYLIST
     fun isTrend(c: VodCategory) = isTidy(c) && c.id == TREND
     /** A Genres or Directors folder (opened from its collection, never shown as a row). */
-    fun isFolder(c: VodCategory) = isTidy(c) && !isTrend(c)
+    fun isFolder(c: VodCategory) = isTidy(c) && listOfRow(c) == null
     /** The collection folder a group belongs to ("comedy", [OTHER_FOLDER], "dir138"), or null for a row. */
     fun folderIdOf(c: VodCategory): String? = when {
         isOther(c) -> OTHER_FOLDER
@@ -116,6 +131,11 @@ class TidyViewSource @Inject constructor(
     private var directorsJob: Job? = null
 
     private var trendingJob: Job? = null
+    /** Popular and Top Rated (fetched in the background; the page never waits for them). */
+    private var lists: Map<TidyList, Map<VodKind, List<Trend>>> = emptyMap()
+    private val listsAt = HashMap<TidyList, Long>()
+    private val listTriedAt = HashMap<TidyList, Long>()
+    private val listJobs = HashMap<TidyList, Job>()
 
     private val _updates = MutableStateFlow(0)
     /** Goes up when a newer trending list or list of directors is ready (the page redraws). */
@@ -151,6 +171,50 @@ class TidyViewSource @Inject constructor(
         lock.withLock { trending[kind].orEmpty() }
     }
 
+    /**
+     * The saved Popular or Top Rated titles of [kind] (Trending: [trending]). Missing or old ones
+     * are fetched in the background, and the page redraws when they're in ([updates]).
+     */
+    suspend fun titleList(which: TidyList, kind: VodKind): List<Trend> {
+        if (which == TidyList.TRENDING) return trending(kind)
+        return withContext(Dispatchers.IO) {
+            lock.withLock {
+                readSaved()
+                refreshListIfDue(which)
+                lists[which]?.get(kind).orEmpty()
+            }
+        }
+    }
+
+    /** Starts fetching Popular and Top Rated now when they're due (alongside Trending on the first open). */
+    suspend fun warmLists() = withContext(Dispatchers.IO) {
+        lock.withLock {
+            readSaved()
+            TidyList.entries.filter { it.tmdbPath != null }.forEach { refreshListIfDue(it) }
+        }
+    }
+
+    /** Called under [lock]. */
+    private fun refreshListIfDue(which: TidyList) {
+        val now = System.currentTimeMillis()
+        val maxAge = if (which == TidyList.TOP_RATED) TOP_RATED_MS else TRENDING_MS
+        if (now - (listsAt[which] ?: 0L) <= maxAge || listJobs[which]?.isActive == true) return
+        // Offline or TMDB down: not asked again on every page draw.
+        if (now - (listTriedAt[which] ?: 0L) < LIST_RETRY_MS) return
+        listTriedAt[which] = now
+        listJobs[which] = scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) {
+            val fresh = fetchList(which)
+            if (fresh.values.any { it.isNotEmpty() }) {
+                lock.withLock {
+                    lists = lists + (which to fresh)
+                    listsAt[which] = System.currentTimeMillis()
+                    save()
+                }
+                _updates.value++
+            }
+        }
+    }
+
     /** The saved directors (refreshed in the background when they're a few days old). */
     suspend fun directors(): List<Director> = withContext(Dispatchers.IO) {
         lock.withLock {
@@ -174,23 +238,31 @@ class TidyViewSource @Inject constructor(
      * Your copies of this week's trending [kind], at most [TidyIds.TREND_LIMIT]. Worked out once
      * per catalog version and setting ([stamp]) and kept, so going back to the page is instant.
      */
-    suspend fun trendRow(kind: VodKind, exclude: Set<String>, playlist: String?, stamp: String): TrendRow {
-        val list = trending(kind)
-        val key = "${kind.key}|$stamp|$playlist|${exclude.size}:${exclude.hashCode()}|${lock.withLock { trendingAt }}"
+    suspend fun trendRow(kind: VodKind, exclude: Set<String>, playlist: String?, stamp: String): TrendRow =
+        listRow(TidyList.TRENDING, kind, exclude, playlist, stamp)
+
+    /** Like [trendRow], for any of the lists (Trending, Popular, Top Rated). */
+    suspend fun listRow(which: TidyList, kind: VodKind, exclude: Set<String>, playlist: String?, stamp: String): TrendRow {
+        val list = titleList(which, kind)
+        val at = lock.withLock { if (which == TidyList.TRENDING) trendingAt else listsAt[which] ?: 0L }
+        val prefix = "${which.id}|${kind.key}|"
+        val key = "$prefix$stamp|$playlist|${exclude.size}:${exclude.hashCode()}|$at"
         synchronized(rowCache) { rowCache[key] }?.let { return it }
         val picks = list.map { OnDemandDatabase.TitlePick(it.tmdbId.toString(), it.title, it.year) }
-        // Every copy of a trending title is marked with its place, for genre rows (trending first).
-        val ranks = "${lock.withLock { trendingAt }}|${repository.version.value}"
-        // Written in the background: the page doesn't wait for it (or for a genre pass writing).
-        if (synchronized(rankStamps) { rankStamps.put(kind, ranks) } != ranks) {
-            scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) {
-                runCatching { db.setTrendRanks(kind, picks) }.onFailure { synchronized(rankStamps) { rankStamps.remove(kind) } }
+        if (which == TidyList.TRENDING) {
+            // Every copy of a trending title is marked with its place, for genre rows (trending first).
+            val ranks = "$at|${repository.version.value}"
+            // Written in the background: the page doesn't wait for it (or for a genre pass writing).
+            if (synchronized(rankStamps) { rankStamps.put(kind, ranks) } != ranks) {
+                scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) {
+                    runCatching { db.setTrendRanks(kind, picks) }.onFailure { synchronized(rankStamps) { rankStamps.remove(kind) } }
+                }
             }
         }
-        val found = repository.inOrder(kind, picks, exclude, playlist, TidyIds.TREND_LIMIT)
+        val found = if (picks.isEmpty()) emptyList() else repository.inOrder(kind, picks, exclude, playlist, TidyIds.TREND_LIMIT)
         val row = TrendRow(found.map { it.second }, found.map { list[it.first].backdrop })
         synchronized(rowCache) {
-            rowCache.keys.filter { it.startsWith(kind.key + "|") }.forEach { rowCache.remove(it) }
+            rowCache.keys.filter { it.startsWith(prefix) }.forEach { rowCache.remove(it) }
             rowCache[key] = row
         }
         return row
@@ -220,6 +292,24 @@ class TidyViewSource @Inject constructor(
     @Volatile private var taggedVersion = -1
     private var genreMade = 0L
     private var genreCheckedAt = 0L
+    /** This device has sorted its titles into genres once (until then the page shows a "Sorting" card). */
+    @Volatile private var genresSettled = false
+    private val settledFlow = MutableStateFlow(false)
+    @Volatile private var genreWaited = false
+
+    /**
+     * True once titles have been sorted into genres on this device. The very first time, waits up
+     * to [waitMs] for that (once; later calls answer straight away) so the page opens sorted.
+     */
+    suspend fun genresReady(waitMs: Long): Boolean {
+        withContext(Dispatchers.IO) { lock.withLock { readSaved() } }
+        if (genresSettled) return true
+        ensureGenres()
+        if (genreWaited) return genresSettled
+        genreWaited = true
+        withTimeoutOrNull(waitMs) { settledFlow.first { it } }
+        return genresSettled
+    }
 
     /**
      * Makes sure every title has its genres, in the background ([updates] says when there are
@@ -242,6 +332,13 @@ class TidyViewSource @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.w("TidyView", "Could not work out genres", e)
+            }
+            // The first sort is over (the genre file in, or tried): the "Sorting" card goes.
+            if (!genresSettled) {
+                genresSettled = true
+                settledFlow.value = true
+                lock.withLock { save() }
+                _updates.value++
             }
         }
     }
@@ -360,6 +457,10 @@ class TidyViewSource @Inject constructor(
 
     fun director(id: Int): Director? = directors.firstOrNull { it.id == id }
 
+    /** The first look for directors on this device is still going (the page shows a "Finding" card). */
+    fun directorsPending(): Boolean = !directorsTried && directors.isEmpty() && directorsAt == 0L
+    @Volatile private var directorsTried = false
+
     private var visibleDirectors: Pair<String, List<Director>>? = null
 
     /**
@@ -377,14 +478,19 @@ class TidyViewSource @Inject constructor(
 
     // ------------------------------------------------------------ TMDB
 
-    private suspend fun fetchTrending(): Map<VodKind, List<Trend>> = coroutineScope {
+    private suspend fun fetchTrending(): Map<VodKind, List<Trend>> = fetchList(TidyList.TRENDING)
+
+    private suspend fun fetchList(which: TidyList): Map<VodKind, List<Trend>> = coroutineScope {
         val gate = Semaphore(6)
         VodKind.entries.associateWith { kind ->
             val media = if (kind == VodKind.SERIES) "tv" else "movie"
             (1..TRENDING_PAGES).map { page ->
                 async {
                     gate.withPermit {
-                        runCatching { tmdbApi.getTrending(media, KEY, page).body()?.results }.getOrNull().orEmpty()
+                        runCatching {
+                            val path = which.tmdbPath
+                            (if (path == null) tmdbApi.getTrending(media, KEY, page) else tmdbApi.getTitleList(media, path, KEY, page)).body()?.results
+                        }.getOrNull().orEmpty()
                     }
                 }
             }.awaitAll().flatten().mapNotNull { r ->
@@ -426,7 +532,11 @@ class TidyViewSource @Inject constructor(
             val owned = repository.inOrder(VodKind.MOVIE, picks, emptySet(), null, SAMPLE).map { picks[it.first].tmdbId!! }
             val sample = (owned + repository.moviesWithTmdb(SAMPLE).mapNotNull { it.tmdbId?.trim() })
                 .mapNotNull { it.toIntOrNull() }.distinct().take(SAMPLE * 2)
-            if (sample.isEmpty()) { directorsVersion = version; return }
+            if (sample.isEmpty()) {
+                directorsVersion = version
+                lock.withLock { directorsAt = System.currentTimeMillis(); save() }
+                return
+            }
             val gate = Semaphore(6)
             // Each movie's directors: only movies not looked up before.
             val newMovies = lock.withLock { sample.filter { it !in movieDirectors } }
@@ -511,6 +621,12 @@ class TidyViewSource @Inject constructor(
             // Not tried again for this catalog version (no retry on every page draw); the next VOD change or a day later does.
             directorsVersion = repository.version.value
             Log.w("TidyView", "Could not find directors", e)
+        } finally {
+            // The first look is over: a "Finding directors" card shown meanwhile goes (or turns into the directors).
+            if (!directorsTried) {
+                directorsTried = true
+                if (directors.isEmpty()) _updates.value++
+            }
         }
     }
 
@@ -579,6 +695,9 @@ class TidyViewSource @Inject constructor(
             directorsAt = o.optLong("directorsAt")
             genreMade = o.optLong("genreMade")
             genreCheckedAt = o.optLong("genreCheckedAt")
+            // Saved before this was kept: a device that already checked for the genre file has sorted once.
+            genresSettled = o.optBoolean("genresSettled") || genreMade > 0 || genreCheckedAt > 0
+            settledFlow.value = genresSettled
             val t = o.optJSONObject("trending")
             trending = VodKind.entries.associateWith { kind ->
                 val arr = t?.optJSONArray(kind.key) ?: JSONArray()
@@ -587,6 +706,17 @@ class TidyViewSource @Inject constructor(
                     // Saved before genres were kept: fetched again in the background.
                     if (!x.has("g")) trendingAt = 0L
                     Trend(x.getInt("id"), x.getString("t"), x.optInt("y").takeIf { it > 0 }, x.optString("b").takeIf { it.isNotBlank() }, x.optInt("g"))
+                }
+            }
+            lists = TidyList.entries.filter { it.tmdbPath != null }.associateWith { which ->
+                listsAt[which] = o.optLong("list_${which.id}At")
+                val l = o.optJSONObject("list_${which.id}")
+                VodKind.entries.associateWith { kind ->
+                    val arr = l?.optJSONArray(kind.key) ?: JSONArray()
+                    (0 until arr.length()).map { i ->
+                        val x = arr.getJSONObject(i)
+                        Trend(x.getInt("id"), x.getString("t"), x.optInt("y").takeIf { it > 0 }, x.optString("b").takeIf { it.isNotBlank() }, x.optInt("g"))
+                    }
                 }
             }
             o.optJSONObject("genreNames")?.let { g ->
@@ -617,6 +747,7 @@ class TidyViewSource @Inject constructor(
             o.put("directorsAt", directorsAt)
             o.put("genreMade", genreMade)
             o.put("genreCheckedAt", genreCheckedAt)
+            o.put("genresSettled", genresSettled)
             o.put("trending", JSONObject().apply {
                 trending.forEach { (kind, list) ->
                     put(kind.key, JSONArray().apply {
@@ -624,6 +755,16 @@ class TidyViewSource @Inject constructor(
                     })
                 }
             })
+            lists.forEach { (which, byKind) ->
+                o.put("list_${which.id}At", listsAt[which] ?: 0L)
+                o.put("list_${which.id}", JSONObject().apply {
+                    byKind.forEach { (kind, list) ->
+                        put(kind.key, JSONArray().apply {
+                            list.forEach { t -> put(JSONObject().put("id", t.tmdbId).put("t", t.title).put("y", t.year ?: 0).put("b", t.backdrop.orEmpty()).put("g", t.genres)) }
+                        })
+                    }
+                })
+            }
             o.put("genreNames", JSONObject().apply {
                 genreNameCache.forEach { (lang, m) -> put(lang, JSONObject().apply { m.forEach { (k, v) -> put(k, v) } }) }
             })
@@ -650,6 +791,9 @@ class TidyViewSource @Inject constructor(
         /** 25 pages of 20: TMDB's top 500 this week, so ~200 of them are likely in a big catalog. */
         const val TRENDING_PAGES = 25
         const val TRENDING_MS = 6 * 60 * 60 * 1000L
+        /** Top Rated barely moves: once a day. */
+        const val TOP_RATED_MS = 24 * 60 * 60 * 1000L
+        const val LIST_RETRY_MS = 30 * 60 * 1000L
         const val DIRECTORS_MS = 24 * 60 * 60 * 1000L
         /** Saved TMDB lookups for directors (their films, their details) are redone after a month. */
         const val LOOKUP_MS = 30 * 24 * 60 * 60 * 1000L

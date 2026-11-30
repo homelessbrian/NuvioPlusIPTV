@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">Voksen</string>
     <string name="iptv_od_unlock">Lås opp</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">Populære filmer</string>
+    <string name="iptv_od_popular_series">Populære serier</string>
+    <string name="iptv_od_top_rated_movies">Best vurderte filmer</string>
+    <string name="iptv_od_top_rated_series">Best vurderte serier</string>
+    <string name="iptv_od_sorting_genres">Sorterer i sjangre…</string>
+    <string name="iptv_od_sorting_genres_info">Filmene og seriene dine sorteres i sjangre. Dette skjer bare første gang.</string>
+    <string name="iptv_od_finding_directors">Finner regissører…</string>
+    <string name="iptv_od_finding_directors_info">Finner regissørene bak filmene dine. Dette skjer bare første gang.</string>
 </resources>

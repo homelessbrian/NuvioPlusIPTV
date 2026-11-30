@@ -146,4 +146,12 @@
     <string name="iptv_od_adult">பெரியவர்கள்</string>
     <string name="iptv_od_unlock">திற</string>
     <string name="iptv_od_pin">PIN</string>
+    <string name="iptv_od_popular_movies">பிரபலமான திரைப்படங்கள்</string>
+    <string name="iptv_od_popular_series">பிரபலமான தொடர்கள்</string>
+    <string name="iptv_od_top_rated_movies">அதிக மதிப்பீடு பெற்ற திரைப்படங்கள்</string>
+    <string name="iptv_od_top_rated_series">அதிக மதிப்பீடு பெற்ற தொடர்கள்</string>
+    <string name="iptv_od_sorting_genres">வகை வாரியாக வரிசைப்படுத்தப்படுகிறது…</string>
+    <string name="iptv_od_sorting_genres_info">உங்கள் திரைப்படங்களும் தொடர்களும் வகை வாரியாக வரிசைப்படுத்தப்படுகின்றன. இது முதல் முறை மட்டுமே நடக்கும்.</string>
+    <string name="iptv_od_finding_directors">இயக்குநர்கள் தேடப்படுகிறார்கள்…</string>
+    <string name="iptv_od_finding_directors_info">உங்கள் திரைப்படங்களின் இயக்குநர்கள் தேடப்படுகிறார்கள். இது முதல் முறை மட்டுமே நடக்கும்.</string>
 </resources>
