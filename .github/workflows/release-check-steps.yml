@@ -78,6 +78,13 @@ jobs:
           java-version: "17"
           cache: gradle
 
+      - name: Make sure CMake 3.22.1 is installed
+        run: |
+          if [ ! -x "$ANDROID_HOME/cmake/3.22.1/bin/cmake" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1"
+          fi
+          ls "$ANDROID_HOME/cmake"
+
       - name: Write app keys
         env:
           NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
