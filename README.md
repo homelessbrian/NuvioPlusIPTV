@@ -433,19 +433,14 @@ Every button for the guide, full screen, Sports, the Calendar, On Demand and Rec
 
 ## 🐞 Reporting bugs and requesting features
 
-Please search [existing issues](https://github.com/homelessbrian/NuvioPlusIPTV/issues) first. Questions and chat are welcome on **[Discord](https://discord.gg/QjrhNt3pK5)**.
+**All bug reports, feature requests and questions go on our [Discord](https://discord.gg/QjrhNt3pK5), in the #support channel.** Have a quick look there first, in case someone has already asked.
 
-| | |
-|---|---|
-| 🐛 **Something isn't working** | [Report a bug](https://github.com/homelessbrian/NuvioPlusIPTV/issues/new?template=live_tv_bug.yml) |
-| 📺 **An idea for a new feature** | [Request a feature](https://github.com/homelessbrian/NuvioPlusIPTV/issues/new?template=live_tv_feature.yml) |
-| 🎨 **The look or layout could be better** | [Suggest a UI / UX improvement](https://github.com/homelessbrian/NuvioPlusIPTV/issues/new?template=live_tv_ui.yml) |
-
-**If the app crashes,** scan the QR code on the crash screen with your phone and paste the text into your report, or tap **Download full report (.txt)** and attach the file.
-
-**If something doesn't load** (a playlist, the guide or catch-up), open **Settings → Live TV → Help → Start-Up Report** and include it in your report. Usernames and passwords are hidden in it.
-
-**If something in Sports or the Calendar is wrong,** say which game or show and which channel you expected.
+When you report a problem, please include:
+- **What happened,** and what you expected instead
+- **Your device** (for example Fire TV Stick 4K or Ugoos AM9 Pro) and the app version from **Settings → About**
+- **If the app crashes:** scan the QR code on the crash screen with your phone, tap **Download full report (.txt)** and attach the file
+- **If something doesn't load** (a playlist, the guide or catch-up): open **Settings → Live TV → Help → Start-Up Report**, scan its QR code and attach the report the same way. Usernames and passwords are hidden in it
+- **If something in Sports or the Calendar is wrong:** which game or show, and which channel you expected
 
 Problems with Nuvio's movies, shows, addons or accounts that also happen in the official app belong with [Nuvio](https://github.com/NuvioMedia/NuvioTV/issues).
 
@@ -619,7 +614,7 @@ Nuvio + IPTV is free. If it's made your TV better and you'd like to say thanks, 
 - Sports data from **ESPN**'s public feed, **[TheSportsDB](https://www.thesportsdb.com)**, **HockeyTech**, **MLB**'s stats service and **sporting-events.org**. Show schedules from **[TVmaze](https://www.tvmaze.com)**, and pictures and logos from **[TMDB](https://www.themoviedb.org)**. Nuvio + IPTV isn't affiliated with any of them, and team and league names and logos belong to their owners.
 - Built with Kotlin, Jetpack Compose, TV Material 3 and Media3 / ExoPlayer.
 
-Nuvio + IPTV is an unofficial fork and is **not affiliated with or endorsed by NuvioMedia or TiviMate**. Please report issues here, not to the Nuvio team.
+Nuvio + IPTV is an unofficial fork and is **not affiliated with or endorsed by NuvioMedia or TiviMate**. Please report issues on our [Discord](https://discord.gg/QjrhNt3pK5), not to the Nuvio team.
 
 ## ⚖️ Legal
 
