@@ -110,6 +110,62 @@ func TestHTTPUsesTunnelAndPreservesMediaRequestAndResponse(t *testing.T) {
 	}
 }
 
+func TestHTTPRefreshUsesLongHeaderBudgetWithoutForwardingMarker(t *testing.T) {
+	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get(refreshProxyHeader) != "" {
+			t.Error("the internal refresh marker reached the upstream server")
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(origin.Close)
+	var playbackDials, refreshDials atomic.Int32
+	dial := func(counter *atomic.Int32) func(context.Context, string, string) (net.Conn, error) {
+		return func(ctx context.Context, network, _ string) (net.Conn, error) {
+			counter.Add(1)
+			return (&net.Dialer{}).DialContext(ctx, network, origin.Listener.Addr().String())
+		}
+	}
+	tunnel, proxy := testProxy(t, dial(&playbackDials))
+	tunnel.mu.Lock()
+	tunnel.transport.ResponseHeaderTimeout = 20 * time.Second
+	tunnel.refreshTransport = newRefreshTransport(tunnel.transport)
+	tunnel.refreshTransport.DialContext = dial(&refreshDials)
+	playbackTimeout, refreshTimeout := tunnel.transport.ResponseHeaderTimeout, tunnel.refreshTransport.ResponseHeaderTimeout
+	tunnel.mu.Unlock()
+	if playbackTimeout != 20*time.Second || refreshTimeout != 4*time.Minute {
+		t.Fatalf("unexpected header budgets: playback %s, refresh %s", playbackTimeout, refreshTimeout)
+	}
+	for _, tc := range []struct {
+		name, marker string
+		authorized   bool
+		wantStatus   int
+		wantPlayback int32
+		wantRefresh  int32
+	}{
+		{"requires authentication", "1", false, http.StatusProxyAuthRequired, 0, 0},
+		{"playback uses existing transport", "", true, http.StatusNoContent, 1, 0},
+		{"refresh uses extended header budget", "1", true, http.StatusNoContent, 1, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			request, err := http.NewRequest(http.MethodGet, "http://stream.invalid/guide.xml", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.marker != "" {
+				request.Header.Set(refreshProxyHeader, tc.marker)
+			}
+			response, err := proxyClient(t, proxy, tc.authorized).Do(request)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer response.Body.Close()
+			if response.StatusCode != tc.wantStatus || playbackDials.Load() != tc.wantPlayback || refreshDials.Load() != tc.wantRefresh {
+				t.Fatalf("unexpected result: HTTP %d, playback dials %d, refresh dials %d", response.StatusCode, playbackDials.Load(), refreshDials.Load())
+			}
+		})
+	}
+}
+
 func TestFailedTunnelDoesNotReturnDirectContent(t *testing.T) {
 	var attempts atomic.Int32
 	_, proxy := testProxy(t, func(context.Context, string, string) (net.Conn, error) {

@@ -6,6 +6,7 @@ import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.model.PlaylistSource
+import com.nuvio.vpn.android.VpnHttpClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -16,6 +17,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import okhttp3.Call
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -70,6 +72,7 @@ object AddonChannels {
             .dns(ForkDns.provider)
             .build()
     }
+    private val refreshHttp by lazy { VpnHttpClient.wrapForRefresh(http) }
 
     /** One channel list an add-on offers, as shown when adding one. */
     data class ListChoice(val addon: Addon, val catalog: CatalogDescriptor) {
@@ -572,12 +575,13 @@ object AddonChannels {
      */
     private suspend fun fetch(url: String, background: Boolean = true): JSONObject {
         val host = hostOf(url)
+        val client = if (background) refreshHttp else http
         var busyTries = 0
         var retried = false
         while (true) {
             if (background) pace(host) else note(host, System.currentTimeMillis())
             try {
-                return getJson(url)
+                return getJson(url, client)
             } catch (e: TooManyRequests) {
                 val wait = ((e.retryAfterSec ?: 20L).coerceIn(5L, 60L)) * 1000L
                 holdUntil[host] = System.currentTimeMillis() + wait
@@ -596,9 +600,9 @@ object AddonChannels {
     /** The add-on said it's being asked too often ("too many requests"). */
     private class TooManyRequests(val retryAfterSec: Long?) : IOException("HTTP 429")
 
-    private fun getJson(url: String): JSONObject {
+    private fun getJson(url: String, client: Call.Factory): JSONObject {
         val request = Request.Builder().url(url).header("User-Agent", LiveTvRepository.DEFAULT_UA).build()
-        http.newCall(request).execute().use { response ->
+        client.newCall(request).execute().use { response ->
             if (response.code == 429) throw TooManyRequests(response.header("Retry-After")?.trim()?.toLongOrNull())
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             val text = response.body?.string() ?: throw IOException("Empty response")
