@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d jours"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Image, son et pause"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Où les enregistrements sont stockés, le dossier réseau et leur durée de conservation"</string>
-    <string name="iptv_settings_skip_commercials">Afficher le bouton Passer les pubs</string>
+    <string name="iptv_settings_skip_commercials">Afficher le bouton Passer les pubs (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Affiche un bouton pour passer les coupures pub repérées dans les enregistrements terminés.</string>
     <string name="iptv_skip_commercials">Passer les pubs</string>
-    <string name="iptv_dvr_detect">Détecter les pubs sur cet appareil</string>
+    <string name="iptv_dvr_detect">Détecter les pubs sur cet appareil (BETA)</string>
     <string name="iptv_dvr_detect_summary">Recherche les coupures pub dans les nouveaux enregistrements quand cet appareil est inactif.</string>
-    <string name="iptv_dvr_auto_skip">Passer les pubs automatiquement</string>
+    <string name="iptv_dvr_auto_skip">Passer les pubs automatiquement (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Saute les coupures repérées pendant la lecture d\'un enregistrement. Reculez pour voir une coupure sautée.</string>
     <string name="iptv_dvr_scanning">Recherche de pubs dans les enregistrements</string>
     <string name="iptv_dvr_scan_action">Détecter les coupures pub</string>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_skip_commercials">Rodyti mygtuką „Praleisti reklamas“</string>
+    <string name="iptv_settings_skip_commercials">Rodyti mygtuką „Praleisti reklamas“ (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Baigtuose įrašuose pažymėtų reklamos pertraukų metu rodo praleidimo mygtuką.</string>
     <string name="iptv_skip_commercials">Praleisti reklamas</string>
-    <string name="iptv_dvr_detect">Atpažinti reklamas šiame įrenginyje</string>
+    <string name="iptv_dvr_detect">Atpažinti reklamas šiame įrenginyje (BETA)</string>
     <string name="iptv_dvr_detect_summary">Ieško reklamos pertraukų naujuose įrašuose, kai įrenginys nenaudojamas.</string>
-    <string name="iptv_dvr_auto_skip">Automatiškai praleisti reklamas</string>
+    <string name="iptv_dvr_auto_skip">Automatiškai praleisti reklamas (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Leidžiant įrašą peršoka pažymėtas pertraukas. Atsukite atgal, kad pamatytumėte praleistą pertrauką.</string>
     <string name="iptv_dvr_scanning">Ieškoma reklamų įrašuose</string>
     <string name="iptv_dvr_scan_action">Atpažinti reklamos pertraukas</string>

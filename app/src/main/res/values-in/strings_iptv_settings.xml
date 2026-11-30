@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d hari"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Gambar, suara, dan jeda"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Tempat rekaman disimpan, folder jaringan, dan berapa lama disimpan"</string>
-    <string name="iptv_settings_skip_commercials">Tampilkan tombol Lewati iklan</string>
+    <string name="iptv_settings_skip_commercials">Tampilkan tombol Lewati iklan (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Menampilkan tombol lewati saat jeda iklan yang ditandai di rekaman yang selesai.</string>
     <string name="iptv_skip_commercials">Lewati iklan</string>
-    <string name="iptv_dvr_detect">Deteksi iklan di perangkat ini</string>
+    <string name="iptv_dvr_detect">Deteksi iklan di perangkat ini (BETA)</string>
     <string name="iptv_dvr_detect_summary">Mencari jeda iklan di rekaman baru saat perangkat tidak dipakai.</string>
-    <string name="iptv_dvr_auto_skip">Lewati iklan otomatis</string>
+    <string name="iptv_dvr_auto_skip">Lewati iklan otomatis (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Melompati jeda yang ditandai saat memutar rekaman. Mundur untuk menonton jeda yang dilewati.</string>
     <string name="iptv_dvr_scanning">Memeriksa iklan di rekaman</string>
     <string name="iptv_dvr_scan_action">Deteksi jeda iklan</string>

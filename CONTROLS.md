@@ -148,6 +148,7 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **Long-press OK** | The menu, without playing first: play from the beginning, stop recording, **Information**, **Fix Match**, delete |
 | **Gear** in the header | Recordings settings · **Back** returns |
 | **OK** on "Couldn't play this recording" (while watching one) | Try it again from the same spot |
+| **OK** while **Skip commercials** pops up (bottom right, while watching one) | Skip to the end of the commercial break · any other button works as usual |
 
 ### Multiview
 | Button | Action |

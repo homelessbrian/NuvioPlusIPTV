@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_skip_commercials">Visa knappen Hoppa över reklam</string>
+    <string name="iptv_settings_skip_commercials">Visa knappen Hoppa över reklam (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Visar en knapp för att hoppa över markerade reklampauser i färdiga inspelningar.</string>
     <string name="iptv_skip_commercials">Hoppa över reklam</string>
-    <string name="iptv_dvr_detect">Hitta reklam på den här enheten</string>
+    <string name="iptv_dvr_detect">Hitta reklam på den här enheten (BETA)</string>
     <string name="iptv_dvr_detect_summary">Letar efter reklampauser i nya inspelningar när enheten inte används.</string>
-    <string name="iptv_dvr_auto_skip">Hoppa över reklam automatiskt</string>
+    <string name="iptv_dvr_auto_skip">Hoppa över reklam automatiskt (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Hoppar över markerade pauser när en inspelning spelas upp. Spola tillbaka för att se en överhoppad paus.</string>
     <string name="iptv_dvr_scanning">Letar efter reklam i inspelningar</string>
     <string name="iptv_dvr_scan_action">Hitta reklampauser</string>

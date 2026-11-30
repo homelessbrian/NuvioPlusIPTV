@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_skip_commercials">விளம்பரங்களைத் தவிர் பொத்தானைக் காட்டு</string>
+    <string name="iptv_settings_skip_commercials">விளம்பரங்களைத் தவிர் பொத்தானைக் காட்டு (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">முடிந்த பதிவுகளில் குறிக்கப்பட்ட விளம்பர இடைவேளைகளில் தவிர்க்கும் பொத்தானைக் காட்டும்.</string>
     <string name="iptv_skip_commercials">விளம்பரங்களைத் தவிர்</string>
-    <string name="iptv_dvr_detect">இந்தச் சாதனத்தில் விளம்பரங்களைக் கண்டறி</string>
+    <string name="iptv_dvr_detect">இந்தச் சாதனத்தில் விளம்பரங்களைக் கண்டறி (BETA)</string>
     <string name="iptv_dvr_detect_summary">சாதனம் பயன்பாட்டில் இல்லாதபோது புதிய பதிவுகளில் விளம்பர இடைவேளைகளைத் தேடும்.</string>
-    <string name="iptv_dvr_auto_skip">விளம்பரங்களைத் தானாகத் தவிர்</string>
+    <string name="iptv_dvr_auto_skip">விளம்பரங்களைத் தானாகத் தவிர் (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">பதிவை இயக்கும்போது குறிக்கப்பட்ட இடைவேளைகளைத் தாண்டும். தவிர்த்த இடைவேளையைப் பார்க்கப் பின்னோக்கிச் செல்லவும்.</string>
     <string name="iptv_dvr_scanning">பதிவுகளில் விளம்பரங்கள் சரிபார்க்கப்படுகின்றன</string>
     <string name="iptv_dvr_scan_action">விளம்பர இடைவேளைகளைக் கண்டறி</string>

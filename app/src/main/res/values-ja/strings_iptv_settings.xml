@@ -721,12 +721,12 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d日"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"映像、音声、一時停止"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"録画の保存先、ネットワークフォルダ、保存期間"</string>
-    <string name="iptv_settings_skip_commercials">「CMをスキップ」ボタンを表示</string>
+    <string name="iptv_settings_skip_commercials">「CMをスキップ」ボタンを表示 (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">録画済みの番組で、印の付いたCM中にスキップボタンを表示します。</string>
     <string name="iptv_skip_commercials">CMをスキップ</string>
-    <string name="iptv_dvr_detect">この端末でCMを検出</string>
+    <string name="iptv_dvr_detect">この端末でCMを検出 (BETA)</string>
     <string name="iptv_dvr_detect_summary">端末を使っていないときに新しい録画のCMを探します。</string>
-    <string name="iptv_dvr_auto_skip">CMを自動でスキップ</string>
+    <string name="iptv_dvr_auto_skip">CMを自動でスキップ (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">録画の再生中に印の付いたCMを飛ばします。巻き戻せば飛ばしたCMも見られます。</string>
     <string name="iptv_dvr_scanning">録画のCMを確認中</string>
     <string name="iptv_dvr_scan_action">CMを検出</string>

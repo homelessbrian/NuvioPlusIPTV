@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_skip_commercials">Reklám átugrása gomb megjelenítése</string>
+    <string name="iptv_settings_skip_commercials">Reklám átugrása gomb megjelenítése (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">A kész felvételekben a megjelölt reklámszüneteknél átugrás gombot mutat.</string>
     <string name="iptv_skip_commercials">Reklám átugrása</string>
-    <string name="iptv_dvr_detect">Reklámok felismerése ezen az eszközön</string>
+    <string name="iptv_dvr_detect">Reklámok felismerése ezen az eszközön (BETA)</string>
     <string name="iptv_dvr_detect_summary">Reklámszüneteket keres az új felvételekben, amikor az eszköz nincs használatban.</string>
-    <string name="iptv_dvr_auto_skip">Reklámok automatikus átugrása</string>
+    <string name="iptv_dvr_auto_skip">Reklámok automatikus átugrása (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Felvétel lejátszásakor átugorja a megjelölt szüneteket. Teker vissza egy átugrott szünet megnézéséhez.</string>
     <string name="iptv_dvr_scanning">Reklámok keresése a felvételekben</string>
     <string name="iptv_dvr_scan_action">Reklámszünetek felismerése</string>

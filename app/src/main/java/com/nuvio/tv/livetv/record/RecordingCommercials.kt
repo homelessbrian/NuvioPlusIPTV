@@ -11,6 +11,7 @@ internal data class CommercialBreak(val startMs: Long, val endMs: Long)
 internal class RecordingAutoSkip {
     private val skipped = mutableSetOf<CommercialBreak>()
     fun claim(interval: CommercialBreak): Boolean = skipped.add(interval)
+    fun claimed(interval: CommercialBreak): Boolean = interval in skipped
 }
 
 internal sealed interface CommercialScanProgress {

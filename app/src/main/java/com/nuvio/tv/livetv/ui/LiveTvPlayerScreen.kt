@@ -412,9 +412,6 @@ fun LiveTvPlayerScreen(
         val actual = RecordingCommercials.active(commercialBreaks, current)
         if (actual != null && actual == activeBreak && autoSkipper.claim(actual)) viewModel.seekCatchupTo(actual.endMs)
     }
-    LaunchedEffect(commercial) {
-        if (commercial == null && controlFocus == PanelControl.COMMERCIAL) controlFocus = PanelControl.PLAY
-    }
     fun skipCommercial() {
         if (recordingId == null || viewModel.playback.savedRecordingId != recordingId) return
         val position = viewModel.catchupPositionMs() ?: return
@@ -424,7 +421,6 @@ fun LiveTvPlayerScreen(
         scrubToken++
         autoSkipper.claim(shown)
         viewModel.seekCatchupTo(shown.endMs)
-        controlFocus = PanelControl.PLAY
     }
     // How far you can seek without waiting (saved on the box, or loaded ahead): the bar's lighter part.
     var readyUntilMs by remember { mutableStateOf<Long?>(null) }
@@ -450,6 +446,17 @@ fun LiveTvPlayerScreen(
         upNextSec = UP_NEXT_SECONDS
         while (upNextSec > 0) { delay(1_000); upNextSec-- }
         if (!viewModel.playNextRecording()) onBack()
+    }
+    // The Skip commercials pop-up (like YouTube's Skip ad): bottom right for the whole break, already
+    // highlighted so OK skips. Not while auto-skip is about to jump the break by itself, and tucked
+    // away while the play bar is up (Back closes the bar and it's highlighted again).
+    val skipPopup = commercial?.takeIf {
+        !embedded && upNext == null && !(settings.autoSkipCommercials && !autoSkipper.claimed(it))
+    }
+    // When it pops up it takes the highlight: an open bar closes, unless you're seeking on it.
+    LaunchedEffect(skipPopup) {
+        if (skipPopup == null || controlFocus == PanelControl.TIMELINE || scrubTargetMs != null) return@LaunchedEffect
+        if (controlFocus != null || panelFull) { closeFull(); bannerVisible = false }
     }
     LaunchedEffect(scrubToken) {
         val target = scrubTargetMs ?: return@LaunchedEffect
@@ -806,6 +813,11 @@ fun LiveTvPlayerScreen(
                     }
                     return@onPreviewKeyEvent true
                 }
+                // ---- the Skip commercials pop-up, highlighted whenever the bar is down: OK skips the break.
+                if (skipPopup != null && controlFocus == null && browseKey == null && !bannerVisible && isOk) {
+                    if (e.type == KeyEventType.KeyUp && !e.nativeKeyEvent.isCanceled) skipCommercial()
+                    return@onPreviewKeyEvent true
+                }
                 // ---- the goal pop-up: OK opens the game panel on the live table (or the events);
                 // any other button puts it away and does what it always does.
                 val note = goalNote
@@ -968,7 +980,7 @@ fun LiveTvPlayerScreen(
                         else if (shiftStartedAt != null || (ownTimeline && viewModel.playback.shiftIsBehind())) PanelMode.SHIFT
                         else PanelMode.LIVE
                     val paused = playback.userPaused
-                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, commercial = commercial != null)
+                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton)
                     if (e.type == KeyEventType.KeyUp) return@onPreviewKeyEvent isOk || e.key == Key.Back
                     showBanner()
                     val buttons = list.filter { it != PanelControl.TIMELINE }
@@ -1023,9 +1035,7 @@ fun LiveTvPlayerScreen(
                         }
                         isOk -> {
                             if (e.nativeKeyEvent.repeatCount > 0) return@onPreviewKeyEvent true
-                            if (cf == PanelControl.COMMERCIAL && commercial == null) return@onPreviewKeyEvent true
                             when (buttons.getOrNull(i)) {
-                                PanelControl.COMMERCIAL -> skipCommercial()
                                 PanelControl.BACK -> if (archive) scrub(forward = false, repeat = 0, stepMs = 30_000L) else viewModel.playback.shiftSeekBy(-30_000)
                                 PanelControl.FORWARD -> if (archive) scrub(forward = true, repeat = 0, stepMs = 30_000L) else viewModel.playback.shiftSeekBy(30_000)
                                 PanelControl.PLAY -> viewModel.playback.togglePause()
@@ -1501,7 +1511,6 @@ fun LiveTvPlayerScreen(
                 LiveTvPlayerPanel(
                     onBackupsBounds = { backupsAnchor = it },
                     onMultiview = { openMultiview() },
-                    onSkipCommercial = ::skipCommercial,
                     background = settings.panelBackground,
                     channel = ch,
                     mode = mode,
@@ -1521,7 +1530,7 @@ fun LiveTvPlayerScreen(
                     showPosters = settings.showPosters,
                     timeline = timeline,
                     paused = paused,
-                    controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, commercial = commercial != null),
+                    controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton),
                     focused = controlFocus,
                     captionsOn = captionsOn,
                     audioLabel = remember(playback.channelKey, bannerVisible) { viewModel.playback.audioLabel() },
@@ -1645,6 +1654,14 @@ fun LiveTvPlayerScreen(
                     .padding(horizontal = 22.dp, vertical = 10.dp),
                 size = 40.sp,
                 weight = FontWeight.Bold
+            )
+        }
+        skipPopup?.let {
+            SkipCommercialsPopup(
+                visible = !bannerVisible,
+                highlighted = controlFocus == null && browseKey == null,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 56.dp),
+                onClick = ::skipCommercial
             )
         }
         upNext?.let { n ->

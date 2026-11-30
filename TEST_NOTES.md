@@ -20,6 +20,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Skip commercials is now a pop-up like YouTube's "Skip ad": it appears bottom right during a marked break, already highlighted, so just press OK to skip (it's no longer a button in the play bar). It hides while the play bar is open; Back closes the bar and it's highlighted again
+- The three commercial settings in Live TV › Recordings are now marked (BETA)
 - Recorded tab: single recordings now line up with show folders next to them (the poster, title and text sat a little higher than the folders)
 
 ## Sports

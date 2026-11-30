@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_skip_commercials">Mostrar o botão Pular comerciais</string>
+    <string name="iptv_settings_skip_commercials">Mostrar o botão Pular comerciais (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Mostra um botão para pular os intervalos comerciais marcados nas gravações terminadas.</string>
     <string name="iptv_skip_commercials">Pular comerciais</string>
-    <string name="iptv_dvr_detect">Detectar comerciais neste aparelho</string>
+    <string name="iptv_dvr_detect">Detectar comerciais neste aparelho (BETA)</string>
     <string name="iptv_dvr_detect_summary">Procura intervalos comerciais nas gravações novas quando este aparelho está ocioso.</string>
-    <string name="iptv_dvr_auto_skip">Pular comerciais automaticamente</string>
+    <string name="iptv_dvr_auto_skip">Pular comerciais automaticamente (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Pula os intervalos marcados ao reproduzir uma gravação. Volte para ver um intervalo pulado.</string>
     <string name="iptv_dvr_scanning">Procurando comerciais nas gravações</string>
     <string name="iptv_dvr_scan_action">Detectar intervalos comerciais</string>

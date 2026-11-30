@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_skip_commercials">Vis knappen Spring reklamer over</string>
+    <string name="iptv_settings_skip_commercials">Vis knappen Spring reklamer over (BETA)</string>
     <string name="iptv_settings_skip_commercials_summary">Viser en knap til at springe markerede reklamepauser over i færdige optagelser.</string>
     <string name="iptv_skip_commercials">Spring reklamer over</string>
-    <string name="iptv_dvr_detect">Find reklamer på denne enhed</string>
+    <string name="iptv_dvr_detect">Find reklamer på denne enhed (BETA)</string>
     <string name="iptv_dvr_detect_summary">Søger efter reklamepauser i nye optagelser, når enheden ikke er i brug.</string>
-    <string name="iptv_dvr_auto_skip">Spring reklamer over automatisk</string>
+    <string name="iptv_dvr_auto_skip">Spring reklamer over automatisk (BETA)</string>
     <string name="iptv_dvr_auto_skip_summary">Springer markerede pauser over under afspilning af en optagelse. Spol tilbage for at se en oversprunget pause.</string>
     <string name="iptv_dvr_scanning">Søger efter reklamer i optagelser</string>
     <string name="iptv_dvr_scan_action">Find reklamepauser</string>
