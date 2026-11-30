@@ -57,6 +57,8 @@ internal data class SavedVod(
     val extension: String = "",
     val publishingBytes: Long = 0,
     val catalog: CatalogDownloadSource? = null,
+    /** A catalog download's title id ("tt123"), so playing it saves its place. Older ones have none. */
+    val metaId: String? = null,
 ) {
     fun matches(other: SavedVod) = (catalog == null) == (other.catalog == null) &&
         uid == other.uid && episodeId == other.episodeId && season == other.season && number == other.number

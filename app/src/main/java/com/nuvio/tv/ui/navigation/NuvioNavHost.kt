@@ -1566,9 +1566,15 @@ private fun PlaybackNavHost(
         }
 
         composable(Screen.PlaylistDownloads.route) {
-            com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen { uri, title ->
+            com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen { play ->
+                // Played as its movie/episode, so it saves its place: resumes, and Continue Watching.
+                val id = play.contentId
                 navController.navigate(Screen.Player.createRoute(
-                    streamUrl = uri.toString(), title = title, contentType = Screen.PlaylistDownloads.CONTENT_TYPE
+                    streamUrl = play.uri.toString(), title = play.title,
+                    contentType = if (id == null) Screen.PlaylistDownloads.CONTENT_TYPE else play.contentType,
+                    contentId = id, contentName = id?.let { play.contentName }, poster = play.poster,
+                    videoId = id?.let { play.videoId }, season = play.season, episode = play.episode,
+                    episodeTitle = play.episodeTitle
                 ))
             }
         }

@@ -372,7 +372,8 @@ class StreamScreenViewModel @Inject constructor(
             stream = stream,
             episodeTitle = episodeName,
             poster = _uiState.value.poster ?: poster,
-            year = (_uiState.value.year ?: year)?.take(4)?.toIntOrNull()
+            year = (_uiState.value.year ?: year)?.take(4)?.toIntOrNull(),
+            contentId = contentId ?: videoId.substringBefore(":")
         )
     }
 

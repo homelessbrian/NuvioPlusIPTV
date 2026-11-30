@@ -48,8 +48,16 @@ object OnDemandPlay {
         return repo.versions(item, VodTwins.of(uid).mapNotNull { repo.itemByUid(it) })
     }
 
-    /** The provider link for [uid] (and, for series, the chosen episode), or null. */
-    suspend fun resolve(context: Context, uid: String, season: Int?, episode: Int?): Resolved? {
+    /**
+     * The provider link for [uid] (and, for series, the chosen episode), or null. [preferDownload]:
+     * a finished download of it plays from the saved file instead (Continue Watching).
+     */
+    suspend fun resolve(context: Context, uid: String, season: Int?, episode: Int?, preferDownload: Boolean = false): Resolved? {
+        if (preferDownload) {
+            runCatching { vodDownloads(context).savedCopy(uid, season, episode) }.getOrNull()?.let {
+                return Resolved(it.uri.toString(), it.title, it.poster)
+            }
+        }
         val repo = onDemandRepository(context)
         val item = repo.itemByUid(uid) ?: return null
         val name = OnDemandDatabase.displayTitle(item.name)

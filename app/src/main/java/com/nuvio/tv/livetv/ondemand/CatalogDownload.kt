@@ -21,6 +21,8 @@ internal data class CatalogDownloadPick(
     val episodeTitle: String? = null,
     val poster: String? = null,
     val year: Int? = null,
+    /** The title's id ("tt123"), for saving its place when the download is played. */
+    val contentId: String? = null,
 ) {
     val displayTitle: String get() {
         val episodeNumber = episode ?: return title

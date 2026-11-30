@@ -240,10 +240,11 @@ internal fun PlayerRuntimeController.initializePlayer(
         if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
         val url = prepared?.url ?: requestedUrl
         val headers = prepared?.headers ?: requestedHeaders
-        val documentDownload = contentType == com.nuvio.tv.ui.navigation.Screen.PlaylistDownloads.CONTENT_TYPE &&
-            url.startsWith("content://", ignoreCase = true)
-        val localDownload = documentDownload || (contentType == com.nuvio.tv.ui.navigation.Screen.PlaylistDownloads.CONTENT_TYPE &&
-            url.startsWith("file://", ignoreCase = true))
+        // A saved download: played as its movie/episode (to save its place) or, if that's unknown, as a download.
+        val savedDownload = contentType == com.nuvio.tv.ui.navigation.Screen.PlaylistDownloads.CONTENT_TYPE ||
+            com.nuvio.tv.livetv.ondemand.VodDownloadPlayback.isSaved(url)
+        val documentDownload = savedDownload && url.startsWith("content://", ignoreCase = true)
+        val localDownload = documentDownload || (savedDownload && url.startsWith("file://", ignoreCase = true))
         val diagnosticHost = if (isStalker) "stalker" else url.safeHost()
         if (prepared != null) {
             currentStreamMimeType = prepared.mimeType ?: PlayerMediaSourceFactory.inferMimeType(

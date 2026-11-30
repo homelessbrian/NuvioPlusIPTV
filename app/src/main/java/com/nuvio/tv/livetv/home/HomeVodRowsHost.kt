@@ -127,7 +127,7 @@ fun HomeVodRowsHost(
                             try {
                                 val stamp = vod.homeReadStamp()
                                 val current = vod.resolveHomeItem(metaId) ?: return@launch
-                                val played = com.nuvio.tv.livetv.ondemand.OnDemandPlay.resolve(context, current.uid, at.season, at.episode)
+                                val played = com.nuvio.tv.livetv.ondemand.OnDemandPlay.resolve(context, current.uid, at.season, at.episode, preferDownload = true)
                                 if (!vod.homeReadStampCurrent(stamp)) return@launch
                                 if (played != null) {
                                     onPlay(

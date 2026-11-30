@@ -63,6 +63,30 @@ fun vodDownloads(context: Context): VodDownloads =
 
 internal data class VodDownloadSize(val bytes: Long, val estimated: Boolean)
 
+/** A saved download ready to play. [contentId] null: played without saving its place. */
+data class VodDownloadPlay(
+    val uri: Uri,
+    val title: String,
+    val contentId: String?,
+    val contentType: String,
+    val contentName: String,
+    val videoId: String?,
+    val season: Int?,
+    val episode: Int?,
+    val episodeTitle: String?,
+    val poster: String?,
+)
+
+/**
+ * Saved download files handed to the player, so it plays them as local files (no VPN wait, the
+ * player that can read them) even though they're played as a movie or episode to save their place.
+ */
+object VodDownloadPlayback {
+    private val saved = ConcurrentHashMap.newKeySet<String>()
+    fun mark(uri: Uri) { if (saved.size > 500) saved.clear(); saved.add(uri.toString()) }
+    fun isSaved(url: String): Boolean = url in saved
+}
+
 @Singleton
 class VodDownloads @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -208,7 +232,8 @@ class VodDownloads @Inject constructor(
                 show = pick.title, season = pick.season, episode = pick.episode,
                 episodeName = pick.episodeTitle?.trim().orEmpty(), poster = pick.poster?.takeIf { it.isNotBlank() },
                 year = pick.year, series = pick.episode != null, addedMs = System.currentTimeMillis())
-            queue(profileId, SavedVod(view, pick.videoId, null, pick.season, pick.episode, folder, catalog = source))
+            queue(profileId, SavedVod(view, pick.videoId, null, pick.season, pick.episode, folder, catalog = source,
+                metaId = pick.contentId?.takeIf { it.isNotBlank() }))
             null
         } catch (e: CancellationException) { throw e }
         catch (e: VodDownloadError) { e.displayMessage(context) }
@@ -348,13 +373,62 @@ class VodDownloads @Inject constructor(
         } catch (_: Exception) { text(R.string.iptv_od_err_restart) }
     }
 
-    suspend fun playbackUri(profileId: Int, id: String): Uri? = withContext(Dispatchers.IO) {
+    suspend fun playbackUri(profileId: Int, id: String): Uri? = playback(profileId, id)?.uri
+
+    /** A saved download to play, with what the player needs to save its place (Continue Watching, resume). */
+    suspend fun playback(profileId: Int, id: String): VodDownloadPlay? = withContext(Dispatchers.IO) {
         if (!current(profileId)) return@withContext null
         val row = store.read(profileId).items.firstOrNull { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE }
             ?: return@withContext null
+        playbackOf(row)
+    }
+
+    /**
+     * The saved copy of an On Demand title (for series, of that episode), if it has finished
+     * downloading for the profile in use, so Continue Watching resumes from the file.
+     */
+    suspend fun savedCopy(uid: String, season: Int?, episode: Int?): VodDownloadPlay? = withContext(Dispatchers.IO) {
+        if (!profiles.activeProfileReady.value) return@withContext null
+        val profileId = profiles.activeProfileId.value
+        val row = runCatching { store.read(profileId).items }.getOrDefault(emptyList()).firstOrNull {
+            it.catalog == null && it.uid == uid && it.view.status == VodDownloadStatus.COMPLETE &&
+                (it.episodeId == null || (it.season == season && it.number == episode))
+        } ?: return@withContext null
+        playbackOf(row)
+    }
+
+    private suspend fun playbackOf(row: SavedVod): VodDownloadPlay? {
         if (!visible(row.view.playlist, row.view.category, prefs.userState.first(), ParentalControls.enabled(prefs.settings.first())))
-            return@withContext null
-        runCatching { VodDownloadFiles(context, row.destination.id).saved(row) }.getOrNull()
+            return null
+        val uri = runCatching { VodDownloadFiles(context, row.destination.id).saved(row) }.getOrNull() ?: return null
+        VodDownloadPlayback.mark(uri)
+        val shown = row.view.shown()
+        val season = row.season ?: shown.season
+        val episode = row.number ?: shown.episode
+        val series = if (row.catalog == null) row.episodeId != null || shown.series else episode != null || shown.series
+        val contentId = if (row.catalog == null) {
+            // Adult titles are never saved (as when played from On Demand).
+            val adult = runCatching { repository.itemByUid(row.uid)?.let { repository.isAdult(it) } }.getOrNull() == true
+            if (adult) null else VodHomeIds.metaId(row.uid)
+        } else {
+            row.metaId ?: if (series && episode != null) {
+                row.uid.removeSuffix(if (season != null) ":$season:$episode" else ":$episode").takeIf { it != row.uid }
+            } else row.uid
+        }
+        val videoId = when {
+            contentId == null -> null
+            row.catalog != null -> row.uid
+            series && season != null && episode != null -> "$contentId:$season:$episode"
+            else -> contentId
+        }
+        return VodDownloadPlay(
+            uri = uri, title = row.view.title, contentId = contentId,
+            contentType = if (series) "series" else "movie",
+            contentName = OnDemandDatabase.displayTitle(shown.show), videoId = videoId,
+            season = if (series) season else null, episode = if (series) episode else null,
+            episodeTitle = shown.episodeName.takeIf { series && it.isNotBlank() },
+            poster = row.view.poster ?: row.view.still,
+        )
     }
 
     suspend fun remove(profileId: Int, id: String): Boolean = withContext(Dispatchers.IO) {

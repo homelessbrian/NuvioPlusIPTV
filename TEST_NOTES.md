@@ -21,5 +21,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
-
+- On Demand Downloads: playing a downloaded movie or episode now saves your place, so it shows in Continue Watching and picks up where you left off. Continue Watching On Demand plays the downloaded copy when you have one (works without the provider)
 
