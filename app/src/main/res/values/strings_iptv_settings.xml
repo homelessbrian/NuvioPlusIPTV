@@ -657,7 +657,7 @@
     <string name="iptv_settings_guides_own">"Its own built-in guide"</string>
     <string name="iptv_settings_guides_none_added">"No other guides added yet. Add one under EPG sources."</string>
     <string name="iptv_settings_buffer_estimate">"%1$s · about %2$s"</string>
-    <string name="iptv_settings_backup_channel_description">"If a channel won\'t play, switch to another channel with the same name from another group or playlist (like \"ESPN\" and \"ESPN Backup\"). During a live game, also when it keeps freezing, moving on to the next channel showing the game"</string>
+    <string name="iptv_settings_backup_channel_description">"If a channel won\'t start or a direct feed keeps freezing, try another feed for the same station. During a live game, try another channel showing the game first."</string>
     <string name="iptv_settings_missing_drive_help">"Android itself hasn\'t found the drive. Check that the box shows it in its own settings (Storage). Large drives often need more power than a TV box\'s USB port gives: use a drive with its own power supply or a powered USB hub. The drive should be formatted as exFAT (NTFS is read only on many boxes, and FAT32 can\'t hold files over 4 GB). Don\'t set it up as \"device storage\": use it as removable storage."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
     <string name="iptv_settings_backdrop_original">"Original"</string>
