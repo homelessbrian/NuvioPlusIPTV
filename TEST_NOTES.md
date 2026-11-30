@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 - "Add channels from an add-on" now gives Pengu Play as the example add-on
+- Guide matching now reads channel names written in tiny letters (like "ᴿᴬᵂ ⁶⁰ᶠᵖˢ") and with emoji in front (like "📺 TV: A&E") as plain names, so many more add-on channels (Pengu Play's, for example) get listings from your other guides. The guide matches once more on the next open
 - A channel that keeps freezing now reloads once, and if it freezes again within a few minutes it switches to a backup feed for the same channel (needs Switch to a Backup Channel and automatic reconnect on). Before, only live games did this (thanks bArKEr)
 
 ## Rewind Anytime

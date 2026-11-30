@@ -4452,7 +4452,7 @@ class LiveTvRepository @Inject constructor(
         /** The most channels of one group whose listings are loaded for every day ahead. */
         private const val MAX_FULL_RANGE_CHANNELS = 400
         // 3: reparse saved XMLTV files once to recover language-tagged programme titles.
-        private const val GUIDE_CACHE_VERSION = 3
+        private const val GUIDE_CACHE_VERSION = 4
         /**
          * A guide file that had more days than were kept is read again after this long even when
          * the file itself hasn't changed, so its later days come in (see buildProgramsInner).
@@ -4505,6 +4505,7 @@ class LiveTvRepository @Inject constructor(
 
         private val qualityTokens = Regex("""\b(fhd|uhd|hd|sd|4k|8k|hevc|h265|h264|1080p|720p|backup|raw|\d{2,3}\s?fps)\b""")
         private val prefixToken = Regex("""^[a-z]{2,3}\s*[:|]\s*""")
+        private val leadingSymbols = Regex("""^[^\p{L}\p{N}\[(|]+""")
         private val bracketed = Regex("""\[.*?]|\(.*?\)""")
 
         private val countryEnd = Regex("""(\.(com|co|net|tv))?\.[a-z]{2}$""", RegexOption.IGNORE_CASE)
@@ -4545,7 +4546,11 @@ class LiveTvRepository @Inject constructor(
             if (area == null) list else list.filter { c -> channelCountry(c).let { it == null || it == area } }
 
         internal fun normalize(name: String): String {
-            var n = name.lowercase().trim()
+            // Fancy letters read as plain ones ("ᴿᴬᵂ ⁶⁰ᶠᵖˢ" is "RAW 60fps", so it's dropped like the
+            // plain words are), and emoji or symbols in front ("📺 TV: A&E") don't hide the tag.
+            val plain = if (name.all { it.code < 0x80 }) name else com.nuvio.tv.livetv.ui.ChannelNameSort.foldFancy(name)
+            var n = plain.lowercase().trim()
+            n = n.replace(leadingSymbols, "")
             n = n.replace(prefixToken, "")
             n = n.replace(bracketed, " ")
             n = n.replace(qualityTokens, " ")
