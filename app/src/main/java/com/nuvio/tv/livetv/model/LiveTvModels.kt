@@ -696,6 +696,8 @@ data class LiveTvSettings(
     val showCommercialSkip: Boolean = false,
     val detectCommercials: Boolean = false,
     val autoSkipCommercials: Boolean = false,
+    /** Finished recordings: OFF, or hardware HEVC compression while this app is idle. */
+    val recordingOptimization: String = "OFF",
     /** Recordings start this many minutes before the show and keep going this many after. */
     val recordPreMinutes: Int = 2,
     val recordPostMinutes: Int = 5,

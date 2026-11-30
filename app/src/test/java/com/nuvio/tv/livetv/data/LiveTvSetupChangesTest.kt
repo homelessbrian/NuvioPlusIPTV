@@ -140,6 +140,27 @@ class LiveTvSetupChangesTest {
         }
     }
 
+    @Test fun `recording compression edits and profile aliases never trigger automatic upload`() = runBlocking {
+        val keys = listOf("recording_optimization_p2", "tv_setting_v1_live_recording_optimization",
+            "tv_setting_v1_live_recording_optimization_p2", "mobile_setting_v1_layout_recording_optimization",
+            "mobile_setting_v1_layout_recording_optimization_p2")
+        observe { snapshots ->
+            preferences.updateSettings { it.copy(recordingOptimization = "HEVC") }
+            assertEquals("HEVC", preferences.currentSettings().recordingOptimization)
+            assertNull(withTimeoutOrNull(200) { snapshots.receive() })
+            store.edit { saved -> keys.forEach { saved[stringPreferencesKey(it)] = "HEVC" } }
+            assertNull(withTimeoutOrNull(200) { snapshots.receive() })
+            assertEquals(0, exports.get())
+            val portable = preferences.exportForSync()
+            assertFalse(portable.has("recording_optimization"))
+            keys.forEach { assertFalse(portable.has(it)) }
+            preferences.updateSettings { it.copy(recordingOptimization = "OFF") }
+            assertEquals("OFF", preferences.currentSettings().recordingOptimization)
+            store.edit { saved -> keys.forEach { saved.remove(stringPreferencesKey(it)) } }
+            assertNull(withTimeoutOrNull(200) { snapshots.receive() })
+        }
+    }
+
     @Test fun `explicit backup restores remote layout but automatic and older restores preserve this TV`() = runBlocking {
         val saved = remoteConfiguration(RemoteAction.LAST_CHANNEL)
         val local = remoteConfiguration(RemoteAction.OPEN_GUIDE)

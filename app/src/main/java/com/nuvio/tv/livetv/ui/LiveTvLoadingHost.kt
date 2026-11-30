@@ -64,6 +64,14 @@ fun LiveTvLoadingHost(navController: NavController) {
     } ?: return
     // Live TV fork: stop Live TV's sound whenever the app leaves the front, from any screen.
     PauseLiveTvInBackground(entry.liveTvPlayback())
+    val convertingRecording by com.nuvio.tv.livetv.data.BackgroundWork.recordingConversionActive.collectAsState()
+    if (convertingRecording) {
+        // A separate view contributes its own keep-awake request without clearing the player's flags.
+        androidx.compose.ui.viewinterop.AndroidView(
+            factory = { android.view.View(it).apply { keepScreenOn = true; importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO } },
+            modifier = Modifier.size(0.dp),
+        )
+    }
     val live by entry.liveTvRepository().status.collectAsState()
     val vod by entry.onDemandRepository().status.collectAsState()
     // Wait for the saved preference before showing progress, so an opted-out TV never flashes it.
@@ -77,6 +85,7 @@ fun LiveTvLoadingHost(navController: NavController) {
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, route) {
         fun updateWorkHold() {
+            com.nuvio.tv.livetv.data.BackgroundWork.appResumed.value = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             // Multiview releases its streams on pause, so automatic imports may proceed then.
             val activeMultiview = multiview && lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             com.nuvio.tv.livetv.data.BackgroundWork.updatePlaybackRoute(route, activeMultiview)
@@ -91,6 +100,7 @@ fun LiveTvLoadingHost(navController: NavController) {
     }
     DisposableEffect(Unit) {
         onDispose {
+            com.nuvio.tv.livetv.data.BackgroundWork.appResumed.value = false
             com.nuvio.tv.livetv.data.BackgroundWork.updatePlaybackRoute("")
             com.nuvio.tv.core.image.PlaybackImageCache.setOnDemandPlaying(false)
         }

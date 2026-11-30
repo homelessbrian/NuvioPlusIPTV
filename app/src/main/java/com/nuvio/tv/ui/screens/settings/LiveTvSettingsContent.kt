@@ -1812,6 +1812,7 @@ internal fun LiveTvSettingsContent(
                     if (c.isNetwork && c.totalBytes <= 0) c.label
                     else c.label + " · " + com.nuvio.tv.livetv.record.RecordingStorage.sizeLabel(c.freeBytes, context.settingsLocale) + context.getString(R.string.iptv_settings_free)
                 var pickingDrive by remember { mutableStateOf(false) }
+                var pickingOptimization by remember { mutableStateOf(false) }
                 var pickingFolder by remember { mutableStateOf(false) }
                 // The drive open in "where on this drive" (its key), and the drive a folder is being picked on.
                 var openPlace by remember { mutableStateOf<String?>(null) }
@@ -1939,6 +1940,20 @@ internal fun LiveTvSettingsContent(
                                 context.getString(R.string.iptv_settings_turn_on)
                             ) { update { it.copy(recordingSpaceRule = "DELETE_OLDEST") } }
                         }
+                    )
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_recording_optimization),
+                        subtitle = context.getString(R.string.iptv_recording_optimization_note),
+                        value = if (s.recordingOptimization == "HEVC") "HEVC" else context.getString(R.string.iptv_recording_optimization_off),
+                        onClick = { pickingOptimization = true }
+                    )
+                    if (pickingOptimization) SettingsSingleChoiceDialog(
+                        title = context.getString(R.string.iptv_recording_optimization),
+                        options = listOf(SettingsPickerOption("OFF", context.getString(R.string.iptv_recording_optimization_off)), SettingsPickerOption("HEVC", "HEVC")),
+                        selectedValue = s.recordingOptimization,
+                        onOptionSelected = { mode -> pickingOptimization = false; update { it.copy(recordingOptimization = mode) } },
+                        onDismiss = { pickingOptimization = false },
+                        subtitle = context.getString(R.string.iptv_recording_optimization_note)
                     )
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_delete_recordings_after),

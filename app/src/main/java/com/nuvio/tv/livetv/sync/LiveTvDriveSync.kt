@@ -274,19 +274,20 @@ class LiveTvDriveSync @Inject constructor(
         _state.value = _state.value.copy(autoSync = enabled)
     }
 
-    fun backUpNow() { scope.launch { push(force = true) } }
+    fun backUpNow() { scope.launch { push(force = true, explicitBackup = true) } }
     @Volatile private var emptyRefused = false
     fun restoreNow() { scope.launch { pull(force = true) } }
 
     // ------------------------------------------------------------------ backup / restore
 
     /** Uploads this TV's setup. Skips the upload when nothing changed since the last one. */
-    private suspend fun push(force: Boolean) = mutex.withLock {
+    private suspend fun push(force: Boolean, explicitBackup: Boolean = false) = mutex.withLock {
         val token = token() ?: return@withLock
         emptyRefused = false
         _state.value = _state.value.copy(busy = true, message = if (force) text(R.string.iptv_status_backing_up) else null)
         val result = runCatching {
             var data = if (force) prefs.exportForBackup() else prefs.exportForSync()
+            if (!explicitBackup) data = DeviceSettingsBackup.withoutRecordingOptimization(data, stripDeviceSnapshot = true)
             val removedHere = prefs.removedSourceIds()
             val hash0 = sha(data.toString())
             if (!force && hash0 == store.getString(KEY_LAST_HASH, null)) return@runCatching false
@@ -320,6 +321,7 @@ class LiveTvDriveSync @Inject constructor(
                 if (force) emptyRefused = true
                 return@runCatching false
             }
+            data = DeviceSettingsBackup.withoutRecordingOptimization(data)
             val hash = sha(data.toString())
             val now = System.currentTimeMillis()
             val body = JSONObject()
@@ -436,10 +438,10 @@ class LiveTvDriveSync @Inject constructor(
         applying = true
         appliedAtMs = System.currentTimeMillis()
         try {
-            val before = prefs.exportForSync()
+            val before = if (includeDeviceSettings) prefs.exportForBackup() else prefs.exportForSync()
             val playlistsBefore = prefs.currentPlaylists()
             val changed = if (includeDeviceSettings) prefs.importFromBackup(data) else prefs.importFromSync(data)
-            val after = prefs.exportForSync()
+            val after = if (includeDeviceSettings) prefs.exportForBackup() else prefs.exportForSync()
             com.nuvio.tv.livetv.model.PlaylistServerChanges.lines(playlistsBefore, prefs.currentPlaylists())
                 .forEach { com.nuvio.tv.livetv.model.LiveTvLoadReport.add(it) }
             // What really changed here. Nothing: no reload at all (it used to reload Live TV,
@@ -513,7 +515,7 @@ class LiveTvDriveSync @Inject constructor(
                 runCatching { unionSources(a?.optString("v") ?: "[]", b?.optString("v") ?: "[]", removedHere, local.optJSONObject(k)?.optString("v")) }.getOrNull()
                     ?.let { out.put(k, JSONObject(shell.toString()).put("v", it)) }
             }
-            return out
+            return DeviceSettingsBackup.withoutRecordingOptimization(out)
         }
         val out = JSONObject(remote.toString())
         val keys = HashSet<String>().apply {
@@ -562,7 +564,7 @@ class LiveTvDriveSync @Inject constructor(
                 }
             }
         }
-        return out
+        return DeviceSettingsBackup.withoutRecordingOptimization(out)
     }
 
     /**
