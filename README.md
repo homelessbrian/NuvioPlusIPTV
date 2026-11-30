@@ -13,7 +13,7 @@
 
 **Downloader code: 6532491**
 
-[What's new](#-new-in-this-update) · [Multiview](#-multiview) · [Sports hub](#-sports-hub) · [On Demand](#-on-demand) · [Calendar](#-calendar) · [VPN](#-built-in-vpn) · [Sync](#-your-setup-everywhere) · [Phone app](#-on-your-phone-too) · [Download](#-installation) · [Features](#-features) · [Setup](#-getting-started) · [Remote controls](CONTROLS.md) · [Report a bug](#-reporting-bugs-and-requesting-features) · [Discord](https://discord.gg/QjrhNt3pK5) · [Support](#-support-the-project)
+[What's new](#-new-in-this-update) · [Multiview](#-multiview) · [Sports hub](#-sports-hub) · [On Demand](#-on-demand) · [Calendar](#-calendar) · [VPN](#-built-in-vpn) · [Sync](#-your-setup-everywhere) · [Phone app](#-on-your-phone-too) · [Download](#-installation) · [Features](#-features) · [Setup](#-getting-started) · [Remote controls](CONTROLS.md) · [Report a bug](#-bug-reports-feature-requests--league-requests) · [Discord](https://discord.gg/QjrhNt3pK5) · [Support](#-support-the-project)
 
 </div>
 
@@ -431,9 +431,9 @@ Every button for the guide, full screen, Sports, the Calendar, On Demand and Rec
 
 ---
 
-## 🐞 Reporting bugs and requesting features
+## 🐞 Bug Reports, Feature Requests & League Requests
 
-**All bug reports, feature requests and questions go on our [Discord](https://discord.gg/QjrhNt3pK5), in the #support channel.** Have a quick look there first, in case someone has already asked.
+**All bug reports, feature requests, league requests and questions go on our [Discord](https://discord.gg/QjrhNt3pK5), in the #support channel.** Have a quick look there first, in case someone has already asked.
 
 When you report a problem, please include:
 - **What happened,** and what you expected instead
@@ -441,6 +441,7 @@ When you report a problem, please include:
 - **If the app crashes:** scan the QR code on the crash screen with your phone, tap **Download full report (.txt)** and attach the file
 - **If something doesn't load** (a playlist, the guide or catch-up): open **Settings → Live TV → Help → Start-Up Report**, scan its QR code and attach the report the same way. Usernames and passwords are hidden in it
 - **If something in Sports or the Calendar is wrong:** which game or show, and which channel you expected
+- **For a league request:** the league's name and country, and a channel in your guide that shows its games
 
 Problems with Nuvio's movies, shows, addons or accounts that also happen in the official app belong with [Nuvio](https://github.com/NuvioMedia/NuvioTV/issues).
 
