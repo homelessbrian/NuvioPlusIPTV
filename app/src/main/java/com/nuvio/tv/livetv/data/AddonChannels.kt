@@ -255,7 +255,7 @@ object AddonChannels {
     // ------------------------------------------------------------------ the add-on's own guide
 
     /** Days asked for at most (an add-on usually has a day or two, a few have a week). */
-    private const val MAX_GUIDE_DAYS = 8
+    private const val MAX_GUIDE_DAYS = 9
     /** Pages read per day, for guides that come in pages (30,000 channels at 200 a page). */
     private const val MAX_GUIDE_PAGES = 150
 
@@ -302,7 +302,10 @@ object AddonChannels {
         val utc = java.util.TimeZone.getTimeZone("UTC")
         val day = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = utc }
         val dayMs = 24 * 60 * 60_000L
-        var d = fromMs - Math.floorMod(fromMs, dayMs)
+        // Add-on guides hold today and the days ahead, not weeks back: start no earlier than yesterday,
+        // so a long "past hours" setting doesn't use up the days asked for on days that are empty.
+        val startMs = maxOf(fromMs, System.currentTimeMillis() - dayMs)
+        var d = startMs - Math.floorMod(startMs, dayMs)
         val channels = LinkedHashMap<String, Pair<String, String?>>()
         // Channel id -> its shows by start time (the same show from two days is kept once).
         val shows = HashMap<String, java.util.TreeMap<Long, Show>>()
