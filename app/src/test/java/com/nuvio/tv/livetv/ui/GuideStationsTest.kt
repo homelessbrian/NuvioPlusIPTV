@@ -40,6 +40,82 @@ class GuideStationsTest {
         assertEquals(1, GuideStations.build(channels, options, sources).rows(channels).channels.size)
     }
 
+    @Test fun providerDecorationsShareOneEspnRowAndKeepAllTenBackups() {
+        val channels = listOf(
+            feed(4, "US| ESPN 1 HD (S)", "1861102").copy(group = "|US| ✪ SLING SPORTS"),
+            feed(2, "US: ESPN HD", "ESPN.us"),
+            feed(1, "US| ESPN ᴴᴰ ²⁵ᶠᵖˢ", "ESPN.us"),
+            feed(1, "US| ESPN ᴴᴰ ⁶⁰ᶠᵖˢ", "ESPN.us"),
+            feed(1, "US| ESPN HD", "ESPN.us"),
+            feed(2, "US: ESPN USA HD", "espn.us"),
+            feed(2, "AT&T: ESPN ᴿᴬᵂ", "2163095").copy(group = "US| AT&T ᴿᴬᵂ ⁶⁰ᶠᵖˢ"),
+            feed(4, "|US| ESPN USA", "espn.us"),
+            feed(3, "SP - ESPN 1 HD", "ESPN.us").copy(group = "|NA| USA SPORTS"),
+            feed(5, "US: ESPN ᴴᴰ", "ESPN.us"),
+        )
+        val station = GuideStations.build(channels, options, sources)
+        assertEquals(channels.last(), station.rows(channels).channels.single())
+        for (channel in channels) assertEquals(channels.toSet(), station.backups(channel.key)?.toSet())
+    }
+
+    @Test fun recognizableNamesDoNotOverrideSeparateFeedsOrUnconfirmedProviderTags() {
+        val channels = listOf(
+            feed(1, "US| ESPN HD", "ESPN.us"),
+            feed(2, "SP - ESPN (ACCN) HD", "ESPN.us").copy(group = "|NA| USA SPORTS"),
+            feed(4, "US| ESPN 1 HD ALT (S)", "1861103").copy(group = "|US| ✪ SLING SPORTS"),
+            feed(4, "US| ESPN 1 HD (S)", "1861102"),
+            feed(4, "AT&T: ESPN ᴿᴬᵂ", "2163095"),
+            feed(5, "SP - ESPN 1 HD", "ESPN.us"),
+            feed(1, "UK| ESPN 1 HD", "ESPN.uk"),
+            feed(2, "US| ESPN HD", "ESPN.uk"),
+            feed(1, "US| ESPN 2 HD", "ESPN2.us"),
+            feed(1, "US| ESPN U", "ESPNU.us"),
+            feed(1, "US| ESPN NEWS HD", "ESPNNews.us"),
+            feed(1, "US| ESPN DEPORTES HD", "ESPNDeportes.us"),
+            feed(1, "US| ESPN+ 001", "ESPN.us"),
+            feed(1, "US| ESPN +1", "ESPN.us").copy(key = "separate-time-shift"),
+            feed(1, "Event 1", "0"),
+            feed(2, "Event 1", "0"),
+        ).mapIndexed { index, channel -> channel.copy(key = "test-$index") }
+        assertEquals(channels, GuideStations.build(channels, options, sources).rows(channels).channels)
+    }
+
+    @Test fun compactNetworkAliasesAgreeAcrossProviders() {
+        val channels = listOf(
+            feed(1, "SP - ESPN 2 HD", "ESPN2.us").copy(group = "|NA| USA SPORTS"),
+            feed(2, "|US| ESPN2 ᴴᴰ ⁵⁰ᶠᵖˢ", "ESPN2.us"),
+            feed(1, "US| ESPN U", "ESPNU.us"),
+            feed(4, "US| ESPNU", "ESPNU.us"),
+            feed(5, "US| ESPNews", "ESPNNews.us"),
+            feed(2, "US: ESPN NEWS", "ESPNNews.us"),
+        )
+        val station = GuideStations.build(channels, options, sources)
+        assertEquals(3, station.rows(channels).channels.size)
+        for (channel in channels) assertEquals(2, station.backups(channel.key)?.size)
+    }
+
+    @Test fun usNetworkAliasesPreserveDistinctRegionalAndUncorroboratedFeeds() {
+        val channels = listOf(
+            feed(1, "US| FOX NEWS HD", "FoxNews.us"),
+            feed(2, "US| FOX NEWS CHANNEL 4K", "FoxNews.us"),
+            feed(1, "US| GOLF CHANNEL HD", "GolfChannel.us"),
+            feed(2, "US| NBC GOLF CHANNEL"),
+            feed(1, "US| FS1"),
+            feed(2, "SP - FOX SPORTS 1 USA HD", "US-Fox Sports 1").copy(group = "|NA| USA SPORTS"),
+            feed(1, "US| FS2"),
+            feed(2, "|US| FOX SPORTS 2 ᴴᴰ US", "197330"),
+            feed(1, "US| CBS SPORTS NETWORK HD", "CBSSportsNetwork.us"),
+            feed(2, "SP - CBS SPORTS HD", "US-CBS Sports Network USA").copy(group = "|NA| USA SPORTS"),
+            feed(3, "US| CBS SPORTS", "1234"),
+            feed(4, "UK| FOX SPORTS 1", "FoxSports1.uk"),
+            feed(4, "UK| NBC GOLF", "NBCGolf.uk"),
+        )
+        val station = GuideStations.build(channels, options, sources)
+        assertEquals(8, station.rows(channels).channels.size)
+        for (channel in channels.take(10)) assertEquals(2, station.backups(channel.key)?.size)
+        for (channel in channels.drop(10)) assertNull(station.backups(channel.key))
+    }
+
     @Test fun groupVisibilityAndFavoritesAreAppliedBeforeRanking() {
         val index = GuideStations.build(espn, options, sources)
         val user = LiveUserState(hiddenChannels = setOf(espn.last().key), lockedGroups = setOf(espn[3].groupId),

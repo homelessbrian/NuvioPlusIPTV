@@ -1939,11 +1939,6 @@ private val BACKUP_AUDIO = Regex("""(?<![\d.])[257]\.[01](?![\d.])""")
 private fun backupNoise(resolutions: String) =
     Regex("""\b(hd|fhd|uhd|sd|4k|8k|hevc|h\.?26[45]|$resolutions|\d{2}\s?fps|backup|bkp|bk|alt|alternate|raw|ᴴᴰ)\b""")
 private val BACKUP_NOISE = backupNoise("1080[pi]?|720p?|2160p?")
-private val GUIDE_NOISE = backupNoise("1080[pi]|720p|2160p")
-
-/** Guide grouping preserves bare numbers: Station 720 and Station 1080 can be different channels. */
-internal fun guideStationName(name: String): String = normalizedChannelName(name, GUIDE_NOISE)
-
 /** The quality written in a channel's name ("4K", "FHD", "HD", "SD"), or null. */
 internal fun backupQuality(name: String): String? {
     val n = name.lowercase()
