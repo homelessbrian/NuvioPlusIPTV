@@ -86,4 +86,5 @@
 ## Special thanks
 - [@ghbarker](https://github.com/ghbarker) (bArKEr)
 - Our Discord mods, for keeping the server running and helping everyone out
+- Pengu, for helping get Pengu Play's Live TV channels and guide working well with Nuvio + IPTV
 - HypoLuxa for suggesting commercial skipping, and [Comskip](https://github.com/erikkaashoek/Comskip) for the detector behind it
