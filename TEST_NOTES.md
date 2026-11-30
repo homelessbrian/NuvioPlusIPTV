@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- "Add channels from an add-on" now gives Pengu Play as the example add-on
 - A channel that keeps freezing now reloads once, and if it freezes again within a few minutes it switches to a backup feed for the same channel (needs Switch to a Backup Channel and automatic reconnect on). Before, only live games did this (thanks bArKEr)
 
 ## Rewind Anytime
