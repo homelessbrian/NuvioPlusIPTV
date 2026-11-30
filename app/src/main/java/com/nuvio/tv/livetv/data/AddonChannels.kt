@@ -47,6 +47,12 @@ object AddonChannels {
     /** Channels asked for per page from add-ons whose lists take a "limit" (PenguPlay's 200 otherwise). */
     private const val PAGE_LIMIT = 2000
     /**
+     * Channels asked for per page of a list's own guide: guide pages carry each channel's shows
+     * too (several times bigger than list pages), so fewer at once keeps each page small enough
+     * for low-memory TVs (PenguPlay: ~11,700 channels with a guide).
+     */
+    private const val GUIDE_PAGE_LIMIT = 1000
+    /**
      * Background requests (lists, guides) to one add-on server per minute. Add-ons on the internet
      * limit how often they're asked (PenguPlay: 15 a minute); this stays under that and leaves room
      * for tuning channels, which never wait. Add-ons on this TV or the home network aren't paced.
@@ -301,7 +307,7 @@ object AddonChannels {
             .mapNotNull { manifest.optJSONArray("catalogs")?.optJSONObject(it) }
             .firstOrNull { it.optString("id") == pl.addonCatalog && it.optString("type").equals(pl.addonType, true) }
             ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
-        val limit = pageLimit(catalog)
+        val limit = pageLimit(catalog)?.let { GUIDE_PAGE_LIMIT }
         val utc = java.util.TimeZone.getTimeZone("UTC")
         val day = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = utc }
         val dayMs = 24 * 60 * 60_000L
