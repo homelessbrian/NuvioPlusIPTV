@@ -339,7 +339,12 @@ data class LiveChannel(
     /** Numbered by the app (the playlist gave no number): changes with the playlists before it. */
     val autoNumber: Boolean = false,
     /** Resolve only when playback starts; never cache the temporary playback URL here. */
-    val stalkerRef: StalkerStreamRef? = null
+    val stalkerRef: StalkerStreamRef? = null,
+    /**
+     * The channel's other logo (the guide's when [logo] is the playlist's, or the other way
+     * round), shown when [logo] can't be loaded. Only on channels as displayed.
+     */
+    val logoBackup: String? = null
 )
 
 /**
@@ -540,6 +545,8 @@ data class LiveTvSettings(
     val smallHeader: Boolean = false,
     /** Full-screen picture size, using Nuvio's own modes (Fit, Crop, Stretch, Cinema Zoom, …). */
     val aspectMode: String = "ORIGINAL",
+    /** Show one preferred feed per station in the guide and channel overlay. */
+    val groupDuplicateChannels: Boolean = false,
     /** Number channels 1, 2, 3… in the order they appear in each group (TiviMate's override). */
     val sequentialNumbers: Boolean = false,
     /** Left while watching opens overlay mode; off: Left returns to the guide's group list. */
@@ -672,6 +679,9 @@ data class LiveTvSettings(
     val recordingSpaceRule: String = "STOP",
     /** Recordings: finished ones older than this many days are deleted by themselves (0 = never). */
     val recordingKeepDays: Int = 0,
+    val showCommercialSkip: Boolean = false,
+    val detectCommercials: Boolean = false,
+    val autoSkipCommercials: Boolean = false,
     /** Recordings start this many minutes before the show and keep going this many after. */
     val recordPreMinutes: Int = 2,
     val recordPostMinutes: Int = 5,
@@ -806,6 +816,10 @@ data class LiveUserState(
     val vodGroupNames: Map<String, String> = emptyMap(),
     /** On Demand: the sort you picked for a category (category uid -> VodSort name). */
     val vodSorts: Map<String, String> = emptyMap(),
+    /** On Demand: the one playlist picked at the top of the page (null = every playlist). */
+    val vodPlaylist: String? = null,
+    /** On Demand: Tidy View (Trending rows, Genres and Directors collections) instead of the provider's groups. */
+    val vodTidy: Boolean = false,
     /** Playlists this profile doesn't show (their ids): no channels, On Demand or Sports from them. */
     val hiddenPlaylists: Set<String> = emptySet()
 ) {
@@ -1084,7 +1098,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-11-28 16:40"
+    const val KIT_STAMP = "2026-11-29 23:27"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

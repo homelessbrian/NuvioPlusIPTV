@@ -131,7 +131,7 @@ internal class SyncParts(private val store: SharedPreferences) {
             "favorites", "hidden_channels", "hidden_groups", "hidden_playlists", "channel_names", "channel_logos", "channel_numbers",
             "group_names", "group_order", "custom_groups", "channel_order", "channel_copies", "channel_audio",
             "picture_shapes", "locked_groups", "favorite_groups", "name_removals", "reminders",
-            "vod_hidden_categories", "vod_group_order", "vod_group_names", "title_match_fixes"
+            "vod_hidden_categories", "vod_group_order", "vod_group_names", "vod_playlist", "vod_tidy", "title_match_fixes"
         )
         private val SPORTS_KEYS = setOf("sports", "sports_mine")
         /** The Home rows and the "add the playlist's name" choice for them. */
@@ -143,10 +143,10 @@ internal class SyncParts(private val store: SharedPreferences) {
         /** Options that act the same on any device (not how the app looks), so phones sync them too. */
         private val BEHAVIOR_KEYS = setOf(
             "playlist_refresh_hours", "epg_refresh_hours", "epg_future_days", "epg_past_hours", "epg_offset_minutes",
-            "record_pre_minutes", "record_post_minutes", "recording_space_rule", "recording_keep_days", "record_series_keep", "reminder_lead_minutes",
+            "record_pre_minutes", "record_post_minutes", "recording_space_rule", "recording_keep_days", "show_commercial_skip", "auto_skip_commercials", "record_series_keep", "reminder_lead_minutes",
             "catchup_prefer_hls", "catchup_cache", "catchup_shift_minutes", "timeshift_enabled", "timeshift_minutes",
             "auto_reconnect", "auto_backup_channel", "hide_stray_entries", "captions_by_default",
-            "channel_sort", "group_sort", "vod_default_sort", "vod_sorts", "vod_merge_duplicates", "vod_hide_non_english",
+            "channel_sort", "group_sort", "group_duplicate_channels", "vod_default_sort", "vod_sorts", "vod_merge_duplicates", "vod_hide_non_english",
             "calendar_hide_spoilers", "calendar_hide_watched", "calendar_skip_news_talk", "calendar_sports", "calendar_new_episode_cards",
             "guide_search_catalog", "guide_search_live", "guide_search_ondemand",
             "vod_search_catalog", "vod_search_live", "vod_search_ondemand", "search_order", "logo_sources_off",

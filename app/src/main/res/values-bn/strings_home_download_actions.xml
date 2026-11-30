@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">সিনেমা ডাউনলোড করুন</string>
+    <string name="home_action_download_episodes">পর্বগুলো ডাউনলোড করুন</string>
+    <string name="home_action_download_episode">পর্ব ডাউনলোড করুন</string>
+</resources>

@@ -136,6 +136,7 @@ class LiveTvPreferences @Inject constructor(
         val showGroupCounts = booleanPreferencesKey("show_group_counts")
         val smallHeader = booleanPreferencesKey("small_header")
         val aspectMode = stringPreferencesKey("aspect_mode")
+        val groupDuplicateChannels = booleanPreferencesKey("group_duplicate_channels")
         val sequentialNumbers = booleanPreferencesKey("sequential_numbers")
         val overlayMode = booleanPreferencesKey("overlay_mode")
         val overlayKeepOpen = booleanPreferencesKey("overlay_keep_open")
@@ -211,9 +212,16 @@ class LiveTvPreferences @Inject constructor(
         val recordingStorage = stringPreferencesKey("recording_storage")
         val recordingSpaceRule = stringPreferencesKey("recording_space_rule")
         val recordingKeepDays = intPreferencesKey("recording_keep_days")
+        val showCommercialSkip = booleanPreferencesKey("show_commercial_skip")
+        val detectCommercials = booleanPreferencesKey("detect_recording_commercials")
+        val autoSkipCommercials = booleanPreferencesKey("auto_skip_commercials")
         val recordPre = intPreferencesKey("record_pre_minutes")
         val recordPost = intPreferencesKey("record_post_minutes")
         val vodSorts = stringPreferencesKey("vod_sorts")
+        /** On Demand: the one playlist this profile shows there (none = every playlist). */
+        val vodPlaylist = stringPreferencesKey("vod_playlist")
+        /** On Demand: Tidy View on ("1") for this profile: Trending rows and Genres / Directors collections. */
+        val vodTidy = stringPreferencesKey("vod_tidy")
         val homeRowEnabled = booleanPreferencesKey("home_row_enabled")
         val homeRowHiddenProfiles = stringSetPreferencesKey("home_row_hidden_profiles")
         val homeRowAboveContinueWatching = booleanPreferencesKey("home_row_above_cw")
@@ -311,7 +319,7 @@ class LiveTvPreferences @Inject constructor(
     private val personalStringKeys: List<Preferences.Key<String>> = listOf(
         Keys.favorites, Keys.recent, Keys.recentGroups, Keys.lastChannel, Keys.previousChannel, Keys.lastGroup,
         Keys.groupOrder, Keys.customGroups, Keys.channelOrder, Keys.channelCopies, Keys.reminders,
-        Keys.vodGroupOrder, Keys.vodSorts, Keys.sportsMine, Keys.homeRows
+        Keys.vodGroupOrder, Keys.vodSorts, Keys.vodPlaylist, Keys.vodTidy, Keys.sportsMine, Keys.homeRows
     )
     private val personalSetKeys: List<Preferences.Key<Set<String>>> = listOf(
         Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups, Keys.hiddenPlaylists
@@ -409,7 +417,7 @@ class LiveTvPreferences @Inject constructor(
     /** What "Copy Settings" carries from one profile to another (history and reminders stay). */
     private val copiedStringKeys: List<Preferences.Key<String>> = listOf(
         Keys.favorites, Keys.groupOrder, Keys.customGroups, Keys.channelOrder, Keys.channelCopies,
-        Keys.vodGroupOrder, Keys.vodSorts, Keys.sportsMine, Keys.homeRows
+        Keys.vodGroupOrder, Keys.vodSorts, Keys.vodPlaylist, Keys.vodTidy, Keys.sportsMine, Keys.homeRows
     )
     private val copiedCalendarKeys: List<Preferences.Key<String>> = listOf(
         Keys.calendarFollows, Keys.calendarHiddenShows
@@ -673,6 +681,7 @@ class LiveTvPreferences @Inject constructor(
             showGroupCounts = p[Keys.showGroupCounts] ?: d.showGroupCounts,
             smallHeader = p[Keys.smallHeader] ?: d.smallHeader,
             aspectMode = p[Keys.aspectMode] ?: d.aspectMode,
+            groupDuplicateChannels = p[Keys.groupDuplicateChannels] ?: d.groupDuplicateChannels,
             sequentialNumbers = p[Keys.sequentialNumbers] ?: d.sequentialNumbers,
             overlayMode = p[Keys.overlayMode] ?: d.overlayMode,
             overlayKeepOpen = p[Keys.overlayKeepOpen] ?: d.overlayKeepOpen,
@@ -733,6 +742,9 @@ class LiveTvPreferences @Inject constructor(
             recordingStorage = p[Keys.recordingStorage] ?: d.recordingStorage,
             recordingSpaceRule = p[Keys.recordingSpaceRule] ?: d.recordingSpaceRule,
             recordingKeepDays = p[Keys.recordingKeepDays] ?: d.recordingKeepDays,
+            showCommercialSkip = p[Keys.showCommercialSkip] ?: d.showCommercialSkip,
+            detectCommercials = p[Keys.detectCommercials] ?: d.detectCommercials,
+            autoSkipCommercials = p[Keys.autoSkipCommercials] ?: d.autoSkipCommercials,
             recordPreMinutes = p[Keys.recordPre] ?: d.recordPreMinutes,
             recordPostMinutes = p[Keys.recordPost] ?: d.recordPostMinutes,
             // The row used to be on/off for the whole app. Turned off before (with no per-profile
@@ -850,7 +862,9 @@ class LiveTvPreferences @Inject constructor(
             vodHiddenCategories = p[Keys.vodHiddenCategories] ?: emptySet(),
             vodGroupOrder = decodeStringList(p[Keys.vodGroupOrder]),
             vodGroupNames = decodeStringMap(p[Keys.vodGroupNames]),
-            vodSorts = decodeStringMap(p[Keys.vodSorts])
+            vodSorts = decodeStringMap(p[Keys.vodSorts]),
+            vodPlaylist = p[Keys.vodPlaylist]?.takeIf { it.isNotBlank() },
+            vodTidy = p[Keys.vodTidy] == "1"
         )
 
     suspend fun currentPlaylists(): List<PlaylistSource> = playlists.first()
@@ -1031,6 +1045,7 @@ class LiveTvPreferences @Inject constructor(
         p[Keys.showGroupCounts] = s.showGroupCounts
         p[Keys.smallHeader] = s.smallHeader
         p[Keys.aspectMode] = s.aspectMode
+        p[Keys.groupDuplicateChannels] = s.groupDuplicateChannels
         p[Keys.sequentialNumbers] = s.sequentialNumbers
         p[Keys.overlayMode] = s.overlayMode
         p[Keys.overlayKeepOpen] = s.overlayKeepOpen
@@ -1096,6 +1111,9 @@ class LiveTvPreferences @Inject constructor(
         p[Keys.recordingStorage] = s.recordingStorage
         p[Keys.recordingSpaceRule] = s.recordingSpaceRule
         p[Keys.recordingKeepDays] = s.recordingKeepDays
+        p[Keys.showCommercialSkip] = s.showCommercialSkip
+        p[Keys.detectCommercials] = s.detectCommercials
+        p[Keys.autoSkipCommercials] = s.autoSkipCommercials
         p[Keys.recordPre] = s.recordPreMinutes
         p[Keys.recordPost] = s.recordPostMinutes
         p[Keys.homeRowEnabled] = s.homeRowEnabled
@@ -1157,6 +1175,20 @@ class LiveTvPreferences @Inject constructor(
     }
 
     /** The logo picked for a channel ("Change Logo"); null puts its own back. */
+    /**
+     * The kind of catch-up link each playlist answers (see LiveTvPlayerHooks.catchupForms), kept
+     * on this TV across restarts (not synced: it's about this TV's connection to the provider).
+     * Without it, the first replay after every restart went through every kind of link again.
+     */
+    private val catchupLinkPrefs by lazy { context.getSharedPreferences("livetv_catchup_links", Context.MODE_PRIVATE) }
+
+    fun catchupLinkForms(): Map<String, String> =
+        runCatching { catchupLinkPrefs.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap() }.getOrDefault(emptyMap())
+
+    fun setCatchupLinkForm(playlistId: String, form: String) {
+        runCatching { catchupLinkPrefs.edit().putString(playlistId, form).apply() }
+    }
+
     suspend fun setChannelLogo(key: String, url: String?) {
         store.edit { p ->
             val m = decodeStringMap(p[Keys.channelLogos]).toMutableMap()
@@ -1369,6 +1401,16 @@ class LiveTvPreferences @Inject constructor(
             if (sort == null) m.remove(uid) else m[uid] = sort
             p[my(Keys.vodSorts)] = encodeStringMap(m)
         }
+    }
+
+    /** On Demand: show only this playlist there (null = every playlist). */
+    suspend fun setVodPlaylist(playlistId: String?) {
+        store.edit { p -> if (playlistId.isNullOrBlank()) p.remove(my(Keys.vodPlaylist)) else p[my(Keys.vodPlaylist)] = playlistId }
+    }
+
+    /** On Demand: Tidy View on or off for this profile. */
+    suspend fun setVodTidy(on: Boolean) {
+        store.edit { p -> if (on) p[my(Keys.vodTidy)] = "1" else p.remove(my(Keys.vodTidy)) }
     }
 
     /** On Demand: every category's sort at once (Manage VOD Groups → Done). */
@@ -2270,7 +2312,7 @@ class LiveTvPreferences @Inject constructor(
          * connection and memory, so each TV keeps its own.
          */
         private val SYNC_EXCLUDED_BASE = setOf(
-            "last_channel", "previous_channel", "last_group", "recent", "on_demand_imports", "channel_quality", "developer_tools", "recording_storage",
+            "last_channel", "previous_channel", "last_group", "recent", "on_demand_imports", "channel_quality", "developer_tools", "recording_storage", "detect_recording_commercials",
             "audio_passthrough", "buffer_size", "adaptive_live_buffer", "match_frame_rate", "frame_rate_mode", "aspect_mode", "remote_buttons_v1"
         )
         private val PROFILE_SUFFIX = Regex("""_p\d+$""")

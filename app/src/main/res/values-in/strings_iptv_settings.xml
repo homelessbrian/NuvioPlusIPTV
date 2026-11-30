@@ -721,4 +721,26 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d hari"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Gambar, suara, dan jeda"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Tempat rekaman disimpan, folder jaringan, dan berapa lama disimpan"</string>
+    <string name="iptv_settings_skip_commercials">Tampilkan tombol Lewati iklan</string>
+    <string name="iptv_settings_skip_commercials_summary">Menampilkan tombol lewati saat jeda iklan yang ditandai di rekaman yang selesai.</string>
+    <string name="iptv_skip_commercials">Lewati iklan</string>
+    <string name="iptv_dvr_detect">Deteksi iklan di perangkat ini</string>
+    <string name="iptv_dvr_detect_summary">Mencari jeda iklan di rekaman baru saat perangkat tidak dipakai.</string>
+    <string name="iptv_dvr_auto_skip">Lewati iklan otomatis</string>
+    <string name="iptv_dvr_auto_skip_summary">Melompati jeda yang ditandai saat memutar rekaman. Mundur untuk menonton jeda yang dilewati.</string>
+    <string name="iptv_dvr_scanning">Memeriksa iklan di rekaman</string>
+    <string name="iptv_dvr_scan_action">Deteksi jeda iklan</string>
+    <string name="iptv_group_duplicate_channels">Gabungkan saluran ganda</string>
+    <string name="iptv_group_duplicate_channels_hint">Satu baris per stasiun. Siaran lain dari stasiun yang disorot diperiksa dan disimpan di cadangan.</string>
+    <string name="iptv_dvr_status_title">Iklan</string>
+    <string name="iptv_dvr_status_waiting">Menunggu pemeriksaan iklan</string>
+    <string name="iptv_dvr_status_checking">Memeriksa iklan…</string>
+    <string name="iptv_dvr_status_checking_percent">Memeriksa iklan… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Mengenali logo saluran… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Pengenalan logo dijeda</string>
+    <string name="iptv_dvr_status_memory_restart">Memori hampir habis — menunggu untuk mengulang pemeriksaan</string>
+    <string name="iptv_dvr_status_paused">Pemeriksaan iklan dijeda: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Jeda iklan: %1$d</string>
+    <string name="iptv_dvr_status_none">Tidak ada jeda iklan</string>
+    <string name="iptv_dvr_status_failed">Tidak dapat memeriksa iklan</string>
 </resources>

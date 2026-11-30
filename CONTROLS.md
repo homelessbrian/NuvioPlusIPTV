@@ -2,32 +2,34 @@
 
 How to get around Nuvio + IPTV with your TV remote. [Back to the README](README.md)
 
-### Your remote
+### Remote buttons
 
-Open **Settings → Live TV → Setup → Your remote** to learn what each button does. Choose
-the screen you use it on, then a button and **Press once** or **Press and hold**.
-Press **OK** to open its explanation and options. The button's name and selected
-press stay visible as you scroll. After a change, the guide also shows its original action.
+Open **Settings → Remote buttons** to see and change what each button does. The tabs along
+the top pick the screen (Watching Live TV, TV Guide, Sports, Multi-view, Watching a movie);
+the list shows every button with its **Press once** and **Press and hold** action side by side.
+Changed ones are marked **Changed**, and ones that can't be changed here (like Back) are marked **Fixed**.
 
-Choose **Find a button** to identify a button by pressing it on your remote.
-A recognized button opens its explanation with **Press once** selected; nothing is
-saved. A new button asks you to **Add to your guide** or **Cancel** first.
-**Back** cancels finding a button; **Press and hold** remains available in the guide.
+Press **OK** on an action to pick a new one. The highlight starts on what it does now, the original
+is marked, and **Put back to normal** appears once it's been changed. Picking saves straight away;
+**Undo last change** is shown at the top. It only asks first when the change would leave a feature
+with no button, and then lets you give that feature another button.
+**Use on every screen where it works** (at the top of the list) sets the same press on the other screens
+that have that action, but never takes another screen's only button for a feature.
 
-For a button not shown in the picture, choose **Add another button** and press it
-once on your remote. This only identifies the button; it does not change its action.
-Buttons already recognized are highlighted instead of being added twice.
+**Find a button**: press any button on your remote to jump to it. Nothing changes.
+**Add another button**: press a button the list doesn't show (colour, number or app buttons) to add it.
+**Back** cancels either one. At the bottom: **Check buttons and shortcuts** and **Put all buttons back to normal**.
 
-Choose **Change what this button does** to select an action. Review the change
-before saving; the review identifies actions that would lose their last button
-shortcut. You can also check unused buttons and features without shortcuts separately.
-**Undo last change**, restoring one press, and **Put all buttons back to normal**
-provide a way back.
+App buttons like Netflix, YouTube or music are used by your TV before apps see them. If one opens
+another app while Nuvio is listening for it, Nuvio offers to set up the **Nuvio button helper**
+(Android's Accessibility settings), then listens for it again. With it on, those buttons do what you
+set **only while you're in Nuvio**; everywhere else they open their apps as normal. It's also under
+**More → App buttons**. Home, Power and volume can't be changed. Some TVs (including some Fire TVs)
+don't let apps use their app buttons at all.
 
-Custom controls apply only to the selected screen. Navigation in settings,
-menus and pickers stays unchanged. This TV keeps its own layout across app profiles;
-automatic setup sync does not replace another TV's remote. A deliberate file or
-Drive backup includes the layout for an explicit restore.
+A change applies to the selected screen (or every screen where it works, with that switch on). Navigation in settings, menus and pickers stays
+unchanged. This TV keeps its own layout across app profiles; automatic setup sync does not replace
+another TV's remote. A deliberate file or Drive backup includes the layout for an explicit restore.
 
 ### In the guide
 | Button | Action |
@@ -35,6 +37,7 @@ Drive backup includes the layout for an explicit restore.
 | **OK** on what's on now | Play in the preview · again for full screen |
 | **OK** on a later show | Show info · **Remind me** · **Record** |
 | **OK** on an earlier show | Play from catch-up |
+| **OK** on an earlier time with nothing listed (catch-up channels) | Play that hour from catch-up |
 | **◀** (tap) on what's on now | Open the groups |
 | **◀** (hold) | Scroll back through earlier shows (catch-up channels) |
 | **▲ / ▼** · **CH+ / CH−** | Channels · page up / down |
@@ -64,7 +67,7 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 
 Turn on **Simple Live TV** in **Settings → Live TV → Playback → Opening & Channel Surfing → Moving Around**. While watching live TV in full screen, press **OK** to open **Recent Channels** with **TV Guide** highlighted. Press **OK** again to open the guide, or use the arrows to highlight a recent channel and press **OK** to watch it. **Back** closes Recent Channels. **Hold OK** opens playback options.
 
-**Your remote** shows **Open recent channels** as the default short OK action in Simple Live TV. You can also assign it to another button on the Live TV screen.
+**Remote buttons** shows **Open recent channels** as the default short OK action in Simple Live TV. You can also assign it to another button on the Live TV screen.
 
 ### Overlay mode
 | Button | Action |
@@ -85,6 +88,18 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **◀** from the first column, or **Back** | Categories again |
 | **Long-press a poster** | Details, library and watched options, **Fix Match** |
 | **Long-press a category** | Manage visibility · Lock with PIN |
+| **OK** on the playlist button (top bar) | Pick which playlist On Demand shows, or **All playlists** · **Back** closes the list |
+| **OK** on a genre or director (Tidy View) | Open its page: a **Movies** row and a **Series** row, trending titles first · **Back** returns to Tidy View |
+| **See all** at the end of a row | Every title in that row, with **Sort** · **Back** returns to the row |
+
+### Downloads
+| Button | Action |
+|---|---|
+| **◀ / ▶** on the tabs | **Movies**, **Series** and **Queue** |
+| **OK** on a movie or episode | Play the saved file (on a failed download: try it again) |
+| **OK** on a show | Open its folder · **Back** returns |
+| **Long-press OK** or **Menu** | Play, retry, cancel or remove |
+| **Cancel** on the download strip | Cancel the download going now |
 
 ### Sports
 | Button | Action |
@@ -96,6 +111,17 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **▲** from the games | The top bar: My Sports, All Events, 🏆 Tables, your sports (and the day tabs on All Events) |
 | **Hold Back** | Full screen on the game in the video window |
 | **Back** | First back up to the top (the highlight, or the My Sports button) · again opens the side menu |
+
+### Watching a live game full screen
+| Button | Action |
+|---|---|
+| **OK**, then **Game** on the play bar | The game panel over the video: Live table, Events, Stats, Line-ups, Top Players (the video keeps playing) |
+| **OK** on the goal pop-up | The game panel on the live table (Events for games with no table) · any other button puts the pop-up away |
+| **OK** on the game you're watching in the Quick Channels Games list | The game panel |
+| **◀ / ▶** in the game panel | The tabs |
+| **▼ / ▲** in the game panel | Down through the tab, then **Open full game page** (**OK**) |
+| **Back** in the game panel | Closes it |
+| A button set to **Open game panel** in **Your remote** | The game panel straight away while a live game is on |
 
 ### A game's page
 | Button | Action |

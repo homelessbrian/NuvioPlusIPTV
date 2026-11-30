@@ -92,6 +92,8 @@ import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.BackupOrder
 import com.nuvio.tv.ui.screens.settings.BackupOrderDialog
 import com.nuvio.tv.livetv.sports.probe.sportsGameChannelRows
+import com.nuvio.tv.livetv.sports.probe.bestChannelKey
+import com.nuvio.tv.livetv.sports.probe.checkSummary
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.ChannelLogo
 import com.nuvio.tv.livetv.ui.LivePlayerSurface
@@ -1750,13 +1752,20 @@ private fun GamePage(
         action()
     }
     BackHandler { leaveGame(onClose) }
-    fun playAfterChecks(action: () -> Unit) {
+    // The channel picked while a check lets go of the provider: its row says STARTING.
+    var startingKey by remember(ev.id) { mutableStateOf<String?>(null) }
+    fun playAfterChecks(startKey: String? = null, action: () -> Unit) {
         pendingPlay?.cancel()
+        startingKey = startKey
         pendingPlay = playScope.launch {
-            viewModel.stopChannelChecksForPlayback()
-            coroutineContext.ensureActive()
-            if (!gameIsClosing.value && latestEventId.value == ev.id &&
-                lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) action()
+            try {
+                viewModel.stopChannelChecksForPlayback()
+                coroutineContext.ensureActive()
+                if (!gameIsClosing.value && latestEventId.value == ev.id &&
+                    lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) action()
+            } finally {
+                if (startingKey == startKey) startingKey = null
+            }
         }
     }
     // A team's card: Up to the teams at the top, OK on one.
@@ -1825,10 +1834,6 @@ private fun GamePage(
         }
     }
     val plays = rememberScoringPlays(ev, settings.hideScores, viewModel)
-    LaunchedEffect(ev.id, settings.autoCheckChannels) {
-        delay(120)
-        runCatching { if (matches.isNotEmpty() && ev.state != GameState.POST) first.requestFocus() else firstAction.requestFocus() }
-    }
 
     // More about the game, in the space under it all (see SportsGameExtras), and before it
     // starts, each team's place, form and chances beside its name.
@@ -1869,13 +1874,35 @@ private fun GamePage(
     val displayRows = remember(shownRows, settings.autoCheckChannels, settings.bestChannelFirst, channelChecks, channelSort) {
         sportsGameChannelRows(shownRows, channelChecks, settings.autoCheckChannels, settings.bestChannelFirst, channelSort)
     }
+    // BEST: the working channel with the biggest, smoothest picture, when the list's channels differ.
+    val bestKey = remember(displayRows, channelChecks, settings.autoCheckChannels) {
+        bestChannelKey(displayRows.map { it[0] }, channelChecks.takeIf { settings.autoCheckChannels })
+    }
     val probeChannels = remember(shownRows) { shownRows.flatten().map { it.channel }.distinctBy { it.key } }
     val latestProbeChannels = androidx.compose.runtime.rememberUpdatedState(probeChannels)
     val channelListState = remember(ev.id) { LazyListState() }
+    val latestPlayingRow = androidx.compose.runtime.rememberUpdatedState(
+        if (playingKey == null) -1 else displayRows.indexOfFirst { g -> g.any { it.channel.key == playingKey } }
+    )
+    // Back from watching one of these channels: the highlight goes back on it, wherever the
+    // checks have moved it in the list (not on the top row).
+    val playingRow = remember(ev.id) { FocusRequester() }
+    LaunchedEffect(ev.id, settings.autoCheckChannels) {
+        delay(120)
+        if (matches.isNotEmpty() && ev.state != GameState.POST) {
+            val playing = latestPlayingRow.value
+            if (playing >= 0) {
+                runCatching { channelListState.scrollToItem(playing) }
+                androidx.compose.runtime.withFrameNanos { }
+                if (runCatching { playingRow.requestFocus() }.isSuccess) return@LaunchedEffect
+            }
+            runCatching { first.requestFocus() }
+        } else runCatching { firstAction.requestFocus() }
+    }
     DisposableEffect(lifecycleOwner, ev.id, settings.autoCheckChannels, ev.state) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> if (!gameIsClosing.value && ev.state != GameState.POST && settings.autoCheckChannels) {
+                Lifecycle.Event.ON_RESUME -> if (!gameIsClosing.value && ev.state != GameState.POST) {
                     viewModel.openChannelChecks(ev.id, latestProbeChannels.value, settings.autoCheckChannels)
                 }
                 Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP, Lifecycle.Event.ON_DESTROY -> {
@@ -1893,7 +1920,7 @@ private fun GamePage(
     }
     // Candidate changes update the same lease; they must not undo a playback handoff's stop.
     LaunchedEffect(lifecycleOwner, ev.id, probeChannels, settings.autoCheckChannels, ev.state) {
-        if (!gameIsClosing.value && settings.autoCheckChannels && ev.state != GameState.POST &&
+        if (!gameIsClosing.value && ev.state != GameState.POST &&
             lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             viewModel.openChannelChecks(ev.id, probeChannels, settings.autoCheckChannels)
         }
@@ -2014,18 +2041,29 @@ private fun GamePage(
     val watchOn: @Composable (Modifier) -> Unit = { mod ->
         Column(mod) {
             if (ev.state == GameState.POST) { replaysBlock(); return@Column }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionHeader("WATCH ON YOUR CHANNELS", modifier = Modifier.weight(1f))
+            Row(Modifier.padding(top = SportsSpace.SectionTop, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                SectionHeader("YOUR CHANNELS", modifier = Modifier.weight(1f), top = 0.dp, bottom = 0.dp)
                 if (sortButton) SportsAction(
                     androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_sort_sources),
-                    modifier = Modifier.padding(end = 4.dp).focusRequester(sortFocus).focusProperties {
+                    modifier = Modifier.padding(end = 6.dp).focusRequester(sortFocus).focusProperties {
                         if (displayRows.isNotEmpty()) down = first
                     },
                 ) { sortSources = true }
                 if (regionButton) RegionButton(
                     regionChoice,
-                    Modifier.padding(top = 6.dp, end = 6.dp).focusRequester(regionFocus).focusProperties { down = first }
+                    Modifier.padding(end = 6.dp).focusRequester(regionFocus).focusProperties { down = first }
                 ) { pickRegion = true }
+            }
+            // "● 7 of 8 working · checked 2m ago": the stream check's result for the whole list, so the
+            // rows only speak up when one has a problem.
+            if (settings.autoCheckChannels && displayRows.isNotEmpty()) {
+                checkSummary(displayRows.map { channelChecks[it[0].channel.key] }, now)?.let { (text, color) ->
+                    Row(Modifier.padding(start = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(color))
+                        Spacer(Modifier.width(6.dp))
+                        LiveText(text, color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Bold, maxLines = 1)
+                    }
+                }
             }
             if (noneInRegion) LiveText(
                 "None of your ${ChannelRegions.shortName(regionChoice)} channels list this game, so here are all of them.",
@@ -2042,6 +2080,7 @@ private fun GamePage(
                 ) {
                     itemsIndexed(displayRows, key = { _, g -> g.first().channel.key }) { i, g ->
                         val m = g[0]
+                        val probe = channelChecks[m.channel.key]
                         SportsChannelRow(
                             m = m,
                             finished = ev.state == GameState.POST,
@@ -2050,14 +2089,17 @@ private fun GamePage(
                             eventStartMs = ev.startMs,
                             use24h = use24h,
                             copies = g.drop(1),
-                            probe = channelChecks[m.channel.key],
-                            showProbe = settings.autoCheckChannels,
+                            probe = probe,
+                            showProbe = settings.autoCheckChannels || probe?.failedOver == true,
                             probePosition = i.takeIf { settings.autoCheckChannels },
+                            best = m.channel.key == bestKey,
                             guide = if (ev.state == GameState.POST || m.channel.sourceId == SportsAddonSource.SOURCE_ID) null
                                 else guideLine(ev, m, guideNow[m.channel.key], now, use24h),
-                            modifier = if (i == 0 && (regionButton || sortButton))
-                                Modifier.focusProperties { up = if (sortButton) sortFocus else regionFocus } else Modifier,
-                            onClick = { playAfterChecks { onChoose(m) } }
+                            modifier = (if (i == 0 && (regionButton || sortButton))
+                                Modifier.focusProperties { up = if (sortButton) sortFocus else regionFocus } else Modifier)
+                                .then(if (playingKey != null && g.any { it.channel.key == playingKey }) Modifier.focusRequester(playingRow) else Modifier),
+                            starting = startingKey == m.channel.key,
+                            onClick = { playAfterChecks(m.channel.key) { onChoose(m) } }
                         )
                     }
                     if (regionChoice.isNotBlank() && !noneInRegion && elsewhere > 0) item(key = "other-regions") {
@@ -2717,7 +2759,7 @@ internal fun ChannelLine(
         }
         // Highlights and replays have no logo: the team colours stand in, so no empty space for one.
         if (teams == null || !channel.logo.isNullOrBlank()) {
-            ChannelLogo(channel.logo, 22.dp)
+            ChannelLogo(channel.logo, backup = channel.logoBackup, size = 22.dp)
             Spacer(Modifier.width(10.dp))
         }
         // Long names scroll on the highlighted line so the whole thing can be read.

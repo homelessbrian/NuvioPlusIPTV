@@ -48,7 +48,8 @@ internal fun vodSortHintResource(sort: VodSort): Int = when (sort) {
 }
 
 /** The label for a saved sort ("SHUFFLE:123" -> "Shuffle"), or null when none is saved. */
-internal fun sortLabel(saved: String?): String? = VodSort.parse(saved)?.first?.label
+@androidx.compose.runtime.Composable
+internal fun sortLabel(saved: String?): String? = VodSort.parse(saved)?.first?.let { stringResource(vodSortLabelResource(it)) }
 
 /**
  * The sort list (See all, Manage VOD Groups, Settings). [useDefaultLabel]: an extra first choice

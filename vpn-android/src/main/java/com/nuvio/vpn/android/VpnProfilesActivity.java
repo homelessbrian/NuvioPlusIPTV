@@ -22,6 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import com.nuvio.vpn.core.ProfileImport;
 import com.nuvio.vpn.core.OpenVpnDocument;
@@ -44,6 +45,7 @@ public final class VpnProfilesActivity extends Activity {
     private AndroidProfileStore store;
     private AndroidVpnSettings settings;
     private RadioGroup scope, audience;
+    private Switch allowLan;
     private int allProfilesId, onlyProfileId;
     private ProtectionMode savedMode;
     private String selectedProfileId;
@@ -205,6 +207,18 @@ public final class VpnProfilesActivity extends Activity {
             });
         });
         scopeCard.addView(scope);
+        ui.divider(scopeCard);
+        allowLan = ui.toggle(getString(R.string.vpn_allow_lan), getString(R.string.vpn_allow_lan_detail));
+        allowLan.setOnCheckedChangeListener((button, checked) -> {
+            if (busy) return;
+            setBusy(true);
+            worker.execute(() -> {
+                boolean saved = VpnLanAccess.setEnabled(this, checked);
+                showResult(() -> refresh(saved ? 0 : R.string.vpn_allow_lan_failed));
+            });
+        });
+        actions.add(allowLan);
+        scopeCard.addView(allowLan);
         content.addView(scopeCard);
         ui.section(content, R.string.vpn_import_title);
         LinearLayout imports = ui.card();
@@ -373,6 +387,7 @@ public final class VpnProfilesActivity extends Activity {
                     preferences = settings.read();
                 }
                 final VpnPreferences snapshot = preferences;
+                final boolean lanEnabled = VpnLanAccess.enabled(this);
                 final boolean shared = !settings.snapshot().overrides.containsKey(VpnPlaybackProtection.activeUserProfile());
                 final int message = available ? notice : R.string.vpn_profiles_selection_unavailable;
                 showResult(() -> {
@@ -383,6 +398,7 @@ public final class VpnProfilesActivity extends Activity {
                         needsCredentials = entry.login == OpenVpnCredentials.Login.REQUIRED;
                     audience.check(shared ? allProfilesId : onlyProfileId);
                     scope.check(idForMode(savedMode));
+                    allowLan.setChecked(lanEnabled);
                     profiles.removeAllViews();
                     while (actions.size() > persistentActionCount) actions.remove(actions.size() - 1);
                     if (entries.isEmpty()) {

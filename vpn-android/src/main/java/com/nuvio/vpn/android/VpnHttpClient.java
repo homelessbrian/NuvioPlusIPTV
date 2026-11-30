@@ -82,14 +82,27 @@ public final class VpnHttpClient implements Call.Factory {
         });
         if (mode.isPlaybackScoped()) {
             builder.proxy(null).proxySelector(new HttpOnlySelector(baseline, profile, mode));
+            // A pooled connection can be reused without asking ProxySelector again. Recheck the
+            // actual socket for every exchange, including redirects, before it sends request data.
+            builder.networkInterceptors().add(0, chain -> {
+                URI uri = chain.request().url().uri();
+                Proxy actual = chain.connection().route().proxy();
+                StreamRoutePolicy.Route route = VpnPlaybackProtection.playbackRoute(uri, mode);
+                if (route == StreamRoutePolicy.Route.BLOCK
+                        || (route == StreamRoutePolicy.Route.TUNNEL
+                            && !usesPlaybackProxy(actual, VpnConnectionService.httpProxy(profile)))
+                        || (route == StreamRoutePolicy.Route.DIRECT && actual.type() != Proxy.Type.DIRECT
+                            && VpnPlaybackProtection.isLanDestination(uri))) {
+                    poolRevision.incrementAndGet();
+                    throw new java.net.ProtocolException("The playback network route changed. Retry playback.");
+                }
+                return chain.proceed(chain.request());
+            });
             builder.proxyAuthenticator((route, response) -> {
                 HttpStreamTunnel proxy = VpnConnectionService.httpProxy(profile);
-                if (route != null && proxy != null && route.proxy().address() instanceof InetSocketAddress) {
-                    InetSocketAddress address = (InetSocketAddress) route.proxy().address();
-                    if (address.getPort() == proxy.port && address.getAddress() != null && address.getAddress().isLoopbackAddress()) {
-                        if (response.request().header("Proxy-Authorization") != null) return null;
-                        return response.request().newBuilder().header("Proxy-Authorization", okhttp3.Credentials.basic("nuvio", proxy.token)).build();
-                    }
+                if (route != null && usesPlaybackProxy(route.proxy(), proxy)) {
+                    if (response.request().header("Proxy-Authorization") != null) return null;
+                    return response.request().newBuilder().header("Proxy-Authorization", okhttp3.Credentials.basic("nuvio", proxy.token)).build();
                 }
                 return baseline.proxyAuthenticator().authenticate(route, response);
             });
@@ -151,6 +164,12 @@ public final class VpnHttpClient implements Call.Factory {
         static final OkHttpClient baseline = new OkHttpClient();
     }
 
+    private static boolean usesPlaybackProxy(Proxy route, HttpStreamTunnel proxy) {
+        if (proxy == null || route.type() != Proxy.Type.HTTP || !(route.address() instanceof InetSocketAddress)) return false;
+        InetSocketAddress address = (InetSocketAddress) route.address();
+        return address.getPort() == proxy.port && address.getAddress() != null && address.getAddress().isLoopbackAddress();
+    }
+
     private static final class HttpOnlySelector extends ProxySelector {
         private final OkHttpClient baseline;
         private final String profile;
@@ -159,9 +178,10 @@ public final class VpnHttpClient implements Call.Factory {
         @Override public List<Proxy> select(URI uri) {
             StreamRoutePolicy.Route route = StreamRoutePolicy.decide(uri, mode, true);
             if (route == StreamRoutePolicy.Route.BLOCK) return BLOCKED;
+            if (StreamRoutePolicy.decide(uri, ProtectionMode.APP_WIDE, true) == StreamRoutePolicy.Route.DIRECT
+                    || VpnPlaybackProtection.isLanDestination(uri))
+                return Collections.singletonList(Proxy.NO_PROXY);
             if (route == StreamRoutePolicy.Route.DIRECT) {
-                if (StreamRoutePolicy.decide(uri, ProtectionMode.APP_WIDE, true) == StreamRoutePolicy.Route.DIRECT)
-                    return Collections.singletonList(Proxy.NO_PROXY);
                 if (baseline.proxy() != null) return Collections.singletonList(baseline.proxy());
                 ProxySelector selector = baseline.proxySelector();
                 return selector == null ? Collections.singletonList(Proxy.NO_PROXY) : selector.select(uri);
@@ -177,7 +197,7 @@ public final class VpnHttpClient implements Call.Factory {
             return BLOCKED;
         }
         @Override public void connectFailed(URI uri, SocketAddress address, IOException failure) {
-            if (StreamRoutePolicy.decide(uri, mode, true) == StreamRoutePolicy.Route.DIRECT && baseline.proxySelector() != null)
+            if (VpnPlaybackProtection.playbackRoute(uri, mode) == StreamRoutePolicy.Route.DIRECT && baseline.proxySelector() != null)
                 baseline.proxySelector().connectFailed(uri, address, failure);
         }
     }

@@ -423,10 +423,13 @@ class StalkerGateway @Inject constructor(
 
         private fun port(uri: URI): Int = if (uri.port != -1) uri.port else if (uri.scheme.equals("https", true)) 443 else 80
 
-        internal fun consistentRoutes(routing: String, portalUrl: String, mediaUrl: String): Boolean = runCatching {
+        internal fun consistentRoutes(
+            routing: String, portalUrl: String, mediaUrl: String,
+            route: (URI, ProtectionMode) -> StreamRoutePolicy.Route = VpnPlaybackProtection::playbackRoute,
+        ): Boolean = runCatching {
             val mode = ProtectionMode.valueOf(routing.substringBefore(':'))
-            val portal = StreamRoutePolicy.decide(URI(portalUrl), mode, true)
-            val media = StreamRoutePolicy.decide(URI(mediaUrl), mode, true)
+            val portal = route(URI(portalUrl), mode)
+            val media = route(URI(mediaUrl), mode)
             portal != StreamRoutePolicy.Route.BLOCK && portal == media
         }.getOrDefault(false)
 

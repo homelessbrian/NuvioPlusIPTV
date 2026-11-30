@@ -468,18 +468,28 @@ internal fun focusedSecondaryTextColor(focused: Boolean): Color =
  * of any shape. Shown as they are, with nothing behind them.
  */
 @Composable
-internal fun ChannelLogo(url: String?, size: Dp, modifier: Modifier = Modifier) {
+internal fun ChannelLogo(url: String?, size: Dp, modifier: Modifier = Modifier, backup: String? = null) {
+    // A logo that can't be loaded (a dead link, a site that refuses it) gives way to the other one.
+    var failed by remember(url) { mutableStateOf(false) }
+    val shown = when {
+        !url.isNullOrBlank() && !DeadLogos.isDead(url) && !failed -> url
+        !backup.isNullOrBlank() && backup != url && !DeadLogos.isDead(backup) -> backup
+        else -> null
+    }
     Box(
         modifier = modifier.size(width = size * 1.6f, height = size),
         contentAlignment = Alignment.Center
     ) {
-        if (!url.isNullOrBlank() && !DeadLogos.isDead(url)) {
+        if (shown != null) {
             AsyncImage(
-                model = url,
+                model = shown,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().padding(2.dp),
-                onError = { DeadLogos.failed(url, it.result.throwable) }
+                onError = {
+                    DeadLogos.failed(shown, it.result.throwable)
+                    if (shown == url) failed = true
+                }
             )
         }
     }

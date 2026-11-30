@@ -629,6 +629,13 @@ class LiveTvPlaybackController @Inject constructor(
         }
     }
 
+    /** A commercial seek must follow the initial or recovered resume seek for this recording. */
+    suspend fun awaitRecordingPosition(id: String): Boolean {
+        if (savedRecordingId != id) return false
+        shiftJob?.join()
+        return savedRecordingId == id
+    }
+
     /** Reloads of the recording playing ([playSavedRecording]) since it last played smoothly. */
     private var recordingReloads = 0
     /** Where the recording was at the last stall check, and since when it hasn't moved (-1: not watching). */
@@ -952,6 +959,15 @@ class LiveTvPlaybackController @Inject constructor(
 
     /** The channel the player is on (as it was when playback started). */
     val playingChannel: LiveChannel? get() = currentChannel
+    /** Source identity before resolving any temporary link, when playing a live channel. */
+    internal val sportsProbeChannel: LiveChannel?
+        get() {
+            if (_state.value.catchupTitle != null || savedRecordingId != null || savedRecordingPlaylist != null ||
+                _recordingPlayback.value != null || replayLocal) return null
+            val channel = currentChannel ?: return null
+            if (channel.sourceId == com.nuvio.tv.livetv.sports.SportsVideos.SOURCE_ID) return null
+            return activeAddonChannel?.takeIf { it.key == channel.key } ?: channel
+        }
     private var currentUrl: String? = null
     /** The link playing now (a backup or catch-up link when one is in use), or null. */
     val playingUrl: String? get() = currentUrl
@@ -1017,7 +1033,7 @@ class LiveTvPlaybackController @Inject constructor(
         releaseJob?.cancel()
         attachCount++
         if (!watchingFullscreen) { watchingFullscreen = true; watchFullscreen() }
-        return _player ?: buildPlayer().also { _player = it; adaptiveBuffer.attach(it) }
+        return _player ?: buildPlayer().also { _player = it; adaptiveBuffer.attach(it); installMediaSession(it) }
     }
 
     /** Releases the player shortly after the last screen detaches (lets route changes hand it over). */
@@ -2173,6 +2189,17 @@ class LiveTvPlaybackController @Inject constructor(
                     .build()
                 return sink?.let { adaptiveBuffer.wrapAudioSink(it, enableAudioTrackPlaybackParams) }
             }
+
+            // Amlogic: H.264 channels that don't announce a frame rate get the one their video
+            // declares, handed to the decoder (see LiveH264Cadence). Other boxes: as before.
+            override fun getCodecAdapterFactory(): androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory {
+                val base = super.getCodecAdapterFactory()
+                if (!com.nuvio.tv.livetv.multiview.MultiviewVideoWindows.isAmlogic) return base
+                return androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory { configuration ->
+                    configuration.mediaFormat?.let { LiveH264Cadence.apply(it) }
+                    base.createAdapter(configuration)
+                }
+            }
         }
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             .setEnableDecoderFallback(true)
@@ -2792,6 +2819,8 @@ class LiveTvPlaybackController @Inject constructor(
      * when none are left, or when "Switch to a backup channel" is off. Asked before [onLiveFailure].
      */
     var gameFailover: ((failedKey: String, canTry: (LiveChannel) -> Boolean) -> LiveChannel?)? = null
+    /** Called after automatic playback has accepted a different channel. */
+    internal var onBackupSwitched: ((LiveChannel) -> Unit)? = null
     private val triedBackups = HashSet<String>()
     private val triedBackupUrls = HashSet<String>()
     private var switchingToBackup = false
@@ -2800,6 +2829,7 @@ class LiveTvPlaybackController @Inject constructor(
 
     private fun tryChannelBackup(ch: LiveChannel, why: String, allowStationBackup: Boolean = true): Boolean {
         if (switchingToBackup) return false
+        val failed = sportsProbeChannel?.takeIf { it.key == ch.key }
         triedBackups += ch.key
         directBackupUrl(ch)?.let(triedBackupUrls::add)
         // Format fallback can replace an HLS URL with a TS URL while retaining the channel key.
@@ -2807,13 +2837,14 @@ class LiveTvPlaybackController @Inject constructor(
         val next = runCatching { gameFailover?.invoke(ch.key, ::canTryBackup) }.getOrNull()
         switchingToBackup = true
         try {
-            if (next != null && canTryBackup(next)) {
+            val switched = if (next != null && canTryBackup(next)) {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${ch.name} $why: switched to ${next.name} (${next.group}), same game")
                 com.nuvio.tv.livetv.record.LiveTvNotice.show("${ch.name} isn't working right now. Switched to ${next.name}, showing the same game.")
                 play(next)
-                return true
-            }
-            return allowStationBackup && onLiveFailure?.invoke(ch.key, ::canTryBackup) == true
+                true
+            } else allowStationBackup && onLiveFailure?.invoke(ch.key, ::canTryBackup) == true
+            if (switched && failed != null) onBackupSwitched?.invoke(failed)
+            return switched
         } finally {
             switchingToBackup = false
         }
@@ -2906,7 +2937,48 @@ class LiveTvPlaybackController @Inject constructor(
                     channel.sourceId != com.nuvio.tv.livetv.sports.SportsVideos.SOURCE_ID &&
                         channel.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID
                 } == true,
+            mediaMetadata = nowPlayingMetadata(),
         ).build(url, headers, isLive)
+    }
+
+    // ---------------------------------------------------------------- now playing (MediaSession)
+
+    /**
+     * Tells Android which channel is playing (name, group, logo), like Nuvio's own player does
+     * for films and series: Google TV passes it on to Google Home / Cast and other media
+     * controls. Lives and dies with the player.
+     */
+    private var mediaSession: androidx.media3.session.MediaSession? = null
+
+    private fun nowPlayingMetadata(): androidx.media3.common.MediaMetadata? {
+        val channel = currentChannel ?: return null
+        val logo = channel.logo?.takeIf { it.isNotBlank() }?.let { runCatching { android.net.Uri.parse(it) }.getOrNull() }
+        return androidx.media3.common.MediaMetadata.Builder()
+            .setTitle(channel.name)
+            .setDisplayTitle(channel.name)
+            .setStation(channel.name)
+            .setArtist(channel.group.takeIf { it.isNotBlank() })
+            .setArtworkUri(logo)
+            .setMediaType(androidx.media3.common.MediaMetadata.MEDIA_TYPE_TV_CHANNEL)
+            .setIsBrowsable(false)
+            .setIsPlayable(true)
+            .build()
+    }
+
+    private fun installMediaSession(player: ExoPlayer) {
+        releaseMediaSession()
+        if (!player.canAdvertiseSession()) return
+        mediaSession = runCatching {
+            androidx.media3.session.MediaSession.Builder(context, com.nuvio.tv.ui.screens.player.SafeMediaSessionPlayer(player))
+                // Nuvio's own player has the default session; ids must differ within the app.
+                .setId("nuvio-livetv")
+                .build()
+        }.onFailure { Log.w(TAG, "Live TV media session not created", it) }.getOrNull()
+    }
+
+    private fun releaseMediaSession() {
+        runCatching { mediaSession?.release() }
+        mediaSession = null
     }
 
     private fun isAdaptiveRemoteLiveSource(): Boolean {
@@ -2964,6 +3036,7 @@ class LiveTvPlaybackController @Inject constructor(
         stallJob?.cancel()
         stallJob = null
         _player?.removeListener(listener)
+        releaseMediaSession()
         _player?.release()
         _player = null
         currentChannel = null

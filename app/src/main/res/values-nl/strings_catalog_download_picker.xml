@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Kies een downloadbron</string>
+    <string name="catalog_download_no_sources">Geen downloadbare bronnen gevonden</string>
+    <string name="catalog_download_no_sources_hint">Downloaden kan alleen met een direct videobestand of een ondersteunde debrid-bron.</string>
+</resources>

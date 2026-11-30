@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Unduh film</string>
+    <string name="home_action_download_episodes">Unduh episode</string>
+    <string name="home_action_download_episode">Unduh episode</string>
+</resources>

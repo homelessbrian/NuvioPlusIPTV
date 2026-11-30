@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">选择下载来源</string>
+    <string name="catalog_download_no_sources">没有可下载的来源</string>
+    <string name="catalog_download_no_sources_hint">下载需要直接的视频文件或受支持的 debrid 来源。</string>
+</resources>

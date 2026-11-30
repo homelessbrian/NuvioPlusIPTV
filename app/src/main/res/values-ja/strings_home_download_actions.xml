@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">映画をダウンロード</string>
+    <string name="home_action_download_episodes">エピソードをダウンロード</string>
+    <string name="home_action_download_episode">エピソードをダウンロード</string>
+</resources>

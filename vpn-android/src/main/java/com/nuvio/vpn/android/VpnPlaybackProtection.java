@@ -112,6 +112,20 @@ public final class VpnPlaybackProtection {
         if (application == null) throw new IOException("VPN storage is unavailable.");
         return application;
     }
+    static boolean isLanDestination(URI destination) {
+        Context app = application;
+        return app != null && VpnLanAccess.isLocalDestination(app, destination);
+    }
+
+    /** Classify a single HTTP request with the device's current LAN exception. */
+    public static StreamRoutePolicy.Route playbackRoute(URI uri, ProtectionMode mode) {
+        StreamRoutePolicy.Route route = StreamRoutePolicy.decide(uri, mode, true);
+        if (route == StreamRoutePolicy.Route.TUNNEL && mode.isPlaybackScoped() && isLanDestination(uri))
+            return StreamRoutePolicy.Route.DIRECT;
+        if (route == StreamRoutePolicy.Route.TUNNEL && mode == ProtectionMode.APP_WIDE && application != null)
+            return VpnHomeBypass.fullAppRoute(application, uri);
+        return route;
+    }
     static void beginProfileRestore(Context app) {
         profilesRestoring = true;
         VpnConnectionService.disconnect(app);
@@ -422,7 +436,7 @@ public final class VpnPlaybackProtection {
                     return;
                 }
                 if (settings.getMode().isPlaybackScoped()) {
-                    StreamRoutePolicy.Route route = StreamRoutePolicy.decide(uri, settings.getMode(), true);
+                    StreamRoutePolicy.Route route = playbackRoute(uri, settings.getMode());
                     if (route == StreamRoutePolicy.Route.DIRECT) { result.complete(null); return; }
                     if (route == StreamRoutePolicy.Route.BLOCK) throw new IOException("Unsupported protected stream address.");
                 }

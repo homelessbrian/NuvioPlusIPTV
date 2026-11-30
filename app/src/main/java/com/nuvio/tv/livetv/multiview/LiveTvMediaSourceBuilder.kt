@@ -2,14 +2,19 @@ package com.nuvio.tv.livetv.multiview
 
 import android.net.Uri
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
 import androidx.media3.exoplayer.hls.HlsExtractorFactory
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
@@ -19,7 +24,20 @@ import com.nuvio.tv.livetv.player.LiveCaptions
 import com.nuvio.tv.livetv.player.ContinuousTsDataSourceFactory
 import com.nuvio.tv.livetv.player.LenientHlsPlaylistParserFactory
 import com.nuvio.tv.livetv.player.LiveDns
+import com.nuvio.tv.livetv.sports.probe.SportsProbeHlsPlaylistParserFactory
 import com.nuvio.tv.livetv.stalker.StalkerMediaPolicy
+
+private const val PROBE_PROGRESSIVE_CHECK_INTERVAL_BYTES = 64 * 1024
+
+@OptIn(UnstableApi::class)
+private object ProbeLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(0) {
+    override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long = C.TIME_UNSET
+
+    override fun getFallbackSelectionFor(
+        fallbackOptions: LoadErrorHandlingPolicy.FallbackOptions,
+        loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo
+    ): LoadErrorHandlingPolicy.FallbackSelection? = null
+}
 
 @OptIn(UnstableApi::class)
 internal fun liveTsExtractors(observeCaptions: Boolean = true): ExtractorsFactory {
@@ -49,10 +67,12 @@ internal class LiveTvMediaSourceBuilder(
     private val httpDecorator: ((androidx.media3.datasource.HttpDataSource.Factory) -> androidx.media3.datasource.HttpDataSource.Factory)? = null,
     /** A check must read media, rather than accepting tracks advertised by an HLS manifest. */
     private val requireMediaPreparation: Boolean = false,
-    /** A request-scoped, cancellable transport for short checks; playback uses its normal factory. */
+    /** A request-scoped transport for checks, including any configured Stalker policy. */
     private val httpFactoryOverride: androidx.media3.datasource.HttpDataSource.Factory? = null,
     private val mediaId: String? = null,
     private val trackProgressiveHttp: ((HttpDataSource.Factory) -> HttpDataSource.Factory)? = null,
+    /** "Now playing" (channel name, logo) for the player's MediaSession: Android's media controls, Google Home. */
+    private val mediaMetadata: androidx.media3.common.MediaMetadata? = null,
 ) {
     private fun captionExtractor(factory: DefaultHlsExtractorFactory): HlsExtractorFactory =
         if (observeCaptions) LiveCaptions.Hls(factory) else factory
@@ -70,22 +90,36 @@ internal class LiveTvMediaSourceBuilder(
             buildDrmMediaSource(url, headers, isLive, protection)?.let { return it }
             check(!strictDrm) { "Protected stream could not be prepared" }
         }
-        val baseHttp = stalkerPolicy?.httpFactory() ?: httpFactoryOverride ?: com.nuvio.tv.core.vpn.protectHttpFactory(LiveDns.httpFactory(DefaultHttpDataSource.Factory()
+        val item = buildMediaItem(url, isLive)
+        // A stream read in one go (not HLS or DASH pieces): its connection is closed once done
+        // with, never kept for the next request. Some providers send more than they say, and the
+        // leftover was read as the next request's answer ("Unexpected status line"), so the first
+        // catch-up link asked right after another stream failed.
+        val progressive = item.localConfiguration?.mimeType.let { it != MimeTypes.APPLICATION_M3U8 && it != MimeTypes.APPLICATION_MPD }
+        val requestHeaders = headers.filterKeys { it != "User-Agent" }.let { if (progressive) it + ("Connection" to "close") else it }
+        val baseHttp = httpFactoryOverride ?: stalkerPolicy?.httpFactory() ?: com.nuvio.tv.core.vpn.protectHttpFactory(LiveDns.httpFactory(DefaultHttpDataSource.Factory()
             .setUserAgent(headers["User-Agent"] ?: LiveTvRepository.DEFAULT_UA)
-            .setDefaultRequestProperties(headers.filterKeys { it != "User-Agent" })
+            .setDefaultRequestProperties(requestHeaders)
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(20_000), headers, headers["User-Agent"] ?: LiveTvRepository.DEFAULT_UA),
             headers, headers["User-Agent"] ?: LiveTvRepository.DEFAULT_UA)
         val http = httpDecorator?.invoke(baseHttp) ?: baseHttp
-        val item = buildMediaItem(url, isLive)
+        val configuration = checkNotNull(item.localConfiguration)
         // Closed captions: TV channels usually carry them inside the video (CEA-608/708) without
         // announcing them, so the player never offered them and Subtitles only showed "Off".
         // Look for them anyway, the way TV apps do.
-        if (item.localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8) {
+        if (configuration.mimeType == MimeTypes.APPLICATION_M3U8) {
             return androidx.media3.exoplayer.hls.HlsMediaSource.Factory(http)
-                .apply { if (requireMediaPreparation) setAllowChunklessPreparation(false) }
-                .setPlaylistParserFactory(LenientHlsPlaylistParserFactory())
+                .apply {
+                    if (requireMediaPreparation) {
+                        setAllowChunklessPreparation(false)
+                        setPlaylistParserFactory(SportsProbeHlsPlaylistParserFactory())
+                        setLoadErrorHandlingPolicy(ProbeLoadErrorHandlingPolicy)
+                    } else {
+                        setPlaylistParserFactory(LenientHlsPlaylistParserFactory())
+                    }
+                }
                 .setExtractorFactory(
                     captionExtractor(
                         androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory(
@@ -99,12 +133,24 @@ internal class LiveTvMediaSourceBuilder(
         // A short live check does not need file-duration seeks even before an extensionless
         // stream's format is known. Ordinary playback retains its narrower TS-only boundary.
         val continuousTransport = continuousTs && isLive &&
-            (item.localConfiguration?.mimeType == MimeTypes.VIDEO_MP2T ||
-                (requireMediaPreparation && item.localConfiguration?.mimeType == null)) &&
-            item.localConfiguration?.uri?.scheme?.lowercase() in setOf("http", "https")
+            (configuration.mimeType == MimeTypes.VIDEO_MP2T ||
+                (requireMediaPreparation && configuration.mimeType == null)) &&
+            configuration.uri.scheme?.lowercase() in setOf("http", "https")
         val progressiveHttp = if (continuousTransport) ContinuousTsDataSourceFactory(http) else http
         val transport = trackProgressiveHttp?.invoke(progressiveHttp) ?: progressiveHttp
-        return DefaultMediaSourceFactory(transport, liveTsExtractors(observeCaptions)).createMediaSource(item)
+        val extractors = liveTsExtractors(observeCaptions)
+        if (requireMediaPreparation &&
+            Util.inferContentTypeForUriAndMimeType(configuration.uri, configuration.mimeType) == C.CONTENT_TYPE_OTHER
+        ) {
+            // Let a progressive check read available samples before the loader races ahead.
+            return ProgressiveMediaSource.Factory(transport, extractors)
+                .setContinueLoadingCheckIntervalBytes(PROBE_PROGRESSIVE_CHECK_INTERVAL_BYTES)
+                .setLoadErrorHandlingPolicy(ProbeLoadErrorHandlingPolicy)
+                .createMediaSource(item)
+        }
+        return DefaultMediaSourceFactory(transport, extractors)
+            .apply { if (requireMediaPreparation) setLoadErrorHandlingPolicy(ProbeLoadErrorHandlingPolicy) }
+            .createMediaSource(item)
     }
 
     /**
@@ -220,6 +266,7 @@ internal class LiveTvMediaSourceBuilder(
     private fun buildMediaItem(url: String, isLive: Boolean): MediaItem {
         val builder = MediaItem.Builder().setUri(Uri.parse(url))
         mediaId?.let(builder::setMediaId)
+        mediaMetadata?.let(builder::setMediaMetadata)
         val lower = url.lowercase().substringBefore('?')
         when {
             forcedMime != null -> builder.setMimeType(forcedMime)

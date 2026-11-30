@@ -722,4 +722,26 @@
     <string name="iptv_settings_adaptive_live_buffer_description">Builds toward 20 seconds of buffered video. Playback slows progressively below that target, down to 0.90× at 10 seconds or less. Voices keep their pitch. Enable backup channels to switch feeds if the buffer stays low.</string>
     <string name="iptv_settings_clean_vod_group_names">Clean On Demand group names</string>
     <string name="iptv_settings_clean_vod_group_names_description">Use the same cleanup words for movie and series groups. Your custom names stay as you set them.</string>
+    <string name="iptv_settings_skip_commercials">Show Skip commercials button</string>
+    <string name="iptv_settings_skip_commercials_summary">Show a skip button during marked commercial breaks in finished recordings.</string>
+    <string name="iptv_skip_commercials">Skip commercials</string>
+    <string name="iptv_dvr_detect">Detect commercials on this device</string>
+    <string name="iptv_dvr_detect_summary">Check new recordings for commercial breaks when this device is idle.</string>
+    <string name="iptv_dvr_auto_skip">Auto-skip commercials</string>
+    <string name="iptv_dvr_auto_skip_summary">Jump over marked breaks during recording playback. Rewind to watch a skipped break.</string>
+    <string name="iptv_dvr_scanning">Checking recordings for commercials</string>
+    <string name="iptv_dvr_scan_action">Detect commercial breaks</string>
+    <string name="iptv_group_duplicate_channels">Group duplicate channels</string>
+    <string name="iptv_group_duplicate_channels_hint">Show one row per station. Check alternate feeds for the highlighted station and keep them in Backups.</string>
+    <string name="iptv_dvr_status_title">Commercials</string>
+    <string name="iptv_dvr_status_waiting">Waiting to check for commercials</string>
+    <string name="iptv_dvr_status_checking">Checking for commercials…</string>
+    <string name="iptv_dvr_status_checking_percent">Checking for commercials… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Learning channel logo… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Channel logo check paused</string>
+    <string name="iptv_dvr_status_memory_restart">Low memory — waiting to restart check</string>
+    <string name="iptv_dvr_status_paused">Commercial check paused: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Commercial breaks: %1$d</string>
+    <string name="iptv_dvr_status_none">No commercial breaks found</string>
+    <string name="iptv_dvr_status_failed">Couldn\'t check for commercials</string>
 </resources>

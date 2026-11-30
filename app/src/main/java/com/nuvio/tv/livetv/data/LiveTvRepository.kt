@@ -96,6 +96,9 @@ class LiveTvRepository @Inject constructor(
         .apply { ForgivingTls.trustManager?.let { tm -> ForgivingTls.socketFactory?.let { sslSocketFactory(it, tm) } } }
         .build()
 
+    /** Guide files: a busy provider can take minutes to start sending one (playlists keep 90 s). */
+    private val guideHttp: OkHttpClient by lazy { http.newBuilder().readTimeout(4, TimeUnit.MINUTES).build() }
+
     private val baseDir = File(context.filesDir, "livetv")
     private val playlistDir = File(baseDir, "playlists")
     private val epgDir = File(baseDir, "epg")
@@ -372,6 +375,7 @@ class LiveTvRepository @Inject constructor(
         stalker.invalidate(id)
         File(playlistDir, "$id.m3u").delete()
         groupOrderFile(id).delete()
+        addonGuideFile(id).delete()
         embeddedEpgUrls.remove(id)
         dropPlaylistNow(id)
         // Its hidden groups, favorites, custom groups' channels, reminders and so on go with it.
@@ -813,6 +817,10 @@ class LiveTvRepository @Inject constructor(
                         val source = playlists.firstOrNull { it.id == target.playlistId }
                             ?: throw com.nuvio.stalker.StalkerException(com.nuvio.stalker.StalkerError.STALE_SESSION)
                         downloadStalkerGuide(source, file, settings)
+                    } else if (target.url.startsWith("addon:")) {
+                        val source = playlists.firstOrNull { it.id == target.playlistId }
+                            ?: throw AddonChannels.AddonLinkException("This add-on list was removed.")
+                        downloadAddonGuide(source, file, settings)
                     } else downloadGuide(
                         target, file,
                         // Also whole when the guide has gone stale: a provider that keeps answering
@@ -822,6 +830,7 @@ class LiveTvRepository @Inject constructor(
                 }
                 if (result.getOrNull() == true) changed = true
                 val isStalkerGuide = target.url.startsWith("stalker:")
+                val isAddonGuide = target.url.startsWith("addon:")
                 val err = result.exceptionOrNull()?.let {
                     if (isStalkerGuide) com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateError(it) else it.message ?: it.javaClass.simpleName
                 }
@@ -831,7 +840,7 @@ class LiveTvRepository @Inject constructor(
                     }
                 }
                 if (err != null) {
-                    LiveTvNotice.show(statusText(R.string.iptv_repository_status_guide_update_failed, target.name, if (isStalkerGuide) err else result.exceptionOrNull()?.let { plainDownloadError(it) }.orEmpty()))
+                    LiveTvNotice.show(statusText(R.string.iptv_repository_status_guide_update_failed, target.name, if (isStalkerGuide || isAddonGuide) err else result.exceptionOrNull()?.let { plainDownloadError(it) }.orEmpty()))
                     Log.w(TAG, "EPG ${target.name} failed: $err")
                     LIVE_REPORT.add("Guide \"${target.name}\" failed: $err")
                 }
@@ -1225,6 +1234,18 @@ class LiveTvRepository @Inject constructor(
     private val guideNowNext = GuideNowNext()
     @Volatile private var mappedGuideCache: Pair<Long, Set<String>>? = null
 
+    /** The shown channels' keys that have a guide; kept until the channels or the guide change. */
+    @Volatile private var liveGuideKeysCache: Triple<List<LiveChannel>, Set<String>, Set<String>>? = null
+
+    private fun liveGuideKeys(): Set<String> {
+        val chans = _channels.value
+        val mapped = mappedGuideKeys()
+        liveGuideKeysCache?.let { (c, m, live) -> if (c === chans && m === mapped) return live }
+        val live = mapped.intersect(chans.mapTo(HashSet(chans.size * 2)) { it.key })
+        liveGuideKeysCache = Triple(chans, mapped, live)
+        return live
+    }
+
     private fun mappedGuideKeys(): Set<String> {
         val revision = guideDb.changes
         mappedGuideCache?.takeIf { it.first == revision }?.let { return it.second }
@@ -1320,7 +1341,7 @@ class LiveTvRepository @Inject constructor(
     private suspend fun loadBaseChannels(keys: List<String>) {
         val token = guideShowing.get()
         val at = guideClock()
-        val live = mappedGuideKeys().intersect(_channels.value.mapTo(HashSet()) { it.key })
+        val live = liveGuideKeys()
         val request = rangeMutex.withLock {
             guideNowNext.retainKeys(live)
             val missing = guideNowNext.due(keys.filter { it in live }, at)
@@ -1428,7 +1449,7 @@ class LiveTvRepository @Inject constructor(
         scope.launch(BackgroundWork.reads) {
           try {
             val t0 = System.currentTimeMillis()
-            val keys = mappedGuideKeys().intersect(_channels.value.mapTo(HashSet()) { it.key })
+            val keys = liveGuideKeys()
             val queryAt = guideClock()
             val request = rangeMutex.withLock { guideNowNext.request(keys, queryAt) }
             // Priority aliases reuse the first read, including an empty result. Every other
@@ -1499,6 +1520,27 @@ class LiveTvRepository @Inject constructor(
         }
 
     /** Search reads its full requested window from SQLite, independent of the browsing cache. */
+    /** Every airing of shows whose title contains [query] (see EpgDatabase.titleAirings). */
+    suspend fun searchAirings(query: String, channelKeys: List<String>, fromMs: Long, toMs: Long, limit: Int): List<Pair<String, EpgProgram>> =
+        withContext(Dispatchers.IO) {
+            if (query.isBlank() || channelKeys.isEmpty()) return@withContext emptyList()
+            if (guideInDb) try {
+                return@withContext BackgroundWork.browsingRead { checkpoint ->
+                    guideDb.titleAirings(fromMs, toMs, query, channelKeys, limit, checkpoint)
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Log.w(TAG, "Couldn't search stored listings", failure)
+            }
+            val loaded = _programs.value
+            channelKeys.asSequence().flatMap { key ->
+                loaded[key].orEmpty().asSequence()
+                    .filter { it.stopMs > fromMs && it.startMs < toMs && it.title.contains(query, ignoreCase = true) }
+                    .map { key to it }
+            }.sortedBy { it.second.startMs }.take(limit).toList()
+        }
+
     suspend fun searchListings(query: String, channelKeys: Collection<String>, fromMs: Long, toMs: Long): Map<String, EpgProgram> =
         withContext(Dispatchers.IO) {
             if (query.isBlank() || channelKeys.isEmpty()) return@withContext emptyMap()
@@ -1542,7 +1584,7 @@ class LiveTvRepository @Inject constructor(
         scope.launch(BackgroundWork.reads) {
           try {
             val at = guideClock()
-            val live = mappedGuideKeys().intersect(_channels.value.mapTo(HashSet()) { it.key })
+            val live = liveGuideKeys()
             val keys = rangeMutex.withLock {
                 guideNowNext.retainKeys(live)
                 guideNowNext.due(live, at)
@@ -1657,6 +1699,11 @@ class LiveTvRepository @Inject constructor(
     private val archiveFetched = java.util.Collections.synchronizedSet(HashSet<String>())
     private val archivePermits = kotlinx.coroutines.sync.Semaphore(3)
     @Volatile private var archivePausedUntil = 0L
+    /**
+     * Space between catch-up lookups. 0 for providers that never refuse; each "too many
+     * requests" doubles it (2 s to 1 minute), and every answer that comes back halves it again.
+     */
+    @Volatile private var archiveSpacingMs = 0L
     @Volatile private var apiFillReported = false
 
     /**
@@ -1702,12 +1749,15 @@ class LiveTvRepository @Inject constructor(
                     // The provider said "too many requests": leave it alone for a few minutes, so
                     // these lookups never stand between you and playing something.
                     if (System.currentTimeMillis() < archivePausedUntil) { archiveFetched -= ch.key; return@withPermit }
+                    archiveSpacingMs.takeIf { it > 0 }?.let { kotlinx.coroutines.delay(it) }
                     runCatching {
                         val url = "${pl.xtreamBase()}/player_api.php?username=" +
                             java.net.URLEncoder.encode(pl.xtreamUsername.trim(), "UTF-8") +
                             "&password=" + java.net.URLEncoder.encode(pl.xtreamPassword.trim(), "UTF-8") +
                             "&action=get_simple_data_table&stream_id=$streamId"
                         val json = JSONObject(getText(url, pl.userAgent.ifBlank { DEFAULT_UA }))
+                        // It answered: the pace comes back up.
+                        if (archiveSpacingMs > 0) archiveSpacingMs = (archiveSpacingMs / 2).let { if (it < 500) 0L else it }
                         val arr = json.optJSONArray("epg_listings") ?: return@runCatching
                         fun b64(v: String): String = runCatching {
                             String(android.util.Base64.decode(v, android.util.Base64.DEFAULT), Charsets.UTF_8)
@@ -1776,9 +1826,12 @@ class LiveTvRepository @Inject constructor(
                     }.onFailure {
                         Log.w(TAG, "Catch-up archive for ${ch.name} unavailable", it)
                         if (it.message?.contains("429") == true) {
-                            archivePausedUntil = System.currentTimeMillis() + 5 * 60_000L
+                            // Slow down rather than stop: the next lookups wait longer, and the
+                            // pace recovers as the provider answers again.
+                            archiveSpacingMs = (archiveSpacingMs * 2).coerceIn(2_000L, 60_000L)
+                            archivePausedUntil = System.currentTimeMillis() + archiveSpacingMs
                             archiveFetched -= ch.key
-                            LIVE_REPORT.add("Provider said too many requests (HTTP 429): catch-up lookups paused for 5 minutes")
+                            LIVE_REPORT.add("Provider said too many requests (HTTP 429): catch-up lookups now ${archiveSpacingMs / 1000} s apart")
                         }
                     }
                 }
@@ -2275,6 +2328,14 @@ class LiveTvRepository @Inject constructor(
         }
         val playlists = prefs.currentPlaylists().filter { it.liveEnabled && it.useEmbeddedEpg }
         for (pl in playlists) {
+            if (pl.isAddon) {
+                // The add-on's own guide, when its list has one (Stremio's native EPG).
+                if (addonGuideFile(pl.id).exists()) {
+                    targets += EpgTarget("auto_addon_${pl.id}", null, "${pl.name} (built-in)", "addon:${pl.id}", "",
+                        playlistId = pl.id, shiftMs = pl.guideShiftMinutes * 60_000L)
+                }
+                continue
+            }
             if (pl.isStalker) {
                 val identity = pl.stalkerConfig?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.configIdentity(it) } ?: "invalid"
                 targets += EpgTarget("auto_stalker_${pl.id}_$identity", null, "${pl.name} (built-in)", "stalker:${pl.id}", "",
@@ -2287,7 +2348,7 @@ class LiveTvRepository @Inject constructor(
             urls.distinctBy { guideKey(it) }.forEach { link ->
                 // The same guide as one already in the list (even written differently): that one
                 // is this playlist's built-in guide too, so it isn't downloaded and read twice.
-                val existing = targets.firstOrNull { !it.url.startsWith("stalker:") && it.url.isNotBlank() && guideKey(it.url) == guideKey(link) }
+                val existing = targets.firstOrNull { !it.url.startsWith("stalker:") && !it.url.startsWith("addon:") && it.url.isNotBlank() && guideKey(it.url) == guideKey(link) }
                 val url = existing?.url ?: link
                 ownersByUrl.getOrPut(url) { HashSet() } += pl.id
                 if (existing == null) {
@@ -2304,7 +2365,7 @@ class LiveTvRepository @Inject constructor(
         val live = allPlaylists.filter { it.liveEnabled }
         val users = HashMap<String, Set<String>>()
         for (t in targets) {
-            val owners = if (t.url.startsWith("stalker:")) setOfNotNull(t.playlistId) else ownersByUrl[t.url].orEmpty()
+            val owners = if (t.url.startsWith("stalker:") || t.url.startsWith("addon:")) setOfNotNull(t.playlistId) else ownersByUrl[t.url].orEmpty()
             val key = t.sourceId ?: t.playlistId?.let { PlaylistSource.builtInGuideKey(it) }
             users[t.fileId] = live.filter { it.id in owners || key == null || key !in it.guidesOff }.mapTo(HashSet()) { it.id }
         }
@@ -2351,9 +2412,9 @@ class LiveTvRepository @Inject constructor(
 
     private val embeddedEpgUrls = HashMap<String, List<String>>()
 
-    /** Playlists that bring a guide of their own (Xtream and Stalker logins, M3U links whose header names one). */
+    /** Playlists that bring a guide of their own (Xtream and Stalker logins, M3U links whose header names one, add-on lists with a guide). */
     fun playlistsWithOwnGuide(playlists: List<PlaylistSource>): Set<String> =
-        playlists.filter { it.isXtream || it.isStalker || !embeddedEpgUrls[it.id].isNullOrEmpty() }.mapTo(HashSet()) { it.id }
+        playlists.filter { it.isXtream || it.isStalker || !embeddedEpgUrls[it.id].isNullOrEmpty() || (it.isAddon && addonGuideFile(it.id).exists()) }.mapTo(HashSet()) { it.id }
 
     /** Channel key → stream link from an out-of-date saved channel list (see [loadSavedChannels]). */
     private var previousLinks: Map<String, String> = emptyMap()
@@ -2641,6 +2702,16 @@ class LiveTvRepository @Inject constructor(
         val noNameMatch = nameMatchOff()
         if (targets.isNotEmpty()) channels.forEach { c ->
             if (c.key in overrides) return@forEach
+            // An add-on channel's own id: its list's own guide (when it has one) lists it under that.
+            val addonId = if (c.tvgId.isNullOrBlank()) AddonChannels.channelId(c.url) else null
+            if (addonId != null) {
+                byTvgId.getOrPut(addonId.lowercase()) { ArrayList() }.add(c)
+                // Guide matching off: only the add-on's own guide (by id), no matching by name.
+                if (c.sourceId in noNameMatch) return@forEach
+                normalize(c.tvgName ?: "").takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
+                normalize(c.name).takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
+                return@forEach
+            }
             if (c.sourceId in noNameMatch) return@forEach
             c.tvgId?.lowercase()?.let { byTvgId.getOrPut(it) { ArrayList() }.add(c) }
             normalize(c.tvgName ?: "").takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
@@ -2689,8 +2760,13 @@ class LiveTvRepository @Inject constructor(
             fun matchList(xmlChannels: Collection<Pair<String, List<String>>>) {
                 xmlChannels.forEach { (id, names) ->
                     byTvgId[id.lowercase()]?.let { idHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                    // Names match only within the same country: "AT| TV1" isn't Bulgaria's "TV1.bg".
+                    val theirs = guideCountry(id)
                     (names.map { normalize(it) } + normalize(id) + idName(id)).distinct().forEach { k ->
-                        byName[k]?.let { nameHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                        byName[k]?.let { l ->
+                            val ok = sameCountry(l, theirs)
+                            if (ok.isNotEmpty()) nameHits.getOrPut(id) { LinkedHashSet() }.addAll(ok)
+                        }
                     }
                 }
             }
@@ -2703,7 +2779,10 @@ class LiveTvRepository @Inject constructor(
                     // Guide had no <channel> list before programs: match program channel ids directly.
                     meta.keys.forEach { id ->
                         byTvgId[id.lowercase()]?.let { idHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
-                        (byName[normalize(id)] ?: byName[idName(id)])?.let { nameHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                        (byName[normalize(id)] ?: byName[idName(id)])?.let { l ->
+                            val ok = sameCountry(l, guideCountry(id))
+                            if (ok.isNotEmpty()) nameHits.getOrPut(id) { LinkedHashSet() }.addAll(ok)
+                        }
                     }
                 }
                 return GuideRead(target, order, entries, meta, idHits, nameHits, reused)
@@ -3189,7 +3268,7 @@ class LiveTvRepository @Inject constructor(
                 val list = lists.firstOrNull { it.sourceId == t.fileId } ?: return@forEachIndexed
                 chans.forEach { c ->
                     if (!guideFor(t.fileId, c.sourceId)) return@forEach // switched off for its playlist
-                    val tvg = c.tvgId?.lowercase()?.takeIf { it.isNotBlank() }
+                    val tvg = (c.tvgId?.takeIf { it.isNotBlank() } ?: AddonChannels.channelId(c.url))?.lowercase()
                     val names = listOfNotNull(c.tvgName, c.name).map { normalize(it) }.filter { it.isNotEmpty() }.toSet()
                     list.channels.forEach { e ->
                         val idMatch = tvg != null && e.id.lowercase() == tvg
@@ -3288,7 +3367,7 @@ class LiveTvRepository @Inject constructor(
           try {
             // A remap during startup invalidated its unfinished bulk read. Finish populating
             // every channel's now/next, keeping the current guide visible meanwhile.
-            val keys = mappedGuideKeys().intersect(_channels.value.mapTo(HashSet()) { it.key })
+            val keys = liveGuideKeys()
             val queryAt = guideClock()
             val request = rangeMutex.withLock { guideNowNext.request(keys, queryAt) }
             val got = browsingNowNext(queryAt, keys) ?: return@launch
@@ -3336,6 +3415,8 @@ class LiveTvRepository @Inject constructor(
     private fun playlistFile(id: String) = File(playlistDir, "$id.m3u")
     /** An Xtream login's group names in the provider's order (see [PlaylistGroupOrder]). */
     private fun groupOrderFile(id: String) = File(playlistDir, "$id.groups")
+    /** Present for an add-on list that brings its own guide (found when the list is read). */
+    private fun addonGuideFile(id: String) = File(playlistDir, "$id.addonguide")
 
     /** The providers' own group order, for the guide's group list. */
     private suspend fun loadGroupOrder() {
@@ -3388,7 +3469,7 @@ class LiveTvRepository @Inject constructor(
                 if (lastModified.isNotBlank()) header("If-Modified-Since", lastModified)
             }
             .build()
-        http.newCall(request).execute().use { response ->
+        (if (reportAs != null) guideHttp else http).newCall(request).execute().use { response ->
             if (response.code == 304 && target.exists()) {
                 DownloadContent.touch(target) // checked again after the usual interval
                 reportAs?.let { LIVE_REPORT.add("Guide \"$it\": server said not changed since last time; kept the copy we have") }
@@ -3813,11 +3894,35 @@ class LiveTvRepository @Inject constructor(
      * placeholders the add-on is asked about when a channel is tuned (see [AddonChannels]).
      * Written to a side file first, so a list cut off half-way leaves the saved one as it was.
      */
+    /**
+     * An add-on list's own guide (Stremio's native EPG), saved as a guide file like any other, so
+     * storing, matching, Assign EPG and time shifts all work the same. Its channels are matched to
+     * it by their add-on id. Days from the guide's past hours to its days ahead are asked for.
+     */
+    private suspend fun downloadAddonGuide(pl: PlaylistSource, file: File, settings: LiveTvSettings): Boolean {
+        val now = System.currentTimeMillis()
+        val from = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
+        val to = now + settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR
+        file.parentFile?.mkdirs()
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        try {
+            tmp.outputStream().use { AddonChannels.writeGuide(pl, from, to, it) }
+            val unchanged = file.exists() && sameDecoded(file, tmp)
+            if (unchanged) { file.setLastModified(System.currentTimeMillis()); return false }
+            if (!tmp.renameTo(file)) { tmp.copyTo(file, overwrite = true) }
+            markChanged(file)
+            return true
+        } finally { tmp.delete() }
+    }
+
     private suspend fun downloadAddonList(pl: PlaylistSource, target: File) {
         target.parentFile?.mkdirs()
         val tmp = File(target.parentFile, target.name + ".tmp")
         try {
-            val order = fastGzip(tmp.outputStream()).bufferedWriter().use { out -> AddonChannels.download(pl, out) }
+            val result = fastGzip(tmp.outputStream()).bufferedWriter().use { out -> AddonChannels.download(pl, out) }
+            val order = result.order
+            // Lists that bring their own guide (Stremio's native EPG) get it as their built-in guide.
+            runCatching { if (result.guide) addonGuideFile(pl.id).writeText("1") else addonGuideFile(pl.id).delete() }
             if (order.isNotEmpty()) runCatching {
                 groupOrderFile(pl.id).writeText(order.joinToString("\n") { it.replace('\n', ' ').replace('\r', ' ') })
             }
@@ -4344,7 +4449,7 @@ class LiveTvRepository @Inject constructor(
         /** Answers a guide server gives a user agent it doesn't like (see downloadGuide). */
         private val GUIDE_AGENT_RETRY_CODES = setOf(401, 403, 404, 406, 451, 884)
 
-        private val qualityTokens = Regex("""\b(fhd|uhd|hd|sd|4k|8k|hevc|h265|h264|1080p|720p|backup|raw)\b""")
+        private val qualityTokens = Regex("""\b(fhd|uhd|hd|sd|4k|8k|hevc|h265|h264|1080p|720p|backup|raw|\d{2,3}\s?fps)\b""")
         private val prefixToken = Regex("""^[a-z]{2,3}\s*[:|]\s*""")
         private val bracketed = Regex("""\[.*?]|\(.*?\)""")
 
@@ -4352,6 +4457,38 @@ class LiveTvRepository @Inject constructor(
 
         /** A guide or tvg-id as a name: "GloboSP.br" -> "globosp". */
         internal fun idName(id: String): String = normalize(id.trim().replace(countryEnd, ""))
+
+        /**
+         * Country codes a guide id or a channel's tag can name, as the area they belong to. Places
+         * whose providers often mix each other's channels under one tag share an area (Germany,
+         * Austria and Switzerland; the UK and Ireland; the US and Canada; Australia and New
+         * Zealand), so only clearly different countries are told apart. Codes that are just as
+         * often a language (EN, ES, AR, PT…) aren't here: those never block a match.
+         */
+        private val COUNTRY_AREA: Map<String, String> = buildMap {
+            listOf("de", "at", "ch").forEach { put(it, "dach") }
+            listOf("uk", "gb", "ie").forEach { put(it, "ukie") }
+            listOf("us", "ca").forEach { put(it, "usca") }
+            listOf("au", "nz").forEach { put(it, "aunz") }
+            listOf("fr", "it", "nl", "be", "pl", "bg", "ro", "hu", "gr", "tr", "se", "no", "dk", "fi", "cz", "sk",
+                "hr", "rs", "si", "ba", "mk", "al", "ua", "lt", "lv", "ee", "in", "pk", "br", "mx", "il", "za")
+                .forEach { put(it, it) }
+        }
+        private val guideCountryRx = Regex("""\.([a-z]{2})(?:@.*)?$""", RegexOption.IGNORE_CASE)
+        private val tagCountryRx = Regex("""^\s*[\[(]?([A-Za-z]{2})[\])]?\s*[|:\-]""")
+
+        /** "TV1.bg" -> Bulgaria's area; null when the id names no country (or a language-like code). */
+        internal fun guideCountry(id: String): String? =
+            guideCountryRx.find(id.trim())?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+
+        /** "AT| TV1 HD" (or a group "AT | Sport") -> Austria's area; null when it doesn't say. */
+        internal fun channelCountry(c: LiveChannel): String? =
+            tagCountryRx.find(c.name)?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+                ?: tagCountryRx.find(c.group)?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+
+        /** [list] without the channels that clearly belong to another country than [area]. */
+        internal fun sameCountry(list: Collection<LiveChannel>, area: String?): Collection<LiveChannel> =
+            if (area == null) list else list.filter { c -> channelCountry(c).let { it == null || it == area } }
 
         internal fun normalize(name: String): String {
             var n = name.lowercase().trim()

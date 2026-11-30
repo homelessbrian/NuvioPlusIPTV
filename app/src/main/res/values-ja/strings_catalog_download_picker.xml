@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">ダウンロード元を選択</string>
+    <string name="catalog_download_no_sources">ダウンロードできるソースがありません</string>
+    <string name="catalog_download_no_sources_hint">ダウンロードには直接の動画ファイルか、対応している debrid ソースが必要です。</string>
+</resources>

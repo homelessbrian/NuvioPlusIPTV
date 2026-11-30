@@ -800,9 +800,11 @@ internal fun SectionHeader(
     count: Int? = null,
     modifier: Modifier = Modifier,
     /** In a list that already spaces its items: 0, so the heading sits one card gap above its cards. */
-    bottom: Dp = 6.dp
+    bottom: Dp = 6.dp,
+    /** Beside buttons that set the row's own spacing: 0. */
+    top: Dp = SportsSpace.SectionTop
 ) {
-    Row(modifier.fillMaxWidth().padding(top = SportsSpace.SectionTop, bottom = bottom), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(top = top, bottom = bottom), verticalAlignment = Alignment.CenterVertically) {
         if (live) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(SportsLook.Live))
             Spacer(Modifier.width(7.dp))
@@ -964,9 +966,11 @@ internal fun GameHeaderBands(ev: SportsEvent, hideScores: Boolean) {
 }
 
 /**
- * A channel on the game page: its logo, name and what's on, a tag saying how sure we are
- * (SHOWING IT, or MAYBE with the reason when highlighted), the picture quality, and the show's
- * progress along the bottom.
+ * A channel on the game page, in one compact row: logo; the channel's name (tags like "UK:" taken
+ * off) with PLAYING / MAYBE / BEST beside it; what its guide says (or, when the stream check found
+ * a problem, that). On the right the picture quality as small badges (4K / FHD / HD / SD, plus the
+ * frame rate when it's 50 or 60: solid when measured, dashed when only guessed) and, under them in
+ * small text, the name's tags and the playlist it comes from. The show's progress runs along the bottom.
  */
 @Composable
 internal fun SportsChannelRow(
@@ -987,6 +991,10 @@ internal fun SportsChannelRow(
     showProbe: Boolean = false,
     /** A reordered, keyed row keeps its focus and scrolls with its channel rather than its old slot. */
     probePosition: Int? = null,
+    /** The best picture of this game's channels: a small BEST beside the name. */
+    best: Boolean = false,
+    /** Picked, waiting for the channel check to let go of the provider: shows STARTING. */
+    starting: Boolean = false,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -1001,41 +1009,55 @@ internal fun SportsChannelRow(
     val ink = Color.White
     val sub = SportsLook.Dim
     val withGuide = guide != null && !finished
-    val probeHeight = if (showProbe) 18.dp else 0.dp
+    val (tags, name) = remember(m.channel.name) { ChannelNameTags.split(m.channel.name) }
+    val check = probe.takeIf { showProbe }
+    // A problem the stream check found replaces the guide line (working channels say nothing extra).
+    val problem = check != null && check.status in PROBLEMS
+    val down = check?.status == com.nuvio.tv.livetv.sports.probe.SportsProbeStatus.UNAVAILABLE
     Box(
         modifier
             .bringIntoViewRequester(bringIntoView)
             .fillMaxWidth()
-            .height((if (withGuide) 66.dp else 56.dp) + probeHeight)
+            .height(56.dp)
             .sportsFrame(focused, false, accent, radius = 12.dp)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
     ) {
         Row(
-            Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, bottom = probeHeight),
+            Modifier.fillMaxSize().padding(horizontal = 12.dp).graphicsLayer { alpha = if (down && !focused) 0.6f else 1f },
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(width = 46.dp, height = 30.dp).clip(RoundedCornerShape(6.dp))
+                Modifier.size(width = 50.dp, height = 34.dp).clip(RoundedCornerShape(6.dp))
                     .background(Color.White.copy(alpha = 0.08f)),
                 contentAlignment = Alignment.Center
-            ) { ChannelLogo(m.channel.logo, 24.dp) }
+            ) { ChannelLogo(m.channel.logo, backup = m.channel.logoBackup, size = 26.dp) }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                // The channel, and which of your playlists (providers) it comes from.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    LiveText(m.channel.name, modifier = Modifier.weight(1f, fill = false), color = ink, size = 13.sp, weight = FontWeight.ExtraBold, maxLines = 1)
-                    m.channel.sourceName.takeIf { it.isNotBlank() }?.let { src ->
+                    LiveText(name, modifier = Modifier.weight(1f, fill = false), color = ink, size = 13.sp, weight = FontWeight.ExtraBold, maxLines = 1)
+                    when {
+                        starting && !playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent, text = "STARTING…") }
+                        playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent) }
+                        // The guide line already says whether it's on: the badge only flags a guess.
+                        m.sure && withGuide -> Unit
+                        m.sure -> { Spacer(Modifier.width(7.dp)); SportsBadge("SHOWING IT", accent, NuvioTheme.colors.OnSecondary) }
+                        else -> {
+                            Spacer(Modifier.width(7.dp))
+                            LiveText(
+                                "MAYBE",
+                                modifier = Modifier.border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(9.dp))
+                                    .padding(horizontal = 7.dp, vertical = 1.dp),
+                                color = Color(0xFFC9CCD6), size = 9.sp, weight = FontWeight.Black
+                            )
+                        }
+                    }
+                    if (best && !down) {
                         Spacer(Modifier.width(7.dp))
-                        LiveText(
-                            src,
-                            modifier = Modifier.widthIn(max = 150.dp)
-                                .background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(5.dp))
-                                .padding(horizontal = 6.dp, vertical = 1.dp),
-                            color = Color(0xFFC9CCD6), size = 9.sp, weight = FontWeight.Bold, maxLines = 1
-                        )
+                        LiveText("BEST", color = accent, size = 9.sp, weight = FontWeight.Black)
                     }
                 }
+                Spacer(Modifier.height(2.dp))
                 val line = when {
                     focused && !m.sure -> "Guess: ${m.how}"
                     finished -> if (m.catchup) "Replay from the start" else "No replay on this channel"
@@ -1045,54 +1067,170 @@ internal fun SportsChannelRow(
                     if (p != null && eventStartMs != null && kotlin.math.abs(p.startMs - eventStartMs) > 20 * 60_000L)
                         "Airs ${com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h)} · $base" else base
                 }
-                if (withGuide && guide != null) {
-                    GuideLineText(guide, modifier = Modifier.padding(vertical = 1.dp))
-                    LiveText(if (focused && !m.sure) line else guide.detail ?: line, color = sub, size = 10.sp, maxLines = 1)
-                } else LiveText(line, color = sub, size = 10.sp, maxLines = 1)
-            }
-            Spacer(Modifier.width(8.dp))
-            when {
-                playing -> PlayingBadge(accent)
-                // The guide line already says whether it's on: the badge only flags a guess.
-                m.sure && withGuide -> Unit
-                m.sure -> SportsBadge("SHOWING IT", accent, NuvioTheme.colors.OnSecondary)
-                else -> LiveText(
-                    "MAYBE",
-                    modifier = Modifier.border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(9.dp))
-                        .padding(horizontal = 7.dp, vertical = 1.dp),
-                    color = Color(0xFFC9CCD6), size = 9.sp, weight = FontWeight.Black
-                )
-            }
-            val quality = remember(m.channel.name, m.channel.sourceId, m.quality, showProbe, probe) {
-                sportsRowQuality(m, probe.takeIf { showProbe })
-            }
-            quality?.let { q ->
-                Spacer(Modifier.width(6.dp))
-                Column(Modifier.border(1.dp, accent.copy(alpha = 0.7f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    LiveText(q.label, color = accent, size = 9.sp, weight = FontWeight.Black)
-                    LiveText(q.source, color = sub, size = 9.sp, weight = FontWeight.Medium)
+                when {
+                    problem -> SportsProbeStatusLine(check, now)
+                    withGuide && guide != null -> {
+                        // "● Live PL: Everton v Liverpool": on now needs no words, the dot says it.
+                        val detail = if (focused && !m.sure) line else guide.detail ?: line
+                        val text = if (guide.kind == GuideKind.NOW) detail else "${guide.text} · $detail"
+                        GuideLineText(GuideLine(guide.kind, text, guide.detail), textColor = if (guide.kind == GuideKind.NOW) Color(0xFFC9CCD6) else null)
+                    }
+                    else -> LiveText(line, color = sub, size = 10.sp, maxLines = 1)
                 }
             }
+            Spacer(Modifier.width(10.dp))
+            val quality = remember(m.channel.name, m.channel.sourceId, m.quality, showProbe, probe) {
+                sportsRowQuality(m, check)
+            }
             // Its other copies: their qualities ("+ HD SD"), or how many when they don't say.
-            if (copies.isNotEmpty()) {
-                val qs = copies.mapNotNull { it.quality }.distinct().filter { it != m.quality }
-                Spacer(Modifier.width(5.dp))
-                LiveText(
-                    if (qs.size == copies.size) "+ " + qs.joinToString(" ") else "+${copies.size}",
-                    color = sub, size = 9.sp, weight = FontWeight.Black
-                )
+            val more = copies.takeIf { it.isNotEmpty() }?.let { c ->
+                val qs = c.mapNotNull { it.quality }.distinct().filter { it != m.quality }
+                if (qs.size == c.size) "+ " + qs.joinToString(" ") else "+${c.size}"
+            }
+            val from = listOfNotNull(
+                tags.takeIf { it.isNotEmpty() }?.joinToString(" · "),
+                m.channel.sourceName.takeIf { it.isNotBlank() },
+                more
+            ).joinToString(" · ")
+            Column(Modifier.widthIn(max = 150.dp), horizontalAlignment = Alignment.End) {
+                val tier = quality?.tier
+                val rate = quality?.rateBadge
+                if (tier != null || rate != null) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (tier != null) QualityBadge(tier, quality?.sizeMeasured == true, accent)
+                    if (rate != null) QualityBadge(rate, quality?.rateMeasured == true, accent)
+                }
+                if (from.isNotEmpty()) {
+                    if (tier != null || rate != null) Spacer(Modifier.height(3.dp))
+                    LiveText(from, color = sub, size = 9.sp, weight = FontWeight.Bold, maxLines = 1)
+                }
             }
         }
-        if (showProbe) SportsProbeStatusLine(
-            probe, now,
-            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 3.dp)
-        )
-        m.program?.takeIf { !finished && now in it.startMs until it.stopMs }?.let { p ->
+        m.program?.takeIf { !finished && !down && now in it.startMs until it.stopMs }?.let { p ->
             val f = ((now - p.startMs).toFloat() / (p.stopMs - p.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(f).height(2.dp).background(accent.copy(alpha = if (m.sure) 1f else 0.5f)))
         }
     }
+}
+
+private val PROBLEMS = setOf(
+    com.nuvio.tv.livetv.sports.probe.SportsProbeStatus.UNAVAILABLE,
+    com.nuvio.tv.livetv.sports.probe.SportsProbeStatus.UNVERIFIED,
+    com.nuvio.tv.livetv.sports.probe.SportsProbeStatus.PROTECTED,
+)
+
+/**
+ * A picture-quality badge on a channel row: 4K in the theme's colour, FHD white, HD grey, SD and
+ * frame rates outlined. Measured on the stream: solid. Only guessed (from the channel's name or a
+ * saved value): a dashed outline instead of a fill.
+ */
+@Composable
+internal fun QualityBadge(text: String, measured: Boolean, accent: Color) {
+    val shape = RoundedCornerShape(5.dp)
+    // fill: the solid badge's colour; ink: its text; line: the dashed outline and text when guessed.
+    val (fill, ink, line) = when (text) {
+        "4K" -> Triple(accent, NuvioTheme.colors.OnSecondary, accent)
+        "FHD" -> Triple(Color(0xFFE6E9F0), Color(0xFF141821), Color(0xFFE6E9F0))
+        "HD" -> Triple(Color.White.copy(alpha = 0.24f), Color.White, Color.White.copy(alpha = 0.7f))
+        else -> Triple(null, Color(0xFFC9CCD6), Color.White.copy(alpha = 0.45f))
+    }
+    val base = Modifier.clip(shape)
+    val look = when {
+        measured && fill != null -> base.background(fill)
+        measured -> base.border(1.dp, Color.White.copy(alpha = 0.35f), shape)
+        else -> base.drawBehind {
+            val w = 1.dp.toPx()
+            drawRoundRect(
+                color = line,
+                topLeft = Offset(w / 2, w / 2),
+                size = Size(size.width - w, size.height - w),
+                cornerRadius = CornerRadius(5.dp.toPx()),
+                style = Stroke(width = w, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.dp.toPx())))
+            )
+        }
+    }
+    LiveText(
+        text,
+        modifier = look.padding(horizontal = 5.dp, vertical = 1.dp),
+        color = if (measured || fill == null) ink else line.copy(alpha = 1f),
+        size = 10.sp, weight = FontWeight.Black, maxLines = 1
+    )
+}
+
+/**
+ * Tags providers put in front of channel names ("UK: ", "VIP: ", "CA: NOW: ", "[HD] ", "US | "),
+ * split off for display: the name shows without them and the tags go in the small line under the
+ * quality badges. Only short codes count (three letters or fewer, or a quality like FHD/UHD), and
+ * a name is never left empty or a single letter. Picture-quality words anywhere in the name
+ * ("4K", "UHD", "3840P", "1080p", "50fps", "HEVC", also in raised letters like ᵁᴴᴰ) are dropped
+ * too, since the badges beside the name already show them.
+ */
+internal object ChannelNameTags {
+    private val QUALITY = setOf("4K", "UHD", "FHD", "HD", "SD", "HEVC")
+
+    fun split(name: String): Pair<List<String>, String> {
+        val tags = mutableListOf<String>()
+        var s = name.trim()
+        while (true) {
+            val bracket = when (s.firstOrNull()) { '[' -> ']'; '(' -> ')'; '|' -> '|'; else -> null }
+            val (tag, rest) = if (bracket != null) {
+                val end = s.indexOf(bracket, 1)
+                if (end !in 2..6) break
+                s.substring(1, end).trim() to s.substring(end + 1)
+            } else {
+                val word = s.takeWhile { it.isLetterOrDigit() || it == '+' }
+                val after = s.substring(word.length).trimStart(' ')
+                val code = word.length in 1..3 || word.uppercase() in QUALITY
+                if (!code || after.isEmpty() || after[0] !in ":|") break
+                word to after.substring(1)
+            }
+            val left = rest.trimStart(' ', '-', '–', ':', '|')
+            if (tag.isBlank() || left.length < 2) break
+            tags += tag.uppercase()
+            s = left
+        }
+        return tags to withoutQualityWords(s)
+    }
+
+    private val QUALITY_WORD = Regex(
+        "(?:8k|4k|uhd|qhd|fhd|hd|sd|hevc|h\\.?26[45]|x26[45]|hdr10\\+?|hdr|" +
+            "[0-9]{3,4}[pi](?:[0-9]{2,3}(?:fps)?)?|[0-9]{3,4}[x×][0-9]{3,4}|[0-9]{2,3}(?:[.][0-9]{1,3})?fps)",
+        RegexOption.IGNORE_CASE
+    )
+    private const val EDGE = "[](){}|/•·,:;*-–— "
+
+    /** The name without its picture-quality words; unchanged when that would leave under 2 letters. */
+    fun withoutQualityWords(name: String): String {
+        // Raised or small letters glued to the name ("SPORTSᵁᴴᴰ") become their own word first.
+        val spaced = StringBuilder()
+        var wasRaised: Boolean? = null
+        name.forEach { c ->
+            val raised = c.isRaised()
+            if (wasRaised != null && raised != wasRaised && !c.isWhitespace() && spaced.lastOrNull()?.isWhitespace() == false) spaced.append(' ')
+            spaced.append(c)
+            wasRaised = if (c.isWhitespace()) null else raised
+        }
+        val words = spaced.split(' ').filter { it.isNotEmpty() }
+        val kept = mutableListOf<String>()
+        var i = 0
+        while (i < words.size) {
+            val plain = com.nuvio.tv.livetv.ui.ChannelNameSort.foldFancy(words[i]).trim { it in EDGE }
+            val next = words.getOrNull(i + 1)?.let { com.nuvio.tv.livetv.ui.ChannelNameSort.foldFancy(it).trim { c -> c in EDGE } }
+            when {
+                // "Ultra HD", "Full HD"
+                (plain.equals("ultra", true) || plain.equals("full", true)) && next.equals("hd", true) -> i += 2
+                plain.isNotEmpty() && plain.split('/', '-').all { QUALITY_WORD.matches(it) } -> i++
+                else -> { kept += words[i]; i++ }
+            }
+        }
+        val out = kept.joinToString(" ")
+            .replace(Regex("[(\\[{]\\s*[)\\]}]"), " ")      // brackets left empty
+            .replace(Regex("\\s+"), " ")
+            .trim { it in EDGE }
+        return if (out.count { it.isLetterOrDigit() } >= 2) out else name.trim()
+    }
+
+    private fun Char.isRaised(): Boolean = code == 0x00B2 || code == 0x00B3 || code == 0x00B9 ||
+        code in 0x02B0..0x02E4 || code in 0x1D2C..0x1D6A || code in 0x1D9C..0x1DBF || code in 0x2070..0x209F
 }
 
 /** A text that fits on one line, cut with "…" (for the narrow info strip under the video). */

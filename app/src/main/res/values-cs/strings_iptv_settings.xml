@@ -721,4 +721,26 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d dní"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Obraz, zvuk a pozastavení"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Kam se ukládají nahrávky, síťová složka a jak dlouho se uchovávají"</string>
+    <string name="iptv_settings_skip_commercials">Zobrazit tlačítko Přeskočit reklamy</string>
+    <string name="iptv_settings_skip_commercials_summary">Zobrazí tlačítko pro přeskočení označených reklamních přestávek v dokončených nahrávkách.</string>
+    <string name="iptv_skip_commercials">Přeskočit reklamy</string>
+    <string name="iptv_dvr_detect">Rozpoznávat reklamy v tomto zařízení</string>
+    <string name="iptv_dvr_detect_summary">Hledá reklamní přestávky v nových nahrávkách, když se zařízení nepoužívá.</string>
+    <string name="iptv_dvr_auto_skip">Automaticky přeskakovat reklamy</string>
+    <string name="iptv_dvr_auto_skip_summary">Při přehrávání nahrávky přeskočí označené přestávky. Přetočte zpět, abyste přeskočenou přestávku viděli.</string>
+    <string name="iptv_dvr_scanning">Hledání reklam v nahrávkách</string>
+    <string name="iptv_dvr_scan_action">Rozpoznat reklamní přestávky</string>
+    <string name="iptv_group_duplicate_channels">Seskupit duplicitní kanály</string>
+    <string name="iptv_group_duplicate_channels_hint">Jeden řádek na stanici. Další streamy zvýrazněné stanice se zkontrolují a zůstanou v záložních.</string>
+    <string name="iptv_dvr_status_title">Reklamy</string>
+    <string name="iptv_dvr_status_waiting">Čeká na kontrolu reklam</string>
+    <string name="iptv_dvr_status_checking">Kontrola reklam…</string>
+    <string name="iptv_dvr_status_checking_percent">Kontrola reklam… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Rozpoznávání loga kanálu… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Rozpoznávání loga je pozastaveno</string>
+    <string name="iptv_dvr_status_memory_restart">Nedostatek paměti — čeká se na opakování kontroly</string>
+    <string name="iptv_dvr_status_paused">Kontrola reklam pozastavena: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Reklamní přestávky: %1$d</string>
+    <string name="iptv_dvr_status_none">Nenalezeny žádné reklamní přestávky</string>
+    <string name="iptv_dvr_status_failed">Reklamy se nepodařilo zkontrolovat</string>
 </resources>

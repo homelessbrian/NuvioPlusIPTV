@@ -90,6 +90,17 @@ class RemoteInputRouter(
         return try { route.defaults().toList() } catch (_: Exception) { fallback }
     }
 
+    /** True when a changed press of this button does something on the screen in front right now. */
+    fun wouldRemap(button: RemoteButton): Boolean {
+        if (closed || suspensions > 0) return false
+        val route = activeRoute() ?: return false
+        val canonical = button.canonical()
+        if (RemoteCatalog.isProtected(route.screen, canonical) || !canRemap(route, canonical)) return false
+        return configuration().bindings.any {
+            it.screen == route.screen && it.button.canonical() == canonical && canHandle(route, it.action)
+        }
+    }
+
     fun suspendRemapping(): AutoCloseable {
         cancelPending()
         suspensions++

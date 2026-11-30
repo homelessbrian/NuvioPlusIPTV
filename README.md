@@ -253,6 +253,8 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
   - **Watch past shows** with a seek bar, or **restart what's on now**. Skips land where you aimed, even with providers that are slow to jump.
   - **Follow-on playback:** carries straight on into the next show.
   - **Guide time shift** and **Catch-up time shift** (up to 24 hours) for providers that are off.
+- **Group duplicate channels** in **Settings → Live TV → Groups** to show one row per station in the guide and channel overlay. Five providers carrying ESPN can share a row. ESPN2, time-shifted feeds and identified local affiliates keep their own rows. A playlist group or Favorites picks from its own feeds.
+- With **Channel Checks** enabled under the grouping switch, pausing on a row with multiple eligible feeds checks them one at a time using the Sports stream checker. Press OK at any time. A confirmed working feed takes priority, with **Channel Order** deciding between equally healthy feeds. **Backups** shows the individual feeds and their check status. The guide and Sports share the same three modes: **Off**, **Auto when idle**, and **Auto with preview**. Checks pause during recording.
 - **Backup channels:** a button on the info bar lists the other copies of the channel you're watching, hidden ones included, so you can switch when one is having trouble. Copies match even when the name has a sound layout like 5.1. **Channel Order** (Settings → Live TV → Playback, Sports settings, a game page's **Sort channels** button, or the play bar's gear) groups the list by playlist, add-on or quality, in the order you pick, with preferred channel groups to break ties. Sports uses the same order for a game's channels, for the channel it tunes by itself, and for which channels a game keeps when it has many.
 - **DNS:** System (your network's normal lookup), Cloudflare or Google, for when channels say your provider's server can't be found or your internet company blocks IPTV. On System, the app tries Cloudflare and Google by itself when it needs to. The VPN takes care of this while it's on.
 - **Update now** downloads your playlist again in full, and **deleting a playlist** clears everything it left behind.
@@ -273,6 +275,9 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **Series:** **Record new episodes only**, and repeating recordings every day, on weekdays or the days you pick.
 - **Choose the padding:** how early recordings start and how long they keep going after the show.
 - **Recordings carry on with the app closed or the box in standby**, and catch-up saves wait for the connection to come back.
+- **Commercial skipping in finished recordings:** under **Settings → Live TV → Recordings**, enable **Auto-skip commercials** to jump past marked breaks. This also turns on **Detect commercials on this device**. Rewinding into a skipped break lets you watch it. Enable **Show Skip commercials button** to skip a break manually from the playback controls.
+  - Nuvio uses supported broadcaster cues or a matching Comskip EDL first. With detection enabled, the TV checks new finished recordings one at a time when playback and recording are idle. For an older recording, select **Detect commercial breaks** in its menu. Native Comskip reads the saved recording, including recordings on a USB drive or configured network share. It saves break times in the recording details and keeps the original video.
+  - A computer or NAS can optionally supply its own EDL for a finished single-file TS recording. Enable `output_edl=1` in Comskip and place, for example, `News.edl` beside `News.ts`. The [folder helper](tools/detect_recording_commercials.py) can process finalized recordings with Python 3.9+ and Comskip.
 - **Watch while it records,** with skipping back and forward.
 - **Recordings button (●)** next to the guide's ⚙.
 - **Size and details** for every recording: channel, air time, length, size and where it's saved, plus the episode's description (from TMDB when the guide had none).
@@ -557,6 +562,8 @@ Nuvio + IPTV is free. If it's made your TV better and you'd like to say thanks, 
 ---
 
 ## 🙏 Credits
+
+- **[Erik Kaashoek and the Comskip contributors](https://github.com/erikkaashoek/Comskip)** develop the detector used for on-device recording analysis and external EDL files. The detector uses [Argtable3](https://github.com/argtable/argtable3) and the [FFmpeg](https://ffmpeg.org/) libraries shipped with Nuvio’s player.
 
 - **🙌 [ghbarker](https://github.com/ghbarker): a huge thank you.** He built the **built-in VPN** (WireGuard and OpenVPN playback protection), **Multiview** and **Stalker / Ministra portals**, and contributed them to this project, along with a lot of speed work. He also made the original [phone port](https://github.com/ghbarker/NuvioMobile-IPTV) that the phone app is built on.
 - **[Nuvio](https://github.com/NuvioMedia/NuvioTV)** by the NuvioMedia team: Nuvio + IPTV is built on their work and follows their releases.

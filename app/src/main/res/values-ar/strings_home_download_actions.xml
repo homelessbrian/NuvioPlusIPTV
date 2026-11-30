@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">تنزيل الفيلم</string>
+    <string name="home_action_download_episodes">تنزيل الحلقات</string>
+    <string name="home_action_download_episode">تنزيل الحلقة</string>
+</resources>

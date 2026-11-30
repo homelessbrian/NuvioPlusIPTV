@@ -25,9 +25,11 @@ class RecordingGuideDetailsTest {
 
     @Test fun `an unavailable or replaced guide listing never supplies another episode's synopsis`() = runTest {
         for (different in listOf(null, full.copy(title = "Different show"), full.copy(startMs = 59_000),
-            full.copy(stopMs = 160_000), full.copy(episode = "S01E06"))) {
+            full.copy(episode = "S01E06"))) {
             assertSame(selected, selected.withRecordingGuideDetails(60_000) { different })
         }
+        // A guide update that moved the end time still gives the same airing's description.
+        assertEquals("The fifth episode.", selected.withRecordingGuideDetails(60_000) { full.copy(stopMs = 160_000) }.description)
         val archive = selected.copy(providerProgramId = "101", providerSourceIdentity = "original")
         for (different in listOf(full.copy(providerProgramId = "102", providerSourceIdentity = "original"),
             full.copy(providerProgramId = "101", providerSourceIdentity = "changed"))) {

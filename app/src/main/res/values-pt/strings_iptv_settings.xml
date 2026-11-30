@@ -721,4 +721,26 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d dias"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Imagem, som e pausa"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Onde as gravações são guardadas, a pasta de rede e por quanto tempo ficam"</string>
+    <string name="iptv_settings_skip_commercials">Mostrar o botão Pular comerciais</string>
+    <string name="iptv_settings_skip_commercials_summary">Mostra um botão para pular os intervalos comerciais marcados nas gravações terminadas.</string>
+    <string name="iptv_skip_commercials">Pular comerciais</string>
+    <string name="iptv_dvr_detect">Detectar comerciais neste aparelho</string>
+    <string name="iptv_dvr_detect_summary">Procura intervalos comerciais nas gravações novas quando este aparelho está ocioso.</string>
+    <string name="iptv_dvr_auto_skip">Pular comerciais automaticamente</string>
+    <string name="iptv_dvr_auto_skip_summary">Pula os intervalos marcados ao reproduzir uma gravação. Volte para ver um intervalo pulado.</string>
+    <string name="iptv_dvr_scanning">Procurando comerciais nas gravações</string>
+    <string name="iptv_dvr_scan_action">Detectar intervalos comerciais</string>
+    <string name="iptv_group_duplicate_channels">Agrupar canais duplicados</string>
+    <string name="iptv_group_duplicate_channels_hint">Uma linha por canal. Os outros sinais do canal destacado são verificados e mantidos nas reservas.</string>
+    <string name="iptv_dvr_status_title">Anúncios</string>
+    <string name="iptv_dvr_status_waiting">A aguardar a procura de anúncios</string>
+    <string name="iptv_dvr_status_checking">A procurar anúncios…</string>
+    <string name="iptv_dvr_status_checking_percent">A procurar anúncios… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">A reconhecer o logótipo do canal… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Reconhecimento do logótipo em pausa</string>
+    <string name="iptv_dvr_status_memory_restart">Memória insuficiente — a aguardar nova verificação</string>
+    <string name="iptv_dvr_status_paused">Procura de anúncios em pausa: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Intervalos publicitários: %1$d</string>
+    <string name="iptv_dvr_status_none">Nenhum intervalo publicitário encontrado</string>
+    <string name="iptv_dvr_status_failed">Não foi possível procurar anúncios</string>
 </resources>

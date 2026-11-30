@@ -57,7 +57,7 @@ final class OpenVpnSession implements OpenVpnEngine {
     // Called by the core before connecting its transport socket. In stream modes
     // there is no OS VPN route to protect the underlying socket from.
     private boolean protectSocket(int fd) { return proxy != null || service.protect(fd); }
-    private int establish(String[] addresses, String[] dns, int mtu) {
+    private int establish(String[] addresses, String[] dns, String[] routes, int mtu) {
         try {
             if (addresses.length == 0) {
                 VpnConnectionService.noteFailure("The VPN server didn't give this device an address.");
@@ -85,8 +85,7 @@ final class OpenVpnSession implements OpenVpnEngine {
                 if (server.contains(":") ? !ipv6 : !ipv4) return -1;
                 builder.addDnsServer(server);
             }
-            // Everything, except a home network folder the app saves recordings to (see VpnHomeBypass).
-            if (ipv4) for (HomeBypassRoutes.Cidr route : VpnHomeBypass.ipv4Routes(service, java.util.Arrays.asList(addresses), java.util.Arrays.asList(dns)))
+            if (ipv4) for (HomeBypassRoutes.Cidr route : OpenVpnTun.ipv4Routes(service, addresses, routes, dns))
                 builder.addRoute(HomeBypassRoutes.format(route.network), route.prefix);
             if (ipv6) builder.addRoute("::",0);
             ParcelFileDescriptor tun = builder.establish();

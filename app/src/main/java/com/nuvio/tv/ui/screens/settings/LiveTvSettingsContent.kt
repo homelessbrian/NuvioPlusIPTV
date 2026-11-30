@@ -82,7 +82,6 @@ import com.nuvio.tv.livetv.ui.LiveTvSettingsViewModel
 import com.nuvio.tv.livetv.ui.TextInputDialog
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.livetv.model.effectiveGuideSize
-import com.nuvio.tv.remote.ui.RemoteGuideSettingsEntry
 import com.nuvio.tv.ui.screens.collection.NuvioTextField
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.brandWordmarkResource
@@ -673,10 +672,6 @@ internal fun LiveTvSettingsContent(
                 }
             }
 
-            if (show(LiveTvPage.MAIN)) item(key = "remote_guide") {
-                RemoteGuideSettingsEntry()
-            }
-
             // ------------------------------------------------------------ Channels
             if (show(LiveTvPage.MAIN)) item(key = "channels") {
                 LiveSection(
@@ -818,6 +813,13 @@ internal fun LiveTvSettingsContent(
                         }
                     )
                     SubHeading(context.getString(R.string.iptv_settings_channels_in_a_group))
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_group_duplicate_channels),
+                        context.getString(R.string.iptv_group_duplicate_channels_hint),
+                        s.groupDuplicateChannels,
+                        { update { it.copy(groupDuplicateChannels = !it.groupDuplicateChannels) } }
+                    )
+                    if (s.groupDuplicateChannels) ChannelChecksSetting(viewModel.channelChecksRepository)
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_channel_order),
                         subtitle = context.getString(R.string.iptv_settings_how_channels_are_sorted_in_every_group_favorites),
@@ -1881,6 +1883,26 @@ internal fun LiveTvSettingsContent(
                             onClick = { pickingNetworkSpace = true }
                         )
                     }
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_settings_skip_commercials),
+                        context.getString(R.string.iptv_settings_skip_commercials_summary),
+                        s.showCommercialSkip,
+                        { update { it.copy(showCommercialSkip = !it.showCommercialSkip) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_dvr_detect),
+                        context.getString(R.string.iptv_dvr_detect_summary),
+                        s.detectCommercials,
+                        { update { it.copy(detectCommercials = !it.detectCommercials,
+                            showCommercialSkip = it.showCommercialSkip || !it.detectCommercials) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_dvr_auto_skip),
+                        context.getString(R.string.iptv_dvr_auto_skip_summary),
+                        s.autoSkipCommercials,
+                        { update { it.copy(autoSkipCommercials = !it.autoSkipCommercials,
+                            detectCommercials = it.detectCommercials || !it.autoSkipCommercials) } }
+                    )
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_start_recording_early),
                         subtitle = context.getString(R.string.iptv_settings_starts_this_long_before_the_show_in_case),

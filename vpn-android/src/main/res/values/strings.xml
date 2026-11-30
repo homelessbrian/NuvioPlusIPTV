@@ -9,7 +9,7 @@
     <string name="vpn_select_wireguard_profile">Select a saved VPN profile to connect.</string>
     <string name="vpn_requires_app_scope">Choose HTTP, HTTP + HTTPS or Full app to enable automatic protection.</string>
     <string name="vpn_ready_to_connect">Full app protection starts automatically while Nuvio is open, after Android VPN permission is granted.</string>
-    <string name="vpn_active_app_detail">All network traffic from this app uses the VPN. Other apps are unaffected.</string>
+    <string name="vpn_active_app_detail">This app uses the VPN for internet traffic.</string>
     <string name="vpn_verification_pending">The VPN connection is not verified yet. Keep it on to retry, or disconnect.</string>
     <string name="vpn_connection_error_detail">VPN protection is not verified. Disconnect before trying again.</string>
     <string name="vpn_connection_limits">Import a self-contained OpenVPN or WireGuard profile. OpenVPN providers may require separate service credentials.</string>
@@ -22,9 +22,12 @@
     <string name="vpn_openvpn_detail">Import an .ovpn file or certificate ZIP bundle</string>
     <string name="vpn_saved_profiles_title">Saved profiles</string>
     <string name="vpn_profiles_empty_detail">Import a configuration to get started.</string>
+    <string name="vpn_allow_lan">Allow LAN access</string>
+    <string name="vpn_allow_lan_detail">Connect directly to local IP addresses on this device’s Wi-Fi or Ethernet network, such as 192.168.1.20. Internet streams follow your VPN setting.</string>
+    <string name="vpn_allow_lan_failed">Could not save the LAN access setting. Try again.</string>
     <string name="vpn_scope_off_detail">Keep VPN protection off</string>
     <string name="vpn_scope_http_detail">Protect HTTP playback; leave HTTPS unchanged</string>
-    <string name="vpn_scope_app_detail">All traffic from this app, including HTTPS</string>
+    <string name="vpn_scope_app_detail">Protect internet traffic from this app, including HTTPS</string>
     <string name="vpn_profiles_storage_notice">Configurations are encrypted on this device and included when Setup Sync is enabled. Android system backup stays excluded. Your original import file is unchanged.</string>
     <string name="vpn_profiles_importing">Importing configuration…</string>
     <string name="vpn_profiles_imported">Configuration imported.</string>

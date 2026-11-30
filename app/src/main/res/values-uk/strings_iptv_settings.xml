@@ -721,4 +721,26 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d дн."</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Зображення, звук і пауза"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Де зберігаються записи, мережева тека і як довго їх тримати"</string>
+    <string name="iptv_settings_skip_commercials">Показувати кнопку «Пропустити рекламу»</string>
+    <string name="iptv_settings_skip_commercials_summary">Показує кнопку пропуску позначених рекламних пауз у готових записах.</string>
+    <string name="iptv_skip_commercials">Пропустити рекламу</string>
+    <string name="iptv_dvr_detect">Знаходити рекламу на цьому пристрої</string>
+    <string name="iptv_dvr_detect_summary">Шукати рекламні паузи в нових записах, коли пристрій простоює.</string>
+    <string name="iptv_dvr_auto_skip">Пропускати рекламу автоматично</string>
+    <string name="iptv_dvr_auto_skip_summary">Перескакує позначені паузи під час перегляду запису. Перемотайте назад, щоб переглянути пропущену паузу.</string>
+    <string name="iptv_dvr_scanning">Пошук реклами в записах</string>
+    <string name="iptv_dvr_scan_action">Знайти рекламні паузи</string>
+    <string name="iptv_group_duplicate_channels">Об’єднувати однакові канали</string>
+    <string name="iptv_group_duplicate_channels_hint">Один рядок на канал. Інші потоки виділеного каналу перевіряються й зберігаються в резервних.</string>
+    <string name="iptv_dvr_status_title">Реклама</string>
+    <string name="iptv_dvr_status_waiting">Очікує пошуку реклами</string>
+    <string name="iptv_dvr_status_checking">Пошук реклами…</string>
+    <string name="iptv_dvr_status_checking_percent">Пошук реклами… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Розпізнавання логотипа каналу… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Розпізнавання логотипа призупинено</string>
+    <string name="iptv_dvr_status_memory_restart">Бракує пам’яті — очікування на повторну перевірку</string>
+    <string name="iptv_dvr_status_paused">Пошук реклами призупинено: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Рекламні паузи: %1$d</string>
+    <string name="iptv_dvr_status_none">Рекламних пауз не знайдено</string>
+    <string name="iptv_dvr_status_failed">Не вдалося знайти рекламу</string>
 </resources>

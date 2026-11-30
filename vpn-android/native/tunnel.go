@@ -153,32 +153,45 @@ func parseAddresses(values []string) ([]netip.Addr, error) {
 
 func (t *httpTunnel) port() int { return t.listener.Addr().(*net.TCPAddr).Port }
 
+// Values shared with HttpStreamTunnel.preparePlayback. Unknown values fail closed.
+type playbackPreparation int
+
+const (
+	blockPlayback playbackPreparation = iota
+	useProxyScope
+	useLocalNetwork
+)
+
 func (t *httpTunnel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	t.servePlayback(w, r, preparePlayback)
+}
+
+func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepare func(context.Context, string) playbackPreparation) {
 	wanted := "Basic " + base64.StdEncoding.EncodeToString([]byte("nuvio:"+t.token))
 	if subtle.ConstantTimeCompare([]byte(r.Header.Get("Proxy-Authorization")), []byte(wanted)) != 1 {
 		w.Header().Set("Proxy-Authenticate", `Basic realm="Nuvio playback"`)
 		http.Error(w, "Proxy authentication required", http.StatusProxyAuthRequired)
 		return
 	}
+	address := r.URL.String()
 	if r.Method == http.MethodConnect {
-		if !preparePlayback(r.Context(), "https://"+r.Host) || t.isClosed() {
-			http.Error(w, "Playback unavailable", 503)
-			return
-		}
-		t.connectDirect(w, r)
-		return
-	}
-	if r.URL.Scheme != "http" || r.URL.Host == "" || r.URL.User != nil {
+		address = "https://" + r.Host
+	} else if r.URL.Scheme != "http" || r.URL.Host == "" || r.URL.User != nil {
 		http.Error(w, "Unsupported proxy request", http.StatusBadRequest)
 		return
 	}
-	if !preparePlayback(r.Context(), r.URL.String()) || t.isClosed() {
+	decision := prepare(r.Context(), address)
+	if (decision != useProxyScope && decision != useLocalNetwork) || t.isClosed() {
 		http.Error(w, "Protected stream unavailable", 503)
+		return
+	}
+	if r.Method == http.MethodConnect {
+		t.connect(w, r, decision)
 		return
 	}
 	t.mu.Lock()
 	transport := t.transport
-	if isLoopback(r.URL.Hostname()) {
+	if decision == useLocalNetwork || isLoopback(r.URL.Hostname()) {
 		transport = t.direct
 	}
 	t.mu.Unlock()
@@ -208,24 +221,23 @@ func (t *httpTunnel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // Native players may send HTTPS CONNECT to their configured proxy. Preserve
 // their TLS handshake/certificate behavior and keep HTTPS outside HTTP-only VPN.
-func (t *httpTunnel) connectDirect(w http.ResponseWriter, r *http.Request) {
+func (t *httpTunnel) connect(w http.ResponseWriter, r *http.Request, decision playbackPreparation) {
 	if _, _, err := net.SplitHostPort(r.Host); err != nil {
 		http.Error(w, "Invalid CONNECT target", http.StatusBadRequest)
 		return
 	}
 	host, _, _ := net.SplitHostPort(r.Host)
-	dial := (&net.Dialer{Timeout: 15 * time.Second}).DialContext
 	t.mu.Lock()
-	if t.tunnelHTTPS && !isLoopback(host) {
-		if t.transport == nil {
-			t.mu.Unlock()
-			http.Error(w, "Protected stream unavailable", 503)
-			return
-		}
-		dial = t.transport.DialContext
+	transport := t.direct
+	if t.tunnelHTTPS && decision != useLocalNetwork && !isLoopback(host) {
+		transport = t.transport
 	}
 	t.mu.Unlock()
-	upstream, err := dial(r.Context(), "tcp", r.Host)
+	if transport == nil {
+		http.Error(w, "Protected stream unavailable", 503)
+		return
+	}
+	upstream, err := transport.DialContext(r.Context(), "tcp", r.Host)
 	if err != nil {
 		http.Error(w, "Stream unavailable", http.StatusBadGateway)
 		return

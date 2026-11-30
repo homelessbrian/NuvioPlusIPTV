@@ -18,6 +18,7 @@ import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.record.LiveTvRecorder
 import com.nuvio.tv.livetv.record.LiveTvRecording
 import com.nuvio.tv.livetv.sports.probe.AndroidSportsChannelProbe
+import com.nuvio.tv.livetv.sports.probe.SportsProbeHistory
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
 import com.nuvio.tv.livetv.sports.probe.SportsProbeStatus
 import com.nuvio.vpn.android.VpnPlaybackProtection
@@ -29,6 +30,8 @@ import io.mockk.unmockkStatic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
@@ -247,6 +250,110 @@ class SportsProbeHostTest {
         assertEquals(SportsProbeStatus.WORKING, fixture.host.results.value.getValue(fixture.channel.key).status)
     }
 
+    @Test fun `new host reuses shared resolution and FPS once permissions and source index are ready`() = runTest {
+        val history = SportsProbeHistory()
+        val previousScope = CoroutineScope(backgroundScope.coroutineContext + Job(backgroundScope.coroutineContext[Job]))
+        val previous = Fixture(previousScope, history = history)
+        previous.open()
+        runCurrent()
+        assertEquals(1, previous.opens)
+        previousScope.cancel()
+
+        val reopened = Fixture(backgroundScope, publishUser = false, history = history)
+        reopened.open()
+        runCurrent()
+        assertTrue(reopened.host.results.value.isEmpty())
+        assertEquals(0, reopened.opens)
+
+        reopened.user.emit(LiveUserState())
+        runCurrent()
+
+        val saved = reopened.host.results.value.getValue(reopened.channel.key)
+        assertEquals(SportsProbeStatus.WORKING, saved.status)
+        assertEquals(1920, saved.width)
+        assertEquals(1080, saved.height)
+        assertEquals(59.94f, saved.frameRate, 0f)
+        assertEquals(0, reopened.opens)
+    }
+
+    @Test fun `metadata and match order changes preserve checked feeds`() = runTest {
+        val other = secondFeed()
+        val fixture = Fixture(backgroundScope, otherChannels = listOf(other))
+        fixture.open()
+        runCurrent()
+        assertEquals(2, fixture.opens)
+
+        val renamed = fixture.channel.copy(name = "Updated display name", number = 7)
+        fixture.channelList.value = listOf(renamed, other)
+        fixture.matches.value = mapOf("game" to listOf(match(other), match(renamed)))
+        fixture.host.open("game", listOf(other, renamed), automatic = true)
+        runCurrent()
+
+        assertEquals(2, fixture.opens)
+        assertEquals(59.94f, fixture.host.results.value.getValue(renamed.key).frameRate, 0f)
+    }
+
+    @Test fun `catch-up playback does not seed the live channel check history`() = runTest {
+        val fixture = Fixture(backgroundScope)
+        fixture.played()
+        fixture.state.value = fixture.state.value.copy(catchupTitle = "An earlier programme")
+        fixture.open()
+        runCurrent()
+
+        assertEquals(SportsProbeStatus.DEFERRED, fixture.host.results.value.getValue(fixture.channel.key).status)
+        assertEquals(0, fixture.opens)
+
+        fixture.state.value = LivePlaybackState()
+        runCurrent()
+
+        val result = fixture.host.results.value.getValue(fixture.channel.key)
+        assertEquals(1, fixture.opens)
+        assertFalse(result.playbackVerified)
+        assertEquals(59.94f, result.frameRate, 0f)
+    }
+
+    @Test fun `passive page shows the exact failed feed despite stale playback evidence`() = runTest {
+        val history = SportsProbeHistory()
+        val fixture = Fixture(backgroundScope, otherChannels = listOf(secondFeed()), history = history)
+        fixture.settings.value = fixture.settings.value.copy(autoCheckChannels = false)
+        fixture.played()
+        // A reconnect error can leave the preceding first-frame and isPlaying flags in the state.
+        fixture.state.value = fixture.state.value.copy(error = "Stream stopped")
+        fixture.open()
+        runCurrent()
+        assertTrue(fixture.host.results.value.isEmpty())
+
+        history.recordBackup(fixture.profile.value, fixture.channel)
+        runCurrent()
+
+        assertEquals(setOf(fixture.channel.key), fixture.host.results.value.keys)
+        val failure = fixture.host.results.value.getValue(fixture.channel.key)
+        assertEquals(SportsProbeStatus.UNAVAILABLE, failure.status)
+        assertTrue(failure.failedOver)
+        assertFalse(failure.playbackVerified)
+        assertEquals(0, fixture.opens)
+    }
+
+    @Test fun `rendered Stalker playback with resolved headers restores the same failed feed`() = runTest {
+        val history = SportsProbeHistory()
+        val channel = source().copy(stalkerRef = com.nuvio.stalker.StalkerStreamRef(
+            com.nuvio.stalker.StalkerContentKind.LIVE, "provider", "fixture-command", sourceIdentity = "source"))
+        val fixture = Fixture(backgroundScope, channel, history = history)
+        fixture.settings.value = fixture.settings.value.copy(autoCheckChannels = false)
+        history.recordBackup(fixture.profile.value, channel)
+        fixture.open()
+        runCurrent()
+        assertTrue(fixture.host.results.value.getValue(channel.key).failedOver)
+
+        fixture.played(playingSource = channel.copy(headers = mapOf("Authorization" to "fixture-session")))
+        runCurrent()
+
+        val recovered = fixture.host.results.value.getValue(channel.key)
+        assertEquals(SportsProbeStatus.WORKING, recovered.status)
+        assertFalse(recovered.failedOver)
+        assertEquals(0, fixture.opens)
+    }
+
     @Test fun `a fresh playback target outside the game probe index is allowed until that source changes`() = runTest {
         val fixture = Fixture(backgroundScope)
         val target = source().copy(key = "other-game", url = "https://fixture.invalid/other-game.ts")
@@ -281,12 +388,39 @@ class SportsProbeHostTest {
         assertEquals(0, fixture.opens)
     }
 
+    @Test fun `guide reuses channel checks only for multiple available feeds`() = runTest {
+        val other = secondFeed()
+        val f = Fixture(backgroundScope, guide = true, otherChannels = listOf(other))
+        f.live.value = f.live.value.copy(groupDuplicateChannels = true)
+        f.known.value = emptyList()
+        f.settings.value = f.settings.value.copy(autoCheckChannels = false)
+        runCurrent()
+        f.host.open(f.channel.key, listOf(f.channel, other), true)
+        runCurrent()
+        assertEquals(0, f.opens)
+
+        f.user.emit(LiveUserState(hiddenChannels = setOf(other.key)))
+        f.settings.value = f.settings.value.copy(autoCheckChannels = true)
+        runCurrent()
+        assertEquals(0, f.opens)
+        f.user.emit(LiveUserState())
+        runCurrent()
+        assertEquals(listOf(f.channel, other), f.checkedChannels.distinct())
+        f.host.close(f.channel.key)
+        val count = f.opens
+        f.host.open(other.key, listOf(other), true)
+        runCurrent()
+        assertEquals(count, f.opens)
+    }
+
     private class Fixture(
         scope: CoroutineScope,
         val channel: LiveChannel = source(),
         publishUser: Boolean = true,
+        guide: Boolean = false,
         installed: List<Addon> = emptyList(),
         otherChannels: List<LiveChannel> = emptyList(),
+        history: SportsProbeHistory = SportsProbeHistory(),
     ) {
         val user = MutableSharedFlow<LiveUserState>(replay = 1)
         val live = MutableStateFlow(LiveTvSettings())
@@ -300,6 +434,7 @@ class SportsProbeHostTest {
         val settings = MutableStateFlow(SportsSettings(autoCheckChannels = true))
         val known = MutableStateFlow(listOf(SportsEvent("game", "league", 1_800_000_000_000L,
             true, GameState.LIVE, "Game", null, null, null, null)))
+        val matches = MutableStateFlow(mapOf("game" to candidates.map(::match)))
         val videos = MutableStateFlow<Map<String, List<ChannelMatch>>>(emptyMap())
         val checkedChannels = mutableListOf<LiveChannel>()
         val opens: Int get() = checkedChannels.size
@@ -312,12 +447,12 @@ class SportsProbeHostTest {
             val engine = mockk<AndroidSportsChannelProbe> {
                 coEvery { check(any()) } answers {
                     checkedChannels.add(firstArg())
-                    SportsProbeResult(SportsProbeStatus.WORKING, 1920, 1080)
+                    SportsProbeResult(SportsProbeStatus.WORKING, 1920, 1080, frameRate = 59.94f)
                 }
             }
             val playback = mockk<LiveTvPlaybackController> {
                 every { state } returns this@Fixture.state
-                every { playingChannel } answers { playing }
+                every { sportsProbeChannel } answers { playing }
                 every { measuredFps } returns 50f
             }
             val recorder = mockk<LiveTvRecorder> { every { recordings } returns this@Fixture.recordings }
@@ -337,17 +472,18 @@ class SportsProbeHostTest {
             val repository = mockk<SportsRepository> {
                 every { settings } returns this@Fixture.settings
                 every { known } returns this@Fixture.known
-                every { matches } returns MutableStateFlow(mapOf("game" to candidates.map(::match)))
+                every { matches } returns this@Fixture.matches
                 every { vodMatches } returns MutableStateFlow(emptyMap())
                 every { videoMatches } returns videos
             }
-            host = SportsProbeHost(context, engine, playback, recorder, preferences, channelStore, addons, profiles, repository)
-                .bind(scope, indexDispatcher = scope.coroutineContext[ContinuationInterceptor] as CoroutineDispatcher)
+            val unbound = SportsProbeHost(context, engine, playback, recorder, preferences, channelStore, addons, profiles, repository, history)
+            host = if (guide) unbound.bindGuide(scope) { key -> channelList.value.find { it.key == key } }
+                else unbound.bind(scope, indexDispatcher = scope.coroutineContext[ContinuationInterceptor] as CoroutineDispatcher)
         }
 
-        fun open() = host.open("game", candidates, automatic = true)
-        fun played(firstFrame: Boolean = true) {
-            playing = channel
+        fun open() = host.open("game", candidates, automatic = settings.value.autoCheckChannels)
+        fun played(firstFrame: Boolean = true, playingSource: LiveChannel? = channel) {
+            playing = playingSource
             state.value = LivePlaybackState(channelKey = channel.key, isPlaying = true, videoWidth = 1920,
                 videoHeight = 1080, hasRenderedVideoFrame = firstFrame)
         }

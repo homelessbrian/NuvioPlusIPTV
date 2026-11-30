@@ -721,4 +721,26 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d días"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Imagen, sonido y pausa"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Dónde se guardan las grabaciones, la carpeta de red y cuánto tiempo se conservan"</string>
+    <string name="iptv_settings_skip_commercials">Mostrar el botón Omitir anuncios</string>
+    <string name="iptv_settings_skip_commercials_summary">Muestra un botón para saltar los bloques de anuncios marcados en las grabaciones terminadas.</string>
+    <string name="iptv_skip_commercials">Saltar anuncios</string>
+    <string name="iptv_dvr_detect">Detectar anuncios en este dispositivo</string>
+    <string name="iptv_dvr_detect_summary">Buscar bloques de anuncios en las grabaciones nuevas cuando este dispositivo esté inactivo.</string>
+    <string name="iptv_dvr_auto_skip">Saltar anuncios automáticamente</string>
+    <string name="iptv_dvr_auto_skip_summary">Salta los bloques marcados al reproducir una grabación. Retrocede para ver un bloque omitido.</string>
+    <string name="iptv_dvr_scanning">Buscando anuncios en las grabaciones</string>
+    <string name="iptv_dvr_scan_action">Detectar bloques de anuncios</string>
+    <string name="iptv_group_duplicate_channels">Agrupar canales duplicados</string>
+    <string name="iptv_group_duplicate_channels_hint">Muestra una fila por emisora. Comprueba las señales alternativas de la emisora resaltada y las conserva en los canales de respaldo.</string>
+    <string name="iptv_dvr_status_title">Anuncios</string>
+    <string name="iptv_dvr_status_waiting">Esperando para buscar anuncios</string>
+    <string name="iptv_dvr_status_checking">Buscando anuncios…</string>
+    <string name="iptv_dvr_status_checking_percent">Buscando anuncios… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Reconociendo el logotipo del canal… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Reconocimiento del logotipo en pausa</string>
+    <string name="iptv_dvr_status_memory_restart">Poca memoria — esperando para reiniciar el análisis</string>
+    <string name="iptv_dvr_status_paused">Búsqueda de anuncios en pausa: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Pausas publicitarias: %1$d</string>
+    <string name="iptv_dvr_status_none">No se encontraron pausas publicitarias</string>
+    <string name="iptv_dvr_status_failed">No se pudieron buscar anuncios</string>
 </resources>

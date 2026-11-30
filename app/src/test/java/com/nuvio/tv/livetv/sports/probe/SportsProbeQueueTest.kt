@@ -225,6 +225,7 @@ class SportsProbeQueueTest {
         runCurrent()
         assertEquals(1, calls)
         assertEquals(checkedRate, queue.results.value.getValue(source.key).frameRate, 0f)
+        assertFalse(queue.results.value.getValue(source.key).playbackVerified)
 
         observation = working(1280).copy(height = 720, playbackVerified = true)
         queue.refresh()
@@ -235,7 +236,7 @@ class SportsProbeQueueTest {
         queue.close()
     }
 
-    @Test fun `cache expires failures sooner and separates changed URL headers and routing epoch`() = runTest {
+    @Test fun `completed checks last an hour and a different URL or headers need a check`() = runTest {
         var now = 100L
         var epoch = 1
         val calls = mutableListOf<LiveChannel>()
@@ -247,15 +248,13 @@ class SportsProbeQueueTest {
         }, { true }, { false }, epoch = { epoch }, now = { now })
         fun reopen(channels: List<LiveChannel>) { queue.close("game"); queue.open("game", channels, true) }
         reopen(listOf(good, bad)); runCurrent()
-        now += 14_999
+        now += SportsProbeCache.RETENTION_MS - 1
         reopen(listOf(good, bad)); runCurrent()
         assertEquals(2, calls.size)
+        assertEquals(100L, queue.results.value.getValue(bad.key).checkedAtMs)
         now++
         reopen(listOf(good, bad)); runCurrent()
-        assertEquals(listOf("good", "bad", "bad"), calls.map { it.key })
-        now = 120_100
-        reopen(listOf(good)); runCurrent()
-        assertEquals(4, calls.size)
+        assertEquals(listOf("good", "bad", "good", "bad"), calls.map { it.key })
         val replaced = good.copy(url = "https://fixture.invalid/replaced.ts", headers = mapOf("X-Test" to "new"))
         reopen(listOf(replaced)); runCurrent()
         assertEquals(5, calls.size)
@@ -263,7 +262,114 @@ class SportsProbeQueueTest {
         assertEquals(6, calls.size)
         epoch++
         queue.refresh(); runCurrent()
-        assertEquals(7, calls.size)
+        assertEquals(6, calls.size)
+        queue.close()
+    }
+
+    @Test fun `opening other games and replacing the queue reuses completed channels with unknown FPS`() = runTest {
+        var time = 100L
+        val shared = SportsProbeCache()
+        val first = channel("first")
+        val second = channel("second")
+        val calls = mutableListOf<String>()
+        val engine = SportsChannelProbe { channel ->
+            calls += channel.key
+            if (channel.key == first.key) working() else working().copy(width = 0, height = 0)
+        }
+        fun queue(profileId: Int = 1) = SportsProbeQueue(backgroundScope, engine, { true }, { false },
+            now = { time }, cache = shared, profileId = profileId)
+
+        val firstPage = queue()
+        firstPage.open("one", listOf(first), true)
+        runCurrent()
+        firstPage.close()
+
+        time += 20 * 60_000L
+        val nextPage = queue()
+        val renamed = first.copy(name = "New guide name", logo = "new logo", number = 5)
+        nextPage.open("two", listOf(renamed, second), true)
+        runCurrent()
+        assertEquals(listOf(first.key, second.key), calls)
+        val saved = nextPage.results.value.getValue(first.key)
+        assertEquals(1080, saved.height)
+        assertEquals(0f, saved.frameRate, 0f)
+        assertEquals(100L, saved.checkedAtMs)
+
+        nextPage.close("two")
+        nextPage.open("one", listOf(second, first), true)
+        runCurrent()
+        assertEquals(listOf(first.key, second.key), calls)
+        assertEquals(0, nextPage.results.value.getValue(second.key).height)
+        nextPage.close()
+
+        val otherProfile = queue(profileId = 2)
+        otherProfile.open("one", listOf(first), true)
+        runCurrent()
+        assertEquals(listOf(first.key, second.key, first.key), calls)
+        otherProfile.close()
+    }
+
+    @Test fun `leaving during a check keeps completed results and only retries unfinished work`() = runTest {
+        val finished = channel("finished")
+        val pending = channel("pending")
+        val cleanup = CompletableDeferred<Unit>()
+        val calls = mutableListOf<String>()
+        val queue = SportsProbeQueue(backgroundScope, SportsChannelProbe {
+            calls += it.key
+            if (calls.size == 2) {
+                try { awaitCancellation() } finally { withContext(NonCancellable) { cleanup.await() } }
+            } else working()
+        }, { true }, { false })
+        queue.open("one", listOf(finished, pending), true)
+        runCurrent()
+        queue.close("one")
+        queue.open("two", listOf(finished, pending), true)
+        runCurrent()
+        assertEquals(listOf(finished.key, pending.key), calls)
+        cleanup.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(finished.key, pending.key, pending.key), calls)
+        queue.close()
+    }
+
+    @Test fun `backup failure replaces saved health and only real playback clears it`() = runTest {
+        val source = channel("original")
+        val backup = channel("backup")
+        val rate = 59.94f
+        val shared = SportsProbeCache()
+        val failedKey = SportsProbeCache.key(1, source)
+        var time = 100L
+        var playing: SportsProbeResult? = null
+        var calls = 0
+        val queue = SportsProbeQueue(backgroundScope, SportsChannelProbe { calls++; working().copy(frameRate = rate) },
+            { true }, { false }, observation = { if (it.key == source.key) playing else null },
+            now = { time }, cache = shared, profileId = 1)
+        queue.open("game", listOf(source, backup), true)
+        runCurrent()
+
+        time++
+        shared.recordBackup(failedKey, time)
+        shared.remember(failedKey, working(), time)
+        queue.refresh()
+        runCurrent()
+        val failed = queue.results.value.getValue(source.key)
+        assertEquals(SportsProbeStatus.UNAVAILABLE, failed.status)
+        assertTrue(failed.failedOver)
+        assertEquals(rate, failed.frameRate, 0f)
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(backup.key).status)
+
+        playing = working().copy(playbackVerified = true)
+        queue.refresh()
+        runCurrent()
+        playing = null
+        queue.close("game")
+        queue.open("game", listOf(source, backup), true)
+        runCurrent()
+        val recovered = queue.results.value.getValue(source.key)
+        assertEquals(SportsProbeStatus.WORKING, recovered.status)
+        assertFalse(recovered.failedOver)
+        assertEquals(rate, recovered.frameRate, 0f)
+        assertEquals(2, calls)
         queue.close()
     }
 
@@ -341,12 +447,12 @@ class SportsProbeQueueTest {
 
         allowed = true
         queue.invalidate(); runCurrent()
-        assertEquals(SportsProbeStatus.DEFERRED, queue.results.value.getValue(cached.key).status)
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(cached.key).status)
         assertTrue(queue.results.value.getValue(played.key).playbackVerified)
         busy = false
         showObservation = false
         queue.refresh(); runCurrent()
-        assertEquals(3, calls)
+        assertEquals(2, calls)
         assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(cached.key).status)
         queue.close()
     }

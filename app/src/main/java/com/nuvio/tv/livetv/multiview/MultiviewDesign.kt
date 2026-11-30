@@ -187,7 +187,8 @@ internal fun MultiviewPane(
                     else -> if (shown > 0f) drawRoundRect(SportsLook.Border, topLeft = topLeft, size = box, cornerRadius = corner, alpha = shown, style = Stroke(w))
                 }
             }
-            .clickable(onClick = onClick)
+            // The default focus indication darkens the video.
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
     ) {
         if (pane.player != null) {
             // Panes are drawn like the rest of the screen, which shows a picture on every box (some

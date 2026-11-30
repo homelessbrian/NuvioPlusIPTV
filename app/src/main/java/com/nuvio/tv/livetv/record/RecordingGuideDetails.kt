@@ -14,7 +14,9 @@ internal suspend fun EpgProgram.withRecordingGuideDetails(
     if (!descriptionText.isNullOrBlank()) return this
     val guideStart = startMs - guideOffsetMs
     val full = lookup(guideStart) ?: return this
-    if (full.startMs != guideStart || full.stopMs != stopMs - guideOffsetMs ||
+    // Same start and same show is enough: a guide update often moves a show's end by a minute,
+    // and the info bar shows that listing's description all the same.
+    if (full.startMs != guideStart ||
         !titleMarks(title).title.trim().equals(titleMarks(full.title).title.trim(), ignoreCase = true)
     ) return this
     val episodeKey = LiveTvRecordingScheduler.episodeKey(episode)

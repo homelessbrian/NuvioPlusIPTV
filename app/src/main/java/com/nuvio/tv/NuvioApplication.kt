@@ -145,6 +145,13 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 .addInterceptor(PlexArtworkInterceptor { if (::plexArtworkSigner.isInitialized) plexArtworkSigner else null })
                 .addNetworkInterceptor(PlexArtworkInterceptor.Token { if (::plexArtworkSigner.isInitialized) plexArtworkSigner else null })
                 .addInterceptor(SiloArtworkInterceptor({ if (::siloArtworkRefresher.isInitialized) siloArtworkRefresher else null }))
+                // Live TV fork: pictures asked for in the app's name. Some sites (Wikimedia, where many
+                // playlists and guides take channel logos) answer 403 to OkHttp's own user agent.
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    if (request.header("User-Agent") != null) chain.proceed(request)
+                    else chain.proceed(request.newBuilder().header("User-Agent", "Nuvio/${BuildConfig.VERSION_NAME}").build())
+                }
                 .addInterceptor { chain ->
                     try {
                         chain.proceed(chain.request())

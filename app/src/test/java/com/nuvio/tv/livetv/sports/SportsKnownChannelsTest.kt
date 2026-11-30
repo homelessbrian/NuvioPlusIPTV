@@ -222,7 +222,8 @@ class SportsKnownChannelsTest {
         repository = SportsRepository(
             RuntimeEnvironment.getApplication(), preferences, mockk<LiveTvRepository>(relaxed = true),
             channels, database, mockk<LiveTvPlaybackController>(relaxed = true),
-            mockk<SportsAddonSource>(relaxed = true), mockk<InAppYouTubeExtractor>(relaxed = true)
+            mockk<SportsAddonSource>(relaxed = true), mockk<InAppYouTubeExtractor>(relaxed = true),
+            com.nuvio.tv.livetv.sports.probe.SportsProbeHistory(),
         )
         // Do not call start(): only the in-memory projections and quick matcher are exercised.
         withTimeout(10_000) { repository.settings.first { it == settings } }

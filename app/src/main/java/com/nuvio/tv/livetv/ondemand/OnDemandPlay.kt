@@ -45,7 +45,7 @@ object OnDemandPlay {
     suspend fun versions(context: Context, uid: String): List<OnDemandRepository.Version> {
         val repo = onDemandRepository(context)
         val item = repo.itemByUid(uid) ?: return emptyList()
-        return repo.versions(item)
+        return repo.versions(item, VodTwins.of(uid).mapNotNull { repo.itemByUid(it) })
     }
 
     /** The provider link for [uid] (and, for series, the chosen episode), or null. */
@@ -89,4 +89,23 @@ fun OnDemandVersionPicker(
         }
     }
     LaunchedEffect(Unit) { delay(80); runCatching { first.requestFocus() } }
+}
+
+/**
+ * Copies of one title that On Demand shows as a single card because both matched the same title
+ * in Nuvio (their names or TMDB ids didn't say so). Play offers all of them.
+ */
+object VodTwins {
+    private val twins = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+
+    fun note(a: String, b: String) {
+        if (a == b) return
+        if (twins.size > 5_000) twins.clear()
+        val group = (twins[a].orEmpty() + twins[b].orEmpty() + a + b).toMutableSet()
+        val shared = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>()).apply { addAll(group) }
+        group.forEach { twins[it] = shared }
+    }
+
+    /** The other copies of [uid] found this way. */
+    fun of(uid: String): Set<String> = twins[uid]?.minus(uid).orEmpty()
 }

@@ -33,7 +33,7 @@ import java.time.Duration
 
 @UnstableApi
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE, sdk = [34])
+@Config(application = android.app.Application::class, manifest = Config.NONE, sdk = [34])
 @LooperMode(LooperMode.Mode.PAUSED)
 class SportsMediaProbeTest {
     private lateinit var clock: Thread
@@ -68,9 +68,9 @@ class SportsMediaProbeTest {
         }
     }
 
-    @Test fun `HLS reads segments and reports extracted dimensions rather than advertised maximum`() = runBlocking {
+    @Test fun `HLS checks one listed segment and reports its actual dimensions`() = runBlocking {
         server { server, requests ->
-            server.dispatcher = fixtureDispatcher()
+            server.dispatcher = fixtureDispatcher(liveSegments = true)
             val actual = check(server, "/live.ts")
             val observed = check(server, "/master.m3u8")
             assertEquals(SportsProbeStatus.WORKING, observed.status)
@@ -78,7 +78,21 @@ class SportsMediaProbeTest {
             assertEquals(actual.height, observed.height)
             assertEquals(25f, observed.frameRate, 0.05f)
             assertNotEquals(7680, observed.width)
-            assertTrue(requests.any { it.path == "/segment.ts" })
+            assertPaths(server, requests, "/live.ts", "/master.m3u8", "/variant.m3u8", "/segment.ts")
+        }
+    }
+
+    @Test fun `a short first HLS segment keeps resolution without opening later segments for FPS`() = runBlocking {
+        server { server, requests ->
+            // Seven pictures remuxed from the full fixture as an independent video-only segment.
+            val shortSegment = readFixture("probe-short-video.ts.gz")
+            server.dispatcher = fixtureDispatcher(liveSegments = true, firstSegment = shortSegment)
+            val observed = check(server, "/master.m3u8")
+            assertEquals(observed.toString(), SportsProbeStatus.WORKING, observed.status)
+            assertEquals(160, observed.width)
+            assertEquals(90, observed.height)
+            assertEquals(0f, observed.frameRate, 0f)
+            assertPaths(server, requests, "/master.m3u8", "/variant.m3u8", "/segment.ts")
         }
     }
 
@@ -101,6 +115,41 @@ class SportsMediaProbeTest {
             assertEquals(SportsProbeStatus.UNAVAILABLE, observed.status)
             assertEquals("HTTP 404", observed.detail)
             assertTrue(requests.any { it.path == "/segment.ts" })
+        }
+    }
+
+    @Test fun `provider rate limit pauses only its checks and the stream can still open immediately`() = runBlocking {
+        server { server, _ ->
+            val opens = AtomicInteger()
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse = if (opens.getAndIncrement() == 0) {
+                    MockResponse().setResponseCode(429).setHeader("Retry-After", "12")
+                } else media()
+            }
+            var elapsed = 1_000L
+            val cooldowns = SportsProbeCooldowns { elapsed }
+            val limited = cooldowns.check("first") { check(server, "/live.ts") }
+            assertEquals(SportsProbeStatus.DEFERRED, limited.status)
+            assertEquals("Provider rate limited (HTTP 429)", limited.detail)
+            assertEquals(12_000L, limited.retryAfterMs)
+            assertEquals(probeHealthRank(null), probeHealthRank(limited))
+            assertEquals("Media3 must not reopen a rate-limited stream", 1, server.requestCount)
+            // The same URL is playable on the very next request, during the background cooldown.
+            assertEquals(SportsProbeStatus.WORKING, check(server, "/live.ts").status)
+            elapsed += 11_999L
+            assertEquals(SportsProbeStatus.DEFERRED, cooldowns.check("first") { error("Early retry") }.status)
+            assertEquals(SportsProbeStatus.WORKING, cooldowns.check("other") { SportsProbeResult(SportsProbeStatus.WORKING) }.status)
+            elapsed++
+            assertEquals(SportsProbeStatus.WORKING, cooldowns.check("first") { check(server, "/live.ts") }.status)
+        }
+    }
+
+    @Test fun `rate limited HLS segment without retry header uses a short probe cooldown`() = runBlocking {
+        server { server, _ ->
+            server.dispatcher = fixtureDispatcher(segmentCode = 429)
+            val observed = check(server, "/master.m3u8")
+            assertEquals(SportsProbeStatus.DEFERRED, observed.status)
+            assertEquals(30_000L, observed.retryAfterMs)
         }
     }
 
@@ -131,6 +180,42 @@ class SportsMediaProbeTest {
             assertEquals(SportsProbeStatus.UNVERIFIED, observed.status)
             assertTrue(bytes.get() <= 1_024)
             withTimeout(2_000) { while (active.get() != 0) delay(10) }
+        }
+    }
+
+    @Test fun `the reduced default byte budget also caps playlist reads`() = runBlocking {
+        server { server, _ ->
+            val expectedLimit = 1536 * 1024L
+            val padding = "#${"x".repeat(255)}\n"
+            val manifest = Buffer().writeUtf8("#EXTM3U\n")
+            repeat((expectedLimit / padding.length).toInt() + 1) { manifest.writeUtf8(padding) }
+            manifest.writeUtf8("#EXT-X-TARGETDURATION:4\n#EXTINF:4,\n/segment.ts\n")
+            server.enqueue(MockResponse().setBody(manifest))
+            val bytes = AtomicLong()
+            val active = AtomicInteger()
+            val observed = check(server, "/oversized.m3u8", active = active, bytes = bytes)
+            assertEquals(SportsProbeStatus.UNVERIFIED, observed.status)
+            assertEquals("Check limit reached", observed.detail)
+            assertEquals(expectedLimit, bytes.get())
+            assertEquals(0, active.get())
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun `HLS stops when a server ignores a nonzero segment byte range`() = runBlocking {
+        server { server, requests ->
+            val offset = 2 * 1024 * 1024L
+            val length = fixture.size
+            server.enqueue(MockResponse().setBody(
+                "#EXTM3U\n#EXT-X-VERSION:4\n#EXT-X-TARGETDURATION:4\n" +
+                    "#EXTINF:4,\n#EXT-X-BYTERANGE:$length@$offset\n/segment.ts\n"
+            ))
+            server.enqueue(media().setBodyDelay(20, TimeUnit.SECONDS))
+            val observed = check(server, "/ranged.m3u8")
+            assertEquals(SportsProbeStatus.UNVERIFIED, observed.status)
+            assertEquals("Check limit reached", observed.detail)
+            assertPaths(server, requests, "/ranged.m3u8", "/segment.ts")
+            assertEquals("bytes=$offset-${offset + length - 1}", requests.last().getHeader("Range"))
         }
     }
 
@@ -169,19 +254,22 @@ class SportsMediaProbeTest {
         server: MockWebServer,
         path: String,
         headers: Map<String, String> = emptyMap(),
-        maxBytes: Long = 16L * 1024 * 1024,
+        maxBytes: Long? = null,
         active: AtomicInteger = AtomicInteger(),
         bytes: AtomicLong = AtomicLong(),
     ): SportsProbeResult {
         // The Android VPN lifecycle is the supplied boundary; real Call/HTTP/media paths remain.
         val requests = SportsProbeHttpSession(LiveDns.client)
+        fun source(decorate: (HttpDataSource.Factory) -> HttpDataSource.Factory) = LiveTvMediaSourceBuilder(
+            continuousTs = true, observeCaptions = false, requireMediaPreparation = true, requireHttpSources = true,
+            httpFactoryOverride = requests.factory(headers),
+            httpDecorator = { tracking(decorate(it), active, bytes) },
+        ).build(server.url(path).toString(), headers, isLive = true)
         return try {
-            probeSportsMediaSource(timeoutMs = 3_000, maxReadBytes = maxBytes, beforeClose = requests::close) { decorate ->
-                LiveTvMediaSourceBuilder(
-                    continuousTs = true, observeCaptions = false, requireMediaPreparation = true,
-                    httpFactoryOverride = requests.factory(headers),
-                    httpDecorator = { tracking(decorate(it), active, bytes) },
-                ).build(server.url(path).toString(), headers, isLive = true)
+            if (maxBytes == null) {
+                probeSportsMediaSource(timeoutMs = 3_000, beforeClose = requests::close, createSource = ::source)
+            } else {
+                probeSportsMediaSource(timeoutMs = 3_000, maxReadBytes = maxBytes, beforeClose = requests::close, createSource = ::source)
             }
         } finally { requests.close() }
     }
@@ -210,15 +298,26 @@ class SportsMediaProbeTest {
             }
         }
 
-    private fun fixtureDispatcher(segmentCode: Int = 200) = object : Dispatcher() {
-        override fun dispatch(request: RecordedRequest): MockResponse = when (request.path?.substringBefore('?')) {
-            "/master.m3u8" -> MockResponse().setBody("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=7680x4320,FRAME-RATE=60\n/variant.m3u8\n")
-            "/variant.m3u8" -> MockResponse().setBody("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:4,\n/segment.ts\n")
-            "/segment.ts" -> if (segmentCode == 200) media() else MockResponse().setResponseCode(segmentCode)
-            else -> media()
+    private fun fixtureDispatcher(segmentCode: Int = 200, liveSegments: Boolean = false, firstSegment: ByteArray = fixture) =
+        object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.path?.substringBefore('?')) {
+                "/master.m3u8" -> MockResponse().setBody("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=7680x4320,FRAME-RATE=60\n/variant.m3u8\n")
+                "/variant.m3u8" -> MockResponse().setBody(buildString {
+                    append("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:4,\n/segment.ts\n")
+                    if (liveSegments) append("#EXTINF:4,\n/second.ts\n#EXTINF:4,\n/third.ts\n")
+                })
+                "/segment.ts" -> if (segmentCode == 200) media(firstSegment) else MockResponse().setResponseCode(segmentCode)
+                else -> media()
+            }
         }
+
+    private fun media(bytes: ByteArray = fixture) = MockResponse().setHeader("Content-Type", "video/mp2t").setBody(Buffer().write(bytes))
+
+    private suspend fun assertPaths(server: MockWebServer, requests: List<RecordedRequest>, vararg paths: String) {
+        assertEquals(paths.size, server.requestCount)
+        withTimeout(1_000) { while (requests.size < paths.size) delay(10) }
+        assertEquals(paths.toList(), requests.map { it.path })
     }
-    private fun media() = MockResponse().setHeader("Content-Type", "video/mp2t").setBody(Buffer().write(fixture))
 
     private suspend fun server(block: suspend (MockWebServer, List<RecordedRequest>) -> Unit) {
         val requests = CopyOnWriteArrayList<RecordedRequest>()
@@ -234,8 +333,10 @@ class SportsMediaProbeTest {
     }
 
     companion object {
-        private val fixture: ByteArray by lazy {
-            GZIPInputStream(checkNotNull(SportsMediaProbeTest::class.java.getResourceAsStream("/livetv/continuous-multi-audio.ts.gz"))).use { it.readBytes() }
-        }
+        private val fixture: ByteArray by lazy { readFixture("continuous-multi-audio.ts.gz") }
+
+        private fun readFixture(name: String): ByteArray = GZIPInputStream(
+            checkNotNull(SportsMediaProbeTest::class.java.getResourceAsStream("/livetv/$name"))
+        ).use { it.readBytes() }
     }
 }

@@ -43,7 +43,7 @@ public final class VpnPlaybackDiagnostics {
             if (uri != null && "http".equalsIgnoreCase(uri.getScheme())) protocol = "http";
             else if (uri != null && "https".equalsIgnoreCase(uri.getScheme())) protocol = "https";
             if (settings != null && uri != null) {
-                StreamRoutePolicy.Route route = StreamRoutePolicy.decide(uri, settings.getMode(), true);
+                StreamRoutePolicy.Route route = VpnPlaybackProtection.playbackRoute(uri, settings.getMode());
                 intent = route == StreamRoutePolicy.Route.TUNNEL ? "protected"
                         : route == StreamRoutePolicy.Route.DIRECT ? "direct" : "blocked";
                 if (route == StreamRoutePolicy.Route.TUNNEL) INSTANCE.hostActivity.set(INSTANCE.clock.getAsLong());
@@ -74,7 +74,7 @@ public final class VpnPlaybackDiagnostics {
     }
 
     static boolean protectedSource(String source, ProtectionMode mode) {
-        try { return StreamRoutePolicy.decide(new URI(source), mode, true) == StreamRoutePolicy.Route.TUNNEL; }
+        try { return VpnPlaybackProtection.playbackRoute(new URI(source), mode) == StreamRoutePolicy.Route.TUNNEL; }
         catch (Exception ignored) { return false; }
     }
 

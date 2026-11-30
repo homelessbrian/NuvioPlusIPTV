@@ -21,12 +21,14 @@ import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaPeriod
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MediaSourceEventListener
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.source.SampleStream
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.trackselection.FixedTrackSelection
 import androidx.media3.exoplayer.upstream.Allocation
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.DefaultAllocator
+import com.nuvio.tv.core.network.retryAfterDelayMillis
 import com.nuvio.tv.core.vpn.awaitVpnForPlayback
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
@@ -50,12 +52,16 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
+import okhttp3.Response
 
 /** One decoder-free, cancellable stream-opening session; no player, surface or audio focus. */
 @Singleton
@@ -64,54 +70,89 @@ class AndroidSportsChannelProbe @Inject constructor(
     @ApplicationContext private val context: Context,
     private val stalker: StalkerGateway,
 ) : SportsChannelProbe {
+    private val cooldowns = SportsProbeCooldowns()
+
     override suspend fun check(channel: LiveChannel): SportsProbeResult {
         var verified: SportsProbeResult? = null
-        return boundedSportsProbeCheck(verified = { verified }) { preparationComplete ->
-            check(channel, preparationComplete) { verified = it }
+        // Add-on links often go through a server that takes a few seconds to answer the first
+        // time; normal playback waits for it, so the check does too.
+        val addon = channel.sourceId == com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID ||
+            com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)
+        return boundedSportsProbeCheck(
+            timeoutMs = if (addon) SPORTS_ADDON_PROBE_TIMEOUT_MS else SPORTS_PROBE_TIMEOUT_MS,
+            verified = { verified },
+        ) { preparationComplete ->
+            serial.withLock {
+                if (channel.drm != null) return@withLock result(SportsProbeStatus.PROTECTED)
+                val provider = channel.url.toHttpUrlOrNull()?.host ?: channel.sourceId
+                cooldowns.check(provider) { checkStream(channel, preparationComplete) { verified = it } }
+            }
         }
     }
 
-    private suspend fun check(
+    private suspend fun checkStream(
         channel: LiveChannel,
         preparationComplete: () -> Unit,
         onVerified: (SportsProbeResult) -> Unit,
-    ): SportsProbeResult =
-        serial.withLock {
-            if (channel.drm != null) return@withLock result(SportsProbeStatus.PROTECTED)
-            var prepared: StalkerPlayback? = null
-            val requests = SportsProbeHttpSession()
-            try {
-                if (channel.stalkerRef != null) prepared = stalker.prepare(channel, probeMimeType = false)
-                // An add-on channel: checked on the link the add-on gives for it.
-                val addonLink = if (com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)) com.nuvio.tv.livetv.data.AddonChannels.pick(channel) else null
-                val headers = addonLink?.headers ?: prepared?.headers ?: channel.headers
-                awaitVpnForPlayback(context, addonLink?.url ?: prepared?.url ?: channel.url)
-                preparationComplete()
-                val url = addonLink?.url ?: prepared?.url ?: channel.url
-                if (runCatching { URI(url).scheme?.lowercase() }.getOrNull() !in setOf("http", "https")) {
-                    return@withLock result(SportsProbeStatus.UNVERIFIED, "Unsupported format")
-                }
-                probeSportsMediaSource(onVerified = onVerified, beforeClose = { requests.close(); prepared?.policy?.retire() }) { decorate ->
-                    LiveTvMediaSourceBuilder(
-                        forcedMime = prepared?.mimeType,
-                        observeCaptions = false,
-                        requireHttpSources = true,
-                        stalkerPolicy = prepared?.policy,
-                        continuousTs = true,
-                        httpDecorator = decorate,
-                        requireMediaPreparation = true,
-                        httpFactoryOverride = requests.factory(headers),
-                    ).build(url, headers, isLive = true)
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (failure: Exception) {
-                sportsProbeFailure(failure)
-            } finally {
-                requests.close()
-                prepared?.policy?.retire()
+    ): SportsProbeResult {
+        var prepared: StalkerPlayback? = null
+        var requests: SportsProbeHttpSession? = null
+        return try {
+            if (channel.stalkerRef != null) prepared = stalker.prepare(channel, probeMimeType = false)
+            // An add-on channel: checked on the link the add-on gives for it.
+            val addonLink = if (com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)) com.nuvio.tv.livetv.data.AddonChannels.pick(channel) else null
+            val mediaTimeoutMs = if (addonLink != null || channel.sourceId == com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID)
+                SPORTS_ADDON_PROBE_TIMEOUT_MS else SPORTS_PROBE_TIMEOUT_MS
+            val headers = addonLink?.headers ?: prepared?.headers ?: channel.headers
+            awaitVpnForPlayback(context, addonLink?.url ?: prepared?.url ?: channel.url)
+            preparationComplete()
+            val url = addonLink?.url ?: prepared?.url ?: channel.url
+            if (runCatching { URI(url).scheme?.lowercase() }.getOrNull() !in setOf("http", "https")) {
+                return result(SportsProbeStatus.UNVERIFIED, "Unsupported format")
             }
+            // A link that doesn't say what kind of stream it is: tried as HLS, then DASH, like
+            // the player does, instead of being reported as not working.
+            var forcedMime = prepared?.mimeType
+            val guesses = (if (prepared?.mimeType == null) com.nuvio.tv.livetv.player.LiveStreamFormats.FORMAT_GUESSES else emptyList()).iterator()
+            while (true) {
+                val mediaRequests = prepared?.policy?.let { SportsProbeHttpSession(it.mediaCalls()) } ?: SportsProbeHttpSession()
+                requests = mediaRequests
+                val mime = forcedMime
+                val observed = kotlinx.coroutines.coroutineScope {
+                    // Drop the check's connection the moment it's cancelled (a channel was picked),
+                    // instead of after the check's own clean-up, so the provider is free at once.
+                    val cut = launch(Dispatchers.Default) {
+                        try { kotlinx.coroutines.awaitCancellation() } finally { mediaRequests.close() }
+                    }
+                    try {
+                        probeSportsMediaSource(timeoutMs = mediaTimeoutMs, onVerified = onVerified, beforeClose = { mediaRequests.close(); prepared?.policy?.retire() }) { decorate ->
+                            LiveTvMediaSourceBuilder(
+                                forcedMime = mime,
+                                observeCaptions = false,
+                                requireHttpSources = true,
+                                stalkerPolicy = prepared?.policy,
+                                continuousTs = true,
+                                httpDecorator = decorate,
+                                requireMediaPreparation = true,
+                                httpFactoryOverride = mediaRequests.factory(if (prepared == null) headers else emptyMap()),
+                            ).build(url, headers, isLive = true)
+                        }
+                    } finally { cut.cancel() }
+                }
+                mediaRequests.close()
+                if (observed.detail != SPORTS_PROBE_UNKNOWN_FORMAT || !guesses.hasNext()) return observed
+                forcedMime = guesses.next()
+            }
+            @Suppress("UNREACHABLE_CODE") result(SportsProbeStatus.UNVERIFIED)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            sportsProbeFailure(failure)
+        } finally {
+            requests?.close()
+            prepared?.policy?.retire()
         }
+    }
 
     private companion object {
         // Shared even when a test or a second host constructs another adapter.
@@ -119,7 +160,30 @@ class AndroidSportsChannelProbe @Inject constructor(
     }
 }
 
+/** Called under the shared probe mutex. Playback never waits for a probe cooldown. */
+internal class SportsProbeCooldowns(private val elapsedMs: () -> Long = SystemClock::elapsedRealtime) {
+    private val deadlines = androidx.collection.LruCache<String, Long>(128)
+
+    suspend fun check(provider: String, probe: suspend () -> SportsProbeResult): SportsProbeResult {
+        if ((deadlines[provider] ?: 0L) > elapsedMs()) {
+            return result(SportsProbeStatus.DEFERRED, "Provider rate limited")
+        }
+        return probe().also { observed ->
+            if (observed.retryAfterMs > 0) {
+                val now = elapsedMs()
+                deadlines.put(provider, now + minOf(observed.retryAfterMs, Long.MAX_VALUE - now))
+            }
+        }
+    }
+}
+
 internal const val SPORTS_PROBE_TIMEOUT_MS = 7_000L
+/** Add-on links: their server may take a few seconds to hand over the stream. */
+internal const val SPORTS_ADDON_PROBE_TIMEOUT_MS = 15_000L
+/** The stream didn't say what kind it is (read as a plain file); another format may work. */
+internal const val SPORTS_PROBE_UNKNOWN_FORMAT = "Unknown stream format"
+// Enough for the first usable samples of a high-bitrate 4K segment in local fixtures.
+internal const val SPORTS_PROBE_MAX_READ_BYTES = 1536L * 1024
 
 /** One budget covers queue admission, provider/VPN preparation and media; it never resets per phase. */
 internal suspend fun boundedSportsProbeCheck(
@@ -137,7 +201,7 @@ internal suspend fun boundedSportsProbeCheck(
 @OptIn(UnstableApi::class)
 internal suspend fun probeSportsMediaSource(
     timeoutMs: Long = SPORTS_PROBE_TIMEOUT_MS,
-    maxReadBytes: Long = 16L * 1024 * 1024,
+    maxReadBytes: Long = SPORTS_PROBE_MAX_READ_BYTES,
     beforeClose: () -> Unit = {},
     onVerified: (SportsProbeResult) -> Unit = {},
     createSource: ((HttpDataSource.Factory) -> HttpDataSource.Factory) -> MediaSource,
@@ -158,6 +222,9 @@ internal suspend fun probeSportsMediaSource(
             var sourcePrepared = false
             var loadFailure: IOException? = null
             var working: SportsProbeResult? = null
+            val timestamps = LongArray(24)
+            var samples = 0
+            fun completed() = working?.copy(frameRate = probeFrameRate(timestamps, samples))
             val allocations = ProbeAllocator(8 * 1024 * 1024)
             val caller = MediaSource.MediaSourceCaller { _, timeline ->
                 if (mediaPeriod == null && !timeline.isEmpty) {
@@ -195,18 +262,12 @@ internal suspend fun probeSportsMediaSource(
                     val sample = DecoderInputBuffer.newNoDataInstance()
                     var firstTimeUs: Long? = null
                     var lastTimeUs: Long? = null
-                    var samples = 0
-                    val timestamps = LongArray(24)
                     var rateDeadline = Long.MAX_VALUE
-                    fun completed() = working?.copy(frameRate = probeFrameRate(timestamps, minOf(samples, timestamps.size)))
                     while (true) {
                         ensureActive()
-                        if (SystemClock.elapsedRealtime() >= rateDeadline) completed()?.let { return@withTimeoutOrNull it }
-                        budget.failure.get()?.let { throw it }
-                        loadFailure?.let { throw it }
-                        source.maybeThrowSourceInfoRefreshError()
+                        val limitFailure = budget.failure.get()
+                        val stopped = limitFailure != null || loadFailure != null
                         val period = mediaPeriod
-                        period?.maybeThrowPrepareError()
                         if (period != null) {
                             if (prepared && !selected) {
                                 val groups = period.trackGroups
@@ -225,13 +286,8 @@ internal suspend fun probeSportsMediaSource(
                                 selected = true
                             }
                             if (prepared) period.readDiscontinuity()
-                            // Once verified, inspect the current load without starting another segment just for frame rate.
-                            if (working == null) {
-                                period.continueLoading(LoadingInfo.Builder().setPlaybackPositionUs(lastTimeUs ?: periodStartUs).build())
-                            }
                             val video = stream
                             if (video != null) {
-                                video.maybeThrowError()
                                 for (read in 0 until 64) {
                                     sample.clear()
                                     when (video.readData(holder, sample, SampleStream.FLAG_OMIT_SAMPLE_DATA)) {
@@ -253,8 +309,9 @@ internal suspend fun probeSportsMediaSource(
                                             if (timestamp != C.TIME_UNSET && timestamp != C.TIME_END_OF_SOURCE) {
                                                 firstTimeUs = firstTimeUs?.let { minOf(it, timestamp) } ?: timestamp
                                                 lastTimeUs = lastTimeUs?.let { maxOf(it, timestamp) } ?: timestamp
-                                                if (samples < timestamps.size) timestamps[samples] = timestamp
-                                                samples++
+                                                if (samples < timestamps.size && (0 until samples).none { timestamps[it] == timestamp }) {
+                                                    timestamps[samples++] = timestamp
+                                                }
                                             }
                                             if (working == null && samples >= 3 && lastTimeUs!! - firstTimeUs!! >= 40_000L) {
                                                 val observed = SportsProbeResult(
@@ -268,8 +325,12 @@ internal suspend fun probeSportsMediaSource(
                                                 // A short extra window for sparse live delivery stays inside the original check deadline.
                                                 rateDeadline = SystemClock.elapsedRealtime() + 400L
                                             }
-                                            if (samples >= timestamps.size) {
-                                                completed()?.let { return@withTimeoutOrNull it }
+                                            if (working != null && samples >= 9) {
+                                                val measured = checkNotNull(completed())
+                                                val hasSizeAndRate = measured.width > 0 && measured.height > 0 && measured.frameRate > 0f
+                                                if (hasSizeAndRate || samples == timestamps.size) {
+                                                    return@withTimeoutOrNull measured
+                                                }
                                             }
                                         }
                                         else -> break
@@ -278,17 +339,35 @@ internal suspend fun probeSportsMediaSource(
                                 lastTimeUs?.let { period.discardBuffer(it, false) }
                             }
                         }
-                        delay(20L)
+                        // A failed read may have left usable video in the extractor's queue.
+                        // Give its callbacks a turn before reporting a limit during preparation.
+                        loadFailure?.let { throw limitFailure ?: it }
+                        if (limitFailure != null && (period == null || prepared)) throw limitFailure
+                        if (SystemClock.elapsedRealtime() >= rateDeadline) completed()?.let { return@withTimeoutOrNull it }
+                        // Drain available samples before asking for more. A progressive load can
+                        // resume the same response to collect cadence up to the shared byte limit.
+                        if (!stopped) {
+                            source.maybeThrowSourceInfoRefreshError()
+                            period?.maybeThrowPrepareError()
+                            stream?.maybeThrowError()
+                            if (period != null && (working == null || source is ProgressiveMediaSource)) {
+                                period.continueLoading(LoadingInfo.Builder().setPlaybackPositionUs(lastTimeUs ?: periodStartUs).build())
+                            }
+                        }
+                        delay(10L)
                     }
                     @Suppress("UNREACHABLE_CODE") result(SportsProbeStatus.UNVERIFIED)
-                } ?: working ?: result(SportsProbeStatus.UNVERIFIED, "Timed out")
+                } ?: completed() ?: budget.failure.get()?.let(::sportsProbeFailure)
+                    ?: result(SportsProbeStatus.UNVERIFIED, "Timed out")
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                working ?: sportsProbeFailure(failure)
+                val problem = sportsProbeFailure(failure)
+                completed()?.copy(retryAfterMs = problem.retryAfterMs) ?: problem
             } finally {
                 // Cancel this check's Calls first. Closing a URLConnection/response alone can
                 // wait behind a blocked body read and delay Back or the next channel start.
+                completed()?.let(onVerified)
                 runCatching { beforeClose() }
                 // Cancel the loader before closing its stream; a blocked read may otherwise
                 // hold the input stream's close lock until its normal network timeout.
@@ -315,8 +394,17 @@ internal fun sportsProbeFailure(failure: Exception): SportsProbeResult {
     val causes = generateSequence(failure as Throwable?) { it.cause }.take(12).toList()
     val http = causes.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()
     return when {
+        http?.responseCode == 429 -> {
+            val header = http.headerFields.entries.firstOrNull { it.key.equals("Retry-After", ignoreCase = true) }?.value?.firstOrNull()
+            val now = System.currentTimeMillis()
+            SportsProbeResult(SportsProbeStatus.DEFERRED, checkedAtMs = now, detail = "Provider rate limited (HTTP 429)",
+                retryAfterMs = retryAfterDelayMillis(header, now, fallbackDelayMs = 30_000L))
+        }
         http != null -> result(SportsProbeStatus.UNAVAILABLE, "HTTP ${http.responseCode}")
         causes.any { it is ProbeBudgetExceeded || it is SocketTimeoutException } -> result(SportsProbeStatus.UNVERIFIED, "Check limit reached")
+        causes.any { it is androidx.media3.exoplayer.source.UnrecognizedInputFormatException ||
+            (it is androidx.media3.common.ParserException && it.message?.contains("ontainer", true) == true) } ->
+            result(SportsProbeStatus.UNVERIFIED, SPORTS_PROBE_UNKNOWN_FORMAT)
         else -> result(SportsProbeStatus.UNVERIFIED)
     }
 }
@@ -329,12 +417,44 @@ internal class SportsProbeHttpSession(
     private val calls = HashSet<Call>()
     private var closed = false
 
-    override fun newCall(request: Request): Call {
-        val call = upstream.newCall(request)
+    override fun newCall(request: Request): Call = track(upstream.newCall(request))
+
+    private fun track(call: Call): Call {
         synchronized(calls) {
             if (closed) call.cancel() else calls += call
         }
-        return call
+        val rangeStart = call.request().header("Range")?.substringAfter("bytes=", "")?.substringBefore('-')?.toLongOrNull()
+        if (rangeStart == null || rangeStart <= 0) return call
+        return object : Call by call {
+            private fun rejectIgnoredRange(response: Response): Boolean {
+                if (response.code != 200) return false
+                // Media3 would otherwise read and discard the prefix inside open(),
+                // outside the probe's byte accounting, when the server ignores Range.
+                call.cancel()
+                response.close()
+                return true
+            }
+
+            override fun execute(): Response {
+                val response = call.execute()
+                if (rejectIgnoredRange(response)) throw ProbeBudgetExceeded()
+                return response
+            }
+
+            override fun enqueue(responseCallback: Callback) {
+                val checkedCall = this
+                call.enqueue(object : Callback {
+                    override fun onResponse(call: Call, response: Response) {
+                        if (rejectIgnoredRange(response)) responseCallback.onFailure(checkedCall, ProbeBudgetExceeded())
+                        else responseCallback.onResponse(checkedCall, response)
+                    }
+
+                    override fun onFailure(call: Call, e: IOException) = responseCallback.onFailure(checkedCall, e)
+                })
+            }
+
+            override fun clone(): Call = track(call.clone())
+        }
     }
 
     fun factory(headers: Map<String, String>): HttpDataSource.Factory = OkHttpDataSource.Factory(this)
@@ -382,9 +502,16 @@ private class ProbeRequestBudget(private val maxBytes: Long) : AutoCloseable {
                 override fun open(dataSpec: DataSpec): Long {
                     synchronized(active) {
                         checkOpen()
+                        if (bytes.get() >= maxBytes) throw limitReached()
                         active += upstream
                     }
-                    return upstream.open(dataSpec).also { checkOpen() }
+                    return try {
+                        upstream.open(dataSpec).also { checkOpen() }
+                    } catch (http: HttpDataSource.InvalidResponseCodeException) {
+                        // Media3 can reopen immediately, before its load-error callback reaches us.
+                        if (http.responseCode == 429) failure.compareAndSet(null, http)
+                        throw http
+                    }
                 }
                 override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
                     checkOpen()
@@ -405,7 +532,10 @@ private class ProbeRequestBudget(private val maxBytes: Long) : AutoCloseable {
         }
     }
 
-    private fun checkOpen() { if (closed) throw IOException("Channel check closed") }
+    private fun checkOpen() {
+        if (closed) throw IOException("Channel check closed")
+        failure.get()?.let { throw it }
+    }
     private fun reserve(requested: Int): Int {
         if (requested == 0) return 0
         while (true) {

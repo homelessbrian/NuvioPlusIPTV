@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Виберіть джерело завантаження</string>
+    <string name="catalog_download_no_sources">Джерел для завантаження не знайдено</string>
+    <string name="catalog_download_no_sources_hint">Для завантаження потрібен прямий відеофайл або підтримуване debrid-джерело.</string>
+</resources>

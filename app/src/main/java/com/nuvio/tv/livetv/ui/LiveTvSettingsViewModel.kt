@@ -32,9 +32,12 @@ class LiveTvSettingsViewModel @Inject constructor(
     private val posterResolver: com.nuvio.tv.livetv.data.LiveTvPosterResolver,
     private val matcher247: com.nuvio.tv.livetv.data.LiveTv247Matcher,
     private val profileManager: com.nuvio.tv.core.profile.ProfileManager,
+    private val sportsSettingsRepo: dagger.Lazy<com.nuvio.tv.livetv.sports.SportsRepository>,
     private val sportsAddons: com.nuvio.tv.livetv.sports.SportsAddonSource,
     private val addons: com.nuvio.tv.domain.repository.AddonRepository
 ) : ViewModel() {
+
+    internal val channelChecksRepository get() = sportsSettingsRepo.get()
 
     /** The channel lists your installed (switched on) add-ons offer, for Add channels from an add-on. */
     suspend fun addonChannelLists(): List<com.nuvio.tv.livetv.data.AddonChannels.ListChoice> =

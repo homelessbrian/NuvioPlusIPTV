@@ -721,4 +721,26 @@
     <string name="iptv_settings_recording_keep_days_n">"%1$d dniach"</string>
     <string name="iptv_settings_picture_sound_and_pausing">"Obraz, dźwięk i pauza"</string>
     <string name="iptv_settings_recordings_tab_subtitle">"Gdzie zapisywane są nagrania, folder sieciowy i jak długo są przechowywane"</string>
+    <string name="iptv_settings_skip_commercials">Pokaż przycisk Pomiń reklamy</string>
+    <string name="iptv_settings_skip_commercials_summary">Pokazuje przycisk pomijania oznaczonych przerw reklamowych w zakończonych nagraniach.</string>
+    <string name="iptv_skip_commercials">Pomiń reklamy</string>
+    <string name="iptv_dvr_detect">Wykrywaj reklamy na tym urządzeniu</string>
+    <string name="iptv_dvr_detect_summary">Szuka przerw reklamowych w nowych nagraniach, gdy urządzenie jest bezczynne.</string>
+    <string name="iptv_dvr_auto_skip">Automatycznie pomijaj reklamy</string>
+    <string name="iptv_dvr_auto_skip_summary">Przeskakuje oznaczone przerwy podczas odtwarzania nagrania. Przewiń wstecz, aby obejrzeć pominiętą przerwę.</string>
+    <string name="iptv_dvr_scanning">Sprawdzanie nagrań pod kątem reklam</string>
+    <string name="iptv_dvr_scan_action">Wykryj przerwy reklamowe</string>
+    <string name="iptv_group_duplicate_channels">Grupuj zduplikowane kanały</string>
+    <string name="iptv_group_duplicate_channels_hint">Jeden wiersz na stację. Inne strumienie zaznaczonej stacji są sprawdzane i trzymane w zapasowych.</string>
+    <string name="iptv_dvr_status_title">Reklamy</string>
+    <string name="iptv_dvr_status_waiting">Oczekuje na sprawdzenie reklam</string>
+    <string name="iptv_dvr_status_checking">Sprawdzanie reklam…</string>
+    <string name="iptv_dvr_status_checking_percent">Sprawdzanie reklam… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Rozpoznawanie logo kanału… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Rozpoznawanie logo wstrzymane</string>
+    <string name="iptv_dvr_status_memory_restart">Mało pamięci — oczekiwanie na ponowne rozpoczęcie sprawdzania</string>
+    <string name="iptv_dvr_status_paused">Sprawdzanie reklam wstrzymane: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Bloki reklamowe: %1$d</string>
+    <string name="iptv_dvr_status_none">Nie znaleziono bloków reklamowych</string>
+    <string name="iptv_dvr_status_failed">Nie udało się sprawdzić reklam</string>
 </resources>

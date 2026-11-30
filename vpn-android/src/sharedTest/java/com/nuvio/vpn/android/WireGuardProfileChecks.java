@@ -18,6 +18,24 @@ public final class WireGuardProfileChecks {
             + "AllowedIPs = 0.0.0.0/0\nEndpoint = 192.0.2.1:51820\n";
     private static int checks;
 
+    static void checkConnectedLan(android.content.Context context) throws Exception {
+        Config ipv4Only = parse(SAMPLE);
+        Config split = WireGuardProfiles.withHomeBypass(context, ipv4Only,
+                Collections.singletonList(HomeBypassRoutes.parseCidr("192.168.1.0/24")));
+        boolean capturesV6 = false, capturesPublic = false;
+        for (com.wireguard.config.InetNetwork network : split.getPeers().get(0).getAllowedIps()) {
+            if (network.getAddress() instanceof java.net.Inet6Address) {
+                if (network.getMask() == 0) capturesV6 = true;
+                continue;
+            }
+            HomeBypassRoutes.Cidr subnet = HomeBypassRoutes.parseCidr(network.toString());
+            check(!subnet.contains(HomeBypassRoutes.parse("192.168.1.42")));
+            if (subnet.contains(HomeBypassRoutes.parse("203.0.113.40"))) capturesPublic = true;
+        }
+        check(capturesV6 && capturesPublic);
+        check(ipv4Only == WireGuardProfiles.withHomeBypass(context, ipv4Only, Collections.emptyList()));
+    }
+
     public static void main(String[] args) throws Exception {
         Config original = parse(SAMPLE);
         Config normalized = WireGuardProfiles.forAppWide(original, "com.example.nuvio");

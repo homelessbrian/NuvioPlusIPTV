@@ -141,10 +141,11 @@ internal object ChannelRegions {
 /** The small "🌐 UK ▾" button beside WATCH ON YOUR CHANNELS. */
 @Composable
 internal fun RegionButton(choice: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    // Same size and look as the Sort channels button beside it (SportsAction).
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(50)
     LiveText(
-        "🌐  " + ChannelRegions.shortName(choice) + "  ▾",
+        ChannelRegions.shortName(choice) + "  ▾",
         modifier = modifier
             .clip(shape)
             .background(if (choice.isNotBlank()) Color.White.copy(alpha = 0.14f) else SportsLook.Card)
@@ -155,9 +156,9 @@ internal fun RegionButton(choice: String, modifier: Modifier = Modifier, onClick
             )
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 4.dp),
+            .padding(horizontal = 14.dp, vertical = 7.dp),
         color = Color.White,
-        size = 11.sp, weight = FontWeight.ExtraBold
+        size = 12.sp, weight = FontWeight.ExtraBold
     )
 }
 

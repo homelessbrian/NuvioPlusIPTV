@@ -10,6 +10,7 @@ import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.parental.ParentalControls
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
+import com.nuvio.tv.livetv.sports.probe.SportsProbeHistory
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +68,8 @@ class SportsRepository @Inject constructor(
     private val guideDb: EpgDatabase,
     private val playback: LiveTvPlaybackController,
     private val addonSource: SportsAddonSource,
-    youTube: com.nuvio.tv.data.trailer.InAppYouTubeExtractor
+    youTube: com.nuvio.tv.data.trailer.InAppYouTubeExtractor,
+    private val probeHistory: SportsProbeHistory,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val feeds = SportsFeeds()
@@ -772,6 +774,7 @@ class SportsRepository @Inject constructor(
         // the next one showing it (wherever the game was started from: here, the Calendar, a
         // reminder, the guide).
         playback.gameFailover = ::nextChannelForGame
+        playback.onBackupSwitched = { failed -> probeHistory.recordBackup(prefs.currentProfile, failed) }
         watchDelayedScores()
         // Excluded titles changed: regroup the last guide hits without searching the guide again.
         scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) {
@@ -3098,7 +3101,9 @@ class SportsRepository @Inject constructor(
         }.getOrNull() ?: return@withContext cached
         val plays = if (ev.state == GameState.PRE) emptyList() else runCatching { SportsFeeds.parseSummary(root) }.getOrDefault(emptyList())
         val extras = runCatching { SportsExtras.parse(root, ev, league.sport) }.getOrDefault(GameExtras())
-        val clips = if (tsdbId != null || ev.state == GameState.PRE) emptyList() else runCatching { SportsVideos.espn(root) }.getOrDefault(emptyList())
+        // Highlights are only looked for once a game is over (see lookForVideos): a live game's
+        // details are fetched every 30 seconds while watched, so they skip reading the videos.
+        val clips = if (tsdbId != null || ev.state != GameState.POST) emptyList() else runCatching { SportsVideos.espn(root) }.getOrDefault(emptyList())
         GameSummary(System.currentTimeMillis(), sig, plays, extras, clips).also { synchronized(summaryCache) { summaryCache[ev.id] = it } }
     }
 
@@ -3111,17 +3116,29 @@ class SportsRepository @Inject constructor(
     }
 
     /** Everything else about the game ESPN has (see [GameExtras]); null when there's nothing to ask. */
-    suspend fun gameExtras(ev: SportsEvent): GameExtras? {
+    suspend fun gameExtras(ev: SportsEvent): GameExtras? = heldExtras(ev)?.shown
+
+    /**
+     * Score Delay: what a live game's details look like while they're held back. [shown] is what
+     * may be shown now (null until the details are as old as the delay), [waiting] the newest
+     * details (only to know which tabs the game has, never shown) and [readyInMs] how long until
+     * something can be shown.
+     */
+    class HeldExtras(val shown: GameExtras?, val waiting: GameExtras?, val readyInMs: Long)
+
+    suspend fun heldExtras(ev: SportsEvent): HeldExtras? {
         val summary = summaryFor(ev) ?: return null
         val delayMs = scoreDelayMs.value
-        if (delayMs <= 0 || ev.state != GameState.LIVE) return summary.extras
+        if (delayMs <= 0 || ev.state != GameState.LIVE) return HeldExtras(summary.extras, summary.extras, 0L)
         // Score Delay: live stats and win chances as they were that long ago (none until then).
         return synchronized(delayedExtras) {
             val l = delayedExtras.getOrPut(ev.id) { ArrayDeque() }
             if (l.lastOrNull()?.first != summary.at) l.addLast(summary.at to summary.extras)
             val cutoff = System.currentTimeMillis() - delayMs
             while (l.size > 1 && l[1].first <= cutoff) l.removeFirst()
-            l.first().takeIf { it.first <= cutoff }?.second
+            val oldest = l.first()
+            if (oldest.first <= cutoff) HeldExtras(oldest.second, summary.extras, 0L)
+            else HeldExtras(null, summary.extras, oldest.first - cutoff)
         }
     }
 

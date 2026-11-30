@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Chọn nguồn tải xuống</string>
+    <string name="catalog_download_no_sources">Không tìm thấy nguồn có thể tải</string>
+    <string name="catalog_download_no_sources_hint">Tải xuống cần một tệp video trực tiếp hoặc nguồn debrid được hỗ trợ.</string>
+</resources>

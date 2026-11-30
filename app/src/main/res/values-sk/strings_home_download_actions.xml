@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Stiahnuť film</string>
+    <string name="home_action_download_episodes">Stiahnuť diely</string>
+    <string name="home_action_download_episode">Stiahnuť diel</string>
+</resources>

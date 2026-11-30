@@ -779,7 +779,7 @@ class OnDemandRepository @Inject constructor(
      * without the ones that turned out to be in another language.
      */
     @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
-    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0) =
+    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, newestFirst: Boolean, limit: Int, offset: Int, sort: VodSort = VodSort.DEFAULT, genre: String? = null, merge: Boolean = true, seed: Long = 0, playlist: String? = null, tidy: TidyFilter? = null) =
         withContext(Dispatchers.IO) {
             val signal = android.os.CancellationSignal()
             val queryContext = coroutineContext
@@ -788,7 +788,7 @@ class OnDemandRepository @Inject constructor(
                 val hide = hidingForeign()
                 fun read(): List<VodItem> = try {
                     signal.throwIfCanceled()
-                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal)
+                    db.items(kind, category, hidden, newestFirst, limit, offset, sort, genre, merge, seed, hide, signal, playlist, tidy)
                 } catch (e: android.os.OperationCanceledException) {
                     queryContext.ensureActive()
                     throw e
@@ -809,8 +809,9 @@ class OnDemandRepository @Inject constructor(
     data class Version(val item: VodItem, val label: String, val detail: String)
 
     /** Every copy of [item] (other qualities, other categories, other providers). */
-    suspend fun versions(item: VodItem): List<Version> = withContext(Dispatchers.IO) {
-        val all = runCatching { db.versions(item) }.getOrDefault(listOf(item)).ifEmpty { listOf(item) }
+    suspend fun versions(item: VodItem, also: List<VodItem> = emptyList()): List<Version> = withContext(Dispatchers.IO) {
+        val all = (runCatching { db.versions(item) }.getOrDefault(listOf(item)).ifEmpty { listOf(item) } +
+            also.flatMap { runCatching { db.versions(it) }.getOrDefault(listOf(it)) }).distinctBy { it.uid }
         val playlists = prefs.playlists.first().associateBy { it.id }
         val catNames = HashMap<String, Map<String, String>>()
         all.map { v ->
@@ -854,6 +855,27 @@ class OnDemandRepository @Inject constructor(
 
     suspend fun genres(kind: VodKind): List<Pair<String, Int>> = withContext(Dispatchers.IO) {
         runCatching { db.genres(kind) }.getOrDefault(emptyList())
+    }
+
+    /** Tidy View: your copies of [picks], in their order (see [OnDemandDatabase.inOrder]). */
+    suspend fun inOrder(kind: VodKind, picks: List<OnDemandDatabase.TitlePick>, exclude: Set<String>, playlist: String?, limit: Int): List<Pair<Int, VodItem>> =
+        withContext(Dispatchers.IO) {
+            val hide = hidingForeign()
+            runCatching { db.inOrder(kind, picks, exclude, playlist, hide, limit) }.getOrDefault(emptyList())
+        }
+
+    /** Tidy View: how many titles are in each genre (see [OnDemandDatabase.tidyGenreCounts]). */
+    suspend fun tidyGenreCounts(kind: VodKind, exclude: Set<String>, playlist: String?): IntArray = withContext(Dispatchers.IO) {
+        val hide = hidingForeign()
+        runCatching { db.tidyGenreCounts(kind, exclude, playlist, hide) }.getOrElse { IntArray(TidyGenres.ALL.size + 1) }
+    }
+
+    /** Marks titles not looked at yet as adult or not (once after an update; new imports are marked as they come in). */
+    suspend fun tagAdultTitles(): Int = withContext(Dispatchers.IO) { runCatching { db.tagAdultTitles() }.getOrDefault(0) }
+
+    /** Tidy View: movies whose TMDB id the provider sent, newest first. */
+    suspend fun moviesWithTmdb(limit: Int): List<VodItem> = withContext(Dispatchers.IO) {
+        runCatching { db.moviesWithTmdb(limit) }.getOrDefault(emptyList())
     }
 
     /** A search that stops as soon as it isn't wanted any more (typing on, leaving the screen). */

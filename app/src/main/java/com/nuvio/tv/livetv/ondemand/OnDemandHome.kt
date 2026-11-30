@@ -16,7 +16,12 @@ data class VodHomeState(
     val groups: List<VodGroupEntry> = emptyList(),
     val loading: Boolean = true,
     /** A tab with no row yet is still being read; do not temporarily switch to the other tab. */
-    val pendingKinds: Set<VodKind> = emptySet()
+    val pendingKinds: Set<VodKind> = emptySet(),
+    /** Tidy View is on: Trending rows plus these collections (Genres, Directors). */
+    val tidy: Boolean = false,
+    val collections: List<com.nuvio.tv.domain.model.Collection> = emptyList(),
+    /** Tidy View folders that turned out to have nothing in them. */
+    val emptyFolders: Set<String> = emptySet()
 )
 
 /** One group as Manage VOD Groups shows it. */
