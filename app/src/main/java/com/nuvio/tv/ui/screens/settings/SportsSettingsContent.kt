@@ -63,7 +63,7 @@ private enum class ChannelCheckMode(val title: String, val shortLabel: String, v
     WHILE_WATCHING(
         "Auto with preview",
         "With preview",
-        "Also check while live video plays. Uses a second provider connection."
+        "Check while live video plays if that IPTV login has a spare connection."
     )
 }
 

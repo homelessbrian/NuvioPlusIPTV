@@ -1091,7 +1091,7 @@ internal fun SportsChannelRow(
                         "Airs ${com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h)} · $base" else base
                 }
                 when {
-                    problem -> SportsProbeStatusLine(check, now)
+                    problem || check?.waitingForAccount == true -> SportsProbeStatusLine(check, now)
                     withGuide && guide != null -> {
                         // "● Live PL: Everton v Liverpool": on now needs no words, the dot says it.
                         val detail = if (focused && !m.sure) line else guide.detail ?: line
