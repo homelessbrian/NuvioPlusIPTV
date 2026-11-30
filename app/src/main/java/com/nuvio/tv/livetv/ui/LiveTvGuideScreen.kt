@@ -262,10 +262,17 @@ private fun LiveTvGuideScreenBody(
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val user by viewModel.userState.collectAsStateWithLifecycle()
-    // Channels being recorded, and until when (for the REC dot on their shows).
+    // Channels being recorded, and the show being recorded (for the REC dot). Uses the show's own
+    // times when known, so extra time after it doesn't also put a dot on the next show.
     val recordingsList by viewModel.recordings.collectAsStateWithLifecycle()
     val recordingUntil = remember(recordingsList) {
-        recordingsList.filter { it.isRecording }.associate { it.channelKey to (it.startedAtMs to it.stopAtMs) }
+        recordingsList.filter { it.isRecording }.associate {
+            it.channelKey to if (it.programStopMs > it.programStartMs && it.programStartMs > 0L) {
+                it.programStartMs to it.programStopMs
+            } else {
+                it.startedAtMs to it.stopAtMs
+            }
+        }
     }
     val schedulesList by viewModel.schedules.collectAsStateWithLifecycle()
     val seriesList by viewModel.seriesRules.collectAsStateWithLifecycle()
