@@ -1,5 +1,8 @@
 package com.nuvio.tv.livetv.data
 
+import android.content.pm.ProviderInfo
+import com.nuvio.vpn.android.VpnInitializationProvider
+import com.nuvio.vpn.android.VpnPlaybackProtection
 import io.mockk.mockk
 import java.io.File
 import java.io.InputStream
@@ -10,6 +13,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okio.Buffer
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,6 +23,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [28])
 class LiveTvDownloadContentTest {
+    @Before fun initializeVpnProfile() {
+        val context = RuntimeEnvironment.getApplication()
+        VpnInitializationProvider().attachInfo(context, ProviderInfo().apply {
+            authority = "${context.packageName}.vpn.test"
+        })
+        VpnPlaybackProtection.setActiveUserProfile(1)
+    }
+
     @Test fun `repacked guide skips rebuilding preserves semantic stamp and updates conditional HTTP`() = runBlocking {
         val directory = Files.createTempDirectory("epg-download").toFile()
         try {
@@ -127,7 +139,7 @@ class LiveTvDownloadContentTest {
     private suspend fun download(repo: LiveTvRepository, url: String, file: File, full: Boolean = false): Boolean =
         suspendCoroutineUninterceptedOrReturn { continuation ->
             LiveTvRepository::class.java.declaredMethods.single { it.name == "download" }.apply { isAccessible = true }
-                .invoke(repo, url, file, "fixture-agent", null, full, null, false, continuation)
+                .invoke(repo, url, file, "fixture-agent", null, full, "Fixture guide", false, continuation)
         }
 
     private fun readDecoded(repo: LiveTvRepository, file: File): String =
