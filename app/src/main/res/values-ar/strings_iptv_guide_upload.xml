@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">أو أرسل ملف دليل من هذا الهاتف (‎.xml أو ‎.xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">الملف كبير جدًا على التلفاز (أكثر من 1 غيغابايت)</string>
+    <string name="iptv_phone_epg_file_failed">لم يصل الملف كاملًا أو ليس دليل تلفاز (XMLTV). حاول مرة أخرى</string>
+    <string name="iptv_phone_epg_file_sending">جارٍ إرسال الملف…</string>
+    <string name="iptv_guide_file_other_device">أُرسل ملف الدليل هذا إلى جهاز آخر. أرسله إلى هذا التلفاز أيضًا من صفحة الإضافة من الهاتف</string>
+</resources>

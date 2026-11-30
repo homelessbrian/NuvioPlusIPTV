@@ -3570,6 +3570,20 @@ class LiveTvRepository @Inject constructor(
      * IPTV apps. The one that worked is remembered for that guide on this TV.
      */
     private suspend fun downloadGuide(target: EpgTarget, file: File, full: Boolean): Boolean {
+        // A guide file sent from a phone: the new file (when one came) becomes this guide's copy.
+        if (GuideUploads.isUpload(target.url)) {
+            GuideUploads.init(context.filesDir)
+            val pending = GuideUploads.pending(GuideUploads.idOf(target.url))
+            if (pending != null) {
+                file.delete()
+                if (!pending.renameTo(file)) { pending.copyTo(file, overwrite = true); pending.delete() }
+                markChanged(file)
+                LIVE_REPORT.add("Guide \"${target.name}\": the file sent from the phone (${sizeLabel(file.length())} zipped) is in")
+                return true
+            }
+            if (file.exists()) return false
+            error(context.getString(R.string.iptv_guide_file_other_device))
+        }
         val label: (Context) -> String = { localized -> localized.getString(R.string.iptv_repository_status_downloading_guide_label, target.name) }
         if (!target.autoAgent) return download(target.url, file, target.userAgent, progressLabel = label, full = full, reportAs = target.name)
         val first = target.userAgent.ifBlank { DEFAULT_UA }

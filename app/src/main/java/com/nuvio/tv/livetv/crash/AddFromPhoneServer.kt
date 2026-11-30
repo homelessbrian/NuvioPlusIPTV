@@ -67,6 +67,10 @@ object AddFromPhoneServer {
         val credentialsMissing: String,
         val inclusionMissing: String,
         val epgMissing: String,
+        val epgFileLabel: String = "Or send a guide file from this phone (.xml or .xml.gz)",
+        val epgFileTooBig: String = "That file is too big for the TV",
+        val epgFileFailed: String = "The file didn't arrive in full, or isn't a TV guide (XMLTV). Try again",
+        val epgFileSending: String = "Sending the file…",
         val kindMissing: String,
         val portalLabel: String,
         val macLabel: String,
@@ -133,6 +137,10 @@ object AddFromPhoneServer {
                     credentialsMissing = resources.getString(R.string.iptv_phone_credentials_missing),
                     inclusionMissing = resources.getString(R.string.iptv_phone_inclusion_missing),
                     epgMissing = resources.getString(R.string.iptv_phone_epg_missing),
+                    epgFileLabel = resources.getString(R.string.iptv_phone_epg_file_label),
+                    epgFileTooBig = resources.getString(R.string.iptv_phone_epg_file_too_big),
+                    epgFileFailed = resources.getString(R.string.iptv_phone_epg_file_failed),
+                    epgFileSending = resources.getString(R.string.iptv_phone_epg_file_sending),
                     kindMissing = resources.getString(R.string.iptv_phone_kind_missing),
                     portalLabel = resources.getString(R.string.iptv_settings_portal_url),
                     macLabel = resources.getString(R.string.iptv_settings_provider_issued_mac_address),
@@ -244,10 +252,14 @@ object AddFromPhoneServer {
                 val input = c.getInputStream().buffered()
                 val request = readLine(input).orEmpty()
                 var length = 0
+                var longLength = 0L
                 while (true) {
                     val l = readLine(input) ?: break
                     if (l.isEmpty()) break
-                    if (l.startsWith("content-length:", ignoreCase = true)) length = l.substringAfter(':').trim().toIntOrNull() ?: 0
+                    if (l.startsWith("content-length:", ignoreCase = true)) {
+                        longLength = l.substringAfter(':').trim().toLongOrNull() ?: 0L
+                        length = longLength.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                    }
                 }
                 val method = request.substringBefore(' ')
                 val path = request.split(' ').getOrNull(1).orEmpty().substringBefore('?').trim('/')
@@ -267,6 +279,23 @@ object AddFromPhoneServer {
                         val bytes = logo()
                         if (bytes != null) send("200 OK", "image/png", bytes)
                         else send("404 Not Found", "text/plain; charset=utf-8", texts.notFound.toByteArray(Charsets.UTF_8))
+                    }
+                    // A guide file chosen on the phone, sent as it is (plain XML or .gz).
+                    method == "POST" && path == "$token/epgfile" -> {
+                        val query = request.split(' ').getOrNull(1).orEmpty().substringAfter('?', "")
+                        val name = parseForm(query)["name"].orEmpty().trim().take(80)
+                        val size = longLength
+                        if (size <= 0L) { send("400 Bad Request", "application/json", json(false, texts.nothingToSend)); return@use }
+                        if (size > com.nuvio.tv.livetv.data.GuideUploads.MAX_BYTES) { send("200 OK", "application/json", json(false, texts.epgFileTooBig)); return@use }
+                        c.soTimeout = 30_000
+                        val id = com.nuvio.tv.livetv.data.GuideUploads.receive(input, size)
+                        if (id == null) {
+                            send("200 OK", "application/json", json(false, texts.epgFileFailed))
+                        } else {
+                            val entry = Entry("epgfile", name, com.nuvio.tv.livetv.data.GuideUploads.SCHEME + id, "", "", "", "", "", false, false)
+                            val message = runCatching { onEntry(entry) }.getOrElse { texts.couldNotAdd }
+                            send("200 OK", "application/json", json(true, message))
+                        }
                     }
                     method == "POST" && path == "$token/add" -> {
                         if (length !in 1..65_536) {
@@ -460,6 +489,7 @@ details .field{margin-bottom:16px}
 <label class="check" data-for="m3u xtream stalker"><input id="vod" type="checkbox" checked>${esc(texts.includeVod)}</label>
 <div class="field" data-for="m3u xtream stalker"><label for="epg">${esc(texts.epgOptionalLabel)}</label><input id="epg" name="epg" type="url" dir="ltr" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(texts.epgPlaceholder)}"></div>
 <div class="field" data-for="epg" hidden><label for="eurl">${esc(texts.epgLabel)}</label><input id="eurl" type="url" dir="ltr" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(texts.epgPlaceholder)}"></div>
+<div class="field" data-for="epg" hidden><label for="efile">${esc(texts.epgFileLabel)}</label><input id="efile" type="file" accept=".xml,.gz,.xmltv,application/xml,text/xml,application/gzip"></div>
 <div class="field" data-for="epg" hidden><label for="eua">${esc(texts.userAgentLabel)}</label><input id="eua" type="text" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(texts.userAgentPlaceholder)}"></div>
 <button class="send" type="submit" id="send">${esc(texts.send)}</button>
 <div id="msg" role="status"></div>
@@ -467,7 +497,7 @@ details .field{margin-bottom:16px}
 <p class="note">${esc(texts.networkNote)}</p>
 </main>
 <script>
-var labels={provider:${quote(texts.providerPlaceholder)},guide:${quote(texts.guidePlaceholder)},sending:${quote(texts.sending)},unreachable:${quote(texts.unreachable)}};
+var labels={provider:${quote(texts.providerPlaceholder)},guide:${quote(texts.guidePlaceholder)},sending:${quote(texts.sending)},unreachable:${quote(texts.unreachable)},file:${quote(texts.epgFileSending)}};
 var kind='m3u';
 var tabs=document.querySelectorAll('.tabs button');
 function show(k){kind=k;tabs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.kind===k)});
@@ -477,6 +507,11 @@ tabs.forEach(function(b){b.onclick=function(){show(b.dataset.kind)}});
 function msg(t,c){var m=document.getElementById('msg');m.textContent=t;m.className=c}
 function v(id){return document.getElementById(id).value.trim()}
 document.getElementById('f').onsubmit=function(e){e.preventDefault();
+var gf=document.getElementById('efile').files[0];
+if(kind==='epg'&&gf){var fb=document.getElementById('send');fb.disabled=true;msg(labels.file,'');
+fetch(location.pathname.replace(/\/$/,'')+'/epgfile?name='+encodeURIComponent(v('name')||gf.name.replace(/\.(xml|gz|xmltv)+$/i,'')),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:gf})
+.then(function(r){return r.json()}).then(function(j){if(j.ok){msg(j.message,'ok');document.getElementById('efile').value='';document.getElementById('name').value=''}else msg(j.message,'bad')})
+.catch(function(){msg(labels.unreachable,'bad')}).finally(function(){fb.disabled=false});return}
 var p=new URLSearchParams();p.set('kind',kind);p.set('name',v('name'));
 if(kind==='m3u'){p.set('url',v('url'));p.set('epg',v('epg'));p.set('ua',v('ua'));p.set('vod',document.getElementById('vod').checked?'1':'0')}
 else if(kind==='xtream'){p.set('server',v('server'));p.set('user',v('user'));p.set('pass',document.getElementById('pass').value);

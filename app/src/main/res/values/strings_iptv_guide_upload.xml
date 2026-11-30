@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Or send a guide file from this phone (.xml or .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">That file is too big for the TV (over 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">The file didn’t arrive in full, or isn’t a TV guide (XMLTV). Try again</string>
+    <string name="iptv_phone_epg_file_sending">Sending the file…</string>
+    <string name="iptv_guide_file_other_device">This guide file was sent to another device. Send it to this TV too from the add-from-phone page</string>
+</resources>

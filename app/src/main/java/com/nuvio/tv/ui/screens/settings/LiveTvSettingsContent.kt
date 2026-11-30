@@ -3232,6 +3232,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
     androidx.compose.runtime.DisposableEffect(phoneTexts, phoneLocale, logoBytes, accentArgb, viewModel) {
         fun receipt(id: Int, vararg args: Any): String =
             String.format(phoneLocale, receiptTemplates.getValue(id), *args)
+        com.nuvio.tv.livetv.data.GuideUploads.init(context.filesDir)
         val h = com.nuvio.tv.livetv.crash.AddFromPhoneServer.start(
             texts = phoneTexts,
             accent = String.format(java.util.Locale.US, "#%06X", accentArgb and 0xFFFFFF),
@@ -3256,6 +3257,15 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                 "epg" -> {
                     val name = e.name.ifBlank { "EPG" }
                     viewModel.addEpg(name, e.url, e.userAgent)
+                    receipt(R.string.iptv_settings_tv_guide_1_s, name)
+                }
+                // A guide file from the phone: a newer file with the same name replaces that guide's copy.
+                "epgfile" -> {
+                    val name = e.name.ifBlank { "EPG" }
+                    val same = viewModel.epgSources.value.firstOrNull {
+                        com.nuvio.tv.livetv.data.GuideUploads.isUpload(it.url) && it.name.equals(name, ignoreCase = true)
+                    }
+                    if (same != null) viewModel.saveEpg(same.copy(url = e.url, lastError = null)) else viewModel.addEpg(name, e.url)
                     receipt(R.string.iptv_settings_tv_guide_1_s, name)
                 }
                 else -> {

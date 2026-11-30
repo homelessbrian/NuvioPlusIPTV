@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Guide file from the phone: Settings › Live TV › Add from phone › TV guide now has "Or send a guide file from this phone" (.xml or .xml.gz, up to 1 GB). It becomes a guide like a link would; sending a newer file with the same guide name replaces it. On another TV that synced the guide, it says to send the file there too
 - Audio sync per channel: while watching, play bar ⚙ › Audio › Audio sync, ◀ ▶ in 50 ms steps (up to 5 seconds earlier or later); remembered for that channel on this TV, also for its catch-up, pause and recordings. Settings › Live TV › Playback › Picture & Sound shows how many channels have one and can reset them all. Please check the direction: "Sound later" should make the voices come later
 
 ## Rewind Anytime

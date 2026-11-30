@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Sau trimiteți un fișier de ghid de pe acest telefon (.xml sau .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">Fișierul e prea mare pentru televizor (peste 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">Fișierul nu a ajuns complet sau nu este un ghid TV (XMLTV). Încercați din nou</string>
+    <string name="iptv_phone_epg_file_sending">Se trimite fișierul…</string>
+    <string name="iptv_guide_file_other_device">Acest fișier de ghid a fost trimis pe alt dispozitiv. Trimiteți-l și pe acest televizor din pagina de adăugare de pe telefon</string>
+</resources>
