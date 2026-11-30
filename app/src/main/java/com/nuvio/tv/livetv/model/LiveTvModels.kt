@@ -381,7 +381,11 @@ data class EpgProgram(
     val providerProgramId: String? = null,
     /** Portal identity which issued the archive id; other guides can still provide the text. */
     val providerSourceIdentity: String? = null,
-    val channelNameSchedule: ChannelNameSchedule? = null
+    val channelNameSchedule: ChannelNameSchedule? = null,
+    /** Provider title preferred in the English event guide, including a usable untagged alternate. */
+    val englishTitle: String? = null,
+    /** XMLTV language tags or the offered titles' text ruled out every title for the English guide. */
+    val onlyNonEnglishTitles: Boolean = false
 ) {
     fun isLive(nowMs: Long): Boolean = nowMs in startMs until stopMs
     fun progress(nowMs: Long): Float {

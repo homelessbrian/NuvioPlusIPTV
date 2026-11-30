@@ -1407,8 +1407,12 @@ class LiveTvRepository @Inject constructor(
         runCatching { savedGuideFile.delete() } // the old single-file copy isn't used any more
         val expected = guideFingerprint(settings, targets)
         val stored = pre?.fingerprint ?: runCatching { guideDb.fingerprint() }.getOrNull()
-        if (stored != expected) {
-            LIVE_REPORT.add(if (stored == null) "No stored guide yet" else "Stored guide out of date: ${fingerprintDiff(stored, expected)}")
+        if (stored != expected || guideDb.hasPendingTitleMigration()) {
+            LIVE_REPORT.add(when (stored) {
+                null -> "No stored guide yet"
+                expected -> "Stored guide has XMLTV titles still to read"
+                else -> "Stored guide out of date: ${fingerprintDiff(stored, expected)}"
+            })
             if (stored != null && !alreadyShown && showStoredGuide(pre, checkGaps = false, targets = targets)) {
                 LIVE_REPORT.add("Stored guide shown as it was while it's brought up to date")
             }
@@ -2781,7 +2785,6 @@ class LiveTvRepository @Inject constructor(
          */
         fun readGuide(order: Int, target: EpgTarget, force: Boolean): GuideRead? {
             val file = epgFile(target.fileId)
-            if (!file.exists()) { LIVE_REPORT.add("Guide \"${target.name}\": no file downloaded yet"); return null }
             val src = target.fileId
             val stamp = targetStamp(target) + windowStamp
             val pinnedIds = overrides.values.filter { it.sourceId == target.fileId }.mapTo(HashSet()) { it.xmltvId }
@@ -2848,6 +2851,10 @@ class LiveTvRepository @Inject constructor(
                 return done(entries, state.meta, reused = true)
             }
 
+            if (!file.exists()) {
+                LIVE_REPORT.add("Guide \"${target.name}\": no file downloaded yet")
+                return fallBack()
+            }
             val before = runCatching { guideDb.sourceState(src) }.getOrNull()
             if (!force) {
                 val state = before
@@ -4430,8 +4437,8 @@ class LiveTvRepository @Inject constructor(
         /** Extra guide hours read ahead, so the window moves along a few times a day, not constantly. */
         /** The most channels of one group whose listings are loaded for every day ahead. */
         private const val MAX_FULL_RANGE_CHANNELS = 400
-        // 2: guides compared by how far ahead they go (matched again once after updating).
-        private const val GUIDE_CACHE_VERSION = 2
+        // 3: reparse saved XMLTV files once to recover language-tagged programme titles.
+        private const val GUIDE_CACHE_VERSION = 3
         /**
          * A guide file that had more days than were kept is read again after this long even when
          * the file itself hasn't changed, so its later days come in (see buildProgramsInner).

@@ -18,6 +18,7 @@ import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -28,12 +29,15 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -210,8 +214,11 @@ class LiveTvViewModel @Inject constructor(
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    private val eventChannels = repository.channels.map(::GuideEventChannels)
+        .flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), replay = 1)
+
     private val channelNameSchedules = combine(
-        repository.channels.map(EventGuidePrograms::slots).distinctUntilChanged(),
+        eventChannels.map { it.slots }.distinctUntilChanged(),
         sportsRepository.known,
         sportsRepository.matches,
         prefs.playlists.map { list -> list.associate { it.id to it.lastUpdatedMs } }.distinctUntilChanged(),
@@ -220,15 +227,13 @@ class LiveTvViewModel @Inject constructor(
         EventGuidePrograms.infer(slots, events, matches, updated, time)
     }.distinctUntilChanged()
 
-    /** Only guide rows with inferred entries. Other rows use [programs] directly. */
-    val guideDisplayPrograms: StateFlow<Map<String, List<EpgProgram>>> = combine(
+    private val guideListings = combine(
         programs,
         channelNameSchedules,
         userState.map { it.epgOverrides.keys }.distinctUntilChanged(),
     ) { listings, inferred, assigned ->
-        EventGuidePrograms.merge(listings, inferred, assigned)
-    }.flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), emptyMap())
+        listings to EventGuidePrograms.merge(listings, inferred, assigned)
+    }
 
     private val hasSources: StateFlow<Boolean> = prefs.playlists.map { it.isNotEmpty() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
@@ -244,12 +249,31 @@ class LiveTvViewModel @Inject constructor(
     internal val guideFilters = guideFilterSession.selection
     internal val guideFilterCoverage = guideFilterSession.coverage
 
+    private val englishGuideSelected = guideFilters.map { it.language == "en" }.distinctUntilChanged()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    internal val guidePresentation = englishGuideSelected.flatMapLatest { english ->
+        if (english) {
+            combine(guideListings, eventChannels.map { it.eventNames() }.distinctUntilChanged()) { (listings, inferred), names ->
+                englishEventGuide(names, listings, inferred)
+            }
+        } else {
+            guideListings.map { (_, inferred) -> GuidePresentation(programOverrides = inferred) }
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), GuidePresentation())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val hiddenEventKeys = englishGuideSelected.flatMapLatest { english ->
+        if (english) guidePresentation.map { it.hiddenEventKeys }.distinctUntilChanged() else flowOf(emptySet())
+    }
+
     private val guideFilteredChannels = combine(
-        displayChannels, repository.channels, guideFilters, guideFilterCoverage
-    ) { shown, original, filter, coverage ->
+        displayChannels, repository.channels, guideFilters, guideFilterCoverage, hiddenEventKeys
+    ) { shown, original, filter, coverage, hiddenEvents ->
         if (!filter.active) shown else {
             val allowed = original.asSequence().filter { channel ->
-                filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage) &&
+                (filter.language != "en" || channel.key !in hiddenEvents) &&
+                    filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage) &&
                     coverage.includes(channel.key, filter.listings)
             }.mapTo(HashSet()) { it.key }
             shown.filter { it.key in allowed }
