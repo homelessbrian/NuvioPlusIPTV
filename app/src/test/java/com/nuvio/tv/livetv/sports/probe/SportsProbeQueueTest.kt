@@ -38,7 +38,9 @@ class SportsProbeQueueTest {
             backgroundScope, SportsChannelProbe { calls += it.key; working() }, { true }, { false },
             observation = { if (it == played) working().copy(playbackVerified = true) else null },
             now = { now }, playingChannelKey = { played.key }, cache = cache,
-            accountHoldReason = { SPORTS_PROBE_ACCOUNT_BUSY.takeIf { _ -> full && it.sourceId == played.sourceId } },
+            accountHoldReason = { candidate ->
+                SPORTS_PROBE_ACCOUNT_BUSY.takeIf { full && candidate.sourceId == played.sourceId }
+            },
         )
         queue.open("game", listOf(played, sameLogin, saved, otherLogin), true)
         runCurrent()
@@ -85,7 +87,7 @@ class SportsProbeQueueTest {
                 }
                 working()
             }, { true }, { false }, now = { 100L }, cache = cache,
-            accountHoldReason = { SPORTS_PROBE_ACCOUNT_BUSY.takeIf { _ -> full && it == sameLogin } },
+            accountHoldReason = { candidate -> SPORTS_PROBE_ACCOUNT_BUSY.takeIf { full && candidate == sameLogin } },
         )
         queue.open("game", listOf(sameLogin, otherLogin), true)
         runCurrent()
@@ -120,7 +122,7 @@ class SportsProbeQueueTest {
                 calls += channel.key
                 if (calls.size == 1) SportsProbeResult(SportsProbeStatus.UNAVAILABLE) else working()
             }, { true }, { false },
-            accountHoldReason = { SPORTS_PROBE_ACCOUNT_BUSY.takeIf { _ -> full && it == held } },
+            accountHoldReason = { candidate -> SPORTS_PROBE_ACCOUNT_BUSY.takeIf { full && candidate == held } },
         )
         queue.open("game", listOf(held, otherLogin), false)
         assertTrue(queue.recheck("game"))
