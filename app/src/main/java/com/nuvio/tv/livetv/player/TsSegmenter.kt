@@ -200,6 +200,7 @@ class TsSegmenter(
         totalSec += len
         seq++
         // Rewind buffer: drop what's past the time limit.
+        val droppedFiles = ArrayList<File>()
         keepSec?.let { keep ->
             var kept = pieces.sumOf { it.durationSec }
             var removedLongest = false
@@ -208,11 +209,17 @@ class TsSegmenter(
                 if (first.durationSec == maxPieceDurationSec) removedLongest = true
                 kept -= first.durationSec
                 trimmedSec += first.durationSec
-                runCatching { File(dir, first.name).delete() }
+                droppedFiles += File(dir, first.name)
             }
             if (removedLongest) maxPieceDurationSec = pieces.maxOf { it.durationSec }
         }
-        writePlaylist(ended = false)
+        // The playlist stops listing dropped pieces before their files go: a player rewound to
+        // the oldest part could otherwise ask for a piece that's already deleted.
+        try {
+            writePlaylist(ended = false)
+        } finally {
+            droppedFiles.forEach { runCatching { it.delete() } }
+        }
         onSegment(len)
     }
 

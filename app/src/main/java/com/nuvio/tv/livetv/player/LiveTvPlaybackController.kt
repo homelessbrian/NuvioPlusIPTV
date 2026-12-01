@@ -806,8 +806,12 @@ class LiveTvPlaybackController @Inject constructor(
             p.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
                 ?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it).language } }
         }.getOrNull()
+        // HLS: saved in the quality being watched, so it keeps up as well as playing did.
+        val watching = runCatching { p.videoFormat }.getOrNull()?.let { f ->
+            HlsPieces.Watching(bitrate = f.bitrate.coerceAtLeast(0), height = f.height.coerceAtLeast(0))
+        }?.takeIf { it.bitrate > 0 || it.height > 0 }
         p.stop() // hand the provider connection over to the recording
-        val session = timeshift.start(url, ch.headers, timeshiftMinutes, leadMs = behindLive, audioLanguage = audioLanguage, refreshStream = bufferResolver(ch), policy = stalkerMediaPolicy, mimeType = stalkerMimeType)
+        val session = timeshift.start(url, ch.headers, timeshiftMinutes, leadMs = behindLive, audioLanguage = audioLanguage, watching = watching, refreshStream = bufferResolver(ch), policy = stalkerMediaPolicy, mimeType = stalkerMimeType)
         if (session == null) {
             // Couldn't record: back to the live stream, paused.
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: couldn't start recording (no room, or provider refused); paused live instead")
@@ -2501,6 +2505,7 @@ class LiveTvPlaybackController @Inject constructor(
             }
             if (playbackState == Player.STATE_ENDED && _shiftStartedAt.value != null && !alwaysBuffer) {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: playback ended (recording stopped); back to live")
+                if (timeshift.endedByProblem) com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(com.nuvio.tv.R.string.iptv_pause_buffer_channel_stopped))
                 goLive()
                 return
             }

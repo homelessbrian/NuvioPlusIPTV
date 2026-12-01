@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">Канал перестал передавать видео, поэтому воспроизведение вернулось к прямому эфиру.</string>
+</resources>

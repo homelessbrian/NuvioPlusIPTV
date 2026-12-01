@@ -8,10 +8,14 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Pause on streaming (HLS) channels: if the channel stops sending video while you're paused, it now stops trying after about 30 s (a minute and a half on portal channels), and when play reaches the end of what was saved it goes back to live with a message, instead of sitting there loading forever
+- Pause on streaming (HLS) channels saves the quality you were watching instead of always the top one, so it keeps up on slower internet
+- Rewinding all the way back to the oldest part of the pause buffer no longer stutters or stops as old parts are cleared
 
 ## Rewind Anytime
 
 ## Recordings
+- Catch-up saves that fail because the drive is full, was removed or can't be written to now show why straight away, instead of disappearing and quietly trying again every half hour
 - Recording optimization: the "Conversion cancelled; original kept" message no longer pops up when a recording is deleted (by you or by the keep-newest / auto-delete rules) with compression off, and finished compression messages show once instead of every time Recordings is opened
 - Recordings row on Home: the top of the screen shows the show's full details (backdrop, logo, description, genres, rating); a recorded show's folder card now shows the show's description
 
