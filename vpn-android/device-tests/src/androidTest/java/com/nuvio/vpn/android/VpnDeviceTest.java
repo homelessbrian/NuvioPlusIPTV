@@ -256,7 +256,7 @@ public final class VpnDeviceTest {
 
     @Test public void nativeProxyCoexistsWithSdkAndKeepsHttpsDirect() throws Exception {
         // Loading both Go libraries in one app process must not break either runtime.
-        new com.wireguard.android.backend.GoBackend(context);
+        AppWideWireGuardEngine.onBackendThread(() -> new com.wireguard.android.backend.GoBackend(context));
         new AndroidVpnSettings(context).saveMode(ProtectionMode.HTTP_ONLY);
         HttpStreamTunnel first = new HttpStreamTunnel(null);
         first.close();
