@@ -12,9 +12,12 @@
             android:exported="false" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:label="@string/vpn_profiles_title" />
-        <service android:name="com.wireguard.android.backend.GoBackend$VpnService" android:enabled="true">
+        <service android:name="com.wireguard.android.backend.GoBackend$VpnService" android:enabled="true"
+            android:process=":wireguard_sdk">
             <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="false" />
         </service>
+        <service android:name="com.nuvio.vpn.android.WireGuardBackendService"
+            android:exported="false" android:process=":wireguard_sdk" />
         <service android:name="com.nuvio.vpn.android.VpnConnectionService"
             android:exported="false" android:permission="android.permission.BIND_VPN_SERVICE" android:foregroundServiceType="specialUse">
             <intent-filter><action android:name="android.net.VpnService" /></intent-filter>

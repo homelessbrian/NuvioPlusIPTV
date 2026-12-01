@@ -145,7 +145,8 @@ public final class VpnConnectionService extends android.net.VpnService {
     private java.util.concurrent.Future<?> egressLookup;
     private long egressLookupId;
     private final AtomicLong generation = new AtomicLong();
-    private TunnelEngine engine;
+    // WireGuard can report a disconnect from a Binder callback outside the control worker.
+    private volatile TunnelEngine engine;
     private String profile;
     /** The home-network addresses this Full app connection lets skip the tunnel (VpnHomeBypass). */
     private String bypassKey = "";
