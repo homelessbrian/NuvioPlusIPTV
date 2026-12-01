@@ -19,5 +19,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- Downloads: Move To (hold OK on a saved movie or episode) and Move All in a show's folder move downloads to another folder, USB stick or drive, with progress and Stop Moving; checks space and FAT32's 4 GB file limit first; downloads on a stick that isn't plugged in show "Not connected"
 - Downloaded row on Home: the top of the screen now shows the movie or show's backdrop, logo, description and details like other rows
 - Opening a show's folder from the Downloaded or Recordings row on Home: Back from the folder goes straight back to Home

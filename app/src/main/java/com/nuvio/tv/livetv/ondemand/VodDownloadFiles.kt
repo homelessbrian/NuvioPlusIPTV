@@ -18,7 +18,7 @@ internal class VodDownloadError(@androidx.annotation.StringRes val text: Int, va
     fun displayMessage(context: Context): String = context.withAppLocale().getString(text, *args)
 }
 
-internal class VodDownloadFiles(private val context: Context, folderId: String) {
+internal class VodDownloadFiles(private val context: Context, private val folderId: String) {
     private val resolver = context.contentResolver
     private val directory: File?
     private val tree: Uri?
@@ -158,6 +158,28 @@ internal class VodDownloadFiles(private val context: Context, folderId: String) 
     fun saved(item: SavedVod): Uri? = if (item.extension.isEmpty()) null else find(finalName(item))
 
     fun size(uri: Uri): Long = resolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1
+
+    fun input(uri: Uri): java.io.InputStream = resolver.openInputStream(uri) ?: unavailable()
+
+    /**
+     * The folder is on a FAT32 drive (most USB sticks), which can't hold a file of 4 GB or more.
+     * exFAT and NTFS drives have no such limit. False when it can't tell.
+     */
+    fun fileSizeLimited(): Boolean = runCatching {
+        val drive = DriveFolders.parse(folderId)?.drive
+            ?: tree?.let { DocumentsContract.getTreeDocumentId(it).substringBefore(':') }
+            ?: return false
+        if (drive == DriveFolders.PRIMARY || drive.isBlank()) return false
+        val mountedAt = if (drive.startsWith("path:")) drive.removePrefix("path:").replace('|', '/') else null
+        File("/proc/mounts").readLines().any { line ->
+            val parts = line.split(' ')
+            if (parts.size < 3) return@any false
+            val point = parts[1]
+            val type = parts[2].lowercase()
+            (type == "vfat" || type == "msdos" || type == "fat") &&
+                (if (mountedAt != null) point == mountedAt else point.endsWith("/$drive"))
+        }
+    }.getOrDefault(false)
 
     fun clean(item: SavedVod, includeSaved: Boolean) {
         val names = if (!includeSaved || item.extension.isEmpty()) listOf(part(item)) else listOf(part(item), finalName(item))
