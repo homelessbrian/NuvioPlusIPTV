@@ -11,6 +11,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Pause on streaming (HLS) channels: if the channel stops sending video while you're paused, it now stops trying after about 30 s (a minute and a half on portal channels), and when play reaches the end of what was saved it goes back to live with a message, instead of sitting there loading forever
 - Pause on streaming (HLS) channels saves the quality you were watching instead of always the top one, so it keeps up on slower internet
 - Rewinding all the way back to the oldest part of the pause buffer no longer stutters or stops as old parts are cleared
+- Catch-up no longer gets stuck loading slowly on some providers until the app's data is cleared: one failed replay no longer switches a provider to its slower kind of link for good, and the app keeps trying the faster kind. Each playlist's menu in Settings has a new Catch-up format option (Automatic / Always HLS / Always TS), and switching Prefer HLS for Catch-Up on makes every playlist try HLS again
 
 ## Rewind Anytime
 

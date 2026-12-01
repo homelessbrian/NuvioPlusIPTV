@@ -893,7 +893,11 @@ class LiveTvRecordingScheduler @Inject constructor(
                 // providers send at full speed; one long TS stream is often sent at viewing speed
                 // or slower. The TS link stays as the fall-back if the HLS one sends nothing.
                 CatchupUrlBuilder.build(channel.url, it, s.startMs - s.pre - shift, s.stopMs + s.post - shift, now,
-                    preferHls = settings.catchupPreferHls, serverTimezone = zone)
+                    preferHls = when (playlist?.catchupFormat) {
+                        "hls" -> true
+                        "ts" -> false
+                        else -> settings.catchupPreferHls
+                    }, serverTimezone = zone)
             }
             if (url == null) {
                 // No catch-up link after all: nothing to download.

@@ -194,6 +194,15 @@ class LiveTvSettingsViewModel @Inject constructor(
     fun setPlaylistCatchupZone(id: String, zone: String) =
         viewModelScope.launch { repository.setPlaylistCatchupZone(id, zone) }
 
+    fun setPlaylistCatchupFormat(id: String, format: String) =
+        viewModelScope.launch { repository.setPlaylistCatchupFormat(id, format) }
+
+    /** "Prefer HLS for Catch-Up" switched on or off; on also lets every playlist try HLS again. */
+    fun setCatchupPreferHls(on: Boolean) = viewModelScope.launch {
+        prefs.updateSettings { it.copy(catchupPreferHls = on) }
+        if (on) repository.forgetLearnedCatchupHls()
+    }
+
     fun setPlaylistLogoSource(id: String, logoSource: String) =
         viewModelScope.launch { repository.setPlaylistLogoSource(id, logoSource) }
     fun setPlaylistEnabled(id: String, enabled: Boolean) = viewModelScope.launch {

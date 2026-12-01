@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"עודכן %1$s"</string>
     <string name="iptv_settings_account_details">"חשבון: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"אזור זמן לצפייה חוזרת: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"פורמט צפייה חוזרת: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"תמיד %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"הסטת זמן למדריך: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"הסטת זמן לצפייה חוזרת: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"הסטת זמן: %1$s"</string>

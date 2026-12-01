@@ -1211,6 +1211,35 @@ class LiveTvPreferences @Inject constructor(
         runCatching { catchupLinkPrefs.edit().putString(playlistId, form).apply() }
     }
 
+    /**
+     * Forgets what was learned about HLS catch-up (the "HLS failed here" time and a remembered
+     * plain HLS/TS link kind) for one playlist, or every playlist when [playlistId] is null.
+     * Other link kinds (php, other clock…) are kept: they're about how the provider's links look.
+     */
+    suspend fun forgetLearnedCatchupHls(playlistId: String? = null) {
+        runCatching {
+            val e = catchupLinkPrefs.edit()
+            catchupLinkPrefs.all.forEach { (k, v) ->
+                val form = v as? String ?: return@forEach
+                if ((playlistId == null || k == playlistId) && (form.startsWith("hls") || form.startsWith("ts"))) e.remove(k)
+            }
+            e.apply()
+        }
+        updatePlaylists { l ->
+            l.map { if ((playlistId == null || it.id == playlistId) && it.catchupNoHlsSince != 0L) it.copy(catchupNoHlsSince = 0L) else it }
+        }
+    }
+
+    private val oncePrefs by lazy { context.getSharedPreferences("livetv_once", Context.MODE_PRIVATE) }
+
+    /** [forgetLearnedCatchupHls] for every playlist, once on this TV (after the update that changed how it's learned). */
+    suspend fun forgetLearnedCatchupHlsOnce() {
+        val key = "catchup_hls_relearn_1"
+        if (runCatching { oncePrefs.getBoolean(key, false) }.getOrDefault(true)) return
+        forgetLearnedCatchupHls(null)
+        runCatching { oncePrefs.edit().putBoolean(key, true).apply() }
+    }
+
     suspend fun setChannelLogo(key: String, url: String?) {
         store.edit { p ->
             val m = decodeStringMap(p[Keys.channelLogos]).toMutableMap()
@@ -2239,6 +2268,7 @@ class LiveTvPreferences @Inject constructor(
                     serverTimezone = o.optString("serverTimezone"),
                     catchupTimezone = o.optString("catchupTimezone"),
                     catchupNoHlsSince = o.optLong("catchupNoHlsSince", 0L),
+                    catchupFormat = o.optString("catchupFormat"),
                     logoSource = o.optString("logoSource").ifBlank { "playlist" },
                     guideShiftMinutes = o.optInt("guideShiftMinutes", 0),
                     catchupShiftMinutes = o.optInt("catchupShiftMinutes", 0),
@@ -2282,6 +2312,7 @@ class LiveTvPreferences @Inject constructor(
                     .put("serverTimezone", s.serverTimezone)
                     .put("catchupTimezone", s.catchupTimezone)
                     .put("catchupNoHlsSince", s.catchupNoHlsSince)
+                    .apply { if (s.catchupFormat.isNotBlank()) put("catchupFormat", s.catchupFormat) }
                     .put("logoSource", s.logoSource)
                     .put("guideShiftMinutes", s.guideShiftMinutes)
                     .put("catchupShiftMinutes", s.catchupShiftMinutes)

@@ -2412,7 +2412,7 @@ class LiveTvPlaybackController @Inject constructor(
             // HLS catch-up failed and the TS link plays: remember it for this provider.
             hlsCatchupFailedOn?.let { source ->
                 hlsCatchupFailedOn = null
-                onCatchupHlsUnsupported?.invoke(source)
+                onCatchupHlsUnsupported?.invoke(source, _state.value.catchupTitle)
             }
             // Catch-up playing: remember which kind of link this provider answers, and say how
             // long it took (Start-Up Report), once per replay.
@@ -2761,8 +2761,8 @@ class LiveTvPlaybackController @Inject constructor(
 
     /** A provider's HLS catch-up just failed and its TS link is being tried (playlist id). */
     @Volatile private var hlsCatchupFailedOn: String? = null
-    /** Called with the playlist id when that provider's catch-up works as TS but not HLS. */
-    var onCatchupHlsUnsupported: ((String) -> Unit)? = null
+    /** Called with the playlist id (and the show) when that provider's catch-up works as TS but not HLS. */
+    var onCatchupHlsUnsupported: ((String, String?) -> Unit)? = null
     /** Called with the playlist id when that provider's catch-up plays as HLS. */
     var onCatchupHlsWorks: ((String) -> Unit)? = null
 

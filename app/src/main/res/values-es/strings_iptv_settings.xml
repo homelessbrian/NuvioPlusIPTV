@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"Actualizado: %1$s"</string>
     <string name="iptv_settings_account_details">"Cuenta: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"Zona horaria de reproducción en diferido: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"Formato de catch-up: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"Siempre %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"Desfase horario de la guía: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"Desfase horario de reproducción en diferido: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"Desfase horario: %1$s"</string>

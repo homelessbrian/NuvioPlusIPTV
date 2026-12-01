@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"تم التحديث %1$s"</string>
     <string name="iptv_settings_account_details">"الحساب: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"المنطقة الزمنية لإعادة المشاهدة: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"صيغة الإعادة: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"دائمًا %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"فرق توقيت الدليل: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"فرق توقيت إعادة المشاهدة: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"فرق التوقيت: %1$s"</string>

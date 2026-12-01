@@ -614,6 +614,18 @@ class LiveTvRepository @Inject constructor(
         prefs.updatePlaylists { list -> list.map { if (it.id == id) it.copy(catchupTimezone = zone) else it } }
     }
 
+    /**
+     * Catch-up format picked for one playlist ("" Automatic, "hls", "ts"). Also forgets what the
+     * app had learned there, so the pick (or Automatic starting fresh) counts from the next replay.
+     */
+    suspend fun setPlaylistCatchupFormat(id: String, format: String) {
+        prefs.updatePlaylists { list -> list.map { if (it.id == id) it.copy(catchupFormat = format) else it } }
+        prefs.forgetLearnedCatchupHls(id)
+    }
+
+    /** "Prefer HLS for Catch-Up" switched on: every playlist tries HLS again on its next replay. */
+    suspend fun forgetLearnedCatchupHls() = prefs.forgetLearnedCatchupHls(null)
+
     /** "Prefer logos from playlist / EPG" for one playlist: only the logos change, nothing reloads. */
     suspend fun setPlaylistLogoSource(id: String, logoSource: String) {
         prefs.updatePlaylists { list -> list.map { if (it.id == id) it.copy(logoSource = logoSource) else it } }

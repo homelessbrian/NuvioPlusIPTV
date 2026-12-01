@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"Zaktualizowano %1$s"</string>
     <string name="iptv_settings_account_details">"Konto: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"Strefa czasowa catch-up: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"Format catch-up: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"Zawsze %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"Przesunięcie czasu przewodnika: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"Przesunięcie czasu catch-up: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"Przesunięcie czasu: %1$s"</string>

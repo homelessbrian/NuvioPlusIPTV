@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"%1$s に更新"</string>
     <string name="iptv_settings_account_details">"アカウント: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"キャッチアップのタイムゾーン: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"見逃し配信の形式: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"常に %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"番組表の時差: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"キャッチアップの時差: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"時差: %1$s"</string>
