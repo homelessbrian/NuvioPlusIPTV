@@ -193,6 +193,7 @@ object SportsLaunch {
     private var picked by mutableStateOf<Pair<String, String>?>(null)
     fun pickGame(eventId: String?, channelKey: String?) {
         picked = if (eventId != null && channelKey != null) channelKey to eventId else null
+        SportsLive.picked.value = picked
     }
     /** The game picked on [channelKey], or null when that channel wasn't started from a game. */
     fun pickedGame(channelKey: String?): String? =

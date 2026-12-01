@@ -776,6 +776,11 @@ class SportsRepository @Inject constructor(
         playback.gameFailover = ::nextChannelForGame
         playback.onBackupSwitched = { failed -> probeHistory.recordBackup(prefs.currentProfile, failed) }
         watchDelayedScores()
+        // A game picked to watch, or streams found in your sports add-ons: the player's score,
+        // game card and game panel follow them straight away.
+        scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) {
+            combine(_addonLive, SportsLive.picked) { _, _ -> Unit }.collect { runCatching { rebuildLiveScores() } }
+        }
         // Excluded titles changed: regroup the last guide hits without searching the guide again.
         scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) {
             titleExclusions.drop(1).collect { exclusions ->
@@ -2760,30 +2765,50 @@ class SportsRepository @Inject constructor(
     // ------------------------------------------------------------------ scores elsewhere in the app
 
     /**
-     * Channel key -> the live game it's showing, for the Live TV info bar and the guide. A sure
-     * match, or else a likely one when it's the only live game that channel could be showing
-     * (a network channel like ESPN with a game on: those are "maybe" matches, so watching ESPN
-     * from the guide showed no score before).
+     * Channel key -> the live game it's showing, for the Live TV info bar, the guide, the corner
+     * card and the game panel:
+     *  - the game you picked to watch on that channel (from a game's page, the Games list…),
+     *    with or without a guide;
+     *  - else a sure match;
+     *  - else a likely one when it's the only live game that channel could be showing (a network
+     *    channel like ESPN with a game on);
+     *  - else any match the Sports page shows when it's the only live game on that channel (a
+     *    channel with no guide, matched only by its network's name), so a channel listed under
+     *    a game shows that game wherever it's opened from. Two live games on one channel and
+     *    nothing we're sure of: no game, rather than the wrong score.
+     * Streams from your sports add-ons belong to their game, so they count as that game too.
      */
     private fun rebuildLiveScores() {
         val evs = events.value.associateBy { it.id }
         val perChannel = HashMap<String, MutableList<Pair<SportsEvent, ChannelMatch>>>()
-        for ((id, list) in _matches.value) {
-            val ev = evs[id] ?: continue
-            if (ev.state != GameState.LIVE) continue
-            list.filter { it.score >= LIKELY_SCORE }.forEach { m -> perChannel.getOrPut(m.channel.key) { ArrayList() } += ev to m }
+        fun collect(all: Map<String, List<ChannelMatch>>) {
+            for ((id, list) in all) {
+                val ev = evs[id] ?: continue
+                if (ev.state != GameState.LIVE) continue
+                list.forEach { m -> if (m.score > 0) perChannel.getOrPut(m.channel.key) { ArrayList() } += ev to m }
+            }
         }
+        collect(_matches.value)
+        collect(_addonLive.value)
         val out = HashMap<String, SportsEvent>()
         val cards = HashMap<String, SportsEvent>()
         for ((key, found) in perChannel) {
             val sure = found.filter { it.second.sure }
+            val likely = found.filter { it.second.score >= LIKELY_SCORE }
             val ev = when {
                 sure.isNotEmpty() -> sure.maxByOrNull { it.second.score }?.first
+                likely.isNotEmpty() -> likely.takeIf { l -> l.map { it.first.id }.distinct().size == 1 }?.first()?.first
                 found.map { it.first.id }.distinct().size == 1 -> found.first().first
                 else -> null
             } ?: continue
             cards[key] = ev
             if (ev.hasScore) out[key] = ev
+        }
+        // The game you picked on this channel wins: you told us what it's showing.
+        SportsLive.picked.value?.let { (key, id) ->
+            val ev = evs[id]?.takeIf { it.state == GameState.LIVE } ?: return@let
+            cards[key] = ev
+            if (ev.hasScore) out[key] = ev else out.remove(key)
         }
         SportsLive.byChannel.value = out
         SportsLive.cardByChannel.value = cards
@@ -3449,6 +3474,8 @@ object SportsLive {
     val byChannel = MutableStateFlow<Map<String, SportsEvent>>(emptyMap())
     /** Channel key -> the live game on it (with or without a score), for the card on the info panel. */
     val cardByChannel = MutableStateFlow<Map<String, SportsEvent>>(emptyMap())
+    /** Channel key to the game picked to watch on it (set by [SportsLaunch.pickGame]). */
+    val picked = MutableStateFlow<Pair<String, String>?>(null)
     /** The alert on screen now; others wait their turn (several games can score or finish in one update). */
     val alerts = MutableStateFlow<SportsAlert?>(null)
     private val waiting = ArrayDeque<SportsAlert>()
