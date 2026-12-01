@@ -261,7 +261,8 @@ internal fun catalogDownloadRoute(meta: Meta, video: Video?): String =
         videoId = video?.id ?: meta.id,
         contentType = meta.apiType,
         title = meta.name,
-        poster = video?.thumbnail ?: meta.poster,
+        // The show's own poster (not the episode's picture), so the download's folder card fits.
+        poster = meta.poster ?: video?.thumbnail,
         backdrop = meta.backdropUrl,
         logo = meta.logo,
         season = video?.season,

@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"Aktualizováno %1$s"</string>
     <string name="iptv_settings_account_details">"Účet: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"Časové pásmo zpětného sledování: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"Formát záznamu: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"Vždy %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"Časový posun průvodce: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"Časový posun zpětného sledování: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"Časový posun: %1$s"</string>

@@ -843,8 +843,7 @@ class LiveTvViewModel @Inject constructor(
         val windowStop = maxOf(program.stopMs, minOf(now - 30_000, program.stopMs + CONTINUE_MS))
         val url = CatchupUrlBuilder.build(
             channel.url, catchup, start - shift, windowStop - shift, now,
-            preferHls = settings.value.catchupPreferHls &&
-                now - (playlistNoHls.value[channel.sourceId] ?: 0L) > HLS_RETRY_MS,
+            preferHls = catchupPrefersHls(channel.sourceId, now),
             serverTimezone = zone
         ) ?: return false
         if (zone.isNullOrBlank()) warnZoneUnknown(channel.sourceId, url)
@@ -864,7 +863,11 @@ class LiveTvViewModel @Inject constructor(
                 showMinutes = (program.stopMs - from) / 60_000,
                 airedMinutes = if (now < program.stopMs) (now - from) / 60_000 else null
             ),
-            catchupForms[channel.sourceId]
+            // A remembered plain TS link never goes ahead of HLS when HLS is wanted: that kept
+            // providers on (often much slower) TS for good after one failed HLS replay.
+            catchupForms[channel.sourceId]?.takeUnless {
+                it.startsWith("ts") && url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
+            }
         )
         playback.play(
             channel, overrideUrl = links.first(), catchupTitle = program.title,
@@ -898,6 +901,21 @@ class LiveTvViewModel @Inject constructor(
 
     /** Playlist id -> the kind of catch-up link that last worked there (this session only, shared by every screen). */
     private val catchupForms: java.util.concurrent.ConcurrentHashMap<String, String> get() = hooks.catchupForms
+
+    /**
+     * Whether catch-up on this playlist asks for HLS first: its picked catch-up format, else (Automatic)
+     * the "Prefer HLS" setting unless HLS failed there in the last day.
+     */
+    private fun catchupPrefersHls(sourceId: String?, now: Long): Boolean = when (playlistCatchupFormat.value[sourceId]) {
+        "hls" -> true
+        "ts" -> false
+        else -> settings.value.catchupPreferHls && now - (playlistNoHls.value[sourceId] ?: 0L) > HLS_RETRY_MS
+    }
+
+    /** Playlist id -> the catch-up format picked in its settings ("" = Automatic). */
+    private val playlistCatchupFormat: StateFlow<Map<String, String>> = prefs.playlists
+        .map { l -> l.associate { it.id to it.catchupFormat } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** Playlist id -> when HLS catch-up last failed there (see [PlaylistSource.catchupNoHlsSince]). */
     private val playlistNoHls: StateFlow<Map<String, Long>> = prefs.playlists
@@ -1925,7 +1943,7 @@ private fun com.nuvio.tv.livetv.data.LiveTv247Matcher.Match.toMeta() = com.nuvio
 )
 
 /** How long catch-up sticks to TS on a provider whose HLS replays failed, before trying HLS again. */
-private const val HLS_RETRY_MS = 7L * 24 * 3_600_000L
+private const val HLS_RETRY_MS = 24L * 3_600_000L
 
 /**
  * A channel's name without what differs between copies of the same channel: a country or

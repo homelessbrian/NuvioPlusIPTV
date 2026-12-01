@@ -381,6 +381,8 @@ class StreamScreenViewModel @Inject constructor(
             stream = stream,
             episodeTitle = episodeName,
             poster = _uiState.value.poster ?: poster,
+            still = if (episode == null) null
+                else playbackMetaVideos?.firstOrNull { it.id == videoId }?.thumbnail?.takeIf { it.isNotBlank() },
             year = (_uiState.value.year ?: year)?.take(4)?.toIntOrNull(),
             contentId = contentId ?: videoId.substringBefore(":")
         )

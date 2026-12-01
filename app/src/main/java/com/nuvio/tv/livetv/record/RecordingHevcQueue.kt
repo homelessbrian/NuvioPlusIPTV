@@ -77,13 +77,27 @@ internal class RecordingHevcQueue(
         changed()
     }
 
+    /** The user cancelled from the menu: says so only when a conversion was actually waiting or running. */
     fun cancel(id: String) {
         recordings.value.firstOrNull { it.id == id }?.let { rec ->
-            File(rec.dir, PENDING).delete()
+            val hadWork = File(rec.dir, PENDING).delete() || _state.value?.let { it.id == id && it.cancellable } == true
             skipped += id
-            _state.value = State(id, rec.title, "Conversion cancelled; original kept")
+            if (hadWork) _state.value = State(id, rec.title, "Conversion cancelled; original kept")
         }
         changed()
+    }
+
+    /** The recording is being deleted: drop its pending work and any message about it, quietly. */
+    fun forget(id: String) {
+        recordings.value.firstOrNull { it.id == id }?.let { rec -> runCatching { File(rec.dir, PENDING).delete() } }
+        skipped += id
+        _state.update { if (it?.id == id) null else it }
+        changed()
+    }
+
+    /** A finished message has been shown: don't show it again on the next visit to Recordings. */
+    fun dismiss(shown: State) {
+        if (!shown.cancellable) _state.compareAndSet(shown, null)
     }
 
     private fun blocked(rec: LiveTvRecording): Boolean =
@@ -133,7 +147,7 @@ internal class RecordingHevcQueue(
                 if (blocked(rec)) return
                 val output = File(work, "output.mp4")
                 val result = engine.convert(source.input, output) { progress ->
-                    _state.value = State(rec.id, rec.title, "Converting to HEVC", progress.coerceIn(0, 100), true)
+                    if (rec.id !in skipped) _state.value = State(rec.id, rec.title, "Converting to HEVC", progress.coerceIn(0, 100), true)
                 }
                 currentCoroutineContext().ensureActive()
                 when (result) {
@@ -167,8 +181,10 @@ internal class RecordingHevcQueue(
 
     private fun finish(rec: LiveTvRecording, message: String) {
         File(rec.dir, PENDING).delete()
+        // Deleted while converting: no message about a recording that's gone.
+        val gone = recordings.value.none { it.id == rec.id }
         skipped += rec.id
-        _state.value = State(rec.id, rec.title, message)
+        if (!gone) _state.value = State(rec.id, rec.title, message)
         LiveTvLoadReport.add("Recording optimization: $message")
     }
 

@@ -61,7 +61,26 @@ interface VodDownloadsEntryPoint { fun vodDownloads(): VodDownloads }
 fun vodDownloads(context: Context): VodDownloads =
     EntryPointAccessors.fromApplication(context.applicationContext, VodDownloadsEntryPoint::class.java).vodDownloads()
 
+/**
+ * This download with the poster worked out for it. An episode whose saved poster was really its
+ * own picture keeps that picture for its row in the show's folder.
+ */
+internal fun VodDownload.withPoster(shown: String?): VodDownload =
+    if (shown == null || shown == poster) this
+    else copy(poster = shown, still = still ?: poster?.takeIf { series })
+
 internal data class VodDownloadSize(val bytes: Long, val estimated: Boolean)
+
+/** Downloads being moved to another folder or drive: what's moving now and how far along. */
+data class VodMoveProgress(
+    val to: String,
+    val title: String,
+    val done: Int,
+    val count: Int,
+    val bytes: Long,
+    val total: Long,
+    val stopping: Boolean = false,
+)
 
 /** A saved download ready to play. [contentId] null: played without saving its place. */
 data class VodDownloadPlay(
@@ -97,6 +116,7 @@ class VodDownloads @Inject constructor(
     private val stalker: StalkerGateway,
     private val directDebrid: DirectDebridResolver,
     private val layoutPrefs: com.nuvio.tv.data.local.LayoutPreferenceDataStore,
+    private val metaRepository: com.nuvio.tv.domain.repository.MetaRepository,
 ) {
     private val io = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private fun text(@androidx.annotation.StringRes id: Int, vararg args: Any): String = context.withAppLocale().getString(id, *args)
@@ -127,6 +147,28 @@ class VodDownloads @Inject constructor(
     /** A download's title as On Demand knows it (null for catalog downloads or a title that's gone), and its match. */
     private data class PosterSource(val item: VodItem?, val matched: com.nuvio.tv.domain.model.MetaPreview?)
     private val posterSources = ConcurrentHashMap<String, PosterSource>()
+    /** Show id -> its poster ("" when it couldn't be found), looked up once per session. */
+    private val showPosters = ConcurrentHashMap<String, String>()
+
+    /**
+     * Episodes saved from add-on sources by earlier versions kept the episode's picture as their
+     * poster (no separate still). Their show's real poster, from the title's details.
+     */
+    private suspend fun showPoster(row: SavedVod): String? {
+        if (row.catalog == null || !row.view.series || row.view.still != null) return null
+        val id = row.metaId ?: catalogPosterId(row.uid) ?: return null
+        showPosters[id]?.let { return it.ifBlank { null } }
+        val found = withTimeoutOrNull(15_000L) {
+            runCatching {
+                metaRepository.getMetaFromAllAddons(type = "series", id = id)
+                    .first { it !is com.nuvio.tv.core.network.NetworkResult.Loading }
+            }.getOrNull()
+        }
+        val poster = (found as? com.nuvio.tv.core.network.NetworkResult.Success)?.data?.poster?.takeIf { it.isNotBlank() }
+        // A timeout or failure is tried again next time; a title with no poster isn't.
+        if (found != null) showPosters[id] = poster.orEmpty()
+        return poster
+    }
 
     /**
      * Download id -> the poster to show: your poster provider's (as on On Demand cards), else
@@ -202,7 +244,7 @@ class VodDownloads @Inject constructor(
                 } else posterSources[row.uid]?.let { src ->
                     src.item?.let { VodHomeIds.customPoster(it, src.matched, pattern) }
                 }
-                val poster = custom ?: v.poster ?: posterSources[row.uid]?.matched?.poster?.takeIf { it.isNotBlank() }
+                val poster = custom ?: showPoster(row) ?: v.poster ?: posterSources[row.uid]?.matched?.poster?.takeIf { it.isNotBlank() }
                 poster?.let { v.id to it }
             }.toMap()
         }
@@ -269,7 +311,7 @@ class VodDownloads @Inject constructor(
             val view = VodDownload(UUID.randomUUID().toString(), pick.displayTitle, folderLabel = folder.label,
                 show = pick.title, season = pick.season, episode = pick.episode,
                 episodeName = pick.episodeTitle?.trim().orEmpty(), poster = pick.poster?.takeIf { it.isNotBlank() },
-                year = pick.year, series = pick.episode != null, addedMs = System.currentTimeMillis())
+                still = pick.still?.takeIf { it.isNotBlank() }, year = pick.year, series = pick.episode != null, addedMs = System.currentTimeMillis())
             queue(profileId, SavedVod(view, pick.videoId, null, pick.season, pick.episode, folder, catalog = source,
                 metaId = pick.contentId?.takeIf { it.isNotBlank() }))
             null
@@ -482,14 +524,208 @@ class VodDownloads @Inject constructor(
             // Never wait on an unrelated movie.
             val lock = fileLocks.getOrPut(id) { Mutex() }
             lock.withLock {
-                if (row.extension.isNotEmpty()) VodDownloadFiles(context, row.destination.id).clean(row,
-                    includeSaved = row.view.status == VodDownloadStatus.COMPLETE || row.publishingBytes > 0)
+                // A move may have finished while this waited: remove the file where it is now.
+                val now = store.read(profileId).items.firstOrNull { it.view.id == id } ?: row
+                if (now.extension.isNotEmpty()) VodDownloadFiles(context, now.destination.id).clean(now,
+                    includeSaved = now.view.status == VodDownloadStatus.COMPLETE || now.publishingBytes > 0)
                 store.edit(profileId) { lib -> lib.copy(items = lib.items.filterNot { it.view.id == id }) }
             }
             fileLocks.remove(id, lock)
             true
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { false }
+    }
+
+    // ---------------------------------------------------------------- moving downloads
+
+    private val _move = kotlinx.coroutines.flow.MutableStateFlow<VodMoveProgress?>(null)
+    val move: StateFlow<VodMoveProgress?> = _move
+    @Volatile private var stopMoveAsked = false
+    private class MoveStopped : IOException("Move stopped")
+
+    /** The folder can be used to save into right now (its drive plugged in, access still given). */
+    suspend fun checkFolder(id: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching { VodDownloadFiles(context, id).checkWritable() }.isSuccess
+    }
+
+    private fun connected(id: String) = runCatching { VodDownloadFiles(context, id) }.isSuccess
+
+    /** Saved downloads whose folder isn't reachable now (a drive or stick that isn't plugged in). */
+    suspend fun disconnected(profileId: Int): Set<String> = withContext(Dispatchers.IO) {
+        if (!current(profileId)) return@withContext emptySet()
+        val rows = runCatching { store.read(profileId).items }.getOrDefault(emptyList())
+            .filter { it.view.status == VodDownloadStatus.COMPLETE }
+        val reachable = rows.map { it.destination.id }.distinct().associateWith { connected(it) }
+        rows.filter { reachable[it.destination.id] != true }.map { it.view.id }.toSet()
+    }
+
+    /**
+     * Places [ids] can be moved to: where new downloads go, folders other downloads are in, and
+     * drive folders picked before. Each once, only those plugged in now, without the folder all of
+     * them are already in.
+     */
+    suspend fun moveTargets(profileId: Int, ids: Collection<String>): List<VodDownloadFolder> = withContext(Dispatchers.IO) {
+        if (!current(profileId)) return@withContext emptyList()
+        val lib = runCatching { store.read(profileId) }.getOrNull() ?: return@withContext emptyList()
+        val from = lib.items.filter { it.view.id in ids }.map { it.destination.id }.toSet()
+        val places = LinkedHashMap<String, VodDownloadFolder>()
+        lib.folder?.let { places[it.id] = it }
+        lib.items.forEach { places.putIfAbsent(it.destination.id, it.destination) }
+        val drives = com.nuvio.tv.livetv.record.DriveFolders.drives(context)
+        com.nuvio.tv.livetv.record.DriveFolders.saved(context).forEach { f ->
+            val drive = drives.firstOrNull { it.id == f.drive } ?: return@forEach
+            val name = if (drive.primary) text(R.string.iptv_od_move_this_device) else drive.label
+            places.putIfAbsent(f.id, VodDownloadFolder(f.id, if (f.path.isEmpty()) name else "$name › ${f.path}"))
+        }
+        places.values.filter { (from.size != 1 || it.id !in from) && connected(it.id) }
+    }
+
+    /** Starts moving [ids] (saved ones only) to [target]. A problem found before starting, or null. */
+    suspend fun startMove(profileId: Int, ids: Collection<String>, target: VodDownloadFolder): String? = withContext(Dispatchers.IO) {
+        if (!current(profileId)) return@withContext text(R.string.iptv_od_err_switch_profile)
+        if (_move.value != null) return@withContext text(R.string.iptv_od_move_busy)
+        val rows = store.read(profileId).items.filter {
+            it.view.id in ids && it.view.status == VodDownloadStatus.COMPLETE && it.extension.isNotEmpty() && it.destination.id != target.id
+        }
+        if (rows.isEmpty()) return@withContext text(R.string.iptv_od_move_nothing, target.label)
+        val dst = try { VodDownloadFiles(context, target.id).also { it.checkWritable() } }
+            catch (_: Exception) { return@withContext text(R.string.iptv_od_move_not_connected, target.label) }
+        val sizes = rows.associate { row ->
+            row.view.id to (runCatching { VodDownloadFiles(context, row.destination.id).let { f -> f.saved(row)?.let(f::size) } }.getOrNull() ?: -1L)
+        }
+        val movable = rows.filter { (sizes[it.view.id] ?: -1L) >= 0 }
+        if (movable.isEmpty()) return@withContext text(R.string.iptv_od_move_source_missing, rows.first().view.folderLabel)
+        val total = movable.sumOf { sizes.getValue(it.view.id) }
+        dst.freeBytes()?.let { free ->
+            if (total + MOVE_SPARE_BYTES > free) return@withContext text(R.string.iptv_od_move_no_space,
+                com.nuvio.tv.livetv.record.RecordingStorage.sizeLabel(total), target.label,
+                com.nuvio.tv.livetv.record.RecordingStorage.sizeLabel(free))
+        }
+        if (dst.fileSizeLimited()) {
+            val big = movable.filter { sizes.getValue(it.view.id) >= FAT32_MAX_FILE }
+            if (big.size == 1) return@withContext text(R.string.iptv_od_move_too_big_one, big.first().view.title, target.label)
+            if (big.size > 1) return@withContext text(R.string.iptv_od_move_too_big_n, big.size, target.label)
+        }
+        stopMoveAsked = false
+        _move.value = VodMoveProgress(target.label, movable.first().view.title, 0, movable.size, 0, total)
+        io.launch { runMove(profileId, movable, sizes, target) }
+        null
+    }
+
+    /** Stops a move: the download being copied stays where it was; ones already moved stay moved. */
+    fun stopMove() {
+        if (_move.value == null) return
+        stopMoveAsked = true
+        _move.value = _move.value?.copy(stopping = true)
+    }
+
+    private suspend fun runMove(profileId: Int, rows: List<SavedVod>, sizes: Map<String, Long>, target: VodDownloadFolder) {
+        var moved = 0
+        var copied = 0L
+        var stopped = false
+        var problem: String? = null
+        try {
+            for (row in rows) {
+                if (stopMoveAsked) { stopped = true; break }
+                _move.value = _move.value?.copy(title = row.view.title, done = moved, bytes = copied)
+                val start = copied
+                val lock = fileLocks.getOrPut(row.view.id) { Mutex() }
+                val ok = try {
+                    lock.withLock { moveOne(profileId, row, target) { b -> _move.value = _move.value?.copy(bytes = start + b) } }
+                } catch (_: MoveStopped) { stopped = true; false }
+                if (stopped) break
+                copied = start + (sizes[row.view.id] ?: 0L)
+                if (ok) moved++
+            }
+        } catch (e: CancellationException) { throw e }
+        catch (e: Exception) {
+            problem = (e as? VodDownloadError)?.displayMessage(context) ?: e.message ?: text(R.string.iptv_od_err_interrupted)
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Moving downloads to ${target.label} stopped: ${e.javaClass.simpleName}")
+        } finally {
+            _move.value = null
+            stopMoveAsked = false
+        }
+        val n = rows.size
+        com.nuvio.tv.livetv.record.LiveTvNotice.show(when {
+            problem != null -> text(R.string.iptv_od_move_failed, problem, moved, n)
+            stopped && moved == 0 -> text(R.string.iptv_od_move_stopped_none)
+            stopped -> text(R.string.iptv_od_move_stopped, moved, n, target.label)
+            moved == 1 && n == 1 -> text(R.string.iptv_od_move_done_one, rows.first().view.title, target.label)
+            else -> text(R.string.iptv_od_move_done_n, moved, target.label)
+        })
+    }
+
+    /** Copies one saved download into [target], then switches it there and removes the old file. */
+    private fun moveOne(profileId: Int, row: SavedVod, target: VodDownloadFolder, onBytes: (Long) -> Unit): Boolean {
+        val id = row.view.id
+        if (!current(profileId)) throw VodDownloadError(R.string.iptv_od_err_switch_profile)
+        val now = store.read(profileId).items.firstOrNull { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE }
+            ?: return false
+        if (now.destination.id == target.id) return false
+        val src = VodDownloadFiles(context, now.destination.id)
+        val srcUri = src.saved(now) ?: throw VodDownloadError(R.string.iptv_od_move_file_missing, now.view.title)
+        val size = src.size(srcUri)
+        val dst = VodDownloadFiles(context, target.id)
+        val there = now.copy(destination = target, view = now.view.copy(folderLabel = target.label))
+        val existing = dst.saved(there)
+        // A copy left complete by a move that was cut off after the file was finished: use it.
+        if (existing == null || dst.size(existing) != size) {
+            dst.clean(there, includeSaved = existing != null)
+            val part = dst.createPart(there)
+            var finished = false
+            try {
+                src.input(srcUri).use { input ->
+                    dst.output(part).use { output ->
+                        val buffer = ByteArray(256 * 1024)
+                        var written = 0L
+                        var unsynced = 0L
+                        var lastUpdate = 0L
+                        while (true) {
+                            if (stopMoveAsked) throw MoveStopped()
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            try { output.write(buffer, 0, read) } catch (e: IOException) {
+                                if (written + read >= FAT32_MAX_FILE) throw VodDownloadError(R.string.iptv_od_move_too_big_one, now.view.title, target.label)
+                                throw e
+                            }
+                            written += read
+                            unsynced += read
+                            // Progress follows the drive, not data waiting in memory to be written.
+                            if (unsynced >= MOVE_SYNC_BYTES) {
+                                output.flush()
+                                (output as? java.io.FileOutputStream)?.fd?.let { runCatching { it.sync() } }
+                                unsynced = 0
+                            }
+                            if (SystemClock.elapsedRealtime() - lastUpdate >= 500) {
+                                onBytes(written)
+                                lastUpdate = SystemClock.elapsedRealtime()
+                            }
+                        }
+                        output.flush()
+                        (output as? java.io.FileOutputStream)?.fd?.let { runCatching { it.sync() } }
+                        onBytes(written)
+                    }
+                }
+                if (dst.size(part) != size) throw VodDownloadError(R.string.iptv_od_move_copy_check, now.view.title)
+                dst.publish(there, part)
+                finished = true
+            } finally {
+                if (!finished) runCatching { dst.clean(there, includeSaved = false) }
+            }
+        }
+        val lib = store.edit(profileId) { l -> l.replace(id) { r ->
+            if (r.view.status == VodDownloadStatus.COMPLETE && r.destination.id == now.destination.id)
+                r.copy(destination = target, view = r.view.copy(folderLabel = target.label)) else r
+        } }
+        if (lib.items.none { it.view.id == id && it.destination.id == target.id }) {
+            // Removed while it was copying: the new copy goes too.
+            runCatching { dst.clean(there, includeSaved = true) }
+            return false
+        }
+        runCatching { src.clean(now, includeSaved = true) }.onFailure {
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Moved download: old copy couldn't be removed (${it.javaClass.simpleName})")
+        }
+        return true
     }
 
     private val fileLocks = ConcurrentHashMap<String, Mutex>()
@@ -619,5 +855,9 @@ class VodDownloads @Inject constructor(
     private companion object {
         val pending = setOf(VodDownloadStatus.QUEUED, VodDownloadStatus.DOWNLOADING)
         const val DOWNLOAD_SIZE_TIMEOUT_MS = 6_000L
+        /** FAT32's largest file is one byte under 4 GiB. */
+        const val FAT32_MAX_FILE = 4L * 1024 * 1024 * 1024 - 1
+        const val MOVE_SPARE_BYTES = 64L * 1024 * 1024
+        const val MOVE_SYNC_BYTES = 8L * 1024 * 1024
     }
 }

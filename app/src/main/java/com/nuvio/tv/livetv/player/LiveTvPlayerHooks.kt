@@ -59,6 +59,14 @@ class LiveTvPlayerHooks @Inject constructor(
         .map { l -> l.associate { it.id to it.catchupNoHlsSince } }
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
+    /** Playlist id -> the catch-up format picked in its settings ("" = Automatic). */
+    private val playlistCatchupFormat: StateFlow<Map<String, String>> = prefs.playlists
+        .map { l -> l.associate { it.id to it.catchupFormat } }
+        .stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
+    /** Playlist id -> the shows HLS catch-up failed on (while TS worked) in this app run. */
+    private val hlsFailedShows = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+
     private val dispatcharrIds: StateFlow<Set<String>> = prefs.playlists
         .map { l -> l.filter { it.isDispatcharr }.mapTo(HashSet()) { it.id } }
         .stateIn(scope, SharingStarted.Eagerly, emptySet())
@@ -101,13 +109,23 @@ class LiveTvPlayerHooks @Inject constructor(
         playback.onAudioChosen = { key, audio -> scope.launch { prefs.setChannelAudio(key, audio) } }
         // Same for captions: on or off, as you left them on that channel.
         playback.onCaptionsChosen = { key, captions -> scope.launch { prefs.setChannelCaptions(key, captions) } }
-        // A provider whose catch-up only works as TS: ask for TS for a week (saves a failed
-        // HLS try, about a second, on every replay), then try HLS again.
-        playback.onCatchupHlsUnsupported = { sourceId ->
-            scope.launch {
-                com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: this provider doesn't do HLS replays; using TS for the next week")
-                val now = System.currentTimeMillis()
-                prefs.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = now) else it } }
+        // A provider whose catch-up only works as TS: ask for TS for a day (saves a failed HLS
+        // try, about a second, on every replay), then try HLS again. Only after HLS failed on two
+        // different shows: one failure (a hiccup, the provider turning away a second connection
+        // while a catch-up recording downloads) used to switch the provider to TS, which some
+        // providers send far slower. Never when the playlist's catch-up format is picked.
+        playback.onCatchupHlsUnsupported = { sourceId, show ->
+            if (playlistCatchupFormat.value[sourceId].isNullOrBlank()) {
+                val shows = hlsFailedShows.getOrPut(sourceId) { java.util.Collections.synchronizedSet(HashSet()) }
+                shows += show ?: "?"
+                if (shows.size < 2) {
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: HLS didn't work for this replay; played as TS (HLS still tried first next time)")
+                } else scope.launch {
+                    shows.clear()
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: this provider doesn't do HLS replays; using TS for the next day")
+                    val now = System.currentTimeMillis()
+                    prefs.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = now) else it } }
+                }
             }
         }
         playback.onCatchupLinkWorked = { sourceId, form ->
@@ -125,6 +143,9 @@ class LiveTvPlayerHooks @Inject constructor(
         // The kinds of link learned in earlier runs, so the first replay after a restart doesn't
         // go through every kind again.
         scope.launch(Dispatchers.IO) {
+            // Once, after updating: forget the "HLS doesn't work here" learned before (one failed
+            // replay was enough, and it never wore off), so stuck TVs get HLS back.
+            prefs.forgetLearnedCatchupHlsOnce()
             val forms = prefs.catchupLinkForms()
             forms.forEach { (sourceId, form) -> catchupForms.putIfAbsent(sourceId, form) }
             val named = forms.filterValues { it != "hls" && it != "ts" }
@@ -133,6 +154,7 @@ class LiveTvPlayerHooks @Inject constructor(
             )
         }
         playback.onCatchupHlsWorks = { sourceId ->
+            hlsFailedShows.remove(sourceId)
             if ((playlistNoHls.value[sourceId] ?: 0L) > 0L) scope.launch {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: HLS replays work on this provider again")
                 prefs.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = 0L) else it } }

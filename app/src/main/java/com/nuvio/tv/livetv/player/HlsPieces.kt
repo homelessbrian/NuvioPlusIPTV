@@ -108,23 +108,44 @@ internal object HlsPieces {
         lang?.substringBefore('-')?.substringBefore('_')?.lowercase()?.takeIf { it.isNotBlank() }
             ?.let { runCatching { Locale(it).isO3Language }.getOrNull() ?: it }
 
+    /** The quality the player was showing (its bitrate and picture height; 0 when unknown). */
+    data class Watching(val bitrate: Int, val height: Int)
+
+    private class Variant(val bw: Long, val uri: String, val line: String, val height: Int)
+
     /**
-     * Picks the best-quality variant of a master playlist (as before) and, if its sound comes
-     * separately, the sound stream: [language] if offered, else the channel's default, else the first.
+     * Picks a variant of a master playlist and, if its sound comes separately, the sound stream:
+     * [language] if offered, else the channel's default, else the first.
+     *
+     * With [watching], the quality the player was showing, so the saved copy never asks more of
+     * the connection than playing did (saving the top quality could fall behind on slower
+     * internet). Without it (or when nothing matches), the best quality, as before.
      */
-    fun pick(masterUrl: String, text: String, language: String?): Choice? {
+    fun pick(masterUrl: String, text: String, language: String?, watching: Watching? = null): Choice? {
         val lines = text.lines().map { it.trim() }
-        var best = -1L
-        var bestUri: String? = null
-        var bestLine = ""
+        val variants = ArrayList<Variant>()
         lines.forEachIndexed { i, l ->
             if (l.startsWith("#EXT-X-STREAM-INF")) {
-                val bw = attr(l, "BANDWIDTH")?.toLongOrNull() ?: 0L
-                val uri = lines.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") }
-                if (uri != null && bw >= best) { best = bw; bestUri = uri; bestLine = l }
+                val uri = lines.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") } ?: return@forEachIndexed
+                val height = attr(l, "RESOLUTION")?.substringAfter('x', "")?.toIntOrNull() ?: 0
+                variants += Variant(attr(l, "BANDWIDTH")?.toLongOrNull() ?: 0L, uri, l, height)
             }
         }
-        val video = resolve(masterUrl, bestUri ?: return null)
+        if (variants.isEmpty()) return null
+        // Ties go to the last one listed, as before.
+        fun top(list: List<Variant>) = list.reduce { a, b -> if (b.bw >= a.bw) b else a }
+        val chosen = watching?.let { w ->
+            when {
+                w.bitrate > 0 -> variants.lastOrNull { it.bw == w.bitrate.toLong() }
+                    ?: variants.filter { it.bw in 1..(w.bitrate.toLong() * 21 / 20) }.takeIf { it.isNotEmpty() }?.let(::top)
+                    ?: variants.filter { it.bw > 0 }.minByOrNull { it.bw }
+                w.height > 0 -> variants.filter { it.height in 1..w.height }.takeIf { it.isNotEmpty() }?.let(::top)
+                else -> null
+            }
+        } ?: top(variants)
+        val best = chosen.bw
+        val bestLine = chosen.line
+        val video = resolve(masterUrl, chosen.uri)
         val attrs = buildList {
             add("BANDWIDTH=${best.coerceAtLeast(1)}")
             attr(bestLine, "CODECS")?.let { add("CODECS=\"$it\"") }
@@ -331,22 +352,37 @@ internal object HlsPieces {
             return added
         }
 
-        /** Drops the oldest pieces past [keepSec] (keeps at least 3). Returns the seconds dropped. */
+        /** Files of pieces [trim] dropped, deleted by [deleteDropped] once the playlist no longer lists them. */
+        private val dropped = ArrayList<File>()
+
+        /**
+         * Deletes the pieces [trim] dropped. Call after [write]: a file deleted while the playlist
+         * still listed it could be asked for by a player rewound to the oldest part.
+         */
+        fun deleteDropped() {
+            dropped.forEach { runCatching { it.delete() } }
+            dropped.clear()
+        }
+
+        /**
+         * Drops the oldest pieces past [keepSec] (keeps at least 3). Returns the seconds dropped.
+         * Their files go at [deleteDropped].
+         */
         fun trim(keepSec: Double): Double {
             val originalSize = saved.size
             var total = totalSec
-            var dropped = 0.0
+            var droppedSec = 0.0
             while (saved.size > 3 && total > keepSec) {
                 val first = savedPieces.removeAt(0)
                 removed++
                 if (first.disc) discSeq++
                 total -= first.dur
-                dropped += first.dur
-                runCatching { File(dir, first.name).delete() }
+                droppedSec += first.dur
+                this.dropped += File(dir, first.name)
             }
             // Keep the same summation order as a fresh fold after trimming, including boundaries.
             if (saved.size != originalSize) retainedSec = saved.sumOf { it.dur }
-            return dropped
+            return droppedSec
         }
 
         fun write(file: File, ended: Boolean) {

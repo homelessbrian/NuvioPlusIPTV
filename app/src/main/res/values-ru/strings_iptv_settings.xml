@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"Обновлено %1$s"</string>
     <string name="iptv_settings_account_details">"Аккаунт: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"Часовой пояс catch-up: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"Формат архива: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"Всегда %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"Сдвиг времени телегида: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"Сдвиг времени catch-up: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"Сдвиг времени: %1$s"</string>

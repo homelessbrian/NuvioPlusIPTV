@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"更新于 %1$s"</string>
     <string name="iptv_settings_account_details">"账户：%1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"回看时区：%1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"回看格式：%1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"始终 %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"节目指南时间偏移：%1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"回看时间偏移：%1$s"</string>
     <string name="iptv_settings_time_shift_value">"时间偏移：%1$s"</string>

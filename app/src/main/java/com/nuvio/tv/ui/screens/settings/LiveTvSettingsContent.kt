@@ -1452,7 +1452,7 @@ internal fun LiveTvSettingsContent(
                         context.getString(R.string.iptv_settings_prefer_hls_for_catch_up),
                         context.getString(R.string.iptv_settings_asks_xtream_providers_for_replays_in_hls_m3u8),
                         s.catchupPreferHls,
-                        { update { it.copy(catchupPreferHls = !it.catchupPreferHls) } }
+                        { viewModel.setCatchupPreferHls(!s.catchupPreferHls) }
                     )
                     SettingsNote(context.getString(R.string.iptv_settings_catch_up_time_shift_is_set_for_each))
                     SubHeading(context.getString(R.string.iptv_settings_connection))
@@ -2261,6 +2261,19 @@ internal fun LiveTvSettingsContent(
                 // Which clock replay links are written in. Automatic: the one the provider's
                 // server reports (or that the app worked out); pick one when that's wrong.
                 if (!d.source.isStalker && !d.source.isAddon) (context.getString(R.string.iptv_settings_catchup_zone_value, catchupZoneLabel(context, d.source))) to { dialog = LiveDialog.CatchupZone(d.source) } else null,
+                // Which kind of replay link to ask for: Automatic (the app works it out), or HLS / TS
+                // always, for when the app gets it wrong. Picking one starts it fresh.
+                if (!d.source.isStalker && !d.source.isAddon) context.getString(
+                    R.string.iptv_settings_catchup_format_value,
+                    when (d.source.catchupFormat) {
+                        "hls" -> context.getString(R.string.iptv_settings_catchup_format_always, "HLS")
+                        "ts" -> context.getString(R.string.iptv_settings_catchup_format_always, "TS")
+                        else -> context.getString(R.string.iptv_settings_automatic)
+                    }
+                ) to {
+                    viewModel.setPlaylistCatchupFormat(d.source.id, when (d.source.catchupFormat) { "" -> "hls"; "hls" -> "ts"; else -> "" })
+                    close()
+                } else null,
                 // Time shifts for this playlist: its built-in guide, and its catch-up.
                 // Which guides this playlist's channels get their listings from.
                 guidesValue(context, d.source, playlists, epgs, viewModel.playlistsWithOwnGuide(playlists))?.let {

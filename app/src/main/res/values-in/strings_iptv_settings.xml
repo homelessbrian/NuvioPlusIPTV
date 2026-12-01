@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"Diperbarui %1$s"</string>
     <string name="iptv_settings_account_details">"Akun: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"Zona waktu siaran ulang: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"Format catch-up: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"Selalu %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"Pergeseran waktu panduan: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"Pergeseran waktu siaran ulang: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"Pergeseran waktu: %1$s"</string>

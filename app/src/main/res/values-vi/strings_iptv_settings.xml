@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"Đã cập nhật %1$s"</string>
     <string name="iptv_settings_account_details">"Tài khoản: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"Múi giờ xem lại: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"Định dạng xem lại: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"Luôn %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"Độ lệch giờ lịch: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"Độ lệch giờ xem lại: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"Độ lệch giờ: %1$s"</string>

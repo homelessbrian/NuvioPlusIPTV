@@ -641,6 +641,8 @@
     <string name="iptv_settings_updated_at">"Bijgewerkt %1$s"</string>
     <string name="iptv_settings_account_details">"Account: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"Tijdzone voor catch-up: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"Catch-up-formaat: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"Altijd %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"Tijdverschuiving van de gids: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"Tijdverschuiving voor catch-up: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"Tijdverschuiving: %1$s"</string>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">頻道已停止傳送影片，因此已回到直播。</string>
+</resources>

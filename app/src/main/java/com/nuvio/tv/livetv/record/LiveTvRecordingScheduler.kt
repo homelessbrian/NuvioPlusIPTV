@@ -893,7 +893,11 @@ class LiveTvRecordingScheduler @Inject constructor(
                 // providers send at full speed; one long TS stream is often sent at viewing speed
                 // or slower. The TS link stays as the fall-back if the HLS one sends nothing.
                 CatchupUrlBuilder.build(channel.url, it, s.startMs - s.pre - shift, s.stopMs + s.post - shift, now,
-                    preferHls = settings.catchupPreferHls, serverTimezone = zone)
+                    preferHls = when (playlist?.catchupFormat) {
+                        "hls" -> true
+                        "ts" -> false
+                        else -> settings.catchupPreferHls
+                    }, serverTimezone = zone)
             }
             if (url == null) {
                 // No catch-up link after all: nothing to download.
@@ -940,7 +944,11 @@ class LiveTvRecordingScheduler @Inject constructor(
                     // still keeps the show, and straight away once the connection is back.
                     val offline = rec.status == RecordingStatus.FAILED && (!online() || looksOffline(rec.problem))
                     val keptUntil = s.stopMs + (catchup?.days ?: 1).coerceAtLeast(1) * 24 * 60 * 60_000L - 60 * 60_000L
-                    val retryable = offline || s.attempts < MAX_TRIES
+                    // A full or missing drive is still full or missing in half an hour: the failed
+                    // recording stays in the list with its reason instead of quietly going round again.
+                    val hopeless = rec.status == RecordingStatus.FAILED && !offline && storageProblem(rec.problem)
+                    if (hopeless) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("\"${s.title}\": not tried again (${rec.problem})")
+                    val retryable = !hopeless && (offline || s.attempts < MAX_TRIES)
                     if (rec.status == RecordingStatus.FAILED && retryable && System.currentTimeMillis() < keptUntil) {
                         // Not ready at the provider yet (or a hiccup): try again in a while.
                         recorder.delete(rec.id)
@@ -992,6 +1000,13 @@ class LiveTvRecordingScheduler @Inject constructor(
         val n = cm.activeNetwork ?: return@runCatching false
         cm.getNetworkCapabilities(n)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }.getOrDefault(true)
+
+    /** Failures a later try can't fix by itself: the drive is full, gone, or can't be written to. */
+    private fun storageProblem(problem: String?): Boolean {
+        val p = problem?.lowercase() ?: return false
+        return listOf("not enough storage space", "no space left", "enospc", "drive it was recording to was removed",
+            "recording folder could not be created").any { it in p }
+    }
 
     /** Failures that mean "no connection at all", not "the provider said no". */
     private fun looksOffline(problem: String?): Boolean {

@@ -638,6 +638,8 @@
     <string name="iptv_settings_updated_at">"Updated %1$s"</string>
     <string name="iptv_settings_account_details">"Account: %1$s"</string>
     <string name="iptv_settings_catchup_zone_value">"Catch-up time zone: %1$s"</string>
+    <string name="iptv_settings_catchup_format_value">"Catch-up format: %1$s"</string>
+    <string name="iptv_settings_catchup_format_always">"Always %1$s"</string>
     <string name="iptv_settings_guide_shift_value">"Guide time shift: %1$s"</string>
     <string name="iptv_settings_catchup_shift_value">"Catch-up time shift: %1$s"</string>
     <string name="iptv_settings_time_shift_value">"Time shift: %1$s"</string>
