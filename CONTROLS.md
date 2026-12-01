@@ -44,7 +44,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **0–9** | Jump to a channel number |
 | **Long-press OK** | Channel menu: favorites, **Remind me**, **Add to Multiview**, **Record**, **Watch from the beginning**, hide, **Manage visibility**, **Reorder**, **Copy**, rename, renumber, **Assign EPG** |
 | **Hold Back** or **Play/Pause** | Back to full screen on what's playing |
-| **Long-press OK** on an add-on list's playlist heading (in the groups) | **Guide matching** on/off · **Update now** |
+| **Long-press OK** on a playlist heading (in the groups) | **Rename playlist…** · add-on lists also **Guide matching** on/off · **Update now** |
 | **◀** at the left edge of a long list | Back up to the top first · again opens the menu |
 | **Back** | Back to "now" → the group list → the side menu · from a search, back to your group |
 
@@ -101,6 +101,21 @@ With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Open
 | **OK** on a show | Open its folder · **Back** returns |
 | **Long-press OK** or **Menu** | Play, retry, cancel or remove |
 | **Cancel** on the download strip | Cancel the download going now |
+
+Downloads is also in the side menu (once anything is downloaded), on the **Downloads** button in Library, and in On Demand's top bar.
+
+### Downloaded and Recordings rows on Home
+Added from **Reorder Home Catalogs → Add a row → Saved**.
+
+| Button | Action |
+|---|---|
+| **OK** on a downloaded movie | Play the saved file |
+| **OK** on a downloaded show | Open its folder on the Downloads page · **Back** from the folder returns to Home |
+| **Hold OK** on a downloaded movie | Its options on the Downloads page (play, remove) |
+| **OK** on a recording | Play it (or resume) · **Back** returns to Home |
+| **OK** on a recorded show | Open its folder on Recordings · **Back** from the folder returns to Home |
+| **Hold OK** on a recording | Open Recordings |
+| **See all** | The Downloads page, or Recordings |
 
 ### Sports
 | Button | Action |

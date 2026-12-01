@@ -19,10 +19,11 @@ object ParentalControls {
     /** Group ids unlocked with the PIN since the app started. */
     val unlocked: StateFlow<Set<String>> = _unlocked.asStateFlow()
 
-    // Ordinary labels that only contain the word "adult": "Adult Animation" (Archer, BoJack),
-    // "Adult Swim", "Young Adult" and the like aren't adult content.
+    // Ordinary labels that only contain the word "adult": "Adult Animation(s)" (Archer, BoJack),
+    // "Animation (Adult)", "Cartoons for Adults", "Adult Swim", "Young Adult" and the like aren't adult content.
     private val NOT_ADULT = Regex(
-        """(?i)\b(adult\s*(animation|animated|anime|cartoons?|swim|comed(y|ies)|drama|education|contemporary|fiction)|(young|new)\s+adults?)\b"""
+        """(?i)\b(adults?\s*[-:|/]?\s*(animations?|animated|anime|cartoons?|toons?|swim|comed(y|ies)|dramas?|education|contemporary|fiction)""" +
+            """|(animations?|animated|anime|cartoons?|toons?)\s*[-:|/(\[]*\s*(for\s+)?adults?|(young|new)\s+adults?)\b"""
     )
 
     fun isAdult(name: String): Boolean = ADULT.containsMatchIn(NOT_ADULT.replace(name, " "))

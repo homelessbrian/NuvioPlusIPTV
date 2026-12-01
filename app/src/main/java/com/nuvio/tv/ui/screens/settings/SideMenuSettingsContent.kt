@@ -146,6 +146,12 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
             else "Off the menu only: recording still works, and Recordings is always in Live TV (● by the guide's ⚙)",
             s.recordingsInSidebar
         ) { update { it.copy(recordingsInSidebar = !it.recordingsInSidebar) } }
+        SideMenuPages.DOWNLOADS -> PageRow(
+            "Downloads",
+            if (id !in hidden) "In the menu once anything is downloaded. Always in On Demand and Library too"
+            else "Off the menu only: downloads still work, and Downloads is always in On Demand and Library",
+            id !in hidden
+        ) { setHidden(id, id !in hidden) }
         else -> PageRow(id, "", true) {}
     }
 

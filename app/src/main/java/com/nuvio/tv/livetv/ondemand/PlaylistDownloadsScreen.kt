@@ -85,7 +85,11 @@ private const val POSTER_COLUMNS = 6
  * Movies (posters), Series (a folder per show) and Queue (waiting and failed).
  */
 @Composable
-internal fun PlaylistDownloadsScreen(onPlay: (VodDownloadPlay) -> Unit) {
+internal fun PlaylistDownloadsScreen(
+    /** Leaves the page: Back from a show's folder that a Home row card opened goes back to Home. */
+    onLeave: (() -> Unit)? = null,
+    onPlay: (VodDownloadPlay) -> Unit
+) {
     val profile = activeDownloadProfile() ?: return
     key(profile) {
         val context = LocalContext.current
@@ -100,13 +104,17 @@ internal fun PlaylistDownloadsScreen(onPlay: (VodDownloadPlay) -> Unit) {
         val folder by remember(downloads, profile) { downloads.folder(profile) }.collectAsStateWithLifecycle()
         val playlistNames by remember(downloads) { downloads.playlistNames }.collectAsStateWithLifecycle(emptyMap())
         val scope = rememberCoroutineScope()
+        // Sent here from a Home row card: open on that show's folder, or that download's options.
+        val launch = remember { DownloadsLaunch.take() }
         var pickFolder by rememberSaveable { mutableStateOf(false) }
-        var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+        var selectedId by rememberSaveable { mutableStateOf(launch?.downloadId) }
         var confirmRemoval by rememberSaveable { mutableStateOf(false) }
         var confirmShow by rememberSaveable { mutableStateOf<String?>(null) }
-        var openShow by rememberSaveable { mutableStateOf<String?>(null) }
+        var openShow by rememberSaveable { mutableStateOf(launch?.showKey) }
+        // The folder a Home card opened: Back from it returns to Home, not to the Downloads list.
+        var launchedShow by rememberSaveable { mutableStateOf(launch?.showKey) }
         var unavailable by remember { mutableStateOf(false) }
-        var pickedTab by rememberSaveable { mutableStateOf<Int?>(null) }
+        var pickedTab by rememberSaveable { mutableStateOf(if (launch?.showKey != null) TAB_SERIES else null) }
         val folderButton = remember { FocusRequester() }
         val tabReqs = remember { List(3) { FocusRequester() } }
         fun notify(message: String) = Toast.makeText(context, message, Toast.LENGTH_LONG).show()
@@ -276,7 +284,13 @@ internal fun PlaylistDownloadsScreen(onPlay: (VodDownloadPlay) -> Unit) {
                 onOk = { ok(it) },
                 onMenu = { showOptions(it) },
                 onRemoveAll = { confirmShow = s.key },
-                onClose = { openShow = null }
+                onClose = {
+                    val leave = onLeave
+                    if (leave != null && openShow != null && openShow == launchedShow) {
+                        launchedShow = null
+                        leave()
+                    } else openShow = null
+                }
             )
         }
         // The page takes the highlight on its tab: on opening, and back from a show's folder.
@@ -284,7 +298,13 @@ internal fun PlaylistDownloadsScreen(onPlay: (VodDownloadPlay) -> Unit) {
             if (openShow == null && entries.isNotEmpty()) { kotlinx.coroutines.delay(80); runCatching { tabReqs[tab].requestFocus() } }
         }
         // Its last episode removed: back to the page.
-        LaunchedEffect(shows, openShow) { if (openShow != null && shows.none { it.key == openShow }) openShow = null }
+        // (While the list is still being read, give it a moment: a folder opened from Home.)
+        LaunchedEffect(shows, openShow) {
+            if (openShow != null && shows.none { it.key == openShow }) {
+                if (shows.isEmpty()) kotlinx.coroutines.delay(1_500)
+                openShow = null
+            }
+        }
 
         if (pickFolder) {
             PlaylistDownloadFolderPicker(profile, onChosen = { pickFolder = false }, onDismiss = { pickFolder = false })
@@ -403,7 +423,7 @@ internal data class DownloadedShow(
     }
 }
 
-private fun groupShows(shown: List<Pair<VodDownload, VodDownloadShown>>): List<DownloadedShow> =
+internal fun groupShows(shown: List<Pair<VodDownload, VodDownloadShown>>): List<DownloadedShow> =
     shown.filter { it.second.series }
         .groupBy { (d, s) -> s.show.trim().lowercase(Locale.ROOT) + "|" + d.playlist }
         .map { (key, list) ->

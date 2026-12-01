@@ -138,18 +138,56 @@ class VodDownloads @Inject constructor(
             .distinctUntilChanged()
             .mapLatest { (ids, pattern) -> resolvePosters(profileId, ids, pattern) }
 
+    /** Look up each title once (episodes of one show share it), then keep it for the session. */
+    private suspend fun loadPosterSources(rows: List<SavedVod>) {
+        val missing = rows.filter { it.catalog == null && !posterSources.containsKey(it.uid) }.map { it.uid }.distinct()
+        if (missing.isEmpty()) return
+        val items = missing.mapNotNull { uid -> runCatching { repository.itemByUid(uid) }.getOrNull() }
+        val matches = runCatching { repository.savedMatches(items) }.getOrDefault(emptyMap())
+        val byUid = items.associateBy { it.uid }
+        missing.forEach { uid -> posterSources[uid] = PosterSource(byUid[uid], matches[uid]?.first?.meta) }
+    }
+
+    /**
+     * What Home's Downloaded row shows above a download's card: the title's real id (for Home's
+     * TMDB and addon look-ups, as On Demand cards get) and the matched title's own artwork and
+     * description, shown right away.
+     */
+    data class DownloadTitle(val realId: String?, val background: String?, val logo: String?, val description: String?)
+
+    /** Download id -> its title's details, for Home's Downloaded row. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    fun titles(profileId: Int): kotlinx.coroutines.flow.Flow<Map<String, DownloadTitle>> =
+        entries(profileId).map { list -> list.map { it.id }.toSet() }
+            .distinctUntilChanged()
+            .mapLatest { ids -> resolveTitles(profileId, ids) }
+
+    private suspend fun resolveTitles(profileId: Int, ids: Set<String>): Map<String, DownloadTitle> =
+        withContext(Dispatchers.IO) {
+            if (ids.isEmpty()) return@withContext emptyMap()
+            val rows = runCatching { store.read(profileId).items }.getOrDefault(emptyList()).filter { it.view.id in ids }
+            loadPosterSources(rows)
+            rows.associate { row ->
+                row.view.id to if (row.catalog != null) {
+                    DownloadTitle(row.metaId ?: catalogPosterId(row.uid), null, null, null)
+                } else {
+                    val src = posterSources[row.uid]
+                    val m = src?.matched
+                    DownloadTitle(
+                        realId = src?.item?.let { VodHomeIds.posterId(it, m) },
+                        background = m?.background?.takeIf { it.isNotBlank() },
+                        logo = m?.logo?.takeIf { it.isNotBlank() },
+                        description = m?.description?.takeIf { it.isNotBlank() }
+                    )
+                }
+            }
+        }
+
     private suspend fun resolvePosters(profileId: Int, ids: Set<String>, pattern: String): Map<String, String> =
         withContext(Dispatchers.IO) {
             if (ids.isEmpty()) return@withContext emptyMap()
             val rows = runCatching { store.read(profileId).items }.getOrDefault(emptyList()).filter { it.view.id in ids }
-            // Look up each title once (episodes of one show share it), then keep it for the session.
-            val missing = rows.filter { it.catalog == null && !posterSources.containsKey(it.uid) }.map { it.uid }.distinct()
-            if (missing.isNotEmpty()) {
-                val items = missing.mapNotNull { uid -> runCatching { repository.itemByUid(uid) }.getOrNull() }
-                val matches = runCatching { repository.savedMatches(items) }.getOrDefault(emptyMap())
-                val byUid = items.associateBy { it.uid }
-                missing.forEach { uid -> posterSources[uid] = PosterSource(byUid[uid], matches[uid]?.first?.meta) }
-            }
+            loadPosterSources(rows)
             rows.mapNotNull { row ->
                 val v = row.view
                 val custom = if (pattern.isBlank()) null else if (row.catalog != null) {

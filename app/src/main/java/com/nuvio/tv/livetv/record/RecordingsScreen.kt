@@ -84,8 +84,11 @@ import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
-/** A recording's artwork: the show's backdrop, and its title logo to put over it. */
-data class RecordingArt(val backdrop: String?, val logo: String?)
+/**
+ * A recording's artwork: the show's backdrop, and its title logo to put over it; plus the
+ * matched title's id (for Home's details look-ups) and the show's own description.
+ */
+data class RecordingArt(val backdrop: String?, val logo: String?, val titleId: String? = null, val about: String? = null)
 
 @HiltViewModel
 class RecordingsViewModel @Inject constructor(
@@ -288,19 +291,28 @@ class RecordingsViewModel @Inject constructor(
             if (fixed.containsKey(com.nuvio.tv.livetv.data.TitleMatchFixes.recordingKey(r.title))) return@forEach
             runCatching { artPrefs.getString(r.id, null) }.getOrNull()?.let { v ->
                 val parts = v.split('\n')
-                saved[r.id] = RecordingArt(parts.getOrNull(0)?.ifBlank { null }, parts.getOrNull(1)?.ifBlank { null })
+                saved[r.id] = RecordingArt(
+                    parts.getOrNull(0)?.ifBlank { null }, parts.getOrNull(1)?.ifBlank { null },
+                    parts.getOrNull(2)?.ifBlank { null }, parts.getOrNull(3)?.ifBlank { null }?.replace('\u2028', '\n')
+                )
             }
         }
         if (saved.isNotEmpty()) _art.value = _art.value + saved
         viewModelScope.launch {
             for (r in todo) {
-                if (r.id in saved) continue
+                // Saved before this kept the title's id: shown now, looked up once more to add it.
+                if (saved[r.id]?.titleId != null) continue
                 // Sports: no guessed artwork (the card shows the channel's logo).
                 if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(r.channelName, r.title)) continue
                 val found = runCatching { findArt(askOf(r)) }.getOrNull() ?: continue
                 if (!currentTitle(r)) continue
                 _art.value = _art.value + (r.id to found)
-                runCatching { artPrefs.edit().putString(r.id, (found.backdrop ?: "") + "\n" + (found.logo ?: "")).apply() }
+                runCatching {
+                    artPrefs.edit().putString(r.id, listOf(
+                        found.backdrop.orEmpty(), found.logo.orEmpty(), found.titleId.orEmpty(),
+                        found.about.orEmpty().replace('\n', '\u2028')
+                    ).joinToString("\n")).apply()
+                }
             }
         }
     }
@@ -309,7 +321,7 @@ class RecordingsViewModel @Inject constructor(
     private suspend fun findArt(ask: TitleAsk): RecordingArt? {
         pickedHit(ask.title, ask.channelName, ask.series)?.meta?.let { m ->
             val backdrop = m.background ?: m.landscapePoster ?: return null
-            return RecordingArt(backdrop, m.logo)
+            return RecordingArt(backdrop, m.logo, m.id.takeIf { it.isNotBlank() }, m.description?.takeIf { it.isNotBlank() })
         }
         val hit = posterResolver.titleFor(ask.title, hintFor(ask.series)) ?: return null
         val movie = hit.type.equals("movie", ignoreCase = true)
@@ -324,7 +336,8 @@ class RecordingsViewModel @Inject constructor(
         val backdrop = tmdb?.backdrop ?: hit.meta.background ?: hit.meta.landscapePoster
         val logo = tmdb?.logo ?: hit.meta.logo
         if (backdrop == null) return null
-        return RecordingArt(backdrop, logo)
+        val about = (tmdb?.description ?: hit.meta.description)?.takeIf { it.isNotBlank() }
+        return RecordingArt(backdrop, logo, hit.meta.id.takeIf { it.isNotBlank() }, about)
     }
 
     // ---- Episode names, for recordings whose guide gave none (shown first in a show's folder).
@@ -548,6 +561,8 @@ fun RecordingsScreen(
     onPlay: (url: String, title: String, poster: String?, recordingId: String, fromStart: Boolean) -> Unit,
     /** The gear by the title: Recordings settings (where they're saved, the network folder…). */
     onOpenSettings: () -> Unit = {},
+    /** Leaves the page: Back from a show's folder that a Home row card opened goes back to Home. */
+    onLeave: (() -> Unit)? = null,
     viewModel: RecordingsViewModel = hiltViewModel()
 ) {
     val recordings by viewModel.recordings.collectAsStateWithLifecycle()
@@ -617,9 +632,15 @@ fun RecordingsScreen(
     // A folder that's open, a move being chosen, and a whole folder being deleted.
     // Kept while a recording plays (Recordings leaves the screen), so Back returns to the folder.
     var openShowKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    // A show's folder picked on a Home row card: open on it (also when the page comes back as it was).
+    // The folder a Home card opened: Back from it returns to Home, not to the Recordings list.
+    var launchedShowKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { RecordingsLaunch.takeShow()?.let { openShowKey = it; launchedShowKey = it } }
     val openShow = entries.firstOrNull { it.key == openShowKey } as? RecordedShow
     LaunchedEffect(openShow == null) {
         if (openShow == null) {
+            // (Opened from Home: give the list a moment to be read before giving up on the folder.)
+            if (openShowKey != null) kotlinx.coroutines.delay(1_500)
             openShowKey = null
             // Back from a folder: the highlight returns to the top of the Recorded tab.
             kotlinx.coroutines.delay(120)
@@ -900,7 +921,13 @@ fun RecordingsScreen(
                 onMarkAllWatched = { viewModel.markWatched(show.episodes); resumeTick++ },
                 onMoveAll = if (storage.choices.size > 1) ({ movePick = show.episodes }) else null,
                 onDeleteAll = { confirmDeleteShow = show },
-                onClose = { openShowKey = null },
+                onClose = {
+                    val leave = onLeave
+                    if (leave != null && openShowKey != null && openShowKey == launchedShowKey) {
+                        launchedShowKey = null
+                        leave()
+                    } else openShowKey = null
+                },
                 backdrop = look.guideBackdrop,
                 pageFocus = folderFocus
             )

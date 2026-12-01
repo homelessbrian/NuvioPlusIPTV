@@ -130,6 +130,31 @@ private fun NavGraphBuilder.rootComposable(
     }
 }
 
+/** Live TV fork: plays a saved download as its movie/episode, so it saves its place (resume, Continue Watching). */
+internal fun playDownload(navController: NavHostController, play: com.nuvio.tv.livetv.ondemand.VodDownloadPlay) {
+    val id = play.contentId
+    navController.navigate(Screen.Player.createRoute(
+        streamUrl = play.uri.toString(), title = play.title,
+        contentType = if (id == null) Screen.PlaylistDownloads.CONTENT_TYPE else play.contentType,
+        contentId = id, contentName = id?.let { play.contentName }, poster = play.poster,
+        videoId = id?.let { play.videoId }, season = play.season, episode = play.episode,
+        episodeTitle = play.episodeTitle
+    ))
+}
+
+/** Live TV fork: the Recordings page; a recording played from it comes back to [route]. */
+@Composable
+private fun RecordingsRoute(navController: NavHostController, route: String) {
+    com.nuvio.tv.livetv.record.RecordingsScreen(
+        onPlay = { _, _, poster, recordingId, fromStart ->
+            com.nuvio.tv.livetv.record.RecordingLaunch.open(recordingId, fromStart, route, poster)
+            navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
+        },
+        onOpenSettings = { navController.navigate(Screen.RecordingSettings.route) { launchSingleTop = true } },
+        onLeave = if (route == Screen.RecordingsOpened.route) ({ navController.popBackStack() }) else null
+    )
+}
+
 /**
  * Live TV fork pages that can be menu pages (Live TV, Recordings, On Demand, Sports, Calendar):
  * moved aside for the older side menu only while the menu is showing (not in Live TV full screen,
@@ -415,7 +440,17 @@ private fun PlaybackNavHost(
                         launchSingleTop = true
                         restoreState = true
                     }
-                }
+                },
+                // Downloaded and Recordings rows.
+                onPlayDownload = { play -> playDownload(navController, play) },
+                onOpenDownloads = { navController.navigate(Screen.PlaylistDownloads.route) { launchSingleTop = true } },
+                onPlayRecording = { recordingId, poster ->
+                    // Like Recordings: full screen in Live TV's player; Back comes back to Home.
+                    com.nuvio.tv.livetv.record.RecordingLaunch.open(recordingId, false, Screen.Home.route, poster)
+                    navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
+                },
+                // Not as a menu page: Back comes straight back to Home.
+                onOpenRecordings = { navController.navigate(Screen.RecordingsOpened.route) { launchSingleTop = true } }
             ) {
             HomeScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
@@ -1566,17 +1601,14 @@ private fun PlaybackNavHost(
         }
 
         composable(Screen.PlaylistDownloads.route) {
-            com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen { play ->
-                // Played as its movie/episode, so it saves its place: resumes, and Continue Watching.
-                val id = play.contentId
-                navController.navigate(Screen.Player.createRoute(
-                    streamUrl = play.uri.toString(), title = play.title,
-                    contentType = if (id == null) Screen.PlaylistDownloads.CONTENT_TYPE else play.contentType,
-                    contentId = id, contentName = id?.let { play.contentName }, poster = play.poster,
-                    videoId = id?.let { play.videoId }, season = play.season, episode = play.episode,
-                    episodeTitle = play.episodeTitle
-                ))
-            }
+            com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen(
+                onLeave = { navController.popBackStack() }
+            ) { play -> playDownload(navController, play) }
+        }
+
+        // The same page from the side menu: a menu page (Back opens the menu).
+        forkPageComposable(Screen.DownloadsPage.route) {
+            com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen { play -> playDownload(navController, play) }
         }
 
         rootComposable(Screen.Library.route) {
@@ -1673,13 +1705,12 @@ private fun PlaybackNavHost(
         forkPageComposable(Screen.Recordings.route) {
             // Live TV fork: recorded shows, played full screen in Live TV's own player (its seek
             // bar, 30 s skips); Back comes back here.
-            com.nuvio.tv.livetv.record.RecordingsScreen(
-                onPlay = { _, _, poster, recordingId, fromStart ->
-                    com.nuvio.tv.livetv.record.RecordingLaunch.open(recordingId, fromStart, Screen.Recordings.route, poster)
-                    navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
-                },
-                onOpenSettings = { navController.navigate(Screen.RecordingSettings.route) { launchSingleTop = true } }
-            )
+            RecordingsRoute(navController, Screen.Recordings.route)
+        }
+
+        // The same page opened from a Home row card: not a menu page, so Back returns to Home.
+        composable(Screen.RecordingsOpened.route) {
+            RecordingsRoute(navController, Screen.RecordingsOpened.route)
         }
 
         composable(Screen.RecordingSettings.route) {

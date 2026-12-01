@@ -115,4 +115,10 @@
     <string name="home_hero_starts_in_hours">"%1$d 時間 %2$d 分後に開始"</string>
     <string name="home_hero_watch_on">"放送チャンネル"</string>
     <string name="home_hero_next">"次"</string>
+    <string name="home_rows_section_saved">"保存済み"</string>
+    <string name="home_rows_downloads_title">"ダウンロード済み"</string>
+    <string name="home_rows_pick_downloads_hint">"ダウンロードした映画と番組、新しい順"</string>
+    <string name="home_rows_recordings_title">"録画"</string>
+    <string name="home_rows_pick_recordings_hint">"Live TVから録画した番組、新しい順"</string>
+    <string name="home_rows_options_saved_subtitle">"保存済みの列"</string>
 </resources>

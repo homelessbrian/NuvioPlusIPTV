@@ -872,7 +872,8 @@ class OnDemandRepository @Inject constructor(
     }
 
     /** Marks titles not looked at yet as adult or not (once after an update; new imports are marked as they come in). */
-    suspend fun tagAdultTitles(): Int = withContext(Dispatchers.IO) { runCatching { db.tagAdultTitles() }.getOrDefault(0) }
+    /** Titles whose adult mark changed, or -1 when they couldn't be checked. */
+    suspend fun tagAdultTitles(adultGroups: Set<String>): Int = withContext(Dispatchers.IO) { runCatching { db.tagAdultTitles(adultGroups) }.getOrDefault(-1) }
 
     /** Tidy View: movies whose TMDB id the provider sent, newest first. */
     suspend fun moviesWithTmdb(limit: Int): List<VodItem> = withContext(Dispatchers.IO) {

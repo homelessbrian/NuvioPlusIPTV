@@ -150,6 +150,8 @@ sealed class Screen(val route: String) {
     data object PlaylistDownloads : Screen("playlist_downloads") {
         const val CONTENT_TYPE = "playlist_download"
     }
+    /** Live TV fork: the same Downloads page, opened from the side menu (a menu page). */
+    data object DownloadsPage : Screen("downloads")
     data object Settings : Screen("settings")
     data object LiveTv : Screen("live_tv")
     data object LiveTvPlayer : Screen("live_tv_player")
@@ -159,6 +161,8 @@ sealed class Screen(val route: String) {
     data object OnDemand : Screen("on_demand")
     /** Live TV fork: recorded shows. */
     data object Recordings : Screen("recordings")
+    /** Live TV fork: Recordings opened from a Home row card (Back returns to Home). */
+    data object RecordingsOpened : Screen("recordings_opened")
     /** Live TV fork: Recordings settings on their own, from the gear on Recordings. */
     data object RecordingSettings : Screen("recording_settings")
     /** Live TV fork: release dates of your shows and movies. */

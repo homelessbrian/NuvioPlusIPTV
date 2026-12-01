@@ -213,6 +213,11 @@ class TmdbService @Inject constructor(
             val real = com.nuvio.tv.livetv.ondemand.VodHomeIds.tmdbLookupId(videoId) ?: return null
             return ensureTmdbId(real, mediaType, fallbackImdbId)
         }
+        // Live TV fork: a Downloaded card on Home stands for its title's real id.
+        if (com.nuvio.tv.livetv.home.SavedHomeIds.isSaved(videoId)) {
+            val real = com.nuvio.tv.livetv.home.SavedHomeIds.lookupId(videoId) ?: return null
+            return ensureTmdbId(real, mediaType, fallbackImdbId)
+        }
         // Check if it's already a TMDB ID (numeric or prefixed)
         val cleanId = videoId
             .removePrefix("tmdb:")

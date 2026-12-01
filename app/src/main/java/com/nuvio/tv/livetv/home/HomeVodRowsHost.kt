@@ -57,6 +57,11 @@ fun HomeVodRowsHost(
     onPlay: (url: String, title: String, type: String, poster: String?, contentId: String, contentName: String, season: Int?, episode: Int?, episodeName: String?) -> Unit,
     onOpenOnDemand: () -> Unit,
     onOpenDownloadEpisodes: ((itemId: String, itemType: String, addonBaseUrl: String?, onDemandUid: String) -> Unit)? = null,
+    /** Downloaded and Recordings rows: play a saved download, open Downloads, play a recording, open Recordings. */
+    onPlayDownload: (com.nuvio.tv.livetv.ondemand.VodDownloadPlay) -> Unit = {},
+    onOpenDownloads: () -> Unit = {},
+    onPlayRecording: (recordingId: String, poster: String?) -> Unit = { _, _ -> },
+    onOpenRecordings: () -> Unit = {},
     content: @Composable () -> Unit
 ) {
     // Created here (not only by a row on screen), so a row left off Home for being empty comes
@@ -64,10 +69,22 @@ fun HomeVodRowsHost(
     val rowsModel: HomeLiveRowsViewModel = hiltViewModel()
     val rows by rowsModel.rows.collectAsStateWithLifecycle()
     val names by rowsModel.names.collectAsStateWithLifecycle()
+    // Downloaded and Recordings rows: their cards, and what OK, hold OK and See all do on them.
+    val savedRowList = remember(rows) { rows.filter { it.isSavedRow } }
+    val saved = rememberSavedHomeRows(savedRowList, names, onPlayDownload, onOpenDownloads, onPlayRecording, onOpenRecordings)
+    val savedCards = saved.rows
+    LaunchedEffect(savedCards) { rowsModel.setSavedRows(savedCards) }
     val vodRows = remember(rows) { rows.filter { it.kind == HomeLiveRow.KIND_VOD } }
     if (vodRows.isEmpty()) {
         LaunchedEffect(Unit) { rowsModel.setVodRows(emptyMap()) }
-        content()
+        val savedActions = remember(saved) {
+            HomeVodActions(
+                open = { saved.open(it) },
+                seeAll = { saved.seeAll(it) },
+                longPress = { card, _ -> saved.longPress(card.id) }
+            )
+        }
+        CompositionLocalProvider(LocalHomeVodActions provides savedActions) { content() }
         return
     }
 
@@ -115,9 +132,10 @@ fun HomeVodRowsHost(
     val latestOpenDownloadEpisodes by rememberUpdatedState(onOpenDownloadEpisodes)
     var providerItem by remember { mutableStateOf<VodItem?>(null) }
     var opening by remember { mutableStateOf(false) }
-    val actions = remember(vod) {
+    val actions = remember(vod, saved) {
         HomeVodActions(
             open = open@{ metaId ->
+                if (saved.open(metaId)) return@open true
                 if (VodHomeIds.uidOf(metaId) == null) return@open false
                 // Continue Watching On Demand: straight back to where you left off.
                 vod.continueTarget(metaId)?.let { (_, at) ->
@@ -157,9 +175,10 @@ fun HomeVodRowsHost(
                 true
             },
             seeAll = { addonId ->
-                if (addonId == VodHomeIds.ADDON_ID) { onOpenOnDemand(); true } else false
+                if (addonId == VodHomeIds.ADDON_ID) { onOpenOnDemand(); true } else saved.seeAll(addonId)
             },
             longPress = press@{ card, show ->
+                if (saved.longPress(card.id)) return@press true
                 if (VodHomeIds.uidOf(card.id) == null) return@press false
                 if (!opening) {
                     opening = true

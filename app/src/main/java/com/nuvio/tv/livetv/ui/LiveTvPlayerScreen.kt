@@ -449,9 +449,10 @@ fun LiveTvPlayerScreen(
     }
     // The Skip commercials pop-up (like YouTube's Skip ad): bottom right for the whole break, already
     // highlighted so OK skips. Not while auto-skip is about to jump the break by itself, and tucked
-    // away while the play bar is up (Back closes the bar and it's highlighted again).
+    // away while the play bar is up (Back closes the bar and it's highlighted again). Shown in the
+    // guide's full screen too: that's where recordings play.
     val skipPopup = commercial?.takeIf {
-        !embedded && upNext == null && !(settings.autoSkipCommercials && !autoSkipper.claimed(it))
+        upNext == null && !(settings.autoSkipCommercials && !autoSkipper.claimed(it))
     }
     // When it pops up it takes the highlight: an open bar closes, unless you're seeking on it.
     LaunchedEffect(skipPopup) {

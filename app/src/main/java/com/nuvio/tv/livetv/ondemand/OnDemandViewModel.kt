@@ -825,8 +825,12 @@ class OnDemandViewModel @Inject constructor(
                     adultGroup(c) && c.uid !in visibleUids && !user.hidesVodCategory(c.uid) &&
                         c.playlistId !in user.hiddenPlaylists && (picked == null || c.playlistId == picked)
                 }
-                if (repository.tagAdultTitles() > 0) adultRev++
-                tidyExclude = cats.asSequence().filter { (it.uid !in visibleUids || it.uid in tidyAdult) && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
+                // Titles in adult groups are marked adult, except regular movies and shows (TMDB
+                // knows them): those go in their genres like any other title.
+                // If they couldn't be checked, adult groups are left out of everything as before.
+                val marked = repository.tagAdultTitles(cats.filter { adultGroup(it) }.mapTo(HashSet()) { it.uid })
+                if (marked > 0) adultRev++
+                tidyExclude = cats.asSequence().filter { (it.uid !in visibleUids || (marked < 0 && it.uid in tidyAdult)) && (picked == null || it.playlistId == picked) }.map { it.uid }.toSet()
                 tidyPlaylist = picked
                 tidyHidden = user.vodTidyHidden
                 tidyStamp = "${repository.version.value}|${s.vodHideNonEnglish}|${s.vodMergeDuplicates}|$adultRev"
@@ -1057,9 +1061,9 @@ class OnDemandViewModel @Inject constructor(
         // Adult: last, only while parental controls let its groups show.
         val adultOn = genresOn && TidyIds.ADULT_FOLDER !in tidyHidden
         val adultKinds = if (!adultOn) emptyList() else kinds.filter { k ->
-            tidyAdult.any { it.startsWith(k.key + ":") } || (tidyAdultTitles && (tidyTry {
+            (tidyAdultTitles || tidyAdult.any { it.startsWith(k.key + ":") }) && (tidyTry {
                 repository.items(k, null, tidyExclude - tidyAdult, false, 1, 0, playlist = tidyPlaylist, tidy = adultFilter())
-            } ?: emptyList()).isNotEmpty())
+            } ?: emptyList()).isNotEmpty()
         }
         // Locked: the card alone (no rows, no picture), when there's adult content behind the lock.
         val adultBehindLock = adultOn && tidyAdultLocked && (tidyAdultHidden || kinds.any { k ->
