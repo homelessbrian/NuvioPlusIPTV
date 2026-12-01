@@ -79,16 +79,27 @@ class TvPlayerPlaybackDiagnosticsTest {
             val bytes = byteArrayOf(0, 1, 2, 3, 127, -1)
             server.enqueue(MockResponse().setHeader("X-Response", "one").setBody(Buffer().write(bytes)))
             val url = server.url("/live/synthetic/7.ts?token=never-log").newBuilder().host("media.fixture.invalid").build()
-            val source = PlayerPlaybackNetworking.createHttpDataSourceFactory(
-                defaultHeaders = mapOf("User-Agent" to "synthetic-player", "X-Stream" to "one"),
+            // Compare the host LoggingDataSource's response-header behavior rather than
+            // assuming it exposes all HttpDataSource methods through DataSource delegation.
+            val headers = mapOf("User-Agent" to "synthetic-player", "X-Stream" to "one")
+            val baseline = PlayerPlaybackNetworking.createHttpDataSourceFactory(
+                defaultHeaders = headers, recordVpnMedia = false,
             ).createDataSource()
+            var originalResponseHeaders = emptyMap<String, List<String>>()
+            assertContentEquals(bytes, read(baseline, url.toString()) { originalResponseHeaders = baseline.responseHeaders })
+            assertNotNull(server.takeRequest(3, TimeUnit.SECONDS))
+            VpnPlaybackDiagnostics.INSTANCE.resetConnection()
+            assertNull(sample())
+            ShadowSystemClock.advanceBy(Duration.ofMillis(1))
+            server.enqueue(MockResponse().setHeader("X-Response", "one").setBody(Buffer().write(bytes)))
+            val source = PlayerPlaybackNetworking.createHttpDataSourceFactory(defaultHeaders = headers).createDataSource()
             assertContentEquals(bytes, read(source, url.toString()) {
-                assertEquals("one", source.responseHeaders.entries.first { it.key.equals("X-Response", true) }.value.single())
+                assertEquals(originalResponseHeaders, source.responseHeaders)
             })
             val request = assertNotNull(server.takeRequest(3, TimeUnit.SECONDS))
             assertEquals("synthetic-player", request.getHeader("User-Agent"))
             assertEquals("one", request.getHeader("X-Stream"))
-            assertEquals(1, server.requestCount)
+            assertEquals(2, server.requestCount)
             val line = assertNotNull(nextSample())
             assertTrue(line.contains("media_opens=1"), line)
             assertTrue(line.contains("media_bytes=${bytes.size}"), line)
