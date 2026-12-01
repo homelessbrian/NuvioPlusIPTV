@@ -101,7 +101,7 @@ class LiveTvTimeshift(private val context: Context) {
      * Starts recording [url] (with [headers]). Returns the session to play, or null if this
      * stream can't be recorded (encrypted HLS, a link that won't open…).
      */
-    @Synchronized fun start(
+    @Synchronized internal fun start(
         url: String,
         headers: Map<String, String>,
         /** Older parts dropped past this (null: keep it all, for a catch-up replay). */

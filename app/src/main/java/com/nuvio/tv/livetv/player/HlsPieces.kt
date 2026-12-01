@@ -157,13 +157,13 @@ internal object HlsPieces {
             it.startsWith("#EXT-X-MEDIA:") && attr(it, "TYPE") == "AUDIO" && attr(it, "GROUP-ID") == group
         }
         val want = iso3(language)
-        val chosen = renditions.firstOrNull { want != null && iso3(attr(it, "LANGUAGE")) == want }
+        val chosenAudio = renditions.firstOrNull { want != null && iso3(attr(it, "LANGUAGE")) == want }
             ?: renditions.firstOrNull { attr(it, "DEFAULT") == "YES" }
             ?: renditions.firstOrNull()
             ?: return Choice(video, null, null, attrs)
         // No URI: that sound is inside the picture's pieces already.
-        val audio = attr(chosen, "URI")?.let { resolve(masterUrl, it) }
-        return Choice(video, audio, attr(chosen, "LANGUAGE"), attrs)
+        val audio = attr(chosenAudio, "URI")?.let { resolve(masterUrl, it) }
+        return Choice(video, audio, attr(chosenAudio, "LANGUAGE"), attrs)
     }
 
     /** Index in [pieces] to start from so about [leadMs] up to the newest piece is saved (at least one piece). */
