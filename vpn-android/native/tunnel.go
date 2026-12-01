@@ -342,6 +342,18 @@ func (t *httpTunnel) probe() string {
 }
 
 func (t *httpTunnel) probeContext(parent context.Context) string {
+	return t.probeResultContext(parent).summary
+}
+
+// The existing JNI string gains safe diagnostics only on failure. Readiness
+// still receives exactly "ok" only after all existing verification gates pass.
+func (t *httpTunnel) probeDetailed() string {
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	return t.probeResultContext(ctx).wire()
+}
+
+func (t *httpTunnel) probeResultContext(parent context.Context) probeReport {
 	t.mu.Lock()
 	if t.probeGate == nil {
 		t.probeGate = make(chan struct{}, 1)
@@ -352,7 +364,7 @@ func (t *httpTunnel) probeContext(parent context.Context) string {
 	case gate <- struct{}{}:
 		defer func() { <-gate }()
 	case <-parent.Done():
-		return probeContextDetail(parent.Err())
+		return probeReport{summary: probeContextDetail(parent.Err())}
 	}
 	ctx, cancel := context.WithCancel(parent)
 	t.mu.Lock()
@@ -364,7 +376,7 @@ func (t *httpTunnel) probeContext(parent context.Context) string {
 			reason = probeContextDetail(ctx.Err())
 		}
 		cancel()
-		return reason
+		return probeReport{summary: reason}
 	}
 	t.probeCancel = cancel
 	t.mu.Unlock()
@@ -374,27 +386,27 @@ func (t *httpTunnel) probeContext(parent context.Context) string {
 		t.probeCancel = nil
 		t.mu.Unlock()
 	}()
-	if result := probeHTTPS(ctx, transport); result != probeOK {
+	if result := probeHTTPSReport(ctx, transport); result.summary != probeOK {
 		return result
 	}
 	if ctx.Err() != nil {
-		return probeContextDetail(ctx.Err())
+		return probeReport{summary: probeContextDetail(ctx.Err())}
 	}
 	t.mu.Lock()
 	openVPN := t.packetLink != nil
 	available := !t.closed && t.transport == transport
 	t.mu.Unlock()
 	if !available {
-		return "unavailable"
+		return probeReport{summary: "unavailable"}
 	}
 	if openVPN {
-		return probeOK
+		return probeReport{summary: probeOK}
 	}
 	rx, _, handshake := t.stats()
 	if rx > 0 && handshake > 0 && time.Now().UnixMilli()-handshake <= 180000 {
-		return probeOK
+		return probeReport{summary: probeOK}
 	}
-	return "handshake_unverified"
+	return probeReport{summary: "handshake_unverified"}
 }
 
 func (t *httpTunnel) egress() string {
