@@ -655,7 +655,8 @@ fun RecordingsScreen(
     val optimization by viewModel.optimization.collectAsStateWithLifecycle()
     var showOptimization by remember(optimization) { mutableStateOf(true) }
     LaunchedEffect(optimization) {
-        if (optimization?.cancellable == false) { kotlinx.coroutines.delay(10_000); showOptimization = false }
+        val shown = optimization
+        if (shown?.cancellable == false) { kotlinx.coroutines.delay(10_000); showOptimization = false; viewModel.recorder.dismissOptimization(shown) }
     }
     val playNow: (LiveTvRecording) -> Unit = { rec ->
         // Nothing saved yet (it's still connecting): say so instead of an error.

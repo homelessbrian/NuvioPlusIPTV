@@ -12,6 +12,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Recording optimization: the "Conversion cancelled; original kept" message no longer pops up when a recording is deleted (by you or by the keep-newest / auto-delete rules) with compression off, and finished compression messages show once instead of every time Recordings is opened
 - Recordings row on Home: the top of the screen shows the show's full details (backdrop, logo, description, genres, rating); a recorded show's folder card now shows the show's description
 
 ## Sports

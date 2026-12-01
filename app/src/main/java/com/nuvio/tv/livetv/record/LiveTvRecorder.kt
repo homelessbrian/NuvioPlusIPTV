@@ -109,6 +109,7 @@ class LiveTvRecorder @Inject constructor(
         })
     internal val optimization: StateFlow<RecordingHevcQueue.State?> get() = optimizationWorker.state
     internal fun cancelOptimization(id: String) = optimizationWorker.cancel(id)
+    internal fun dismissOptimization(shown: RecordingHevcQueue.State) = optimizationWorker.dismiss(shown)
 
     private fun recordingOptimizationBusy(rec: LiveTvRecording): Boolean =
         jobs.isNotEmpty() || forced.isNotEmpty() || _recordings.value.any { it.isRecording } || _move.value != null ||
@@ -413,7 +414,7 @@ class LiveTvRecorder @Inject constructor(
     /** Deletes a recording (stopping it first if it's still going). */
     @Synchronized
     fun delete(id: String) {
-        optimizationWorker.cancel(id)
+        optimizationWorker.forget(id)
         val target = _recordings.value.firstOrNull { it.id == id }
         if (target?.fromOtherTv == true && target.isRecording) {
             LiveTvNotice.show("That's still being recorded on another TV: delete it once it's finished")
