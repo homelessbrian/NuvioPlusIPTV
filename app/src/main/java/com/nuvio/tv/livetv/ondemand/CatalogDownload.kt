@@ -23,6 +23,8 @@ internal data class CatalogDownloadPick(
     val stream: Stream,
     val episodeTitle: String? = null,
     val poster: String? = null,
+    /** The episode's own picture, for its row in the show's folder. */
+    val still: String? = null,
     val year: Int? = null,
     /** The title's id ("tt123"), for saving its place when the download is played. */
     val contentId: String? = null,

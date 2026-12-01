@@ -61,6 +61,14 @@ interface VodDownloadsEntryPoint { fun vodDownloads(): VodDownloads }
 fun vodDownloads(context: Context): VodDownloads =
     EntryPointAccessors.fromApplication(context.applicationContext, VodDownloadsEntryPoint::class.java).vodDownloads()
 
+/**
+ * This download with the poster worked out for it. An episode whose saved poster was really its
+ * own picture keeps that picture for its row in the show's folder.
+ */
+internal fun VodDownload.withPoster(shown: String?): VodDownload =
+    if (shown == null || shown == poster) this
+    else copy(poster = shown, still = still ?: poster?.takeIf { series })
+
 internal data class VodDownloadSize(val bytes: Long, val estimated: Boolean)
 
 /** Downloads being moved to another folder or drive: what's moving now and how far along. */
@@ -108,6 +116,7 @@ class VodDownloads @Inject constructor(
     private val stalker: StalkerGateway,
     private val directDebrid: DirectDebridResolver,
     private val layoutPrefs: com.nuvio.tv.data.local.LayoutPreferenceDataStore,
+    private val metaRepository: com.nuvio.tv.domain.repository.MetaRepository,
 ) {
     private val io = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private fun text(@androidx.annotation.StringRes id: Int, vararg args: Any): String = context.withAppLocale().getString(id, *args)
@@ -138,6 +147,28 @@ class VodDownloads @Inject constructor(
     /** A download's title as On Demand knows it (null for catalog downloads or a title that's gone), and its match. */
     private data class PosterSource(val item: VodItem?, val matched: com.nuvio.tv.domain.model.MetaPreview?)
     private val posterSources = ConcurrentHashMap<String, PosterSource>()
+    /** Show id -> its poster ("" when it couldn't be found), looked up once per session. */
+    private val showPosters = ConcurrentHashMap<String, String>()
+
+    /**
+     * Episodes saved from add-on sources by earlier versions kept the episode's picture as their
+     * poster (no separate still). Their show's real poster, from the title's details.
+     */
+    private suspend fun showPoster(row: SavedVod): String? {
+        if (row.catalog == null || !row.view.series || row.view.still != null) return null
+        val id = row.metaId ?: catalogPosterId(row.uid) ?: return null
+        showPosters[id]?.let { return it.ifBlank { null } }
+        val found = withTimeoutOrNull(15_000L) {
+            runCatching {
+                metaRepository.getMetaFromAllAddons(type = "series", id = id)
+                    .first { it !is com.nuvio.tv.core.network.NetworkResult.Loading }
+            }.getOrNull()
+        }
+        val poster = (found as? com.nuvio.tv.core.network.NetworkResult.Success)?.data?.poster?.takeIf { it.isNotBlank() }
+        // A timeout or failure is tried again next time; a title with no poster isn't.
+        if (found != null) showPosters[id] = poster.orEmpty()
+        return poster
+    }
 
     /**
      * Download id -> the poster to show: your poster provider's (as on On Demand cards), else
@@ -213,7 +244,7 @@ class VodDownloads @Inject constructor(
                 } else posterSources[row.uid]?.let { src ->
                     src.item?.let { VodHomeIds.customPoster(it, src.matched, pattern) }
                 }
-                val poster = custom ?: v.poster ?: posterSources[row.uid]?.matched?.poster?.takeIf { it.isNotBlank() }
+                val poster = custom ?: showPoster(row) ?: v.poster ?: posterSources[row.uid]?.matched?.poster?.takeIf { it.isNotBlank() }
                 poster?.let { v.id to it }
             }.toMap()
         }
@@ -280,7 +311,7 @@ class VodDownloads @Inject constructor(
             val view = VodDownload(UUID.randomUUID().toString(), pick.displayTitle, folderLabel = folder.label,
                 show = pick.title, season = pick.season, episode = pick.episode,
                 episodeName = pick.episodeTitle?.trim().orEmpty(), poster = pick.poster?.takeIf { it.isNotBlank() },
-                year = pick.year, series = pick.episode != null, addedMs = System.currentTimeMillis())
+                still = pick.still?.takeIf { it.isNotBlank() }, year = pick.year, series = pick.episode != null, addedMs = System.currentTimeMillis())
             queue(profileId, SavedVod(view, pick.videoId, null, pick.season, pick.episode, folder, catalog = source,
                 metaId = pick.contentId?.takeIf { it.isNotBlank() }))
             null

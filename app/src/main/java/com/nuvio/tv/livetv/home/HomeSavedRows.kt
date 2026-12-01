@@ -22,6 +22,7 @@ import com.nuvio.tv.livetv.ondemand.activeDownloadProfile
 import com.nuvio.tv.livetv.ondemand.groupShows
 import com.nuvio.tv.livetv.ondemand.shown
 import com.nuvio.tv.livetv.ondemand.vodDownloads
+import com.nuvio.tv.livetv.ondemand.withPoster
 import com.nuvio.tv.livetv.record.RecordedShow
 import com.nuvio.tv.livetv.record.RecordingStatus
 import com.nuvio.tv.livetv.record.RecordingsLaunch
@@ -227,7 +228,7 @@ private fun downloadCards(profile: Int): List<SavedCard> {
     return remember(entries, posters, titles, context) {
         val ctx = context.withAppLocale()
         val shown = entries
-            .map { e -> posters[e.id]?.takeIf { it != e.poster }?.let { e.copy(poster = it) } ?: e }
+            .map { e -> e.withPoster(posters[e.id]) }
             .map { it to it.shown() }
         val movies = shown
             .filter { (d, s) -> !s.series && d.status == VodDownloadStatus.COMPLETE }
