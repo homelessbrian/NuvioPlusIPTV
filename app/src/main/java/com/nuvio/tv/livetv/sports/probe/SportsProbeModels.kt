@@ -26,7 +26,12 @@ internal fun SportsProbeResult?.needsRecheck(): Boolean = when (this?.status) {
     SportsProbeStatus.WORKING, SportsProbeStatus.PROTECTED, SportsProbeStatus.CHECKING -> false
 }
 
+internal const val SPORTS_PROBE_TIMED_OUT = "Timed out"
+
 fun interface SportsChannelProbe {
     /** Must release its network/media resources before cancellation completes. */
     suspend fun check(channel: LiveChannel): SportsProbeResult
+
+    /** Manual retry of a source whose previous check timed out. */
+    suspend fun recheckTimeout(channel: LiveChannel): SportsProbeResult = check(channel)
 }
