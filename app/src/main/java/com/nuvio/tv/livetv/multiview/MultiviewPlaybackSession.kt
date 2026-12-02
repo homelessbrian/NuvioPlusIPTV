@@ -63,6 +63,8 @@ data class MultiviewPaneState(
      * of them, and for protected channels). Otherwise it is drawn with the rest of the screen.
      */
     val inVideoWindow: Boolean = false,
+    /** The stream carries HDR; an HDR pane taken full screen uses a video window (see UiPolicy). */
+    val isHdr: Boolean = false,
 )
 
 data class MultiviewState(
@@ -231,6 +233,7 @@ class MultiviewPlaybackSession(
                     isReconnecting = playback.isReconnecting,
                     isProtected = channel?.drm != null,
                     inVideoWindow = MultiviewVideoWindows.inVideoWindow(channel?.drm != null),
+                    isHdr = playback.isHdr,
                 )
             },
         )
@@ -262,6 +265,8 @@ private class AndroidMultiviewPanePlayer(
     private var mediaPolicy: com.nuvio.tv.livetv.stalker.StalkerMediaPolicy? = null
     private var released = false
     private var error: String? = null
+    /** Whether the current stream carries HDR, once its format is known. */
+    private var isHdr = false
     /** The channel this pane is showing, kept so a dropped stream can be reconnected. */
     private var channel: LiveChannel? = null
     private var wantPlaying = false
@@ -469,6 +474,20 @@ private class AndroidMultiviewPanePlayer(
         }
     }
 
+    /** Remembers whether the stream is HDR; says so once in the report when it first is. */
+    private fun noteHdr(format: androidx.media3.common.Format?) {
+        val hdr = MultiviewDecoderReport.isHdr(format)
+        if (hdr == isHdr) return
+        isHdr = hdr
+        if (hdr) channel?.let {
+            LiveTvLoadReport.add(
+                "Multiview: ${it.name} is HDR (${MultiviewDecoderReport.describe(format)}); " +
+                    "taken full screen it plays in the TV's video window so it does not look dark"
+            )
+        }
+        onChanged()
+    }
+
     /**
      * Which video decoder the box gave this pane and the picture's colour format, once per
      * channel, so a pane whose picture looks wrong (e.g. tinted) can be told apart from one that's fine.
@@ -481,6 +500,7 @@ private class AndroidMultiviewPanePlayer(
         ) {
             if (released) return
             val ch = channel ?: return
+            noteHdr(format)
             if (format.width <= 0 || format.height <= 0) return
             if (!pictureReported.add("${ch.key}|${format.width}x${format.height}|${format.frameRate}")) return
             LiveTvLoadReport.add("Multiview: ${ch.name} picture ${MultiviewDecoderReport.picture(format)}")
@@ -495,6 +515,7 @@ private class AndroidMultiviewPanePlayer(
             if (released) return
             val ch = channel ?: return
             val f = player.videoFormat
+            noteHdr(f)
             val key = "${ch.key}|$decoderName|${f?.sampleMimeType}|${f?.width}x${f?.height}|${f?.colorInfo}"
             if (!decoderReported.add(key)) return
             LiveTvLoadReport.add(
@@ -580,6 +601,7 @@ private class AndroidMultiviewPanePlayer(
             isPlaying = !released && error == null && player.isPlaying,
             error = error,
             isReconnecting = !released && error == null && reconnecting,
+            isHdr = !released && isHdr,
         )
 
     override fun prepare(channel: LiveChannel) {
@@ -592,6 +614,7 @@ private class AndroidMultiviewPanePlayer(
         reconnectAttempt = 0
         playingSince = 0L
         reconnecting = false
+        isHdr = false
         forgetSmoothness()
         // What the full-screen player already learned about this channel's link.
         streamUrl = if (channel.key in LiveStreamFormats.tsInstead) LiveStreamFormats.tsLinkFor(channel.url) ?: channel.url else channel.url

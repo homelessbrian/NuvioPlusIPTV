@@ -148,6 +148,19 @@ class MultiviewUiPolicyTest {
     }
 
     @Test
+    fun `only an HDR pane taken full screen moves to a video window`() {
+        // Panes already in a video window (Amlogic boxes, protected channels) never change.
+        assertTrue(multiviewPaneUsesVideoWindow(inVideoWindow = true, fullScreen = false, isHdr = false))
+        assertTrue(multiviewPaneUsesVideoWindow(inVideoWindow = true, fullScreen = true, isHdr = false))
+        // Drawn with the screen in the grid, HDR or not: the way that shows a picture everywhere.
+        assertTrue(!multiviewPaneUsesVideoWindow(inVideoWindow = false, fullScreen = false, isHdr = true))
+        assertTrue(!multiviewPaneUsesVideoWindow(inVideoWindow = false, fullScreen = false, isHdr = false))
+        // Full screen: only HDR moves, so people running fine today see no change.
+        assertTrue(multiviewPaneUsesVideoWindow(inVideoWindow = false, fullScreen = true, isHdr = true))
+        assertTrue(!multiviewPaneUsesVideoWindow(inVideoWindow = false, fullScreen = true, isHdr = false))
+    }
+
+    @Test
     fun `a loading or failed pane keeps its name`() {
         assertTrue(multiviewPaneKeepsLabel(isBuffering = true, hasError = false))
         assertTrue(multiviewPaneKeepsLabel(isBuffering = false, hasError = true))

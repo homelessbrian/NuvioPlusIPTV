@@ -120,6 +120,16 @@ fun multiviewOverlaysStay(barFocused: Boolean, pickerOpen: Boolean): Boolean = b
 /** A pane that is still loading or has failed keeps its name and edge, so it is never an unnamed black box. */
 fun multiviewPaneKeepsLabel(isBuffering: Boolean, hasError: Boolean): Boolean = isBuffering || hasError
 
+/**
+ * Whether a pane plays in one of the TV's own video windows. Panes that already do (Amlogic
+ * boxes, protected channels) always keep doing so. Otherwise panes are drawn with the rest of
+ * the screen, which shows a picture on every box — except one case: an HDR pane taken full
+ * screen. Only one picture is visible then, so even boxes with few video windows can show it,
+ * and the TV's own HDR handling stops it looking dark. Normal (non-HDR) panes never change.
+ */
+fun multiviewPaneUsesVideoWindow(inVideoWindow: Boolean, fullScreen: Boolean, isHdr: Boolean): Boolean =
+    inVideoWindow || (fullScreen && isHdr)
+
 enum class MultiviewBack { CLOSE_PICKER, ALL_PANES, HIDE_OVERLAYS, LEAVE }
 
 /**
