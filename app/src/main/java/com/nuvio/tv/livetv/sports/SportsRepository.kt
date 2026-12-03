@@ -108,9 +108,11 @@ class SportsRepository @Inject constructor(
         }
     }
 
-    val settings: StateFlow<SportsSettings> = prefs.sportsSettingsJson
-        .map { SportsSettings.fromJson(it) }
-        .stateIn(scope, SharingStarted.Eagerly, SportsSettings())
+    // Sports on/off is chosen per profile (Settings → Menu & Features): the shared settings
+    // carry the first profile's choice, and each other profile's own choice sits on top.
+    val settings: StateFlow<SportsSettings> = combine(prefs.sportsSettingsJson, prefs.sportsShowInSidebar) { json, flag ->
+        SportsSettings.fromJson(json).let { if (flag == null) it else it.copy(showInSidebar = flag) }
+    }.stateIn(scope, SharingStarted.Eagerly, SportsSettings())
 
     private val savedFollows = prefs.sportsMineJson.map { SportsFollows.fromJson(it) }
         .shareIn(scope, SharingStarted.Eagerly, replay = 1)
@@ -940,6 +942,7 @@ class SportsRepository @Inject constructor(
             val first = runCatching {
                 val f = SportsFollows.fromJson(prefs.sportsMineJson.first())
                 val st = SportsSettings.fromJson(prefs.sportsSettingsJson.first())
+                    .copy(showInSidebar = prefs.sportsShowInSidebarNow())
                 SportsCatalog.leagues.filter { it.espnPath != null && (isMine(it, f) || SportsCatalog.shown(it, st)) }.map { it.id }.toSet()
             }.getOrDefault(emptySet())
             withContext(Dispatchers.IO) { runCatching { leagueData.update { it + readSavedScores(first) } } }
@@ -2542,7 +2545,8 @@ class SportsRepository @Inject constructor(
         if (guideListings.value != null) return@withContext
         val live = prefs.settings.first()
         val user = prefs.userState.first()
-        val channels = matchChannels(live, user, SportsSettings.fromJson(prefs.sportsSettingsJson.first()))
+        val channels = matchChannels(live, user, SportsSettings.fromJson(prefs.sportsSettingsJson.first())
+            .copy(showInSidebar = prefs.sportsShowInSidebarNow()))
         if (channels.isEmpty()) return@withContext
         val f = SportsFollows.fromJson(prefs.sportsMineJson.first())
         val now = System.currentTimeMillis()
@@ -3175,7 +3179,13 @@ class SportsRepository @Inject constructor(
     // ------------------------------------------------------------------ your choices
 
     fun updateSettings(transform: (SportsSettings) -> SportsSettings) {
-        scope.launch { prefs.editSportsSettings { raw -> transform(SportsSettings.fromJson(raw)).toJson() } }
+        scope.launch {
+            // The change starts from what this profile sees (its own Sports on/off included);
+            // saving keeps the shared settings' on/off as the first profile's (see
+            // LiveTvPreferences.editSportsSettings).
+            val flag = prefs.sportsShowInSidebarNow()
+            prefs.editSportsSettings { raw -> transform(SportsSettings.fromJson(raw).copy(showInSidebar = flag)).toJson() }
+        }
     }
 
     fun updateFollows(transform: (SportsFollows) -> SportsFollows) {

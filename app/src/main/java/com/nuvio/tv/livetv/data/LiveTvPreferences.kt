@@ -308,6 +308,12 @@ class LiveTvPreferences @Inject constructor(
         val pictureShapes = stringPreferencesKey("picture_shapes")
         /** Sports: settings and channel fixes (shared by every profile), as JSON. */
         val sports = stringPreferencesKey("sports")
+        /**
+         * Sports on or off (Settings → Menu & Features), kept per profile like the other menu
+         * choices. The shared Sports settings above still carry the first profile's choice, so
+         * older versions and sync keep working; a profile with no copy here follows that one.
+         */
+        val sportsInSidebar = booleanPreferencesKey("sports_in_sidebar")
         /** Sports: the teams, leagues and names you follow, and game reminders (per profile), as JSON. */
         val sportsMine = stringPreferencesKey("sports_mine")
         /** Live TV and Sports rows added to Nuvio's home screen (per profile), as JSON. */
@@ -333,6 +339,19 @@ class LiveTvPreferences @Inject constructor(
     )
 
     /**
+     * The Menu & Features choices (Settings → Menu & Features), kept per profile: which pages are
+     * on, their order, the page the app opens on, and how the menu looks. The first profile keeps
+     * the original keys; the others use "<key>_p<id>". Sports on/off is [Keys.sportsInSidebar].
+     */
+    private val menuBoolKeys: List<Preferences.Key<Boolean>> = listOf(
+        Keys.showInSidebar, Keys.onDemandEnabled, Keys.onDemandInSidebar, Keys.recordingsInSidebar,
+        Keys.calendarInMenu, Keys.sideMenuLine, Keys.sideMenuFit
+    )
+    private val menuStringKeys: List<Preferences.Key<String>> = listOf(
+        Keys.sideMenuOrder, Keys.openOn, Keys.sideMenuHidden
+    )
+
+    /**
      * Where profile [id] keeps [key]. A matched profile keeps its matched choices in its group's one
      * shared copy (under the group's lowest profile); its history and reminders stay its own.
      */
@@ -344,6 +363,10 @@ class LiveTvPreferences @Inject constructor(
     private fun my(key: Preferences.Key<Set<String>>, id: Int = currentProfile, g: MatchGroups = matchMemo): Preferences.Key<Set<String>> =
         own(key, if (key.name in matchedKeyNames) g.owner(id) else id)
 
+    @JvmName("myBool")
+    private fun my(key: Preferences.Key<Boolean>, id: Int = currentProfile, g: MatchGroups = matchMemo): Preferences.Key<Boolean> =
+        own(key, if (key.name in matchedKeyNames) g.owner(id) else id)
+
     /** Profile [id]'s own copy of [key], whatever it is matched with. */
     @JvmName("ownString")
     private fun own(key: Preferences.Key<String>, id: Int): Preferences.Key<String> =
@@ -352,6 +375,10 @@ class LiveTvPreferences @Inject constructor(
     @JvmName("ownSet")
     private fun own(key: Preferences.Key<Set<String>>, id: Int): Preferences.Key<Set<String>> =
         if (id <= 1) key else stringSetPreferencesKey("${key.name}_p$id")
+
+    @JvmName("ownBool")
+    private fun own(key: Preferences.Key<Boolean>, id: Int): Preferences.Key<Boolean> =
+        if (id <= 1) key else booleanPreferencesKey("${key.name}_p$id")
 
     /** Groups of matched profiles. A profile in no group is its own owner. */
     private class MatchGroups(val groups: List<Set<Int>>) {
@@ -384,6 +411,21 @@ class LiveTvPreferences @Inject constructor(
         groups.filter { it.size >= 2 }.map { g -> g.sorted().joinToString(",") }.toSet()
 
     private fun seededKey(id: Int) = booleanPreferencesKey("profile_seeded_p$id")
+
+    /** The menu choices were made per-profile later than the rest, so they have their own marker. */
+    private fun menuSeededKey(id: Int) = booleanPreferencesKey("profile_menu_seeded_p$id")
+
+    /** Sports on/off as the shared Sports settings say (the first profile's choice; on when never set). */
+    private fun sportsFlagFromJson(raw: String?): Boolean =
+        runCatching { JSONObject(raw ?: "{}").optBoolean("showInSidebar", true) }.getOrDefault(true)
+
+    /** The shared Sports settings with their on/off set to [on] (everything else untouched). */
+    private fun withSportsFlag(raw: String?, on: Boolean): String =
+        runCatching { JSONObject(raw ?: "{}").put("showInSidebar", on).toString() }.getOrDefault(raw ?: "{}")
+
+    /** Sports on/off for profile [id]: its own copy when it has one, else the shared choice. */
+    private fun sportsFlagFor(p: Preferences, id: Int): Boolean =
+        p[my(Keys.sportsInSidebar, id, groupsOf(p))] ?: sportsFlagFromJson(p[Keys.sports])
     private val SEEDED = Regex("""^profile_seeded_p(\d+)$""")
 
     /**
@@ -413,11 +455,20 @@ class LiveTvPreferences @Inject constructor(
     private suspend fun seedProfile(id: Int) {
         if (id <= 1) return
         store.edit { p ->
-            if (p[seededKey(id)] == true) return@edit
             if (groupsOf(p).groupOf(id) != null) return@edit
-            personalStringKeys.forEach { k -> if (p[my(k, id)] == null) p[k]?.let { p[my(k, id)] = it } }
-            personalSetKeys.forEach { k -> if (p[my(k, id)] == null) p[k]?.let { p[my(k, id)] = it } }
-            p[seededKey(id)] = true
+            if (p[seededKey(id)] != true) {
+                personalStringKeys.forEach { k -> if (p[my(k, id)] == null) p[k]?.let { p[my(k, id)] = it } }
+                personalSetKeys.forEach { k -> if (p[my(k, id)] == null) p[k]?.let { p[my(k, id)] = it } }
+                p[seededKey(id)] = true
+            }
+            // Menu & Features choices became per-profile later: profiles set up before that still
+            // start from today's shared menu, so nobody's menu changes on update.
+            if (p[menuSeededKey(id)] != true) {
+                menuBoolKeys.forEach { k -> if (p[own(k, id)] == null) p[k]?.let { p[own(k, id)] = it } }
+                menuStringKeys.forEach { k -> if (p[own(k, id)] == null) p[k]?.let { p[own(k, id)] = it } }
+                if (p[own(Keys.sportsInSidebar, id)] == null) p[own(Keys.sportsInSidebar, id)] = sportsFlagFromJson(p[Keys.sports])
+                p[menuSeededKey(id)] = true
+            }
         }
     }
 
@@ -432,8 +483,9 @@ class LiveTvPreferences @Inject constructor(
 
     /** The choices matched profiles share (one copy per group). */
     private val matchedKeyNames: Set<String> =
-        (copiedStringKeys + copiedCalendarKeys + Keys.sideMenuHidden).map { it.name }.toSet() +
-            personalSetKeys.map { it.name }
+        (copiedStringKeys + copiedCalendarKeys + menuStringKeys).map { it.name }.toSet() +
+            personalSetKeys.map { it.name } +
+            (menuBoolKeys + Keys.sportsInSidebar).map { it.name }
 
     /**
      * Writes profile [from]'s Live TV choices (as [before] shows them to it) into profile [to]'s own
@@ -454,10 +506,24 @@ class LiveTvPreferences @Inject constructor(
             val v = mineOrShared(before, k, from)
             if (v.isNotEmpty()) p[own(k, to)] = v else p.remove(own(k, to))
         }
-        val menu = withMyMenu(before, from)[Keys.sideMenuHidden]
-        if (menu != null) p[own(Keys.sideMenuHidden, to)] = menu
-        else p.remove(own(Keys.sideMenuHidden, to))
-        if (to > 1) p[seededKey(to)] = true
+        // The whole Menu & Features setup goes too: which pages are on, their order, the page
+        // the app opens on, how the menu looks, and Sports on/off.
+        val menuSrc = buildSettings(withMyMenu(before, from))
+        p[own(Keys.showInSidebar, to)] = menuSrc.showInSidebar
+        p[own(Keys.onDemandEnabled, to)] = menuSrc.onDemandEnabled
+        p[own(Keys.onDemandInSidebar, to)] = menuSrc.onDemandInSidebar
+        p[own(Keys.recordingsInSidebar, to)] = menuSrc.recordingsInSidebar
+        p[own(Keys.calendarInMenu, to)] = menuSrc.calendarInMenu
+        p[own(Keys.sideMenuLine, to)] = menuSrc.sideMenuLine
+        p[own(Keys.sideMenuFit, to)] = menuSrc.sideMenuFit
+        p[own(Keys.sideMenuOrder, to)] = menuSrc.sideMenuOrder
+        p[own(Keys.openOn, to)] = menuSrc.openOn
+        p[own(Keys.sideMenuHidden, to)] = menuSrc.sideMenuHidden
+        p[own(Keys.sportsInSidebar, to)] = sportsFlagFor(before, from)
+        if (to > 1) {
+            p[seededKey(to)] = true
+            p[menuSeededKey(to)] = true
+        }
     }
 
     /** The Live TV home row shows for each of [targets] exactly when it shows for [sourceId]. */
@@ -505,9 +571,13 @@ class LiveTvPreferences @Inject constructor(
             val owner = merged.min()
             writeChoices(p, before, sourceId, owner)
             (merged - owner).forEach { m ->
-                (copiedStringKeys + copiedCalendarKeys + Keys.sideMenuHidden).forEach { k -> p.remove(own(k, m)) }
+                (copiedStringKeys + copiedCalendarKeys + menuStringKeys).forEach { k -> p.remove(own(k, m)) }
                 personalSetKeys.forEach { k -> p.remove(own(k, m)) }
-                if (m > 1) p[seededKey(m)] = true
+                (menuBoolKeys + Keys.sportsInSidebar).forEach { k -> p.remove(own(k, m)) }
+                if (m > 1) {
+                    p[seededKey(m)] = true
+                    p[menuSeededKey(m)] = true
+                }
             }
             followHomeRow(p, sourceId, merged)
             p[Keys.profileMatch] = encodeMatch(g.groups.filterNot { it == a || it == b } + listOf(merged))
@@ -532,6 +602,24 @@ class LiveTvPreferences @Inject constructor(
             if (keepCopy && id != owner) writeChoices(p, before, owner, id)
             p[Keys.profileMatch] = encodeMatch(g.groups.filterNot { it == group } + listOf(rest))
         }
+        // Not keeping a copy means the profile itself is going away: take its own copies out too.
+        if (!keepCopy) forgetProfile(id)
+    }
+
+    /** Takes out everything kept for profile [id] alone (its own copies and set-up markers). */
+    suspend fun forgetProfile(id: Int) {
+        if (id <= 1) return
+        store.edit { p ->
+            personalStringKeys.forEach { p.remove(own(it, id)) }
+            personalSetKeys.forEach { p.remove(own(it, id)) }
+            copiedCalendarKeys.forEach { p.remove(own(it, id)) }
+            menuStringKeys.forEach { p.remove(own(it, id)) }
+            menuBoolKeys.forEach { p.remove(own(it, id)) }
+            p.remove(own(Keys.sportsInSidebar, id))
+            p.remove(seededKey(id))
+            p.remove(menuSeededKey(id))
+        }
+        com.nuvio.tv.livetv.startup.StartPage.forget(context, id)
     }
 
     init {
@@ -624,17 +712,18 @@ class LiveTvPreferences @Inject constructor(
         .distinctUntilChanged()
 
     /**
-     * Which side-menu pages are off (Calendar and the others) is chosen per Nuvio profile. The first
-     * profile keeps the original key. A profile that hasn't made its own choice yet sees the first
-     * profile's, so nothing changes for people who already turned a page off.
+     * The Menu & Features choices are per Nuvio profile. The first profile keeps the original keys.
+     * A profile that hasn't made its own choice yet sees the first profile's, so nothing changes
+     * for people who already set their menu up. Matched profiles share their group's one copy.
      */
     private fun withMyMenu(p: Preferences, id: Int): Preferences {
         val g = groupsOf(p)
         if (g.owner(id) <= 1) return p
-        val own = p[my(Keys.sideMenuHidden, id, g)] ?: return p
-        val m = p.toMutablePreferences()
-        m[Keys.sideMenuHidden] = own
-        return m
+        var m: MutablePreferences? = null
+        fun mut(): MutablePreferences = m ?: p.toMutablePreferences().also { m = it }
+        menuBoolKeys.forEach { k -> p[my(k, id, g)]?.let { mut()[k] = it } }
+        menuStringKeys.forEach { k -> p[my(k, id, g)]?.let { mut()[k] = it } }
+        return m ?: p
     }
 
     val settings: Flow<LiveTvSettings> = kotlinx.coroutines.flow.combine(store.data, profileManager.activeProfileId) { p0, id ->
@@ -1025,7 +1114,19 @@ class LiveTvPreferences @Inject constructor(
     }
 
     private fun writeSettings(p: MutablePreferences, s: LiveTvSettings) {
-        p[Keys.showInSidebar] = s.showInSidebar
+        // Menu & Features choices belong to the profile in use (matched profiles: their group's
+        // one copy). Every other setting stays shared, exactly as before. A menu choice is only
+        // written to a profile's own copy when it changed, so saving some other setting never
+        // freezes today's menu into that profile or touches another profile's menu.
+        val menuOwner = groupsOf(p).owner(currentProfile)
+        val seenMenu = buildSettings(withMyMenu(p.toPreferences(), currentProfile))
+        fun putMenuBool(k: Preferences.Key<Boolean>, v: Boolean, seen: Boolean) {
+            if (menuOwner <= 1) p[k] = v else if (v != seen) p[own(k, menuOwner)] = v
+        }
+        fun putMenuString(k: Preferences.Key<String>, v: String, seen: String) {
+            if (menuOwner <= 1) p[k] = v else if (v != seen) p[own(k, menuOwner)] = v
+        }
+        putMenuBool(Keys.showInSidebar, s.showInSidebar, seenMenu.showInSidebar)
         p[Keys.showNames] = s.showChannelNames
         p[Keys.twoLineNames] = s.twoLineChannelNames
         p[Keys.showNumbers] = s.showChannelNumbers
@@ -1079,7 +1180,7 @@ class LiveTvPreferences @Inject constructor(
         p[Keys.overlayShowDetails] = s.overlayShowDetails
         p[Keys.startOnLiveTv] = s.startOnLiveTv
         p[Keys.startPage] = s.startPage
-        p[Keys.openOn] = s.openOn
+        putMenuString(Keys.openOn, s.openOn, seenMenu.openOn)
         p[Keys.launcherCardShape] = s.launcherCardShape
         p[Keys.logoSourcesOff] = s.logoSourcesOff
         p[Keys.catchupPreferHls] = s.catchupPreferHls
@@ -1091,20 +1192,14 @@ class LiveTvPreferences @Inject constructor(
         p[Keys.showFrameRate] = s.showFrameRate
         p[Keys.frameRateMode] = s.frameRateMode
         p[Keys.matchFrameRate] = s.matchFrameRate
-        p[Keys.onDemandInSidebar] = s.onDemandInSidebar
-        p[Keys.onDemandEnabled] = s.onDemandEnabled
-        p[Keys.recordingsInSidebar] = s.recordingsInSidebar
-        p[Keys.sideMenuOrder] = s.sideMenuOrder
-        val me = groupsOf(p).owner(currentProfile)
-        if (me <= 1) {
-            p[Keys.sideMenuHidden] = s.sideMenuHidden
-        } else {
-            val seen = p[own(Keys.sideMenuHidden, me)] ?: p[Keys.sideMenuHidden] ?: ""
-            if (s.sideMenuHidden != seen) p[own(Keys.sideMenuHidden, me)] = s.sideMenuHidden
-        }
-        p[Keys.calendarInMenu] = s.calendarInMenu
-        p[Keys.sideMenuLine] = s.sideMenuLine
-        p[Keys.sideMenuFit] = s.sideMenuFit
+        putMenuBool(Keys.onDemandInSidebar, s.onDemandInSidebar, seenMenu.onDemandInSidebar)
+        putMenuBool(Keys.onDemandEnabled, s.onDemandEnabled, seenMenu.onDemandEnabled)
+        putMenuBool(Keys.recordingsInSidebar, s.recordingsInSidebar, seenMenu.recordingsInSidebar)
+        putMenuString(Keys.sideMenuOrder, s.sideMenuOrder, seenMenu.sideMenuOrder)
+        putMenuString(Keys.sideMenuHidden, s.sideMenuHidden, seenMenu.sideMenuHidden)
+        putMenuBool(Keys.calendarInMenu, s.calendarInMenu, seenMenu.calendarInMenu)
+        putMenuBool(Keys.sideMenuLine, s.sideMenuLine, seenMenu.sideMenuLine)
+        putMenuBool(Keys.sideMenuFit, s.sideMenuFit, seenMenu.sideMenuFit)
         p[Keys.calendarUpcomingRow] = s.calendarUpcomingRow
         p[Keys.calendarNewEpisodeCards] = s.calendarNewEpisodeCards
         p[Keys.calendarHideSpoilers] = s.calendarHideSpoilers
@@ -1354,6 +1449,32 @@ class LiveTvPreferences @Inject constructor(
     /** Sports settings and channel fixes (JSON, read by the Sports page). */
     val sportsSettingsJson: Flow<String?> = store.data.map { it[Keys.sports] }.distinctUntilChanged()
 
+    /**
+     * Sports on/off for the profile in use (Settings → Menu & Features): its own copy when it has
+     * one, null when it hasn't chosen yet (then the shared Sports settings' choice stands).
+     */
+    val sportsShowInSidebar: Flow<Boolean?> =
+        kotlinx.coroutines.flow.combine(store.data, profileManager.activeProfileId) { p, id ->
+            p[my(Keys.sportsInSidebar, id, groupsOf(p))]
+        }.distinctUntilChanged()
+
+    /** Sports on/off for the profile in use, right now (its own copy, else the shared choice). */
+    suspend fun sportsShowInSidebarNow(): Boolean {
+        val p = store.data.first()
+        return sportsFlagFor(p, currentProfile)
+    }
+
+    /** Sports on/off for the profile in use (matched profiles: their group's one copy). */
+    suspend fun setSportsShowInSidebar(on: Boolean) {
+        store.edit { p ->
+            val owner = groupsOf(p).owner(currentProfile)
+            p[own(Keys.sportsInSidebar, owner)] = on
+            // The first profile's choice also stays in the shared Sports settings, where older
+            // versions and sync read it.
+            if (owner <= 1) p[Keys.sports] = withSportsFlag(p[Keys.sports], on)
+        }
+    }
+
     /** What this profile follows in Sports (JSON). */
     val sportsMineJson: Flow<String?> =
         kotlinx.coroutines.flow.combine(store.data, profileManager.activeProfileId) { p, id -> profileView(p, id)[Keys.sportsMine] }
@@ -1372,7 +1493,24 @@ class LiveTvPreferences @Inject constructor(
     }
 
     suspend fun editSportsSettings(transform: (String?) -> String) {
-        store.edit { p -> p[Keys.sports] = transform(p[Keys.sports]) }
+        store.edit { p ->
+            val before = p[Keys.sports]
+            val after = transform(before)
+            val owner = groupsOf(p).owner(currentProfile)
+            if (owner <= 1) {
+                // The first profile: the shared settings are its copy; its own on/off follows them.
+                p[Keys.sports] = after
+                p[Keys.sportsInSidebar] = sportsFlagFromJson(after)
+            } else {
+                // Other profiles: the shared settings keep the first profile's on/off. If this
+                // edit changed the on/off, that change is this profile's own choice. The change
+                // is measured against this profile's own on/off before the edit (the edit starts
+                // from what this profile sees), not the shared settings' on/off.
+                val newFlag = sportsFlagFromJson(after)
+                if (newFlag != sportsFlagFor(p, currentProfile)) p[own(Keys.sportsInSidebar, owner)] = newFlag
+                p[Keys.sports] = withSportsFlag(after, sportsFlagFromJson(before))
+            }
+        }
     }
 
     suspend fun editSportsMine(transform: (String?) -> String) {

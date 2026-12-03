@@ -160,8 +160,8 @@ internal class SyncParts(private val store: SharedPreferences) {
             "subtitle_sync_audio_fallback_enabled", "subtitle_sync_audio_sampling_mode"
         )
 
-        /** Always synced, whatever is switched off: the parental lock and the profile set-up marker. */
-        private val ALWAYS_KEYS = setOf("parental_pin", "lock_adult_content", "lock_logins", "profile_seeded", "profile_match_groups")
+        /** Always synced, whatever is switched off: the parental lock and the profile set-up markers. */
+        private val ALWAYS_KEYS = setOf("parental_pin", "lock_adult_content", "lock_logins", "profile_seeded", "profile_menu_seeded", "profile_match_groups")
 
         /** Which portable part a key belongs to; device-local compression has no sync category. */
         fun partOf(key: String): SyncPart? {
