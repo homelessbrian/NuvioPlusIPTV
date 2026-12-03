@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Pokaži gumb Preskoči oglase (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Pokaže gumb za preskok označenih oglasnih premorov v končanih posnetkih.</string>
+    <string name="iptv_skip_commercials">Preskoči oglase</string>
+    <string name="iptv_dvr_detect">Zaznaj oglase v tej napravi (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Išče oglasne premore v novih posnetkih, ko naprava ni v uporabi.</string>
+    <string name="iptv_dvr_auto_skip">Samodejno preskoči oglase (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Med predvajanjem posnetka preskoči označene premore. Previjte nazaj za ogled preskočenega premora.</string>
+    <string name="iptv_dvr_scanning">Iskanje oglasov v posnetkih</string>
+    <string name="iptv_dvr_scan_action">Zaznaj oglasne premore</string>
+    <string name="iptv_group_duplicate_channels">Združi podvojene kanale</string>
+    <string name="iptv_group_duplicate_channels_hint">Ena vrstica na postajo. Drugi pretoki označene postaje se preverijo in ostanejo med rezervnimi.</string>
+    <string name="iptv_dvr_status_title">Oglasi</string>
+    <string name="iptv_dvr_status_waiting">Čaka na iskanje oglasov</string>
+    <string name="iptv_dvr_status_checking">Iskanje oglasov…</string>
+    <string name="iptv_dvr_status_checking_percent">Iskanje oglasov… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Prepoznavanje logotipa kanala… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Prepoznavanje logotipa je začasno ustavljeno</string>
+    <string name="iptv_dvr_status_memory_restart">Premalo pomnilnika — čakanje na ponovni pregled</string>
+    <string name="iptv_dvr_status_paused">Iskanje oglasov začasno ustavljeno: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Oglasni bloki: %1$d</string>
+    <string name="iptv_dvr_status_none">Ni najdenih oglasnih blokov</string>
+    <string name="iptv_dvr_status_failed">Iskanje oglasov ni uspelo</string>
+</resources>

@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,22 +20,31 @@ import com.nuvio.tv.livetv.ondemand.ProviderDetailDialog
 import com.nuvio.tv.livetv.ondemand.VodHomeIds
 import com.nuvio.tv.livetv.ondemand.VodItem
 import com.nuvio.tv.livetv.ondemand.VodKind
+import com.nuvio.tv.livetv.ondemand.vodDownloads
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
  * What Home does with an On Demand card (its id starts with "nuviovod:"); each returns false
  * for any other card, which Home then handles as usual.
  */
-class HomeVodActions(
+internal class HomeVodActions(
     /** OK on a card: Nuvio's details page, or the provider's own details. */
     val open: (metaId: String) -> Boolean = { false },
     /** See all on an On Demand row: the On Demand page. */
     val seeAll: (addonId: String) -> Boolean = { false },
     /** Hold OK: Home's options for the title as your addons know it (or the provider's details). */
-    val longPress: (card: MetaPreview, show: (MetaPreview, String) -> Unit) -> Boolean = { _, _ -> false }
+    val longPress: (card: MetaPreview, show: (MetaPreview, String, HomeVodPosterActions) -> Unit) -> Boolean = { _, _ -> false }
 )
 
-val LocalHomeVodActions = compositionLocalOf { HomeVodActions() }
+internal data class HomeVodPosterActions(
+    val uid: String,
+    val canDownload: Boolean,
+    val openDetails: () -> Unit,
+    val openDownloadEpisodes: (() -> Unit)?,
+)
+
+internal val LocalHomeVodActions = compositionLocalOf { HomeVodActions() }
 
 /**
  * Around Home: keeps Live TV and Sports rows' "anything to show?" up to date (so empty rows are
@@ -46,6 +56,12 @@ fun HomeVodRowsHost(
     onOpenDetail: (itemId: String, itemType: String, addonBaseUrl: String?, onDemandUid: String) -> Unit,
     onPlay: (url: String, title: String, type: String, poster: String?, contentId: String, contentName: String, season: Int?, episode: Int?, episodeName: String?) -> Unit,
     onOpenOnDemand: () -> Unit,
+    onOpenDownloadEpisodes: ((itemId: String, itemType: String, addonBaseUrl: String?, onDemandUid: String) -> Unit)? = null,
+    /** Downloaded and Recordings rows: play a saved download, open Downloads, play a recording, open Recordings. */
+    onPlayDownload: (com.nuvio.tv.livetv.ondemand.VodDownloadPlay) -> Unit = {},
+    onOpenDownloads: () -> Unit = {},
+    onPlayRecording: (recordingId: String, poster: String?) -> Unit = { _, _ -> },
+    onOpenRecordings: () -> Unit = {},
     content: @Composable () -> Unit
 ) {
     // Created here (not only by a row on screen), so a row left off Home for being empty comes
@@ -53,10 +69,22 @@ fun HomeVodRowsHost(
     val rowsModel: HomeLiveRowsViewModel = hiltViewModel()
     val rows by rowsModel.rows.collectAsStateWithLifecycle()
     val names by rowsModel.names.collectAsStateWithLifecycle()
+    // Downloaded and Recordings rows: their cards, and what OK, hold OK and See all do on them.
+    val savedRowList = remember(rows) { rows.filter { it.isSavedRow } }
+    val saved = rememberSavedHomeRows(savedRowList, names, onPlayDownload, onOpenDownloads, onPlayRecording, onOpenRecordings)
+    val savedCards = saved.rows
+    LaunchedEffect(savedCards) { rowsModel.setSavedRows(savedCards) }
     val vodRows = remember(rows) { rows.filter { it.kind == HomeLiveRow.KIND_VOD } }
     if (vodRows.isEmpty()) {
         LaunchedEffect(Unit) { rowsModel.setVodRows(emptyMap()) }
-        content()
+        val savedActions = remember(saved) {
+            HomeVodActions(
+                open = { saved.open(it) },
+                seeAll = { saved.seeAll(it) },
+                longPress = { card, _ -> saved.longPress(card.id) }
+            )
+        }
+        CompositionLocalProvider(LocalHomeVodActions provides savedActions) { content() }
         return
     }
 
@@ -100,11 +128,14 @@ fun HomeVodRowsHost(
 
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val latestOpenDetail by rememberUpdatedState(onOpenDetail)
+    val latestOpenDownloadEpisodes by rememberUpdatedState(onOpenDownloadEpisodes)
     var providerItem by remember { mutableStateOf<VodItem?>(null) }
     var opening by remember { mutableStateOf(false) }
-    val actions = remember(vod) {
+    val actions = remember(vod, saved) {
         HomeVodActions(
             open = open@{ metaId ->
+                if (saved.open(metaId)) return@open true
                 if (VodHomeIds.uidOf(metaId) == null) return@open false
                 // Continue Watching On Demand: straight back to where you left off.
                 vod.continueTarget(metaId)?.let { (_, at) ->
@@ -114,7 +145,7 @@ fun HomeVodRowsHost(
                             try {
                                 val stamp = vod.homeReadStamp()
                                 val current = vod.resolveHomeItem(metaId) ?: return@launch
-                                val played = com.nuvio.tv.livetv.ondemand.OnDemandPlay.resolve(context, current.uid, at.season, at.episode)
+                                val played = com.nuvio.tv.livetv.ondemand.OnDemandPlay.resolve(context, current.uid, at.season, at.episode, preferDownload = true)
                                 if (!vod.homeReadStampCurrent(stamp)) return@launch
                                 if (played != null) {
                                     onPlay(
@@ -135,7 +166,7 @@ fun HomeVodRowsHost(
                     scope.launch {
                         try {
                             when (val t = vod.homeTarget(metaId) ?: return@launch) {
-                                is OnDemandTarget.Details -> onOpenDetail(t.itemId, t.itemType, t.addonBaseUrl, t.uid)
+                                is OnDemandTarget.Details -> latestOpenDetail(t.itemId, t.itemType, t.addonBaseUrl, t.uid)
                                 is OnDemandTarget.Provider -> providerItem = t.item
                             }
                         } finally { opening = false }
@@ -144,17 +175,39 @@ fun HomeVodRowsHost(
                 true
             },
             seeAll = { addonId ->
-                if (addonId == VodHomeIds.ADDON_ID) { onOpenOnDemand(); true } else false
+                if (addonId == VodHomeIds.ADDON_ID) { onOpenOnDemand(); true } else saved.seeAll(addonId)
             },
             longPress = press@{ card, show ->
+                if (saved.longPress(card.id)) return@press true
                 if (VodHomeIds.uidOf(card.id) == null) return@press false
                 if (!opening) {
                     opening = true
                     scope.launch {
                         try {
+                            val stamp = vod.homeReadStamp()
                             val options = vod.homeOptions(card.id) ?: return@launch
-                            val target = options.details
-                            if (target != null) show(target.first, target.second.orEmpty()) else providerItem = options.item
+                            val (meta, base) = options.details ?: run {
+                                providerItem = options.item
+                                return@launch
+                            }
+                            val canDownload = try {
+                                vodDownloads(context).canSave(options.item)
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                false
+                            }
+                            if (!vod.homeReadStampCurrent(stamp)) return@launch
+                            val uid = options.item.uid
+                            val openEpisodes = latestOpenDownloadEpisodes?.let { handler ->
+                                { handler(meta.id, meta.apiType, base, uid) }
+                            }
+                            show(meta, base.orEmpty(), HomeVodPosterActions(
+                                uid = uid,
+                                canDownload = canDownload,
+                                openDetails = { latestOpenDetail(meta.id, meta.apiType, base, uid) },
+                                openDownloadEpisodes = openEpisodes,
+                            ))
                         } finally { opening = false }
                     }
                 }

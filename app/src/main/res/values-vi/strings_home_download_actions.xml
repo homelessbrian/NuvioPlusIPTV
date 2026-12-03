@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Tải phim</string>
+    <string name="home_action_download_episodes">Tải các tập</string>
+    <string name="home_action_download_episode">Tải tập</string>
+</resources>

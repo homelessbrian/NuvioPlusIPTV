@@ -318,6 +318,10 @@
     <string name="detail_lists_fallback">Lists</string>
     <string name="detail_lists_subtitle">Select which lists should include this title.</string>
     <string name="action_save">Save</string>
+    <string name="iptv_rec_rename_title">Rename recording</string>
+    <string name="iptv_rec_rename">Rename</string>
+    <string name="iptv_rec_rename_hint">Recording name</string>
+    <string name="iptv_rec_rename_saving">Saving…</string>
     <string name="action_saving">Saving…</string>
 
     <string name="appearance_language">App Language</string>
@@ -3388,6 +3392,8 @@
     <string name="playback_net_nuvio_performance_mode_not_supported">This feature is not supported by your device.</string>
     <string name="playback_buffer_custom">Custom Playback Buffers</string>
     <string name="playback_buffer_custom_sub">Override Media3\'s default buffering with the values below. When off, the player uses Media3\'s stock buffer durations and target size.</string>
+    <string name="playback_buffer_adaptive">Adaptive Buffer Limit (Experimental)</string>
+    <string name="playback_buffer_adaptive_sub">Reduce how much ExoPlayer downloads ahead during movies and episodes when memory is low. Applies the next time you open playback.</string>
     <string name="playback_buffer_header">Buffer</string>
     <string name="playback_buffer_warning">These settings affect buffering behavior. Incorrect values may cause playback issues.</string>
     <string name="playback_buffer_min">Min Buffer Duration</string>
@@ -3578,4 +3584,31 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clips</item>
     </plurals>
+    <string name="livetv_guide_filters">Channel filters</string>
+    <string name="livetv_guide_filtered">Filtered</string>
+    <string name="livetv_guide_filter_language">Language</string>
+    <string name="livetv_guide_filter_listings">Provider listings</string>
+    <string name="livetv_guide_filter_all">All</string>
+    <string name="livetv_guide_filter_unknown">Unknown language</string>
+    <string name="livetv_guide_filter_include_unknown">Include unknown languages</string>
+    <string name="livetv_guide_filter_on">On</string>
+    <string name="livetv_guide_filter_off">Off</string>
+    <string name="livetv_guide_filter_has_listings">Has listings</string>
+    <string name="livetv_guide_filter_no_listings">No listings</string>
+    <string name="livetv_guide_filter_placeholder">Channel name or placeholder only</string>
+    <string name="livetv_guide_filter_clear">Clear filters</string>
+    <string name="livetv_guide_filter_language_help">Uses playlist language labels. The English guide shows an English event title when available and hides dedicated events with clearly non-English titles. Other unlabeled feeds follow Include unknown languages.</string>
+    <string name="livetv_guide_dedicated_event">Live event</string>
+    <string name="livetv_guide_filter_listings_help">Checks your provider guide for the next 24 hours.</string>
+    <string name="livetv_guide_filter_checking">Checking provider listings…</string>
+    <string name="livetv_guide_filter_unavailable">Provider listings are unavailable</string>
+    <string name="livetv_guide_filter_empty">No channels match these filters</string>
+    <string name="livetv_guide_filter_empty_help">Change or clear Channel filters in the guide\'s ⚙ menu to show more channels.</string>
+    <string name="livetv_guide_channel_name_schedule">From channel name</string>
+    <string name="livetv_guide_channel_name_estimated">From channel name · estimated end</string>
+    <string name="iptv_recording_optimization">Recording optimization</string>
+    <string name="iptv_recording_optimization_off">Off</string>
+    <string name="iptv_recording_optimization_note">Compress new finished recordings on this device or USB to HEVC. This choice stays on this device. Some picture detail may be lost. Runs while the app is open and playback is stopped. The screen stays awake during conversion. Requires a supported hardware encoder and temporary free space. The original is kept if conversion is unsupported or does not save space. Shared-folder recordings stay in their original format.</string>
+    <string name="iptv_recording_optimization_cancel">Cancel HEVC conversion</string>
+    <string name="iptv_recording_optimization_heading">Recording optimization</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">திரைப்படத்தைப் பதிவிறக்கு</string>
+    <string name="home_action_download_episodes">அத்தியாயங்களைப் பதிவிறக்கு</string>
+    <string name="home_action_download_episode">அத்தியாயத்தைப் பதிவிறக்கு</string>
+</resources>

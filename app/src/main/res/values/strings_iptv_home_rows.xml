@@ -124,4 +124,10 @@
     <string name="home_hero_starts_in_hours">Starts in %1$d h %2$d min</string>
     <string name="home_hero_watch_on">Watch on</string>
     <string name="home_hero_next">NEXT</string>
+    <string name="home_rows_section_saved">Saved</string>
+    <string name="home_rows_downloads_title">Downloaded</string>
+    <string name="home_rows_pick_downloads_hint">Movies and shows you\'ve downloaded, newest first</string>
+    <string name="home_rows_recordings_title">Recordings</string>
+    <string name="home_rows_pick_recordings_hint">Shows you\'ve recorded from Live TV, newest first</string>
+    <string name="home_rows_options_saved_subtitle">Saved row</string>
 </resources>

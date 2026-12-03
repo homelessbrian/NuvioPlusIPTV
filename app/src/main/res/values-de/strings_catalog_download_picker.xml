@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Download-Quelle wählen</string>
+    <string name="catalog_download_no_sources">Keine herunterladbaren Quellen gefunden</string>
+    <string name="catalog_download_no_sources_hint">Zum Herunterladen wird eine direkte Videodatei oder eine unterstützte Debrid-Quelle benötigt.</string>
+</resources>

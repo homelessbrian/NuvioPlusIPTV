@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Zobraziť tlačidlo Preskočiť reklamy (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Zobrazí tlačidlo na preskočenie označených reklamných prestávok v dokončených nahrávkach.</string>
+    <string name="iptv_skip_commercials">Preskočiť reklamy</string>
+    <string name="iptv_dvr_detect">Rozpoznávať reklamy v tomto zariadení (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Hľadá reklamné prestávky v nových nahrávkach, keď sa zariadenie nepoužíva.</string>
+    <string name="iptv_dvr_auto_skip">Automaticky preskakovať reklamy (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Pri prehrávaní nahrávky preskočí označené prestávky. Pretočte späť, ak chcete preskočenú prestávku vidieť.</string>
+    <string name="iptv_dvr_scanning">Hľadanie reklám v nahrávkach</string>
+    <string name="iptv_dvr_scan_action">Rozpoznať reklamné prestávky</string>
+    <string name="iptv_group_duplicate_channels">Zoskupiť duplicitné kanály</string>
+    <string name="iptv_group_duplicate_channels_hint">Jeden riadok na stanicu. Ďalšie streamy zvýraznenej stanice sa skontrolujú a zostanú v záložných.</string>
+    <string name="iptv_dvr_status_title">Reklamy</string>
+    <string name="iptv_dvr_status_waiting">Čaká na kontrolu reklám</string>
+    <string name="iptv_dvr_status_checking">Kontrola reklám…</string>
+    <string name="iptv_dvr_status_checking_percent">Kontrola reklám… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Rozpoznávanie loga kanála… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Rozpoznávanie loga je pozastavené</string>
+    <string name="iptv_dvr_status_memory_restart">Nedostatok pamäte — čaká sa na zopakovanie kontroly</string>
+    <string name="iptv_dvr_status_paused">Kontrola reklám pozastavená: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Reklamné prestávky: %1$d</string>
+    <string name="iptv_dvr_status_none">Nenašli sa žiadne reklamné prestávky</string>
+    <string name="iptv_dvr_status_failed">Reklamy sa nepodarilo skontrolovať</string>
+</resources>

@@ -1,0 +1,192 @@
+package com.nuvio.tv.livetv.ondemand
+
+import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
+import android.content.Context
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
+import com.nuvio.tv.livetv.record.DriveFolders
+import java.io.File
+import java.io.IOException
+import java.io.OutputStream
+
+/** A download problem to show the user, in the app's language when it's shown. */
+internal class VodDownloadError(@androidx.annotation.StringRes val text: Int, vararg val args: Any) : IOException("download problem $text") {
+    fun displayMessage(context: Context): String = context.withAppLocale().getString(text, *args)
+}
+
+internal class VodDownloadFiles(private val context: Context, private val folderId: String) {
+    private val resolver = context.contentResolver
+    private val directory: File?
+    private val tree: Uri?
+
+    init {
+        if (DriveFolders.isFolderId(folderId)) {
+            val saved = DriveFolders.parse(folderId) ?: unavailable()
+            val drive = DriveFolders.drives(context).firstOrNull { it.id == saved.drive } ?: unavailable()
+            val dir = DriveFolders.dirOf(context, saved, listOf(drive))?.canonicalFile ?: unavailable()
+            if (!DriveFolders.hasAccess() || generateSequence(dir) { it.parentFile }.none { it == drive.root.canonicalFile } ||
+                !dir.isDirectory || !dir.canWrite()) unavailable()
+            directory = dir
+            tree = null
+        } else {
+            val uri = Uri.parse(folderId)
+            if (uri.scheme != "content" || !DocumentsContract.isTreeUri(uri) ||
+                resolver.persistedUriPermissions.none { it.uri == uri && it.isReadPermission && it.isWritePermission }) unavailable()
+            tree = uri
+            directory = null
+        }
+    }
+
+    /** Space left where downloads are saved, or null when the folder can't say. */
+    fun freeBytes(): Long? = (directory?.let { runCatching { it.usableSpace }.getOrNull() } ?: tree?.let { t ->
+        runCatching {
+            val doc = DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t))
+            resolver.openFileDescriptor(doc, "r")?.use { fd ->
+                val st = android.system.Os.fstatvfs(fd.fileDescriptor)
+                st.f_bavail * st.f_frsize
+            }
+        }.getOrNull()
+    })?.takeIf { it > 0 }
+
+    private fun unavailable(): Nothing = throw VodDownloadError(R.string.iptv_od_err_reconnect_folder)
+    private fun native(name: String): File {
+        val parent = checkNotNull(directory)
+        val file = File(parent, name)
+        if (file.canonicalFile.parentFile != parent || file.canonicalFile != file) unavailable()
+        return file
+    }
+
+    private fun find(name: String): Uri? {
+        directory?.let { return native(name).takeIf { it.isFile }?.let(Uri::fromFile) }
+        val uri = checkNotNull(tree)
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
+        val projection = arrayOf(Document.COLUMN_DISPLAY_NAME, Document.COLUMN_DOCUMENT_ID)
+        resolver.query(children, projection, null, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                if (cursor.getString(0) == name)
+                    return DocumentsContract.buildDocumentUriUsingTree(uri, cursor.getString(1))
+            }
+            return null
+        }
+        unavailable()
+    }
+
+    fun checkWritable() {
+        if (directory != null) return
+        val uri = checkNotNull(tree)
+        val parent = DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
+        resolver.query(parent, arrayOf(Document.COLUMN_FLAGS), null, null, null)?.use {
+            if (!it.moveToFirst() || it.getInt(0) and Document.FLAG_DIR_SUPPORTS_CREATE == 0) unavailable()
+        } ?: unavailable()
+    }
+
+    private fun part(item: SavedVod) = "nuvio-" + item.view.id + ".part"
+    private fun finalName(item: SavedVod) = safeVodFileTitle(item.view.title) + " - " + item.view.id + "." + item.extension
+
+    fun createPart(item: SavedVod): Uri {
+        val name = part(item)
+        directory?.let {
+            val file = native(name)
+            if (!file.createNewFile()) throw IOException("Partial download already exists")
+            return Uri.fromFile(file)
+        }
+        val uri = checkNotNull(tree)
+        val parent = DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
+        val created = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name) ?: unavailable()
+        if (find(name) != created) {
+            DocumentsContract.deleteDocument(resolver, created)
+            unavailable()
+        }
+        return created
+    }
+
+    fun output(uri: Uri): OutputStream {
+        if (directory != null) {
+            val file = native(File(checkNotNull(uri.path)).name)
+            if (Uri.fromFile(file) != uri) unavailable()
+            return file.outputStream()
+        }
+        return resolver.openOutputStream(uri, "wt") ?: unavailable()
+    }
+
+    /** Inspect local tracks before the file gets a playable name. This also catches encrypted MP4
+     * with a trailing movie box, which a check of the HTTP headers or first bytes cannot see. */
+    fun verifyVideo(uri: Uri) {
+        val extractor = MediaExtractor()
+        try {
+            resolver.openFileDescriptor(uri, "r")?.use { extractor.setDataSource(it.fileDescriptor) } ?: unavailable()
+            if (extractor.drmInitData != null || !extractor.psshInfo.isNullOrEmpty())
+                throw VodDownloadError(R.string.iptv_od_err_protected)
+            var video = false
+            for (index in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(index)
+                if (format.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true) video = true
+                extractor.selectTrack(index)
+                if (extractor.sampleTrackIndex >= 0 && extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED != 0)
+                    throw VodDownloadError(R.string.iptv_od_err_protected)
+                extractor.unselectTrack(index)
+            }
+            if (!video) throw VodDownloadError(R.string.iptv_od_err_no_video)
+        } catch (error: VodDownloadError) {
+            throw error
+        } catch (_: Exception) {
+            throw VodDownloadError(R.string.iptv_od_err_verify)
+        } finally {
+            extractor.release()
+        }
+    }
+
+    fun publish(item: SavedVod, uri: Uri) {
+        val name = finalName(item)
+        if (find(name) != null) throw IOException("The destination file already exists")
+        directory?.let {
+            if (!native(part(item)).renameTo(native(name))) unavailable()
+            return
+        }
+        val renamed = DocumentsContract.renameDocument(resolver, uri, name)
+            ?: throw VodDownloadError(R.string.iptv_od_err_rename)
+        if (find(name) != renamed) {
+            DocumentsContract.deleteDocument(resolver, renamed)
+            unavailable()
+        }
+    }
+
+    fun saved(item: SavedVod): Uri? = if (item.extension.isEmpty()) null else find(finalName(item))
+
+    fun size(uri: Uri): Long = resolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1
+
+    fun input(uri: Uri): java.io.InputStream = resolver.openInputStream(uri) ?: unavailable()
+
+    /**
+     * The folder is on a FAT32 drive (most USB sticks), which can't hold a file of 4 GB or more.
+     * exFAT and NTFS drives have no such limit. False when it can't tell.
+     */
+    fun fileSizeLimited(): Boolean = runCatching {
+        val drive = DriveFolders.parse(folderId)?.drive
+            ?: tree?.let { DocumentsContract.getTreeDocumentId(it).substringBefore(':') }
+            ?: return false
+        if (drive == DriveFolders.PRIMARY || drive.isBlank()) return false
+        val mountedAt = if (drive.startsWith("path:")) drive.removePrefix("path:").replace('|', '/') else null
+        File("/proc/mounts").readLines().any { line ->
+            val parts = line.split(' ')
+            if (parts.size < 3) return@any false
+            val point = parts[1]
+            val type = parts[2].lowercase()
+            (type == "vfat" || type == "msdos" || type == "fat") &&
+                (if (mountedAt != null) point == mountedAt else point.endsWith("/$drive"))
+        }
+    }.getOrDefault(false)
+
+    fun clean(item: SavedVod, includeSaved: Boolean) {
+        val names = if (!includeSaved || item.extension.isEmpty()) listOf(part(item)) else listOf(part(item), finalName(item))
+        for (name in names) {
+            val uri = find(name) ?: continue
+            val removed = if (directory == null) DocumentsContract.deleteDocument(resolver, uri) else native(name).delete()
+            if (!removed) unavailable()
+        }
+    }
+}

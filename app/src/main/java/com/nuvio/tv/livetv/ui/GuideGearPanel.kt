@@ -11,6 +11,11 @@ import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -56,10 +61,13 @@ import kotlinx.coroutines.delay
 internal fun GuideGearPanel(
     settings: LiveTvSettings,
     onChange: ((LiveTvSettings) -> LiveTvSettings) -> Unit,
+    filtersActive: Boolean,
+    onFilters: () -> Unit,
     onSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val first = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     BackHandler { onDismiss() }
     LaunchedEffect(Unit) { delay(60); runCatching { first.requestFocus() } }
 
@@ -80,6 +88,22 @@ internal fun GuideGearPanel(
                 .align(Alignment.TopEnd)
                 .padding(end = 36.dp, top = 24.dp)
                 .width(470.dp)
+                // The highlight never leaves the panel: an arrow with nowhere to go inside it
+                // stays put, and isn't passed on (Left used to fall through and open Nuvio's menu).
+                .focusProperties { onExit = { cancelFocusChange() } }
+                .focusGroup()
+                .onKeyEvent { e ->
+                    val dir = when (e.key) {
+                        Key.DirectionLeft -> FocusDirection.Left
+                        Key.DirectionRight -> FocusDirection.Right
+                        Key.DirectionUp -> FocusDirection.Up
+                        Key.DirectionDown -> FocusDirection.Down
+                        else -> return@onKeyEvent false
+                    }
+                    // Move the highlight ourselves, then keep the arrow either way.
+                    if (e.type == KeyEventType.KeyDown) focusManager.moveFocus(dir)
+                    true
+                }
                 .glass(glassColor("darker"), RoundedCornerShape(20.dp))
                 .padding(12.dp)
         ) {
@@ -174,6 +198,14 @@ internal fun GuideGearPanel(
                 }
             }
             Box(Modifier.padding(vertical = 6.dp, horizontal = 4.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.10f)))
+            GearRow(Modifier.fillMaxWidth(), onClick = onFilters) { focused ->
+                LiveText(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_guide_filters),
+                    size = 13.sp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f)
+                )
+                if (filtersActive) LiveText("✓", size = 15.sp, color = gearText(focused))
+                LiveText("›", size = 15.sp, color = gearText(focused, dim = true))
+            }
             GearRow(Modifier.fillMaxWidth(), onClick = onSettings) { focused ->
                 LiveText("All Live TV settings", size = 13.sp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
                 LiveText("›", size = 15.sp, color = gearText(focused, dim = true))

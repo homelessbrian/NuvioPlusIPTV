@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.FilterNone
 import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Folder
@@ -38,10 +39,10 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.filled.Replay30
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,7 +75,7 @@ internal enum class PanelMode { LIVE, CATCHUP, SHIFT }
  * the timeline, back 30, play/pause, forward 30 and the gear; the rest are kept for the keys
  * that still name them, and live in the gear panel.
  */
-internal enum class PanelControl { TIMELINE, BACK, PLAY, FORWARD, LIVE, CC, AUDIO, SIZE, SLEEP, PIN, BELL, BACKUPS, SPORTS, MORE }
+internal enum class PanelControl { TIMELINE, BACK, PLAY, FORWARD, LIVE, CC, AUDIO, SIZE, SLEEP, GAME, PIN, BELL, BACKUPS, SPORTS, MORE }
 
 /** Timeline: everything in wall-clock milliseconds. */
 internal data class PanelTimeline(
@@ -88,7 +89,9 @@ internal data class PanelTimeline(
     val leftLabel: String,
     val rightLabel: String,
     val status: String,
-    val statusLive: Boolean = false
+    val statusLive: Boolean = false,
+    /** Commercial breaks found in a recording (start to end, same clock as the rest), marked on the bar. */
+    val breaks: List<Pair<Long, Long>> = emptyList()
 )
 
 /** The parts of the bar you can switch off (⚙ → Play bar layout). Saved by these names. */
@@ -139,13 +142,15 @@ internal object BarPart {
 }
 
 /** Which controls the bar offers: back 30 / forward 30 only where you can skip, and the gear. */
-internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, bell: Boolean = false, pin: Boolean = false, backups: Boolean = false, sports: Boolean = false): List<PanelControl> = buildList {
+internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, bell: Boolean = false, pin: Boolean = false, backups: Boolean = false, sports: Boolean = false, game: Boolean = false): List<PanelControl> = buildList {
     val transport = mode != PanelMode.LIVE || paused
     // The timeline itself can be grabbed (Up from the buttons) and moved with ◀ / ▶.
     if (transport && canSkip) add(PanelControl.TIMELINE)
     if (transport && canSkip) add(PanelControl.BACK)
     add(PanelControl.PLAY)
     if (transport && canSkip) add(PanelControl.FORWARD)
+    // Sports: the game panel over the video (live table, events, stats), only while a live game is on.
+    if (game) add(PanelControl.GAME)
     // Sports: pin the live game's score to the corner.
     if (pin) add(PanelControl.PIN)
     // The Calendar's bell, beside the gear.
@@ -166,9 +171,7 @@ internal fun glassColor(level: String): Color {
 /** The info bar above the guide: "Standard" is exactly as dark as the guide's own tiles. */
 @Composable
 internal fun guideInfoGlass(level: String): Color {
-    val c = NuvioTheme.colors.Background
-    val base = if (c.luminance() < 0.003f) Color(0xFF0E0E12) else c
-    return base.copy(alpha = when (level) { "solid" -> 0.97f; "darker" -> 0.86f; else -> 0.66f })
+    return GuideColors.infoGlass(NuvioTheme.colors, level)
 }
 
 internal val GLASS_SHAPE = RoundedCornerShape(22.dp)
@@ -303,16 +306,16 @@ internal fun LiveTvPlayerPanel(
                         contentAlignment = Alignment.Center
                     ) {
                         if (!poster.isNullOrBlank()) LivePosterImage(poster, Modifier.fillMaxSize()) {
-                            ChannelLogo(channel.logo, maxOf(30.dp, posterHeight * 0.4f))
+                            ChannelLogo(channel.logo, backup = channel.logoBackup, size = maxOf(30.dp, posterHeight * 0.4f))
                         }
-                        else ChannelLogo(channel.logo, maxOf(30.dp, posterHeight * 0.4f))
+                        else ChannelLogo(channel.logo, backup = channel.logoBackup, size = maxOf(30.dp, posterHeight * 0.4f))
                     }
                     Spacer(Modifier.width(14.dp))
                 } else if (showChannel && !channel.logo.isNullOrBlank()) {
                     Box(
                         Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.10f)),
                         contentAlignment = Alignment.Center
-                    ) { ChannelLogo(channel.logo, 34.dp) }
+                    ) { ChannelLogo(channel.logo, backup = channel.logoBackup, size = 34.dp) }
                     Spacer(Modifier.width(14.dp))
                 }
 
@@ -324,7 +327,7 @@ internal fun LiveTvPlayerPanel(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (showChannel) {
                                 if (showPoster && !poster.isNullOrBlank() && !channel.logo.isNullOrBlank()) {
-                                    ChannelLogo(channel.logo, 22.dp)
+                                    ChannelLogo(channel.logo, backup = channel.logoBackup, size = 22.dp)
                                     Spacer(Modifier.width(8.dp))
                                 }
                                 if (showNumber) {
@@ -398,6 +401,10 @@ internal fun LiveTvPlayerPanel(
                             }
                             if (full) {
                                 Spacer(Modifier.width(10.dp))
+                                if (PanelControl.GAME in controls) {
+                                    PillButton(Icons.Default.Leaderboard, "Game", focused = focused == PanelControl.GAME && !inRow)
+                                    Spacer(Modifier.width(8.dp))
+                                }
                                 if (PanelControl.PIN in controls) {
                                     RoundButton(
                                         if (pinOn) Icons.Default.PushPin else Icons.Outlined.PushPin,
@@ -477,7 +484,11 @@ private fun GlassChip(text: String) {
 
 /** A named entry beside the normal playback controls, with the same bar highlight. */
 @Composable
-private fun MultiviewButton(focused: Boolean, onClick: () -> Unit) {
+private fun MultiviewButton(focused: Boolean, onClick: () -> Unit) = PillButton(Icons.Default.GridView, "Multiview", focused, onClick)
+
+/** A small pill with an icon and a word (Game, Multiview): white when highlighted. */
+@Composable
+private fun PillButton(icon: ImageVector, label: String, focused: Boolean, onClick: () -> Unit = {}) {
     val shape = RoundedCornerShape(15.dp)
     val foreground = if (focused) Color(0xFF111111) else NuvioTheme.colors.TextPrimary
     Row(
@@ -489,8 +500,8 @@ private fun MultiviewButton(focused: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(Icons.Default.GridView, contentDescription = null, tint = foreground, modifier = Modifier.size(15.dp))
-        LiveText("Multiview", size = 11.sp, weight = FontWeight.Bold, color = foreground)
+        Icon(icon, contentDescription = null, tint = foreground, modifier = Modifier.size(15.dp))
+        LiveText(label, size = 11.sp, weight = FontWeight.Bold, color = foreground)
     }
 }
 
@@ -545,6 +556,14 @@ private fun GlassTimeline(t: PanelTimeline, grabbed: Boolean, hint: Boolean = fa
                 Box(Modifier.align(Alignment.CenterStart).width(w * frac(r)).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.36f)))
             }
             Box(Modifier.align(Alignment.CenterStart).width(w * frac(t.positionMs)).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color.White))
+            // Commercial breaks, over the played part too, so you can see what's coming and what you skipped.
+            t.breaks.forEach { (from, to) ->
+                val x = w * frac(from)
+                Box(
+                    Modifier.align(Alignment.CenterStart).offset(x = x).width((w * frac(to) - x).coerceAtLeast(2.dp))
+                        .height(5.dp).background(colors.Secondary.copy(alpha = 0.9f))
+                )
+            }
             t.liveMs?.let { l ->
                 Box(Modifier.align(Alignment.CenterStart).offset(x = (w * frac(l)) - 1.dp).width(2.dp).fillMaxHeight().background(LIVE_RED))
             }
@@ -770,7 +789,7 @@ private fun RecentRow(recent: List<PanelRecent>, focus: Int?, showClear: Boolean
                         }
                     } else null
                 ) {
-                    if (!r.channel.logo.isNullOrBlank()) ChannelLogo(r.channel.logo, 20.dp)
+                    if (!r.channel.logo.isNullOrBlank()) ChannelLogo(r.channel.logo, backup = r.channel.logoBackup, size = 20.dp)
                     // No logo: the name (cut short; highlighted, it scrolls).
                     else LiveText(r.channel.name, size = 12.sp, weight = FontWeight.Bold, color = fg, marquee = f)
                     Spacer(Modifier.height(3.dp))
@@ -915,6 +934,40 @@ private fun RecentTile(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth(p.coerceIn(0f, 1f)).height(3.dp)
                     .background(colors.Secondary)
             )
+        }
+    }
+}
+
+/**
+ * The Skip commercials pop-up over a recording (like YouTube's Skip ad): bottom right for the whole
+ * break, white when highlighted (as the bar's buttons are) so OK skips straight away.
+ */
+@Composable
+internal fun SkipCommercialsPopup(visible: Boolean, highlighted: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInHorizontally { it / 3 },
+        exit = androidx.compose.animation.fadeOut()
+    ) {
+        val shape = RoundedCornerShape(12.dp)
+        val foreground = if (highlighted) Color(0xFF111111) else Color.White
+        Row(
+            modifier = Modifier
+                .graphicsLayer { val s = if (highlighted) 1.04f else 1f; scaleX = s; scaleY = s }
+                .clip(shape)
+                .background(if (highlighted) Color.White else Color.Black.copy(alpha = 0.62f))
+                .border(if (highlighted) 2.dp else 1.dp, Color.White.copy(alpha = if (highlighted) 0.9f else 0.35f), shape)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 20.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            LiveText(
+                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_skip_commercials),
+                size = 16.sp, weight = FontWeight.Bold, color = foreground
+            )
+            Icon(Icons.Default.SkipNext, contentDescription = null, tint = foreground, modifier = Modifier.size(22.dp))
         }
     }
 }

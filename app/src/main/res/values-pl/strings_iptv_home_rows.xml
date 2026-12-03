@@ -118,4 +118,10 @@
     <string name="home_hero_starts_in_hours">"Za %1$d godz. %2$d min"</string>
     <string name="home_hero_watch_on">"Oglądaj na"</string>
     <string name="home_hero_next">"NASTĘPNIE"</string>
+    <string name="home_rows_section_saved">"Zapisane"</string>
+    <string name="home_rows_downloads_title">"Pobrane"</string>
+    <string name="home_rows_pick_downloads_hint">"Pobrane filmy i seriale, od najnowszych"</string>
+    <string name="home_rows_recordings_title">"Nagrania"</string>
+    <string name="home_rows_pick_recordings_hint">"Programy nagrane z Live TV, od najnowszych"</string>
+    <string name="home_rows_options_saved_subtitle">"Wiersz zapisanych"</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Prenesi film</string>
+    <string name="home_action_download_episodes">Prenesi epizode</string>
+    <string name="home_action_download_episode">Prenesi epizodo</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Або надішліть файл телегіду з цього телефона (.xml або .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">Файл завеликий для ТБ (понад 1 ГБ)</string>
+    <string name="iptv_phone_epg_file_failed">Файл надійшов не повністю або це не телегід (XMLTV). Спробуйте ще раз</string>
+    <string name="iptv_phone_epg_file_sending">Надсилання файлу…</string>
+    <string name="iptv_guide_file_other_device">Цей файл телегіду надіслано на інший пристрій. Надішліть його й на цей ТБ зі сторінки додавання з телефона</string>
+</resources>

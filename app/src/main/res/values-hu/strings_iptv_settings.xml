@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Reklám átugrása gomb megjelenítése (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">A kész felvételekben a megjelölt reklámszüneteknél átugrás gombot mutat.</string>
+    <string name="iptv_skip_commercials">Reklám átugrása</string>
+    <string name="iptv_dvr_detect">Reklámok felismerése ezen az eszközön (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Reklámszüneteket keres az új felvételekben, amikor az eszköz nincs használatban.</string>
+    <string name="iptv_dvr_auto_skip">Reklámok automatikus átugrása (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Felvétel lejátszásakor átugorja a megjelölt szüneteket. Teker vissza egy átugrott szünet megnézéséhez.</string>
+    <string name="iptv_dvr_scanning">Reklámok keresése a felvételekben</string>
+    <string name="iptv_dvr_scan_action">Reklámszünetek felismerése</string>
+    <string name="iptv_group_duplicate_channels">Ismétlődő csatornák összevonása</string>
+    <string name="iptv_group_duplicate_channels_hint">Csatornánként egy sor. A kijelölt csatorna többi adását ellenőrzi és a tartalékok között tartja.</string>
+    <string name="iptv_dvr_status_title">Reklámok</string>
+    <string name="iptv_dvr_status_waiting">Reklámkeresésre vár</string>
+    <string name="iptv_dvr_status_checking">Reklámok keresése…</string>
+    <string name="iptv_dvr_status_checking_percent">Reklámok keresése… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">A csatornalogó felismerése… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">A logófelismerés szünetel</string>
+    <string name="iptv_dvr_status_memory_restart">Kevés a memória — várakozás az ellenőrzés újraindítására</string>
+    <string name="iptv_dvr_status_paused">Reklámkeresés szüneteltetve: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Reklámszünetek: %1$d</string>
+    <string name="iptv_dvr_status_none">Nem található reklámszünet</string>
+    <string name="iptv_dvr_status_failed">Nem sikerült reklámokat keresni</string>
+</resources>

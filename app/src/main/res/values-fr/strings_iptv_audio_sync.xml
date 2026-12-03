@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Synchronisation audio</string>
+    <string name="iptv_audio_sync_later">Son %1$d ms plus tard</string>
+    <string name="iptv_audio_sync_earlier">Son %1$d ms plus tôt</string>
+    <string name="iptv_audio_sync_off">Synchronisé</string>
+    <string name="iptv_audio_sync_reset">Réinitialiser la synchronisation</string>
+    <string name="iptv_audio_sync_settings">Synchronisation audio par chaîne</string>
+    <string name="iptv_audio_sync_settings_hint">Se règle pendant la lecture : ⚙ › Audio › Synchronisation audio. Gardé pour chaque chaîne sur ce téléviseur</string>
+    <string name="iptv_audio_sync_none">Aucun</string>
+    <string name="iptv_audio_sync_reset_all">%1$d chaînes · Tout réinitialiser</string>
+</resources>

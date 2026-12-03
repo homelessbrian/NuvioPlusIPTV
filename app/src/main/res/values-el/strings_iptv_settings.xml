@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Εμφάνιση κουμπιού Παράλειψη διαφημίσεων (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Εμφανίζει κουμπί παράλειψης στα σημειωμένα διαφημιστικά διαλείμματα των ολοκληρωμένων εγγραφών.</string>
+    <string name="iptv_skip_commercials">Παράλειψη διαφημίσεων</string>
+    <string name="iptv_dvr_detect">Εντοπισμός διαφημίσεων σε αυτή τη συσκευή (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Ελέγχει τις νέες εγγραφές για διαφημιστικά διαλείμματα όταν η συσκευή δεν χρησιμοποιείται.</string>
+    <string name="iptv_dvr_auto_skip">Αυτόματη παράλειψη διαφημίσεων (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Πηδάει τα σημειωμένα διαλείμματα κατά την αναπαραγωγή εγγραφής. Γυρίστε πίσω για να δείτε ένα παραλειφθέν διάλειμμα.</string>
+    <string name="iptv_dvr_scanning">Έλεγχος εγγραφών για διαφημίσεις</string>
+    <string name="iptv_dvr_scan_action">Εντοπισμός διαφημιστικών διαλειμμάτων</string>
+    <string name="iptv_group_duplicate_channels">Ομαδοποίηση διπλών καναλιών</string>
+    <string name="iptv_group_duplicate_channels_hint">Μία γραμμή ανά σταθμό. Οι άλλες ροές του επιλεγμένου σταθμού ελέγχονται και μένουν στα εφεδρικά.</string>
+    <string name="iptv_dvr_status_title">Διαφημίσεις</string>
+    <string name="iptv_dvr_status_waiting">Αναμονή για έλεγχο διαφημίσεων</string>
+    <string name="iptv_dvr_status_checking">Έλεγχος για διαφημίσεις…</string>
+    <string name="iptv_dvr_status_checking_percent">Έλεγχος για διαφημίσεις… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Αναγνώριση λογότυπου καναλιού… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Η αναγνώριση λογότυπου έχει τεθεί σε παύση</string>
+    <string name="iptv_dvr_status_memory_restart">Χαμηλή μνήμη — αναμονή για επανέλεγχο</string>
+    <string name="iptv_dvr_status_paused">Ο έλεγχος διαφημίσεων σε παύση: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Διαφημιστικά διαλείμματα: %1$d</string>
+    <string name="iptv_dvr_status_none">Δεν βρέθηκαν διαφημιστικά διαλείμματα</string>
+    <string name="iptv_dvr_status_failed">Δεν ήταν δυνατός ο έλεγχος διαφημίσεων</string>
+</resources>

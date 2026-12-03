@@ -103,6 +103,7 @@ class PlayerViewModel @Inject constructor(
     private val serverPlayback: com.nuvio.tv.data.mediaserver.ServerPlayback,
     private val serverStreams: com.nuvio.tv.data.mediaserver.ServerStreams,
     private val usenetSourceSettings: com.nuvio.tv.core.usenet.UsenetSourceSettings,
+    watchStatsRepository: com.nuvio.tv.data.watchstats.WatchStatsRepository,
     partyRepository: com.nuvio.tv.core.party.PartyRepository,
     profileManager: com.nuvio.tv.core.profile.ProfileManager,
     savedStateHandle: SavedStateHandle
@@ -155,6 +156,7 @@ class PlayerViewModel @Inject constructor(
         serverStreams = serverStreams,
         usenetSourceSettings = usenetSourceSettings,
         party = partyRepository,
+        watchStatsRepository = watchStatsRepository,
         profileId = savedStateHandle.get<String>("profileId")?.toIntOrNull()
             ?: profileManager.activeProfileId.value,
         savedStateHandle = savedStateHandle,
@@ -233,11 +235,8 @@ class PlayerViewModel @Inject constructor(
 
     fun getCurrentFileSizeBytes(): Long? = controller.currentVideoSize
 
-    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-    fun getPlayerNativeMemoryBytes(): Long? {
-        val allocator = controller._loadControl?.allocator as? androidx.media3.exoplayer.upstream.DefaultAllocator ?: return null
-        return allocator.totalBytesAllocated.toLong().coerceAtLeast(0L)
-    }
+    internal fun getPlaybackMemorySnapshot(): PlaybackMemorySnapshot =
+        controller.capturePlaybackMemorySnapshot()
 
     fun stopAndRelease() {
         postPlayRecommendationController.stop()
@@ -310,6 +309,10 @@ class PlayerViewModel @Inject constructor(
     fun onEvent(event: PlayerEvent) {
         controller.onEvent(event)
     }
+
+    fun setRemotePaused(paused: Boolean) = controller.setRemotePaused(paused)
+
+    fun cancelRemoteNativeGesture() = controller.cancelRemoteNativeGesture()
 
     fun playerMediaInfo(): PlayerMediaInfo = controller.playerMediaInfo()
 

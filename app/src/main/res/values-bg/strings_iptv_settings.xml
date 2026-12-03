@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Показване на бутона „Пропусни рекламите“ (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Показва бутон за пропускане на отбелязаните рекламни паузи в готовите записи.</string>
+    <string name="iptv_skip_commercials">Пропусни рекламите</string>
+    <string name="iptv_dvr_detect">Откриване на реклами на това устройство (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Търси рекламни паузи в новите записи, когато устройството не се използва.</string>
+    <string name="iptv_dvr_auto_skip">Автоматично пропускане на рекламите (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Прескача отбелязаните паузи при пускане на запис. Превърти назад, за да гледаш пропусната пауза.</string>
+    <string name="iptv_dvr_scanning">Търсене на реклами в записите</string>
+    <string name="iptv_dvr_scan_action">Откриване на рекламни паузи</string>
+    <string name="iptv_group_duplicate_channels">Групиране на дублирани канали</string>
+    <string name="iptv_group_duplicate_channels_hint">По един ред за канал. Другите потоци на маркирания канал се проверяват и остават в резервните.</string>
+    <string name="iptv_dvr_status_title">Реклами</string>
+    <string name="iptv_dvr_status_waiting">Изчаква проверка за реклами</string>
+    <string name="iptv_dvr_status_checking">Проверка за реклами…</string>
+    <string name="iptv_dvr_status_checking_percent">Проверка за реклами… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Разпознаване на логото на канала… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Разпознаването на логото е на пауза</string>
+    <string name="iptv_dvr_status_memory_restart">Недостатъчно памет — изчакване за нова проверка</string>
+    <string name="iptv_dvr_status_paused">Проверката за реклами е на пауза: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Рекламни паузи: %1$d</string>
+    <string name="iptv_dvr_status_none">Няма открити рекламни паузи</string>
+    <string name="iptv_dvr_status_failed">Проверката за реклами не бе успешна</string>
+</resources>

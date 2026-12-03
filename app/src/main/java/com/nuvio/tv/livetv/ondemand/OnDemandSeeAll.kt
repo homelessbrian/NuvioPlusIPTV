@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -67,7 +69,13 @@ internal fun OnDemandSeeAll(
     /** The watched mark on a card, like Home's. */
     isWatched: (MetaPreview) -> Boolean = { false },
     /** Holding OK on a card: Home's options (details, library, watched). */
-    onLongPress: (MetaPreview) -> Unit = {}
+    onLongPress: (MetaPreview) -> Unit = {},
+    /** The name shown while the titles are still being read (a Tidy View folder). */
+    title: String? = null,
+    /** Read, and nothing in it: says so instead of loading. */
+    empty: Boolean = false,
+    /** More buttons after the name (a genre's Movies / Series). */
+    headerExtra: (@Composable () -> Unit)? = null
 ) {
     BackHandler { onBack() }
 
@@ -122,11 +130,15 @@ internal fun OnDemandSeeAll(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = row?.catalogName ?: "On Demand",
+                text = row?.catalogName ?: title ?: stringResource(R.string.home_rows_type_vod),
                 style = MaterialTheme.typography.headlineLarge,
                 color = NuvioTheme.colors.TextPrimary
             )
             // Sort: Up from the first row of posters reaches it.
+            if (headerExtra != null) {
+                Spacer(Modifier.width(NuvioTheme.spacing.lg))
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { headerExtra() }
+            }
             if (sortLabel != null) {
                 Spacer(Modifier.width(NuvioTheme.spacing.lg))
                 SortButton(sortLabel, onSort)
@@ -135,7 +147,11 @@ internal fun OnDemandSeeAll(
         Spacer(Modifier.height(NuvioTheme.spacing.xl))
 
         if (items.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                if (empty) com.nuvio.tv.livetv.ui.LiveText(
+                    stringResource(R.string.iptv_od_folder_empty), size = 18.sp, color = NuvioTheme.colors.TextSecondary
+                ) else LoadingIndicator()
+            }
             return@Column
         }
 
@@ -199,7 +215,7 @@ private fun SortButton(label: String, onClick: () -> Unit) {
         )
         Spacer(Modifier.width(8.dp))
         com.nuvio.tv.livetv.ui.LiveText(
-            "Sort: $label", size = 14.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            stringResource(R.string.iptv_od_sort_button, label), size = 14.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             color = if (focused) colors.Background else colors.TextPrimary
         )
     }

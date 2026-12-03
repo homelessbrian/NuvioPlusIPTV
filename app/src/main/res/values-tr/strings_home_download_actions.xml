@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_download_movie">Filmi indir</string>
+    <string name="home_action_download_episodes">Bölümleri indir</string>
+    <string name="home_action_download_episode">Bölümü indir</string>
+</resources>

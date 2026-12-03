@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import com.nuvio.tv.livetv.ui.drawThemeGlow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,10 +59,13 @@ import com.nuvio.tv.livetv.sports.SportsBadge
 import com.nuvio.tv.livetv.sports.SportsLook
 import com.nuvio.tv.livetv.sports.sportsFrame
 import com.nuvio.tv.livetv.ui.ChannelLogo
+import com.nuvio.tv.livetv.ui.GuideColors
 import com.nuvio.tv.livetv.ui.LiveText
+import com.nuvio.tv.livetv.ui.drawThemeGlow
 import com.nuvio.tv.livetv.ui.formatClock
 import com.nuvio.tv.livetv.ui.glass
 import com.nuvio.tv.livetv.ui.glassColor
+import com.nuvio.tv.livetv.ui.resolveBackdrop
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 /*
@@ -79,10 +81,12 @@ internal val MultiviewNeutralTag = Color.White.copy(alpha = 0.14f)
 
 /** The same soft glow in the theme colour as the top of the Guide and Sports. */
 @Composable
-internal fun Modifier.multiviewBackdrop(): Modifier {
+internal fun Modifier.multiviewBackdrop(backdrop: String): Modifier {
+    val style = resolveBackdrop(backdrop)
+    if (style == GuideColors.BLACK_BACKDROP) return this
     val accent = NuvioTheme.colors.Secondary
     val top = NuvioTheme.colors.BackgroundElevated
-    return this.drawBehind { drawThemeGlow(accent, top, size.width, 220.dp.toPx()) }
+    return this.drawBehind { drawThemeGlow(accent, top, size.width, 220.dp.toPx(), style) }
 }
 
 /** The floating glass card the pickers and the top bar sit in: as dark as the play bar ("Bar darkness"). */
@@ -183,15 +187,20 @@ internal fun MultiviewPane(
                     else -> if (shown > 0f) drawRoundRect(SportsLook.Border, topLeft = topLeft, size = box, cornerRadius = corner, alpha = shown, style = Stroke(w))
                 }
             }
-            .clickable(onClick = onClick)
+            // The default focus indication darkens the video.
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
     ) {
         if (pane.player != null) {
             // Panes are drawn like the rest of the screen, which shows a picture on every box (some
             // have only one or two video windows, so other panes played sound over black). Only
-            // boxes known to show several video windows use those; see MultiviewVideoWindows.
-            // The kind is fixed when the view is made, so a change makes a new one.
-            androidx.compose.runtime.key(pane.inVideoWindow) {
-                val layout = if (pane.inVideoWindow) R.layout.live_tv_surface_player_view else R.layout.live_tv_texture_player_view
+            // boxes known to show several video windows use those; see MultiviewVideoWindows. HDR
+            // panes are the exception: taken full screen they always use a video window (only one
+            // picture is visible then, and the TV's HDR handling stops them looking dark), and in
+            // the grid they may when the session says so (a guarded trial, or a box that passed
+            // one); see UiPolicy. The kind is fixed when the view is made, so a change makes a new one.
+            val useWindow = multiviewPaneUsesVideoWindow(pane.inVideoWindow, fullScreen, pane.isHdr, pane.gridWindow)
+            androidx.compose.runtime.key(useWindow) {
+                val layout = if (useWindow) R.layout.live_tv_surface_player_view else R.layout.live_tv_texture_player_view
                 AndroidView(
                     factory = { context ->
                         (LayoutInflater.from(context).inflate(layout, null) as PlayerView).apply {
@@ -209,7 +218,7 @@ internal fun MultiviewPane(
                     update = {
                         if (it.player !== pane.player) it.player = pane.player
                         it.videoSurfaceView?.visibility =
-                            if (hideVideo && pane.inVideoWindow) android.view.View.INVISIBLE else android.view.View.VISIBLE
+                            if (hideVideo && useWindow) android.view.View.INVISIBLE else android.view.View.VISIBLE
                     },
                     onRelease = { it.player = null }
                 )

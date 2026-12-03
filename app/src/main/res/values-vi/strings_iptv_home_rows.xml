@@ -115,4 +115,10 @@
     <string name="home_hero_starts_in_hours">"Bắt đầu sau %1$d giờ %2$d phút"</string>
     <string name="home_hero_watch_on">"Xem trên"</string>
     <string name="home_hero_next">"TIẾP THEO"</string>
+    <string name="home_rows_section_saved">"Đã lưu"</string>
+    <string name="home_rows_downloads_title">"Đã tải xuống"</string>
+    <string name="home_rows_pick_downloads_hint">"Phim và chương trình bạn đã tải xuống, mới nhất trước"</string>
+    <string name="home_rows_recordings_title">"Bản ghi"</string>
+    <string name="home_rows_pick_recordings_hint">"Chương trình bạn đã ghi từ Live TV, mới nhất trước"</string>
+    <string name="home_rows_options_saved_subtitle">"Hàng đã lưu"</string>
 </resources>

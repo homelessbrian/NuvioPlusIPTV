@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Mostrar o botão Saltar publicidade (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Mostra um botão para saltar os intervalos publicitários marcados nas gravações terminadas.</string>
+    <string name="iptv_skip_commercials">Saltar publicidade</string>
+    <string name="iptv_dvr_detect">Detetar publicidade neste dispositivo (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Procura intervalos publicitários nas gravações novas quando este dispositivo está inativo.</string>
+    <string name="iptv_dvr_auto_skip">Saltar publicidade automaticamente (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Salta os intervalos marcados ao reproduzir uma gravação. Recue para ver um intervalo saltado.</string>
+    <string name="iptv_dvr_scanning">A procurar publicidade nas gravações</string>
+    <string name="iptv_dvr_scan_action">Detetar intervalos publicitários</string>
+    <string name="iptv_group_duplicate_channels">Agrupar canais duplicados</string>
+    <string name="iptv_group_duplicate_channels_hint">Uma linha por canal. Os outros sinais do canal destacado são verificados e mantidos nas reservas.</string>
+    <string name="iptv_dvr_status_title">Anúncios</string>
+    <string name="iptv_dvr_status_waiting">A aguardar a procura de anúncios</string>
+    <string name="iptv_dvr_status_checking">A procurar anúncios…</string>
+    <string name="iptv_dvr_status_checking_percent">A procurar anúncios… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">A reconhecer o logótipo do canal… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Reconhecimento do logótipo em pausa</string>
+    <string name="iptv_dvr_status_memory_restart">Memória insuficiente — a aguardar nova verificação</string>
+    <string name="iptv_dvr_status_paused">Procura de anúncios em pausa: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Intervalos publicitários: %1$d</string>
+    <string name="iptv_dvr_status_none">Nenhum intervalo publicitário encontrado</string>
+    <string name="iptv_dvr_status_failed">Não foi possível procurar anúncios</string>
+</resources>

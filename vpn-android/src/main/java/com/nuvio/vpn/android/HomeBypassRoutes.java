@@ -2,6 +2,7 @@ package com.nuvio.vpn.android;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.TreeSet;
 
@@ -20,6 +21,12 @@ final class HomeBypassRoutes {
         long first() { return network; }
         long last() { return network + (1L << (32 - prefix)) - 1; }
         boolean contains(long address) { return address >= first() && address <= last(); }
+        @Override public boolean equals(Object other) {
+            if (!(other instanceof Cidr)) return false;
+            Cidr that = (Cidr) other;
+            return network == that.network && prefix == that.prefix;
+        }
+        @Override public int hashCode() { return Long.hashCode(network) * 31 + prefix; }
         @Override public String toString() { return format(network) + "/" + prefix; }
     }
 
@@ -83,20 +90,51 @@ final class HomeBypassRoutes {
         return out;
     }
 
-    /** Routes covering every IPv4 address except [excluded] (0.0.0.0/0 when there are none). */
-    static List<Cidr> allExcept(Collection<Long> excluded) {
+    /** Routes for the app, with any VPN-owned destinations inside a LAN kept in the tunnel. */
+    static List<Cidr> tunnelRoutes(Collection<Long> folders, Collection<Cidr> connected,
+                                   Collection<Cidr> tunnel, Collection<Long> dns) {
+        List<Cidr> excluded = new ArrayList<>();
+        for (long folder : folders) {
+            if (isHomeAddress(folder)) excluded.add(new Cidr(folder, 32));
+        }
+        for (Cidr lan : connected) {
+            if (isHomeAddress(lan.first()) && isHomeAddress(lan.last())) excluded.add(lan);
+        }
+        List<Cidr> kept = new ArrayList<>();
+        for (Cidr route : tunnel) if (route.prefix > 0) kept.add(route);
+        for (long address : dns) kept.add(new Cidr(address, 32));
         List<Cidr> out = new ArrayList<>();
-        split(0L, 0, new TreeSet<>(excluded), out);
+        split(new Cidr(0, 0), excluded, kept, out);
         return out;
     }
 
-    private static void split(long network, int prefix, TreeSet<Long> excluded, List<Cidr> out) {
-        Cidr range = new Cidr(network, prefix);
-        Long inside = excluded.ceiling(range.first());
-        if (inside == null || inside > range.last()) { out.add(range); return; }
-        if (prefix == 32) return; // the excluded address itself
-        long half = 1L << (31 - prefix);
-        split(network, prefix + 1, excluded, out);
-        split(network + half, prefix + 1, excluded, out);
+    static List<Cidr> allExcept(Collection<Long> excluded) {
+        return tunnelRoutes(excluded, Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
+    }
+
+    private static void split(Cidr range, List<Cidr> excluded, List<Cidr> kept, List<Cidr> out) {
+        boolean skipAll = false, skipSome = false;
+        for (Cidr c : excluded) {
+            if (c.last() < range.first() || c.first() > range.last()) continue;
+            skipSome = true;
+            if (c.prefix <= range.prefix) { skipAll = true; break; }
+        }
+        if (!skipSome) { out.add(range); return; }
+        boolean keepSome = false;
+        for (Cidr c : kept) {
+            if (c.last() < range.first() || c.first() > range.last()) continue;
+            if (c.prefix <= range.prefix) { out.add(range); return; }
+            keepSome = true;
+        }
+        if (skipAll && !keepSome) return;
+        int before = out.size();
+        long half = 1L << (31 - range.prefix);
+        split(new Cidr(range.network, range.prefix + 1), excluded, kept, out);
+        split(new Cidr(range.network + half, range.prefix + 1), excluded, kept, out);
+        if (out.size() == before + 2 && out.get(before).prefix == range.prefix + 1
+                && out.get(before + 1).prefix == range.prefix + 1) {
+            out.subList(before, before + 2).clear();
+            out.add(range);
+        }
     }
 }

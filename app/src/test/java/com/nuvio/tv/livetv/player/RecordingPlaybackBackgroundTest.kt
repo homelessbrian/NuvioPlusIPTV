@@ -33,7 +33,11 @@ class RecordingPlaybackBackgroundTest {
     @Test fun `missing recording timeout waits for foreground before reopening live stream`() = runTest {
         mockkStatic(VpnPlaybackProtection::class)
         every { VpnPlaybackProtection.observeSettings(any()) } returns AutoCloseable { }
-        val context = mockk<Context> { every { cacheDir } returns temporary.root }
+        val context = mockk<Context>()
+        every { context.cacheDir } returns temporary.root
+        every { context.applicationContext } returns context
+        every { context.getSharedPreferences("livetv_audio_sync", Context.MODE_PRIVATE) } returns
+            mockk { every { all } returns emptyMap() }
         val subject = spyk(LiveTvPlaybackController(context, mockk(relaxed = true)))
         val player = mockk<ExoPlayer>(relaxed = true) { every { playWhenReady } returns true }
         fun set(name: String, value: Any?) = LiveTvPlaybackController::class.java.getDeclaredField(name).apply {

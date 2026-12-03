@@ -67,6 +67,23 @@ public final class VpnSettingsControllerTest {
         }
     }
 
+    @Test public void lanSwitchPersistsWithoutSelectingAProtectionMode() throws Exception {
+        VpnSettingsController controller = controller();
+        try {
+            controller.refresh();
+            waitUntilReady(controller);
+            assertFalse(controller.state().allowLan);
+            controller.setAllowLan(true);
+            waitUntilReady(controller);
+            assertTrue(VpnLanAccess.enabled(context));
+            assertTrue(controller.state().allowLan);
+            assertEquals(VpnSettingsController.MODE_OFF, controller.state().mode);
+            controller.setAllowLan(false);
+            waitUntilReady(controller);
+            assertFalse(VpnLanAccess.enabled(context));
+        } finally { controller.close(); }
+    }
+
     @Test public void explicitTurnOffStillPersistsOff() throws Exception {
         new AndroidVpnSettings(context).save(new VpnPreferences(ProtectionMode.HTTP_HTTPS, null));
         VpnSettingsController controller = controller();

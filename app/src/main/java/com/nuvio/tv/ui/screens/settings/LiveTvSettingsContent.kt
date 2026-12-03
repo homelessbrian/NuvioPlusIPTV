@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.runtime.collectAsState
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -72,6 +73,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.EpgSource
+import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.livetv.model.completePlaylistAddress
@@ -221,6 +223,7 @@ private sealed interface LiveDialog {
     data object AddStalker : LiveDialog
     data object AddEpg : LiveDialog
     data object AddFromPhone : LiveDialog
+    data object AddFromAddon : LiveDialog
     data class PlaylistActions(val source: PlaylistSource) : LiveDialog
     data class CatchupZone(val source: PlaylistSource) : LiveDialog
     data class EditPlaylist(val source: PlaylistSource) : LiveDialog
@@ -582,7 +585,7 @@ internal fun LiveTvSettingsContent(
                         val account = accounts[pl.id]
                         val expiring = pl.enabled && account?.expiringSoon() == true
                         SettingsActionRow(
-                            title = pl.name + when { pl.isStalker -> context.getString(R.string.iptv_settings_stalker); pl.isXtream -> context.getString(R.string.iptv_settings_xtream); else -> "" },
+                            title = pl.name + when { pl.isStalker -> context.getString(R.string.iptv_settings_stalker); pl.isXtream -> context.getString(R.string.iptv_settings_xtream); pl.isAddon -> context.getString(R.string.iptv_addon_suffix); else -> "" },
                             subtitle = when {
                                 pl.hasCatalog && pl.enabled && !pl.importLive && pl.importVod -> context.getString(R.string.iptv_settings_movies_series_only_tv_channels_off)
                                 pl.hasCatalog && pl.enabled && !pl.importLive && !pl.importVod -> context.getString(R.string.iptv_settings_nothing_included_turn_on_tv_channels_or_movies)
@@ -617,6 +620,12 @@ internal fun LiveTvSettingsContent(
                         subtitle = context.getString(R.string.iptv_settings_use_the_portal_url_and_mac_address_supplied),
                         leadingIcon = Icons.Default.Add,
                         onClick = { dialog = LiveDialog.AddStalker }
+                    )
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_addon_add_title),
+                        subtitle = context.getString(R.string.iptv_addon_add_subtitle),
+                        leadingIcon = Icons.Default.Add,
+                        onClick = { dialog = LiveDialog.AddFromAddon }
                     )
                     SubHeading(context.getString(R.string.iptv_settings_tv_guides_epg))
                     epgs.forEach { e ->
@@ -691,6 +700,12 @@ internal fun LiveTvSettingsContent(
                         context.getString(R.string.iptv_settings_take_the_same_words_off_group_names_too),
                         s.cleanGroupNames,
                         { update { it.copy(cleanGroupNames = !it.cleanGroupNames) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_settings_clean_vod_group_names),
+                        context.getString(R.string.iptv_settings_clean_vod_group_names_description),
+                        s.cleanVodGroupNames,
+                        { update { it.copy(cleanVodGroupNames = !it.cleanVodGroupNames) } }
                     )
                     if (s.nameRemovals.isBlank()) {
                         SettingsActionRow(
@@ -799,6 +814,13 @@ internal fun LiveTvSettingsContent(
                         }
                     )
                     SubHeading(context.getString(R.string.iptv_settings_channels_in_a_group))
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_group_duplicate_channels),
+                        context.getString(R.string.iptv_group_duplicate_channels_hint),
+                        s.groupDuplicateChannels,
+                        { update { it.copy(groupDuplicateChannels = !it.groupDuplicateChannels) } }
+                    )
+                    if (s.groupDuplicateChannels) ChannelChecksSetting(viewModel.channelChecksRepository)
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_channel_order),
                         subtitle = context.getString(R.string.iptv_settings_how_channels_are_sorted_in_every_group_favorites),
@@ -1199,6 +1221,12 @@ internal fun LiveTvSettingsContent(
                     )
                     SubHeading(context.getString(R.string.iptv_settings_moving_around))
                     SettingsToggleRow(
+                        context.getString(R.string.iptv_settings_simple_live_tv),
+                        context.getString(R.string.iptv_settings_simple_live_tv_description),
+                        s.simpleLiveTv,
+                        { update { it.copy(simpleLiveTv = !it.simpleLiveTv) } }
+                    )
+                    SettingsToggleRow(
                         context.getString(R.string.iptv_settings_ok_opens_full_screen),
                         context.getString(R.string.iptv_settings_ok_on_a_show_goes_straight_to_full),
                         s.openFullscreenOnSelect,
@@ -1216,13 +1244,14 @@ internal fun LiveTvSettingsContent(
                         s.overlayMode,
                         { update { it.copy(overlayMode = !it.overlayMode) } }
                     )
+                    // Shown either way: it also covers the Backups lists and the Multiview picker.
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_settings_overlay_keep_list_open_when_changing_channel),
+                        context.getString(R.string.iptv_settings_ok_on_another_channel_switches_to_it_and),
+                        s.overlayKeepOpen,
+                        { update { it.copy(overlayKeepOpen = !it.overlayKeepOpen) } }
+                    )
                     if (s.overlayMode) {
-                        SettingsToggleRow(
-                            context.getString(R.string.iptv_settings_overlay_keep_list_open_when_changing_channel),
-                            context.getString(R.string.iptv_settings_ok_on_another_channel_switches_to_it_and),
-                            s.overlayKeepOpen,
-                            { update { it.copy(overlayKeepOpen = !it.overlayKeepOpen) } }
-                        )
                         SettingsToggleRow(
                             context.getString(R.string.iptv_settings_overlay_show_schedule_and_details_beside_the_list),
                             context.getString(R.string.iptv_settings_the_highlighted_channel_s_upcoming_shows_and_what),
@@ -1331,6 +1360,46 @@ internal fun LiveTvSettingsContent(
                         s.captionsByDefault,
                         { update { it.copy(captionsByDefault = !it.captionsByDefault) } }
                     )
+                    val appearance = s.subtitleAppearance
+                    SliderSettingsItem(
+                        title = context.getString(R.string.live_tv_subtitle_size),
+                        value = appearance.sizePercent,
+                        valueText = context.getString(R.string.live_tv_subtitle_size_percent, appearance.sizePercent),
+                        minValue = LiveSubtitleAppearance.SIZE_RANGE.first,
+                        maxValue = LiveSubtitleAppearance.SIZE_RANGE.last,
+                        step = LiveSubtitleAppearance.SIZE_STEP,
+                        onValueChange = { size ->
+                            update { it.copy(subtitleAppearance = it.subtitleAppearance.copy(sizePercent = size)) }
+                        }
+                    )
+                    val position = appearance.verticalOffsetPercent
+                    SliderSettingsItem(
+                        title = context.getString(R.string.live_tv_subtitle_position),
+                        value = position,
+                        valueText = when {
+                            position > 0 -> context.getString(R.string.live_tv_subtitle_position_higher, position)
+                            position < 0 -> context.getString(R.string.live_tv_subtitle_position_lower, -position)
+                            else -> context.getString(R.string.live_tv_subtitle_position_default)
+                        },
+                        minValue = LiveSubtitleAppearance.VERTICAL_OFFSET_RANGE.first,
+                        maxValue = LiveSubtitleAppearance.VERTICAL_OFFSET_RANGE.last,
+                        step = LiveSubtitleAppearance.VERTICAL_OFFSET_STEP,
+                        onValueChange = { offset ->
+                            update {
+                                it.copy(subtitleAppearance = it.subtitleAppearance.copy(verticalOffsetPercent = offset))
+                            }
+                        }
+                    )
+                    // Audio sync is set per channel from the play bar's Audio page; here it can be cleared everywhere.
+                    com.nuvio.tv.livetv.player.ChannelAudioSync.init(context)
+                    val audioSynced = com.nuvio.tv.livetv.player.ChannelAudioSync.values.collectAsState().value.size
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_audio_sync_settings),
+                        subtitle = context.getString(R.string.iptv_audio_sync_settings_hint),
+                        value = if (audioSynced == 0) context.getString(R.string.iptv_audio_sync_none)
+                            else context.getString(R.string.iptv_audio_sync_reset_all, audioSynced),
+                        onClick = { if (audioSynced > 0) com.nuvio.tv.livetv.player.ChannelAudioSync.clearAll() }
+                    )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_audio_passthrough),
                         context.getString(R.string.iptv_settings_sends_dolby_audio_untouched_to_your_tv_or),
@@ -1383,7 +1452,7 @@ internal fun LiveTvSettingsContent(
                         context.getString(R.string.iptv_settings_prefer_hls_for_catch_up),
                         context.getString(R.string.iptv_settings_asks_xtream_providers_for_replays_in_hls_m3u8),
                         s.catchupPreferHls,
-                        { update { it.copy(catchupPreferHls = !it.catchupPreferHls) } }
+                        { viewModel.setCatchupPreferHls(!s.catchupPreferHls) }
                     )
                     SettingsNote(context.getString(R.string.iptv_settings_catch_up_time_shift_is_set_for_each))
                     SubHeading(context.getString(R.string.iptv_settings_connection))
@@ -1743,6 +1812,7 @@ internal fun LiveTvSettingsContent(
                     if (c.isNetwork && c.totalBytes <= 0) c.label
                     else c.label + " · " + com.nuvio.tv.livetv.record.RecordingStorage.sizeLabel(c.freeBytes, context.settingsLocale) + context.getString(R.string.iptv_settings_free)
                 var pickingDrive by remember { mutableStateOf(false) }
+                var pickingOptimization by remember { mutableStateOf(false) }
                 var pickingFolder by remember { mutableStateOf(false) }
                 // The drive open in "where on this drive" (its key), and the drive a folder is being picked on.
                 var openPlace by remember { mutableStateOf<String?>(null) }
@@ -1825,6 +1895,26 @@ internal fun LiveTvSettingsContent(
                             onClick = { pickingNetworkSpace = true }
                         )
                     }
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_settings_skip_commercials),
+                        context.getString(R.string.iptv_settings_skip_commercials_summary),
+                        s.showCommercialSkip,
+                        { update { it.copy(showCommercialSkip = !it.showCommercialSkip) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_dvr_detect),
+                        context.getString(R.string.iptv_dvr_detect_summary),
+                        s.detectCommercials,
+                        { update { it.copy(detectCommercials = !it.detectCommercials,
+                            showCommercialSkip = it.showCommercialSkip || !it.detectCommercials) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_dvr_auto_skip),
+                        context.getString(R.string.iptv_dvr_auto_skip_summary),
+                        s.autoSkipCommercials,
+                        { update { it.copy(autoSkipCommercials = !it.autoSkipCommercials,
+                            detectCommercials = it.detectCommercials || !it.autoSkipCommercials) } }
+                    )
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_start_recording_early),
                         subtitle = context.getString(R.string.iptv_settings_starts_this_long_before_the_show_in_case),
@@ -1850,6 +1940,20 @@ internal fun LiveTvSettingsContent(
                                 context.getString(R.string.iptv_settings_turn_on)
                             ) { update { it.copy(recordingSpaceRule = "DELETE_OLDEST") } }
                         }
+                    )
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_recording_optimization),
+                        subtitle = context.getString(R.string.iptv_recording_optimization_note),
+                        value = if (s.recordingOptimization == "HEVC") "HEVC" else context.getString(R.string.iptv_recording_optimization_off),
+                        onClick = { pickingOptimization = true }
+                    )
+                    if (pickingOptimization) SettingsSingleChoiceDialog(
+                        title = context.getString(R.string.iptv_recording_optimization),
+                        options = listOf(SettingsPickerOption("OFF", context.getString(R.string.iptv_recording_optimization_off)), SettingsPickerOption("HEVC", "HEVC")),
+                        selectedValue = s.recordingOptimization,
+                        onOptionSelected = { mode -> pickingOptimization = false; update { it.copy(recordingOptimization = mode) } },
+                        onDismiss = { pickingOptimization = false },
+                        subtitle = context.getString(R.string.iptv_recording_optimization_note)
                     )
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_delete_recordings_after),
@@ -2105,6 +2209,7 @@ internal fun LiveTvSettingsContent(
             }
         )
         LiveDialog.AddFromPhone -> AddFromPhoneDialog(viewModel = viewModel, onDismiss = close)
+        LiveDialog.AddFromAddon -> AddFromAddonDialog(viewModel = viewModel, playlists = playlists, onDismiss = close)
         LiveDialog.AddEpg -> SourceFormDialog(
             title = context.getString(R.string.iptv_settings_add_epg_source_2),
             fields = listOf(
@@ -2132,6 +2237,11 @@ internal fun LiveTvSettingsContent(
                 context.getString(R.string.iptv_settings_update_now) to { viewModel.updatePlaylistNow(d.source); close() },
                 (if (d.source.enabled) context.getString(R.string.iptv_settings_disable) else context.getString(R.string.iptv_settings_enable)) to { viewModel.setPlaylistEnabled(d.source.id, !d.source.enabled); close() },
                 context.getString(R.string.iptv_settings_delete_playlist) to { dialog = LiveDialog.ConfirmDeletePlaylist(d.source) },
+                // Add-on lists: their channels get listings by channel name; off when the matches are wrong.
+                if (d.source.isAddon) context.getString(if (d.source.guideNameMatch) R.string.iptv_addon_guide_matching_on else R.string.iptv_addon_guide_matching_off) to {
+                    viewModel.setGuideNameMatch(d.source.id, !d.source.guideNameMatch)
+                    close()
+                } else null,
                 // Whose channel logos to show: the playlist's own or the guide's (each falls back
                 // to the other when it has none).
                 (if (d.source.logoSource == "epg") context.getString(R.string.iptv_settings_logos_prefer_logos_from_epg) else context.getString(R.string.iptv_settings_logos_prefer_logos_from_playlist)) to {
@@ -2141,7 +2251,7 @@ internal fun LiveTvSettingsContent(
                 // Which stream format to ask for. Xtream: Auto follows what the account allows.
                 // M3U links: Auto keeps the playlist's own links; TS / HLS switch links that can
                 // be switched (Xtream-style links, Dispatcharr).
-                if (!d.source.isStalker) (context.getString(R.string.iptv_settings_stream_format) + when (d.source.streamFormat) {
+                if (!d.source.isStalker && !d.source.isAddon) (context.getString(R.string.iptv_settings_stream_format) + when (d.source.streamFormat) {
                     "ts" -> "TS"; "m3u8" -> "HLS (m3u8)"; else -> if (d.source.isXtream) context.getString(R.string.iptv_settings_auto) else context.getString(R.string.iptv_settings_as_in_playlist)
                 }) to {
                     val next = when (d.source.streamFormat) { "auto" -> "ts"; "ts" -> "m3u8"; else -> "auto" }
@@ -2150,7 +2260,20 @@ internal fun LiveTvSettingsContent(
                 } else null,
                 // Which clock replay links are written in. Automatic: the one the provider's
                 // server reports (or that the app worked out); pick one when that's wrong.
-                if (!d.source.isStalker) (context.getString(R.string.iptv_settings_catchup_zone_value, catchupZoneLabel(context, d.source))) to { dialog = LiveDialog.CatchupZone(d.source) } else null,
+                if (!d.source.isStalker && !d.source.isAddon) (context.getString(R.string.iptv_settings_catchup_zone_value, catchupZoneLabel(context, d.source))) to { dialog = LiveDialog.CatchupZone(d.source) } else null,
+                // Which kind of replay link to ask for: Automatic (the app works it out), or HLS / TS
+                // always, for when the app gets it wrong. Picking one starts it fresh.
+                if (!d.source.isStalker && !d.source.isAddon) context.getString(
+                    R.string.iptv_settings_catchup_format_value,
+                    when (d.source.catchupFormat) {
+                        "hls" -> context.getString(R.string.iptv_settings_catchup_format_always, "HLS")
+                        "ts" -> context.getString(R.string.iptv_settings_catchup_format_always, "TS")
+                        else -> context.getString(R.string.iptv_settings_automatic)
+                    }
+                ) to {
+                    viewModel.setPlaylistCatchupFormat(d.source.id, when (d.source.catchupFormat) { "" -> "hls"; "hls" -> "ts"; else -> "" })
+                    close()
+                } else null,
                 // Time shifts for this playlist: its built-in guide, and its catch-up.
                 // Which guides this playlist's channels get their listings from.
                 guidesValue(context, d.source, playlists, epgs, viewModel.playlistsWithOwnGuide(playlists))?.let {
@@ -2159,11 +2282,13 @@ internal fun LiveTvSettingsContent(
                 (context.getString(R.string.iptv_settings_guide_shift_value, offsetLabel(context, d.source.guideShiftMinutes))).takeIf { d.source.liveEnabled }?.let {
                     it to { dialog = LiveDialog.PlaylistGuideShift(d.source) }
                 },
-                (context.getString(R.string.iptv_settings_catchup_shift_value, offsetLabel(context, d.source.catchupShiftMinutes))).takeIf { d.source.liveEnabled && !d.source.isStalker }?.let {
+                (context.getString(R.string.iptv_settings_catchup_shift_value, offsetLabel(context, d.source.catchupShiftMinutes))).takeIf { d.source.liveEnabled && !d.source.isStalker && !d.source.isAddon }?.let {
                     it to { dialog = LiveDialog.PlaylistCatchupShift(d.source) }
                 },
-                // Which Nuvio profiles see this playlist (only with more than one profile).
-                if (profiles.size > 1) {
+                // Which Nuvio profiles see this playlist (with more than one profile, or when it's
+                // still hidden on a profile, e.g. set when there were more or from sync, so it can
+                // be shown again).
+                if (profiles.size > 1 || profiles.any { d.source.id in hiddenPlaylistsByProfile[it.id].orEmpty() }) {
                     val shownOn = profiles.count { d.source.id !in hiddenPlaylistsByProfile[it.id].orEmpty() }
                     context.getString(
                         R.string.iptv_settings_show_on_profiles_value,
@@ -2192,7 +2317,18 @@ internal fun LiveTvSettingsContent(
         )
         is LiveDialog.EditPlaylist -> {
             val src = d.source
-            if (src.isStalker) {
+            if (src.isAddon) {
+                // An add-on list: only its name can be changed (the rest comes from the add-on).
+                SourceFormDialog(
+                    title = context.getString(R.string.iptv_settings_edit_playlist),
+                    fields = listOf(FormField(context.getString(R.string.iptv_settings_name), "", src.name)),
+                    onDismiss = close,
+                    onSave = { v, _ ->
+                        if (v[0].isNotBlank() && v[0] != src.name) viewModel.savePlaylist(src.copy(name = v[0].trim()))
+                        close()
+                    }
+                )
+            } else if (src.isStalker) {
                 StalkerSourceDialog(src, hidePassword = com.nuvio.tv.livetv.parental.ParentalControls.hideLogins(s), onDismiss = close, onSave = { name, config, guide, vod, live, _ ->
                     viewModel.savePlaylist(src.copy(name = name, sourceType = "stalker", stalkerConfig = config,
                         useEmbeddedEpg = guide, importVod = vod, importLive = live))
@@ -2645,6 +2781,7 @@ internal fun LiveTvSettingsContent(
             settings = s,
             playlists = playlists,
             addonNames = { viewModel.liveStreamAddonNames() },
+            groupNames = { id -> viewModel.groupNames(id) },
             onUpdate = { t -> update(t) },
             onDismiss = close
         )
@@ -3041,6 +3178,45 @@ private fun BackupsOnTvDialog(
     }
 }
 
+/** Settings › Add channels from an add-on: the channel lists your installed add-ons offer, one to pick. */
+@Composable
+private fun AddFromAddonDialog(viewModel: LiveTvSettingsViewModel, playlists: List<PlaylistSource>, onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // The channel lists your installed add-ons offer (null while they're looked at).
+    var lists by remember { mutableStateOf<List<com.nuvio.tv.livetv.data.AddonChannels.ListChoice>?>(null) }
+    LaunchedEffect(Unit) { lists = viewModel.addonChannelLists() }
+    val found = lists
+    when {
+        found == null -> ActionListDialog(
+            title = context.getString(R.string.iptv_addon_pick_title),
+            subtitle = context.getString(R.string.iptv_addon_pick_loading),
+            actions = listOf(context.getString(R.string.action_close) to onDismiss),
+            onDismiss = onDismiss
+        )
+        found.isEmpty() -> ActionListDialog(
+            title = context.getString(R.string.iptv_addon_pick_title),
+            subtitle = context.getString(R.string.iptv_addon_pick_empty),
+            actions = listOf(context.getString(R.string.action_close) to onDismiss),
+            onDismiss = onDismiss
+        )
+        else -> ActionListDialog(
+            title = context.getString(R.string.iptv_addon_pick_title),
+            subtitle = context.getString(R.string.iptv_addon_pick_hint),
+            actions = found.map { choice ->
+                val added = playlists.any {
+                    it.isAddon && it.url == choice.addon.baseUrl && it.addonType == choice.catalog.apiType && it.addonCatalog == choice.catalog.id
+                }
+                val label = choice.listName + "  ·  " + choice.addonName + if (added) "  ·  " + context.getString(R.string.iptv_addon_pick_added) else ""
+                label to {
+                    if (!added) viewModel.addAddonList(choice)
+                    onDismiss()
+                }
+            },
+            onDismiss = onDismiss
+        )
+    }
+}
+
 /**
  * "Add from your phone": a QR code opens a page on the home network where a playlist link, an
  * Xtream login or an EPG link can be pasted on the phone. Whatever is sent is added right away
@@ -3084,6 +3260,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
     androidx.compose.runtime.DisposableEffect(phoneTexts, phoneLocale, logoBytes, accentArgb, viewModel) {
         fun receipt(id: Int, vararg args: Any): String =
             String.format(phoneLocale, receiptTemplates.getValue(id), *args)
+        com.nuvio.tv.livetv.data.GuideUploads.init(context.filesDir)
         val h = com.nuvio.tv.livetv.crash.AddFromPhoneServer.start(
             texts = phoneTexts,
             accent = String.format(java.util.Locale.US, "#%06X", accentArgb and 0xFFFFFF),
@@ -3108,6 +3285,15 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                 "epg" -> {
                     val name = e.name.ifBlank { "EPG" }
                     viewModel.addEpg(name, e.url, e.userAgent)
+                    receipt(R.string.iptv_settings_tv_guide_1_s, name)
+                }
+                // A guide file from the phone: a newer file with the same name replaces that guide's copy.
+                "epgfile" -> {
+                    val name = e.name.ifBlank { "EPG" }
+                    val same = viewModel.epgSources.value.firstOrNull {
+                        com.nuvio.tv.livetv.data.GuideUploads.isUpload(it.url) && it.name.equals(name, ignoreCase = true)
+                    }
+                    if (same != null) viewModel.saveEpg(same.copy(url = e.url, lastError = null)) else viewModel.addEpg(name, e.url)
                     receipt(R.string.iptv_settings_tv_guide_1_s, name)
                 }
                 else -> {

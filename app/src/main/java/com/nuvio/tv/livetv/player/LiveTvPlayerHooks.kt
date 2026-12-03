@@ -1,8 +1,12 @@
 package com.nuvio.tv.livetv.player
 
+import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.data.watchstats.WatchStatsRepository
+import com.nuvio.tv.data.watchstats.WatchStatsSession
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.ui.LiveTvFullscreen
 import com.nuvio.tv.livetv.ui.backupName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -30,11 +35,13 @@ class LiveTvPlayerHooks @Inject constructor(
     private val playback: LiveTvPlaybackController,
     private val prefs: LiveTvPreferences,
     private val repository: LiveTvRepository,
-    private val channelStore: com.nuvio.tv.livetv.data.LiveTvChannelStore
+    private val channelStore: com.nuvio.tv.livetv.data.LiveTvChannelStore,
+    private val profileManager: ProfileManager,
+    private val watchStats: WatchStatsRepository,
 ) {
     /** A Live TV screen that can switch to a backup channel and carry on a stalled replay. */
     interface Owner {
-        fun onLiveFailure(channelKey: String): Boolean
+        fun onLiveFailure(channelKey: String, canTry: (LiveChannel) -> Boolean): Boolean
         fun onCatchupStalled(): Boolean
     }
 
@@ -52,6 +59,14 @@ class LiveTvPlayerHooks @Inject constructor(
         .map { l -> l.associate { it.id to it.catchupNoHlsSince } }
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
+    /** Playlist id -> the catch-up format picked in its settings ("" = Automatic). */
+    private val playlistCatchupFormat: StateFlow<Map<String, String>> = prefs.playlists
+        .map { l -> l.associate { it.id to it.catchupFormat } }
+        .stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
+    /** Playlist id -> the shows HLS catch-up failed on (while TS worked) in this app run. */
+    private val hlsFailedShows = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+
     private val dispatcharrIds: StateFlow<Set<String>> = prefs.playlists
         .map { l -> l.filter { it.isDispatcharr }.mapTo(HashSet()) { it.id } }
         .stateIn(scope, SharingStarted.Eagerly, emptySet())
@@ -62,30 +77,84 @@ class LiveTvPlayerHooks @Inject constructor(
 
     private fun newestOwner(): Owner? = synchronized(owners) { owners.lastOrNull() }
 
+    private fun watchFullscreenActivity() {
+        scope.launch {
+            watchStats.trackingEnabled.collectLatest { enabled ->
+                if (!enabled) return@collectLatest
+                val session = WatchStatsSession(watchStats, scope)
+                var viewingProfile: Int? = null
+                try {
+                    combine(playback.state, LiveTvFullscreen.active, profileManager.activeProfileId) { state, full, profileId ->
+                        if (!full || state.channelKey == null) viewingProfile = null
+                        else if (viewingProfile == null) viewingProfile = profileId
+                        val channel = playback.playingChannel
+                        val activity = channel?.takeIf {
+                            full && viewingProfile == profileId && it.key == state.channelKey && state.catchupTitle == null
+                        }?.watchStatsActivity(profileId)
+                        session.update(activity, state.isPlaying && !state.isBuffering && state.error == null)
+                    }.collect {}
+                } finally {
+                    session.close()
+                }
+            }
+        }
+    }
+
     init {
-        playback.onLiveFailure = { key -> newestOwner()?.onLiveFailure(key) ?: false }
+        watchFullscreenActivity()
+        playback.onLiveFailure = { key, canTry -> newestOwner()?.onLiveFailure(key, canTry) ?: false }
         playback.dispatcharrSources = { dispatcharrIds.value }
         playback.onCatchupStalled = { newestOwner()?.onCatchupStalled() ?: false }
         // The audio track picked on each channel, remembered and used every time it plays.
         playback.onAudioChosen = { key, audio -> scope.launch { prefs.setChannelAudio(key, audio) } }
         // Same for captions: on or off, as you left them on that channel.
         playback.onCaptionsChosen = { key, captions -> scope.launch { prefs.setChannelCaptions(key, captions) } }
-        // A provider whose catch-up only works as TS: ask for TS for a week (saves a failed
-        // HLS try, about a second, on every replay), then try HLS again.
-        playback.onCatchupHlsUnsupported = { sourceId ->
-            scope.launch {
-                com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: this provider doesn't do HLS replays; using TS for the next week")
-                val now = System.currentTimeMillis()
-                prefs.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = now) else it } }
+        // A provider whose catch-up only works as TS: ask for TS for a day (saves a failed HLS
+        // try, about a second, on every replay), then try HLS again. Only after HLS failed on two
+        // different shows: one failure (a hiccup, the provider turning away a second connection
+        // while a catch-up recording downloads) used to switch the provider to TS, which some
+        // providers send far slower. Never when the playlist's catch-up format is picked.
+        playback.onCatchupHlsUnsupported = { sourceId, show ->
+            if (playlistCatchupFormat.value[sourceId].isNullOrBlank()) {
+                val shows = hlsFailedShows.getOrPut(sourceId) { java.util.Collections.synchronizedSet(HashSet()) }
+                shows += show ?: "?"
+                if (shows.size < 2) {
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: HLS didn't work for this replay; played as TS (HLS still tried first next time)")
+                } else scope.launch {
+                    shows.clear()
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: this provider doesn't do HLS replays; using TS for the next day")
+                    val now = System.currentTimeMillis()
+                    prefs.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = now) else it } }
+                }
             }
         }
         playback.onCatchupLinkWorked = { sourceId, form ->
             // The "other clock" link can play (an earlier show) even when it's wrong: never put it first.
-            if ("+clock" !in form && catchupForms.put(sourceId, form) != form && form != "hls" && form != "ts") {
-                com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: this provider answers the \"$form\" kind of link; trying it first from now on")
+            if ("+clock" !in form) {
+                val before = catchupForms.put(sourceId, form)
+                if (before != form) {
+                    if (form != "hls" && form != "ts") {
+                        com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: this provider answers the \"$form\" kind of link; trying it first from now on")
+                    }
+                    prefs.setCatchupLinkForm(sourceId, form)
+                }
             }
         }
+        // The kinds of link learned in earlier runs, so the first replay after a restart doesn't
+        // go through every kind again.
+        scope.launch(Dispatchers.IO) {
+            // Once, after updating: forget the "HLS doesn't work here" learned before (one failed
+            // replay was enough, and it never wore off), so stuck TVs get HLS back.
+            prefs.forgetLearnedCatchupHlsOnce()
+            val forms = prefs.catchupLinkForms()
+            forms.forEach { (sourceId, form) -> catchupForms.putIfAbsent(sourceId, form) }
+            val named = forms.filterValues { it != "hls" && it != "ts" }
+            if (named.isNotEmpty()) com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                "Catch-up: link kinds remembered from earlier runs for ${named.size} playlist" + if (named.size == 1) "" else "s"
+            )
+        }
         playback.onCatchupHlsWorks = { sourceId ->
+            hlsFailedShows.remove(sourceId)
             if ((playlistNoHls.value[sourceId] ?: 0L) > 0L) scope.launch {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up: HLS replays work on this provider again")
                 prefs.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = 0L) else it } }

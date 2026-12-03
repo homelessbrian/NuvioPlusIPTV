@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Rodyti mygtuką „Praleisti reklamas“ (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Baigtuose įrašuose pažymėtų reklamos pertraukų metu rodo praleidimo mygtuką.</string>
+    <string name="iptv_skip_commercials">Praleisti reklamas</string>
+    <string name="iptv_dvr_detect">Atpažinti reklamas šiame įrenginyje (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Ieško reklamos pertraukų naujuose įrašuose, kai įrenginys nenaudojamas.</string>
+    <string name="iptv_dvr_auto_skip">Automatiškai praleisti reklamas (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Leidžiant įrašą peršoka pažymėtas pertraukas. Atsukite atgal, kad pamatytumėte praleistą pertrauką.</string>
+    <string name="iptv_dvr_scanning">Ieškoma reklamų įrašuose</string>
+    <string name="iptv_dvr_scan_action">Atpažinti reklamos pertraukas</string>
+    <string name="iptv_group_duplicate_channels">Grupuoti pasikartojančius kanalus</string>
+    <string name="iptv_group_duplicate_channels_hint">Viena eilutė stočiai. Kiti pažymėtos stoties srautai patikrinami ir laikomi atsarginiuose.</string>
+    <string name="iptv_dvr_status_title">Reklamos</string>
+    <string name="iptv_dvr_status_waiting">Laukiama reklamų paieškos</string>
+    <string name="iptv_dvr_status_checking">Ieškoma reklamų…</string>
+    <string name="iptv_dvr_status_checking_percent">Ieškoma reklamų… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Atpažįstamas kanalo logotipas… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Logotipo atpažinimas pristabdytas</string>
+    <string name="iptv_dvr_status_memory_restart">Trūksta atminties — laukiama pakartotinės patikros</string>
+    <string name="iptv_dvr_status_paused">Reklamų paieška pristabdyta: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Reklamų pertraukos: %1$d</string>
+    <string name="iptv_dvr_status_none">Reklamų pertraukų nerasta</string>
+    <string name="iptv_dvr_status_failed">Nepavyko ieškoti reklamų</string>
+</resources>

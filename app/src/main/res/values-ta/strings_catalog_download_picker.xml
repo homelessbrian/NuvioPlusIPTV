@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">பதிவிறக்க மூலத்தைத் தேர்வுசெய்க</string>
+    <string name="catalog_download_no_sources">பதிவிறக்கக்கூடிய மூலங்கள் இல்லை</string>
+    <string name="catalog_download_no_sources_hint">பதிவிறக்க நேரடி வீடியோ கோப்பு அல்லது ஆதரிக்கப்படும் debrid மூலம் தேவை.</string>
+</resources>

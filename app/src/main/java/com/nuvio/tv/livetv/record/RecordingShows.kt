@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import com.nuvio.tv.livetv.model.guideDescriptionText
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import com.nuvio.tv.livetv.ui.okTapOrHold
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -43,6 +46,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.tv.livetv.ui.LiveText
@@ -51,7 +55,6 @@ import com.nuvio.tv.livetv.ui.liveCorner
 import com.nuvio.tv.ui.theme.NuvioTheme
 import java.util.Locale
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.verticalScroll
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 
@@ -76,7 +79,7 @@ private val EPISODE_NUMBERS = RECORDING_EPISODE_NUMBERS
 
 /** What a recording is about: the guide's description, else the one found for it (TMDB / your addons). */
 internal fun recordingAbout(rec: LiveTvRecording, found: Map<String, String>): String? =
-    rec.description?.trim()?.takeIf { it.isNotBlank() } ?: found[rec.id]
+    guideDescriptionText(rec.description)?.trim()?.takeIf { it.isNotEmpty() } ?: found[rec.id]
 
 private fun episodeNumbers(episode: String?): Pair<Int, Int>? =
     episode?.let { EPISODE_NUMBERS.find(it) }?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
@@ -89,22 +92,48 @@ private val EPISODE_ORDER = compareBy<LiveTvRecording>(
     { airedMs(it) }
 )
 
+/** Where a guide title splits into the show and the rest: "South Park - City Endings", "Show: Special". */
+private val SHOW_PART_SPLIT = Regex("""\s+[-\u2013\u2014|]\s+|:\s+""")
+
+/** The show's part of a guide title ("south park" for "south park - city endings"), or null if it has none. */
+internal fun recordingShowPart(title: String): String? =
+    SHOW_PART_SPLIT.find(title)?.let { title.substring(0, it.range.first).trim() }?.takeIf { it.length >= 2 }
+
+/** The rest of a guide title after the show's part ("City Endings"), or null. */
+internal fun recordingTitleRest(title: String): String? =
+    SHOW_PART_SPLIT.find(title)?.let { title.substring(it.range.last + 1).trim() }?.takeIf { it.isNotEmpty() }
+
 /**
- * Finished recordings with the same title (two or more) go into one folder, placed where the
+ * Finished recordings of the same show (two or more) go into one folder, placed where the
  * newest of them would have been. Everything else stays a single tile. A recording that failed
- * is never put in a folder.
+ * is never put in a folder. The same show: the same title, or a title that is another
+ * recording's title plus a part ("South Park - City Endings" with "South Park") when both
+ * matched the same show in Nuvio ([posters]: the same poster).
  */
-internal fun groupRecorded(done: List<LiveTvRecording>): List<RecordedEntry> {
+internal fun groupRecorded(done: List<LiveTvRecording>, posters: Map<String, String> = emptyMap()): List<RecordedEntry> {
     fun norm(t: String) = t.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
     fun foldable(r: LiveTvRecording) = r.status == RecordingStatus.DONE && r.title.isNotBlank()
-    val byTitle = done.filter { foldable(it) }.groupBy { norm(it.title) }.filterValues { it.size >= 2 }
+    val byTitle = done.filter { foldable(it) }.groupBy { norm(it.title) }
+    fun showOf(r: LiveTvRecording): String {
+        val t = norm(r.title)
+        val base = recordingShowPart(t) ?: return t
+        val poster = posters[r.id] ?: return t
+        val same = byTitle[base]?.any { posters[it.id] == poster } == true
+        return if (same) base else t
+    }
+    val keyOf = HashMap<String, String>()
+    done.filter { foldable(it) }.forEach { keyOf[it.id] = showOf(it) }
+    val groups = done.filter { foldable(it) }.groupBy { keyOf.getValue(it.id) }.filterValues { it.size >= 2 }
     val placed = HashSet<String>()
     val out = ArrayList<RecordedEntry>()
     for (rec in done) {
-        val k = norm(rec.title)
-        val group = byTitle[k]
-        if (group != null && foldable(rec)) {
-            if (placed.add(k)) out += RecordedShow("show:$k", group.first().title, group.sortedWith(EPISODE_ORDER))
+        val k = keyOf[rec.id]
+        val group = k?.let { groups[it] }
+        if (group != null) {
+            if (placed.add(k)) {
+                val name = group.firstOrNull { norm(it.title) == k }?.title ?: group.first().title
+                out += RecordedShow("show:$k", name, group.sortedWith(EPISODE_ORDER))
+            }
         } else out += SingleRecording(rec)
     }
     return out
@@ -115,6 +144,17 @@ internal data class EpisodeState(val watched: Boolean, val resumeMs: Long?)
 
 internal fun episodeLabel(rec: LiveTvRecording): String =
     rec.episode?.takeIf { it.isNotBlank() } ?: shortDayLabel(airedMs(rec))
+
+/**
+ * The episode's own name: the guide's sub-title when it gave one (and it isn't just the show's
+ * name again), else the name Nuvio's metadata (TMDB) has for that season and episode.
+ */
+internal fun recordingEpisodeName(rec: LiveTvRecording, names: Map<String, String>): String? {
+    val d = rec.description
+    val guide = if (d != null && d.isNotEmpty() && d[0] == com.nuvio.tv.livetv.model.SUB_TITLE_MARK)
+        d.substring(1).substringBefore('\n').trim().takeIf { it.isNotEmpty() } else null
+    return guide?.takeIf { !it.equals(rec.title.trim(), ignoreCase = true) } ?: names[rec.id]?.takeIf { it.isNotBlank() }
+}
 
 private fun newestOf(show: RecordedShow): LiveTvRecording = show.episodes.maxByOrNull { airedMs(it) } ?: show.episodes.first()
 
@@ -201,6 +241,8 @@ internal fun RecordedShowPage(
     show: RecordedShow,
     art: Map<String, RecordingArt>,
     about: Map<String, String> = emptyMap(),
+    /** Recording id -> episode name from Nuvio's metadata, for guides that gave none. */
+    episodeNames: Map<String, String> = emptyMap(),
     resumeTick: Int,
     resumeOf: (LiveTvRecording) -> Long?,
     isWatched: (LiveTvRecording) -> Boolean,
@@ -257,33 +299,30 @@ internal fun RecordedShowPage(
             }
             .focusGroup()
     ) {
-        com.nuvio.tv.livetv.ui.ThemeGlow(Modifier.fillMaxWidth().height(260.dp))
+        com.nuvio.tv.livetv.ui.ThemeGlow(backdrop, Modifier.fillMaxWidth().height(260.dp))
         Row(
             Modifier.fillMaxSize().padding(start = 56.dp, end = 48.dp, top = 32.dp),
             horizontalArrangement = Arrangement.spacedBy(40.dp)
         ) {
-            // Scrolls when every button is there (Mark All as Watched and Move All to…), so none
-            // gets squeezed: the highlighted one is brought into view.
+            // Everything fits without scrolling (a scrolling column jumped as Play took the
+            // highlight): when room is short the thumbnail gives way, the buttons never do.
             Column(
                 Modifier.width(310.dp).fillMaxHeight()
-                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
                     .padding(bottom = 32.dp)
                     .onPreviewKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { toEpisodes(); true } else false
                     },
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                LiveText("Recordings  ›  ${show.title}", size = 14.sp, color = colors.TextSecondary)
-                ArtThumb(art[newestOf(show).id], newestOf(show).channelLogo, show.title, Modifier.fillMaxWidth(0.85f).aspectRatio(16f / 9f))
-                LiveText(show.title, size = 28.sp, weight = FontWeight.Bold, maxLines = 2)
-                LiveText(
-                    "${show.episodes.size} episodes · $watchedCount watched" + (if (freshCount > 0) " · $freshCount new" else "") +
-                        "\n" + listOfNotNull(
-                            durationLabel(totalSec).takeIf { totalSec > 0 },
-                            sizeLabel(totalBytes).takeIf { totalBytes > 0 }
-                        ).joinToString(" · "),
-                    size = 14.sp, color = colors.TextSecondary, maxLines = 2
+                // Same height as the Episodes line across, so the thumbnail lines up with the first episode.
+                Box(Modifier.height(HEADER_LINE), contentAlignment = Alignment.CenterStart) {
+                    LiveText("Recordings  ›  ${show.title}", size = 14.sp, color = colors.TextSecondary)
+                }
+                ArtThumb(
+                    art[newestOf(show).id], newestOf(show).channelLogo, show.title,
+                    Modifier.weight(1f, fill = false).widthIn(max = 263.dp).aspectRatio(16f / 9f)
                 )
+                LiveText(show.title, size = 28.sp, weight = FontWeight.Bold, maxLines = 2)
                 PillButton(
                     (if (nextResume != null) "Resume " else "Play ") + episodeLabel(next),
                     primary = true,
@@ -307,7 +346,16 @@ internal fun RecordedShowPage(
                     } else false
                 }
             ) {
-                SectionTitle("Episodes")
+                EpisodesHeader(
+                    listOf(
+                        "${show.episodes.size} episodes",
+                        "$watchedCount watched",
+                        "$freshCount new".takeIf { freshCount > 0 },
+                        durationLabel(totalSec).takeIf { totalSec > 0 },
+                        sizeLabel(totalBytes).takeIf { totalBytes > 0 }
+                    ).filterNotNull()
+                )
+                Spacer(Modifier.height(12.dp))
                 LazyColumn(
                     state = listState,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -318,6 +366,7 @@ internal fun RecordedShowPage(
                             rec = rec,
                             art = art[rec.id],
                             about = recordingAbout(rec, about),
+                            name = recordingEpisodeName(rec, episodeNames) ?: recordingTitleRest(rec.title),
                             state = states[rec.id] ?: EpisodeState(false, null),
                             modifier = Modifier.focusRequester(episodeFocus.getValue(rec.id))
                                 .onFocusChanged { if (it.isFocused) lastEpisodeId = rec.id },
@@ -331,11 +380,44 @@ internal fun RecordedShowPage(
     }
 }
 
+private val HEADER_LINE = 22.dp
+
+/**
+ * "EPISODES · 4 episodes · 0 watched · 1 new · 2 h 36 min · 2.5 GB": always one line, always all
+ * of it. When it's too long for the space, the text gets a little smaller until it fits (it isn't
+ * drawn until then, so it never shows cut off).
+ */
+@Composable
+private fun EpisodesHeader(parts: List<String>) {
+    val colors = NuvioTheme.colors
+    var size by remember(parts) { mutableStateOf(13f) }
+    var ready by remember(parts) { mutableStateOf(false) }
+    val text = androidx.compose.ui.text.buildAnnotatedString {
+        withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append("EPISODES") }
+        parts.forEach { append("  ·  $it") }
+    }
+    Box(Modifier.fillMaxWidth().height(HEADER_LINE), contentAlignment = Alignment.CenterStart) {
+        androidx.compose.material3.Text(
+            text = text,
+            color = colors.TextSecondary,
+            fontSize = size.sp,
+            maxLines = 1,
+            softWrap = false,
+            onTextLayout = {
+                if (it.didOverflowWidth && size > 8f) size -= 0.5f else ready = true
+            },
+            modifier = Modifier.drawWithContent { if (ready) drawContent() }
+        )
+    }
+}
+
 @Composable
 private fun EpisodeRow(
     rec: LiveTvRecording,
     art: RecordingArt?,
     about: String?,
+    /** The episode's name: shown first, with its number (or date) smaller after it. */
+    name: String?,
     state: EpisodeState,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -385,7 +467,18 @@ private fun EpisodeRow(
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            LiveText(
+            if (name != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                LiveText(
+                    name,
+                    size = 17.sp,
+                    weight = FontWeight.SemiBold,
+                    color = if (state.watched) colors.TextSecondary else colors.TextPrimary,
+                    marquee = focused,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                Spacer(Modifier.width(10.dp))
+                LiveText(episodeLabel(rec), size = 13.sp, weight = FontWeight.Medium, color = colors.TextSecondary, maxLines = 1)
+            } else LiveText(
                 episodeLabel(rec),
                 size = 17.sp,
                 weight = FontWeight.SemiBold,
@@ -402,6 +495,7 @@ private fun EpisodeRow(
                 size = 13.sp,
                 color = if (failed) colors.Error else colors.TextSecondary
             )
+            CommercialStatusLine(rec)
             // What the episode is about: only on the highlighted one, so the list stays short.
             if (focused && !failed && about != null) {
                 LiveText(about, size = 13.sp, color = colors.TextPrimary, maxLines = 3, modifier = Modifier.padding(top = 2.dp))

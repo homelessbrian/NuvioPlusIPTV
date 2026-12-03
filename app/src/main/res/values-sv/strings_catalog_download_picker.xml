@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Välj en nedladdningskälla</string>
+    <string name="catalog_download_no_sources">Inga nedladdningsbara källor hittades</string>
+    <string name="catalog_download_no_sources_hint">Nedladdning kräver en direkt videofil eller en debrid-källa som stöds.</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">விளம்பரங்களைத் தவிர் பொத்தானைக் காட்டு (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">முடிந்த பதிவுகளில் குறிக்கப்பட்ட விளம்பர இடைவேளைகளில் தவிர்க்கும் பொத்தானைக் காட்டும்.</string>
+    <string name="iptv_skip_commercials">விளம்பரங்களைத் தவிர்</string>
+    <string name="iptv_dvr_detect">இந்தச் சாதனத்தில் விளம்பரங்களைக் கண்டறி (BETA)</string>
+    <string name="iptv_dvr_detect_summary">சாதனம் பயன்பாட்டில் இல்லாதபோது புதிய பதிவுகளில் விளம்பர இடைவேளைகளைத் தேடும்.</string>
+    <string name="iptv_dvr_auto_skip">விளம்பரங்களைத் தானாகத் தவிர் (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">பதிவை இயக்கும்போது குறிக்கப்பட்ட இடைவேளைகளைத் தாண்டும். தவிர்த்த இடைவேளையைப் பார்க்கப் பின்னோக்கிச் செல்லவும்.</string>
+    <string name="iptv_dvr_scanning">பதிவுகளில் விளம்பரங்கள் சரிபார்க்கப்படுகின்றன</string>
+    <string name="iptv_dvr_scan_action">விளம்பர இடைவேளைகளைக் கண்டறி</string>
+    <string name="iptv_group_duplicate_channels">ஒரே சேனல்களை ஒன்றாக்கு</string>
+    <string name="iptv_group_duplicate_channels_hint">ஒவ்வொரு நிலையத்துக்கும் ஒரு வரிசை. தேர்ந்த நிலையத்தின் பிற ஒளிபரப்புகள் சரிபார்க்கப்பட்டு காப்பில் வைக்கப்படும்.</string>
+    <string name="iptv_dvr_status_title">விளம்பரங்கள்</string>
+    <string name="iptv_dvr_status_waiting">விளம்பரச் சரிபார்ப்புக்குக் காத்திருக்கிறது</string>
+    <string name="iptv_dvr_status_checking">விளம்பரங்கள் சரிபார்க்கப்படுகின்றன…</string>
+    <string name="iptv_dvr_status_checking_percent">விளம்பரங்கள் சரிபார்க்கப்படுகின்றன… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">சேனல் லோகோ அடையாளம் காணப்படுகிறது… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">லோகோ அடையாளம் காண்பது இடைநிறுத்தப்பட்டது</string>
+    <string name="iptv_dvr_status_memory_restart">நினைவகம் குறைவு — சோதனையை மீண்டும் தொடங்கக் காத்திருக்கிறது</string>
+    <string name="iptv_dvr_status_paused">விளம்பரச் சரிபார்ப்பு இடைநிறுத்தப்பட்டது: %1$d%%</string>
+    <string name="iptv_dvr_status_found">விளம்பர இடைவேளைகள்: %1$d</string>
+    <string name="iptv_dvr_status_none">விளம்பர இடைவேளைகள் இல்லை</string>
+    <string name="iptv_dvr_status_failed">விளம்பரங்களைச் சரிபார்க்க முடியவில்லை</string>
+</resources>

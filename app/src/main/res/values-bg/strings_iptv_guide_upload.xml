@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Или изпратете файл с програма от този телефон (.xml или .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">Файлът е твърде голям за телевизора (над 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">Файлът не пристигна изцяло или не е телевизионна програма (XMLTV). Опитайте отново</string>
+    <string name="iptv_phone_epg_file_sending">Изпращане на файла…</string>
+    <string name="iptv_guide_file_other_device">Този файл с програма е изпратен на друго устройство. Изпратете го и на този телевизор от страницата за добавяне от телефон</string>
+</resources>

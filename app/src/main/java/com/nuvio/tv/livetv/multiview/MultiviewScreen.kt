@@ -1,5 +1,9 @@
 package com.nuvio.tv.livetv.multiview
 
+import com.nuvio.tv.remote.RemoteAction
+import com.nuvio.tv.remote.RemoteScreen
+import com.nuvio.tv.remote.host.RemoteActionHost
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,6 +36,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import com.nuvio.tv.data.watchstats.WatchStatsSession
+import com.nuvio.tv.livetv.player.watchStatsActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.key
@@ -133,6 +140,7 @@ fun MultiviewScreen(
         }
     }
     val loadingGames = sportsUsed && !sportsWaited && sportsRows.none { it.games.isNotEmpty() } && (sportsBusy || !sportsSawBusy)
+    val keepListOpen by viewModel.keepListOpen.collectAsStateWithLifecycle()
     val hideScores = sports?.settings?.collectAsStateWithLifecycle()?.value?.hideScores ?: false
     val request = remember { if (startOnSports) SportsWatchLaunch.take() else null }
     // Kept current every composition: the session asks it when a pane's channel won't play.
@@ -357,6 +365,21 @@ fun MultiviewScreen(
     // back to all panes is instant. Never saved: it is a temporary zoom, not a layout.
     var zoomedPane by remember { mutableStateOf<Int?>(null) }
     val fullPane = zoomedPane?.takeIf { it < state.layout.paneCount }
+    val trackViewing by viewModel.watchStats.trackingEnabled.collectAsStateWithLifecycle()
+    if (trackViewing) {
+        val statsScope = rememberCoroutineScope()
+        val viewing = remember { WatchStatsSession(viewModel.watchStats, statsScope) }
+        val pane = state.panes.getOrNull(fullPane ?: state.focusedPane)
+        val channelKey = pane?.channelKey
+        val activity = remember(channelKey, validChannels, profileId) {
+            validChannels.firstOrNull { it.key == channelKey && profileId == openingProfile }
+                ?.watchStatsActivity(profileId)
+        }
+        DisposableEffect(viewing) { onDispose { viewing.close() } }
+        SideEffect {
+            viewing.update(activity, state.isForeground && pane != null && pane.isPlaying && !pane.isBuffering)
+        }
+    }
     fun paneHasVideo(id: Int) = state.panes.getOrNull(id)?.let { it.channelKey != null || it.error != null } == true
     fun applyLayout(layout: MultiviewLayout) {
         zoomedPane = null
@@ -411,6 +434,37 @@ fun MultiviewScreen(
             editorOpen = true
         }
     }
+    RemoteActionHost(
+        screen = RemoteScreen.MULTIVIEW,
+        enabled = !editorOpen && !layoutOpen && !barFocused && state.isForeground && !profileExitRequested[0]
+    ) { action ->
+        when (action) {
+            RemoteAction.CHANGE_PANE -> { paneClick(state.focusedPane); true }
+            RemoteAction.EXPAND_PANE -> {
+                if (fullPane != null || paneHasVideo(state.focusedPane)) {
+                    showFullScreen(if (fullPane != null) null else state.focusedPane)
+                } else com.nuvio.tv.livetv.record.LiveTvNotice.show(
+                    context.getString(com.nuvio.tv.R.string.remote_action_unavailable))
+                true
+            }
+            RemoteAction.NEXT_AUDIO_PANE -> {
+                val playingPanes = state.panes.filter { it.channelKey != null }.map { it.id }
+                if (playingPanes.isEmpty()) com.nuvio.tv.livetv.record.LiveTvNotice.show(
+                    context.getString(com.nuvio.tv.R.string.remote_action_unavailable))
+                else {
+                    val at = playingPanes.indexOf(state.focusedPane)
+                    val next = playingPanes[(at + 1).mod(playingPanes.size)]
+                    session.focusPane(next)
+                    if (fullPane != null) showFullScreen(next)
+                    else runCatching { paneFocus[next].requestFocus() }
+                }
+                true
+            }
+            RemoteAction.OPTIONS -> { layoutOpen = true; true }
+            RemoteAction.NONE -> true
+            else -> false
+        }
+    }
     val barAlpha by animateFloatAsState(if (overlaysShown) 1f else 0f, tween(450), label = "multiviewBar")
     BackHandler {
         when (multiviewBackAction(editorOpen, overlaysShown, fullScreen = fullPane != null)) {
@@ -421,12 +475,17 @@ fun MultiviewScreen(
                 if (barFocused) paneFocus[state.focusedPane].requestFocus()
                 overlaysDismissed = true
             }
-            MultiviewBack.LEAVE -> if (startOnSports && returnToSingle) single() else onBack()
+            MultiviewBack.LEAVE -> if (startOnSports && returnToSingle) single() else {
+                // Release pane connections before the returning Sports page resumes its preview.
+                profileExitRequested[0] = true
+                session.release()
+                onBack()
+            }
         }
     }
 
     Box(
-        Modifier.fillMaxSize().guideBackdrop(backdrop).multiviewBackdrop().onPreviewKeyEvent { event ->
+        Modifier.fillMaxSize().guideBackdrop(backdrop).multiviewBackdrop(backdrop).onPreviewKeyEvent { event ->
             if (okLeftover[0] >= 0 && (event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter)) {
                 val native = event.nativeKeyEvent
                 val newPress = event.type == KeyEventType.KeyDown && native.repeatCount == 0 &&
@@ -653,18 +712,24 @@ fun MultiviewScreen(
             panelBackground = panelBackground,
             nowOn = viewModel::nowOn,
             onSelect = { option ->
+                // "Keep list open": a new channel fills the pane and the panel stays; OK on the
+                // channel already in the pane (or Back) closes it.
+                val stay = keepListOpen && option.key != state.panes.getOrNull(editedPane)?.channelKey
                 // Recheck against current permissions when OK is pressed, even during a search.
-                if (viewModel.activeProfileId.value != openingProfile) leaveChangedProfile()
-                else viewModel.allowedChannels.value.firstOrNull { it.key == option.key }
-                    ?.let {
-                        paneEvents.remove(editedPane)
-                        session.assignChannel(editedPane, it)
-                    }
-                editorOpen = false
+                if (viewModel.activeProfileId.value != openingProfile) { leaveChangedProfile(); editorOpen = false }
+                else {
+                    viewModel.allowedChannels.value.firstOrNull { it.key == option.key }
+                        ?.let {
+                            paneEvents.remove(editedPane)
+                            session.assignChannel(editedPane, it)
+                        }
+                    if (!stay) editorOpen = false
+                }
             },
             onClear = { paneEvents.remove(editedPane); session.clearPane(editedPane) },
             onRetry = { session.retryPane(editedPane) },
-            onClose = { editorOpen = false }
+            onClose = { editorOpen = false },
+            keepOpen = keepListOpen
         )
     }
     if (layoutOpen) {

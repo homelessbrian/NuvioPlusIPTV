@@ -22,6 +22,8 @@ class TsSegmenter(
     private val dir: File,
     private val targetSec: Double = 6.0,
     private val keepSec: Double? = null,
+    /** The forward live decoder and archive share their first identifiable program. */
+    private val sharedLive: Boolean = false,
     /** A piece was saved (its length in seconds); the playlist is already updated. */
     private val onSegment: (Double) -> Unit = {}
 ) {
@@ -100,6 +102,15 @@ class TsSegmenter(
         writePlaylist(ended)
     }
 
+    /** Releases an abandoned writer without publishing its unfinished piece or ending its playlist. */
+    fun discard() {
+        val stream = out
+        val file = outFile
+        out = null
+        outFile = null
+        try { stream?.close() } finally { file?.delete() }
+    }
+
     private fun packet(p: ByteArray) {
         val pid = ((p[1].toInt() and 0x1F) shl 8) or (p[2].toInt() and 0xFF)
         val pusi = (p[1].toInt() and 0x40) != 0
@@ -123,8 +134,13 @@ class TsSegmenter(
             pmts[pid] = p.copyOf()
             readPmt(p)
         }
-        if (pcr >= 0 && (pcrPid < 0 || pid == pcrPid)) {
+        // A TS feed can start mid-program, well before the first usable PAT/PMT. Media3 cannot
+        // identify a track there; don't count that discarded lead-in in the shared archive.
+        if (pcr >= 0 && (!sharedLive || (pat != null && pmts.isNotEmpty())) && (pcrPid < 0 || pid == pcrPid)) {
             if (pcrPid < 0) pcrPid = pid
+            // Tables can open the first piece before its clock arrives. Start measuring it
+            // from that first PCR too, rather than timing a buffered download by wall clock.
+            if (out != null && pieceStartPcr < 0) pieceStartPcr = pcr
             lastPcr = pcr
         }
 
@@ -184,6 +200,7 @@ class TsSegmenter(
         totalSec += len
         seq++
         // Rewind buffer: drop what's past the time limit.
+        val droppedFiles = ArrayList<File>()
         keepSec?.let { keep ->
             var kept = pieces.sumOf { it.durationSec }
             var removedLongest = false
@@ -192,11 +209,17 @@ class TsSegmenter(
                 if (first.durationSec == maxPieceDurationSec) removedLongest = true
                 kept -= first.durationSec
                 trimmedSec += first.durationSec
-                runCatching { File(dir, first.name).delete() }
+                droppedFiles += File(dir, first.name)
             }
             if (removedLongest) maxPieceDurationSec = pieces.maxOf { it.durationSec }
         }
-        writePlaylist(ended = false)
+        // The playlist stops listing dropped pieces before their files go: a player rewound to
+        // the oldest part could otherwise ask for a piece that's already deleted.
+        try {
+            writePlaylist(ended = false)
+        } finally {
+            droppedFiles.forEach { runCatching { it.delete() } }
+        }
         onSegment(len)
     }
 
@@ -215,7 +238,7 @@ class TsSegmenter(
                 pieces.forEach { writer.write(it.playlistEntry) }
                 if (ended) writer.append("#EXT-X-ENDLIST\n")
             }
-        }
+        }.onFailure { if (sharedLive) throw it }
     }
 
     /** The PMT packet ids listed in the PAT. */

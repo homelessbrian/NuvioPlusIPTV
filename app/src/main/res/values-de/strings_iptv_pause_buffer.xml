@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">Der Sender hat aufgehört, Video zu senden, daher geht es zurück zum Live-Programm.</string>
+</resources>

@@ -46,6 +46,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import com.nuvio.tv.core.network.IPv4FirstDns
 import com.nuvio.tv.core.network.NoDelaySocketFactory
+import com.nuvio.tv.core.player.MovieStartupStep
+import com.nuvio.tv.core.player.MovieStartupTrace
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.VodCacheSizeMode
 import okhttp3.ConnectionPool
@@ -195,7 +197,8 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
         audioDelayUsProvider: (() -> Long)? = null,
         mediaMetadata: androidx.media3.common.MediaMetadata? = null,
         cacheKey: String? = null,
-        bluray: BlurayPlaylistResolver.RemoteLayout? = null
+        bluray: BlurayPlaylistResolver.RemoteLayout? = null,
+        startupTrace: MovieStartupTrace.Attempt? = null
     ): MediaSource {
         val sanitizedHeaders = sanitizeHeaders(headers)
         // A Blu-ray folder plays its feature playlist, clip by clip.
@@ -212,7 +215,9 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
                         context,
                         PlayerPlaybackNetworking.createHttpDataSourceFactory(
                             sanitizedHeaders,
-                            useLongReadTimeout = isLoopbackUrl(url)
+                            useLongReadTimeout = isLoopbackUrl(url),
+                            // This clip factory also loads external subtitles; do not count those as media.
+                            recordVpnMedia = false,
                         )
                     ),
                     subtitleConfigurations = subtitleConfigurations,
@@ -308,7 +313,10 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
             httpDataSourceFactory
         }
         val progressiveUpstreamFactory: DataSource.Factory =
-            RedirectReportingDataSource.Factory(networkProgressiveFactory, url) { resolvedUrl ->
+            RedirectReportingDataSource.Factory(
+                networkProgressiveFactory, url,
+                startupTrace = if (isHls || isDash) null else startupTrace
+            ) { resolvedUrl ->
                 onStreamRedirected?.invoke(url, resolvedUrl)
             }
 
@@ -330,7 +338,7 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
             val cache = obtainVodCache(context, vodCacheMaxBytes)
             if (cache != null) {
                 currentVodCacheActive = true
-                buildVodCacheDataSourceFactory(progressiveUpstreamFactory, cache)
+                buildVodCacheDataSourceFactory(progressiveUpstreamFactory, cache, startupTrace)
             } else {
                 currentVodCacheActive = false
                 progressiveUpstreamFactory
@@ -481,7 +489,11 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
         }
     }
 
-    private fun buildVodCacheDataSourceFactory(upstreamFactory: DataSource.Factory, cache: SimpleCache): DataSource.Factory {
+    private fun buildVodCacheDataSourceFactory(
+        upstreamFactory: DataSource.Factory,
+        cache: SimpleCache,
+        startupTrace: MovieStartupTrace.Attempt?
+    ): DataSource.Factory {
         val dataSinkFactory = DataSink.Factory {
             VodCacheWriteSink(
                 CacheDataSink.Factory().setCache(cache)
@@ -498,6 +510,7 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
             .setEventListener(object : CacheDataSource.EventListener {
                 override fun onCachedBytesRead(cacheSizeBytes: Long, cachedBytesRead: Long) {
                     vodCacheBytesReadFromCache.addAndGet(cachedBytesRead)
+                    if (cachedBytesRead > 0) startupTrace?.mark(MovieStartupStep.CACHE_READ)
                 }
 
                 override fun onCacheIgnored(reason: Int) {

@@ -400,6 +400,8 @@ private fun CatalogOrderCard(
                         com.nuvio.tv.livetv.home.HomeLiveRow.KIND_SPORTS -> stringResource(R.string.home_rows_type_sports)
                         com.nuvio.tv.livetv.home.HomeLiveRow.KIND_CHANNELS -> stringResource(R.string.home_rows_type_live)
                         com.nuvio.tv.livetv.home.HomeLiveRow.KIND_VOD -> stringResource(R.string.home_rows_type_vod)
+                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_DOWNLOADS,
+                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_RECORDINGS -> stringResource(R.string.home_rows_section_saved)
                         else -> item.typeLabel.toDisplayTypeLabel()
                     }
                     Text(
@@ -422,6 +424,8 @@ private fun CatalogOrderCard(
                         com.nuvio.tv.livetv.home.HomeLiveRow.KIND_VOD -> stringResource(
                             R.string.home_rows_desc_vod, stringResource(R.string.home_rows_type_vod), live.limit
                         )
+                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_DOWNLOADS -> stringResource(R.string.home_rows_pick_downloads_hint)
+                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_RECORDINGS -> stringResource(R.string.home_rows_pick_recordings_hint)
                         else -> item.addonName
                     }
                     Text(

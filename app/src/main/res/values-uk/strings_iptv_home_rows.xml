@@ -118,4 +118,10 @@
     <string name="home_hero_starts_in_hours">"За %1$d год %2$d хв"</string>
     <string name="home_hero_watch_on">"Дивитися на"</string>
     <string name="home_hero_next">"ДАЛІ"</string>
+    <string name="home_rows_section_saved">"Збережене"</string>
+    <string name="home_rows_downloads_title">"Завантажене"</string>
+    <string name="home_rows_pick_downloads_hint">"Завантажені фільми й серіали, спочатку нові"</string>
+    <string name="home_rows_recordings_title">"Записи"</string>
+    <string name="home_rows_pick_recordings_hint">"Передачі, записані з Live TV, спочатку нові"</string>
+    <string name="home_rows_options_saved_subtitle">"Рядок збереженого"</string>
 </resources>

@@ -17,7 +17,9 @@ import java.util.Locale
  */
 internal object HlsPieces {
 
-    data class Piece(val seq: Long, val dur: Double, val uri: String, val disc: Boolean)
+    const val COMMERCIAL_TAG = "#NUVIO-COMMERCIAL"
+
+    data class Piece(val seq: Long, val dur: Double, val uri: String, val disc: Boolean, val commercial: Boolean = false)
 
     data class Media(
         val target: Int,
@@ -42,21 +44,48 @@ internal object HlsPieces {
 
     fun isMaster(text: String): Boolean = text.contains("#EXT-X-STREAM-INF")
 
-    fun parseMedia(text: String, fallbackTarget: Int = 6): Media {
+    fun parseMedia(text: String, fallbackTarget: Int = 6, recordCommercialCues: Boolean = false): Media {
         var seq = MEDIA_SEQ.find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
         val target = TARGET.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: fallbackTarget
         val out = ArrayList<Piece>()
         var dur = target.toDouble()
         var disc = false
         var encrypted = false
+        var breakRemaining = 0.0
+        var unboundedCueStart = -1
         for (raw in text.lines()) {
             val l = raw.trim()
             when {
                 l.startsWith("#EXTINF:") -> dur = l.removePrefix("#EXTINF:").substringBefore(',').trim().toDoubleOrNull() ?: target.toDouble()
+                recordCommercialCues && l == "#EXT-X-CUE-IN" -> {
+                    // Some feeds omit the duration. A matching IN confirms the intervening pieces.
+                    if (unboundedCueStart >= 0) {
+                        for (i in unboundedCueStart until out.size) out[i] = out[i].copy(commercial = true)
+                    }
+                    unboundedCueStart = -1
+                    breakRemaining = 0.0
+                }
+                recordCommercialCues && (l == "#EXT-X-CUE-OUT" || l.startsWith("#EXT-X-CUE-OUT:")) -> {
+                    val seconds = l.substringAfter(':', "").removePrefix("DURATION=").substringBefore(',').toDoubleOrNull()
+                    breakRemaining = seconds?.takeIf { it.isFinite() && it > 0 } ?: 0.0
+                    unboundedCueStart = if (breakRemaining == 0.0) out.size else -1
+                }
+                recordCommercialCues && l.startsWith("#EXT-X-CUE-OUT-CONT:") -> {
+                    // Providers use either elapsed/duration or ElapsedTime=...,Duration=....
+                    val fields = l.substringAfter(':')
+                    val elapsed = (attr(l, "ElapsedTime") ?: fields.substringBefore('/')).toDoubleOrNull()
+                    val total = (attr(l, "Duration") ?: fields.substringAfter('/', "")).toDoubleOrNull()
+                    if (elapsed != null && total != null && elapsed.isFinite() && total.isFinite() && elapsed >= 0) {
+                        breakRemaining = (total - elapsed).coerceAtLeast(0.0)
+                        unboundedCueStart = -1
+                    }
+                }
                 l == "#EXT-X-DISCONTINUITY" -> disc = true
                 l.startsWith("#EXT-X-KEY") -> if (!l.contains("METHOD=NONE")) encrypted = true
                 l.isNotEmpty() && !l.startsWith("#") -> {
-                    out += Piece(seq, dur, l, disc)
+                    val commercial = breakRemaining > 0 && dur > 0 && dur <= breakRemaining + 0.001
+                    out += Piece(seq, dur, l, disc, commercial)
+                    if (breakRemaining > 0) breakRemaining = (breakRemaining - dur).coerceAtLeast(0.0)
                     seq++
                     disc = false
                     dur = target.toDouble()
@@ -79,23 +108,44 @@ internal object HlsPieces {
         lang?.substringBefore('-')?.substringBefore('_')?.lowercase()?.takeIf { it.isNotBlank() }
             ?.let { runCatching { Locale(it).isO3Language }.getOrNull() ?: it }
 
+    /** The quality the player was showing (its bitrate and picture height; 0 when unknown). */
+    data class Watching(val bitrate: Int, val height: Int)
+
+    private class Variant(val bw: Long, val uri: String, val line: String, val height: Int)
+
     /**
-     * Picks the best-quality variant of a master playlist (as before) and, if its sound comes
-     * separately, the sound stream: [language] if offered, else the channel's default, else the first.
+     * Picks a variant of a master playlist and, if its sound comes separately, the sound stream:
+     * [language] if offered, else the channel's default, else the first.
+     *
+     * With [watching], the quality the player was showing, so the saved copy never asks more of
+     * the connection than playing did (saving the top quality could fall behind on slower
+     * internet). Without it (or when nothing matches), the best quality, as before.
      */
-    fun pick(masterUrl: String, text: String, language: String?): Choice? {
+    fun pick(masterUrl: String, text: String, language: String?, watching: Watching? = null): Choice? {
         val lines = text.lines().map { it.trim() }
-        var best = -1L
-        var bestUri: String? = null
-        var bestLine = ""
+        val variants = ArrayList<Variant>()
         lines.forEachIndexed { i, l ->
             if (l.startsWith("#EXT-X-STREAM-INF")) {
-                val bw = attr(l, "BANDWIDTH")?.toLongOrNull() ?: 0L
-                val uri = lines.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") }
-                if (uri != null && bw >= best) { best = bw; bestUri = uri; bestLine = l }
+                val uri = lines.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") } ?: return@forEachIndexed
+                val height = attr(l, "RESOLUTION")?.substringAfter('x', "")?.toIntOrNull() ?: 0
+                variants += Variant(attr(l, "BANDWIDTH")?.toLongOrNull() ?: 0L, uri, l, height)
             }
         }
-        val video = resolve(masterUrl, bestUri ?: return null)
+        if (variants.isEmpty()) return null
+        // Ties go to the last one listed, as before.
+        fun top(list: List<Variant>) = list.reduce { a, b -> if (b.bw >= a.bw) b else a }
+        val chosen = watching?.let { w ->
+            when {
+                w.bitrate > 0 -> variants.lastOrNull { it.bw == w.bitrate.toLong() }
+                    ?: variants.filter { it.bw in 1..(w.bitrate.toLong() * 21 / 20) }.takeIf { it.isNotEmpty() }?.let(::top)
+                    ?: variants.filter { it.bw > 0 }.minByOrNull { it.bw }
+                w.height > 0 -> variants.filter { it.height in 1..w.height }.takeIf { it.isNotEmpty() }?.let(::top)
+                else -> null
+            }
+        } ?: top(variants)
+        val best = chosen.bw
+        val bestLine = chosen.line
+        val video = resolve(masterUrl, chosen.uri)
         val attrs = buildList {
             add("BANDWIDTH=${best.coerceAtLeast(1)}")
             attr(bestLine, "CODECS")?.let { add("CODECS=\"$it\"") }
@@ -107,13 +157,13 @@ internal object HlsPieces {
             it.startsWith("#EXT-X-MEDIA:") && attr(it, "TYPE") == "AUDIO" && attr(it, "GROUP-ID") == group
         }
         val want = iso3(language)
-        val chosen = renditions.firstOrNull { want != null && iso3(attr(it, "LANGUAGE")) == want }
+        val chosenAudio = renditions.firstOrNull { want != null && iso3(attr(it, "LANGUAGE")) == want }
             ?: renditions.firstOrNull { attr(it, "DEFAULT") == "YES" }
             ?: renditions.firstOrNull()
             ?: return Choice(video, null, null, attrs)
         // No URI: that sound is inside the picture's pieces already.
-        val audio = attr(chosen, "URI")?.let { resolve(masterUrl, it) }
-        return Choice(video, audio, attr(chosen, "LANGUAGE"), attrs)
+        val audio = attr(chosenAudio, "URI")?.let { resolve(masterUrl, it) }
+        return Choice(video, audio, attr(chosenAudio, "LANGUAGE"), attrs)
     }
 
     /** Index in [pieces] to start from so about [leadMs] up to the newest piece is saved (at least one piece). */
@@ -183,8 +233,12 @@ internal object HlsPieces {
         private val headers: Map<String, String>,
         private val connect: (String, Map<String, String>) -> HttpURLConnection
     ) {
-        data class Saved(val dur: Double, val name: String, val disc: Boolean) {
-            internal val playlistEntry = LivePlaylistWriter.entry(dur, name, disc)
+        // Only the recording's picture track keeps ad cues. Pause buffers retain their usual manifest.
+        var recordCommercialCues = false
+
+        data class Saved(val dur: Double, val name: String, val disc: Boolean, val commercial: Boolean = false) {
+            internal val playlistEntry = (if (commercial) COMMERCIAL_TAG + "\n" else "") +
+                LivePlaylistWriter.entry(dur, name, disc)
         }
 
         private val savedPieces = ArrayList<Saved>()
@@ -222,7 +276,7 @@ internal object HlsPieces {
             try {
                 val text = connection.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
                 url = connection.url.toString()
-                return HlsPieces.parseMedia(text, target).also { target = it.target }
+                return HlsPieces.parseMedia(text, target, recordCommercialCues).also { target = it.target }
             } finally { connection.disconnect() }
         }
 
@@ -286,7 +340,7 @@ internal object HlsPieces {
                 }
                 if (got == null) continue
                 val dur = p.dur * got
-                savedPieces += Saved(dur, name, saved.isNotEmpty() && (gap || (p.disc && i > from)))
+                savedPieces += Saved(dur, name, saved.isNotEmpty() && (gap || (p.disc && i > from)), recordCommercialCues && p.commercial)
                 retainedSec += dur
                 gap = false
                 named++
@@ -298,22 +352,37 @@ internal object HlsPieces {
             return added
         }
 
-        /** Drops the oldest pieces past [keepSec] (keeps at least 3). Returns the seconds dropped. */
+        /** Files of pieces [trim] dropped, deleted by [deleteDropped] once the playlist no longer lists them. */
+        private val dropped = ArrayList<File>()
+
+        /**
+         * Deletes the pieces [trim] dropped. Call after [write]: a file deleted while the playlist
+         * still listed it could be asked for by a player rewound to the oldest part.
+         */
+        fun deleteDropped() {
+            dropped.forEach { runCatching { it.delete() } }
+            dropped.clear()
+        }
+
+        /**
+         * Drops the oldest pieces past [keepSec] (keeps at least 3). Returns the seconds dropped.
+         * Their files go at [deleteDropped].
+         */
         fun trim(keepSec: Double): Double {
             val originalSize = saved.size
             var total = totalSec
-            var dropped = 0.0
+            var droppedSec = 0.0
             while (saved.size > 3 && total > keepSec) {
                 val first = savedPieces.removeAt(0)
                 removed++
                 if (first.disc) discSeq++
                 total -= first.dur
-                dropped += first.dur
-                runCatching { File(dir, first.name).delete() }
+                droppedSec += first.dur
+                this.dropped += File(dir, first.name)
             }
             // Keep the same summation order as a fresh fold after trimming, including boundaries.
             if (saved.size != originalSize) retainedSec = saved.sumOf { it.dur }
-            return dropped
+            return droppedSec
         }
 
         fun write(file: File, ended: Boolean) {

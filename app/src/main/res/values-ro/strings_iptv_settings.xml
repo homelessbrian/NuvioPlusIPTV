@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Arată butonul Sari peste reclame (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Arată un buton pentru a sări pauzele publicitare marcate în înregistrările terminate.</string>
+    <string name="iptv_skip_commercials">Sari peste reclame</string>
+    <string name="iptv_dvr_detect">Detectează reclamele pe acest dispozitiv (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Caută pauze publicitare în înregistrările noi când dispozitivul nu e folosit.</string>
+    <string name="iptv_dvr_auto_skip">Sari automat peste reclame (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Sare peste pauzele marcate la redarea unei înregistrări. Derulează înapoi ca să vezi o pauză sărită.</string>
+    <string name="iptv_dvr_scanning">Se caută reclame în înregistrări</string>
+    <string name="iptv_dvr_scan_action">Detectează pauzele publicitare</string>
+    <string name="iptv_group_duplicate_channels">Grupează canalele duplicate</string>
+    <string name="iptv_group_duplicate_channels_hint">Un rând pe post. Celelalte fluxuri ale postului evidențiat sunt verificate și păstrate la rezerve.</string>
+    <string name="iptv_dvr_status_title">Reclame</string>
+    <string name="iptv_dvr_status_waiting">Se așteaptă căutarea reclamelor</string>
+    <string name="iptv_dvr_status_checking">Se caută reclame…</string>
+    <string name="iptv_dvr_status_checking_percent">Se caută reclame… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Se identifică sigla canalului… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Identificarea siglei este întreruptă</string>
+    <string name="iptv_dvr_status_memory_restart">Memorie insuficientă — se așteaptă reluarea verificării de la început</string>
+    <string name="iptv_dvr_status_paused">Căutarea reclamelor e în pauză: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Pauze publicitare: %1$d</string>
+    <string name="iptv_dvr_status_none">Nu s-au găsit pauze publicitare</string>
+    <string name="iptv_dvr_status_failed">Nu s-au putut căuta reclamele</string>
+</resources>

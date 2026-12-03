@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">Mostrar o botão Pular comerciais (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">Mostra um botão para pular os intervalos comerciais marcados nas gravações terminadas.</string>
+    <string name="iptv_skip_commercials">Pular comerciais</string>
+    <string name="iptv_dvr_detect">Detectar comerciais neste aparelho (BETA)</string>
+    <string name="iptv_dvr_detect_summary">Procura intervalos comerciais nas gravações novas quando este aparelho está ocioso.</string>
+    <string name="iptv_dvr_auto_skip">Pular comerciais automaticamente (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">Pula os intervalos marcados ao reproduzir uma gravação. Volte para ver um intervalo pulado.</string>
+    <string name="iptv_dvr_scanning">Procurando comerciais nas gravações</string>
+    <string name="iptv_dvr_scan_action">Detectar intervalos comerciais</string>
+    <string name="iptv_group_duplicate_channels">Agrupar canais duplicados</string>
+    <string name="iptv_group_duplicate_channels_hint">Uma linha por canal. Os outros sinais do canal destacado são verificados e mantidos nas reservas.</string>
+    <string name="iptv_dvr_status_title">Comerciais</string>
+    <string name="iptv_dvr_status_waiting">Aguardando para procurar comerciais</string>
+    <string name="iptv_dvr_status_checking">Procurando comerciais…</string>
+    <string name="iptv_dvr_status_checking_percent">Procurando comerciais… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">Reconhecendo o logotipo do canal… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">Reconhecimento do logotipo pausado</string>
+    <string name="iptv_dvr_status_memory_restart">Pouca memória — aguardando para reiniciar a verificação</string>
+    <string name="iptv_dvr_status_paused">Busca de comerciais pausada: %1$d%%</string>
+    <string name="iptv_dvr_status_found">Intervalos comerciais: %1$d</string>
+    <string name="iptv_dvr_status_none">Nenhum intervalo comercial encontrado</string>
+    <string name="iptv_dvr_status_failed">Não foi possível procurar comerciais</string>
+</resources>

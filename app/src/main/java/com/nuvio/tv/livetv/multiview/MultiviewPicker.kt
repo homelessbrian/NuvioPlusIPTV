@@ -179,9 +179,13 @@ internal fun MultiviewChannelPicker(
     onClear: () -> Unit,
     onRetry: () -> Unit,
     onClose: () -> Unit,
+    /** "Keep list open when changing channel": picking something new fills the pane and the panel stays. */
+    keepOpen: Boolean = false,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val selectedPane = state.panes.firstOrNull { it.id == paneId }
+    // The panel closes after a pick unless the list is kept open and it put something new in the pane.
+    fun closeAfterStream(channelKey: String) { if (!keepOpen || channelKey == selectedPane?.channelKey) onClose() }
     val logos by produceState(emptyMap<String, String>(), optionsSource) {
         value = withContext(Dispatchers.Default) {
             buildMap {
@@ -415,9 +419,12 @@ internal fun MultiviewChannelPicker(
         if (game.channels.isEmpty()) {
             com.nuvio.tv.livetv.record.LiveTvNotice.show(
                 "No matched channel for this game. Choose a broadcast on the Sports page first.")
-        } else if (onPlayGame(game)) onClose()
-        else com.nuvio.tv.livetv.record.LiveTvNotice.show(
-            "No available stream for this game right now. Choose another game or check its broadcasts on the Sports page.")
+        } else {
+            val already = game.event.id == selectedEventId
+            if (onPlayGame(game)) { if (!keepOpen || already) onClose() }
+            else com.nuvio.tv.livetv.record.LiveTvNotice.show(
+                "No available stream for this game right now. Choose another game or check its broadcasts on the Sports page.")
+        }
     }
     fun openStreams(game: SportsWatchGame) {
         if (game.channels.isNotEmpty() && onGame(game)) {
@@ -611,7 +618,7 @@ internal fun MultiviewChannelPicker(
                                     event.key == Key.DirectionUp -> { if (streamIndex > 0) streamIndex-- else upFromList() }
                                     event.key == Key.DirectionLeft -> streamOpenGame = null
                                     ok && event.nativeKeyEvent.repeatCount == 0 -> streams.getOrNull(streamIndex)?.let { m ->
-                                        streamsGame?.let { g -> onStream(g, m.channel.key); onClose() }
+                                        streamsGame?.let { g -> val k = m.channel.key; closeAfterStream(k); onStream(g, k) }
                                     }
                                 }
                                 sportsMode -> {
@@ -715,7 +722,7 @@ internal fun MultiviewChannelPicker(
                                         active = hasFocus,
                                         playing = match.channel.key == selectedPane?.channelKey,
                                         best = i == 0,
-                                        onClick = { streamsGame?.let { g -> onStream(g, match.channel.key); onClose() } },
+                                        onClick = { streamsGame?.let { g -> val k = match.channel.key; closeAfterStream(k); onStream(g, k) } },
                                     )
                                 }
                             }
@@ -868,7 +875,7 @@ private fun PickerStreamRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ChannelLogo(match.channel.logo, 30.dp)
+        ChannelLogo(match.channel.logo, backup = match.channel.logoBackup, size = 30.dp)
         Column(Modifier.weight(1f)) {
             LiveText(match.channel.name, color = colors.text, size = 14.sp, weight = FontWeight.SemiBold, marquee = selected && active)
             LiveText(
@@ -1058,6 +1065,32 @@ internal object MultiviewLayoutMemory {
 
     fun save(context: android.content.Context, layout: MultiviewLayout) {
         context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).edit().putString(KEY, layout.name).apply()
+    }
+}
+
+/**
+ * How this box did when an HDR pane tried one of the TV's video windows in the grid: "passed"
+ * (smooth, picture shown), "failed" (black or choppy — never tried again), or nothing yet.
+ * Remembered per box (a plain preference, not synced), so a failed box is not retried every visit.
+ */
+internal object MultiviewHdrWindowMemory {
+    private const val FILE = "multiview"
+    private const val KEY = "hdr_grid_window"
+
+    /** True when the trial passed, false when it failed, null when this box has not been tried. */
+    fun verdict(context: android.content.Context): Boolean? =
+        when (context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).getString(KEY, null)) {
+            "passed" -> true
+            "failed" -> false
+            else -> null
+        }
+
+    fun rememberPassed(context: android.content.Context) {
+        context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).edit().putString(KEY, "passed").apply()
+    }
+
+    fun rememberFailed(context: android.content.Context) {
+        context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).edit().putString(KEY, "failed").apply()
     }
 }
 

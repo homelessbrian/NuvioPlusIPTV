@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Pilih sumber unduhan</string>
+    <string name="catalog_download_no_sources">Tidak ada sumber yang bisa diunduh</string>
+    <string name="catalog_download_no_sources_hint">Mengunduh memerlukan file video langsung atau sumber debrid yang didukung.</string>
+</resources>

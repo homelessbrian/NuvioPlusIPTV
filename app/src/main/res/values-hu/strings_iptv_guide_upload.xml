@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Vagy küldjön műsorfájlt erről a telefonról (.xml vagy .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">A fájl túl nagy a tévéhez (1 GB felett)</string>
+    <string name="iptv_phone_epg_file_failed">A fájl nem érkezett meg teljesen, vagy nem tévéműsor (XMLTV). Próbálja újra</string>
+    <string name="iptv_phone_epg_file_sending">Fájl küldése…</string>
+    <string name="iptv_guide_file_other_device">Ezt a műsorfájlt egy másik eszközre küldték. Küldje el erre a tévére is a telefonos hozzáadás oldaláról</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Izberite vir prenosa</string>
+    <string name="catalog_download_no_sources">Ni virov za prenos</string>
+    <string name="catalog_download_no_sources_hint">Za prenos je potrebna neposredna video datoteka ali podprt vir debrid.</string>
+</resources>

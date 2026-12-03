@@ -7,8 +7,10 @@ import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.data.LiveTvStatus
 import com.nuvio.tv.livetv.model.ChannelGroup
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.EpgProgram
+import com.nuvio.tv.livetv.record.withRecordingGuideDetails
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -17,6 +19,7 @@ import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -28,12 +31,15 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -51,9 +57,10 @@ object LiveTvAppOpens {
     @Volatile var count = 0
 }
 
-/** In-memory session shared by the guide and the full-screen player (current group, etc). */
+/** In-memory session shared by the guide, the full-screen player and Live TV settings. */
 @Singleton
-class LiveTvSession @Inject constructor() {
+class LiveTvSession @Inject constructor(repository: LiveTvRepository, prefs: LiveTvPreferences) {
+    internal val guideFilters by lazy { GuideFilterSession(repository, prefs) }
     val currentGroupId = MutableStateFlow<String?>(null)
     /**
      * The order Recently Watched shows while you stay in it. A channel played from that list is
@@ -81,6 +88,10 @@ data class LiveTvUiState(
     val selectedGroupId: String = ChannelGroup.ALL,
     val channels: List<LiveChannel> = emptyList(),
     val allVisibleChannels: List<LiveChannel> = emptyList(),
+    val stations: GuideStations? = null,
+    val selectedRows: GuideStationRows? = null,
+    val allRows: GuideStationRows? = null,
+    val ungroupedChannels: List<LiveChannel> = channels,
     val hasSources: Boolean = true,
     val searchQuery: String = "",
     /** Non-special groups in the order shown, used when the user moves a group. */
@@ -89,6 +100,12 @@ data class LiveTvUiState(
     /** Where "back" and fallbacks go: All channels, or the first group when that's hidden. */
     val defaultGroupId: String = ChannelGroup.ALL
 ) {
+    fun rowKey(key: String?, rows: GuideStationRows? = selectedRows): String? =
+        if (key == null || stations == null) key else rows?.representative?.get(stations.station(key)) ?: key
+
+    internal fun alternatives(key: String): List<LiveChannel> =
+        stations?.let { selectedRows?.alternatives?.get(it.station(ChannelPlacement.baseKeyOf(key))) }.orEmpty()
+
     /** The group to switch to so [channel] is in the list. */
     fun groupFor(channel: LiveChannel): String =
         if (groups.any { it.id == ChannelGroup.ALL }) ChannelGroup.ALL else channel.groupId
@@ -110,6 +127,8 @@ class LiveTvViewModel @Inject constructor(
     driveSync: com.nuvio.tv.livetv.sync.LiveTvDriveSync,
     val recorder: com.nuvio.tv.livetv.record.LiveTvRecorder,
     val scheduler: com.nuvio.tv.livetv.record.LiveTvRecordingScheduler,
+    private val guideProbeProvider: javax.inject.Provider<com.nuvio.tv.livetv.sports.SportsProbeHost>,
+    sportsRepository: com.nuvio.tv.livetv.sports.SportsRepository,
     private val hooks: com.nuvio.tv.livetv.player.LiveTvPlayerHooks
 ) : ViewModel(), com.nuvio.tv.livetv.player.LiveTvPlayerHooks.Owner {
 
@@ -159,7 +178,9 @@ class LiveTvViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     fun pictureShapeOf(channelKey: String?): com.nuvio.tv.livetv.player.PictureShape =
-        com.nuvio.tv.livetv.player.PictureShape.of(channelKey?.let { pictureShapes.value[it] })
+        com.nuvio.tv.livetv.player.PictureShape.of(channelKey?.let {
+            pictureShapes.value[it] ?: pictureShapes.value[ChannelPlacement.baseKeyOf(it)]
+        })
 
     fun setPictureShape(channelKey: String, shape: com.nuvio.tv.livetv.player.PictureShape) {
         viewModelScope.launch { prefs.setPictureShape(channelKey, shape) }
@@ -183,9 +204,16 @@ class LiveTvViewModel @Inject constructor(
     /** Programs with the user's EPG time offset applied. */
     val programs: StateFlow<Map<String, List<EpgProgram>>> = combine(
         repository.programs,
-        settings.map { it.epgOffsetMinutes }.distinctUntilChanged()
-    ) { map, offset ->
-        if (offset == 0) { shiftedLists.clear(); map } else {
+        settings.map { it.epgOffsetMinutes }.distinctUntilChanged(),
+        // Copy spots and which of them have a guide of their own (see ChannelPlacement).
+        userState.map { u ->
+            val spots = (u.channelCopies.values.flatten() + u.customGroups.flatMap { it.channelKeys })
+                .filterTo(HashSet()) { com.nuvio.tv.livetv.model.ChannelPlacement.isPlacement(it) }
+            val ownGuide = u.epgOverrides.keys.filterTo(HashSet()) { com.nuvio.tv.livetv.model.ChannelPlacement.isPlacement(it) }
+            spots to ownGuide
+        }.distinctUntilChanged()
+    ) { map, offset, spots ->
+        val shifted = if (offset == 0) { shiftedLists.clear(); map } else {
             val shift = offset * 60_000L
             if (shift != shiftedBy) { shiftedLists.clear(); shiftedBy = shift }
             // Only channels whose listings changed are moved again: each update of the guide
@@ -201,7 +229,40 @@ class LiveTvViewModel @Inject constructor(
             shiftedLists.putAll(next)
             out
         }
+        // A copy spot without a guide of its own shows the original's listings, under its
+        // own tag, so every row can look its shows up by the tag it carries.
+        if (spots.first.isEmpty()) shifted else {
+            var out: HashMap<String, List<EpgProgram>>? = null
+            for (spot in spots.first) {
+                if (spot in spots.second || spot in shifted) continue
+                val list = shifted[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(spot)] ?: continue
+                if (out == null) out = HashMap(shifted)
+                out[spot] = list
+            }
+            out ?: shifted
+        }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    private val eventChannels = repository.channels.map(::GuideEventChannels)
+        .flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), replay = 1)
+
+    private val channelNameSchedules = combine(
+        eventChannels.map { it.slots }.distinctUntilChanged(),
+        sportsRepository.known,
+        sportsRepository.matches,
+        prefs.playlists.map { list -> list.associate { it.id to it.lastUpdatedMs } }.distinctUntilChanged(),
+        now,
+    ) { slots, events, matches, updated, time ->
+        EventGuidePrograms.infer(slots, events, matches, updated, time)
+    }.distinctUntilChanged()
+
+    private val guideListings = combine(
+        programs,
+        channelNameSchedules,
+        userState.map { it.epgOverrides.keys }.distinctUntilChanged(),
+    ) { listings, inferred, assigned ->
+        listings to EventGuidePrograms.merge(listings, inferred, assigned)
+    }
 
     private val hasSources: StateFlow<Boolean> = prefs.playlists.map { it.isNotEmpty() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
@@ -213,25 +274,69 @@ class LiveTvViewModel @Inject constructor(
     val displayChannels: StateFlow<List<LiveChannel>> = channelStore.displayChannels
     private val channelKeyLookup = ChannelKeyLookup<LiveChannel> { it.key }
 
+    internal val guideFilterSession = session.guideFilters
+    internal val guideFilters = guideFilterSession.selection
+    internal val guideFilterCoverage = guideFilterSession.coverage
+
+    private val englishGuideSelected = guideFilters.map { it.language == "en" }.distinctUntilChanged()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    internal val guidePresentation = englishGuideSelected.flatMapLatest { english ->
+        if (english) {
+            combine(guideListings, eventChannels.map { it.eventNames() }.distinctUntilChanged()) { (listings, inferred), names ->
+                englishEventGuide(names, listings, inferred)
+            }
+        } else {
+            guideListings.map { (_, inferred) -> GuidePresentation(programOverrides = inferred) }
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), GuidePresentation())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val hiddenEventKeys = englishGuideSelected.flatMapLatest { english ->
+        if (english) guidePresentation.map { it.hiddenEventKeys }.distinctUntilChanged() else flowOf(emptySet())
+    }
+
+    private val guideFilteredChannels = combine(
+        displayChannels, repository.channels, guideFilters, guideFilterCoverage, hiddenEventKeys
+    ) { shown, original, filter, coverage, hiddenEvents ->
+        if (!filter.active) shown else {
+            val allowed = original.asSequence().filter { channel ->
+                (filter.language != "en" || channel.key !in hiddenEvents) &&
+                    filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage) &&
+                    coverage.includes(channel.key, filter.listings)
+            }.mapTo(HashSet()) { it.key }
+            shown.filter { it.key in allowed }
+        }
+    }.flowOn(Dispatchers.Default)
+
+    private val stationIndex = combine(repository.channels, prefs.playlists.map { list -> list.map { it.id } }.distinctUntilChanged(),
+        settings.distinctUntilChanged { a, b -> a.groupDuplicateChannels == b.groupDuplicateChannels &&
+            a.backupGroupBy == b.backupGroupBy && a.backupSourceOrder == b.backupSourceOrder &&
+            a.backupQualityOrder == b.backupQualityOrder && a.backupGroupOrder == b.backupGroupOrder }
+    ) { channels, sources, options ->
+        if (options.groupDuplicateChannels) GuideStations.build(channels, options, sources) else null
+    }.flowOn(Dispatchers.Default)
+
     val uiState: StateFlow<LiveTvUiState> = combine(
         // Only what the lists use: saving the last channel, its picture quality or audio track
         // (on every channel change) used to rebuild every list over every channel, right when a
         // slower box needed its processor to start the new channel.
-        combine(displayChannels, userState.distinctUntilChanged { a, b -> sameForLists(a, b) }, settings, session.heldRecent) { a, b, c, held ->
+        combine(guideFilteredChannels, userState.distinctUntilChanged { a, b -> sameForLists(a, b) }, settings, session.heldRecent) { a, b, c, held ->
             Triple(a, if (held != null) b.copy(recent = held) else b, c)
         },
         session.currentGroupId,
         searchQuery,
-        combine(hasSources, com.nuvio.tv.livetv.parental.ParentalControls.unlocked) { h, _ -> h }
-    ) { (channels, user, s), groupIdRaw, query, hasSrc ->
-        buildUi(channels, user, s, groupIdRaw, query, hasSrc)
+        combine(hasSources, com.nuvio.tv.livetv.parental.ParentalControls.unlocked) { h, _ -> h },
+        stationIndex
+    ) { (channels, user, s), groupIdRaw, query, hasSrc, stations ->
+        buildUi(channels, user, s, groupIdRaw, query, hasSrc, stations = stations.takeIf { s.groupDuplicateChannels })
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, LiveTvUiState())
 
     /** Channels by backup name (see [backupName]), worked out once for the whole app; null until then. */
     private val backupIndex: Map<String, List<LiveChannel>>? get() = hooks.backupIndex
 
     /** A channel that won't play: another channel by the same name, if there is one. */
-    override fun onLiveFailure(channelKey: String): Boolean = switchToBackup(channelKey)
+    override fun onLiveFailure(channelKey: String, canTry: (LiveChannel) -> Boolean): Boolean = switchToBackup(channelKey, canTry)
 
     /** A replay that stopped: start it again from where it got to. */
     override fun onCatchupStalled(): Boolean {
@@ -325,7 +430,7 @@ class LiveTvViewModel @Inject constructor(
             height > 0 -> "SD"
             else -> return
         }
-        if (userState.value.channelQuality[channelKey] == q) return
+        if (userState.value.channelQuality[ChannelPlacement.baseKeyOf(channelKey)] == q) return
         viewModelScope.launch { prefs.setChannelQuality(channelKey, q) }
     }
 
@@ -333,9 +438,11 @@ class LiveTvViewModel @Inject constructor(
 
     /** Sets or cancels "Remind me" for an upcoming show. */
     fun toggleReminder(channel: LiveChannel, program: EpgProgram) = viewModelScope.launch {
-        val exists = userState.value.reminders.any { it.channelKey == channel.key && it.startMs == program.startMs }
-        if (exists) prefs.removeReminder(channel.key, program.startMs)
-        else prefs.addReminder(com.nuvio.tv.livetv.model.Reminder(channel.key, channel.name, program.title, program.startMs))
+        // Reminders are kept on the original channel, whichever spot they were set from.
+        val base = ChannelPlacement.baseKeyOf(channel.key)
+        val exists = userState.value.reminders.any { it.channelKey == base && it.startMs == program.startMs }
+        if (exists) prefs.removeReminder(base, program.startMs)
+        else prefs.addReminder(com.nuvio.tv.livetv.model.Reminder(base, channel.name, program.title, program.startMs))
     }
 
     // ------------------------------------------------------------ parental controls
@@ -375,43 +482,19 @@ class LiveTvViewModel @Inject constructor(
         searchReturnGroup = null
     }
 
-    /** Channels already tried in a row of backup switches (cleared when you change channel). */
-    private val backupTried = HashSet<String>()
-    private var switchingToBackup = false
-    /** The channel the last backup switch went to. */
-    private var lastBackupPick: String? = null
-
     /**
      * Switches from a channel that won't play to another one with the same name (a different
      * group or playlist: "US: ESPN HD" / "ESPN Backup"), other playlists first. Each one is tried
      * once; when none are left it stops and the channel shows its error as before.
      */
-    private fun switchToBackup(failedKey: String): Boolean {
+    private fun switchToBackup(failedKey: String, canTry: (LiveChannel) -> Boolean): Boolean {
         if (!settings.value.autoBackupChannel) return false
-        // A channel this screen didn't switch to (started here or from Home, Sports…): a new
-        // run of backups, so channels tried for an earlier one are tried again.
-        if (failedKey != lastBackupPick) backupTried.clear()
-        // Not worked out yet (just started): no backup this time, rather than a long search here.
-        val index = backupIndex ?: return false
         val failed = playback.playingChannel?.takeIf { it.key == failedKey }
-            ?: repository.channels.value.firstOrNull { it.key == failedKey } ?: return false
-        backupTried += failedKey
-        val name = backupName(failed.name)
-        if (name.length < 2) return false
-        val s = settings.value
-        val user = userState.value
-        val pick = index[name].orEmpty().asSequence()
-            .filter { it.key !in backupTried }
-            // Local stations: "FOX (WNYW)" isn't a backup for "FOX (KTTV)".
-            .filter { c -> val a = stationNote(failed.name); val b = stationNote(c.name); a == null || b == null || a == b }
-            .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, s, user.lockedGroups) }
-            .sortedBy { if (it.sourceId != failed.sourceId) 0 else 1 }
-            .firstOrNull() ?: return false
+            ?: channelByKey(failedKey) ?: return false
+        val pick = backupsFor(failed).firstOrNull { it.key != failedKey && canTry(it) } ?: return false
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${failed.name} won't play: switched to ${pick.name} (${pick.group})")
         com.nuvio.tv.livetv.record.LiveTvNotice.show("${failed.name} isn't working right now. Switched to ${pick.name} from ${pick.group}.")
-        lastBackupPick = pick.key
-        switchingToBackup = true
-        try { preview(pick) } finally { switchingToBackup = false }
+        preview(pick)
         return true
     }
 
@@ -422,6 +505,12 @@ class LiveTvViewModel @Inject constructor(
      * Empty when there are no others.
      */
     fun backupsFor(ch: LiveChannel): List<LiveChannel> {
+        uiState.value.stations?.let { stations ->
+            val feeds = stations.backups(ch.key) ?: return emptyList()
+            val others = feeds.filter { it.key != ch.key && guideBackupLanguage(it) }
+                .mapNotNull { channelByKey(it.key) }.filter(::canOfferAsBackup)
+            return if (others.isEmpty()) emptyList() else listOf(ch) + others
+        }
         val index = backupIndex ?: return emptyList()
         val name = backupName(ch.name)
         if (name.length < 2) return emptyList()
@@ -430,6 +519,7 @@ class LiveTvViewModel @Inject constructor(
         val note = stationNote(ch.name)
         val others = index[name].orEmpty().asSequence()
             .filter { it.key != ch.key }
+            .filter(::guideBackupLanguage)
             .filter { c -> val b = stationNote(c.name); note == null || b == null || note == b }
             .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, s, locked) }
             .distinctBy { it.key }
@@ -438,18 +528,49 @@ class LiveTvViewModel @Inject constructor(
         return if (others.isEmpty()) emptyList() else listOf(ch) + others
     }
 
+    private fun guideBackupLanguage(ch: LiveChannel): Boolean {
+        return guideFilters.value.matchesLanguage(ch.name, ch.group, ch.guideLanguage)
+    }
+
     /** Backup lists: false for channels in a locked group (as in [backupsFor]). */
     fun canOfferAsBackup(ch: LiveChannel): Boolean =
         !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, settings.value, userState.value.lockedGroups)
 
-    /** [watchedIn]: the group it was picked from outside the guide (Quick Channels), saved as the group you watched in. */
+    private var guideProbe: com.nuvio.tv.livetv.sports.SportsProbeHost? = null
+    private var guideProbeOwner: Any? = null
+
+    internal suspend fun watchStationFeeds(key: String, feeds: List<LiveChannel>, onResults: (Map<String, com.nuvio.tv.livetv.sports.probe.SportsProbeResult>) -> Unit) {
+        if (feeds.size < 2) return
+        val probe = guideProbe ?: guideProbeProvider.get().bindGuide(viewModelScope) { id ->
+            channelKeyLookup.find(displayChannels.value, id)
+        }.also { guideProbe = it }
+        val owner = Any()
+        guideProbeOwner = owner
+        probe.open(key, feeds, automatic = true)
+        try {
+            probe.results.collect { onResults(it) }
+        } finally {
+            if (guideProbeOwner === owner) {
+                guideProbeOwner = null
+                probe.close(key)
+            }
+        }
+    }
+
+    fun previewGuideChannel(channel: LiveChannel) {
+        val feeds = uiState.value.alternatives(channel.key)
+        val picked = guideProbe?.checkedGuideFeed(channel, feeds) ?: channel
+        preview(if (picked.key == channel.key) channel else picked)
+    }
+
+    /** [watchedIn] is the group used for a selection outside the guide, such as Quick Channels. */
     fun preview(channel: LiveChannel, watchedIn: String? = null) {
-        if (!switchingToBackup) backupTried.clear()
+        guideProbe?.stop()
         _catchup.value = null
         // Another channel from a provider that's recording: the recording holds a connection.
         recorder.recordings.value.firstOrNull {
-            it.isRecording && it.channelKey != channel.key &&
-                repository.channels.value.firstOrNull { c -> c.key == it.channelKey }?.sourceId == channel.sourceId
+            it.isRecording && ChannelPlacement.baseKeyOf(it.channelKey) != ChannelPlacement.baseKeyOf(channel.key) &&
+                repository.channels.value.firstOrNull { c -> c.key == ChannelPlacement.baseKeyOf(it.channelKey) }?.sourceId == channel.sourceId
         }?.let { rec ->
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.show(
@@ -533,7 +654,10 @@ class LiveTvViewModel @Inject constructor(
             com.nuvio.tv.livetv.model.PanelRowLists.RECENT -> recentForPanel(currentKey)
             com.nuvio.tv.livetv.model.PanelRowLists.FAVORITES -> user.favorites.asSequence()
                 .mapNotNull { channelByKey(it) }
-                .filter { ch -> !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, s, user.lockedGroups) }
+                .filter { ch ->
+                    !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, s, user.lockedGroups) &&
+                        ChannelPlacement.groupOf(ch.key)?.let { it !in user.lockedGroups } != false
+                }
                 .take(ROW_LIST_MAX)
                 .toList()
             else -> buildUi(displayChannels.value, user, s, listId, "", true, exactGroup = true)
@@ -600,7 +724,7 @@ class LiveTvViewModel @Inject constructor(
         val user = prefs.userState.first()
         val last = user.lastGroupId
         if (last != null && ui.groups.any { it.id == last } && channelInGroup(channel, last, user)) return last
-        if (ui.channels.any { it.key == channel.key }) return null // already showing
+        if (ui.channels.any { it.key == ui.rowKey(channel.key) }) return null // already showing
         return ui.groupFor(channel)
     }
 
@@ -718,6 +842,7 @@ class LiveTvViewModel @Inject constructor(
 
     /** Plays [program] from the archive, starting [offsetMs] into it. */
     fun playCatchup(channel: LiveChannel, program: EpgProgram, offsetMs: Long = 0L): Boolean {
+        if (program.channelNameSchedule != null) return false
         val catchup = channel.catchup ?: return false
         val now = System.currentTimeMillis()
         if (!CatchupUrlBuilder.isAvailable(catchup, program.startMs, now)) return false
@@ -774,8 +899,7 @@ class LiveTvViewModel @Inject constructor(
         val windowStop = maxOf(program.stopMs, minOf(now - 30_000, program.stopMs + CONTINUE_MS))
         val url = CatchupUrlBuilder.build(
             channel.url, catchup, start - shift, windowStop - shift, now,
-            preferHls = settings.value.catchupPreferHls &&
-                now - (playlistNoHls.value[channel.sourceId] ?: 0L) > HLS_RETRY_MS,
+            preferHls = catchupPrefersHls(channel.sourceId, now),
             serverTimezone = zone
         ) ?: return false
         if (zone.isNullOrBlank()) warnZoneUnknown(channel.sourceId, url)
@@ -795,7 +919,11 @@ class LiveTvViewModel @Inject constructor(
                 showMinutes = (program.stopMs - from) / 60_000,
                 airedMinutes = if (now < program.stopMs) (now - from) / 60_000 else null
             ),
-            catchupForms[channel.sourceId]
+            // A remembered plain TS link never goes ahead of HLS when HLS is wanted: that kept
+            // providers on (often much slower) TS for good after one failed HLS replay.
+            catchupForms[channel.sourceId]?.takeUnless {
+                it.startsWith("ts") && url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
+            }
         )
         playback.play(
             channel, overrideUrl = links.first(), catchupTitle = program.title,
@@ -829,6 +957,21 @@ class LiveTvViewModel @Inject constructor(
 
     /** Playlist id -> the kind of catch-up link that last worked there (this session only, shared by every screen). */
     private val catchupForms: java.util.concurrent.ConcurrentHashMap<String, String> get() = hooks.catchupForms
+
+    /**
+     * Whether catch-up on this playlist asks for HLS first: its picked catch-up format, else (Automatic)
+     * the "Prefer HLS" setting unless HLS failed there in the last day.
+     */
+    private fun catchupPrefersHls(sourceId: String?, now: Long): Boolean = when (playlistCatchupFormat.value[sourceId]) {
+        "hls" -> true
+        "ts" -> false
+        else -> settings.value.catchupPreferHls && now - (playlistNoHls.value[sourceId] ?: 0L) > HLS_RETRY_MS
+    }
+
+    /** Playlist id -> the catch-up format picked in its settings ("" = Automatic). */
+    private val playlistCatchupFormat: StateFlow<Map<String, String>> = prefs.playlists
+        .map { l -> l.associate { it.id to it.catchupFormat } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** Playlist id -> when HLS catch-up last failed there (see [PlaylistSource.catchupNoHlsSince]). */
     private val playlistNoHls: StateFlow<Map<String, Long>> = prefs.playlists
@@ -1104,6 +1247,22 @@ class LiveTvViewModel @Inject constructor(
         repository.ensureRange(fromMs - shift, toMs - shift, channelKeys)
     }
 
+    /**
+     * Every airing of a show in the guide: from as far back as catch-up or the past kept goes, to
+     * the guide's last day. (channel, show) pairs, soonest first, with the guide's time shift.
+     */
+    suspend fun searchGuideAirings(query: String, channels: List<LiveChannel>, nowMs: Long): List<Pair<LiveChannel, EpgProgram>> {
+        val s = settings.value
+        val shift = s.epgOffsetMinutes * 60_000L
+        val byKey = channels.associateBy { it.key }
+        val from = nowMs - s.epgPastHours.coerceAtLeast(1) * 3_600_000L - shift
+        val to = nowMs + s.epgFutureDays.coerceAtLeast(1) * 24 * 3_600_000L - shift
+        return repository.searchAirings(query, channels.map { it.key }, from, to, limit = 150).mapNotNull { (key, p) ->
+            val ch = byKey[key] ?: return@mapNotNull null
+            ch to if (shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift)
+        }
+    }
+
     suspend fun searchUpcomingGuide(query: String, channelKeys: List<String>, nowMs: Long, windowMs: Long): Map<String, EpgProgram> {
         val shift = settings.value.epgOffsetMinutes * 60_000L
         val found = repository.searchListings(query, channelKeys, nowMs - shift, nowMs + windowMs - shift)
@@ -1117,7 +1276,7 @@ class LiveTvViewModel @Inject constructor(
     /** A channel's full schedule (overlay mode's days, catch-up). */
     fun ensureChannelSchedule(channelKey: String) {
         repository.ensureChannelSchedule(channelKey)
-        displayChannels.value.firstOrNull { it.key == channelKey }?.let { repository.loadXtreamArchive(listOf(it)) }
+        displayChannels.value.firstOrNull { it.key == ChannelPlacement.baseKeyOf(channelKey) }?.let { repository.loadXtreamArchive(listOf(it)) }
     }
 
     fun ensureSchedulePreview(channelKey: String) = repository.ensureSchedulePreview(channelKey)
@@ -1363,7 +1522,7 @@ class LiveTvViewModel @Inject constructor(
     // ------------------------------------------------------------ channel management
 
     fun renameChannel(channel: LiveChannel, name: String?) = viewModelScope.launch {
-        val original = repository.channels.value.firstOrNull { it.key == channel.key }?.name
+        val original = repository.channels.value.firstOrNull { it.key == ChannelPlacement.baseKeyOf(channel.key) }?.name
         prefs.setChannelName(channel.key, name?.takeIf { it.isNotBlank() && it != original })
     }
 
@@ -1372,8 +1531,9 @@ class LiveTvViewModel @Inject constructor(
         prefs.setChannelLogo(channel.key, url)
     }
 
-    /** Whether [channel] has a logo picked with "Change Logo". */
-    fun hasPickedLogo(channel: LiveChannel): Boolean = channel.key in userState.value.channelLogos
+    /** Whether [channel] has a logo picked with "Change Logo" (its own spot's, or the original's it falls back to). */
+    fun hasPickedLogo(channel: LiveChannel): Boolean =
+        channel.key in userState.value.channelLogos || ChannelPlacement.baseKeyOf(channel.key) in userState.value.channelLogos
 
     /**
      * Logos for [channel], closest first: the same channel in your other playlists, your guides,
@@ -1463,7 +1623,7 @@ class LiveTvViewModel @Inject constructor(
     }
 
     fun setChannelNumber(channel: LiveChannel, number: Int?) = viewModelScope.launch {
-        val original = repository.channels.value.firstOrNull { it.key == channel.key }?.number
+        val original = repository.channels.value.firstOrNull { it.key == ChannelPlacement.baseKeyOf(channel.key) }?.number
         prefs.setChannelNumber(channel.key, number?.takeIf { it != original })
     }
 
@@ -1473,6 +1633,17 @@ class LiveTvViewModel @Inject constructor(
     val playlistNames: StateFlow<Map<String, String>> = prefs.playlists
         .map { list -> list.associate { it.id to it.name } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** Add-on channel lists (id → whether guide matching by name is on), for their heading's menu. */
+    val addonPlaylists: StateFlow<Map<String, Boolean>> = prefs.playlists
+        .map { list -> list.filter { it.isAddon }.associate { it.id to it.guideNameMatch } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    fun setGuideNameMatch(playlistId: String, on: Boolean) = viewModelScope.launch { repository.setGuideNameMatch(playlistId, on) }
+
+    fun updatePlaylistNow(playlistId: String) = repository.updatePlaylistNow(playlistId)
+
+    fun renamePlaylist(playlistId: String, name: String) = viewModelScope.launch { repository.renamePlaylist(playlistId, name) }
 
     /** Playlists folded away in the group list (saved, so they stay folded next time). */
     val collapsedPlaylists = session.collapsedPlaylists
@@ -1513,7 +1684,9 @@ class LiveTvViewModel @Inject constructor(
         val isCustom = groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)
         val already: Set<String> = if (isCustom) user.customGroups.firstOrNull { it.id == groupId }?.channelKeys.orEmpty().toSet()
             else user.channelCopies[groupId].orEmpty().toSet()
-        val fresh = channels.filter { it.key !in already && (isCustom || it.groupId != groupId) }.distinctBy { it.key }
+        val fresh = channels.filter {
+            ChannelPlacement.keyFor(it.key, groupId) !in already && (isCustom || it.groupId != groupId)
+        }.distinctBy { ChannelPlacement.baseKeyOf(it.key) }
         if (fresh.isEmpty()) return 0
         viewModelScope.launch {
             if (isCustom) prefs.addManyToCustomGroup(groupId, fresh.map { it.key })
@@ -1540,7 +1713,15 @@ class LiveTvViewModel @Inject constructor(
     }
 
     fun channelByKey(key: String?): LiveChannel? =
-        key?.let { k -> channelKeyLookup.find(displayChannels.value, k) ?: playback.playingChannel?.takeIf { it.key == k } }
+        key?.let { k ->
+            channelKeyLookup.find(displayChannels.value, k)
+                ?: playback.playingChannel?.takeIf { it.key == k }
+                // A copy spot: its original, shown as that spot.
+                ?: if (ChannelPlacement.isPlacement(k)) {
+                    channelKeyLookup.find(displayChannels.value, ChannelPlacement.baseKeyOf(k))
+                        ?.let { com.nuvio.tv.livetv.model.placedChannel(it, k, userState.value) }
+                } else null
+        }
 
     /**
      * The channel as the current group shows it, for on-screen labels: with "Number channels
@@ -1565,7 +1746,8 @@ class LiveTvViewModel @Inject constructor(
         // watching it). With catch-up, the whole show is saved from catch-up after it ends.
         val now = System.currentTimeMillis()
         if (channel.catchup == null && now >= program.startMs && now < program.stopMs && recorder.activeFor(channel.key) == null) {
-            toggleRecording(channel, onResult)
+            if (LiveTvRepository.isPlaceholderTitle(program.title)) toggleRecording(channel, onResult)
+            else startRecording(channel, program.stopMs + settings.value.recordPostMinutes.coerceAtLeast(0) * 60_000L, program, onResult)
             return
         }
         onResult(scheduler.add(channel, program))
@@ -1617,10 +1799,15 @@ class LiveTvViewModel @Inject constructor(
     private val startingRecordings = HashSet<String>()
 
     fun startRecording(channel: LiveChannel, stopAtMs: Long?, onResult: (String) -> Unit) {
+        val show = currentProgram(channel.key, System.currentTimeMillis())?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) }
+        startRecording(channel, stopAtMs, show, onResult)
+    }
+
+    private fun startRecording(channel: LiveChannel, stopAtMs: Long?, show: EpgProgram?, onResult: (String) -> Unit) {
         recorder.activeFor(channel.key)?.let { onResult("This channel is already recording"); return }
         if (!startingRecordings.add(channel.key)) { onResult("This recording is starting"); return }
         val now = System.currentTimeMillis()
-        val show = currentProgram(channel.key, now)?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) }
+        val guideOffsetMs = settings.value.epgOffsetMinutes * 60_000L
         val untilStopped = stopAtMs == null
         val stopAt = (stopAtMs ?: (now + UNTIL_STOPPED_MAX_MS)).coerceAtLeast(now + 60_000L)
         val title = show?.title?.let { titleMarks(it).title } ?: channel.name
@@ -1632,6 +1819,7 @@ class LiveTvViewModel @Inject constructor(
             var prepared: com.nuvio.tv.livetv.record.LiveTvRecorder.PreparedStorage? = null
             var handedOver = false
             try {
+                val full = show?.withRecordingGuideDetails(guideOffsetMs) { repository.recordingProgramDetails(channel.key, it) }
                 var freeBytes = Long.MAX_VALUE
                 withContext(Dispatchers.IO) {
                     // Keep the preparation reference even if cancellation happens on dispatch back.
@@ -1650,7 +1838,7 @@ class LiveTvViewModel @Inject constructor(
                     val rec = withContext(Dispatchers.IO) {
                         recorder.start(
                             channel = channel, url = url, title = title,
-                            episode = show?.episode, description = show?.description,
+                            episode = full?.episode, description = full?.description,
                             programStartMs = show?.startMs ?: 0L, programStopMs = show?.stopMs ?: 0L,
                             stopAtMs = stopAt, startDelayMs = if (watching) 1_500L else 0L,
                             preparedStorage = storage,
@@ -1690,14 +1878,20 @@ class LiveTvViewModel @Inject constructor(
     /** Channel list used for up/down zapping in the full-screen player. */
     fun zapList(): List<LiveChannel> {
         val ui = uiState.value
-        return if (settings.value.zapMode == ZapMode.ALL || ui.channels.isEmpty()) ui.allVisibleChannels else ui.channels
+        return if (settings.value.zapMode == ZapMode.ALL || ui.channels.isEmpty()) ui.allRows?.channels ?: ui.allVisibleChannels else ui.channels
     }
 
     fun zap(currentKey: String?, direction: Int): LiveChannel? {
         val list = zapList()
         if (list.isEmpty()) return null
         val dir = if (settings.value.reverseZap) -direction else direction
-        val idx = list.indexOfFirst { it.key == currentKey }
+        val ui = uiState.value
+        val key = ui.rowKey(currentKey, if (settings.value.zapMode == ZapMode.ALL || ui.channels.isEmpty()) ui.allRows else ui.selectedRows)
+        val found = list.indexOfFirst { it.key == key }
+        // Playing from one spot, zapping in another spot's group: start from that channel's spot here.
+        val idx = if (found >= 0) found else list.indexOfFirst {
+            key != null && ChannelPlacement.baseKeyOf(it.key) == ChannelPlacement.baseKeyOf(key)
+        }
         val next = if (idx < 0) 0 else Math.floorMod(idx + dir, list.size)
         return list[next]
     }
@@ -1732,7 +1926,8 @@ class LiveTvViewModel @Inject constructor(
 
     /** True if [channel] is only in [groupId] because it was copied there. */
     fun isCopyIn(groupId: String, channel: LiveChannel): Boolean =
-        channel.groupId != groupId && channel.key in userState.value.channelCopies[groupId].orEmpty()
+        channel.groupId != groupId && (channel.key in userState.value.channelCopies[groupId].orEmpty() ||
+            ChannelPlacement.keyFor(channel.key, groupId) in userState.value.channelCopies[groupId].orEmpty())
 
     fun removeCopy(groupId: String, channel: LiveChannel) = viewModelScope.launch {
         prefs.removeChannelCopy(groupId, channel.key)
@@ -1743,7 +1938,7 @@ class LiveTvViewModel @Inject constructor(
         uiState.value.groups.filter { g ->
             !g.special && g.id != channel.groupId &&
                 (g.id.startsWith(ChannelGroup.CUSTOM_PREFIX) ||
-                    channel.key !in userState.value.channelCopies[g.id].orEmpty())
+                    ChannelPlacement.keyFor(channel.key, g.id) !in userState.value.channelCopies[g.id].orEmpty())
         }
 
     fun previousChannel(): LiveChannel? = channelByKey(userState.value.previousChannelKey)
@@ -1820,7 +2015,7 @@ private fun com.nuvio.tv.livetv.data.LiveTv247Matcher.Match.toMeta() = com.nuvio
 )
 
 /** How long catch-up sticks to TS on a provider whose HLS replays failed, before trying HLS again. */
-private const val HLS_RETRY_MS = 7L * 24 * 3_600_000L
+private const val HLS_RETRY_MS = 24L * 3_600_000L
 
 /**
  * A channel's name without what differs between copies of the same channel: a country or
@@ -1833,8 +2028,9 @@ private val BACKUP_PREFIX_DASH = Regex("""^\s*[a-z]{2,3}\s+-\s+""")
 private val BACKUP_BRACKETS = Regex("""[\[(][^\])]*[\])]""")
 // Sound layout written in the name ("5.1", "7.1", "2.0"): left in, it would read as part of the name.
 private val BACKUP_AUDIO = Regex("""(?<![\d.])[257]\.[01](?![\d.])""")
-private val BACKUP_NOISE = Regex("""\b(hd|fhd|uhd|sd|4k|8k|hevc|h\.?26[45]|1080[pi]?|720p?|2160p?|\d{2}\s?fps|backup|bkp|bk|alt|alternate|raw|ᴴᴰ)\b""")
-
+private fun backupNoise(resolutions: String) =
+    Regex("""\b(hd|fhd|uhd|sd|4k|8k|hevc|h\.?26[45]|$resolutions|\d{2}\s?fps|backup|bkp|bk|alt|alternate|raw|ᴴᴰ)\b""")
+private val BACKUP_NOISE = backupNoise("1080[pi]?|720p?|2160p?")
 /** The quality written in a channel's name ("4K", "FHD", "HD", "SD"), or null. */
 internal fun backupQuality(name: String): String? {
     val n = name.lowercase()
@@ -1848,13 +2044,15 @@ internal fun backupQuality(name: String): String? {
     }
 }
 
-internal fun backupName(name: String): String {
+internal fun backupName(name: String): String = normalizedChannelName(name, BACKUP_NOISE)
+
+private fun normalizedChannelName(name: String, noise: Regex): String {
     var s = name.lowercase()
     s = s.replace(BACKUP_PREFIX, "")
     s = s.replace(BACKUP_PREFIX_DASH, "")
     s = s.replace(BACKUP_BRACKETS, " ")
     s = s.replace(BACKUP_AUDIO, " ")
-    s = s.replace(BACKUP_NOISE, " ")
+    s = s.replace(noise, " ")
     return s.filter { it.isLetterOrDigit() || it == ' ' }.split(' ').filter { it.isNotBlank() }.joinToString(" ")
 }
 
@@ -1872,7 +2070,9 @@ internal fun sameForLiveTvLists(a: LiveUserState, b: LiveUserState): Boolean =
         a.hiddenPlaylists == b.hiddenPlaylists &&
         a.lockedGroups == b.lockedGroups && a.customGroups == b.customGroups &&
         a.channelOrder == b.channelOrder && a.groupOrder == b.groupOrder &&
-        a.channelCopies == b.channelCopies && a.favoriteGroups == b.favoriteGroups
+        a.channelCopies == b.channelCopies && a.favoriteGroups == b.favoriteGroups &&
+        // A copy spot's own rename/number/logo changes only its row (the original's list is unchanged).
+        a.channelNames == b.channelNames && a.channelNumbers == b.channelNumbers && a.channelLogos == b.channelLogos
 
 /** The guide's groups and the channels of [groupIdRaw], from your saved choices (also used by Home's row). */
 internal fun buildUi(
@@ -1887,7 +2087,8 @@ internal fun buildUi(
      * hidden from the guide's group list, and a group that's gone shows no channels instead
      * of falling back to All channels (thousands of cards on the home screen).
      */
-    exactGroup: Boolean = false
+    exactGroup: Boolean = false,
+    stations: GuideStations? = null
 ): LiveTvUiState {
     val visibility = liveTvChannelVisibility(channels, user, s)
     val notHidden = visibility.notHidden
@@ -1895,9 +2096,18 @@ internal fun buildUi(
     val lockedIds = visibility.lockedIds
     val visible = visibility.visible
     val byKey = visible.associateBy { it.key }
-    // What your own groups can show: also channels whose playlist group is hidden.
-    val customPool = notHidden.filter { it.groupId !in lockedIds }.associateBy { it.key }
-    val favorites = user.favorites.mapNotNull { byKey[it] }
+    // Every channel from a playlist this profile shows, for building copy spots: a spot can
+    // show even when the channel's own group (or its home spot) is hidden.
+    val pool = channels.filter { !user.hidesPlaylistOf(it) }.associateBy { it.key }
+    val favorites = user.favorites.mapNotNull { k ->
+        if (ChannelPlacement.isPlacement(k)) {
+            val base = pool[ChannelPlacement.baseKeyOf(k)] ?: return@mapNotNull null
+            val g = ChannelPlacement.groupOf(k)
+            // A locked (parental) or hidden home group still keeps its channels out, copy spots included.
+            if (k in user.hiddenChannels || g in user.hiddenGroups || g in lockedIds || base.groupId in lockedIds || base.groupId in user.hiddenGroups) null
+            else com.nuvio.tv.livetv.model.placedChannel(base, k, user)
+        } else byKey[k]
+    }
     val recent = user.recent.mapNotNull { byKey[it] }
 
     fun sorted(list: List<LiveChannel>): List<LiveChannel> = sortLiveTvChannels(list, s.channelSort)
@@ -1933,28 +2143,38 @@ internal fun buildUi(
         return out
     }
 
-    /** A playlist group's own channels plus channels copied into it. */
+    /** A playlist group's own channels plus channels copied into it (each copy its own spot). */
     fun groupChannels(groupId: String): List<LiveChannel> {
         val own = visible.filter { it.groupId == groupId }
         val ownKeys = own.mapTo(HashSet()) { it.key }
-        val copies = user.channelCopies[groupId].orEmpty().mapNotNull { byKey[it] }.filter { it.key !in ownKeys }
+        val copies = user.channelCopies[groupId].orEmpty().mapNotNull { spot ->
+            if (spot in user.hiddenChannels) return@mapNotNull null
+            val base = pool[ChannelPlacement.baseKeyOf(spot)] ?: return@mapNotNull null
+            // A locked (parental) or hidden home group still keeps its channels out, copy spots
+            // included, as before: hiding a group hides that group's channels everywhere.
+            if (base.key in ownKeys || base.groupId in lockedIds || base.groupId in user.hiddenGroups) null else com.nuvio.tv.livetv.model.placedChannel(base, spot, user)
+        }
         return own + copies
     }
 
+    fun countRows(list: List<LiveChannel>): Int =
+        stations?.let { index -> list.distinctBy { index.station(it.key) }.size } ?: list.size
     val groups = mutableListOf<ChannelGroup>()
     groups += ChannelGroup(ChannelGroup.SEARCH, "Search", 0, special = true)
-    if (s.showFavoritesGroup) groups += ChannelGroup(ChannelGroup.FAVORITES, "Favorites", favorites.size, special = true)
-    if (s.showRecentGroup) groups += ChannelGroup(ChannelGroup.RECENT, "Recently watched", recent.size, special = true)
-    if (s.showAllChannelsGroup) groups += ChannelGroup(ChannelGroup.ALL, "All channels", visible.size, special = true)
+    if (s.showFavoritesGroup) groups += ChannelGroup(ChannelGroup.FAVORITES, "Favorites", countRows(favorites), special = true)
+    if (s.showRecentGroup) groups += ChannelGroup(ChannelGroup.RECENT, "Recently watched", countRows(recent), special = true)
+    if (s.showAllChannelsGroup) groups += ChannelGroup(ChannelGroup.ALL, "All channels", countRows(visible), special = true)
 
     // Your own groups first, then the playlist's groups, then the saved order on top.
     val regular = mutableListOf<ChannelGroup>()
     val custom = user.customGroups
         .filter { it.id !in user.hiddenGroups }
-        .map { g -> ChannelGroup(g.id, g.name, g.channelKeys.count { it in customPool }, locked = g.id in lockedIds) }
+        .map { g -> ChannelGroup(g.id, g.name, if (stations == null) g.channelKeys.count { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.let { it.groupId !in lockedIds } == true && spot !in user.hiddenChannels } else countRows(g.channelKeys.mapNotNull { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }.filter { it.key !in user.hiddenChannels }), locked = g.id in lockedIds) }
     regular += custom
     val playlistGroups = LinkedHashMap<String, Pair<String, Int>>()
+    val groupStations = if (stations != null) HashMap<String, MutableSet<String>>() else null
     shown.forEach { c ->
+        if (stations != null && !groupStations!!.getOrPut(c.groupId) { HashSet() }.add(stations.station(c.key))) return@forEach
         val cur = playlistGroups[c.groupId]
         playlistGroups[c.groupId] = (cur?.first ?: c.group) to ((cur?.second ?: 0) + 1)
     }
@@ -1969,7 +2189,11 @@ internal fun buildUi(
         compareBy({ sourceIndex[groupSource[it.key]] ?: Int.MAX_VALUE }, { providerRanks[it.key] ?: Int.MAX_VALUE })
     )
     playlistGroupList.forEach { (id, v) ->
-        val copied = user.channelCopies[id].orEmpty().count { k -> byKey[k]?.let { it.groupId != id } == true }
+        val copied = user.channelCopies[id].orEmpty().count { spot ->
+            val base = pool[ChannelPlacement.baseKeyOf(spot)]
+            base != null && base.groupId != id && base.groupId !in lockedIds && base.groupId !in user.hiddenGroups && spot !in user.hiddenChannels &&
+                (stations == null || groupStations!!.getValue(id).add(stations.station(base.key)))
+        }
         regular += ChannelGroup(id, v.first, v.second + copied, sourceId = groupSource[id], locked = id in lockedIds)
     }
     val orderIndex = user.groupOrder.withIndex().associate { (i, id) -> id to i }
@@ -2026,17 +2250,24 @@ internal fun buildUi(
         }
         groupId in lockedIds -> emptyList()
         groupId.startsWith(ChannelGroup.CUSTOM_PREFIX) ->
-            sorted(user.customGroups.firstOrNull { it.id == groupId }?.channelKeys?.mapNotNull { customPool[it] }.orEmpty())
+            sorted(user.customGroups.firstOrNull { it.id == groupId }?.channelKeys
+                ?.mapNotNull { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }
+                ?.filter { it.key !in user.hiddenChannels }.orEmpty())
         else -> ordered(groupId, groupChannels(groupId)).distinctBy { it.key }
     }
+    val selectedRows = stations?.rows(rawList)
+    val guideList = selectedRows?.channels ?: rawList
+    val allRows = if (rawList === sortedVisible) selectedRows else stations?.rows(sortedVisible)
     // TiviMate's number override: 1, 2, 3… in the order the group shows them.
     val list = if (s.sequentialNumbers && groupId != ChannelGroup.SEARCH) {
-        rawList.mapIndexed { i, c -> c.copy(number = i + 1) }
-    } else rawList
+        guideList.mapIndexed { i, c -> c.copy(number = i + 1) }
+    } else guideList
     return LiveTvUiState(
         groups = groups,
         selectedGroupId = groupId,
         channels = list,
+        stations = stations, selectedRows = selectedRows, allRows = allRows,
+        ungroupedChannels = if (stations == null) list else rawList,
         allVisibleChannels = sortedVisible,
         hasSources = hasSrc,
         searchQuery = query,
@@ -2051,6 +2282,9 @@ internal fun channelInGroup(channel: LiveChannel, groupId: String, user: LiveUse
     groupId == ChannelGroup.FAVORITES -> channel.key in user.favorites
     groupId == ChannelGroup.RECENT -> channel.key in user.recent
     groupId.startsWith(ChannelGroup.CUSTOM_PREFIX) ->
-        user.customGroups.firstOrNull { it.id == groupId }?.channelKeys?.contains(channel.key) == true
-    else -> channel.groupId == groupId || channel.key in user.channelCopies[groupId].orEmpty()
+        user.customGroups.firstOrNull { it.id == groupId }?.channelKeys?.let { keys ->
+            channel.key in keys || ChannelPlacement.keyFor(channel.key, groupId) in keys
+        } == true
+    else -> channel.groupId == groupId || channel.key in user.channelCopies[groupId].orEmpty() ||
+        ChannelPlacement.keyFor(channel.key, groupId) in user.channelCopies[groupId].orEmpty()
 }

@@ -117,4 +117,10 @@
     <string name="home_hero_starts_in_hours">"מתחיל בעוד %1$d שע׳ %2$d דק׳"</string>
     <string name="home_hero_watch_on">"לצפייה ב"</string>
     <string name="home_hero_next">"הבא"</string>
+    <string name="home_rows_section_saved">"שמורים"</string>
+    <string name="home_rows_downloads_title">"הורדו"</string>
+    <string name="home_rows_pick_downloads_hint">"סרטים וסדרות שהורדת, החדשים קודם"</string>
+    <string name="home_rows_recordings_title">"הקלטות"</string>
+    <string name="home_rows_pick_recordings_hint">"תוכניות שהקלטת מ-Live TV, החדשות קודם"</string>
+    <string name="home_rows_options_saved_subtitle">"שורת שמורים"</string>
 </resources>

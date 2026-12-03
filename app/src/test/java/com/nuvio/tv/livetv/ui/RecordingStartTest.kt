@@ -8,6 +8,7 @@ import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.data.LiveTvStatus
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.player.LivePlaybackState
@@ -15,11 +16,13 @@ import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.record.LiveTvRecorder
 import com.nuvio.tv.livetv.record.LiveTvRecording
 import com.nuvio.tv.livetv.record.LiveTvRecordingScheduler
+import com.nuvio.tv.livetv.sports.SportsRepository
 import io.mockk.every
 import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import io.mockk.verify
-import io.mockk.verifyOrder
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
@@ -38,6 +41,27 @@ import org.junit.Test
 class RecordingStartTest {
     @get:Rule val main = MainDispatcherRule()
 
+    @Test fun `record now snapshots the matching guide description before playback handover`() = runTest {
+        val h = Harness()
+        val now = System.currentTimeMillis()
+        val light = EpgProgram(now - 30 * 60_000, now, "Drama", episode = "S02E03")
+        val shift = 15 * 60_000L
+        val description = "The episode from the guide."
+        h.settings.value = LiveTvSettings(epgOffsetMinutes = 15)
+        h.programs.value = mapOf(h.channel.key to listOf(light))
+        coEvery { h.repository.recordingProgramDetails(h.channel.key, light.startMs) } returns light.copy(description = description)
+        try {
+            until { h.viewModel.currentProgram(h.channel.key, now)?.startMs == light.startMs + shift }
+            h.viewModel.startRecording(h.channel, null, h.messages::add)
+            until { h.messages.size == 2 }
+            verify {
+                h.recorder.start(channel = h.channel, url = any(), title = "Drama", episode = "S02E03", description = description,
+                    programStartMs = light.startMs + shift, programStopMs = light.stopMs + shift, stopAtMs = any(),
+                    startDelayMs = 1_500L, preparedStorage = h.storage)
+            }
+        } finally { h.store.clear() }
+    }
+
     @Test fun `handover waits for IO preparation and preserves connection delay`() = runTest {
         val h = Harness()
         val prepared = CountDownLatch(1)
@@ -55,11 +79,11 @@ class RecordingStartTest {
             runCurrent()
             assertTrue(prepared.await(5, TimeUnit.SECONDS))
             assertTrue(offMain.get())
-            verify(exactly = 0) { h.playback.handOverForRecording() }
+            coVerify(exactly = 0) { h.playback.handOverForRecording() }
             assertEquals(1, h.messages.size)
             release.countDown()
             until { h.messages.size == 2 }
-            verifyOrder {
+            coVerifyOrder {
                 h.recorder.prepareStorage(any())
                 h.playback.handOverForRecording()
                 h.recorder.start(channel = h.channel, url = any(), title = any(), episode = any(), description = any(),
@@ -75,7 +99,7 @@ class RecordingStartTest {
         try {
             h.viewModel.startRecording(h.channel, null, h.messages::add)
             until { h.messages.size == 2 }
-            verify(exactly = 0) { h.playback.handOverForRecording() }
+            coVerify(exactly = 0) { h.playback.handOverForRecording() }
             assertTrue(h.messages.last().contains("USB unavailable"))
         } finally { h.store.clear() }
     }
@@ -98,7 +122,7 @@ class RecordingStartTest {
             h.store.clear()
             release.countDown()
             until { discarded.get() }
-            verify(exactly = 0) { h.playback.handOverForRecording() }
+            coVerify(exactly = 0) { h.playback.handOverForRecording() }
             assertEquals(1, h.messages.size)
         } finally { release.countDown(); h.store.clear() }
     }
@@ -121,7 +145,7 @@ class RecordingStartTest {
             h.store.clear()
             release.countDown()
             until { finished.get() }
-            verify(exactly = 1) { h.playback.handOverForRecording() }
+            coVerify(exactly = 1) { h.playback.handOverForRecording() }
             verify(exactly = 0) { h.playback.playFromRecording(any()) }
             verify(exactly = 0) { h.playback.resumeAfterRecordingFailure() }
             assertEquals(1, h.messages.size)
@@ -142,19 +166,22 @@ class RecordingStartTest {
         val recording = LiveTvRecording("rec1", channel.key, channel.name, null, "Channel", startedAtMs = 1, stopAtMs = Long.MAX_VALUE, dir = "unused-test-recording")
         val recorder = mockk<LiveTvRecorder>(relaxed = true)
         val playback = mockk<LiveTvPlaybackController>(relaxed = true)
+        val repository = mockk<LiveTvRepository>(relaxed = true)
+        val settings = MutableStateFlow(LiveTvSettings())
+        val programs = MutableStateFlow<Map<String, List<EpgProgram>>>(emptyMap())
         val viewModel: LiveTvViewModel
 
         init {
             val prefs = mockk<LiveTvPreferences>(relaxed = true)
-            every { prefs.settings } returns MutableStateFlow(LiveTvSettings())
+            every { prefs.settings } returns settings
             every { prefs.userState } returns MutableStateFlow(LiveUserState())
             every { prefs.pictureShapes } returns MutableStateFlow(emptyMap())
             every { prefs.playlists } returns MutableStateFlow(emptyList())
             coEvery { prefs.currentSettings() } returns LiveTvSettings()
             coEvery { prefs.collapsedPlaylists() } returns emptySet()
-            val repository = mockk<LiveTvRepository>(relaxed = true)
             every { repository.status } returns MutableStateFlow(LiveTvStatus())
-            every { repository.programs } returns MutableStateFlow(emptyMap())
+            every { repository.channels } returns MutableStateFlow(emptyList())
+            every { repository.programs } returns programs
             every { repository.epgSources } returns MutableStateFlow(emptyList())
             every { repository.epgListsLoading } returns MutableStateFlow(false)
             every { repository.guideGeneration } returns MutableStateFlow(0)
@@ -178,8 +205,12 @@ class RecordingStartTest {
             every { recorder.playlistFile(any()) } returns File("unused-test-recording/index.m3u8")
             every { recorder.start(channel = any(), url = any(), title = any(), episode = any(), description = any(),
                 programStartMs = any(), programStopMs = any(), stopAtMs = any(), startDelayMs = any(), preparedStorage = any()) } returns recording
-            viewModel = LiveTvViewModel(repository, prefs, playback, LiveTvSession(), channels, mockk(relaxed = true),
-                mockk(relaxed = true), layout, mockk(relaxed = true), recorder, scheduler, mockk(relaxed = true))
+            val sports = mockk<SportsRepository> {
+                every { known } returns MutableStateFlow(emptyList())
+                every { matches } returns MutableStateFlow(emptyMap())
+            }
+            viewModel = LiveTvViewModel(repository, prefs, playback, LiveTvSession(repository, prefs), channels, mockk(relaxed = true),
+                mockk(relaxed = true), layout, mockk(relaxed = true), recorder, scheduler, mockk(relaxed = true), sports, mockk(relaxed = true))
             store.put("recording", viewModel)
         }
     }

@@ -443,6 +443,9 @@ object SeekThumbs {
                     if (d > 0 && t - d >= 0 && state[t - d] == 0.toByte()) return t - d
                 }
             }
+            // A commercial check under way gets the box to itself: only what's being sought is made.
+            if (com.nuvio.tv.livetv.record.RecordingCommercials.scanning.value != null &&
+                !com.nuvio.tv.livetv.record.RecordingCommercials.scanPaused.value) return -1
             val p = playback
             // Loading or starting isn't paused: the video needs the drive and the decoder then.
             if (p.isLoading()) { steadySince = 0L; return -1 }

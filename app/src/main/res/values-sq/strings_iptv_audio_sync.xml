@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">Sinkronizimi i zërit</string>
+    <string name="iptv_audio_sync_later">Zëri %1$d ms më vonë</string>
+    <string name="iptv_audio_sync_earlier">Zëri %1$d ms më herët</string>
+    <string name="iptv_audio_sync_off">Në sinkron</string>
+    <string name="iptv_audio_sync_reset">Rivendos sinkronizimin e zërit</string>
+    <string name="iptv_audio_sync_settings">Sinkronizimi i zërit për kanal</string>
+    <string name="iptv_audio_sync_settings_hint">Vendoset gjatë shikimit: ⚙ › Zëri › Sinkronizimi i zërit. Ruhet për çdo kanal në këtë TV</string>
+    <string name="iptv_audio_sync_none">Asnjë</string>
+    <string name="iptv_audio_sync_reset_all">%1$d kanale · Rivendos të gjitha</string>
+</resources>

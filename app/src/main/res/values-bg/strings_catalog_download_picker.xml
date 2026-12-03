@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Изберете източник за изтегляне</string>
+    <string name="catalog_download_no_sources">Няма намерени източници за изтегляне</string>
+    <string name="catalog_download_no_sources_hint">За изтегляне е нужен директен видеофайл или поддържан debrid източник.</string>
+</resources>

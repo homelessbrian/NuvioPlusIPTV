@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">Pasirinkite atsisiuntimo šaltinį</string>
+    <string name="catalog_download_no_sources">Atsisiunčiamų šaltinių nerasta</string>
+    <string name="catalog_download_no_sources_hint">Atsisiuntimui reikia tiesioginio vaizdo failo arba palaikomo debrid šaltinio.</string>
+</resources>

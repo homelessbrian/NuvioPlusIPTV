@@ -204,6 +204,13 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                         onClick = { if (!busy) { returnFocus = applyRequester; dialog = VpnDialog.Apply } },
                         modifier = Modifier.focusRequester(applyRequester)
                     )
+                    SettingsToggleRow(
+                        title = stringResource(VpnR.string.vpn_allow_lan),
+                        subtitle = stringResource(VpnR.string.vpn_allow_lan_detail),
+                        checked = current?.allowLan == true,
+                        onToggle = { if (!busy) controller.setAllowLan(current?.allowLan != true) },
+                        enabled = current?.loaded == true
+                    )
                 }
             }
             item(key = "profiles") {

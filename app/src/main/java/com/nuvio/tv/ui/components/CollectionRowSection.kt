@@ -80,6 +80,8 @@ fun CollectionRowSection(
     collection: Collection,
     onFolderClick: (String, String) -> Unit,
     modifier: Modifier = Modifier,
+    /** Holding OK on a collection folder (null = nothing happens, as on Home). */
+    onFolderLongPress: ((String, String) -> Unit)? = null,
     listState: LazyListState = rememberLazyListState(),
     posterCardStyle: PosterCardStyle = PosterCardDefaults.Style,
     focusedItemIndex: Int = -1,
@@ -89,6 +91,7 @@ fun CollectionRowSection(
     rowFocusRequester: FocusRequester = remember { FocusRequester() }
 ) {
     val currentOnFolderClick by rememberUpdatedState(onFolderClick)
+    val currentOnFolderLongPress by rememberUpdatedState(onFolderLongPress)
     val currentOnItemFocused by rememberUpdatedState(onItemFocused)
     val currentOnFolderFocused by rememberUpdatedState(onFolderFocused)
     val itemFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
@@ -220,6 +223,7 @@ fun CollectionRowSection(
                         collection = collection,
                         posterCardStyle = posterCardStyle,
                         onClick = remember(collection.id, folder.id) { { currentOnFolderClick(collection.id, folder.id) } },
+                        onLongClick = if (onFolderLongPress == null) null else remember(collection.id, folder.id) { { currentOnFolderLongPress?.invoke(collection.id, folder.id); Unit } },
                         onFocused = remember(index, folder.id) {
                             {
                                 if (lastFocusedItemIndex != index) {
@@ -249,7 +253,8 @@ private fun FolderCard(
     onClick: () -> Unit,
     onFocused: () -> Unit,
     modifier: Modifier = Modifier,
-    focusRequester: FocusRequester = remember { FocusRequester() }
+    focusRequester: FocusRequester = remember { FocusRequester() },
+    onLongClick: (() -> Unit)? = null
 ) {
     val tileWidth: Dp
     val tileHeight: Dp
@@ -274,6 +279,7 @@ private fun FolderCard(
 
     Card(
         onClick = onClick,
+        onLongClick = onLongClick,
         modifier = modifier
             .width(tileWidth)
             .height(tileHeight)
@@ -316,6 +322,8 @@ private fun FolderCard(
                     contentScale = ContentScale.FillBounds,
                     onSuccess = { loadedCover.value = it.result.image }
                 )
+            } else if (folder.textCardTint != null) {
+                TextFolderCardFace(title = folder.title, tint = folder.textCardTint, locked = folder.textCardLocked)
             } else if (!folder.coverEmoji.isNullOrBlank()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),

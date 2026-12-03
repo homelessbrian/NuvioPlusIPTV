@@ -115,4 +115,10 @@
     <string name="home_hero_starts_in_hours">"%1$d 小时 %2$d 分钟后开始"</string>
     <string name="home_hero_watch_on">"观看频道"</string>
     <string name="home_hero_next">"接下来"</string>
+    <string name="home_rows_section_saved">"已保存"</string>
+    <string name="home_rows_downloads_title">"已下载"</string>
+    <string name="home_rows_pick_downloads_hint">"你下载的电影和剧集，最新的在前"</string>
+    <string name="home_rows_recordings_title">"录像"</string>
+    <string name="home_rows_pick_recordings_hint">"你从 Live TV 录制的节目，最新的在前"</string>
+    <string name="home_rows_options_saved_subtitle">"已保存行"</string>
 </resources>

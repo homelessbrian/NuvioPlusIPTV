@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_epg_file_label">Nebo pošlete soubor průvodce z tohoto telefonu (.xml nebo .xml.gz)</string>
+    <string name="iptv_phone_epg_file_too_big">Soubor je pro TV příliš velký (přes 1 GB)</string>
+    <string name="iptv_phone_epg_file_failed">Soubor nedorazil celý nebo to není TV průvodce (XMLTV). Zkuste to znovu</string>
+    <string name="iptv_phone_epg_file_sending">Odesílání souboru…</string>
+    <string name="iptv_guide_file_other_device">Tento soubor průvodce byl poslán do jiného zařízení. Pošlete ho i do této TV ze stránky pro přidání z telefonu</string>
+</resources>

@@ -118,4 +118,10 @@
     <string name="home_hero_starts_in_hours">"Začíná za %1$d h %2$d min"</string>
     <string name="home_hero_watch_on">"Sledujte na"</string>
     <string name="home_hero_next">"DÁLE"</string>
+    <string name="home_rows_section_saved">"Uložené"</string>
+    <string name="home_rows_downloads_title">"Staženo"</string>
+    <string name="home_rows_pick_downloads_hint">"Filmy a seriály, které jste stáhli, nejnovější první"</string>
+    <string name="home_rows_recordings_title">"Nahrávky"</string>
+    <string name="home_rows_pick_recordings_hint">"Pořady nahrané z Live TV, nejnovější první"</string>
+    <string name="home_rows_options_saved_subtitle">"Řádek uložených"</string>
 </resources>

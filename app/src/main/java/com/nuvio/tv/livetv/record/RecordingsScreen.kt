@@ -36,6 +36,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.model.guideDescriptionText
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +64,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.stateIn
 import coil3.compose.AsyncImage
 import com.nuvio.tv.livetv.ui.LIVE_RED
@@ -74,13 +78,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
-/** A recording's artwork: the show's backdrop, and its title logo to put over it. */
-data class RecordingArt(val backdrop: String?, val logo: String?)
+/**
+ * A recording's artwork: the show's backdrop, and its title logo to put over it; plus the
+ * matched title's id (for Home's details look-ups) and the show's own description.
+ */
+data class RecordingArt(val backdrop: String?, val logo: String?, val titleId: String? = null, val about: String? = null)
 
 @HiltViewModel
 class RecordingsViewModel @Inject constructor(
@@ -91,14 +99,62 @@ class RecordingsViewModel @Inject constructor(
     private val tmdbMetadataService: com.nuvio.tv.core.tmdb.TmdbMetadataService,
     private val liveRepository: com.nuvio.tv.livetv.data.LiveTvRepository,
     private val livePrefs: com.nuvio.tv.livetv.data.LiveTvPreferences,
-    private val matchFixes: com.nuvio.tv.livetv.data.TitleMatchFixes
+    private val matchFixes: com.nuvio.tv.livetv.data.TitleMatchFixes,
+    private val tmdbApi: com.nuvio.tv.data.remote.api.TmdbApi
 ) : ViewModel() {
     val recordings = recorder.recordings
+    internal val optimization = recorder.optimization
     /** How far a move between drives has got (null when nothing is moving). */
     val move = recorder.move
 
     // Other TVs' recordings on the network folder show up as soon as the page opens.
     init { recorder.refreshLibrary() }
+
+    /**
+     * The drives and folders recordings can be on, looked up in the background: a sleeping hard
+     * drive can take several seconds to answer, and the page shouldn't wait for it to open.
+     * Looked up again when recordings come or go (a drive plugged in, a move finished) or
+     * Save Recordings To changes.
+     */
+    class Storage(
+        val choices: List<RecordingStorage.Choice> = emptyList(),
+        val places: List<RecordingStorage.Place> = emptyList(),
+        /** Where new recordings go now (Save Recordings To). */
+        val currentId: String = "",
+        /** Room left there (Long.MAX_VALUE: not known yet, or a network folder that hasn't said). */
+        val freeBytes: Long = Long.MAX_VALUE
+    ) {
+        /** The place id a recording is on ("" for this device), or null if its drive isn't plugged in. */
+        fun idOf(rec: LiveTvRecording): String? = choiceOf(rec.dir)?.id
+        fun choiceOf(dir: String): RecordingStorage.Choice? =
+            choices.filter { dir.startsWith(it.dir.absolutePath + java.io.File.separator) }
+                .maxByOrNull { it.dir.absolutePath.length }
+    }
+    private val _storage = MutableStateFlow(Storage())
+    val storage: StateFlow<Storage> = _storage.asStateFlow()
+
+    init {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            kotlinx.coroutines.flow.combine(
+                recorder.recordings.map { list -> list.map { it.dir } }.distinctUntilChanged(),
+                recorder.move.map { it == null }.distinctUntilChanged(),
+                livePrefs.settings.map { it.recordingStorage }.distinctUntilChanged()
+            ) { _, _, wanted -> wanted }.collectLatest { wanted ->
+                runCatching {
+                    val context = recorder.appContext
+                    val all = RecordingStorage.choices(context)
+                    val current = all.firstOrNull { it.id == wanted } ?: all.firstOrNull { it.isDevice }
+                    val free = when {
+                        current == null -> Long.MAX_VALUE
+                        current.id == NetworkFolderStore.STORAGE_ID -> NetworkFolderStore.cachedSpace(context)?.first ?: Long.MAX_VALUE
+                        else -> current.freeBytes
+                    }
+                    val id = current?.id.orEmpty()
+                    _storage.value = Storage(all, RecordingStorage.places(context, id, all), id, free)
+                }
+            }
+        }
+    }
 
     /** New Recording's channel list: favorites, then channels watched recently. */
     val pickerChannels: kotlinx.coroutines.flow.StateFlow<List<com.nuvio.tv.livetv.model.LiveChannel>> =
@@ -185,6 +241,8 @@ class RecordingsViewModel @Inject constructor(
     private var lastRecordings: List<LiveTvRecording> = emptyList()
 
     fun loadPosters(list: List<LiveTvRecording>) {
+        val previous = lastRecordings.associateBy { it.id }
+        invalidateRecordingArt(list.filter { r -> previous[r.id]?.let { it.title != r.title } == true })
         lastRecordings = list
         val todo = list.filter { tried.add(it.id) }
         if (todo.isEmpty()) return
@@ -192,7 +250,7 @@ class RecordingsViewModel @Inject constructor(
             for (r in todo) {
                 // Sports recordings: the channel's logo (game titles found random films).
                 val poster = runCatching { posterOf(askOf(r)) }.getOrNull()
-                if (poster != null) _posters.value = _posters.value + (r.id to poster)
+                if (poster != null && currentTitle(r)) _posters.value = _posters.value + (r.id to poster)
             }
         }
     }
@@ -233,18 +291,28 @@ class RecordingsViewModel @Inject constructor(
             if (fixed.containsKey(com.nuvio.tv.livetv.data.TitleMatchFixes.recordingKey(r.title))) return@forEach
             runCatching { artPrefs.getString(r.id, null) }.getOrNull()?.let { v ->
                 val parts = v.split('\n')
-                saved[r.id] = RecordingArt(parts.getOrNull(0)?.ifBlank { null }, parts.getOrNull(1)?.ifBlank { null })
+                saved[r.id] = RecordingArt(
+                    parts.getOrNull(0)?.ifBlank { null }, parts.getOrNull(1)?.ifBlank { null },
+                    parts.getOrNull(2)?.ifBlank { null }, parts.getOrNull(3)?.ifBlank { null }?.replace('\u2028', '\n')
+                )
             }
         }
         if (saved.isNotEmpty()) _art.value = _art.value + saved
         viewModelScope.launch {
             for (r in todo) {
-                if (r.id in saved) continue
+                // Saved before this kept the title's id: shown now, looked up once more to add it.
+                if (saved[r.id]?.titleId != null) continue
                 // Sports: no guessed artwork (the card shows the channel's logo).
                 if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(r.channelName, r.title)) continue
                 val found = runCatching { findArt(askOf(r)) }.getOrNull() ?: continue
+                if (!currentTitle(r)) continue
                 _art.value = _art.value + (r.id to found)
-                runCatching { artPrefs.edit().putString(r.id, (found.backdrop ?: "") + "\n" + (found.logo ?: "")).apply() }
+                runCatching {
+                    artPrefs.edit().putString(r.id, listOf(
+                        found.backdrop.orEmpty(), found.logo.orEmpty(), found.titleId.orEmpty(),
+                        found.about.orEmpty().replace('\n', '\u2028')
+                    ).joinToString("\n")).apply()
+                }
             }
         }
     }
@@ -253,7 +321,7 @@ class RecordingsViewModel @Inject constructor(
     private suspend fun findArt(ask: TitleAsk): RecordingArt? {
         pickedHit(ask.title, ask.channelName, ask.series)?.meta?.let { m ->
             val backdrop = m.background ?: m.landscapePoster ?: return null
-            return RecordingArt(backdrop, m.logo)
+            return RecordingArt(backdrop, m.logo, m.id.takeIf { it.isNotBlank() }, m.description?.takeIf { it.isNotBlank() })
         }
         val hit = posterResolver.titleFor(ask.title, hintFor(ask.series)) ?: return null
         val movie = hit.type.equals("movie", ignoreCase = true)
@@ -268,7 +336,50 @@ class RecordingsViewModel @Inject constructor(
         val backdrop = tmdb?.backdrop ?: hit.meta.background ?: hit.meta.landscapePoster
         val logo = tmdb?.logo ?: hit.meta.logo
         if (backdrop == null) return null
-        return RecordingArt(backdrop, logo)
+        val about = (tmdb?.description ?: hit.meta.description)?.takeIf { it.isNotBlank() }
+        return RecordingArt(backdrop, logo, hit.meta.id.takeIf { it.isNotBlank() }, about)
+    }
+
+    // ---- Episode names, for recordings whose guide gave none (shown first in a show's folder).
+    private val _episodeNames = MutableStateFlow<Map<String, String>>(emptyMap())
+    /** Recording id -> the episode's name from Nuvio's own metadata (TMDB). */
+    val episodeNames: StateFlow<Map<String, String>> = _episodeNames.asStateFlow()
+    private val triedNames = HashSet<String>()
+    private val namePrefs = recorder.appContext.getSharedPreferences("livetv_recording_episode_names", android.content.Context.MODE_PRIVATE)
+
+    fun loadEpisodeNames(list: List<LiveTvRecording>) {
+        val todo = list.filter { r ->
+            r.title.isNotBlank() && recordingEpisodeName(r, emptyMap()) == null &&
+                r.episode?.let { RECORDING_EPISODE_NUMBERS.containsMatchIn(it) } == true && triedNames.add(r.id)
+        }
+        if (todo.isEmpty()) return
+        val saved = HashMap<String, String>()
+        todo.forEach { r ->
+            runCatching { namePrefs.getString(r.id, null) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { saved[r.id] = it }
+        }
+        if (saved.isNotEmpty()) _episodeNames.value = _episodeNames.value + saved
+        viewModelScope.launch {
+            for (r in todo) {
+                if (r.id in saved) continue
+                if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(r.channelName, r.title)) continue
+                val name = runCatching { findEpisodeName(r) }.getOrNull()?.trim()?.takeIf { it.isNotBlank() } ?: continue
+                if (!currentTitle(r)) continue
+                _episodeNames.value = _episodeNames.value + (r.id to name)
+                runCatching { namePrefs.edit().putString(r.id, name).apply() }
+            }
+        }
+    }
+
+    /** The same show Nuvio would open (Fix match pick, else your addons' match), then TMDB's name for the episode. */
+    private suspend fun findEpisodeName(r: LiveTvRecording): String? {
+        val (season, episode) = r.episode?.let { RECORDING_EPISODE_NUMBERS.find(it) }
+            ?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() } ?: return null
+        val hit = pickedHit(r.title, r.channelName, true)
+            ?: posterResolver.titleFor(r.title, hintFor(true)) ?: return null
+        if (hit.type.equals("movie", ignoreCase = true)) return null
+        val tmdbId = runCatching { tmdbService.ensureTmdbId(hit.meta.id, "series") }.getOrNull() ?: return null
+        val episodes = runCatching { tmdbMetadataService.fetchEpisodeEnrichment(tmdbId, listOf(season)) }.getOrNull()
+        return episodes?.get(season to episode)?.title
     }
 
     // ---- About: what the episode or movie is about, for recordings the guide gave no description.
@@ -279,7 +390,7 @@ class RecordingsViewModel @Inject constructor(
     private val aboutPrefs = recorder.appContext.getSharedPreferences("livetv_recording_about", android.content.Context.MODE_PRIVATE)
 
     fun loadAbout(list: List<LiveTvRecording>) {
-        val todo = list.filter { it.description.isNullOrBlank() && it.title.isNotBlank() && triedAbout.add(it.id) }
+        val todo = list.filter { guideDescriptionText(it.description).isNullOrBlank() && it.title.isNotBlank() && triedAbout.add(it.id) }
         if (todo.isEmpty()) return
         val fixed = matchFixes.fixes.value
         val saved = HashMap<String, String>()
@@ -291,8 +402,10 @@ class RecordingsViewModel @Inject constructor(
         viewModelScope.launch {
             for (r in todo) {
                 if (r.id in saved) continue
-                if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(r.channelName, r.title)) continue
-                val text = runCatching { findAbout(r) }.getOrNull()?.trim()?.takeIf { it.isNotBlank() } ?: continue
+                // Sports: only the guide's own text (a title lookup finds the wrong things for games).
+                val sports = com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(r.channelName, r.title)
+                val text = runCatching { if (sports) guideAbout(r) else findAbout(r) }.getOrNull()?.trim()?.takeIf { it.isNotBlank() } ?: continue
+                if (!currentTitle(r)) continue
                 _about.value = _about.value + (r.id to text)
                 runCatching { aboutPrefs.edit().putString(r.id, text).apply() }
             }
@@ -300,19 +413,24 @@ class RecordingsViewModel @Inject constructor(
     }
 
     /**
-     * The same title Nuvio would open (Fix match pick, else your addons' match), then TMDB:
-     * an episode's own description when the guide gave its season and episode, a movie's
-     * description otherwise. A show with no episode numbers gets nothing (its general
-     * description would read as if it were this episode's).
+     * The guide's own listing for this airing first (it may have had a description by the time
+     * the recording finished, or one a guide update moved). Then the same title Nuvio would open
+     * (Fix match pick, else your addons' match) and TMDB: an episode's own description by its
+     * season and episode, else by the episode's name; a movie's description. A show with no
+     * episode numbers or name gets nothing (its general description would read as if it were
+     * this episode's).
      */
     private suspend fun findAbout(r: LiveTvRecording): String? {
+        guideAbout(r)?.let { return it }
         val ask = askOf(r)
         val hit = pickedHit(ask.title, ask.channelName, ask.series)
             ?: posterResolver.titleFor(ask.title, hintFor(ask.series)) ?: return null
         val movie = hit.type.equals("movie", ignoreCase = true)
         val numbers = r.episode?.let { RECORDING_EPISODE_NUMBERS.find(it) }
             ?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
-        if (!movie && numbers == null) return null
+        val episodeName = if (movie || numbers != null) null
+            else (recordingEpisodeName(r, emptyMap()) ?: recordingTitleRest(r.title))
+        if (!movie && numbers == null && episodeName == null) return null
         val tmdbId = runCatching { tmdbService.ensureTmdbId(hit.meta.id, if (movie) "movie" else "series") }.getOrNull()
         if (movie) {
             val tmdb = tmdbId?.let {
@@ -321,8 +439,32 @@ class RecordingsViewModel @Inject constructor(
             return tmdb?.description ?: hit.meta.description
         }
         val id = tmdbId ?: return null
-        val episodes = runCatching { tmdbMetadataService.fetchEpisodeEnrichment(id, listOf(numbers!!.first)) }.getOrNull()
-        return episodes?.get(numbers!!)?.overview
+        if (numbers == null) return episodeAboutByName(id, episodeName ?: return null)
+        val episodes = runCatching { tmdbMetadataService.fetchEpisodeEnrichment(id, listOf(numbers.first)) }.getOrNull()
+        return episodes?.get(numbers)?.overview
+    }
+
+    /** The guide's listing for the recorded airing, when it's still in the guide and has a description. */
+    private suspend fun guideAbout(r: LiveTvRecording): String? {
+        if (r.programStartMs <= 0L) return null
+        val offset = runCatching { livePrefs.settings.first().epgOffsetMinutes * 60_000L }.getOrNull() ?: return null
+        val listing = com.nuvio.tv.livetv.model.EpgProgram(r.programStartMs, r.programStopMs, r.title, r.description, episode = r.episode)
+        val full = runCatching {
+            listing.withRecordingGuideDetails(offset) { liveRepository.recordingProgramDetails(r.channelKey, it) }
+        }.getOrNull() ?: return null
+        return guideDescriptionText(full.description)?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    /** An episode found by its name across the show's seasons (for guides that give a name but no numbers). */
+    private suspend fun episodeAboutByName(tmdbId: String, name: String): String? {
+        fun key(t: String) = t.lowercase(java.util.Locale.ROOT).filter { it.isLetterOrDigit() }
+        val wanted = key(name).takeIf { it.length >= 3 } ?: return null
+        val seasons = runCatching {
+            tmdbApi.getTvDetails(tmdbId.toInt(), com.nuvio.tv.BuildConfig.TMDB_API_KEY).body()?.seasons
+        }.getOrNull().orEmpty().mapNotNull { it.seasonNumber }.filter { it >= 0 }
+        if (seasons.isEmpty()) return null
+        val episodes = runCatching { tmdbMetadataService.fetchEpisodeEnrichment(tmdbId, seasons) }.getOrNull() ?: return null
+        return episodes.values.firstOrNull { e -> e.title?.let { key(it) == wanted } == true }?.overview?.takeIf { it.isNotBlank() }
     }
 
     // ---- Fix match
@@ -357,19 +499,30 @@ class RecordingsViewModel @Inject constructor(
     private fun redo(keys: Set<String>) {
         fun hit(title: String) = com.nuvio.tv.livetv.data.TitleMatchFixes.recordingKey(title) in keys
         val recs = lastRecordings.filter { hit(it.title) }
+        invalidateRecordingArt(recs)
+        val titles = lastTitles.filter { hit(it.title) }
+        titles.forEach { triedTitles.remove(posterKey(it.title)) }
+        _titlePosters.value = _titlePosters.value - titles.map { posterKey(it.title) }.toSet()
+        if (recs.isNotEmpty()) { loadPosters(lastRecordings); loadArt(lastRecordings); loadAbout(lastRecordings); loadEpisodeNames(lastRecordings) }
+        if (titles.isNotEmpty()) loadTitlePosters(lastTitles)
+    }
+
+    private fun currentTitle(rec: LiveTvRecording) = lastRecordings.any {
+        it.id == rec.id && it.dir == rec.dir && it.title == rec.title
+    }
+
+    private fun invalidateRecordingArt(recs: List<LiveTvRecording>) {
+        if (recs.isEmpty()) return
         recs.forEach { r ->
-            tried.remove(r.id); triedArt.remove(r.id); triedAbout.remove(r.id)
+            tried.remove(r.id); triedArt.remove(r.id); triedAbout.remove(r.id); triedNames.remove(r.id)
             runCatching { artPrefs.edit().remove(r.id).apply() }
             runCatching { aboutPrefs.edit().remove(r.id).apply() }
+            runCatching { namePrefs.edit().remove(r.id).apply() }
         }
         _posters.value = _posters.value - recs.map { it.id }.toSet()
         _art.value = _art.value - recs.map { it.id }.toSet()
         _about.value = _about.value - recs.map { it.id }.toSet()
-        val titles = lastTitles.filter { hit(it.title) }
-        titles.forEach { triedTitles.remove(posterKey(it.title)) }
-        _titlePosters.value = _titlePosters.value - titles.map { posterKey(it.title) }.toSet()
-        if (recs.isNotEmpty()) { loadPosters(lastRecordings); loadArt(lastRecordings); loadAbout(lastRecordings) }
-        if (titles.isNotEmpty()) loadTitlePosters(lastTitles)
+        _episodeNames.value = _episodeNames.value - recs.map { it.id }.toSet()
     }
 
     fun playUrl(rec: LiveTvRecording): String = recorder.playUrl(rec)
@@ -381,16 +534,19 @@ class RecordingsViewModel @Inject constructor(
         runCatching { artPrefs.edit().remove(rec.id).apply() }
         runCatching { aboutPrefs.edit().remove(rec.id).apply() }
     }
-    fun freeBytes(): Long = recorder.freeBytes()
+
+    fun requestCommercialScan(rec: LiveTvRecording) {
+        viewModelScope.launch(Dispatchers.IO) { recorder.requestCommercialScan(rec.id) }
+    }
+
     fun setKeepForever(rec: LiveTvRecording, keep: Boolean) = recorder.setKeepForever(rec.id, keep)
+    suspend fun rename(rec: LiveTvRecording, title: String): String? = recorder.rename(rec, title)
+    suspend fun refreshRecordingTitles() = recorder.refreshRecordingTitles()
     fun isWatched(rec: LiveTvRecording): Boolean = RecordingResume.isWatched(recorder.appContext, rec.id)
     fun markWatched(recs: List<LiveTvRecording>) = recs.forEach { RecordingResume.markWatched(recorder.appContext, it.id) }
     fun markUnwatched(recs: List<LiveTvRecording>) = recs.forEach { RecordingResume.clear(recorder.appContext, it.id) }
     fun moveTo(recs: List<LiveTvRecording>, target: RecordingStorage.Choice) = recorder.moveTo(recs.map { it.id }, target)
     fun stopMove() = recorder.stopMove()
-    fun storageIdOf(rec: LiveTvRecording): String? = recorder.storageIdOf(rec)
-    /** Where new recordings go now (Save Recordings To). */
-    fun currentStorageId(): String = recorder.currentStorage().id
 }
 
 /**
@@ -405,15 +561,19 @@ fun RecordingsScreen(
     onPlay: (url: String, title: String, poster: String?, recordingId: String, fromStart: Boolean) -> Unit,
     /** The gear by the title: Recordings settings (where they're saved, the network folder…). */
     onOpenSettings: () -> Unit = {},
+    /** Leaves the page: Back from a show's folder that a Home row card opened goes back to Home. */
+    onLeave: (() -> Unit)? = null,
     viewModel: RecordingsViewModel = hiltViewModel()
 ) {
     val recordings by viewModel.recordings.collectAsStateWithLifecycle()
     val schedules by viewModel.schedules.collectAsStateWithLifecycle()
     val seriesRules by viewModel.series.collectAsStateWithLifecycle()
+    val keywordRuleIds = remember(seriesRules) { seriesRules.filter { it.matchKeyword }.map { it.id }.toSet() }
     val repeatRules by viewModel.repeats.collectAsStateWithLifecycle()
     val posters by viewModel.posters.collectAsStateWithLifecycle()
     val art by viewModel.art.collectAsStateWithLifecycle()
     val about by viewModel.about.collectAsStateWithLifecycle()
+    val episodeNames by viewModel.episodeNames.collectAsStateWithLifecycle()
     var scheduleMenu by remember { mutableStateOf<RecordingSchedule?>(null) }
     // Back from the player: read where you got to again (the progress bars).
     var resumeTick by remember { mutableStateOf(0) }
@@ -430,6 +590,14 @@ fun RecordingsScreen(
     }
     var seriesMenu by remember { mutableStateOf<SeriesRule?>(null) }
     var seriesKeepMenu by remember { mutableStateOf<SeriesRule?>(null) }
+    // A series' own extra time: which one is being picked ("pre" / "post").
+    var seriesPadMenu by remember { mutableStateOf<Pair<SeriesRule, String>?>(null) }
+    val liveSettings by viewModel.look.collectAsStateWithLifecycle()
+    fun minLabel(m: Int): String = if (m <= 0) "Off" else "$m min"
+    fun padLine(r: SeriesRule): String? = if (!r.hasOwnTimes) null else listOfNotNull(
+        r.preMin.takeIf { it >= 0 }?.let { if (it == 0) "No early start" else "+$it min before" },
+        r.postMin.takeIf { it >= 0 }?.let { if (it == 0) "No extra after" else "+$it min after" }
+    ).joinToString(" · ")
     var repeatMenu by remember { mutableStateOf<RepeatRule?>(null) }
     // Which playlist each recording uses: shown on the cards when there's more than one (handy
     // with a one-connection login: don't watch that playlist while it records).
@@ -438,8 +606,10 @@ fun RecordingsScreen(
     val showPlaylist = playlistNames.size > 1
     fun withPlaylist(channelName: String, sourceId: String): String =
         if (showPlaylist) listOfNotNull(channelName, playlistOf(sourceId)).joinToString(" · ") else channelName
-    LaunchedEffect(recordings) { viewModel.loadPosters(recordings); viewModel.loadArt(recordings); viewModel.loadAbout(recordings) }
+    LaunchedEffect(recordings) { viewModel.loadPosters(recordings); viewModel.loadArt(recordings); viewModel.loadAbout(recordings); viewModel.loadEpisodeNames(recordings) }
     var menuFor by remember { mutableStateOf<LiveTvRecording?>(null) }
+    var renameFor by remember { mutableStateOf<LiveTvRecording?>(null) }
+    LaunchedEffect(Unit) { viewModel.refreshRecordingTitles() }
     // Fix match: the show's name, and whether it's surely a show (null = don't know).
     var fixMatchFor by remember { mutableStateOf<Pair<String, Boolean?>?>(null) }
     var confirmDelete by remember { mutableStateOf<LiveTvRecording?>(null) }
@@ -453,17 +623,24 @@ fun RecordingsScreen(
     val first = remember { FocusRequester() }
     val colors = NuvioTheme.colors
     val look by viewModel.look.collectAsStateWithLifecycle()
+    val storage by viewModel.storage.collectAsStateWithLifecycle()
 
     val now = recordings.filter { it.isRecording }
     val done = recordings.filter { !it.isRecording }
-    val entries = remember(done) { groupRecorded(done) }
+    val entries = remember(done, posters) { groupRecorded(done, posters) }
     val recContext = androidx.compose.ui.platform.LocalContext.current
     // A folder that's open, a move being chosen, and a whole folder being deleted.
     // Kept while a recording plays (Recordings leaves the screen), so Back returns to the folder.
     var openShowKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    // A show's folder picked on a Home row card: open on it (also when the page comes back as it was).
+    // The folder a Home card opened: Back from it returns to Home, not to the Recordings list.
+    var launchedShowKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { RecordingsLaunch.takeShow()?.let { openShowKey = it; launchedShowKey = it } }
     val openShow = entries.firstOrNull { it.key == openShowKey } as? RecordedShow
     LaunchedEffect(openShow == null) {
         if (openShow == null) {
+            // (Opened from Home: give the list a moment to be read before giving up on the folder.)
+            if (openShowKey != null) kotlinx.coroutines.delay(1_500)
             openShowKey = null
             // Back from a folder: the highlight returns to the top of the Recorded tab.
             kotlinx.coroutines.delay(120)
@@ -475,6 +652,12 @@ fun RecordingsScreen(
     var movePick by remember { mutableStateOf<List<LiveTvRecording>?>(null) }
     var confirmDeleteShow by remember { mutableStateOf<RecordedShow?>(null) }
     val moving by viewModel.move.collectAsStateWithLifecycle()
+    val optimization by viewModel.optimization.collectAsStateWithLifecycle()
+    var showOptimization by remember(optimization) { mutableStateOf(true) }
+    LaunchedEffect(optimization) {
+        val shown = optimization
+        if (shown?.cancellable == false) { kotlinx.coroutines.delay(10_000); showOptimization = false; viewModel.recorder.dismissOptimization(shown) }
+    }
     val playNow: (LiveTvRecording) -> Unit = { rec ->
         // Nothing saved yet (it's still connecting): say so instead of an error.
         if (rec.durationSec <= 0) LiveTvNotice.show(
@@ -502,7 +685,7 @@ fun RecordingsScreen(
     LaunchedEffect(schedules, seriesRules, repeatRules) {
         viewModel.loadTitlePosters(
             schedules.map { RecordingsViewModel.TitleAsk(it.title, it.channel.name, !it.episode.isNullOrBlank()) } +
-                seriesRules.map { RecordingsViewModel.TitleAsk(it.title, it.channel.name, series = true) } +
+                seriesRules.filterNot { it.matchKeyword }.map { RecordingsViewModel.TitleAsk(it.title, it.channel.name, series = true) } +
                 repeatRules.map { RecordingsViewModel.TitleAsk(it.title, it.channel.name) }
         )
     }
@@ -519,7 +702,7 @@ fun RecordingsScreen(
             .guideBackdrop(look.guideBackdrop)
     ) {
         // The guide's background: the theme's glow behind the top of the screen.
-        com.nuvio.tv.livetv.ui.ThemeGlow(Modifier.fillMaxWidth().height(260.dp))
+        com.nuvio.tv.livetv.ui.ThemeGlow(look.guideBackdrop, Modifier.fillMaxWidth().height(260.dp))
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -542,14 +725,14 @@ fun RecordingsScreen(
                 RecordingsGearButton(onClick = onOpenSettings)
                 Spacer(Modifier.width(14.dp))
                 LiveText("Recordings", size = 30.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                val free = viewModel.freeBytes()
+                val free = storage.freeBytes
                 if (free != Long.MAX_VALUE) LiveText(
                     "${sizeLabel(free)} free",
                     size = 15.sp,
                     color = colors.TextSecondary
                 )
                 Spacer(Modifier.width(18.dp))
-                // Record a time you pick, on a channel with no listings (PPV events…).
+                // Schedule by time or set a keyword rule for a channel.
                 PillButton(
                     "+ New Recording",
                     primary = false,
@@ -566,7 +749,7 @@ fun RecordingsScreen(
                         LiveText("No recordings yet", size = 20.sp, weight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         LiveText(
-                            "In the Live TV guide, long-press a show and choose Record or Record series. While watching, open the menu and choose Record this show. For a channel with no listings, use + New Recording.",
+                            "In the Live TV guide, hold OK on a show and choose Record or Record Series. Use + New Recording to schedule by time or keyword.",
                             size = 14.sp, color = colors.TextSecondary, maxLines = 3
                         )
                     }
@@ -662,7 +845,21 @@ fun RecordingsScreen(
                             schedules = schedules,
                             posterOf = { titlePosters[posterKey(it.title)] },
                             channelLine = { withPlaylist(it.channel.name, it.channel.sourceId) },
-                            noteOf = { if (it.useCatchup) viewModel.catchupNote(it) else null },
+                            noteOf = {
+                                when {
+                                    it.useCatchup -> viewModel.catchupNote(it)
+                                    it.seriesId in keywordRuleIds && it.nextTryMs > 0L ->
+                                        recContext.getString(R.string.iptv_keyword_recording_waiting)
+                                    else -> null
+                                }
+                            },
+                            badgeOf = {
+                                when {
+                                    it.seriesId in keywordRuleIds -> recContext.getString(R.string.iptv_keyword_recording_badge)
+                                    it.seriesId != null -> "Series"
+                                    else -> null
+                                }
+                            },
                             use24h = use24h,
                             firstModifier = Modifier.focusRequester(first),
                             onClick = { scheduleMenu = it }
@@ -679,10 +876,15 @@ fun RecordingsScreen(
                             gridItems(seriesRules, key = { it.id }) { r ->
                                 SeriesPosterCard(
                                     title = r.title,
-                                    poster = titlePosters[posterKey(r.title)],
+                                    poster = if (r.matchKeyword) null else titlePosters[posterKey(r.title)],
                                     channelLogo = r.channel.logo,
-                                    line = (if (r.newOnly) "New episodes" else "All episodes") + " · " +
-                                        (if (r.keepLast > 0) "Keep last ${r.keepLast}" else "Keep all"),
+                                    line = (when {
+                                        r.matchKeyword -> recContext.getString(R.string.iptv_keyword_recording_rule)
+                                        r.newOnly -> "New episodes"
+                                        else -> "All episodes"
+                                    }) + " · " +
+                                        (if (r.keepLast > 0) "Keep last ${r.keepLast}" else "Keep all") +
+                                        (padLine(r)?.let { " · $it" } ?: ""),
                                     channel = withPlaylist(r.channel.name, r.channel.sourceId),
                                     modifier = if (r.id == seriesRules.first().id) Modifier.focusRequester(first) else Modifier,
                                     onClick = { seriesMenu = r }
@@ -711,18 +913,39 @@ fun RecordingsScreen(
                 show = show,
                 art = art,
                 about = about,
+                episodeNames = episodeNames,
                 resumeTick = resumeTick,
                 resumeOf = { viewModel.resume(it) },
                 isWatched = { viewModel.isWatched(it) },
                 onPlay = { playNow(it) },
                 onMenu = { menuFor = it },
                 onMarkAllWatched = { viewModel.markWatched(show.episodes); resumeTick++ },
-                onMoveAll = if (RecordingStorage.choices(recContext).size > 1) ({ movePick = show.episodes }) else null,
+                onMoveAll = if (storage.choices.size > 1) ({ movePick = show.episodes }) else null,
                 onDeleteAll = { confirmDeleteShow = show },
-                onClose = { openShowKey = null },
+                onClose = {
+                    val leave = onLeave
+                    if (leave != null && openShowKey != null && openShowKey == launchedShowKey) {
+                        launchedShowKey = null
+                        leave()
+                    } else openShowKey = null
+                },
                 backdrop = look.guideBackdrop,
                 pageFocus = folderFocus
             )
+        }
+        if (moving == null && showOptimization) optimization?.let { state ->
+            Column(
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 48.dp, bottom = 28.dp).width(360.dp)
+                    .clip(RoundedCornerShape(liveCorner())).background(com.nuvio.tv.livetv.ui.guideSurface())
+                    .border(1.dp, com.nuvio.tv.livetv.ui.GuideGlassEdge, RoundedCornerShape(liveCorner())).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                LiveText(androidx.compose.ui.platform.LocalContext.current.getString(R.string.iptv_recording_optimization_heading), size = 14.sp, weight = FontWeight.Bold)
+                LiveText(state.title, size = 13.sp, color = colors.TextSecondary)
+                LiveText(state.message + (state.progress?.let { " · $it%" } ?: ""), size = 12.sp, color = colors.TextTertiary)
+                state.progress?.let { ProgressLine(it / 100f, colors.Secondary, Modifier.fillMaxWidth()) }
+                if (state.cancellable) LiveText("To cancel, hold OK on this recording", size = 12.sp, color = colors.TextTertiary)
+            }
         }
         // A move between drives: what's moving and how far along.
         moving?.let { m ->
@@ -783,20 +1006,29 @@ fun RecordingsScreen(
     // A series: stop it, or choose how many episodes to keep (its own list, so Stop is never
     // pushed off the bottom by the keep choices).
     seriesMenu?.let { r ->
+        val ruleDetail = if (r.matchKeyword) recContext.getString(R.string.iptv_keyword_recording_rule_detail, r.channel.name)
+            else (if (r.newOnly) "Only airings the guide marks as NEW on " else "Every episode on ") + r.channel.name +
+                " (repeats of episodes already recorded are skipped). Stopping it also cancels the airings it set that haven't started; what's recorded is kept."
+        val stopLabel = if (r.matchKeyword) recContext.getString(R.string.iptv_keyword_recording_stop) else "Stop Recording Series"
+        val keepLabel = if (r.matchKeyword) recContext.getString(R.string.iptv_keyword_recording_keep) else "Episodes to Keep"
         RecordingActionDialog(
             title = r.title,
-            detail = (playlistOf(r.channel.sourceId)?.let { "Recording from playlist: $it\n" } ?: "") +
-                (if (r.newOnly) "Only airings the guide marks as NEW on " else "Every episode on ") + r.channel.name +
-                " (repeats of episodes already recorded are skipped). Stopping it also cancels the airings it set that haven't started; what's recorded is kept.",
-            actions = listOf(
-                "Stop Recording Series" to { seriesMenu = null; viewModel.scheduler.removeSeries(r.id) },
-                ("Record: " + (if (r.newOnly) "New Episodes Only" else "All Episodes")) to {
+            detail = (playlistOf(r.channel.sourceId)?.let { "Recording from playlist: $it\n" } ?: "") + ruleDetail,
+            actions = buildList {
+                add(stopLabel to { seriesMenu = null; viewModel.scheduler.removeSeries(r.id) })
+                if (!r.matchKeyword) add(("Record: " + (if (r.newOnly) "New Episodes Only" else "All Episodes")) to {
                     seriesMenu = null; viewModel.scheduler.setNewOnly(r.id, !r.newOnly)
-                },
-                ("Episodes to Keep: " + (if (r.keepLast == 0) "All" else "Last ${r.keepLast}")) to { seriesMenu = null; seriesKeepMenu = r },
-                "Fix Match" to { seriesMenu = null; fixMatchFor = r.title to true },
-                "Close" to { seriesMenu = null }
-            ),
+                })
+                add(("$keepLabel: " + (if (r.keepLast == 0) "All" else "Last ${r.keepLast}")) to { seriesMenu = null; seriesKeepMenu = r })
+                add(("Start Recording Early: " + (if (r.preMin < 0) "Default (${minLabel(liveSettings.recordPreMinutes)})" else minLabel(r.preMin))) to {
+                    seriesMenu = null; seriesPadMenu = r to "pre"
+                })
+                add(("Keep Recording After: " + (if (r.postMin < 0) "Default (${minLabel(liveSettings.recordPostMinutes)})" else minLabel(r.postMin))) to {
+                    seriesMenu = null; seriesPadMenu = r to "post"
+                })
+                if (!r.matchKeyword) add("Fix Match" to { seriesMenu = null; fixMatchFor = r.title to true })
+                add("Close" to { seriesMenu = null })
+            },
             onDismiss = { seriesMenu = null }
         )
     }
@@ -813,12 +1045,37 @@ fun RecordingsScreen(
             onDismiss = { repeatMenu = null }
         )
     }
+    seriesPadMenu?.let { (r, which) ->
+        val pre = which == "pre"
+        val current = if (pre) r.preMin else r.postMin
+        val default = if (pre) liveSettings.recordPreMinutes else liveSettings.recordPostMinutes
+        val choices = if (pre) listOf(0, 1, 2, 5, 10, 15, 30) else listOf(0, 2, 5, 10, 15, 20, 30, 45, 60)
+        RecordingActionDialog(
+            title = if (pre) "Start Recording Early" else "Keep Recording After",
+            detail = if (r.matchKeyword) recContext.getString(R.string.iptv_keyword_recording_padding_help)
+                else r.title + ": " + (if (pre) "starts this long before each episode." else "keeps going this long after each episode, for shows that often run over.") +
+                    " Episodes already set change too. Default follows Settings › Live TV › Recordings.",
+            actions = (listOf(-1) + choices).map { m ->
+                val label = (if (m < 0) "Default (${minLabel(default)})" else minLabel(m)) + if (current == m) "  ✓" else ""
+                label to {
+                    seriesPadMenu = null
+                    if (pre) viewModel.scheduler.setPadding(r.id, m, r.postMin) else viewModel.scheduler.setPadding(r.id, r.preMin, m)
+                }
+            },
+            onDismiss = { seriesPadMenu = null }
+        )
+    }
     seriesKeepMenu?.let { r ->
         RecordingActionDialog(
-            title = "Episodes to Keep",
-            detail = r.title + ": older episodes are deleted as new ones are recorded.",
+            title = if (r.matchKeyword) recContext.getString(R.string.iptv_keyword_recording_keep) else "Episodes to Keep",
+            detail = if (r.matchKeyword) recContext.getString(R.string.iptv_keyword_recording_retention_help)
+                else r.title + ": older episodes are deleted as new ones are recorded.",
             actions = listOf(0, 1, 3, 5, 10).map { n ->
-                val label = (if (n == 0) "Keep All Episodes" else "Keep the Last $n") + if (r.keepLast == n) "  ✓" else ""
+                val label = (when {
+                    n != 0 -> "Keep the Last $n"
+                    r.matchKeyword -> recContext.getString(R.string.iptv_keyword_recording_keep_all)
+                    else -> "Keep All Episodes"
+                }) + if (r.keepLast == n) "  ✓" else ""
                 label to { seriesKeepMenu = null; viewModel.scheduler.setKeep(r.id, n) }
             },
             onDismiss = { seriesKeepMenu = null }
@@ -826,7 +1083,14 @@ fun RecordingsScreen(
     }
 
     menuFor?.let { rec ->
+        val scanLabel = androidx.compose.ui.res.stringResource(R.string.iptv_dvr_scan_action)
+        val renameLabel = androidx.compose.ui.res.stringResource(R.string.iptv_rec_rename)
         val actions = buildList<Pair<String, () -> Unit>> {
+            if (optimization?.id == rec.id && optimization?.cancellable == true) add(
+                androidx.compose.ui.platform.LocalContext.current.getString(R.string.iptv_recording_optimization_cancel) to {
+                    menuFor = null; viewModel.recorder.cancelOptimization(rec.id)
+                }
+            )
             if (rec.status != RecordingStatus.FAILED) {
                 val resumeAt = viewModel.resume(rec)
                 add((if (resumeAt != null) "Resume" else "Play") to { menuFor = null; onPlay(viewModel.playUrl(rec), rec.title, posters[rec.id], rec.id, false) })
@@ -837,13 +1101,16 @@ fun RecordingsScreen(
             if (!rec.isRecording && rec.status != RecordingStatus.FAILED) {
                 if (viewModel.isWatched(rec)) add("Mark as Unwatched" to { menuFor = null; viewModel.markUnwatched(listOf(rec)); resumeTick++ })
                 else add("Mark as Watched" to { menuFor = null; viewModel.markWatched(listOf(rec)); resumeTick++ })
-                if (RecordingStorage.choices(recContext).size > 1) add("Move To…" to { menuFor = null; movePick = listOf(rec) })
+                if (storage.choices.size > 1) add("Move To…" to { menuFor = null; movePick = listOf(rec) })
                 // Never removed by "Delete recordings after" (Settings › Live TV › Recordings).
                 if (!rec.fromOtherTv) add((if (rec.keepForever) "Keep Forever  ✓" else "Keep Forever") to {
                     menuFor = null; viewModel.setKeepForever(rec, !rec.keepForever)
                 })
             }
             add("Information" to { menuFor = null; infoFor = rec })
+            if (liveSettings.detectCommercials && !rec.fromOtherTv && rec.status == RecordingStatus.DONE && !rec.commercialScanPending)
+                add(scanLabel to { menuFor = null; viewModel.requestCommercialScan(rec) })
+            if (!rec.isRecording) add(renameLabel to { menuFor = null; renameFor = rec })
             // Wrong poster or artwork (a film instead of the show, the US version of a UK show):
             // pick the right one; it's used for every recording of this show.
             if (!com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(rec.channelName, rec.title))
@@ -867,6 +1134,10 @@ fun RecordingsScreen(
             onDismiss = { fixMatchFor = null }
         )
     }
+
+    renameFor?.let { rec ->
+        RecordingRenameDialog(rec, onDismiss = { renameFor = null }, onSave = { viewModel.rename(rec, it) })
+    }
     // Move To while a move is going on: stop it, or let it carry on.
     if (movePick != null && moving != null) {
         val m = moving!!
@@ -881,16 +1152,16 @@ fun RecordingsScreen(
             onDismiss = { movePick = null }
         )
     } else movePick?.let { recs ->
-        val here = recs.mapNotNull { viewModel.storageIdOf(it) }.distinct()
-        val current = remember(recs) { viewModel.currentStorageId() }
+        val here = recs.mapNotNull { storage.idOf(it) }.distinct()
+        val current = storage.currentId
         // Each drive once: a drive moves recordings into the folder chosen for it (Save Recordings To).
-        val allPlaces = remember(recs) { RecordingStorage.places(recContext, current) }
+        val allPlaces = storage.places
         fun placeName(p: RecordingStorage.Place, c: RecordingStorage.Choice): String =
             RecordingStorage.folderName(c)?.let { p.label + " › " + it } ?: p.label
         val nowOn = here.singleOrNull()?.let { id ->
             allPlaces.firstNotNullOfOrNull { p -> p.all.firstOrNull { it.id == id }?.let { placeName(p, it) } }
         }
-        val places = allPlaces.filter { p -> val c = p.choice; c != null && recs.any { viewModel.storageIdOf(it) != c.id } }
+        val places = allPlaces.filter { p -> val c = p.choice; c != null && recs.any { storage.idOf(it) != c.id } }
         RecordingActionDialog(
             title = if (recs.size == 1) "Move \"${recs.first().title}\"" else "Move ${recs.size} recordings",
             detail = listOfNotNull(
@@ -932,14 +1203,16 @@ fun RecordingsScreen(
             channel = ch,
             use24h = use24h,
             onSchedule = { title, start, stop, days -> manualFor = null; viewModel.scheduleManual(ch, title, start, stop, days) },
+            onKeyword = { keyword ->
+                viewModel.scheduler.addKeyword(ch, keyword).also { if (it == KeywordRecordingResult.ADDED) pickedTab = TAB_SERIES }
+            },
             onDismiss = { manualFor = null }
         )
     }
     infoFor?.let { picked ->
         // Live: a recording still going keeps its size and length up to date.
         val rec = recordings.firstOrNull { it.id == picked.id } ?: picked
-        val context = androidx.compose.ui.platform.LocalContext.current
-        RecordingInfoDialog(rec, savedOnLabel(context, rec.dir), playlistOf(rec.channelKey.substringBefore('|')), about = recordingAbout(rec, about), onDismiss = { infoFor = null })
+        RecordingInfoDialog(rec, savedOnLabel(storage, rec.dir), playlistOf(rec.channelKey.substringBefore('|')), about = recordingAbout(rec, about), onDismiss = { infoFor = null })
     }
     confirmDelete?.let { rec ->
         RecordingActionDialog(
@@ -1227,7 +1500,7 @@ internal fun posterKey(title: String): String = title.trim().lowercase(Locale.RO
 
 /** Recorded, Scheduled or Series: the one you're on filled in, the highlight its own ring. Highlighting it opens it. */
 @Composable
-private fun RecordingsTab(label: String, count: Int, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
+internal fun RecordingsTab(label: String, count: Int, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val colors = NuvioTheme.colors
     val accent = colors.Secondary
@@ -1392,6 +1665,7 @@ private fun ScheduledByDay(
     posterOf: (RecordingSchedule) -> String?,
     channelLine: (RecordingSchedule) -> String,
     noteOf: (RecordingSchedule) -> String?,
+    badgeOf: (RecordingSchedule) -> String?,
     use24h: Boolean,
     firstModifier: Modifier,
     onClick: (RecordingSchedule) -> Unit
@@ -1439,6 +1713,7 @@ private fun ScheduledByDay(
                     times = time.format(Date(s.startMs)) + " – " + time.format(Date(s.stopMs)),
                     channel = channelLine(s),
                     note = noteOf(s),
+                    ruleBadge = badgeOf(s),
                     modifier = Modifier
                         .then(if (isFirstOfDay) Modifier.focusRequester(dayReqs[d]) else Modifier)
                         .then(if (d == 0 && isFirstOfDay) firstModifier else Modifier)
@@ -1457,7 +1732,7 @@ private fun ScheduledByDay(
     }
 }
 
-/** One show set to record: a small poster, the title, when and where, and Series when a series set it. */
+/** One show set to record: poster, title, time, channel, and rule badge when applicable. */
 @Composable
 private fun ScheduleRow(
     s: RecordingSchedule,
@@ -1465,6 +1740,7 @@ private fun ScheduleRow(
     times: String,
     channel: String,
     note: String?,
+    ruleBadge: String?,
     modifier: Modifier,
     onClick: () -> Unit
 ) {
@@ -1498,12 +1774,12 @@ private fun ScheduleRow(
             LiveText("$times · $channel", size = 13.sp, color = colors.TextSecondary)
             note?.let { LiveText(it, size = 12.sp, color = colors.TextTertiary) }
         }
-        if (s.seriesId != null) {
+        if (ruleBadge != null) {
             Spacer(Modifier.width(12.dp))
             Box(
                 Modifier.clip(RoundedCornerShape(50)).background(colors.Secondary.copy(alpha = 0.16f))
                     .padding(horizontal = 10.dp, vertical = 3.dp)
-            ) { LiveText("Series", size = 12.sp, weight = FontWeight.SemiBold, color = colors.TextSecondary) }
+            ) { LiveText(ruleBadge, size = 12.sp, weight = FontWeight.SemiBold, color = colors.TextSecondary) }
         }
     }
 }
@@ -1561,6 +1837,8 @@ internal fun RecordedCard(
         PosterThumb(
             poster, rec.channelLogo, rec.title,
             Modifier
+                // The same room a show folder leaves for its stacked edge, so posters line up.
+                .padding(top = 10.dp)
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
                 .border(2.dp, if (focused) colors.FocusRing else Color.Transparent, shape)
@@ -1594,6 +1872,7 @@ internal fun RecordedCard(
             size = 12.sp,
             color = if (failed) colors.Error else colors.TextSecondary
         )
+        CommercialStatusLine(rec)
     }
 }
 
@@ -1632,6 +1911,8 @@ internal fun RecordingActionDialog(
 /** Hold OK → Information: what a recording is, how big it is and where it's kept. */
 @Composable
 private fun RecordingInfoDialog(rec: LiveTvRecording, savedOn: String, playlist: String?, about: String?, onDismiss: () -> Unit) {
+    val commercials = commercialStatusLabel(rec)
+    val commercialsTitle = androidx.compose.ui.res.stringResource(R.string.iptv_dvr_status_title)
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
     val day = SimpleDateFormat("EEE d MMM", Locale.getDefault())
@@ -1657,6 +1938,7 @@ private fun RecordingInfoDialog(rec: LiveTvRecording, savedOn: String, playlist:
         add("Saved on" to savedOn)
         if (rec.keepForever) add("Kept" to "Forever (never deleted by age)")
         rec.problem?.let { add("Note" to it) }
+        commercials?.let { add(commercialsTitle to it) }
     }
     com.nuvio.tv.livetv.ui.LiveDialog(onDismiss = onDismiss, width = 520.dp) {
         LiveText(rec.title, size = 20.sp, weight = FontWeight.Bold, maxLines = 2)
@@ -1679,10 +1961,8 @@ private fun RecordingInfoDialog(rec: LiveTvRecording, savedOn: String, playlist:
 }
 
 /** "This Device" or the drive's name, for the folder a recording is in. */
-private fun savedOnLabel(context: android.content.Context, dir: String): String {
-    val choice = runCatching { RecordingStorage.choices(context) }.getOrDefault(emptyList())
-        .filter { dir.startsWith(it.dir.absolutePath) }
-        .maxByOrNull { it.dir.absolutePath.length }
+private fun savedOnLabel(storage: RecordingsViewModel.Storage, dir: String): String {
+    val choice = storage.choiceOf(dir)
     return choice?.label ?: if (dir.startsWith("/storage/emulated") || dir.startsWith("/data/")) "This Device" else "A drive that isn't plugged in"
 }
 

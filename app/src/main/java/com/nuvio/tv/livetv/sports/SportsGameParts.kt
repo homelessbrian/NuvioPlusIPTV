@@ -96,12 +96,18 @@ internal fun guideLine(ev: SportsEvent, m: ChannelMatch, onNow: EpgProgram?, now
 
 /** A coloured dot and the guide's words, on one line. */
 @Composable
-internal fun GuideLineText(line: GuideLine, size: androidx.compose.ui.unit.TextUnit = 10.sp, modifier: Modifier = Modifier) {
+internal fun GuideLineText(
+    line: GuideLine,
+    size: androidx.compose.ui.unit.TextUnit = 10.sp,
+    modifier: Modifier = Modifier,
+    /** The words in another colour (the dot keeps the guide's colour). */
+    textColor: Color? = null,
+) {
     val color = guideColor(line.kind, NuvioTheme.colors.Secondary)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(5.dp))
-        LiveText(line.text, color = color, size = size, weight = FontWeight.Bold, maxLines = 1)
+        LiveText(line.text, color = textColor ?: color, size = size, weight = FontWeight.Bold, maxLines = 1)
     }
 }
 
@@ -249,7 +255,7 @@ internal fun GameChannelsDialog(
     onWatch: (ChannelMatch) -> Unit,
     onMultiview: (ChannelMatch) -> Unit,
     onDismiss: () -> Unit,
-    /** Headings and their order (Backups & Game Channels); null: one list as before. */
+    /** Headings and their order (Channel Order); null: one list as before. */
     settings: com.nuvio.tv.livetv.model.LiveTvSettings? = null,
     playlistNames: Map<String, String> = emptyMap()
 ) {
@@ -259,7 +265,7 @@ internal fun GameChannelsDialog(
     val first = remember { FocusRequester() }
     // One row per channel: its other copies (HD, SD) folded in, as on the game page.
     val grouped = remember(game) { SportsMatcher.groupCopies(game.channels.filter { it.channel.sourceId != SportsVideos.SOURCE_ID }, null) }
-    // Under the headings chosen in Backups & Game Channels (playlist / add-on, quality or none).
+    // Under the headings chosen in Channel Order (playlist / add-on, quality or none).
     val other = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_quality_other)
     val sections = remember(grouped, settings?.backupGroupBy, settings?.backupSourceOrder, settings?.backupQualityOrder, playlistNames, other) {
         if (settings == null) emptyList()

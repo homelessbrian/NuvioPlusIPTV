@@ -130,26 +130,32 @@ public final class WireGuardProfiles {
      * network folder the app saves recordings to ([VpnHomeBypass]), when it doesn't clash with
      * the profile's own addresses, routes or DNS. Everything else is unchanged.
      */
-    static Config withHomeBypass(Context context, Config config) throws IOException {
+    static Config withHomeBypass(Context context, Config config, List<HomeBypassRoutes.Cidr> connectedLan) throws IOException {
         List<String> own = new ArrayList<>();
         for (InetNetwork n : config.getInterface().getAddresses()) own.add(n.getAddress().getHostAddress() + "/" + n.getMask());
         for (Peer peer : config.getPeers()) for (InetNetwork n : peer.getAllowedIps())
             if (n.getMask() > 0) own.add(n.getAddress().getHostAddress() + "/" + n.getMask());
         List<String> dns = new ArrayList<>();
         for (InetAddress a : config.getInterface().getDnsServers()) dns.add(a.getHostAddress());
-        List<HomeBypassRoutes.Cidr> routes = VpnHomeBypass.ipv4Routes(context, own, dns);
+        List<HomeBypassRoutes.Cidr> routes = VpnHomeBypass.ipv4Routes(context, own, dns, connectedLan);
         if (routes.size() == 1 && routes.get(0).prefix == 0) return config;
         try {
             Config.Builder out = new Config.Builder().setInterface(config.getInterface());
             for (Peer peer : config.getPeers()) {
-                boolean fullV4 = false;
+                boolean fullV4 = false, fullV6 = false;
                 List<InetNetwork> allowed = new ArrayList<>();
                 for (InetNetwork n : peer.getAllowedIps()) {
                     if (n.getMask() == 0 && !(n.getAddress() instanceof Inet6Address)) fullV4 = true;
-                    else allowed.add(n);
+                    else {
+                        allowed.add(n);
+                        if (n.getMask() == 0 && n.getAddress() instanceof Inet6Address) fullV6 = true;
+                    }
                 }
                 if (!fullV4) { out.addPeer(peer); continue; }
                 for (HomeBypassRoutes.Cidr r : routes) allowed.add(InetNetwork.parse(r.toString()));
+                // GoBackend permits both families to bypass when it sees no default route.
+                // Keep IPv6 captured even on an IPv4-only profile when splitting its IPv4 default.
+                if (!fullV6) allowed.add(InetNetwork.parse("::/0"));
                 Peer.Builder b = new Peer.Builder().setPublicKey(peer.getPublicKey()).addAllowedIps(allowed);
                 if (peer.getEndpoint().isPresent()) b.setEndpoint(peer.getEndpoint().get());
                 if (peer.getPreSharedKey().isPresent()) b.setPreSharedKey(peer.getPreSharedKey().get());

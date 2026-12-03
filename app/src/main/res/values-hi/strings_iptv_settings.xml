@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_skip_commercials">विज्ञापन छोड़ें बटन दिखाएँ (BETA)</string>
+    <string name="iptv_settings_skip_commercials_summary">पूरी हुई रिकॉर्डिंग में चिह्नित विज्ञापन ब्रेक के दौरान छोड़ने का बटन दिखाता है।</string>
+    <string name="iptv_skip_commercials">विज्ञापन छोड़ें</string>
+    <string name="iptv_dvr_detect">इस डिवाइस पर विज्ञापन पहचानें (BETA)</string>
+    <string name="iptv_dvr_detect_summary">डिवाइस खाली होने पर नई रिकॉर्डिंग में विज्ञापन ब्रेक ढूँढता है।</string>
+    <string name="iptv_dvr_auto_skip">विज्ञापन अपने-आप छोड़ें (BETA)</string>
+    <string name="iptv_dvr_auto_skip_summary">रिकॉर्डिंग चलाते समय चिह्नित ब्रेक पार कर जाता है। छोड़ा गया ब्रेक देखने के लिए पीछे जाएँ।</string>
+    <string name="iptv_dvr_scanning">रिकॉर्डिंग में विज्ञापन जाँचे जा रहे हैं</string>
+    <string name="iptv_dvr_scan_action">विज्ञापन ब्रेक पहचानें</string>
+    <string name="iptv_group_duplicate_channels">एक जैसे चैनल एक साथ रखें</string>
+    <string name="iptv_group_duplicate_channels_hint">हर स्टेशन की एक पंक्ति। चुने गए स्टेशन की दूसरी फ़ीड जाँची जाती हैं और बैकअप में रहती हैं।</string>
+    <string name="iptv_dvr_status_title">विज्ञापन</string>
+    <string name="iptv_dvr_status_waiting">विज्ञापन जाँच की प्रतीक्षा</string>
+    <string name="iptv_dvr_status_checking">विज्ञापन जाँचे जा रहे हैं…</string>
+    <string name="iptv_dvr_status_checking_percent">विज्ञापन जाँचे जा रहे हैं… %1$d%%</string>
+    <string name="iptv_dvr_status_logo">चैनल के लोगो की पहचान हो रही है… %1$d:%2$02d</string>
+    <string name="iptv_dvr_status_logo_paused">लोगो की पहचान रुकी हुई है</string>
+    <string name="iptv_dvr_status_memory_restart">मेमोरी कम है — जाँच दोबारा शुरू होने की प्रतीक्षा है</string>
+    <string name="iptv_dvr_status_paused">विज्ञापन जाँच रुकी हुई है: %1$d%%</string>
+    <string name="iptv_dvr_status_found">विज्ञापन ब्रेक: %1$d</string>
+    <string name="iptv_dvr_status_none">कोई विज्ञापन ब्रेक नहीं मिला</string>
+    <string name="iptv_dvr_status_failed">विज्ञापन नहीं जाँचे जा सके</string>
+</resources>

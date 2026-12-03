@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">סנכרון שמע</string>
+    <string name="iptv_audio_sync_later">שמע מאוחר ב־%1$d אלפיות שנייה</string>
+    <string name="iptv_audio_sync_earlier">שמע מוקדם ב־%1$d אלפיות שנייה</string>
+    <string name="iptv_audio_sync_off">מסונכרן</string>
+    <string name="iptv_audio_sync_reset">איפוס סנכרון השמע</string>
+    <string name="iptv_audio_sync_settings">סנכרון שמע לכל ערוץ</string>
+    <string name="iptv_audio_sync_settings_hint">מוגדר בזמן צפייה: ⚙ › שמע › סנכרון שמע. נשמר לכל ערוץ בטלוויזיה זו</string>
+    <string name="iptv_audio_sync_none">אין</string>
+    <string name="iptv_audio_sync_reset_all">%1$d ערוצים · איפוס הכול</string>
+</resources>

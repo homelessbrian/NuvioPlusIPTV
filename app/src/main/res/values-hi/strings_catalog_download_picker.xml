@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_download_choose_source">डाउनलोड स्रोत चुनें</string>
+    <string name="catalog_download_no_sources">डाउनलोड करने लायक कोई स्रोत नहीं मिला</string>
+    <string name="catalog_download_no_sources_hint">डाउनलोड के लिए सीधी वीडियो फ़ाइल या समर्थित debrid स्रोत चाहिए।</string>
+</resources>

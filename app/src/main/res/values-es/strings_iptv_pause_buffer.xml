@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">El canal ha dejado de enviar vídeo, así que se ha vuelto al directo.</string>
+</resources>

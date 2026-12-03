@@ -40,7 +40,7 @@ class EpgSourceWriterTest {
     @After fun closeDatabase() { database.close() }
 
     @Test fun `batch boundaries and changing tails preserve every field including null resets`() {
-        for (size in listOf(0, 1, 79, 80, 81, 83, 100, 160, 177, 1)) {
+        for (size in listOf(0, 1, 70, 71, 72, 83, 100, 142, 177, 1)) {
             val expected = List(size) { program(it) }
             val writer = database.startSource(source)
             writer.add(xid, expected, { false })
@@ -55,7 +55,7 @@ class EpgSourceWriterTest {
         }
     }
 
-    @Test fun `split runs and equal times keep insertion order while count-only channels keep metadata`() {
+    @Test fun `split runs keep the first listing in a repeated slot while count-only channels keep metadata`() {
         val writer = database.startSource(source)
         val first = List(81) { program(it).copy(startMs = 1000, stopMs = 2000) }
         val last = List(83) { program(81 + it).copy(startMs = 1000, stopMs = 2000) }
@@ -67,7 +67,7 @@ class EpgSourceWriterTest {
         writer.add("count-only", counted, { it == "Placeholder" }, keepRows = false)
         assertEquals(243L to other.maxOf { it.stopMs }, writer.progress())
         val meta = writer.finish("split", channels() + Triple("other", listOf("Other"), null), setOf(xid, "other", "count-only", "empty"))
-        assertEquals(first + last, stored(xid))
+        assertEquals(listOf(first.first()), stored(xid))
         assertEquals(other, stored("other"))
         assertTrue(stored("count-only").isEmpty())
         assertFalse(meta.getValue("count-only").hasRows)
@@ -77,7 +77,7 @@ class EpgSourceWriterTest {
         assertEquals(0, meta.getValue("empty").count)
         assertTrue(meta.getValue("empty").hasRows)
         assertEquals(listOf(xid, "other"), database.sourceChannels(source).map { it.first })
-        assertEquals(243, scalar("SELECT COUNT(*) FROM listings").toInt())
+        assertEquals(1 + other.size, scalar("SELECT COUNT(*) FROM listings").toInt())
         assertClean()
     }
 
@@ -118,7 +118,7 @@ class EpgSourceWriterTest {
             assertThrows(SQLiteException::class.java) { writer.add(xid, rejected, { false }) }
             // The first full batch is staged. SQLite's default ABORT undid every row in
             // the second statement, including its successful prefix before row 110.
-            assertEquals(80L, scalar("SELECT COUNT(*) FROM listings WHERE gid IN (SELECT gid FROM guide_ch WHERE state = 0)"))
+            assertEquals(71L, scalar("SELECT COUNT(*) FROM listings WHERE gid IN (SELECT gid FROM guide_ch WHERE state = 0)"))
         } finally { writer.abort() }
         assertEquals(old, database.channelRange(channel, -1, Long.MAX_VALUE))
         assertEquals(revision, database.revision())
@@ -181,7 +181,8 @@ class EpgSourceWriterTest {
                 isPlaceholder = { it == "No information" })
         }
         val expected = fresh.take(80) + old.drop(80)
-        assertEquals(expected, stored(xid))
+        // Carried-over rows keep their old rowids. The public channelRange check below verifies guide order.
+        assertEquals(expected, stored(xid).sortedBy { it.startMs })
         assertEquals(expected, database.channelRange(channel, -1, Long.MAX_VALUE))
         assertEquals("past-new", database.sourceState(source)!!.stamp)
         assertClean()
@@ -222,6 +223,90 @@ class EpgSourceWriterTest {
             observing.cancelAndJoin()
             reader.shutdownNow()
         }
+    }
+
+    @Test fun `xmltv title language evidence survives full and light database reads`() {
+        val titles = listOf(
+            """<title lang="es">Final española</title><title lang="EN-US">Spanish final</title><new/>""",
+            """<title lang="en">English first</title><title lang="fr">Autre titre</title>""",
+            """<title lang="fr">Le match</title><title lang="de">Das Spiel</title>""",
+            """<title lang="es">La final</title><title>Final</title>""",
+            """<title lang="und">Derby</title>""",
+            """<title lang="eng">English only</title>""",
+            """<title lang="bul">Финал</title>""",
+            """<title lang="en">Прямая трансляция</title><title lang="en-US">Live basketball</title>""",
+            """<title lang="fr">Les Lions</title><title lang="en">Прямая трансляция</title>""",
+            """<title>مباراة اليوم</title><title>Evening football</title>""",
+            """<title>Barcelona vs Lyon</title><title lang="en">Прямая трансляция</title>""",
+            """<title lang="fr">Les Lions</title><title>مباراة اليوم</title>""",
+            """<title lang="en">Hokej na ledu (M): Bruins - Canucks</title><title lang="en-US">Bruins at Canucks</title>"""
+        )
+        fun time(hour: Int) = "20261130" + hour.toString().padStart(2, '0') + "0000 +0000"
+        val xml = titles.mapIndexed { i, fields ->
+            """<programme channel="$xid" start="${time(i)}" stop="${time(i + 1)}">$fields</programme>"""
+        }.joinToString("", "<tv>", "</tv>")
+        val parsed = XmltvParser.parse(xml.byteInputStream(), 0L, Long.MAX_VALUE) { setOf(xid) }
+        assertNull(parsed.error)
+        val shows = parsed.programs.getValue(xid)
+        assertEquals(listOf("Final española (New)", "English first", "Le match", "La final", "Derby", "English only",
+            "Финал", "Прямая трансляция", "Les Lions", "مباراة اليوم", "Barcelona vs Lyon", "Les Lions",
+            "Hokej na ledu (M): Bruins - Canucks"), shows.map { it.title })
+        assertEquals(listOf("Spanish final (New)", "English first", null, "Final", null, "English only",
+            null, "Live basketball", null, "Evening football", null, null, "Bruins at Canucks"), shows.map { it.englishTitle })
+        assertEquals(listOf(false, false, true, false, false, false, true, false, true, false, false, true, false), shows.map { it.onlyNonEnglishTitles })
+        database.startSource(source).apply {
+            add(xid, shows, { false })
+            finish("multilingual", channels(), setOf(xid))
+        }
+        publish()
+        assertEquals(shows, database.channelRange(channel, 0L, Long.MAX_VALUE))
+        assertEquals(shows, database.range(0L, Long.MAX_VALUE, channel, light = true).getValue(channel))
+    }
+
+    @Test fun `pre-language rows survive upgrade and aborted reparse until the source commits`() {
+        val old = seedLive()
+        val context = RuntimeEnvironment.getApplication()
+        database.writableDatabase.apply {
+            execSQL("ALTER TABLE listings RENAME TO seeded_listings")
+            execSQL("""CREATE TABLE listings (gid INTEGER NOT NULL, start INTEGER NOT NULL,
+                stop INTEGER NOT NULL, title TEXT NOT NULL, descr TEXT, cat TEXT, ep TEXT, icon TEXT,
+                year INTEGER, people TEXT, provider_id TEXT, provider_source TEXT)""")
+            execSQL("""INSERT INTO listings SELECT gid, start, stop, title, descr, cat, ep, icon,
+                year, people, provider_id, provider_source FROM seeded_listings""")
+            execSQL("DROP TABLE seeded_listings")
+            execSQL("CREATE INDEX listings_gid_start ON listings(gid, start)")
+            version = 2
+        }
+        database.close()
+        database = EpgDatabase(context)
+        assertTrue(database.hasPendingTitleMigration())
+        assertEquals(old, database.channelRange(channel, -1, Long.MAX_VALUE))
+        val updated = old.map { it.copy(englishTitle = "English fixture") }
+        database.startSource(source).apply {
+            add(xid, updated, { false })
+            abort()
+        }
+        assertTrue(database.hasPendingTitleMigration())
+        assertEquals(old, database.channelRange(channel, -1, Long.MAX_VALUE))
+        database.startSource(source).apply {
+            add(xid, updated, { false })
+            finish("updated", channels(), setOf(xid))
+        }
+        assertFalse(database.hasPendingTitleMigration())
+        assertEquals(updated, database.channelRange(channel, -1, Long.MAX_VALUE))
+    }
+
+    @Test fun `existing language choices can be recomputed from retained XMLTV after an upgrade`() {
+        val old = seedLive()
+        assertFalse(database.hasPendingTitleMigration())
+        database.writableDatabase.version = 3
+        database.close()
+        database = EpgDatabase(RuntimeEnvironment.getApplication())
+
+        assertTrue(database.hasPendingTitleMigration())
+        assertEquals(old, database.channelRange(channel, -1, Long.MAX_VALUE))
+        assertNextImportWorks()
+        assertFalse(database.hasPendingTitleMigration())
     }
 
     private fun seedLive(): List<EpgProgram> {

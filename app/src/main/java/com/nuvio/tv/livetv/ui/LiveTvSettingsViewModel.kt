@@ -14,6 +14,7 @@ import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.model.PlaylistSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -31,11 +32,33 @@ class LiveTvSettingsViewModel @Inject constructor(
     private val posterResolver: com.nuvio.tv.livetv.data.LiveTvPosterResolver,
     private val matcher247: com.nuvio.tv.livetv.data.LiveTv247Matcher,
     private val profileManager: com.nuvio.tv.core.profile.ProfileManager,
-    private val sportsAddons: com.nuvio.tv.livetv.sports.SportsAddonSource
+    private val sportsSettingsRepo: dagger.Lazy<com.nuvio.tv.livetv.sports.SportsRepository>,
+    private val sportsAddons: com.nuvio.tv.livetv.sports.SportsAddonSource,
+    private val addons: com.nuvio.tv.domain.repository.AddonRepository
 ) : ViewModel() {
+
+    internal val channelChecksRepository get() = sportsSettingsRepo.get()
+
+    /** The channel lists your installed (switched on) add-ons offer, for Add channels from an add-on. */
+    suspend fun addonChannelLists(): List<com.nuvio.tv.livetv.data.AddonChannels.ListChoice> =
+        runCatching { addons.getInstalledAddons().first() }.getOrDefault(emptyList())
+            .filter { it.enabled }
+            .let { com.nuvio.tv.livetv.data.AddonChannels.channelLists(it) }
+
+    fun addAddonList(choice: com.nuvio.tv.livetv.data.AddonChannels.ListChoice) = viewModelScope.launch {
+        repository.addAddonList(choice.listName, choice.addon.baseUrl, choice.catalog.apiType, choice.catalog.id)
+    }
+
+    fun setGuideNameMatch(playlistId: String, on: Boolean) = viewModelScope.launch { repository.setGuideNameMatch(playlistId, on) }
 
     /** Add-ons that give live game streams, for Backups & Game Channels' order. */
     suspend fun liveStreamAddonNames(): List<String> = sportsAddons.liveStreamAddonNames()
+
+    /** A playlist's channel groups, for Channel Order's preferred groups. */
+    suspend fun groupNames(playlistId: String): List<String> =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            com.nuvio.tv.livetv.model.BackupOrder.groupNames(repository.channels.value, playlistId)
+        }
 
     /** Nuvio's profiles, for "Show on Profiles" on a playlist. */
     val profiles: StateFlow<List<com.nuvio.tv.domain.model.UserProfile>> = profileManager.profiles
@@ -48,7 +71,7 @@ class LiveTvSettingsViewModel @Inject constructor(
 
     /** This TV's Live TV setup as a backup file: its name and contents. */
     suspend fun backupFile(): Pair<String, ByteArray> {
-        val data = prefs.exportForSync()
+        val data = prefs.exportForBackup()
         return com.nuvio.tv.livetv.sync.LiveTvBackupFile.fileName() to com.nuvio.tv.livetv.sync.LiveTvBackupFile.encode(data)
     }
 
@@ -74,8 +97,8 @@ class LiveTvSettingsViewModel @Inject constructor(
      */
     fun restoreBackup(backup: com.nuvio.tv.livetv.sync.LiveTvBackupFile.Backup, onDone: (Boolean) -> Unit) = viewModelScope.launch {
         val ok = runCatching {
-            if (!prefs.syncHasSources(backup.data)) error("empty backup")
-            val changed = prefs.importFromSync(backup.data)
+            if (!prefs.canRestoreBackup(backup.data)) error("empty backup")
+            val changed = prefs.importFromBackup(backup.data)
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Backup file: restored a backup from ${backup.device.ifBlank { "another device" }}")
             repository.reloadAfterSync(changed)
         }.onFailure { com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Backup file: couldn't restore (${it.message})") }.isSuccess
@@ -171,6 +194,15 @@ class LiveTvSettingsViewModel @Inject constructor(
     fun setPlaylistCatchupZone(id: String, zone: String) =
         viewModelScope.launch { repository.setPlaylistCatchupZone(id, zone) }
 
+    fun setPlaylistCatchupFormat(id: String, format: String) =
+        viewModelScope.launch { repository.setPlaylistCatchupFormat(id, format) }
+
+    /** "Prefer HLS for Catch-Up" switched on or off; on also lets every playlist try HLS again. */
+    fun setCatchupPreferHls(on: Boolean) = viewModelScope.launch {
+        prefs.updateSettings { it.copy(catchupPreferHls = on) }
+        if (on) repository.forgetLearnedCatchupHls()
+    }
+
     fun setPlaylistLogoSource(id: String, logoSource: String) =
         viewModelScope.launch { repository.setPlaylistLogoSource(id, logoSource) }
     fun setPlaylistEnabled(id: String, enabled: Boolean) = viewModelScope.launch {
@@ -227,8 +259,10 @@ class LiveTvSettingsViewModel @Inject constructor(
 
     /** Readable name for a hidden channel key, even if its playlist is currently disabled. */
     fun channelLabel(key: String): String {
-        repository.channels.value.firstOrNull { it.key == key }?.let { return "${it.number}  ${it.name}" }
-        return key.substringAfterLast('|').substringBefore('#')
+        // A copy spot's hidden entry is labelled by its original channel.
+        val base = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(key)
+        repository.channels.value.firstOrNull { it.key == base }?.let { return "${it.number}  ${it.name}" }
+        return base.substringAfterLast('|').substringBefore('#')
     }
 
     /** Every group that can go in Quick Channels (see [buildRowGroupOptions]). */

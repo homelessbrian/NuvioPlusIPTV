@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_audio_sync">ऑडियो सिंक</string>
+    <string name="iptv_audio_sync_later">ध्वनि %1$d ms बाद</string>
+    <string name="iptv_audio_sync_earlier">ध्वनि %1$d ms पहले</string>
+    <string name="iptv_audio_sync_off">सिंक में</string>
+    <string name="iptv_audio_sync_reset">ऑडियो सिंक रीसेट करें</string>
+    <string name="iptv_audio_sync_settings">हर चैनल के लिए ऑडियो सिंक</string>
+    <string name="iptv_audio_sync_settings_hint">देखते समय सेट करें: ⚙ › ऑडियो › ऑडियो सिंक। इस टीवी पर हर चैनल के लिए रखा जाता है</string>
+    <string name="iptv_audio_sync_none">कोई नहीं</string>
+    <string name="iptv_audio_sync_reset_all">%1$d चैनल · सब रीसेट</string>
+</resources>
