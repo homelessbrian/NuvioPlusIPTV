@@ -6,6 +6,22 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public class VpnVerificationReportTest {
+    @Test public void safeProbeStagesAreReportedWithoutChangingReadinessEvidence() {
+        VpnVerificationReport report = new VpnVerificationReport();
+        report.probeFinished(false, 1_000, 9_000);
+        String checks = "gstatic:dial_timeout,cloudflare:tls_timeout,trace:body_timeout";
+        String line = report.sample(WAITING, true, 9_000, new TunnelTraffic(200, 700, true, 0),
+                0, false, () -> "timeout", () -> checks);
+        assertTrue(line.contains("probe_detail=timeout; probe_checks=" + checks));
+        assertTrue(line.contains("probe_verified=false"));
+        assertTrue(line.contains("ever_verified=false"));
+        String redacted = report.sample(WAITING, true, 10_000, new TunnelTraffic(200, 700, true, 0),
+                0, false, () -> "timeout; private_url=https://private.example", () -> "private-token");
+        assertFalse(redacted.contains("probe_detail="));
+        assertFalse(redacted.contains("probe_checks="));
+        assertFalse(redacted.contains("private"));
+    }
+
     @Test public void authenticationAndReceivedTrafficAreIndependentOfLastProbe() {
         VpnVerificationReport report = new VpnVerificationReport();
         TunnelTraffic stats = new TunnelTraffic(12000, 3000, false, 0, "RECONNECTING");

@@ -91,11 +91,15 @@ final class HttpStreamTunnel implements TunnelEngine {
         return new TunnelTraffic(stats[0], stats[1], stats[2], health);
     }
     private volatile String lastProbeDetail = "unavailable";
+    private volatile String lastProbeChecks;
     String lastProbeDetail() { return handle == 0 ? "unavailable" : lastProbeDetail; }
+    String lastProbeChecks() { return handle == 0 ? null : lastProbeChecks; }
     @Override public boolean probe() {
         long current = handle;
         String detail = current == 0 ? "unavailable" : probeDetailNative(current);
-        lastProbeDetail = detail;
+        TunnelProbeDetails parsed = TunnelProbeDetails.parse(detail);
+        lastProbeDetail = parsed.summary;
+        lastProbeChecks = parsed.checks;
         return "ok".equals(detail);
     }
     @Override public String egress() { return handle == 0 ? null : egressNative(handle); }

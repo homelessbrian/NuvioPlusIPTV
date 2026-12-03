@@ -18,6 +18,11 @@ final class VpnVerificationReport {
 
     String sample(VpnConnectionService.Phase phase, boolean enteredWaiting, long now, TunnelTraffic stats,
                   long probedSession, boolean probeVerified, Supplier<String> probeDetail) {
+        return sample(phase, enteredWaiting, now, stats, probedSession, probeVerified, probeDetail, () -> null);
+    }
+
+    String sample(VpnConnectionService.Phase phase, boolean enteredWaiting, long now, TunnelTraffic stats,
+                  long probedSession, boolean probeVerified, Supplier<String> probeDetail, Supplier<String> probeChecks) {
         if (phase != VpnConnectionService.Phase.WAITING) {
             if (phase == VpnConnectionService.Phase.CONNECTED) everVerified = true;
             waitStarted = -1;
@@ -38,11 +43,13 @@ final class VpnVerificationReport {
         else if (stats.received == 0) gate = "no_received_bytes";
         else gate = "tunnel_probe";
         String probe = probeCount == 0 ? "not_run" : lastProbePassed ? "passed" : "failed";
-        String detail = probeCount == 0 ? null : probeDetail.get();
+        String detail = probeCount == 0 ? null : TunnelProbeDetails.safeSummary(probeDetail.get());
+        String checks = probeCount == 0 ? null : TunnelProbeDetails.safeChecks(probeChecks.get());
         return "vpn_verification_wait: gate=" + gate + "; auth=" + stats.authenticated
                 + "; session_match=" + sameSession + "; rx_seen=" + (stats.received > 0)
                 + "; probe_verified=" + probeVerified + "; last_probe=" + probe
                 + (detail == null ? "" : "; probe_detail=" + detail)
+                + (checks == null ? "" : "; probe_checks=" + checks)
                 + (stats.openVpnState == null ? "" : "; openvpn_state=" + stats.openVpnState)
                 + "; probes=" + probeCount
                 + (probeCount == 0 ? "" : "; last_probe_ms=" + probeDuration + "; last_probe_age_s=" + (now - probeFinished) / 1000)

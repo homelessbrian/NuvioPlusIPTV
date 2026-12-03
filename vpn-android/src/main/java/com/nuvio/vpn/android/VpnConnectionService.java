@@ -479,7 +479,8 @@ public final class VpnConnectionService extends android.net.VpnService {
                     scope.name(), type, phase.name(), now - started);
             if (line != null) event(line);
             String waiting = verificationReport.sample(phase, enteredWaiting, SystemClock.elapsedRealtime(), stats,
-                    verifiedSession, probeVerified, () -> engine instanceof HttpStreamTunnel ? ((HttpStreamTunnel) engine).lastProbeDetail() : null);
+                    verifiedSession, probeVerified, () -> engine instanceof HttpStreamTunnel ? ((HttpStreamTunnel) engine).lastProbeDetail() : null,
+                    () -> engine instanceof HttpStreamTunnel ? ((HttpStreamTunnel) engine).lastProbeChecks() : null);
             if (waiting != null) event(waiting + "; scope=" + scope.name() + "; engine=" + type);
         } catch (RuntimeException | LinkageError ignored) { /* A diagnostic failure never changes protection. */ }
     }
