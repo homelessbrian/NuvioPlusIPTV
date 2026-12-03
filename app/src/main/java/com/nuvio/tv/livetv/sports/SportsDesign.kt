@@ -1034,7 +1034,7 @@ internal fun SportsChannelRow(
     val withGuide = guide != null && !finished
     val (tags, name) = remember(m.channel.name) { ChannelNameTags.split(m.channel.name) }
     val check = probe.takeIf { showProbe }
-    // A problem the stream check found replaces the guide line (working channels say nothing extra).
+    // Problems and account holds replace the guide line. Working checks need no extra line.
     val problem = check != null && check.status in PROBLEMS
     val down = check?.status == com.nuvio.tv.livetv.sports.probe.SportsProbeStatus.UNAVAILABLE
     Box(
@@ -1091,7 +1091,7 @@ internal fun SportsChannelRow(
                         "Airs ${com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h)} · $base" else base
                 }
                 when {
-                    problem -> SportsProbeStatusLine(check, now)
+                    problem || check?.waitingForAccount == true -> SportsProbeStatusLine(check, now)
                     withGuide && guide != null -> {
                         // "● Live PL: Everton v Liverpool": on now needs no words, the dot says it.
                         val detail = if (focused && !m.sure) line else guide.detail ?: line

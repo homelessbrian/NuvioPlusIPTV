@@ -5,6 +5,8 @@ import com.nuvio.tv.livetv.model.LiveChannel
 /** Transport evidence for one actual source, separate from the guide's game matching. */
 enum class SportsProbeStatus { QUEUED, CHECKING, WORKING, UNAVAILABLE, UNVERIFIED, PROTECTED, DEFERRED }
 
+internal const val SPORTS_PROBE_ACCOUNT_BUSY = "Busy · check later"
+
 data class SportsProbeResult(
     val status: SportsProbeStatus,
     val width: Int = 0,
@@ -19,11 +21,16 @@ data class SportsProbeResult(
     val failedOver: Boolean = false,
     /** Provider-requested pause for background checks, in milliseconds. */
     val retryAfterMs: Long = 0L,
+    /** A queue-local hold waiting for capacity or account status. It is never stream-health evidence. */
+    val waitingForAccount: Boolean = false,
 )
 
-internal fun SportsProbeResult?.needsRecheck(): Boolean = when (this?.status) {
-    null, SportsProbeStatus.UNAVAILABLE, SportsProbeStatus.UNVERIFIED, SportsProbeStatus.QUEUED, SportsProbeStatus.DEFERRED -> true
-    SportsProbeStatus.WORKING, SportsProbeStatus.PROTECTED, SportsProbeStatus.CHECKING -> false
+internal fun SportsProbeResult?.needsRecheck(): Boolean {
+    if (this?.waitingForAccount == true) return false
+    return when (this?.status) {
+        null, SportsProbeStatus.UNAVAILABLE, SportsProbeStatus.UNVERIFIED, SportsProbeStatus.QUEUED, SportsProbeStatus.DEFERRED -> true
+        SportsProbeStatus.WORKING, SportsProbeStatus.PROTECTED, SportsProbeStatus.CHECKING -> false
+    }
 }
 
 internal const val SPORTS_PROBE_TIMED_OUT = "Timed out"

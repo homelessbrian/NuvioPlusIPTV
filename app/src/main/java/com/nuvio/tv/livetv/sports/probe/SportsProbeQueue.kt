@@ -31,6 +31,7 @@ internal class SportsProbeQueue(
     private val playingChannelKey: () -> String? = { null },
     private val cache: SportsProbeCache = SportsProbeCache(),
     private val profileId: Int = 0,
+    private val accountHoldReason: (LiveChannel) -> String? = { null },
 ) {
     private data class Key(val channel: LiveChannel, val epoch: Any)
     private data class Work(val key: Key, val generation: Long)
@@ -55,7 +56,7 @@ internal class SportsProbeQueue(
     private var pageEpoch: Any = epoch()
     private var active: Deferred<SportsProbeResult>? = null
     private var activeWork: Work? = null
-    private var cancelledForPlayback = false
+    private var cancelledForPriority = false
 
     // This actor never gets replaced. A cancelled child must finish before its next iteration.
     private val worker: Job = scope.launch {
@@ -81,7 +82,7 @@ internal class SportsProbeQueue(
                     continue
                 }
                 if (busy()) { seed(); break }
-                if (channel.key == playingChannelKey()) continue
+                if (channel.key == playingChannelKey() || accountHoldReason(channel) != null) continue
                 val retryTimeout = pendingRecheck[channel.key] == true
                 _results.value = _results.value + (channel.key to SportsProbeResult(SportsProbeStatus.CHECKING))
                 val result = try {
@@ -89,7 +90,7 @@ internal class SportsProbeQueue(
                         val child = async(start = CoroutineStart.LAZY) {
                             if (retryTimeout) engine.recheckTimeout(channel) else engine.check(channel)
                         }
-                        cancelledForPlayback = false
+                        cancelledForPriority = false
                         active = child
                         activeWork = work
                         try { child.start(); child.await() } finally {
@@ -102,7 +103,7 @@ internal class SportsProbeQueue(
                     }
                 } catch (cancelled: CancellationException) {
                     currentCoroutineContext().ensureActive()
-                    if (current(work) && !busy() && !cancelledForPlayback) {
+                    if (current(work) && !busy() && !cancelledForPriority && accountHoldReason(channel) == null) {
                         pendingRecheck.remove(channel.key)
                         completed[work.key] = deferred("Check cancelled")
                     }
@@ -117,6 +118,8 @@ internal class SportsProbeQueue(
                     }
                     continue
                 }
+                // A playback or account change can race a probe that has just finished.
+                if (cancelledForPriority || accountHoldReason(channel) != null) continue
                 val observed = result.copy(checkedAtMs = result.checkedAtMs.takeIf { it > 0 } ?: now())
                 val rechecked = pendingRecheck.remove(channel.key) != null
                 completed[work.key] = cache.remember(historyKey, observed, now(), refreshAge = rechecked)
@@ -153,17 +156,22 @@ internal class SportsProbeQueue(
 
     /** Retry the current game's failed, unverified and unchecked streams. */
     fun recheck(eventId: String): Boolean {
-        if (closed || event != eventId || pendingRecheck.isNotEmpty()) return false
+        if (closed || event != eventId || _rechecking.value) return false
         val checks = _results.value
+        var added = false
         for (channel in channels.values) {
             val previous = checks[channel.key]
             if (previous.needsRecheck() && publishable(channel)) {
+                val newlyQueued = channel.key !in pendingRecheck
                 pendingRecheck[channel.key] =
                     previous?.status == SportsProbeStatus.UNVERIFIED && previous.detail == SPORTS_PROBE_TIMED_OUT
+                if (newlyQueued) {
+                    completed.remove(Key(channel, pageEpoch))
+                    added = true
+                }
             }
         }
-        if (pendingRecheck.isEmpty()) return false
-        completed.keys.removeAll { it.channel.key in pendingRecheck }
+        if (!added) return false
         // An active check is already reading a fresh result. Keep it, then recheck the other streams in order.
         refresh()
         return true
@@ -191,8 +199,10 @@ internal class SportsProbeQueue(
     fun refresh() {
         if (closed) return
         syncEpoch()
-        if (busy() || activeWork?.let { it.key.channel.key == playingChannelKey() } == true) {
-            active?.let { cancelledForPlayback = true; it.cancel() }
+        val checking = activeWork?.key?.channel
+        if (checking != null && (busy() || checking.key == playingChannelKey() || accountHoldReason(checking) != null)) {
+            cancelledForPriority = true
+            active?.cancel()
         }
         if (activeWork?.let { !publishable(it.key.channel) } == true) active?.cancel()
         seed()
@@ -302,14 +312,18 @@ internal class SportsProbeQueue(
                     !requested && channel.key !in pendingRecheck -> null
                     waiting -> deferred("Video playing").also { blocked = true }
                     channel.key == playing -> deferred("Video info pending")
-                    activeWork?.let { current(it) && it.key == key } == true -> SportsProbeResult(SportsProbeStatus.CHECKING)
-                    else -> SportsProbeResult(SportsProbeStatus.QUEUED)
+                    else -> accountHoldReason(channel)?.let { reason ->
+                        SportsProbeResult(SportsProbeStatus.DEFERRED, detail = reason, waitingForAccount = true)
+                    } ?: SportsProbeResult(
+                        if (activeWork?.let { current(it) && it.key == key } == true) SportsProbeStatus.CHECKING
+                        else SportsProbeStatus.QUEUED
+                    )
                 }
             if (value != null) values[channel.key] = value
         }
         _results.value = values
         _blockedByPlayback.value = blocked
-        _rechecking.value = pendingRecheck.isNotEmpty()
+        _rechecking.value = pendingRecheck.any { values[it]?.waitingForAccount != true }
     }
 
     private fun deferred(message: String) = SportsProbeResult(SportsProbeStatus.DEFERRED, detail = message)

@@ -12,6 +12,7 @@ import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.data.ForkDns
 import com.nuvio.tv.livetv.data.LiveTvChannelStore
 import com.nuvio.tv.livetv.data.LiveTvPreferences
+import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -21,6 +22,7 @@ import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.record.LiveTvRecorder
 import com.nuvio.tv.livetv.sports.probe.AndroidSportsChannelProbe
 import com.nuvio.tv.livetv.sports.probe.SportsProbeHistory
+import com.nuvio.tv.livetv.sports.probe.SportsProbeAccounts
 import com.nuvio.tv.livetv.sports.probe.selectCheckedFeed
 import com.nuvio.tv.livetv.sports.probe.SportsProbeQueue
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
@@ -56,9 +58,11 @@ class SportsProbeHost @Inject constructor(
     private val profiles: ProfileManager,
     private val repository: SportsRepository,
     private val probeHistory: SportsProbeHistory,
+    private val liveRepository: LiveTvRepository,
 ) {
     private lateinit var scope: CoroutineScope
     private lateinit var queue: SportsProbeQueue
+    private lateinit var accountChecks: SportsProbeAccounts
     private lateinit var user: StateFlow<LiveUserState?>
     private lateinit var live: StateFlow<LiveTvSettings?>
     private lateinit var sources: StateFlow<List<PlaylistSource>?>
@@ -97,6 +101,7 @@ class SportsProbeHost @Inject constructor(
         user = preferences.userState.stateIn(owner, SharingStarted.Eagerly, null)
         live = preferences.settings.stateIn(owner, SharingStarted.Eagerly, null)
         sources = preferences.playlists.stateIn(owner, SharingStarted.Eagerly, null)
+        accountChecks = SportsProbeAccounts(owner, liveRepository::readPlaylistConnectionUsage) { queue.refresh() }
         enabledAddons = addons.getInstalledAddons().map { list ->
             list.enabledAddons().mapTo(HashSet()) { "addon:${Integer.toHexString(it.baseUrl.hashCode())}:" } as Set<String>
         }.distinctUntilChanged().stateIn(owner, SharingStarted.Eagerly, null)
@@ -107,16 +112,31 @@ class SportsProbeHost @Inject constructor(
             publishable = { allowed(it) },
             playingChannelKey = { playback.state.value.channelKey },
             cache = probeHistory.cache,
-            profileId = openingProfile)
-        watch(playback.state) { queue.refresh() }
+            profileId = openingProfile,
+            accountHoldReason = ::accountHoldReason)
+        var previewKey = playback.state.value.channelKey
+        watch(playback.state) {
+            val activeKey = playback.state.value.channelKey
+            if (activeKey != previewKey) {
+                previewKey = activeKey
+                accountChecks.reset()
+            }
+            queue.refresh()
+        }
         watch(BackgroundWork.nuvioPlaying) { queue.refresh() }
         watch(BackgroundWork.onDemandPlaying) { queue.refresh() }
         watch(LiveTvFullscreen.active) { queue.refresh() }
         watch(recorder.recordings) { queue.refresh() }
         watch(probeHistory.cache.backupSwitches) { queue.refresh() }
-        watch(profiles.activeProfileId) { invalidate() }
+        watch(profiles.activeProfileId) {
+            accountChecks.reset()
+            invalidate()
+        }
         watch(profiles.activeProfileReady) { invalidate() }
-        watch(sources) { invalidate() }
+        watch(sources) {
+            accountChecks.reset()
+            invalidate()
+        }
         watch(channels.displayChannels) { if (guideSource == null) rebuildSourceIndex(); invalidate() }
         watch(user.distinctUntilChanged { a, b ->
             a?.hiddenChannels == b?.hiddenChannels && a?.hiddenGroups == b?.hiddenGroups &&
@@ -146,7 +166,12 @@ class SportsProbeHost @Inject constructor(
             val fresh = gameId?.let(::matchesByKey).orEmpty()
             if (fresh != lastMatches) { lastMatches = fresh; invalidate() }
         }
-        val settingsLease = VpnPlaybackProtection.observeSettings { owner.launch { invalidate() } }
+        val settingsLease = VpnPlaybackProtection.observeSettings {
+            owner.launch {
+                accountChecks.reset()
+                invalidate()
+            }
+        }
         val networkLease = VpnPlaybackProtection.observeNetworkRecovery { owner.launch { invalidate() } }
         val manager = context.getSystemService(ConnectivityManager::class.java)
         val callback = object : ConnectivityManager.NetworkCallback() {
@@ -176,6 +201,7 @@ class SportsProbeHost @Inject constructor(
             gameId?.let(::close)
             return
         }
+        if (gameId != id) accountChecks.reset()
         gameId = id
         if (guideSource == null) lastMatches = matchesByKey(id)
         val keys = candidates.filter { it.sourceId != SportsAddonSource.SOURCE_ID }.mapTo(HashSet()) { it.key }
@@ -194,6 +220,7 @@ class SportsProbeHost @Inject constructor(
         lastMatches = emptyMap()
         indexJob?.cancel()
         queue.close(id)
+        accountChecks.reset()
     }
 
     /** The guide's highlighted station; preserve Channel Order among equally healthy feeds. */
@@ -211,8 +238,15 @@ class SportsProbeHost @Inject constructor(
         return (state == GameState.PRE || state == GameState.LIVE) && queue.recheck(id)
     }
 
-    internal fun stop() = queue.stop()
-    internal suspend fun stopAndJoin() = queue.stopAndJoin()
+    internal fun stop() {
+        queue.stop()
+        accountChecks.reset()
+    }
+
+    internal suspend fun stopAndJoin() {
+        accountChecks.reset()
+        queue.stopAndJoin()
+    }
 
     internal fun previewCheckResumption(): () -> Unit {
         val eventId = gameId ?: return {}
@@ -270,6 +304,16 @@ class SportsProbeHost @Inject constructor(
         return !repository.settings.value.checkChannelsDuringPlayback ||
             state.catchupTitle != null || !state.hasRenderedVideoFrame || state.isBuffering ||
             !(state.isPlaying || state.userPaused)
+    }
+
+    private fun accountHoldReason(candidate: LiveChannel): String? {
+        if (playback.state.value.channelKey == null || !repository.settings.value.checkChannelsDuringPlayback) return null
+        val playlists = sources.value.orEmpty()
+        val playing = playback.sportsProbeChannel?.sourceId
+        return accountChecks.holdReason(
+            source = playlists.firstOrNull { it.id == candidate.sourceId },
+            playingSource = playlists.firstOrNull { it.id == playing },
+        )
     }
 
     private fun invalidate() {

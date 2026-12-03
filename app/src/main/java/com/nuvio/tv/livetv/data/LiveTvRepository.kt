@@ -35,15 +35,22 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
+import okhttp3.Response
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.UUID
@@ -51,6 +58,7 @@ import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.resume
 
 data class LiveTvStatus(
     val loading: Boolean = false,
@@ -4334,10 +4342,58 @@ class LiveTvRepository @Inject constructor(
         return PlaylistAccount(
             expiresAtMs = exp,
             status = ui.optString("status"),
-            maxConnections = ui.optString("max_connections").toIntOrNull() ?: 0,
-            activeConnections = ui.optString("active_cons").toIntOrNull() ?: 0,
+            maxConnections = ui.connectionCount("max_connections") ?: 0,
+            activeConnections = ui.connectionCount("active_cons") ?: 0,
             checkedAtMs = System.currentTimeMillis()
         )
+    }
+
+    /** Read account metadata without opening a stream or changing the saved playlist. */
+    internal suspend fun readPlaylistConnectionUsage(source: PlaylistSource): PlaylistConnectionUsage? {
+        val login = source.playlistAccountLogin() ?: return null
+        return withContext(Dispatchers.IO) {
+            withTimeoutOrNull(CONNECTION_USAGE_TIMEOUT_MS) {
+                val call = try {
+                    val request = Request.Builder().url(login.statusUrl())
+                        .header("User-Agent", source.effectiveUserAgent.ifBlank { DEFAULT_UA })
+                        .build()
+                    http.newCall(request)
+                } catch (_: IOException) {
+                    return@withTimeoutOrNull null
+                } catch (_: IllegalArgumentException) {
+                    return@withTimeoutOrNull null
+                }
+                suspendCancellableCoroutine { continuation ->
+                    continuation.invokeOnCancellation { call.cancel() }
+                    call.enqueue(object : Callback {
+                        override fun onFailure(call: Call, e: IOException) {
+                            if (continuation.isActive) continuation.resume(null)
+                        }
+
+                        override fun onResponse(call: Call, response: Response) {
+                            val usage = response.readPlaylistConnectionUsage()
+                            if (continuation.isActive) continuation.resume(usage)
+                        }
+                    })
+                }
+            }
+        }
+    }
+
+    private fun Response.readPlaylistConnectionUsage(): PlaylistConnectionUsage? = try {
+        use {
+            if (!isSuccessful) return@use null
+            val body = peekBody(MAX_CONNECTION_USAGE_BYTES + 1)
+            if (body.contentLength() > MAX_CONNECTION_USAGE_BYTES) return@use null
+            val userInfo = JSONObject(body.string()).optJSONObject("user_info") ?: return@use null
+            playlistConnectionUsage(userInfo, System.currentTimeMillis())
+        }
+    } catch (_: IOException) {
+        null
+    } catch (_: JSONException) {
+        null
+    } catch (_: IllegalStateException) {
+        null
     }
 
     private suspend fun saveAccount(pl: PlaylistSource, a: PlaylistAccount) {
@@ -4547,6 +4603,8 @@ class LiveTvRepository @Inject constructor(
         MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
 
     companion object {
+        private const val CONNECTION_USAGE_TIMEOUT_MS = 4_000L
+        private const val MAX_CONNECTION_USAGE_BYTES = 64L * 1024
         private const val TAG = "LiveTvRepository"
         private const val HOUR = 60L * 60L * 1000L
         /** A server time zone lookup that failed is tried again after this long. */
