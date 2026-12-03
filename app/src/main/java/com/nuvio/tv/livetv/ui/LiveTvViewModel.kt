@@ -7,6 +7,7 @@ import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.data.LiveTvStatus
 import com.nuvio.tv.livetv.model.ChannelGroup
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.record.withRecordingGuideDetails
@@ -96,7 +97,7 @@ data class LiveTvUiState(
         if (key == null || stations == null) key else rows?.representative?.get(stations.station(key)) ?: key
 
     internal fun alternatives(key: String): List<LiveChannel> =
-        stations?.let { selectedRows?.alternatives?.get(it.station(key)) }.orEmpty()
+        stations?.let { selectedRows?.alternatives?.get(it.station(ChannelPlacement.baseKeyOf(key))) }.orEmpty()
 
     /** The group to switch to so [channel] is in the list. */
     fun groupFor(channel: LiveChannel): String =
@@ -170,7 +171,9 @@ class LiveTvViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     fun pictureShapeOf(channelKey: String?): com.nuvio.tv.livetv.player.PictureShape =
-        com.nuvio.tv.livetv.player.PictureShape.of(channelKey?.let { pictureShapes.value[it] })
+        com.nuvio.tv.livetv.player.PictureShape.of(channelKey?.let {
+            pictureShapes.value[it] ?: pictureShapes.value[ChannelPlacement.baseKeyOf(it)]
+        })
 
     fun setPictureShape(channelKey: String, shape: com.nuvio.tv.livetv.player.PictureShape) {
         viewModelScope.launch { prefs.setPictureShape(channelKey, shape) }
@@ -194,9 +197,16 @@ class LiveTvViewModel @Inject constructor(
     /** Programs with the user's EPG time offset applied. */
     val programs: StateFlow<Map<String, List<EpgProgram>>> = combine(
         repository.programs,
-        settings.map { it.epgOffsetMinutes }.distinctUntilChanged()
-    ) { map, offset ->
-        if (offset == 0) { shiftedLists.clear(); map } else {
+        settings.map { it.epgOffsetMinutes }.distinctUntilChanged(),
+        // Copy spots and which of them have a guide of their own (see ChannelPlacement).
+        userState.map { u ->
+            val spots = (u.channelCopies.values.flatten() + u.customGroups.flatMap { it.channelKeys })
+                .filterTo(HashSet()) { com.nuvio.tv.livetv.model.ChannelPlacement.isPlacement(it) }
+            val ownGuide = u.epgOverrides.keys.filterTo(HashSet()) { com.nuvio.tv.livetv.model.ChannelPlacement.isPlacement(it) }
+            spots to ownGuide
+        }.distinctUntilChanged()
+    ) { map, offset, spots ->
+        val shifted = if (offset == 0) { shiftedLists.clear(); map } else {
             val shift = offset * 60_000L
             if (shift != shiftedBy) { shiftedLists.clear(); shiftedBy = shift }
             // Only channels whose listings changed are moved again: each update of the guide
@@ -211,6 +221,18 @@ class LiveTvViewModel @Inject constructor(
             shiftedLists.clear()
             shiftedLists.putAll(next)
             out
+        }
+        // A copy spot without a guide of its own shows the original's listings, under its
+        // own tag, so every row can look its shows up by the tag it carries.
+        if (spots.first.isEmpty()) shifted else {
+            var out: HashMap<String, List<EpgProgram>>? = null
+            for (spot in spots.first) {
+                if (spot in spots.second || spot in shifted) continue
+                val list = shifted[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(spot)] ?: continue
+                if (out == null) out = HashMap(shifted)
+                out[spot] = list
+            }
+            out ?: shifted
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -395,7 +417,7 @@ class LiveTvViewModel @Inject constructor(
             height > 0 -> "SD"
             else -> return
         }
-        if (userState.value.channelQuality[channelKey] == q) return
+        if (userState.value.channelQuality[ChannelPlacement.baseKeyOf(channelKey)] == q) return
         viewModelScope.launch { prefs.setChannelQuality(channelKey, q) }
     }
 
@@ -403,9 +425,11 @@ class LiveTvViewModel @Inject constructor(
 
     /** Sets or cancels "Remind me" for an upcoming show. */
     fun toggleReminder(channel: LiveChannel, program: EpgProgram) = viewModelScope.launch {
-        val exists = userState.value.reminders.any { it.channelKey == channel.key && it.startMs == program.startMs }
-        if (exists) prefs.removeReminder(channel.key, program.startMs)
-        else prefs.addReminder(com.nuvio.tv.livetv.model.Reminder(channel.key, channel.name, program.title, program.startMs))
+        // Reminders are kept on the original channel, whichever spot they were set from.
+        val base = ChannelPlacement.baseKeyOf(channel.key)
+        val exists = userState.value.reminders.any { it.channelKey == base && it.startMs == program.startMs }
+        if (exists) prefs.removeReminder(base, program.startMs)
+        else prefs.addReminder(com.nuvio.tv.livetv.model.Reminder(base, channel.name, program.title, program.startMs))
     }
 
     // ------------------------------------------------------------ parental controls
@@ -532,8 +556,8 @@ class LiveTvViewModel @Inject constructor(
         _catchup.value = null
         // Another channel from a provider that's recording: the recording holds a connection.
         recorder.recordings.value.firstOrNull {
-            it.isRecording && it.channelKey != channel.key &&
-                repository.channels.value.firstOrNull { c -> c.key == it.channelKey }?.sourceId == channel.sourceId
+            it.isRecording && ChannelPlacement.baseKeyOf(it.channelKey) != ChannelPlacement.baseKeyOf(channel.key) &&
+                repository.channels.value.firstOrNull { c -> c.key == ChannelPlacement.baseKeyOf(it.channelKey) }?.sourceId == channel.sourceId
         }?.let { rec ->
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.show(
@@ -601,7 +625,10 @@ class LiveTvViewModel @Inject constructor(
             com.nuvio.tv.livetv.model.PanelRowLists.RECENT -> recentForPanel(currentKey)
             com.nuvio.tv.livetv.model.PanelRowLists.FAVORITES -> user.favorites.asSequence()
                 .mapNotNull { channelByKey(it) }
-                .filter { ch -> !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, s, user.lockedGroups) }
+                .filter { ch ->
+                    !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, s, user.lockedGroups) &&
+                        ChannelPlacement.groupOf(ch.key)?.let { it !in user.lockedGroups } != false
+                }
                 .take(ROW_LIST_MAX)
                 .toList()
             else -> buildUi(displayChannels.value, user, s, listId, "", true, exactGroup = true)
@@ -1220,7 +1247,7 @@ class LiveTvViewModel @Inject constructor(
     /** A channel's full schedule (overlay mode's days, catch-up). */
     fun ensureChannelSchedule(channelKey: String) {
         repository.ensureChannelSchedule(channelKey)
-        displayChannels.value.firstOrNull { it.key == channelKey }?.let { repository.loadXtreamArchive(listOf(it)) }
+        displayChannels.value.firstOrNull { it.key == ChannelPlacement.baseKeyOf(channelKey) }?.let { repository.loadXtreamArchive(listOf(it)) }
     }
 
     fun ensureSchedulePreview(channelKey: String) = repository.ensureSchedulePreview(channelKey)
@@ -1466,7 +1493,7 @@ class LiveTvViewModel @Inject constructor(
     // ------------------------------------------------------------ channel management
 
     fun renameChannel(channel: LiveChannel, name: String?) = viewModelScope.launch {
-        val original = repository.channels.value.firstOrNull { it.key == channel.key }?.name
+        val original = repository.channels.value.firstOrNull { it.key == ChannelPlacement.baseKeyOf(channel.key) }?.name
         prefs.setChannelName(channel.key, name?.takeIf { it.isNotBlank() && it != original })
     }
 
@@ -1475,8 +1502,9 @@ class LiveTvViewModel @Inject constructor(
         prefs.setChannelLogo(channel.key, url)
     }
 
-    /** Whether [channel] has a logo picked with "Change Logo". */
-    fun hasPickedLogo(channel: LiveChannel): Boolean = channel.key in userState.value.channelLogos
+    /** Whether [channel] has a logo picked with "Change Logo" (its own spot's, or the original's it falls back to). */
+    fun hasPickedLogo(channel: LiveChannel): Boolean =
+        channel.key in userState.value.channelLogos || ChannelPlacement.baseKeyOf(channel.key) in userState.value.channelLogos
 
     /**
      * Logos for [channel], closest first: the same channel in your other playlists, your guides,
@@ -1566,7 +1594,7 @@ class LiveTvViewModel @Inject constructor(
     }
 
     fun setChannelNumber(channel: LiveChannel, number: Int?) = viewModelScope.launch {
-        val original = repository.channels.value.firstOrNull { it.key == channel.key }?.number
+        val original = repository.channels.value.firstOrNull { it.key == ChannelPlacement.baseKeyOf(channel.key) }?.number
         prefs.setChannelNumber(channel.key, number?.takeIf { it != original })
     }
 
@@ -1627,7 +1655,9 @@ class LiveTvViewModel @Inject constructor(
         val isCustom = groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)
         val already: Set<String> = if (isCustom) user.customGroups.firstOrNull { it.id == groupId }?.channelKeys.orEmpty().toSet()
             else user.channelCopies[groupId].orEmpty().toSet()
-        val fresh = channels.filter { it.key !in already && (isCustom || it.groupId != groupId) }.distinctBy { it.key }
+        val fresh = channels.filter {
+            ChannelPlacement.keyFor(it.key, groupId) !in already && (isCustom || it.groupId != groupId)
+        }.distinctBy { ChannelPlacement.baseKeyOf(it.key) }
         if (fresh.isEmpty()) return 0
         viewModelScope.launch {
             if (isCustom) prefs.addManyToCustomGroup(groupId, fresh.map { it.key })
@@ -1654,7 +1684,15 @@ class LiveTvViewModel @Inject constructor(
     }
 
     fun channelByKey(key: String?): LiveChannel? =
-        key?.let { k -> channelKeyLookup.find(displayChannels.value, k) ?: playback.playingChannel?.takeIf { it.key == k } }
+        key?.let { k ->
+            channelKeyLookup.find(displayChannels.value, k)
+                ?: playback.playingChannel?.takeIf { it.key == k }
+                // A copy spot: its original, shown as that spot.
+                ?: if (ChannelPlacement.isPlacement(k)) {
+                    channelKeyLookup.find(displayChannels.value, ChannelPlacement.baseKeyOf(k))
+                        ?.let { com.nuvio.tv.livetv.model.placedChannel(it, k, userState.value) }
+                } else null
+        }
 
     /**
      * The channel as the current group shows it, for on-screen labels: with "Number channels
@@ -1820,7 +1858,11 @@ class LiveTvViewModel @Inject constructor(
         val dir = if (settings.value.reverseZap) -direction else direction
         val ui = uiState.value
         val key = ui.rowKey(currentKey, if (settings.value.zapMode == ZapMode.ALL || ui.channels.isEmpty()) ui.allRows else ui.selectedRows)
-        val idx = list.indexOfFirst { it.key == key }
+        val found = list.indexOfFirst { it.key == key }
+        // Playing from one spot, zapping in another spot's group: start from that channel's spot here.
+        val idx = if (found >= 0) found else list.indexOfFirst {
+            key != null && ChannelPlacement.baseKeyOf(it.key) == ChannelPlacement.baseKeyOf(key)
+        }
         val next = if (idx < 0) 0 else Math.floorMod(idx + dir, list.size)
         return list[next]
     }
@@ -1855,7 +1897,8 @@ class LiveTvViewModel @Inject constructor(
 
     /** True if [channel] is only in [groupId] because it was copied there. */
     fun isCopyIn(groupId: String, channel: LiveChannel): Boolean =
-        channel.groupId != groupId && channel.key in userState.value.channelCopies[groupId].orEmpty()
+        channel.groupId != groupId && (channel.key in userState.value.channelCopies[groupId].orEmpty() ||
+            ChannelPlacement.keyFor(channel.key, groupId) in userState.value.channelCopies[groupId].orEmpty())
 
     fun removeCopy(groupId: String, channel: LiveChannel) = viewModelScope.launch {
         prefs.removeChannelCopy(groupId, channel.key)
@@ -1866,7 +1909,7 @@ class LiveTvViewModel @Inject constructor(
         uiState.value.groups.filter { g ->
             !g.special && g.id != channel.groupId &&
                 (g.id.startsWith(ChannelGroup.CUSTOM_PREFIX) ||
-                    channel.key !in userState.value.channelCopies[g.id].orEmpty())
+                    ChannelPlacement.keyFor(channel.key, g.id) !in userState.value.channelCopies[g.id].orEmpty())
         }
 
     fun previousChannel(): LiveChannel? = channelByKey(userState.value.previousChannelKey)
@@ -1998,7 +2041,9 @@ internal fun sameForLiveTvLists(a: LiveUserState, b: LiveUserState): Boolean =
         a.hiddenPlaylists == b.hiddenPlaylists &&
         a.lockedGroups == b.lockedGroups && a.customGroups == b.customGroups &&
         a.channelOrder == b.channelOrder && a.groupOrder == b.groupOrder &&
-        a.channelCopies == b.channelCopies && a.favoriteGroups == b.favoriteGroups
+        a.channelCopies == b.channelCopies && a.favoriteGroups == b.favoriteGroups &&
+        // A copy spot's own rename/number/logo changes only its row (the original's list is unchanged).
+        a.channelNames == b.channelNames && a.channelNumbers == b.channelNumbers && a.channelLogos == b.channelLogos
 
 /** The guide's groups and the channels of [groupIdRaw], from your saved choices (also used by Home's row). */
 internal fun buildUi(
@@ -2022,9 +2067,18 @@ internal fun buildUi(
     val lockedIds = visibility.lockedIds
     val visible = visibility.visible
     val byKey = visible.associateBy { it.key }
-    // What your own groups can show: also channels whose playlist group is hidden.
-    val customPool = notHidden.filter { it.groupId !in lockedIds }.associateBy { it.key }
-    val favorites = user.favorites.mapNotNull { byKey[it] }
+    // Every channel from a playlist this profile shows, for building copy spots: a spot can
+    // show even when the channel's own group (or its home spot) is hidden.
+    val pool = channels.filter { !user.hidesPlaylistOf(it) }.associateBy { it.key }
+    val favorites = user.favorites.mapNotNull { k ->
+        if (ChannelPlacement.isPlacement(k)) {
+            val base = pool[ChannelPlacement.baseKeyOf(k)] ?: return@mapNotNull null
+            val g = ChannelPlacement.groupOf(k)
+            // A locked (parental) or hidden home group still keeps its channels out, copy spots included.
+            if (k in user.hiddenChannels || g in user.hiddenGroups || g in lockedIds || base.groupId in lockedIds || base.groupId in user.hiddenGroups) null
+            else com.nuvio.tv.livetv.model.placedChannel(base, k, user)
+        } else byKey[k]
+    }
     val recent = user.recent.mapNotNull { byKey[it] }
 
     fun sorted(list: List<LiveChannel>): List<LiveChannel> = sortLiveTvChannels(list, s.channelSort)
@@ -2060,11 +2114,17 @@ internal fun buildUi(
         return out
     }
 
-    /** A playlist group's own channels plus channels copied into it. */
+    /** A playlist group's own channels plus channels copied into it (each copy its own spot). */
     fun groupChannels(groupId: String): List<LiveChannel> {
         val own = visible.filter { it.groupId == groupId }
         val ownKeys = own.mapTo(HashSet()) { it.key }
-        val copies = user.channelCopies[groupId].orEmpty().mapNotNull { byKey[it] }.filter { it.key !in ownKeys }
+        val copies = user.channelCopies[groupId].orEmpty().mapNotNull { spot ->
+            if (spot in user.hiddenChannels) return@mapNotNull null
+            val base = pool[ChannelPlacement.baseKeyOf(spot)] ?: return@mapNotNull null
+            // A locked (parental) or hidden home group still keeps its channels out, copy spots
+            // included, as before: hiding a group hides that group's channels everywhere.
+            if (base.key in ownKeys || base.groupId in lockedIds || base.groupId in user.hiddenGroups) null else com.nuvio.tv.livetv.model.placedChannel(base, spot, user)
+        }
         return own + copies
     }
 
@@ -2080,7 +2140,7 @@ internal fun buildUi(
     val regular = mutableListOf<ChannelGroup>()
     val custom = user.customGroups
         .filter { it.id !in user.hiddenGroups }
-        .map { g -> ChannelGroup(g.id, g.name, if (stations == null) g.channelKeys.count { it in customPool } else countRows(g.channelKeys.mapNotNull(customPool::get)), locked = g.id in lockedIds) }
+        .map { g -> ChannelGroup(g.id, g.name, if (stations == null) g.channelKeys.count { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.let { it.groupId !in lockedIds } == true && spot !in user.hiddenChannels } else countRows(g.channelKeys.mapNotNull { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }.filter { it.key !in user.hiddenChannels }), locked = g.id in lockedIds) }
     regular += custom
     val playlistGroups = LinkedHashMap<String, Pair<String, Int>>()
     val groupStations = if (stations != null) HashMap<String, MutableSet<String>>() else null
@@ -2100,8 +2160,10 @@ internal fun buildUi(
         compareBy({ sourceIndex[groupSource[it.key]] ?: Int.MAX_VALUE }, { providerRanks[it.key] ?: Int.MAX_VALUE })
     )
     playlistGroupList.forEach { (id, v) ->
-        val copied = user.channelCopies[id].orEmpty().count { k ->
-            byKey[k]?.let { it.groupId != id && (stations == null || groupStations!!.getValue(id).add(stations.station(k))) } == true
+        val copied = user.channelCopies[id].orEmpty().count { spot ->
+            val base = pool[ChannelPlacement.baseKeyOf(spot)]
+            base != null && base.groupId != id && base.groupId !in lockedIds && base.groupId !in user.hiddenGroups && spot !in user.hiddenChannels &&
+                (stations == null || groupStations!!.getValue(id).add(stations.station(base.key)))
         }
         regular += ChannelGroup(id, v.first, v.second + copied, sourceId = groupSource[id], locked = id in lockedIds)
     }
@@ -2159,7 +2221,9 @@ internal fun buildUi(
         }
         groupId in lockedIds -> emptyList()
         groupId.startsWith(ChannelGroup.CUSTOM_PREFIX) ->
-            sorted(user.customGroups.firstOrNull { it.id == groupId }?.channelKeys?.mapNotNull { customPool[it] }.orEmpty())
+            sorted(user.customGroups.firstOrNull { it.id == groupId }?.channelKeys
+                ?.mapNotNull { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }
+                ?.filter { it.key !in user.hiddenChannels }.orEmpty())
         else -> ordered(groupId, groupChannels(groupId)).distinctBy { it.key }
     }
     val selectedRows = stations?.rows(rawList)
@@ -2189,6 +2253,9 @@ internal fun channelInGroup(channel: LiveChannel, groupId: String, user: LiveUse
     groupId == ChannelGroup.FAVORITES -> channel.key in user.favorites
     groupId == ChannelGroup.RECENT -> channel.key in user.recent
     groupId.startsWith(ChannelGroup.CUSTOM_PREFIX) ->
-        user.customGroups.firstOrNull { it.id == groupId }?.channelKeys?.contains(channel.key) == true
-    else -> channel.groupId == groupId || channel.key in user.channelCopies[groupId].orEmpty()
+        user.customGroups.firstOrNull { it.id == groupId }?.channelKeys?.let { keys ->
+            channel.key in keys || ChannelPlacement.keyFor(channel.key, groupId) in keys
+        } == true
+    else -> channel.groupId == groupId || channel.key in user.channelCopies[groupId].orEmpty() ||
+        ChannelPlacement.keyFor(channel.key, groupId) in user.channelCopies[groupId].orEmpty()
 }

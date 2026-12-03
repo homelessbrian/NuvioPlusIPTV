@@ -91,8 +91,14 @@ class LiveTvChannelStore @Inject constructor(
             // Only saved entries whose exact channel no longer exists are carried over, so two
             // channels sharing a tvg-id (ESPN and ESPN HD) never pick up each other's rename.
             val currentKeys = channels.mapTo(HashSet()) { it.key }
-            val namesById = stableIndex(user.channelNames.filterKeys { it !in currentKeys })
-            val numbersById = stableIndex(user.channelNumbers.filterKeys { it !in currentKeys })
+            // A copy's own rename/number (saved under its spot tag) must never leak onto the
+            // original through this carry-over: copies get theirs when their group is built.
+            val namesById = stableIndex(user.channelNames.filterKeys {
+                it !in currentKeys && !com.nuvio.tv.livetv.model.ChannelPlacement.isPlacement(it)
+            })
+            val numbersById = stableIndex(user.channelNumbers.filterKeys {
+                it !in currentKeys && !com.nuvio.tv.livetv.model.ChannelPlacement.isPlacement(it)
+            })
             // Group names get the same cleaning when that's switched on. Worked out once per
             // distinct group name; a group you renamed yourself keeps your name.
             val cleanedGroups: Map<String, String> =
@@ -205,7 +211,10 @@ class LiveTvChannelStore @Inject constructor(
     private fun withPickedLogos(channels: List<LiveChannel>, picked: Map<String, String>): List<LiveChannel> {
         if (picked.isEmpty()) return channels
         val current = channels.mapTo(HashSet()) { it.key }
-        val byId = stableIndex(picked.filterKeys { it !in current })
+        // As with renames: a logo picked for one copy spot stays on that spot.
+        val byId = stableIndex(picked.filterKeys {
+            it !in current && !com.nuvio.tv.livetv.model.ChannelPlacement.isPlacement(it)
+        })
         return channels.map { c ->
             val logo = picked[c.key] ?: stableId(c.key)?.let { byId[it] }
             if (logo == null || logo == c.logo) c

@@ -172,7 +172,7 @@ class LiveTvRecorder @Inject constructor(
 
     /** The recording running on [channelKey] on this TV, if any. */
     fun activeFor(channelKey: String): LiveTvRecording? =
-        _recordings.value.firstOrNull { it.channelKey == channelKey && it.isRecording && !it.fromOtherTv }
+        _recordings.value.firstOrNull { it.channelKey == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey) && it.isRecording && !it.fromOtherTv }
 
     /** Checks the network folder for other TVs' recordings now (the Recordings page opened). */
     fun refreshLibrary() {
@@ -289,7 +289,7 @@ class LiveTvRecorder @Inject constructor(
             LiveTvNotice.show("Couldn't start recording \"$title\": $problem")
             val failedAt = System.currentTimeMillis()
             val failed = LiveTvRecording(
-                id = "rec$failedAt", channelKey = channel.key, channelName = channel.name, channelLogo = channel.logo,
+                id = "rec$failedAt", channelKey = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channel.key), channelName = channel.name, channelLogo = channel.logo,
                 title = title, episode = episode, description = description,
                 programStartMs = programStartMs, programStopMs = programStopMs,
                 startedAtMs = failedAt, stopAtMs = stopAtMs, dir = "", seriesId = seriesId,
@@ -304,7 +304,8 @@ class LiveTvRecorder @Inject constructor(
         val toNetwork = prepared.toNetwork
         val rec = LiveTvRecording(
             id = id,
-            channelKey = channel.key,
+            // Recordings belong to the original channel, whichever spot they were started from.
+            channelKey = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channel.key),
             channelName = channel.name,
             channelLogo = channel.logo,
             title = title,

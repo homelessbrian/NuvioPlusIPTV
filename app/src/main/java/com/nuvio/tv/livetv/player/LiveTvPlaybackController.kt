@@ -14,6 +14,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.stalker.StalkerStreamRef
 import com.nuvio.tv.livetv.stalker.StalkerGateway
@@ -1307,7 +1308,7 @@ class LiveTvPlaybackController @Inject constructor(
         // and reconnects included); without one, the stream's own default as before.
         if (audioPrefPending) {
             audioPrefPending = false
-            val lang = channelAudio[channel.key]?.split('|')?.getOrNull(0)?.ifBlank { null }
+            val lang = channelAudio[ChannelPlacement.baseKeyOf(channel.key)]?.split('|')?.getOrNull(0)?.ifBlank { null }
             p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
                 .clearOverridesOfType(C.TRACK_TYPE_AUDIO)
                 .setPreferredAudioLanguage(lang)
@@ -1315,7 +1316,7 @@ class LiveTvPlaybackController @Inject constructor(
         }
         if (!captionsHandled) {
             // A choice you made on this channel (on or off) wins over the setting.
-            val textOff = channelCaptions[channel.key]?.let { it.startsWith("off") } ?: !captionsByDefault
+            val textOff = channelCaptions[ChannelPlacement.baseKeyOf(channel.key)]?.let { it.startsWith("off") } ?: !captionsByDefault
             p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
                 .clearOverridesOfType(C.TRACK_TYPE_TEXT)
                 .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, textOff)
@@ -1895,7 +1896,8 @@ class LiveTvPlaybackController @Inject constructor(
     var onCaptionsChosen: ((channelKey: String, captions: String) -> Unit)? = null
 
     private fun saveCaptionChoice(option: LiveTrackOption?) {
-        val key = currentChannel?.key ?: return
+        // A stream choice, shared by every spot the channel appears in: kept on the original.
+        val key = currentChannel?.key?.let { ChannelPlacement.baseKeyOf(it) } ?: return
         val saved = when {
             option == null -> "off"
             option.kind != null -> "on|cc"
@@ -2073,7 +2075,8 @@ class LiveTvPlaybackController @Inject constructor(
     fun pickAudio(option: LiveTrackOption) {
         audioHandled = true
         selectTrack(C.TRACK_TYPE_AUDIO, option)
-        val key = currentChannel?.key ?: return
+        // A stream choice, shared by every spot the channel appears in: kept on the original.
+        val key = currentChannel?.key?.let { ChannelPlacement.baseKeyOf(it) } ?: return
         // Its place in the list too: streams often have several tracks with the same name and no
         // language ("AAC 2ch" twice), and the name alone picked the first of them every time.
         val position = tracksOf(C.TRACK_TYPE_AUDIO).indexOfFirst { it.groupIndex == option.groupIndex && it.trackIndex == option.trackIndex }
@@ -2100,7 +2103,7 @@ class LiveTvPlaybackController @Inject constructor(
         // Checked every time the tracks change, not just once per channel: a reconnect or a
         // catch-up brings new tracks, and the player went back to the stream's default audio.
         audioHandled = true
-        val parts = channelAudio[key]?.split('|') ?: return
+        val parts = channelAudio[ChannelPlacement.baseKeyOf(key)]?.split('|') ?: return
         val lang = parts.getOrNull(0).orEmpty()
         val label = parts.getOrNull(1).orEmpty()
         val chans = parts.getOrNull(2)?.toIntOrNull() ?: 0
@@ -2389,7 +2392,7 @@ class LiveTvPlaybackController @Inject constructor(
             // What you chose on this channel last time (or earlier in this watch) comes first.
             // Checked on every track change, not once: a reconnect or the full-screen switch
             // to the rewind buffer brings new tracks and the choice would otherwise be lost.
-            val saved = currentChannel?.key?.let { channelCaptions[it] }
+            val saved = currentChannel?.key?.let { channelCaptions[ChannelPlacement.baseKeyOf(it)] }
             if (saved != null) { captionsHandled = true; applySavedCaptions(saved); return }
             if (!captionsByDefault) return
             captionsHandled = true

@@ -310,8 +310,9 @@ private fun LiveTvGuideScreenBody(
         val nowMs = System.currentTimeMillis()
         val onNow = nowMs >= p.startMs && nowMs < p.stopMs
         return when {
-            onNow && recordingUntil.containsKey(ch.key) -> "Stop recording"
-            p.startMs in scheduledStarts[ch.key].orEmpty() -> "Cancel recording"
+            onNow && (recordingUntil.containsKey(ch.key) ||
+                recordingUntil.containsKey(com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key))) -> "Stop recording"
+            p.startMs in (scheduledStarts[ch.key] ?: scheduledStarts[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)]).orEmpty() -> "Cancel recording"
             p.stopMs <= nowMs -> if (CatchupUrlBuilder.isAvailable(ch, p, nowMs)) "Save to Recordings" else null
             else -> "Record"
         }
@@ -321,11 +322,12 @@ private fun LiveTvGuideScreenBody(
         if (p.channelNameSchedule != null) return null
         if (p.stopMs <= System.currentTimeMillis()) return null
         val n = com.nuvio.tv.livetv.data.LiveTvRepository.normalize(titleMarks(p.title).title)
-        return if (seriesList.any { !it.matchKeyword && it.channel.key == ch.key && it.norm == n }) "Stop recording series" else "Record series"
+        return if (seriesList.any { !it.matchKeyword && it.channel.key == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) && it.norm == n }) "Stop recording series" else "Record series"
     }
     fun doRecord(ch: LiveChannel, p: EpgProgram) {
         val nowMs = System.currentTimeMillis()
-        if (nowMs >= p.startMs && nowMs < p.stopMs && recordingUntil.containsKey(ch.key)) viewModel.toggleRecording(ch)
+        if (nowMs >= p.startMs && nowMs < p.stopMs && (recordingUntil.containsKey(ch.key) ||
+                recordingUntil.containsKey(com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)))) viewModel.toggleRecording(ch)
         else viewModel.toggleScheduled(ch, p)
     }
     fun doSeries(ch: LiveChannel, p: EpgProgram, newOnly: Boolean = false) {
@@ -1267,7 +1269,8 @@ private fun LiveTvGuideScreenBody(
             GuideHeader(
                 channel = headerChannel,
                 channelName = headerChannel?.let(::guideChannelName).orEmpty(),
-                englishEvent = headerChannel?.key in presentation.eventLabels,
+                englishEvent = headerChannel?.key in presentation.eventLabels ||
+                    headerChannel?.key?.let { com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it) } in presentation.eventLabels,
                 block = headerBlock,
                 poster = headerPoster,
                 onSurfaceAttached = { viewModel.playback.onSurfaceAttached() },
@@ -1849,7 +1852,8 @@ private fun LiveTvGuideScreenBody(
                                         androidx.compose.runtime.CompositionLocalProvider(LocalGuideScale provides guideScale(settings)) { GuideRow(
                                             channel = ch,
                                             channelName = guideChannelName(ch),
-                                            englishEvent = ch.key in presentation.eventLabels,
+                                            englishEvent = ch.key in presentation.eventLabels ||
+                                                com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in presentation.eventLabels,
                                             programs = rememberGuidePrograms(ch, (displayPrograms[ch.key] ?: programs[ch.key]).orEmpty(), now, settings.epgPastHours),
                                             settings = settings,
                                             rowHeight = rowHeight,
@@ -1873,10 +1877,14 @@ private fun LiveTvGuideScreenBody(
                                             reorderMode = reorderActive,
                                             nameFocused = (index == row && gridFocused && nameFocus) ||
                                                 (reorderActive && reorderKey == null && index == row),
-                                            quality = if (settings.showQualityBadges) user.channelQuality[ch.key] else null,
-                                            reminderStarts = reminderStartsByChannel[ch.key].orEmpty(),
-                                            recordingSpan = recordingUntil[ch.key],
-                                            scheduledStarts = scheduledStarts[ch.key].orEmpty(),
+                                            quality = if (settings.showQualityBadges) user.channelQuality[ch.key]
+                                                ?: user.channelQuality[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)] else null,
+                                            reminderStarts = (reminderStartsByChannel[ch.key]
+                                                ?: reminderStartsByChannel[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)]).orEmpty(),
+                                            recordingSpan = recordingUntil[ch.key]
+                                                ?: recordingUntil[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)],
+                                            scheduledStarts = (scheduledStarts[ch.key]
+                                                ?: scheduledStarts[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)]).orEmpty(),
                                             programAreaWidth = programAreaWidth
                                         ) }
                                     }
@@ -1939,7 +1947,7 @@ private fun LiveTvGuideScreenBody(
         // shapes, 4:3) show black bars instead of the guide underneath.
         if (fullscreen) Box(Modifier.fillMaxSize().background(Color.Black))
         val shapes by viewModel.pictureShapes.collectAsStateWithLifecycle()
-        val pictureShapeNow = com.nuvio.tv.livetv.player.PictureShape.of(playback.channelKey?.let { shapes[it] })
+        val pictureShapeNow = viewModel.pictureShapeOf(playback.channelKey)
         LivePlayerSurface(
             player = viewModel.playback.player,
             subtitleAppearance = settings.subtitleAppearance,
@@ -2189,8 +2197,11 @@ private fun LiveTvGuideScreenBody(
             EpgSidePanel(
                 channel = ch,
                 sources = chSources,
-                current = user.epgOverrides[ch.key],
-                automatic = epgAutoMatches[ch.key],
+                // This spot's own guide when it has one, otherwise the original's.
+                current = user.epgOverrides[ch.key]
+                    ?: user.epgOverrides[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)],
+                automatic = epgAutoMatches[ch.key]
+                    ?: epgAutoMatches[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)],
                 loading = status.loading || epgListsLoading,
                 statusMessage = status.message.takeIf { status.loading && !status.silent }
                     ?: "Reading the guides' channel lists…".takeIf { epgListsLoading },
@@ -2230,7 +2241,8 @@ private fun LiveTvGuideScreenBody(
             }
             // The channel as shown now (so a new pick shows straight away in the panel).
             val shown by viewModel.displayChannels.collectAsStateWithLifecycle()
-            val ch = shown.firstOrNull { it.key == picked.key } ?: picked
+            val ch = ui.channels.firstOrNull { it.key == picked.key }
+                ?: shown.firstOrNull { it.key == picked.key } ?: picked
             LogoSidePanel(
                 channel = ch,
                 viewModel = viewModel,
@@ -2266,8 +2278,9 @@ private fun LiveTvGuideScreenBody(
             ChannelContextMenu(
                 target = target,
                 channelName = guideChannelName(target.channel),
-                englishEvent = target.channel.key in presentation.eventLabels,
-                reminderSet = target.block?.program?.let { p -> user.reminders.any { it.channelKey == target.channel.key && it.startMs == p.startMs } } == true,
+                englishEvent = target.channel.key in presentation.eventLabels ||
+                    com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(target.channel.key) in presentation.eventLabels,
+                reminderSet = target.block?.program?.let { p -> user.reminders.any { it.channelKey == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(target.channel.key) && it.startMs == p.startMs } } == true,
                 onRemind = { p -> viewModel.toggleReminder(target.channel, p); menuTarget = null },
                 recordLabel = recordLabel(target.channel, target.block?.program),
                 onRecord = { p -> menuTarget = null; doRecord(target.channel, p) },
@@ -2409,7 +2422,8 @@ private fun LiveTvGuideScreenBody(
             ProgramInfoDialog(
                 target = target,
                 channelName = guideChannelName(target.channel),
-                englishEvent = target.channel.key in presentation.eventLabels,
+                englishEvent = target.channel.key in presentation.eventLabels ||
+                    com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(target.channel.key) in presentation.eventLabels,
                 now = now,
                 use24h = settings.use24HourClock,
                 showEpisode = settings.showEpisodeNumbers,
@@ -2425,7 +2439,7 @@ private fun LiveTvGuideScreenBody(
                     infoTarget = null
                     if (viewModel.playCatchup(target.channel, p)) goFullscreen()
                 },
-                reminderSet = target.block?.program?.let { p -> user.reminders.any { it.channelKey == target.channel.key && it.startMs == p.startMs } } == true,
+                reminderSet = target.block?.program?.let { p -> user.reminders.any { it.channelKey == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(target.channel.key) && it.startMs == p.startMs } } == true,
                 onRemind = { p -> viewModel.toggleReminder(target.channel, p); infoTarget = null },
                 recordLabel = recordLabel(target.channel, target.block?.program),
                 onRecord = { p -> infoTarget = null; doRecord(target.channel, p) },

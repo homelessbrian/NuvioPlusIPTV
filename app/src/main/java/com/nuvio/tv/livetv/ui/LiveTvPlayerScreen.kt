@@ -131,7 +131,7 @@ fun LiveTvPlayerScreen(
     val audioSync by com.nuvio.tv.livetv.player.ChannelAudioSync.values.collectAsStateWithLifecycle()
     val user by viewModel.userState.collectAsStateWithLifecycle()
     val pictureShapes by viewModel.pictureShapes.collectAsStateWithLifecycle()
-    val pictureShape = com.nuvio.tv.livetv.player.PictureShape.of(playback.channelKey?.let { pictureShapes[it] })
+    val pictureShape = viewModel.pictureShapeOf(playback.channelKey)
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val programs by viewModel.programs.collectAsStateWithLifecycle()
     val recordings by viewModel.recordings.collectAsStateWithLifecycle()
@@ -192,7 +192,10 @@ fun LiveTvPlayerScreen(
     val displayList by viewModel.displayChannels.collectAsStateWithLifecycle()
     val current: LiveChannel? = remember(ui.channels, displayList, playback.channelKey) {
         // The current group's list first: its numbers match the guide's (1, 2, 3… per group).
-        playback.channelKey?.let { k -> ui.channels.firstOrNull { it.key == k } ?: displayList.firstOrNull { it.key == k } }
+        playback.channelKey?.let { k ->
+            ui.channels.firstOrNull { it.key == k } ?: displayList.firstOrNull { it.key == k }
+                ?: viewModel.channelByKey(k)
+        }
             ?: viewModel.playback.playingChannel?.takeIf { it.key == playback.channelKey }
     }
 

@@ -259,8 +259,10 @@ class LiveTvSettingsViewModel @Inject constructor(
 
     /** Readable name for a hidden channel key, even if its playlist is currently disabled. */
     fun channelLabel(key: String): String {
-        repository.channels.value.firstOrNull { it.key == key }?.let { return "${it.number}  ${it.name}" }
-        return key.substringAfterLast('|').substringBefore('#')
+        // A copy spot's hidden entry is labelled by its original channel.
+        val base = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(key)
+        repository.channels.value.firstOrNull { it.key == base }?.let { return "${it.number}  ${it.name}" }
+        return base.substringAfterLast('|').substringBefore('#')
     }
 
     /** Every group that can go in Quick Channels (see [buildRowGroupOptions]). */
