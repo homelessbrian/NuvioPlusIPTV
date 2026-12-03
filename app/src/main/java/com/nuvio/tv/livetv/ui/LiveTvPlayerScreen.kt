@@ -1782,11 +1782,26 @@ fun LiveTvPlayerScreen(
         goalNote?.let { n ->
             com.nuvio.tv.livetv.sports.GoalPopup(n.event, n.team, n.table, modifier = Modifier.align(Alignment.TopEnd))
         }
-        if (playback.channelKey != null && recordings.any { it.channelKey == playback.channelKey && it.isRecording }) {
+        // REC mark: shows when you land on a channel that's recording, then fades away.
+        val recordingThisChannel = playback.channelKey != null &&
+            recordings.any { it.channelKey == playback.channelKey && it.isRecording }
+        var recMarkVisible by remember(playback.channelKey) { mutableStateOf(true) }
+        LaunchedEffect(playback.channelKey, recordingThisChannel) {
+            if (recordingThisChannel) {
+                recMarkVisible = true
+                delay(5000)
+                recMarkVisible = false
+            }
+        }
+        AnimatedVisibility(
+            visible = recordingThisChannel && recMarkVisible,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.TopEnd)
+        ) {
             LiveText(
                 "● REC",
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
                     .padding(top = 24.dp, end = 28.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color.Black.copy(alpha = 0.6f))

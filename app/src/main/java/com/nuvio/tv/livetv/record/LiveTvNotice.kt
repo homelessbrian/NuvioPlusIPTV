@@ -16,5 +16,12 @@ object LiveTvNotice {
 
     fun show(text: String) { _current.value = Notice(text) }
 
+    private val shownOnce = mutableSetOf<String>()
+
+    /** Like [show], but only the first time for a given [key] this session (e.g. once per recording). */
+    fun showOnce(key: String, text: String) {
+        if (shownOnce.add(key)) _current.value = Notice(text)
+    }
+
     fun clear(notice: Notice) { if (_current.value == notice) _current.value = null }
 }
