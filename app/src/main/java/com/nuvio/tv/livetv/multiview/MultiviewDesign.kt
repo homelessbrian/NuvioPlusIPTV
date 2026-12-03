@@ -193,11 +193,12 @@ internal fun MultiviewPane(
         if (pane.player != null) {
             // Panes are drawn like the rest of the screen, which shows a picture on every box (some
             // have only one or two video windows, so other panes played sound over black). Only
-            // boxes known to show several video windows use those; see MultiviewVideoWindows. One
-            // exception: an HDR pane taken full screen uses a video window (only one picture is
-            // visible then, and the TV's HDR handling stops it looking dark); see UiPolicy.
-            // The kind is fixed when the view is made, so a change makes a new one.
-            val useWindow = multiviewPaneUsesVideoWindow(pane.inVideoWindow, fullScreen, pane.isHdr)
+            // boxes known to show several video windows use those; see MultiviewVideoWindows. HDR
+            // panes are the exception: taken full screen they always use a video window (only one
+            // picture is visible then, and the TV's HDR handling stops them looking dark), and in
+            // the grid they may when the session says so (a guarded trial, or a box that passed
+            // one); see UiPolicy. The kind is fixed when the view is made, so a change makes a new one.
+            val useWindow = multiviewPaneUsesVideoWindow(pane.inVideoWindow, fullScreen, pane.isHdr, pane.gridWindow)
             androidx.compose.runtime.key(useWindow) {
                 val layout = if (useWindow) R.layout.live_tv_surface_player_view else R.layout.live_tv_texture_player_view
                 AndroidView(

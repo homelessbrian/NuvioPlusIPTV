@@ -65,6 +65,12 @@ data class MultiviewPaneState(
     val inVideoWindow: Boolean = false,
     /** The stream carries HDR; an HDR pane taken full screen uses a video window (see UiPolicy). */
     val isHdr: Boolean = false,
+    /**
+     * This HDR pane may play in a video window in the grid too: the one trial pane on a box
+     * that has not been tried, or a pane on a box that passed its trial. False for every other
+     * pane, so normal channels and boxes that failed never change.
+     */
+    val gridWindow: Boolean = false,
 )
 
 data class MultiviewState(
@@ -106,6 +112,33 @@ class MultiviewPlaybackSession(
     /** Channel key -> the channels already tried before switching to it (a run of backups). */
     private val backupTried = HashMap<String, Set<String>>()
     private val playbackDiagnostics = MultiviewPlaybackDiagnostics(LiveTvLoadReport::add)
+
+    /**
+     * How this box did when an HDR pane tried a video window in the grid: true passed, false
+     * failed, null not tried yet (remembered between visits; see MultiviewHdrWindowMemory).
+     */
+    private var hdrVerdict: Boolean? = MultiviewHdrWindowMemory.verdict(appContext)
+
+    // The one pane on trial right now, and the frames it had shown when the trial started.
+    private var trialPaneId: Int? = null
+    private var trialCounters: androidx.media3.exoplayer.DecoderCounters? = null
+    private var trialStartShown = 0
+    private var trialStartSkipped = 0
+    private var trialLastShown = 0
+    private var trialLastSkipped = 0
+    private var trialPlayedMs = 0L
+    private var trialTickPosted = false
+    private val trialTick = object : Runnable {
+        override fun run() {
+            trialTickPosted = false
+            if (released) return
+            checkTrial()
+            if (trialPaneId != null && !trialTickPosted) {
+                trialTickPosted = true
+                mainHandler.postDelayed(this, TRIAL_TICK_MS)
+            }
+        }
+    }
 
     private val core = MultiviewSessionCore(
         initialLayout = initialLayout,
@@ -210,6 +243,40 @@ class MultiviewPlaybackSession(
     }
 
     private fun publishState() {
+        // Which panes could try a video window in the grid: HDR, not already in one, playing
+        // without an error, on a box not known to have too few windows. The session picks who
+        // actually gets one (one trial at a time, at most two on a proven box), so panes never
+        // each guess on their own.
+        val eligible = (0 until core.layout.paneCount).filter { id ->
+            val channel = core.channelAt(id)
+            val playback = core.playbackAt(id)
+            channel != null && playback.isHdr && playback.error == null &&
+                !MultiviewVideoWindows.inVideoWindow(channel.drm != null) &&
+                !MultiviewVideoWindows.fewVideoWindows
+        }
+        val gridWindows = multiviewHdrGridWindows(
+            eligible, proven = hdrVerdict == true, failed = hdrVerdict == false,
+        )
+        // On a box that has not been tried, the one grid window is the trial pane. If it stops
+        // being eligible (channel changed, error), the trial is called off with no verdict.
+        val trial = if (hdrVerdict == null) gridWindows.firstOrNull() else null
+        if (trial != trialPaneId) {
+            trialPaneId = trial
+            trialCounters = null
+            trialPlayedMs = 0L
+            if (trial != null) {
+                core.channelAt(trial)?.let { ch ->
+                    LiveTvLoadReport.add(
+                        "Multiview: trying the TV's video window for ${ch.name} (HDR) in the grid; " +
+                            "if the picture goes black or choppy it will switch back on its own"
+                    )
+                }
+                if (!trialTickPosted) {
+                    trialTickPosted = true
+                    mainHandler.postDelayed(trialTick, TRIAL_TICK_MS)
+                }
+            }
+        }
         _state.value = MultiviewState(
             layout = core.layout,
             focusedPane = core.focusedPane,
@@ -234,9 +301,80 @@ class MultiviewPlaybackSession(
                     isProtected = channel?.drm != null,
                     inVideoWindow = MultiviewVideoWindows.inVideoWindow(channel?.drm != null),
                     isHdr = playback.isHdr,
+                    gridWindow = id in gridWindows,
                 )
             },
         )
+    }
+
+    /**
+     * Watches the trial pane once a second while it plays. Only playing time counts, so a pane
+     * still loading (or put away behind a full-screen one) is not judged. A verdict is
+     * remembered for this box either way, so the trial happens once, not every visit.
+     */
+    private fun checkTrial() {
+        val paneId = trialPaneId ?: return
+        val playback = core.playbackAt(paneId)
+        if (!playback.isPlaying || playback.error != null) return
+        val player = (core.playerAt(paneId) as? AndroidMultiviewPanePlayer)?.player ?: return
+        val counters = player.videoDecoderCounters ?: return
+        counters.ensureUpdated()
+        if (counters !== trialCounters) {
+            // First look (or the decoder was remade): start counting from here.
+            trialCounters = counters
+            trialStartShown = counters.renderedOutputBufferCount
+            trialStartSkipped = counters.droppedBufferCount
+            trialLastShown = trialStartShown
+            trialLastSkipped = trialStartSkipped
+            trialPlayedMs = 0L
+            return
+        }
+        // A second with no frames made at all (buffering, or put away behind a full-screen
+        // pane) is not playing time and does not count against the trial.
+        if (counters.renderedOutputBufferCount == trialLastShown &&
+            counters.droppedBufferCount == trialLastSkipped
+        ) return
+        trialLastShown = counters.renderedOutputBufferCount
+        trialLastSkipped = counters.droppedBufferCount
+        trialPlayedMs += TRIAL_TICK_MS
+        val shown = (counters.renderedOutputBufferCount - trialStartShown).coerceAtLeast(0)
+        val skipped = (counters.droppedBufferCount - trialStartSkipped).coerceAtLeast(0)
+        val streamRate = player.videoFormat?.frameRate?.takeIf { it > 0f }
+        when (multiviewTrialVerdict(shown, skipped, trialPlayedMs, streamRate)) {
+            MultiviewTrialVerdict.KEEP_WATCHING -> Unit
+            MultiviewTrialVerdict.PASSED -> finishTrial(paneId, passed = true, shown = shown)
+            MultiviewTrialVerdict.FAILED_BLACK -> finishTrial(paneId, passed = false, shown = shown, black = true)
+            MultiviewTrialVerdict.FAILED_CHOPPY -> finishTrial(paneId, passed = false, shown = shown, black = false)
+        }
+    }
+
+    /** Ends the trial: remembers the verdict for this box and republishes, which moves the pane. */
+    private fun finishTrial(paneId: Int, passed: Boolean, shown: Int, black: Boolean = false) {
+        val name = core.channelAt(paneId)?.name ?: "the HDR channel"
+        hdrVerdict = passed
+        trialPaneId = null
+        trialCounters = null
+        if (passed) {
+            MultiviewHdrWindowMemory.rememberPassed(appContext)
+            LiveTvLoadReport.add(
+                "Multiview: $name (HDR) plays smoothly in the TV's video window; " +
+                    "this box will use video windows for HDR panes in the grid"
+            )
+        } else {
+            MultiviewHdrWindowMemory.rememberFailed(appContext)
+            val perSecond = if (trialPlayedMs > 0L) Math.round(shown * 1000f / trialPlayedMs) else 0
+            LiveTvLoadReport.add(
+                if (black) {
+                    "Multiview: $name (HDR) showed no picture in the TV's video window; " +
+                        "switched back to drawing with the screen and remembered for this box"
+                } else {
+                    "Multiview: $name (HDR) was choppy in the TV's video window " +
+                        "(showed $perSecond frames a second); switched back to drawing with the " +
+                        "screen and remembered for this box"
+                }
+            )
+        }
+        publishState()
     }
 }
 
@@ -245,6 +383,9 @@ class MultiviewPlaybackSession(
 /** A pane checks how many frames it showed every few seconds and reports on a minute of playing. */
 private const val SMOOTHNESS_SAMPLE_MS = 10_000L
 private const val SMOOTHNESS_REPORT_MS = 60_000L
+
+/** How often the HDR grid trial looks at the trial pane's frames (only while a trial runs). */
+private const val TRIAL_TICK_MS = 1_000L
 
 private fun decodersOpen(): Int = MultiviewDecoderReport.openPlayers.count { it.videoDecoderCounters != null }
 

@@ -1068,6 +1068,32 @@ internal object MultiviewLayoutMemory {
     }
 }
 
+/**
+ * How this box did when an HDR pane tried one of the TV's video windows in the grid: "passed"
+ * (smooth, picture shown), "failed" (black or choppy — never tried again), or nothing yet.
+ * Remembered per box (a plain preference, not synced), so a failed box is not retried every visit.
+ */
+internal object MultiviewHdrWindowMemory {
+    private const val FILE = "multiview"
+    private const val KEY = "hdr_grid_window"
+
+    /** True when the trial passed, false when it failed, null when this box has not been tried. */
+    fun verdict(context: android.content.Context): Boolean? =
+        when (context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).getString(KEY, null)) {
+            "passed" -> true
+            "failed" -> false
+            else -> null
+        }
+
+    fun rememberPassed(context: android.content.Context) {
+        context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).edit().putString(KEY, "passed").apply()
+    }
+
+    fun rememberFailed(context: android.content.Context) {
+        context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).edit().putString(KEY, "failed").apply()
+    }
+}
+
 /** Playlists folded away in the channel list, remembered between visits (a plain preference, not synced). */
 internal object MultiviewCollapseMemory {
     private const val FILE = "multiview"

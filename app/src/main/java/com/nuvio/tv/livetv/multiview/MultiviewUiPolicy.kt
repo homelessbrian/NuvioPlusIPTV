@@ -123,12 +123,64 @@ fun multiviewPaneKeepsLabel(isBuffering: Boolean, hasError: Boolean): Boolean = 
 /**
  * Whether a pane plays in one of the TV's own video windows. Panes that already do (Amlogic
  * boxes, protected channels) always keep doing so. Otherwise panes are drawn with the rest of
- * the screen, which shows a picture on every box — except one case: an HDR pane taken full
- * screen. Only one picture is visible then, so even boxes with few video windows can show it,
- * and the TV's own HDR handling stops it looking dark. Normal (non-HDR) panes never change.
+ * the screen, which shows a picture on every box — with two HDR exceptions. An HDR pane taken
+ * full screen always uses a window: only one picture is visible then, so even boxes with few
+ * video windows can show it, and the TV's own HDR handling stops it looking dark. And an HDR
+ * pane in the grid may use one when [gridWindow] says so (a guarded trial, or a box that has
+ * already passed one; see below). Normal (non-HDR) panes never change.
  */
-fun multiviewPaneUsesVideoWindow(inVideoWindow: Boolean, fullScreen: Boolean, isHdr: Boolean): Boolean =
-    inVideoWindow || (fullScreen && isHdr)
+fun multiviewPaneUsesVideoWindow(
+    inVideoWindow: Boolean,
+    fullScreen: Boolean,
+    isHdr: Boolean,
+    gridWindow: Boolean = false,
+): Boolean = inVideoWindow || gridWindow || (fullScreen && isHdr)
+
+/** At most this many HDR panes play in video windows side by side in the grid. */
+const val MULTIVIEW_MAX_GRID_WINDOWS = 2
+
+/**
+ * Which HDR panes may play in a video window in the grid, from the panes that could (HDR, not
+ * already in a window, on a box not known to have too few windows), in pane order. A box that
+ * failed its trial gets none, ever. A box that passed gets up to [maxWindows]. A box that has
+ * not been tried gets exactly one — the trial pane — so two HDR panes never gamble at once.
+ */
+fun multiviewHdrGridWindows(
+    eligible: List<Int>,
+    proven: Boolean,
+    failed: Boolean,
+    maxWindows: Int = MULTIVIEW_MAX_GRID_WINDOWS,
+): Set<Int> = when {
+    failed -> emptySet()
+    proven -> eligible.take(maxWindows).toSet()
+    else -> eligible.take(1).toSet()
+}
+
+enum class MultiviewTrialVerdict { KEEP_WATCHING, PASSED, FAILED_BLACK, FAILED_CHOPPY }
+
+/** Playing time after which frames made but none shown means a black picture with sound. */
+const val MULTIVIEW_TRIAL_BLACK_MS = 3_000L
+
+/** Playing time the trial watches before it decides the picture is smooth enough. */
+const val MULTIVIEW_TRIAL_DECIDE_MS = 10_000L
+
+/**
+ * Judges an HDR pane's trial in a video window from the frames it really showed ([shown]) and
+ * skipped ([skipped]) over [playedMs] of playing. Nothing drawn at all yet (still loading, or
+ * put away behind a full-screen pane) is no verdict either way. Frames made but none shown
+ * after a few seconds is a black picture. After the full watch, the same rule as the choppy
+ * report line decides: clearly fewer frames than the stream has is a slide show.
+ */
+fun multiviewTrialVerdict(shown: Int, skipped: Int, playedMs: Long, streamRate: Float?): MultiviewTrialVerdict {
+    if (shown == 0 && skipped == 0) return MultiviewTrialVerdict.KEEP_WATCHING
+    if (shown == 0 && playedMs >= MULTIVIEW_TRIAL_BLACK_MS) return MultiviewTrialVerdict.FAILED_BLACK
+    if (playedMs < MULTIVIEW_TRIAL_DECIDE_MS) return MultiviewTrialVerdict.KEEP_WATCHING
+    val perSecond = shown * 1000f / playedMs
+    val choppy = (streamRate != null && perSecond < streamRate * 0.8f) ||
+        (streamRate == null && perSecond < 22f) ||
+        skipped > shown / 20
+    return if (choppy) MultiviewTrialVerdict.FAILED_CHOPPY else MultiviewTrialVerdict.PASSED
+}
 
 enum class MultiviewBack { CLOSE_PICKER, ALL_PANES, HIDE_OVERLAYS, LEAVE }
 
