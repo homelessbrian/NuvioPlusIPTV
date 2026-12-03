@@ -163,9 +163,11 @@ class SportsMediaProbeTest {
     @Test fun `authentication errors have a controlled credential free reason`() = runBlocking {
         server { server, _ ->
             server.enqueue(MockResponse().setResponseCode(403).setBody("secret-token=https://private.invalid/password"))
-            val observed = check(server, "/live.ts?secret-token=private")
+            val diagnostics = SportsProbeDiagnostics()
+            val observed = check(server, "/live.ts?secret-token=private", diagnostics = diagnostics)
             assertEquals(SportsProbeStatus.UNAVAILABLE, observed.status)
             assertEquals("HTTP 403", observed.detail)
+            assertEquals(SportsProbeDiagnostics.Phase.MEDIA_RESPONSE, diagnostics.phase)
             assertFalse(observed.toString().contains("secret-token"))
             assertFalse(observed.toString().contains("password"))
         }
@@ -224,8 +226,11 @@ class SportsMediaProbeTest {
             server.enqueue(MockResponse().setHeader("Content-Type", "video/mp2t")
                 .setBody(Buffer().write(fixture)).setBodyDelay(20, TimeUnit.SECONDS))
             val active = AtomicInteger()
-            val pending = async { check(server, "/live.ts", active = active) }
-            withTimeout(3_000) { while (requests.isEmpty() || active.get() == 0) delay(10) }
+            val diagnostics = SportsProbeDiagnostics()
+            val pending = async { check(server, "/live.ts", active = active, diagnostics = diagnostics) }
+            withTimeout(3_000) {
+                while (requests.isEmpty() || active.get() == 0 || diagnostics.phase != SportsProbeDiagnostics.Phase.VIDEO_SAMPLES) delay(10)
+            }
             withTimeout(3_000) { pending.cancelAndJoin() }
             withTimeout(2_000) { while (active.get() != 0) delay(10) }
             assertTrue(pending.isCancelled)
@@ -244,9 +249,11 @@ class SportsMediaProbeTest {
                 check(server, "/live.ts", active = active)
             }
             assertEquals(SportsProbeStatus.UNVERIFIED, observed.status)
+            assertEquals(SPORTS_PROBE_TIMED_OUT, observed.detail)
             assertTrue("Total deadline waited for a fresh media timeout", TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started) < 1_500)
-            assertEquals(0, active.get())
-            assertEquals(1, requests.size)
+            // Media3's loader can finish unwinding after its HTTP call has been cancelled.
+            withTimeout(2_000) { while (active.get() != 0) delay(10) }
+            assertPaths(server, requests, "/live.ts")
         }
     }
 
@@ -257,6 +264,7 @@ class SportsMediaProbeTest {
         maxBytes: Long? = null,
         active: AtomicInteger = AtomicInteger(),
         bytes: AtomicLong = AtomicLong(),
+        diagnostics: SportsProbeDiagnostics? = null,
     ): SportsProbeResult {
         // The Android VPN lifecycle is the supplied boundary; real Call/HTTP/media paths remain.
         val requests = SportsProbeHttpSession(LiveDns.client)
@@ -266,11 +274,13 @@ class SportsMediaProbeTest {
             httpDecorator = { tracking(decorate(it), active, bytes) },
         ).build(server.url(path).toString(), headers, isLive = true)
         return try {
-            if (maxBytes == null) {
-                probeSportsMediaSource(timeoutMs = 3_000, beforeClose = requests::close, createSource = ::source)
-            } else {
-                probeSportsMediaSource(timeoutMs = 3_000, maxReadBytes = maxBytes, beforeClose = requests::close, createSource = ::source)
-            }
+            probeSportsMediaSource(
+                timeoutMs = 3_000,
+                maxReadBytes = maxBytes ?: SPORTS_PROBE_MAX_READ_BYTES,
+                beforeClose = requests::close,
+                diagnostics = diagnostics,
+                createSource = ::source,
+            )
         } finally { requests.close() }
     }
 

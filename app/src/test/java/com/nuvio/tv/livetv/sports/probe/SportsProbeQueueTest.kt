@@ -192,6 +192,46 @@ class SportsProbeQueueTest {
         queue.close()
     }
 
+    @Test fun `only previous timeouts get the longer deadline on manual recheck`() = runTest {
+        val slow = channel("timed-out")
+        val incomplete = channel("incomplete")
+        val unavailable = channel("unavailable")
+        val unchecked = channel("unchecked")
+        val attempts = mutableListOf<Pair<String, Boolean>>()
+        val engine = object : SportsChannelProbe {
+            override suspend fun check(channel: LiveChannel): SportsProbeResult {
+                attempts += channel.key to false
+                return when (channel) {
+                    slow -> SportsProbeResult(SportsProbeStatus.UNVERIFIED, detail = SPORTS_PROBE_TIMED_OUT)
+                    incomplete -> SportsProbeResult(SportsProbeStatus.UNVERIFIED, detail = "No video track")
+                    unavailable -> SportsProbeResult(SportsProbeStatus.UNAVAILABLE, detail = "HTTP 404")
+                    else -> working()
+                }
+            }
+
+            override suspend fun recheckTimeout(channel: LiveChannel): SportsProbeResult {
+                attempts += channel.key to true
+                return working()
+            }
+        }
+        val queue = SportsProbeQueue(backgroundScope, engine, { true }, { false })
+        queue.open("game", listOf(slow, incomplete, unavailable), true)
+        runCurrent()
+        assertEquals(listOf(slow.key to false, incomplete.key to false, unavailable.key to false), attempts)
+        assertEquals(SPORTS_PROBE_TIMED_OUT, queue.results.value.getValue(slow.key).detail)
+
+        queue.open("game", listOf(slow, incomplete, unavailable, unchecked), false)
+        assertTrue(queue.recheck("game"))
+        runCurrent()
+        assertEquals(
+            listOf(slow.key to true, incomplete.key to false, unavailable.key to false, unchecked.key to false),
+            attempts.drop(3),
+        )
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(slow.key).status)
+        assertFalse(queue.rechecking.value)
+        queue.close()
+    }
+
     @Test fun `manual recheck skips the in-flight automatic probe and preserves recorded playback failures`() = runTest {
         val first = channel("first")
         val backup = channel("backup")

@@ -35,6 +35,7 @@ import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.multiview.LiveTvMediaSourceBuilder
 import com.nuvio.tv.livetv.player.LiveDns
+import com.nuvio.tv.livetv.sports.probe.SportsProbeDiagnostics.Phase
 import com.nuvio.tv.livetv.stalker.StalkerGateway
 import com.nuvio.tv.livetv.stalker.StalkerPlayback
 import com.nuvio.vpn.android.VpnHttpClient
@@ -72,41 +73,55 @@ class AndroidSportsChannelProbe @Inject constructor(
 ) : SportsChannelProbe {
     private val cooldowns = SportsProbeCooldowns()
 
-    override suspend fun check(channel: LiveChannel): SportsProbeResult {
+    override suspend fun check(channel: LiveChannel): SportsProbeResult = check(channel, timeoutRetry = false)
+
+    override suspend fun recheckTimeout(channel: LiveChannel): SportsProbeResult = check(channel, timeoutRetry = true)
+
+    private suspend fun check(channel: LiveChannel, timeoutRetry: Boolean): SportsProbeResult {
         var verified: SportsProbeResult? = null
         // Add-on links often go through a server that takes a few seconds to answer the first
         // time; normal playback waits for it, so the check does too.
         val addon = channel.sourceId == com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID ||
             com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)
+        val timeoutMs = when {
+            addon -> SPORTS_ADDON_PROBE_TIMEOUT_MS
+            timeoutRetry -> SPORTS_PROBE_TIMEOUT_RECHECK_MS
+            else -> SPORTS_PROBE_TIMEOUT_MS
+        }
+        val diagnostics = SportsProbeDiagnostics()
         return boundedSportsProbeCheck(
-            timeoutMs = if (addon) SPORTS_ADDON_PROBE_TIMEOUT_MS else SPORTS_PROBE_TIMEOUT_MS,
+            timeoutMs = timeoutMs,
             verified = { verified },
         ) { preparationComplete ->
             serial.withLock {
                 if (channel.drm != null) return@withLock result(SportsProbeStatus.PROTECTED)
                 val provider = channel.url.toHttpUrlOrNull()?.host ?: channel.sourceId
-                cooldowns.check(provider) { checkStream(channel, preparationComplete) { verified = it } }
+                cooldowns.check(provider) {
+                    checkStream(channel, timeoutMs, diagnostics, preparationComplete) { verified = it }
+                }
             }
-        }
+        }.also { diagnostics.report(it, timeoutMs) }
     }
 
     private suspend fun checkStream(
         channel: LiveChannel,
+        timeoutMs: Long,
+        diagnostics: SportsProbeDiagnostics,
         preparationComplete: () -> Unit,
         onVerified: (SportsProbeResult) -> Unit,
     ): SportsProbeResult {
         var prepared: StalkerPlayback? = null
         var requests: SportsProbeHttpSession? = null
         return try {
+            diagnostics.phase = Phase.PROVIDER_LINK
             if (channel.stalkerRef != null) prepared = stalker.prepare(channel, probeMimeType = false)
             // An add-on channel: checked on the link the add-on gives for it.
             val addonLink = if (com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)) com.nuvio.tv.livetv.data.AddonChannels.pick(channel) else null
-            val mediaTimeoutMs = if (addonLink != null || channel.sourceId == com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID)
-                SPORTS_ADDON_PROBE_TIMEOUT_MS else SPORTS_PROBE_TIMEOUT_MS
             val headers = addonLink?.headers ?: prepared?.headers ?: channel.headers
-            awaitVpnForPlayback(context, addonLink?.url ?: prepared?.url ?: channel.url)
-            preparationComplete()
             val url = addonLink?.url ?: prepared?.url ?: channel.url
+            diagnostics.phase = Phase.VPN_READINESS
+            awaitVpnForPlayback(context, url)
+            preparationComplete()
             if (runCatching { URI(url).scheme?.lowercase() }.getOrNull() !in setOf("http", "https")) {
                 return result(SportsProbeStatus.UNVERIFIED, "Unsupported format")
             }
@@ -125,7 +140,12 @@ class AndroidSportsChannelProbe @Inject constructor(
                         try { kotlinx.coroutines.awaitCancellation() } finally { mediaRequests.close() }
                     }
                     try {
-                        probeSportsMediaSource(timeoutMs = mediaTimeoutMs, onVerified = onVerified, beforeClose = { mediaRequests.close(); prepared?.policy?.retire() }) { decorate ->
+                        probeSportsMediaSource(
+                            timeoutMs = timeoutMs,
+                            onVerified = onVerified,
+                            beforeClose = { mediaRequests.close(); prepared?.policy?.retire() },
+                            diagnostics = diagnostics,
+                        ) { decorate ->
                             LiveTvMediaSourceBuilder(
                                 forcedMime = mime,
                                 observeCaptions = false,
@@ -177,7 +197,8 @@ internal class SportsProbeCooldowns(private val elapsedMs: () -> Long = SystemCl
     }
 }
 
-internal const val SPORTS_PROBE_TIMEOUT_MS = 7_000L
+internal const val SPORTS_PROBE_TIMEOUT_MS = 10_000L
+private const val SPORTS_PROBE_TIMEOUT_RECHECK_MS = 15_000L
 /** Add-on links: their server may take a few seconds to hand over the stream. */
 internal const val SPORTS_ADDON_PROBE_TIMEOUT_MS = 15_000L
 /** The stream didn't say what kind it is (read as a plain file); another format may work. */
@@ -193,8 +214,47 @@ internal suspend fun boundedSportsProbeCheck(
 ): SportsProbeResult {
     var prepared = false
     return withTimeoutOrNull(timeoutMs) { check { prepared = true } }
-        ?: if (prepared) verified() ?: result(SportsProbeStatus.UNVERIFIED, "Timed out")
+        ?: if (prepared) verified() ?: result(SportsProbeStatus.UNVERIFIED, SPORTS_PROBE_TIMED_OUT)
         else result(SportsProbeStatus.DEFERRED, "VPN or provider")
+}
+
+/** One report line per completed check, even when the outer deadline cancels the media attempt. */
+internal class SportsProbeDiagnostics {
+    enum class Phase(val label: String) {
+        QUEUE("waiting for checker"),
+        PROVIDER_LINK("resolving provider link"),
+        VPN_READINESS("waiting for VPN readiness"),
+        MEDIA_SETUP("preparing media"),
+        MEDIA_RESPONSE("waiting for media response"),
+        VIDEO_SAMPLES("waiting for video samples"),
+        FRAME_RATE("measuring frame rate"),
+    }
+
+    private val started = SystemClock.elapsedRealtime()
+    @Volatile var phase = Phase.QUEUE
+    var protocol = "unknown"
+        private set
+    var bytesRead = 0L
+        private set
+
+    fun mediaProtocol(scheme: String?) {
+        protocol = when {
+            scheme.equals("http", ignoreCase = true) -> "http"
+            scheme.equals("https", ignoreCase = true) -> "https"
+            else -> "other"
+        }
+    }
+
+    fun recordBytesRead(bytes: Long) { bytesRead += bytes }
+
+    fun report(result: SportsProbeResult, timeoutMs: Long) {
+        val reason = result.detail?.let { "; reason=$it" }.orEmpty()
+        val elapsed = SystemClock.elapsedRealtime() - started
+        LiveTvLoadReport.add(
+            "Sports channel check: ${result.status}; $protocol; ${result.width}x${result.height}; " +
+                "$bytesRead bytes; $elapsed ms; phase=${phase.label}; deadline=$timeoutMs ms$reason"
+        )
+    }
 }
 
 /** Real Media3 periods and sample queues; the source factory remains injectable for loopback tests. */
@@ -204,18 +264,17 @@ internal suspend fun probeSportsMediaSource(
     maxReadBytes: Long = SPORTS_PROBE_MAX_READ_BYTES,
     beforeClose: () -> Unit = {},
     onVerified: (SportsProbeResult) -> Unit = {},
+    diagnostics: SportsProbeDiagnostics? = null,
     createSource: ((HttpDataSource.Factory) -> HttpDataSource.Factory) -> MediaSource,
 ): SportsProbeResult {
     val thread = HandlerThread("SportsChannelCheck").apply { start() }
     val handler = Handler(thread.looper)
-    val budget = ProbeRequestBudget(maxReadBytes)
-    val started = SystemClock.elapsedRealtime()
-    var protocol = "unknown"
+    val budget = ProbeRequestBudget(maxReadBytes, diagnostics)
     return try {
         withContext(handler.asCoroutineDispatcher()) {
+            diagnostics?.phase = Phase.MEDIA_SETUP
             val source = createSource(budget::wrap)
-            protocol = source.mediaItem.localConfiguration?.uri?.scheme?.lowercase()
-                ?.takeIf { it == "http" || it == "https" } ?: "other"
+            diagnostics?.mediaProtocol(source.mediaItem.localConfiguration?.uri?.scheme)
             var mediaPeriod: MediaPeriod? = null
             var periodStartUs = 0L
             var prepared = false
@@ -321,6 +380,7 @@ internal suspend fun probeSportsMediaSource(
                                                     checkedAtMs = System.currentTimeMillis(),
                                                 )
                                                 working = observed
+                                                diagnostics?.phase = Phase.FRAME_RATE
                                                 onVerified(observed)
                                                 // A short extra window for sparse live delivery stays inside the original check deadline.
                                                 rateDeadline = SystemClock.elapsedRealtime() + 400L
@@ -358,7 +418,7 @@ internal suspend fun probeSportsMediaSource(
                     }
                     @Suppress("UNREACHABLE_CODE") result(SportsProbeStatus.UNVERIFIED)
                 } ?: completed() ?: budget.failure.get()?.let(::sportsProbeFailure)
-                    ?: result(SportsProbeStatus.UNVERIFIED, "Timed out")
+                    ?: result(SportsProbeStatus.UNVERIFIED, SPORTS_PROBE_TIMED_OUT)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -377,12 +437,13 @@ internal suspend fun probeSportsMediaSource(
                 source.removeEventListener(events)
                 allocations.reset()
             }
-        }.also { observed ->
-            LiveTvLoadReport.add("Sports channel check: ${observed.status}; $protocol; ${observed.width}x${observed.height}; ${budget.bytes.get()} bytes; ${SystemClock.elapsedRealtime() - started} ms")
         }
     } finally {
         thread.quitSafely()
-        withContext(NonCancellable + Dispatchers.IO) { thread.join(2_000L) }
+        withContext(NonCancellable + Dispatchers.IO) {
+            thread.join(2_000L)
+            diagnostics?.recordBytesRead(budget.bytes.get())
+        }
     }
 }
 
@@ -485,7 +546,10 @@ private class ProbeAllocator(private val limit: Int) : Allocator {
 }
 
 @OptIn(UnstableApi::class)
-private class ProbeRequestBudget(private val maxBytes: Long) : AutoCloseable {
+private class ProbeRequestBudget(
+    private val maxBytes: Long,
+    private val diagnostics: SportsProbeDiagnostics?,
+) : AutoCloseable {
     val bytes = AtomicLong()
     val failure = AtomicReference<IOException?>()
     private val active = HashSet<HttpDataSource>()
@@ -506,7 +570,11 @@ private class ProbeRequestBudget(private val maxBytes: Long) : AutoCloseable {
                         active += upstream
                     }
                     return try {
-                        upstream.open(dataSpec).also { checkOpen() }
+                        diagnostics?.phase = Phase.MEDIA_RESPONSE
+                        upstream.open(dataSpec).also {
+                            checkOpen()
+                            diagnostics?.phase = Phase.VIDEO_SAMPLES
+                        }
                     } catch (http: HttpDataSource.InvalidResponseCodeException) {
                         // Media3 can reopen immediately, before its load-error callback reaches us.
                         if (http.responseCode == 429) failure.compareAndSet(null, http)

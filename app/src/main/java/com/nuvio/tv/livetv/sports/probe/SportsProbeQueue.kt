@@ -48,7 +48,8 @@ internal class SportsProbeQueue(
     private var priority = emptyList<String>()
     private var automatic = false
     private var requested = false
-    private val pendingRecheck = mutableSetOf<String>()
+    // The value records whether the previous result calls for the longer probe.
+    private val pendingRecheck = mutableMapOf<String, Boolean>()
     private var closed = false
     private var generation = 0L
     private var pageEpoch: Any = epoch()
@@ -81,10 +82,13 @@ internal class SportsProbeQueue(
                 }
                 if (busy()) { seed(); break }
                 if (channel.key == playingChannelKey()) continue
+                val retryTimeout = pendingRecheck[channel.key] == true
                 _results.value = _results.value + (channel.key to SportsProbeResult(SportsProbeStatus.CHECKING))
                 val result = try {
                     supervisorScope {
-                        val child = async(start = CoroutineStart.LAZY) { engine.check(channel) }
+                        val child = async(start = CoroutineStart.LAZY) {
+                            if (retryTimeout) engine.recheckTimeout(channel) else engine.check(channel)
+                        }
                         cancelledForPlayback = false
                         active = child
                         activeWork = work
@@ -114,7 +118,7 @@ internal class SportsProbeQueue(
                     continue
                 }
                 val observed = result.copy(checkedAtMs = result.checkedAtMs.takeIf { it > 0 } ?: now())
-                val rechecked = pendingRecheck.remove(channel.key)
+                val rechecked = pendingRecheck.remove(channel.key) != null
                 completed[work.key] = cache.remember(historyKey, observed, now(), refreshAge = rechecked)
                 seed()
             }
@@ -135,7 +139,7 @@ internal class SportsProbeQueue(
                 pendingRecheck.clear()
                 requested = automatic
             } else {
-                pendingRecheck.removeAll { key -> this.channels[key] != next[key] }
+                pendingRecheck.keys.removeAll { key -> this.channels[key] != next[key] }
             }
             event = eventId
             if (changedChannels) historyKeys = next.mapValues { (key, channel) ->
@@ -152,7 +156,11 @@ internal class SportsProbeQueue(
         if (closed || event != eventId || pendingRecheck.isNotEmpty()) return false
         val checks = _results.value
         for (channel in channels.values) {
-            if (checks[channel.key].needsRecheck() && publishable(channel)) pendingRecheck += channel.key
+            val previous = checks[channel.key]
+            if (previous.needsRecheck() && publishable(channel)) {
+                pendingRecheck[channel.key] =
+                    previous?.status == SportsProbeStatus.UNVERIFIED && previous.detail == SPORTS_PROBE_TIMED_OUT
+            }
         }
         if (pendingRecheck.isEmpty()) return false
         completed.keys.removeAll { it.channel.key in pendingRecheck }
