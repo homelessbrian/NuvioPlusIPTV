@@ -323,7 +323,7 @@ internal class SportsProbeQueue(
         }
         _results.value = values
         _blockedByPlayback.value = blocked
-        _rechecking.value = pendingRecheck.any { values[it]?.waitingForAccount != true }
+        _rechecking.value = pendingRecheck.keys.any { values[it]?.waitingForAccount != true }
     }
 
     private fun deferred(message: String) = SportsProbeResult(SportsProbeStatus.DEFERRED, detail = message)
