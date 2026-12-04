@@ -384,7 +384,7 @@ fun CalendarScreen(
             CalTab.FOLLOWING -> follows.isNotEmpty()
             else -> false
         }
-        if (showHero) HeroBackdrop(hero)
+        if (showHero) HeroBackdrop(hero, use24h)
         Column(Modifier.fillMaxSize()) {
             // ---------------------------------------------------------------- the big picture
             if (showHero) {
@@ -764,7 +764,7 @@ private fun entryLine(e: CalendarEntry, use24h: Boolean): String = listOfNotNull
  * Nuvio's Home). Never a poster: those cut off heads when stretched wide.
  */
 @Composable
-private fun HeroBackdrop(e: CalendarEntry?) {
+private fun HeroBackdrop(e: CalendarEntry?, use24h: Boolean) {
     val art = when {
         e == null || e.kind == CalendarKind.GAME -> null
         e.spoiler -> e.background
@@ -794,7 +794,7 @@ private fun HeroBackdrop(e: CalendarEntry?) {
                 }
         ) {
             if (e != null && e.kind == CalendarKind.GAME && e.teams.size == 2) {
-                GameArt(e, big = true, modifier = Modifier.fillMaxSize())
+                GameArt(e, use24h, big = true, modifier = Modifier.fillMaxSize())
             } else {
                 Crossfade(targetState = art, animationSpec = tween(350), label = "calendarHero") { url ->
                     if (url != null) {
@@ -1103,7 +1103,7 @@ private fun seasonDrop(e: CalendarEntry): String? {
  * cells and the big picture behind the hero), so the middle says so itself.
  */
 @Composable
-private fun GameArt(e: CalendarEntry, big: Boolean, modifier: Modifier, standalone: Boolean = big) {
+private fun GameArt(e: CalendarEntry, use24h: Boolean, big: Boolean, modifier: Modifier, standalone: Boolean = big) {
     val a = e.teams.getOrNull(0)
     val b = e.teams.getOrNull(1)
     val theme = NuvioTheme.colors
@@ -1159,7 +1159,7 @@ private fun GameArt(e: CalendarEntry, big: Boolean, modifier: Modifier, standalo
                     LiveText(text, size = (base * factor).sp, weight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, shadow = true)
                 }
                 standalone -> LiveText(
-                    e.airMs?.let { formatClock(it, false) } ?: "vs",
+                    e.airMs?.let { formatClock(it, use24h) } ?: "vs",
                     size = if (big) 34.sp else if (compact) 12.sp else 16.sp, weight = FontWeight.ExtraBold,
                     color = Color.White, maxLines = 1, shadow = true
                 )
@@ -1411,7 +1411,7 @@ private fun DetailBar(e: CalendarEntry?, st: CalendarLiveStatus?, use24h: Boolea
         val onNow = e.live || (airMs != null && now in airMs until airMs + (e.runtimeMin ?: 30) * 60_000L)
         Box(Modifier.size(width = 96.dp, height = 54.dp).clip(RoundedCornerShape(8.dp)).background(theme.BackgroundCard)) {
             if (e.kind == CalendarKind.GAME && e.teams.size == 2) {
-                GameArt(e, big = false, standalone = false, modifier = Modifier.fillMaxSize())
+                GameArt(e, use24h, big = false, standalone = false, modifier = Modifier.fillMaxSize())
             } else {
                 val art = if (e.spoiler) e.background ?: e.poster else e.episodeImage ?: e.background ?: e.poster
                 if (art != null) coil3.compose.AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -1472,7 +1472,7 @@ private fun MiniCard(
                 .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick, onLongClick = onLongClick)
         ) {
             if (game) {
-                GameArt(e, big = false, modifier = Modifier.fillMaxSize())
+                GameArt(e, use24h, big = false, modifier = Modifier.fillMaxSize())
             } else {
                 val art = if (e.spoiler) e.background ?: e.poster else e.episodeImage ?: e.background ?: e.poster
                 if (art != null) coil3.compose.AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -1603,6 +1603,7 @@ private fun MonthView(
                             inMonth = day.month == shown.month,
                             today = day == today,
                             entries = byDay[day].orEmpty(),
+                            use24h = use24h,
                             modifier = Modifier.weight(1f).fillMaxHeight()
                                 .then(if (day == today && shown == YearMonth.now()) Modifier.focusRequester(firstFocus).homeMark() else Modifier)
                                 .cardFocus(dayKey(day)),
@@ -1624,6 +1625,7 @@ private fun DayCell(
     inMonth: Boolean,
     today: Boolean,
     entries: List<CalendarEntry>,
+    use24h: Boolean,
     modifier: Modifier,
     onFocus: () -> Unit,
     onClick: () -> Unit
@@ -1652,7 +1654,7 @@ private fun DayCell(
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
         } else if (top != null && top.teams.size == 2) {
             // Only games that day: the game, in its teams' colours.
-            GameArt(top, big = false, standalone = true, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.9f })
+            GameArt(top, use24h, big = false, standalone = true, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.9f })
         }
         LiveText(
             if (day.dayOfMonth == 1) day.format(DateTimeFormatter.ofPattern("MMM d")) else day.dayOfMonth.toString(),

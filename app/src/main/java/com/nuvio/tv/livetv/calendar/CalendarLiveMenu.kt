@@ -472,7 +472,7 @@ internal fun LiveMenuHost(state: LiveMenuState, kicker: String) {
     repo.channelPicks.collectAsState().value
     val e = state.entry ?: return
     val now = System.currentTimeMillis()
-    val use24h = false
+    val use24h = repo.settings.collectAsState().value.use24HourClock
     if (state.menu) {
         val close = { state.menu = false }
         val st = repo.liveStatus(e)
