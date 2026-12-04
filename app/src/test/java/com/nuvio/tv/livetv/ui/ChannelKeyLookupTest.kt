@@ -15,6 +15,7 @@ import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 class ChannelKeyLookupTest {
@@ -166,5 +167,115 @@ class ChannelKeyLookupTest {
         assertSame(old[0], lookup.find(old, "shared"))
         assertEquals("A partial index must not replace the completed old index", 0, allCalls.get())
         assertSame(replacement[0], lookup.find(replacement, "shared"))
+    }
+
+    @Test
+    fun `large playlists index without large contiguous allocations`() = runBlocking {
+        val pageSizes = ArrayList<Int>()
+        val channels = List(150_000) { Channel("key-$it") }
+        val calls = AtomicInteger()
+        val lookup = ChannelKeyLookup<Channel>(allocatePage = { size ->
+            // Model a fragmented heap that refuses large blocks, as in the user report.
+            if (size * 8 > 32 * 1024) throw OutOfMemoryError("No large contiguous block")
+            pageSizes += size
+            arrayOfNulls(size)
+        }) { calls.incrementAndGet(); it.key }
+        lookup.update(channels)
+        assertTrue(pageSizes.size > 1)
+        assertTrue(pageSizes.all { it * 8 <= 32 * 1024 })
+        calls.set(0)
+        for (channel in channels) assertSame(channel, lookup.find(channels, channel.key))
+        assertNull(lookup.find(channels, "missing"))
+        assertEquals("Every channel should have been indexed, not scanned", 0, calls.get())
+    }
+
+    @Test
+    fun `page boundaries and duplicate keys match the original scan`() = runBlocking {
+        for (size in listOf(0, 1, 511, 512, 513, 1023, 1024, 1025, 4097)) {
+            val channels = List(size) { Channel("key-${it / 2}", "item-$it") }
+            val lookup = ChannelKeyLookup<Channel> { it.key }
+            lookup.update(channels)
+            for (key in (0..size / 2).map { "key-$it" }) {
+                assertSame(channels.firstOrNull { it.key == key }, lookup.find(channels, key))
+            }
+        }
+    }
+
+    @Test
+    fun `long hash collision clusters preserve all channels and first duplicates`() = runBlocking {
+        // All combinations have the same Java String hash code.
+        var keys = listOf("")
+        repeat(10) { keys = keys.flatMap { listOf(it + "Aa", it + "BB") } }
+        val channels = keys.map { Channel(it) } + Channel(keys.first(), "duplicate")
+        val lookup = ChannelKeyLookup<Channel> { it.key }
+        lookup.update(channels)
+        for (i in keys.indices) assertSame(channels[i], lookup.find(channels, keys[i]))
+        assertNull(lookup.find(channels, "not-in-cluster"))
+    }
+
+    @Test
+    fun `repeated publication of the same snapshot does not rebuild it`() = runBlocking {
+        val pages = AtomicInteger()
+        val channels = listOf(Channel("one"))
+        val lookup = ChannelKeyLookup<Channel>(allocatePage = { pages.incrementAndGet(); arrayOfNulls(it) }) { it.key }
+        lookup.update(channels)
+        val built = pages.get()
+        repeat(20) { lookup.update(channels) }
+        assertEquals(built, pages.get())
+        assertSame(channels[0], lookup.find(channels, "one"))
+    }
+
+    @Test
+    fun `allocation failure drops old index and uses current channels without retry loops`() = runBlocking {
+        val pages = AtomicInteger()
+        val calls = AtomicInteger()
+        val lookup = ChannelKeyLookup<Channel>(allocatePage = {
+            if (pages.incrementAndGet() == 3) throw OutOfMemoryError("Fragmented heap")
+            arrayOfNulls(it)
+        }) { calls.incrementAndGet(); it.key }
+        val old = listOf(Channel("shared", "old"))
+        lookup.update(old)
+        val channels = List(4097) { Channel(if (it == 0) "shared" else "key-$it", "new") }
+        lookup.update(channels)
+        assertSame(channels.first(), lookup.find(channels, "shared"))
+        assertSame(channels.last(), lookup.find(channels, channels.last().key))
+        assertNull(lookup.find(channels, "missing"))
+        calls.set(0)
+        assertSame(old.first(), lookup.find(old, "shared"))
+        assertEquals("The old index must be released too", 1, calls.get())
+        val attempted = pages.get()
+        repeat(10) { lookup.update(channels) }
+        assertEquals("Memory failure must not trigger repeated allocations", attempted, pages.get())
+    }
+
+    @Test
+    fun `oversized playlists retain every channel without allocating an index`() = runBlocking {
+        val first = Channel("first")
+        val middle = Channel("middle")
+        val last = Channel("last")
+        val channels = object : AbstractList<Channel>() {
+            override val size = 524_289
+            override fun get(index: Int) = when (index) {
+                0 -> first
+                size - 1 -> last
+                else -> middle
+            }
+        }
+        val lookup = ChannelKeyLookup<Channel>(allocatePage = { error("Index budget must be enforced") }) { it.key }
+        lookup.update(channels)
+        assertSame(first, lookup.find(channels, "first"))
+        assertSame(last, lookup.find(channels, "last"))
+        assertNull(lookup.find(channels, "missing"))
+    }
+
+    @Test
+    fun `unrelated indexing errors still propagate`() = runBlocking {
+        val lookup = ChannelKeyLookup<Channel> { throw IllegalStateException("Broken key extractor") }
+        try {
+            lookup.update(listOf(Channel("one")))
+            fail("The exception should propagate")
+        } catch (expected: IllegalStateException) {
+            assertEquals("Broken key extractor", expected.message)
+        }
     }
 }
