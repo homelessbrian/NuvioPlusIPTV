@@ -1831,7 +1831,7 @@ internal fun LiveTvSettingsContent(
                     var tries = 0
                     while (waitingAccess && tries++ < 300) {
                         delay(1_000)
-                        if (com.nuvio.tv.livetv.record.DriveFolders.hasAccess()) { waitingAccess = false; pickingFolder = true }
+                        if (com.nuvio.tv.livetv.record.DriveFolders.hasAccess(recContext)) { waitingAccess = false; pickingFolder = true }
                     }
                     waitingAccess = false
                 }
@@ -1844,14 +1844,22 @@ internal fun LiveTvSettingsContent(
                             context.getString(R.string.iptv_drive_folder_unsupported),
                             context.getString(android.R.string.ok)
                         ) { }
-                        folders.hasAccess() -> pickingFolder = true
+                        folders.hasAccess(recContext) -> pickingFolder = true
                         else -> confirm(
                             context.getString(R.string.iptv_drive_folder_access_title),
-                            context.getString(R.string.iptv_drive_folder_access_message),
+                            context.getString(
+                                if (android.os.Build.VERSION.SDK_INT >= 30) R.string.iptv_drive_folder_access_message
+                                else R.string.iptv_drive_folder_access_message_legacy
+                            ),
                             context.getString(R.string.iptv_drive_folder_access_open)
                         ) {
                             if (folders.openAccessSettings(recContext)) waitingAccess = true
-                            else com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(R.string.iptv_drive_folder_access_missing))
+                            else com.nuvio.tv.livetv.record.LiveTvNotice.show(
+                                context.getString(
+                                    if (android.os.Build.VERSION.SDK_INT >= 30) R.string.iptv_drive_folder_access_missing
+                                    else R.string.iptv_drive_folder_access_missing_legacy
+                                )
+                            )
                         }
                     }
                 }

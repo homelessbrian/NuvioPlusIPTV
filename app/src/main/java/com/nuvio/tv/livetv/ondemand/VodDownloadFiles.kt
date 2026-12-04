@@ -9,6 +9,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import com.nuvio.tv.livetv.record.DriveFolders
+import com.nuvio.tv.livetv.record.RecordingStorage
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -24,11 +25,24 @@ internal class VodDownloadFiles(private val context: Context, private val folder
     private val tree: Uri?
 
     init {
-        if (DriveFolders.isFolderId(folderId)) {
+        if (isAppId(folderId)) {
+            // The app's own folder on a drive (the same places recordings offer): needs no
+            // permission and no folder picker, so it works on boxes that have neither.
+            val key = folderId.removePrefix(APP_PREFIX)
+            val choice = RecordingStorage.choices(context).firstOrNull {
+                !it.isFolder && !it.isNetwork && if (key == DriveFolders.PRIMARY) it.isDevice else it.id == key
+            } ?: unavailable()
+            val base = choice.dir.parentFile ?: unavailable()
+            val dir = File(base, "downloads")
+            if (!dir.isDirectory && !dir.mkdirs()) unavailable()
+            if (!dir.canWrite()) unavailable()
+            directory = dir.canonicalFile
+            tree = null
+        } else if (DriveFolders.isFolderId(folderId)) {
             val saved = DriveFolders.parse(folderId) ?: unavailable()
             val drive = DriveFolders.drives(context).firstOrNull { it.id == saved.drive } ?: unavailable()
             val dir = DriveFolders.dirOf(context, saved, listOf(drive))?.canonicalFile ?: unavailable()
-            if (!DriveFolders.hasAccess() || generateSequence(dir) { it.parentFile }.none { it == drive.root.canonicalFile } ||
+            if (!DriveFolders.hasAccess(context) || generateSequence(dir) { it.parentFile }.none { it == drive.root.canonicalFile } ||
                 !dir.isDirectory || !dir.canWrite()) unavailable()
             directory = dir
             tree = null
@@ -166,6 +180,16 @@ internal class VodDownloadFiles(private val context: Context, private val folder
      * exFAT and NTFS drives have no such limit. False when it can't tell.
      */
     fun fileSizeLimited(): Boolean = runCatching {
+        if (isAppId(folderId)) {
+            val path = directory?.absolutePath ?: return false
+            return File("/proc/mounts").readLines().any { line ->
+                val parts = line.split(' ')
+                if (parts.size < 3) return@any false
+                val point = parts[1]
+                val type = parts[2].lowercase()
+                (type == "vfat" || type == "msdos" || type == "fat") && (path == point || path.startsWith("$point/"))
+            }
+        }
         val drive = DriveFolders.parse(folderId)?.drive
             ?: tree?.let { DocumentsContract.getTreeDocumentId(it).substringBefore(':') }
             ?: return false
@@ -188,5 +212,16 @@ internal class VodDownloadFiles(private val context: Context, private val folder
             val removed = if (directory == null) DocumentsContract.deleteDocument(resolver, uri) else native(name).delete()
             if (!removed) unavailable()
         }
+    }
+
+    companion object {
+        /** Start of an app-folder download id: "app:<drive>" ("primary" for this device). */
+        const val APP_PREFIX = "app:"
+
+        fun isAppId(id: String): Boolean = id.startsWith(APP_PREFIX)
+
+        /** The download folder id for a recordings place's app folder ([RecordingStorage.Choice]). */
+        fun appId(choice: RecordingStorage.Choice): String =
+            APP_PREFIX + if (choice.isDevice) DriveFolders.PRIMARY else choice.id
     }
 }

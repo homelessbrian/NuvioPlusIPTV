@@ -79,7 +79,7 @@ object RecordingStorage {
             out.add(0, Choice("", displayContext.getString(R.string.iptv_storage_this_device), f, runCatching { context.filesDir.usableSpace }.getOrDefault(0L), runCatching { context.filesDir.totalSpace }.getOrDefault(0L)))
         }
         // Folders picked on a drive (needs "All files access"; drives must be plugged in).
-        if (DriveFolders.hasAccess()) {
+        if (DriveFolders.hasAccess(context)) {
             val drives = DriveFolders.drives(context)
             for (saved in DriveFolders.saved(context)) {
                 val drive = drives.firstOrNull { it.id == saved.drive } ?: continue
