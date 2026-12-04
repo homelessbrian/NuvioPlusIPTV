@@ -196,6 +196,7 @@ object SportsCatalog {
         soc("uefa.weuro", "Women's Euro", "WEURO", listOf("Women's Euro", "Women's European Championship"), color = 0xFF143CDB, women = true, national = true),
         soc("uefa.w.nations", "Women's Nations League", "WUNL", listOf("Women's Nations League"), color = 0xFF0E1B4D, women = true, national = true),
         soc("fifa.friendly.w", "Women's International Friendlies", "W FRIEND", listOf("Women's International", "Women's Friendly"), color = 0xFF33415C, women = true, national = true),
+        soc("concacaf.womens.championship", "CONCACAF W Championship", "W CHAMP", listOf("Concacaf W Championship", "CONCACAF Women's Championship"), color = 0xFF7A1F5C, women = true, national = true),
         // More from ESPN: Brazil's state leagues, the other World Cup qualifiers and continental
         // cups, US college soccer. (Ireland, Northern Ireland, Wales, Scottish League One and Two
         // and Switzerland aren't on ESPN any more: they come from TheSportsDB's files.)
