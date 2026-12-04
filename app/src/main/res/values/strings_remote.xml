@@ -241,7 +241,7 @@
     <string name="app_buttons_step_1">1. Choose Open Android settings.</string>
     <string name="app_buttons_step_2">2. Find Nuvio button helper (it may be under Downloaded apps or Services) and turn it on.</string>
     <string name="app_buttons_step_3">3. Press Back to come back here, then press your button again.</string>
-    <string name="app_buttons_restricted_hint">If Android won\'t let you turn it on, open App info first and allow restricted settings (on some TVs it\'s in the options menu), then try again.</string>
+    <string name="app_buttons_restricted_hint">On this TV, Android may not let the switch stay on until you allow restricted settings: choose Open App info, open the options menu (⋮), and choose Allow restricted settings. Then come back and turn the helper on.</string>
     <string name="app_buttons_privacy">Android warns that helpers like this can read your screen. This one doesn\'t: it only listens for remote buttons.</string>
     <string name="app_buttons_open_settings">Open Android settings</string>
     <string name="app_buttons_open_app_info">Open App info</string>
@@ -249,6 +249,7 @@
     <string name="app_buttons_turn_off">To turn it off, open Android settings and switch Nuvio button helper off.</string>
     <string name="app_buttons_no_settings">This TV didn\'t open its settings. Go to Settings, then Accessibility, and turn on Nuvio button helper.</string>
     <string name="app_buttons_ready">The button helper is on. Press your button again.</string>
-    <string name="app_buttons_still_off">The button helper is still off.</string>
+    <string name="app_buttons_still_off">The button helper is still off. Open Android settings and turn on Nuvio button helper.</string>
+    <string name="app_buttons_still_off_restricted">The button helper is still off. If Android flipped the switch back off, choose Open App info, open the options menu (⋮), choose Allow restricted settings, then turn the helper on.</string>
     <string name="app_buttons_tv_keeps">Your TV doesn\'t let apps use that button, so it keeps doing what it normally does.</string>
 </resources>
