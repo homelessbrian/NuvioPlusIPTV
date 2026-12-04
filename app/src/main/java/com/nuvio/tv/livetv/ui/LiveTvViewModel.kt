@@ -1107,7 +1107,12 @@ class LiveTvViewModel @Inject constructor(
     }
 
     fun toggleFavorite(channel: LiveChannel) = viewModelScope.launch { prefs.toggleFavorite(channel.key) }
-    fun moveFavorite(channel: LiveChannel, delta: Int) = viewModelScope.launch { prefs.moveFavorite(channel.key, delta) }
+    fun moveFavorite(channel: LiveChannel, delta: Int) = viewModelScope.launch {
+        when (prefs.moveFavorite(channel.key, delta)) {
+            -1 -> com.nuvio.tv.livetv.record.LiveTvNotice.show("That channel isn't in your Favorites list anymore, so it can't be moved.")
+            0 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(if (delta < 0) "Already at the top of Favorites." else "Already at the bottom of Favorites.")
+        }
+    }
 
     /** A group's channels as the guide shows them (for Pick favorites from the group menu). */
     fun channelsInGroup(groupId: String): List<LiveChannel> =
@@ -1676,7 +1681,10 @@ class LiveTvViewModel @Inject constructor(
     fun addToGroup(groupId: String, channel: LiveChannel) = viewModelScope.launch { prefs.addToCustomGroup(groupId, channel.key) }
     fun removeFromGroup(groupId: String, channel: LiveChannel) = viewModelScope.launch { prefs.removeFromCustomGroup(groupId, channel.key) }
     fun moveInGroup(groupId: String, channel: LiveChannel, delta: Int) = viewModelScope.launch {
-        prefs.moveInCustomGroup(groupId, channel.key, delta)
+        when (prefs.moveInCustomGroup(groupId, channel.key, delta)) {
+            -1 -> com.nuvio.tv.livetv.record.LiveTvNotice.show("That channel isn't in this group anymore, so it can't be moved.")
+            0 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(if (delta < 0) "Already at the top of this group." else "Already at the bottom of this group.")
+        }
     }
 
     fun deleteGroup(groupId: String) = viewModelScope.launch {
@@ -2211,8 +2219,9 @@ internal fun buildUi(
     val groupId = if (exactGroup) groupIdRaw ?: "" else groupIdRaw?.takeIf { id -> groups.any { it.id == id } } ?: defaultGroupId
     val rawList = when {
         groupId == ChannelGroup.ALL && s.showAllChannelsGroup -> ordered(ChannelGroup.ALL, visible)
-        // "Playlist order" keeps your own order here; Number / Name sort these too.
-        groupId == ChannelGroup.FAVORITES -> sorted(favorites)
+        // Favorites always show in your own order — if you move a channel, it moves.
+        // (Number / Name sort still applies to playlist groups and search.)
+        groupId == ChannelGroup.FAVORITES -> favorites
         groupId == ChannelGroup.RECENT -> recent
         groupId == ChannelGroup.SEARCH -> {
             val q = query.trim()
@@ -2222,9 +2231,10 @@ internal fun buildUi(
         }
         groupId in lockedIds -> emptyList()
         groupId.startsWith(ChannelGroup.CUSTOM_PREFIX) ->
-            sorted(user.customGroups.firstOrNull { it.id == groupId }?.channelKeys
+            // Your own groups keep your order too, so Move up/down always shows.
+            user.customGroups.firstOrNull { it.id == groupId }?.channelKeys
                 ?.mapNotNull { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }
-                ?.filter { it.key !in user.hiddenChannels }.orEmpty())
+                ?.filter { it.key !in user.hiddenChannels }.orEmpty()
         else -> ordered(groupId, groupChannels(groupId)).distinctBy { it.key }
     }
     val selectedRows = stations?.rows(rawList)

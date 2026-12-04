@@ -1419,17 +1419,25 @@ class LiveTvPreferences @Inject constructor(
         list.map { if (it.id == groupId) it.copy(channelKeys = it.channelKeys - spot - key) else it }
     }
 
-    suspend fun moveInCustomGroup(groupId: String, key: String, delta: Int) = updateCustomGroups { list ->
-        list.map { g ->
-            if (g.id != groupId) return@map g
-            val keys = g.channelKeys.toMutableList()
-            val spot = ChannelPlacement.keyFor(key, groupId)
-            val i = keys.indexOf(spot).takeIf { it >= 0 } ?: keys.indexOf(key)
-            if (i < 0) return@map g
-            val moved = keys.removeAt(i)
-            keys.add((i + delta).coerceIn(0, keys.size), moved)
-            g.copy(channelKeys = keys)
+    /** Moves a channel one spot in a custom group. Returns 1 if it moved, 0 if already at that end, -1 if not in the group. */
+    suspend fun moveInCustomGroup(groupId: String, key: String, delta: Int): Int {
+        var result = -1
+        updateCustomGroups { list ->
+            list.map { g ->
+                if (g.id != groupId) return@map g
+                val keys = g.channelKeys.toMutableList()
+                val spot = ChannelPlacement.keyFor(key, groupId)
+                val i = keys.indexOf(spot).takeIf { it >= 0 } ?: keys.indexOf(key)
+                if (i < 0) return@map g
+                val target = (i + delta).coerceIn(0, keys.lastIndex)
+                if (target == i) { result = 0; return@map g }
+                val moved = keys.removeAt(i)
+                keys.add(target, moved)
+                result = 1
+                g.copy(channelKeys = keys)
+            }
         }
+        return result
     }
 
     suspend fun setEpgOverride(key: String, assignment: com.nuvio.tv.livetv.model.EpgAssignment?) {
@@ -1963,16 +1971,21 @@ class LiveTvPreferences @Inject constructor(
         }
     }
 
-    suspend fun moveFavorite(key: String, delta: Int) {
+    /** Moves a favorite one spot. Returns 1 if it moved, 0 if already at that end, -1 if not in the list. */
+    suspend fun moveFavorite(key: String, delta: Int): Int {
+        var result = -1
         store.edit { p ->
             val cur = decodeStringList(p[my(Keys.favorites)]).toMutableList()
             val idx = cur.indexOf(key)
             if (idx < 0) return@edit
             val target = (idx + delta).coerceIn(0, cur.lastIndex)
+            if (target == idx) { result = 0; return@edit }
             cur.removeAt(idx)
             cur.add(target, key)
             p[my(Keys.favorites)] = encodeStringList(cur)
+            result = 1
         }
+        return result
     }
 
     suspend fun clearFavorites() {
