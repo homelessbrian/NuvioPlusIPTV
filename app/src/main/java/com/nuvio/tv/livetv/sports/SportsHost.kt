@@ -369,7 +369,7 @@ fun SportsCornerCard(channelKey: String?, use24h: Boolean, modifier: Modifier = 
     } ?: return
     val settings by repo.settings.collectAsState()
     val cards by SportsLive.cardByChannel.collectAsState()
-    if (!settings.showInSidebar || !settings.scoreOnInfoBar) return
+    if (!settings.showInSidebar || !settings.scoreOnInfoBar || !settings.cornerCard) return
     val ev = cards[channelKey] ?: return
     val league = SportsCatalog.league(ev.leagueId) ?: return
     val sides = ev.ordered(league.sport)

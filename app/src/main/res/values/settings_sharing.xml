@@ -670,6 +670,7 @@
     <string name="sharing_f_live_sports_remindmyteams">Remind me about my teams</string>
     <string name="sharing_f_live_sports_scoredelayseconds">Score delay (seconds)</string>
     <string name="sharing_f_live_sports_scoreoninfobar">Score on the info bar</string>
+    <string name="sharing_f_live_sports_cornercard">Game card on the info panel</string>
     <string name="sharing_f_live_sports_scoringalerts">Scoring alerts</string>
     <string name="sharing_f_live_sports_showcondensed">Show condensed games</string>
     <string name="sharing_f_live_sports_showhighlights">Show highlights</string>

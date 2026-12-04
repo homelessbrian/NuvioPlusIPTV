@@ -192,6 +192,14 @@ fun SportsSettingsContent(
                         s.scoreOnInfoBar,
                         { update { it.copy(scoreOnInfoBar = !it.scoreOnInfoBar) } }
                     )
+                    if (s.scoreOnInfoBar) {
+                        SettingsToggleRow(
+                            "Game Card on the Info Panel",
+                            "Shows the game's card in the top right corner when you press OK while watching. Off: only the small score on the info bar",
+                            s.cornerCard,
+                            { update { it.copy(cornerCard = !it.cornerCard) } }
+                        )
+                    }
                     SettingsToggleRow(
                         "Pinned Scoreboards",
                         "Pin up to 3 live games (from the info bar or a game's page) and their scores stay in the top-left corner while you watch. Off: the pin button is hidden",

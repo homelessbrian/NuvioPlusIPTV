@@ -618,6 +618,7 @@ internal object SharingStrings {
         "live/sports#remindMyTeams" to R.string.sharing_f_live_sports_remindmyteams,
         "live/sports#scoreDelaySeconds" to R.string.sharing_f_live_sports_scoredelayseconds,
         "live/sports#scoreOnInfoBar" to R.string.sharing_f_live_sports_scoreoninfobar,
+        "live/sports#cornerCard" to R.string.sharing_f_live_sports_cornercard,
         "live/sports#scoringAlerts" to R.string.sharing_f_live_sports_scoringalerts,
         "live/sports#showCondensed" to R.string.sharing_f_live_sports_showcondensed,
         "live/sports#showHighlights" to R.string.sharing_f_live_sports_showhighlights,

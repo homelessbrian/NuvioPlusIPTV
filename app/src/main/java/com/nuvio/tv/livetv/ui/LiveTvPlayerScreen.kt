@@ -625,6 +625,8 @@ fun LiveTvPlayerScreen(
         if (before == null || before.first != g.id || scores.size != 2) return@LaunchedEffect
         val scorer = g.sides.firstOrNull { (scores[it.team.id] ?: 0.0) > (before.second[it.team.id] ?: Double.MAX_VALUE) } ?: return@LaunchedEffect
         if (!sportsSettings.goalPopups || sportsSettings.hideScores || g.state != com.nuvio.tv.livetv.sports.GameState.LIVE) return@LaunchedEffect
+        // Only sports where a score is an event: in basketball it would pop up every few seconds.
+        if (com.nuvio.tv.livetv.sports.SportsCatalog.league(g.leagueId)?.sport?.fewScores != true) return@LaunchedEffect
         if (dialog != PlayerDialog.NONE || overlayOpen || sportsGamesOpen || gamePanelOpen || upNext != null) return@LaunchedEffect
         val league = com.nuvio.tv.livetv.sports.SportsCatalog.league(g.leagueId)
         val table = runCatching {
@@ -634,6 +636,13 @@ fun LiveTvPlayerScreen(
         goalNote = GoalNote(g, scorer.team, table)
         delay(8_000)
         goalNote = null
+    }
+    // No Scoring Alerts for the game on screen (alerts for other games still come).
+    DisposableEffect(liveGameHere?.id) {
+        val id = liveGameHere?.id
+        com.nuvio.tv.livetv.sports.SportsLive.watching.value = id
+        com.nuvio.tv.livetv.sports.SportsLive.alerts.value?.let { if (id != null && it.event.id == id) com.nuvio.tv.livetv.sports.SportsLive.done(it) }
+        onDispose { if (com.nuvio.tv.livetv.sports.SportsLive.watching.value == id) com.nuvio.tv.livetv.sports.SportsLive.watching.value = null }
     }
     // A Scoring Alert for the same goal would be a second card in the same corner: this one is enough.
     val scoringAlert by com.nuvio.tv.livetv.sports.SportsLive.alerts.collectAsStateWithLifecycle()

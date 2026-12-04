@@ -24,6 +24,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 - Score bar, game card, Game button and goal pop-ups now work on streams from sports add-ons (HighFly, Pengu…) and on channels with no guide when they're opened from a game; a guide-less channel opened from the guide also shows its game when Sports lists it under only one live game
 - Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
+- While watching a game: no more Scoring Alerts for the game you're already watching (other games' alerts still come); goal pop-ups only in sports where a score is a big moment (soccer, hockey, American football, baseball, rugby, lacrosse), not every basket; new Sports › Game Card on the Info Panel switch to hide the corner card while keeping the small score on the info bar
 
 ## Other
 - New Settings › Profiles & Sync page (by bArKEr): pick, setting by setting, whether it's the same for all profiles or just this one, and whether it syncs to your other devices; copy only chosen settings to other profiles. Setup Sync's switches (Look and layout, Behavior and options…) now live there too, and each opens to show the single settings inside. Live TV › Setup Sync and the profile Copy Settings box have a shortcut to it. Every name on the page can now be translated

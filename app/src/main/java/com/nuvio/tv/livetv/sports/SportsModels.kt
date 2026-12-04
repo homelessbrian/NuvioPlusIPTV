@@ -29,6 +29,9 @@ enum class Sport(val label: String, val icon: String) {
     HANDBALL("Handball", "🤾"),
     OTHER("More Sports", "🏅");
 
+    /** Scores are rare enough that each one is worth a pop-up (not basketball, where it would be every few seconds). */
+    val fewScores: Boolean get() = this == FOOTBALL || this == HOCKEY || this == AMERICAN_FOOTBALL || this == BASEBALL || this == RUGBY || this == LACROSSE
+
     /** Home team first with "v" (UK style) instead of away team first with "at" (US style). */
     val homeFirst: Boolean get() = this == FOOTBALL || this == RUGBY || this == CRICKET || this == AUSSIE_RULES || this == HANDBALL
 }
@@ -189,6 +192,8 @@ data class SportsSettings(
     /** Score Delay: scores, clocks and results show this many seconds late, to match an IPTV stream's delay (0 = off). */
     val scoreDelaySeconds: Int = 30,
     val scoreOnInfoBar: Boolean = true,
+    /** The game card in the top right corner while the full info panel is up (OK while watching). */
+    val cornerCard: Boolean = true,
     /** The pin button on Live TV's info bar and the pinned scoreboards in the corner. */
     val pinnedScores: Boolean = true,
     /** A card when the game you're watching full screen scores (OK on it: the live table). */
@@ -237,6 +242,7 @@ data class SportsSettings(
         .put("hideScores", hideScores)
         .put("scoreDelaySeconds", scoreDelaySeconds)
         .put("scoreOnInfoBar", scoreOnInfoBar)
+        .put("cornerCard", cornerCard)
         .put("pinnedScores", pinnedScores)
         .put("goalPopups", goalPopups)
         .put("bestChannelFirst", bestChannelFirst)
@@ -273,6 +279,7 @@ data class SportsSettings(
                     hideScores = o.optBoolean("hideScores", d.hideScores),
                     scoreDelaySeconds = o.optInt("scoreDelaySeconds", d.scoreDelaySeconds).coerceAtLeast(0),
                     scoreOnInfoBar = o.optBoolean("scoreOnInfoBar", d.scoreOnInfoBar),
+                    cornerCard = o.optBoolean("cornerCard", d.cornerCard),
                     pinnedScores = o.optBoolean("pinnedScores", d.pinnedScores),
                     goalPopups = o.optBoolean("goalPopups", d.goalPopups),
                     bestChannelFirst = o.optBoolean("bestChannelFirst", d.bestChannelFirst),
