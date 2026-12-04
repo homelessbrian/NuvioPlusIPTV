@@ -43,7 +43,7 @@ class RecordingOptimizationPreferencesTest {
             every { exportDeviceSettings() } answers { JSONObject() }
         }
         preferences = LiveTvPreferences(context, profileManager, mockk(relaxed = true), playback,
-            mockk(relaxed = true), mockk(relaxed = true))
+            mockk(relaxed = true), mockk(relaxed = true), sharingNative = io.mockk.mockk(relaxed = true))
         mockkStatic(VpnBackup::class)
         every { VpnBackup.prepareExport(any<Context>(), null) } returns "{\"version\":1,\"profiles\":[]}"
         every { VpnBackup.restoreSetup(any<Context>(), any<String>()) } just Runs

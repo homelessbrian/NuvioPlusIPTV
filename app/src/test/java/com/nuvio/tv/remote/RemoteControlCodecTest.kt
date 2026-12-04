@@ -96,4 +96,19 @@ class RemoteControlCodecTest {
         val older = JSONObject(raw).apply { remove("confirmedButtons") }.toString()
         assertEquals(restored, RemoteControlCodec.decode(older))
     }
+
+    @Test fun automaticSharingKeepsTheReceivingRemotesObservedButtons() {
+        val sourceButton=RemoteButton(KeyEvent.KEYCODE_PROG_YELLOW)
+        val localButton=RemoteButton(KeyEvent.KEYCODE_INFO)
+        val source=RemoteConfiguration(extras=listOf(RemoteExtraButton(sourceButton,"Star")))
+            .withBinding(RemoteScreen.LIVE_TV,RemotePress.ONCE,sourceButton,RemoteAction.CHANNEL_BROWSER).confirmButton(sourceButton)
+        val local=RemoteConfiguration().confirmButton(localButton)
+        val wire=RemoteControlCodec.forRestoredDevice(RemoteControlCodec.encode(source))
+        val result=RemoteControlCodec.decode(RemoteControlCodec.fromSharedDevice(wire,RemoteControlCodec.encode(local)))
+        assertEquals(source.bindings,result.bindings);assertEquals(source.extras,result.extras)
+        assertEquals(local.confirmedButtons,result.confirmedButtons)
+        assertFalse(result.confirmedButtons.contains(sourceButton))
+        val reset=RemoteControlCodec.decode(RemoteControlCodec.fromSharedDevice("",RemoteControlCodec.encode(local)))
+        assertTrue(reset.bindings.isEmpty());assertEquals(local.confirmedButtons,reset.confirmedButtons)
+    }
 }

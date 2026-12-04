@@ -21,6 +21,8 @@ object RemoteControlCodec {
     )
     /** Backups preserve choices, but observing a key on one TV proves nothing about another remote. */
     fun forRestoredDevice(raw: String): String = encode(decode(raw).copy(confirmedButtons = emptyList()))
+    fun fromSharedDevice(raw:String,localRaw:String):String = encode(decode(raw).copy(
+        confirmedButtons=decodeOrDefault(localRaw).confirmedButtons))
 
     fun decode(raw: String): RemoteConfiguration {
         require(raw.toByteArray(Charsets.UTF_8).size <= MAX_BYTES) { "Remote configuration is too large" }

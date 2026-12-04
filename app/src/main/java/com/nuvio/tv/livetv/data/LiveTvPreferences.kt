@@ -37,6 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -51,13 +52,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class LiveTvPreferences @Inject constructor(
+class LiveTvPreferences @Inject internal constructor(
     @ApplicationContext private val context: Context,
     private val profileManager: com.nuvio.tv.core.profile.ProfileManager,
     private val usenetBackup: UsenetBackup,
     private val playbackBackup: PlaybackSettingsBackup,
     private val sharedSettings: TvSharedSettingsSync,
     private val preferenceSettings: TvPreferenceSettingsSync,
+    private val sharingNative: com.nuvio.tv.settings.sharing.SharingNative,
 ) {
     // A provider edit/restore and publication of its staged imports are ordered together.
     // Unrelated playback/display preferences do not wait for a catalogue import.
@@ -73,10 +75,12 @@ class LiveTvPreferences @Inject constructor(
         publish()
     }
 
-    private val store: DataStore<Preferences> = PreferenceDataStoreFactory.create(
+    private val rawStore: DataStore<Preferences> = PreferenceDataStoreFactory.create(
         scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
         produceFile = { context.preferencesDataStoreFile("live_tv") }
     )
+
+    private val store = com.nuvio.tv.settings.sharing.SharingLiveStore(rawStore,profileManager.activeProfileId)
 
     /**
      * Small, frequently written, this-TV-only data (quality badges, On Demand import times),
@@ -358,15 +362,15 @@ class LiveTvPreferences @Inject constructor(
      */
     @JvmName("myString")
     private fun my(key: Preferences.Key<String>, id: Int = currentProfile, g: MatchGroups = matchMemo): Preferences.Key<String> =
-        own(key, if (key.name in matchedKeyNames) g.owner(id) else id)
+        stringPreferencesKey(com.nuvio.tv.settings.sharing.SharingLiveRouting.key(key.name,id,own(key,if(key.name in matchedKeyNames) g.owner(id) else id).name))
 
     @JvmName("mySet")
     private fun my(key: Preferences.Key<Set<String>>, id: Int = currentProfile, g: MatchGroups = matchMemo): Preferences.Key<Set<String>> =
-        own(key, if (key.name in matchedKeyNames) g.owner(id) else id)
+        stringSetPreferencesKey(com.nuvio.tv.settings.sharing.SharingLiveRouting.key(key.name,id,own(key,if(key.name in matchedKeyNames) g.owner(id) else id).name))
 
     @JvmName("myBool")
     private fun my(key: Preferences.Key<Boolean>, id: Int = currentProfile, g: MatchGroups = matchMemo): Preferences.Key<Boolean> =
-        own(key, if (key.name in matchedKeyNames) g.owner(id) else id)
+        booleanPreferencesKey(com.nuvio.tv.settings.sharing.SharingLiveRouting.key(key.name,id,own(key,if(key.name in matchedKeyNames) g.owner(id) else id).name))
 
     /** Profile [id]'s own copy of [key], whatever it is matched with. */
     @JvmName("ownString")
@@ -433,7 +437,8 @@ class LiveTvPreferences @Inject constructor(
      * The stored data as profile [id] sees it: its own copies of the personal keys put in place
      * of the first profile's. A profile that hasn't been set up yet sees the first profile's.
      */
-    private fun profileView(p: Preferences, id: Int): Preferences {
+    private fun profileView(original: Preferences, id: Int): Preferences {
+        val p=store.view(original,id)
         if (id <= 1) return p
         val g = groupsOf(p)
         val seeded = p[seededKey(id)] == true || g.groupOf(id) != null
@@ -610,7 +615,11 @@ class LiveTvPreferences @Inject constructor(
     /** Takes out everything kept for profile [id] alone (its own copies and set-up markers). */
     suspend fun forgetProfile(id: Int) {
         if (id <= 1) return
-        store.edit { p ->
+        rawStore.edit { p ->
+            p.asMap().keys.filter {it.name.endsWith("_p$id")}.forEach {
+                @Suppress("UNCHECKED_CAST")
+                p.remove(it as Preferences.Key<Any>)
+            }
             personalStringKeys.forEach { p.remove(own(it, id)) }
             personalSetKeys.forEach { p.remove(own(it, id)) }
             copiedCalendarKeys.forEach { p.remove(own(it, id)) }
@@ -725,9 +734,9 @@ class LiveTvPreferences @Inject constructor(
      * A profile that hasn't made its own choice yet sees the first profile's, so nothing changes
      * for people who already set their menu up. Matched profiles share their group's one copy.
      */
-    private fun withMyMenu(p: Preferences, id: Int): Preferences {
+    private fun withMyMenu(original: Preferences, id: Int): Preferences {
+        val p=store.view(original,id)
         val g = groupsOf(p)
-        if (g.owner(id) <= 1) return p
         var m: MutablePreferences? = null
         fun mut(): MutablePreferences = m ?: p.toMutablePreferences().also { m = it }
         menuBoolKeys.forEach { k -> p[my(k, id, g)]?.let { mut()[k] = it } }
@@ -2229,6 +2238,9 @@ class LiveTvPreferences @Inject constructor(
             observers += com.nuvio.vpn.android.VpnPlaybackProtection.observeBackupChanges { externalChanges.trySend(Unit) }
             observers += usenetBackup.observeChanges { externalChanges.trySend(Unit) }
             observers += playbackBackup.observeChanges { externalChanges.trySend(Unit) }
+            launch { com.nuvio.tv.settings.sharing.SharingPolicy.state.drop(1).collect { externalChanges.trySend(Unit) } }
+            launch { sharingNative.changes.drop(1).collect { externalChanges.trySend(Unit) } }
+            launch { com.nuvio.tv.settings.sharing.SharingPolicy.events.drop(1).collect {externalChanges.trySend(Unit)} }
             observers += sharedSettings.observeChanges { externalChanges.trySend(Unit) }
             val preferenceSnapshotReady = kotlinx.coroutines.CompletableDeferred<Unit>()
             launch {
@@ -2267,6 +2279,7 @@ class LiveTvPreferences @Inject constructor(
     }
 
     private fun isExternalBackupKey(name: String): Boolean =
+        name == com.nuvio.tv.settings.sharing.SharingBackup.KEY || name == com.nuvio.tv.settings.sharing.SharingPolicy.KEY || name.startsWith(com.nuvio.tv.settings.sharing.SharingTransfer.PREFIX + "tv_") ||
         TvSharedSettingsSync.isFamily(name) || name == com.nuvio.vpn.android.VpnBackup.KEY || name == DeviceSettingsBackup.KEY ||
             UsenetBackup.isKey(name) || PlaybackSettingsBackup.isKey(name)
 
@@ -2294,9 +2307,77 @@ class LiveTvPreferences @Inject constructor(
      * channels, groups, renames and EPG assignments. Left out: what this TV last watched, and
      * download status (last updated, errors, counts), which differs per TV and changes constantly.
      */
+    internal suspend fun sharingRead(profile: Int, fields: List<com.nuvio.tv.settings.sharing.SharingField>): Map<String,kotlinx.serialization.json.JsonElement> {
+        val raw = rawStore.data.first()
+        val visible = withMyMenu(profileView(raw,profile),profile).toMutablePreferences()
+        fun value(p: Preferences,key: String) = p.asMap().entries.firstOrNull { it.key.name == key }?.value?.let(com.nuvio.tv.settings.sharing.SharingValue::encode)
+        com.nuvio.tv.settings.sharing.SharingLiveRouting.project(profile,{value(raw,it)},{value(visible,it)}) { key,v -> com.nuvio.tv.settings.sharing.SharingNative.put(visible,key,v) }
+        return fields.mapNotNull { f -> com.nuvio.tv.settings.sharing.SharingSnapshot.read(value(visible,f.key),f)?.let { f.id to it } }.toMap()
+    }
+    internal suspend fun sharingWrite(profile: Int, fields: List<com.nuvio.tv.settings.sharing.SharingField>, values: Map<String,kotlinx.serialization.json.JsonElement>,guard:()->Unit={},shared:Boolean=false) {
+        rawStore.edit { p ->
+            guard()
+            for ((key,group) in fields.groupBy { it.key }) {
+                val target = if(group.all { !it.profiled }) key else com.nuvio.tv.settings.sharing.SharingLiveRouting.slot(key,profile,if(shared) com.nuvio.tv.settings.sharing.SharingScope.ALL_PROFILES else com.nuvio.tv.settings.sharing.SharingScope.THIS_PROFILE)
+                val old = p.asMap().entries.firstOrNull { it.key.name == target }?.value?.let(com.nuvio.tv.settings.sharing.SharingValue::encode)
+                var value=com.nuvio.tv.settings.sharing.SharingSnapshot.patch(old,group,values)
+                if(key==RemoteControlCodec.KEY) {
+                    fun text(v:kotlinx.serialization.json.JsonElement?)=((v as? kotlinx.serialization.json.JsonObject)?.get("v") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                    value=com.nuvio.tv.settings.sharing.SharingValue.encode(RemoteControlCodec.fromSharedDevice(text(value),text(old)))
+                }
+                com.nuvio.tv.settings.sharing.SharingNative.put(p,target,value)
+            }
+        }
+    }
+
+    private suspend fun sharingExport(out: JSONObject,backup:Boolean=false) {
+        val rules=com.nuvio.tv.settings.sharing.SharingPolicy.current
+        for(profile in sharingNative.profileList().map { it.id }.ifEmpty { listOf(1) }) {
+            val fields=com.nuvio.tv.settings.sharing.SharingCatalog.fields.filter { (it.profiled || profile==1) && (if(backup) !it.ownerManaged && (it.owner!="live" || it.profiled) else it.canBridge) && (backup || rules.canSync(it,profile)) && (backup || rules.isManaged(it,profile) || it.owner in setOf("profile:library_preferences","profile:discover_selection")) }
+            val values=sharingNative.read(profile,fields.filter { it.owner!="live" })+sharingRead(profile,fields.filter { it.owner=="live" })
+            for(field in fields) {
+                val value=if(field.owner=="live" && field.key==RemoteControlCodec.KEY) {
+                    val raw=((values[field.id] as? kotlinx.serialization.json.JsonObject)?.get("v") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                    com.nuvio.tv.settings.sharing.SharingValue.encode(RemoteControlCodec.forRestoredDevice(raw))
+                } else values[field.id]
+                out.put(com.nuvio.tv.settings.sharing.SharingTransfer.wire(field,profile),JSONObject(com.nuvio.tv.settings.sharing.SharingTransfer.entry(field,profile,value).toString()))
+            }
+        }
+    }
+    private suspend fun sharingRestore(data: JSONObject,backup:Boolean=false) {
+        val available=sharingNative.profileList().mapTo(HashSet()) { it.id }.ifEmpty { setOf(1) }
+        val entries=data.keys().asSequence().mapNotNull { key ->
+            com.nuvio.tv.settings.sharing.SharingTransfer.incoming(key,kotlinx.serialization.json.Json.parseToJsonElement(data.get(key).toString()),backup)
+        }.toList().filter { it.profile in available && sharingNative.alive(it.profile) }
+        if(entries.isEmpty()) return
+        for(e in entries) if(e.field.owner=="live" && e.field.key==RemoteControlCodec.KEY && e.value!=null) {
+            val raw=((e.value as? kotlinx.serialization.json.JsonObject)?.get("v") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+            RemoteControlCodec.validate(raw)
+        }
+        var rules=com.nuvio.tv.settings.sharing.SharingPolicy.current
+        val prior=rules
+        val pinned=if(backup) emptyList() else entries.filter {it.field.profiled && it.scope==com.nuvio.tv.settings.sharing.SharingScope.ALL_PROFILES}
+            .flatMap {e->prior.privateSyncOverrides(e.field,available).map {e.field to it}}.distinct()
+        for((field,profile) in pinned) {
+            val values=if(field.owner=="live") sharingRead(profile,listOf(field)) else sharingNative.read(profile,listOf(field))
+            if(field.owner=="live") sharingWrite(profile,listOf(field),values) else sharingNative.write(profile,listOf(field),values)
+            rules=rules.withScope(field,profile,com.nuvio.tv.settings.sharing.SharingScope.THIS_PROFILE).manage(field,profile)
+        }
+        for(e in entries) if(e.field.profiled) rules=if(e.shared) rules.copy(allProfiles=rules.allProfiles+e.field.id,revision=rules.revision+1) else if(e.scope==com.nuvio.tv.settings.sharing.SharingScope.ALL_PROFILES) rules.join(e.field,e.profile) else rules.withScope(e.field,e.profile,com.nuvio.tv.settings.sharing.SharingScope.THIS_PROFILE).manage(e.field,e.profile)
+        for((slot,group) in entries.groupBy {it.profile to (it.scope==com.nuvio.tv.settings.sharing.SharingScope.ALL_PROFILES)}) {
+            val values=group.mapNotNull {e->e.value?.let {e.field.id to it}}.toMap()
+            val live=group.filter {it.field.owner=="live"}.map {it.field}
+            val native=group.filter {it.field.owner!="live"}.map {it.field}
+            if(live.isNotEmpty()) sharingWrite(slot.first,live,values,shared=slot.second)
+            sharingNative.write(slot.first,native,values,shared=slot.second)
+        }
+        if(rules.encode()!=com.nuvio.tv.settings.sharing.SharingPolicy.current.encode()) com.nuvio.tv.settings.sharing.SharingPolicy.save(rules)
+    }
+
     suspend fun exportForSync(): JSONObject {
+        val sharingStamp=com.nuvio.tv.settings.sharing.SharingTransactions.snapshot()
         migrateLegacyUsenet()
-        val p = store.data.first()
+        val p = rawStore.data.first()
         val out = JSONObject()
         p.asMap().forEach { (key, value) ->
             val name = key.name
@@ -2322,21 +2403,27 @@ class LiveTvPreferences @Inject constructor(
         }
         val vpnKey = stringPreferencesKey(com.nuvio.vpn.android.VpnBackup.KEY)
         val vpn = com.nuvio.vpn.android.VpnBackup.prepareExport(context, p[vpnKey])
-        if (p[vpnKey] != null) store.edit { it.remove(vpnKey) }
+        if (p[vpnKey] != null) rawStore.edit { it.remove(vpnKey) }
         out.put(com.nuvio.vpn.android.VpnBackup.KEY, JSONObject().put("t", "str").put("v", vpn))
         usenetBackup.exportInto(out)
         playbackBackup.exportInto(out)
         sharedSettings.exportInto(out)
         preferenceSettings.exportInto(out)
+        sharingExport(out)
+        com.nuvio.tv.settings.sharing.SharingTransactions.verify(sharingStamp)
         return DeviceSettingsBackup.withoutRecordingOptimization(out)
     }
 
     /** A deliberate backup also includes playback choices that automatic sync keeps on each TV. */
     suspend fun exportForBackup(): JSONObject {
+        val sharingStamp=com.nuvio.tv.settings.sharing.SharingTransactions.snapshot()
         val data = exportForSync()
+        val sharingValues=JSONObject();sharingExport(sharingValues,true)
+        data.put(com.nuvio.tv.settings.sharing.SharingBackup.KEY,JSONObject(com.nuvio.tv.settings.sharing.SharingBackup.encode((kotlinx.serialization.json.Json.parseToJsonElement(sharingValues.toString()) as kotlinx.serialization.json.JsonObject)).toString()))
+        data.put(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,JSONObject().put("t","str").put("v",com.nuvio.tv.settings.sharing.SharingPolicy.current.encode()))
         playbackBackup.exportInto(data, includeDefaults = true)
         val local = JSONObject()
-        val stored = store.data.first()
+        val stored = rawStore.data.first()
         val effective = buildSettings(stored)
         fun boolean(name: String, value: Boolean) { local.put(name, JSONObject().put("t", "b").put("v", value)) }
         fun string(name: String, value: String) { local.put(name, JSONObject().put("t", "str").put("v", value)) }
@@ -2352,6 +2439,7 @@ class LiveTvPreferences @Inject constructor(
                 if (!local.has(key.name)) local.put(key.name, JSONObject().put("t", if (value is Boolean) "b" else "str").put("v", value))
             }
         }
+        com.nuvio.tv.settings.sharing.SharingTransactions.verify(sharingStamp)
         return data.put(DeviceSettingsBackup.KEY, DeviceSettingsBackup.encode(local, playbackBackup.exportDeviceSettings()))
     }
 
@@ -2361,6 +2449,8 @@ class LiveTvPreferences @Inject constructor(
 
     /** Explicit file/Drive restore; old backups without device choices leave them untouched. */
     suspend fun importFromBackup(data: JSONObject): Set<String> {
+        val sharingBackup=com.nuvio.tv.settings.sharing.SharingBackup.decode((kotlinx.serialization.json.Json.parseToJsonElement(data.toString()) as kotlinx.serialization.json.JsonObject))
+        sharingBackup?.second?.forEach { (key,value) -> com.nuvio.tv.settings.sharing.SharingTransfer.incoming(key,value,true) }
         val device = DeviceSettingsBackup.decode(data)
         val local = DeviceSettingsBackup.legacyRecordingOptimization(data)
         device?.getJSONObject("liveTv")?.let { choices ->
@@ -2383,7 +2473,7 @@ class LiveTvPreferences @Inject constructor(
         } else data
         val changed = importFromSync(setup)
         if (local.length() > 0) {
-            store.edit { p ->
+            rawStore.edit { p ->
                 local.keys().forEach { name ->
                     if (DeviceSettingsBackup.includes(name) && (DeviceSettingsBackup.isRecordingOptimization(name) ||
                         DeviceSettingsBackup.wireName(name)?.let(data::has) != true)) {
@@ -2400,6 +2490,16 @@ class LiveTvPreferences @Inject constructor(
         device?.let {
             playbackBackup.restoreDeviceSettings(TvSharedSettingsSync.legacyPlaybackChoices(it.getJSONObject("playback"), data))
         }
+        data.optJSONObject(com.nuvio.tv.settings.sharing.SharingPolicy.KEY)?.optString("v")?.let { policy ->
+            com.nuvio.tv.settings.sharing.SharingPolicy.save(com.nuvio.tv.settings.sharing.SharingRules.decode(policy))
+        }
+        sharingBackup?.let { (rules,values) ->
+            val token=com.nuvio.tv.settings.sharing.SharingTransactions.begin()
+            try {
+                sharingRestore(JSONObject(values.toString()),true)
+                com.nuvio.tv.settings.sharing.SharingPolicy.save(rules)
+            } finally { com.nuvio.tv.settings.sharing.SharingTransactions.finish(token) }
+        }
         return changed
     }
 
@@ -2415,6 +2515,9 @@ class LiveTvPreferences @Inject constructor(
 
     /** Replaces this TV's Live TV setup with [incoming] from [exportForSync], keeping per-TV state. */
     suspend fun importFromSync(incoming: JSONObject): Set<String> = sourceMutations.withLock {
+        val sharingTransaction=com.nuvio.tv.settings.sharing.SharingTransactions.begin()
+        try {
+
         // Filter before portable adapters inspect aliases, as well as before DataStore writes.
         val data = DeviceSettingsBackup.withoutRecordingOptimization(incoming, stripDeviceSnapshot = true)
         usenetBackup.validate(data)
@@ -2432,7 +2535,7 @@ class LiveTvPreferences @Inject constructor(
         preferenceSettings.restoreFrom(data)
         // Playlists whose address or login changed, and guides whose link or user agent changed: they need downloading again.
         val changed = HashSet<String>()
-        store.edit { p ->
+        rawStore.edit { p ->
             val localPlaylists = decodePlaylists(p[Keys.playlists]).associateBy { it.id }
             val localEpgs = decodeEpgs(p[Keys.epgs]).associateBy { it.id }
             // Remove synced keys the other TV doesn't have, then write everything it does.
@@ -2504,10 +2607,13 @@ class LiveTvPreferences @Inject constructor(
             // A setup from an older version: its one-for-everything time shifts onto each source.
             moveTimeShifts(p)
         }
+        sharingRestore(data)
         // A changed portal identity must refresh its catalogue too, even when the source id is unchanged.
         val portalIds = currentPlaylists().filter { it.isStalker }.mapTo(HashSet()) { it.id }
         (changed intersect portalIds).forEach { setOnDemandImportTime(it, 0L) }
         changed
+
+        } finally { com.nuvio.tv.settings.sharing.SharingTransactions.finish(sharingTransaction) }
     }
 
     // ---------- JSON helpers ----------
