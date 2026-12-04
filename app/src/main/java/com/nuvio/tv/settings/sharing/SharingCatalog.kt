@@ -118,6 +118,7 @@ internal object SharingCatalog {
         SharingField("live","resume_in_preview","Resume in preview",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","reverse_zap","Reverse zap",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","search_order","Search order",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
+        SharingField("live","search_results_view","Search results view",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","search_preview","Search preview",SharingCategory.CHANNELS,"Channels, groups & favorites",true,true,null,emptyList(),true,null,"b",false),
         SharingField("live","sequential_numbers","Sequential numbers",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","show_all_group","Show all group",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
