@@ -36,3 +36,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Downloaded row on Home: the top of the screen now shows the movie or show's backdrop, logo, description and details like other rows
 - Opening a show's folder from the Downloaded or Recordings row on Home: Back from the folder goes straight back to Home
 - Downloads: shows downloaded from add-on sources now use the show's poster on their folder card (not a squeezed episode picture); downloads you already have fix themselves
+- Favorites: a favorite channel stays in Favorites (and the Home Favorites row) when you hide its group; hidden channels and parental-locked groups still keep it out

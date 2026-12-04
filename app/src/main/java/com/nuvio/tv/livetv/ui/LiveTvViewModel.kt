@@ -2108,14 +2108,16 @@ internal fun buildUi(
     // Every channel from a playlist this profile shows, for building copy spots: a spot can
     // show even when the channel's own group (or its home spot) is hidden.
     val pool = channels.filter { !user.hidesPlaylistOf(it) }.associateBy { it.key }
+    // A favorite stays in Favorites when its group is hidden (hiding a group only hides the
+    // group, like your own groups). Hidden channels and parental-locked groups still keep it out.
     val favorites = user.favorites.mapNotNull { k ->
+        if (k in user.hiddenChannels) return@mapNotNull null
         if (ChannelPlacement.isPlacement(k)) {
             val base = pool[ChannelPlacement.baseKeyOf(k)] ?: return@mapNotNull null
             val g = ChannelPlacement.groupOf(k)
-            // A locked (parental) or hidden home group still keeps its channels out, copy spots included.
-            if (k in user.hiddenChannels || g in user.hiddenGroups || g in lockedIds || base.groupId in lockedIds || base.groupId in user.hiddenGroups) null
+            if (g in lockedIds || base.groupId in lockedIds || base.key in user.hiddenChannels) null
             else com.nuvio.tv.livetv.model.placedChannel(base, k, user)
-        } else byKey[k]
+        } else byKey[k] ?: pool[k]?.takeIf { it.groupId !in lockedIds }
     }
     val recent = user.recent.mapNotNull { byKey[it] }
 

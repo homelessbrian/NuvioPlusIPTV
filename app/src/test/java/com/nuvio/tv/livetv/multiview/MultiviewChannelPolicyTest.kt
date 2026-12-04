@@ -68,6 +68,22 @@ class MultiviewChannelPolicyTest {
     }
 
     @Test
+    fun `favorites keep channels whose group is hidden but not hidden or locked ones`() {
+        val espn = channel("espn", "sports", "Sports")
+        val gone = channel("gone", "sports", "Sports")
+        val locked = channel("locked", "explicit", "Plain")
+        val user = LiveUserState(
+            hiddenGroups = setOf("sports", "explicit"), hiddenChannels = setOf("gone"),
+            lockedGroups = setOf("explicit"), favorites = listOf("espn", "gone", "locked"),
+        )
+        val settings = LiveTvSettings(parentalPin = "1234")
+        val guide = buildUi(listOf(espn, gone, locked), user, settings, ChannelGroup.FAVORITES, "", true)
+        assertEquals(listOf("espn"), guide.channels.map { it.key })
+        // Still out of All channels and the picker.
+        assertTrue(allowedLiveTvChannels(listOf(espn, gone, locked), user, settings).isEmpty())
+    }
+
+    @Test
     fun `all-visible numbers and order do not inherit guide group reorder or sequential numbering`() {
         val channels = listOf(channel("first", number = 40), channel("second", number = 20))
         val user = LiveUserState(channelOrder = mapOf(ChannelGroup.ALL to listOf("second", "first")))
