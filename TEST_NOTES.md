@@ -24,6 +24,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Score bar, game card, Game button and goal pop-ups now work on streams from sports add-ons (HighFly, Pengu…) and on channels with no guide when they're opened from a game; a guide-less channel opened from the guide also shows its game when Sports lists it under only one live game
 
 ## Other
+- Updated to Nuvio 1.2.0-beta.5 (everything new in Nuvio's own update comes along)
 - Downloads: Move To (hold OK on a saved movie or episode) and Move All in a show's folder move downloads to another folder, USB stick or drive, with progress and Stop Moving; checks space and FAT32's 4 GB file limit first; downloads on a stick that isn't plugged in show "Not connected"
 - Downloaded row on Home: the top of the screen now shows the movie or show's backdrop, logo, description and details like other rows
 - Opening a show's folder from the Downloaded or Recordings row on Home: Back from the folder goes straight back to Home
