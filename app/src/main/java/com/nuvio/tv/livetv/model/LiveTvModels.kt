@@ -1125,7 +1125,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-01 16:15"
+    const val KIT_STAMP = "2026-12-04 02:45"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String
@@ -1150,10 +1150,57 @@ object LiveTvLoadReport {
      * timings always stay, and routine lines go first (oldest first) when it's still too long.
      */
     fun shortText(limit: Int = 1_900): String = ReportShortener.shorten(
-        header = "kit $KIT_STAMP · ${com.nuvio.tv.BuildConfig.VERSION_NAME} (${com.nuvio.tv.BuildConfig.VERSION_CODE}) · $deviceLine",
+        header = (listOf("kit $KIT_STAMP · ${com.nuvio.tv.BuildConfig.VERSION_NAME} (${com.nuvio.tv.BuildConfig.VERSION_CODE}) · $deviceLine") +
+            settingsLines()).joinToString("\n"),
         lines = lines.value,
         limit = limit
     )
+
+    /** The whole report, as it's opened from a phone: build, the settings lines, then every line. */
+    fun fullText(): String = (listOf(buildLine) + settingsLines() + lines.value).joinToString("\n")
+
+    /**
+     * Reads the settings that decide what's shown (profile, playlists, On Demand view), set up by
+     * LiveTvPreferences. Read fresh for every copy, since the oldest report lines roll off.
+     */
+    @Volatile var settingsSource: (suspend () -> List<String>)? = null
+
+    /** [settingsSource] now (blocks briefly: call off the main thread). */
+    fun settingsLines(): List<String> {
+        val source = settingsSource ?: return emptyList()
+        return runCatching {
+            kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                kotlinx.coroutines.withTimeoutOrNull(2_000) { source() }
+            }
+        }.getOrNull() ?: listOf("Settings: couldn't be read")
+    }
+
+    /** The settings lines, worded the same as the phone app's. */
+    fun describeSettings(
+        profile: String,
+        playlists: List<PlaylistSource>,
+        user: LiveUserState,
+        settings: LiveTvSettings,
+    ): List<String> {
+        fun onOff(on: Boolean) = if (on) "on" else "off"
+        val playlistLine = if (playlists.isEmpty()) "Playlists: none" else "Playlists: " + playlists.joinToString(" | ") { p ->
+            val parts = buildList {
+                add(if (p.enabled) "on" else "off")
+                if (p.id in user.hiddenPlaylists) add("HIDDEN on this profile")
+                add(if (p.importLive) "live on" else "live off")
+                add(if (p.importVod) "movies & series on" else "movies & series off")
+            }
+            "\"${p.name}\": " + parts.joinToString(", ")
+        }
+        val picked = user.vodPlaylist
+        val pickedText = when (picked) {
+            null -> "all playlists"
+            else -> playlists.firstOrNull { it.id == picked }?.name?.let { "\"$it\"" } ?: "a playlist that's gone (shows all)"
+        }
+        val onDemandLine = "On Demand view: Tidy View ${onOff(user.vodTidy)} · Hide Non-English Titles ${onOff(settings.vodHideNonEnglish)}" +
+            " · playlist picker: $pickedText · hidden groups: ${user.vodHiddenCategories.size}"
+        return listOf("Profile: $profile", playlistLine, onDemandLine)
+    }
 }
 
 /** Shortens reports for pasting (see [LiveTvLoadReport.shortText]). */

@@ -624,6 +624,14 @@ class LiveTvPreferences @Inject constructor(
     }
 
     init {
+        // Read only when a report is copied or opened (after this object is fully set up).
+        com.nuvio.tv.livetv.model.LiveTvLoadReport.settingsSource = {
+            val profile = profileManager.activeProfile?.name?.takeIf { it.isNotBlank() }
+                ?: "profile ${profileManager.activeProfileId.value}"
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.describeSettings(
+                profile, playlists.first(), userState.first(), settings.first()
+            )
+        }
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             runCatching { turnOnPlaylistGroupsOnce() }
         }
