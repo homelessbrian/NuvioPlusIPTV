@@ -234,10 +234,9 @@ class LiveTvRepository @Inject constructor(
     /** After another TV's setup was applied: [changedPlaylists] get downloaded again straight away. */
     fun reloadAfterSync(changedPlaylists: Set<String> = emptySet()) {
         scope.launch {
-            rebuild()
             // Brought in from the other TV in the background: no bubble while this TV already has
             // channels to show (a new TV restoring its setup still shows what it's doing).
-            refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = changedPlaylists, quiet = _channels.value.isNotEmpty())
+            refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = changedPlaylists, quiet = _channels.value.isNotEmpty(), rebuildChannels = true)
         }
     }
 
@@ -303,8 +302,7 @@ class LiveTvRepository @Inject constructor(
             list.map { if (it.id == playlistId) it.copy(guidesOff = if (on) it.guidesOff - guideKey else it.guidesOff + guideKey) else it }
         }
         scope.launch {
-            rebuild()
-            refreshInternal(forcePlaylists = false, forceEpg = false)
+            refreshInternal(forcePlaylists = false, forceEpg = false, rebuildChannels = true)
         }
     }
 
@@ -339,8 +337,7 @@ class LiveTvRepository @Inject constructor(
     suspend fun setGuideNameMatch(playlistId: String, on: Boolean) {
         prefs.updatePlaylists { list -> list.map { if (it.id == playlistId) it.copy(guideNameMatch = on) else it } }
         scope.launch {
-            rebuild()
-            refreshInternal(forcePlaylists = false, forceEpg = false)
+            refreshInternal(forcePlaylists = false, forceEpg = false, rebuildChannels = true)
         }
     }
 
@@ -409,8 +406,7 @@ class LiveTvRepository @Inject constructor(
             return
         }
         scope.launch {
-            rebuild()
-            refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOf(source.id))
+            refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOf(source.id), rebuildChannels = true)
         }
     }
 
@@ -471,8 +467,7 @@ class LiveTvRepository @Inject constructor(
         // Rebuild from the cached files first (turning a playlist on or off downloads nothing,
         // so the refresh alone wouldn't rebuild the channel list), then fetch anything missing.
         scope.launch {
-            rebuild()
-            refreshInternal(forcePlaylists = false, forceEpg = false)
+            refreshInternal(forcePlaylists = false, forceEpg = false, rebuildChannels = true)
         }
     }
 
@@ -517,8 +512,7 @@ class LiveTvRepository @Inject constructor(
     suspend fun setEpgEnabled(id: String, enabled: Boolean) {
         prefs.updateEpgSources { list -> list.map { if (it.id == id) it.copy(enabled = enabled) else it } }
         scope.launch {
-            rebuild()
-            refreshInternal(forcePlaylists = false, forceEpg = false)
+            refreshInternal(forcePlaylists = false, forceEpg = false, rebuildChannels = true)
         }
     }
 
@@ -692,7 +686,8 @@ class LiveTvRepository @Inject constructor(
     }
 
     private suspend fun rebuild() {
-        mutex.withLock { rebuildLocked() }
+        manualQueued.value = true
+        refreshQueue.submit(GuideRefreshRequest(download = false, rebuildChannels = true, quiet = true))
     }
 
     /** "Hide stray entries" switched: the channel list is made again from the downloaded playlists. */
@@ -700,49 +695,72 @@ class LiveTvRepository @Inject constructor(
         scope.launch { rebuild() }
     }
 
+    private val refreshQueue = GuideRefreshQueue(scope) { initial, drain ->
+        mutex.withLock {
+            var request = drain()?.let(initial::merge) ?: initial
+            var forceRead = false
+            var automatic = request.automatic
+            var quiet = request.quiet || automatic
+            val t0 = System.currentTimeMillis()
+            LIVE_REPORT.add(if (automatic) "Update check started" else "Update started")
+            runCatching { sweepStrayTempFiles() }.onFailure { Log.w(TAG, "Temp file sweep failed", it) }
+            try {
+                do {
+                    automatic = automatic && request.automatic
+                    quiet = quiet && (request.quiet || request.automatic)
+                    if (!automatic) manualQueued.value = false
+                    routineRun = quiet
+                    forceRead = forceRead || request.forceEpg
+                    // The queue owns its coroutine; explicitly retain automatic work's low
+                    // priority marker instead of inheriting the submitting caller's context.
+                    withContext(if (automatic) BackgroundWork.quietUpdate else Dispatchers.IO) {
+                        if (request.rebuildChannels) rebuildLocked(matchGuide = false)
+                        routineRun = quiet
+                        if (request.download) refreshBody(request.forcePlaylists, request.forceEpg, request.forceIds, automatic)
+                    }
+                    val next = drain() ?: break
+                    LIVE_REPORT.add("Update: queued changes included before matching the guide")
+                    request = next
+                } while (true)
+                withContext(if (automatic) BackgroundWork.quietUpdate else Dispatchers.IO) {
+                    finishGuideRefresh(forceRead, automatic)
+                }
+            } finally {
+                routineRun = false
+                if (automatic) lastAutoCheckAt = System.currentTimeMillis()
+                LIVE_REPORT.add("Update finished in ${(System.currentTimeMillis() - t0) / 1000} s")
+            }
+            runCatching { sweepLeftoverFiles() }.onFailure { Log.w(TAG, "Leftover file sweep failed", it) }
+        }
+    }
+
     private suspend fun refreshInternal(
         forcePlaylists: Boolean,
         forceEpg: Boolean,
         forceIds: Set<String> = emptySet(),
-        quiet: Boolean = false
-    ): Unit {
-        val automatic = !forcePlaylists && !forceEpg && forceIds.isEmpty()
-        if (!automatic) {
-            // An update you asked for (Update now, a new playlist…) doesn't queue up behind an
-            // automatic check that's waiting for Nuvio's player to close: that check stops
-            // waiting and finishes now. (It could wait for hours, and "Update now" did nothing.)
-            manualQueued.value = true
-            if (mutex.isLocked) LIVE_REPORT.add("Update asked for: finishing the update already running first")
-        }
-        mutex.withLock { refreshLocked(forcePlaylists, forceEpg, forceIds, automatic, quiet) }
+        quiet: Boolean = false,
+        rebuildChannels: Boolean = false,
+    ) {
+        val automatic = !rebuildChannels && !forcePlaylists && !forceEpg && forceIds.isEmpty()
+        if (!automatic) manualQueued.value = true
+        refreshQueue.submit(GuideRefreshRequest(
+            rebuildChannels = rebuildChannels, forcePlaylists = forcePlaylists,
+            forceEpg = forceEpg, forceIds = forceIds, automatic = automatic,
+            quiet = quiet || (rebuildChannels && _channels.value.isNotEmpty()),
+        ))
     }
 
     /** When the last automatic check finished (see [refreshIfStale]). */
     @Volatile private var lastAutoCheckAt = 0L
 
-    /** An update you asked for is waiting: automatic checks stop waiting for Nuvio's player. */
+    /** Manual work wakes an automatic check waiting for playback to finish. */
     private val manualQueued = MutableStateFlow(false)
 
-    private suspend fun refreshLocked(
-        forcePlaylists: Boolean,
-        forceEpg: Boolean,
-        forceIds: Set<String>,
-        automatic: Boolean,
-        quiet: Boolean = false
-    ) {
-        if (!automatic) manualQueued.value = false
-        val t0Update = System.currentTimeMillis()
-        LIVE_REPORT.add(if (automatic) "Update check started" else "Update started")
-        // A scheduled check works without a pill; an update you asked for (or a new playlist) shows it.
-        routineRun = automatic || quiet
-        runCatching { sweepStrayTempFiles() }.onFailure { Log.w(TAG, "Temp file sweep failed", it) }
-        try { refreshBody(forcePlaylists, forceEpg, forceIds, automatic) }
-        finally {
-            routineRun = false
-            if (automatic) lastAutoCheckAt = System.currentTimeMillis()
-            LIVE_REPORT.add("Update finished in ${(System.currentTimeMillis() - t0Update) / 1000} s")
-        }
-        runCatching { sweepLeftoverFiles() }.onFailure { Log.w(TAG, "Leftover file sweep failed", it) }
+    private suspend fun waitForUpdateWindow(automatic: Boolean) {
+        if (!automatic || !(BackgroundWork.nuvioPlaying.value || BackgroundWork.liveHold.value) || manualQueued.value) return
+        LIVE_REPORT.add("Update check waiting while a channel is playing full screen or Nuvio's player is open")
+        kotlinx.coroutines.flow.combine(BackgroundWork.nuvioPlaying, BackgroundWork.liveHold, manualQueued) { playing, hold, manual -> (!playing && !hold) || manual }
+            .first { it }
     }
 
     /**
@@ -807,17 +825,9 @@ class LiveTvRepository @Inject constructor(
         // Playlists downloaded for the first time (just added): the channel list is still read
         // from every saved playlist, but the message only names these.
         val newlyAdded = ArrayList<String>()
-        // Automatic checks wait while a movie or episode is playing in Nuvio's player (unless
-        // an update you asked for is waiting behind this one).
-        suspend fun outOfTheWay() {
-            if (!automatic || !(BackgroundWork.nuvioPlaying.value || BackgroundWork.liveHold.value) || manualQueued.value) return
-            LIVE_REPORT.add("Update check waiting while a channel is playing full screen or Nuvio's player is open")
-            kotlinx.coroutines.flow.combine(BackgroundWork.nuvioPlaying, BackgroundWork.liveHold, manualQueued) { playing, hold, manual -> (!playing && !hold) || manual }
-                .first { it }
-        }
-
+        val playlistsT0 = System.currentTimeMillis()
         for (pl in playlists) {
-            outOfTheWay()
+            waitForUpdateWindow(automatic)
             val file = playlistFile(pl.id)
             val stale = !file.exists() ||
                 now - file.lastModified() > settings.playlistRefreshHours.coerceAtLeast(1) * HOUR
@@ -871,17 +881,19 @@ class LiveTvRepository @Inject constructor(
 
         // Build channels first so EPG matching knows which channels exist.
         if (changed || _channels.value.isEmpty()) {
-            outOfTheWay()
+            waitForUpdateWindow(automatic)
             setStatus(loading = true, message = addingMessage(newlyAdded) ?: statusText(R.string.iptv_repository_status_reading_channels))
             buildChannels(addingMessage(newlyAdded))
             saveChannels() // so the next start uses it straight away
         }
 
+        LIVE_REPORT.add("Guide update: playlist downloads/channel preparation took ${System.currentTimeMillis() - playlistsT0} ms")
+        val guidesT0 = System.currentTimeMillis()
         val epgTargets = collectEpgTargets()
         // Files saved by earlier versions, unzipped: zipped once (see download()).
         (epgTargets.map { epgFile(it.fileId) } + playlists.map { playlistFile(it.id) }).forEach { zipInPlace(it) }
         for (target in epgTargets) {
-            outOfTheWay()
+            waitForUpdateWindow(automatic)
             val file = epgFile(target.fileId)
             val stale = !file.exists() ||
                 now - file.lastModified() > settings.epgRefreshHours.coerceAtLeast(1) * HOUR
@@ -925,23 +937,31 @@ class LiveTvRepository @Inject constructor(
             }
         }
 
-        // A guide kept in the database fills in in the background (empty for a moment), so an
-        // empty list then doesn't mean there's no guide: only re-match if something changed.
-        // "Update guide now" always matches the guides again, even when the files came back
-        // unchanged: a guide matched wrong or stored empty was otherwise kept until a file
-        // changed, so pressing Update did nothing for it.
-        if (changed || forceEpg || guideHoles || (_programs.value.isEmpty() && (!guideInDb || storedGuideEmpty))) {
+        LIVE_REPORT.add("Guide update: guide downloads took ${System.currentTimeMillis() - guidesT0} ms")
+    }
+
+    private suspend fun finishGuideRefresh(forceRead: Boolean, automatic: Boolean) {
+        val settings = prefs.currentSettings()
+        val targets = collectEpgTargets()
+        // Source/account timestamps and playback URLs are not matching inputs. Explicit guide
+        // repair still reads every file, even if the downloaded XML was unchanged.
+        val stored = runCatching { guideDb.fingerprint() }.getOrNull()
+        if (forceRead || guideHoles || stored != guideFingerprint(settings, targets) ||
+            (_programs.value.isEmpty() && (!guideInDb || storedGuideEmpty))) {
             storedGuideEmpty = false
             guideHoles = false
-            outOfTheWay()
+            waitForUpdateWindow(automatic)
             setStatus(loading = true, message = statusText(R.string.iptv_repository_status_matching_data))
-            // An update you asked for by hand reads every guide file again, whatever is stored.
-            buildPrograms(settings, epgTargets, forceRead = forceEpg)
-        }
+            val t0 = System.currentTimeMillis()
+            if (!forceRead && dropRemovedPlaylistsFromGuide(settings, targets)) {
+                LIVE_REPORT.add("Guide update: kept unaffected playlists' listings")
+            } else buildPrograms(settings, targets, forceRead = forceRead)
+            LIVE_REPORT.add("Guide update: final matching/storage took ${System.currentTimeMillis() - t0} ms")
+        } else LIVE_REPORT.add("Guide update: matching inputs unchanged; kept the stored guide")
         _status.value = LiveTvStatus(loading = false, loadedOnce = true)
     }
 
-    private suspend fun rebuildLocked() {
+    private suspend fun rebuildLocked(matchGuide: Boolean = true) {
         // Reading the saved channels and guide takes a second or two and changes nothing, so no
         // "Loading channels…" bubble for it (people took it for a full reload every time). The
         // bubble only shows if the playlists really have to be read again.
@@ -951,7 +971,7 @@ class LiveTvRepository @Inject constructor(
         var t0 = System.currentTimeMillis()
         // The stored guide is read at the same time as the channel list (it only has to be
         // checked against the channels afterwards), so the two waits overlap.
-        val guidePreRead = scope.async(Dispatchers.IO) { preReadGuide() }
+        val guidePreRead = if (matchGuide) scope.async(Dispatchers.IO) { preReadGuide() } else null
         try {
         val savedUsed = loadSavedChannels()
         // The saved list was out of date but is on screen anyway (see loadSavedChannels).
@@ -960,7 +980,7 @@ class LiveTvRepository @Inject constructor(
         // (Only a first setup, with nothing to show yet, says what it's doing.)
         if (savedUsed || shownOutdated) routineRun = true
         var guideShown = false
-        val pre = if (shownOutdated) guidePreRead.await() else null
+        val pre = if (shownOutdated) guidePreRead?.await() else null
         if (pre?.fingerprint != null) {
             // The stored guide too, as it was, while the changed playlists are read again.
             guideShown = showStoredGuide(pre, checkGaps = false, targets = emptyList())
@@ -975,12 +995,13 @@ class LiveTvRepository @Inject constructor(
             LIVE_REPORT.add("Saved channel list used: ${_channels.value.size} channels in ${System.currentTimeMillis() - t0} ms")
             carryOverRenamedChannels(null, _channels.value)
         }
+        if (!matchGuide) return
         val targets = collectEpgTargets()
         val settings = prefs.currentSettings()
         // The guide as it was last matched, if nothing it depends on has changed: the guide
         // fills in straight away instead of re-reading every guide file at each start.
         t0 = System.currentTimeMillis()
-        if (!loadGuideFromDb(settings, targets, guidePreRead.await(), alreadyShown = guideShown)) {
+        if (!loadGuideFromDb(settings, targets, guidePreRead?.await(), alreadyShown = guideShown)) {
             if (dropRemovedPlaylistsFromGuide(settings, targets)) {
                 LIVE_REPORT.add("Guide kept: turned-off playlists' channels taken out in ${System.currentTimeMillis() - t0} ms")
             } else {
@@ -2108,8 +2129,7 @@ class LiveTvRepository @Inject constructor(
             sb.append(',')
         }
         sb.append('|').append(overrides.hashCode())
-        sb.append('|').append(_channels.value.size).append(':').append(_channels.value.sumOf { it.key.hashCode().toLong() })
-        tvgShiftStamp()?.let { sb.append("|tvg=").append(it) }
+        sb.append('|').append(guideChannelSignature(_channels.value))
         guideUsersStamp()?.let { sb.append("|gu=").append(it) }
         nameMatchOff().takeIf { it.isNotEmpty() }?.let { sb.append("|nm=").append(it.sorted().joinToString(",")) }
         return sb.toString()
@@ -2146,7 +2166,7 @@ class LiveTvRepository @Inject constructor(
         _channels.value.groupBy { it.sourceId }.forEach { (id, list) ->
             // Guides switched off for this playlist go with it (a playlist taken away takes its switches along).
             val off = targets.filter { !guideFor(it.fileId, id) }.map { it.fileId }.sorted()
-            playlists.put(id, "${list.size}:${list.sumOf { it.key.hashCode().toLong() }}" + (if (off.isEmpty()) "" else "|off=" + off.joinToString(",")) +
+            playlists.put(id, guideChannelSignature(list) + (if (off.isEmpty()) "" else "|off=" + off.joinToString(",")) +
                 (if (id in noNameMatch) "|nm=off" else ""))
         }
         return JSONObject()
