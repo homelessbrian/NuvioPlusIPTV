@@ -404,7 +404,7 @@ fun CalendarSettingsContent(initialFocusRequester: FocusRequester? = null) {
                     SettingsActionRow(
                         title = "Opens In",
                         subtitle = "The list by day, a week, or a month at a time",
-                        value = when (s.calendarView) { "MONTH" -> "Month"; "WEEK" -> "Week"; else -> "List" },
+                        value = when (s.calendarView) { "MONTH" -> "Month"; "WEEK" -> "Week"; else -> "Agenda" },
                         onClick = {
                             update {
                                 it.copy(calendarView = when (it.calendarView) { "MONTH" -> "LIST"; "WEEK" -> "MONTH"; else -> "WEEK" })

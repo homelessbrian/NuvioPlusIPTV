@@ -26,6 +26,8 @@ class CalendarViewModel @Inject constructor(
     val state = repo.state
     val airing = repo.airing
     val follows = repo.follows
+    /** Everything followed: bells, and shows followed for you (Following tab). */
+    val following = repo.following
     val hidden = repo.hiddenShows
     val settings = repo.settings
 
@@ -95,6 +97,14 @@ class CalendarViewModel @Inject constructor(
         viewModelScope.launch {
             repo.hide(e.contentId, e.title)
             LiveTvNotice.show("${e.title} is hidden from the Calendar (Hidden shows brings it back)")
+        }
+    }
+
+    /** Takes a show followed for you (not by its bell) off the Calendar: it goes to Hidden. */
+    fun hide(f: CalendarFollow) {
+        viewModelScope.launch {
+            repo.hide(f.imdbId ?: f.id, f.name)
+            LiveTvNotice.show("${f.name} is hidden from the Calendar (Hidden shows brings it back)")
         }
     }
 

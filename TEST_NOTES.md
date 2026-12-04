@@ -24,6 +24,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Score bar, game card, Game button and goal pop-ups now work on streams from sports add-ons (HighFly, Pengu…) and on channels with no guide when they're opened from a game; a guide-less channel opened from the guide also shows its game when Sports lists it under only one live game
 
 ## Other
+- Calendar now uses Nuvio's new Calendar look: Agenda (days down the left, that day's shows, movies and games across, with the big picture up top), Week, and Month (Nuvio's grid with small pictures on each day and the day's list on the right; dots show what's in your guide, recording or set to remind). Tabs, filters, games, movies and the hold-OK Live TV menu are all still there
+- Calendar follows the same shows as Nuvio's own Calendar (your Trakt, Simkl and MDBList lists too, and shows you've put on hold or dropped are left out); shows TVmaze doesn't know (anime and more) now get their dates from your add-ons; Season and Series premieres use Nuvio's badges
+- Calendar's Following tab shows every show followed for you as well as your bells, each marked with why (Watching, Library, Your lists); hold OK to ring the bell or take one off the Calendar
 - Updated to Nuvio 1.2.0-beta.5 (everything new in Nuvio's own update comes along)
 - Downloads: Move To (hold OK on a saved movie or episode) and Move All in a show's folder move downloads to another folder, USB stick or drive, with progress and Stop Moving; checks space and FAT32's 4 GB file limit first; downloads on a stick that isn't plugged in show "Not connected"
 - Downloaded row on Home: the top of the screen now shows the movie or show's backdrop, logo, description and details like other rows
