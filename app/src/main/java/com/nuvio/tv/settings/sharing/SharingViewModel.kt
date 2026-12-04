@@ -17,8 +17,12 @@ import javax.inject.Inject
 internal class SharingViewModel @Inject constructor(
     private val native: SharingNative, private val live: LiveTvPreferences,
     val profileManager: ProfileManager, private val auth: AuthManager,
+    private val cloudSync: com.nuvio.tv.livetv.sync.LiveTvCloudSync,
 ) : ViewModel(), SharingValues {
     val rules=SharingPolicy.state
+    val cloud=cloudSync.state
+    val parts=cloudSync.enabledParts
+    fun setPart(part:com.nuvio.tv.livetv.sync.SyncPart,on:Boolean)=cloudSync.setPart(part,on)
     private val mutableProfiles=MutableStateFlow<List<SharingProfile>>(emptyList())
     val profileList=mutableProfiles.asStateFlow()
     private val mutableBusy=MutableStateFlow(false)
@@ -76,6 +80,6 @@ internal class SharingViewModel @Inject constructor(
         check(profileManager.isPrimaryProfileActive) {"Open the main profile to copy settings."}
         var expected=SharingPolicy.current.revision
         copier.apply(preview,SharingPolicy.current) { next -> SharingPolicy.save(next,expected); expected=SharingPolicy.current.revision }
-        mutableMessage.value="Settings copied. Other settings and watch history were kept."
+        mutableMessage.value=SharingMessages.COPIED
     }
 }

@@ -802,6 +802,15 @@ fun ProfileSelectionScreen(
                     settingsCopyError = null
                     settingsCopyTarget = null
                 },
+                onChooseSettings = if (screenMode == ProfileSelectionMode.Management && onBackPress != null && activeProfileId == 1) {
+                    {
+                        settingsCopyError = null
+                        settingsCopyTarget = null
+                        com.nuvio.tv.settings.sharing.SharingLaunch.copyTarget = targetProfile.id
+                        com.nuvio.tv.settings.sharing.SharingLaunch.pending.value = com.nuvio.tv.settings.sharing.SharingLaunch.Mode.COPY
+                        onBackPress()
+                    }
+                } else null,
                 onCopy = { sourceProfileId, copyProviderCredentials, copyLiveTv, keepMatched ->
                     settingsCopyError = null
                     val sourceName = profiles.firstOrNull { it.id == sourceProfileId }?.name.orEmpty()

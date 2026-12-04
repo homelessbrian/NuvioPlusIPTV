@@ -398,6 +398,16 @@ fun SettingsScreen(
 
     val focusManager = LocalFocusManager.current
 
+    val sharingLaunch by com.nuvio.tv.settings.sharing.SharingLaunch.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(sharingLaunch) {
+        if (sharingLaunch != null && visibleSections.any { it.category == SettingsCategory.SHARING }) {
+            allowDetailAutofocus = true
+            selectedCategory = SettingsCategory.SHARING
+            pendingContentFocusCategory = SettingsCategory.SHARING
+            pendingContentFocusRequestId += 1L
+        }
+    }
+
     LaunchedEffect(visibleSections) {
         if (visibleSections.none { it.category == selectedCategory }) {
             selectedCategory = visibleSections.firstOrNull()?.category ?: SettingsCategory.APPEARANCE
@@ -1052,6 +1062,7 @@ private fun SettingsDetailPane(
         SettingsCategory.DEBUG -> DebugSettingsContent()
         SettingsCategory.LIVE_TV -> LiveTvSettingsContent(
             page = LiveTvPage.HUB,
+            onOpenSharing = { com.nuvio.tv.settings.sharing.SharingLaunch.pending.value = com.nuvio.tv.settings.sharing.SharingLaunch.Mode.SYNC },
             initialFocusRequester = if (allowDetailAutofocus) {
                 contentFocusRequesters[SettingsCategory.LIVE_TV]
             } else {

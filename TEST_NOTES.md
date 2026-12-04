@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Live TV no longer closes on some older, low-memory boxes (like Fire TV on Android 7) with a big playlist: the quick channel lookup now fits in small pieces of memory and falls back to a normal search instead of crashing (thanks bArKEr)
 - Pause on streaming (HLS) channels: if the channel stops sending video while you're paused, it now stops trying after about 30 s (a minute and a half on portal channels), and when play reaches the end of what was saved it goes back to live with a message, instead of sitting there loading forever
 - Pause on streaming (HLS) channels saves the quality you were watching instead of always the top one, so it keeps up on slower internet
 - Rewinding all the way back to the oldest part of the pause buffer no longer stutters or stops as old parts are cleared
@@ -25,6 +26,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
 
 ## Other
+- New Settings › Profiles & Sync page (by bArKEr): pick, setting by setting, whether it's the same for all profiles or just this one, and whether it syncs to your other devices; copy only chosen settings to other profiles. Setup Sync's switches (Look and layout, Behavior and options…) now live there too, and each opens to show the single settings inside. Live TV › Setup Sync and the profile Copy Settings box have a shortcut to it. Every name on the page can now be translated
 - Calendar now uses Nuvio's new Calendar look: Agenda (days down the left, that day's shows, movies and games across, with the big picture up top), Week, and Month (Nuvio's grid with small pictures on each day and the day's list on the right; dots show what's in your guide, recording or set to remind). Tabs, filters, games, movies and the hold-OK Live TV menu are all still there
 - Calendar follows the same shows as Nuvio's own Calendar (your Trakt, Simkl and MDBList lists too, and shows you've put on hold or dropped are left out); shows TVmaze doesn't know (anime and more) now get their dates from your add-ons; Season and Series premieres use Nuvio's badges
 - Calendar's Following tab shows every show followed for you as well as your bells, each marked with why (Watching, Library, Your lists); hold OK to ring the bell or take one off the Calendar

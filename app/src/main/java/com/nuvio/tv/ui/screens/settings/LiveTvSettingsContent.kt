@@ -366,7 +366,9 @@ private fun sourceStatus(context: Context, enabled: Boolean, updated: Long, erro
 internal fun LiveTvSettingsContent(
     viewModel: LiveTvSettingsViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null,
-    page: LiveTvPage = LiveTvPage.ALL
+    page: LiveTvPage = LiveTvPage.ALL,
+    /** When set, Setup Sync's part switches live on Settings › Profiles & Sync and this opens it. */
+    onOpenSharing: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     // HUB: one Live TV page with its own row of tabs; the tab picked is the page shown.
@@ -465,6 +467,7 @@ internal fun LiveTvSettingsContent(
                     state = cloud,
                     enabledParts = syncParts,
                     onTogglePart = { viewModel.cloudSync.setPart(it, it !in syncParts) },
+                    onOpenSharing = onOpenSharing,
                     expanded = "cloud" in open,
                     onToggleExpanded = { toggle("cloud") },
                     onTurnOn = { viewModel.cloudSync.turnOn() },
@@ -2890,6 +2893,7 @@ private fun CloudSyncCard(
     state: com.nuvio.tv.livetv.sync.CloudSyncState,
     enabledParts: Set<com.nuvio.tv.livetv.sync.SyncPart>,
     onTogglePart: (com.nuvio.tv.livetv.sync.SyncPart) -> Unit,
+    onOpenSharing: (() -> Unit)?,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
     onTurnOn: () -> Unit,
@@ -2940,7 +2944,16 @@ private fun CloudSyncCard(
                     )
                     SettingsActionRow(context.getString(R.string.iptv_settings_account_2), context.getString(R.string.iptv_settings_the_nuvio_sign_in_this_setup_follows), state.email ?: context.getString(R.string.iptv_settings_signed_in), onClick = {})
                     SubHeading(context.getString(R.string.iptv_settings_what_to_sync))
-                    com.nuvio.tv.livetv.sync.SyncPart.values().forEach { part ->
+                    if (onOpenSharing != null) {
+                        SettingsActionRow(
+                            context.getString(R.string.sharing_choose_what_syncs),
+                            context.getString(R.string.sharing_choose_what_syncs_summary),
+                            com.nuvio.tv.livetv.sync.SyncPart.values().count { it in enabledParts }.let { on ->
+                                context.getString(R.string.sharing_parts_on, on, com.nuvio.tv.livetv.sync.SyncPart.values().size)
+                            },
+                            onClick = onOpenSharing
+                        )
+                    } else com.nuvio.tv.livetv.sync.SyncPart.values().forEach { part ->
                         val (title, description) = syncPartLabels(context, part)
                         SettingsToggleRow(title, description, part in enabledParts, { onTogglePart(part) })
                     }
@@ -3964,7 +3977,7 @@ private fun guideBackdropLabel(context: Context, id: String): String = context.g
     }
 )
 
-private fun syncPartLabels(context: Context, part: com.nuvio.tv.livetv.sync.SyncPart): Pair<String, String> {
+internal fun syncPartLabels(context: Context, part: com.nuvio.tv.livetv.sync.SyncPart): Pair<String, String> {
     val (title, description) = when (part) {
         com.nuvio.tv.livetv.sync.SyncPart.LOGINS -> R.string.iptv_settings_sync_logins to R.string.iptv_settings_sync_logins_description
         com.nuvio.tv.livetv.sync.SyncPart.VPN -> R.string.iptv_settings_sync_vpn to R.string.iptv_settings_sync_vpn_description

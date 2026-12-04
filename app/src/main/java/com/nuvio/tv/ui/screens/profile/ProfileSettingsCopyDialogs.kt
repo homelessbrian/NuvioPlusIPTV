@@ -175,7 +175,9 @@ internal fun CopyProfileSettingsDialog(
     isCopying: Boolean,
     errorMessage: String?,
     onDismiss: () -> Unit,
-    onCopy: (sourceProfileId: Int, copyProviderCredentials: Boolean, copyLiveTv: Boolean, keepMatched: Boolean) -> Unit
+    onCopy: (sourceProfileId: Int, copyProviderCredentials: Boolean, copyLiveTv: Boolean, keepMatched: Boolean) -> Unit,
+    /** Opens Settings › Profiles & Sync to copy only some settings to this profile. */
+    onChooseSettings: (() -> Unit)? = null
 ) {
     val sourceProfiles = remember(profiles, targetProfile.id) {
         profiles.filterNot { it.id == targetProfile.id }
@@ -282,6 +284,19 @@ internal fun CopyProfileSettingsDialog(
             Text(
                 text = errorMessage,
                 color = NuvioTheme.colors.Error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        if (onChooseSettings != null) {
+            SourceProfileButton(
+                text = stringResource(R.string.sharing_choose_settings),
+                onClick = onChooseSettings,
+                enabled = !isCopying,
+                selected = false
+            )
+            Text(
+                text = stringResource(R.string.sharing_choose_settings_summary),
+                color = NuvioTheme.colors.TextSecondary,
                 style = MaterialTheme.typography.bodySmall
             )
         }
