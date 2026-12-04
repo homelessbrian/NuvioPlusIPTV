@@ -19,6 +19,7 @@ class SettingsCatalogTest {
             listOf(
                 SettingsCategory.ACCOUNT,
                 SettingsCategory.PROFILES,
+                SettingsCategory.SHARING,
                 SettingsCategory.APPEARANCE,
                 SettingsCategory.LAYOUT,
                 SettingsCategory.SIDE_MENU,
@@ -50,7 +51,7 @@ class SettingsCatalogTest {
 
         assertFalse(SettingsCategory.ACCOUNT in categories)
         assertFalse(SettingsCategory.PROFILES in categories)
-        assertEquals(SettingsCategory.APPEARANCE, categories.first())
+        assertEquals(SettingsCategory.SHARING, categories.first())
     }
 
     @Test

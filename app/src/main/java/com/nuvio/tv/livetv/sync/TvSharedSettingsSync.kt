@@ -63,6 +63,45 @@ class TvSharedSettingsSync @Inject constructor(
         return AutoCloseable { registrations.forEach { (store, listener) -> store.unregisterOnSharedPreferenceChangeListener(listener) } }
     }
 
+    /** Effective defaults are exported too, so restoring an untouched option resets an older custom choice. */
+    internal fun sharingValues(file:String):Map<String,Any?> {
+        val saved=prefs(file).all
+        val defaults:Map<String,Any?> = when(file) {
+            SEEK -> SeekThumbSettings.load(context).let {mapOf("enabled" to it.enabled,"include_4k" to it.include4k,"when" to it.whenToMake.name,"storage_mb" to it.storageMb)}
+            USENET -> {
+                val json=kotlinx.serialization.json.Json {encodeDefaults=true}
+                val configuration=json.encodeToJsonElement(com.nuvio.tv.core.usenet.UsenetConfiguration.serializer(),com.nuvio.tv.core.usenet.UsenetSettings.read(context)) as kotlinx.serialization.json.JsonObject
+                configuration.mapValues {(_,value)->
+                    val primitive=value as kotlinx.serialization.json.JsonPrimitive
+                    if(primitive.isString) primitive.content else when(primitive.content) {"true"->true;"false"->false;else->primitive.content.toInt()}
+                }
+            }
+            DNS -> {com.nuvio.tv.livetv.data.ForkDns.init(context);mapOf("choice" to com.nuvio.tv.livetv.data.ForkDns.choice.name)}
+            ICON -> icons.get().state.value.let {mapOf("color" to it.selected.name,"iptv_branding" to it.iptvBranding)}
+            LANGUAGE -> mapOf("locale_tag" to "")
+            "image_performance" -> mapOf("rgb565_enabled" to true,"hardware_bitmaps_enabled" to (android.os.Build.VERSION.SDK_INT<=30))
+            NETWORK -> mapOf("buffer_mb" to com.nuvio.tv.livetv.record.NetworkFolderStore.bufferMb(context))
+            "nuvio_tv_autosync" -> mapOf("automatic_subtitle_sync_enabled" to true,"automatic_subtitle_sync_aggressive_mode" to true,"automatic_subtitle_sync_tolerance_ms" to 300)
+            "nuvio_audio_sync_settings" -> mapOf("audio_sync_fallback_enabled" to false,"audio_sync_sampling_mode" to "LOW")
+            else -> emptyMap()
+        }
+        return defaults+saved
+    }
+    internal fun sharingEntries(file:String,changes:Map<String,kotlinx.serialization.json.JsonElement?>):JSONObject {
+        val out=JSONObject()
+        if(file==USENET) {
+            val config=JSONObject()
+            for((key,type) in stores.getValue(USENET)) {
+                val entry=changes[key]
+                if(key in changes) {
+                    if(entry!=null) config.put(key,JSONObject(entry.toString()).get("v"))
+                } else prefs(file).all[key]?.let { config.put(key,it) }
+            }
+            if(config.length()>0) out.put(USENET_WIRE,JSONObject().put("t","str").put("v",config.toString()))
+        } else for((key,entry) in changes) if(entry!=null && stores[file]?.containsKey(key)==true) out.put(wire(file,key),JSONObject(entry.toString()))
+        return out
+    }
+
     fun validate(data: JSONObject) {
         for ((file, keys) in stores) for ((key, type) in keys) {
             if (file == USENET) continue

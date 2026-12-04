@@ -68,7 +68,8 @@ class ProfileMatchMirror @Inject constructor(
                             profileSettingsSyncService.copyProfileSetup(
                                 sourceProfileId = profileId,
                                 targetProfileId = other,
-                                copyProviderCredentials = false
+                                copyProviderCredentials = false,
+                                matchOnly = true
                             ).onFailure { Log.w(TAG, "Could not match profile $other to $profileId", it) }
                         }
                     } catch (e: CancellationException) {
