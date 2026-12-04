@@ -33,7 +33,8 @@ internal class SportsFeeds {
     private fun get(url: String): String {
         val req = Request.Builder().url(url)
             .header("Accept", "application/json")
-            .header("User-Agent", "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36")
+            // No made-up browser name: ESPN's network turns away requests that claim to be Chrome
+            // but don't connect like it (HTTP 403 for every league in some countries).
             .build()
         http.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")

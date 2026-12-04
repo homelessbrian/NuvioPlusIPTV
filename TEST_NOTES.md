@@ -22,6 +22,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Sports
 - Score bar, game card, Game button and goal pop-ups now work on streams from sports add-ons (HighFly, Pengu…) and on channels with no guide when they're opened from a game; a guide-less channel opened from the guide also shows its game when Sports lists it under only one live game
+- Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
 
 ## Other
 - Calendar now uses Nuvio's new Calendar look: Agenda (days down the left, that day's shows, movies and games across, with the big picture up top), Week, and Month (Nuvio's grid with small pictures on each day and the day's list on the right; dots show what's in your guide, recording or set to remind). Tabs, filters, games, movies and the hold-OK Live TV menu are all still there
