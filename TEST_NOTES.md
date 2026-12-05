@@ -8,9 +8,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
-- Sync: your own groups, favorites and hidden lists are never wiped because one device's copy is missing them, and a first sync combines both sides instead of one replacing the other
-- Sync: an automatic backup is saved (listed under Restore) before the first sync after an update and before any sync that would take out groups or favorites
-- Sync: channels in your own groups no longer vanish on devices still on the released app
 
 ## Rewind Anytime
 
