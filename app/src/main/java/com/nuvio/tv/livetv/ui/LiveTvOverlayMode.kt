@@ -794,14 +794,14 @@ private fun ChannelsPanel(
                             LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex)
                             if (ch.catchup != null) {
                                 Spacer(Modifier.width(4.dp))
-                                Icon(androidx.compose.material.icons.Icons.Default.History, contentDescription = "Catch-up", tint = if (onSolid) Color.White else NuvioTheme.colors.TextSecondary, modifier = Modifier.size(odp(13f)))
+                                Icon(androidx.compose.material.icons.Icons.Default.History, contentDescription = "Catch-up", tint = NuvioTheme.colors.TextSecondary, modifier = Modifier.size(odp(13f)))
                             }
-                            if (ch.key in favorites) LiveText("  ★", color = if (onSolid) Color.White else NuvioTheme.colors.Rating, size = osp(12f))
+                            if (ch.key in favorites) LiveText("  ★", color = NuvioTheme.colors.Rating, size = osp(12f))
                         }
                         LiveText(
                             p?.title?.let { titleMarks(it).title } ?: "No program information",
                             color = when {
-                                p == null -> if (onSolid) Color.White.copy(alpha = 0.8f) else NuvioTheme.colors.TextTertiary
+                                p == null -> NuvioTheme.colors.TextTertiary
                                 else -> accent
                             },
                             size = osp(13f),
@@ -812,8 +812,8 @@ private fun ChannelsPanel(
                             ProgressBar(
                                 p.progress(now),
                                 Modifier.fillMaxWidth(),
-                                color = if (onSolid) Color.White else null,
-                                trackColor = if (onSolid) Color.White.copy(alpha = 0.35f) else null
+                                color = null,
+                                trackColor = null
                             )
                         }
                     }
@@ -1381,7 +1381,7 @@ private fun FlyoutRow(
             )
             if (guide != null) {
                 // "● Showing it now · Man City v Fulham", in the guide's colour (white on a solid highlight).
-                val gc = if (onSolid) Color.White else com.nuvio.tv.livetv.sports.guideColor(guide.kind, NuvioTheme.colors.Secondary)
+                val gc = com.nuvio.tv.livetv.sports.guideColor(guide.kind, NuvioTheme.colors.Secondary)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(gc))
                     Spacer(Modifier.width(5.dp))
@@ -1394,7 +1394,7 @@ private fun FlyoutRow(
                 }
             } else LiveText(
                 p?.title?.let { titleMarks(it).title } ?: "No program information",
-                color = if (p == null) (if (onSolid) Color.White.copy(alpha = 0.8f) else NuvioTheme.colors.TextTertiary) else accent,
+                color = if (p == null) NuvioTheme.colors.TextTertiary else accent,
                 size = osp(13f),
                 marquee = isFocused && resting
             )
@@ -1403,8 +1403,8 @@ private fun FlyoutRow(
                 ProgressBar(
                     p.progress(now),
                     Modifier.fillMaxWidth(),
-                    color = if (onSolid) Color.White else null,
-                    trackColor = if (onSolid) Color.White.copy(alpha = 0.35f) else null
+                    color = null,
+                    trackColor = null
                 )
             }
         }

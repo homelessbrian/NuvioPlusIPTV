@@ -66,7 +66,7 @@ interface TmdbApi {
     ): Response<TmdbRecommendationsResponse>
 
     @GET("search/tv")
-    suspend fun searchTv(
+    suspend fun searchTvByName(
         @Query("api_key") apiKey: String,
         @Query("query") query: String,
         @Query("first_air_date_year") year: Int? = null,
