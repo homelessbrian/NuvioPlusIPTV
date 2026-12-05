@@ -5,6 +5,8 @@ import androidx.compose.ui.input.key.type
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -495,9 +497,9 @@ internal fun GearPanel(
 
 @Composable
 internal fun gearText(focused: Boolean, dim: Boolean = false): Color =
-    if (focused) Color(0xFF111111).copy(alpha = if (dim) 0.65f else 1f) else Color.White.copy(alpha = if (dim) 0.6f else 0.95f)
+    Color.White.copy(alpha = if (dim) 0.6f else 0.95f)
 
-/** One line in the gear panel: white when highlighted. */
+/** One line in the gear panel: ring highlight when focused. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun GearRow(modifier: Modifier, onClick: (() -> Unit)?, content: @Composable RowScope.(Boolean) -> Unit) {
@@ -505,7 +507,8 @@ internal fun GearRow(modifier: Modifier, onClick: (() -> Unit)?, content: @Compo
     Row(
         modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) Color.White else Color.Transparent)
+            .background(if (focused) NuvioTheme.colors.FocusBackground else Color.Transparent)
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(10.dp))
             .onFocusChanged { focused = it.isFocused }
             .then(
                 if (onClick == null) Modifier.focusable()
@@ -580,7 +583,8 @@ private fun GearTile(
     Column(
         modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(if (focused) Color.White else Color.White.copy(alpha = 0.08f))
+            .background(if (focused) NuvioTheme.colors.FocusBackground else Color.White.copy(alpha = 0.08f))
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(14.dp))
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onLongClick = onLongClick, onClick = onClick)
             .padding(vertical = 9.dp, horizontal = 4.dp),

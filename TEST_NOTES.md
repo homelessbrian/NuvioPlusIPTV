@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Highlights now mean the same thing everywhere in Live TV, Sports, On Demand and Recordings: the glowing ring always shows where your remote is, and the thing you've chosen (day, league, tab, option) is filled with your theme colour. The old Settings › Live TV › Highlight style choice (Solid/Outline) is gone — the ring is the highlight now
 - Live TV no longer closes on some older, low-memory boxes (like Fire TV on Android 7) with a big playlist: the quick channel lookup now fits in small pieces of memory and falls back to a normal search instead of crashing (thanks bArKEr)
 - Pause on streaming (HLS) channels: if the channel stops sending video while you're paused, it now stops trying after about 30 s (a minute and a half on portal channels), and when play reaches the end of what was saved it goes back to live with a message, instead of sitting there loading forever
 - Pause on streaming (HLS) channels saves the quality you were watching instead of always the top one, so it keeps up on slower internet
@@ -22,6 +23,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Recordings row on Home: the top of the screen shows the show's full details (backdrop, logo, description, genres, rating); a recorded show's folder card now shows the show's description
 
 ## Sports
+- Chosen day, league and sport chips now fill with your theme colour instead of white, so they match the rest of the app
 - Score bar, game card, Game button and goal pop-ups now work on streams from sports add-ons (HighFly, Pengu…) and on channels with no guide when they're opened from a game; a guide-less channel opened from the guide also shows its game when Sports lists it under only one live game
 - Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
 - While watching a game: no more Scoring Alerts for the game you're already watching (other games' alerts still come); goal pop-ups only in sports where a score is a big moment (soccer, hockey, American football, baseball, rugby, lacrosse), not every basket; new Sports › Game Card on the Info Panel switch to hide the corner card while keeping the small score on the info bar

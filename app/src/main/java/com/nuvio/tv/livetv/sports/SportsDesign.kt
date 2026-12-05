@@ -720,21 +720,20 @@ private fun UpcomingTeam(side: Side, followed: Boolean, modifier: Modifier) {
 
 // ------------------------------------------------------------------ the top of the page
 
-/** Yesterday / Today / Tomorrow: the day on screen outlined in the accent colour. */
+/** Yesterday / Today / Tomorrow: the day on screen filled with the theme colour. */
 @Composable
 internal fun DayTab(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val accent = NuvioTheme.colors.Secondary
     val shape = RoundedCornerShape(50)
     // The same height as the buttons in the top bar, so the rows line up evenly.
     Box(
         modifier
             .height(SportsSpace.Control)
             .clip(shape)
-            .background(if (selected) accent.copy(alpha = 0.14f) else Color.Transparent)
+            .background(if (selected) NuvioTheme.colors.Secondary else Color.Transparent)
             .border(
                 if (focused) NuvioTheme.focusRing.border(1.5.dp)
-                else androidx.compose.foundation.BorderStroke(1.5.dp, if (selected) accent else Color.Transparent),
+                else androidx.compose.foundation.BorderStroke(1.5.dp, Color.Transparent),
                 shape
             )
             .onFocusChanged { focused = it.isFocused }
@@ -744,7 +743,7 @@ internal fun DayTab(text: String, selected: Boolean, modifier: Modifier = Modifi
     ) {
         LiveText(
             text,
-            color = if (selected) Color.White else SportsLook.Dim,
+            color = if (selected) NuvioTheme.colors.OnSecondary else SportsLook.Dim,
             size = 12.sp, weight = FontWeight.Bold
         )
     }
@@ -752,7 +751,7 @@ internal fun DayTab(text: String, selected: Boolean, modifier: Modifier = Modifi
 
 /**
  * A filter at the top of the Sports page. My Teams, Live and All always show their name next
- * to the icon ([withLabel]); a sport is just its symbol. The one switched on is filled white.
+ * to the icon ([withLabel]); a sport is just its symbol. The one switched on is filled with the theme colour.
  */
 @Composable
 internal fun FilterIcon(
@@ -772,7 +771,7 @@ internal fun FilterIcon(
     val shape = RoundedCornerShape(50)
     // [labelOnFocus]: a round icon button that only spells out its name while it has the highlight.
     val showLabel = withLabel || (labelOnFocus && focused)
-    val tint = iconColor ?: if (selected) SportsLook.Ink else Color(0xFFD7DAE3)
+    val tint = iconColor ?: if (selected) NuvioTheme.colors.OnSecondary else Color(0xFFD7DAE3)
     Row(
         modifier
             .height(SportsSpace.Control)
@@ -780,7 +779,7 @@ internal fun FilterIcon(
             .clip(shape)
             .background(
                 when {
-                    selected -> Color.White
+                    selected -> NuvioTheme.colors.Secondary
                     focused -> SportsLook.CardRaised
                     else -> SportsLook.Card
                 }
@@ -877,10 +876,10 @@ internal fun SportsAction(
         Row(
             modifier
                 .clip(shape)
-                .background(if (selected) Color.White.copy(alpha = 0.14f) else SportsLook.Card)
+                .background(if (selected) NuvioTheme.colors.Secondary else SportsLook.Card)
                 .border(
                     if (focused) NuvioTheme.focusRing.border(2.dp)
-                    else androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color.White.copy(alpha = 0.35f) else SportsLook.Border),
+                    else androidx.compose.foundation.BorderStroke(1.dp, if (selected) NuvioTheme.colors.Secondary else SportsLook.Border),
                     shape
                 )
                 .onFocusChanged { focused = it.isFocused }
@@ -890,7 +889,7 @@ internal fun SportsAction(
         ) {
             Box(Modifier.size(10.dp).clip(RoundedCornerShape(50)).background(dot))
             Spacer(Modifier.width(7.dp))
-            LiveText(text, color = Color.White.copy(alpha = if (enabled) 1f else 0.45f), size = 12.sp, weight = FontWeight.ExtraBold)
+            LiveText(text, color = (if (selected) NuvioTheme.colors.OnSecondary else Color.White).copy(alpha = if (enabled) 1f else 0.45f), size = 12.sp, weight = FontWeight.ExtraBold)
         }
         return
     }
@@ -898,16 +897,16 @@ internal fun SportsAction(
         text,
         modifier = modifier
             .clip(shape)
-            .background(if (selected) Color.White.copy(alpha = 0.14f) else SportsLook.Card)
+            .background(if (selected) NuvioTheme.colors.Secondary else SportsLook.Card)
             .border(
                 if (focused) NuvioTheme.focusRing.border(2.dp)
-                else androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color.White.copy(alpha = 0.35f) else SportsLook.Border),
+                else androidx.compose.foundation.BorderStroke(1.dp, if (selected) NuvioTheme.colors.Secondary else SportsLook.Border),
                 shape
             )
             .onFocusChanged { focused = it.isFocused }
             .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
-        color = Color.White.copy(alpha = if (enabled) 1f else 0.45f),
+        color = (if (selected) NuvioTheme.colors.OnSecondary else Color.White).copy(alpha = if (enabled) 1f else 0.45f),
         size = 12.sp, weight = FontWeight.ExtraBold
     )
 }

@@ -251,7 +251,6 @@ private sealed interface LiveDialog {
     data object FutureDays : LiveDialog
     data object PastHours : LiveDialog
     data object SortChoice : LiveDialog
-    data object HighlightChoice : LiveDialog
     data object CustomGroups : LiveDialog
     data object ChannelRow : LiveDialog
     data object BackupOrder : LiveDialog
@@ -1177,12 +1176,6 @@ internal fun LiveTvSettingsContent(
                         subtitle = context.getString(R.string.iptv_settings_the_backdrop_behind_the_tv_guide_and_the),
                         value = guideBackdropLabel(context, s.guideBackdrop),
                         onClick = { update { it.copy(guideBackdrop = com.nuvio.tv.livetv.ui.GuideBackdrops.next(it.guideBackdrop)) } }
-                    )
-                    SettingsActionRow(
-                        title = context.getString(R.string.iptv_settings_highlight_style),
-                        subtitle = context.getString(R.string.iptv_settings_how_the_selected_show_is_marked_an_outline),
-                        value = if (s.solidHighlight) context.getString(R.string.iptv_settings_solid) else context.getString(R.string.iptv_settings_outline),
-                        onClick = { dialog = LiveDialog.HighlightChoice }
                     )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_24_hour_clock),
@@ -2759,16 +2752,6 @@ internal fun LiveTvSettingsContent(
             ),
             selectedValue = s.channelSort,
             onOptionSelected = { v -> update { it.copy(channelSort = v) }; close() },
-            onDismiss = close
-        )
-        LiveDialog.HighlightChoice -> SettingsSingleChoiceDialog(
-            title = context.getString(R.string.iptv_settings_highlight_style_2),
-            options = listOf(
-                SettingsPickerOption(false, context.getString(R.string.iptv_settings_outline), context.getString(R.string.iptv_settings_dark_tint_with_a_colored_border_logos_stay)),
-                SettingsPickerOption(true, context.getString(R.string.iptv_settings_solid), context.getString(R.string.iptv_settings_fill_with_the_theme_s_accent_color))
-            ),
-            selectedValue = s.solidHighlight,
-            onOptionSelected = { v -> update { it.copy(solidHighlight = v) }; close() },
             onDismiss = close
         )
         LiveDialog.CustomGroups -> UnhideDialog(

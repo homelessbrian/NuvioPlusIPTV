@@ -766,9 +766,7 @@ private fun ChannelsPanel(
                 val p = programs[ch.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }
                 val isFocused = i == index
                 val colors = liveCellColors(focused = isFocused && focused, idle = if (isFocused) Color.White.copy(alpha = 0.08f) else Color.Transparent)
-                // On a solid highlight the accent-colored bits would disappear: make them white.
-                val onSolid = isFocused && focused && LocalLiveSolidHighlight.current
-                val accent = if (onSolid) Color.White else NuvioTheme.colors.Secondary
+                val accent = NuvioTheme.colors.Secondary
                 val shape = RoundedCornerShape(8.dp)
                 Row(
                     modifier = Modifier
@@ -1040,10 +1038,9 @@ private fun SchedulePanel(
                             Spacer(Modifier.width(10.dp))
                             LiveText(titleMarks(p.title).title, color = colors.text, size = osp(14f), weight = if (live) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f), marquee = isFocused)
                             if (live && channel.key == playingKey) {
-                                val onSolid = isFocused && focused && LocalLiveSolidHighlight.current
                                 Icon(
                                     Icons.Default.PlayArrow, contentDescription = null,
-                                    tint = if (onSolid) Color.White else NuvioTheme.colors.Secondary,
+                                    tint = NuvioTheme.colors.Secondary,
                                     modifier = Modifier.size(odp(18f))
                                 )
                             }
@@ -1343,10 +1340,8 @@ private fun FlyoutRow(
         ?: viewModel.currentProgram(ch.key)
     val guide = gameGuide?.invoke(ch, p)
     val colors = liveCellColors(focused = isFocused, idle = if (ch.key == playingKey) Color.White.copy(alpha = 0.08f) else Color.Transparent)
-    // On a solid highlight the accent-colored bits would disappear: make them white.
-    val onSolid = isFocused && LocalLiveSolidHighlight.current
-    val accent = if (onSolid) Color.White else NuvioTheme.colors.Secondary
-    val dim = if (onSolid) Color.White.copy(alpha = 0.8f) else NuvioTheme.colors.TextSecondary
+    val accent = NuvioTheme.colors.Secondary
+    val dim = NuvioTheme.colors.TextSecondary
     val shape = RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier

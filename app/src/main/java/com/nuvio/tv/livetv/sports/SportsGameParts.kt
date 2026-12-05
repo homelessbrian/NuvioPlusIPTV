@@ -225,7 +225,7 @@ internal fun GameTabButton(text: String, selected: Boolean, modifier: Modifier =
             .clip(shape)
             .background(
                 when {
-                    selected -> Color.White
+                    selected -> NuvioTheme.colors.Secondary
                     focused -> SportsLook.CardRaised
                     else -> SportsLook.Card
                 }
@@ -235,7 +235,7 @@ internal fun GameTabButton(text: String, selected: Boolean, modifier: Modifier =
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onSelect() }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
-        color = if (selected) SportsLook.Ink else Color.White,
+        color = if (selected) NuvioTheme.colors.OnSecondary else Color.White,
         size = 12.sp, weight = FontWeight.ExtraBold
     )
 }

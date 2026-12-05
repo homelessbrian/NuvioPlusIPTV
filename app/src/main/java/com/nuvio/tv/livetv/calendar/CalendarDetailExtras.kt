@@ -269,9 +269,9 @@ private fun GuideChip(text: String, onFocused: () -> Unit, onClick: () -> Unit, 
     Row(
         Modifier
             .clip(shape)
-            // Solid, so it reads on any picture: white with dark text when highlighted.
-            .background(if (focused) Color.White else Color(0xFF2A2A30))
-            .border(1.dp, if (focused) Color.Transparent else Color.White.copy(alpha = 0.35f), shape)
+            // Solid dark, so it reads on any picture; the ring marks the highlighted one.
+            .background(Color(0xFF2A2A30))
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)), shape)
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 12.dp, vertical = 5.dp),
@@ -281,7 +281,7 @@ private fun GuideChip(text: String, onFocused: () -> Unit, onClick: () -> Unit, 
         Spacer(Modifier.width(7.dp))
         androidx.tv.material3.Text(
             text, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-            color = if (focused) Color(0xFF111111) else Color.White, maxLines = 1
+            color = Color.White, maxLines = 1
         )
     }
 }

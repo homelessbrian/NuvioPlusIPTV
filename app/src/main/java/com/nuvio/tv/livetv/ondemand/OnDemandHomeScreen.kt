@@ -721,13 +721,13 @@ private fun TopButton(icon: ImageVector, onClick: () -> Unit) {
         modifier = Modifier
             .size(48.dp)
             .clip(shape)
-            .background(if (focused) colors.FocusRing else Color.Black.copy(alpha = 0.45f))
-            .border(1.dp, Color.White.copy(alpha = if (focused) 0f else 0.18f), shape)
+            .background(if (focused) colors.FocusBackground else Color.Black.copy(alpha = 0.45f))
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)), shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = if (focused) colors.Background else colors.TextPrimary, modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = null, tint = colors.TextPrimary, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -748,16 +748,16 @@ private fun PlaylistPicker(
             modifier = Modifier
                 .height(40.dp)
                 .clip(shape)
-                .background(if (focused) colors.FocusRing else Color.Black.copy(alpha = 0.45f))
-                .border(1.dp, Color.White.copy(alpha = if (focused) 0f else 0.18f), shape)
+                .background(if (focused) colors.FocusBackground else Color.Black.copy(alpha = 0.45f))
+                .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)), shape)
                 .onFocusChanged { focused = it.isFocused }
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { open = true }
                 .padding(start = 18.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            LiveText(label, size = 15.sp, weight = FontWeight.SemiBold, color = if (focused) colors.Background else colors.TextPrimary, maxLines = 1)
-            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = if (focused) colors.Background else colors.TextPrimary, modifier = Modifier.size(20.dp))
+            LiveText(label, size = 15.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 1)
+            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = colors.TextPrimary, modifier = Modifier.size(20.dp))
         }
         if (open) {
             val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
@@ -797,7 +797,6 @@ private fun PlaylistChoiceRow(name: String, detail: String?, selected: Boolean, 
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(10.dp)
     val text = when {
-        focused -> colors.Background
         !enabled -> colors.TextTertiary
         else -> colors.TextPrimary
     }
@@ -806,7 +805,8 @@ private fun PlaylistChoiceRow(name: String, detail: String?, selected: Boolean, 
             .fillMaxWidth()
             .height(52.dp)
             .clip(shape)
-            .background(if (focused) colors.FocusRing else Color.Transparent)
+            .background(if (focused) colors.FocusBackground else Color.Transparent)
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), shape)
             .onFocusChanged { focused = it.isFocused }
             // A hidden playlist can still be highlighted (to read why it's dimmed) but not picked.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (enabled) onClick() }
@@ -815,7 +815,7 @@ private fun PlaylistChoiceRow(name: String, detail: String?, selected: Boolean, 
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-            if (selected) Icon(Icons.Default.Check, contentDescription = null, tint = if (focused) colors.Background else colors.Secondary, modifier = Modifier.size(20.dp))
+            if (selected) Icon(Icons.Default.Check, contentDescription = null, tint = colors.Secondary, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f)) {
             LiveText(name, size = 16.sp, weight = if (selected) FontWeight.SemiBold else FontWeight.Medium, color = text, maxLines = 1)
@@ -861,23 +861,18 @@ private fun TidySwitch(on: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .height(40.dp)
             .clip(shape)
-            .background(if (focused) colors.FocusRing else Color.Black.copy(alpha = 0.45f))
-            .border(1.dp, Color.White.copy(alpha = if (focused) 0f else 0.18f), shape)
+            .background(if (focused) colors.FocusBackground else Color.Black.copy(alpha = 0.45f))
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)), shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(start = 18.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        LiveText(stringResource(R.string.iptv_od_tidy_view), size = 15.sp, weight = FontWeight.SemiBold, color = if (focused) colors.Background else colors.TextPrimary, maxLines = 1)
+        LiveText(stringResource(R.string.iptv_od_tidy_view), size = 15.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 1)
         // The switch: filled with the theme's accent when on.
-        val track = when {
-            on && focused -> colors.Background
-            on -> colors.Secondary
-            focused -> colors.Background.copy(alpha = 0.35f)
-            else -> Color.White.copy(alpha = 0.22f)
-        }
-        val knob = if (on && focused) colors.FocusRing else Color.White
+        val track = if (on) colors.Secondary else Color.White.copy(alpha = 0.22f)
+        val knob = Color.White
         Box(
             Modifier
                 .width(38.dp)
@@ -903,12 +898,12 @@ internal fun KindTab(label: String, selected: Boolean, onClick: () -> Unit) {
             .clip(shape)
             .background(
                 when {
-                    focused -> colors.FocusRing
-                    selected -> colors.Secondary.copy(alpha = 0.35f)
+                    selected -> colors.Secondary
+                    focused -> colors.FocusBackground
                     else -> Color.Black.copy(alpha = 0.45f)
                 }
             )
-            .border(1.dp, Color.White.copy(alpha = if (focused || selected) 0f else 0.18f), shape)
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = if (selected) 0f else 0.18f)), shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 20.dp),
@@ -916,7 +911,7 @@ internal fun KindTab(label: String, selected: Boolean, onClick: () -> Unit) {
     ) {
         LiveText(
             label, size = 15.sp, weight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (focused) colors.Background else colors.TextPrimary
+            color = if (selected) colors.OnSecondary else colors.TextPrimary
         )
     }
 }

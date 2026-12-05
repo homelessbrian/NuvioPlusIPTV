@@ -1107,7 +1107,7 @@ private fun LiveTvGuideScreenBody(
         if (now >= landed.startMs && now < landed.stopMs && ch.catchup == null) resetToNow()
     }
 
-    CompositionLocalProvider(LocalLiveSolidHighlight provides settings.solidHighlight, LocalGuideDarkness provides settings.guideInfoBackground) {
+    CompositionLocalProvider(LocalGuideDarkness provides settings.guideInfoBackground) {
     val remoteContext = androidx.compose.ui.platform.LocalContext.current
     val hostActivity = remoteContext as? com.nuvio.tv.MainActivity
     // Where the preview window is (the video view sits there when not full screen).
@@ -3214,7 +3214,7 @@ private fun GuideRow(
                 Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = null,
-                    tint = if (channelFocused && LocalLiveSolidHighlight.current) cell.text else NuvioTheme.colors.Rating,
+                    tint = NuvioTheme.colors.Rating,
                     modifier = Modifier.size(gdp(14f))
                 )
             }
@@ -3519,12 +3519,7 @@ private fun ProgramBlock(
                     modifier = Modifier
                         .fillMaxWidth(it)
                         .fillMaxHeight()
-                        // Solid highlight fills the block with the accent color, so the bar would
-                        // vanish into it: there it takes the highlighted text's color instead.
-                        .background(
-                            if (focused && LocalLiveSolidHighlight.current) colors.text.copy(alpha = 0.9f)
-                            else NuvioTheme.colors.Secondary.copy(alpha = 0.9f)
-                        )
+                        .background(NuvioTheme.colors.Secondary.copy(alpha = 0.9f))
                 )
             }
         }

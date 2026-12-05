@@ -201,8 +201,8 @@ private fun SortButton(label: String, onClick: () -> Unit) {
         modifier = Modifier
             .height(40.dp)
             .clip(shape)
-            .background(if (focused) colors.FocusRing else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f))
-            .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = if (focused) 0f else 0.18f), shape)
+            .background(if (focused) colors.FocusBackground else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f))
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f)), shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 16.dp),
@@ -210,13 +210,13 @@ private fun SortButton(label: String, onClick: () -> Unit) {
     ) {
         androidx.tv.material3.Icon(
             Icons.AutoMirrored.Filled.Sort, contentDescription = null,
-            tint = if (focused) colors.Background else colors.TextPrimary,
+            tint = colors.TextPrimary,
             modifier = Modifier.size(20.dp)
         )
         Spacer(Modifier.width(8.dp))
         com.nuvio.tv.livetv.ui.LiveText(
             stringResource(R.string.iptv_od_sort_button, label), size = 14.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-            color = if (focused) colors.Background else colors.TextPrimary
+            color = colors.TextPrimary
         )
     }
 }

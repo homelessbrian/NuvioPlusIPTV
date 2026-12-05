@@ -809,7 +809,7 @@ fun LiveTvPlayerScreen(
 
     BackHandler(enabled = listVisible) { channelOverlay = ChannelOverlay.NONE }
 
-    CompositionLocalProvider(LocalLiveSolidHighlight provides settings.solidHighlight) {
+    CompositionLocalProvider {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -2089,7 +2089,7 @@ private fun TrackDialog(
                     selected = o.selected,
                     onClick = { onPick(o) }
                 ) { f ->
-                    LiveText((if (o.selected) "✓  " else "") + o.label, color = focusedTextColor(f))
+                    LiveText((if (o.selected) "✓  " else "") + o.label, color = if (o.selected && !f) NuvioTheme.colors.OnSecondary else focusedTextColor(f))
                 }
             }
             if (more.isNotEmpty()) {
@@ -2108,7 +2108,7 @@ private fun TrackDialog(
                             selected = o.selected,
                             onClick = { onPick(o) }
                         ) { f ->
-                            LiveText((if (o.selected) "✓  " else "") + o.label, color = focusedTextColor(f))
+                            LiveText((if (o.selected) "✓  " else "") + o.label, color = if (o.selected && !f) NuvioTheme.colors.OnSecondary else focusedTextColor(f))
                         }
                     }
                 }

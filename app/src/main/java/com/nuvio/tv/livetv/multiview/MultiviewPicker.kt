@@ -72,7 +72,6 @@ import com.nuvio.tv.livetv.sports.StripGameCard
 import com.nuvio.tv.livetv.ui.ChannelLogo
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.LiveTextField
-import com.nuvio.tv.livetv.ui.LocalLiveSolidHighlight
 import com.nuvio.tv.livetv.ui.liveCellColors
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.livetv.ui.LONG_PRESS_MS
@@ -904,9 +903,7 @@ private fun PickerChannelRow(
     indent: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val colors = liveCellColors(focused = selected && active, idle = if (selected) Color.White.copy(alpha = 0.08f) else Color.Transparent)
-    // On a solid highlight the accent-coloured bits would disappear: make them white.
-    val onSolid = selected && active && LocalLiveSolidHighlight.current
-    val accent = if (onSolid) Color.White else NuvioTheme.colors.Secondary
+    val accent = NuvioTheme.colors.Secondary
     Row(
         Modifier.fillMaxWidth().height(62.dp).padding(start = 8.dp + indent, end = 8.dp, top = 3.dp, bottom = 3.dp)
             .clip(RowShape).background(colors.background).border(2.dp, colors.border, RowShape)
