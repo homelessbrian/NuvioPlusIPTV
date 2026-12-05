@@ -59,7 +59,7 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
     val entry = remember { EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java) }
     val prefs = remember { entry.liveTvPreferences() }
     val sports = remember { entry.sportsRepository() }
-    val calendar = remember { entry.calendarRepository() }
+    val calendar = remember { entry.liveCalendarRepository() }
     val layout = remember { entry.layoutPreferences() }
     val onDemand = remember { entry.onDemandRepository() }
     val s by prefs.settings.collectAsStateWithLifecycle(initialValue = LiveTvSettings())
@@ -346,7 +346,7 @@ fun CalendarSettingsContent(initialFocusRequester: FocusRequester? = null) {
     val context = LocalContext.current
     val entry = remember { EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java) }
     val prefs = remember { entry.liveTvPreferences() }
-    val calendar = remember { entry.calendarRepository() }
+    val calendar = remember { entry.liveCalendarRepository() }
     val s by prefs.settings.collectAsStateWithLifecycle(initialValue = LiveTvSettings())
     val follows by calendar.follows.collectAsStateWithLifecycle()
     val hiddenShows by calendar.hiddenShows.collectAsStateWithLifecycle()

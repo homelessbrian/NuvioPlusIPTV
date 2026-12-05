@@ -47,7 +47,7 @@ import java.time.temporal.ChronoUnit
 data class CalendarBell(val on: Boolean, val toggle: () -> Unit)
 
 private fun repoOf(context: android.content.Context): CalendarRepository? = runCatching {
-    EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java).calendarRepository()
+    EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java).liveCalendarRepository()
 }.getOrNull()
 
 private fun Meta.isSeriesMeta() = CalendarRepository.isSeries(apiType)
@@ -139,7 +139,7 @@ fun CalendarNextLine(meta: Meta, onFocused: () -> Unit = {}) {
     val entryPoint = remember {
         runCatching { EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java) }.getOrNull()
     } ?: return
-    val repo = remember { entryPoint.calendarRepository() }
+    val repo = remember { entryPoint.liveCalendarRepository() }
     val settings by repo.settings.collectAsState()
     // Live TV changes (recordings, plans, reminders, picks) redraw the button.
     val plans by repo.plans.collectAsState()
@@ -228,7 +228,7 @@ fun rememberEpisodeLiveTv(videoId: String?, season: Int?, episode: Int?): List<P
     val entryPoint = remember {
         runCatching { EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java) }.getOrNull()
     } ?: return emptyList()
-    val repo = remember { entryPoint.calendarRepository() }
+    val repo = remember { entryPoint.liveCalendarRepository() }
     val settings by repo.settings.collectAsState()
     val live = rememberLiveMenuState()
     val scope = rememberCoroutineScope()

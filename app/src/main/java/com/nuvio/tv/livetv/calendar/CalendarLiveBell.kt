@@ -37,7 +37,7 @@ fun rememberLiveBell(program: EpgProgram?, channel: LiveChannel?): LiveBell? {
     val context = LocalContext.current
     val repo = remember {
         runCatching {
-            EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java).calendarRepository()
+            EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java).liveCalendarRepository()
         }.getOrNull()
     } ?: return null
     val settings by repo.settings.collectAsState()
