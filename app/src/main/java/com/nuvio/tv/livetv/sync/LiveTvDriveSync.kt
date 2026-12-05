@@ -515,6 +515,15 @@ class LiveTvDriveSync @Inject constructor(
                 runCatching { unionSources(a?.optString("v") ?: "[]", b?.optString("v") ?: "[]", removedHere, local.optJSONObject(k)?.optString("v")) }.getOrNull()
                     ?.let { out.put(k, JSONObject(shell.toString()).put("v", it)) }
             }
+            // Favorites, your own groups, copies and hidden lists are combined item by item, never
+            // one side's list replacing the other's: signing in on a TV that already had groups
+            // used to lose them (or the saved copy's) on the first sync.
+            HashSet<String>().apply { local.keys().forEach { add(it) }; remote.keys().forEach { add(it) } }.forEach { k ->
+                if (k.replace(PROFILE_SUFFIX, "") !in ITEM_KEYS) return@forEach
+                val l = local.optJSONObject(k); val r = remote.optJSONObject(k)
+                if (l == null || r == null) { (l ?: r)?.let { out.put(k, it) }; return@forEach }
+                runCatching { mergeItems(k, null, l, r) }.getOrNull()?.let { out.put(k, it) }
+            }
             return DeviceSettingsBackup.withoutRecordingOptimization(out)
         }
         val out = JSONObject(remote.toString())
@@ -532,6 +541,13 @@ class LiveTvDriveSync @Inject constructor(
             // On an upgrade both peers can have settings unknown to the common base. Prefer the
             // saved setting until this TV has observed it, just as it would on a new installation.
             if (TvSharedSettingsSync.isFamily(k) && !base.has(k) && remote.has(k)) return@forEach
+            // Favorites, your own groups, copies and hidden lists: a list missing on one side is
+            // never "everything was removed". Only items someone actually removed go (a profile's
+            // whole list missing from one device's copy used to wipe it on every device).
+            if (k.replace(PROFILE_SUFFIX, "") in ITEM_KEYS) {
+                if (!local.has(k) && base.has(k)) return@forEach
+                if (!remote.has(k) && local.has(k)) { out.put(k, local.get(k)); return@forEach }
+            }
             val l = local.opt(k)?.toString()
             val b = base.opt(k)?.toString()
             if (l != b) {
@@ -661,8 +677,10 @@ class LiveTvDriveSync @Inject constructor(
                 mergeList(bg.keys.toList(), lg.keys.toList(), rg.keys.toList()).forEach { id ->
                     val lo = lg[id]; val bo = bg[id]; val ro = rg[id]
                     val g = JSONObject((ro ?: lo)!!.toString())
-                    if (lo != null && bo != null && ro != null) {
-                        if (lo.optString("name") != bo.optString("name")) g.put("name", lo.optString("name"))
+                    if (lo != null && ro != null) {
+                        // A group on both sides: channels combined (with nothing synced before, both
+                        // sides' channels are kept).
+                        if (bo != null && lo.optString("name") != bo.optString("name")) g.put("name", lo.optString("name"))
                         g.put("keys", org.json.JSONArray(mergeList(keys(bo), keys(lo), keys(ro))))
                     }
                     out.put(g)

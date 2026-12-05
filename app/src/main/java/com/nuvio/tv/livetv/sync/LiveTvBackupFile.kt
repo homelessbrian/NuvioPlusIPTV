@@ -117,6 +117,30 @@ object LiveTvBackupFile {
         }
     }.getOrDefault(emptyList())
 
+    // ------------------------------------------------------------------ automatic safety copies
+
+    private const val AUTO_PREFIX = "Nuvio + IPTV auto backup "
+    private const val AUTO_KEEP = 3
+
+    /**
+     * Saves an automatic backup on this TV (listed with the others under Restore), keeping only
+     * the newest few automatic ones. Made by sync before a change that could lose something, so
+     * one restore brings it back. Returns where it went, or null if it couldn't be saved.
+     */
+    fun saveAuto(context: Context, data: JSONObject, now: Long = System.currentTimeMillis()): String? {
+        val name = "$AUTO_PREFIX${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date(now))}.$EXTENSION"
+        val where = saveOnTv(context, encode(data, now), name) ?: return null
+        listOnTv(context).filter { it.name.startsWith(AUTO_PREFIX) }.drop(AUTO_KEEP).forEach { delete(context, it) }
+        return where
+    }
+
+    private fun delete(context: Context, saved: Saved) {
+        runCatching {
+            val uri = Uri.parse(saved.ref)
+            if (uri.scheme == "file") File(uri.path!!).delete() else context.contentResolver.delete(uri, null, null)
+        }
+    }
+
     /** Reads a backup saved on this TV. */
     fun read(context: Context, saved: Saved): Backup? = runCatching {
         val uri = Uri.parse(saved.ref)
