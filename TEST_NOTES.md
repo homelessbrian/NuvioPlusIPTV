@@ -23,6 +23,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 - Game page: the "YOUR CHANNELS" heading is no longer cut off by the buttons beside it; Overview's results (a whole UFC/boxing card, a leaderboard) all show and scroll (OK on Overview or Down from the tabs goes into them); weight classes read in full ("Middleweight", not "Midd"); a game with nothing but Overview no longer shows a lone Overview tab that did nothing
 - Sports scores now load with the app's VPN on (Full app mode): Sports talks to ESPN and our scores service outside the VPN (streams stay inside), and if ESPN still won't answer, scores come from the shared copy instead of an empty page with "HTTP 403". When both fail, the message now says why each one failed
+- Sports uses less data in the background: while nobody is looking at scores (just watching a channel or a movie), the app checks the score list every 5 minutes instead of every minute. Anything you're watching or following stays as fast as before: the Sports page, a game, pinned scores, your teams' games and games with alerts or reminders
 
 ## Other
 - Dolby Vision profile 7 videos now play on TVs that can't play profile 7 themselves (they were stuck on "Starting stream"): the app converts them to profile 8.1, like official Nuvio. Choosing "Convert to DV8.1" by hand works too now

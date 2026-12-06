@@ -1177,6 +1177,30 @@ class SportsRepository @Inject constructor(
 
     // ------------------------------------------------------------------ updates
 
+    /**
+     * How old nuvio-data's list of ready-made score files may get before it's asked for again.
+     * Every minute while someone is looking at scores (the Sports page or a game, a followed
+     * team's game on, pinned scores, a game with an alert or reminder on now); otherwise every
+     * 5 minutes. With nobody looking, the leagues that use it are only checked every 45 minutes
+     * or more anyway, so asking every minute only cost requests (most TVs just play a channel).
+     */
+    @Volatile private var indexMaxAge = MINUTE
+
+    private fun scoresWatched(now: Long): Boolean {
+        if (viewers.value > 0 || followedGameOn() || SportsLive.pins.value.isNotEmpty()) return true
+        val required = requiredDuringPlayback()
+        if (required.isEmpty()) return false
+        for (map in listOf(leagueData.value, weekData.value)) {
+            for (id in required) {
+                val events = map[id]?.events ?: continue
+                if (events.any { ev ->
+                        ev.state == GameState.LIVE || (ev.state == GameState.PRE && ev.startMs in (now - 15 * MINUTE)..(now + 10 * MINUTE))
+                    }) return true
+            }
+        }
+        return false
+    }
+
     private suspend fun updateLoop() {
         var lastKick = -1
         var lastFixtures = 0L
@@ -1185,6 +1209,7 @@ class SportsRepository @Inject constructor(
         var extrasJob: kotlinx.coroutines.Job? = null
         while (true) {
             val active = foreground.value && (settings.value.showInSidebar || viewers.value > 0)
+            if (active) indexMaxAge = if (sportsCatching { scoresWatched(System.currentTimeMillis()) }.getOrDefault(true)) MINUTE else 5 * MINUTE
             // While video plays (Multiview, Live TV full screen, a movie) the scores are read on
             // the low-priority threads, so the players get to the processor first. With four
             // Multiview panes, score rounds at full priority every 10 s made every pane skip frames.
@@ -1675,7 +1700,7 @@ class SportsRepository @Inject constructor(
      * same file as last time needn't be downloaded.
      */
     private fun fromCompact(l: League, window: String, days: List<String>, now: Long, have: Boolean, maxAgeFor: (Int) -> Long): Compact? {
-        val index = feeds.compactIndex(now) ?: return null
+        val index = feeds.compactIndex(now, indexMaxAge) ?: return null
         if ((if (window == "d") index.day else index.week) != days) return null
         val entry = index.leagues[l.id] ?: return null
         val hash = (if (window == "d") entry.dayHash else entry.weekHash) ?: return null
