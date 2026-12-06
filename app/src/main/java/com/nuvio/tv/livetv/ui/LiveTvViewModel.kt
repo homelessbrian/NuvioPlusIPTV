@@ -541,6 +541,8 @@ class LiveTvViewModel @Inject constructor(
     fun canOfferAsBackup(ch: LiveChannel): Boolean =
         !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, settings.value, userState.value.lockedGroups)
 
+    internal val automaticStationChecks = sportsRepository.settings.map { it.autoCheckChannels }.distinctUntilChanged()
+
     private var guideProbe: com.nuvio.tv.livetv.sports.SportsProbeHost? = null
     private var guideProbeOwner: Any? = null
 
@@ -560,6 +562,16 @@ class LiveTvViewModel @Inject constructor(
                 probe.close(key)
             }
         }
+    }
+
+    /** Wait for the probe to give up the provider connection before opening the exact feed. */
+    internal suspend fun prepareStationFeed(stationKey: String, key: String): LiveChannel? {
+        val feed = uiState.value.alternatives(stationKey).firstOrNull { it.key == key } ?: return null
+        val probe = guideProbe
+        val allowed = probe?.playbackGuard(feed)
+        probe?.stopAndJoin()
+        if (!settings.value.groupDuplicateChannels || allowed?.invoke() == false || !canOfferAsBackup(feed)) return null
+        return feed.takeIf { it in uiState.value.alternatives(stationKey) }
     }
 
     fun previewGuideChannel(channel: LiveChannel) {

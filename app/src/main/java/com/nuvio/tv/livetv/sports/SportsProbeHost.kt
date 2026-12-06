@@ -264,7 +264,11 @@ class SportsProbeHost @Inject constructor(
         return {
             selectedProfile == openingProfile && profiles.activeProfileReady.value && profiles.activeProfileId.value == selectedProfile &&
                 (gameId == null || selectedGame == gameId) &&
-                (if (replay) replayAllowed(candidate) else playbackSourceAllowed(candidate))
+                (when {
+                    guideSource != null -> allowed(candidate, selectedGame)
+                    replay -> replayAllowed(candidate)
+                    else -> playbackSourceAllowed(candidate)
+                })
         }
     }
 

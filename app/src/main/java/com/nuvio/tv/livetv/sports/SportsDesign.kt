@@ -1038,6 +1038,7 @@ internal fun SportsChannelRow(
     best: Boolean = false,
     /** Picked, waiting for the channel check to let go of the provider: shows STARTING. */
     starting: Boolean = false,
+    showMatchConfidence: Boolean = true,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -1083,7 +1084,7 @@ internal fun SportsChannelRow(
                         starting && !playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent, text = "STARTING…") }
                         playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent) }
                         // The guide line already says whether it's on: the badge only flags a guess.
-                        m.sure && withGuide -> Unit
+                        !showMatchConfidence || (m.sure && withGuide) -> Unit
                         m.sure -> { Spacer(Modifier.width(7.dp)); SportsBadge("SHOWING IT", accent, NuvioTheme.colors.OnSecondary) }
                         else -> {
                             Spacer(Modifier.width(7.dp))

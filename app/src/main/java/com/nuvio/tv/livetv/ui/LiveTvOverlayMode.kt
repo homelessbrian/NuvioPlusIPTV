@@ -203,16 +203,14 @@ private fun OverlayModeContent(
         }
     }
     LaunchedEffect(Unit) { delay(60); runCatching { focus.requestFocus() } }
+    var stationPicker by remember { mutableStateOf<LiveChannel?>(null) }
     // Closes itself after a while without a key press.
-    if (autoClose) LaunchedEffect(activity) {
+    if (autoClose && stationPicker == null) LaunchedEffect(activity) {
         delay(15_000)
         if (futurePrompt == null && recordMenu == null && infoMenu == null) onClose()
     }
 
     val focusedChannel = channels.getOrNull(chIndex)
-    if (level == OverlayLevel.CHANNELS && recordMenu == null && futurePrompt == null) {
-        focusedChannel?.let { stationChecks(viewModel, it.key, ui.alternatives(it.key)) }
-    }
     // The schedule preview and show details follow the highlight once it settles, not on
     // every step while scrolling (that redrew both panels many times a second).
     var settledChannel by remember { mutableStateOf(focusedChannel) }
@@ -295,7 +293,9 @@ private fun OverlayModeContent(
         val ch = scheduleChannel ?: return
         val p = focusedShow?.program ?: return
         when {
-            now >= p.startMs && now < p.stopMs -> { viewModel.preview(ch); onClose() }
+            now >= p.startMs && now < p.stopMs -> {
+                if (ui.alternatives(ch.key).size > 1) stationPicker = ch else { viewModel.preview(ch); onClose() }
+            }
             p.stopMs <= now && CatchupUrlBuilder.isAvailable(ch, p, now) -> {
                 if (viewModel.playCatchup(ch, p)) onClose()
             }
@@ -339,6 +339,10 @@ private fun OverlayModeContent(
     }
 
     fun pickChannel(ch: LiveChannel) {
+        if (ui.alternatives(ch.key).size > 1) {
+            stationPicker = ch
+            return
+        }
         // "Keep list open": switch and stay on the list; OK on the playing one closes it.
         if (settings.overlayKeepOpen && ch.key != playingRow) viewModel.previewGuideChannel(ch)
         else {
@@ -525,6 +529,18 @@ private fun OverlayModeContent(
         }
     }
 
+    stationPicker?.let { station ->
+        GroupedGuideChannelPicker(
+            viewModel, station, ui.alternatives(station.key), programs, playback.channelKey, now, use24h,
+            onDismiss = { stationPicker = null; activity++ },
+            onPick = { feed ->
+                stationPicker = null
+                val wasPlaying = feed.key == playback.channelKey && playback.catchupTitle == null
+                if (!wasPlaying) viewModel.preview(feed)
+                if (wasPlaying || !settings.overlayKeepOpen || level == OverlayLevel.SCHEDULE) onClose() else activity++
+            },
+        )
+    }
     futurePrompt?.let { (ch, p) ->
         val first = remember { FocusRequester() }
         val bell = com.nuvio.tv.livetv.calendar.rememberLiveBell(p, ch)
