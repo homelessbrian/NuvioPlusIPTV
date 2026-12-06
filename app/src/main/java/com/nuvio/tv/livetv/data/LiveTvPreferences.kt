@@ -25,6 +25,7 @@ import com.nuvio.tv.livetv.model.Reminder
 import com.nuvio.tv.livetv.model.ZapMode
 import com.nuvio.tv.livetv.sync.SetupSyncProjection
 import com.nuvio.tv.livetv.sync.UsenetBackup
+import com.nuvio.tv.livetv.record.NetworkFolderStore
 import com.nuvio.tv.livetv.sync.DeviceSettingsBackup
 import com.nuvio.tv.remote.RemoteControlCodec
 import com.nuvio.tv.livetv.sync.PlaybackSettingsBackup
@@ -2287,7 +2288,7 @@ class LiveTvPreferences @Inject internal constructor(
     private fun isExternalBackupKey(name: String): Boolean =
         name == com.nuvio.tv.settings.sharing.SharingBackup.KEY || name == com.nuvio.tv.settings.sharing.SharingPolicy.KEY || name.startsWith(com.nuvio.tv.settings.sharing.SharingTransfer.PREFIX + "tv_") ||
         TvSharedSettingsSync.isFamily(name) || name == com.nuvio.vpn.android.VpnBackup.KEY || name == DeviceSettingsBackup.KEY ||
-            UsenetBackup.isKey(name) || PlaybackSettingsBackup.isKey(name)
+            name == DeviceSettingsBackup.NETWORK_FOLDER || UsenetBackup.isKey(name) || PlaybackSettingsBackup.isKey(name)
 
     /** Older clients can preserve unknown keys in DataStore. Move secrets into their owner. */
     private suspend fun migrateLegacyUsenet() {
@@ -2421,7 +2422,7 @@ class LiveTvPreferences @Inject internal constructor(
     }
 
     /** A deliberate backup also includes playback choices that automatic sync keeps on each TV. */
-    suspend fun exportForBackup(): JSONObject {
+    suspend fun exportForBackup(includeNetworkFolder: Boolean = true): JSONObject {
         val sharingStamp=com.nuvio.tv.settings.sharing.SharingTransactions.snapshot()
         val data = exportForSync()
         val sharingValues=JSONObject();sharingExport(sharingValues,true)
@@ -2440,6 +2441,9 @@ class LiveTvPreferences @Inject internal constructor(
         string("buffer_size", effective.bufferSize)
         string("frame_rate_mode", effective.frameRateMode)
         string("aspect_mode", effective.aspectMode)
+        if (includeNetworkFolder) {
+            NetworkFolderStore.config(context)?.let { string(DeviceSettingsBackup.NETWORK_FOLDER, NetworkFolderStore.toJson(it)) }
+        }
         stored.asMap().forEach { (key, value) ->
             if (DeviceSettingsBackup.includes(key.name)) {
                 if (!local.has(key.name)) local.put(key.name, JSONObject().put("t", if (value is Boolean) "b" else "str").put("v", value))
@@ -2478,6 +2482,11 @@ class LiveTvPreferences @Inject internal constructor(
             }
         } else data
         val changed = importFromSync(setup)
+        DeviceSettingsBackup.networkFolder(device)?.let { folder ->
+            check(kotlinx.coroutines.withContext(Dispatchers.IO) { NetworkFolderStore.restoreFromBackup(context, folder) }) {
+                "Unable to restore the network folder"
+            }
+        }
         if (local.length() > 0) {
             rawStore.edit { p ->
                 local.keys().forEach { name ->

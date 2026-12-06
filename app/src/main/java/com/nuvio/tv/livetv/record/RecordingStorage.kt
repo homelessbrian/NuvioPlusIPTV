@@ -100,7 +100,7 @@ object RecordingStorage {
             val space = NetworkFolderStore.cachedSpace(context)
             out += Choice(
                 id = NetworkFolderStore.STORAGE_ID,
-                label = displayContext.getString(R.string.iptv_storage_network_folder, cfg.host),
+                label = displayContext.getString(R.string.iptv_storage_network_folder, cfg.activeHost),
                 dir = NetworkFolderStore.root(context),
                 freeBytes = space?.first ?: 0L,
                 totalBytes = space?.second ?: 0L

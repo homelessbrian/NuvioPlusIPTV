@@ -1868,6 +1868,11 @@ internal fun LiveTvSettingsContent(
                     }
                 }
                 var editingNetwork by remember { mutableStateOf(false) }
+                var pickingNetworkLocation by remember { mutableStateOf(false) }
+                var switchingNetworkLocation by remember { mutableStateOf(false) }
+                val networkConfig = remember(networkVersion) { com.nuvio.tv.livetv.record.NetworkFolderStore.config(recContext) }
+                val homeLabel = context.getString(R.string.iptv_network_location_home)
+                val awayLabel = context.getString(R.string.iptv_network_location_away)
                 var pickingNetworkSpace by remember { mutableStateOf(false) }
                 var pickingKeepDays by remember { mutableStateOf(false) }
                 fun keepDaysLabel(days: Int) =
@@ -1892,14 +1897,25 @@ internal fun LiveTvSettingsContent(
                         onClick = { pickingDrive = true }
                     )
                     // Saving to the network folder: which folder, and how much may wait on this device.
-                    if (chosen?.isNetwork == true) {
-                        val networkConfig = remember(networkVersion) { com.nuvio.tv.livetv.record.NetworkFolderStore.config(recContext) }
+                    if (chosen?.isNetwork == true || networkConfig != null) {
                         SettingsActionRow(
                             title = context.getString(R.string.iptv_settings_network_folder),
                             subtitle = context.getString(R.string.iptv_settings_network_folder_row_subtitle),
-                            value = networkConfig?.label.orEmpty(),
+                            value = networkConfig?.activeLabel.orEmpty(),
+                            enabled = !switchingNetworkLocation,
                             onClick = { withLogins { editingNetwork = true } }
                         )
+                        if (networkConfig != null && networkConfig.awayHost.isNotBlank()) {
+                            SettingsActionRow(
+                                title = context.getString(R.string.iptv_network_location),
+                                subtitle = context.getString(R.string.iptv_network_location_description),
+                                value = if (networkConfig.awaySelected) awayLabel else homeLabel,
+                                trailingIcon = Icons.Default.ExpandMore,
+                                onClick = { if (!switchingNetworkLocation) withLogins { pickingNetworkLocation = true } }
+                            )
+                        }
+                    }
+                    if (chosen?.isNetwork == true) {
                         SettingsActionRow(
                             title = context.getString(R.string.iptv_settings_network_space),
                             subtitle = context.getString(R.string.iptv_settings_network_space_subtitle),
@@ -2103,13 +2119,36 @@ internal fun LiveTvSettingsContent(
                         onSaved = {
                             editingNetwork = false
                             networkVersion++
-                            update { it.copy(recordingStorage = com.nuvio.tv.livetv.record.NetworkFolderStore.STORAGE_ID) }
+                            if (networkConfig == null) {
+                                update { it.copy(recordingStorage = com.nuvio.tv.livetv.record.NetworkFolderStore.STORAGE_ID) }
+                            }
                         },
                         onRemoved = {
                             editingNetwork = false
                             networkVersion++
                             if (s.recordingStorage == com.nuvio.tv.livetv.record.NetworkFolderStore.STORAGE_ID) update { it.copy(recordingStorage = "") }
                         }
+                    )
+                    if (pickingNetworkLocation && networkConfig != null) SettingsSingleChoiceDialog(
+                        title = context.getString(R.string.iptv_network_location),
+                        options = listOf(
+                            SettingsPickerOption(false, homeLabel, description = networkConfig.host),
+                            SettingsPickerOption(true, awayLabel, description = networkConfig.awayHost),
+                        ),
+                        selectedValue = networkConfig.awaySelected,
+                        onOptionSelected = { away ->
+                            pickingNetworkLocation = false
+                            switchingNetworkLocation = true
+                            settleScope.launch {
+                                val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    com.nuvio.tv.livetv.record.NetworkFolderStore.selectLocation(recContext, away)
+                                }
+                                switchingNetworkLocation = false
+                                if (saved) networkVersion++
+                                else com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(R.string.iptv_network_save_failed))
+                            }
+                        },
+                        onDismiss = { pickingNetworkLocation = false }
                     )
                     if (pickingNetworkSpace) SettingsSingleChoiceDialog(
                         title = context.getString(R.string.iptv_settings_network_space),
