@@ -173,6 +173,7 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
             subtitle = "What's in the app, its order in the side menu, and the page it opens on. A page that's off is off everywhere."
         )
         LazyColumn(
+            state = rememberSettingsSearchListState(),
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
@@ -366,6 +367,7 @@ fun CalendarSettingsContent(initialFocusRequester: FocusRequester? = null) {
             subtitle = "When your shows' new episodes and your movies come out (shows whose bell you rang, your Library, and what you're watching)"
         )
         LazyColumn(
+            state = rememberSettingsSearchListState(),
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)

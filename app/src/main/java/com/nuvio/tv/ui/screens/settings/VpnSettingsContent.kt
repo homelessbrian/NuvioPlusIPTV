@@ -136,6 +136,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
             subtitle = if (busy) "Saving…" else stringResource(VpnR.string.vpn_profiles_description)
         )
         LazyColumn(
+            state = rememberSettingsSearchListState(),
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(bottom = 56.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)

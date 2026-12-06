@@ -58,11 +58,13 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -71,6 +73,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -109,7 +112,9 @@ import com.nuvio.tv.domain.model.SettingsUiStyle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 private enum class IntegrationSettingsSection {
@@ -156,6 +161,7 @@ private const val SETTINGS_DETAIL_ANIM_OUT_DURATION_MS = 180
 // refresh rate. The worst case wait before the fallback is SETTINGS_DETAIL_FOCUS_DELAY_MS plus
 // this window, not this window alone.
 private const val SETTINGS_DETAIL_FOCUS_RETRY_WINDOW_MS = SETTINGS_DETAIL_ANIM_IN_DURATION_MS
+private const val SETTINGS_SEARCH_JUMP_TIMEOUT_MS = 2500L
 
 private sealed interface ExperienceModeLoadState {
     data object Loading : ExperienceModeLoadState
@@ -164,6 +170,7 @@ private sealed interface ExperienceModeLoadState {
 
 @Composable
 private fun settingsSectionSpec(category: SettingsCategory): SettingsSectionSpec = when (category) {
+    SettingsCategory.SEARCH -> SettingsSectionSpec(category, stringResource(R.string.main_settings_search_title), Icons.Default.Search, destination = SettingsSectionDestination.Inline)
     SettingsCategory.ACCOUNT -> SettingsSectionSpec(category, stringResource(R.string.settings_account), Icons.Default.Person, destination = SettingsSectionDestination.Inline)
     SettingsCategory.PROFILES -> SettingsSectionSpec(category, stringResource(R.string.settings_profiles), Icons.Default.People, destination = SettingsSectionDestination.Inline)
     SettingsCategory.SHARING -> SettingsSectionSpec(category, stringResource(R.string.settings_sharing_title), Icons.Default.Sync, destination = SettingsSectionDestination.Inline)
@@ -241,7 +248,7 @@ fun SettingsScreen(
     val isHorizonStyle = NuvioTheme.settingsUiStyle == SettingsUiStyle.HORIZON
     var selectedCategory by rememberSaveable {
         mutableStateOf(
-            visibleSections.firstOrNull()?.category ?: SettingsCategory.APPEARANCE
+            visibleSections.firstOrNull { it.category != SettingsCategory.SEARCH }?.category ?: SettingsCategory.APPEARANCE
         )
     }
     val railFocusRequesters = remember(visibleSections) {
@@ -249,6 +256,7 @@ fun SettingsScreen(
     }
     val contentFocusRequesters = remember {
         mapOf(
+            SettingsCategory.SEARCH to FocusRequester(),
             SettingsCategory.APPEARANCE to FocusRequester(),
             SettingsCategory.EXPERIENCE to FocusRequester(),
             SettingsCategory.PROFILES to FocusRequester(),
@@ -286,6 +294,31 @@ fun SettingsScreen(
     // focus back to the rail whenever it gains focus while this is false, so a plain remember made
     // every return from those screens land on the rail rather than where the user had been.
     var allowDetailAutofocus by rememberSaveable { mutableStateOf(false) }
+    var settingsQuery by rememberSaveable { mutableStateOf("") }
+    var searchJump by remember { mutableStateOf<SettingsSearchJump?>(null) }
+    var returnToSearch by remember { mutableStateOf(false) }
+    val openSearchResult: (SettingsSearchResult) -> Unit = { result ->
+        searchJump = result.destination?.let { SettingsSearchJump(it, result.title) }
+        returnToSearch = true
+        allowDetailAutofocus = true
+        if (result.category == SettingsCategory.INTEGRATION) {
+            integrationSection = IntegrationSettingsSection.Hub
+            integrationHubReturnSection = IntegrationSettingsSection.Hub
+        }
+        selectedCategory = result.category
+        pendingContentFocusCategory = result.category.takeIf { searchJump == null }
+        pendingContentFocusRequestId += 1L
+    }
+    val searchPane: @Composable () -> Unit = {
+        MainSettingsSearch(
+            query = settingsQuery,
+            onQueryChange = { settingsQuery = it },
+            categories = visibleSections.filter { it.category != SettingsCategory.SEARCH }.associate { it.category to it.title },
+            essentialMode = isEssentialMode,
+            initialFocusRequester = contentFocusRequesters.getValue(SettingsCategory.SEARCH),
+            onResult = openSearchResult
+        )
+    }
     var detailHasFocus by remember { mutableStateOf(false) }
     // The rail item that last had focus. Not the same as the selected category: an external
     // category such as tracking never becomes the selected one, and moving along the rail without
@@ -393,7 +426,15 @@ fun SettingsScreen(
         // leaving settings. The result of the request is deliberately not read: either way this
         // press was the step back, and with the flag already cleared the next one carries on out.
         detailHasFocus = false
-        focusRailCategory(railFocusCategory)
+        if (returnToSearch) {
+            searchJump = null
+            returnToSearch = false
+            selectedCategory = SettingsCategory.SEARCH
+            pendingContentFocusCategory = SettingsCategory.SEARCH
+            pendingContentFocusRequestId += 1L
+        } else {
+            focusRailCategory(railFocusCategory)
+        }
     }
 
     val focusManager = LocalFocusManager.current
@@ -401,6 +442,8 @@ fun SettingsScreen(
     val sharingLaunch by com.nuvio.tv.settings.sharing.SharingLaunch.pending.collectAsStateWithLifecycle()
     LaunchedEffect(sharingLaunch) {
         if (sharingLaunch != null && visibleSections.any { it.category == SettingsCategory.SHARING }) {
+            searchJump = null
+            returnToSearch = false
             allowDetailAutofocus = true
             selectedCategory = SettingsCategory.SHARING
             pendingContentFocusCategory = SettingsCategory.SHARING
@@ -410,7 +453,7 @@ fun SettingsScreen(
 
     LaunchedEffect(visibleSections) {
         if (visibleSections.none { it.category == selectedCategory }) {
-            selectedCategory = visibleSections.firstOrNull()?.category ?: SettingsCategory.APPEARANCE
+            selectedCategory = visibleSections.firstOrNull { it.category != SettingsCategory.SEARCH }?.category ?: SettingsCategory.APPEARANCE
         }
     }
 
@@ -425,6 +468,18 @@ fun SettingsScreen(
             pendingContentFocusRequestId += 1L
         } else {
             runCatching { railContainerFocusRequester.requestFocus() }
+        }
+    }
+
+    LaunchedEffect(searchJump) {
+        val jump = searchJump ?: return@LaunchedEffect
+        val opened = withTimeoutOrNull(SETTINGS_SEARCH_JUMP_TIMEOUT_MS) {
+            snapshotFlow { jump.landed }.first { it }
+        } ?: false
+        if (!opened && searchJump === jump) {
+            searchJump = null
+            pendingContentFocusCategory = selectedCategory
+            pendingContentFocusRequestId += 1L
         }
     }
 
@@ -472,6 +527,8 @@ fun SettingsScreen(
         ) {
 
             val onSectionClick: (SettingsSectionSpec) -> Unit = { section ->
+                searchJump = null
+                returnToSearch = false
                 if (section.destination == SettingsSectionDestination.External) {
                     // These have no options of their own to come back to: the rail row is the
                     // whole category, and it is the rail the user is leaving from. Without this
@@ -499,6 +556,8 @@ fun SettingsScreen(
             var lastRailFocusChangeMs by remember { mutableLongStateOf(0L) }
             val selectFocusedTab: (SettingsCategory) -> Unit = { category ->
                 if (selectedCategory != category) {
+                    searchJump = null
+                    returnToSearch = false
                     if (category == SettingsCategory.INTEGRATION) {
                         integrationSection = IntegrationSettingsSection.Hub
                         integrationHubReturnSection = IntegrationSettingsSection.Hub
@@ -688,6 +747,8 @@ fun SettingsScreen(
                         ) { animatedCategory ->
                             SettingsDetailPane(
                                 selectedCategory = animatedCategory,
+                                searchPane = searchPane,
+                                searchJump = searchJump?.takeIf { it.destination.category == animatedCategory },
                                 isEssentialMode = isEssentialMode,
                                 allowDetailAutofocus = allowDetailAutofocus,
                                 contentFocusRequesters = contentFocusRequesters,
@@ -853,6 +914,8 @@ fun SettingsScreen(
                 ) {
                     SettingsDetailPane(
                         selectedCategory = selectedCategory,
+                        searchPane = searchPane,
+                        searchJump = searchJump?.takeIf { it.destination.category == selectedCategory },
                         isEssentialMode = isEssentialMode,
                         allowDetailAutofocus = allowDetailAutofocus,
                         contentFocusRequesters = contentFocusRequesters,
@@ -893,6 +956,8 @@ fun SettingsScreen(
 @Composable
 private fun SettingsDetailPane(
     selectedCategory: SettingsCategory,
+    searchPane: @Composable () -> Unit,
+    searchJump: SettingsSearchJump?,
     isEssentialMode: Boolean,
     allowDetailAutofocus: Boolean,
     contentFocusRequesters: Map<SettingsCategory, FocusRequester>,
@@ -918,7 +983,9 @@ private fun SettingsDetailPane(
     onNavigateToWatchParty: () -> Unit,
     onNavigateToSportsTeams: () -> Unit = {}
 ) {
+    CompositionLocalProvider(LocalSettingsSearchJump provides searchJump) {
     when (selectedCategory) {
+        SettingsCategory.SEARCH -> searchPane()
         SettingsCategory.VPN -> VpnSettingsContent(
             initialFocusRequester = if (allowDetailAutofocus) {
                 contentFocusRequesters[SettingsCategory.VPN]
@@ -1107,6 +1174,7 @@ private fun SettingsDetailPane(
             }
         )
     }
+}
 }
 
 @Composable

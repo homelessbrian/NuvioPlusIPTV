@@ -128,6 +128,7 @@ fun SportsSettingsContent(
             subtitle = "Scores and schedules, and which of your channels show each game"
         )
         LazyColumn(
+            state = rememberSettingsSearchListState(),
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
