@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Otvoriť panel hry</string>
+    <string name="remote_action_game_panel_help">Zobraziť živú tabuľku, udalosti, štatistiky a zostavy nad živou hrou, zatiaľ čo ďalej hrá.</string>
+</resources>

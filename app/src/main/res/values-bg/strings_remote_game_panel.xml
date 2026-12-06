@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Отваряне на панела на играта</string>
+    <string name="remote_action_game_panel_help">Покажете таблицата на живо, събитията, статистиките и съставите върху играта на живо, докато тя продължава да се възпроизвежда.</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">Rýchle kanály</string>
+    <string name="iptv_quick_channels_subtitle">Skratky ukryté pod lištou prehrávania. Otvoríte ich stlačením tlačidla Dolu na lište.</string>
+    <string name="iptv_quick_channels_show">Zobraziť rýchle kanály</string>
+    <string name="iptv_quick_channels_opens_on">Otvára sa na</string>
+    <string name="iptv_quick_channels_opens_on_hint">Zoznam, ktorý zobrazí ako prvý</string>
+    <string name="iptv_quick_channels_first_list">Prvý zoznam</string>
+    <string name="iptv_quick_channels_last_used">Naposledy použitý</string>
+    <string name="iptv_quick_channels_lists_hint">Zoznamy v riadku · OK zapína alebo vypína, šípky presúvajú</string>
+    <string name="iptv_quick_channels_recent">Nedávno sledované</string>
+    <string name="iptv_quick_channels_favorites">Obľúbené</string>
+    <string name="iptv_quick_channels_built_in">Vstavané</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · skupina playlistu</string>
+    <string name="iptv_quick_channels_your_group">Vaša skupina</string>
+    <string name="iptv_quick_channels_group_missing">Skupina sa nenašla</string>
+    <string name="iptv_quick_channels_group_missing_hint">Práve teraz nie je vo vašich playlistoch</string>
+    <string name="iptv_quick_channels_add_group">Pridať skupinu playlistu…</string>
+    <string name="iptv_quick_channels_add_group_hint">Ľubovoľná skupina z ľubovoľného playlistu, aj vaše vlastné skupiny</string>
+    <string name="iptv_quick_channels_add_groups_title">Pridať skupiny playlistu</string>
+    <string name="iptv_quick_channels_no_groups">Zatiaľ žiadne skupiny. Najprv pridajte playlist.</string>
+    <string name="iptv_quick_channels_add_groups_hint">Každá zaškrtnutá sa stane samostatným zoznamom v Rýchlych kanáloch.</string>
+    <string name="iptv_quick_channels_my_groups">Moje skupiny</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$d kanál</item>
+        <item quantity="few">%1$d kanály</item>
+        <item quantity="many">%1$d kanálov</item>
+        <item quantity="other">%1$d kanálov</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">Poradie poskytovateľa</string>
+    <string name="iptv_vod_sort_name_az">A–Z</string>
+    <string name="iptv_vod_sort_name_za">Z–A</string>
+    <string name="iptv_vod_sort_newest">Najnovšie vydanie</string>
+    <string name="iptv_vod_sort_oldest">Najstaršie vydanie</string>
+    <string name="iptv_vod_sort_recently_added">Nedávno pridané</string>
+    <string name="iptv_vod_sort_highest_rated">Najvyššie hodnotené</string>
+    <string name="iptv_vod_sort_shuffle">Náhodný výber</string>
+    <string name="iptv_vod_sort_provider_order_hint">Poradie, v akom ho posiela váš poskytovateľ</string>
+    <string name="iptv_vod_sort_name_az_hint">Najprv čísla a symboly, potom A až Z</string>
+    <string name="iptv_vod_sort_name_za_hint">Z až A, potom čísla a symboly</string>
+    <string name="iptv_vod_sort_newest_hint">Podľa roku vydania, najnovšie prvé</string>
+    <string name="iptv_vod_sort_oldest_hint">Podľa roku vydania, najstaršie prvé</string>
+    <string name="iptv_vod_sort_recently_added_hint">Čo váš poskytovateľ pridal naposledy</string>
+    <string name="iptv_vod_sort_highest_rated_hint">Podľa hodnotenia vášho poskytovateľa, najlepšie prvé</string>
+    <string name="iptv_vod_sort_shuffle_hint">Pri každom výbere nové náhodné poradie</string>
+    <string name="iptv_vod_sort_default_hint">Riadi sa predvoleným poradím zoradenia v Nastaveniach</string>
+</resources>

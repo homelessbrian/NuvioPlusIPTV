@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Качеството не е в името"</string>
     <string name="iptv_backup_order_reset">"Връщане към реда по подразбиране"</string>
     <string name="iptv_backup_order_no_sources">"Все още няма плейлисти или добавки"</string>
+    <string name="iptv_sports_recheck">Нова проверка</string>
+    <string name="iptv_sports_recheck_unavailable">Няма канали, готови за проверка.</string>
+    <string name="iptv_sports_recheck_paused">Проверките са на пауза по време на възпроизвеждане или запис</string>
 </resources>

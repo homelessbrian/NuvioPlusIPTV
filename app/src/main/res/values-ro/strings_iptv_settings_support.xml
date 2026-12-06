@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">Se caută…</string>
+    <string name="iptv_settings_support_poster_test_failed">Testul a eșuat: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">Playlist</string>
+    <string name="iptv_settings_support_remote_title">Tester butoane telecomandă</string>
+    <string name="iptv_settings_support_remote_instructions">Apasă orice buton. Cel mai nou în partea de sus; liniile colorate sunt un alt buton la mai puțin de 250 ms după cel dinainte (de exemplu OK trimis cu Sus/Jos). Apasă Înapoi de 3 ori la rând ca să închizi.</string>
+    <string name="iptv_settings_support_remote_waiting">Se așteaptă un buton…</string>
+    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_up">UP</string>
+    <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
+    <string name="iptv_settings_support_remote_repeat">repetare %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">apăsare lungă</string>
+    <string name="iptv_settings_support_remote_canceled">anulat</string>
+    <string name="iptv_settings_support_remote_held">ținut %1$d ms</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s cod %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Raport de pornire Live TV</string>
+    <string name="iptv_settings_support_report_subtitle">De când a pornit aplicația. ▲ ▼ pentru derulare.</string>
+    <string name="iptv_settings_support_report_empty">Încă nimic: deschide mai întâi Live TV.</string>
+    <string name="iptv_settings_support_capture_start">Capturează performanța ecranului timp de 5 minute</string>
+    <string name="iptv_settings_support_capture_stop">Oprește capturarea performanței</string>
+    <string name="iptv_settings_support_capture_hint">Închide acest raport și folosește Ghid, Sports sau Multiview. Redeschide-l ca să vezi măsurătorile de cadre și blocări. Capturarea se oprește cât timp aplicația este în fundal.</string>
+    <string name="iptv_settings_support_report_send">Trimite tot raportul</string>
+    <string name="iptv_settings_support_report_no_network">Conectează acest televizor la Wi-Fi ca să trimiți raportul de pe telefon.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Pune telefonul pe același Wi-Fi ca acest televizor.\\n2. Scanează acest cod cu camera telefonului sau tastează adresa de mai jos.\\n3. Apasă Copy short report (încape într-un singur mesaj Discord), apoi lipește-l în mesajul tău.</string>
+</resources>

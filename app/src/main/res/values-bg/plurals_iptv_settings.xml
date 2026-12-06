@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="iptv_settings_playlist_count">
+        <item quantity="one">\"%1$d плейлист\"</item>
+        <item quantity="other">\"%1$d плейлиста\"</item>
+    </plurals>
+    <plurals name="iptv_settings_guide_count">
+        <item quantity="one">\"%1$d програмен водач\"</item>
+        <item quantity="other">\"%1$d програмни водача\"</item>
+    </plurals>
+    <plurals name="iptv_settings_channel_count">
+        <item quantity="one">\"%1$d канал\"</item>
+        <item quantity="other">\"%1$d канала\"</item>
+    </plurals>
+    <plurals name="iptv_settings_program_count">
+        <item quantity="one">\"%1$d съвпадащо предаване\"</item>
+        <item quantity="other">\"%1$d съвпадащи предавания\"</item>
+    </plurals>
+    <plurals name="iptv_settings_removed_count">
+        <item quantity="one">\"%1$d премахнат\"</item>
+        <item quantity="other">\"%1$d премахнати\"</item>
+    </plurals>
+    <plurals name="iptv_settings_minutes_short">
+        <item quantity="one">\"%1$d мин.\"</item>
+        <item quantity="other">\"%1$d мин.\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days">
+        <item quantity="one">\"%1$d ден\"</item>
+        <item quantity="other">\"%1$d дни\"</item>
+    </plurals>
+    <plurals name="iptv_settings_hours">
+        <item quantity="one">\"%1$d час\"</item>
+        <item quantity="other">\"%1$d часа\"</item>
+    </plurals>
+    <plurals name="iptv_settings_seconds">
+        <item quantity="one">\"%1$d секунда\"</item>
+        <item quantity="other">\"%1$d секунди\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days_ago">
+        <item quantity="one">\"%1$d ден назад\"</item>
+        <item quantity="other">\"%1$d дни назад\"</item>
+    </plurals>
+    <plurals name="iptv_settings_weeks_ago">
+        <item quantity="one">\"%1$d седмица назад\"</item>
+        <item quantity="other">\"%1$d седмици назад\"</item>
+    </plurals>
+    <plurals name="iptv_settings_months_ago">
+        <item quantity="one">\"%1$d месец назад\"</item>
+        <item quantity="other">\"%1$d месеца назад\"</item>
+    </plurals>
+</resources>

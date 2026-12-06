@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Regulă după cuvânt-cheie</string>
+    <string name="iptv_keyword_recording_badge">Cuvânt-cheie</string>
+    <string name="iptv_keyword_recording_waiting">Se așteaptă terminarea înregistrării curente</string>
+    <string name="iptv_keyword_recording_rule_detail">Înregistrează titlurile de emisiuni potrivite pe %1$s. Oprirea regulii anulează înregistrările programate ale acesteia.</string>
+    <string name="iptv_keyword_recording_stop">Oprește înregistrarea după cuvânt-cheie</string>
+    <string name="iptv_keyword_recording_keep">Înregistrări de păstrat</string>
+    <string name="iptv_keyword_recording_keep_all">Păstrează toate înregistrările</string>
+    <string name="iptv_keyword_recording_retention_help">Dacă setezi o limită, înregistrările mai vechi ale acestei reguli sunt șterse pe măsură ce se fac altele noi.</string>
+    <string name="iptv_keyword_recording_padding_help">Se aplică fiecărei potriviri a acestei reguli, inclusiv înregistrărilor deja programate. Implicit urmează setările de înregistrări Live TV.</string>
+</resources>

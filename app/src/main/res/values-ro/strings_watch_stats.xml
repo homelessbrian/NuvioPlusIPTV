@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Statistici de vizionare</string>
+    <string name="watch_stats_entry_detail">Totaluri vizionate și activitate de vizionare pe profil</string>
+    <string name="watch_stats_track">Înregistrează vizionarea</string>
+    <string name="watch_stats_track_detail">Salvează numărul de redări și timpul de vizionare pe acest TV pentru toate profilurile. Dezactivat implicit.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Se verifică accesul la profil…</string>
+    <string name="watch_stats_pin_required">PIN necesar</string>
+    <string name="watch_stats_profile_unavailable">Nu s-a putut verifica accesul la acest profil. Încearcă din nou când ești conectat și online.</string>
+    <string name="watch_stats_tracking_failed">Nu s-a putut schimba urmărirea activității.</string>
+    <string name="watch_stats_loading">Se încarcă statisticile…</string>
+    <string name="watch_stats_read_failed">Nu s-au putut încărca statisticile.</string>
+    <string name="watch_stats_watched_totals">Totaluri vizionate de-a lungul timpului</string>
+    <string name="watch_stats_watched_detail">Din istoricul de vizionare al acestui profil pe acest TV. Istoricul Trakt sau Simkl poate fi incomplet aici.</string>
+    <string name="watch_stats_movies">Filme vizionate</string>
+    <string name="watch_stats_episodes">Episoade vizionate</string>
+    <string name="watch_stats_shows">Seriale vizionate</string>
+    <string name="watch_stats_activity">Activitate de vizionare pe acest TV</string>
+    <string name="watch_stats_paused">Urmărirea este dezactivată. Activitatea urmărită anterior este încă disponibilă.</string>
+    <string name="watch_stats_no_activity">Nicio activitate de vizionare înregistrată pentru această perioadă.</string>
+    <string name="watch_stats_live_time">Timp TV live</string>
+    <string name="watch_stats_on_demand_time">Timp filme și seriale</string>
+    <string name="watch_stats_movie_plays">Redări de filme</string>
+    <string name="watch_stats_episode_plays">Redări de episoade</string>
+    <string name="watch_stats_top_channels">Cele mai urmărite canale</string>
+    <string name="watch_stats_no_channels">Nicio activitate a canalelor înregistrată.</string>
+    <string name="watch_stats_top_genres">Genuri de top după redări</string>
+    <string name="watch_stats_genre_plays">Filme %1$d · Episoade %2$d</string>
+    <string name="watch_stats_no_genres">Nicio activitate pe genuri înregistrată.</string>
+    <string name="watch_stats_today">Azi</string>
+    <string name="watch_stats_this_week">Săptămâna aceasta</string>
+    <string name="watch_stats_all_time">Tot timpul</string>
+    <string name="watch_stats_minutes">%1$d min</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d h %2$d min</string>
+</resources>

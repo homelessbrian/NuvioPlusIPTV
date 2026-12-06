@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">Бързи канали</string>
+    <string name="iptv_quick_channels_subtitle">Преки пътища под лентата за възпроизвеждане. Натиснете Надолу върху лентата, за да ги отворите.</string>
+    <string name="iptv_quick_channels_show">Показване на Бързи канали</string>
+    <string name="iptv_quick_channels_opens_on">Отваря се на</string>
+    <string name="iptv_quick_channels_opens_on_hint">Списъкът, който се показва първо</string>
+    <string name="iptv_quick_channels_first_list">Първи списък</string>
+    <string name="iptv_quick_channels_last_used">Последно използваният</string>
+    <string name="iptv_quick_channels_lists_hint">Списъци в реда · OK включва или изключва един, стрелките го преместват</string>
+    <string name="iptv_quick_channels_recent">Наскоро гледани</string>
+    <string name="iptv_quick_channels_favorites">Любими</string>
+    <string name="iptv_quick_channels_built_in">Вграден</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · група от плейлист</string>
+    <string name="iptv_quick_channels_your_group">Вашата група</string>
+    <string name="iptv_quick_channels_group_missing">Групата не е намерена</string>
+    <string name="iptv_quick_channels_group_missing_hint">В момента не е във вашите плейлисти</string>
+    <string name="iptv_quick_channels_add_group">Добавяне на група от плейлист…</string>
+    <string name="iptv_quick_channels_add_group_hint">Всяка група от всеки плейлист, включително вашите собствени групи</string>
+    <string name="iptv_quick_channels_add_groups_title">Добавяне на групи от плейлист</string>
+    <string name="iptv_quick_channels_no_groups">Все още няма групи. Първо добавете плейлист.</string>
+    <string name="iptv_quick_channels_add_groups_hint">Всяка отметната става собствен списък в Бързи канали.</string>
+    <string name="iptv_quick_channels_my_groups">Моите групи</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$d канал</item>
+        <item quantity="other">%1$d канала</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">Ред на доставчика</string>
+    <string name="iptv_vod_sort_name_az">А–Я</string>
+    <string name="iptv_vod_sort_name_za">Я–А</string>
+    <string name="iptv_vod_sort_newest">Най-нови издания</string>
+    <string name="iptv_vod_sort_oldest">Най-стари издания</string>
+    <string name="iptv_vod_sort_recently_added">Наскоро добавени</string>
+    <string name="iptv_vod_sort_highest_rated">Най-високо оценени</string>
+    <string name="iptv_vod_sort_shuffle">Разбъркване</string>
+    <string name="iptv_vod_sort_provider_order_hint">Редът, който вашият доставчик изпраща</string>
+    <string name="iptv_vod_sort_name_az_hint">Първо цифрите и символите, след това от А до Я</string>
+    <string name="iptv_vod_sort_name_za_hint">От Я до А, след това цифрите и символите</string>
+    <string name="iptv_vod_sort_newest_hint">По година на издаване, най-новите първо</string>
+    <string name="iptv_vod_sort_oldest_hint">По година на издаване, най-старите първо</string>
+    <string name="iptv_vod_sort_recently_added_hint">Какво вашият доставчик е добавил най-скоро</string>
+    <string name="iptv_vod_sort_highest_rated_hint">По оценката на вашия доставчик, най-добрите първо</string>
+    <string name="iptv_vod_sort_shuffle_hint">Нов случаен ред всеки път, когато го изберете</string>
+    <string name="iptv_vod_sort_default_hint">Следва реда на сортиране по подразбиране в Настройки</string>
+</resources>

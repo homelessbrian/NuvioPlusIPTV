@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">Canale rapide</string>
+    <string name="iptv_quick_channels_subtitle">Scurtături ascunse sub bara de redare. Apasă Jos pe bară ca să le deschizi.</string>
+    <string name="iptv_quick_channels_show">Afișează Canalele rapide</string>
+    <string name="iptv_quick_channels_opens_on">Se deschide pe</string>
+    <string name="iptv_quick_channels_opens_on_hint">Lista afișată prima</string>
+    <string name="iptv_quick_channels_first_list">Prima listă</string>
+    <string name="iptv_quick_channels_last_used">Ultima folosită</string>
+    <string name="iptv_quick_channels_lists_hint">Listele din rând · OK activează sau dezactivează una, săgețile o mută</string>
+    <string name="iptv_quick_channels_recent">Vizionate recent</string>
+    <string name="iptv_quick_channels_favorites">Favorite</string>
+    <string name="iptv_quick_channels_built_in">Încorporată</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · grup de playlist</string>
+    <string name="iptv_quick_channels_your_group">Grupul tău</string>
+    <string name="iptv_quick_channels_group_missing">Grup negăsit</string>
+    <string name="iptv_quick_channels_group_missing_hint">Nu e acum în playlisturile tale</string>
+    <string name="iptv_quick_channels_add_group">Adaugă un grup de playlist…</string>
+    <string name="iptv_quick_channels_add_group_hint">Orice grup din orice playlist, inclusiv grupurile tale</string>
+    <string name="iptv_quick_channels_add_groups_title">Adaugă grupuri de playlist</string>
+    <string name="iptv_quick_channels_no_groups">Încă nu există grupuri. Adaugă mai întâi un playlist.</string>
+    <string name="iptv_quick_channels_add_groups_hint">Fiecare pe care îl bifezi devine propria listă în Canale rapide.</string>
+    <string name="iptv_quick_channels_my_groups">Grupurile mele</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$d canal</item>
+        <item quantity="few">%1$d canale</item>
+        <item quantity="other">%1$d de canale</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">Ordinea furnizorului</string>
+    <string name="iptv_vod_sort_name_az">A–Z</string>
+    <string name="iptv_vod_sort_name_za">Z–A</string>
+    <string name="iptv_vod_sort_newest">Cea mai nouă lansare</string>
+    <string name="iptv_vod_sort_oldest">Cea mai veche lansare</string>
+    <string name="iptv_vod_sort_recently_added">Adăugate recent</string>
+    <string name="iptv_vod_sort_highest_rated">Cele mai bine cotate</string>
+    <string name="iptv_vod_sort_shuffle">Redare aleatorie</string>
+    <string name="iptv_vod_sort_provider_order_hint">Ordinea trimisă de furnizorul tău</string>
+    <string name="iptv_vod_sort_name_az_hint">Cifre și simboluri primele, apoi de la A la Z</string>
+    <string name="iptv_vod_sort_name_za_hint">De la Z la A, apoi cifre și simboluri</string>
+    <string name="iptv_vod_sort_newest_hint">După anul lansării, cele mai noi primele</string>
+    <string name="iptv_vod_sort_oldest_hint">După anul lansării, cele mai vechi primele</string>
+    <string name="iptv_vod_sort_recently_added_hint">Ce a adăugat furnizorul tău cel mai recent</string>
+    <string name="iptv_vod_sort_highest_rated_hint">După nota furnizorului tău, cele mai bune primele</string>
+    <string name="iptv_vod_sort_shuffle_hint">O ordine aleatorie nouă de fiecare dată când o alegi</string>
+    <string name="iptv_vod_sort_default_hint">Urmează ordinea implicită de sortare din Setări</string>
+</resources>

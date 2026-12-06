@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Sledovať</string>
+    <string name="iptv_sports_autoplay">Automatické prehrávanie zápasu</string>
+    <string name="iptv_sports_autoplay_hint">Čo sa stane, keď vyberiete živý zápas.</string>
+    <string name="iptv_sports_autoplay_off">Vypnuté</string>
+    <string name="iptv_sports_autoplay_off_hint">Otvorte zápas a vyberte Sledovať alebo kanál.</string>
+    <string name="iptv_sports_autoplay_immediate">Prehrať okamžite</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Otvoriť najlepšie hodnotený zdroj na celú obrazovku.</string>
+    <string name="iptv_sports_autoplay_check">Najprv skontrolovať streamy</string>
+    <string name="iptv_sports_autoplay_check_hint">Otvoriť najlepšie fungujúci zdroj na celú obrazovku. Ak kontrola nedokáže potvrdiť stream, vyberte si z kanálov zápasu.</string>
+    <string name="iptv_sports_autoplay_limit">Streamy na kontrolu</string>
+    <string name="iptv_sports_autoplay_limit_hint">Maximálny počet streamov, ktoré automatické prehrávanie skontroluje pred výberom zdroja.</string>
+    <string name="iptv_sports_autoplay_checking">Kontrolujú sa streamy… Stlačením Späť zrušíte.</string>
+    <string name="iptv_sports_autoplay_finding">Hľadajú sa kanály… Stlačením Späť zrušíte.</string>
+    <string name="iptv_sports_autoplay_pick_source">Vyberte stream z kanálov pre tento zápas.</string>
+</resources>

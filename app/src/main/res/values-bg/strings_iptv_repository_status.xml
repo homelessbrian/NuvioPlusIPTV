@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Актуализиране на плейлист \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels">Четене на канали…</string>
+    <string name="iptv_repository_status_downloading_guide">Изтегляне на програмен водач \"%1$s\"…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Изтегляне на програмен водач \"%1$s\"</string>
+    <string name="iptv_repository_status_matching_data">Съвпадение на данните от програмния водач…</string>
+    <string name="iptv_repository_status_updating_guide">Актуализиране на програмния водач…</string>
+    <string name="iptv_repository_status_adding_playlist">Добавяне на канали от \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from">Четене на канали от \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Четене на канали от \"%1$s\" (%2$d от %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Недостатъчно памет за програмния водач \"%1$s\" — пропуснат</string>
+    <string name="iptv_repository_status_reading_guide">Четене на програмен водач \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Четене на програмен водач \"%1$s\" (%2$d от %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Четене на програмен водач \"%1$s\"… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Четене на програмен водач \"%1$s\" (%2$d от %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Съвпадение на програмен водач \"%1$s\"…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Съвпадение на програмен водач \"%1$s\" (%2$d от %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Изтегляне на плейлист \"%1$s\"</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s от %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Зареждане на канали от %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Сървърът на доставчика не можа да се намери.</string>
+    <string name="iptv_repository_status_timeout_short">Доставчикът отне твърде дълго, за да отговори.</string>
+    <string name="iptv_repository_status_generic_error">Възникна проблем.</string>
+    <string name="iptv_repository_status_unknown_host_address">Сървърът на доставчика не можа да се намери (%1$s). Проверете адреса, интернет връзката си или опитайте отново по-късно.</string>
+    <string name="iptv_repository_status_provider_timeout">Доставчикът отне твърде дълго, за да отговори (изчакване). Може да е зает; опитайте отново по-късно.</string>
+    <string name="iptv_repository_status_address">адрес</string>
+    <string name="iptv_repository_status_playlist_update_failed">Плейлистът \"%1$s\" не можа да се актуализира. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">Програмният водач \"%1$s\" не можа да се актуализира. %2$s</string>
+    <string name="iptv_repository_status_expired">\"%1$s\" е изтекъл</string>
+    <string name="iptv_repository_status_expires_today">\"%1$s\" изтича днес</string>
+    <string name="iptv_repository_status_expires_tomorrow">\"%1$s\" изтича утре</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Добавяне на канали от %1$d нов плейлист…</item>
+        <item quantity="other">Добавяне на канали от %1$d нови плейлиста…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" изтича след %2$d ден</item>
+        <item quantity="other">\\\"%1$s\\\" изтича след %2$d дни</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Недостатъчно място за съхранение на това устройство. Програмният водач от преди се запазва.\"</string>
+</resources>

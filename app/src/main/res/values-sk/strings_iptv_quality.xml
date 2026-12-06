@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Najlepšia kvalita</string>
+    <string name="autoplay_mode_quality_desc">Prehrá najlepší zdroj podľa vašich pravidiel kvality: rozlíšenie, zdroj, dôveryhodné skupiny vydaní, HDR a zvuk.</string>
+    <string name="quality_rules_title">Pravidlá kvality</string>
+    <string name="quality_rules_subtitle">Čo vyberá Najlepšia kvalita a ako Najlepšia kvalita ako prvá zoradí, pre každý zdroj.</string>
+    <string name="quality_rules_open">Zobraziť</string>
+    <string name="quality_rules_close">Skryť</string>
+    <string name="stream_sort_sources">Zoradiť zdroje</string>
+    <string name="stream_sort_sources_sub">Poradie zoznamu zdrojov.</string>
+    <string name="stream_sort_source_order">Poradie zdroja</string>
+    <string name="stream_sort_source_order_desc">Tak, ako ich posiela každý zdroj.</string>
+    <string name="stream_sort_best_first">Kvalita, najvyššia ako prvá</string>
+    <string name="stream_sort_best_first_desc">Zoradené podľa vašich pravidiel kvality. Odkazy, ktoré pravidlá vynechajú, nie sú uvedené.</string>
+    <string name="quality_low_groups_title">Skupiny vydaní nízkej kvality</string>
+    <string name="quality_low_groups_subtitle">Skupiny známe slabými alebo falošnými vydaniami (zoznam TRaSH Guides).</string>
+    <string name="quality_low_groups_push_down">Presunúť na koniec</string>
+    <string name="quality_low_groups_hide">Skryť</string>
+    <string name="quality_low_groups_normal">Zaobchádzať ako s ostatnými</string>
+    <string name="quality_trusted_groups_title">Dôveryhodné skupiny vydaní</string>
+    <string name="quality_trusted_groups_subtitle">Najlepšie prvé. Začína zoznamom TRaSH Guides. Vymazaním získate tento zoznam späť.</string>
+    <string name="quality_rules_reset_title">Obnoviť odporúčané</string>
+    <string name="quality_rules_reset_subtitle">Vráti každé pravidlo kvality na odporúčané nastavenie.</string>
+</resources>

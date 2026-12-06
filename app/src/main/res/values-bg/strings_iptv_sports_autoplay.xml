@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Гледай</string>
+    <string name="iptv_sports_autoplay">Автоматично възпроизвеждане на мача</string>
+    <string name="iptv_sports_autoplay_hint">Какво се случва, когато изберете мач на живо.</string>
+    <string name="iptv_sports_autoplay_off">Изключено</string>
+    <string name="iptv_sports_autoplay_off_hint">Отворете мача и изберете „Гледай“ или канал.</string>
+    <string name="iptv_sports_autoplay_immediate">Възпроизвеждане веднага</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Отваряне на най-високо класирания източник на цял екран.</string>
+    <string name="iptv_sports_autoplay_check">Първо проверка на потоците</string>
+    <string name="iptv_sports_autoplay_check_hint">Отваряне на най-добрия работещ източник на цял екран. Ако проверката не може да потвърди поток, изберете от каналите за мача.</string>
+    <string name="iptv_sports_autoplay_limit">Потоци за проверка</string>
+    <string name="iptv_sports_autoplay_limit_hint">Максимален брой потоци, които автоматичното възпроизвеждане проверява, преди да избере източник.</string>
+    <string name="iptv_sports_autoplay_checking">Проверка на потоците… Натиснете Назад, за да отмените.</string>
+    <string name="iptv_sports_autoplay_finding">Търсене на канали… Натиснете Назад, за да отмените.</string>
+    <string name="iptv_sports_autoplay_pick_source">Изберете поток от каналите за този мач.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Запис по ключова дума</string>
+    <string name="iptv_keyword_recording_dialog_description">Съвпадение на дума или фраза в заглавията на предаванията по този канал.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Дума или фраза</string>
+    <string name="iptv_keyword_recording_dialog_added">Записът по ключова дума е добавен</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Този запис по ключова дума вече съществува за този канал.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Въведете дума или фраза с поне една буква или цифра.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Записът по ключова дума не можа да се запази. Опитайте отново.</string>
+</resources>
