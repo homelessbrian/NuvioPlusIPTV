@@ -26,11 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
@@ -112,8 +114,8 @@ internal fun HubIdlePanel(
     Column(modifier) {
         if (ev == null) {
             Column(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(16.dp)) {
-                LiveText("Pick a game to see it here", color = Color.White, size = 14.sp, weight = FontWeight.Bold)
-                LiveText("Hold OK on a game to watch it here while you browse.", color = SportsLook.Dim, size = 11.sp)
+                LiveText(stringResource(R.string.iptv_sports_pick_game_see_here), color = Color.White, size = 14.sp, weight = FontWeight.Bold)
+                LiveText(stringResource(R.string.iptv_sports_hold_ok_watch_here), color = SportsLook.Dim, size = 11.sp)
             }
             return@Column
         }
@@ -127,11 +129,11 @@ internal fun HubIdlePanel(
         Spacer(Modifier.height(6.dp))
         LiveText(
             when {
-                !hasChannels -> "No playlist yet: add one in Settings › Live TV › Playlists & Guides to watch games here"
-                ms.isEmpty() && ev.state == GameState.POST -> "Finished  ·  OK: results, highlights and replays"
-                ms.isEmpty() -> "Not found on your channels yet  ·  OK: game page"
-                ms.size == 1 -> "On ${ms[0].channel.name}  ·  Hold OK to watch it here"
-                else -> "On ${ms.size} of your channels  ·  Hold OK to watch it here"
+                !hasChannels -> stringResource(R.string.iptv_sports_no_playlist_watch_here)
+                ms.isEmpty() && ev.state == GameState.POST -> stringResource(R.string.iptv_sports_finished_ok_results)
+                ms.isEmpty() -> stringResource(R.string.iptv_sports_not_found_ok_page)
+                ms.size == 1 -> stringResource(R.string.iptv_sports_on_channel_hold_ok, ms[0].channel.name)
+                else -> stringResource(R.string.iptv_sports_on_channels_hold_ok, ms.size)
             },
             color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold, maxLines = 1,
             modifier = Modifier.padding(start = 4.dp)
@@ -171,7 +173,7 @@ internal fun GameTablePanel(
         when {
             settings.hideScores -> if (channelsWhenHidden) ChannelsList(ev, ms, viewModel, now, use24h)
             canHave && table != null -> MiniTable(table, ev.sides.map { it.team.id }.toSet(), league, Modifier.fillMaxWidth().weight(1f), rowH)
-            canHave && !failed -> LiveText("Getting the ${league?.name ?: ""} table…", color = SportsLook.Dim, size = 11.sp, modifier = Modifier.padding(start = 4.dp))
+            canHave && !failed -> LiveText(stringResource(R.string.iptv_sports_getting_league_table, league?.name ?: ""), color = SportsLook.Dim, size = 11.sp, modifier = Modifier.padding(start = 4.dp))
             else -> ChannelsList(ev, ms, viewModel, now, use24h)
         }
     }
@@ -185,7 +187,7 @@ internal fun GameTablePanel(
 private fun ChannelsList(ev: SportsEvent, ms: List<ChannelMatch>, viewModel: SportsViewModel, now: Long, use24h: Boolean) {
     if (ms.isEmpty()) {
         LiveText(
-            if (ev.state == GameState.POST) "Finished  ·  OK: results, highlights and replays" else "Not found on your channels yet",
+            if (ev.state == GameState.POST) stringResource(R.string.iptv_sports_finished_ok_results) else stringResource(R.string.iptv_sports_not_found_on_channels),
             color = SportsLook.Dim, size = 11.sp, modifier = Modifier.padding(start = 4.dp)
         )
         return
@@ -198,7 +200,7 @@ private fun ChannelsList(ev: SportsEvent, ms: List<ChannelMatch>, viewModel: Spo
         if (ev.state == GameState.POST || keys.isEmpty()) return@LaunchedEffect
         guideNow = runCatching { viewModel.repo.nowAndNext(keys).mapValues { it.value.first } }.getOrDefault(guideNow)
     }
-    LiveText("ON YOUR CHANNELS", color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Black, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+    LiveText(stringResource(R.string.iptv_sports_on_your_channels), color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Black, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
     shown.forEach { m ->
         val line = if (ev.state == GameState.POST || m.channel.sourceId == SportsAddonSource.SOURCE_ID) null
         else guideLine(ev, m, guideNow[m.channel.key], clock, use24h)
@@ -244,14 +246,17 @@ private fun MiniTable(table: Standings, marked: Set<String>, league: League?, mo
         Column {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) {
                 LiveText(
-                    (league?.name ?: "League") + if (table.kind == StandingsKind.RACING) " standings" else " table",
+                    stringResource(
+                        if (table.kind == StandingsKind.RACING) R.string.iptv_sports_league_standings else R.string.iptv_sports_league_table,
+                        league?.name ?: stringResource(R.string.iptv_sports_league)
+                    ),
                     color = Color.White, size = 13.sp, weight = FontWeight.Black
                 )
             }
             Row(Modifier.fillMaxWidth().padding(end = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.width(POS_W))
                 LiveText(
-                    if (table.kind == StandingsKind.RACING) "DRIVER" else "TEAM",
+                    stringResource(if (table.kind == StandingsKind.RACING) R.string.iptv_sports_table_driver else R.string.iptv_sports_table_team),
                     color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black,
                     modifier = Modifier.weight(1f).padding(start = 28.dp)
                 )

@@ -833,4 +833,16 @@
     <string name="iptv_rec_optimization_changed">The recording changed</string>
     <string name="iptv_rec_folder_create_failed">The recording folder could not be created</string>
     <string name="iptv_rec_name_save_failed">The recording name could not be saved</string>
+<string name="iptv_sports_pick_game_see_here">Pick a game to see it here</string>
+<string name="iptv_sports_hold_ok_watch_here">Hold OK on a game to watch it here while you browse.</string>
+<string name="iptv_sports_no_playlist_watch_here">No playlist yet: add one in Settings › Live TV › Playlists &amp; Guides to watch games here</string>
+<string name="iptv_sports_finished_ok_results">"Finished  ·  OK: results, highlights and replays"</string>
+<string name="iptv_sports_not_found_ok_page">"Not found on your channels yet  ·  OK: game page"</string>
+<string name="iptv_sports_on_channel_hold_ok">"On %1$s  ·  Hold OK to watch it here"</string>
+<string name="iptv_sports_on_channels_hold_ok">"On %1$d of your channels  ·  Hold OK to watch it here"</string>
+<string name="iptv_sports_getting_league_table">Getting the %1$s table…</string>
+<string name="iptv_sports_not_found_on_channels">Not found on your channels yet</string>
+<string name="iptv_sports_on_your_channels">ON YOUR CHANNELS</string>
+<string name="iptv_sports_league_standings">%1$s standings</string>
+<string name="iptv_sports_league_table">%1$s table</string>
 </resources>
