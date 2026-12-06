@@ -3657,4 +3657,8 @@
     <string name="iptv_recording_optimization_note">Compress new finished recordings on this device or USB to HEVC. This choice stays on this device. Some picture detail may be lost. Runs while the app is open and playback is stopped. The screen stays awake during conversion. Requires a supported hardware encoder and temporary free space. The original is kept if conversion is unsupported or does not save space. Shared-folder recordings stay in their original format.</string>
     <string name="iptv_recording_optimization_cancel">Cancel HEVC conversion</string>
     <string name="iptv_recording_optimization_heading">Recording optimization</string>
+    <string name="main_settings_search_title">Search Settings</string>
+    <string name="main_settings_search_hint">Enter a setting name or keyword</string>
+    <string name="main_settings_search_submit">Search</string>
+    <string name="main_settings_search_empty">No settings found.</string>
 </resources>
