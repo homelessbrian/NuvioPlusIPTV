@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"إرسال التقرير كاملًا"</string>
     <string name="iptv_settings_support_report_no_network">"وصّل هذا التلفاز بشبكة Wi-Fi لإرسال التقرير من هاتفك."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. ضع هاتفك على نفس شبكة Wi-Fi التي يتصل بها هذا التلفاز.\n2. امسح هذا الرمز بكاميرا هاتفك، أو اكتب العنوان أدناه.\n3. اضغط نسخ التقرير المختصر (يتسع في رسالة Discord واحدة)، ثم الصقه في رسالتك."</string>
+    <string name="iptv_settings_support_capture_start">التقاط أداء الشاشة لمدة 5 دقائق</string>
+    <string name="iptv_settings_support_capture_stop">إيقاف التقاط الأداء</string>
+    <string name="iptv_settings_support_capture_hint">أغلق هذا التقرير واستخدم الدليل أو الرياضة أو العرض المتعدد. أعد فتحه لرؤية قياسات الإطارات والتوقفات. يتوقف الالتقاط أثناء وجود التطبيق في الخلفية.</string>
 </resources>

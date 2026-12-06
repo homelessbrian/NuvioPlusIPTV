@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">Stáhnout film</string>
     <string name="home_action_download_episodes">Stáhnout díly</string>
     <string name="home_action_download_episode">Stáhnout díl</string>
+    <string name="home_download_choose_season">Vybrat sezónu</string>
+    <string name="home_download_choose_episode">Vybrat epizodu</string>
+    <string name="home_download_no_episodes">Žádné epizody ke stažení</string>
 </resources>

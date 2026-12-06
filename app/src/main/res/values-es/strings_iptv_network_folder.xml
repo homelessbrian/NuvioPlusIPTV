@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"Crear"</string>
     <string name="iptv_network_find_bad_folder_name">"Escribe un nombre de carpeta sin \\ / : * ? \" &lt; > ni |"</string>
     <string name="iptv_network_find_loading_folders">"Cargando carpetas…"</string>
+    <string name="iptv_network_home_address">Dirección de casa</string>
+    <string name="iptv_network_away_address">Dirección fuera de casa (opcional)</string>
+    <string name="iptv_network_away_hint">IP o nombre de host de Tailscale</string>
+    <string name="iptv_network_away_bad_address">Escribe solo la dirección IP o el nombre de host de fuera de casa.</string>
+    <string name="iptv_network_location">Ubicación de la carpeta de red</string>
+    <string name="iptv_network_location_description">Cambia entre direcciones para la misma carpeta compartida.</string>
+    <string name="iptv_network_location_home">Inicio</string>
+    <string name="iptv_network_location_away">Fuera de casa</string>
 </resources>

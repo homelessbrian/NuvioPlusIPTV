@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tv_subtitle_size">Velikost titulků</string>
+    <string name="live_tv_subtitle_size_percent">%1$d%%</string>
+    <string name="live_tv_subtitle_position">Pozice titulků</string>
+    <string name="live_tv_subtitle_position_default">Výchozí</string>
+    <string name="live_tv_subtitle_position_higher">%1$d%% výše</string>
+    <string name="live_tv_subtitle_position_lower">%1$d%% níže</string>
+</resources>

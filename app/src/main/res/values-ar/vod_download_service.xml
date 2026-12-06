@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vod_download_channel">تنزيلات قوائم التشغيل</string>
+    <string name="vod_download_notification">حفظ فيديو قائمة التشغيل</string>
+</resources>

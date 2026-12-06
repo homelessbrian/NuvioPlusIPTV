@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">قاعدة الكلمة المفتاحية</string>
+    <string name="iptv_keyword_recording_badge">كلمة مفتاحية</string>
+    <string name="iptv_keyword_recording_waiting">بانتظار انتهاء التسجيل الحالي</string>
+    <string name="iptv_keyword_recording_rule_detail">يسجّل عناوين البرامج المطابقة على %1$s. إيقاف القاعدة يلغي تسجيلاتها المجدولة.</string>
+    <string name="iptv_keyword_recording_stop">إيقاف التسجيل بالكلمة المفتاحية</string>
+    <string name="iptv_keyword_recording_keep">تسجيلات للاحتفاظ بها</string>
+    <string name="iptv_keyword_recording_keep_all">الاحتفاظ بكل التسجيلات</string>
+    <string name="iptv_keyword_recording_retention_help">إذا وضعت حدًّا، تُحذف التسجيلات الأقدم من هذه القاعدة كلما أُنشئت تسجيلات جديدة.</string>
+    <string name="iptv_keyword_recording_padding_help">ينطبق على كل مطابقة لهذه القاعدة، بما فيها التسجيلات المجدولة أصلًا. يتبع الافتراضي إعدادات تسجيلات Live TV.</string>
+</resources>

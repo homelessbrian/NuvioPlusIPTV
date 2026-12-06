@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Apri pannello partita</string>
+    <string name="remote_action_game_panel_help">Mostra classifica live, eventi, statistiche e formazioni sulla partita live mentre continua a riprodursi.</string>
+</resources>

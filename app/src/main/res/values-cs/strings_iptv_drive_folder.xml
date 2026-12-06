@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"Do vlastní složky aplikace"</string>
     <string name="iptv_move_new_ones_go_here">"Kam jdou nové"</string>
     <string name="iptv_move_now_on">"Nyní na %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Chcete-li ukládat do jakékoli složky na disku, Android potřebuje pro tuto aplikaci zapnuté oprávnění Úložiště. Na další obrazovce otevřete Oprávnění a zapněte Úložiště pro Nuvio + IPTV, pak stiskněte Zpět. Aplikace ho používá jen pro složky, které vyberete.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Tento box nemá obrazovku nastavení pro oprávnění Úložiště, takže zde nelze vybrat složku na disku.</string>
+    <string name="iptv_place_network_use">Použít síťovou složku</string>
+    <string name="iptv_place_network_use_note">\"Nové nahrávky jdou do %1$s\"</string>
+    <string name="iptv_place_network_change">\"Změnit síťovou složku…\"</string>
+    <string name="iptv_place_network_change_note">Vyberte jiný počítač, NAS nebo sdílenou složku</string>
+    <string name="iptv_place_network_remove">Odebrat síťovou složku</string>
+    <string name="iptv_place_network_remove_note">Zpět na stav před nastavením</string>
+    <string name="iptv_place_network_remove_message">Tato TV přestane používat %1$s. Nahrávky už tam uložené tam zůstanou a nesmažou se.</string>
 </resources>
