@@ -13,10 +13,12 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Video no longer stays frozen (sound still playing) after going full screen from the Sports video window on some TVs: if the picture stops after moving, the stream quietly restarts, as switching channel up/down did by hand
 - Remote buttons: two new actions you can give any button: **Add to / remove from Favorites** (the channel playing, or the highlighted channel in the guide) and **Stop playback**. The remote's Stop button now stops playback in Live TV, the guide's preview, recordings and movies (in movies it used to pause), and Back still works as before
 - Remote buttons: a button layout shared from (or backed up on) a newer version no longer resets every button to normal when it uses an action this version doesn't know; only that button is left out
+- Manage visibility: hiding the group you're on and saving now moves the highlight to the next group instead of jumping to All channels (by bArKEr)
 
 ## Rewind Anytime
 
 ## Recordings
+- Network Folder: an optional Away address for the same NAS (for example through Tailscale when you're not home), with a Home / Away switch on the Recordings page. Your current address becomes Home (by bArKEr)
 
 ## Sports
 - Game page: the "YOUR CHANNELS" heading is no longer cut off by the buttons beside it; Overview's results (a whole UFC/boxing card, a leaderboard) all show and scroll (OK on Overview or Down from the tabs goes into them); weight classes read in full ("Middleweight", not "Midd"); a game with nothing but Overview no longer shows a lone Overview tab that did nothing
@@ -31,3 +33,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - VPN (WireGuard): when the VPN server never answers, the VPN card explains that a WireGuard file works on only one device at a time; the VPN page's Setup Sync note says the same
 - Live TV settings: "Open on Last Group" is now "Open Live TV On" with three choices: Last group, Favorites, or Default group (All channels, or your first starred group when All channels is hidden). Favorites falls back to the default group when you have no favorites. Your current choice carries over.
 - Downloads (On Demand and add-on/debrid) are now shared by every profile on the TV, like recordings. Each profile still won't see downloads from playlists or groups it hides or has PIN-locked, and keeps its own Continue Watching. Downloads keep going when you switch profiles, and deleting a profile no longer leaves its downloads stuck on the TV. On first open, each profile's existing downloads are merged into one list; if two profiles saved the same title, one copy is kept and the extra file is deleted
+- On Demand and add-on/debrid downloads can be saved to your Network Folder, and Move To can move existing downloads there; they play straight from the share with seeking (by bArKEr)
