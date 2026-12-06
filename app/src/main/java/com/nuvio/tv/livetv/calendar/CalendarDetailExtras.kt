@@ -253,7 +253,7 @@ fun rememberEpisodeLiveTv(videoId: String?, season: Int?, episode: Int?): List<P
     return buildList {
         if (g != null && g.stopMs > now) {
             add(
-                (if (st.recording) "Cancel the recording" else "Record on ${repo.channelLabel(g)} · ${whenLabel(g.startMs, now, false)}") to
+                (if (st.recording) "Cancel the recording" else "Record on ${repo.channelLabel(g)} · ${whenLabel(context, g.startMs, now, false)}") to
                     { liveAct(repo, entryPoint, live, scope, e, record = true) }
             )
         }

@@ -379,7 +379,7 @@ fun CalendarScreen(
         )
     }
     fun liveList(e: CalendarEntry, close: () -> Unit): List<MenuAction> = liveActions(
-        e, viewModel.status(e), channels(e), viewModel.repo.bestHit(e), now, use24h,
+        context, e, viewModel.status(e), channels(e), viewModel.repo.bestHit(e), now, use24h,
         viewModel.repo.canWaitForGuide(e), handlers(e, close)
     )
 
