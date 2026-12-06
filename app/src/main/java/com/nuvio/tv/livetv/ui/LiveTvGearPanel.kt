@@ -442,8 +442,8 @@ internal fun GearPanel(
                                 val on = key !in hidden
                                 GearRow(Modifier.weight(1f).then(f()), onClick = { onToggle(key) }) { focused ->
                                     Column(Modifier.weight(1f)) {
-                                        LiveText(entry.second as String, size = 13.sp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused))
-                                        (entry.third as String?)?.let { LiveText(it, size = 10.sp, color = gearText(focused, dim = true)) }
+                                        LiveText(stringResource(entry.second as Int), size = 13.sp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused))
+                                        (entry.third as Int?)?.let { LiveText(stringResource(it), size = 10.sp, color = gearText(focused, dim = true)) }
                                     }
                                     Switch(on, focused)
                                 }
