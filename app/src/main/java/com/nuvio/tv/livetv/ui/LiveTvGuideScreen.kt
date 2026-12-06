@@ -468,6 +468,15 @@ private fun LiveTvGuideScreenBody(
     // Manage visibility for groups: every group (hidden ones too) and which ones are hidden.
     var groupVisibilityList by remember { mutableStateOf<List<ChannelGroup>?>(null) }
     var groupHiddenPending by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // Manage group visibility: the group highlighted in it, and a group to put the highlight on
+    // (scrolled to first; the number makes each ask new). Opening, saving and the hide/show all
+    // question keep you where you were instead of going back to the top of the list.
+    var groupVisibilityFocus by remember { mutableStateOf<String?>(null) }
+    var groupJump by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    fun jumpToGroup(id: String?) { if (id != null) groupJump = id to ((groupJump?.second ?: 0) + 1) }
+    // Hide all / show all (Left / Right while managing visibility) ask first: one stray Left
+    // used to hide everything.
+    var bulkVisibility by remember { mutableStateOf<BulkVisibility?>(null) }
     // Parental controls: the group waiting for its PIN (and whether that removes the lock).
     var pinGroup by remember { mutableStateOf<ChannelGroup?>(null) }
     var pinWrong by remember { mutableStateOf(false) }
@@ -560,10 +569,18 @@ private fun LiveTvGuideScreenBody(
         }
     }
     fun finishGroupVisibility() {
-        viewModel.saveGroupVisibility(groupVisibilityList.orEmpty(), groupHiddenPending)
+        val all = groupVisibilityList.orEmpty()
+        viewModel.saveGroupVisibility(all, groupHiddenPending)
         if (ui.selectedGroupId in groupHiddenPending) viewModel.selectGroup(ui.defaultGroupId)
+        // The highlight stays on the group you were on (or the nearest one still showing).
+        val at = all.indexOfFirst { it.id == groupVisibilityFocus }
+        val keep = all.getOrNull(at)?.takeIf { it.id !in groupHiddenPending }
+            ?: all.drop(at + 1).firstOrNull { it.id !in groupHiddenPending }
+            ?: all.take(at.coerceAtLeast(0)).lastOrNull { it.id !in groupHiddenPending }
         groupVisibilityList = null
-        scope.launch {
+        groupVisibilityFocus = null
+        if (keep != null) jumpToGroup(keep.id)
+        else scope.launch {
             androidx.compose.runtime.withFrameNanos { }
             runCatching { groupsFocus.requestFocus() }
         }
@@ -1353,8 +1370,11 @@ private fun LiveTvGuideScreenBody(
                     onToggleGroupVisible = { id ->
                         groupHiddenPending = if (id in groupHiddenPending) groupHiddenPending - id else groupHiddenPending + id
                     },
-                    onHideAllGroups = { groupHiddenPending = groupVisibilityList.orEmpty().map { it.id }.toSet() },
-                    onShowAllGroups = { groupHiddenPending = emptySet() },
+                    onHideAllGroups = { bulkVisibility = BulkVisibility.HIDE_GROUPS },
+                    onShowAllGroups = { bulkVisibility = BulkVisibility.SHOW_GROUPS },
+                    onVisibilityFocus = { groupVisibilityFocus = it },
+                    jumpTo = groupJump,
+                    onJumped = { groupJump = null },
                     onVisibilityDone = ::finishGroupVisibility,
                     playlistNames = playlistNames,
                     showPlaylistHeadings = settings.groupPlaylistHeadings,
@@ -1591,8 +1611,8 @@ private fun LiveTvGuideScreenBody(
                                         event.key == Key.DirectionDown -> moveRow(1)
                                         event.key == Key.PageUp || event.key == Key.ChannelUp -> moveRow(-8)
                                         event.key == Key.PageDown || event.key == Key.ChannelDown -> moveRow(8)
-                                        event.key == Key.DirectionLeft -> pendingHidden = channels.map { it.key }.toSet()
-                                        event.key == Key.DirectionRight -> pendingHidden = emptySet()
+                                        event.key == Key.DirectionLeft -> bulkVisibility = BulkVisibility.HIDE_CHANNELS
+                                        event.key == Key.DirectionRight -> bulkVisibility = BulkVisibility.SHOW_CHANNELS
                                         event.key == Key.Back -> finishChannelVisibility()
                                     }
                                     return@onPreviewKeyEvent true
@@ -2583,6 +2603,38 @@ private fun LiveTvGuideScreenBody(
                 )
             }
         }
+        bulkVisibility?.let { bulk ->
+            val forGroups = bulk == BulkVisibility.HIDE_GROUPS || bulk == BulkVisibility.SHOW_GROUPS
+            val hide = bulk == BulkVisibility.HIDE_GROUPS || bulk == BulkVisibility.HIDE_CHANNELS
+            fun close() {
+                bulkVisibility = null
+                // Back where you were in the list.
+                if (forGroups) jumpToGroup(groupVisibilityFocus)
+                else scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
+            }
+            ActionMenuDialog(
+                title = when (bulk) {
+                    BulkVisibility.HIDE_GROUPS -> "Hide all groups?"
+                    BulkVisibility.SHOW_GROUPS -> "Show all groups?"
+                    BulkVisibility.HIDE_CHANNELS -> "Hide all channels?"
+                    BulkVisibility.SHOW_CHANNELS -> "Show all channels?"
+                },
+                // Cancel first, so a stray OK changes nothing.
+                actions = listOf(
+                    "Cancel" to { close() },
+                    (if (hide) "Hide all" else "Show all") to {
+                        when (bulk) {
+                            BulkVisibility.HIDE_GROUPS -> groupHiddenPending = groupVisibilityList.orEmpty().map { it.id }.toSet()
+                            BulkVisibility.SHOW_GROUPS -> groupHiddenPending = emptySet()
+                            BulkVisibility.HIDE_CHANNELS -> pendingHidden = visibilityChannels.map { it.key }.toSet()
+                            BulkVisibility.SHOW_CHANNELS -> pendingHidden = emptySet()
+                        }
+                        close()
+                    }
+                ),
+                onDismiss = { close() }
+            )
+        }
         groupMenu?.let { g ->
             val isCustom = g.id.startsWith(ChannelGroup.CUSTOM_PREFIX)
             val favAddText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_add_favorite_group)
@@ -2661,7 +2713,9 @@ private fun LiveTvGuideScreenBody(
                         val all = viewModel.groupsWithHidden()
                         groupVisibilityList = all
                         groupHiddenPending = user.hiddenGroups intersect all.map { it.id }.toSet()
-                        scope.launch { delay(80); runCatching { groupsFocus.requestFocus() } }
+                        // Starts on the group you opened it from, not back at the top.
+                        if (all.any { it.id == g.id }) { groupVisibilityFocus = g.id; jumpToGroup(g.id) }
+                        else scope.launch { delay(80); runCatching { groupsFocus.requestFocus() } }
                     })
                     add("Reorder groups…" to {
                         groupMenu = null
@@ -3586,6 +3640,12 @@ private fun GroupColumn(
     onHideAllGroups: () -> Unit = {},
     onShowAllGroups: () -> Unit = {},
     onVisibilityDone: () -> Unit = {},
+    /** Managing visibility: the group the highlight is on. */
+    onVisibilityFocus: (String) -> Unit = {},
+    /** Put the highlight on this group, scrolled into view first (the number makes each ask new). */
+    jumpTo: Pair<String, Int>? = null,
+    /** Done with [jumpTo] (so opening the list later doesn't jump again). */
+    onJumped: () -> Unit = {},
     /** Height of a group tile: the same as a channel tile, so the two lists line up. */
     tileHeight: Dp = 32.dp
 ) {
@@ -3612,6 +3672,21 @@ private fun GroupColumn(
     // One focus requester per row, so the row number below can put the highlight on any row.
     val rowRequesters = remember { HashMap<String, FocusRequester>() }
     fun requesterFor(key: String): FocusRequester = rowRequesters.getOrPut(key) { FocusRequester() }
+    val currentRowKeys = androidx.compose.runtime.rememberUpdatedState(rowKeys)
+    LaunchedEffect(jumpTo) {
+        val id = jumpTo?.first ?: return@LaunchedEffect
+        delay(80) // a menu or question closing hands the focus back first
+        val at = currentRowKeys.value.indexOf(id)
+        if (at < 0) runCatching { focusRequester.requestFocus() }
+        else {
+            if (listState.layoutInfo.visibleItemsInfo.none { it.key == id }) runCatching { listState.scrollToItem((at - 3).coerceAtLeast(0)) }
+            androidx.compose.runtime.withFrameNanos { }
+            focusedKey = id
+            if (runCatching { requesterFor(id).requestFocus() }.isFailure) runCatching { focusRequester.requestFocus() }
+        }
+        // Last: clearing it ends this effect.
+        onJumped()
+    }
     /**
      * Up / Down through the groups, exactly the way the channel list does it (`moveRow`): the
      * list keeps its own row number, one press moves it one row, the list is moved by whole rows
@@ -3775,6 +3850,7 @@ private fun GroupColumn(
                         onFocused = {
                             focusedGroupId = g.id
                             focusedKey = g.id
+                            if (hiddenPending != null) onVisibilityFocus(g.id)
                             if (!reorderMode && hiddenPending == null) onFocusGroup(g)
                         },
                         onClick = { if (hiddenPending != null) onToggleGroupVisible(g.id) else onSelect(g) },
@@ -5560,3 +5636,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.ColumnPart(
 private fun androidx.compose.foundation.layout.RowScope.RowPart(
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit
 ) = content()
+
+/** Hide all / show all while managing visibility: asked first. */
+private enum class BulkVisibility { HIDE_GROUPS, SHOW_GROUPS, HIDE_CHANNELS, SHOW_CHANNELS }

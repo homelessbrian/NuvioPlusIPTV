@@ -13,6 +13,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -2113,28 +2117,39 @@ private fun GamePage(
         Column(mod) {
             if (ev.state == GameState.POST) { replaysBlock(); return@Column }
             Row(Modifier.padding(top = SportsSpace.SectionTop, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                SectionHeader("YOUR CHANNELS", modifier = Modifier.weight(1f), top = 0.dp, bottom = 0.dp)
-                if (sortButton) SportsAction(
-                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_sort_sources),
-                    modifier = Modifier.padding(end = 6.dp).focusRequester(sortFocus).focusProperties {
-                        if (displayRows.isNotEmpty()) down = first
-                    },
-                ) { sortSources = true }
-                if (recheckButton) SportsAction(
-                    stringResource(R.string.iptv_sports_recheck),
-                    modifier = Modifier.padding(end = 6.dp).focusRequester(recheckFocus).focusProperties { down = first },
-                    enabled = canRecheck,
-                ) {
-                    if (viewModel.recheckChannels(ev.id)) {
-                        manuallyChecked = true
-                        val next = if (sortButton) sortFocus else first
-                        runCatching { next.requestFocus() }
-                    } else LiveTvNotice.show(recheckUnavailable)
+                // The heading always shows in full; the buttons take the room that's left (on a
+                // narrow window they slide along as you move through them, instead of squeezing
+                // the heading down to "YOUR CHAN…").
+                LiveText("YOUR CHANNELS", color = Color(0xFFC9CCD6), size = 11.sp, weight = FontWeight.Black, maxLines = 1)
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    Row(
+                        Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (sortButton) SportsAction(
+                            androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_sort_sources),
+                            modifier = Modifier.padding(end = 6.dp).focusRequester(sortFocus).focusProperties {
+                                if (displayRows.isNotEmpty()) down = first
+                            },
+                        ) { sortSources = true }
+                        if (recheckButton) SportsAction(
+                            stringResource(R.string.iptv_sports_recheck),
+                            modifier = Modifier.padding(end = 6.dp).focusRequester(recheckFocus).focusProperties { down = first },
+                            enabled = canRecheck,
+                        ) {
+                            if (viewModel.recheckChannels(ev.id)) {
+                                manuallyChecked = true
+                                val next = if (sortButton) sortFocus else first
+                                runCatching { next.requestFocus() }
+                            } else LiveTvNotice.show(recheckUnavailable)
+                        }
+                        if (regionButton) RegionButton(
+                            regionChoice,
+                            Modifier.padding(end = 6.dp).focusRequester(regionFocus).focusProperties { down = first }
+                        ) { pickRegion = true }
+                    }
                 }
-                if (regionButton) RegionButton(
-                    regionChoice,
-                    Modifier.padding(end = 6.dp).focusRequester(regionFocus).focusProperties { down = first }
-                ) { pickRegion = true }
             }
             // "● 7 of 8 working · checked 2m ago": the stream check's result for the whole list, so the
             // rows only speak up when one has a problem.
@@ -2311,7 +2326,7 @@ private fun GamePage(
             item { SportsAction("Fix channel", modifier = m, onClick = onFix) }
         }
     }
-    val details: @Composable () -> Unit = {
+    val details: @Composable (Boolean) -> Unit = { detailsFocused ->
         Column(Modifier.fillMaxWidth()) {
             if (sides.size == 2 && showScore && sides.any { it.periods.isNotEmpty() } && (sport != Sport.RUGBY || periodsAddUp(sides))) {
                 Column(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 12.dp, vertical = 9.dp)) {
@@ -2321,7 +2336,7 @@ private fun GamePage(
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            Column(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 12.dp, vertical = 9.dp)) {
+            Column(Modifier.fillMaxWidth().sportsFrame(detailsFocused, accent = NuvioTheme.colors.Secondary).padding(horizontal = 12.dp, vertical = 9.dp)) {
                 when {
                     settings.hideScores && ev.state != GameState.PRE -> LiveText(
                         stringResource(R.string.sports_hub_show_scores_hint), color = SportsLook.Dim, size = 12.sp, maxLines = 2
@@ -2339,7 +2354,9 @@ private fun GamePage(
                             color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black
                         )
                         Spacer(Modifier.height(2.dp))
-                        ev.standings.take(8).forEach { st -> StandingRow(st) }
+                        // All of it (a whole fight card or leaderboard): the box scrolls.
+                        val posWidth = standingPosWidth(ev.standings)
+                        ev.standings.forEach { st -> StandingRow(st, posWidth) }
                     }
                     plays.isNotEmpty() -> {
                         LiveText("LATEST SCORING", color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
@@ -2374,14 +2391,24 @@ private fun GamePage(
     var tab by remember(ev.id) { mutableStateOf("overview") }
     val tabKey = tab.takeIf { k -> k == "overview" || tabs.any { it.second.key == k } } ?: "overview"
     val showVideo = videoOn && windowInUse
-    val tabRow: @Composable () -> Unit = {
+    // Overview's box: when there's more than fits (a fight card, a leaderboard), OK on Overview
+    // (or Down from the tabs) puts the highlight in it, and Up/Down scroll it.
+    val detailsReq = remember(ev.id) { FocusRequester() }
+    val detailsScroll = remember(ev.id) { androidx.compose.foundation.ScrollState(0) }
+    val tabRow: @Composable () -> Unit = tabRow@{
+        // Overview on its own (no stats, line-ups…): nothing to switch between, so no tab.
+        if (tabs.isEmpty()) return@tabRow
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             LazyRow(
                 Modifier.weight(1f).keepFocusWhileHeld(vertical = false),
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = SportsSpace.RowPad)
             ) {
-                item(key = "overview") { GameTabButton("Overview", tabKey == "overview", onSelect = { tab = "overview" }, onClick = {}) }
+                item(key = "overview") {
+                    GameTabButton("Overview", tabKey == "overview", onSelect = { tab = "overview" }, onClick = {
+                        if (detailsScroll.maxValue > 0) runCatching { detailsReq.requestFocus() }
+                    })
+                }
                 items(tabs, key = { it.second.key }) { (label, panel) ->
                     GameTabButton(
                         label, tabKey == panel.key,
@@ -2394,7 +2421,7 @@ private fun GamePage(
     }
     val tabContent: @Composable (Modifier) -> Unit = { m ->
         val panel = tabs.firstOrNull { it.second.key == tabKey }?.second
-        if (panel == null) Box(m) { details() }
+        if (panel == null) ScrollingDetails(m, detailsScroll, detailsReq) { f -> details(f) }
         else Row(m) { ExtrasBox(panel) }
     }
     // Back on this page after OK on a game in the top row: the highlight stays on that row.
@@ -2657,13 +2684,55 @@ private fun PeriodTable(sides: List<Side>) {
     }
 }
 
+/**
+ * Overview's box. Highlightable only when it holds more than fits: then Up/Down scroll it,
+ * Up at the top goes back to the tabs, Down at the end goes on as usual.
+ */
 @Composable
-private fun StandingRow(st: Standing) {
+private fun ScrollingDetails(
+    modifier: Modifier,
+    state: androidx.compose.foundation.ScrollState,
+    requester: FocusRequester,
+    content: @Composable (Boolean) -> Unit
+) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var focused by remember { mutableStateOf(false) }
+    val step = with(LocalDensity.current) { 72.dp.toPx() }
+    val canScroll = state.maxValue > 0
+    Box(
+        modifier
+            .focusRequester(requester)
+            .focusProperties { canFocus = canScroll }
+            .onFocusChanged { focused = it.isFocused }
+            .onKeyEvent { e ->
+                if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                when (e.key) {
+                    Key.DirectionDown -> if (state.canScrollForward) { scope.launch { state.animateScrollBy(step) }; true } else false
+                    Key.DirectionUp -> if (state.canScrollBackward) { scope.launch { state.animateScrollBy(-step) }; true } else false
+                    else -> false
+                }
+            }
+            .focusable()
+    ) {
+        Column(Modifier.fillMaxWidth().verticalScroll(state)) { content(focused && canScroll) }
+    }
+}
+
+/**
+ * The first column's width: a place or round ("1", "QF") fits the narrow one; a fight card's
+ * weight classes ("Middleweight") get room to be read instead of being cut to "Midd".
+ */
+private fun standingPosWidth(rows: List<Standing>): androidx.compose.ui.unit.Dp =
+    if (rows.any { it.pos.length > 4 }) 96.dp else 28.dp
+
+@Composable
+private fun StandingRow(st: Standing, posWidth: androidx.compose.ui.unit.Dp = 28.dp) {
     Box(Modifier.fillMaxWidth().height(1.dp).background(SportsLook.Divider))
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         LiveText(
-            st.pos, size = 11.sp, weight = FontWeight.Black,
-            color = if (st.pos == "1") Color(0xFFFFCE54) else Color.White, modifier = Modifier.width(28.dp)
+            st.pos, size = 11.sp, weight = FontWeight.Black, maxLines = 1,
+            color = if (st.pos == "1") Color(0xFFFFCE54) else Color.White,
+            modifier = Modifier.width(posWidth).padding(end = if (posWidth > 28.dp) 8.dp else 0.dp)
         )
         OneLine(st.name, Color.White, 12.sp, FontWeight.Bold, modifier = Modifier.weight(1f))
         st.detail?.let { LiveText(it, color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold) }

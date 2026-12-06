@@ -1236,7 +1236,11 @@ internal class SportsFeeds {
                 val score = fs.zip(ss).joinToString(" ") { (x, y) -> "$x-$y" }
                 val round = (c.optJSONObject("round")?.str("displayName") ?: c.optJSONObject("type")?.str("abbreviation"))?.let { r ->
                     // Short, for the narrow column: "Quarterfinal" -> "QF", "Round of 16" -> "R16".
+                    // A fight's weight class is kept readable ("Middleweight", "W Flyweight")
+                    // and gets a wider column (it was cut to "Midd").
                     when {
+                        r.contains("weight", true) -> r.replace(Regex("""(?i)^women'?s\s+"""), "W ")
+                            .replace(Regex("""(?i)light heavyweight"""), "Light Heavy")
                         r.contains("quarter", true) -> "QF"
                         r.contains("semi", true) -> "SF"
                         r.equals("final", true) || r.equals("finals", true) -> "F"

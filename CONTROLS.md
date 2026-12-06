@@ -47,6 +47,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **Long-press OK** on a playlist heading (in the groups) | **Rename playlist…** · add-on lists also **Guide matching** on/off · **Update now** |
 | **◀** at the left edge of a long list | Back up to the top first · again opens the menu |
 | **Back** | Back to "now" → the group list → the side menu · from a search, back to your group |
+| **Manage visibility** (channels or groups) | **OK** shows or hides · **◀** hide all and **▶** show all (each asks first; **Cancel** is highlighted) · **Back** saves and keeps the highlight where you were |
 
 In a show's info (hold OK), **▲ / ▼** read the whole description and **Back** returns to the menu.
 
@@ -145,6 +146,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **OK** on a channel | Watch it in the video window · again for full screen |
 | **▲** to the teams, then **OK** | The team's card |
 | **OK** on the Table panel | The whole table, with both teams marked |
+| **OK** on **Overview** (or **▼** from the tabs) | Into the overview when it holds more than fits (a fight card, a leaderboard); **▲ / ▼** scroll it, **▲** at the top goes back to the tabs |
 | **Back** | Back to the list |
 
 ### Tables

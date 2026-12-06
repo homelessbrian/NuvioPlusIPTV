@@ -2360,16 +2360,60 @@ class LiveTvPlaybackController @Inject constructor(
                 if (slowStarter() && p.playbackState == Player.STATE_BUFFERING && p.bufferedPosition > bufferedBefore) return@launch
             }
             Log.w(TAG, "No picture after moving the video; restarting the stream")
-            if (fastLive != null) { bufferFailed(); return@launch }
-            val archive = _state.value.catchupTitle != null
-            val pos = p.currentPosition
-            // A replay or highlight carries on where it was, as catch-up does.
-            val ownAt = ownReplayResumeAt(p)
-            p.stop()
-            archiveStartPending = false
-            p.prepare()
-            if (archive && pos > 0) p.seekTo(pos) else if (ownAt != C_TIME_UNSET && ownAt > 0) p.seekTo(ownAt)
-            p.playWhenReady = true
+            restartOnNewScreen(p)
+        }
+    }
+
+    /** Starts the stream again on the screen it's now on (what channel up/down did by hand). */
+    private fun restartOnNewScreen(p: ExoPlayer) {
+        motionJob?.cancel()
+        if (fastLive != null) { bufferFailed(); return }
+        val archive = _state.value.catchupTitle != null
+        val pos = p.currentPosition
+        // A replay or highlight carries on where it was, as catch-up does.
+        val ownAt = ownReplayResumeAt(p)
+        p.stop()
+        archiveStartPending = false
+        p.prepare()
+        if (archive && pos > 0) p.seekTo(pos) else if (ownAt != C_TIME_UNSET && ownAt > 0) p.seekTo(ownAt)
+        p.playWhenReady = true
+    }
+
+    private var motionJob: Job? = null
+
+    /**
+     * The first picture after a move isn't enough: on some TV chips one frame reaches the new
+     * screen and then the picture stops while the sound goes on (Sports window to full screen).
+     * For a few seconds, check the picture keeps changing; if it stays still for several checks
+     * in a row while the sound plays, restart the stream on this screen. Once per move.
+     */
+    private fun checkPictureKeepsMoving(p: ExoPlayer) {
+        motionJob?.cancel()
+        val key = currentChannel?.key ?: return
+        motionJob = scope.launch {
+            delay(MOTION_SETTLE_MS)
+            var lastFrames = -1
+            var lastPicture: IntArray? = null
+            var still = 0
+            repeat(MOTION_CHECKS) {
+                if (currentChannel?.key != key || _player !== p || !p.isPlaying ||
+                    p.playbackState != Player.STATE_READY || _state.value.error != null) return@launch
+                // Frames the decoder put on screen, and a tiny copy of what the screen shows.
+                val frames = p.videoDecoderCounters?.let { c -> c.ensureUpdated(); c.renderedOutputBufferCount } ?: -1
+                val picture = LivePictureCheck.sample(p)
+                val noNewFrames = frames >= 0 && lastFrames >= 0 && frames == lastFrames
+                val samePicture = picture != null && lastPicture != null && picture.contentEquals(lastPicture)
+                still = if (noNewFrames || samePicture) still + 1 else 0
+                if (still >= MOTION_STILL_CHECKS) {
+                    Log.w(TAG, "Picture stopped after moving the video; restarting the stream")
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Picture froze after moving ${currentChannel?.name}; restarted")
+                    restartOnNewScreen(p)
+                    return@launch
+                }
+                lastFrames = frames
+                lastPicture = picture
+                delay(MOTION_INTERVAL_MS)
+            }
         }
     }
 
@@ -2403,6 +2447,8 @@ class LiveTvPlaybackController @Inject constructor(
         }
 
         override fun onRenderedFirstFrame() {
+            // Just moved to a new screen: make sure the picture keeps going, not just this frame.
+            if (awaitingFrame) _player?.let { checkPictureKeepsMoving(it) }
             awaitingFrame = false
             if (_state.value.channelKey != null) _state.value = _state.value.copy(hasRenderedVideoFrame = true)
             // Playing fine for a while: no longer counts as "the app closed while this was starting".
@@ -3141,6 +3187,12 @@ class LiveTvPlaybackController @Inject constructor(
         private const val FRAME_TIMEOUT_MS = 2_500L
         /** Still loading this long after the video moved to a new screen = stuck. */
         private const val LOADING_AFTER_MOVE_MS = 7_000L
+        /** After the first picture on a new screen: wait this long, then check it keeps moving. */
+        private const val MOTION_SETTLE_MS = 1_500L
+        private const val MOTION_INTERVAL_MS = 1_000L
+        private const val MOTION_CHECKS = 7
+        /** Still for this many checks in a row (about three seconds) = frozen. */
+        private const val MOTION_STILL_CHECKS = 3
         /** Extra wait for a first picture on Dispatcharr 4K/HDR channels after the video moved. */
         private const val BIG_PICTURE_EXTRA_MS = 3_000L
         /** Extra time to start for a Dispatcharr channel that's still coming in (on top of [STALL_MS]). */

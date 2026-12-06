@@ -8,12 +8,15 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Manage visibility (groups and channels): Left (hide all) and Right (show all) now ask first, with Cancel highlighted, so one stray press no longer hides everything; Manage visibility opens on the group you picked it from, and saving keeps the highlight where you were instead of jumping back to the top
+- Video no longer stays frozen (sound still playing) after going full screen from the Sports video window on some TVs: if the picture stops after moving, the stream quietly restarts, as switching channel up/down did by hand
 
 ## Rewind Anytime
 
 ## Recordings
 
 ## Sports
+- Game page: the "YOUR CHANNELS" heading is no longer cut off by the buttons beside it; Overview's results (a whole UFC/boxing card, a leaderboard) all show and scroll (OK on Overview or Down from the tabs goes into them); weight classes read in full ("Middleweight", not "Midd"); a game with nothing but Overview no longer shows a lone Overview tab that did nothing
 - Sports scores now load with the app's VPN on (Full app mode): Sports talks to ESPN and our scores service outside the VPN (streams stay inside), and if ESPN still won't answer, scores come from the shared copy instead of an empty page with "HTTP 403". When both fail, the message now says why each one failed
 
 ## Other

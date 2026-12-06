@@ -719,6 +719,10 @@ internal fun LivePlayerSurface(
         },
         update = { view ->
             if (view.player !== player) {
+                (view.videoSurfaceView as? android.view.SurfaceView)?.let { sv ->
+                    view.player?.let { com.nuvio.tv.livetv.player.LivePictureCheck.detach(it, sv) }
+                    player?.let { com.nuvio.tv.livetv.player.LivePictureCheck.attach(it, sv) }
+                }
                 view.player = player
                 if (player != null) onAttached()
             }
@@ -745,7 +749,14 @@ internal fun LivePlayerSurface(
     }
     androidx.compose.runtime.LaunchedEffect(pictureShape, aspectMode) { viewRef?.let { reshape(it) } }
     DisposableEffect(Unit) {
-        onDispose { viewRef?.player = null }
+        onDispose {
+            viewRef?.let { v ->
+                val sv = v.videoSurfaceView as? android.view.SurfaceView
+                val p = v.player
+                if (sv != null && p != null) com.nuvio.tv.livetv.player.LivePictureCheck.detach(p, sv)
+                v.player = null
+            }
+        }
     }
 }
 
