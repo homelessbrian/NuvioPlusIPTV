@@ -1033,7 +1033,8 @@ private fun LiveTvGuideScreenBody(
     }
 
     fun playChannel(ch: LiveChannel, exactFeed: Boolean = false) {
-        val alreadyPreviewing = ui.rowKey(playback.channelKey) == ui.rowKey(ch.key) && playback.catchupTitle == null
+        val selectedRow = if (exactFeed) ui.rowKey(ch.key) else ch.key
+        val alreadyPreviewing = ui.rowKey(playback.channelKey) == selectedRow && playback.catchupTitle == null
         if (exactFeed) {
             if (playback.channelKey != ch.key || playback.catchupTitle != null) viewModel.preview(ch)
         } else if (!alreadyPreviewing || playback.channelKey == ch.key) {
