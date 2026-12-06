@@ -197,8 +197,34 @@ class SearchViewModel @Inject constructor(
         val cornerRadiusDp: Int
     )
 
+    /**
+     * Live TV fork: false when this search leaves out movies & series (search opened from the
+     * guide or On Demand, as set in Live TV settings). Then the addons aren't searched, no addon
+     * titles are suggested and Discover isn't loaded, since none of it would be shown.
+     */
+    private var addonSearchEnabled = true
+
+    fun setAddonSearchEnabled(enabled: Boolean) {
+        if (addonSearchEnabled == enabled) return
+        addonSearchEnabled = enabled
+        lastRequestKey = null
+        lastCompletedRequestKey = null
+        val state = _uiState.value
+        if (enabled) {
+            performSearch(state.submittedQuery.ifBlank { state.query }, keepSuggestions = true)
+            fetchSuggestions(state.query.trim())
+        } else {
+            suggestionJob?.cancel()
+            cancelSearchRun()
+            catalogRowsUpdateJob?.cancel()
+            resetCatalogAccumulator()
+            _uiState.update { it.copy(isSearching = false, error = null, catalogRows = emptyList(), suggestions = emptyList()) }
+        }
+    }
+
     fun ensureDiscoverLoaded() {
         val state = _uiState.value
+        if (!addonSearchEnabled) return
         if (state.discoverLocation == DiscoverLocation.OFF) return
         if (state.discoverInitialized || state.discoverLoading) return
         viewModelScope.launch { loadDiscoverCatalogs() }
@@ -375,7 +401,7 @@ class SearchViewModel @Inject constructor(
     private fun fetchSuggestions(query: String) {
         suggestionJob?.cancel()
 
-        if (query.length < MIN_SEARCH_QUERY_LENGTH) {
+        if (query.length < MIN_SEARCH_QUERY_LENGTH || !addonSearchEnabled) {
             _uiState.update { it.copy(suggestions = emptyList()) }
             return
         }
@@ -579,6 +605,13 @@ class SearchViewModel @Inject constructor(
                 )
             }
             ensureDiscoverLoaded()
+            return
+        }
+
+        // Live TV fork: movies & series left out of this search; the screen shows only its own rows.
+        if (!addonSearchEnabled) {
+            cancelSearchRun()
+            _uiState.update { it.copy(isSearching = false, error = null, catalogRows = emptyList()) }
             return
         }
 

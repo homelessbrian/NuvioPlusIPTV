@@ -15,6 +15,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Remote buttons: a button layout shared from (or backed up on) a newer version no longer resets every button to normal when it uses an action this version doesn't know; only that button is left out
 - Manage visibility: hiding the group you're on and saving now moves the highlight to the next group instead of jumping to All channels (by bArKEr)
 - Group duplicate channels: hold OK on a station with several copies and pick **Choose stream** to see them all in one list, each checked (working, quality, frame rate); OK still plays the best copy straight away (by bArKEr)
+- Search from the guide now looks like a Live TV search: the box says "Search channels & shows", there's no Discover or movie catalogs, and no add-ons are searched in the background, so results come quicker. Searching from On Demand works the same way ("Search On Demand"). If movies & series are switched on for these searches in Live TV settings, or you search from the side menu, it's the full search as before
 
 ## Rewind Anytime
 

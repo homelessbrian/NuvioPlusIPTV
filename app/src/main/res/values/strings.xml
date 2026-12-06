@@ -2203,6 +2203,14 @@
     <string name="search_voice_unavailable">Voice search is unavailable on this device.</string>
     <string name="search_no_results_title">No Results</string>
     <string name="search_no_results_subtitle">Try searching with different keywords</string>
+    <string name="search_placeholder_live">Search channels &amp; shows</string>
+    <string name="search_placeholder_on_demand">Search On Demand</string>
+    <string name="search_placeholder_live_on_demand">Search channels, shows &amp; On Demand</string>
+    <string name="search_start_subtitle_live">Type a channel name, number or show</string>
+    <string name="search_start_subtitle_on_demand">Type a movie or series name</string>
+    <string name="search_no_results_live">No channels or shows found</string>
+    <string name="search_no_results_on_demand">Nothing found in On Demand</string>
+    <string name="search_no_results_live_on_demand">No channels, shows or On Demand found</string>
     <string name="search_error_no_catalogs">No searchable catalogs found in installed addons</string>
 
     <string name="library_syncing">Syncing Trakt library\u2026</string>
