@@ -939,4 +939,12 @@
 <string name="iptv_sports_network_pick_different_channel">Pick a different channel…</string>
 <string name="iptv_sports_network_reset_automatic">Reset to automatic</string>
 <string name="iptv_sports_network_automatic_again">%1$s is automatic again</string>
+<string name="iptv_sports_scores_unreachable">Couldn\'t reach the scores service (%1$s). Showing what was saved.</string>
+<string name="iptv_sports_no_internet">no internet or the address can\'t be found</string>
+<string name="iptv_sports_secure_connection_failed">secure connection failed: %1$s</string>
+<string name="iptv_sports_shared_copy_not_yet">the shared copy didn\'t have it yet</string>
+<string name="iptv_sports_no_answer">no answer</string>
+<string name="iptv_sports_addon_stream">Add-on stream</string>
+<string name="iptv_sports_a_team_id">A team (id %1$s)</string>
+<string name="iptv_sports_a_game">A game</string>
 </resources>

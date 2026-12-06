@@ -1628,7 +1628,7 @@ fun LiveTvPlayerScreen(
                 channels = backups,
                 gameTitle = gameBackups?.title.orEmpty(),
                 gameChannels = gameBackups?.channels.orEmpty(),
-                gameGuide = { ch, onNow -> gameBackups?.guideFor(ch, onNow, System.currentTimeMillis(), settings.use24HourClock) },
+                gameGuide = { ch, onNow -> gameBackups?.guideFor(context, ch, onNow, System.currentTimeMillis(), settings.use24HourClock) },
                 playingKey = playback.channelKey,
                 modifier = Modifier.align(Alignment.CenterEnd),
                 // An add-on stream has no channel options (record, favorites, rename…).
@@ -2015,7 +2015,7 @@ fun LiveTvPlayerScreen(
             channels = backups,
             gameTitle = gameBackups?.title.orEmpty(),
             gameChannels = gameBackups?.channels.orEmpty(),
-            gameGuide = { ch -> gameBackups?.guideFor(ch, viewModel.currentProgram(ch.key), System.currentTimeMillis(), settings.use24HourClock) },
+            gameGuide = { ch -> gameBackups?.guideFor(context, ch, viewModel.currentProgram(ch.key), System.currentTimeMillis(), settings.use24HourClock) },
             playingKey = playback.channelKey,
             startKey = backupMenuLastKey,
             onLongPress = { ch -> if (ch.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID) { backupMenuFor = ch; backupMenuLastKey = ch.key } },
