@@ -26,6 +26,8 @@ internal class SportsFeeds {
         .callTimeout(40, TimeUnit.SECONDS)
         .followRedirects(true)
         .retryOnConnectionFailure(true)
+        // Outside the app's VPN: ESPN turns many VPN addresses away (HTTP 403), and scores aren't private.
+        .socketFactory(com.nuvio.tv.livetv.data.OutsideVpn.socketFactory)
         // Our builds read the sports files through our own service (see ForkService).
         .addInterceptor(com.nuvio.tv.livetv.data.ForkService.dataInterceptor)
         .build()
@@ -37,10 +39,27 @@ internal class SportsFeeds {
             // but don't connect like it (HTTP 403 for every league in some countries).
             .build()
         http.newCall(req).execute().use { r ->
+            if (url.contains("espn.com/")) noteEspnAnswer(r.code)
             if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
             return r.body?.string() ?: throw java.io.IOException("empty answer")
         }
     }
+
+    /** When ESPN last turned this TV away (HTTP 401/403/429/451); 0 when it last answered. */
+    @Volatile private var espnRefusedAt = 0L
+
+    private fun noteEspnAnswer(code: Int) {
+        when (code) {
+            401, 403, 429, 451 -> espnRefusedAt = System.currentTimeMillis()
+            in 200..299 -> espnRefusedAt = 0L
+        }
+    }
+
+    /**
+     * ESPN turned this TV away within the last half hour: scores come from the shared copy instead
+     * (asking ESPN again for every league, every round, would only be turned away again).
+     */
+    fun espnRefused(now: Long): Boolean = espnRefusedAt != 0L && now - espnRefusedAt < 30 * 60_000L
 
     // ------------------------------------------------------------------ ESPN
 
@@ -176,8 +195,11 @@ internal class SportsFeeds {
         }.getOrDefault(emptyMap())
     }
 
-    /** What [espnSharedRead] found: the days' scoreboards, or [unchanged] when it's the same as last time. */
-    class SharedDays(val raws: Map<String, String>, val unchanged: Boolean)
+    /**
+     * What [espnSharedRead] found: the days' scoreboards, or [unchanged] when it's the same as last
+     * time. [problem] says why the shared copy couldn't be had (null when it could).
+     */
+    class SharedDays(val raws: Map<String, String>, val unchanged: Boolean, val problem: String? = null)
 
     /** The last full read of a league's shared file, per window ("day" / "week"). */
     private class SharedMemo(val etag: String, val stamps: Map<String, Long>, val days: List<String>)
@@ -209,7 +231,10 @@ internal class SportsFeeds {
         return runCatching {
             val req = Request.Builder().url(url).header("Accept", "application/json").build()
             http.newCall(req).execute().use { r ->
-                if (!r.isSuccessful) return@runCatching null
+                if (!r.isSuccessful) {
+                    return@runCatching SharedDays(emptyMap(), false,
+                        if (r.code == 404) "this league isn't in the shared copy" else "the shared copy answered HTTP ${r.code}")
+                }
                 val body = r.body?.string() ?: return@runCatching null
                 val all = runCatching { JSONObject(body).optJSONObject("days") }.getOrNull()
                 if (all == null) { sharedMemo.remove(key); return@runCatching SharedDays(emptyMap(), false) }
@@ -225,9 +250,16 @@ internal class SportsFeeds {
                 // Only remembered when every day wanted was there: otherwise next time reads it again.
                 if (etag != null && out.size == days.size) sharedMemo[key] = SharedMemo(etag, stamps, days)
                 else sharedMemo.remove(key)
-                SharedDays(out, false)
+                SharedDays(out, false, if (out.isEmpty()) "the shared copy is out of date" else null)
             }
-        }.getOrNull()
+        }.getOrElse { e ->
+            val why = when (e) {
+                is java.net.UnknownHostException -> "address not found"
+                is java.net.SocketTimeoutException -> "timed out"
+                else -> e.message?.take(60)?.ifBlank { null } ?: e.javaClass.simpleName
+            }
+            SharedDays(emptyMap(), false, "the shared copy couldn't be reached ($why)")
+        }
     }
 
     /** Forget what [espnSharedRead] remembered for this league, so the next read is a full one. */

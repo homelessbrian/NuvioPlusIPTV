@@ -55,6 +55,8 @@ internal class SportsVideos(
         .readTimeout(20, TimeUnit.SECONDS)
         .callTimeout(40, TimeUnit.SECONDS)
         .followRedirects(true)
+        // Video lists only (not the videos themselves): outside the app's VPN, like the scores.
+        .socketFactory(com.nuvio.tv.livetv.data.OutsideVpn.socketFactory)
         .build()
 
     private fun get(url: String, headers: Map<String, String> = emptyMap()): String {
