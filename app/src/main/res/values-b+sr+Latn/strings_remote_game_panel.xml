@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Otvorite panel utakmice</string>
+    <string name="remote_action_game_panel_help">Prikažite tabelu uživo, događaje, statistiku i sastave preko utakmice uživo dok se i dalje reprodukuje.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Geriausia kokybė</string>
+    <string name="autoplay_mode_quality_desc">Leisti geriausią šaltinį pagal jūsų kokybės taisykles: raiška, šaltinis, patikimos leidimų grupės, HDR ir garsas.</string>
+    <string name="quality_rules_title">Kokybės taisyklės</string>
+    <string name="quality_rules_subtitle">Ką pasirenka „Geriausia kokybė“ ir kaip „Geriausia kokybė pirmiausia“ rūšiuoja kiekvienam šaltiniui.</string>
+    <string name="quality_rules_open">Rodyti</string>
+    <string name="quality_rules_close">Slėpti</string>
+    <string name="stream_sort_sources">Rūšiuoti šaltinius</string>
+    <string name="stream_sort_sources_sub">Šaltinių sąrašo tvarka.</string>
+    <string name="stream_sort_source_order">Šaltinių tvarka</string>
+    <string name="stream_sort_source_order_desc">Kaip juos siunčia kiekvienas šaltinis.</string>
+    <string name="stream_sort_best_first">Pirmiausia geriausia kokybė</string>
+    <string name="stream_sort_best_first_desc">Surikiuota pagal jūsų kokybės taisykles. Nuorodos, kurių taisyklės neįtraukia, nerodomos.</string>
+    <string name="quality_low_groups_title">Prastos kokybės leidimų grupės</string>
+    <string name="quality_low_groups_subtitle">Grupės, žinomos dėl prastų arba netikrų leidimų („TRaSH Guides“ sąrašas).</string>
+    <string name="quality_low_groups_push_down">Perkelti į apačią</string>
+    <string name="quality_low_groups_hide">Slėpti</string>
+    <string name="quality_low_groups_normal">Vertinti kaip kitus</string>
+    <string name="quality_trusted_groups_title">Patikimos leidimų grupės</string>
+    <string name="quality_trusted_groups_subtitle">Geriausios pirmiausia. Pradedama nuo „TRaSH Guides“ sąrašo. Išvalykite, kad susigrąžintumėte tą sąrašą.</string>
+    <string name="quality_rules_reset_title">Atstatyti rekomenduojamus</string>
+    <string name="quality_rules_reset_subtitle">Atstato kiekvieną kokybės taisyklę į rekomenduojamą sąranką.</string>
+</resources>

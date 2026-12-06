@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Statistika gledanja</string>
+    <string name="watch_stats_entry_detail">Ukupno pogledano i aktivnost gledanja po profilu</string>
+    <string name="watch_stats_track">Prati aktivnost gledanja</string>
+    <string name="watch_stats_track_detail">Čuva broj reprodukcija i vrijeme gledanja na ovom TV-u za sve profile. Podrazumijevano isključeno.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Provjera pristupa profilu…</string>
+    <string name="watch_stats_pin_required">Potreban je PIN</string>
+    <string name="watch_stats_profile_unavailable">Pristup ovom profilu nije mogao biti provjeren. Pokušajte ponovo dok ste prijavljeni i na mreži.</string>
+    <string name="watch_stats_tracking_failed">Praćenje aktivnosti nije moglo biti promijenjeno.</string>
+    <string name="watch_stats_loading">Učitavanje statistike…</string>
+    <string name="watch_stats_read_failed">Statistika nije mogla biti učitana.</string>
+    <string name="watch_stats_watched_totals">Ukupno pogledano od početka</string>
+    <string name="watch_stats_watched_detail">Iz historije pogledanog ovog profila na ovom TV-u. Historija iz Trakt ili Simkl ovdje može biti nepotpuna.</string>
+    <string name="watch_stats_movies">Pogledani filmovi</string>
+    <string name="watch_stats_episodes">Pogledane epizode</string>
+    <string name="watch_stats_shows">Pogledane serije</string>
+    <string name="watch_stats_activity">Aktivnost gledanja na ovom TV-u</string>
+    <string name="watch_stats_paused">Praćenje je isključeno. Ranije praćena aktivnost je i dalje dostupna.</string>
+    <string name="watch_stats_no_activity">Za ovaj period nije zabilježena aktivnost gledanja.</string>
+    <string name="watch_stats_live_time">Vrijeme uz Live TV</string>
+    <string name="watch_stats_on_demand_time">Vrijeme uz filmove i serije</string>
+    <string name="watch_stats_movie_plays">Reprodukcije filmova</string>
+    <string name="watch_stats_episode_plays">Reprodukcije epizoda</string>
+    <string name="watch_stats_top_channels">Najgledaniji kanali</string>
+    <string name="watch_stats_no_channels">Nije zabilježena aktivnost kanala.</string>
+    <string name="watch_stats_top_genres">Najčešći žanrovi po reprodukcijama</string>
+    <string name="watch_stats_genre_plays">Filmovi %1$d · Epizode %2$d</string>
+    <string name="watch_stats_no_genres">Nije zabilježena aktivnost žanrova.</string>
+    <string name="watch_stats_today">Danas</string>
+    <string name="watch_stats_this_week">Ova sedmica</string>
+    <string name="watch_stats_all_time">Sve vrijeme</string>
+    <string name="watch_stats_minutes">%1$d min</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d h %2$d min</string>
+</resources>

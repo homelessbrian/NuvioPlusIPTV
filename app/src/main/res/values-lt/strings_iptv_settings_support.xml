@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">Ieškoma…</string>
+    <string name="iptv_settings_support_poster_test_failed">Testas nepavyko: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">Grojaraštis</string>
+    <string name="iptv_settings_support_remote_title">Nuotolinio valdymo pulto mygtukų tikrintuvas</string>
+    <string name="iptv_settings_support_remote_instructions">Paspauskite bet kurį mygtuką. Naujausi viršuje; spalvotos eilutės reiškia kitą mygtuką per 250 ms nuo ankstesnio (pvz., OK, siunčiamas kartu su Aukštyn/Žemyn). Norėdami uždaryti, paspauskite Atgal 3 kartus iš eilės.</string>
+    <string name="iptv_settings_support_remote_waiting">Laukiama mygtuko…</string>
+    <string name="iptv_settings_support_remote_action_down">ŽEMYN</string>
+    <string name="iptv_settings_support_remote_action_up">AUKŠTYN</string>
+    <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
+    <string name="iptv_settings_support_remote_repeat">kartojimas %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">ilgas paspaudimas</string>
+    <string name="iptv_settings_support_remote_canceled">atšaukta</string>
+    <string name="iptv_settings_support_remote_held">laikyta %1$d ms</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s kodas %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Live TV paleidimo ataskaita</string>
+    <string name="iptv_settings_support_report_subtitle">Nuo programėlės paleidimo. ▲ ▼ slinkti.</string>
+    <string name="iptv_settings_support_report_empty">Kol kas nieko: pirmiausia atidarykite Live TV.</string>
+    <string name="iptv_settings_support_capture_start">Fiksuoti ekrano našumą 5 minutes</string>
+    <string name="iptv_settings_support_capture_stop">Stabdyti našumo fiksavimą</string>
+    <string name="iptv_settings_support_capture_hint">Uždarykite šią ataskaitą ir naudokite Gidą, Sportą arba daugiarodę peržiūrą. Atidarykite ją vėl, kad matytumėte kadrų ir strigimų matavimus. Fiksavimas sustoja, kai programėlė veikia fone.</string>
+    <string name="iptv_settings_support_report_send">Siųsti visą ataskaitą</string>
+    <string name="iptv_settings_support_report_no_network">Prijunkite šį TV prie Wi-Fi, kad ataskaitą išsiųstumėte iš telefono.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Prijunkite telefoną prie to paties Wi-Fi kaip ir šis TV.\\n2. Nuskaitykite šį kodą telefono kamera arba įveskite žemiau nurodytą adresą.\\n3. Bakstelėkite Copy short report (telpa į vieną Discord žinutę), tada įklijuokite į savo žinutę.</string>
+</resources>

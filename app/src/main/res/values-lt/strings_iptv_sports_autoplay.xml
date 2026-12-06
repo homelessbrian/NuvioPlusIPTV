@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Žiūrėti</string>
+    <string name="iptv_sports_autoplay">Rungtynių automatinis paleidimas</string>
+    <string name="iptv_sports_autoplay_hint">Kas nutinka pasirinkus tiesiogines rungtynes.</string>
+    <string name="iptv_sports_autoplay_off">Išjungta</string>
+    <string name="iptv_sports_autoplay_off_hint">Atidarykite rungtynes ir pasirinkite Žiūrėti arba kanalą.</string>
+    <string name="iptv_sports_autoplay_immediate">Leisti iš karto</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Atidaryti geriausiai įvertintą šaltinį per visą ekraną.</string>
+    <string name="iptv_sports_autoplay_check">Pirmiausia tikrinti srautus</string>
+    <string name="iptv_sports_autoplay_check_hint">Atidaryti geriausiai veikiantį šaltinį per visą ekraną. Jei patikra negali patvirtinti srauto, pasirinkite iš rungtynių kanalų.</string>
+    <string name="iptv_sports_autoplay_limit">Tikrintini srautai</string>
+    <string name="iptv_sports_autoplay_limit_hint">Didžiausias srautų, kuriuos automatinis paleidimas patikrina prieš pasirinkdamas šaltinį, skaičius.</string>
+    <string name="iptv_sports_autoplay_checking">Tikrinami srautai… Paspauskite Atgal, kad atšauktumėte.</string>
+    <string name="iptv_sports_autoplay_finding">Ieškoma kanalų… Paspauskite Atgal, kad atšauktumėte.</string>
+    <string name="iptv_sports_autoplay_pick_source">Pasirinkite srautą iš šių rungtynių kanalų.</string>
+</resources>

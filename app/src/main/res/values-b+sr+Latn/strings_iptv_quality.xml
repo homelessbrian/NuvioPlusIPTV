@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Najbolji kvalitet</string>
+    <string name="autoplay_mode_quality_desc">Reprodukujte najbolji izvor prema vašim pravilima kvaliteta: rezolucija, izvor, pouzdane grupe izdanja, HDR i zvuk.</string>
+    <string name="quality_rules_title">Pravila kvaliteta</string>
+    <string name="quality_rules_subtitle">Šta Najbolji kvalitet bira i kako Najbolji kvalitet prvo sortira, za svaki izvor.</string>
+    <string name="quality_rules_open">Prikaži</string>
+    <string name="quality_rules_close">Sakrij</string>
+    <string name="stream_sort_sources">Sortiraj izvore</string>
+    <string name="stream_sort_sources_sub">Redosled liste izvora.</string>
+    <string name="stream_sort_source_order">Redosled izvora</string>
+    <string name="stream_sort_source_order_desc">Kako ih svaki izvor šalje.</string>
+    <string name="stream_sort_best_first">Prvo najbolji kvalitet</string>
+    <string name="stream_sort_best_first_desc">Rangirano prema vašim pravilima kvaliteta. Veze koje pravila izostavljaju nisu na listi.</string>
+    <string name="quality_low_groups_title">Grupe izdanja niskog kvaliteta</string>
+    <string name="quality_low_groups_subtitle">Grupe poznate po lošim ili lažnim izdanjima (lista TRaSH Guides).</string>
+    <string name="quality_low_groups_push_down">Premesti na dno</string>
+    <string name="quality_low_groups_hide">Sakrij</string>
+    <string name="quality_low_groups_normal">Tretiraj kao ostale</string>
+    <string name="quality_trusted_groups_title">Pouzdane grupe izdanja</string>
+    <string name="quality_trusted_groups_subtitle">Najbolje prvo. Počinje listom TRaSH Guides. Obrišite je da biste vratili tu listu.</string>
+    <string name="quality_rules_reset_title">Vrati na preporučeno</string>
+    <string name="quality_rules_reset_subtitle">Vraća svako pravilo kvaliteta na preporučeno podešavanje.</string>
+</resources>
