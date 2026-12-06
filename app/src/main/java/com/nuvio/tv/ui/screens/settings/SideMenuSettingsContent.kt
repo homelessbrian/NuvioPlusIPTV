@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.livetv.calendar.CalendarEntryPoint
@@ -40,6 +41,7 @@ import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.focusedTextColor
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.liveCellColors
 import com.nuvio.tv.ui.theme.NuvioTheme
 import dagger.hilt.android.EntryPointAccessors
@@ -70,6 +72,8 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
     val scope = rememberCoroutineScope()
     fun update(t: (LiveTvSettings) -> LiveTvSettings) = scope.launch { prefs.updateSettings(t) }
     var dialog by remember { mutableStateOf<String?>(null) }
+    val pickStartFirstNotice = stringResource(R.string.iptv_settings_pick_another_page_first)
+    val menuOrderPutBackNotice = stringResource(R.string.iptv_settings_menu_order_put_back)
 
     val order = SideMenuPages.order(s.sideMenuOrder)
     val hidden = SideMenuPages.hidden(s.sideMenuHidden)
@@ -89,88 +93,89 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
     }
 
     // What each page's row says and does.
+    @Composable
     fun rowFor(id: String): PageRow = when (id) {
         SideMenuPages.HOME -> {
             val off = id in hidden && startRoute != null
-            PageRow("Home", if (startRoute == null) "Continue Watching, new-episode cards and your rows. To take Home off the menu, open the app on another page first (above)."
-                else "Continue Watching, new-episode cards and your rows. Off: Home leaves the menu, and anything that would go back to Home goes to the page the app opens on.",
+            PageRow(stringResource(R.string.nav_home), if (startRoute == null) stringResource(R.string.iptv_settings_home_subtitle_open_elsewhere)
+                else stringResource(R.string.iptv_settings_home_subtitle),
                 !off) {
                 if (!off && startRoute == null) {
-                    LiveTvNotice.show("Pick another page in Open the App On first")
+                    LiveTvNotice.show(pickStartFirstNotice)
                     dialog = "start"
                 } else setHidden(id, !off)
             }
         }
-        SideMenuPages.SEARCH -> PageRow("Search", "Search movies, shows, channels and On Demand", id !in hidden) { setHidden(id, id !in hidden) }
-        SideMenuPages.LIBRARY -> PageRow("Library", "Your saved movies and shows", id !in hidden) { setHidden(id, id !in hidden) }
+        SideMenuPages.SEARCH -> PageRow(stringResource(R.string.nav_search), stringResource(R.string.iptv_settings_search_subtitle), id !in hidden) { setHidden(id, id !in hidden) }
+        SideMenuPages.LIBRARY -> PageRow(stringResource(R.string.nav_library), stringResource(R.string.iptv_settings_library_subtitle), id !in hidden) { setHidden(id, id !in hidden) }
         SideMenuPages.DISCOVER -> PageRow(
-            "Discover", "Browse by genre, network and more", discover != DiscoverLocation.OFF,
-            value = when (discover) { DiscoverLocation.IN_SIDEBAR -> "In the menu"; DiscoverLocation.IN_SEARCH -> "Inside Search"; DiscoverLocation.OFF -> "Off" }
+            stringResource(R.string.nav_discover), stringResource(R.string.iptv_settings_discover_subtitle), discover != DiscoverLocation.OFF,
+            value = when (discover) { DiscoverLocation.IN_SIDEBAR -> stringResource(R.string.iptv_settings_in_the_menu); DiscoverLocation.IN_SEARCH -> stringResource(R.string.iptv_settings_inside_search); DiscoverLocation.OFF -> stringResource(R.string.iptv_settings_off) }
         ) { dialog = "discover" }
         SideMenuPages.CALENDAR -> {
             val mode = when { id in hidden -> "OFF"; s.calendarInMenu -> "ALWAYS"; else -> "BELL" }
             PageRow(
-                "Calendar",
+                stringResource(R.string.calendar_title),
                 when (mode) {
-                    "OFF" -> "Off: no bells on show pages, no new-episode cards on Home"
-                    "ALWAYS" -> "Release dates of your shows and movies, bells on show pages and new-episode cards on Home"
-                    else -> "Shows up in the menu by itself once your shows (watch history, Library or a bell) have episodes coming"
+                    "OFF" -> stringResource(R.string.iptv_settings_calendar_subtitle_off)
+                    "ALWAYS" -> stringResource(R.string.iptv_settings_calendar_subtitle_always)
+                    else -> stringResource(R.string.iptv_settings_calendar_subtitle_automatic)
                 },
                 mode != "OFF",
-                value = when (mode) { "OFF" -> "Off"; "ALWAYS" -> "Always in the menu"; else -> "Automatic" }
+                value = when (mode) { "OFF" -> stringResource(R.string.iptv_settings_off); "ALWAYS" -> stringResource(R.string.iptv_settings_always_in_the_menu); else -> stringResource(R.string.iptv_settings_automatic) }
             ) { dialog = "calendar" }
         }
-        SideMenuPages.LIVE_TV -> PageRow("Live TV", "The guide, Recordings, the Live TV row on Home and channels in Search", s.showInSidebar) {
+        SideMenuPages.LIVE_TV -> PageRow(stringResource(R.string.iptv_settings_live_tv), stringResource(R.string.iptv_settings_live_tv_subtitle), s.showInSidebar) {
             update { it.copy(showInSidebar = !it.showInSidebar) }
         }
-        SideMenuPages.SPORTS -> PageRow("Sports", "The Sports page, game reminders and scores on the info bar", sportsSettings.showInSidebar) {
+        SideMenuPages.SPORTS -> PageRow(stringResource(R.string.iptv_settings_sports), stringResource(R.string.iptv_settings_sports_subtitle), sportsSettings.showInSidebar) {
             sports.updateSettings { it.copy(showInSidebar = !it.showInSidebar) }
         }
         SideMenuPages.ON_DEMAND -> {
             val mode = when { !s.onDemandEnabled -> "OFF"; s.onDemandInSidebar -> "ON"; else -> "NO_MENU" }
             PageRow(
-                "On Demand",
+                stringResource(R.string.iptv_settings_on_demand),
                 when {
-                    mode == "OFF" -> "Off: no On Demand page, no On Demand in Search or in the stream list"
-                    mode == "NO_MENU" -> "Not in the menu. Your provider's movies and series still show in Search and in the stream list"
-                    onDemandHas -> "Your provider's movies and series: the page, in Search and in the stream list"
-                    else -> "Your provider's movies and series. Shows up once they're imported (Settings → Live TV → On Demand)"
+                    mode == "OFF" -> stringResource(R.string.iptv_settings_on_demand_subtitle_off)
+                    mode == "NO_MENU" -> stringResource(R.string.iptv_settings_on_demand_subtitle_no_menu)
+                    onDemandHas -> stringResource(R.string.iptv_settings_on_demand_subtitle)
+                    else -> stringResource(R.string.iptv_settings_on_demand_subtitle_imported)
                 },
                 mode != "OFF",
-                value = when (mode) { "OFF" -> "Off"; "NO_MENU" -> "Off the menu only"; else -> "On" }
+                value = when (mode) { "OFF" -> stringResource(R.string.iptv_settings_off); "NO_MENU" -> stringResource(R.string.iptv_settings_off_the_menu_only); else -> stringResource(R.string.iptv_settings_on) }
             ) { dialog = "on_demand" }
         }
         SideMenuPages.RECORDINGS -> PageRow(
-            "Recordings",
-            if (s.recordingsInSidebar) "In the menu once anything is recorded or set to record. Always in Live TV too (● by the guide's ⚙)"
-            else "Off the menu only: recording still works, and Recordings is always in Live TV (● by the guide's ⚙)",
+            stringResource(R.string.iptv_settings_recordings),
+            if (s.recordingsInSidebar) stringResource(R.string.iptv_settings_recordings_subtitle)
+            else stringResource(R.string.iptv_settings_recordings_subtitle_off),
             s.recordingsInSidebar
         ) { update { it.copy(recordingsInSidebar = !it.recordingsInSidebar) } }
         SideMenuPages.DOWNLOADS -> PageRow(
-            "Downloads",
-            if (id !in hidden) "In the menu once anything is downloaded. Always in On Demand and Library too"
-            else "Off the menu only: downloads still work, and Downloads is always in On Demand and Library",
+            stringResource(R.string.iptv_od_downloads),
+            if (id !in hidden) stringResource(R.string.iptv_settings_downloads_subtitle)
+            else stringResource(R.string.iptv_settings_downloads_subtitle_off),
             id !in hidden
         ) { setHidden(id, id !in hidden) }
         else -> PageRow(id, "", true) {}
     }
 
     val startChoices = buildList {
-        add("HOME" to "Home")
-        if (s.showInSidebar) add("LIVE_TV" to "Live TV")
-        if (sportsSettings.showInSidebar) add("SPORTS" to "Sports")
-        if (s.onDemandEnabled && s.onDemandInSidebar && onDemandHas) add("ON_DEMAND" to "On Demand")
-        if (SideMenuPages.CALENDAR !in hidden) add("CALENDAR" to "Calendar")
-        if (SideMenuPages.LIBRARY !in hidden) add("LIBRARY" to "Library")
-        if (SideMenuPages.SEARCH !in hidden) add("SEARCH" to "Search")
+        add("HOME" to stringResource(R.string.nav_home))
+        if (s.showInSidebar) add("LIVE_TV" to stringResource(R.string.iptv_settings_live_tv))
+        if (sportsSettings.showInSidebar) add("SPORTS" to stringResource(R.string.iptv_settings_sports))
+        if (s.onDemandEnabled && s.onDemandInSidebar && onDemandHas) add("ON_DEMAND" to stringResource(R.string.iptv_settings_on_demand))
+        if (SideMenuPages.CALENDAR !in hidden) add("CALENDAR" to stringResource(R.string.calendar_title))
+        if (SideMenuPages.LIBRARY !in hidden) add("LIBRARY" to stringResource(R.string.nav_library))
+        if (SideMenuPages.SEARCH !in hidden) add("SEARCH" to stringResource(R.string.nav_search))
     }
-    val startLabel = if (startRoute == null) "Home" else startChoices.firstOrNull { it.first == s.openOn }?.second ?: "Home"
+    val startLabel = if (startRoute == null) stringResource(R.string.nav_home) else startChoices.firstOrNull { it.first == s.openOn }?.second ?: stringResource(R.string.nav_home)
 
     val first = initialFocusRequester ?: remember { FocusRequester() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         SettingsDetailHeader(
-            title = "Menu & Features",
-            subtitle = "What's in the app, its order in the side menu, and the page it opens on. A page that's off is off everywhere."
+            title = stringResource(R.string.iptv_settings_menu_and_features),
+            subtitle = stringResource(R.string.iptv_settings_menu_and_features_subtitle)
         )
         LazyColumn(
             state = rememberSettingsSearchListState(),
@@ -179,10 +184,10 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
             item(key = "start") {
-                SettingsGroupCard(title = "When the App Starts") {
+                SettingsGroupCard(title = stringResource(R.string.iptv_settings_when_the_app_starts)) {
                     SettingsActionRow(
-                        title = "Open the App On",
-                        subtitle = "The app opens straight on this page; Back opens the menu as usual. Takes effect the next time the app starts.",
+                        title = stringResource(R.string.iptv_settings_open_the_app_on),
+                        subtitle = stringResource(R.string.iptv_settings_open_the_app_on_subtitle),
                         value = startLabel,
                         onClick = { dialog = "start" },
                         modifier = Modifier.focusRequester(first)
@@ -190,7 +195,7 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
                 }
             }
             item(key = "pages") {
-                SettingsGroupCard(title = "Pages", subtitle = "OK turns a page on or off. The arrows move it up or down the menu. Settings always stays at the bottom.") {
+                SettingsGroupCard(title = stringResource(R.string.iptv_settings_pages), subtitle = stringResource(R.string.iptv_settings_pages_subtitle)) {
                     order.forEachIndexed { index, id ->
                         val r = rowFor(id)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -218,16 +223,16 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
                 }
             }
             item(key = "look") {
-                SettingsGroupCard(title = "How the Menu Looks") {
+                SettingsGroupCard(title = stringResource(R.string.iptv_settings_how_the_menu_looks)) {
                     SettingsToggleRow(
-                        title = "Line Above Live TV",
-                        subtitle = "The thin line between Nuvio's pages and the Live TV pages. Off: the pages sit a little closer together.",
+                        title = stringResource(R.string.iptv_settings_line_above_live_tv),
+                        subtitle = stringResource(R.string.iptv_settings_line_above_live_tv_subtitle),
                         checked = s.sideMenuLine,
                         onToggle = { update { it.copy(sideMenuLine = !it.sideMenuLine) } }
                     )
                     SettingsToggleRow(
-                        title = "Shrink the Menu to Fit",
-                        subtitle = "When there are more pages than fit on screen, the menu gets a little smaller so everything shows without scrolling. Off: the menu scrolls.",
+                        title = stringResource(R.string.iptv_settings_shrink_the_menu_to_fit),
+                        subtitle = stringResource(R.string.iptv_settings_shrink_the_menu_to_fit_subtitle),
                         checked = s.sideMenuFit,
                         onToggle = { update { it.copy(sideMenuFit = !it.sideMenuFit) } }
                     )
@@ -236,11 +241,11 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
             item(key = "reset") {
                 SettingsGroupCard {
                     SettingsActionRow(
-                        title = "Put Back the Usual Order",
-                        subtitle = "Home, Discover, Search, Library, Calendar, Live TV, Sports, On Demand, Recordings",
+                        title = stringResource(R.string.iptv_settings_put_back_the_usual_order),
+                        subtitle = stringResource(R.string.iptv_settings_usual_order),
                         onClick = {
                             update { it.copy(sideMenuOrder = "") }
-                            LiveTvNotice.show("Menu order put back")
+                            LiveTvNotice.show(menuOrderPutBackNotice)
                         }
                     )
                 }
@@ -250,7 +255,7 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
 
     when (dialog) {
         "start" -> SettingsSingleChoiceDialog(
-            title = "Open the App On",
+            title = stringResource(R.string.iptv_settings_open_the_app_on),
             options = startChoices.map { SettingsPickerOption(it.first, it.second) },
             selectedValue = if (startRoute == null) "HOME" else s.openOn,
             onOptionSelected = { v ->
@@ -264,22 +269,22 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
             onDismiss = { dialog = null }
         )
         "discover" -> SettingsSingleChoiceDialog(
-            title = "Discover",
+            title = stringResource(R.string.nav_discover),
             options = listOf(
-                SettingsPickerOption(DiscoverLocation.IN_SIDEBAR, "In the menu", "Its own page in the side menu"),
-                SettingsPickerOption(DiscoverLocation.IN_SEARCH, "Inside Search", "A tab on the Search page"),
-                SettingsPickerOption(DiscoverLocation.OFF, "Off", null)
+                SettingsPickerOption(DiscoverLocation.IN_SIDEBAR, stringResource(R.string.iptv_settings_in_the_menu), stringResource(R.string.iptv_settings_discover_own_page)),
+                SettingsPickerOption(DiscoverLocation.IN_SEARCH, stringResource(R.string.iptv_settings_inside_search), stringResource(R.string.iptv_settings_discover_search_tab)),
+                SettingsPickerOption(DiscoverLocation.OFF, stringResource(R.string.iptv_settings_off), null)
             ),
             selectedValue = discover,
             onOptionSelected = { v -> scope.launch { layout.setDiscoverLocation(v) }; dialog = null },
             onDismiss = { dialog = null }
         )
         "on_demand" -> SettingsSingleChoiceDialog(
-            title = "On Demand",
+            title = stringResource(R.string.iptv_settings_on_demand),
             options = listOf(
-                SettingsPickerOption("ON", "On", "In the menu, in Search and in the stream list"),
-                SettingsPickerOption("NO_MENU", "Off the menu only", "No page in the menu; still in Search and in the stream list"),
-                SettingsPickerOption("OFF", "Off", "Nowhere: no page, no Search results, not in the stream list")
+                SettingsPickerOption("ON", stringResource(R.string.iptv_settings_on), stringResource(R.string.iptv_settings_on_demand_on_description)),
+                SettingsPickerOption("NO_MENU", stringResource(R.string.iptv_settings_off_the_menu_only), stringResource(R.string.iptv_settings_on_demand_no_menu_description)),
+                SettingsPickerOption("OFF", stringResource(R.string.iptv_settings_off), stringResource(R.string.iptv_settings_on_demand_off_description))
             ),
             selectedValue = when { !s.onDemandEnabled -> "OFF"; s.onDemandInSidebar -> "ON"; else -> "NO_MENU" },
             onOptionSelected = { v ->
@@ -289,11 +294,11 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
             onDismiss = { dialog = null }
         )
         "calendar" -> SettingsSingleChoiceDialog(
-            title = "Calendar",
+            title = stringResource(R.string.calendar_title),
             options = listOf(
-                SettingsPickerOption("BELL", "Automatic", "In the menu once your shows have episodes coming"),
-                SettingsPickerOption("ALWAYS", "Always in the menu", "Including Airing Today, before you follow anything"),
-                SettingsPickerOption("OFF", "Off", "No Calendar, no bells, no new-episode cards on Home")
+                SettingsPickerOption("BELL", stringResource(R.string.iptv_settings_automatic), stringResource(R.string.iptv_settings_calendar_automatic_description)),
+                SettingsPickerOption("ALWAYS", stringResource(R.string.iptv_settings_always_in_the_menu), stringResource(R.string.iptv_settings_calendar_always_description)),
+                SettingsPickerOption("OFF", stringResource(R.string.iptv_settings_off), stringResource(R.string.iptv_settings_calendar_off_description))
             ),
             selectedValue = when { SideMenuPages.CALENDAR in hidden -> "OFF"; s.calendarInMenu -> "ALWAYS"; else -> "BELL" },
             onOptionSelected = { v ->
@@ -354,17 +359,18 @@ fun CalendarSettingsContent(initialFocusRequester: FocusRequester? = null) {
     val state by calendar.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     fun update(t: (LiveTvSettings) -> LiveTvSettings) = scope.launch { prefs.updateSettings(t) }
+    val lookingUpAgainNotice = stringResource(R.string.iptv_settings_looking_up_your_shows_again)
     val countries = listOf(
-        "US" to "United States", "CA" to "Canada", "GB" to "United Kingdom", "IE" to "Ireland", "AU" to "Australia",
-        "NZ" to "New Zealand", "DE" to "Germany", "FR" to "France", "ES" to "Spain", "IT" to "Italy", "NL" to "Netherlands",
-        "BE" to "Belgium", "SE" to "Sweden", "NO" to "Norway", "DK" to "Denmark", "FI" to "Finland", "BR" to "Brazil",
-        "MX" to "Mexico", "AR" to "Argentina", "IN" to "India", "JP" to "Japan", "KR" to "South Korea", "ZA" to "South Africa"
+        "US" to R.string.collections_editor_country_us, "CA" to R.string.iptv_settings_country_ca, "GB" to R.string.collections_editor_country_uk, "IE" to R.string.iptv_settings_country_ie, "AU" to R.string.iptv_settings_country_au,
+        "NZ" to R.string.iptv_settings_country_nz, "DE" to R.string.iptv_settings_country_de, "FR" to R.string.iptv_settings_country_fr, "ES" to R.string.iptv_settings_country_es, "IT" to R.string.iptv_settings_country_it, "NL" to R.string.iptv_settings_country_nl,
+        "BE" to R.string.iptv_settings_country_be, "SE" to R.string.iptv_settings_country_se, "NO" to R.string.iptv_settings_country_no, "DK" to R.string.iptv_settings_country_dk, "FI" to R.string.iptv_settings_country_fi, "BR" to R.string.iptv_settings_country_br,
+        "MX" to R.string.iptv_settings_country_mx, "AR" to R.string.iptv_settings_country_ar, "IN" to R.string.iptv_settings_india, "JP" to R.string.iptv_settings_country_jp, "KR" to R.string.iptv_settings_country_kr, "ZA" to R.string.iptv_settings_country_za
     )
     val first = initialFocusRequester ?: remember { FocusRequester() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         SettingsDetailHeader(
-            title = "Calendar",
-            subtitle = "When your shows' new episodes and your movies come out (shows whose bell you rang, your Library, and what you're watching)"
+            title = stringResource(R.string.calendar_title),
+            subtitle = stringResource(R.string.iptv_settings_calendar_subtitle)
         )
         LazyColumn(
             state = rememberSettingsSearchListState(),
@@ -373,40 +379,40 @@ fun CalendarSettingsContent(initialFocusRequester: FocusRequester? = null) {
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
             item(key = "home") {
-                SettingsGroupCard(title = "On Home") {
+                SettingsGroupCard(title = stringResource(R.string.iptv_settings_on_home)) {
                     SettingsToggleRow(
-                        "New Episode Cards",
-                        "A card in Continue Watching when a new episode of a show whose bell you rang is out. OK finds its sources.",
+                        stringResource(R.string.iptv_settings_new_episode_cards),
+                        stringResource(R.string.iptv_settings_new_episode_cards_subtitle),
                         s.calendarNewEpisodeCards,
                         { update { it.copy(calendarNewEpisodeCards = !it.calendarNewEpisodeCards) } },
                         modifier = Modifier.focusRequester(first)
                     )
                     SettingsToggleRow(
-                        "Your Shows in the Upcoming Row",
-                        "The next episodes of your shows in the coming week, in Home's Upcoming row",
+                        stringResource(R.string.iptv_settings_your_shows_in_upcoming_row),
+                        stringResource(R.string.iptv_settings_your_shows_in_upcoming_row_subtitle),
                         s.calendarUpcomingRow,
                         { update { it.copy(calendarUpcomingRow = !it.calendarUpcomingRow) } }
                     )
                 }
             }
             item(key = "page") {
-                SettingsGroupCard(title = "The Calendar") {
+                SettingsGroupCard(title = stringResource(R.string.iptv_settings_the_calendar)) {
                     SettingsToggleRow(
-                        "Games for Teams You Follow",
-                        "Your Sports teams' games, with the channel showing them (not whole leagues). Scores follow Hide Scores in Sports settings",
+                        stringResource(R.string.iptv_settings_games_for_teams_you_follow),
+                        stringResource(R.string.iptv_settings_games_for_teams_you_follow_subtitle),
                         s.calendarSports,
                         { update { it.copy(calendarSports = !it.calendarSports) } }
                     )
                     SettingsToggleRow(
-                        "Hide Spoilers",
-                        "Episodes past the next one you'd watch don't show their titles or pictures",
+                        stringResource(R.string.iptv_settings_hide_spoilers),
+                        stringResource(R.string.iptv_settings_hide_spoilers_subtitle),
                         s.calendarHideSpoilers,
                         { update { it.copy(calendarHideSpoilers = !it.calendarHideSpoilers) } }
                     )
                     SettingsActionRow(
-                        title = "Opens In",
-                        subtitle = "The list by day, a week, or a month at a time",
-                        value = when (s.calendarView) { "MONTH" -> "Month"; "WEEK" -> "Week"; else -> "Agenda" },
+                        title = stringResource(R.string.iptv_settings_opens_in),
+                        subtitle = stringResource(R.string.iptv_settings_opens_in_subtitle),
+                        value = when (s.calendarView) { "MONTH" -> stringResource(R.string.calendar_view_month); "WEEK" -> stringResource(R.string.iptv_calendar_view_week); else -> stringResource(R.string.calendar_view_agenda) },
                         onClick = {
                             update {
                                 it.copy(calendarView = when (it.calendarView) { "MONTH" -> "LIST"; "WEEK" -> "MONTH"; else -> "WEEK" })
@@ -414,46 +420,47 @@ fun CalendarSettingsContent(initialFocusRequester: FocusRequester? = null) {
                         }
                     )
                     SettingsActionRow(
-                        title = "Picking an Episode in Your Guide",
-                        subtitle = "OK on an episode that's in your Live TV guide opens its Live TV options (watch, record, remind) or the show's page",
-                        value = if (s.calendarOkAction == "PAGE") "Show page" else "Live TV options",
+                        title = stringResource(R.string.iptv_settings_picking_an_episode_in_your_guide),
+                        subtitle = stringResource(R.string.iptv_settings_picking_an_episode_subtitle),
+                        value = if (s.calendarOkAction == "PAGE") stringResource(R.string.iptv_calendar_show_page) else stringResource(R.string.iptv_settings_live_tv_options),
                         onClick = { update { it.copy(calendarOkAction = if (it.calendarOkAction == "PAGE") "LIVE" else "PAGE") } }
                     )
                     var savedOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                     SettingsActionRow(
-                        title = "Saved Channels",
-                        subtitle = "Channels you told the Calendar to use, for a network or for one show: change or forget them",
-                        value = "Open",
+                        title = stringResource(R.string.iptv_settings_saved_channels),
+                        subtitle = stringResource(R.string.iptv_settings_saved_channels_subtitle),
+                        value = stringResource(R.string.layout_open),
                         onClick = { savedOpen = true }
                     )
                     if (savedOpen) com.nuvio.tv.livetv.calendar.CalendarSavedChannelsDialog(onDismiss = { savedOpen = false })
                     SettingsActionRow(
-                        title = "Your Country",
-                        subtitle = "For Airing Today and movie release dates",
-                        value = countries.firstOrNull { it.first == s.calendarCountry }?.second ?: s.calendarCountry,
+                        title = stringResource(R.string.iptv_settings_your_country),
+                        subtitle = stringResource(R.string.iptv_settings_your_country_subtitle),
+                        value = countries.firstOrNull { it.first == s.calendarCountry }?.let { stringResource(it.second) } ?: s.calendarCountry,
                         onClick = {
                             val i = countries.indexOfFirst { it.first == s.calendarCountry }
                             update { it.copy(calendarCountry = countries[(i + 1) % countries.size].first) }
                         }
                     )
                     SettingsToggleRow(
-                        "Airing Today: Leave Out News and Talk Shows",
-                        "Also sports and panel shows",
+                        stringResource(R.string.iptv_settings_airing_today_leave_out_news),
+                        stringResource(R.string.iptv_settings_also_sports_and_panel_shows),
                         s.calendarSkipNewsTalk,
                         { update { it.copy(calendarSkipNewsTalk = !it.calendarSkipNewsTalk) } }
                     )
                 }
             }
             item(key = "data") {
-                SettingsGroupCard(title = "Your Shows") {
+                SettingsGroupCard(title = stringResource(R.string.iptv_settings_your_shows)) {
                     SettingsActionRow(
-                        title = "Look Up All Shows Again",
-                        subtitle = if (state.loading) "Looking up…" else
-                            "${state.showCount} shows and movies on your Calendar · ${follows.size} bell${if (follows.size == 1) "" else "s"} rung" +
-                                if (hiddenShows.isNotEmpty()) " · ${hiddenShows.size} hidden" else "",
+                        title = stringResource(R.string.iptv_settings_look_up_all_shows_again),
+                        subtitle = if (state.loading) stringResource(R.string.iptv_settings_looking_up) else
+                            stringResource(R.string.iptv_settings_shows_on_your_calendar, state.showCount) + " · " +
+                                stringResource(if (follows.size == 1) R.string.iptv_settings_bell_rung else R.string.iptv_settings_bells_rung, follows.size) +
+                                if (hiddenShows.isNotEmpty()) " · " + stringResource(R.string.iptv_settings_hidden_count, hiddenShows.size) else "",
                         onClick = {
                             calendar.refresh(force = true)
-                            LiveTvNotice.show("Looking up your shows again")
+                            LiveTvNotice.show(lookingUpAgainNotice)
                         }
                     )
                 }
