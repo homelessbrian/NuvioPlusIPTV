@@ -1388,7 +1388,7 @@ fun LiveTvPlayerScreen(
                             positionMs = tick.coerceIn(p.startMs, p.stopMs),
                             leftLabel = formatClock(p.startMs, use24h),
                             rightLabel = formatClock(p.stopMs, use24h),
-                            status = minutesLeftLabel(p.stopMs, tick)
+                            status = minutesLeftLabel(context, p.stopMs, tick)
                         )
                     },
                     paused = false,
@@ -1539,7 +1539,7 @@ fun LiveTvPlayerScreen(
                             positionMs = tick.coerceIn(p.startMs, p.stopMs),
                             leftLabel = formatClock(p.startMs, use24h),
                             rightLabel = formatClock(p.stopMs, use24h),
-                            status = minutesLeftLabel(p.stopMs, tick)
+                            status = minutesLeftLabel(context, p.stopMs, tick)
                         )
                     }
                 }

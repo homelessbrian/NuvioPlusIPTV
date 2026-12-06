@@ -216,4 +216,7 @@
 <string name="iptv_guide_storage_unavailable">storage unavailable</string>
 <string name="iptv_guide_last_channel">the last channel</string>
 <string name="iptv_guide_closed_while_starting">Live TV closed while %1$s was starting last time, so it wasn\'t started again. Pick it to try again.</string>
+    <string name="iptv_guide_read_more_down">▼  Down to read more</string>
+    <string name="iptv_guide_read_back_up">▲  Up to go back</string>
+    <string name="iptv_guide_read_up_down">▲ ▼  Up / Down to read</string>
 </resources>

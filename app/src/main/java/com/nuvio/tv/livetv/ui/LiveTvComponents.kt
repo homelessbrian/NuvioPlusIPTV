@@ -3,7 +3,9 @@ package com.nuvio.tv.livetv.ui
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 
+import android.content.Context
 import android.view.LayoutInflater
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -44,6 +46,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -198,9 +201,9 @@ internal fun ReadableDescription(
             val atTop = scroll.value <= 0
             val atEnd = scroll.value >= scroll.maxValue
             val hint = when {
-                atTop -> "▼  Down to read more"
-                atEnd -> "▲  Up to go back"
-                else -> "▲ ▼  Up / Down to read"
+                atTop -> stringResource(R.string.iptv_guide_read_more_down)
+                atEnd -> stringResource(R.string.iptv_guide_read_back_up)
+                else -> stringResource(R.string.iptv_guide_read_up_down)
             }
             LiveText(
                 hint,
@@ -242,15 +245,15 @@ private class Blob(val x: Float, val y: Float, val r: Float, val color: Color, v
 
 /** The choices for the guide / Sports / On Demand background: the app icon colors, plus Onyx. */
 internal object GuideBackdrops {
-    val all: List<Pair<String, String>> = listOf(
-        "auto" to "Match Theme",
-        "onyx" to "Onyx",
-        "original" to "Original",
-        "arctic" to "Arctic Blue",
-        "emerald" to "Emerald",
-        "rose" to "Rose Gold",
-        "copper" to "Copper",
-        "graphite" to "Graphite"
+    val all: List<Pair<String, Int>> = listOf(
+        "auto" to R.string.iptv_settings_backdrop_match_theme,
+        "onyx" to R.string.iptv_settings_backdrop_onyx,
+        "original" to R.string.iptv_settings_backdrop_original,
+        "arctic" to R.string.iptv_settings_backdrop_arctic,
+        "emerald" to R.string.iptv_settings_backdrop_emerald,
+        "rose" to R.string.iptv_settings_backdrop_rose,
+        "copper" to R.string.iptv_settings_backdrop_copper,
+        "graphite" to R.string.iptv_settings_backdrop_graphite
     )
 
     /** Settings saved by earlier versions: Midnight Blue is now Arctic Blue, Dark Red is Rose Gold. */
@@ -265,7 +268,7 @@ internal object GuideBackdrops {
         else -> "auto"
     }
 
-    fun label(key: String): String = all.firstOrNull { it.first == normalize(key) }?.second ?: "Match Theme"
+    fun label(key: String): @StringRes Int = all.firstOrNull { it.first == normalize(key) }?.second ?: R.string.iptv_settings_backdrop_match_theme
 
     fun next(key: String): String {
         val i = all.indexOfFirst { it.first == normalize(key) }.coerceAtLeast(0)
@@ -811,9 +814,10 @@ internal fun formatClock(ms: Long, use24h: Boolean): String {
 internal fun formatRange(startMs: Long, stopMs: Long, use24h: Boolean): String =
     "${formatClock(startMs, use24h)} – ${formatClock(stopMs, use24h)}"
 
-internal fun minutesLeftLabel(stopMs: Long, now: Long): String {
+internal fun minutesLeftLabel(context: Context, stopMs: Long, now: Long): String {
     val min = ((stopMs - now) / 60_000L).coerceAtLeast(0)
-    return if (min >= 60) "${min / 60}h ${min % 60}m left" else "${min}m left"
+    return if (min >= 60) context.getString(R.string.cw_hours_min_left, min / 60, min % 60)
+    else context.getString(R.string.cw_min_left, min)
 }
 
 /**

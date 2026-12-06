@@ -520,7 +520,7 @@ private fun OverlayModeContent(
                         Spacer(Modifier.width(10.dp))
                         ProgressBar(p.progress(now), Modifier.width(60.dp))
                         Spacer(Modifier.width(10.dp))
-                        LiveText(minutesLeftLabel(p.stopMs, now), color = NuvioTheme.colors.TextSecondary, size = osp(14f))
+                        LiveText(minutesLeftLabel(androidx.compose.ui.platform.LocalContext.current, p.stopMs, now), color = NuvioTheme.colors.TextSecondary, size = osp(14f))
                     }
                 }
                 p.description?.let {

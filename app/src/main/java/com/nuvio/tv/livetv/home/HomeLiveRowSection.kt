@@ -376,7 +376,7 @@ private fun ChannelCard(
                     showNext && entry.next != null -> stringResource(
                         R.string.home_rows_next, formatClock(entry.next.startMs, use24h), entry.next.title
                     )
-                    p != null -> minutesLeftLabel(p.stopMs, now)
+                    p != null -> minutesLeftLabel(androidx.compose.ui.platform.LocalContext.current, p.stopMs, now)
                     else -> entry.channel.name
                 }
                 LiveText(sub, color = NuvioTheme.colors.TextSecondary, size = 11.sp, marquee = focused)

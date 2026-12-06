@@ -192,7 +192,7 @@ internal fun GuideGearPanel(
                         LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_behind_the_guide_and_sports), size = 10.sp, color = gearText(focused, dim = true))
                     }
                     LiveText(
-                        GuideBackdrops.label(settings.guideBackdrop),
+                        androidx.compose.ui.res.stringResource(GuideBackdrops.label(settings.guideBackdrop)),
                         size = 12.sp, color = gearText(focused, dim = true)
                     )
                 }

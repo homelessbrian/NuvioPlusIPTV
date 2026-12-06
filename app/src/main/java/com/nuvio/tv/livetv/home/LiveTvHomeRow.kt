@@ -460,7 +460,7 @@ private fun HomeCard(
                 val sub = if (showNext && entry.next != null) {
                     "Next: ${formatClock(entry.next.startMs, use24h)} ${entry.next.title}"
                 } else {
-                    listOfNotNull("${entry.channel.number}  ${entry.channel.name}", p?.let { minutesLeftLabel(it.stopMs, now) })
+                    listOfNotNull("${entry.channel.number}  ${entry.channel.name}", p?.let { minutesLeftLabel(androidx.compose.ui.platform.LocalContext.current, it.stopMs, now) })
                         .joinToString(" · ")
                 }
                 LiveText(sub, color = if (focused) colors.text else NuvioTheme.colors.TextSecondary, size = 10.sp, marquee = focused)
