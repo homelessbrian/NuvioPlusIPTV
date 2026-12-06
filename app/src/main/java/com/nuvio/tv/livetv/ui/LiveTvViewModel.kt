@@ -687,7 +687,7 @@ class LiveTvViewModel @Inject constructor(
             .groups.filter { !it.special && !it.id.startsWith(ChannelGroup.CUSTOM_PREFIX) }
     }
 
-    fun saveGroupVisibility(inList: List<ChannelGroup>, hidden: Set<String>) = viewModelScope.launch {
+    suspend fun saveGroupVisibility(inList: List<ChannelGroup>, hidden: Set<String>) {
         val ids = inList.map { it.id }.toSet()
         prefs.updateHiddenGroups(show = ids - hidden, hide = hidden intersect ids)
     }
