@@ -20,6 +20,9 @@ that have that action, but never takes another screen's only button for a featur
 **Add another button**: press a button the list doesn't show (colour, number or app buttons) to add it.
 **Back** cancels either one. At the bottom: **Check buttons and shortcuts** and **Put all buttons back to normal**.
 
+Actions you can give any button include **Add to / remove from Favorites** (Watching Live TV: the channel
+playing; TV Guide: the highlighted channel) and **Stop playback** (Live TV, TV Guide, movies and recordings).
+
 App buttons like Netflix, YouTube or music are used by your TV before apps see them. If one opens
 another app while Nuvio is listening for it, Nuvio offers to set up the **Nuvio button helper**
 (Android's Accessibility settings), then listens for it again. With it on, those buttons do what you
@@ -44,6 +47,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **0–9** | Jump to a channel number |
 | **Long-press OK** | Channel menu: favorites, **Remind me**, **Add to Multiview**, **Record**, **Watch from the beginning**, hide, **Manage visibility**, **Reorder**, **Copy**, rename, renumber, **Assign EPG** |
 | **Hold Back** or **Play/Pause** | Back to full screen on what's playing |
+| **Stop** | Stop the preview |
 | **Long-press OK** on a playlist heading (in the groups) | **Rename playlist…** · add-on lists also **Guide matching** on/off · **Update now** |
 | **◀** at the left edge of a long list | Back up to the top first · again opens the menu |
 | **Back** | Back to "now" → the group list → the side menu · from a search, back to your group |
@@ -63,6 +67,7 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 | **⏪ / ⏩** | Catch-up and paused live TV: 30 seconds back / forward (hold to go faster) |
 | **Long-press OK** or **Menu** | Audio, subtitles, screen size, picture shape, stream info, sleep timer, record, **Add to Multiview**, watch from the beginning, find & stream |
 | **Back** | Back to the guide |
+| **Stop** | Stop playback and go back (nothing keeps playing in the guide's preview) |
 
 ### Simple Live TV
 

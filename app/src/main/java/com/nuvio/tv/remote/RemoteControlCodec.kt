@@ -44,11 +44,15 @@ object RemoteControlCodec {
                     require(!entry.has("label") || entry.get("label") is String) { "Invalid remote label" }
                     RemoteExtraButton(button(entry.getJSONObject("button")), entry.optString("label", ""))
                 },
-                bindings = (0 until bindings.length()).map { index ->
+                bindings = (0 until bindings.length()).mapNotNull { index ->
                     val entry = bindings.getJSONObject(index)
+                    // A layout from a newer version may use an action this one doesn't have yet:
+                    // that one button is left out, the rest of the layout is kept.
+                    val action = entry.getString("action").let { name -> RemoteAction.entries.firstOrNull { it.name == name } }
+                        ?: return@mapNotNull null
                     RemoteBinding(
                         RemoteScreen.valueOf(entry.getString("screen")), RemotePress.valueOf(entry.getString("press")),
-                        button(entry.getJSONObject("button")), RemoteAction.valueOf(entry.getString("action"))
+                        button(entry.getJSONObject("button")), action
                     )
                 },
                 confirmedButtons = (0 until confirmed.length()).map { button(confirmed.getJSONObject(it)) }

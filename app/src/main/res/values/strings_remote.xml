@@ -252,4 +252,10 @@
     <string name="app_buttons_still_off">The button helper is still off. Open Android settings and turn on Nuvio button helper.</string>
     <string name="app_buttons_still_off_restricted">The button helper is still off. If Android flipped the switch back off, choose Open App info, open the options menu (⋮), choose Allow restricted settings, then turn the helper on.</string>
     <string name="app_buttons_tv_keeps">Your TV doesn\'t let apps use that button, so it keeps doing what it normally does.</string>
+    <string name="remote_action_toggle_favorite">Add to / remove from Favorites</string>
+    <string name="remote_action_toggle_favorite_help">Add the channel to Favorites, or take it out if it\'s already there. In the guide, it\'s the highlighted channel.</string>
+    <string name="remote_action_stop_playback">Stop playback</string>
+    <string name="remote_action_stop_playback_help">Stop what\'s playing and leave the player. Unlike Back, nothing keeps playing in the guide\'s preview.</string>
+    <string name="remote_favorite_added">Added %1$s to Favorites</string>
+    <string name="remote_favorite_removed">Removed %1$s from Favorites</string>
 </resources>

@@ -108,6 +108,8 @@ fun LiveTvPlayerScreen(
     onBackToGroups: () -> Unit = onBack,
     /** The Channel Row's TV Guide tile: always the guide, even when Back would go to Sports. */
     onOpenGuide: () -> Unit = onBack,
+    /** Stop playback (a remote button): leave like Back, but nothing keeps playing in the guide's preview. */
+    onStop: () -> Unit = onBack,
     /**
      * Shown inside the guide (the guide draws the video, the same view as its preview, so the
      * picture never has to move to another view). This screen then only draws the controls.
@@ -802,6 +804,19 @@ fun LiveTvPlayerScreen(
                 true
             }
             RemoteAction.RETURN -> { closeFull(); bannerVisible = false; onBack(); true }
+            RemoteAction.STOP_PLAYBACK -> { closeFull(); bannerVisible = false; onStop(); true }
+            RemoteAction.TOGGLE_FAVORITE -> {
+                // An add-on stream has no channel options (record, favorites, rename…).
+                val ch = current?.takeIf { !playingRecording && it.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID }
+                if (ch == null) unavailable()
+                else {
+                    val was = ch.key in viewModel.userState.value.favorites
+                    viewModel.toggleFavorite(ch)
+                    toast = context.getString(
+                        if (was) com.nuvio.tv.R.string.remote_favorite_removed else com.nuvio.tv.R.string.remote_favorite_added, ch.name)
+                }
+                true
+            }
             RemoteAction.NONE -> true
             else -> false
         }
@@ -870,6 +885,13 @@ fun LiveTvPlayerScreen(
                 // ---- the remote's Fast Forward and Rewind: in catch-up and recordings 10 seconds
                 // a press (held, faster), in Rewind Anytime 30 seconds, wherever the highlight is.
                 val mediaCode = e.nativeKeyEvent.keyCode
+                // ---- the remote's Stop button: stops playback, wherever the highlight is.
+                if (mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_STOP) {
+                    if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) {
+                        closeFull(); bannerVisible = false; onStop()
+                    }
+                    return@onPreviewKeyEvent true
+                }
                 if (mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_FAST_FORWARD || mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_REWIND ||
                     mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_SKIP_FORWARD || mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD
                 ) {

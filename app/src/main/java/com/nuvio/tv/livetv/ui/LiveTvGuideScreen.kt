@@ -687,6 +687,12 @@ private fun LiveTvGuideScreenBody(
         stoppedKey = playback.channelKey
         viewModel.playback.stop()
     }
+    /** Stop playback (the remote's Stop button or a button given that action), preview or not. */
+    fun stopPlaying() {
+        if (playback.channelKey == null) return
+        stoppedKey = playback.channelKey
+        viewModel.playback.stop()
+    }
     fun focusGroups() {
         groupsOpen = true
         // If the group on screen sits in a folded playlist, unfold it so it can take focus.
@@ -1212,6 +1218,21 @@ private fun LiveTvGuideScreenBody(
                 else playChannel(channel)
                 true
             }
+            RemoteAction.TOGGLE_FAVORITE -> {
+                val channel = focusedChannel?.takeIf { it.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID }
+                if (channel == null) unavailable()
+                else {
+                    val was = channel.key in viewModel.userState.value.favorites
+                    viewModel.toggleFavorite(channel)
+                    com.nuvio.tv.livetv.record.LiveTvNotice.show(remoteContext.getString(
+                        if (was) com.nuvio.tv.R.string.remote_favorite_removed else com.nuvio.tv.R.string.remote_favorite_added, channel.name))
+                }
+                true
+            }
+            RemoteAction.STOP_PLAYBACK -> {
+                if (playback.channelKey != null) stopPlaying() else unavailable()
+                true
+            }
             RemoteAction.NONE -> true
             else -> false
         }
@@ -1242,6 +1263,11 @@ private fun LiveTvGuideScreenBody(
                 ) {
                     returnToPlaying()
                     return@onPreviewKeyEvent true
+                }
+                // Stop on the remote: stops the preview.
+                if (e.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_MEDIA_STOP) {
+                    if (e.type == KeyEventType.KeyDown && playingNow && e.nativeKeyEvent.repeatCount == 0) stopPlaying()
+                    return@onPreviewKeyEvent playingNow
                 }
                 // Hold Back: straight back to full screen on what's playing.
                 if (e.key != Key.Back) return@onPreviewKeyEvent false
@@ -2791,23 +2817,27 @@ private fun LiveTvGuideScreenBody(
         BoxPart { // Its own part of the guide screen (see [BoxPart]).
         // ---------------------------------------------------------------- full screen
         if (fullscreen) {
+            // Back, or Stop (a remote button): Stop leaves the same way but nothing keeps playing.
+            fun leaveFullscreen(stop: Boolean) {
+                fullscreenComing = false
+                val recordingReturn = com.nuvio.tv.livetv.record.RecordingLaunch.takeReturn()
+                if (recordingReturn != null || viewModel.catchup.value?.recordingId != null) {
+                    // A recording from Recordings / the Calendar: its spot is kept, and Back goes back there.
+                    viewModel.stopRecordingPlayback()
+                    fullscreenShown = false
+                    if (recordingReturn != null) onReturnTo(recordingReturn) else exitFullscreenTick++
+                } else if (com.nuvio.tv.livetv.sports.SportsLaunch.takeReturnToSports()) {
+                    if (stop) stopPlaying()
+                    // Keep the picture full screen throughout the transition back to Sports.
+                    onReturnToSports()
+                } else {
+                    if (stop) stopPlaying() else stopIfNoPreview()
+                    fullscreenShown = false; exitFullscreenTick++
+                }
+            }
             LiveTvPlayerScreen(
-                onBack = {
-                    fullscreenComing = false
-                    val recordingReturn = com.nuvio.tv.livetv.record.RecordingLaunch.takeReturn()
-                    if (recordingReturn != null || viewModel.catchup.value?.recordingId != null) {
-                        // A recording from Recordings / the Calendar: its spot is kept, and Back goes back there.
-                        viewModel.stopRecordingPlayback()
-                        fullscreenShown = false
-                        if (recordingReturn != null) onReturnTo(recordingReturn) else exitFullscreenTick++
-                    } else if (com.nuvio.tv.livetv.sports.SportsLaunch.takeReturnToSports()) {
-                        // Keep the picture full screen throughout the transition back to Sports.
-                        onReturnToSports()
-                    } else {
-                        stopIfNoPreview()
-                        fullscreenShown = false; exitFullscreenTick++
-                    }
-                },
+                onBack = { leaveFullscreen(stop = false) },
+                onStop = { leaveFullscreen(stop = true) },
                 onFindInNuvio = { com.nuvio.tv.livetv.record.RecordingLaunch.clearReturn(); com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn(); fullscreenComing = false; fullscreenShown = false; exitFullscreenTick++; onFindInNuvio() },
                 onOpenNuvioTitle = { t -> com.nuvio.tv.livetv.record.RecordingLaunch.clearReturn(); com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn(); fullscreenComing = false; fullscreenShown = false; exitFullscreenTick++; onOpenNuvioTitle(t) },
                 onOpenGuide = {
