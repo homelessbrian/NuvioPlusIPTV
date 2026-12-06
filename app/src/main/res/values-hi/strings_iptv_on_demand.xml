@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">फिर से दिखाएँ</string>
     <string name="iptv_od_groups">समूह</string>
     <string name="iptv_od_hide">छिपाएँ</string>
+    <string name="stream_notice_addons_retrying">ऐड-ऑन ने जवाब नहीं दिया, इसलिए सिर्फ़ On Demand दिख रहा है। फिर से कोशिश की जा रही है…</string>
+    <string name="stream_notice_addons_failed">ऐड-ऑन ने जवाब नहीं दिया, इसलिए सिर्फ़ On Demand दिख रहा है। फिर से कोशिश करने के लिए रीफ़्रेश दबाएँ।</string>
 </resources>

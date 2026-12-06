@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Megjelenítés újra</string>
     <string name="iptv_od_groups">Csoportok</string>
     <string name="iptv_od_hide">Elrejtés</string>
+    <string name="stream_notice_addons_retrying">A kiegészítők nem válaszoltak, ezért csak az On Demand látható. Újrapróbálkozás…</string>
+    <string name="stream_notice_addons_failed">A kiegészítők nem válaszoltak, ezért csak az On Demand látható. Nyomd meg a Frissítést az újrapróbáláshoz.</string>
 </resources>

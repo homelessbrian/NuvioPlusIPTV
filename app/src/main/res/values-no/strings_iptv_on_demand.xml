@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Vis igjen</string>
     <string name="iptv_od_groups">Grupper</string>
     <string name="iptv_od_hide">Skjul</string>
+    <string name="stream_notice_addons_retrying">Tilleggene svarte ikke, så bare On Demand vises. Prøver igjen…</string>
+    <string name="stream_notice_addons_failed">Tilleggene svarte ikke, så bare On Demand vises. Trykk Oppdater for å prøve igjen.</string>
 </resources>

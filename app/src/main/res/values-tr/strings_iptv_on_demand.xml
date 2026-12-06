@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Yeniden göster</string>
     <string name="iptv_od_groups">Gruplar</string>
     <string name="iptv_od_hide">Gizle</string>
+    <string name="stream_notice_addons_retrying">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden deneniyor…</string>
+    <string name="stream_notice_addons_failed">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden denemek için Yenile\'ye basın.</string>
 </resources>

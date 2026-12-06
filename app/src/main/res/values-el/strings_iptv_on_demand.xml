@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Εμφάνιση ξανά</string>
     <string name="iptv_od_groups">Ομάδες</string>
     <string name="iptv_od_hide">Απόκρυψη</string>
+    <string name="stream_notice_addons_retrying">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το On Demand. Νέα προσπάθεια…</string>
+    <string name="stream_notice_addons_failed">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το On Demand. Πατήστε Ανανέωση για νέα προσπάθεια.</string>
 </resources>

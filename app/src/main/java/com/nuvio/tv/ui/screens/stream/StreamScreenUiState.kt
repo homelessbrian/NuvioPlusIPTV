@@ -36,6 +36,8 @@ data class StreamScreenUiState(
     val autoPlayStream: Stream? = null,
     val autoPlayPlaybackInfo: StreamPlaybackInfo? = null,
     val error: String? = null,
+    /** A short line under the source chips, e.g. when add-ons didn't answer and only On Demand is listed. */
+    val sourceNotice: Int? = null,
     val playbackErrorMessage: String? = null
 ) {
     val isEpisode: Boolean get() = season != null && episode != null

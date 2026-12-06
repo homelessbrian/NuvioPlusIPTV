@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Mostrar de nuevo</string>
     <string name="iptv_od_groups">Grupos</string>
     <string name="iptv_od_hide">Ocultar</string>
+    <string name="stream_notice_addons_retrying">Los complementos no han respondido, así que solo se muestra On Demand. Reintentando…</string>
+    <string name="stream_notice_addons_failed">Los complementos no han respondido, así que solo se muestra On Demand. Pulsa Actualizar para volver a intentarlo.</string>
 </resources>

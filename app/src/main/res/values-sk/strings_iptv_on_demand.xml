@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Znova zobraziť</string>
     <string name="iptv_od_groups">Skupiny</string>
     <string name="iptv_od_hide">Skryť</string>
+    <string name="stream_notice_addons_retrying">Doplnky neodpovedali, preto je zobrazené len On Demand. Skúšam znova…</string>
+    <string name="stream_notice_addons_failed">Doplnky neodpovedali, preto je zobrazené len On Demand. Stlačte Obnoviť a skúste to znova.</string>
 </resources>

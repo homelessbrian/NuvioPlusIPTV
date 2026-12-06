@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">மீண்டும் காட்டு</string>
     <string name="iptv_od_groups">குழுக்கள்</string>
     <string name="iptv_od_hide">மறை</string>
+    <string name="stream_notice_addons_retrying">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே On Demand மட்டும் காட்டப்படுகிறது. மீண்டும் முயல்கிறது…</string>
+    <string name="stream_notice_addons_failed">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே On Demand மட்டும் காட்டப்படுகிறது. மீண்டும் முயல புதுப்பி என்பதை அழுத்தவும்.</string>
 </resources>

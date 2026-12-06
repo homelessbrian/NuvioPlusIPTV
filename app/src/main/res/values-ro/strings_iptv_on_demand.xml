@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Afișează din nou</string>
     <string name="iptv_od_groups">Grupuri</string>
     <string name="iptv_od_hide">Ascunde</string>
+    <string name="stream_notice_addons_retrying">Suplimentele nu au răspuns, așa că apare doar On Demand. Se reîncearcă…</string>
+    <string name="stream_notice_addons_failed">Suplimentele nu au răspuns, așa că apare doar On Demand. Apasă Reîmprospătează pentru a încerca din nou.</string>
 </resources>

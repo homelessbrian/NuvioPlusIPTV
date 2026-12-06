@@ -129,6 +129,9 @@ class StreamScreenViewModel @Inject constructor(
     private var streamLoadCompleted = false
     private var streamLoadRequestId = 0L
     private var sourceRecoveryJob: Job? = null
+    // Add-ons failed and only On Demand copies came back: one automatic retry per open.
+    private var onDemandOnlyRetryJob: Job? = null
+    private var onDemandOnlyRetried = false
     private var currentSearchPriorityBingeGroup: String? = null
     private val usenetPrefetchOwner = Any()
     private var usenetSelectionStarted = false
@@ -489,6 +492,12 @@ class StreamScreenViewModel @Inject constructor(
 
     private fun loadStreams(forceRefresh: Boolean = false, recovering: Boolean = false) {
         if (!recovering) sourceRecoveryJob?.cancel()
+        onDemandOnlyRetryJob?.cancel()
+        onDemandOnlyRetryJob = null
+        if (!recovering) {
+            onDemandOnlyRetried = false
+            updateUiStateIfChanged { if (it.sourceNotice == null) it else it.copy(sourceNotice = null) }
+        }
         streamLoadRequestId += 1
         if (recovering) {
             // Refresh the visible picker; network recovery must never select or start playback.
@@ -1083,6 +1092,7 @@ class StreamScreenViewModel @Inject constructor(
                 }
                 if (downloadMode) updateUiStateIfChanged { it.copy(isLoading = false) }
                 markRemainingSourceChipsAsError()
+                noteOnDemandOnly(lastSuccessData)
                 if (directAutoPlayFlowEnabledForSession && !resolvedAutoPlayTarget) {
                     directAutoPlayFlowEnabledForSession = false
                     // All addons finished with no instant stream to auto-play: drop the loader and
@@ -1324,6 +1334,34 @@ class StreamScreenViewModel @Inject constructor(
             }
         }
         return updated
+    }
+
+    /**
+     * Your add-ons didn't answer (often a VPN address they refuse or limit for a moment), so the list
+     * holds only On Demand copies. Say so instead of looking like a normal result, try the add-ons
+     * once more after a short pause, and leave Refresh for later tries.
+     */
+    private fun noteOnDemandOnly(data: List<AddonStreams>?) {
+        val onlyOnDemand = !data.isNullOrEmpty() && data.all { it.addonName == OnDemandStreams.GROUP_NAME }
+        val sourcesFailed = _uiState.value.sourceChips.any {
+            it.status == SourceChipStatus.ERROR && it.name != OnDemandStreams.GROUP_NAME
+        }
+        if (!onlyOnDemand || !sourcesFailed) {
+            updateUiStateIfChanged { if (it.sourceNotice == null) it else it.copy(sourceNotice = null) }
+            return
+        }
+        if (onDemandOnlyRetried) {
+            updateUiStateIfChanged { it.copy(sourceNotice = R.string.stream_notice_addons_failed) }
+            return
+        }
+        onDemandOnlyRetried = true
+        updateUiStateIfChanged { it.copy(sourceNotice = R.string.stream_notice_addons_retrying) }
+        val request = streamLoadRequestId
+        onDemandOnlyRetryJob = viewModelScope.launch {
+            delay(3_000L)
+            // Only the add-ons that failed are asked again; what's listed stays, nothing auto-plays.
+            if (request == streamLoadRequestId && hostInForeground.value) loadStreams(recovering = true)
+        }
     }
 
     private fun markRemainingSourceChipsAsError() {

@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Rodyti vėl</string>
     <string name="iptv_od_groups">Grupės</string>
     <string name="iptv_od_hide">Slėpti</string>
+    <string name="stream_notice_addons_retrying">Priedai neatsakė, todėl rodomas tik On Demand. Bandoma dar kartą…</string>
+    <string name="stream_notice_addons_failed">Priedai neatsakė, todėl rodomas tik On Demand. Paspauskite Atnaujinti, kad bandytumėte dar kartą.</string>
 </resources>

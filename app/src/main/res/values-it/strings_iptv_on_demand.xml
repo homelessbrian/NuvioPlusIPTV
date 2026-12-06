@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Mostra di nuovo</string>
     <string name="iptv_od_groups">Gruppi</string>
     <string name="iptv_od_hide">Nascondi</string>
+    <string name="stream_notice_addons_retrying">Gli add-on non hanno risposto, quindi è mostrato solo On Demand. Nuovo tentativo…</string>
+    <string name="stream_notice_addons_failed">Gli add-on non hanno risposto, quindi è mostrato solo On Demand. Premi Aggiorna per riprovare.</string>
 </resources>

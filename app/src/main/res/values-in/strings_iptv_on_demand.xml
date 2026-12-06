@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Tampilkan lagi</string>
     <string name="iptv_od_groups">Grup</string>
     <string name="iptv_od_hide">Sembunyikan</string>
+    <string name="stream_notice_addons_retrying">Add-on tidak merespons, jadi hanya On Demand yang ditampilkan. Mencoba lagi…</string>
+    <string name="stream_notice_addons_failed">Add-on tidak merespons, jadi hanya On Demand yang ditampilkan. Tekan Muat ulang untuk mencoba lagi.</string>
 </resources>

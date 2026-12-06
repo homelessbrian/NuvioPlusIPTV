@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">إظهار مجددًا</string>
     <string name="iptv_od_groups">المجموعات</string>
     <string name="iptv_od_hide">إخفاء</string>
+    <string name="stream_notice_addons_retrying">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. تتم إعادة المحاولة…</string>
+    <string name="stream_notice_addons_failed">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. اضغط تحديث للمحاولة مرة أخرى.</string>
 </resources>

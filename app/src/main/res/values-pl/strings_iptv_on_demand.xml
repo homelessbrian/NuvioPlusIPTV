@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Pokaż ponownie</string>
     <string name="iptv_od_groups">Grupy</string>
     <string name="iptv_od_hide">Ukryj</string>
+    <string name="stream_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko On Demand. Ponowna próba…</string>
+    <string name="stream_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko On Demand. Naciśnij Odśwież, aby spróbować ponownie.</string>
 </resources>

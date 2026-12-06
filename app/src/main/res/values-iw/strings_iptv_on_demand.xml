@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">הצג שוב</string>
     <string name="iptv_od_groups">קבוצות</string>
     <string name="iptv_od_hide">הסתר</string>
+    <string name="stream_notice_addons_retrying">התוספים לא הגיבו, ולכן מוצג רק On Demand. מנסה שוב…</string>
+    <string name="stream_notice_addons_failed">התוספים לא הגיבו, ולכן מוצג רק On Demand. לחצו על רענון כדי לנסות שוב.</string>
 </resources>

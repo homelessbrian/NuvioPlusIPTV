@@ -193,4 +193,6 @@
     <string name="iptv_od_moving_stop">Stop Moving</string>
     <string name="iptv_od_moving_keep">Keep Going</string>
     <string name="iptv_od_not_connected">Not connected · plug in %1$s</string>
+    <string name="stream_notice_addons_retrying">Add-ons didn\'t answer, so only On Demand is listed. Trying them again…</string>
+    <string name="stream_notice_addons_failed">Add-ons didn\'t answer, so only On Demand is listed. Press Refresh to try again.</string>
 </resources>

@@ -508,6 +508,7 @@ fun StreamScreen(
                     isLoading = uiState.isLoading,
                     resumeText = resumeText,
                     error = uiState.error,
+                    sourceNotice = uiState.sourceNotice,
                     streams = uiState.filteredStreams,
                     availableAddons = uiState.availableAddons,
                     sourceChips = uiState.sourceChips,
@@ -827,6 +828,7 @@ private fun RightStreamSection(
     isLoading: Boolean,
     resumeText: String?,
     error: String?,
+    sourceNotice: Int? = null,
     streams: List<Stream>,
     availableAddons: List<String>,
     sourceChips: List<SourceChipItem>,
@@ -1020,6 +1022,15 @@ private fun RightStreamSection(
                             debugTag = "StreamScreen"
                         )
                     }
+                }
+
+                if (sourceNotice != null) {
+                    Text(
+                        text = stringResource(sourceNotice),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NuvioTheme.extendedColors.textSecondary,
+                        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xs, vertical = NuvioTheme.spacing.xs)
+                    )
                 }
 
                 // Streams / loading / error / empty

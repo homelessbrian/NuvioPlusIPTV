@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">আবার দেখান</string>
     <string name="iptv_od_groups">গ্রুপ</string>
     <string name="iptv_od_hide">লুকান</string>
+    <string name="stream_notice_addons_retrying">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু On Demand দেখানো হচ্ছে। আবার চেষ্টা করা হচ্ছে…</string>
+    <string name="stream_notice_addons_failed">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু On Demand দেখানো হচ্ছে। আবার চেষ্টা করতে রিফ্রেশ চাপুন।</string>
 </resources>

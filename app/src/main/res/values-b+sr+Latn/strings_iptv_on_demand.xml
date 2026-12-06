@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Prikaži ponovo</string>
     <string name="iptv_od_groups">Grupe</string>
     <string name="iptv_od_hide">Sakrij</string>
+    <string name="stream_notice_addons_retrying">Dodaci nisu odgovorili, pa je prikazan samo On Demand. Ponovni pokušaj…</string>
+    <string name="stream_notice_addons_failed">Dodaci nisu odgovorili, pa je prikazan samo On Demand. Pritisnite Osveži da pokušate ponovo.</string>
 </resources>

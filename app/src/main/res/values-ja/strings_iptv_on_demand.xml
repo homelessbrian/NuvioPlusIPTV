@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">再表示</string>
     <string name="iptv_od_groups">グループ</string>
     <string name="iptv_od_hide">非表示</string>
+    <string name="stream_notice_addons_retrying">アドオンが応答しなかったため、On Demand のみを表示しています。再試行中…</string>
+    <string name="stream_notice_addons_failed">アドオンが応答しなかったため、On Demand のみを表示しています。再試行するには更新を押してください。</string>
 </resources>

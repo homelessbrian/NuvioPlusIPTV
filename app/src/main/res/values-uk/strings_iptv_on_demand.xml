@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Показати знову</string>
     <string name="iptv_od_groups">Групи</string>
     <string name="iptv_od_hide">Приховати</string>
+    <string name="stream_notice_addons_retrying">Доповнення не відповіли, тому показано лише On Demand. Повторна спроба…</string>
+    <string name="stream_notice_addons_failed">Доповнення не відповіли, тому показано лише On Demand. Натисніть «Оновити», щоб спробувати ще раз.</string>
 </resources>

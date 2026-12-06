@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">重新顯示</string>
     <string name="iptv_od_groups">群組</string>
     <string name="iptv_od_hide">隱藏</string>
+    <string name="stream_notice_addons_retrying">附加元件沒有回應，因此只顯示 On Demand。正在重試…</string>
+    <string name="stream_notice_addons_failed">附加元件沒有回應，因此只顯示 On Demand。按「重新整理」重試。</string>
 </resources>

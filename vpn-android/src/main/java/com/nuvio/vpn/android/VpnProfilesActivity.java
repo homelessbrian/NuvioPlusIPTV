@@ -50,6 +50,7 @@ public final class VpnProfilesActivity extends Activity {
     private ProtectionMode savedMode;
     private String selectedProfileId;
     private boolean needsCredentials;
+    private boolean selectedWireGuard;
     private int offId;
     private int httpId;
     private int httpsId;
@@ -394,8 +395,11 @@ public final class VpnProfilesActivity extends Activity {
                     savedMode = snapshot.getMode();
                     selectedProfileId = snapshot.getSelectedProfileId();
                     needsCredentials = false;
-                    for (AndroidProfileStore.Entry entry : entries) if (entry.id.equals(selectedProfileId))
+                    selectedWireGuard = false;
+                    for (AndroidProfileStore.Entry entry : entries) if (entry.id.equals(selectedProfileId)) {
                         needsCredentials = entry.login == OpenVpnCredentials.Login.REQUIRED;
+                        selectedWireGuard = entry.protocol == ProfileImport.Protocol.WIREGUARD;
+                    }
                     audience.check(shared ? allProfilesId : onlyProfileId);
                     scope.check(idForMode(savedMode));
                     allowLan.setChecked(lanEnabled);
@@ -583,6 +587,7 @@ public final class VpnProfilesActivity extends Activity {
                 ? (state.mode.isPlaybackScoped() ? (state.mode == ProtectionMode.HTTP_HTTPS ? R.string.vpn_active_web_detail : R.string.vpn_active_http_detail) : R.string.vpn_active_app_detail)
                 : active && state.authRejected ? R.string.vpn_auth_rejected
                 : active && state.phase == VpnConnectionService.Phase.ERROR ? R.string.vpn_connection_error_detail
+                : VpnSettingsController.waitingWithoutReply(state) && selectedWireGuard ? R.string.vpn_wireguard_no_reply
                 : verifying ? R.string.vpn_verification_pending
                 : selectedProfileId == null ? R.string.vpn_select_wireguard_profile
                 : needsCredentials ? R.string.vpn_credentials_required

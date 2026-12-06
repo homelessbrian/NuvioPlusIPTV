@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">重新显示</string>
     <string name="iptv_od_groups">分组</string>
     <string name="iptv_od_hide">隐藏</string>
+    <string name="stream_notice_addons_retrying">插件没有响应，因此只显示 On Demand。正在重试…</string>
+    <string name="stream_notice_addons_failed">插件没有响应，因此只显示 On Demand。按“刷新”重试。</string>
 </resources>

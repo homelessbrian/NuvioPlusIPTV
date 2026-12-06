@@ -162,4 +162,6 @@
     <string name="iptv_od_unhide">Hiện lại</string>
     <string name="iptv_od_groups">Nhóm</string>
     <string name="iptv_od_hide">Ẩn</string>
+    <string name="stream_notice_addons_retrying">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị On Demand. Đang thử lại…</string>
+    <string name="stream_notice_addons_failed">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị On Demand. Nhấn Làm mới để thử lại.</string>
 </resources>

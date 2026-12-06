@@ -19,3 +19,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Other
 - Copy Settings pop-ups (Profile Options and Add Profile) now scroll, with Cancel / Copy Settings always on screen at the bottom; on smaller screens they were cut off below the edge
 - New profiles no longer vanish: when signed in, a new profile is added only once the Nuvio account has accepted it, otherwise "Could not create profile. Try again." shows (before, it was added on the TV first and the next refresh from the account could remove it)
+- VPN (OpenVPN): the status no longer gets stuck on "Waiting for a verified VPN connection" during long sessions while everything plays; it now sorts itself out without turning protection off and on
+- When add-ons don't answer (for example with the VPN on) and only On Demand copies come back, the source list now says so under the source chips, tries the add-ons again once by itself, and then points to Refresh
+- VPN (WireGuard): when the VPN server never answers, the VPN card explains that a WireGuard file works on only one device at a time; the VPN page's Setup Sync note says the same
