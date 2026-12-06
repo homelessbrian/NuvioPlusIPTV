@@ -19,7 +19,6 @@ class SettingsCatalogTest {
             listOf(
                 SettingsCategory.SEARCH,
                 SettingsCategory.ACCOUNT,
-                SettingsCategory.PROFILES,
                 SettingsCategory.SHARING,
                 SettingsCategory.APPEARANCE,
                 SettingsCategory.LAYOUT,
@@ -129,7 +128,7 @@ class SettingsCatalogTest {
             assertFalse(SettingsCategory.WATCH_PARTY in unavailable)
         }
         assertEquals(
-            listOf(SettingsCategory.SEARCH, SettingsCategory.ACCOUNT, SettingsCategory.PROFILES, SettingsCategory.WATCH_PARTY),
+            listOf(SettingsCategory.SEARCH, SettingsCategory.ACCOUNT, SettingsCategory.SHARING, SettingsCategory.WATCH_PARTY),
             visibleSettingsCategories(true, isEssentialMode = false, isDebugBuild = false, isWatchPartyAvailable = true).take(4)
         )
     }

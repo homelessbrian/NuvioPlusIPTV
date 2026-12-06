@@ -1953,7 +1953,11 @@ private fun PlaybackNavHost(
 
         composable(Screen.LiveTvSettings.route) {
             com.nuvio.tv.ui.screens.settings.LiveTvSettingsScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onOpenSharing = {
+                    com.nuvio.tv.settings.sharing.SharingLaunch.pending.value = com.nuvio.tv.settings.sharing.SharingLaunch.Mode.SYNC
+                    navController.navigate(Screen.Settings.route) { launchSingleTop = true }
+                }
             )
         }
 
