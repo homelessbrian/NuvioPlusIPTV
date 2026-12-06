@@ -80,7 +80,7 @@ class SportsViewModel @Inject constructor(
         repo.known, repo.listingContext, _now.map { it / 60_000L }.distinctUntilChanged()
     ) { known, context, _ -> SportsEventListings.withContext(known, context, System.currentTimeMillis()) }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, repo.known.value)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), emptyList())
     val listingSourceLeagues = repo.listingSourceLeagues
     fun eventById(eventId: String): SportsEvent? = repo.eventById(eventId)
     val matches = repo.matches
@@ -118,7 +118,7 @@ class SportsViewModel @Inject constructor(
     ) { a, b -> a to b }
         .prepareSportsPages { (a, b) -> SportsPageLists.build(repo, a.q, a.events, a.known, a.matches, b.first, b.second, b.third, System.currentTimeMillis()) }
         // Only while the page is on screen.
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), null)
 
     private class PageInputs(val q: SportsPageQuery, val events: List<SportsEvent>, val known: List<SportsEvent>, val matches: Map<String, List<ChannelMatch>>)
 

@@ -683,4 +683,6 @@
         <item quantity="one">%d setting</item>
         <item quantity="other">%d settings</item>
     </plurals>
+    <string name="sports_stats_and_tables">Sports Hub stats and tables</string>
+    <string name="sports_stats_and_tables_description">Show detailed game stats and league standings. Turn off for a lighter Sports Hub with games, scores and channels.</string>
 </resources>

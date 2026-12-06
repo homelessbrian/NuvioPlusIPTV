@@ -582,7 +582,7 @@ fun SportsScreen(
         if (openId != null && opened == null && known.isNotEmpty()) { openId = null; fromRoute = null; fromLabel = null }
         when {
             picker -> SportsPicker(viewModel = viewModel, onClose = { picker = false; returnTo = null; rowsReturning = false; viewModel.repo.markSetUp() })
-            tableReq != null -> {
+            tableReq != null && settings.showStatsAndTables -> {
                 BackHandler { tableReq = null }
                 TablesPage(
                     viewModel = viewModel,
@@ -905,7 +905,7 @@ private fun SportsHub(
     val composedDays = remember { HashSet<Int>() }
     val effectiveChip = when {
         // League buttons and Live were folded into My Teams' rows and All Events: saved ones go home.
-        pinnedChip != null || chip == CHIP_LIVE -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
+        pinnedChip != null || chip == CHIP_LIVE || (chip == CHIP_TABLES && !settings.showStatsAndTables) -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
         sportChip != null && followedSports.none { CHIP_SPORT + it.name == sportChip } -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
         // Old saved filters (a sport's name on its own, from before): My Teams.
         chip != null && Sport.entries.any { it.name == chip } -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
@@ -927,9 +927,9 @@ private fun SportsHub(
             val index = when (effectiveChip) {
                 CHIP_MINE -> 0
                 CHIP_ALL -> 1
-                CHIP_TABLES -> 3
-                CHIP_NETWORKS -> 4
-                else -> followedSports.indexOfFirst { CHIP_SPORT + it.name == effectiveChip }.takeIf { it >= 0 && followedSports.size > 1 }?.plus(7)
+                CHIP_TABLES -> 2
+                CHIP_NETWORKS -> if (settings.showStatsAndTables) 3 else 2
+                else -> followedSports.indexOfFirst { CHIP_SPORT + it.name == effectiveChip }.takeIf { it >= 0 && followedSports.size > 1 }?.plus(if (settings.showStatsAndTables) 5 else 4)
             }
             if (index != null && topBarState.layoutInfo.visibleItemsInfo.none { it.key == key }) {
                 runCatching { topBarState.scrollToItem(index) }
@@ -1127,7 +1127,7 @@ private fun SportsHub(
                     ) { pickChip(CHIP_ALL) }
                 }
                 // Your leagues' tables.
-                item(key = CHIP_TABLES) { FilterIcon("", "Tables", effectiveChip == CHIP_TABLES, on(CHIP_TABLES), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.EmojiEvents) { pickChip(CHIP_TABLES) } }
+                if (settings.showStatsAndTables) item(key = CHIP_TABLES) { FilterIcon("", "Tables", effectiveChip == CHIP_TABLES, on(CHIP_TABLES), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.EmojiEvents) { pickChip(CHIP_TABLES) } }
                 // Each league's own channel (NFL Network, NBA TV…).
                 item(key = CHIP_NETWORKS) { FilterIcon("", "League Networks", effectiveChip == CHIP_NETWORKS, on(CHIP_NETWORKS), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.SettingsInputAntenna) { pickChip(CHIP_NETWORKS) } }
                 // Sports you follow: My Teams for that sport only.
@@ -1194,14 +1194,6 @@ private fun SportsHub(
         )
     }
 
-    // Where your teams stand ("2nd in Premier League", by their rows' names): their leagues' tables.
-    val tables by viewModel.repo.standings.collectAsStateWithLifecycle()
-    LaunchedEffect(follows.teams, settings.hideScores) { if (!settings.hideScores) viewModel.repo.loadTeamTables() }
-    val places = remember(tables, follows, settings.hideScores) {
-        if (settings.hideScores) emptyMap()
-        else follows.teams.mapNotNull { t -> tables[t.leagueId]?.placeText(t.teamId)?.let { t.key to it } }.toMap()
-    }
-
     // ---- Tables: your leagues' tables
     if (effectiveChip == CHIP_TABLES) {
         TablesPage(
@@ -1241,6 +1233,13 @@ private fun SportsHub(
     if (rowsPage) {
         // Always there on My Teams (the view model builds the rows with the rest of the page).
         val page = pageData?.rows ?: MyTeamsPage(emptyList(), emptyList())
+        val places = if (settings.showStatsAndTables && !settings.hideScores && follows.teams.isNotEmpty()) {
+            val tables by viewModel.repo.standings.collectAsStateWithLifecycle()
+            LaunchedEffect(follows.teams) { viewModel.repo.loadTeamTables() }
+            remember(tables, follows.teams) {
+                follows.teams.mapNotNull { t -> tables[t.leagueId]?.placeText(t.teamId)?.let { t.key to it } }.toMap()
+            }
+        } else emptyMap()
         Box(Modifier.fillMaxSize()) {
             MyTeamsRows(
                 page = page,
@@ -1655,10 +1654,10 @@ private fun NowPlayingPanel(
     }
     ScoreboardStrip(ev, settings.hideScores, now, use24h, height = 88.dp)
     Spacer(Modifier.height(8.dp))
-    val plays = rememberScoringPlays(ev, settings.hideScores, viewModel)
+    val plays = if (settings.showStatsAndTables) rememberScoringPlays(ev, settings.hideScores, viewModel) else emptyList()
     val sport = SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.weight(1f).sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 11.dp, vertical = 9.dp)) {
+        if (settings.showStatsAndTables) Column(Modifier.weight(1f).sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 11.dp, vertical = 9.dp)) {
             LiveText("LATEST SCORING", color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
             Spacer(Modifier.height(4.dp))
             if (plays.isEmpty()) LiveText(if (settings.hideScores) "Scores are hidden" else "No scoring yet", color = SportsLook.Dim, size = 10.sp)
@@ -1900,18 +1899,18 @@ private fun GamePage(
             if (runCatching { firstReplay.requestFocus() }.isSuccess) replayFocused = true
         }
     }
-    val plays = rememberScoringPlays(ev, settings.hideScores, viewModel)
+    val plays = if (settings.showStatsAndTables) rememberScoringPlays(ev, settings.hideScores, viewModel) else emptyList()
 
     // More about the game, in the space under it all (see SportsGameExtras), and before it
     // starts, each team's place, form and chances beside its name.
-    val extras = rememberGameExtras(ev, viewModel)
-    val tables by viewModel.repo.standings.collectAsStateWithLifecycle()
-    LaunchedEffect(ev.leagueId, ev.state) {
-        if (ev.state == GameState.PRE && !settings.hideScores && league != null && viewModel.repo.mayHaveTable(league))
-            runCatching { viewModel.repo.standings(ev.leagueId) }
-    }
-    val preGame = if (ev.state == GameState.PRE && sides.size == 2 && !settings.hideScores)
-        preGameTeams(ev, sides, tables[ev.leagueId], extras) else null
+    val extras = if (settings.showStatsAndTables) rememberGameExtras(ev, viewModel) else null
+    val preGame = if (settings.showStatsAndTables && ev.state == GameState.PRE && sides.size == 2 && !settings.hideScores) {
+        val tables by viewModel.repo.standings.collectAsStateWithLifecycle()
+        LaunchedEffect(ev.leagueId) {
+            if (league != null && viewModel.repo.mayHaveTable(league)) viewModel.repo.standings(ev.leagueId)
+        }
+        preGameTeams(ev, sides, tables[ev.leagueId], extras)
+    } else null
 
     // "Channels from": the chosen region's channels only, the rest a click away. Worked out from
     // this game's own dozen matches (no new guide search), so it's instant.
@@ -2328,7 +2327,7 @@ private fun GamePage(
     }
     val details: @Composable (Boolean) -> Unit = { detailsFocused ->
         Column(Modifier.fillMaxWidth()) {
-            if (sides.size == 2 && showScore && sides.any { it.periods.isNotEmpty() } && (sport != Sport.RUGBY || periodsAddUp(sides))) {
+            if (settings.showStatsAndTables && sides.size == 2 && showScore && sides.any { it.periods.isNotEmpty() } && (sport != Sport.RUGBY || periodsAddUp(sides))) {
                 Column(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 12.dp, vertical = 9.dp)) {
                     LiveText(periodHeading(sport), color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
                     Spacer(Modifier.height(4.dp))
@@ -2341,7 +2340,7 @@ private fun GamePage(
                     settings.hideScores && ev.state != GameState.PRE -> LiveText(
                         stringResource(R.string.sports_hub_show_scores_hint), color = SportsLook.Dim, size = 12.sp, maxLines = 2
                     )
-                    ev.standings.isNotEmpty() -> {
+                    settings.showStatsAndTables && ev.standings.isNotEmpty() -> {
                         // A race's finishing order (running order while it's on), a golf leaderboard.
                         LiveText(
                             when {
@@ -2451,7 +2450,7 @@ private fun GamePage(
                     Spacer(Modifier.height(8.dp))
                     actions()
                     Spacer(Modifier.height(4.dp))
-                    tabRow()
+                    if (settings.showStatsAndTables) tabRow()
                     Spacer(Modifier.height(6.dp))
                     tabContent(Modifier.weight(1f).fillMaxWidth().padding(start = 6.dp, bottom = 14.dp))
                 }

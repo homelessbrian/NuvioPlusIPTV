@@ -455,9 +455,33 @@ data class Standings(
 
         // ------------------------------------------------------------------ form and place changes
 
+        private class RecentForm {
+            // Newest first. A later input wins a timestamp tie, matching the stable sort.
+            private val times = LongArray(5)
+            private val results = CharArray(5)
+            private var count = 0
+
+            fun add(time: Long, result: Char) {
+                var index = 0
+                while (index < count && times[index] > time) index++
+                if (index == times.size) return
+                if (count < times.size) count++
+                for (i in count - 1 downTo index + 1) {
+                    times[i] = times[i - 1]
+                    results[i] = results[i - 1]
+                }
+                times[index] = time
+                results[index] = result
+            }
+
+            fun oldestFirst(): String = buildString(count) {
+                for (i in count - 1 downTo 0) append(results[i])
+            }
+        }
+
         /** Last five results (oldest first) for each team, from finished games we know of. */
         fun formFrom(events: List<SportsEvent>, leagueId: String): Map<String, String> {
-            val out = HashMap<String, ArrayList<Pair<Long, Char>>>()
+            val out = HashMap<String, RecentForm>()
             for (ev in events) {
                 if (ev.leagueId != leagueId || ev.state != GameState.POST) continue
                 val a = ev.away ?: continue
@@ -465,10 +489,10 @@ data class Standings(
                 val sa = a.score?.toDoubleOrNull() ?: continue
                 val sh = h.score?.toDoubleOrNull() ?: continue
                 fun res(us: Double, them: Double) = if (us > them) 'W' else if (us < them) 'L' else 'D'
-                out.getOrPut(a.team.id) { ArrayList() } += ev.startMs to res(sa, sh)
-                out.getOrPut(h.team.id) { ArrayList() } += ev.startMs to res(sh, sa)
+                out.getOrPut(a.team.id) { RecentForm() }.add(ev.startMs, res(sa, sh))
+                out.getOrPut(h.team.id) { RecentForm() }.add(ev.startMs, res(sh, sa))
             }
-            return out.mapValues { (_, l) -> l.sortedBy { it.first }.takeLast(5).map { it.second }.joinToString("") }
+            return out.mapValues { (_, form) -> form.oldestFirst() }
         }
 
         /** Adds [form] to rows that don't have their own. */
