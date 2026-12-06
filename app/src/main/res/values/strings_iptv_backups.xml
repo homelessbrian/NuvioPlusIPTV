@@ -3,4 +3,31 @@
     <!-- Live TV player: backup lists (Right twice, the bar's Backups button) -->
     <string name="livetv_backups_other_copies">Other copies of %1$s</string>
     <string name="livetv_backups_also_showing">Also showing %1$s</string>
+    <string name="livetv_backups_rename_channel">Rename channel</string>
+    <string name="livetv_backups_rename_hint">Leave empty to use the playlist name</string>
+    <string name="livetv_backups_number_hint">Leave empty to use the playlist number</string>
+    <string name="livetv_backups_new_group">New group</string>
+    <string name="livetv_backups_group_name_hint">Group name</string>
+    <string name="livetv_backups_copy_to_title">Copy \"%1$s\" to…</string>
+    <string name="livetv_backups_stop_recording">Stop recording</string>
+    <string name="livetv_backups_cancel_recording">Cancel recording</string>
+    <string name="livetv_backups_record">Record</string>
+    <string name="livetv_backups_stop_recording_series">Stop recording series</string>
+    <string name="livetv_backups_record_series">Record series</string>
+    <string name="livetv_backups_watching">Watching</string>
+    <string name="livetv_backups_now">Now: %1$s</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
+    <string name="livetv_backups_switch_to_copy">Switch to this copy</string>
+    <string name="livetv_backups_this_show">This show</string>
+    <string name="livetv_backups_record_new_episodes">Record new episodes only</string>
+    <string name="livetv_backups_schedule_recording">Schedule a recording…</string>
+    <string name="livetv_backups_favorites_groups">Favorites &amp; groups</string>
+    <string name="livetv_backups_remove_favorite">Remove from favorites</string>
+    <string name="livetv_backups_add_favorite">Add to favorites</string>
+    <string name="livetv_backups_copy_to_group">Copy to group…</string>
+    <string name="livetv_backups_edit_channel">Edit channel</string>
+    <string name="livetv_backups_rename_channel_menu">Rename channel…</string>
+    <string name="livetv_backups_change_number">Change channel number…</string>
+    <string name="livetv_backups_hide_channel">Hide channel</string>
+    <string name="livetv_backups_hidden_notice">%1$s hidden. It still shows in Backups.</string>
 </resources>
