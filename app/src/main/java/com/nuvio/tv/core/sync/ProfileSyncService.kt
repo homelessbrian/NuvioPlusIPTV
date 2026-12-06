@@ -62,9 +62,37 @@ class ProfileSyncService @Inject constructor(
         }
     }
 
-    suspend fun pushToRemote(): Result<Unit> = withContext(Dispatchers.IO) {
+    /**
+     * Adds a new profile. When signed in, the account has to accept it first: adding it on this TV
+     * before the account had it let the next refresh from the account remove it again as "deleted
+     * on another device" whenever sending it failed or a refresh came in first. Null when it
+     * couldn't be added (no free slot, or the account didn't accept it).
+     */
+    suspend fun createProfile(
+        name: String,
+        avatarColorHex: String,
+        usesPrimaryAddons: Boolean = false,
+        usesPrimaryPlugins: Boolean = false,
+        avatarId: String? = null
+    ): UserProfile? {
+        val profile = profileManager.newProfile(
+            name = name,
+            avatarColorHex = avatarColorHex,
+            usesPrimaryAddons = usesPrimaryAddons,
+            usesPrimaryPlugins = usesPrimaryPlugins,
+            avatarId = avatarId
+        ) ?: return null
+        if (authManager.isAuthenticated) {
+            val withNew = profileManager.profiles.value.filterNot { it.id == profile.id } + profile
+            if (pushToRemote(withNew).isFailure) return null
+        }
+        return profileManager.addProfile(profile)
+    }
+
+    suspend fun pushToRemote(): Result<Unit> = pushToRemote(profileManager.profiles.value)
+
+    private suspend fun pushToRemote(profiles: List<UserProfile>): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            val profiles = profileManager.profiles.value
 
             val params = buildJsonObject {
                 put("p_client_max_profiles", ProfileManager.MAX_PROFILES)

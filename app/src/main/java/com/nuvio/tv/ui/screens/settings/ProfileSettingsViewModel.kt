@@ -51,22 +51,13 @@ class ProfileSettingsViewModel @Inject constructor(
         if (_isCreating.value) return
         viewModelScope.launch {
             _isCreating.value = true
-            val newProfile = profileManager.createProfile(
+            profileSyncService.createProfile(
                 name = name,
                 avatarColorHex = avatarColorHex,
+                usesPrimaryAddons = usesPrimaryAddons,
+                usesPrimaryPlugins = usesPrimaryPlugins,
                 avatarId = avatarId
             )
-            if (newProfile != null) {
-                if (usesPrimaryAddons || usesPrimaryPlugins) {
-                    profileManager.updateProfile(
-                        newProfile.copy(
-                            usesPrimaryAddons = usesPrimaryAddons,
-                            usesPrimaryPlugins = usesPrimaryPlugins
-                        )
-                    )
-                }
-                profileSyncService.pushToRemote()
-            }
             _isCreating.value = false
         }
     }
