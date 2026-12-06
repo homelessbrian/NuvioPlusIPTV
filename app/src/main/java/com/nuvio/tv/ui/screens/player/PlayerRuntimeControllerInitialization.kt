@@ -244,7 +244,8 @@ internal fun PlayerRuntimeController.initializePlayer(
         val savedDownload = contentType == com.nuvio.tv.ui.navigation.Screen.PlaylistDownloads.CONTENT_TYPE ||
             com.nuvio.tv.livetv.ondemand.VodDownloadPlayback.isSaved(url)
         val documentDownload = savedDownload && url.startsWith("content://", ignoreCase = true)
-        val localDownload = documentDownload || (savedDownload && url.startsWith("file://", ignoreCase = true))
+        val localDownload = savedDownload && (documentDownload || url.startsWith("file://", ignoreCase = true) ||
+            com.nuvio.tv.livetv.ondemand.VodNetworkPlayback.owns(url))
         val diagnosticHost = if (isStalker) "stalker" else url.safeHost()
         if (prepared != null) {
             currentStreamMimeType = prepared.mimeType ?: PlayerMediaSourceFactory.inferMimeType(

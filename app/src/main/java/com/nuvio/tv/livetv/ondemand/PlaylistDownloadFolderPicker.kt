@@ -101,6 +101,10 @@ internal fun PlaylistDownloadFolderPicker(
         }
     }
 
+    val network by produceState<VodDownloadFolder?>(null) {
+        value = withContext(Dispatchers.IO) { VodNetworkStorage.choice(context) }
+    }
+
     if (browse) {
         DriveFolderDialog(locale = Locale.getDefault(), forDownloads = true, onDismiss = { browse = false }, onChosen = { id ->
             val folder = DriveFolders.parse(id)
@@ -127,6 +131,14 @@ internal fun PlaylistDownloadFolderPicker(
                     else if (DriveFolders.openAccessSettings(context)) waitingForAccess = true
                     else problem = context.getString(R.string.iptv_od_no_file_settings)
                 })
+            }
+            network?.let { choice ->
+                SettingsActionRow(
+                    title = choice.label,
+                    subtitle = stringResource(R.string.iptv_od_network_folder_hint),
+                    enabled = !saving,
+                    onClick = { save(choice.id, choice.label) },
+                )
             }
             appChoices.forEach { choice ->
                 SettingsActionRow(

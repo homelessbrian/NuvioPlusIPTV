@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.ondemand
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.withAppLocale
 import android.content.Context
+import android.media.MediaDataSource
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
@@ -21,11 +22,16 @@ internal class VodDownloadError(@androidx.annotation.StringRes val text: Int, va
 
 internal class VodDownloadFiles(private val context: Context, private val folderId: String) {
     private val resolver = context.contentResolver
+    private val network = if (VodNetworkStorage.isNetwork(folderId)) VodNetworkStorage(context, folderId) else null
     private val directory: File?
     private val tree: Uri?
 
     init {
-        if (isAppId(folderId)) {
+        if (network != null) {
+            if (!network.isConfigured()) throw VodDownloadError(R.string.iptv_od_err_network_folder)
+            directory = null
+            tree = null
+        } else if (isAppId(folderId)) {
             // The app's own folder on a drive (the same places recordings offer): needs no
             // permission and no folder picker, so it works on boxes that have neither.
             val key = folderId.removePrefix(APP_PREFIX)
@@ -56,7 +62,7 @@ internal class VodDownloadFiles(private val context: Context, private val folder
     }
 
     /** Space left where downloads are saved, or null when the folder can't say. */
-    fun freeBytes(): Long? = (directory?.let { runCatching { it.usableSpace }.getOrNull() } ?: tree?.let { t ->
+    fun freeBytes(): Long? = (network?.freeBytes() ?: directory?.let { runCatching { it.usableSpace }.getOrNull() } ?: tree?.let { t ->
         runCatching {
             val doc = DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t))
             resolver.openFileDescriptor(doc, "r")?.use { fd ->
@@ -75,6 +81,7 @@ internal class VodDownloadFiles(private val context: Context, private val folder
     }
 
     private fun find(name: String): Uri? {
+        if (network != null) return network.find(name)
         directory?.let { return native(name).takeIf { it.isFile }?.let(Uri::fromFile) }
         val uri = checkNotNull(tree)
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
@@ -90,6 +97,7 @@ internal class VodDownloadFiles(private val context: Context, private val folder
     }
 
     fun checkWritable() {
+        if (network != null) return network.checkWritable()
         if (directory != null) return
         val uri = checkNotNull(tree)
         val parent = DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
@@ -103,6 +111,7 @@ internal class VodDownloadFiles(private val context: Context, private val folder
 
     fun createPart(item: SavedVod): Uri {
         val name = part(item)
+        network?.let { return it.create(name) }
         directory?.let {
             val file = native(name)
             if (!file.createNewFile()) throw IOException("Partial download already exists")
@@ -119,6 +128,7 @@ internal class VodDownloadFiles(private val context: Context, private val folder
     }
 
     fun output(uri: Uri): OutputStream {
+        network?.let { return it.output(uri) }
         if (directory != null) {
             val file = native(File(checkNotNull(uri.path)).name)
             if (Uri.fromFile(file) != uri) unavailable()
@@ -131,8 +141,14 @@ internal class VodDownloadFiles(private val context: Context, private val folder
      * with a trailing movie box, which a check of the HTTP headers or first bytes cannot see. */
     fun verifyVideo(uri: Uri) {
         val extractor = MediaExtractor()
+        var mediaSource: MediaDataSource? = null
         try {
-            resolver.openFileDescriptor(uri, "r")?.use { extractor.setDataSource(it.fileDescriptor) } ?: unavailable()
+            if (network == null) {
+                resolver.openFileDescriptor(uri, "r")?.use { extractor.setDataSource(it.fileDescriptor) } ?: unavailable()
+            } else {
+                mediaSource = network.open(uri).mediaSource()
+                extractor.setDataSource(mediaSource)
+            }
             if (extractor.drmInitData != null || !extractor.psshInfo.isNullOrEmpty())
                 throw VodDownloadError(R.string.iptv_od_err_protected)
             var video = false
@@ -151,12 +167,14 @@ internal class VodDownloadFiles(private val context: Context, private val folder
             throw VodDownloadError(R.string.iptv_od_err_verify)
         } finally {
             extractor.release()
+            mediaSource?.close()
         }
     }
 
     fun publish(item: SavedVod, uri: Uri) {
         val name = finalName(item)
         if (find(name) != null) throw IOException("The destination file already exists")
+        network?.let { return it.rename(uri, name) }
         directory?.let {
             if (!native(part(item)).renameTo(native(name))) unavailable()
             return
@@ -171,9 +189,15 @@ internal class VodDownloadFiles(private val context: Context, private val folder
 
     fun saved(item: SavedVod): Uri? = if (item.extension.isEmpty()) null else find(finalName(item))
 
-    fun size(uri: Uri): Long = resolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1
+    fun size(uri: Uri): Long = network?.size(uri) ?: resolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1
 
-    fun input(uri: Uri): java.io.InputStream = resolver.openInputStream(uri) ?: unavailable()
+    fun input(uri: Uri): java.io.InputStream = network?.input(uri) ?: resolver.openInputStream(uri) ?: unavailable()
+
+    fun playbackUri(item: SavedVod, allowed: () -> Boolean): Uri? {
+        val file = saved(item) ?: return null
+        val share = network ?: return file
+        return Uri.parse(VodNetworkPlayback.url(item.extension) { if (allowed()) share.open(file) else null })
+    }
 
     /**
      * The folder is on a FAT32 drive (most USB sticks), which can't hold a file of 4 GB or more.
@@ -209,8 +233,12 @@ internal class VodDownloadFiles(private val context: Context, private val folder
         val names = if (!includeSaved || item.extension.isEmpty()) listOf(part(item)) else listOf(part(item), finalName(item))
         for (name in names) {
             val uri = find(name) ?: continue
-            val removed = if (directory == null) DocumentsContract.deleteDocument(resolver, uri) else native(name).delete()
-            if (!removed) unavailable()
+            if (network != null) {
+                network.delete(uri)
+            } else {
+                val removed = if (directory == null) DocumentsContract.deleteDocument(resolver, uri) else native(name).delete()
+                if (!removed) unavailable()
+            }
         }
     }
 

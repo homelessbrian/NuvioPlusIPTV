@@ -462,7 +462,7 @@ class VodDownloads @Inject constructor(
         if (!current(profileId)) return@withContext null
         val row = store.read(profileId).items.firstOrNull { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE }
             ?: return@withContext null
-        playbackOf(row)
+        playbackOf(profileId, row)
     }
 
     /**
@@ -476,13 +476,15 @@ class VodDownloads @Inject constructor(
             it.catalog == null && it.uid == uid && it.view.status == VodDownloadStatus.COMPLETE &&
                 (it.episodeId == null || (it.season == season && it.number == episode))
         } ?: return@withContext null
-        playbackOf(row)
+        playbackOf(profileId, row)
     }
 
-    private suspend fun playbackOf(row: SavedVod): VodDownloadPlay? {
+    private suspend fun playbackOf(profileId: Int, row: SavedVod): VodDownloadPlay? {
         if (!visible(row.view.playlist, row.view.category, prefs.userState.first(), ParentalControls.enabled(prefs.settings.first())))
             return null
-        val uri = runCatching { VodDownloadFiles(context, row.destination.id).saved(row) }.getOrNull() ?: return null
+        val uri = runCatching {
+            VodDownloadFiles(context, row.destination.id).playbackUri(row) { current(profileId) }
+        }.getOrNull() ?: return null
         VodDownloadPlayback.mark(uri)
         val shown = row.view.shown()
         val season = row.season ?: shown.season
@@ -571,6 +573,7 @@ class VodDownloads @Inject constructor(
         val places = LinkedHashMap<String, VodDownloadFolder>()
         lib.folder?.let { places[it.id] = it }
         lib.items.forEach { places.putIfAbsent(it.destination.id, it.destination) }
+        VodNetworkStorage.choice(context)?.let { places.putIfAbsent(it.id, it) }
         val drives = com.nuvio.tv.livetv.record.DriveFolders.drives(context)
         com.nuvio.tv.livetv.record.DriveFolders.saved(context).forEach { f ->
             val drive = drives.firstOrNull { it.id == f.drive } ?: return@forEach
@@ -674,6 +677,7 @@ class VodDownloads @Inject constructor(
             val part = dst.createPart(there)
             var finished = false
             try {
+                val fileSizeLimited = dst.fileSizeLimited()
                 src.input(srcUri).use { input ->
                     dst.output(part).use { output ->
                         val buffer = ByteArray(256 * 1024)
@@ -685,7 +689,7 @@ class VodDownloads @Inject constructor(
                             val read = input.read(buffer)
                             if (read < 0) break
                             try { output.write(buffer, 0, read) } catch (e: IOException) {
-                                if (written + read >= FAT32_MAX_FILE) throw VodDownloadError(R.string.iptv_od_move_too_big_one, now.view.title, target.label)
+                                if (fileSizeLimited && written + read >= FAT32_MAX_FILE) throw VodDownloadError(R.string.iptv_od_move_too_big_one, now.view.title, target.label)
                                 throw e
                             }
                             written += read
@@ -809,6 +813,8 @@ class VodDownloads @Inject constructor(
                         }
                     }
                     checkRunning()
+                    if (VodNetworkStorage.isNetwork(row.destination.id) && files.size(part) != bytes)
+                        throw VodDownloadError(R.string.iptv_od_err_file_changed)
                     files.verifyVideo(part)
                     checkRunning()
                     if (item != null && !canSave(item)) throw VodDownloadError(R.string.iptv_od_dl_unavailable)
