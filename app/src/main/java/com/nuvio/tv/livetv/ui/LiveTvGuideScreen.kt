@@ -510,6 +510,7 @@ private fun LiveTvGuideScreenBody(
     /** Schedule a Recording (long-press menu): the channel it's for. */
     var manualRecordingFor by remember { mutableStateOf<LiveChannel?>(null) }
     var infoTarget by remember { mutableStateOf<MenuTarget?>(null) }
+    var stationPicker by remember { mutableStateOf<LiveChannel?>(null) }
     // Program info opened from the hold-OK menu: Back goes back to that menu (on Program info).
     var infoFromMenu by remember { mutableStateOf(false) }
     var menuOnInfo by remember { mutableStateOf(false) }
@@ -1054,19 +1055,28 @@ private fun LiveTvGuideScreenBody(
         }
     }
 
-    fun playChannel(ch: LiveChannel) {
-        val alreadyPreviewing = ui.rowKey(playback.channelKey) == ch.key && playback.catchupTitle == null
-        if (!alreadyPreviewing || playback.channelKey == ch.key) viewModel.previewGuideChannel(ch)
+    fun playChannel(ch: LiveChannel, exactFeed: Boolean = false) {
+        val selectedRow = if (exactFeed) ui.rowKey(ch.key) else ch.key
+        val alreadyPreviewing = ui.rowKey(playback.channelKey) == selectedRow && playback.catchupTitle == null
+        if (exactFeed) {
+            if (playback.channelKey != ch.key || playback.catchupTitle != null) viewModel.preview(ch)
+        } else if (!alreadyPreviewing || playback.channelKey == ch.key) {
+            viewModel.previewGuideChannel(ch)
+        }
         if (!settings.showPreview || settings.openFullscreenOnSelect || alreadyPreviewing) goFullscreen()
+    }
+
+    fun selectChannel(ch: LiveChannel) {
+        if (ui.alternatives(ch.key).size > 1) stationPicker = ch else playChannel(ch)
     }
 
     fun activate() {
         if (!ui.hasSources) { onOpenSettings(); return }
         val ch = focusedChannel ?: return
-        if (column == GuideColumn.CHANNEL) { playChannel(ch); return }
+        if (column == GuideColumn.CHANNEL) { selectChannel(ch); return }
         val block = focusedBlock ?: return
         when {
-            now >= block.startMs && now < block.stopMs -> playChannel(ch)
+            now >= block.startMs && now < block.stopMs -> selectChannel(ch)
             block.stopMs <= now && block.program != null &&
                 CatchupUrlBuilder.isAvailable(ch, block.program, now) -> {
                 if (viewModel.playCatchup(ch, block.program)) goFullscreen()
@@ -1170,11 +1180,6 @@ private fun LiveTvGuideScreenBody(
     var guideHasFocus by remember { mutableStateOf(false) }
     val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
     val idleMinutes = GUIDE_IDLE_FULL_SCREEN_MINUTES
-    // Coming back from full screen or closing a dialog starts the wait again.
-    if (windowFocused && guideHasFocus && gridFocused && !fullscreen && !groupsOpen && !guideGearOpen &&
-        !visibilityMode && !favoritesMode && !copyPickMode && !reorderActive && !epgUnassignedOnly) {
-        focusedChannel?.let { stationChecks(viewModel, it.key, ui.alternatives(it.key)) }
-    }
     LaunchedEffect(windowFocused, fullscreen) { lastKeyAt = System.currentTimeMillis() }
     // The ⚙ panel open counts as in use, and never stays up over full screen.
     LaunchedEffect(fullscreen) {
@@ -1183,8 +1188,8 @@ private fun LiveTvGuideScreenBody(
             guideFiltersOpen = false
         }
     }
-    LaunchedEffect(idleMinutes, lastKeyAt, fullscreen, guideHasFocus, windowFocused, playback.channelKey, guideGearOpen) {
-        if (idleMinutes <= 0 || fullscreen || guideGearOpen || !guideHasFocus || !windowFocused || playback.channelKey == null) return@LaunchedEffect
+    LaunchedEffect(idleMinutes, lastKeyAt, fullscreen, guideHasFocus, windowFocused, playback.channelKey, guideGearOpen, stationPicker) {
+        if (idleMinutes <= 0 || fullscreen || guideGearOpen || stationPicker != null || !guideHasFocus || !windowFocused || playback.channelKey == null) return@LaunchedEffect
         val wait = idleMinutes * 60_000L - (System.currentTimeMillis() - lastKeyAt)
         delay(wait.coerceAtLeast(5_000L))
         if (viewModel.playbackState.value.channelKey == null || viewModel.playbackState.value.error != null) return@LaunchedEffect
@@ -1211,7 +1216,7 @@ private fun LiveTvGuideScreenBody(
         enabled = !fullscreen && !fullscreenComing && gridFocused && !groupsOpen &&
             !visibilityMode && !reorderActive && !groupReorderMode && !favoritesMode && !copyPickMode &&
             !copyTargetPicker && copyPickerFor == null && pinGroup == null && menuTarget == null &&
-            !guideGearOpen && manualRecordingFor == null && infoTarget == null && !searchOpen &&
+            !guideGearOpen && manualRecordingFor == null && infoTarget == null && stationPicker == null && !searchOpen &&
             textPrompt == null && groupMenu == null && playlistMenu == null && !epgListsOpen
     ) { action ->
         lastKeyAt = System.currentTimeMillis()
@@ -2353,6 +2358,14 @@ private fun LiveTvGuideScreenBody(
                 }
             )
         }
+        stationPicker?.let { station ->
+            GroupedGuideChannelPicker(
+                viewModel, station, ui.alternatives(station.key), programs, playback.channelKey, now,
+                use24h = settings.use24HourClock,
+                onDismiss = { stationPicker = null; lastKeyAt = System.currentTimeMillis() },
+                onPick = { stationPicker = null; playChannel(it, exactFeed = true) },
+            )
+        }
         menuTarget?.let { target ->
             ChannelContextMenu(
                 target = target,
@@ -2519,7 +2532,7 @@ private fun LiveTvGuideScreenBody(
                     showsReopen = null
                 },
                 onFind = { p -> infoTarget = null; findInNuvio(p, target.channel) },
-                onWatch = { infoTarget = null; playChannel(target.channel) },
+                onWatch = { infoTarget = null; selectChannel(target.channel) },
                 onCatchup = { p ->
                     infoTarget = null
                     if (viewModel.playCatchup(target.channel, p)) goFullscreen()
