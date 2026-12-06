@@ -128,7 +128,7 @@ internal fun BackupChannelMenu(
                     if (!playing || canRestart) item { MenuHeader(stringResource(R.string.iptv_sports_watch_now), first = true) }
                     if (!playing) item { MenuItem(stringResource(R.string.livetv_backups_switch_to_copy), Modifier.focusRequester(first), onSwitch) }
                     if (canRestart) item {
-                        MenuItem(viewModel.restartLabel(channel), if (playing) Modifier.focusRequester(first) else Modifier) {
+                        MenuItem(stringResource(viewModel.restartLabel(channel)), if (playing) Modifier.focusRequester(first) else Modifier) {
                             if (viewModel.watchFromStart(channel)) onRestarted() else onDismiss()
                         }
                     }

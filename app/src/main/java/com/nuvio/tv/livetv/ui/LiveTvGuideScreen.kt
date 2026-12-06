@@ -2399,7 +2399,7 @@ private fun LiveTvGuideScreenBody(
                 onSeriesNew = { p -> menuTarget = null; doSeries(target.channel, p, newOnly = true) },
                 onScheduleRecording = { menuTarget = null; manualRecordingFor = target.channel },
                 canRestart = viewModel.canWatchFromStart(target.channel),
-                restartLabel = viewModel.restartLabel(target.channel),
+                restartLabel = androidx.compose.ui.res.stringResource(viewModel.restartLabel(target.channel)),
                 onRestart = {
                     menuTarget = null
                     if (viewModel.watchFromStart(target.channel)) goFullscreen()

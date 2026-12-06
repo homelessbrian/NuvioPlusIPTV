@@ -1864,7 +1864,7 @@ fun LiveTvPlayerScreen(
             val timeAction = when {
                 playingRecording -> stringResource(R.string.iptv_player_stop_watching)
                 archive -> stringResource(R.string.iptv_player_back_to_live)
-                canRestart -> viewModel.restartLabel(ch)
+                canRestart -> stringResource(viewModel.restartLabel(ch))
                 shifting -> stringResource(R.string.iptv_player_go_live)
                 else -> null
             }
