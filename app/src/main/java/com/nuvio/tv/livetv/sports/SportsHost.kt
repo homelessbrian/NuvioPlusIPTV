@@ -35,10 +35,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -150,9 +152,9 @@ fun SportsHost(navController: NavController) {
                 if (best != null && repo.switchesFor(next)) armed = next to best
                 val mins = ((next.startMs - now) / 60_000L).toInt()
                 due = next to when {
-                    mins <= 0 -> "Starting now"
-                    mins == 1 -> "Starting in a minute"
-                    else -> "Starting in $mins minutes"
+                    mins <= 0 -> context.getString(R.string.home_hero_starting)
+                    mins == 1 -> context.getString(R.string.iptv_sports_starting_in_a_minute)
+                    else -> context.getString(R.string.iptv_sports_starting_in_minutes, mins)
                 }
             }
             runCatching {
@@ -185,10 +187,10 @@ fun SportsHost(navController: NavController) {
                 repo.dropReminder(ev.id)
                 // Back on the game: the page you were on when the reminder came up.
                 val from = when (navController.currentDestination?.route) {
-                    Screen.Calendar.route -> SportsLaunch.Origin(Screen.Calendar.route, "Calendar")
-                    Screen.Home.route -> SportsLaunch.Origin(Screen.Home.route, "Home")
-                    Screen.LiveTv.route -> SportsLaunch.Origin(Screen.LiveTv.route, "Live TV")
-                    Screen.OnDemand.route -> SportsLaunch.Origin(Screen.OnDemand.route, "On Demand")
+                    Screen.Calendar.route -> SportsLaunch.Origin(Screen.Calendar.route, context.getString(R.string.calendar_title))
+                    Screen.Home.route -> SportsLaunch.Origin(Screen.Home.route, context.getString(R.string.nav_home))
+                    Screen.LiveTv.route -> SportsLaunch.Origin(Screen.LiveTv.route, context.getString(R.string.iptv_settings_live_tv))
+                    Screen.OnDemand.route -> SportsLaunch.Origin(Screen.OnDemand.route, context.getString(R.string.iptv_settings_on_demand))
                     else -> null
                 }
                 SportsLaunch.openEvent(ev.id, from)
@@ -250,16 +252,16 @@ private fun ReminderDialog(
         if (switchingTo != null && switchAt != null) {
             Spacer(Modifier.height(6.dp))
             LiveText(
-                "Switches to ${switchingTo.channel.name} by itself at ${com.nuvio.tv.livetv.ui.formatClock(switchAt, use24h)}.",
+                stringResource(R.string.iptv_sports_switches_by_itself, switchingTo.channel.name, com.nuvio.tv.livetv.ui.formatClock(switchAt, use24h)),
                 color = Color.White, size = 13.sp
             )
         }
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (best != null) SportsMenuRow("Watch on ${best.channel.name}" + if (switchingTo != null) " now" else "", Modifier.focusRequester(first)) { onWatch(best) }
-            if (switchingTo != null) SportsMenuRow("Don't switch to it") { onDontSwitch(); onDismiss() }
-            SportsMenuRow("Open in Sports", if (best == null) Modifier.focusRequester(first) else Modifier) { onOpen() }
-            SportsMenuRow(if (switchingTo != null) "Close (it still switches)" else "Dismiss") { onDismiss() }
+            if (best != null) SportsMenuRow(if (switchingTo != null) stringResource(R.string.iptv_sports_watch_on_channel_now, best.channel.name) else stringResource(R.string.iptv_sports_watch_on_channel, best.channel.name), Modifier.focusRequester(first)) { onWatch(best) }
+            if (switchingTo != null) SportsMenuRow(stringResource(R.string.iptv_sports_dont_switch)) { onDontSwitch(); onDismiss() }
+            SportsMenuRow(stringResource(R.string.iptv_calendar_open_in_sports), if (best == null) Modifier.focusRequester(first) else Modifier) { onOpen() }
+            SportsMenuRow(if (switchingTo != null) stringResource(R.string.iptv_sports_close_still_switches) else stringResource(R.string.web_btn_dismiss)) { onDismiss() }
         }
     }
     LaunchedEffect(ev.id) { delay(80); runCatching { first.requestFocus() } }
@@ -276,14 +278,14 @@ private fun SwitchCountdown(ev: SportsEvent, match: ChannelMatch, onSwitch: () -
     }
     SportsDialog(onDismiss = onCancel, width = 480.dp, header = { GameHeaderBands(ev, hideScores = true) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SportsBadge("SWITCHING IN $left", NuvioTheme.colors.Secondary, NuvioTheme.colors.OnSecondary)
+            SportsBadge(stringResource(R.string.iptv_sports_switching_in, left), NuvioTheme.colors.Secondary, NuvioTheme.colors.OnSecondary)
             Spacer(Modifier.width(8.dp))
             LiveText(match.channel.name, color = SportsLook.Dim, size = 12.sp)
         }
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            SportsMenuRow("Switch now", Modifier.focusRequester(first)) { onSwitch() }
-            SportsMenuRow("Cancel") { onCancel() }
+            SportsMenuRow(stringResource(R.string.iptv_sports_switch_now), Modifier.focusRequester(first)) { onSwitch() }
+            SportsMenuRow(stringResource(R.string.action_cancel)) { onCancel() }
         }
     }
     LaunchedEffect(ev.id) { delay(80); runCatching { first.requestFocus() } }
@@ -301,8 +303,8 @@ private fun ScoringAlertCard(a: SportsAlert) {
             .sportsFrame(focused = false, playing = true, accent = SportsLook.Flash)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (a.final) SportsBadge(if (a.league.sport == Sport.FOOTBALL || a.league.sport == Sport.HANDBALL) "FULL TIME" else "FINAL", Color.White, SportsLook.Ink)
-            else SportsBadge("${a.team.name.uppercase()} SCORE!", SportsLook.Flash, SportsLook.Ink)
+            if (a.final) SportsBadge(if (a.league.sport == Sport.FOOTBALL || a.league.sport == Sport.HANDBALL) stringResource(R.string.iptv_sports_full_time) else stringResource(R.string.iptv_calendar_final), Color.White, SportsLook.Ink)
+            else SportsBadge(stringResource(R.string.iptv_sports_team_scores, a.team.name.uppercase()), SportsLook.Flash, SportsLook.Ink)
             Spacer(Modifier.weight(1f))
             if (!a.final) ev.status?.let { LiveText(it, color = Color.White, size = 11.sp, weight = FontWeight.Black) }
         }
@@ -464,7 +466,7 @@ fun SportsPosterCard(ev: SportsEvent, modifier: Modifier = Modifier) {
                         LiveText(b, color = Color.White.copy(alpha = if (dimB) 0.6f else 1f), size = size, weight = FontWeight.Black, shadow = true)
                     }
                 } else {
-                    LiveText("vs", color = Color.White, size = (h.value * 0.10f).sp, weight = FontWeight.Black, maxLines = 1, shadow = true)
+                    LiveText(stringResource(R.string.iptv_calendar_vs), color = Color.White, size = (h.value * 0.10f).sp, weight = FontWeight.Black, maxLines = 1, shadow = true)
                 }
                 if (!tiny) {
                     val status = ev.status?.takeIf { it.isNotBlank() }
@@ -473,7 +475,7 @@ fun SportsPosterCard(ev: SportsEvent, modifier: Modifier = Modifier) {
                         Spacer(Modifier.height(2.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (live) {
-                                com.nuvio.tv.livetv.ui.LiveTag("● LIVE", SportsLook.Live, Color.White)
+                                com.nuvio.tv.livetv.ui.LiveTag(stringResource(R.string.iptv_calendar_live_badge), SportsLook.Live, Color.White)
                                 if (status != null) Spacer(Modifier.width(6.dp))
                             }
                             status?.let {
