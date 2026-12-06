@@ -625,7 +625,6 @@ internal object SharingStrings {
         "live/sports#showCondensed" to R.string.sharing_f_live_sports_showcondensed,
         "live/sports#showHighlights" to R.string.sharing_f_live_sports_showhighlights,
         "live/sports_in_sidebar" to R.string.sharing_f_live_sports_in_sidebar,
-        "live/sports#showStatsAndTables" to R.string.sports_stats_and_tables,
         "live/sports#videoWindow" to R.string.sharing_f_live_sports_videowindow,
         "profile:layout_settings/modern_poster_labels_enabled" to R.string.sharing_f_profile_layout_settings_modern_poster_labels_enabled,
         "profile:debrid_settings/debrid_format_server_results" to R.string.sharing_f_profile_debrid_settings_debrid_format_server_results,

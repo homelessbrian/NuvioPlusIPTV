@@ -688,14 +688,12 @@ internal fun TeamCard(
     LaunchedEffect(team.key) {
         games = runCatching { viewModel.repo.teamGames(team) }.getOrDefault(emptyList())
     }
-    LaunchedEffect(team.key, settings.showStatsAndTables) {
-        roster = if (settings.showStatsAndTables) viewModel.repo.teamPlayers(team) else null
-    }
+    LaunchedEffect(team.key) { roster = viewModel.repo.teamPlayers(team) }
     // From a game page: its league's table (for where it stands), when there is one.
-    LaunchedEffect(team.leagueId, row, settings.showStatsAndTables) {
-        if (settings.showStatsAndTables && row == null && table == null) runCatching { viewModel.repo.standings(team.leagueId) }
+    LaunchedEffect(team.leagueId, row) {
+        if (row == null && table == null) runCatching { viewModel.repo.standings(team.leagueId) }
     }
-    val t = if (settings.showStatsAndTables) table ?: tables[team.leagueId] else null
+    val t = table ?: tables[team.leagueId]
     val r = row ?: t?.find(team.id)?.second
     val hide = settings.hideScores
     val list = games.orEmpty()

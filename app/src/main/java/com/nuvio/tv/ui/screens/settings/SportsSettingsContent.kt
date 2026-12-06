@@ -216,12 +216,6 @@ fun SportsSettingsContent(
                         { update { it.copy(goalPopups = !it.goalPopups) } }
                     )
                     SettingsToggleRow(
-                        stringResource(R.string.sports_stats_and_tables),
-                        stringResource(R.string.sports_stats_and_tables_description),
-                        s.showStatsAndTables,
-                        { update { it.copy(showStatsAndTables = !it.showStatsAndTables) } }
-                    )
-                    SettingsToggleRow(
                         "Video Window in Sports",
                         "Games play in a window on the Sports page while you browse. Off: games open full screen, and the page uses the whole width",
                         s.videoWindow,
