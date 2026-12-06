@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">स्कोर छिपाएँ</string>
+    <string name="sports_hub_show_scores">स्कोर दिखाएँ</string>
+    <string name="sports_hub_show_scores_hint">स्पोर्ट्स हब में Show Scores चुनें।</string>
+</resources>

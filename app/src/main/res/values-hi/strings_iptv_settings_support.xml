@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">खोजा जा रहा है…</string>
+    <string name="iptv_settings_support_poster_test_failed">टेस्ट विफल: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">प्लेलिस्ट</string>
+    <string name="iptv_settings_support_remote_title">रिमोट बटन टेस्टर</string>
+    <string name="iptv_settings_support_remote_instructions">कोई भी बटन दबाएँ। सबसे नया सबसे ऊपर; रंग वाली पंक्तियाँ पिछले बटन के 250 ms के अंदर दबाया गया अलग बटन हैं (उदाहरण के लिए Up/Down के साथ भेजा गया OK)। बंद करने के लिए बैक लगातार 3 बार दबाएँ।</string>
+    <string name="iptv_settings_support_remote_waiting">बटन की प्रतीक्षा हो रही है…</string>
+    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_up">UP</string>
+    <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
+    <string name="iptv_settings_support_remote_repeat">दोहराव %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">देर तक दबाएँ</string>
+    <string name="iptv_settings_support_remote_canceled">रद्द किया गया</string>
+    <string name="iptv_settings_support_remote_held">दबाए रखा %1$d ms</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s कोड %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Live TV स्टार्ट-अप रिपोर्ट</string>
+    <string name="iptv_settings_support_report_subtitle">ऐप शुरू होने के बाद से। स्क्रॉल करने के लिए ▲ ▼।</string>
+    <string name="iptv_settings_support_report_empty">अभी कुछ नहीं: पहले Live TV खोलें।</string>
+    <string name="iptv_settings_support_capture_start">5 मिनट के लिए स्क्रीन प्रदर्शन कैप्चर करें</string>
+    <string name="iptv_settings_support_capture_stop">प्रदर्शन कैप्चर रोकें</string>
+    <string name="iptv_settings_support_capture_hint">इस रिपोर्ट को बंद करें और गाइड, स्पोर्ट्स या मल्टीव्यू इस्तेमाल करें। फ्रेम और रुकावट माप देखने के लिए इसे फिर से खोलें। ऐप बैकग्राउंड में होने पर कैप्चर रुक जाता है।</string>
+    <string name="iptv_settings_support_report_send">पूरी रिपोर्ट भेजें</string>
+    <string name="iptv_settings_support_report_no_network">अपने फ़ोन से रिपोर्ट भेजने के लिए इस टीवी को Wi-Fi से जोड़ें।</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. अपने फ़ोन को इस टीवी वाले ही Wi-Fi पर रखें।\\n2. अपने फ़ोन के कैमरे से यह कोड स्कैन करें, या नीचे दिया पता लिखें।\\n3. Copy short report पर टैप करें (यह एक Discord संदेश में आ जाता है), फिर उसे अपने संदेश में पेस्ट करें।</string>
+</resources>

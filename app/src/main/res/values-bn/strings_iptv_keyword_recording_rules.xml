@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">কিওয়ার্ড রুল</string>
+    <string name="iptv_keyword_recording_badge">কীওয়ার্ড</string>
+    <string name="iptv_keyword_recording_waiting">বর্তমান রেকর্ডিং শেষ হওয়ার অপেক্ষা করছে</string>
+    <string name="iptv_keyword_recording_rule_detail">%1$s-এ মিলে যাওয়া প্রোগ্রামের টাইটেল রেকর্ড করে। রুলটি বন্ধ করলে এর শিডিউল করা রেকর্ডিংগুলো বাতিল হয়ে যায়।</string>
+    <string name="iptv_keyword_recording_stop">কিওয়ার্ড রেকর্ডিং বন্ধ করুন</string>
+    <string name="iptv_keyword_recording_keep">রাখার জন্য রেকর্ডিং</string>
+    <string name="iptv_keyword_recording_keep_all">সব রেকর্ডিং রাখুন</string>
+    <string name="iptv_keyword_recording_retention_help">আপনি একটি সীমা সেট করলে, নতুনগুলো তৈরি হওয়ার সঙ্গে সঙ্গে এই রুলের পুরোনো রেকর্ডিংগুলো মুছে যায়।</string>
+    <string name="iptv_keyword_recording_padding_help">ইতিমধ্যে শিডিউল করা রেকর্ডিংসহ এই রুলের প্রতিটি মিলের ক্ষেত্রে প্রযোজ্য। ডিফল্ট Live TV রেকর্ডিং সেটিংস অনুসরণ করে।</string>
+</resources>

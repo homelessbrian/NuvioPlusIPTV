@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">सीक थंबनेल</string>
+    <string name="playback_section_seek_thumbnails_desc">सीक करते समय सीक बार के ऊपर प्रिव्यू चित्र</string>
+    <string name="iptv_thumbs_title">सीक थंबनेल</string>
+    <string name="iptv_thumbs_subtitle">सीक करते समय सीक बार के ऊपर प्रिव्यू चित्र दिखाता है। चित्र इसी टीवी पर वीडियो से ही बनाए जाते हैं</string>
+    <string name="iptv_thumbs_works_on">\"इन पर काम करता है: मुख्य प्लेयर में फ़िल्में और शो (स्ट्रीम किए गए HLS लिंक सहित), आपकी रिकॉर्डिंग, स्पोर्ट्स रिप्ले और हाइलाइट, कैच-अप, और Live TV को पीछे करना (पॉज़ बफर)।\\nकैच-अप: चित्र Faster Catch-Up Skipping के साथ सहेजे गए हिस्से से आते हैं, या स्ट्रीम किए गए (HLS) कैच-अप के लिए सीधे प्रदाता से।\\nइन पर काम नहीं करता: टोरेंट, DASH लिंक, या सुरक्षित स्ट्रीम।\"</string>
+    <string name="iptv_thumbs_low_memory_note">इस डिवाइस में सीमित मेमोरी है। थंबनेल से अटकाव हो सकता है। यदि ऐसा होता है, तो वे खुद रुक जाते हैं और सीक बार ऐसा बताता है।</string>
+    <string name="iptv_thumbs_include_4k">4K और HDR शामिल करें</string>
+    <string name="iptv_thumbs_include_4k_desc">4K और HDR वीडियो के लिए थंबनेल भी बनाता है। ज़्यादा मेमोरी वाले डिवाइस पर चालू और कम क्षमता वाले पर बंद शुरू होता है, लेकिन आप इसे कहीं भी चालू करके आज़मा सकते हैं। 4K थंबनेल कम क्षमता वाले डिवाइस पर अटक सकते हैं या काम नहीं कर सकते, और ज़्यादा डेटा उपयोग करते हैं। HDR वीडियो के चित्र धुले हुए लग सकते हैं। स्ट्रीम किए गए लिंक अपना सबसे छोटा संस्करण उपयोग करते हैं, इसलिए उनके लिए इससे शायद ही कोई फ़र्क पड़ता है</string>
+    <string name="iptv_thumbs_when_to_make">थंबनेल कब बनाएँ</string>
+    <string name="iptv_thumbs_when_seeking">केवल रुका होने या खोजते समय</string>
+    <string name="iptv_thumbs_when_seeking_desc">सबसे हल्की पसंद: वीडियो बस चलने पर कुछ नहीं बनता</string>
+    <string name="iptv_thumbs_when_watching">देखते समय</string>
+    <string name="iptv_thumbs_when_watching_desc">वीडियो चलते समय पृष्ठभूमि में भी बनाया जाता है, जब यह काफ़ी आगे लोड हो गया हो</string>
+    <string name="iptv_thumbs_when_right_away">तुरंत</string>
+    <string name="iptv_thumbs_when_right_away_desc">पूरा वीडियो, शुरू से, जैसे ही यह खुलता है। सबसे ज़्यादा डेटा उपयोग करता है</string>
+    <string name="iptv_thumbs_storage_limit">स्टोरेज सीमा</string>
+    <string name="iptv_thumbs_storage_limit_desc">सहेजे गए थंबनेल इतनी जगह लेते हैं; सबसे पहले देखे गए वीडियो पहले साफ़ किए जाते हैं</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">सहेजे थंबनेल साफ़ करें</string>
+    <string name="iptv_thumbs_clear_desc">हर सहेजा गया थंबनेल हटाता है। ज़रूरत पड़ने पर वे फिर से बनाए जाते हैं</string>
+    <string name="iptv_thumbs_last_paused">कम मेमोरी के कारण आख़िरी बार रुका: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">थंबनेल बनाए जा रहे हैं…</string>
+    <string name="iptv_thumbs_msg_low_memory">थंबनेल रोके गए: कम मेमोरी</string>
+    <string name="iptv_thumbs_msg_live">Live TV के लिए थंबनेल नहीं</string>
+    <string name="iptv_thumbs_msg_dash">DASH लिंक के लिए कोई थंबनेल नहीं</string>
+    <string name="iptv_thumbs_msg_catchup_save">थंबनेल के लिए Faster Catch-Up Skipping चालू करें</string>
+    <string name="iptv_thumbs_msg_protected">यह स्ट्रीम सुरक्षित है: कोई थंबनेल नहीं</string>
+    <string name="iptv_thumbs_msg_torrent">टोरेंट के लिए कोई थंबनेल नहीं</string>
+    <string name="iptv_thumbs_msg_link_kind">इस प्रकार के लिंक के लिए कोई थंबनेल नहीं</string>
+    <string name="iptv_thumbs_msg_unreadable">थंबनेल के लिए यह स्ट्रीम पढ़ी नहीं जा सकी</string>
+    <string name="iptv_thumbs_msg_pieces_large">इस स्ट्रीम के टुकड़े थंबनेल के लिए बहुत बड़े हैं</string>
+    <string name="iptv_thumbs_msg_stopped">इस वीडियो के लिए थंबनेल ने काम करना बंद कर दिया</string>
+    <string name="iptv_thumbs_msg_no_pictures">सर्वर ने थंबनेल चित्र नहीं भेजे</string>
+    <string name="iptv_thumbs_msg_format">इस वीडियो का फ़ॉर्मेट इस डिवाइस पर थंबनेल नहीं बना सकता</string>
+    <string name="iptv_thumbs_msg_open_failed">यह वीडियो थंबनेल के लिए नहीं खोला जा सका</string>
+    <string name="iptv_thumbs_msg_catchup_stream">इस कैच-अप स्ट्रीम के लिए कोई थंबनेल नहीं</string>
+    <string name="iptv_thumbs_msg_one_decoder">कोई थंबनेल नहीं: इस टीवी को वीडियो के लिए अपने एकमात्र वीडियो डिकोडर की ज़रूरत है</string>
+</resources>

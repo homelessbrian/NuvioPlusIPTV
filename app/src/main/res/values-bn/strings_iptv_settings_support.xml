@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">খোঁজা হচ্ছে…</string>
+    <string name="iptv_settings_support_poster_test_failed">টেস্ট ব্যর্থ হয়েছে: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">প্লেলিস্ট</string>
+    <string name="iptv_settings_support_remote_title">রিমোট বোতাম টেস্টার</string>
+    <string name="iptv_settings_support_remote_instructions">যেকোনো বোতাম চাপুন। সবচেয়ে নতুনটি উপরে; রঙিন লাইনগুলো আগেরটির 250 ms-এর মধ্যে অন্য বোতাম (যেমন Up/Down-এর সঙ্গে পাঠানো OK)। বন্ধ করতে পরপর ৩ বার Back চাপুন।</string>
+    <string name="iptv_settings_support_remote_waiting">বোতামের অপেক্ষায়…</string>
+    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_up">UP</string>
+    <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
+    <string name="iptv_settings_support_remote_repeat">রিপিট %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">লং প্রেস</string>
+    <string name="iptv_settings_support_remote_canceled">বাতিল হয়েছে</string>
+    <string name="iptv_settings_support_remote_held">%1$d ms ধরে রাখা</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Live TV স্টার্ট-আপ রিপোর্ট</string>
+    <string name="iptv_settings_support_report_subtitle">অ্যাপ শুরু হওয়ার পর থেকে। স্ক্রল করতে ▲ ▼।</string>
+    <string name="iptv_settings_support_report_empty">এখনো কিছু নেই: প্রথমে Live TV খুলুন।</string>
+    <string name="iptv_settings_support_capture_start">৫ মিনিটের জন্য স্ক্রিন পারফরম্যান্স ক্যাপচার করুন</string>
+    <string name="iptv_settings_support_capture_stop">পারফরম্যান্স ক্যাপচার বন্ধ করুন</string>
+    <string name="iptv_settings_support_capture_hint">এই রিপোর্ট বন্ধ করে গাইড, স্পোর্টস বা মাল্টিভিউ ব্যবহার করুন। ফ্রেম ও স্টল পরিমাপ দেখতে আবার খুলুন। অ্যাপ ব্যাকগ্রাউন্ডে থাকলে ক্যাপচার বন্ধ থাকে।</string>
+    <string name="iptv_settings_support_report_send">পুরো রিপোর্ট পাঠান</string>
+    <string name="iptv_settings_support_report_no_network">ফোন থেকে রিপোর্ট পাঠাতে এই টিভিকে Wi-Fi-তে সংযুক্ত করুন।</string>
+    <string name="iptv_settings_support_report_phone_instructions">১. আপনার ফোনকে এই টিভির একই Wi-Fi-তে রাখুন।\\n২. ফোনের ক্যামেরা দিয়ে এই কোড স্ক্যান করুন, বা নিচের ঠিকানা লিখুন।\\n৩. Copy short report-এ ট্যাপ করুন (এটি এক Discord মেসেজে ধরে), তারপর আপনার মেসেজে পেস্ট করুন।</string>
+</resources>

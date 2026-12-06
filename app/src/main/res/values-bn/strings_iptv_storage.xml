@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">এই ডিভাইস</string>
+    <string name="iptv_storage_usb_drive">USB ড্রাইভ</string>
+    <string name="iptv_storage_read_only">শুধু পড়া যায়। এই বক্স ড্রাইভটি পড়তে পারে কিন্তু লিখতে পারে না (সাধারণত NTFS ড্রাইভ)। exFAT হিসেবে ফরম্যাট করলে এতে রেকর্ড করা যাবে।</string>
+    <string name="iptv_storage_unsupported_format">এই বক্স ড্রাইভের ফরম্যাট পড়তে পারে না। exFAT হিসেবে ফরম্যাট করলে সাধারণত এটি ঠিক হয়।</string>
+    <string name="iptv_storage_not_ready">এখনো তৈরি নয়। একটু অপেক্ষা করে এই তালিকা আবার খুলুন।</string>
+    <string name="iptv_storage_no_app_folder">Android অ্যাপকে এতে এর নিজের ফোল্ডার দেয়নি। ড্রাইভ খুলে আবার লাগান, বা বক্স রিস্টার্ট করুন।</string>
+    <string name="iptv_storage_unusable_state">এখন ব্যবহার করা যাবে না (%1$s)।</string>
+</resources>

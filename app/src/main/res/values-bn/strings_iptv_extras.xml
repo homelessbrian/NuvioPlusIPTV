@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">এই টিভি এই ভিডিও প্লে করতে পারেনি। অন্য উৎস চেষ্টা করুন, বা MPV-তে যান।</string>
+    <string name="iptv_settings_show_on_profiles">প্রোফাইলে দেখান</string>
+    <string name="iptv_settings_show_on_profiles_value">প্রোফাইলে দেখান: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">সব</string>
+    <string name="iptv_settings_show_on_profiles_count">%2$dটির মধ্যে %1$dটি</string>
+    <string name="iptv_settings_show_on_profiles_description">এখানে বন্ধ করা প্রোফাইল %1$s থেকে কোনো চ্যানেল, On Demand বা স্পোর্টস পাবে না। প্লেলিস্টটি নিজে সবার জন্যই থাকবে</string>
+    <string name="iptv_backup_file">ব্যাকআপ ফাইল</string>
+    <string name="iptv_backup_file_summary">আপনার সেটআপ একটি ফাইল হিসেবে সেভ করুন, বা একটি রিস্টোর করুন</string>
+    <string name="iptv_backup_file_description">একটি .nptv ফাইলে আপনার Live TV সেটআপের একটি কপি: প্লেলিস্ট ও সেগুলোর লগিন, গাইড, প্রিয়, গ্রুপ, স্পোর্টস ও সেটিংস। Setup Sync ছাড়া সুবিধাজনক, বা নিজের একটি কপি রাখতে।</string>
+    <string name="iptv_backup_with_phone">আপনার ফোন দিয়ে ব্যাকআপ বা রিস্টোর করুন</string>
+    <string name="iptv_backup_with_phone_description">ফাইলটি আপনার ফোনে সেভ করতে একটি কোড স্ক্যান করুন, বা একটি ফিরিয়ে পাঠান</string>
+    <string name="iptv_backup_save_on_tv">এই টিভিতে একটি ব্যাকআপ সেভ করুন</string>
+    <string name="iptv_backup_save_on_tv_description">Downloads › Nuvio + IPTV-তে সেভ করা হয়েছে</string>
+    <string name="iptv_backup_restore_on_tv">এই টিভি থেকে রিস্টোর করুন</string>
+    <string name="iptv_backup_restore_on_tv_description">এই টিভিতে সেভ করা ব্যাকআপ, নতুন প্রথমে</string>
+    <string name="iptv_backup_none_on_tv">এই টিভিতে এখনো কোনো ব্যাকআপ সেভ করা নেই। প্রথমে একটি সেভ করুন, বা আপনার ফোন ব্যবহার করুন।</string>
+    <string name="iptv_backup_saving">সেভ করা হচ্ছে…</string>
+    <string name="iptv_backup_saved_to">%1$s-এ সেভ করা হয়েছে</string>
+    <string name="iptv_backup_save_failed">ব্যাকআপটি এই টিভিতে সেভ করা যায়নি। পরিবর্তে আপনার ফোন চেষ্টা করুন।</string>
+    <string name="iptv_backup_restoring">রিস্টোর হচ্ছে…</string>
+    <string name="iptv_backup_restored">ব্যাকআপ রিস্টোর হয়েছে। বদলে যাওয়া প্লেলিস্ট ও গাইড লোড হচ্ছে।</string>
+    <string name="iptv_backup_restore_failed">সেই ব্যাকআপ রিস্টোর করা যায়নি (এতে কোনো প্লেলিস্ট বা গাইড নেই)।</string>
+    <string name="iptv_backup_restore_confirm_title">এই ব্যাকআপ রিস্টোর করবেন?</string>
+    <string name="iptv_backup_restore_confirm_message">%1$s %2$s-এ সেভ করা হয়েছে। এটি এই টিভি\'র Live TV সেটআপ বদলে দেয়। Setup Sync চালু থাকলে, আপনার অন্য টিভিও বদলে যাবে।</string>
+    <string name="iptv_backup_restore_confirm_button">রিস্টোর করুন</string>
+    <string name="iptv_backup_not_a_backup">এটি একটি Nuvio + IPTV ব্যাকআপ ফাইল (.nptv) নয়।</string>
+    <string name="iptv_backup_private_note">ব্যাকআপ ফাইলে আপনার প্লেলিস্ট লগিন আছে। এটি প্রাইভেট রাখুন।</string>
+    <string name="iptv_backup_phone_steps">১. আপনার ফোন এই টিভির মতো একই Wi-Fi-তে রাখুন।\\n২. ফোন\'এর ক্যামেরা দিয়ে কোডটি স্ক্যান করুন।\\n৩. ব্যাকআপ সেভ করুন, বা এখানে পাঠানোর জন্য একটি ব্যাকআপ ফাইল বেছে নিন।</string>
+    <string name="iptv_backup_phone_check_tv">পাঠানো হয়েছে। শেষ করতে আপনার টিভিতে রিস্টোর বেছে নিন।</string>
+    <string name="iptv_backup_phone_title">Nuvio + IPTV ব্যাকআপ</string>
+    <string name="iptv_backup_phone_save_heading">একটি ব্যাকআপ সেভ করুন</string>
+    <string name="iptv_backup_phone_save_text">এই টিভি\'র Live TV সেটআপ আপনার ফোনে একটি .nptv ফাইল হিসেবে সেভ করে।</string>
+    <string name="iptv_backup_phone_save_button">ব্যাকআপ ফাইল সেভ করুন</string>
+    <string name="iptv_backup_phone_restore_heading">একটি ব্যাকআপ রিস্টোর করুন</string>
+    <string name="iptv_backup_phone_restore_text">টিভিতে পাঠানোর জন্য একটি .nptv ফাইল বেছে নিন। টিভিতে আপনি কনফার্ম না করা পর্যন্ত কিছুই বদলাবে না।</string>
+    <string name="iptv_backup_phone_choose_file">ফাইল বেছে নিন</string>
+    <string name="iptv_backup_phone_restore_button">টিভিতে পাঠান</string>
+</resources>
