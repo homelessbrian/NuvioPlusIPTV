@@ -535,8 +535,8 @@ private fun GlassTimeline(t: PanelTimeline, grabbed: Boolean, hint: Boolean = fa
     val colors = NuvioTheme.colors
     val span = (t.endMs - t.startMs).coerceAtLeast(1L).toFloat()
     fun frac(ms: Long) = ((ms - t.startMs) / span).coerceIn(0f, 1f)
-    val left = t.leftLabel.removePrefix("From ")
-    val right = t.rightLabel.removePrefix("Live ")
+    val left = t.leftLabel.removePrefix(stringResource(R.string.iptv_player_from_time, ""))
+    val right = t.rightLabel.removePrefix(stringResource(R.string.iptv_player_live_time, ""))
     val scrubber = t.liveMs != null || grabbed
     Row(verticalAlignment = Alignment.CenterVertically) {
         LiveText(left, size = 11.sp, color = colors.TextSecondary)
