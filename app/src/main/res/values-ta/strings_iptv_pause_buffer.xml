@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">சேனல் வீடியோ அனுப்புவதை நிறுத்தியது, எனவே நேரலைக்குத் திரும்பியது.</string>
+    <string name="iptv_pause_buffer_no_room">இடைநிறுத்தத்தின்போது சேனலைச் சேமிக்க இந்த டிவியில் போதிய இடம் இல்லை, எனவே இது சாதாரண இடைநிறுத்தம்.</string>
+    <string name="iptv_pause_spot_gone">இந்த சேனல் கடைசி ஒரு நிமிடத்தை மட்டுமே வைத்திருக்கும், இடைநிறுத்திய இடம் இப்போது இல்லை, எனவே நேரலைக்குத் திரும்பியது.</string>
 </resources>

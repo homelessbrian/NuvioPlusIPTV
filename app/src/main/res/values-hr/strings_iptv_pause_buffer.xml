@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">Kanal je prestao slati video, pa je vraćeno na uživo.</string>
+    <string name="iptv_pause_buffer_no_room">Na ovom TV-u nema dovoljno slobodnog prostora za spremanje kanala tijekom pauze, pa je ovo obična pauza.</string>
+    <string name="iptv_pause_spot_gone">Ovaj kanal čuva samo otprilike zadnju minutu, a mjesto pauze više ne postoji, pa se vraća uživo.</string>
 </resources>

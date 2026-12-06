@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">Kanal video göndermeyi durdurdu, bu yüzden canlı yayına dönüldü.</string>
+    <string name="iptv_pause_buffer_no_room">Duraklatma sırasında kanalı kaydetmek için bu TV\'de yeterli boş alan yok, bu yüzden normal bir duraklatma.</string>
+    <string name="iptv_pause_spot_gone">Bu kanal yalnızca yaklaşık son dakikayı tutuyor ve duraklattığınız yer artık yok, bu yüzden canlı yayına dönüldü.</string>
 </resources>

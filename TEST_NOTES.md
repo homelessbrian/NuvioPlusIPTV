@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Pausing live TV on a TV that's short on space now saves a shorter pause buffer instead of none, and says so when there's no room at all. Channels that only keep the last minute (like CBS News or WION) no longer get stuck on "loading" when you press play after a plain pause: they go straight back to live with a short message
 - Manage visibility (groups and channels): Left (hide all) and Right (show all) now ask first, with Cancel highlighted, so one stray press no longer hides everything; Manage visibility opens on the group you picked it from, and saving keeps the highlight where you were instead of jumping back to the top
 - Video no longer stays frozen (sound still playing) after going full screen from the Sports video window on some TVs: if the picture stops after moving, the stream quietly restarts, as switching channel up/down did by hand
 

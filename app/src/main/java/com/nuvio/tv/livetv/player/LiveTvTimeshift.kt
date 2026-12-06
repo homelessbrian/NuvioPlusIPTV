@@ -98,6 +98,16 @@ class LiveTvTimeshift(private val context: Context) {
         runCatching { (baseDir.takeIf { it.exists() || it.mkdirs() } ?: context.cacheDir).usableSpace > (minutes * 35L + 300L) * 1024 * 1024 }.getOrDefault(false)
 
     /**
+     * How many minutes of buffer fit in the free space now (same rough measure as [hasRoomFor]),
+     * up to [max]: a box short on space gets a shorter buffer instead of none. 0: not even one.
+     */
+    fun minutesThatFit(max: Int): Int =
+        runCatching {
+            val freeMb = (baseDir.takeIf { it.exists() || it.mkdirs() } ?: context.cacheDir).usableSpace / (1024 * 1024)
+            ((freeMb - 300L) / 35L).coerceIn(0L, max.toLong()).toInt()
+        }.getOrDefault(0)
+
+    /**
      * Starts recording [url] (with [headers]). Returns the session to play, or null if this
      * stream can't be recorded (encrypted HLS, a link that won't open…).
      */

@@ -235,7 +235,7 @@ class LiveTvPlaybackController @Inject constructor(
         rewindAlways && timeshiftEnabled && catchupTitle == null && channel.drm == null &&
             stalkerMimeType != StalkerMimeProbe.DASH &&
             (fastTs || com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.value) &&
-            channel.key != bufferFailedKey && (fastTs || timeshift.hasRoomFor(timeshiftMinutes))
+            channel.key != bufferFailedKey && (fastTs || timeshift.minutesThatFit(timeshiftMinutes) >= 1)
 
     /**
      * Rewind anytime: the channel is recorded from the moment it starts, and you watch from the
@@ -244,7 +244,10 @@ class LiveTvPlaybackController @Inject constructor(
      */
     private fun startAlwaysBuffer(channel: LiveChannel, url: String, fastTs: Boolean, handoff: Boolean): Boolean {
         val p = _player ?: return false
-        val session = timeshift.start(url, channel.headers, timeshiftMinutes, refreshStream = bufferResolver(channel),
+        // Short on space: a shorter buffer rather than none.
+        val minutes = if (fastTs) timeshiftMinutes else timeshift.minutesThatFit(timeshiftMinutes).coerceAtLeast(1)
+        if (minutes < timeshiftMinutes) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Rewind buffer: room for $minutes of $timeshiftMinutes min; using $minutes")
+        val session = timeshift.start(url, channel.headers, minutes, refreshStream = bufferResolver(channel),
             policy = stalkerMediaPolicy, mimeType = stalkerMimeType, fastTs = fastTs, fastTsHandoff = handoff) ?: return false
         alwaysBuffer = true
         bufferStartedAt = System.currentTimeMillis()
@@ -793,10 +796,15 @@ class LiveTvPlaybackController @Inject constructor(
         if (_recordingPlayback.value != null) { com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: paused a saved recording"); p.pause(); return }
         val ch = currentChannel
         if (_shiftStartedAt.value != null) { com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: paused again inside the buffer"); p.pause(); return }
-        if (ch == null || _state.value.catchupTitle != null || stalkerMimeType == StalkerMimeProbe.DASH || !timeshiftEnabled || !timeshift.hasRoomFor(timeshiftMinutes)) {
-            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: plain pause, no recording (channel=${ch != null}, catchup=${_state.value.catchupTitle != null}, setting on=$timeshiftEnabled, room=${timeshift.hasRoomFor(timeshiftMinutes)})")
+        // Short on space: a shorter buffer rather than none (0: not even a minute fits).
+        val fitMinutes = if (timeshiftEnabled) timeshift.minutesThatFit(timeshiftMinutes) else 0
+        if (ch == null || _state.value.catchupTitle != null || stalkerMimeType == StalkerMimeProbe.DASH || !timeshiftEnabled || fitMinutes < 1) {
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: plain pause, no recording (channel=${ch != null}, catchup=${_state.value.catchupTitle != null}, setting on=$timeshiftEnabled, room for ${fitMinutes} min)")
+            if (ch != null && _state.value.catchupTitle == null && timeshiftEnabled && fitMinutes < 1) noRoomNotice()
+            plainPausedLive = _state.value.catchupTitle == null
             p.pause(); return
         }
+        if (fitMinutes < timeshiftMinutes) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: room for $fitMinutes of $timeshiftMinutes min; using $fitMinutes")
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: pausing; recording started")
         val url = currentUrl ?: ch.url
         p.pause()
@@ -812,16 +820,45 @@ class LiveTvPlaybackController @Inject constructor(
             HlsPieces.Watching(bitrate = f.bitrate.coerceAtLeast(0), height = f.height.coerceAtLeast(0))
         }?.takeIf { it.bitrate > 0 || it.height > 0 }
         p.stop() // hand the provider connection over to the recording
-        val session = timeshift.start(url, ch.headers, timeshiftMinutes, leadMs = behindLive, audioLanguage = audioLanguage, watching = watching, refreshStream = bufferResolver(ch), policy = stalkerMediaPolicy, mimeType = stalkerMimeType)
+        val session = timeshift.start(url, ch.headers, fitMinutes, leadMs = behindLive, audioLanguage = audioLanguage, watching = watching, refreshStream = bufferResolver(ch), policy = stalkerMediaPolicy, mimeType = stalkerMimeType)
         if (session == null) {
             // Couldn't record: back to the live stream, paused.
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: couldn't start recording (no room, or provider refused); paused live instead")
             p.setMediaSource(buildMediaSource(url, ch.headers, isLive = true)); p.prepare(); p.playWhenReady = false
+            plainPausedLive = true
             return
         }
         shiftPrepared = false
         _shiftStartedAt.value = session.startedAtMs
         reconnectJob?.cancel()
+    }
+
+    /** Live paused without the pause buffer (no room, setting off, couldn't record). */
+    @Volatile private var plainPausedLive = false
+    @Volatile private var noRoomNoticeAt = 0L
+
+    /** Says (at most every 10 minutes) why pausing couldn't save the channel. */
+    private fun noRoomNotice() {
+        val now = System.currentTimeMillis()
+        if (now - noRoomNoticeAt < 10 * 60_000L) return
+        noRoomNoticeAt = now
+        com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(com.nuvio.tv.R.string.iptv_pause_buffer_no_room))
+    }
+
+    /**
+     * Play after a plain pause on a live channel. Many channels only keep the last minute or so:
+     * if the paused spot is gone, go straight back to live and say so, rather than loading a
+     * spot that no longer exists until it gives up.
+     */
+    private fun resumePlain(p: ExoPlayer) {
+        val wasPlain = plainPausedLive
+        plainPausedLive = false
+        if (wasPlain && _state.value.catchupTitle == null && runCatching { p.isCurrentMediaItemLive && p.currentPosition < 0 }.getOrDefault(false)) {
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause: the channel no longer has the paused spot (it keeps ${p.duration.takeIf { it > 0 }?.div(1000) ?: -1}s); back to live")
+            com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(com.nuvio.tv.R.string.iptv_pause_spot_gone))
+            p.seekToDefaultPosition()
+        }
+        p.play()
     }
 
     /** Play from the recording (first time: once there's something recorded to play). */
@@ -1261,6 +1298,7 @@ class LiveTvPlaybackController @Inject constructor(
         resumeAfterBackground = null
         if (previousChannelKey != channel.key) recentStalls.clear()
         shiftStartPending = false
+        plainPausedLive = false
         savedRecordingId = null
         savedRecordingPlaylist = null
         _ownTimeline.value = false
@@ -1856,7 +1894,7 @@ class LiveTvPlaybackController @Inject constructor(
             _ownTimeline.value -> p.playWhenReady = !p.playWhenReady
             p.isPlaying && _state.value.catchupTitle == null -> pauseLive()
             p.isPlaying -> p.pause()
-            else -> p.play()
+            else -> resumePlain(p)
         }
     }
 
@@ -1869,7 +1907,7 @@ class LiveTvPlaybackController @Inject constructor(
                 _ownTimeline.value || _state.value.catchupTitle != null) p.pause()
             else pauseLive()
         } else {
-            if (_shiftStartedAt.value != null) resumeShift() else p.play()
+            if (_shiftStartedAt.value != null) resumeShift() else resumePlain(p)
         }
     }
 

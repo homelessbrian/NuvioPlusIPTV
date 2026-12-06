@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">El canal dejó de enviar video, así que volvió a la transmisión en vivo.</string>
+    <string name="iptv_pause_buffer_no_room">No hay suficiente espacio libre en este televisor para guardar el canal mientras está en pausa, así que es una pausa normal.</string>
+    <string name="iptv_pause_spot_gone">Este canal solo guarda el último minuto aproximadamente y el punto donde pausaste ya no está, así que vuelve a en vivo.</string>
 </resources>

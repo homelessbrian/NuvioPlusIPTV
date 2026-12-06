@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">チャンネルの映像が止まったため、ライブに戻りました。</string>
+    <string name="iptv_pause_buffer_no_room">一時停止中にチャンネルを保存するための空き容量がこのテレビに足りないため、通常の一時停止になります。</string>
+    <string name="iptv_pause_spot_gone">このチャンネルは直近1分ほどしか保持しておらず、一時停止した位置はもうないため、ライブに戻ります。</string>
 </resources>

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">Kanál přestal posílat video, proto se přehrávání vrátilo do živého vysílání.</string>
+    <string name="iptv_pause_buffer_no_room">Na této televizi není dost volného místa pro uložení kanálu během pozastavení, takže jde o obyčejnou pauzu.</string>
+    <string name="iptv_pause_spot_gone">Tento kanál uchovává jen zhruba poslední minutu a místo pozastavení už neexistuje, takže se vrací do živého vysílání.</string>
 </resources>
