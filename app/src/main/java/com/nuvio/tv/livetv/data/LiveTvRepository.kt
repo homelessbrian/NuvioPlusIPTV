@@ -908,7 +908,8 @@ class LiveTvRepository @Inject constructor(
                             ?: throw com.nuvio.stalker.StalkerException(com.nuvio.stalker.StalkerError.STALE_SESSION)
                         downloadStalkerGuide(source, file, settings)
                     } else if (target.url.startsWith("addon:")) {
-                        val source = playlists.firstOrNull { it.id == target.playlistId }
+                        // As saved now: the list may have just been found at a new address above.
+                        val source = prefs.currentPlaylists().firstOrNull { it.id == target.playlistId }
                             ?: throw AddonChannels.AddonLinkException("This add-on list was removed.")
                         downloadAddonGuide(source, file, settings)
                     } else downloadGuide(
@@ -4096,7 +4097,12 @@ class LiveTvRepository @Inject constructor(
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, file.name + ".tmp")
         try {
-            tmp.outputStream().use { AddonChannels.writeGuide(pl, from, to, it) }
+            try {
+                tmp.outputStream().use { AddonChannels.writeGuide(pl, from, to, it) }
+            } catch (e: AddonChannels.AddonLinkException) {
+                val moved = addonListMoved(pl) ?: throw e
+                tmp.outputStream().use { AddonChannels.writeGuide(moved, from, to, it) }
+            }
             val unchanged = file.exists() && sameDecoded(file, tmp)
             if (unchanged) { file.setLastModified(System.currentTimeMillis()); return false }
             if (!tmp.renameTo(file)) { tmp.copyTo(file, overwrite = true) }
@@ -4105,11 +4111,41 @@ class LiveTvRepository @Inject constructor(
         } finally { tmp.delete() }
     }
 
+    /**
+     * An add-on list whose add-on changed (reinstalled with a new address, or the list's id
+     * renamed): looked for in the saved add-on and the installed ones, and saved where it was
+     * found, so the next updates (and other TVs through sync) use it. The playlist stays the same,
+     * so its favorites, hidden groups and picked guides are kept. Null when it wasn't found.
+     */
+    private suspend fun addonListMoved(pl: PlaylistSource): PlaylistSource? {
+        val installed = runCatching {
+            dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, AddonListEntryPoint::class.java)
+                .addonRepository().getInstalledAddons().first()
+        }.getOrDefault(emptyList())
+        val moved = runCatching { AddonChannels.relocate(pl, installed) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            .getOrNull() ?: return null
+        val updated = pl.copy(url = moved.url, addonType = moved.type, addonCatalog = moved.catalog)
+        prefs.updatePlaylists { list ->
+            list.map { if (it.id == pl.id) it.copy(url = moved.url, addonType = moved.type, addonCatalog = moved.catalog) else it }
+        }
+        LIVE_REPORT.add("Add-on list \"${pl.name}\": the add-on changed; found the list again" +
+            (if (moved.url != pl.url) " at the installed add-on's new address" else "") +
+            (if (moved.catalog != pl.addonCatalog) " under its new id \"${moved.catalog}\"" else "") + " and saved it")
+        return updated
+    }
+
     private suspend fun downloadAddonList(pl: PlaylistSource, target: File) {
         target.parentFile?.mkdirs()
         val tmp = File(target.parentFile, target.name + ".tmp")
         try {
-            val result = fastGzip(tmp.outputStream()).bufferedWriter().use { out -> AddonChannels.download(pl, out) }
+            val result = try {
+                fastGzip(tmp.outputStream()).bufferedWriter().use { out -> AddonChannels.download(pl, out) }
+            } catch (e: AddonChannels.AddonLinkException) {
+                // The add-on changed (new address or list id): found again and saved, then read from there.
+                val moved = addonListMoved(pl) ?: throw e
+                fastGzip(tmp.outputStream()).bufferedWriter().use { out -> AddonChannels.download(moved, out) }
+            }
             val order = result.order
             // Lists that bring their own guide (Stremio's native EPG) get it as their built-in guide.
             runCatching { if (result.guide) addonGuideFile(pl.id).writeText("1") else addonGuideFile(pl.id).delete() }

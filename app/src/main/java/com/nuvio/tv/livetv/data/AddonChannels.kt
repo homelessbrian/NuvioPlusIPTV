@@ -37,6 +37,13 @@ import kotlin.coroutines.coroutineContext
  * channel ("addon-ref:…", what to ask the add-on for), and the player, Multiview, recordings and
  * Sports' channel check ask for the real link right before they open it ([pick]).
  */
+/** The installed add-ons, for finding an add-on list again (see [AddonChannels.relocate]). */
+@dagger.hilt.EntryPoint
+@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
+interface AddonListEntryPoint {
+    fun addonRepository(): com.nuvio.tv.domain.repository.AddonRepository
+}
+
 object AddonChannels {
     private const val PREFIX = "addon-ref:"
 
@@ -115,6 +122,74 @@ object AddonChannels {
         .replace(Regex("\\s*\\((tv|channel|channels|live)\\)\\s*$", RegexOption.IGNORE_CASE), "")
         .replace(Regex("^[^\\p{L}\\p{N}]+"), "")
         .trim()
+
+    // ------------------------------------------------------------------ finding a list again
+
+    /** Where a list is found now, when its saved address or id stopped working. */
+    data class Moved(val url: String, val type: String, val catalog: String)
+
+    /**
+     * Finds a list again after an update failed because the add-on changed: a new address (an
+     * add-on reinstalled with new settings, like PenguPlay's) or a list renamed inside it. Looks in
+     * the saved add-on first, then in the installed add-ons: the one offering the same list, then
+     * the same add-on. Returns null when it isn't anywhere else, or nothing changed.
+     */
+    suspend fun relocate(pl: PlaylistSource, installed: List<Addon>): Moved? = withContext(Dispatchers.IO) {
+        val oldManifest = runCatching { fetch(manifestUrl(pl.url)) }.getOrNull()
+        oldManifest?.let { m ->
+            findCatalog(m, pl)?.let { c ->
+                val moved = Moved(pl.url, c.optString("type"), c.optString("id"))
+                return@withContext moved.takeIf { it.catalog != pl.addonCatalog || !it.type.equals(pl.addonType, true) }
+            }
+        }
+        val oldId = oldManifest?.optString("id")?.trim()?.ifBlank { null }
+        val host = hostOf(split(pl.url).first)
+        fun rank(a: Addon): Int = when {
+            a.catalogs.any { it.id == pl.addonCatalog && it.apiType.equals(pl.addonType, true) } -> 0
+            oldId != null && a.id == oldId -> 1
+            hostOf(split(a.baseUrl).first) == host -> 2
+            else -> 9
+        }
+        val candidates = installed
+            .filter { it.enabled && split(it.baseUrl) != split(pl.url) && rank(it) < 9 }
+            .sortedBy { rank(it) }
+            .take(3)
+        for (a in candidates) {
+            coroutineContext.ensureActive()
+            val m = runCatching { fetch(manifestUrl(a.baseUrl)) }.getOrNull() ?: continue
+            findCatalog(m, pl)?.let { c -> return@withContext Moved(a.baseUrl, c.optString("type"), c.optString("id")) }
+        }
+        null
+    }
+
+    /**
+     * The list in [manifest]: same id and type, else a channel list with the same name. (Never just
+     * "the other list": a list that's really gone mustn't quietly turn into a different one.)
+     */
+    private fun findCatalog(manifest: JSONObject, pl: PlaylistSource): JSONObject? {
+        val all = (0 until (manifest.optJSONArray("catalogs")?.length() ?: 0))
+            .mapNotNull { manifest.optJSONArray("catalogs")?.optJSONObject(it) }
+        all.firstOrNull { it.optString("id") == pl.addonCatalog && it.optString("type").equals(pl.addonType, true) }?.let { return it }
+        val lists = all.filter { isChannelList(it) }
+        val name = cleanName(pl.name)
+        return lists.firstOrNull { cleanName(it.optString("name")).equals(name, true) }
+    }
+
+    /** [isChannelList] for a list as the add-on's details describe it. */
+    private fun isChannelList(c: JSONObject): Boolean {
+        if (c.optString("type").lowercase(Locale.ROOT) !in TYPES) return false
+        val extra = c.optJSONArray("extra")
+        if (extra != null) for (i in 0 until extra.length()) {
+            val e = extra.optJSONObject(i) ?: continue
+            val n = e.optString("name")
+            if (e.optBoolean("isRequired") && !n.equals("genre", true) && !n.equals("skip", true)) return false
+        }
+        c.optJSONArray("extraRequired")?.let { r ->
+            for (i in 0 until r.length()) r.optString(i).let { if (!it.equals("genre", true) && !it.equals("skip", true)) return false }
+        }
+        val t = (c.optString("id") + " " + c.optString("name")).lowercase(Locale.ROOT)
+        return NOT_CHANNELS.none { t.contains(it) }
+    }
 
     // ------------------------------------------------------------------ reading a list
 

@@ -16,6 +16,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Manage visibility: hiding the group you're on and saving now moves the highlight to the next group instead of jumping to All channels (by bArKEr)
 - Group duplicate channels: hold OK on a station with several copies and pick **Choose stream** to see them all in one list, each checked (working, quality, frame rate); OK still plays the best copy straight away (by bArKEr)
 - Search from the guide now looks like a Live TV search: the box says "Search channels & shows", there's no Discover or movie catalogs, and no add-ons are searched in the background, so results come quicker. Searching from On Demand works the same way ("Search On Demand"). If movies & series are switched on for these searches in Live TV settings, or you search from the side menu, it's the full search as before
+- Add-on channel lists (like PenguPlay's "Channels - TV") no longer break when the add-on changes: if its address or the list's id changed, the app finds the list again in your installed add-ons, saves it and carries on, keeping your favorites and hidden groups. No more "didn't answer" / "no longer offers" pop-ups that only went away by removing and re-adding the list
 
 ## Rewind Anytime
 
