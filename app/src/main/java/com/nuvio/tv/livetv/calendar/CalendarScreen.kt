@@ -1633,7 +1633,26 @@ private fun MonthView(
             // Always six weeks, like Nuvio's (the grid doesn't jump in size between months).
             val firstDay = shown.atDay(1)
             val start = firstDay.minusDays(((firstDay.dayOfWeek.value - firstDow.value + 7) % 7).toLong())
-            Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CELL_GAP)) {
+            // Coming into the days from above (the filters or the month buttons) lands on the day
+            // you were on (or today / the 1st), not whichever day sits under the button: that
+            // could be a faded day from the month before, which would switch the month.
+            Column(
+                Modifier.weight(1f).fillMaxWidth()
+                    .focusProperties {
+                        onEnter = {
+                            if (requestedFocusDirection != FocusDirection.Enter) {
+                                val target = when {
+                                    YearMonth.from(selected) == shown -> selected
+                                    shown == YearMonth.now() -> today
+                                    else -> shown.atDay(1)
+                                }
+                                runCatching { cell(target).requestFocus(FocusDirection.Enter) }
+                            }
+                        }
+                    }
+                    .focusGroup(),
+                verticalArrangement = Arrangement.spacedBy(CELL_GAP)
+            ) {
                 for (w in 0 until 6) {
                     Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
                         for (d in 0 until 7) {

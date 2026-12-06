@@ -16,3 +16,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- Calendar (Month): pressing Down from the filters or month buttons no longer jumps back to the previous month

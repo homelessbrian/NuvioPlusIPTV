@@ -171,6 +171,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **Long-press OK** | Everything for it: Live TV options, its page, the bell, take it off the Calendar |
 | **OK** on a day (Month) | Goes to that day's list on the right |
 | **◀** in the day's list (Month) | Back to the day in the month |
+| **▼** from the buttons above the month | Onto the day you were on (or today) — never switches the month |
 | **Back** | Back to the first card (or today) · again opens the menu |
 
 ### Recordings
