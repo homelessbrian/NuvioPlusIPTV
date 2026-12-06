@@ -911,4 +911,12 @@
     <string name="iptv_settings_country_kr">"South Korea"</string>
     <string name="iptv_settings_country_za">"South Africa"</string>
     <string name="iptv_settings_stalker_portal">"Stalker portal"</string>
+    <string name="iptv_settings_setup_sync_prompt_title">"Keep your Live TV setup on all your devices?"</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Your playlists (including their logins), guides, favorites, Sports and Calendar choices and Live TV settings are saved, so every TV you sign in on has the same setup. A phone keeps its own look and layout. You can change what\'s included, or turn it off, any time in Settings → Live TV → Setup Sync."</string>
+    <string name="iptv_settings_setup_sync_save_my_setup">"Save My Setup"</string>
+    <string name="iptv_settings_setup_sync_not_now">"Not Now"</string>
+    <string name="iptv_settings_setup_sync_saved_title">"You have a saved Live TV setup"</string>
+    <string name="iptv_settings_setup_sync_saved_body">"This TV has its own setup too. Combine keeps the playlists and guides from both. Use the saved setup replaces what is on this TV."</string>
+    <string name="iptv_settings_setup_sync_combine_both">"Combine Both"</string>
+    <string name="iptv_settings_setup_sync_use_saved">"Use the Saved Setup"</string>
 </resources>
