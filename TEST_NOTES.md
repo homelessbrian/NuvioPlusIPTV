@@ -16,5 +16,3 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
-- Calendar (Month): pressing Down from the filters or month buttons no longer jumps back to the previous month
-- Profiles & Sync is now one page in Settings (under Account) with Profiles, Sync, Backups and each setting's choices; sections open in place, no Back rows, one setting opens a pop-up. Live TV settings keeps a "Sync & backups" shortcut, and Settings search finds these options
