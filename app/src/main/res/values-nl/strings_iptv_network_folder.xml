@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"Maken"</string>
     <string name="iptv_network_find_bad_folder_name">"Typ een mapnaam zonder \\ / : * ? \" &lt; > of |"</string>
     <string name="iptv_network_find_loading_folders">"Mappen laden…"</string>
+    <string name="iptv_network_home_address">Thuisadres</string>
+    <string name="iptv_network_away_address">Adres onderweg (optioneel)</string>
+    <string name="iptv_network_away_hint">Tailscale-IP of hostnaam</string>
+    <string name="iptv_network_away_bad_address">Voer alleen het IP-adres of de hostnaam onderweg in.</string>
+    <string name="iptv_network_location">Locatie netwerkmap</string>
+    <string name="iptv_network_location_description">Wissel adressen voor dezelfde gedeelde map.</string>
+    <string name="iptv_network_location_home">Startscherm</string>
+    <string name="iptv_network_location_away">Onderweg</string>
 </resources>

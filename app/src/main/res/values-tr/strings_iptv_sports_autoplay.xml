@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">İzle</string>
+    <string name="iptv_sports_autoplay">Maç Otomatik Oynatma</string>
+    <string name="iptv_sports_autoplay_hint">Canlı bir maç seçtiğinde ne olur.</string>
+    <string name="iptv_sports_autoplay_off">Kapalı</string>
+    <string name="iptv_sports_autoplay_off_hint">Maçı aç ve İzle\'yi veya bir kanal seç.</string>
+    <string name="iptv_sports_autoplay_immediate">Hemen oynat</string>
+    <string name="iptv_sports_autoplay_immediate_hint">En üst sıradaki kaynağı tam ekranda aç.</string>
+    <string name="iptv_sports_autoplay_check">Önce yayınları kontrol et</string>
+    <string name="iptv_sports_autoplay_check_hint">En iyi çalışan kaynağı tam ekranda aç. Bir kontrol bir yayını doğrulayamazsa, maçın kanallarından seç.</string>
+    <string name="iptv_sports_autoplay_limit">Kontrol Edilecek Yayınlar</string>
+    <string name="iptv_sports_autoplay_limit_hint">Otomatik oynatmanın bir kaynak seçmeden önce kontrol ettiği maksimum yayın sayısı.</string>
+    <string name="iptv_sports_autoplay_checking">Yayınlar kontrol ediliyor… İptal etmek için Geri\'ye bas.</string>
+    <string name="iptv_sports_autoplay_finding">Kanallar bulunuyor… İptal etmek için Geri\'ye bas.</string>
+    <string name="iptv_sports_autoplay_pick_source">Bu maçın kanallarından bir yayın seç.</string>
+</resources>

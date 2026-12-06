@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Nagrywanie wg słowa kluczowego</string>
+    <string name="iptv_keyword_recording_dialog_description">Dopasuj słowo lub frazę w tytułach programów na tym kanale.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Słowo lub fraza</string>
+    <string name="iptv_keyword_recording_dialog_added">Dodano nagrywanie wg słowa kluczowego</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">To nagrywanie wg słowa kluczowego już istnieje na tym kanale.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Wpisz słowo lub frazę z co najmniej jedną literą lub cyfrą.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Nie udało się zapisać nagrywania wg słowa kluczowego. Spróbuj ponownie.</string>
+</resources>

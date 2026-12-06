@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Scores verbergen</string>
+    <string name="sports_hub_show_scores">Scores tonen</string>
+    <string name="sports_hub_show_scores_hint">Selecteer Scores tonen in de Sporthub.</string>
+</resources>

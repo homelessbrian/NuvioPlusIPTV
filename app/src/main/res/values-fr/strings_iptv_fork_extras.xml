@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Renommer l’enregistrement</string>
+    <string name="iptv_rec_rename">Renommer</string>
+    <string name="iptv_rec_rename_hint">Nom de l’enregistrement</string>
+    <string name="iptv_rec_rename_saving">Enregistrement…</string>
+    <string name="playback_buffer_adaptive">Limite de mémoire tampon adaptative (expérimental)</string>
+    <string name="playback_buffer_adaptive_sub">Réduit la quantité téléchargée à l’avance par ExoPlayer pendant les films et épisodes quand la mémoire est faible. S’applique à la prochaine lecture.</string>
+    <string name="livetv_guide_filters">Filtres de chaînes</string>
+    <string name="livetv_guide_filtered">Filtré</string>
+    <string name="livetv_guide_filter_language">Langue</string>
+    <string name="livetv_guide_filter_listings">Programmes du fournisseur</string>
+    <string name="livetv_guide_filter_all">Tous</string>
+    <string name="livetv_guide_filter_unknown">Langue inconnue</string>
+    <string name="livetv_guide_filter_include_unknown">Inclure les langues inconnues</string>
+    <string name="livetv_guide_filter_on">Activé</string>
+    <string name="livetv_guide_filter_off">Désactivé</string>
+    <string name="livetv_guide_filter_has_listings">Avec programmes</string>
+    <string name="livetv_guide_filter_no_listings">Sans programmes</string>
+    <string name="livetv_guide_filter_placeholder">Nom de la chaîne ou programme générique uniquement</string>
+    <string name="livetv_guide_filter_clear">Effacer les filtres</string>
+    <string name="livetv_guide_filter_language_help">Utilise les étiquettes de langue des playlists. Le guide anglais affiche un titre d’événement en anglais quand il est disponible et masque les événements dédiés aux titres clairement non anglais. Les autres flux sans étiquette suivent Inclure les langues inconnues.</string>
+    <string name="livetv_guide_dedicated_event">Événement en direct</string>
+    <string name="livetv_guide_filter_listings_help">Vérifie le guide de votre fournisseur pour les prochaines 24 heures.</string>
+    <string name="livetv_guide_filter_checking">Vérification des programmes du fournisseur…</string>
+    <string name="livetv_guide_filter_unavailable">Programmes du fournisseur indisponibles</string>
+    <string name="livetv_guide_filter_empty">Aucune chaîne ne correspond à ces filtres</string>
+    <string name="livetv_guide_filter_empty_help">Modifiez ou effacez les filtres de chaînes dans le menu ⚙ du guide pour afficher plus de chaînes.</string>
+    <string name="livetv_guide_channel_name_schedule">D’après le nom de la chaîne</string>
+    <string name="livetv_guide_channel_name_estimated">D’après le nom de la chaîne · fin estimée</string>
+    <string name="iptv_recording_optimization">Optimisation des enregistrements</string>
+    <string name="iptv_recording_optimization_off">Désactivé</string>
+    <string name="iptv_recording_optimization_note">Compresse les nouveaux enregistrements terminés sur cet appareil ou en USB en HEVC. Ce choix reste sur cet appareil. Certains détails de l’image peuvent être perdus. Fonctionne pendant que l’application est ouverte et la lecture arrêtée. L’écran reste allumé pendant la conversion. Nécessite un encodeur matériel pris en charge et de l’espace libre temporaire. L’original est conservé si la conversion n’est pas prise en charge ou ne fait pas gagner d’espace. Les enregistrements en dossier partagé restent dans leur format d’origine.</string>
+    <string name="iptv_recording_optimization_cancel">Annuler la conversion HEVC</string>
+    <string name="iptv_recording_optimization_heading">Optimisation des enregistrements</string>
+    <string name="main_settings_search_title">Rechercher dans les paramètres</string>
+    <string name="main_settings_search_hint">Entrez un nom de paramètre ou un mot-clé</string>
+    <string name="main_settings_search_submit">Recherche</string>
+    <string name="main_settings_search_empty">Aucun paramètre trouvé.</string>
+</resources>

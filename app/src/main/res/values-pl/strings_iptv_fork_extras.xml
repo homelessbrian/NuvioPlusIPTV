@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Zmień nazwę nagrania</string>
+    <string name="iptv_rec_rename">Zmień nazwę</string>
+    <string name="iptv_rec_rename_hint">Nazwa nagrania</string>
+    <string name="iptv_rec_rename_saving">Zapisywanie…</string>
+    <string name="playback_buffer_adaptive">Limit bufora adaptacyjnego (eksperymentalne)</string>
+    <string name="playback_buffer_adaptive_sub">Zmniejsz, ile ExoPlayer pobiera z wyprzedzeniem podczas filmów i odcinków, gdy pamięć jest niska. Stosuje się przy następnym otwarciu odtwarzania.</string>
+    <string name="livetv_guide_filters">Filtry kanałów</string>
+    <string name="livetv_guide_filtered">Filtrowane</string>
+    <string name="livetv_guide_filter_language">Język</string>
+    <string name="livetv_guide_filter_listings">Program dostawcy</string>
+    <string name="livetv_guide_filter_all">Wszystkie</string>
+    <string name="livetv_guide_filter_unknown">Nieznany język</string>
+    <string name="livetv_guide_filter_include_unknown">Uwzględnij nieznane języki</string>
+    <string name="livetv_guide_filter_on">Wł.</string>
+    <string name="livetv_guide_filter_off">Wyłączone</string>
+    <string name="livetv_guide_filter_has_listings">Z programem</string>
+    <string name="livetv_guide_filter_no_listings">Bez programu</string>
+    <string name="livetv_guide_filter_placeholder">Tylko nazwa kanału lub symbol zastępczy</string>
+    <string name="livetv_guide_filter_clear">Wyczyść filtry</string>
+    <string name="livetv_guide_filter_language_help">Używa etykiet językowych playlisty. Angielski przewodnik pokazuje angielski tytuł wydarzenia, gdy dostępny, i ukrywa dedykowane wydarzenia o wyraźnie nieangielskich tytułach. Inne nieoznaczone źródła podążają za Uwzględnij nieznane języki.</string>
+    <string name="livetv_guide_dedicated_event">Wydarzenie na żywo</string>
+    <string name="livetv_guide_filter_listings_help">Sprawdza program dostawcy na następne 24 godziny.</string>
+    <string name="livetv_guide_filter_checking">Sprawdzanie programu dostawcy…</string>
+    <string name="livetv_guide_filter_unavailable">Program dostawcy jest niedostępny</string>
+    <string name="livetv_guide_filter_empty">Żadne kanały nie pasują do tych filtrów</string>
+    <string name="livetv_guide_filter_empty_help">Zmień lub wyczyść Filtry kanałów w menu ⚙ przewodnika, aby pokazać więcej kanałów.</string>
+    <string name="livetv_guide_channel_name_schedule">Z nazwy kanału</string>
+    <string name="livetv_guide_channel_name_estimated">Z nazwy kanału · szacowany koniec</string>
+    <string name="iptv_recording_optimization">Optymalizacja nagrań</string>
+    <string name="iptv_recording_optimization_off">Wyłączone</string>
+    <string name="iptv_recording_optimization_note">Kompresuj nowe ukończone nagrania na tym urządzeniu lub USB do HEVC. Ten wybór zostaje na tym urządzeniu. Część szczegółów obrazu może zostać utracona. Działa, gdy aplikacja jest otwarta, a odtwarzanie zatrzymane. Ekran pozostaje włączony podczas konwersji. Wymaga obsługiwanego enkodera sprzętowego i tymczasowego wolnego miejsca. Oryginał jest zachowywany, jeśli konwersja jest nieobsługiwana lub nie oszczędza miejsca. Nagrania z folderów udostępnionych zostają w oryginalnym formacie.</string>
+    <string name="iptv_recording_optimization_cancel">Anuluj konwersję HEVC</string>
+    <string name="iptv_recording_optimization_heading">Optymalizacja nagrań</string>
+    <string name="main_settings_search_title">Szukaj ustawień</string>
+    <string name="main_settings_search_hint">Wpisz nazwę ustawienia lub słowo kluczowe</string>
+    <string name="main_settings_search_submit">Wyszukiwanie</string>
+    <string name="main_settings_search_empty">Nie znaleziono ustawień.</string>
+</resources>

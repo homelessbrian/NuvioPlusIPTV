@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Qualité absente du nom"</string>
     <string name="iptv_backup_order_reset">"Revenir à l'ordre par défaut"</string>
     <string name="iptv_backup_order_no_sources">"Aucune playlist ni extension pour l'instant"</string>
+    <string name="iptv_sports_recheck">Revérifier</string>
+    <string name="iptv_sports_recheck_unavailable">Aucune chaîne prête à être vérifiée.</string>
+    <string name="iptv_sports_recheck_paused">Vérifications en pause pendant la lecture ou l’enregistrement</string>
 </resources>
