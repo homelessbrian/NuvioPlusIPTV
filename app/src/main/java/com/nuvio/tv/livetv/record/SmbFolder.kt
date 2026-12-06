@@ -227,6 +227,24 @@ class SmbFolder(val config: NetworkFolderConfig) : Closeable {
         ).use { f -> f.rename(p(to), replaceExisting) }
     }
 
+    /** Opens a file once for sequential or random reads. The caller closes the handle. */
+    internal fun openForRead(rel: String) = call { d ->
+        d.openFile(
+            p(rel), EnumSet.of(AccessMask.GENERIC_READ), EnumSet.noneOf(FileAttributes::class.java),
+            SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN,
+            EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)
+        )
+    }
+
+    /** Opens an existing staging file, or creates a new one exclusively. */
+    internal fun openForWrite(rel: String, create: Boolean) = call { d ->
+        d.openFile(
+            p(rel), EnumSet.of(AccessMask.GENERIC_WRITE), EnumSet.of(FileAttributes.FILE_ATTRIBUTE_NORMAL),
+            SMB2ShareAccess.ALL, if (create) SMB2CreateDisposition.FILE_CREATE else SMB2CreateDisposition.FILE_OPEN,
+            EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)
+        )
+    }
+
     /** True if the file [rel] is there. */
     fun fileExists(rel: String): Boolean = call { d -> fileThere(d, p(rel)) }
 
