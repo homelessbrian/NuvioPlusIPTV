@@ -59,6 +59,32 @@ class SportsViewModel @Inject constructor(
         return channelKey
     }
 
+    /** The last watched channel (Live TV's), read when the page closes. */
+    private val lastWatchedKey: StateFlow<String?> = livePrefs.userState.map { it.lastChannelKey }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The page is closing (Settings, another page): remember the live channel in its window. */
+    internal fun rememberWindowOnLeave() {
+        val channelKey = playback.state.value.takeIf { it.catchupTitle == null }?.channelKey
+        previewReturn.prepareOnLeave(
+            profiles.activeProfileId.value, channelKey, SportsLaunch.pickedGame(channelKey), lastWatchedKey.value
+        )
+    }
+
+    /**
+     * A channel remembered when the page closed starts again only as Live TV's preview does
+     * ("Resume last channel in preview"), in the same app run, while its game isn't over and
+     * when nothing else was watched in the meantime.
+     */
+    internal suspend fun mayResumeAfterLeaving(request: SportsPreviewReturn.Request): Boolean {
+        if (!request.leftPage) return true
+        if (request.appOpen != com.nuvio.tv.livetv.ui.LiveTvAppOpens.count) return false
+        if (!livePrefs.currentSettings().resumeLastInPreview) return false
+        if (request.eventId != null && eventById(request.eventId)?.state == GameState.POST) return false
+        return livePrefs.userState.first().lastChannelKey == request.lastWatched
+    }
+
     val settings = repo.settings
     internal val liveSettings = livePrefs.settings
     internal val playlists = livePrefs.playlists

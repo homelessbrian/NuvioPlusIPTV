@@ -332,6 +332,7 @@ fun SportsScreen(
     val videoOn = settings.videoWindow && hasChannels
     var playerRef by remember { mutableStateOf<androidx.media3.common.Player?>(null) }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val latestVideoOnForLeave = androidx.compose.runtime.rememberUpdatedState(videoOn)
     DisposableEffect(videoOn, lifecycleOwner) {
         var attachedPlayer = if (videoOn) viewModel.attachPlayer() else null
         fun bind() {
@@ -358,6 +359,11 @@ fun SportsScreen(
             playerRef = null
         }
     }
+    // Leaving the page (Settings, another page): its window's channel starts again on return,
+    // as Live TV's preview does. Disposed before the player above is let go.
+    DisposableEffect(viewModel) {
+        onDispose { if (latestVideoOnForLeave.value) viewModel.rememberWindowOnLeave() }
+    }
     val previewReturn by viewModel.previewReturn.pending.collectAsStateWithLifecycle()
     // Reuse Sports' current source/parental rules, only when a preview needs to return.
     val returnSource = if (previewReturn != null) hiltViewModel<SportsWatchViewModel>() else null
@@ -380,9 +386,10 @@ fun SportsScreen(
                         .firstOrNull { it.key == request.channelKey }
                 }
             } else null
+            val stillWanted = viewModel.mayResumeAfterLeaving(request)
             if (viewModel.previewReturn.pending.value != request) return@repeatOnLifecycle
             val allowed = channel?.takeIf {
-                !viewModel.hasPlaybackSelection && latestVideoOn.value && source.mayPlay(it)
+                stillWanted && !viewModel.hasPlaybackSelection && latestVideoOn.value && source.mayPlay(it)
             }
             if (viewModel.previewReturn.finish(request, source.currentProfile.value) && allowed != null) {
                 viewModel.playChannelHere(allowed)
