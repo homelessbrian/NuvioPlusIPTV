@@ -1066,17 +1066,13 @@ private fun LiveTvGuideScreenBody(
         if (!settings.showPreview || settings.openFullscreenOnSelect || alreadyPreviewing) goFullscreen()
     }
 
-    fun selectChannel(ch: LiveChannel) {
-        if (ui.alternatives(ch.key).size > 1) stationPicker = ch else playChannel(ch)
-    }
-
     fun activate() {
         if (!ui.hasSources) { onOpenSettings(); return }
         val ch = focusedChannel ?: return
-        if (column == GuideColumn.CHANNEL) { selectChannel(ch); return }
+        if (column == GuideColumn.CHANNEL) { playChannel(ch); return }
         val block = focusedBlock ?: return
         when {
-            now >= block.startMs && now < block.stopMs -> selectChannel(ch)
+            now >= block.startMs && now < block.stopMs -> playChannel(ch)
             block.stopMs <= now && block.program != null &&
                 CatchupUrlBuilder.isAvailable(ch, block.program, now) -> {
                 if (viewModel.playCatchup(ch, block.program)) goFullscreen()
@@ -1180,6 +1176,11 @@ private fun LiveTvGuideScreenBody(
     var guideHasFocus by remember { mutableStateOf(false) }
     val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
     val idleMinutes = GUIDE_IDLE_FULL_SCREEN_MINUTES
+    // Coming back from full screen or closing a dialog starts the wait again.
+    if (windowFocused && guideHasFocus && gridFocused && !fullscreen && !groupsOpen && !guideGearOpen &&
+        !visibilityMode && !favoritesMode && !copyPickMode && !reorderActive && !epgUnassignedOnly) {
+        focusedChannel?.let { stationChecks(viewModel, it.key, ui.alternatives(it.key)) }
+    }
     LaunchedEffect(windowFocused, fullscreen) { lastKeyAt = System.currentTimeMillis() }
     // The ⚙ panel open counts as in use, and never stays up over full screen.
     LaunchedEffect(fullscreen) {
@@ -2369,6 +2370,8 @@ private fun LiveTvGuideScreenBody(
         menuTarget?.let { target ->
             ChannelContextMenu(
                 target = target,
+                streamCount = ui.alternatives(target.channel.key).size,
+                onChooseStream = { menuTarget = null; stationPicker = target.channel },
                 channelName = guideChannelName(target.channel),
                 englishEvent = target.channel.key in presentation.eventLabels ||
                     com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(target.channel.key) in presentation.eventLabels,
@@ -2532,7 +2535,7 @@ private fun LiveTvGuideScreenBody(
                     showsReopen = null
                 },
                 onFind = { p -> infoTarget = null; findInNuvio(p, target.channel) },
-                onWatch = { infoTarget = null; selectChannel(target.channel) },
+                onWatch = { infoTarget = null; playChannel(target.channel) },
                 onCatchup = { p ->
                     infoTarget = null
                     if (viewModel.playCatchup(target.channel, p)) goFullscreen()
@@ -4164,6 +4167,9 @@ private fun GroupItem(
 @Composable
 private fun ChannelContextMenu(
     target: MenuTarget,
+    /** Copies grouped into this station (Group duplicate channels); 2+ offers Choose stream. */
+    streamCount: Int = 0,
+    onChooseStream: () -> Unit = {},
     channelName: String,
     englishEvent: Boolean,
     isFavorite: Boolean,
@@ -4236,6 +4242,13 @@ private fun ChannelContextMenu(
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             item { MenuHeader("Watch", first = true) }
             item { MenuItem("Watch full screen", Modifier.focusRequester(first), onWatch) }
+            if (streamCount > 1) item {
+                MenuItem(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_choose_stream) + " · " +
+                        androidx.compose.ui.res.pluralStringResource(com.nuvio.tv.R.plurals.iptv_grouped_stream_count, streamCount, streamCount),
+                    onClick = onChooseStream
+                )
+            }
             item { MenuItem("Add to Multiview", onClick = { com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(ch.key); onDismiss() }) }
             // On now, with catch-up or a recording running: start it over (right under Watch).
             if (!generated && canRestart && (program == null || (now >= program.startMs && now < program.stopMs))) item {

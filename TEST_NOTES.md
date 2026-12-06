@@ -14,6 +14,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Remote buttons: two new actions you can give any button: **Add to / remove from Favorites** (the channel playing, or the highlighted channel in the guide) and **Stop playback**. The remote's Stop button now stops playback in Live TV, the guide's preview, recordings and movies (in movies it used to pause), and Back still works as before
 - Remote buttons: a button layout shared from (or backed up on) a newer version no longer resets every button to normal when it uses an action this version doesn't know; only that button is left out
 - Manage visibility: hiding the group you're on and saving now moves the highlight to the next group instead of jumping to All channels (by bArKEr)
+- Group duplicate channels: hold OK on a station with several copies and pick **Choose stream** to see them all in one list, each checked (working, quality, frame rate); OK still plays the best copy straight away (by bArKEr)
 
 ## Rewind Anytime
 
@@ -24,6 +25,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Game page: the "YOUR CHANNELS" heading is no longer cut off by the buttons beside it; Overview's results (a whole UFC/boxing card, a leaderboard) all show and scroll (OK on Overview or Down from the tabs goes into them); weight classes read in full ("Middleweight", not "Midd"); a game with nothing but Overview no longer shows a lone Overview tab that did nothing
 - Sports scores now load with the app's VPN on (Full app mode): Sports talks to ESPN and our scores service outside the VPN (streams stay inside), and if ESPN still won't answer, scores come from the shared copy instead of an empty page with "HTTP 403". When both fail, the message now says why each one failed
 - Sports uses less data in the background: while nobody is looking at scores (just watching a channel or a movie), the app checks the score list every 5 minutes instead of every minute. Anything you're watching or following stays as fast as before: the Sports page, a game, pinned scores, your teams' games and games with alerts or reminders
+- Game Autoplay (Settings › Sports › Watching): OK on a live game can play it straight away, or check up to 1–5 streams first and play the best one that works; Off (the default) works as before. Game pages also get a Watch button (by bArKEr)
 
 ## Other
 - Dolby Vision profile 7 videos now play on TVs that can't play profile 7 themselves (they were stuck on "Starting stream"): the app converts them to profile 8.1, like official Nuvio. Choosing "Convert to DV8.1" by hand works too now
@@ -35,3 +37,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Live TV settings: "Open on Last Group" is now "Open Live TV On" with three choices: Last group, Favorites, or Default group (All channels, or your first starred group when All channels is hidden). Favorites falls back to the default group when you have no favorites. Your current choice carries over.
 - Downloads (On Demand and add-on/debrid) are now shared by every profile on the TV, like recordings. Each profile still won't see downloads from playlists or groups it hides or has PIN-locked, and keeps its own Continue Watching. Downloads keep going when you switch profiles, and deleting a profile no longer leaves its downloads stuck on the TV. On first open, each profile's existing downloads are merged into one list; if two profiles saved the same title, one copy is kept and the extra file is deleted
 - On Demand and add-on/debrid downloads can be saved to your Network Folder, and Move To can move existing downloads there; they play straight from the share with seeking (by bArKEr)
+- Search Settings at the top of the Settings menu: type part of a setting's name ("group order", "24-hour clock") and it opens the right page with that setting highlighted; Back returns to your search (by bArKEr)

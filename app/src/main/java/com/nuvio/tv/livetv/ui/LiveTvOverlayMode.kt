@@ -211,6 +211,9 @@ private fun OverlayModeContent(
     }
 
     val focusedChannel = channels.getOrNull(chIndex)
+    if (level == OverlayLevel.CHANNELS && recordMenu == null && futurePrompt == null && stationPicker == null) {
+        focusedChannel?.let { stationChecks(viewModel, it.key, ui.alternatives(it.key)) }
+    }
     // The schedule preview and show details follow the highlight once it settles, not on
     // every step while scrolling (that redrew both panels many times a second).
     var settledChannel by remember { mutableStateOf(focusedChannel) }
@@ -293,9 +296,7 @@ private fun OverlayModeContent(
         val ch = scheduleChannel ?: return
         val p = focusedShow?.program ?: return
         when {
-            now >= p.startMs && now < p.stopMs -> {
-                if (ui.alternatives(ch.key).size > 1) stationPicker = ch else { viewModel.preview(ch); onClose() }
-            }
+            now >= p.startMs && now < p.stopMs -> { viewModel.preview(ch); onClose() }
             p.stopMs <= now && CatchupUrlBuilder.isAvailable(ch, p, now) -> {
                 if (viewModel.playCatchup(ch, p)) onClose()
             }
@@ -339,10 +340,6 @@ private fun OverlayModeContent(
     }
 
     fun pickChannel(ch: LiveChannel) {
-        if (ui.alternatives(ch.key).size > 1) {
-            stationPicker = ch
-            return
-        }
         // "Keep list open": switch and stay on the list; OK on the playing one closes it.
         if (settings.overlayKeepOpen && ch.key != playingRow) viewModel.previewGuideChannel(ch)
         else {
@@ -358,7 +355,12 @@ private fun OverlayModeContent(
                 programs[c.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }?.let { c to it }
             }
             else -> null
-        } ?: return
+        } ?: run {
+            // No show on now to record, but the station has several copies: straight to its streams.
+            val ch = if (level == OverlayLevel.CHANNELS) focusedChannel else null
+            if (ch != null && ui.alternatives(ch.key).size > 1) stationPicker = ch
+            return
+        }
         recordMenu = target
     }
     /** OK is acted on when released, so holding it can open the record menu instead. */
@@ -618,6 +620,14 @@ private fun OverlayModeContent(
                     com.nuvio.tv.livetv.record.LiveTvNotice.show(viewModel.toggleSeries(ch, p, newOnly = true))
                     recordMenu = null
                     activity++
+                }
+                val streams = ui.alternatives(ch.key).size
+                if (streams > 1 && onNow) MenuItem(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_choose_stream) + " · " +
+                        androidx.compose.ui.res.pluralStringResource(com.nuvio.tv.R.plurals.iptv_grouped_stream_count, streams, streams)
+                ) {
+                    recordMenu = null
+                    stationPicker = ch
                 }
                 MenuItem("Program info", Modifier.focusRequester(infoItem)) {
                     recordMenu = null

@@ -45,7 +45,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **◀** (hold) | Scroll back through earlier shows (catch-up channels) |
 | **▲ / ▼** · **CH+ / CH−** | Channels · page up / down |
 | **0–9** | Jump to a channel number |
-| **Long-press OK** | Channel menu: favorites, **Remind me**, **Add to Multiview**, **Record**, **Watch from the beginning**, hide, **Manage visibility**, **Reorder**, **Copy**, rename, renumber, **Assign EPG** |
+| **Long-press OK** | Channel menu: favorites, **Remind me**, **Add to Multiview**, **Choose stream** (a station with several copies, when **Group duplicate channels** is on), **Record**, **Watch from the beginning**, hide, **Manage visibility**, **Reorder**, **Copy**, rename, renumber, **Assign EPG** |
 | **Hold Back** or **Play/Pause** | Back to full screen on what's playing |
 | **Stop** | Stop the preview |
 | **Long-press OK** on a playlist heading (in the groups) | **Rename playlist…** · add-on lists also **Guide matching** on/off · **Update now** |
@@ -80,6 +80,7 @@ Turn on **Simple Live TV** in **Settings → Live TV → Playback → Opening & 
 |---|---|
 | **▲ / ▼** | Channels (in a show's info, read the whole description) |
 | **OK** on a channel | Watch it |
+| **Hold OK** on a channel | Record menu, with **Choose stream** for a station with several copies (**Group duplicate channels**) |
 | **◀** | The groups (**OK** on a playlist heading folds or unfolds it) · at the left edge, up to the top of the list first |
 | **▶** | The channel's schedule · **▶** again for the date picker |
 | **Back** | Close the overlay |
@@ -126,7 +127,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 ### Sports
 | Button | Action |
 |---|---|
-| **OK** on a game | Game info: channels, score, Remind me, Record |
+| **OK** on a game | Game info: channels, score, Remind me, Record · with **Game Autoplay** on (Settings › Sports › Watching), a live game plays full screen instead |
 | **Hold OK** on a game | Watch it in the video window (again: full screen) |
 | **◀ / ▶** on the big card | Your next games |
 | **◀** on the first game in a row | Stays there (use **Back** to go up to the top) |
@@ -149,6 +150,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | Button | Action |
 |---|---|
 | **OK** on a channel | Watch it in the video window · again for full screen |
+| **OK** on **Watch** | The best channel full screen (with **Check streams first**, the best one that works) |
 | **▲** to the teams, then **OK** | The team's card |
 | **OK** on the Table panel | The whole table, with both teams marked |
 | **OK** on **Overview** (or **▼** from the tabs) | Into the overview when it holds more than fits (a fight card, a leaderboard); **▲ / ▼** scroll it, **▲** at the top goes back to the tabs |
