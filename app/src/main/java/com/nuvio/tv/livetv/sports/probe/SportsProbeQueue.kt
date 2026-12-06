@@ -49,6 +49,7 @@ internal class SportsProbeQueue(
     private var priority = emptyList<String>()
     private var automatic = false
     private var requested = false
+    private var probeTimeoutMs: Long? = null
     // The value records whether the previous result calls for the longer probe.
     private val pendingRecheck = mutableMapOf<String, Boolean>()
     private var closed = false
@@ -85,10 +86,19 @@ internal class SportsProbeQueue(
                 if (channel.key == playingChannelKey() || accountHoldReason(channel) != null) continue
                 val retryTimeout = pendingRecheck[channel.key] == true
                 _results.value = _results.value + (channel.key to SportsProbeResult(SportsProbeStatus.CHECKING))
+                val timeLimit = probeTimeoutMs
+                var budgetExpired = false
                 val result = try {
                     supervisorScope {
                         val child = async(start = CoroutineStart.LAZY) {
-                            if (retryTimeout) engine.recheckTimeout(channel) else engine.check(channel)
+                            when {
+                                retryTimeout -> engine.recheckTimeout(channel)
+                                timeLimit == null -> engine.check(channel)
+                                else -> withTimeoutOrNull(timeLimit) { engine.check(channel) } ?: run {
+                                    budgetExpired = true
+                                    SportsProbeResult(SportsProbeStatus.UNVERIFIED, detail = SPORTS_PROBE_TIMED_OUT)
+                                }
+                            }
                         }
                         cancelledForPriority = false
                         active = child
@@ -122,18 +132,20 @@ internal class SportsProbeQueue(
                 if (cancelledForPriority || accountHoldReason(channel) != null) continue
                 val observed = result.copy(checkedAtMs = result.checkedAtMs.takeIf { it > 0 } ?: now())
                 val rechecked = pendingRecheck.remove(channel.key) != null
-                completed[work.key] = cache.remember(historyKey, observed, now(), refreshAge = rechecked)
+                // A shortened autoplay check is not a full probe result for future pages.
+                completed[work.key] = if (budgetExpired) observed
+                    else cache.remember(historyKey, observed, now(), refreshAge = rechecked)
                 seed()
             }
         }
     }
 
-    fun open(eventId: String, channels: List<LiveChannel>, automatic: Boolean) {
+    fun open(eventId: String, channels: List<LiveChannel>, automatic: Boolean, probeTimeoutMs: Long? = null) {
         if (closed) return
         val next = channels.distinctBy { it.key }.associateByTo(linkedMapOf()) { it.key }
         val newPage = event != eventId
         val changedChannels = this.channels != next
-        val changedAutomatic = this.automatic != automatic
+        val changedAutomatic = this.automatic != automatic || this.probeTimeoutMs != probeTimeoutMs
         if (newPage || changedChannels || changedAutomatic) {
             cancelCurrent()
             completed.clear()
@@ -150,6 +162,7 @@ internal class SportsProbeQueue(
             }
             this.channels = next
             this.automatic = automatic
+            this.probeTimeoutMs = probeTimeoutMs
         }
         refresh()
     }

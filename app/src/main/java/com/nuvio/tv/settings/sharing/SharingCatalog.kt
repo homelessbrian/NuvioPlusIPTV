@@ -535,6 +535,8 @@ internal object SharingCatalog {
         SharingField("live","sports","Check channels automatically",SharingCategory.SPORTS,"Sports preferences",true,true,null,listOf("autoCheckChannels"),true,null,null,false),
         SharingField("live","sports","Switch channels automatically",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("autoSwitch"),true,null,null,false),
         SharingField("live","sports","Best channel first",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("bestChannelFirst"),true,null,null,false),
+        SharingField("live","sports","Game autoplay",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("gameAutoplay"),true,null,null,false),
+        SharingField("live","sports","Streams to check",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("gameAutoplayChecks"),true,null,null,false),
         SharingField("live","sports","Blocked sports channels",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("blocked"),true,null,null,false),
         SharingField("live","calendar_sports","Sports in Calendar",SharingCategory.SPORTS,"Sports preferences",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","sports","Channel region",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("channelRegion"),true,null,null,false),

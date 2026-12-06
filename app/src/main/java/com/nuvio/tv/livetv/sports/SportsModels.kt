@@ -199,6 +199,8 @@ data class SportsSettings(
     /** A card when the game you're watching full screen scores (OK on it: the live table). */
     val goalPopups: Boolean = true,
     val bestChannelFirst: Boolean = true,
+    val gameAutoplay: SportsAutoplayMode = SportsAutoplayMode.OFF,
+    val gameAutoplayChecks: Int = SportsAutoplay.DEFAULT_CHECKS,
     val remindMyTeams: Boolean = true,
     /** Minutes before the start (0 = at the start). */
     val remindMinutes: Int = 15,
@@ -246,6 +248,7 @@ data class SportsSettings(
         .put("pinnedScores", pinnedScores)
         .put("goalPopups", goalPopups)
         .put("bestChannelFirst", bestChannelFirst)
+        .put("gameAutoplay", gameAutoplay.name).put("gameAutoplayChecks", gameAutoplayChecks)
         .put("autoCheckChannels", autoCheckChannels)
         .put("checkChannelsDuringPlayback", checkChannelsDuringPlayback)
         .put("remindMyTeams", remindMyTeams)
@@ -283,6 +286,8 @@ data class SportsSettings(
                     pinnedScores = o.optBoolean("pinnedScores", d.pinnedScores),
                     goalPopups = o.optBoolean("goalPopups", d.goalPopups),
                     bestChannelFirst = o.optBoolean("bestChannelFirst", d.bestChannelFirst),
+                    gameAutoplay = SportsAutoplayMode.entries.firstOrNull { it.name == o.optString("gameAutoplay") } ?: d.gameAutoplay,
+                    gameAutoplayChecks = SportsAutoplay.checkCount(o.optInt("gameAutoplayChecks", d.gameAutoplayChecks)),
                     autoCheckChannels = o.optBoolean("autoCheckChannels", d.autoCheckChannels),
                     checkChannelsDuringPlayback = o.optBoolean("checkChannelsDuringPlayback", d.checkChannelsDuringPlayback),
                     remindMyTeams = o.optBoolean("remindMyTeams", d.remindMyTeams),

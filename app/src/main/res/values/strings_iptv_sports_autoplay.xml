@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Watch</string>
+    <string name="iptv_sports_autoplay">Game Autoplay</string>
+    <string name="iptv_sports_autoplay_hint">What happens when you select a live game.</string>
+    <string name="iptv_sports_autoplay_off">Off</string>
+    <string name="iptv_sports_autoplay_off_hint">Open the game and choose Watch or a channel.</string>
+    <string name="iptv_sports_autoplay_immediate">Play immediately</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Open the top-ranked source in full screen.</string>
+    <string name="iptv_sports_autoplay_check">Check streams first</string>
+    <string name="iptv_sports_autoplay_check_hint">Open the best working source in full screen. If a check can’t confirm a stream, choose from the game’s channels.</string>
+    <string name="iptv_sports_autoplay_limit">Streams to Check</string>
+    <string name="iptv_sports_autoplay_limit_hint">Maximum number of streams autoplay checks before picking a source.</string>
+    <string name="iptv_sports_autoplay_checking">Checking streams… Press Back to cancel.</string>
+    <string name="iptv_sports_autoplay_finding">Finding channels… Press Back to cancel.</string>
+    <string name="iptv_sports_autoplay_pick_source">Choose a stream from the channels for this game.</string>
+</resources>

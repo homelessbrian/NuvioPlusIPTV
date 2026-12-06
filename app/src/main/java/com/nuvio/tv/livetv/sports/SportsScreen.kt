@@ -408,9 +408,46 @@ fun SportsScreen(
         if (SportsLaunch.takeOpenPicker() || viewModel.isFirstVisit()) picker = true
     }
 
-    // A game asked for (Hold OK, or Watch) before any channel was found: it's looked for right now
-    // and plays as soon as its best channel turns up.
+    // Hold OK can wait for the game's first channel in the background.
     var pendingPlay by remember { mutableStateOf<SportsEvent?>(null) }
+    val autoplayPickSource = stringResource(R.string.iptv_sports_autoplay_pick_source)
+    data class WatchRequest(val event: SportsEvent, val mode: SportsAutoplayMode, val matches: List<ChannelMatch>)
+    var watchRequest by remember { mutableStateOf<WatchRequest?>(null) }
+
+    fun watchNow(event: SportsEvent, visibleMatches: List<ChannelMatch> = matches[event.id].orEmpty()) {
+        pendingPlay = null
+        watchRequest = WatchRequest(event, settings.gameAutoplay, visibleMatches)
+    }
+
+    fun openGame(event: SportsEvent) {
+        if (settings.gameAutoplay != SportsAutoplayMode.OFF && event.state == GameState.LIVE) watchNow(event)
+        else openId = event.id
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) watchRequest = null
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(watchRequest) {
+        val request = watchRequest ?: return@LaunchedEffect
+        val candidates = request.matches.ifEmpty {
+            viewModel.repo.findChannelsNow(request.event)
+            withTimeoutOrNull(6_000L) {
+                viewModel.matches.first { !it[request.event.id].isNullOrEmpty() }[request.event.id].orEmpty()
+            }.orEmpty()
+        }
+        val selected = viewModel.autoplaySource(request.event, candidates, request.mode, settings.gameAutoplayChecks)
+        val started = selected != null && viewModel.startAutoplay(request.event, selected)
+        watchRequest = null
+        if (started) onOpenLive() else {
+            openId = request.event.id
+            if (selected == null) LiveTvNotice.show(autoplayPickSource)
+        }
+    }
+
     /** Full screen in Live TV (from the start when the game is over). */
     fun watch(ev: SportsEvent, m: ChannelMatch?) {
         if (SportsWatchPolicy.needsEndedChannelPicker(ev, m)) {
@@ -447,6 +484,10 @@ fun SportsScreen(
     }
     /** Hold OK on a game: its best channel, straight away. */
     fun quickWatch(ev: SportsEvent) {
+        if (settings.gameAutoplay != SportsAutoplayMode.OFF && ev.state == GameState.LIVE) {
+            watchNow(ev)
+            return
+        }
         val m = matches[ev.id]?.firstOrNull()
         if (m == null && ev.state == GameState.POST) {
             overtimeFor = ev
@@ -521,7 +562,7 @@ fun SportsScreen(
             }
             RemoteAction.SHOW_INFO -> {
                 if (focusedGame == null) unavailable()
-                else { fromRoute = null; fromLabel = null; openId = focusedGame.id }
+                else { fromRoute = null; fromLabel = null; openGame(focusedGame) }
                 true
             }
             RemoteAction.ACTIVATE -> {
@@ -601,8 +642,8 @@ fun SportsScreen(
                     },
                     request = tableReq,
                     focusTable = true,
-                    onOpen = { ev -> tableReq = null; openId = ev.id },
-                    onQuickWatch = ::quickWatch
+                    onOpen = { ev -> tableReq = null; openGame(ev) },
+                    onQuickWatch = { ev -> if (ev.state == GameState.POST) quickWatch(ev) else watchNow(ev) }
                 )
             }
             opened != null -> GamePage(
@@ -619,13 +660,15 @@ fun SportsScreen(
                 videoSlot = videoSlot,
                 viewModel = viewModel,
                 onChoose = { m -> choose(opened, m) },
+                onWatch = ::watchNow,
+                suspendChecks = watchRequest != null,
                 onWatchLiveChannel = { overtimeFor = opened },
                 onPlayReplay = { m -> viewModel.playReplay(m) { SportsLaunch.openedFromSports(opened.id); SportsLaunch.watchedReplay(m.channel.key); onOpenLive() } },
                 onFromStart = { m -> fromStart(opened, m) },
                 onFix = { fixFor = opened },
                 onTable = { tableReq = TableRequest(opened.leagueId, opened.sides.map { it.team.id }.toSet()) },
-                onOpenGame = { ev -> openId = ev.id },
-                onQuickWatch = ::quickWatch,
+                onOpenGame = ::openGame,
+                onQuickWatch = { ev -> if (ev.state == GameState.POST) quickWatch(ev) else watchNow(ev) },
                 backLabel = fromLabel ?: "Sports",
                 others = remember(known, opened.id, opened.startMs) {
                     val day = java.util.Calendar.getInstance().apply {
@@ -639,7 +682,7 @@ fun SportsScreen(
                 windowInUse = windowInUse,
                 fromStrip = openedFromStrip,
                 onStripFocused = { openedFromStrip = false },
-                onOpenFromStrip = { g -> openedFromStrip = true; openId = g.id },
+                onOpenFromStrip = { g -> openedFromStrip = true; openGame(g) },
                 onClose = {
                     val back = fromRoute
                     if (back != null) {
@@ -705,7 +748,7 @@ fun SportsScreen(
                 videoSlot = videoSlot,
                 viewModel = viewModel,
                 // Opened here: Back comes back here.
-                onOpen = { ev -> fromRoute = null; fromLabel = null; openId = ev.id },
+                onOpen = { ev -> fromRoute = null; fromLabel = null; openGame(ev) },
                 onQuickWatch = ::quickWatch,
                 onPick = { picker = true },
                 onOpenMultiview = { onOpenMultiview(viewModel.prepareMultiview()) },
@@ -724,6 +767,19 @@ fun SportsScreen(
                 onHidden = { viewModel.setPictureHidden(it) }
             )
         }
+    }
+    watchRequest?.let { request ->
+        if (request.mode == SportsAutoplayMode.CHECK || request.matches.isEmpty()) {
+            com.nuvio.tv.livetv.ui.LiveDialog(onDismiss = { watchRequest = null }, width = 440.dp) {
+                LiveText(request.event.title, size = 18.sp, weight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                LiveText(
+                    stringResource(if (request.mode == SportsAutoplayMode.CHECK) R.string.iptv_sports_autoplay_checking
+                        else R.string.iptv_sports_autoplay_finding),
+                    size = 12.sp, color = SportsLook.Dim,
+                )
+            }
+        } else BackHandler { watchRequest = null }
     }
     overtimeFor?.let { ev ->
         EndedGameChannelsDialog(ev, matches[ev.id].orEmpty(), viewModel, onDismiss = { overtimeFor = null }) { channel ->
@@ -1785,6 +1841,8 @@ private fun GamePage(
     videoSlot: @Composable (Modifier) -> Unit,
     viewModel: SportsViewModel,
     onChoose: (ChannelMatch) -> Unit,
+    onWatch: (SportsEvent, List<ChannelMatch>) -> Unit,
+    suspendChecks: Boolean,
     onWatchLiveChannel: () -> Unit,
     /** A replay or highlights video from a sports addon (finished games). */
     onPlayReplay: (ChannelMatch) -> Unit,
@@ -1952,6 +2010,8 @@ private fun GamePage(
     val probeChannels = remember(shownRows) { shownRows.flatten().map { it.channel }.distinctBy { it.key } }
     val latestProbeChannels = androidx.compose.runtime.rememberUpdatedState(probeChannels)
     val channelListState = remember(ev.id) { LazyListState() }
+    val watchFocus = remember(ev.id) { FocusRequester() }
+    val showWatch = (ev.state == GameState.PRE || ev.state == GameState.LIVE) && (matches.isNotEmpty() || hasChannels)
     val latestPlayingRow = androidx.compose.runtime.rememberUpdatedState(
         if (playingKey == null) -1 else displayRows.indexOfFirst { g -> g.any { it.channel.key == playingKey } }
     )
@@ -1967,13 +2027,13 @@ private fun GamePage(
                 androidx.compose.runtime.withFrameNanos { }
                 if (runCatching { playingRow.requestFocus() }.isSuccess) return@LaunchedEffect
             }
-            runCatching { first.requestFocus() }
-        } else runCatching { firstAction.requestFocus() }
+            runCatching { if (showWatch) watchFocus.requestFocus() else first.requestFocus() }
+        } else runCatching { if (showWatch) watchFocus.requestFocus() else firstAction.requestFocus() }
     }
-    DisposableEffect(lifecycleOwner, ev.id, settings.autoCheckChannels, ev.state) {
+    DisposableEffect(lifecycleOwner, ev.id, settings.autoCheckChannels, ev.state, suspendChecks) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> if (!gameIsClosing.value && ev.state != GameState.POST) {
+                Lifecycle.Event.ON_RESUME -> if (!suspendChecks && !gameIsClosing.value && ev.state != GameState.POST) {
                     viewModel.openChannelChecks(ev.id, latestProbeChannels.value, settings.autoCheckChannels)
                 }
                 Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP, Lifecycle.Event.ON_DESTROY -> {
@@ -1990,14 +2050,14 @@ private fun GamePage(
         }
     }
     // Candidate changes update the same lease; they must not undo a playback handoff's stop.
-    LaunchedEffect(lifecycleOwner, ev.id, probeChannels, settings.autoCheckChannels, ev.state) {
-        if (!gameIsClosing.value && ev.state != GameState.POST &&
+    LaunchedEffect(lifecycleOwner, ev.id, probeChannels, settings.autoCheckChannels, ev.state, suspendChecks) {
+        if (!suspendChecks && !gameIsClosing.value && ev.state != GameState.POST &&
             lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             viewModel.openChannelChecks(ev.id, probeChannels, settings.autoCheckChannels)
         }
     }
-    LaunchedEffect(lifecycleOwner, ev.id, displayRows, showChecks, ev.state, channelListState) {
-        if (!showChecks || ev.state == GameState.POST) return@LaunchedEffect
+    LaunchedEffect(lifecycleOwner, ev.id, displayRows, showChecks, ev.state, channelListState, suspendChecks) {
+        if (suspendChecks || !showChecks || ev.state == GameState.POST) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             snapshotFlow {
                 channelListState.layoutInfo.visibleItemsInfo.flatMap { item ->
@@ -2127,6 +2187,12 @@ private fun GamePage(
                         Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        if (showWatch) SportsAction(
+                            stringResource(R.string.iptv_sports_watch_now),
+                            modifier = Modifier.padding(end = 6.dp).focusRequester(watchFocus).focusProperties {
+                                if (displayRows.isNotEmpty()) down = first
+                            },
+                        ) { onWatch(ev, displayRows.flatten()) }
                         if (sortButton) SportsAction(
                             androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_sort_sources),
                             modifier = Modifier.padding(end = 6.dp).focusRequester(sortFocus).focusProperties {
