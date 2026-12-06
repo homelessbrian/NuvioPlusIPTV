@@ -910,4 +910,5 @@
     <string name="iptv_settings_country_jp">"Japan"</string>
     <string name="iptv_settings_country_kr">"South Korea"</string>
     <string name="iptv_settings_country_za">"South Africa"</string>
+    <string name="iptv_settings_stalker_portal">"Stalker portal"</string>
 </resources>
