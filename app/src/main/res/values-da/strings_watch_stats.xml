@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Visningsstatistik</string>
+    <string name="watch_stats_entry_detail">Sete totaler og visningsaktivitet efter profil</string>
+    <string name="watch_stats_track">Spor visningsaktivitet</string>
+    <string name="watch_stats_track_detail">Gem afspilningstal og visningstid på dette TV for alle profiler. Slået fra som standard.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Tjekker profiladgang…</string>
+    <string name="watch_stats_pin_required">PIN påkrævet</string>
+    <string name="watch_stats_profile_unavailable">Kunne ikke verificere adgang til denne profil. Prøv igen, mens du er logget ind og online.</string>
+    <string name="watch_stats_tracking_failed">Kunne ikke ændre aktivitetssporing.</string>
+    <string name="watch_stats_loading">Indlæser statistik…</string>
+    <string name="watch_stats_read_failed">Kunne ikke indlæse statistik.</string>
+    <string name="watch_stats_watched_totals">Samlet set i alt</string>
+    <string name="watch_stats_watched_detail">Fra denne profils sete historik på dette TV. Trakt- eller Simkl-historik kan være ufuldstændig her.</string>
+    <string name="watch_stats_movies">Film set</string>
+    <string name="watch_stats_episodes">Episoder set</string>
+    <string name="watch_stats_shows">Serier set</string>
+    <string name="watch_stats_activity">Visningsaktivitet på dette TV</string>
+    <string name="watch_stats_paused">Sporing er slået fra. Tidligere sporet aktivitet er stadig tilgængelig.</string>
+    <string name="watch_stats_no_activity">Ingen visningsaktivitet registreret for denne periode.</string>
+    <string name="watch_stats_live_time">Live TV-tid</string>
+    <string name="watch_stats_on_demand_time">Film- og serietid</string>
+    <string name="watch_stats_movie_plays">Filmafspilninger</string>
+    <string name="watch_stats_episode_plays">Episodeafspilninger</string>
+    <string name="watch_stats_top_channels">Mest sete kanaler</string>
+    <string name="watch_stats_no_channels">Ingen kanalaktivitet registreret.</string>
+    <string name="watch_stats_top_genres">Topgenrer efter afspilninger</string>
+    <string name="watch_stats_genre_plays">Film %1$d · Episoder %2$d</string>
+    <string name="watch_stats_no_genres">Ingen genre-aktivitet registreret.</string>
+    <string name="watch_stats_today">I dag</string>
+    <string name="watch_stats_this_week">Denne uge</string>
+    <string name="watch_stats_all_time">Al tid</string>
+    <string name="watch_stats_minutes">%1$d min</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d t %2$d min</string>
+</resources>

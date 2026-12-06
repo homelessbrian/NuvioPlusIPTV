@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Hap panelin e lojës</string>
+    <string name="remote_action_game_panel_help">Shfaq tabelën live, ngjarjet, statistikat dhe formacionet mbi lojën live ndërsa ajo vazhdon të luajë.</string>
+</resources>

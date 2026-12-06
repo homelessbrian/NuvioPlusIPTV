@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">Hitri kanali</string>
+    <string name="iptv_quick_channels_subtitle">Bližnjice pod vrstico za predvajanje. Pritisnite Dol na vrstici, da jih odprete.</string>
+    <string name="iptv_quick_channels_show">Prikaži hitre kanale</string>
+    <string name="iptv_quick_channels_opens_on">Odpre se na</string>
+    <string name="iptv_quick_channels_opens_on_hint">Seznam, ki ga prikaže najprej</string>
+    <string name="iptv_quick_channels_first_list">Prvi seznam</string>
+    <string name="iptv_quick_channels_last_used">Nazadnje uporabljeni</string>
+    <string name="iptv_quick_channels_lists_hint">Seznami v vrsti · OK ga vklopi ali izklopi, puščice ga premaknejo</string>
+    <string name="iptv_quick_channels_recent">Nedavno gledano</string>
+    <string name="iptv_quick_channels_favorites">Priljubljene</string>
+    <string name="iptv_quick_channels_built_in">Vgrajeni</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · skupina seznama predvajanja</string>
+    <string name="iptv_quick_channels_your_group">Vaša skupina</string>
+    <string name="iptv_quick_channels_group_missing">Skupine ni mogoče najti</string>
+    <string name="iptv_quick_channels_group_missing_hint">Trenutno ni v vaših seznamih predvajanja</string>
+    <string name="iptv_quick_channels_add_group">Dodaj skupino seznama predvajanja…</string>
+    <string name="iptv_quick_channels_add_group_hint">Katera koli skupina iz katerega koli seznama predvajanja, tudi vaše lastne skupine</string>
+    <string name="iptv_quick_channels_add_groups_title">Dodaj skupine seznamov predvajanja</string>
+    <string name="iptv_quick_channels_no_groups">Še ni skupin. Najprej dodajte seznam predvajanja.</string>
+    <string name="iptv_quick_channels_add_groups_hint">Vsaka, ki jo označite, postane svoj seznam v hitrih kanalih.</string>
+    <string name="iptv_quick_channels_my_groups">Moje skupine</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="two">%1$d kanala</item>
+        <item quantity="few">%1$d kanali</item>
+        <item quantity="other">%1$d kanalov</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">Vrstni red ponudnika</string>
+    <string name="iptv_vod_sort_name_az">A–Z</string>
+    <string name="iptv_vod_sort_name_za">Z–A</string>
+    <string name="iptv_vod_sort_newest">Najnovejša izdaja</string>
+    <string name="iptv_vod_sort_oldest">Najstarejša izdaja</string>
+    <string name="iptv_vod_sort_recently_added">Nedavno dodano</string>
+    <string name="iptv_vod_sort_highest_rated">Najvišje ocenjeno</string>
+    <string name="iptv_vod_sort_shuffle">Naključno</string>
+    <string name="iptv_vod_sort_provider_order_hint">Vrstni red, ki ga pošilja vaš ponudnik</string>
+    <string name="iptv_vod_sort_name_az_hint">Najprej številke in simboli, nato od A do Z</string>
+    <string name="iptv_vod_sort_name_za_hint">Od Z do A, nato številke in simboli</string>
+    <string name="iptv_vod_sort_newest_hint">Po letu izdaje, najnovejši najprej</string>
+    <string name="iptv_vod_sort_oldest_hint">Po letu izdaje, najstarejši najprej</string>
+    <string name="iptv_vod_sort_recently_added_hint">Kar je vaš ponudnik dodal nazadnje</string>
+    <string name="iptv_vod_sort_highest_rated_hint">Po oceni vašega ponudnika, najboljši najprej</string>
+    <string name="iptv_vod_sort_shuffle_hint">Nov naključen vrstni red ob vsaki izbiri</string>
+    <string name="iptv_vod_sort_default_hint">Sledi privzetemu vrstnemu redu razvrščanja v nastavitvah</string>
+</resources>

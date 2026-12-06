@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Regjistrim me fjalë kyçe</string>
+    <string name="iptv_keyword_recording_dialog_description">Përputh një fjalë ose frazë në titujt e programeve në këtë kanal.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Fjalë ose frazë</string>
+    <string name="iptv_keyword_recording_dialog_added">Regjistrimi me fjalë kyçe u shtua</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Ky regjistrim me fjalë kyçe ekziston tashmë në këtë kanal.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Shkruaj një fjalë ose frazë me të paktën një shkronjë ose numër.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Regjistrimi me fjalë kyçe nuk u ruajt. Provo përsëri.</string>
+</resources>

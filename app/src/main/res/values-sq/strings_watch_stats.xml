@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Statistikat e shikimit</string>
+    <string name="watch_stats_entry_detail">Totalet e shikuara dhe aktiviteti i shikimit sipas profilit</string>
+    <string name="watch_stats_track">Ndiq aktivitetin e shikimit</string>
+    <string name="watch_stats_track_detail">Ruaj numrin e luajtjeve dhe kohën e shikimit në këtë televizor për të gjitha profilet. I fikur si parazgjedhje.</string>
+    <string name="watch_stats_profile">Profili</string>
+    <string name="watch_stats_check_access">Duke kontrolluar qasjen në profil…</string>
+    <string name="watch_stats_pin_required">Kërkohet PIN</string>
+    <string name="watch_stats_profile_unavailable">Nuk mund të verifikohej qasja në këtë profil. Provo përsëri ndërsa je i identifikuar dhe online.</string>
+    <string name="watch_stats_tracking_failed">Nuk mund të ndryshohej ndjekja e aktivitetit.</string>
+    <string name="watch_stats_loading">Duke ngarkuar statistikat…</string>
+    <string name="watch_stats_read_failed">Nuk mund të ngarkoheshin statistikat.</string>
+    <string name="watch_stats_watched_totals">Totalet e shikuara gjatë gjithë kohës</string>
+    <string name="watch_stats_watched_detail">Nga historia e shikuar e këtij profili në këtë televizor. Historia e Trakt ose Simkl mund të jetë e paplotë këtu.</string>
+    <string name="watch_stats_movies">Filma të shikuar</string>
+    <string name="watch_stats_episodes">Episode të shikuara</string>
+    <string name="watch_stats_shows">Seriale të shikuar</string>
+    <string name="watch_stats_activity">Aktiviteti i shikimit në këtë televizor</string>
+    <string name="watch_stats_paused">Ndjekja është e fikur. Aktiviteti i ndjekur më parë është ende i disponueshëm.</string>
+    <string name="watch_stats_no_activity">Nuk u regjistrua asnjë aktivitet shikimi për këtë periudhë.</string>
+    <string name="watch_stats_live_time">Koha e Live TV</string>
+    <string name="watch_stats_on_demand_time">Koha e filmave &amp; serialeve</string>
+    <string name="watch_stats_movie_plays">Luajtje filmash</string>
+    <string name="watch_stats_episode_plays">Luajtje episodesh</string>
+    <string name="watch_stats_top_channels">Kanalet më të shikuara</string>
+    <string name="watch_stats_no_channels">Nuk u regjistrua asnjë aktivitet kanali.</string>
+    <string name="watch_stats_top_genres">Zhanret kryesore sipas luajtjeve</string>
+    <string name="watch_stats_genre_plays">Filma %1$d · Episode %2$d</string>
+    <string name="watch_stats_no_genres">Nuk u regjistrua asnjë aktivitet zhanri.</string>
+    <string name="watch_stats_today">Sot</string>
+    <string name="watch_stats_this_week">Këtë javë</string>
+    <string name="watch_stats_all_time">Gjithë koha</string>
+    <string name="watch_stats_minutes">%1$d min</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d h %2$d min</string>
+</resources>

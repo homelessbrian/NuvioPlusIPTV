@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Søgeordsregel</string>
+    <string name="iptv_keyword_recording_badge">Søgeord</string>
+    <string name="iptv_keyword_recording_waiting">Venter på, at den aktuelle optagelse bliver færdig</string>
+    <string name="iptv_keyword_recording_rule_detail">Optager matchende programtitler på %1$s. Stopper du reglen, annulleres dens planlagte optagelser.</string>
+    <string name="iptv_keyword_recording_stop">Stop søgeordsoptagelse</string>
+    <string name="iptv_keyword_recording_keep">Optagelser at beholde</string>
+    <string name="iptv_keyword_recording_keep_all">Behold alle optagelser</string>
+    <string name="iptv_keyword_recording_retention_help">Sætter du en grænse, slettes ældre optagelser fra denne regel, efterhånden som nye laves.</string>
+    <string name="iptv_keyword_recording_padding_help">Gælder for hvert match af denne regel, også optagelser, der allerede er planlagt. Standard følger indstillingerne for optagelser under Live TV.</string>
+</resources>

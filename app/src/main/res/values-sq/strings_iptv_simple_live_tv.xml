@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_simple_live_tv_guide">Udhëzuesi i programeve</string>
+    <string name="iptv_simple_live_tv_recent_channels">Kanalet e fundit</string>
+    <string name="iptv_simple_live_tv_no_recent_channels">Kanalet që shikon do të shfaqen këtu.</string>
+</resources>

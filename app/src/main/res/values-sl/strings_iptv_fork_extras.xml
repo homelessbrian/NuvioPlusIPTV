@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Preimenujte posnetek</string>
+    <string name="iptv_rec_rename">Preimenujte</string>
+    <string name="iptv_rec_rename_hint">Ime posnetka</string>
+    <string name="iptv_rec_rename_saving">Shranjevanje…</string>
+    <string name="playback_buffer_adaptive">Prilagodljiva omejitev medpomnilnika (poskusno)</string>
+    <string name="playback_buffer_adaptive_sub">Zmanjša, koliko ExoPlayer prenese vnaprej med filmi in epizodami, ko je pomnilnika malo. Velja ob naslednjem odprtju predvajanja.</string>
+    <string name="livetv_guide_filters">Filtri kanalov</string>
+    <string name="livetv_guide_filtered">Filtrirano</string>
+    <string name="livetv_guide_filter_language">Jezik</string>
+    <string name="livetv_guide_filter_listings">Spored ponudnika</string>
+    <string name="livetv_guide_filter_all">Vse</string>
+    <string name="livetv_guide_filter_unknown">Neznan jezik</string>
+    <string name="livetv_guide_filter_include_unknown">Vključite neznane jezike</string>
+    <string name="livetv_guide_filter_on">Vklopljeno</string>
+    <string name="livetv_guide_filter_off">Izklopljeno</string>
+    <string name="livetv_guide_filter_has_listings">Ima spored</string>
+    <string name="livetv_guide_filter_no_listings">Brez sporeda</string>
+    <string name="livetv_guide_filter_placeholder">Samo ime kanala ali nadomestni zapis</string>
+    <string name="livetv_guide_filter_clear">Počistite filtre</string>
+    <string name="livetv_guide_filter_language_help">Uporablja jezikovne oznake seznama predvajanja. Angleški spored prikaže angleški naslov dogodka, ko je na voljo, in skrije namenske dogodke z očitno neangleškimi naslovi. Drugi neoznačeni viri sledijo možnosti Vključite neznane jezike.</string>
+    <string name="livetv_guide_dedicated_event">Dogodek v živo</string>
+    <string name="livetv_guide_filter_listings_help">Preveri spored vašega ponudnika za naslednjih 24 ur.</string>
+    <string name="livetv_guide_filter_checking">Preverjanje sporeda ponudnika…</string>
+    <string name="livetv_guide_filter_unavailable">Spored ponudnika ni na voljo</string>
+    <string name="livetv_guide_filter_empty">Noben kanal ne ustreza tem filtrom</string>
+    <string name="livetv_guide_filter_empty_help">Spremenite ali počistite Filtri kanalov v meniju ⚙ sporeda, da prikažete več kanalov.</string>
+    <string name="livetv_guide_channel_name_schedule">Iz imena kanala</string>
+    <string name="livetv_guide_channel_name_estimated">Iz imena kanala · ocenjen konec</string>
+    <string name="iptv_recording_optimization">Optimizacija snemanja</string>
+    <string name="iptv_recording_optimization_off">Izklopljeno</string>
+    <string name="iptv_recording_optimization_note">Stisnite nove končane posnetke na tej napravi ali USB v HEVC. Ta izbira ostane na tej napravi. Nekatere podrobnosti slike se lahko izgubijo. Deluje, medtem ko je aplikacija odprta in je predvajanje ustavljeno. Zaslon med pretvorbo ostane prižgan. Zahteva podprt strojni kodirnik in začasni prosti prostor. Izvirnik se ohrani, če pretvorba ni podprta ali ne prihrani prostora. Posnetki v skupni mapi ostanejo v prvotnem formatu.</string>
+    <string name="iptv_recording_optimization_cancel">Prekličite pretvorbo HEVC</string>
+    <string name="iptv_recording_optimization_heading">Optimizacija snemanja</string>
+    <string name="main_settings_search_title">Iskanje nastavitev</string>
+    <string name="main_settings_search_hint">Vnesite ime nastavitve ali ključno besedo</string>
+    <string name="main_settings_search_submit">Iskanje</string>
+    <string name="main_settings_search_empty">Ni najdenih nastavitev.</string>
+</resources>

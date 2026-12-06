@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Cilësia nuk është në emër"</string>
     <string name="iptv_backup_order_reset">"Kthehu te rendi i parazgjedhur"</string>
     <string name="iptv_backup_order_no_sources">"Ende nuk ka lista ose shtesa"</string>
+    <string name="iptv_sports_recheck">Rikontrollo</string>
+    <string name="iptv_sports_recheck_unavailable">Nuk ka kanale gati për kontroll.</string>
+    <string name="iptv_sports_recheck_paused">Kontrollimet pezullohen gjatë luajtjes ose regjistrimit</string>
 </resources>

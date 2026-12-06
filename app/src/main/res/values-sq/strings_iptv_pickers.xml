@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">Kanalet e shpejta</string>
+    <string name="iptv_quick_channels_subtitle">Shkurtore të fshehura nën shiritin e luajtjes. Shtyp Poshtë në shirit për t\'i hapur.</string>
+    <string name="iptv_quick_channels_show">Shfaq kanalet e shpejta</string>
+    <string name="iptv_quick_channels_opens_on">Hapet te</string>
+    <string name="iptv_quick_channels_opens_on_hint">Lista që shfaq fillimisht</string>
+    <string name="iptv_quick_channels_first_list">Lista e parë</string>
+    <string name="iptv_quick_channels_last_used">E fundit e përdorur</string>
+    <string name="iptv_quick_channels_lists_hint">Listat në rresht · OK e ndez ose e fik njërën, shigjetat e zhvendosin</string>
+    <string name="iptv_quick_channels_recent">Të shikuara së fundmi</string>
+    <string name="iptv_quick_channels_favorites">Të preferuarat</string>
+    <string name="iptv_quick_channels_built_in">I integruar</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · grup i listës së kanaleve</string>
+    <string name="iptv_quick_channels_your_group">Grupi yt</string>
+    <string name="iptv_quick_channels_group_missing">Grupi nuk u gjet</string>
+    <string name="iptv_quick_channels_group_missing_hint">Nuk është në listat e tua të kanaleve tani</string>
+    <string name="iptv_quick_channels_add_group">Shto një grup liste kanalesh…</string>
+    <string name="iptv_quick_channels_add_group_hint">Çdo grup nga çdo listë kanalesh, edhe grupet e tua</string>
+    <string name="iptv_quick_channels_add_groups_title">Shto grupe liste kanalesh</string>
+    <string name="iptv_quick_channels_no_groups">Ende nuk ka grupe. Shto një listë kanalesh fillimisht.</string>
+    <string name="iptv_quick_channels_add_groups_hint">Secili që shënon bëhet lista e vet në Kanalet e shpejta.</string>
+    <string name="iptv_quick_channels_my_groups">Grupet e mia</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="other">%1$d kanale</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">Renditja e ofruesit</string>
+    <string name="iptv_vod_sort_name_az">A–Z</string>
+    <string name="iptv_vod_sort_name_za">Z–A</string>
+    <string name="iptv_vod_sort_newest">Publikimi më i ri</string>
+    <string name="iptv_vod_sort_oldest">Publikimi më i vjetër</string>
+    <string name="iptv_vod_sort_recently_added">Shtuar së fundmi</string>
+    <string name="iptv_vod_sort_highest_rated">Vlerësimi më i lartë</string>
+    <string name="iptv_vod_sort_shuffle">Përziej</string>
+    <string name="iptv_vod_sort_provider_order_hint">Renditja që dërgon ofruesi yt</string>
+    <string name="iptv_vod_sort_name_az_hint">Numrat dhe simbolet fillimisht, pastaj A deri në Z</string>
+    <string name="iptv_vod_sort_name_za_hint">Z deri në A, pastaj numrat dhe simbolet</string>
+    <string name="iptv_vod_sort_newest_hint">Sipas vitit të publikimit, më të rejat fillimisht</string>
+    <string name="iptv_vod_sort_oldest_hint">Sipas vitit të publikimit, më të vjetrat fillimisht</string>
+    <string name="iptv_vod_sort_recently_added_hint">Ajo që ofruesi yt shtoi më së fundmi</string>
+    <string name="iptv_vod_sort_highest_rated_hint">Sipas vlerësimit të ofruesit tënd, më të mirat fillimisht</string>
+    <string name="iptv_vod_sort_shuffle_hint">Një renditje e re e rastësishme sa herë që e zgjedh</string>
+    <string name="iptv_vod_sort_default_hint">Ndjek renditjen parazgjedhje në Cilësimet</string>
+</resources>

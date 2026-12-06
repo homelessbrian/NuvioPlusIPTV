@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Shto te Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">E lidhur me %1$s</string>
+    <string name="iptv_phone_heading">Shto në televizorin tënd</string>
+    <string name="iptv_phone_instructions">Plotësoje këtë dhe prek Dërgo te televizori. Shfaqet menjëherë në televizorin tënd.</string>
+    <string name="iptv_phone_what_to_add">Çfarë të shtosh</string>
+    <string name="iptv_phone_m3u_tab">Lidhja M3U</string>
+    <string name="iptv_phone_epg_tab">Vetëm EPG</string>
+    <string name="iptv_phone_name_label">Emri (opsional)</string>
+    <string name="iptv_phone_provider_placeholder">Ofruesi im</string>
+    <string name="iptv_phone_playlist_label">Lidhja e listës së kanaleve</string>
+    <string name="iptv_phone_epg_optional_label">Lidhja EPG (opsionale)</string>
+    <string name="iptv_phone_user_agent_label">User agent (opsional)</string>
+    <string name="iptv_phone_user_agent_placeholder">Lëre bosh për parazgjedhjen</string>
+    <string name="iptv_phone_server_label">Serveri</string>
+    <string name="iptv_phone_username_label">Emri i përdoruesit</string>
+    <string name="iptv_phone_password_label">Fjalëkalimi</string>
+    <string name="iptv_phone_include_live">Përfshi kanalet televizive</string>
+    <string name="iptv_phone_include_vod">Përfshi filma dhe seriale (On Demand)</string>
+    <string name="iptv_phone_epg_label">Lidhja EPG</string>
+    <string name="iptv_phone_send">Dërgo në televizor</string>
+    <string name="iptv_phone_network_note">Funksionon vetëm në të njëjtin Wi‑Fi si televizori yt. Kjo faqe ndalon së punuari kur mbyll ekranin në televizorin tënd.</string>
+    <string name="iptv_phone_guide_placeholder">Udhëzuesi</string>
+    <string name="iptv_phone_sending">Duke dërguar…</string>
+    <string name="iptv_phone_unreachable">Televizori yt nuk u arrit. Sigurohu që ekrani Shto nga telefoni yt është ende i hapur dhe je në të njëjtin Wi‑Fi.</string>
+    <string name="iptv_phone_not_found">Nuk u gjet</string>
+    <string name="iptv_phone_nothing_to_send">Asgjë për të dërguar.</string>
+    <string name="iptv_phone_missing">Diçka mungon.</string>
+    <string name="iptv_phone_could_not_add">Televizori nuk mundi ta shtojë atë. Provo përsëri.</string>
+    <string name="iptv_phone_playlist_missing">Ngjit lidhjen e listës së kanaleve.</string>
+    <string name="iptv_phone_playlist_scheme">Lidhja e listës së kanaleve duhet të fillojë me http:// ose https://.</string>
+    <string name="iptv_phone_epg_scheme">Lidhja EPG duhet të fillojë me http:// ose https://.</string>
+    <string name="iptv_phone_server_missing">Shkruaj adresën e serverit.</string>
+    <string name="iptv_phone_server_invalid">Kjo nuk duket si adresë serveri.</string>
+    <string name="iptv_phone_credentials_missing">Shkruaj emrin e përdoruesit dhe fjalëkalimin.</string>
+    <string name="iptv_phone_inclusion_missing">Ndiz kanalet televizive ose filmat dhe serialet.</string>
+    <string name="iptv_phone_epg_missing">Ngjit lidhjen EPG.</string>
+    <string name="iptv_phone_kind_missing">Zgjidh çfarë të shtosh.</string>
+</resources>
