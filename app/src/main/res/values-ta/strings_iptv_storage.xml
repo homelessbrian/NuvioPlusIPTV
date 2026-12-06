@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">இந்தச் சாதனம்</string>
+    <string name="iptv_storage_usb_drive">USB டிரைவ்</string>
+    <string name="iptv_storage_read_only">படிக்க மட்டும். இந்தப் பெட்டி டிரைவைப் படிக்க முடியும் ஆனால் அதில் எழுத முடியாது (வழக்கமாக NTFS டிரைவ்). அதை exFAT ஆக வடிவமைத்தால் அதில் பதிவு செய்யலாம்.</string>
+    <string name="iptv_storage_unsupported_format">இந்தப் பெட்டியால் டிரைவின் வடிவத்தைப் படிக்க முடியவில்லை. அதை exFAT ஆக வடிவமைப்பது வழக்கமாக இதைச் சரிசெய்யும்.</string>
+    <string name="iptv_storage_not_ready">இன்னும் தயாராக இல்லை. ஒரு கணம் காத்திருந்து இந்தப் பட்டியலை மீண்டும் திறக்கவும்.</string>
+    <string name="iptv_storage_no_app_folder">Android செயலிக்கு அதில் அதன் சொந்த கோப்புறையைத் தரவில்லை. டிரைவைத் துண்டித்து மீண்டும் செருகவும், அல்லது பெட்டியை மறுதொடக்கம் செய்யவும்.</string>
+    <string name="iptv_storage_unusable_state">இப்போது பயன்படுத்த முடியாது (%1$s).</string>
+</resources>

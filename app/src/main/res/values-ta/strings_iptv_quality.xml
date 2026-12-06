@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">சிறந்த தரம்</string>
+    <string name="autoplay_mode_quality_desc">உங்கள் தர விதிகளின்படி சிறந்த மூலத்தை இயக்கவும்: தெளிவுத்திறன், மூலம், நம்பகமான வெளியீட்டு குழுக்கள், HDR மற்றும் ஆடியோ.</string>
+    <string name="quality_rules_title">தர விதிகள்</string>
+    <string name="quality_rules_subtitle">சிறந்த தரம் எதைத் தேர்ந்தெடுக்கிறது மற்றும் சிறந்த தரம் முதலில் எப்படி வரிசைப்படுத்துகிறது, ஒவ்வொரு மூலத்திற்கும்.</string>
+    <string name="quality_rules_open">காட்டு</string>
+    <string name="quality_rules_close">மறை</string>
+    <string name="stream_sort_sources">மூலங்களை வரிசைப்படுத்தவும்</string>
+    <string name="stream_sort_sources_sub">மூல பட்டியலின் வரிசை.</string>
+    <string name="stream_sort_source_order">மூல வரிசை</string>
+    <string name="stream_sort_source_order_desc">ஒவ்வொரு மூலமும் அனுப்புவது போல.</string>
+    <string name="stream_sort_best_first">சிறந்த தரம் முதலில்</string>
+    <string name="stream_sort_best_first_desc">உங்கள் தர விதிகளின்படி தரவரிசைப்படுத்தப்பட்டது. விதிகள் விட்டுவிடும் இணைப்புகள் பட்டியலிடப்படாது.</string>
+    <string name="quality_low_groups_title">குறைந்த தர வெளியீட்டு குழுக்கள்</string>
+    <string name="quality_low_groups_subtitle">மோசமான அல்லது போலி வெளியீடுகளுக்கு பெயர் பெற்ற குழுக்கள் (TRaSH Guides பட்டியல்).</string>
+    <string name="quality_low_groups_push_down">கீழே நகர்த்தவும்</string>
+    <string name="quality_low_groups_hide">மறை</string>
+    <string name="quality_low_groups_normal">மற்றவை போல் கருதவும்</string>
+    <string name="quality_trusted_groups_title">நம்பகமான வெளியீட்டு குழுக்கள்</string>
+    <string name="quality_trusted_groups_subtitle">சிறந்தது முதலில். TRaSH Guides பட்டியலுடன் தொடங்குகிறது. அந்த பட்டியலைத் திரும்பப் பெற அதை அழிக்கவும்.</string>
+    <string name="quality_rules_reset_title">பரிந்துரைக்கப்பட்டதற்கு மீட்டமைக்கவும்</string>
+    <string name="quality_rules_reset_subtitle">ஒவ்வொரு தர விதியையும் பரிந்துரைக்கப்பட்ட அமைப்பிற்கு மீண்டும் கொண்டுவருகிறது.</string>
+</resources>

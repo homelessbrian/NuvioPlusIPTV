@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">முக்கியச் சொல் விதி</string>
+    <string name="iptv_keyword_recording_badge">முக்கியச் சொல்</string>
+    <string name="iptv_keyword_recording_waiting">தற்போதைய பதிவு முடிய காத்திருக்கிறது</string>
+    <string name="iptv_keyword_recording_rule_detail">%1$s இல் பொருந்தும் நிகழ்ச்சித் தலைப்புகளைப் பதிவு செய்கிறது. விதியை நிறுத்தினால் அதன் திட்டமிடப்பட்ட பதிவுகள் ரத்தாகும்.</string>
+    <string name="iptv_keyword_recording_stop">முக்கியச் சொல் பதிவை நிறுத்தவும்</string>
+    <string name="iptv_keyword_recording_keep">வைத்திருக்க வேண்டிய பதிவுகள்</string>
+    <string name="iptv_keyword_recording_keep_all">அனைத்து பதிவுகளையும் வைத்திருக்கவும்</string>
+    <string name="iptv_keyword_recording_retention_help">வரம்பை அமைத்தால், புதிய பதிவுகள் உருவாகும் போது இந்த விதியின் பழைய பதிவுகள் நீக்கப்படும்.</string>
+    <string name="iptv_keyword_recording_padding_help">ஏற்கனவே திட்டமிடப்பட்ட பதிவுகள் உட்பட இந்த விதியின் ஒவ்வொரு பொருத்தத்திற்கும் பொருந்தும். இயல்புநிலை Live TV பதிவுகள் அமைப்புகளைப் பின்பற்றும்.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">பார்க்கவும்</string>
+    <string name="iptv_sports_autoplay">விளையாட்டு தானியங்கு இயக்கம்</string>
+    <string name="iptv_sports_autoplay_hint">நீங்கள் நேரடி விளையாட்டைத் தேர்ந்தெடுக்கும்போது என்ன நடக்கும்.</string>
+    <string name="iptv_sports_autoplay_off">அணை</string>
+    <string name="iptv_sports_autoplay_off_hint">விளையாட்டைத் திறந்து பார்க்கவும் அல்லது சேனலைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_sports_autoplay_immediate">உடனே இயக்கவும்</string>
+    <string name="iptv_sports_autoplay_immediate_hint">முதலிடம் பெற்ற ஆதாரத்தை முழுத் திரையில் திறக்கவும்.</string>
+    <string name="iptv_sports_autoplay_check">முதலில் ஸ்ட்ரீம்களைச் சரிபார்க்கவும்</string>
+    <string name="iptv_sports_autoplay_check_hint">சிறந்த வேலை செய்யும் ஆதாரத்தை முழுத் திரையில் திறக்கவும். சரிபார்ப்பால் ஸ்ட்ரீமை உறுதிப்படுத்த முடியவில்லை என்றால், விளையாட்டின் சேனல்களிலிருந்து தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_sports_autoplay_limit">சரிபார்க்க வேண்டிய ஸ்ட்ரீம்கள்</string>
+    <string name="iptv_sports_autoplay_limit_hint">ஆதாரத்தைத் தேர்ந்தெடுப்பதற்கு முன் தானியங்கு இயக்கம் சரிபார்க்கும் அதிகபட்ச ஸ்ட்ரீம்களின் எண்ணிக்கை.</string>
+    <string name="iptv_sports_autoplay_checking">ஸ்ட்ரீம்களைச் சரிபார்க்கிறது… ரத்து செய்ய பின்-ஐ அழுத்தவும்.</string>
+    <string name="iptv_sports_autoplay_finding">சேனல்களைக் கண்டறிகிறது… ரத்து செய்ய பின்-ஐ அழுத்தவும்.</string>
+    <string name="iptv_sports_autoplay_pick_source">இந்த விளையாட்டிற்கான சேனல்களிலிருந்து ஸ்ட்ரீமைத் தேர்ந்தெடுக்கவும்.</string>
+</resources>

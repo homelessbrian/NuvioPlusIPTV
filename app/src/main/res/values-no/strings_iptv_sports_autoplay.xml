@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Se</string>
+    <string name="iptv_sports_autoplay">Automatisk avspilling av kamper</string>
+    <string name="iptv_sports_autoplay_hint">Hva som skjer når du velger en direktesendt kamp.</string>
+    <string name="iptv_sports_autoplay_off">Av</string>
+    <string name="iptv_sports_autoplay_off_hint">Åpne kampen og velg Se eller en kanal.</string>
+    <string name="iptv_sports_autoplay_immediate">Spill av med en gang</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Åpner den høyest rangerte kilden i fullskjerm.</string>
+    <string name="iptv_sports_autoplay_check">Sjekk strømmer først</string>
+    <string name="iptv_sports_autoplay_check_hint">Åpner den beste fungerende kilden i fullskjerm. Hvis en sjekk ikke kan bekrefte en strøm, velg fra kampens kanaler.</string>
+    <string name="iptv_sports_autoplay_limit">Strømmer å sjekke</string>
+    <string name="iptv_sports_autoplay_limit_hint">Maksimalt antall strømmer automatisk avspilling sjekker før den velger en kilde.</string>
+    <string name="iptv_sports_autoplay_checking">Sjekker strømmer… Trykk Back for å avbryte.</string>
+    <string name="iptv_sports_autoplay_finding">Finner kanaler… Trykk Back for å avbryte.</string>
+    <string name="iptv_sports_autoplay_pick_source">Velg en strøm fra kanalene for denne kampen.</string>
+</resources>

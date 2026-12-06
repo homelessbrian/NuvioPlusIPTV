@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">விரைவு சேனல்கள்</string>
+    <string name="iptv_quick_channels_subtitle">இயக்கு பட்டியின் கீழ் உள்ள குறுக்குவழிகள். அவற்றைத் திறக்க பட்டியில் கீழே அழுத்தவும்.</string>
+    <string name="iptv_quick_channels_show">விரைவு சேனல்களைக் காட்டவும்</string>
+    <string name="iptv_quick_channels_opens_on">இதில் திறக்கிறது</string>
+    <string name="iptv_quick_channels_opens_on_hint">அது முதலில் காட்டும் பட்டியல்</string>
+    <string name="iptv_quick_channels_first_list">முதல் பட்டியல்</string>
+    <string name="iptv_quick_channels_last_used">கடைசியாகப் பயன்படுத்தியது</string>
+    <string name="iptv_quick_channels_lists_hint">வரிசையில் பட்டியல்கள் · OK ஒன்றை இயக்கும் அல்லது முடக்கும், அம்புகள் அதை நகர்த்தும்</string>
+    <string name="iptv_quick_channels_recent">சமீபத்தில் பார்த்தவை</string>
+    <string name="iptv_quick_channels_favorites">பிடித்தவை</string>
+    <string name="iptv_quick_channels_built_in">உட்பொதிக்கப்பட்டது</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · பிளேலிஸ்ட் குழு</string>
+    <string name="iptv_quick_channels_your_group">உங்கள் குழு</string>
+    <string name="iptv_quick_channels_group_missing">குழு கிடைக்கவில்லை</string>
+    <string name="iptv_quick_channels_group_missing_hint">இப்போது உங்கள் பிளேலிஸ்ட்களில் இல்லை</string>
+    <string name="iptv_quick_channels_add_group">பிளேலிஸ்ட் குழுவைச் சேர்க்கவும்…</string>
+    <string name="iptv_quick_channels_add_group_hint">எந்த பிளேலிஸ்டிலிருந்தும் எந்த குழுவும், உங்கள் சொந்த குழுக்களும்</string>
+    <string name="iptv_quick_channels_add_groups_title">பிளேலிஸ்ட் குழுக்களைச் சேர்க்கவும்</string>
+    <string name="iptv_quick_channels_no_groups">இன்னும் குழுக்கள் இல்லை. முதலில் ஒரு பிளேலிஸ்ட்டைச் சேர்க்கவும்.</string>
+    <string name="iptv_quick_channels_add_groups_hint">நீங்கள் குறிக்கும் ஒவ்வொன்றும் விரைவு சேனல்களில் அதன் சொந்த பட்டியலாக மாறும்.</string>
+    <string name="iptv_quick_channels_my_groups">எனது குழுக்கள்</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$d சேனல்</item>
+        <item quantity="other">%1$d சேனல்கள்</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">வழங்குநரின் வரிசை</string>
+    <string name="iptv_vod_sort_name_az">A–Z</string>
+    <string name="iptv_vod_sort_name_za">Z–A</string>
+    <string name="iptv_vod_sort_newest">புதிய வெளியீடு</string>
+    <string name="iptv_vod_sort_oldest">பழைய வெளியீடு</string>
+    <string name="iptv_vod_sort_recently_added">சமீபத்தில் சேர்க்கப்பட்டது</string>
+    <string name="iptv_vod_sort_highest_rated">மிக உயர்ந்த மதிப்பீடு</string>
+    <string name="iptv_vod_sort_shuffle">கலக்கி தேர்வு</string>
+    <string name="iptv_vod_sort_provider_order_hint">உங்கள் வழங்குநர் அனுப்பும் வரிசை</string>
+    <string name="iptv_vod_sort_name_az_hint">எண்கள் மற்றும் குறியீடுகள் முதலில், பின்னர் A முதல் Z வரை</string>
+    <string name="iptv_vod_sort_name_za_hint">Z முதல் A வரை, பின்னர் எண்கள் மற்றும் குறியீடுகள்</string>
+    <string name="iptv_vod_sort_newest_hint">வெளியீட்டு ஆண்டின்படி, புதியது முதலில்</string>
+    <string name="iptv_vod_sort_oldest_hint">வெளியீட்டு ஆண்டின்படி, பழையது முதலில்</string>
+    <string name="iptv_vod_sort_recently_added_hint">உங்கள் வழங்குநர் மிக சமீபத்தில் சேர்த்தது</string>
+    <string name="iptv_vod_sort_highest_rated_hint">உங்கள் வழங்குநரின் மதிப்பீட்டின்படி, சிறந்தது முதலில்</string>
+    <string name="iptv_vod_sort_shuffle_hint">நீங்கள் தேர்ந்தெடுக்கும் ஒவ்வொரு முறையும் புதிய சீரற்ற வரிசை</string>
+    <string name="iptv_vod_sort_default_hint">அமைப்புகளில் இயல்புநிலை வரிசைப்படுத்தல் வரிசையைப் பின்பற்றுகிறது</string>
+</resources>

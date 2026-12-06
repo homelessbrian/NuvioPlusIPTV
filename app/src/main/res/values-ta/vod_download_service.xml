@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vod_download_channel">பிளேலிஸ்ட் பதிவிறக்கங்கள்</string>
+    <string name="vod_download_notification">பிளேலிஸ்ட் வீடியோவைச் சேமிக்கிறது</string>
+</resources>
