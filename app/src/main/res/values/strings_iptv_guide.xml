@@ -189,4 +189,6 @@
 <string name="iptv_guide_watch_full_screen">Watch full screen</string>
 <string name="iptv_guide_your_guides">Your guides</string>
 <string name="iptv_guide_your_playlists">Your playlists</string>
+<string name="iptv_guide_watch_this_channel_now">Watch this channel now</string>
+<string name="iptv_guide_no_program_info_channel">No program information for this channel</string>
 </resources>
