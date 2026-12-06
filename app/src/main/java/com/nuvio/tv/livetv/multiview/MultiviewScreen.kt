@@ -646,7 +646,7 @@ fun MultiviewScreen(
                 LiveText(if (startOnSports) stringResource(R.string.iptv_multiview_sports_kicker) else "LIVE TV", size = 9.sp, color = NuvioTheme.colors.TextSecondary)
                 LiveText(stringResource(R.string.sharing_sec_multiview), size = 13.sp, weight = FontWeight.ExtraBold)
             }
-            MultiviewLayoutButton(multiviewLayoutTitle(state.layout), state.layout) { layoutOpen = true }
+            MultiviewLayoutButton(stringResource(multiviewLayoutTitle(state.layout)), state.layout) { layoutOpen = true }
             MultiviewBarDivider()
             MultiviewChip(stringResource(R.string.iptv_multiview_streams), Modifier.focusRequester(editFocus)) {
                 editedPane = state.focusedPane
