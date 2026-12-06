@@ -30,8 +30,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.content.Context
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.livetv.ui.okTapOrHold
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -142,8 +144,8 @@ internal fun groupRecorded(done: List<LiveTvRecording>, posters: Map<String, Str
 /** Where you are in one recording. */
 internal data class EpisodeState(val watched: Boolean, val resumeMs: Long?)
 
-internal fun episodeLabel(rec: LiveTvRecording): String =
-    rec.episode?.takeIf { it.isNotBlank() } ?: shortDayLabel(airedMs(rec))
+internal fun episodeLabel(context: Context, rec: LiveTvRecording): String =
+    rec.episode?.takeIf { it.isNotBlank() } ?: shortDayLabel(context, airedMs(rec))
 
 /**
  * The episode's own name: the guide's sub-title when it gave one (and it isn't just the show's
@@ -225,7 +227,7 @@ internal fun RecordedFolderCard(
         )
         LiveText(
             (if (watched >= show.episodes.size) "All watched" else "$watched of ${show.episodes.size} watched") +
-                " · " + shortDayLabel(airedMs(newest)),
+                " · " + shortDayLabel(LocalContext.current, airedMs(newest)),
             size = 12.sp,
             color = colors.TextSecondary
         )
@@ -324,7 +326,7 @@ internal fun RecordedShowPage(
                 )
                 LiveText(show.title, size = 28.sp, weight = FontWeight.Bold, maxLines = 2)
                 PillButton(
-                    (if (nextResume != null) "Resume " else "Play ") + episodeLabel(next),
+                    (if (nextResume != null) "Resume " else "Play ") + episodeLabel(LocalContext.current, next),
                     primary = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(first).focusRequester(buttons[0])
                         .then(if (pageFocus != null) Modifier.focusRequester(pageFocus) else Modifier),
@@ -351,7 +353,7 @@ internal fun RecordedShowPage(
                         "${show.episodes.size} episodes",
                         "$watchedCount watched",
                         "$freshCount new".takeIf { freshCount > 0 },
-                        durationLabel(totalSec).takeIf { totalSec > 0 },
+                        durationLabel(LocalContext.current, totalSec).takeIf { totalSec > 0 },
                         sizeLabel(totalBytes).takeIf { totalBytes > 0 }
                     ).filterNotNull()
                 )
@@ -477,9 +479,9 @@ private fun EpisodeRow(
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 Spacer(Modifier.width(10.dp))
-                LiveText(episodeLabel(rec), size = 13.sp, weight = FontWeight.Medium, color = colors.TextSecondary, maxLines = 1)
+                LiveText(episodeLabel(LocalContext.current, rec), size = 13.sp, weight = FontWeight.Medium, color = colors.TextSecondary, maxLines = 1)
             } else LiveText(
-                episodeLabel(rec),
+                episodeLabel(LocalContext.current, rec),
                 size = 17.sp,
                 weight = FontWeight.SemiBold,
                 color = if (state.watched) colors.TextSecondary else colors.TextPrimary,
@@ -488,8 +490,8 @@ private fun EpisodeRow(
             LiveText(
                 if (failed) rec.problem ?: "Couldn't be recorded"
                 else listOfNotNull(
-                    dateLabel(airedMs(rec)),
-                    durationLabel(rec.durationSec).takeIf { rec.durationSec > 0 },
+                    dateLabel(LocalContext.current, airedMs(rec)),
+                    durationLabel(LocalContext.current, rec.durationSec).takeIf { rec.durationSec > 0 },
                     sizeLabel(rec.sizeBytes).takeIf { rec.sizeBytes > 0 }
                 ).joinToString(" · "),
                 size = 13.sp,
