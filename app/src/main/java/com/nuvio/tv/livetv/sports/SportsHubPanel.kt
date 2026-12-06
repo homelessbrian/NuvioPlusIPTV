@@ -156,6 +156,10 @@ internal fun GameTablePanel(
     now: Long = 0L,
     use24h: Boolean = false
 ) {
+    if (!settings.showStatsAndTables) {
+        Column(modifier) { ChannelsList(ev, ms, viewModel, now, use24h) }
+        return
+    }
     val league = SportsCatalog.league(ev.leagueId)
     val tables by viewModel.repo.standings.collectAsStateWithLifecycle()
     val table = tables[ev.leagueId]

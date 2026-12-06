@@ -115,7 +115,7 @@ internal fun TablesPage(
     val leagueId = picked?.takeIf { id -> shown.any { it.id == id } } ?: shown.firstOrNull()?.id
     val table = leagueId?.let { tables[it] }
 
-    // The picked league first, then the others (to find out which have a table).
+    // Read a table when its league is selected.
     LaunchedEffect(leagueId) {
         val id = leagueId ?: return@LaunchedEffect
         val t = viewModel.repo.standings(id)
@@ -124,14 +124,6 @@ internal fun TablesPage(
             else none = none + id
         } else failed = failed - id
     }
-    LaunchedEffect(leagues) {
-        delay(400)
-        for (l in leagues) {
-            if (l.id == leagueId || tables[l.id] != null) continue
-            if (viewModel.repo.standings(l.id) == null && !viewModel.repo.mayHaveTable(l)) none = none + l.id
-        }
-    }
-
     // Division / Conference / League, and which conference (your team's, at first).
     var view by remember(leagueId) { mutableStateOf(StandingsView.DIVISION) }
     var conference by remember(leagueId) { mutableStateOf<String?>(null) }
@@ -696,12 +688,14 @@ internal fun TeamCard(
     LaunchedEffect(team.key) {
         games = runCatching { viewModel.repo.teamGames(team) }.getOrDefault(emptyList())
     }
-    LaunchedEffect(team.key) { roster = viewModel.repo.teamPlayers(team) }
-    // From a game page: its league's table (for where it stands), when there is one.
-    LaunchedEffect(team.leagueId, row) {
-        if (row == null && table == null) runCatching { viewModel.repo.standings(team.leagueId) }
+    LaunchedEffect(team.key, settings.showStatsAndTables) {
+        roster = if (settings.showStatsAndTables) viewModel.repo.teamPlayers(team) else null
     }
-    val t = table ?: tables[team.leagueId]
+    // From a game page: its league's table (for where it stands), when there is one.
+    LaunchedEffect(team.leagueId, row, settings.showStatsAndTables) {
+        if (settings.showStatsAndTables && row == null && table == null) runCatching { viewModel.repo.standings(team.leagueId) }
+    }
+    val t = if (settings.showStatsAndTables) table ?: tables[team.leagueId] else null
     val r = row ?: t?.find(team.id)?.second
     val hide = settings.hideScores
     val list = games.orEmpty()

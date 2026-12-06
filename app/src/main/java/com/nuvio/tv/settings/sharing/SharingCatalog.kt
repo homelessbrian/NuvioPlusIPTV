@@ -563,6 +563,7 @@ internal object SharingCatalog {
         SharingField("live","sports","Show condensed games",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("showCondensed"),true,null,null,false),
         SharingField("live","sports","Show highlights",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("showHighlights"),true,null,null,false),
         SharingField("live","sports_in_sidebar","Sports in the menu",SharingCategory.SPORTS,"Sports preferences",true,false,null,emptyList(),false,null,"b",false),
+        SharingField("live","sports","Sports Hub stats and tables",SharingCategory.SPORTS,"Sports preferences",true,true,null,listOf("showStatsAndTables"),true,null,null,false),
         SharingField("live","sports","Video window",SharingCategory.SPORTS,"Sports preferences",true,true,null,listOf("videoWindow"),true,null,null,false),
         SharingField("profile:layout_settings","modern_poster_labels_enabled","Poster titles (Modern layout)",SharingCategory.APPEARANCE,"Cards & presentation",true,false,null,emptyList(),false,"layout_settings","b",false),
         SharingField("profile:debrid_settings","debrid_format_server_results","Format media server results",SharingCategory.SERVICES,"Sources & integrations",true,false,null,emptyList(),false,"debrid_settings","b",false),
