@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,15 +58,18 @@ import kotlinx.coroutines.delay
 
 private val REMIND_TIMES = listOf(0, 5, 10, 15, 30, 60)
 
-private fun remindLabel(m: Int): String = if (m <= 0) "When it starts" else "$m minutes before"
+@Composable
+private fun remindLabel(m: Int): String =
+    if (m <= 0) stringResource(R.string.iptv_sports_remind_when_starts)
+    else stringResource(R.string.iptv_sports_remind_minutes_before, m)
 
-private enum class ChannelCheckMode(val title: String, val shortLabel: String, val description: String) {
-    OFF("Off", "Off", "Skip automatic checks."),
-    IDLE("Auto when idle", "Idle only", "Check when no stream is open."),
+private enum class ChannelCheckMode(val titleRes: Int, val shortLabelRes: Int, val descriptionRes: Int) {
+    OFF(R.string.iptv_sports_autoplay_off, R.string.iptv_sports_autoplay_off, R.string.iptv_sports_channel_check_off_hint),
+    IDLE(R.string.iptv_sports_channel_check_idle, R.string.iptv_sports_channel_check_idle_short, R.string.iptv_sports_channel_check_idle_hint),
     WHILE_WATCHING(
-        "Auto with preview",
-        "With preview",
-        "Check while live video plays if that IPTV login has a spare connection."
+        R.string.iptv_sports_channel_check_preview,
+        R.string.iptv_sports_channel_check_preview_short,
+        R.string.iptv_sports_channel_check_preview_hint
     )
 }
 
@@ -80,15 +84,15 @@ internal fun ChannelChecksSetting(repo: com.nuvio.tv.livetv.sports.SportsReposit
         else -> ChannelCheckMode.IDLE
     }
     SettingsActionRow(
-        title = "Channel Checks",
-        subtitle = "Checks channel availability, resolution and FPS.",
-        value = channelCheckMode.shortLabel,
+        title = stringResource(R.string.iptv_sports_channel_checks),
+        subtitle = stringResource(R.string.iptv_sports_channel_checks_hint),
+        value = stringResource(channelCheckMode.shortLabelRes),
         leadingIcon = Icons.Default.Tune,
         onClick = { open = true }
     )
     if (open) SettingsSingleChoiceDialog(
-        title = "Channel Checks",
-        options = ChannelCheckMode.entries.map { SettingsPickerOption(it, it.title, description = it.description) },
+        title = stringResource(R.string.iptv_sports_channel_checks),
+        options = ChannelCheckMode.entries.map { SettingsPickerOption(it, stringResource(it.titleRes), description = stringResource(it.descriptionRes)) },
         selectedValue = channelCheckMode,
         onOptionSelected = { mode ->
             repo.updateSettings {
@@ -100,7 +104,7 @@ internal fun ChannelChecksSetting(repo: com.nuvio.tv.livetv.sports.SportsReposit
             open = false
         },
         onDismiss = { open = false },
-        subtitle = "Checks run on game pages and on grouped stations in the TV guide."
+        subtitle = stringResource(R.string.iptv_sports_channel_checks_dialog_hint)
     )
 }
 
@@ -126,8 +130,8 @@ fun SportsSettingsContent(
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
     ) {
         SettingsDetailHeader(
-            title = "Sports",
-            subtitle = "Scores and schedules, and which of your channels show each game"
+            title = stringResource(R.string.iptv_settings_sports),
+            subtitle = stringResource(R.string.iptv_sports_settings_subtitle)
         )
         LazyColumn(
             state = rememberSettingsSearchListState(),
@@ -138,98 +142,98 @@ fun SportsSettingsContent(
             if (!s.showInSidebar) item(key = "off") {
                 SettingsGroupCard {
                     SettingsActionRow(
-                        title = "Sports Is Turned Off",
-                        subtitle = "The Sports page, game reminders and scores on the info bar are off. It's switched on and off in Settings → Menu & Features.",
-                        value = "Turn On",
+                        title = stringResource(R.string.iptv_sports_turned_off),
+                        subtitle = stringResource(R.string.iptv_sports_turned_off_hint),
+                        value = stringResource(R.string.iptv_settings_turn_on),
                         onClick = { update { it.copy(showInSidebar = true) } }
                     )
                 }
             }
             item(key = "teams") {
-                SettingsGroupCard(title = "Your Teams") {
+                SettingsGroupCard(title = stringResource(R.string.iptv_sports_your_teams)) {
                     val names = (f.teams.map { it.name } + f.pins.mapNotNull { SportsCatalog.league(it)?.name } + f.words.map { "\"$it\"" })
                     SettingsActionRow(
-                        title = "Teams and Leagues I Follow",
-                        subtitle = if (names.isEmpty()) "Nothing yet. Follow teams and leagues to see them on My Sports."
-                        else names.take(6).joinToString(", ") + if (names.size > 6) " and ${names.size - 6} more" else "",
+                        title = stringResource(R.string.iptv_sports_teams_leagues_follow),
+                        subtitle = if (names.isEmpty()) stringResource(R.string.iptv_sports_follow_none)
+                        else names.take(6).joinToString(", ") + if (names.size > 6) stringResource(R.string.iptv_sports_follow_more, names.size - 6) else "",
                         value = if (names.isEmpty()) null else names.size.toString(),
                         leadingIcon = Icons.Default.Star,
                         onClick = onOpenTeams,
                         modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
                     )
                     SettingsActionRow(
-                        title = "Arrange My Sports",
-                        subtitle = "The order of your teams' and leagues' rows on My Sports",
+                        title = stringResource(R.string.iptv_sports_arrange_my_sports),
+                        subtitle = stringResource(R.string.iptv_sports_arrange_my_sports_hint),
                         leadingIcon = Icons.Default.Tune,
                         onClick = { com.nuvio.tv.livetv.sports.SportsLaunch.openArrange(); onOpenTeams() }
                     )
                     SettingsActionRow(
-                        title = "Your Region",
-                        subtitle = "All Events shows your region's leagues, plus anything you follow",
-                        value = SportsCatalog.regionName(region) + if (s.region.isBlank()) " (this TV)" else "",
+                        title = stringResource(R.string.iptv_sports_your_region),
+                        subtitle = stringResource(R.string.iptv_sports_your_region_hint),
+                        value = if (s.region.isBlank()) stringResource(R.string.iptv_sports_region_name_this_tv, SportsCatalog.regionName(region)) else SportsCatalog.regionName(region),
                         leadingIcon = Icons.Default.Public,
                         onClick = { dialog = "region" }
                     )
                 }
             }
             item(key = "watching") {
-                SettingsGroupCard(title = "Watching") {
+                SettingsGroupCard(title = stringResource(R.string.livetv_backups_watching)) {
                     SettingsToggleRow(
-                        "Hide Scores",
-                        "For when you're watching on catch-up or later. Games show who's playing and when, but not the score",
+                        stringResource(R.string.sports_hub_hide_scores),
+                        stringResource(R.string.iptv_sports_hide_scores_hint),
                         s.hideScores,
                         { update { it.copy(hideScores = !it.hideScores) } }
                     )
                     if (!s.hideScores) {
                         SettingsActionRow(
-                            title = "Score Delay",
-                            subtitle = "IPTV runs behind the live game. Scores, game clocks, results and scoring alerts wait this long so they don't show before you see it",
+                            title = stringResource(R.string.iptv_sports_score_delay),
+                            subtitle = stringResource(R.string.iptv_sports_score_delay_hint),
                             value = SportsScoreDelay.label(s.scoreDelaySeconds),
                             leadingIcon = Icons.Default.Timer,
                             onClick = { dialog = "scoreDelay" }
                         )
                     }
                     SettingsToggleRow(
-                        "Score on the Info Bar",
-                        "Shows the live score on Live TV's info bar while you watch a game",
+                        stringResource(R.string.iptv_sports_score_info_bar),
+                        stringResource(R.string.iptv_sports_score_info_bar_hint),
                         s.scoreOnInfoBar,
                         { update { it.copy(scoreOnInfoBar = !it.scoreOnInfoBar) } }
                     )
                     if (s.scoreOnInfoBar) {
                         SettingsToggleRow(
-                            "Game Card on the Info Panel",
-                            "Shows the game's card in the top right corner when you press OK while watching. Off: only the small score on the info bar",
+                            stringResource(R.string.iptv_sports_game_card_panel),
+                            stringResource(R.string.iptv_sports_game_card_panel_hint),
                             s.cornerCard,
                             { update { it.copy(cornerCard = !it.cornerCard) } }
                         )
                     }
                     SettingsToggleRow(
-                        "Pinned Scoreboards",
-                        "Pin up to 3 live games (from the info bar or a game's page) and their scores stay in the top-left corner while you watch. Off: the pin button is hidden",
+                        stringResource(R.string.iptv_sports_pinned_scoreboards),
+                        stringResource(R.string.iptv_sports_pinned_scoreboards_hint),
                         s.pinnedScores,
                         { update { it.copy(pinnedScores = !it.pinnedScores) } }
                     )
                     SettingsToggleRow(
-                        "Goal Pop-ups While Watching",
-                        "When the game you're watching full screen scores, a card shows the new score and where the team now sits in the live table. OK on it opens the game panel",
+                        stringResource(R.string.iptv_sports_goal_popups),
+                        stringResource(R.string.iptv_sports_goal_popups_hint),
                         s.goalPopups,
                         { update { it.copy(goalPopups = !it.goalPopups) } }
                     )
                     SettingsToggleRow(
-                        "Video Window in Sports",
-                        "Games play in a window on the Sports page while you browse. Off: games open full screen, and the page uses the whole width",
+                        stringResource(R.string.iptv_sports_video_window),
+                        stringResource(R.string.iptv_sports_video_window_hint),
                         s.videoWindow,
                         { update { it.copy(videoWindow = !it.videoWindow) } }
                     )
                     SettingsToggleRow(
-                        "Only Games on My Channels",
-                        "Leaves out games none of your channels show. Games of teams you follow always show",
+                        stringResource(R.string.iptv_sports_only_my_channels),
+                        stringResource(R.string.iptv_sports_only_my_channels_hint),
                         s.onlyOnMyChannels,
                         { update { it.copy(onlyOnMyChannels = !it.onlyOnMyChannels) } }
                     )
                     SettingsToggleRow(
-                        "Best Channel First",
-                        "Sorts by resolution, then FPS. With checks on, working feeds come first.",
+                        stringResource(R.string.iptv_sports_best_channel_first),
+                        stringResource(R.string.iptv_sports_best_channel_first_hint),
                         s.bestChannelFirst,
                         { update { it.copy(bestChannelFirst = !it.bestChannelFirst) } }
                     )
@@ -251,36 +255,36 @@ fun SportsSettingsContent(
                 }
             }
             item(key = "reminders") {
-                SettingsGroupCard(title = "Reminders") {
+                SettingsGroupCard(title = stringResource(R.string.iptv_sports_reminders)) {
                     SettingsToggleRow(
-                        "Remind Me About My Teams",
-                        "A message before your teams play, with a button to watch. Games you set a reminder on are always reminded",
+                        stringResource(R.string.iptv_sports_remind_my_teams),
+                        stringResource(R.string.iptv_sports_remind_my_teams_hint),
                         s.remindMyTeams,
                         { update { it.copy(remindMyTeams = !it.remindMyTeams) } }
                     )
                     SettingsActionRow(
-                        title = "How Early",
-                        subtitle = "When the reminder comes up",
+                        title = stringResource(R.string.iptv_sports_how_early),
+                        subtitle = stringResource(R.string.iptv_sports_how_early_hint),
                         value = remindLabel(s.remindMinutes),
                         leadingIcon = Icons.Default.Notifications,
                         onClick = { dialog = "remind" }
                     )
                     SettingsToggleRow(
-                        "Switch to the Game Automatically",
-                        "When a reminder goes off, Nuvio switches to the game a minute before it starts (with 10 seconds to cancel). Only while Nuvio is open. Each game's own choice on its page comes first",
+                        stringResource(R.string.iptv_sports_auto_switch_game),
+                        stringResource(R.string.iptv_sports_auto_switch_game_hint),
                         s.autoSwitch,
                         { update { it.copy(autoSwitch = !it.autoSwitch) } }
                     )
                     SettingsToggleRow(
-                        "Scoring Alerts for My Teams",
-                        "A small card in the corner when one of your teams scores, and the final score when the game ends, wherever you are in the app",
+                        stringResource(R.string.iptv_sports_scoring_alerts),
+                        stringResource(R.string.iptv_sports_scoring_alerts_hint),
                         s.scoringAlerts,
                         { update { it.copy(scoringAlerts = !it.scoringAlerts) } }
                     )
                 }
             }
             item(key = "channels") {
-                SettingsGroupCard(title = "Channels") {
+                SettingsGroupCard(title = stringResource(R.string.home_rows_channels_title)) {
                     // The same Channel Order as Live TV settings (Backups, Quick Channels and game pages).
                     SettingsActionRow(
                         title = stringResource(R.string.iptv_backup_order_title),
@@ -288,39 +292,38 @@ fun SportsSettingsContent(
                         leadingIcon = Icons.Default.Tune,
                         onClick = { dialog = "channelOrder" }
                     )
+                    val updatingSports = stringResource(R.string.iptv_sports_updating)
                     SettingsActionRow(
-                        title = "Find Channels Again",
-                        subtitle = "Looks through your channels and guide for today's games now",
+                        title = stringResource(R.string.iptv_sports_find_channels_again),
+                        subtitle = stringResource(R.string.iptv_sports_find_channels_again_hint),
                         leadingIcon = Icons.Default.Refresh,
-                        onClick = { viewModel.repo.refreshNow(); LiveTvNotice.show("Updating Sports…") }
+                        onClick = { viewModel.repo.refreshNow(); LiveTvNotice.show(updatingSports) }
                     )
                     SettingsActionRow(
-                        title = "Channels From",
-                        subtitle = "Each game lists only this region's (or language's) channels, with the others one click away. " +
-                            "Also on each game's page",
+                        title = stringResource(R.string.iptv_sports_channels_from_title),
+                        subtitle = stringResource(R.string.iptv_sports_channels_from_hint),
                         value = ChannelRegions.shortName(s.channelRegion),
                         leadingIcon = Icons.Default.Public,
                         onClick = { dialog = "channelRegion" }
                     )
                     SettingsActionRow(
-                        title = "Preferred Channel Groups",
-                        subtitle = "Channels in these groups go to the top of every game's list (your UK sports channels, say). " +
-                            "Without any, channels from your region come first",
-                        value = if (s.preferredGroups.isEmpty()) "None" else s.preferredGroups.size.toString(),
+                        title = stringResource(R.string.iptv_sports_preferred_groups),
+                        subtitle = stringResource(R.string.iptv_sports_preferred_groups_hint),
+                        value = if (s.preferredGroups.isEmpty()) stringResource(R.string.iptv_settings_none) else s.preferredGroups.size.toString(),
                         leadingIcon = Icons.Default.Star,
                         onClick = { dialog = "groups" }
                     )
                     SettingsActionRow(
-                        title = "Your Channel Links",
-                        subtitle = "Channels you picked with Fix Channel for a network, a team, a league or one game. See them, or remove one",
-                        value = if (links == 0) "None" else links.toString(),
+                        title = stringResource(R.string.iptv_sports_your_channel_links),
+                        subtitle = stringResource(R.string.iptv_sports_your_channel_links_hint),
+                        value = if (links == 0) stringResource(R.string.iptv_settings_none) else links.toString(),
                         leadingIcon = Icons.Default.LiveTv,
                         onClick = { dialog = "links" }
                     )
                     SettingsActionRow(
-                        title = "Forget My Channel Fixes",
-                        subtitle = "All channels you picked (or took off) with Fix Channel, including the ones used for whole networks",
-                        value = if (fixes == 0) "None" else fixes.toString(),
+                        title = stringResource(R.string.iptv_sports_forget_fixes),
+                        subtitle = stringResource(R.string.iptv_sports_forget_fixes_hint),
+                        value = if (fixes == 0) stringResource(R.string.iptv_settings_none) else fixes.toString(),
                         leadingIcon = Icons.Default.Refresh,
                         enabled = fixes > 0,
                         onClick = { dialog = "clear" }
@@ -328,16 +331,16 @@ fun SportsSettingsContent(
                 }
             }
             item(key = "replays") {
-                SettingsGroupCard(title = "Replays & Highlights") {
+                SettingsGroupCard(title = stringResource(R.string.iptv_sports_replays_highlights_title)) {
                     SettingsToggleRow(
-                        "Show Highlights",
-                        "A finished game's page lists highlights, recaps and big plays. Off: only replays of the whole game (and condensed games, if they're on)",
+                        stringResource(R.string.iptv_sports_show_highlights),
+                        stringResource(R.string.iptv_sports_show_highlights_hint),
                         s.showHighlights,
                         { update { it.copy(showHighlights = !it.showHighlights) } }
                     )
                     SettingsToggleRow(
-                        "Show Condensed Games",
-                        "A finished game's page lists condensed games: the whole game cut down to the action",
+                        stringResource(R.string.iptv_sports_show_condensed),
+                        stringResource(R.string.iptv_sports_show_condensed_hint),
                         s.showCondensed,
                         { update { it.copy(showCondensed = !it.showCondensed) } }
                     )
@@ -345,9 +348,7 @@ fun SportsSettingsContent(
             }
             item(key = "about") {
                 Text(
-                    text = "Scores, schedules, team logos and colors come from ESPN's free public feed. " +
-                        "Some event dates come from sporting-events.org, and the wrestling schedule and logos from TheSportsDB. " +
-                        "Darts, snooker, rugby and other sports they don't cover are found in your own TV guide.",
+                    text = stringResource(R.string.iptv_sports_data_credit),
                     style = MaterialTheme.typography.bodySmall,
                     color = NuvioTheme.colors.TextTertiary,
                     modifier = Modifier.padding(start = NuvioTheme.spacing.lg, end = NuvioTheme.spacing.lg)
@@ -394,29 +395,29 @@ fun SportsSettingsContent(
         }
 
         "region" -> SettingsSingleChoiceDialog(
-            title = "Your region",
-            options = listOf(SettingsPickerOption("", "Same as this TV (${SportsCatalog.regionName(SportsCatalog.deviceRegion())})")) +
+            title = stringResource(R.string.iptv_sports_your_region_dialog),
+            options = listOf(SettingsPickerOption("", stringResource(R.string.iptv_sports_region_same_tv, SportsCatalog.regionName(SportsCatalog.deviceRegion())))) +
                 SportsCatalog.regions.map { SettingsPickerOption(it.first, it.second) },
             selectedValue = s.region,
             onOptionSelected = { v -> update { it.copy(region = v) }; close() },
             onDismiss = close
         )
         "channelRegion" -> SettingsSingleChoiceDialog(
-            title = "Channels from",
+            title = stringResource(R.string.home_rows_option_channels),
             options = ChannelRegions.all.map { SettingsPickerOption(it.first, it.second) },
             selectedValue = s.channelRegion,
             onOptionSelected = { v -> update { it.copy(channelRegion = v) }; close() },
             onDismiss = close
         )
         "scoreDelay" -> SettingsSingleChoiceDialog(
-            title = "Score Delay",
+            title = stringResource(R.string.iptv_sports_score_delay),
             options = SportsScoreDelay.CHOICES.map { SettingsPickerOption(it, SportsScoreDelay.label(it)) },
             selectedValue = s.scoreDelaySeconds,
             onOptionSelected = { v -> update { it.copy(scoreDelaySeconds = v) }; close() },
             onDismiss = close
         )
         "remind" -> SettingsSingleChoiceDialog(
-            title = "Remind me",
+            title = stringResource(R.string.iptv_guide_remind_me),
             options = REMIND_TIMES.map { SettingsPickerOption(it, remindLabel(it)) },
             selectedValue = s.remindMinutes,
             onOptionSelected = { v -> update { it.copy(remindMinutes = v) }; close() },
@@ -436,14 +437,14 @@ fun SportsSettingsContent(
         "clear" -> {
             val first = remember { FocusRequester() }
             LiveDialog(onDismiss = close, width = 480.dp) {
-                LiveText("Forget your channel fixes?", size = 20.sp, weight = FontWeight.Bold)
+                LiveText(stringResource(R.string.iptv_sports_forget_fixes_confirm), size = 20.sp, weight = FontWeight.Bold)
                 LiveText(
-                    "Sports goes back to finding channels by itself. Your teams and settings stay.",
+                    stringResource(R.string.iptv_sports_forget_fixes_confirm_hint),
                     color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 3
                 )
                 Spacer(Modifier.height(12.dp))
-                MenuItem("Forget Them", Modifier.focusRequester(first)) { viewModel.repo.clearFixes(); close() }
-                MenuItem("Cancel") { close() }
+                MenuItem(stringResource(R.string.iptv_sports_forget_them), Modifier.focusRequester(first)) { viewModel.repo.clearFixes(); close() }
+                MenuItem(stringResource(R.string.action_cancel)) { close() }
             }
             LaunchedEffect(Unit) { delay(80); runCatching { first.requestFocus() } }
         }
@@ -455,9 +456,9 @@ private fun LeaguesDialog(s: SportsSettings, onToggle: (League) -> Unit, onDismi
     val first = remember { FocusRequester() }
     val leagues = remember(s.region) { SportsCatalog.ordered(s) }
     LiveDialog(onDismiss = onDismiss, width = 620.dp) {
-        LiveText("Leagues on the Sports page", size = 20.sp, weight = FontWeight.Bold)
+        LiveText(stringResource(R.string.iptv_sports_leagues_on_page), size = 20.sp, weight = FontWeight.Bold)
         LiveText(
-            "OK turns one on or off. Leagues you follow a team in always show.",
+            stringResource(R.string.iptv_sports_leagues_on_page_hint),
             color = NuvioTheme.colors.TextSecondary, size = 13.sp
         )
         Spacer(Modifier.height(10.dp))
@@ -471,7 +472,7 @@ private fun LeaguesDialog(s: SportsSettings, onToggle: (League) -> Unit, onDismi
                     LiveText(if (on) "✓" else " ", color = focusedTextColor(focused), size = 16.sp, weight = FontWeight.Bold)
                     LiveText("${l.sport.icon}  ${l.name}", color = focusedTextColor(focused), size = 15.sp, modifier = Modifier.weight(1f))
                     LiveText(
-                        if (l.guideOnly) "From your guide" else l.sport.label,
+                        if (l.guideOnly) stringResource(R.string.iptv_sports_from_your_guide) else l.sport.label,
                         color = if (focused) focusedTextColor(true) else NuvioTheme.colors.TextSecondary, size = 12.sp
                     )
                 }
@@ -497,13 +498,13 @@ private fun GroupsDialog(viewModel: SportsViewModel, chosen: Set<String>, onTogg
             .map { it.key to it.value }
     }
     LiveDialog(onDismiss = onDismiss, width = 620.dp) {
-        LiveText("Preferred channel groups", size = 20.sp, weight = FontWeight.Bold)
+        LiveText(stringResource(R.string.sharing_f_live_sports_preferredgroups), size = 20.sp, weight = FontWeight.Bold)
         LiveText(
-            "OK ticks a group. Its channels go to the top of each game's list, above channels from elsewhere. Channels you picked with Fix Channel still come first.",
+            stringResource(R.string.iptv_sports_preferred_groups_dialog_hint),
             color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 3
         )
         Spacer(Modifier.height(10.dp))
-        if (groups.isEmpty()) LiveText("No channel groups yet. Add a playlist in Live TV first.", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+        if (groups.isEmpty()) LiveText(stringResource(R.string.iptv_sports_no_groups_yet), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
         LazyColumn(Modifier.heightIn(max = 420.dp)) {
             items(groups, key = { it.first }) { (g, n) ->
                 val on = g.lowercase().trim() in chosen
@@ -524,20 +525,21 @@ private fun GroupsDialog(viewModel: SportsViewModel, chosen: Set<String>, onTogg
 /** Your channel links, by kind; OK removes one. */
 @Composable
 private fun LinksDialog(s: SportsSettings, viewModel: SportsViewModel, onForgetAll: () -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
     val links = remember(s.networkChannels, s.teamChannels, s.leagueChannels, s.eventChannels) { viewModel.repo.channelLinks() }
     val requesters = remember(links) { links.map { FocusRequester() } }
     val forgetAll = remember { FocusRequester() }
     // Where focus goes after a removal (the row that took its place), or -1 on opening.
     var focusAt by remember { mutableStateOf(-1) }
     LiveDialog(onDismiss = onDismiss, width = 620.dp) {
-        LiveText("Your channel links", size = 20.sp, weight = FontWeight.Bold)
+        LiveText(stringResource(R.string.iptv_sports_channel_links_dialog), size = 20.sp, weight = FontWeight.Bold)
         LiveText(
-            "OK removes a link. Its games go back to finding their channel by themselves.",
+            stringResource(R.string.iptv_sports_channel_links_dialog_hint),
             color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 2
         )
         Spacer(Modifier.height(10.dp))
         if (links.isEmpty()) LiveText(
-            "No links yet. On a game, hold OK → Fix Channel, pick the right channel, then choose a network or a team to keep using it.",
+            stringResource(R.string.iptv_sports_no_links_yet),
             color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 3
         )
         LazyColumn(Modifier.heightIn(max = 420.dp)) {
@@ -553,13 +555,13 @@ private fun LinksDialog(s: SportsSettings, viewModel: SportsViewModel, onForgetA
                         modifier = Modifier.focusRequester(requesters[i]).fillMaxWidth(),
                         onClick = {
                             viewModel.repo.removeLink(l)
-                            LiveTvNotice.show("Removed: ${l.label}")
+                            LiveTvNotice.show(context.getString(R.string.iptv_sports_link_removed, l.label))
                             focusAt = i
                         }
                     ) { focused ->
                         LiveText(l.label, color = focusedTextColor(focused), size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
                         LiveText(
-                            l.channelName ?: "Channel no longer in your playlists",
+                            l.channelName ?: stringResource(R.string.iptv_sports_channel_gone),
                             color = if (focused) focusedTextColor(true) else NuvioTheme.colors.TextSecondary, size = 12.sp, maxLines = 1
                         )
                     }
@@ -567,7 +569,7 @@ private fun LinksDialog(s: SportsSettings, viewModel: SportsViewModel, onForgetA
             }
         }
         Spacer(Modifier.height(10.dp))
-        MenuItem("Forget All Channel Fixes", Modifier.focusRequester(forgetAll)) { onForgetAll() }
+        MenuItem(stringResource(R.string.iptv_sports_forget_all_fixes), Modifier.focusRequester(forgetAll)) { onForgetAll() }
     }
     LaunchedEffect(links) {
         delay(80)
