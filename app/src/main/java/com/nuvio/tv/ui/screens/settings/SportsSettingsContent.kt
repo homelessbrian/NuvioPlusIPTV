@@ -369,7 +369,7 @@ fun SportsSettingsContent(
                 SettingsPickerOption(mode, stringResource(mode.titleResource()), description = stringResource(description))
             },
             selectedValue = s.gameAutoplay,
-            onOptionSelected = { mode -> update { it.copy(gameAutoplay = mode) }; dialog = null },
+            onOptionSelected = { mode -> update { it.copy(gameAutoplayChoice = mode) }; dialog = null },
             onDismiss = { dialog = null },
         )
         "gameAutoplayChecks" -> SettingsSingleChoiceDialog(
