@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Snimanje prema ključnoj riječi</string>
+    <string name="iptv_keyword_recording_dialog_description">Podudara riječ ili frazu u naslovima emisija na ovom kanalu.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Riječ ili fraza</string>
+    <string name="iptv_keyword_recording_dialog_added">Snimanje prema ključnoj riječi dodano</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Ovo snimanje prema ključnoj riječi već postoji na ovom kanalu.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Unesi riječ ili frazu s najmanje jednim slovom ili brojem.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Nije moguće spremiti snimanje prema ključnoj riječi. Pokušaj ponovno.</string>
+</resources>

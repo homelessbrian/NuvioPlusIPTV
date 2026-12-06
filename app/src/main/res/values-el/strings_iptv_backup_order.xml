@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Η ποιότητα δεν αναφέρεται στο όνομα"</string>
     <string name="iptv_backup_order_reset">"Επαναφορά προεπιλεγμένης σειράς"</string>
     <string name="iptv_backup_order_no_sources">"Δεν υπάρχουν ακόμα λίστες ή πρόσθετα"</string>
+    <string name="iptv_sports_recheck">Επανέλεγχος</string>
+    <string name="iptv_sports_recheck_unavailable">Δεν υπάρχουν κανάλια έτοιμα για έλεγχο.</string>
+    <string name="iptv_sports_recheck_paused">Οι έλεγχοι παύουν κατά την αναπαραγωγή ή την εγγραφή</string>
 </resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">Αναζήτηση…</string>
+    <string name="iptv_settings_support_poster_test_failed">Η δοκιμή απέτυχε: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">Λίστα</string>
+    <string name="iptv_settings_support_remote_title">Δοκιμαστής κουμπιών τηλεχειριστηρίου</string>
+    <string name="iptv_settings_support_remote_instructions">Πατήστε οποιοδήποτε κουμπί. Τα νεότερα στην κορυφή· οι γραμμές με χρώμα είναι διαφορετικό κουμπί εντός 250 ms από το προηγούμενο (για παράδειγμα OK που στάλθηκε με Πάνω/Κάτω). Πατήστε Πίσω 3 φορές στη σειρά για κλείσιμο.</string>
+    <string name="iptv_settings_support_remote_waiting">Αναμονή για κουμπί…</string>
+    <string name="iptv_settings_support_remote_action_down">ΚΑΤΩ</string>
+    <string name="iptv_settings_support_remote_action_up">UP</string>
+    <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
+    <string name="iptv_settings_support_remote_repeat">επανάληψη %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">παρατεταμένο πάτημα</string>
+    <string name="iptv_settings_support_remote_canceled">ακυρώθηκε</string>
+    <string name="iptv_settings_support_remote_held">πατημένο για %1$d ms</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Αναφορά εκκίνησης Live TV</string>
+    <string name="iptv_settings_support_report_subtitle">Από την εκκίνηση της εφαρμογής. ▲ ▼ για κύλιση.</string>
+    <string name="iptv_settings_support_report_empty">Τίποτα ακόμα: ανοίξτε πρώτα το Live TV.</string>
+    <string name="iptv_settings_support_capture_start">Καταγραφή απόδοσης οθόνης για 5 λεπτά</string>
+    <string name="iptv_settings_support_capture_stop">Διακοπή καταγραφής απόδοσης</string>
+    <string name="iptv_settings_support_capture_hint">Κλείστε αυτή την αναφορά και χρησιμοποιήστε τον Οδηγό, τα Sports ή το Multiview. Ανοίξτε την ξανά για να δείτε μετρήσεις καρέ και κολλημάτων. Η καταγραφή σταματά όσο η εφαρμογή είναι στο παρασκήνιο.</string>
+    <string name="iptv_settings_support_report_send">Αποστολή ολόκληρης της αναφοράς</string>
+    <string name="iptv_settings_support_report_no_network">Συνδέστε αυτή την τηλεόραση σε Wi-Fi για να στείλετε την αναφορά από το κινητό σας.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Βάλτε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την TV.\\n2. Σαρώστε αυτόν τον κωδικό με την κάμερα του τηλεφώνου σας ή πληκτρολογήστε τη διεύθυνση παρακάτω.\\n3. Πατήστε Αντιγραφή σύντομης αναφοράς (χωράει σε ένα μήνυμα Discord) και μετά επικολλήστε την στο μήνυμά σας.</string>
+</resources>

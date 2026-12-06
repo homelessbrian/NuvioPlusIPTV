@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">Gyors csatornák</string>
+    <string name="iptv_quick_channels_subtitle">Parancsikonok a lejátszósáv alatt. Nyomd meg a Le gombot a sávon a megnyitásukhoz.</string>
+    <string name="iptv_quick_channels_show">Gyors csatornák mutatása</string>
+    <string name="iptv_quick_channels_opens_on">Megnyitás ezzel:</string>
+    <string name="iptv_quick_channels_opens_on_hint">A lista, amelyet először mutat</string>
+    <string name="iptv_quick_channels_first_list">Első lista</string>
+    <string name="iptv_quick_channels_last_used">Legutóbb használt</string>
+    <string name="iptv_quick_channels_lists_hint">Listák a sorban · Az OK ki- vagy bekapcsolja, a nyilak mozgatják</string>
+    <string name="iptv_quick_channels_recent">Legutóbb nézett</string>
+    <string name="iptv_quick_channels_favorites">Kedvencek</string>
+    <string name="iptv_quick_channels_built_in">Beépített</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · lejátszási lista csoportja</string>
+    <string name="iptv_quick_channels_your_group">Saját csoportod</string>
+    <string name="iptv_quick_channels_group_missing">Csoport nem található</string>
+    <string name="iptv_quick_channels_group_missing_hint">Jelenleg nincs a lejátszási listáidban</string>
+    <string name="iptv_quick_channels_add_group">Lejátszási lista csoportjának hozzáadása…</string>
+    <string name="iptv_quick_channels_add_group_hint">Bármely csoport bármely lejátszási listából, a saját csoportjaid is</string>
+    <string name="iptv_quick_channels_add_groups_title">Lejátszási lista csoportjainak hozzáadása</string>
+    <string name="iptv_quick_channels_no_groups">Még nincsenek csoportok. Adj hozzá előbb egy lejátszási listát.</string>
+    <string name="iptv_quick_channels_add_groups_hint">Minden bejelölt csoport saját listát kap a Gyors csatornákban.</string>
+    <string name="iptv_quick_channels_my_groups">Csoportjaim</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$d csatorna</item>
+        <item quantity="other">%1$d csatorna</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">Szolgáltató sorrendje</string>
+    <string name="iptv_vod_sort_name_az">A–Z</string>
+    <string name="iptv_vod_sort_name_za">Z–A</string>
+    <string name="iptv_vod_sort_newest">Legújabb megjelenés</string>
+    <string name="iptv_vod_sort_oldest">Legrégebbi megjelenés</string>
+    <string name="iptv_vod_sort_recently_added">Legutóbb hozzáadott</string>
+    <string name="iptv_vod_sort_highest_rated">Legjobbra értékelt</string>
+    <string name="iptv_vod_sort_shuffle">Véletlen lejátszás</string>
+    <string name="iptv_vod_sort_provider_order_hint">A szolgáltatód által küldött sorrend</string>
+    <string name="iptv_vod_sort_name_az_hint">Számok és szimbólumok elöl, majd A-tól Z-ig</string>
+    <string name="iptv_vod_sort_name_za_hint">Z-től A-ig, majd számok és szimbólumok</string>
+    <string name="iptv_vod_sort_newest_hint">Megjelenési év szerint, legújabb elöl</string>
+    <string name="iptv_vod_sort_oldest_hint">Megjelenési év szerint, legrégebbi elöl</string>
+    <string name="iptv_vod_sort_recently_added_hint">Amit a szolgáltatód legutóbb hozzáadott</string>
+    <string name="iptv_vod_sort_highest_rated_hint">A szolgáltatód értékelése szerint, legjobb elöl</string>
+    <string name="iptv_vod_sort_shuffle_hint">Minden kiválasztáskor új véletlen sorrend</string>
+    <string name="iptv_vod_sort_default_hint">A Beállításokban lévő alapértelmezett rendezési sorrendet követi</string>
+</resources>

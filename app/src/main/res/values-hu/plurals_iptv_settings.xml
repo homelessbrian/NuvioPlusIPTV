@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="iptv_settings_playlist_count">
+        <item quantity="one">\"%1$d lejátszási lista\"</item>
+        <item quantity="other">\"%1$d lejátszási lista\"</item>
+    </plurals>
+    <plurals name="iptv_settings_guide_count">
+        <item quantity="one">\"%1$d műsorújság\"</item>
+        <item quantity="other">\"%1$d műsorújság\"</item>
+    </plurals>
+    <plurals name="iptv_settings_channel_count">
+        <item quantity="one">\"%1$d csatorna\"</item>
+        <item quantity="other">\"%1$d csatorna\"</item>
+    </plurals>
+    <plurals name="iptv_settings_program_count">
+        <item quantity="one">\"%1$d műsor párosítva\"</item>
+        <item quantity="other">\"%1$d műsor párosítva\"</item>
+    </plurals>
+    <plurals name="iptv_settings_removed_count">
+        <item quantity="one">\"%1$d eltávolítva\"</item>
+        <item quantity="other">\"%1$d eltávolítva\"</item>
+    </plurals>
+    <plurals name="iptv_settings_minutes_short">
+        <item quantity="one">\"%1$d perc\"</item>
+        <item quantity="other">\"%1$d perc\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days">
+        <item quantity="one">\"%1$d nap\"</item>
+        <item quantity="other">\"%1$d nap\"</item>
+    </plurals>
+    <plurals name="iptv_settings_hours">
+        <item quantity="one">\"%1$d óra\"</item>
+        <item quantity="other">\"%1$d óra\"</item>
+    </plurals>
+    <plurals name="iptv_settings_seconds">
+        <item quantity="one">\"%1$d másodperc\"</item>
+        <item quantity="other">\"%1$d másodperc\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days_ago">
+        <item quantity="one">\"%1$d nappal ezelőtt\"</item>
+        <item quantity="other">\"%1$d nappal ezelőtt\"</item>
+    </plurals>
+    <plurals name="iptv_settings_weeks_ago">
+        <item quantity="one">\"%1$d héttel ezelőtt\"</item>
+        <item quantity="other">\"%1$d héttel ezelőtt\"</item>
+    </plurals>
+    <plurals name="iptv_settings_months_ago">
+        <item quantity="one">\"%1$d hónappal ezelőtt\"</item>
+        <item quantity="other">\"%1$d hónappal ezelőtt\"</item>
+    </plurals>
+</resources>

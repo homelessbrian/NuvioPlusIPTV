@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Εγγραφή με λέξη-κλειδί</string>
+    <string name="iptv_keyword_recording_dialog_description">Αντιστοίχιση λέξης ή φράσης στους τίτλους προγραμμάτων σε αυτό το κανάλι.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Λέξη ή φράση</string>
+    <string name="iptv_keyword_recording_dialog_added">Προστέθηκε εγγραφή με λέξη-κλειδί</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Αυτή η εγγραφή λέξης-κλειδιού υπάρχει ήδη σε αυτό το κανάλι.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Εισάγετε μια λέξη ή φράση με τουλάχιστον ένα γράμμα ή αριθμό.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Δεν ήταν δυνατή η αποθήκευση της εγγραφής με λέξη-κλειδί. Δοκιμάστε ξανά.</string>
+</resources>

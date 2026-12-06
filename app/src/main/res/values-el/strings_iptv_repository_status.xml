@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Ενημέρωση λίστας αναπαραγωγής \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels">Ανάγνωση καναλιών…</string>
+    <string name="iptv_repository_status_downloading_guide">Λήψη οδηγού \"%1$s\"…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Λήψη οδηγού \"%1$s\"</string>
+    <string name="iptv_repository_status_matching_data">Αντιστοίχιση δεδομένων οδηγού…</string>
+    <string name="iptv_repository_status_updating_guide">Ενημέρωση οδηγού…</string>
+    <string name="iptv_repository_status_adding_playlist">Προσθήκη καναλιών από \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from">Ανάγνωση καναλιών από \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Ανάγνωση καναλιών από \"%1$s\" (%2$d από %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Δεν υπάρχει αρκετή μνήμη για τον οδηγό \"%1$s\" — παραλείφθηκε</string>
+    <string name="iptv_repository_status_reading_guide">Ανάγνωση οδηγού \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Ανάγνωση οδηγού «%1$s» (%2$d από %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Ανάγνωση οδηγού \"%1$s\"… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Ανάγνωση οδηγού \"%1$s\" (%2$d από %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Αντιστοίχιση οδηγού \"%1$s\"…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Αντιστοίχιση οδηγού \"%1$s\" (%2$d από %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Λήψη λίστας αναπαραγωγής \"%1$s\"</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s από %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Φόρτωση καναλιών από %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Δεν βρέθηκε ο διακομιστής του παρόχου.</string>
+    <string name="iptv_repository_status_timeout_short">Ο πάροχος άργησε πολύ να απαντήσει.</string>
+    <string name="iptv_repository_status_generic_error">Κάτι πήγε στραβά.</string>
+    <string name="iptv_repository_status_unknown_host_address">Δεν βρέθηκε ο διακομιστής του παρόχου (%1$s). Ελέγξτε τη διεύθυνση, το διαδίκτυό σας ή δοκιμάστε ξανά αργότερα.</string>
+    <string name="iptv_repository_status_provider_timeout">Ο πάροχος άργησε πολύ να απαντήσει (λήξη χρονικού ορίου). Μπορεί να είναι απασχολημένος· δοκιμάστε ξανά αργότερα.</string>
+    <string name="iptv_repository_status_address">διεύθυνση</string>
+    <string name="iptv_repository_status_playlist_update_failed">Η λίστα αναπαραγωγής \"%1$s\" δεν μπόρεσε να ενημερωθεί. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">Ο οδηγός «%1$s» δεν ενημερώθηκε. %2$s</string>
+    <string name="iptv_repository_status_expired">Το \"%1$s\" έχει λήξει</string>
+    <string name="iptv_repository_status_expires_today">Το \"%1$s\" λήγει σήμερα</string>
+    <string name="iptv_repository_status_expires_tomorrow">Το \"%1$s\" λήγει αύριο</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Προσθήκη καναλιών από %1$d νέα λίστα αναπαραγωγής…</item>
+        <item quantity="other">Προσθήκη καναλιών από %1$d νέες λίστες αναπαραγωγής…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\"%1$s\" λήγει σε %2$d ημέρα</item>
+        <item quantity="other">\"%1$s\" λήγει σε %2$d ημέρες</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Δεν υπάρχει αρκετός χώρος αποθήκευσης σε αυτή τη συσκευή. Διατηρείται ο προηγούμενος οδηγός.\"</string>
+</resources>

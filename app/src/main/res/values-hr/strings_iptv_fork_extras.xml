@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Preimenuj snimku</string>
+    <string name="iptv_rec_rename">Preimenuj</string>
+    <string name="iptv_rec_rename_hint">Naziv snimke</string>
+    <string name="iptv_rec_rename_saving">Spremanje…</string>
+    <string name="playback_buffer_adaptive">Prilagodljivo ograničenje Međuspremnika (Eksperimentalno)</string>
+    <string name="playback_buffer_adaptive_sub">Smanji koliko ExoPlayer preuzima unaprijed tijekom filmova i epizoda kada je memorija mala. Primjenjuje se sljedeći put kada otvoriš reprodukciju.</string>
+    <string name="livetv_guide_filters">Filtri kanala</string>
+    <string name="livetv_guide_filtered">Filtrirano</string>
+    <string name="livetv_guide_filter_language">Jezik</string>
+    <string name="livetv_guide_filter_listings">Popisi pružatelja</string>
+    <string name="livetv_guide_filter_all">Sve</string>
+    <string name="livetv_guide_filter_unknown">Nepoznat jezik</string>
+    <string name="livetv_guide_filter_include_unknown">Uključi nepoznate jezike</string>
+    <string name="livetv_guide_filter_on">Uključeno</string>
+    <string name="livetv_guide_filter_off">Isključeno</string>
+    <string name="livetv_guide_filter_has_listings">S programom</string>
+    <string name="livetv_guide_filter_no_listings">Bez programa</string>
+    <string name="livetv_guide_filter_placeholder">Samo naziv kanala ili privremena emisija</string>
+    <string name="livetv_guide_filter_clear">Izbriši filtre</string>
+    <string name="livetv_guide_filter_language_help">Koristi oznake jezika popisa. Engleski vodič prikazuje engleski naslov događaja kada je dostupan i skriva namjenske događaje s jasno neengleskim naslovima. Ostali neoznačeni feedovi slijede Uključi nepoznate jezike.</string>
+    <string name="livetv_guide_dedicated_event">Događaj uživo</string>
+    <string name="livetv_guide_filter_listings_help">Provjerava vodič tvog pružatelja za sljedećih 24 sata.</string>
+    <string name="livetv_guide_filter_checking">Provjera popisa pružatelja…</string>
+    <string name="livetv_guide_filter_unavailable">Popisi pružatelja nisu dostupni</string>
+    <string name="livetv_guide_filter_empty">Nijedan kanal ne odgovara ovim filtrima</string>
+    <string name="livetv_guide_filter_empty_help">Promijeni ili izbriši filtre kanala u ⚙ izborniku vodiča da prikažeš više kanala.</string>
+    <string name="livetv_guide_channel_name_schedule">Iz naziva kanala</string>
+    <string name="livetv_guide_channel_name_estimated">Iz naziva kanala · procijenjeni završetak</string>
+    <string name="iptv_recording_optimization">Optimizacija snimaka</string>
+    <string name="iptv_recording_optimization_off">Isključeno</string>
+    <string name="iptv_recording_optimization_note">Komprimiraj nove završene snimke na ovom uređaju ili USB-u u HEVC. Ovaj izbor ostaje na ovom uređaju. Dio detalja slike može se izgubiti. Radi dok je aplikacija otvorena i reprodukcija zaustavljena. Ekran ostaje budan tijekom pretvorbe. Zahtijeva podržani hardverski koder i privremeni slobodan prostor. Izvorna se zadržava ako pretvorba nije podržana ili ne štedi prostor. Snimke iz dijeljenih mapa ostaju u izvornom formatu.</string>
+    <string name="iptv_recording_optimization_cancel">Odustani od HEVC pretvorbe</string>
+    <string name="iptv_recording_optimization_heading">Optimizacija snimaka</string>
+    <string name="main_settings_search_title">Pretraži Postavke</string>
+    <string name="main_settings_search_hint">Unesi naziv postavke ili ključnu riječ</string>
+    <string name="main_settings_search_submit">Pretraživanje</string>
+    <string name="main_settings_search_empty">Nema pronađenih postavki.</string>
+</resources>
