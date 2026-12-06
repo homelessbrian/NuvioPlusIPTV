@@ -286,7 +286,7 @@ class LiveTvDriveSync @Inject constructor(
         emptyRefused = false
         _state.value = _state.value.copy(busy = true, message = if (force) text(R.string.iptv_status_backing_up) else null)
         val result = runCatching {
-            var data = if (force) prefs.exportForBackup() else prefs.exportForSync()
+            var data = if (force) prefs.exportForBackup(includeNetworkFolder = explicitBackup) else prefs.exportForSync()
             if (!explicitBackup) data = DeviceSettingsBackup.withoutRecordingOptimization(data, stripDeviceSnapshot = true)
             val removedHere = prefs.removedSourceIds()
             val hash0 = sha(data.toString())
@@ -299,7 +299,9 @@ class LiveTvDriveSync @Inject constructor(
             remoteCopy(token)?.let { remote ->
                 val remoteData = remote.optJSONObject("data")
                 if (remoteData != null) {
-                    if (!force) DeviceSettingsBackup.keepSaved(data, remoteData)
+                    if (!force || (!explicitBackup && remoteData.has(DeviceSettingsBackup.KEY))) {
+                        DeviceSettingsBackup.keepSaved(data, remoteData)
+                    }
                     remoteData.keys().forEach { key ->
                         if (TvSharedSettingsSync.isFamily(key) && !data.has(key)) data.put(key, remoteData.get(key))
                     }

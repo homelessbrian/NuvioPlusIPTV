@@ -1,10 +1,13 @@
 package com.nuvio.tv.livetv.sync
 
+import com.nuvio.tv.livetv.record.NetworkFolderConfig
+import com.nuvio.tv.livetv.record.NetworkFolderStore
 import org.json.JSONObject
 
 /** Explicit backups carry these choices; automatic setup sync never applies them. */
 internal object DeviceSettingsBackup {
     const val KEY = "device_settings_v1"
+    const val NETWORK_FOLDER = "network_folder_own"
     private val booleanKeys = setOf("audio_passthrough", "adaptive_live_buffer", "match_frame_rate")
     private val stringKeys = setOf("buffer_size", "frame_rate_mode", "aspect_mode", "remote_buttons_v1", "recording_optimization")
     private val profileSuffix = Regex("""_p\d+$""")
@@ -93,6 +96,13 @@ internal object DeviceSettingsBackup {
             }
         }
         return value
+    }
+
+    /** An older backup or an unreadable optional folder leaves the current folder intact. */
+    fun networkFolder(snapshot: JSONObject?): NetworkFolderConfig? {
+        val entry = snapshot?.optJSONObject("liveTv")?.optJSONObject(NETWORK_FOLDER) ?: return null
+        if (entry.optString("t") != "str") return null
+        return (entry.opt("v") as? String)?.let(NetworkFolderStore::fromJson)
     }
 
     /** An automatic Drive save preserves the last explicit device backup without applying it. */

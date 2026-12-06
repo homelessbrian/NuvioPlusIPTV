@@ -111,8 +111,7 @@ object NetworkFolderStore {
      */
     fun save(context: Context, config: NetworkFolderConfig?): Boolean {
         val before = config(context)
-        if (!store(context, config)) return false
-        info(context).edit().putBoolean(OWN, true).apply()
+        if (!store(context, config, owned = true)) return false
         val prefs = syncPrefs
         val scope = syncScope
         if (prefs != null && scope != null) scope.launch {
@@ -127,6 +126,10 @@ object NetworkFolderStore {
         }
         return true
     }
+
+    /** Restore the device's folder without changing the portable sync seed. */
+    internal fun restoreFromBackup(context: Context, config: NetworkFolderConfig): Boolean =
+        store(context, config, owned = true)
 
     /** Switch within the same share while this device keeps both addresses. */
     fun selectLocation(context: Context, away: Boolean): Boolean = synchronized(this) {
@@ -144,9 +147,11 @@ object NetworkFolderStore {
         a.host.trim().equals(b.host.trim(), true) && a.share.trim().equals(b.share.trim(), true) && a.path.trim().equals(b.path.trim(), true)
 
     /** Saves (or forgets) the folder on this TV only. */
-    private fun store(context: Context, config: NetworkFolderConfig?): Boolean {
+    private fun store(context: Context, config: NetworkFolderConfig?, owned: Boolean = false): Boolean {
         synchronized(this) {
+            if (!owned && ownHere(context)) return false
             if (runCatching { secure(context).write(0, config?.let { toJson(it) }) }.isFailure) return false
+            if (owned) info(context).edit().putBoolean(OWN, true).apply()
             cached = config
             loaded = true
             folder?.let { old -> if (old.config != config) { runCatching { old.close() }; folder = null } }
