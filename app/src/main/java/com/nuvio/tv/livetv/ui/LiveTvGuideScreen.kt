@@ -119,6 +119,7 @@ import com.nuvio.tv.livetv.model.guideTitleWithSub
 import com.nuvio.tv.livetv.model.subTitle
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.livetv.model.OpenGroup
 import com.nuvio.tv.livetv.model.effectiveGuideSize
 import com.nuvio.tv.ui.theme.NuvioTheme
 import dev.chrisbanes.haze.hazeSource
@@ -654,10 +655,10 @@ private fun LiveTvGuideScreenBody(
             runCatching { gridFocus.requestFocus() }
         } else {
             val loaded = viewModel.awaitGroups()
-            // "Open on last group" off: opening Live TV starts on the main group every time
+            // "Open on" Favorites or Default group: opening Live TV starts there every time
             // (not the group from earlier in this session, or the last channel's group).
-            if (!returning && !viewModel.settings.value.rememberLastGroup && loaded != null) {
-                viewModel.selectGroup(loaded.defaultGroupId)
+            if (!returning && viewModel.settings.value.openGroup != OpenGroup.LAST && loaded != null) {
+                viewModel.selectGroup(viewModel.openingGroupId(loaded))
             }
             delay(100)
             focusGroupsOnOpen = true
@@ -849,10 +850,11 @@ private fun LiveTvGuideScreenBody(
         val target = viewModel.channelByKey(viewModel.playbackState.value.channelKey)
             ?: viewModel.resumeCandidate()?.also { viewModel.preview(it) }
             ?: return@LaunchedEffect
-        // Only change group when coming back from full screen, or when "Open on last group" is
-        // on. Then it's the group you watched in (a custom group stays a custom group), not
-        // the channel's original playlist group.
-        val mayChangeGroup = viewModel.isReturningFromFullscreen() || viewModel.settings.value.rememberLastGroup
+        // Only change group when coming back from full screen, or when "Open on" is Last group.
+        // Then it's the group you watched in (a custom group stays a custom group), not the
+        // channel's original playlist group. With Favorites / Default group the channel is only
+        // highlighted when it's in the group Live TV opened on.
+        val mayChangeGroup = viewModel.isReturningFromFullscreen() || viewModel.settings.value.openGroup == OpenGroup.LAST
         val group = viewModel.groupToShow(target)
         if (group != null) {
             if (!mayChangeGroup) return@LaunchedEffect

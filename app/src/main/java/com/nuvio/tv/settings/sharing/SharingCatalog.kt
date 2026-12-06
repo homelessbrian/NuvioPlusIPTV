@@ -114,7 +114,7 @@ internal object SharingCatalog {
         SharingField("live","picture_shapes","Picture shapes",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","playlist_refresh_hours","Playlist update every (hours)",SharingCategory.CHANNELS,"Channels, groups & favorites",true,true,null,emptyList(),true,null,"i",false),
         SharingField("live","playlists","Playlists",SharingCategory.CHANNELS,"Channels, groups & favorites",false,false,null,emptyList(),true,null,"str",false),
-        SharingField("live","remember_group","Remember last group",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
+        SharingField("live","open_group","Live TV opens on group",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","resume_in_preview","Keep playing in preview",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","reverse_zap","Reverse channel up/down",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","search_order","Search result order",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),

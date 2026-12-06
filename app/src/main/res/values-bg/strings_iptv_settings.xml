@@ -22,4 +22,11 @@
     <string name="iptv_dvr_status_found">Рекламни паузи: %1$d</string>
     <string name="iptv_dvr_status_none">Няма открити рекламни паузи</string>
     <string name="iptv_dvr_status_failed">Проверката за реклами не бе успешна</string>
+    <string name="iptv_settings_open_live_tv_on">"Отваряне на ТВ на живо в"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"Групата, с която започва списъкът с канали при отваряне на ТВ на живо"</string>
+    <string name="iptv_settings_open_group_last">"Последна група"</string>
+    <string name="iptv_settings_open_group_last_desc">"Групата, в която последно сте гледали канал"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Любимите ви канали (групата по подразбиране, ако нямате такива)"</string>
+    <string name="iptv_settings_open_group_default">"Група по подразбиране"</string>
+    <string name="iptv_settings_open_group_default_desc">"Всички канали или първата ви група със звезда, ако Всички канали е скрита"</string>
 </resources>

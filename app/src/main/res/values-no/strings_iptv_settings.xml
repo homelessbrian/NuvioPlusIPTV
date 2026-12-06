@@ -22,4 +22,11 @@
     <string name="iptv_dvr_status_found">Reklamepauser: %1$d</string>
     <string name="iptv_dvr_status_none">Fant ingen reklamepauser</string>
     <string name="iptv_dvr_status_failed">Kunne ikke se etter reklame</string>
+    <string name="iptv_settings_open_live_tv_on">"Åpne Direkte-TV på"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"Hvilken gruppe kanallisten starter på når du åpner Direkte-TV"</string>
+    <string name="iptv_settings_open_group_last">"Siste gruppe"</string>
+    <string name="iptv_settings_open_group_last_desc">"Gruppen der du sist så en kanal"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Favorittkanalene dine (standardgruppen hvis du ikke har noen)"</string>
+    <string name="iptv_settings_open_group_default">"Standardgruppe"</string>
+    <string name="iptv_settings_open_group_default_desc">"Alle kanaler, eller den første stjernemerkede gruppen din hvis Alle kanaler er skjult"</string>
 </resources>

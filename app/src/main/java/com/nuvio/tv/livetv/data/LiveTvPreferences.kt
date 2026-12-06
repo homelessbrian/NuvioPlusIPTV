@@ -20,6 +20,7 @@ import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.model.PlaylistSource
+import com.nuvio.tv.livetv.model.OpenGroup
 import com.nuvio.tv.livetv.model.Reminder
 import com.nuvio.tv.livetv.model.ZapMode
 import com.nuvio.tv.livetv.sync.SetupSyncProjection
@@ -116,6 +117,7 @@ class LiveTvPreferences @Inject internal constructor(
         val zapMode = stringPreferencesKey("zap_mode")
         val autoPlayLast = booleanPreferencesKey("auto_play_last")
         val rememberGroup = booleanPreferencesKey("remember_group")
+        val openGroup = stringPreferencesKey("open_group")
         val fullscreenOnSelect = booleanPreferencesKey("fullscreen_on_select")
         val bannerSeconds = intPreferencesKey("banner_seconds")
         val playlistRefresh = intPreferencesKey("playlist_refresh_hours")
@@ -770,6 +772,9 @@ class LiveTvPreferences @Inject internal constructor(
             zapMode = p[Keys.zapMode]?.let { runCatching { ZapMode.valueOf(it) }.getOrNull() } ?: d.zapMode,
             autoPlayLastChannel = p[Keys.autoPlayLast] ?: d.autoPlayLastChannel,
             rememberLastGroup = p[Keys.rememberGroup] ?: d.rememberLastGroup,
+            // Older settings only have the "Open on last group" switch: on = Last group, off = Default group.
+            openGroup = p[Keys.openGroup]?.let { runCatching { OpenGroup.valueOf(it) }.getOrNull() }
+                ?: if (p[Keys.rememberGroup] ?: d.rememberLastGroup) OpenGroup.LAST else OpenGroup.DEFAULT,
             openFullscreenOnSelect = p[Keys.fullscreenOnSelect] ?: d.openFullscreenOnSelect,
             infoBannerSeconds = p[Keys.bannerSeconds] ?: d.infoBannerSeconds,
             playlistRefreshHours = p[Keys.playlistRefresh] ?: d.playlistRefreshHours,
@@ -1163,7 +1168,8 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.reverseZap] = s.reverseZap
         p[Keys.zapMode] = s.zapMode.name
         p[Keys.autoPlayLast] = s.autoPlayLastChannel
-        p[Keys.rememberGroup] = s.rememberLastGroup
+        p[Keys.rememberGroup] = s.openGroup == OpenGroup.LAST
+        p[Keys.openGroup] = s.openGroup.name
         p[Keys.fullscreenOnSelect] = s.openFullscreenOnSelect
         p[Keys.bannerSeconds] = s.infoBannerSeconds
         p[Keys.playlistRefresh] = s.playlistRefreshHours

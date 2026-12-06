@@ -29,3 +29,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - VPN (OpenVPN): the status no longer gets stuck on "Waiting for a verified VPN connection" during long sessions while everything plays; it now sorts itself out without turning protection off and on
 - When add-ons don't answer (for example with the VPN on) and only On Demand copies come back, the source list now says so under the source chips, tries the add-ons again once by itself, and then points to Refresh
 - VPN (WireGuard): when the VPN server never answers, the VPN card explains that a WireGuard file works on only one device at a time; the VPN page's Setup Sync note says the same
+- Live TV settings: "Open on Last Group" is now "Open Live TV On" with three choices: Last group, Favorites, or Default group (All channels, or your first starred group when All channels is hidden). Favorites falls back to the default group when you have no favorites. Your current choice carries over.

@@ -427,6 +427,9 @@ fun guideTitleWithSub(title: String, sub: String?): String =
 
 enum class ZapMode { GROUP, ALL }
 
+/** Which group Live TV opens on: the group you last watched in, Favorites, or the default group. */
+enum class OpenGroup { LAST, FAVORITES, DEFAULT }
+
 enum class ChannelSort { PLAYLIST, NUMBER, NAME }
 
 data class CustomGroup(
@@ -520,6 +523,8 @@ data class LiveTvSettings(
     val zapMode: ZapMode = ZapMode.GROUP,
     val autoPlayLastChannel: Boolean = false,
     val rememberLastGroup: Boolean = true,
+    /** Which group Live TV opens on. [rememberLastGroup] is kept equal to [OpenGroup.LAST] for older builds. */
+    val openGroup: OpenGroup = OpenGroup.LAST,
     val openFullscreenOnSelect: Boolean = false,
     val infoBannerSeconds: Int = 5,
     val playlistRefreshHours: Int = 24,

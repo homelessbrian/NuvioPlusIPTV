@@ -15,6 +15,7 @@ import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.model.ZapMode
+import com.nuvio.tv.livetv.model.OpenGroup
 import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -401,7 +402,11 @@ class LiveTvViewModel @Inject constructor(
             val remembered = prefs.userState.first()
             if (session.currentGroupId.value == null) {
                 val s = prefs.currentSettings()
-                session.currentGroupId.value = if (s.rememberLastGroup) remembered.lastGroupId else null
+                session.currentGroupId.value = when (s.openGroup) {
+                    OpenGroup.LAST -> remembered.lastGroupId
+                    OpenGroup.FAVORITES -> ChannelGroup.FAVORITES
+                    OpenGroup.DEFAULT -> null
+                }
             }
         }
     }
@@ -736,6 +741,15 @@ class LiveTvViewModel @Inject constructor(
     /** True once, right after coming back from full screen. */
     fun consumeReturningFromFullscreen(): Boolean =
         session.returningFromFullscreen.also { session.returningFromFullscreen = false }
+
+    /**
+     * The group Live TV opens on when "Open on" isn't Last group: Favorites when that's chosen,
+     * shown and has channels, otherwise the default group (never an empty list).
+     */
+    fun openingGroupId(ui: LiveTvUiState): String =
+        if (settings.value.openGroup == OpenGroup.FAVORITES &&
+            ui.groups.any { it.id == ChannelGroup.FAVORITES && it.count > 0 }
+        ) ChannelGroup.FAVORITES else ui.defaultGroupId
 
     /** The group list, once it has loaded (for opening Live TV on the groups). */
     suspend fun awaitGroups(): LiveTvUiState? =

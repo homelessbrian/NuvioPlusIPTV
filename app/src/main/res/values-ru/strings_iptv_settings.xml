@@ -745,4 +745,11 @@
     <string name="iptv_dvr_status_found">Рекламные паузы: %1$d</string>
     <string name="iptv_dvr_status_none">Рекламные паузы не найдены</string>
     <string name="iptv_dvr_status_failed">Не удалось найти рекламу</string>
+    <string name="iptv_settings_open_live_tv_on">"Открывать ТВ в прямом эфире на"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"С какой группы начинается список каналов при открытии ТВ в прямом эфире"</string>
+    <string name="iptv_settings_open_group_last">"Последняя группа"</string>
+    <string name="iptv_settings_open_group_last_desc">"Группа, в которой вы последний раз смотрели канал"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Ваши избранные каналы (группа по умолчанию, если их нет)"</string>
+    <string name="iptv_settings_open_group_default">"Группа по умолчанию"</string>
+    <string name="iptv_settings_open_group_default_desc">"Все каналы или ваша первая группа со звёздочкой, если «Все каналы» скрыты"</string>
 </resources>

@@ -22,4 +22,11 @@
     <string name="iptv_dvr_status_found">Reklamni blokovi: %1$d</string>
     <string name="iptv_dvr_status_none">Nisu pronađeni reklamni blokovi</string>
     <string name="iptv_dvr_status_failed">Provera reklama nije uspela</string>
+    <string name="iptv_settings_open_live_tv_on">"Otvori TV uživo na"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"Grupa od koje lista kanala počinje kada otvorite TV uživo"</string>
+    <string name="iptv_settings_open_group_last">"Poslednja grupa"</string>
+    <string name="iptv_settings_open_group_last_desc">"Grupa u kojoj ste poslednji put gledali kanal"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Vaši omiljeni kanali (podrazumevana grupa ako ih nemate)"</string>
+    <string name="iptv_settings_open_group_default">"Podrazumevana grupa"</string>
+    <string name="iptv_settings_open_group_default_desc">"Svi kanali, ili vaša prva grupa sa zvezdicom ako su Svi kanali skriveni"</string>
 </resources>

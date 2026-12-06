@@ -79,6 +79,7 @@ import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.livetv.model.completePlaylistAddress
 import com.nuvio.tv.livetv.model.playlistAddressPrefix
 import com.nuvio.tv.livetv.model.ZapMode
+import com.nuvio.tv.livetv.model.OpenGroup
 import com.nuvio.tv.livetv.ui.LiveTvSettingsViewModel
 import com.nuvio.tv.livetv.ui.TextInputDialog
 import com.nuvio.tv.ui.components.NuvioDialog
@@ -244,6 +245,7 @@ private sealed interface LiveDialog {
     data object ClockSize : LiveDialog
     data object ClockOpacity : LiveDialog
     data object ZapModeChoice : LiveDialog
+    data object OpenGroupChoice : LiveDialog
     data object BannerTime : LiveDialog
     data object PlaylistRefresh : LiveDialog
     data object EpgRefresh : LiveDialog
@@ -340,6 +342,12 @@ private fun hoursLabel(context: Context, h: Int): String = when {
 
 /** Typed into the channel name editor, this turns the hidden developer tools on or off. */
 private const val DEVELOPER_WORD = "#nuviodev"
+
+private fun openGroupLabel(context: Context, group: OpenGroup): String = when (group) {
+    OpenGroup.LAST -> context.getString(R.string.iptv_settings_open_group_last)
+    OpenGroup.FAVORITES -> context.getString(R.string.iptv_settings_favorites)
+    OpenGroup.DEFAULT -> context.getString(R.string.iptv_settings_open_group_default)
+}
 
 private fun openOnLabel(context: Context, page: String): String = when (page) {
     "LIVE_TV" -> context.getString(R.string.iptv_settings_live_tv)
@@ -1197,11 +1205,11 @@ internal fun LiveTvSettingsContent(
                     focusFirst = firstFocus(LiveTvPage.PLAYBACK),
                 ) {
                     SubHeading(context.getString(R.string.iptv_settings_opening_live_tv))
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_open_on_last_group),
-                        context.getString(R.string.iptv_settings_live_tv_opens_on_the_group_you_last),
-                        s.rememberLastGroup,
-                        { update { it.copy(rememberLastGroup = !it.rememberLastGroup) } }
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_settings_open_live_tv_on),
+                        subtitle = context.getString(R.string.iptv_settings_open_live_tv_on_summary),
+                        value = openGroupLabel(context, s.openGroup),
+                        onClick = { dialog = LiveDialog.OpenGroupChoice }
                     )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_play_last_channel_in_the_preview),
@@ -2695,6 +2703,17 @@ internal fun LiveTvSettingsContent(
             options = EPG_OFFSETS.map { SettingsPickerOption(it, offsetLabel(context, it)) },
             selectedValue = d.source.catchupShiftMinutes,
             onOptionSelected = { v -> viewModel.setPlaylistCatchupShift(d.source.id, v); close() },
+            onDismiss = close
+        )
+        LiveDialog.OpenGroupChoice -> SettingsSingleChoiceDialog(
+            title = context.getString(R.string.iptv_settings_open_live_tv_on),
+            options = listOf(
+                SettingsPickerOption(OpenGroup.LAST, openGroupLabel(context, OpenGroup.LAST), context.getString(R.string.iptv_settings_open_group_last_desc)),
+                SettingsPickerOption(OpenGroup.FAVORITES, openGroupLabel(context, OpenGroup.FAVORITES), context.getString(R.string.iptv_settings_open_group_favorites_desc)),
+                SettingsPickerOption(OpenGroup.DEFAULT, openGroupLabel(context, OpenGroup.DEFAULT), context.getString(R.string.iptv_settings_open_group_default_desc))
+            ),
+            selectedValue = s.openGroup,
+            onOptionSelected = { v -> update { it.copy(openGroup = v, rememberLastGroup = v == OpenGroup.LAST) }; close() },
             onDismiss = close
         )
         LiveDialog.ZapModeChoice -> SettingsSingleChoiceDialog(

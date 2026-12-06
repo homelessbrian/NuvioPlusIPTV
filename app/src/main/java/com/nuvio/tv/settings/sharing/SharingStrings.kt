@@ -176,7 +176,7 @@ internal object SharingStrings {
         "live/picture_shapes" to R.string.sharing_f_live_picture_shapes,
         "live/playlist_refresh_hours" to R.string.sharing_f_live_playlist_refresh_hours,
         "live/playlists" to R.string.sharing_f_live_playlists,
-        "live/remember_group" to R.string.sharing_f_live_remember_group,
+        "live/open_group" to R.string.sharing_f_live_open_group,
         "live/resume_in_preview" to R.string.sharing_f_live_resume_in_preview,
         "live/reverse_zap" to R.string.sharing_f_live_reverse_zap,
         "live/search_order" to R.string.sharing_f_live_search_order,

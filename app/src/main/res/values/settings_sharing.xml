@@ -228,7 +228,7 @@
     <string name="sharing_f_live_picture_shapes">Picture shapes</string>
     <string name="sharing_f_live_playlist_refresh_hours">Playlist update every (hours)</string>
     <string name="sharing_f_live_playlists">@string/iptv_settings_playlists</string>
-    <string name="sharing_f_live_remember_group">Remember last group</string>
+    <string name="sharing_f_live_open_group">Live TV opens on group</string>
     <string name="sharing_f_live_resume_in_preview">Keep playing in preview</string>
     <string name="sharing_f_live_reverse_zap">Reverse channel up/down</string>
     <string name="sharing_f_live_search_order">Search result order</string>

@@ -745,4 +745,11 @@
     <string name="iptv_dvr_status_found">Рекламні паузи: %1$d</string>
     <string name="iptv_dvr_status_none">Рекламних пауз не знайдено</string>
     <string name="iptv_dvr_status_failed">Не вдалося знайти рекламу</string>
+    <string name="iptv_settings_open_live_tv_on">"Відкривати ТБ наживо на"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"З якої групи починається список каналів під час відкриття ТБ наживо"</string>
+    <string name="iptv_settings_open_group_last">"Остання група"</string>
+    <string name="iptv_settings_open_group_last_desc">"Група, у якій ви востаннє дивилися канал"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Ваші улюблені канали (група за замовчуванням, якщо їх немає)"</string>
+    <string name="iptv_settings_open_group_default">"Група за замовчуванням"</string>
+    <string name="iptv_settings_open_group_default_desc">"Усі канали або ваша перша група із зірочкою, якщо «Усі канали» приховано"</string>
 </resources>
