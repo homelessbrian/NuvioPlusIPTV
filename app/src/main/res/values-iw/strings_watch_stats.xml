@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">סטטיסטיקת צפייה</string>
+    <string name="watch_stats_entry_detail">סיכומי צפייה ופעילות צפייה לפי פרופיל</string>
+    <string name="watch_stats_track">רישום צפייה</string>
+    <string name="watch_stats_track_detail">שמירת מספרי ניגונים וזמן צפייה בטלוויזיה זו לכל הפרופילים. כבוי כברירת מחדל.</string>
+    <string name="watch_stats_profile">פרופיל</string>
+    <string name="watch_stats_check_access">בודק גישה לפרופיל…</string>
+    <string name="watch_stats_pin_required">נדרש PIN</string>
+    <string name="watch_stats_profile_unavailable">לא ניתן לאמת גישה לפרופיל זה. יש לנסות שוב כשמחוברים ובאינטרנט.</string>
+    <string name="watch_stats_tracking_failed">לא ניתן לשנות את מעקב הפעילות.</string>
+    <string name="watch_stats_loading">טוען סטטיסטיקות…</string>
+    <string name="watch_stats_read_failed">לא ניתן לטעון סטטיסטיקות.</string>
+    <string name="watch_stats_watched_totals">סיכומי צפייה לאורך זמן</string>
+    <string name="watch_stats_watched_detail">מהיסטוריית הצפייה של פרופיל זה בטלוויזיה זו. היסטוריית Trakt או Simkl עשויה להיות לא מלאה כאן.</string>
+    <string name="watch_stats_movies">סרטים שנצפו</string>
+    <string name="watch_stats_episodes">פרקים שנצפו</string>
+    <string name="watch_stats_shows">סדרות שנצפו</string>
+    <string name="watch_stats_activity">פעילות צפייה בטלוויזיה זו</string>
+    <string name="watch_stats_paused">המעקב כבוי. פעילות שנעקבה בעבר עדיין זמינה.</string>
+    <string name="watch_stats_no_activity">לא נרשמה פעילות צפייה לתקופה זו.</string>
+    <string name="watch_stats_live_time">זמן שידור חי</string>
+    <string name="watch_stats_on_demand_time">זמן סרטים וסדרות</string>
+    <string name="watch_stats_movie_plays">ניגוני סרטים</string>
+    <string name="watch_stats_episode_plays">ניגוני פרקים</string>
+    <string name="watch_stats_top_channels">הערוצים הנצפים ביותר</string>
+    <string name="watch_stats_no_channels">לא נרשמה פעילות ערוצים.</string>
+    <string name="watch_stats_top_genres">ז\'אנרים מובילים לפי ניגונים</string>
+    <string name="watch_stats_genre_plays">סרטים %1$d · פרקים %2$d</string>
+    <string name="watch_stats_no_genres">לא נרשמה פעילות ז\'אנרים.</string>
+    <string name="watch_stats_today">היום</string>
+    <string name="watch_stats_this_week">השבוע</string>
+    <string name="watch_stats_all_time">כל הזמן</string>
+    <string name="watch_stats_minutes">%1$d דק\'</string>
+    <string name="watch_stats_under_minute">&lt;1 דק׳</string>
+    <string name="watch_stats_hours_minutes">%1$d ש\' %2$d דק\'</string>
+</resources>

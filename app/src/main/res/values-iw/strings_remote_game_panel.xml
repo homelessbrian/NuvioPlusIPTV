@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">פתיחת פאנל המשחק</string>
+    <string name="remote_action_game_panel_help">הצגת הטבלה החיה, האירועים, הסטטיסטיקות וההרכבים מעל המשחק החי בזמן שהוא ממשיך להתנגן.</string>
+</resources>

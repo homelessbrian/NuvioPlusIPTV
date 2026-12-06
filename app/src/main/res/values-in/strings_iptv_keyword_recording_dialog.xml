@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Rekaman Kata Kunci</string>
+    <string name="iptv_keyword_recording_dialog_description">Cocokkan kata atau frasa dalam judul acara di saluran ini.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Kata atau frasa</string>
+    <string name="iptv_keyword_recording_dialog_added">Rekaman kata kunci ditambahkan</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Rekaman kata kunci ini sudah ada di saluran ini.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Masukkan kata atau frasa dengan setidaknya satu huruf atau angka.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Tidak dapat menyimpan rekaman kata kunci. Coba lagi.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vod_download_channel">Unduhan playlist</string>
+    <string name="vod_download_notification">Menyimpan video playlist</string>
+</resources>

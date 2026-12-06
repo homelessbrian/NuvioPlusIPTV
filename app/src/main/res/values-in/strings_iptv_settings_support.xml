@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Kirim seluruh laporan"</string>
     <string name="iptv_settings_support_report_no_network">"Hubungkan TV ini ke Wi-Fi untuk mengirim laporan dari ponsel."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Sambungkan ponsel ke Wi-Fi yang sama dengan TV ini.\n2. Pindai kode ini dengan kamera ponsel, atau ketik alamat di bawah.\n3. Ketuk Salin laporan singkat (muat dalam satu pesan Discord), lalu tempel di pesan Anda."</string>
+    <string name="iptv_settings_support_capture_start">Rekam performa layar selama 5 menit</string>
+    <string name="iptv_settings_support_capture_stop">Hentikan perekaman performa</string>
+    <string name="iptv_settings_support_capture_hint">Tutup laporan ini dan gunakan Panduan, Olahraga, atau Multiview. Buka lagi untuk melihat pengukuran frame dan macet. Perekaman berhenti saat aplikasi di latar belakang.</string>
 </resources>

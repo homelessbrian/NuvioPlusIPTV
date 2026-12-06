@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">הורדת הסרט</string>
     <string name="home_action_download_episodes">הורדת פרקים</string>
     <string name="home_action_download_episode">הורדת הפרק</string>
+    <string name="home_download_choose_season">בחירת עונה</string>
+    <string name="home_download_choose_episode">בחירת פרק</string>
+    <string name="home_download_no_episodes">אין פרקים זמינים להורדה</string>
 </resources>

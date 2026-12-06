@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"Buat"</string>
     <string name="iptv_network_find_bad_folder_name">"Ketik nama folder tanpa \\ / : * ? \" &lt; > atau |"</string>
     <string name="iptv_network_find_loading_folders">"Memuat folder…"</string>
+    <string name="iptv_network_home_address">Alamat rumah</string>
+    <string name="iptv_network_away_address">Alamat luar (opsional)</string>
+    <string name="iptv_network_away_hint">IP atau hostname Tailscale</string>
+    <string name="iptv_network_away_bad_address">Masukkan hanya alamat IP atau hostname luar.</string>
+    <string name="iptv_network_location">Lokasi Folder Jaringan</string>
+    <string name="iptv_network_location_description">Ganti alamat untuk folder bersama yang sama.</string>
+    <string name="iptv_network_location_home">Beranda</string>
+    <string name="iptv_network_location_away">Luar</string>
 </resources>

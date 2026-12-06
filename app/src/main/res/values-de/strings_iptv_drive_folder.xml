@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"In den eigenen Ordner der App"</string>
     <string name="iptv_move_new_ones_go_here">"Wohin neue gehen"</string>
     <string name="iptv_move_now_on">"Jetzt auf %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Um in einen beliebigen Ordner auf einem Laufwerk zu speichern, muss Android die Speicherberechtigung für diese App eingeschaltet haben. Öffne auf dem nächsten Bildschirm Berechtigungen und schalte Speicher für Nuvio + IPTV ein, dann drücke Zurück. Die App nutzt sie nur für die Ordner, die du wählst.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Diese Box hat keinen Einstellungsbildschirm für die Speicherberechtigung, daher kann hier kein Ordner auf einem Laufwerk gewählt werden.</string>
+    <string name="iptv_place_network_use">Netzwerkordner verwenden</string>
+    <string name="iptv_place_network_use_note">\"Neue Aufnahmen gehen nach %1$s\"</string>
+    <string name="iptv_place_network_change">\"Netzwerkordner ändern…\"</string>
+    <string name="iptv_place_network_change_note">Anderen Computer, NAS oder freigegebenen Ordner wählen</string>
+    <string name="iptv_place_network_remove">Netzwerkordner entfernen</string>
+    <string name="iptv_place_network_remove_note">Zurück zum Zustand vor der Einrichtung</string>
+    <string name="iptv_place_network_remove_message">Dieser Fernseher nutzt %1$s nicht mehr. Dort bereits gespeicherte Aufnahmen bleiben erhalten und werden nicht gelöscht.</string>
 </resources>
