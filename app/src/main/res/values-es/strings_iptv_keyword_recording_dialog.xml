@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Grabación por palabra clave</string>
+    <string name="iptv_keyword_recording_dialog_description">Busca una palabra o frase en los títulos de programas de este canal.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Palabra o frase</string>
+    <string name="iptv_keyword_recording_dialog_added">Grabación por palabra clave añadida</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Esta grabación por palabra clave ya existe en este canal.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Escribe una palabra o frase con al menos una letra o un número.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">No se pudo guardar la grabación por palabra clave. Inténtalo de nuevo.</string>
+</resources>

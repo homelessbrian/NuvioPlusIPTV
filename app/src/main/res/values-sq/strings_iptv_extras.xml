@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Ky televizor nuk mundi ta luajë këtë video. Provo një burim tjetër ose kalo te MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Shfaq në profilet</string>
+    <string name="iptv_settings_show_on_profiles_value">Shfaq në profilet: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Të gjitha</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d nga %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Profilet e çaktivizuara këtu nuk marrin kanale, On Demand ose Sports nga %1$s. Vetë lista e kanaleve mbetet për të gjithë</string>
+    <string name="iptv_backup_file">Skedari i rezervës</string>
+    <string name="iptv_backup_file_summary">Ruaj konfigurimin tënd si skedar ose rikthe një të tillë</string>
+    <string name="iptv_backup_file_description">Një kopje e konfigurimit tënd Live TV në një skedar .nptv: listat e kanaleve dhe hyrjet e tyre, udhëzuesit, të preferuarat, grupet, Sports dhe cilësimet. Praktike pa Setup Sync, ose për të mbajtur një kopje tënden.</string>
+    <string name="iptv_backup_with_phone">Bëj rezervë ose rikthe me telefonin tënd</string>
+    <string name="iptv_backup_with_phone_description">Skano një kod për ta ruajtur skedarin në telefonin tënd ose për të dërguar një mbrapsht</string>
+    <string name="iptv_backup_save_on_tv">Ruaj një rezervë në këtë televizor</string>
+    <string name="iptv_backup_save_on_tv_description">Ruajtur në Shkarkimet › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Rikthe nga ky televizor</string>
+    <string name="iptv_backup_restore_on_tv_description">Rezervat e ruajtura në këtë televizor, më të rejat të parat</string>
+    <string name="iptv_backup_none_on_tv">Ende nuk ka rezerva të ruajtura në këtë televizor. Ruaj fillimisht një ose përdor telefonin tënd.</string>
+    <string name="iptv_backup_saving">Duke ruajtur…</string>
+    <string name="iptv_backup_saved_to">Ruajtur në %1$s</string>
+    <string name="iptv_backup_save_failed">Rezerva nuk mundi të ruhej në këtë televizor. Provo telefonin tënd në vend të kësaj.</string>
+    <string name="iptv_backup_restoring">Duke rikthyer…</string>
+    <string name="iptv_backup_restored">Rezerva u rikthye. Listat e kanaleve dhe udhëzuesit që ndryshuan po ngarkohen.</string>
+    <string name="iptv_backup_restore_failed">Ajo rezervë nuk mundi të rikthehej (nuk ka lista kanalesh ose udhëzues).</string>
+    <string name="iptv_backup_restore_confirm_title">Të rikthehet kjo rezervë?</string>
+    <string name="iptv_backup_restore_confirm_message">Ruajtur %1$s në %2$s. Zëvendëson konfigurimin Live TV të këtij televizori. Me Setup Sync aktiv, ndryshojnë edhe televizorët e tu të tjerë.</string>
+    <string name="iptv_backup_restore_confirm_button">Rikthe</string>
+    <string name="iptv_backup_not_a_backup">Ai nuk është një skedar rezerve i Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_private_note">Skedari i rezervës përmban hyrjet e listave të tua të kanaleve. Mbaje privat.</string>
+    <string name="iptv_backup_phone_steps">1. Vendose telefonin tënd në të njëjtin Wi-Fi si ky televizor.\\n2. Skano kodin me kamerën e telefonit tënd.\\n3. Ruaj rezervën ose zgjidh një skedar rezerve për ta dërguar këtu.</string>
+    <string name="iptv_backup_phone_check_tv">U dërgua. Zgjidh Rikthe në televizorin tënd për të përfunduar.</string>
+    <string name="iptv_backup_phone_title">Rezerva e Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_save_heading">Ruaj një rezervë</string>
+    <string name="iptv_backup_phone_save_text">Ruan konfigurimin Live TV të këtij televizori në telefonin tënd si skedar .nptv.</string>
+    <string name="iptv_backup_phone_save_button">Ruaj skedarin e rezervës</string>
+    <string name="iptv_backup_phone_restore_heading">Rikthe një rezervë</string>
+    <string name="iptv_backup_phone_restore_text">Zgjidh një skedar .nptv për ta dërguar në televizor. Asgjë nuk ndryshon derisa ta konfirmosh në televizor.</string>
+    <string name="iptv_backup_phone_choose_file">Zgjidh skedarin</string>
+    <string name="iptv_backup_phone_restore_button">Dërgo në televizor</string>
+</resources>

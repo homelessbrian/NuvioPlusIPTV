@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Žiūrėjimo statistika</string>
+    <string name="watch_stats_entry_detail">Žiūrėjimo suvestinės ir žiūrėjimo veikla pagal profilį</string>
+    <string name="watch_stats_track">Sekti žiūrėjimo veiklą</string>
+    <string name="watch_stats_track_detail">Išsaugokite paleidimų skaičių ir žiūrėjimo laiką šiame televizoriuje visiems profiliams. Pagal numatytuosius nustatymus išjungta.</string>
+    <string name="watch_stats_profile">Profilis</string>
+    <string name="watch_stats_check_access">Tikrinama profilio prieiga…</string>
+    <string name="watch_stats_pin_required">Reikalingas PIN kodas</string>
+    <string name="watch_stats_profile_unavailable">Nepavyko patvirtinti prieigos prie šio profilio. Bandykite dar kartą prisijungę ir internete.</string>
+    <string name="watch_stats_tracking_failed">Nepavyko pakeisti veiklos sekimo.</string>
+    <string name="watch_stats_loading">Įkeliama statistika…</string>
+    <string name="watch_stats_read_failed">Nepavyko įkelti statistikos.</string>
+    <string name="watch_stats_watched_totals">Viso laiko žiūrėjimo suvestinės</string>
+    <string name="watch_stats_watched_detail">Iš šio profilio žiūrėjimo istorijos šiame televizoriuje. Trakt arba Simkl istorija čia gali būti neišsami.</string>
+    <string name="watch_stats_movies">Pažiūrėti filmai</string>
+    <string name="watch_stats_episodes">Pažiūrėtos serijos</string>
+    <string name="watch_stats_shows">Pažiūrėti serialai</string>
+    <string name="watch_stats_activity">Žiūrėjimo veikla šiame televizoriuje</string>
+    <string name="watch_stats_paused">Sekimas išjungtas. Anksčiau sekta veikla vis dar pasiekiama.</string>
+    <string name="watch_stats_no_activity">Šiuo laikotarpiu žiūrėjimo veiklos neužfiksuota.</string>
+    <string name="watch_stats_live_time">Live TV laikas</string>
+    <string name="watch_stats_on_demand_time">Filmų ir serialų laikas</string>
+    <string name="watch_stats_movie_plays">Filmų paleidimai</string>
+    <string name="watch_stats_episode_plays">Serijų paleidimai</string>
+    <string name="watch_stats_top_channels">Dažniausiai žiūrimi kanalai</string>
+    <string name="watch_stats_no_channels">Kanalų veiklos neužfiksuota.</string>
+    <string name="watch_stats_top_genres">Populiariausi žanrai pagal paleidimus</string>
+    <string name="watch_stats_genre_plays">Filmai %1$d · Serijos %2$d</string>
+    <string name="watch_stats_no_genres">Žanrų veiklos neužfiksuota.</string>
+    <string name="watch_stats_today">Šiandien</string>
+    <string name="watch_stats_this_week">Šią savaitę</string>
+    <string name="watch_stats_all_time">Visą laiką</string>
+    <string name="watch_stats_minutes">%1$d min.</string>
+    <string name="watch_stats_under_minute">&lt;1 min.</string>
+    <string name="watch_stats_hours_minutes">%1$d val. %2$d min.</string>
+</resources>

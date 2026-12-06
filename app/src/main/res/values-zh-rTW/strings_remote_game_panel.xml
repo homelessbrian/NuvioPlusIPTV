@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">開啟比賽面板</string>
+    <string name="remote_action_game_panel_help">在直播比賽繼續播放時，在其上方顯示實時積分榜、事件、統計和陣容。</string>
+</resources>

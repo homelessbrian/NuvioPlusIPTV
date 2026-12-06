@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"الجودة غير مذكورة في الاسم"</string>
     <string name="iptv_backup_order_reset">"العودة إلى الترتيب الافتراضي"</string>
     <string name="iptv_backup_order_no_sources">"لا توجد قوائم تشغيل أو إضافات بعد"</string>
+    <string name="iptv_sports_recheck">إعادة الفحص</string>
+    <string name="iptv_sports_recheck_unavailable">لا توجد قنوات جاهزة للفحص.</string>
+    <string name="iptv_sports_recheck_paused">تتوقف الفحوصات أثناء التشغيل أو التسجيل</string>
 </resources>

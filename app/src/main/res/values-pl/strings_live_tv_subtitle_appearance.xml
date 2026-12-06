@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tv_subtitle_size">Rozmiar napisów</string>
+    <string name="live_tv_subtitle_size_percent">%1$d%%</string>
+    <string name="live_tv_subtitle_position">Pozycja napisów</string>
+    <string name="live_tv_subtitle_position_default">Domyślna</string>
+    <string name="live_tv_subtitle_position_higher">%1$d%% wyżej</string>
+    <string name="live_tv_subtitle_position_lower">%1$d%% niżej</string>
+</resources>

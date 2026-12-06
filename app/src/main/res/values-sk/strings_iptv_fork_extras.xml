@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Premenovať nahrávku</string>
+    <string name="iptv_rec_rename">Premenovať</string>
+    <string name="iptv_rec_rename_hint">Názov nahrávky</string>
+    <string name="iptv_rec_rename_saving">Ukladá sa…</string>
+    <string name="playback_buffer_adaptive">Adaptívny limit vyrovnávacej pamäte (experimentálne)</string>
+    <string name="playback_buffer_adaptive_sub">Znížiť, koľko ExoPlayer sťahuje dopredu počas filmov a dielov, keď je málo pamäte. Platí pri ďalšom otvorení prehrávania.</string>
+    <string name="livetv_guide_filters">Filtre kanálov</string>
+    <string name="livetv_guide_filtered">Filtrované</string>
+    <string name="livetv_guide_filter_language">Jazyk</string>
+    <string name="livetv_guide_filter_listings">Zoznamy poskytovateľa</string>
+    <string name="livetv_guide_filter_all">Všetky</string>
+    <string name="livetv_guide_filter_unknown">Neznámy jazyk</string>
+    <string name="livetv_guide_filter_include_unknown">Zahrnúť neznáme jazyky</string>
+    <string name="livetv_guide_filter_on">Zapnuté</string>
+    <string name="livetv_guide_filter_off">Vypnuté</string>
+    <string name="livetv_guide_filter_has_listings">S programom</string>
+    <string name="livetv_guide_filter_no_listings">Bez programu</string>
+    <string name="livetv_guide_filter_placeholder">Len názov kanála alebo zástupný program</string>
+    <string name="livetv_guide_filter_clear">Vymazať filtre</string>
+    <string name="livetv_guide_filter_language_help">Používa jazykové štítky playlistu. Anglický sprievodca zobrazuje anglický titul udalosti, keď je dostupný, a skrýva špecializované udalosti s jasne neanglickými titulmi. Ostatné neoznačené prenosy sa riadia možnosťou Zahrnúť neznáme jazyky.</string>
+    <string name="livetv_guide_dedicated_event">Živá udalosť</string>
+    <string name="livetv_guide_filter_listings_help">Skontroluje sprievodcu vášho poskytovateľa na nasledujúcich 24 hodín.</string>
+    <string name="livetv_guide_filter_checking">Kontrola zoznamov poskytovateľa…</string>
+    <string name="livetv_guide_filter_unavailable">Zoznamy poskytovateľa nie sú dostupné</string>
+    <string name="livetv_guide_filter_empty">Žiadne kanály nezodpovedajú týmto filtrom</string>
+    <string name="livetv_guide_filter_empty_help">Zmeňte alebo vymažte Filtre kanálov v menu ⚙ sprievodcu, aby sa zobrazilo viac kanálov.</string>
+    <string name="livetv_guide_channel_name_schedule">Z názvu kanála</string>
+    <string name="livetv_guide_channel_name_estimated">Z názvu kanála · odhadovaný koniec</string>
+    <string name="iptv_recording_optimization">Optimalizácia nahrávok</string>
+    <string name="iptv_recording_optimization_off">Vypnuté</string>
+    <string name="iptv_recording_optimization_note">Komprimovať nové dokončené nahrávky na tomto zariadení alebo USB na HEVC. Táto voľba zostáva na tomto zariadení. Môže sa stratiť časť detailov obrazu. Beží, keď je aplikácia otvorená a prehrávanie je zastavené. Obrazovka zostáva počas konverzie zapnutá. Vyžaduje podporovaný hardvérový enkodér a dočasné voľné miesto. Originál sa zachová, ak konverzia nie je podporovaná alebo neušetrí miesto. Nahrávky v zdieľanom priečinku zostávajú vo svojom pôvodnom formáte.</string>
+    <string name="iptv_recording_optimization_cancel">Zrušiť konverziu HEVC</string>
+    <string name="iptv_recording_optimization_heading">Optimalizácia nahrávok</string>
+    <string name="main_settings_search_title">Hľadať v nastaveniach</string>
+    <string name="main_settings_search_hint">Zadajte názov nastavenia alebo kľúčové slovo</string>
+    <string name="main_settings_search_submit">Hľadať</string>
+    <string name="main_settings_search_empty">Nenašli sa žiadne nastavenia.</string>
+</resources>

@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Kalite adda yok"</string>
     <string name="iptv_backup_order_reset">"Varsayılan sıraya dön"</string>
     <string name="iptv_backup_order_no_sources">"Henüz liste veya eklenti yok"</string>
+    <string name="iptv_sports_recheck">Yeniden kontrol et</string>
+    <string name="iptv_sports_recheck_unavailable">Kontrol edilecek kanal hazır değil.</string>
+    <string name="iptv_sports_recheck_paused">Oynatma veya kayıt sırasında kontroller duraklatıldı</string>
 </resources>

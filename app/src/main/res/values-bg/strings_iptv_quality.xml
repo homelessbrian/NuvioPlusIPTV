@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Най-добро качество</string>
+    <string name="autoplay_mode_quality_desc">Възпроизвежда най-добрия източник според вашите правила за качество: резолюция, източник, доверени групи за издания, HDR и аудио.</string>
+    <string name="quality_rules_title">Правила за качество</string>
+    <string name="quality_rules_subtitle">Какво избира Най-добро качество и как Най-добро качество първо сортира, за всеки източник.</string>
+    <string name="quality_rules_open">Показване</string>
+    <string name="quality_rules_close">Скриване</string>
+    <string name="stream_sort_sources">Сортиране на източници</string>
+    <string name="stream_sort_sources_sub">Редът на списъка с източници.</string>
+    <string name="stream_sort_source_order">Ред на източниците</string>
+    <string name="stream_sort_source_order_desc">Както всеки източник ги изпраща.</string>
+    <string name="stream_sort_best_first">Първо най-добро качество</string>
+    <string name="stream_sort_best_first_desc">Подредени според вашите правила за качество. Връзките, които правилата пропускат, не се показват.</string>
+    <string name="quality_low_groups_title">Групи с нискокачествени издания</string>
+    <string name="quality_low_groups_subtitle">Групи, известни с лоши или фалшиви издания (списък на TRaSH Guides).</string>
+    <string name="quality_low_groups_push_down">Преместване най-отдолу</string>
+    <string name="quality_low_groups_hide">Скриване</string>
+    <string name="quality_low_groups_normal">Третиране като останалите</string>
+    <string name="quality_trusted_groups_title">Доверени групи за издания</string>
+    <string name="quality_trusted_groups_subtitle">Най-добрите първо. Започва със списъка на TRaSH Guides. Изчистете го, за да върнете този списък.</string>
+    <string name="quality_rules_reset_title">Нулиране към препоръчаните</string>
+    <string name="quality_rules_reset_subtitle">Връща всяко правило за качество към препоръчаната настройка.</string>
+</resources>

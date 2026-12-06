@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Nuvio + IPTV में जोड़ें</string>
+    <string name="iptv_phone_connected_to">%1$s से कनेक्टेड</string>
+    <string name="iptv_phone_heading">अपने टीवी में जोड़ें</string>
+    <string name="iptv_phone_instructions">इसे भरें और Send to TV पर टैप करें। यह तुरंत आपके टीवी पर दिखाई देता है।</string>
+    <string name="iptv_phone_what_to_add">क्या जोड़ें</string>
+    <string name="iptv_phone_m3u_tab">M3U लिंक</string>
+    <string name="iptv_phone_epg_tab">केवल EPG</string>
+    <string name="iptv_phone_name_label">नाम (वैकल्पिक)</string>
+    <string name="iptv_phone_provider_placeholder">मेरा प्रदाता</string>
+    <string name="iptv_phone_playlist_label">प्लेलिस्ट लिंक</string>
+    <string name="iptv_phone_epg_optional_label">EPG लिंक (वैकल्पिक)</string>
+    <string name="iptv_phone_user_agent_label">यूज़र एजेंट (वैकल्पिक)</string>
+    <string name="iptv_phone_user_agent_placeholder">डिफ़ॉल्ट के लिए खाली छोड़ दें</string>
+    <string name="iptv_phone_server_label">सर्वर</string>
+    <string name="iptv_phone_username_label">यूज़रनेम</string>
+    <string name="iptv_phone_password_label">पासवर्ड</string>
+    <string name="iptv_phone_include_live">टीवी चैनल शामिल करें</string>
+    <string name="iptv_phone_include_vod">फ़िल्में और सीरीज़ (On Demand) शामिल करें</string>
+    <string name="iptv_phone_epg_label">EPG लिंक</string>
+    <string name="iptv_phone_send">टीवी पर भेजें</string>
+    <string name="iptv_phone_network_note">केवल आपके टीवी के समान Wi-Fi पर काम करता है। जब आप अपने टीवी पर स्क्रीन बंद करते हैं तो यह पेज काम करना बंद कर देता है।</string>
+    <string name="iptv_phone_guide_placeholder">गाइड</string>
+    <string name="iptv_phone_sending">भेजा जा रहा है…</string>
+    <string name="iptv_phone_unreachable">आपके टीवी तक नहीं पहुँच सके। सुनिश्चित करें कि Add from your phone स्क्रीन अभी भी खुली है और आप उसी Wi-Fi पर हैं।</string>
+    <string name="iptv_phone_not_found">नहीं मिला</string>
+    <string name="iptv_phone_nothing_to_send">भेजने के लिए कुछ नहीं।</string>
+    <string name="iptv_phone_missing">कुछ गायब है।</string>
+    <string name="iptv_phone_could_not_add">टीवी वह नहीं जोड़ सका। फिर से कोशिश करें।</string>
+    <string name="iptv_phone_playlist_missing">प्लेलिस्ट लिंक पेस्ट करें।</string>
+    <string name="iptv_phone_playlist_scheme">प्लेलिस्ट लिंक http:// या https:// से शुरू होना चाहिए।</string>
+    <string name="iptv_phone_epg_scheme">EPG लिंक http:// या https:// से शुरू होना चाहिए।</string>
+    <string name="iptv_phone_server_missing">सर्वर पता डालें।</string>
+    <string name="iptv_phone_server_invalid">वह सर्वर पता नहीं लगता।</string>
+    <string name="iptv_phone_credentials_missing">यूज़रनेम और पासवर्ड डालें।</string>
+    <string name="iptv_phone_inclusion_missing">टीवी चैनल या फ़िल्में और सीरीज़ चालू करें।</string>
+    <string name="iptv_phone_epg_missing">EPG लिंक पेस्ट करें।</string>
+    <string name="iptv_phone_kind_missing">चुनें कि क्या जोड़ना है।</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tv_subtitle_size">Dimensiune subtitrare</string>
+    <string name="live_tv_subtitle_size_percent">%1$d%%</string>
+    <string name="live_tv_subtitle_position">Poziție subtitrare</string>
+    <string name="live_tv_subtitle_position_default">Implicit</string>
+    <string name="live_tv_subtitle_position_higher">%1$d%% mai sus</string>
+    <string name="live_tv_subtitle_position_lower">%1$d%% mai jos</string>
+</resources>

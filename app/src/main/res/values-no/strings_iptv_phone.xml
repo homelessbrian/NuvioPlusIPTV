@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Legg til i Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">Koblet til %1$s</string>
+    <string name="iptv_phone_heading">Legg til på TV-en din</string>
+    <string name="iptv_phone_instructions">Fyll ut dette og trykk på Send til TV. Det vises på TV-en din med en gang.</string>
+    <string name="iptv_phone_what_to_add">Hva som skal legges til</string>
+    <string name="iptv_phone_m3u_tab">M3U-lenke</string>
+    <string name="iptv_phone_epg_tab">Kun EPG</string>
+    <string name="iptv_phone_name_label">Navn (valgfritt)</string>
+    <string name="iptv_phone_provider_placeholder">Leverandøren min</string>
+    <string name="iptv_phone_playlist_label">Spillelistelenke</string>
+    <string name="iptv_phone_epg_optional_label">EPG-lenke (valgfritt)</string>
+    <string name="iptv_phone_user_agent_label">User agent (valgfritt)</string>
+    <string name="iptv_phone_user_agent_placeholder">La stå tomt for standard</string>
+    <string name="iptv_phone_server_label">Server</string>
+    <string name="iptv_phone_username_label">Brukernavn</string>
+    <string name="iptv_phone_password_label">Passord</string>
+    <string name="iptv_phone_include_live">Inkluder TV-kanaler</string>
+    <string name="iptv_phone_include_vod">Inkluder filmer og serier (On Demand)</string>
+    <string name="iptv_phone_epg_label">EPG-lenke</string>
+    <string name="iptv_phone_send">Send til TV</string>
+    <string name="iptv_phone_network_note">Virker bare på samme Wi‑Fi som TV-en din. Denne siden slutter å virke når du lukker skjermen på TV-en.</string>
+    <string name="iptv_phone_guide_placeholder">Guide</string>
+    <string name="iptv_phone_sending">Sender…</string>
+    <string name="iptv_phone_unreachable">Kunne ikke nå TV-en din. Sjekk at skjermen Legg til fra telefonen fortsatt er åpen og at du er på samme Wi‑Fi.</string>
+    <string name="iptv_phone_not_found">Ikke funnet</string>
+    <string name="iptv_phone_nothing_to_send">Ingenting å sende.</string>
+    <string name="iptv_phone_missing">Noe mangler.</string>
+    <string name="iptv_phone_could_not_add">TV-en kunne ikke legge til det. Prøv igjen.</string>
+    <string name="iptv_phone_playlist_missing">Lim inn spillelistelenken.</string>
+    <string name="iptv_phone_playlist_scheme">Spillelistelenken bør begynne med http:// eller https://.</string>
+    <string name="iptv_phone_epg_scheme">EPG-lenken bør begynne med http:// eller https://.</string>
+    <string name="iptv_phone_server_missing">Skriv serveradressen.</string>
+    <string name="iptv_phone_server_invalid">Det ser ikke ut som en serveradresse.</string>
+    <string name="iptv_phone_credentials_missing">Skriv brukernavn og passord.</string>
+    <string name="iptv_phone_inclusion_missing">Slå på TV-kanaler eller filmer og serier.</string>
+    <string name="iptv_phone_epg_missing">Lim inn EPG-lenken.</string>
+    <string name="iptv_phone_kind_missing">Velg hva som skal legges til.</string>
+</resources>

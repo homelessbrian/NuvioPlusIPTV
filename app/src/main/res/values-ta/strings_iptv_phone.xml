@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Nuvio + IPTV இல் சேர்க்கவும்</string>
+    <string name="iptv_phone_connected_to">%1$s உடன் இணைக்கப்பட்டது</string>
+    <string name="iptv_phone_heading">உங்கள் TV இல் சேர்க்கவும்</string>
+    <string name="iptv_phone_instructions">இதை நிரப்பி TV க்கு அனுப்பு என்பதைத் தட்டவும். அது உடனடியாக உங்கள் TV இல் தோன்றும்.</string>
+    <string name="iptv_phone_what_to_add">எதைச் சேர்க்க வேண்டும்</string>
+    <string name="iptv_phone_m3u_tab">M3U இணைப்பு</string>
+    <string name="iptv_phone_epg_tab">EPG மட்டும்</string>
+    <string name="iptv_phone_name_label">பெயர் (விருப்பம்)</string>
+    <string name="iptv_phone_provider_placeholder">எனது வழங்குநர்</string>
+    <string name="iptv_phone_playlist_label">பிளேலிஸ்ட் இணைப்பு</string>
+    <string name="iptv_phone_epg_optional_label">EPG இணைப்பு (விருப்பம்)</string>
+    <string name="iptv_phone_user_agent_label">பயனர் முகவர் (விருப்பம்)</string>
+    <string name="iptv_phone_user_agent_placeholder">இயல்புநிலைக்கு காலியாக விடவும்</string>
+    <string name="iptv_phone_server_label">சேவையகம்</string>
+    <string name="iptv_phone_username_label">பயனர்பெயர்</string>
+    <string name="iptv_phone_password_label">கடவுச்சொல்</string>
+    <string name="iptv_phone_include_live">TV சேனல்களைச் சேர்க்கவும்</string>
+    <string name="iptv_phone_include_vod">திரைப்படங்கள் &amp; தொடர்களைச் சேர்க்கவும் (On Demand)</string>
+    <string name="iptv_phone_epg_label">EPG இணைப்பு</string>
+    <string name="iptv_phone_send">TV க்கு அனுப்பவும்</string>
+    <string name="iptv_phone_network_note">உங்கள் TV இன் அதே Wi‑Fi இல் மட்டுமே வேலை செய்யும். உங்கள் TV இல் திரையை மூடும்போது இந்த பக்கம் வேலை செய்வதை நிறுத்தும்.</string>
+    <string name="iptv_phone_guide_placeholder">வழிகாட்டி</string>
+    <string name="iptv_phone_sending">அனுப்புகிறது…</string>
+    <string name="iptv_phone_unreachable">உங்கள் TV ஐ அடைய முடியவில்லை. உங்கள் தொலைபேசியிலிருந்து சேர் திரை இன்னும் திறந்திருப்பதையும் நீங்கள் அதே Wi‑Fi இல் இருப்பதையும் உறுதிப்படுத்தவும்.</string>
+    <string name="iptv_phone_not_found">கிடைக்கவில்லை</string>
+    <string name="iptv_phone_nothing_to_send">அனுப்ப எதுவும் இல்லை.</string>
+    <string name="iptv_phone_missing">ஏதோ விடுபட்டுள்ளது.</string>
+    <string name="iptv_phone_could_not_add">TV அதைச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="iptv_phone_playlist_missing">பிளேலிஸ்ட் இணைப்பை ஒட்டவும்.</string>
+    <string name="iptv_phone_playlist_scheme">பிளேலிஸ்ட் இணைப்பு http:// அல்லது https:// உடன் தொடங்க வேண்டும்.</string>
+    <string name="iptv_phone_epg_scheme">EPG இணைப்பு http:// அல்லது https:// உடன் தொடங்க வேண்டும்.</string>
+    <string name="iptv_phone_server_missing">சர்வர் முகவரியை உள்ளிடவும்.</string>
+    <string name="iptv_phone_server_invalid">அது சர்வர் முகவரி போல் தெரியவில்லை.</string>
+    <string name="iptv_phone_credentials_missing">பயனர்பெயர் மற்றும் கடவுச்சொல்லை உள்ளிடவும்.</string>
+    <string name="iptv_phone_inclusion_missing">TV சேனல்கள் அல்லது திரைப்படங்கள் &amp; தொடர்களை இயக்கவும்.</string>
+    <string name="iptv_phone_epg_missing">EPG இணைப்பை ஒட்டவும்.</string>
+    <string name="iptv_phone_kind_missing">எதைச் சேர்க்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+</resources>

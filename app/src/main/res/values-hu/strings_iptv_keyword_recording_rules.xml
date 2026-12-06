@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Kulcsszavas szabály</string>
+    <string name="iptv_keyword_recording_badge">Kulcsszó</string>
+    <string name="iptv_keyword_recording_waiting">Várakozás az aktuális felvétel befejezésére</string>
+    <string name="iptv_keyword_recording_rule_detail">A %1$s csatornán rögzíti az egyező műsorcímeket. A szabály leállítása törli az ütemezett felvételeit.</string>
+    <string name="iptv_keyword_recording_stop">Kulcsszavas felvétel leállítása</string>
+    <string name="iptv_keyword_recording_keep">Megőrzendő felvételek</string>
+    <string name="iptv_keyword_recording_keep_all">Minden felvétel megőrzése</string>
+    <string name="iptv_keyword_recording_retention_help">Ha korlátot állítasz be, az ehhez a szabályhoz tartozó régebbi felvételek törlődnek, amint újak készülnek.</string>
+    <string name="iptv_keyword_recording_padding_help">A szabály minden találatára érvényes, beleértve a már ütemezett felvételeket is. Az alapértelmezett a Live TV Felvételek beállításait követi.</string>
+</resources>

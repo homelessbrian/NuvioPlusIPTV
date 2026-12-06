@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Ver</string>
+    <string name="iptv_sports_autoplay">Reproducción automática de partidos</string>
+    <string name="iptv_sports_autoplay_hint">Qué pasa cuando seleccionas un partido en directo.</string>
+    <string name="iptv_sports_autoplay_off">Apagado</string>
+    <string name="iptv_sports_autoplay_off_hint">Abre el partido y elige Ver o un canal.</string>
+    <string name="iptv_sports_autoplay_immediate">Reproducir al instante</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Abre la fuente mejor clasificada a pantalla completa.</string>
+    <string name="iptv_sports_autoplay_check">Comprobar streams primero</string>
+    <string name="iptv_sports_autoplay_check_hint">Abre la mejor fuente que funcione a pantalla completa. Si una comprobación no puede confirmar un stream, elige entre los canales del partido.</string>
+    <string name="iptv_sports_autoplay_limit">Streams a comprobar</string>
+    <string name="iptv_sports_autoplay_limit_hint">Número máximo de streams que la reproducción automática comprueba antes de elegir una fuente.</string>
+    <string name="iptv_sports_autoplay_checking">Comprobando streams… Pulsa Atrás para cancelar.</string>
+    <string name="iptv_sports_autoplay_finding">Buscando canales… Pulsa Atrás para cancelar.</string>
+    <string name="iptv_sports_autoplay_pick_source">Elige un stream de los canales de este partido.</string>
+</resources>

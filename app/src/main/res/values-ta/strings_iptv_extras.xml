@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">இந்த TV ஆல் இந்த வீடியோவை இயக்க முடியவில்லை. மற்றொரு மூலத்தை முயற்சிக்கவும், அல்லது MPV க்கு மாறவும்.</string>
+    <string name="iptv_settings_show_on_profiles">சுயவிவரங்களில் காட்டவும்</string>
+    <string name="iptv_settings_show_on_profiles_value">சுயவிவரங்களில் காட்டவும்: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">அனைத்தும்</string>
+    <string name="iptv_settings_show_on_profiles_count">%2$d இல் %1$d</string>
+    <string name="iptv_settings_show_on_profiles_description">இங்கே முடக்கப்பட்ட சுயவிவரங்களுக்கு %1$s இலிருந்து சேனல்கள், On Demand அல்லது விளையாட்டுகள் கிடைக்காது. பிளேலிஸ்ட் அனைவருக்கும் இருக்கும்</string>
+    <string name="iptv_backup_file">காப்புப் பிரதி கோப்பு</string>
+    <string name="iptv_backup_file_summary">உங்கள் அமைப்பைக் கோப்பாகச் சேமிக்கவும், அல்லது ஒன்றை மீட்டமைக்கவும்</string>
+    <string name="iptv_backup_file_description">உங்கள் Live TV அமைப்பின் நகல் ஒரே .nptv கோப்பில்: பிளேலிஸ்ட்கள் மற்றும் அவற்றின் உள்நுழைவுகள், வழிகாட்டிகள், பிடித்தவை, குழுக்கள், விளையாட்டுகள் மற்றும் அமைப்புகள். Setup Sync இல்லாமல் பயனுள்ளது, அல்லது உங்கள் சொந்த நகலை வைத்திருக்க.</string>
+    <string name="iptv_backup_with_phone">உங்கள் தொலைபேசியுடன் காப்புப் பிரதி எடுக்கவும் அல்லது மீட்டமைக்கவும்</string>
+    <string name="iptv_backup_with_phone_description">கோப்பை உங்கள் தொலைபேசியில் சேமிக்க குறியீட்டை ஸ்கேன் செய்யவும், அல்லது ஒன்றைத் திருப்பி அனுப்பவும்</string>
+    <string name="iptv_backup_save_on_tv">இந்த TV இல் காப்புப் பிரதியைச் சேமிக்கவும்</string>
+    <string name="iptv_backup_save_on_tv_description">Downloads › Nuvio + IPTV இல் சேமிக்கப்பட்டது</string>
+    <string name="iptv_backup_restore_on_tv">இந்த TV இலிருந்து மீட்டமைக்கவும்</string>
+    <string name="iptv_backup_restore_on_tv_description">இந்த TV இல் சேமிக்கப்பட்ட காப்புப் பிரதிகள், புதியவை முதலில்</string>
+    <string name="iptv_backup_none_on_tv">இந்த TV இல் இன்னும் காப்புப் பிரதிகள் சேமிக்கப்படவில்லை. முதலில் ஒன்றைச் சேமிக்கவும், அல்லது உங்கள் தொலைபேசியைப் பயன்படுத்தவும்.</string>
+    <string name="iptv_backup_saving">சேமிக்கப்படுகிறது…</string>
+    <string name="iptv_backup_saved_to">%1$s இல் சேமிக்கப்பட்டது</string>
+    <string name="iptv_backup_save_failed">காப்புப் பிரதியை இந்த TV இல் சேமிக்க முடியவில்லை. அதற்குப் பதிலாக உங்கள் தொலைபேசியை முயற்சிக்கவும்.</string>
+    <string name="iptv_backup_restoring">மீட்டமைக்கப்படுகிறது…</string>
+    <string name="iptv_backup_restored">காப்புப் பிரதி மீட்டமைக்கப்பட்டது. மாறிய பிளேலிஸ்ட்கள் மற்றும் வழிகாட்டிகள் ஏற்றப்படுகின்றன.</string>
+    <string name="iptv_backup_restore_failed">அந்தக் காப்புப் பிரதியை மீட்டமைக்க முடியவில்லை (அதில் பிளேலிஸ்ட்கள் அல்லது வழிகாட்டிகள் இல்லை).</string>
+    <string name="iptv_backup_restore_confirm_title">இந்தக் காப்புப் பிரதியை மீட்டமைக்கவா?</string>
+    <string name="iptv_backup_restore_confirm_message">%2$s இல் %1$s சேமிக்கப்பட்டது. இது இந்த TV இன் Live TV அமைப்பை மாற்றுகிறது. Setup Sync இயக்கத்தில் இருந்தால், உங்கள் மற்ற TV களும் மாறும்.</string>
+    <string name="iptv_backup_restore_confirm_button">மீட்டமைக்கவும்</string>
+    <string name="iptv_backup_not_a_backup">அது Nuvio + IPTV காப்புப் பிரதி கோப்பு (.nptv) அல்ல.</string>
+    <string name="iptv_backup_private_note">காப்புப் பிரதி கோப்பில் உங்கள் பிளேலிஸ்ட் உள்நுழைவுகள் உள்ளன. அதைத் தனிப்பட்டதாக வைத்திருக்கவும்.</string>
+    <string name="iptv_backup_phone_steps">1. உங்கள் தொலைபேசியை இந்த TV உள்ள அதே Wi-Fi இல் வைக்கவும்.\\n2. உங்கள் தொலைபேசியின் கேமராவால் குறியீட்டை ஸ்கேன் செய்யவும்.\\n3. காப்புப் பிரதியைச் சேமிக்கவும், அல்லது இங்கே அனுப்ப காப்புப் பிரதி கோப்பைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_backup_phone_check_tv">அனுப்பப்பட்டது. முடிக்க உங்கள் TV இல் மீட்டமைக்கவும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_backup_phone_title">Nuvio + IPTV காப்புப் பிரதி</string>
+    <string name="iptv_backup_phone_save_heading">காப்புப் பிரதியைச் சேமிக்கவும்</string>
+    <string name="iptv_backup_phone_save_text">இந்த TV இன் Live TV அமைப்பை உங்கள் தொலைபேசியில் .nptv கோப்பாகச் சேமிக்கிறது.</string>
+    <string name="iptv_backup_phone_save_button">காப்புப் பிரதி கோப்பைச் சேமிக்கவும்</string>
+    <string name="iptv_backup_phone_restore_heading">காப்புப் பிரதியை மீட்டமைக்கவும்</string>
+    <string name="iptv_backup_phone_restore_text">TV க்கு அனுப்ப .nptv கோப்பைத் தேர்ந்தெடுக்கவும். TV இல் நீங்கள் உறுதிப்படுத்தும் வரை எதுவும் மாறாது.</string>
+    <string name="iptv_backup_phone_choose_file">கோப்பைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="iptv_backup_phone_restore_button">TV க்கு அனுப்பவும்</string>
+</resources>

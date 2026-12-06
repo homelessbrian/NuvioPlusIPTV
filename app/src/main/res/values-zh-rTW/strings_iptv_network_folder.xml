@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"建立"</string>
     <string name="iptv_network_find_bad_folder_name">"請輸入不含 \\ / : * ? \" &lt; > 或 | 的資料夾名稱"</string>
     <string name="iptv_network_find_loading_folders">"正在載入資料夾…"</string>
+    <string name="iptv_network_home_address">家庭地址</string>
+    <string name="iptv_network_away_address">外出地址（可選）</string>
+    <string name="iptv_network_away_hint">Tailscale IP 或主機名</string>
+    <string name="iptv_network_away_bad_address">只輸入外出 IP 地址或主機名。</string>
+    <string name="iptv_network_location">網路資料夾位置</string>
+    <string name="iptv_network_location_description">為同一共享資料夾切換地址。</string>
+    <string name="iptv_network_location_home">首頁</string>
+    <string name="iptv_network_location_away">外出</string>
 </resources>

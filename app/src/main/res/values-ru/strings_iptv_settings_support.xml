@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Отправить весь отчёт"</string>
     <string name="iptv_settings_support_report_no_network">"Подключите этот телевизор к Wi-Fi, чтобы отправить отчёт с телефона."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Подключите телефон к той же сети Wi-Fi, что и этот телевизор.\n2. Отсканируйте этот код камерой телефона или введите адрес ниже.\n3. Нажмите «Скопировать краткий отчёт» (он помещается в одно сообщение Discord) и вставьте его в своё сообщение."</string>
+    <string name="iptv_settings_support_capture_start">Записывать производительность экрана 5 минут</string>
+    <string name="iptv_settings_support_capture_stop">Остановить запись производительности</string>
+    <string name="iptv_settings_support_capture_hint">Закройте этот отчёт и используйте телегид, спорт или мультипросмотр. Откройте его снова, чтобы увидеть измерения кадров и зависаний. Запись останавливается, пока приложение в фоне.</string>
 </resources>

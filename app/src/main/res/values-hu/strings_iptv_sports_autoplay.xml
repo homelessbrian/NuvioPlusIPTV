@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Nézés</string>
+    <string name="iptv_sports_autoplay">Meccs automatikus lejátszása</string>
+    <string name="iptv_sports_autoplay_hint">Mi történik, amikor kiválasztasz egy élő meccset.</string>
+    <string name="iptv_sports_autoplay_off">Ki</string>
+    <string name="iptv_sports_autoplay_off_hint">Nyisd meg a meccset, és válaszd a Nézés vagy egy csatorna lehetőséget.</string>
+    <string name="iptv_sports_autoplay_immediate">Azonnali lejátszás</string>
+    <string name="iptv_sports_autoplay_immediate_hint">A legjobban rangsorolt forrás megnyitása teljes képernyőn.</string>
+    <string name="iptv_sports_autoplay_check">Streamek ellenőrzése előbb</string>
+    <string name="iptv_sports_autoplay_check_hint">A legjobban működő forrás megnyitása teljes képernyőn. Ha egy ellenőrzés nem tud megerősíteni egy streamet, válassz a meccs csatornái közül.</string>
+    <string name="iptv_sports_autoplay_limit">Ellenőrizendő streamek</string>
+    <string name="iptv_sports_autoplay_limit_hint">Az automatikus lejátszás által egy forrás kiválasztása előtt ellenőrzött streamek maximális száma.</string>
+    <string name="iptv_sports_autoplay_checking">Streamek ellenőrzése… Nyomd meg a Vissza gombot a megszakításhoz.</string>
+    <string name="iptv_sports_autoplay_finding">Csatornák keresése… Nyomd meg a Vissza gombot a megszakításhoz.</string>
+    <string name="iptv_sports_autoplay_pick_source">Válassz streamet ehhez a meccshez tartozó csatornák közül.</string>
+</resources>

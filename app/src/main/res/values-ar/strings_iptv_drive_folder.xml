@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"إلى مجلد التطبيق الخاص"</string>
     <string name="iptv_move_new_ones_go_here">"مكان الجديدة"</string>
     <string name="iptv_move_now_on">"الآن على %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">للحفظ في أي مجلد على قرص، يحتاج Android إلى تشغيل إذن التخزين لهذا التطبيق. في الشاشة التالية، افتح الأذونات وشغّل التخزين لـ Nuvio + IPTV، ثم اضغط رجوع. يستخدمه التطبيق فقط للمجلدات التي تختارها.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">هذا الجهاز ليس فيه شاشة إعدادات لإذن التخزين، فلا يمكن اختيار مجلد على قرص هنا.</string>
+    <string name="iptv_place_network_use">استخدام مجلد الشبكة</string>
+    <string name="iptv_place_network_use_note">\"التسجيلات الجديدة تُحفظ في %1$s\"</string>
+    <string name="iptv_place_network_change">\"تغيير مجلد الشبكة…\"</string>
+    <string name="iptv_place_network_change_note">اختر حاسوبًا أو NAS أو مجلدًا مشتركًا آخر</string>
+    <string name="iptv_place_network_remove">إزالة مجلد الشبكة</string>
+    <string name="iptv_place_network_remove_note">العودة إلى ما كان قبل الإعداد</string>
+    <string name="iptv_place_network_remove_message">يتوقف هذا التلفاز عن استخدام %1$s. التسجيلات المحفوظة هناك أصلًا تبقى عليه ولا تُحذف.</string>
 </resources>

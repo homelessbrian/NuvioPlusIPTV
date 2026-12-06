@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">Transferir filme</string>
     <string name="home_action_download_episodes">Transferir episódios</string>
     <string name="home_action_download_episode">Transferir episódio</string>
+    <string name="home_download_choose_season">Escolha uma temporada</string>
+    <string name="home_download_choose_episode">Escolha um episódio</string>
+    <string name="home_download_no_episodes">Sem episódios disponíveis para transferir</string>
 </resources>

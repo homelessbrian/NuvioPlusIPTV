@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Wyślij cały raport"</string>
     <string name="iptv_settings_support_report_no_network">"Połącz ten telewizor z Wi-Fi, aby wysłać raport z telefonu."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Połącz telefon z tą samą siecią Wi-Fi co ten telewizor.\n2. Zeskanuj ten kod aparatem telefonu lub wpisz adres poniżej.\n3. Stuknij Kopiuj krótki raport (mieści się w jednej wiadomości na Discordzie), a potem wklej go w wiadomości."</string>
+    <string name="iptv_settings_support_capture_start">Przechwytuj wydajność ekranu przez 5 minut</string>
+    <string name="iptv_settings_support_capture_stop">Zatrzymaj przechwytywanie wydajności</string>
+    <string name="iptv_settings_support_capture_hint">Zamknij ten raport i używaj Przewodnika, Sports lub Multiview. Otwórz go ponownie, aby zobaczyć pomiary klatek i zatrzymań. Przechwytywanie zatrzymuje się, gdy aplikacja jest w tle.</string>
 </resources>

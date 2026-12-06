@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="iptv_settings_playlist_count">
+        <item quantity="one">\"%1$d spellista\"</item>
+        <item quantity="other">\"%1$d spellistor\"</item>
+    </plurals>
+    <plurals name="iptv_settings_guide_count">
+        <item quantity="one">\"%1$d guide\"</item>
+        <item quantity="other">\"%1$d guider\"</item>
+    </plurals>
+    <plurals name="iptv_settings_channel_count">
+        <item quantity="one">\"%1$d kanal\"</item>
+        <item quantity="other">\"%1$d kanaler\"</item>
+    </plurals>
+    <plurals name="iptv_settings_program_count">
+        <item quantity="one">\"%1$d program matchat\"</item>
+        <item quantity="other">\"%1$d program matchade\"</item>
+    </plurals>
+    <plurals name="iptv_settings_removed_count">
+        <item quantity="one">\"%1$d borttagen\"</item>
+        <item quantity="other">\"%1$d borttagna\"</item>
+    </plurals>
+    <plurals name="iptv_settings_minutes_short">
+        <item quantity="one">\"%1$d min\"</item>
+        <item quantity="other">\"%1$d min\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days">
+        <item quantity="one">\"%1$d dag\"</item>
+        <item quantity="other">\"%1$d dagar\"</item>
+    </plurals>
+    <plurals name="iptv_settings_hours">
+        <item quantity="one">\"%1$d timme\"</item>
+        <item quantity="other">\"%1$d timmar\"</item>
+    </plurals>
+    <plurals name="iptv_settings_seconds">
+        <item quantity="one">\"%1$d sekund\"</item>
+        <item quantity="other">\"%1$d sekunder\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days_ago">
+        <item quantity="one">\"%1$d dag sedan\"</item>
+        <item quantity="other">\"%1$d dagar sedan\"</item>
+    </plurals>
+    <plurals name="iptv_settings_weeks_ago">
+        <item quantity="one">\"%1$d vecka sedan\"</item>
+        <item quantity="other">\"%1$d veckor sedan\"</item>
+    </plurals>
+    <plurals name="iptv_settings_months_ago">
+        <item quantity="one">\"%1$d månad sedan\"</item>
+        <item quantity="other">\"%1$d månader sedan\"</item>
+    </plurals>
+</resources>

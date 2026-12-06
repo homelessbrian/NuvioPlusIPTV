@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Kijkstatistieken</string>
+    <string name="watch_stats_entry_detail">Bekeken totalen en kijkactiviteit per profiel</string>
+    <string name="watch_stats_track">Kijkgedrag bijhouden</string>
+    <string name="watch_stats_track_detail">Sla afspeelaantallen en kijktijd op deze tv op voor alle profielen. Standaard uit.</string>
+    <string name="watch_stats_profile">Profiel</string>
+    <string name="watch_stats_check_access">Profieltoegang controleren…</string>
+    <string name="watch_stats_pin_required">Pincode vereist</string>
+    <string name="watch_stats_profile_unavailable">Toegang tot dit profiel kon niet worden geverifieerd. Probeer het opnieuw terwijl je bent ingelogd en online bent.</string>
+    <string name="watch_stats_tracking_failed">Activiteitstracking kon niet worden veranderd.</string>
+    <string name="watch_stats_loading">Statistieken laden…</string>
+    <string name="watch_stats_read_failed">Statistieken konden niet worden geladen.</string>
+    <string name="watch_stats_watched_totals">Levenslang bekeken totalen</string>
+    <string name="watch_stats_watched_detail">Uit de kijkgeschiedenis van dit profiel op deze tv. Trakt- of Simkl-geschiedenis kan hier onvolledig zijn.</string>
+    <string name="watch_stats_movies">Bekeken films</string>
+    <string name="watch_stats_episodes">Bekeken afleveringen</string>
+    <string name="watch_stats_shows">Bekeken series</string>
+    <string name="watch_stats_activity">Kijkactiviteit op deze tv</string>
+    <string name="watch_stats_paused">Tracking staat uit. Eerder getrackte activiteit is nog beschikbaar.</string>
+    <string name="watch_stats_no_activity">Geen kijkactiviteit vastgelegd voor deze periode.</string>
+    <string name="watch_stats_live_time">Live tv-tijd</string>
+    <string name="watch_stats_on_demand_time">Tijd films &amp; series</string>
+    <string name="watch_stats_movie_plays">Filmafspeelbeurten</string>
+    <string name="watch_stats_episode_plays">Afleveringsafspeelbeurten</string>
+    <string name="watch_stats_top_channels">Meest bekeken zenders</string>
+    <string name="watch_stats_no_channels">Geen zenderactiviteit vastgelegd.</string>
+    <string name="watch_stats_top_genres">Topgenres op afspeelbeurten</string>
+    <string name="watch_stats_genre_plays">Films %1$d · Afleveringen %2$d</string>
+    <string name="watch_stats_no_genres">Geen genreactiviteit vastgelegd.</string>
+    <string name="watch_stats_today">Vandaag</string>
+    <string name="watch_stats_this_week">Deze week</string>
+    <string name="watch_stats_all_time">Altijd</string>
+    <string name="watch_stats_minutes">%1$d min</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d u %2$d min</string>
+</resources>

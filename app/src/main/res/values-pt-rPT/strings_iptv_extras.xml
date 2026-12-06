@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Esta TV não conseguiu reproduzir este vídeo. Experimente outra fonte ou mude para MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Mostrar nos perfis</string>
+    <string name="iptv_settings_show_on_profiles_value">Mostrar nos perfis: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Todos</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d de %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Os perfis desativados aqui não recebem canais, On Demand nem Sports de %1$s. A própria playlist permanece para todos</string>
+    <string name="iptv_backup_file">Ficheiro de cópia de segurança</string>
+    <string name="iptv_backup_file_summary">Guarde a sua configuração como ficheiro ou restaure uma</string>
+    <string name="iptv_backup_file_description">Uma cópia da sua configuração de Live TV num único ficheiro .nptv: playlists e os respetivos inícios de sessão, guias, favoritos, grupos, Sports e definições. Útil sem o Setup Sync ou para manter a sua própria cópia.</string>
+    <string name="iptv_backup_with_phone">Faça cópia de segurança ou restaure com o seu telemóvel</string>
+    <string name="iptv_backup_with_phone_description">Leia um código para guardar o ficheiro no seu telemóvel ou enviar um de volta</string>
+    <string name="iptv_backup_save_on_tv">Guardar uma cópia de segurança nesta TV</string>
+    <string name="iptv_backup_save_on_tv_description">Guardado em Transferências › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Restaurar a partir desta TV</string>
+    <string name="iptv_backup_restore_on_tv_description">Cópias de segurança guardadas nesta TV, mais recentes primeiro</string>
+    <string name="iptv_backup_none_on_tv">Ainda não há cópias de segurança guardadas nesta TV. Guarde uma primeiro ou utilize o seu telemóvel.</string>
+    <string name="iptv_backup_saving">A guardar…</string>
+    <string name="iptv_backup_saved_to">Guardado em %1$s</string>
+    <string name="iptv_backup_save_failed">Não foi possível guardar a cópia de segurança nesta TV. Experimente antes o seu telemóvel.</string>
+    <string name="iptv_backup_restoring">A restaurar…</string>
+    <string name="iptv_backup_restored">Cópia de segurança restaurada. As playlists e os guias que mudaram estão a carregar.</string>
+    <string name="iptv_backup_restore_failed">Não foi possível restaurar essa cópia de segurança (não tem playlists nem guias).</string>
+    <string name="iptv_backup_restore_confirm_title">Restaurar esta cópia de segurança?</string>
+    <string name="iptv_backup_restore_confirm_message">Guardado %1$s em %2$s. Substitui a configuração de Live TV desta TV. Com o Setup Sync ligado, as suas outras TVs também mudam.</string>
+    <string name="iptv_backup_restore_confirm_button">Restaurar</string>
+    <string name="iptv_backup_not_a_backup">Esse não é um ficheiro de cópia de segurança do Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_private_note">O ficheiro de cópia de segurança contém os inícios de sessão das suas playlists. Mantenha-o privado.</string>
+    <string name="iptv_backup_phone_steps">1. Coloque o seu telemóvel na mesma rede Wi-Fi que esta TV.\\n2. Leia o código com a câmara do seu telemóvel.\\n3. Guarde a cópia de segurança ou escolha um ficheiro de cópia de segurança para enviar para aqui.</string>
+    <string name="iptv_backup_phone_check_tv">Enviado. Escolha Restaurar na sua TV para terminar.</string>
+    <string name="iptv_backup_phone_title">Cópia de segurança do Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_save_heading">Guardar uma cópia de segurança</string>
+    <string name="iptv_backup_phone_save_text">Guarda a configuração de Live TV desta TV no seu telemóvel como ficheiro .nptv.</string>
+    <string name="iptv_backup_phone_save_button">Guardar ficheiro de cópia de segurança</string>
+    <string name="iptv_backup_phone_restore_heading">Restaurar uma cópia de segurança</string>
+    <string name="iptv_backup_phone_restore_text">Escolha um ficheiro .nptv para enviar para a TV. Nada muda até confirmar na TV.</string>
+    <string name="iptv_backup_phone_choose_file">Escolha um ficheiro</string>
+    <string name="iptv_backup_phone_restore_button">Enviar para a TV</string>
+</resources>

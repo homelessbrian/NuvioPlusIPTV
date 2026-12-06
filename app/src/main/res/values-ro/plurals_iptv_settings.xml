@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="iptv_settings_playlist_count">
+        <item quantity="one">\"%1$d playlist\"</item>
+        <item quantity="few">\"%1$d playlisturi\"</item>
+        <item quantity="other">\"%1$d de playlisturi\"</item>
+    </plurals>
+    <plurals name="iptv_settings_guide_count">
+        <item quantity="one">\"%1$d ghid\"</item>
+        <item quantity="few">\"%1$d ghiduri\"</item>
+        <item quantity="other">\"%1$d de ghiduri\"</item>
+    </plurals>
+    <plurals name="iptv_settings_channel_count">
+        <item quantity="one">\"%1$d canal\"</item>
+        <item quantity="few">\"%1$d canale\"</item>
+        <item quantity="other">\"%1$d de canale\"</item>
+    </plurals>
+    <plurals name="iptv_settings_program_count">
+        <item quantity="one">\"%1$d program potrivit\"</item>
+        <item quantity="few">\"%1$d programe potrivite\"</item>
+        <item quantity="other">\"%1$d de programe potrivite\"</item>
+    </plurals>
+    <plurals name="iptv_settings_removed_count">
+        <item quantity="one">\"%1$d eliminat\"</item>
+        <item quantity="few">\"%1$d eliminate\"</item>
+        <item quantity="other">\"%1$d eliminate\"</item>
+    </plurals>
+    <plurals name="iptv_settings_minutes_short">
+        <item quantity="one">\"%1$d min\"</item>
+        <item quantity="few">\"%1$d min\"</item>
+        <item quantity="other">\"%1$d min\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days">
+        <item quantity="one">\"%1$d zi\"</item>
+        <item quantity="few">\"%1$d zile\"</item>
+        <item quantity="other">\"%1$d de zile\"</item>
+    </plurals>
+    <plurals name="iptv_settings_hours">
+        <item quantity="one">\"%1$d oră\"</item>
+        <item quantity="few">\"%1$d ore\"</item>
+        <item quantity="other">\"%1$d de ore\"</item>
+    </plurals>
+    <plurals name="iptv_settings_seconds">
+        <item quantity="one">\"%1$d secundă\"</item>
+        <item quantity="few">\"%1$d secunde\"</item>
+        <item quantity="other">\"%1$d de secunde\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days_ago">
+        <item quantity="one">\"acum %1$d zi\"</item>
+        <item quantity="few">\"acum %1$d zile\"</item>
+        <item quantity="other">\"acum %1$d de zile\"</item>
+    </plurals>
+    <plurals name="iptv_settings_weeks_ago">
+        <item quantity="one">\"acum %1$d săptămână\"</item>
+        <item quantity="few">\"acum %1$d săptămâni\"</item>
+        <item quantity="other">\"acum %1$d de săptămâni\"</item>
+    </plurals>
+    <plurals name="iptv_settings_months_ago">
+        <item quantity="one">\"acum %1$d lună\"</item>
+        <item quantity="few">\"acum %1$d luni\"</item>
+        <item quantity="other">\"acum %1$d de luni\"</item>
+    </plurals>
+</resources>

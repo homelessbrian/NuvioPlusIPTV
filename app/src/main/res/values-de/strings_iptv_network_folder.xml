@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"Erstellen"</string>
     <string name="iptv_network_find_bad_folder_name">"Gib einen Ordnernamen ohne \\ / : * ? \" &lt; > oder | ein"</string>
     <string name="iptv_network_find_loading_folders">"Ordner werden geladen…"</string>
+    <string name="iptv_network_home_address">Heimadresse</string>
+    <string name="iptv_network_away_address">Adresse unterwegs (optional)</string>
+    <string name="iptv_network_away_hint">Tailscale-IP oder Hostname</string>
+    <string name="iptv_network_away_bad_address">Gib nur die IP-Adresse oder den Hostnamen für unterwegs ein.</string>
+    <string name="iptv_network_location">Speicherort des Netzwerkordners</string>
+    <string name="iptv_network_location_description">Adressen für denselben freigegebenen Ordner wechseln.</string>
+    <string name="iptv_network_location_home">Startseite</string>
+    <string name="iptv_network_location_away">Unterwegs</string>
 </resources>

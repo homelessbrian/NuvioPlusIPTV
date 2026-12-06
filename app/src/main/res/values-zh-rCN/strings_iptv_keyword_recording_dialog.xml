@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">关键词录制</string>
+    <string name="iptv_keyword_recording_dialog_description">匹配此频道节目名称中的单词或短语。</string>
+    <string name="iptv_keyword_recording_dialog_hint">单词或短语</string>
+    <string name="iptv_keyword_recording_dialog_added">关键词录制已添加</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">此频道上已存在该关键词录制。</string>
+    <string name="iptv_keyword_recording_dialog_invalid">请输入至少包含一个字母或数字的单词或短语。</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">无法保存关键词录制。请重试。</string>
+</resources>

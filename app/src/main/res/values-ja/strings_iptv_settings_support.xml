@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"レポート全体を送信"</string>
     <string name="iptv_settings_support_report_no_network">"スマホからレポートを送るには、このテレビを Wi-Fi に接続してください。"</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. スマホをこのテレビと同じ Wi-Fi に接続します。\n2. スマホのカメラでこのコードを読み取るか、下のアドレスを入力します。\n3. 「短いレポートをコピー」（Discord のメッセージ 1 件に収まります）をタップし、メッセージに貼り付けます。"</string>
+    <string name="iptv_settings_support_capture_start">5分間の画面パフォーマンスを記録</string>
+    <string name="iptv_settings_support_capture_stop">パフォーマンス記録を停止</string>
+    <string name="iptv_settings_support_capture_hint">このレポートを閉じて、番組表、スポーツ、マルチビューを使ってください。再度開くとフレームと停止の測定結果が見られます。アプリがバックグラウンドの間は記録が止まります。</string>
 </resources>

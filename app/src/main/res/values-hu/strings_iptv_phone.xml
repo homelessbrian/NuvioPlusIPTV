@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Hozzáadás a Nuvio + IPTV-hez</string>
+    <string name="iptv_phone_connected_to">Csatlakoztatva ide: %1$s</string>
+    <string name="iptv_phone_heading">Hozzáadás a TV-dhez</string>
+    <string name="iptv_phone_instructions">Töltsd ki, majd koppints a Küldés a TV-re gombra. Azonnal megjelenik a TV-den.</string>
+    <string name="iptv_phone_what_to_add">Mit adj hozzá</string>
+    <string name="iptv_phone_m3u_tab">M3U hivatkozás</string>
+    <string name="iptv_phone_epg_tab">Csak EPG</string>
+    <string name="iptv_phone_name_label">Név (opcionális)</string>
+    <string name="iptv_phone_provider_placeholder">Szolgáltatóm</string>
+    <string name="iptv_phone_playlist_label">Lejátszási lista hivatkozása</string>
+    <string name="iptv_phone_epg_optional_label">EPG-hivatkozás (opcionális)</string>
+    <string name="iptv_phone_user_agent_label">User agent (opcionális)</string>
+    <string name="iptv_phone_user_agent_placeholder">Hagyd üresen az alapértelmezettért</string>
+    <string name="iptv_phone_server_label">Szerver</string>
+    <string name="iptv_phone_username_label">Felhasználónév</string>
+    <string name="iptv_phone_password_label">Jelszó</string>
+    <string name="iptv_phone_include_live">TV-csatornák bevonása</string>
+    <string name="iptv_phone_include_vod">Filmek és sorozatok bevonása (On Demand)</string>
+    <string name="iptv_phone_epg_label">EPG-hivatkozás</string>
+    <string name="iptv_phone_send">Küldés a TV-re</string>
+    <string name="iptv_phone_network_note">Csak ugyanazon a Wi-Fi-n működik, mint a TV-d. Ez az oldal nem működik tovább, ha bezárod a képernyőt a TV-den.</string>
+    <string name="iptv_phone_guide_placeholder">Műsorújság</string>
+    <string name="iptv_phone_sending">Küldés…</string>
+    <string name="iptv_phone_unreachable">Nem érhető el a TV-d. Győződj meg róla, hogy a Hozzáadás a telefonodról képernyő még nyitva van, és ugyanazon a Wi-Fi-n vagytok.</string>
+    <string name="iptv_phone_not_found">Nem található</string>
+    <string name="iptv_phone_nothing_to_send">Nincs mit küldeni.</string>
+    <string name="iptv_phone_missing">Valami hiányzik.</string>
+    <string name="iptv_phone_could_not_add">A TV nem tudta hozzáadni. Próbáld újra.</string>
+    <string name="iptv_phone_playlist_missing">Illeszd be a lejátszási lista hivatkozását.</string>
+    <string name="iptv_phone_playlist_scheme">A lejátszási lista hivatkozásának http:// vagy https:// kezdetűnek kell lennie.</string>
+    <string name="iptv_phone_epg_scheme">Az EPG-hivatkozásnak http:// vagy https:// kezdetűnek kell lennie.</string>
+    <string name="iptv_phone_server_missing">Add meg a szerver címét.</string>
+    <string name="iptv_phone_server_invalid">Ez nem tűnik szervercímnek.</string>
+    <string name="iptv_phone_credentials_missing">Add meg a felhasználónevet és a jelszót.</string>
+    <string name="iptv_phone_inclusion_missing">Kapcsold be a TV-csatornákat vagy a filmeket és sorozatokat.</string>
+    <string name="iptv_phone_epg_missing">Illeszd be az EPG-hivatkozást.</string>
+    <string name="iptv_phone_kind_missing">Válaszd ki, mit adj hozzá.</string>
+</resources>

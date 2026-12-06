@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">রেকর্ডিংয়ের নাম বদলান</string>
+    <string name="iptv_rec_rename">নাম বদলান</string>
+    <string name="iptv_rec_rename_hint">রেকর্ডিংয়ের নাম</string>
+    <string name="iptv_rec_rename_saving">সেভ করা হচ্ছে…</string>
+    <string name="playback_buffer_adaptive">অ্যাডাপ্টিভ বাফার লিমিট (Experimental)</string>
+    <string name="playback_buffer_adaptive_sub">মেমরি কম থাকলে মুভি এবং পর্বের সময় ExoPlayer আগে থেকে কতটা ডাউনলোড করে তা কমান। পরের বার প্লেব্যাক খোলার সময় প্রযোজ্য হবে।</string>
+    <string name="livetv_guide_filters">চ্যানেল ফিল্টার</string>
+    <string name="livetv_guide_filtered">ফিল্টার করা</string>
+    <string name="livetv_guide_filter_language">ভাষা</string>
+    <string name="livetv_guide_filter_listings">প্রোভাইডার লিস্টিং</string>
+    <string name="livetv_guide_filter_all">সব</string>
+    <string name="livetv_guide_filter_unknown">অজানা ভাষা</string>
+    <string name="livetv_guide_filter_include_unknown">অজানা ভাষা অন্তর্ভুক্ত করুন</string>
+    <string name="livetv_guide_filter_on">চালু</string>
+    <string name="livetv_guide_filter_off">বন্ধ</string>
+    <string name="livetv_guide_filter_has_listings">অনুষ্ঠানসূচি আছে</string>
+    <string name="livetv_guide_filter_no_listings">অনুষ্ঠানসূচি নেই</string>
+    <string name="livetv_guide_filter_placeholder">শুধু চ্যানেলের নাম বা অস্থায়ী অনুষ্ঠান</string>
+    <string name="livetv_guide_filter_clear">ফিল্টার সরান</string>
+    <string name="livetv_guide_filter_language_help">প্লেলিস্টের ভাষা লেবেল ব্যবহার করে। ইংরেজি গাইড উপলব্ধ থাকলে একটি ইংরেজি ইভেন্ট টাইটেল দেখায় এবং স্পষ্টভাবে ইংরেজি নয় এমন টাইটেলসহ ডেডিকেটেড ইভেন্ট লুকায়। অন্য লেবেলবিহীন ফিড অজানা ভাষা অন্তর্ভুক্ত করুন অনুসরণ করে।</string>
+    <string name="livetv_guide_dedicated_event">লাইভ ইভেন্ট</string>
+    <string name="livetv_guide_filter_listings_help">পরবর্তী ২৪ ঘণ্টার জন্য আপনার প্রোভাইডার গাইড চেক করে।</string>
+    <string name="livetv_guide_filter_checking">প্রোভাইডার লিস্টিং চেক করা হচ্ছে…</string>
+    <string name="livetv_guide_filter_unavailable">প্রোভাইডার লিস্টিং উপলব্ধ নয়</string>
+    <string name="livetv_guide_filter_empty">এই ফিল্টারগুলোর সাথে কোনো চ্যানেল মেলে না</string>
+    <string name="livetv_guide_filter_empty_help">আরও চ্যানেল দেখাতে গাইডের ⚙ মেনুতে চ্যানেল ফিল্টার পরিবর্তন করুন বা সরান।</string>
+    <string name="livetv_guide_channel_name_schedule">চ্যানেলের নাম থেকে</string>
+    <string name="livetv_guide_channel_name_estimated">চ্যানেলের নাম থেকে · আনুমানিক শেষ</string>
+    <string name="iptv_recording_optimization">রেকর্ডিং অপটিমাইজেশন</string>
+    <string name="iptv_recording_optimization_off">বন্ধ</string>
+    <string name="iptv_recording_optimization_note">এই ডিভাইসে বা USB-তে নতুন শেষ হওয়া রেকর্ডিং HEVC-তে কমপ্রেস করুন। এই পছন্দ এই ডিভাইসেই থাকে। কিছু ছবির বিবরণ হারাতে পারে। অ্যাপ খোলা থাকলে এবং প্লেব্যাক বন্ধ থাকলে চলে। কনভার্সনের সময় স্ক্রিন জেগে থাকে। একটি সমর্থিত হার্ডওয়্যার এনকোডার এবং অস্থায়ী ফ্রি জায়গা প্রয়োজন। কনভার্সন সমর্থিত না হলে বা জায়গা না বাঁচালে আসলটি রাখা হয়। শেয়ার্ড-ফোল্ডার রেকর্ডিং তাদের আসল ফরম্যাটেই থাকে।</string>
+    <string name="iptv_recording_optimization_cancel">HEVC কনভার্সন বাতিল করুন</string>
+    <string name="iptv_recording_optimization_heading">রেকর্ডিং অপটিমাইজেশন</string>
+    <string name="main_settings_search_title">সেটিংস সার্চ করুন</string>
+    <string name="main_settings_search_hint">একটি সেটিংয়ের নাম বা কীওয়ার্ড লিখুন</string>
+    <string name="main_settings_search_submit">সার্চ</string>
+    <string name="main_settings_search_empty">কোনো সেটিংস পাওয়া যায়নি।</string>
+</resources>

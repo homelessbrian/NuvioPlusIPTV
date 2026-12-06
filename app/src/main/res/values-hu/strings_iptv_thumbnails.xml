@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Tekerési bélyegképek</string>
+    <string name="playback_section_seek_thumbnails_desc">Előnézeti képek a tekerősáv fölött tekerés közben</string>
+    <string name="iptv_thumbs_title">Tekerési bélyegképek</string>
+    <string name="iptv_thumbs_subtitle">Előnézeti képet mutat a tekerősáv fölött tekerés közben. A képek ezen a TV-n készülnek magából a videóból</string>
+    <string name="iptv_thumbs_works_on">\"Működik: filmeken és műsorokon a fő lejátszóban (beleértve a streamelt HLS-linkeket), a felvételeiden, sportismétléseken és összefoglalókon, visszanézésen és a Live TV visszatekerésén (szünetpuffer).\\nVisszanézés: a képek a Gyorsabb visszanézési ugrás funkcióval mentett részből, vagy közvetlenül a szolgáltatótól származnak streamelt (HLS) visszanézésnél.\\nNem működik: torrenteken, DASH-linkeken vagy védett streameken.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Ennek az eszköznek korlátozott a memóriája. A bélyegképek akadozást okozhatnak. Ha igen, maguktól szünetelnek, és a tekerősáv jelzi ezt.</string>
+    <string name="iptv_thumbs_include_4k">4K és HDR felvétele</string>
+    <string name="iptv_thumbs_include_4k_desc">4K és HDR videókhoz is készít bélyegképeket. Sok memóriával rendelkező eszközökön bekapcsolva, gyengébbeken kikapcsolva indul, de bárhol bekapcsolhatod és kipróbálhatod. A 4K bélyegképek gyengébb eszközökön akadozhatnak vagy nem működhetnek, és több adatot használnak. A HDR videók képei fakónak tűnhetnek. A streamelt linkek a legkisebb változatukat használják, ezért ez náluk ritkán számít</string>
+    <string name="iptv_thumbs_when_to_make">Mikor készüljenek bélyegképek</string>
+    <string name="iptv_thumbs_when_seeking">Csak szüneteltetéskor vagy tekeréskor</string>
+    <string name="iptv_thumbs_when_seeking_desc">A legkönnyebb választás: lejátszás közben semmi sem készül</string>
+    <string name="iptv_thumbs_when_watching">Nézés közben</string>
+    <string name="iptv_thumbs_when_watching_desc">A háttérben is készül lejátszás közben, amikor a videó jól előre betöltődött</string>
+    <string name="iptv_thumbs_when_right_away">Azonnal</string>
+    <string name="iptv_thumbs_when_right_away_desc">Az egész videóról, az elejétől, amint megnyílik. Ez használja a legtöbb adatot</string>
+    <string name="iptv_thumbs_storage_limit">Tárhelykorlát</string>
+    <string name="iptv_thumbs_storage_limit_desc">A mentett bélyegképek legfeljebb ennyi helyet foglalnak; a legrégebben nézett videók törlődnek először</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Mentett bélyegképek törlése</string>
+    <string name="iptv_thumbs_clear_desc">Törli az összes mentett bélyegképet. Szükség esetén újra elkészülnek</string>
+    <string name="iptv_thumbs_last_paused">Utolsó szüneteltetés kevés memória miatt: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Bélyegképek készítése…</string>
+    <string name="iptv_thumbs_msg_low_memory">Bélyegképek szüneteltetve: kevés memória</string>
+    <string name="iptv_thumbs_msg_live">Nincsenek bélyegképek Live TV-hez</string>
+    <string name="iptv_thumbs_msg_dash">Nincsenek bélyegképek DASH linkekhez</string>
+    <string name="iptv_thumbs_msg_catchup_save">Kapcsold be a Gyorsabb utólagos tekerést a bélyegképekhez</string>
+    <string name="iptv_thumbs_msg_protected">Ez a stream védett: nincsenek bélyegképek</string>
+    <string name="iptv_thumbs_msg_torrent">Nincsenek bélyegképek torrentekhez</string>
+    <string name="iptv_thumbs_msg_link_kind">Nincsenek bélyegképek ehhez a linktípushoz</string>
+    <string name="iptv_thumbs_msg_unreadable">Ezt a streamet nem sikerült beolvasni a bélyegképekhez</string>
+    <string name="iptv_thumbs_msg_pieces_large">Ennek a streamnek a darabjai túl nagyok a bélyegképekhez</string>
+    <string name="iptv_thumbs_msg_stopped">A bélyegképek nem működnek tovább ennél a videónál</string>
+    <string name="iptv_thumbs_msg_no_pictures">A szerver nem küldött bélyegképeket</string>
+    <string name="iptv_thumbs_msg_format">Ennek a videónak a formátuma nem tud bélyegképeket készíteni ezen az eszközön</string>
+    <string name="iptv_thumbs_msg_open_failed">Ezt a videót nem sikerült megnyitni a bélyegképekhez</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Nincsenek bélyegképek ehhez az utólagos streamhez</string>
+    <string name="iptv_thumbs_msg_one_decoder">Nincsenek bélyegképek: ennek a TV-nek az egyetlen videodekódere a videóhoz kell</string>
+</resources>

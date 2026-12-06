@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Assistir</string>
+    <string name="iptv_sports_autoplay">Reprodução Automática de Jogos</string>
+    <string name="iptv_sports_autoplay_hint">O que acontece quando você seleciona um jogo ao vivo.</string>
+    <string name="iptv_sports_autoplay_off">\"Desativado\"</string>
+    <string name="iptv_sports_autoplay_off_hint">Abra o jogo e escolha Assistir ou um canal.</string>
+    <string name="iptv_sports_autoplay_immediate">Reproduzir imediatamente</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Abre a fonte mais bem classificada em tela cheia.</string>
+    <string name="iptv_sports_autoplay_check">Verificar streams antes</string>
+    <string name="iptv_sports_autoplay_check_hint">Abre a melhor fonte funcionando em tela cheia. Se a verificação não confirmar um stream, escolha entre os canais do jogo.</string>
+    <string name="iptv_sports_autoplay_limit">Streams para Verificar</string>
+    <string name="iptv_sports_autoplay_limit_hint">Número máximo de streams que a reprodução automática verifica antes de escolher uma fonte.</string>
+    <string name="iptv_sports_autoplay_checking">Verificando streams… Pressione Voltar para cancelar.</string>
+    <string name="iptv_sports_autoplay_finding">Procurando canais… Pressione Voltar para cancelar.</string>
+    <string name="iptv_sports_autoplay_pick_source">Escolha um stream dos canais deste jogo.</string>
+</resources>

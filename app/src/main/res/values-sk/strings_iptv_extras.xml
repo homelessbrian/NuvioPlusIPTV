@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Tento televízor nemohol prehrať toto video. Skúste iný zdroj alebo prepnite na MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Zobraziť na profiloch</string>
+    <string name="iptv_settings_show_on_profiles_value">Zobraziť na profiloch: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Všetky</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d z %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Profily, ktoré tu vypnete, nedostanú z %1$s žiadne kanály, On Demand ani Šport. Samotný playlist zostane pre všetkých</string>
+    <string name="iptv_backup_file">Súbor zálohy</string>
+    <string name="iptv_backup_file_summary">Uložte si nastavenie ako súbor alebo obnovte existujúce</string>
+    <string name="iptv_backup_file_description">Kópia vášho nastavenia Live TV v jednom súbore .nptv: playlisty a ich prihlasovacie údaje, sprievodcovia, obľúbené, skupiny, Šport a nastavenia. Užitočné bez funkcie Setup Sync alebo na uchovanie vlastnej kópie.</string>
+    <string name="iptv_backup_with_phone">Zálohovať alebo obnoviť pomocou telefónu</string>
+    <string name="iptv_backup_with_phone_description">Naskenujte kód na uloženie súboru v telefóne alebo na odoslanie súboru späť</string>
+    <string name="iptv_backup_save_on_tv">Uložiť zálohu v tomto televízore</string>
+    <string name="iptv_backup_save_on_tv_description">Uložené v Downloads › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Obnoviť z tohto televízora</string>
+    <string name="iptv_backup_restore_on_tv_description">Zálohy uložené v tomto televízore, najnovšie ako prvé</string>
+    <string name="iptv_backup_none_on_tv">V tomto televízore zatiaľ nie sú uložené žiadne zálohy. Najprv jednu uložte alebo použite telefón.</string>
+    <string name="iptv_backup_saving">Ukladá sa…</string>
+    <string name="iptv_backup_saved_to">Uložené do %1$s</string>
+    <string name="iptv_backup_save_failed">Zálohu sa nepodarilo uložiť v tomto televízore. Skúste namiesto toho telefón.</string>
+    <string name="iptv_backup_restoring">Obnovuje sa…</string>
+    <string name="iptv_backup_restored">Záloha obnovená. Zmenené playlisty a sprievodcovia sa načítavajú.</string>
+    <string name="iptv_backup_restore_failed">Túto zálohu sa nepodarilo obnoviť (neobsahuje žiadne playlisty ani sprievodcov).</string>
+    <string name="iptv_backup_restore_confirm_title">Obnoviť túto zálohu?</string>
+    <string name="iptv_backup_restore_confirm_message">Uložené %1$s na %2$s. Nahradí nastavenie Live TV v tomto televízore. Pri zapnutom Setup Sync sa zmenia aj vaše ostatné televízory.</string>
+    <string name="iptv_backup_restore_confirm_button">Obnoviť</string>
+    <string name="iptv_backup_not_a_backup">Toto nie je súbor zálohy Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_private_note">Súbor zálohy obsahuje prihlasovacie údaje k vašim playlistom. Uchovajte ho v súkromí.</string>
+    <string name="iptv_backup_phone_steps">1. Pripojte telefón k rovnakej sieti Wi-Fi ako tento televízor.\\n2. Naskenujte kód fotoaparátom telefónu.\\n3. Uložte zálohu alebo vyberte súbor zálohy na odoslanie sem.</string>
+    <string name="iptv_backup_phone_check_tv">Odoslané. Na dokončenie vyberte v televízore možnosť Obnoviť.</string>
+    <string name="iptv_backup_phone_title">Záloha Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_save_heading">Uložiť zálohu</string>
+    <string name="iptv_backup_phone_save_text">Uloží nastavenie Live TV z tohto televízora do vášho telefónu ako súbor .nptv.</string>
+    <string name="iptv_backup_phone_save_button">Uložiť súbor zálohy</string>
+    <string name="iptv_backup_phone_restore_heading">Obnoviť zálohu</string>
+    <string name="iptv_backup_phone_restore_text">Vyberte súbor .nptv na odoslanie do televízora. Nič sa nezmení, kým to nepotvrdíte v televízore.</string>
+    <string name="iptv_backup_phone_choose_file">Vyberte súbor</string>
+    <string name="iptv_backup_phone_restore_button">Odoslať do televízora</string>
+</resources>

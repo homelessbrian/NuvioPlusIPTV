@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">திரைப்படத்தைப் பதிவிறக்கு</string>
     <string name="home_action_download_episodes">அத்தியாயங்களைப் பதிவிறக்கு</string>
     <string name="home_action_download_episode">அத்தியாயத்தைப் பதிவிறக்கு</string>
+    <string name="home_download_choose_season">ஒரு சீசனைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="home_download_choose_episode">ஒரு அத்தியாயத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="home_download_no_episodes">பதிவிறக்க அத்தியாயங்கள் எதுவும் இல்லை</string>
 </resources>

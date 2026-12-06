@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Riemërto regjistrimin</string>
+    <string name="iptv_rec_rename">Riemërto</string>
+    <string name="iptv_rec_rename_hint">Emri i regjistrimit</string>
+    <string name="iptv_rec_rename_saving">Duke ruajtur…</string>
+    <string name="playback_buffer_adaptive">Kufiri adaptiv i buferit (Eksperimental)</string>
+    <string name="playback_buffer_adaptive_sub">Zvogëlo sa shkarkon paraprakisht ExoPlayer gjatë filmave dhe episodeve kur memoria është e ulët. Zbatohet herën tjetër kur hap luajtjen.</string>
+    <string name="livetv_guide_filters">Filtrat e kanaleve</string>
+    <string name="livetv_guide_filtered">I filtruar</string>
+    <string name="livetv_guide_filter_language">Gjuha</string>
+    <string name="livetv_guide_filter_listings">Listimet e ofruesit</string>
+    <string name="livetv_guide_filter_all">Të gjitha</string>
+    <string name="livetv_guide_filter_unknown">Gjuhë e panjohur</string>
+    <string name="livetv_guide_filter_include_unknown">Përfshi gjuhët e panjohura</string>
+    <string name="livetv_guide_filter_on">Aktiv</string>
+    <string name="livetv_guide_filter_off">Joaktiv</string>
+    <string name="livetv_guide_filter_has_listings">Ka listime</string>
+    <string name="livetv_guide_filter_no_listings">Pa listime</string>
+    <string name="livetv_guide_filter_placeholder">Vetëm emri i kanalit ose mbajtësi i vendit</string>
+    <string name="livetv_guide_filter_clear">Pastro filtrat</string>
+    <string name="livetv_guide_filter_language_help">Përdor etiketat e gjuhës së listës së kanaleve. Udhëzuesi në anglisht shfaq një titull ngjarjeje në anglisht kur është i disponueshëm dhe fsheh ngjarjet e dedikuara me tituj qartësisht joanglisht. Furnizimet e tjera pa etiketë ndjekin Përfshi gjuhët e panjohura.</string>
+    <string name="livetv_guide_dedicated_event">Ngjarje live</string>
+    <string name="livetv_guide_filter_listings_help">Kontrollon udhëzuesin e ofruesit tënd për 24 orët e ardhshme.</string>
+    <string name="livetv_guide_filter_checking">Duke kontrolluar listimet e ofruesit…</string>
+    <string name="livetv_guide_filter_unavailable">Listimet e ofruesit nuk janë të disponueshme</string>
+    <string name="livetv_guide_filter_empty">Asnjë kanal nuk përputhet me këta filtra</string>
+    <string name="livetv_guide_filter_empty_help">Ndrysho ose pastro Filtrat e kanaleve në menunë ⚙ të udhëzuesit për të shfaqur më shumë kanale.</string>
+    <string name="livetv_guide_channel_name_schedule">Nga emri i kanalit</string>
+    <string name="livetv_guide_channel_name_estimated">Nga emri i kanalit · fundi i vlerësuar</string>
+    <string name="iptv_recording_optimization">Optimizimi i regjistrimit</string>
+    <string name="iptv_recording_optimization_off">Joaktiv</string>
+    <string name="iptv_recording_optimization_note">Kompreso regjistrimet e reja të përfunduara në këtë pajisje ose USB në HEVC. Kjo zgjedhje mbetet në këtë pajisje. Disa detaje të figurës mund të humbasin. Punon ndërsa aplikacioni është i hapur dhe luajtja është e ndaluar. Ekrani mbetet zgjuar gjatë konvertimit. Kërkon një kodues hardueri të mbështetur dhe hapësirë të lirë të përkohshme. Origjinali ruhet nëse konvertimi nuk mbështetet ose nuk kursen hapësirë. Regjistrimet në dosjet e përbashkëta mbeten në formatin e tyre origjinal.</string>
+    <string name="iptv_recording_optimization_cancel">Anulo konvertimin HEVC</string>
+    <string name="iptv_recording_optimization_heading">Optimizimi i regjistrimit</string>
+    <string name="main_settings_search_title">Kërko cilësime</string>
+    <string name="main_settings_search_hint">Fut një emër cilësimi ose fjalë kyçe</string>
+    <string name="main_settings_search_submit">Kërko</string>
+    <string name="main_settings_search_empty">Nuk u gjetën cilësime.</string>
+</resources>

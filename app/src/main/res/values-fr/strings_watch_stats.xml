@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Statistiques de visionnage</string>
+    <string name="watch_stats_entry_detail">Totaux de visionnage et activité par profil</string>
+    <string name="watch_stats_track">Suivre le visionnage</string>
+    <string name="watch_stats_track_detail">Enregistrer le nombre de lectures et le temps de visionnage sur ce téléviseur pour tous les profils. Désactivé par défaut.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Vérification de l’accès au profil…</string>
+    <string name="watch_stats_pin_required">Code PIN requis</string>
+    <string name="watch_stats_profile_unavailable">Impossible de vérifier l’accès à ce profil. Réessayez en étant connecté et en ligne.</string>
+    <string name="watch_stats_tracking_failed">Impossible de modifier le suivi d’activité.</string>
+    <string name="watch_stats_loading">Chargement des statistiques…</string>
+    <string name="watch_stats_read_failed">Impossible de charger les statistiques.</string>
+    <string name="watch_stats_watched_totals">Totaux de visionnage à vie</string>
+    <string name="watch_stats_watched_detail">D’après l’historique de visionnage de ce profil sur ce téléviseur. L’historique Trakt ou Simkl peut être incomplet ici.</string>
+    <string name="watch_stats_movies">Films regardés</string>
+    <string name="watch_stats_episodes">Épisodes regardés</string>
+    <string name="watch_stats_shows">Séries regardées</string>
+    <string name="watch_stats_activity">Activité de visionnage sur ce téléviseur</string>
+    <string name="watch_stats_paused">Le suivi est désactivé. L’activité précédemment suivie reste disponible.</string>
+    <string name="watch_stats_no_activity">Aucune activité de visionnage enregistrée pour cette période.</string>
+    <string name="watch_stats_live_time">Temps de TV en direct</string>
+    <string name="watch_stats_on_demand_time">Temps films et séries</string>
+    <string name="watch_stats_movie_plays">Lectures de films</string>
+    <string name="watch_stats_episode_plays">Lectures d’épisodes</string>
+    <string name="watch_stats_top_channels">Chaînes les plus regardées</string>
+    <string name="watch_stats_no_channels">Aucune activité de chaînes enregistrée.</string>
+    <string name="watch_stats_top_genres">Genres par nombre de lectures</string>
+    <string name="watch_stats_genre_plays">Films %1$d · Épisodes %2$d</string>
+    <string name="watch_stats_no_genres">Aucune activité de genre enregistrée.</string>
+    <string name="watch_stats_today">Aujourd’hui</string>
+    <string name="watch_stats_this_week">Cette semaine</string>
+    <string name="watch_stats_all_time">Depuis toujours</string>
+    <string name="watch_stats_minutes">%1$d min</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d h %2$d min</string>
+</resources>

@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Kvalitet saknas i namnet"</string>
     <string name="iptv_backup_order_reset">"Tillbaka till standardordning"</string>
     <string name="iptv_backup_order_no_sources">"Inga spellistor eller tillägg än"</string>
+    <string name="iptv_sports_recheck">Kontrollera igen</string>
+    <string name="iptv_sports_recheck_unavailable">Inga kanaler är redo att kontrolleras.</string>
+    <string name="iptv_sports_recheck_paused">Kontroller pausade under uppspelning eller inspelning</string>
 </resources>

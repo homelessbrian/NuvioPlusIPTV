@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Ganti nama rekaman</string>
+    <string name="iptv_rec_rename">Ganti nama</string>
+    <string name="iptv_rec_rename_hint">Nama rekaman</string>
+    <string name="iptv_rec_rename_saving">Menyimpan…</string>
+    <string name="playback_buffer_adaptive">Batas Buffer Adaptif (Eksperimental)</string>
+    <string name="playback_buffer_adaptive_sub">Kurangi seberapa banyak ExoPlayer mengunduh di muka selama film dan episode saat memori rendah. Berlaku saat berikutnya Anda membuka pemutaran.</string>
+    <string name="livetv_guide_filters">Filter saluran</string>
+    <string name="livetv_guide_filtered">Difilter</string>
+    <string name="livetv_guide_filter_language">Bahasa</string>
+    <string name="livetv_guide_filter_listings">Daftar penyedia</string>
+    <string name="livetv_guide_filter_all">Semua</string>
+    <string name="livetv_guide_filter_unknown">Bahasa tak dikenal</string>
+    <string name="livetv_guide_filter_include_unknown">Sertakan bahasa tak dikenal</string>
+    <string name="livetv_guide_filter_on">Aktif</string>
+    <string name="livetv_guide_filter_off">Mati</string>
+    <string name="livetv_guide_filter_has_listings">Ada jadwal</string>
+    <string name="livetv_guide_filter_no_listings">Tidak ada jadwal</string>
+    <string name="livetv_guide_filter_placeholder">Hanya nama saluran atau jadwal sementara</string>
+    <string name="livetv_guide_filter_clear">Hapus filter</string>
+    <string name="livetv_guide_filter_language_help">Menggunakan label bahasa playlist. Panduan bahasa Inggris menampilkan judul acara berbahasa Inggris bila tersedia dan menyembunyikan acara khusus dengan judul yang jelas bukan bahasa Inggris. Feed lain tanpa label mengikuti Sertakan bahasa tak dikenal.</string>
+    <string name="livetv_guide_dedicated_event">Acara langsung</string>
+    <string name="livetv_guide_filter_listings_help">Memeriksa panduan penyedia Anda untuk 24 jam berikutnya.</string>
+    <string name="livetv_guide_filter_checking">Memeriksa daftar penyedia…</string>
+    <string name="livetv_guide_filter_unavailable">Daftar penyedia tidak tersedia</string>
+    <string name="livetv_guide_filter_empty">Tidak ada saluran yang cocok dengan filter ini</string>
+    <string name="livetv_guide_filter_empty_help">Ubah atau hapus Filter saluran di menu ⚙ panduan untuk menampilkan lebih banyak saluran.</string>
+    <string name="livetv_guide_channel_name_schedule">Dari nama saluran</string>
+    <string name="livetv_guide_channel_name_estimated">Dari nama saluran · perkiraan selesai</string>
+    <string name="iptv_recording_optimization">Optimasi rekaman</string>
+    <string name="iptv_recording_optimization_off">Mati</string>
+    <string name="iptv_recording_optimization_note">Kompres rekaman selesai baru di perangkat ini atau USB ke HEVC. Pilihan ini tetap di perangkat ini. Sebagian detail gambar mungkin hilang. Berjalan saat aplikasi terbuka dan pemutaran berhenti. Layar tetap menyala selama konversi. Memerlukan encoder hardware yang didukung dan ruang kosong sementara. Asli dipertahankan jika konversi tidak didukung atau tidak menghemat ruang. Rekaman folder bersama tetap dalam format aslinya.</string>
+    <string name="iptv_recording_optimization_cancel">Batalkan konversi HEVC</string>
+    <string name="iptv_recording_optimization_heading">Optimasi rekaman</string>
+    <string name="main_settings_search_title">Cari Pengaturan</string>
+    <string name="main_settings_search_hint">Masukkan nama pengaturan atau kata kunci</string>
+    <string name="main_settings_search_submit">Pencarian</string>
+    <string name="main_settings_search_empty">Tidak ada pengaturan ditemukan.</string>
+</resources>

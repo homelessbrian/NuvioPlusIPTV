@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Pridėti į Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">Prijungta prie %1$s</string>
+    <string name="iptv_phone_heading">Pridėti į televizorių</string>
+    <string name="iptv_phone_instructions">Užpildykite ir bakstelėkite „Siųsti į televizorių“. Tai iš karto pasirodys jūsų televizoriuje.</string>
+    <string name="iptv_phone_what_to_add">Ką pridėti</string>
+    <string name="iptv_phone_m3u_tab">M3U nuoroda</string>
+    <string name="iptv_phone_epg_tab">Tik EPG</string>
+    <string name="iptv_phone_name_label">Pavadinimas (nebūtina)</string>
+    <string name="iptv_phone_provider_placeholder">Mano tiekėjas</string>
+    <string name="iptv_phone_playlist_label">Grojaraščio nuoroda</string>
+    <string name="iptv_phone_epg_optional_label">EPG nuoroda (nebūtina)</string>
+    <string name="iptv_phone_user_agent_label">Naudotojo agentas (nebūtina)</string>
+    <string name="iptv_phone_user_agent_placeholder">Palikite tuščią numatytajam</string>
+    <string name="iptv_phone_server_label">Serveris</string>
+    <string name="iptv_phone_username_label">Naudotojo vardas</string>
+    <string name="iptv_phone_password_label">Slaptažodis</string>
+    <string name="iptv_phone_include_live">Įtraukti TV kanalus</string>
+    <string name="iptv_phone_include_vod">Įtraukti filmus ir serialus (On Demand)</string>
+    <string name="iptv_phone_epg_label">EPG nuoroda</string>
+    <string name="iptv_phone_send">Siųsti į televizorių</string>
+    <string name="iptv_phone_network_note">Veikia tik tame pačiame „Wi‑Fi“ tinkle kaip jūsų televizorius. Šis puslapis nustos veikti, kai uždarysite ekraną televizoriuje.</string>
+    <string name="iptv_phone_guide_placeholder">Gidas</string>
+    <string name="iptv_phone_sending">Siunčiama…</string>
+    <string name="iptv_phone_unreachable">Nepavyko pasiekti televizoriaus. Įsitikinkite, kad ekranas „Pridėti iš telefono“ vis dar atidarytas ir esate tame pačiame „Wi‑Fi“ tinkle.</string>
+    <string name="iptv_phone_not_found">Nerasta</string>
+    <string name="iptv_phone_nothing_to_send">Nėra ką siųsti.</string>
+    <string name="iptv_phone_missing">Kažko trūksta.</string>
+    <string name="iptv_phone_could_not_add">Televizoriui nepavyko to pridėti. Bandykite dar kartą.</string>
+    <string name="iptv_phone_playlist_missing">Įklijuokite grojaraščio nuorodą.</string>
+    <string name="iptv_phone_playlist_scheme">Grojaraščio nuoroda turi prasidėti http:// arba https://.</string>
+    <string name="iptv_phone_epg_scheme">EPG nuoroda turi prasidėti http:// arba https://.</string>
+    <string name="iptv_phone_server_missing">Įveskite serverio adresą.</string>
+    <string name="iptv_phone_server_invalid">Tai nepanašu į serverio adresą.</string>
+    <string name="iptv_phone_credentials_missing">Įveskite naudotojo vardą ir slaptažodį.</string>
+    <string name="iptv_phone_inclusion_missing">Įjunkite TV kanalus arba filmus ir serialus.</string>
+    <string name="iptv_phone_epg_missing">Įklijuokite EPG nuorodą.</string>
+    <string name="iptv_phone_kind_missing">Pasirinkite, ką pridėti.</string>
+</resources>

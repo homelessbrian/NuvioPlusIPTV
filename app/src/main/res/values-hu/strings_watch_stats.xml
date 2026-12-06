@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Nézési statisztika</string>
+    <string name="watch_stats_entry_detail">Megnézett összesítések és nézési tevékenység profil szerint</string>
+    <string name="watch_stats_track">Nézés rögzítése</string>
+    <string name="watch_stats_track_detail">Mentse a lejátszási számokat és nézési időt ezen a TV-n minden profilhoz. Alapértelmezetten ki van kapcsolva.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Profilhozzáférés ellenőrzése…</string>
+    <string name="watch_stats_pin_required">PIN szükséges</string>
+    <string name="watch_stats_profile_unavailable">Nem sikerült ellenőrizni a hozzáférést ehhez a profilhoz. Próbáld újra bejelentkezve és online.</string>
+    <string name="watch_stats_tracking_failed">Nem sikerült megváltoztatni a tevékenységkövetést.</string>
+    <string name="watch_stats_loading">Statisztikák betöltése…</string>
+    <string name="watch_stats_read_failed">Nem sikerült betölteni a statisztikákat.</string>
+    <string name="watch_stats_watched_totals">Élettartam megnézett összesítések</string>
+    <string name="watch_stats_watched_detail">Ennek a profilnak a megnézett előzményeiből ezen a TV-n. A Trakt vagy Simkl előzmények itt hiányosak lehetnek.</string>
+    <string name="watch_stats_movies">Megnézett filmek</string>
+    <string name="watch_stats_episodes">Megnézett epizódok</string>
+    <string name="watch_stats_shows">Megnézett sorozatok</string>
+    <string name="watch_stats_activity">Nézési tevékenység ezen a TV-n</string>
+    <string name="watch_stats_paused">A követés ki van kapcsolva. A korábban követett tevékenység továbbra is elérhető.</string>
+    <string name="watch_stats_no_activity">Ehhez az időszakhoz nincs rögzített nézési tevékenység.</string>
+    <string name="watch_stats_live_time">Élő tévé ideje</string>
+    <string name="watch_stats_on_demand_time">Filmek és sorozatok ideje</string>
+    <string name="watch_stats_movie_plays">Filmlejátszások</string>
+    <string name="watch_stats_episode_plays">Epizódlejátszások</string>
+    <string name="watch_stats_top_channels">Legtöbbet nézett csatornák</string>
+    <string name="watch_stats_no_channels">Nincs rögzített csatornatevékenység.</string>
+    <string name="watch_stats_top_genres">Top műfajok lejátszások szerint</string>
+    <string name="watch_stats_genre_plays">Filmek %1$d · Epizódok %2$d</string>
+    <string name="watch_stats_no_genres">Nincs rögzített műfajtevékenység.</string>
+    <string name="watch_stats_today">Ma</string>
+    <string name="watch_stats_this_week">Ez a hét</string>
+    <string name="watch_stats_all_time">Összes idő</string>
+    <string name="watch_stats_minutes">%1$d p</string>
+    <string name="watch_stats_under_minute">&lt;1 perc</string>
+    <string name="watch_stats_hours_minutes">%1$d ó %2$d p</string>
+</resources>

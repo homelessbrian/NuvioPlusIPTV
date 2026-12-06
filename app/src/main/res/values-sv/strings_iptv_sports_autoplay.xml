@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Titta</string>
+    <string name="iptv_sports_autoplay">Automatisk matchuppspelning</string>
+    <string name="iptv_sports_autoplay_hint">Vad som händer när du väljer en live-match.</string>
+    <string name="iptv_sports_autoplay_off">Av</string>
+    <string name="iptv_sports_autoplay_off_hint">Öppna matchen och välj Titta eller en kanal.</string>
+    <string name="iptv_sports_autoplay_immediate">Spela direkt</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Öppna den högst rankade källan i helskärm.</string>
+    <string name="iptv_sports_autoplay_check">Kontrollera strömmar först</string>
+    <string name="iptv_sports_autoplay_check_hint">Öppna den bästa fungerande källan i helskärm. Om en kontroll inte kan bekräfta en ström, välj bland matchens kanaler.</string>
+    <string name="iptv_sports_autoplay_limit">Strömmar att kontrollera</string>
+    <string name="iptv_sports_autoplay_limit_hint">Maximalt antal strömmar som automatisk uppspelning kontrollerar innan en källa väljs.</string>
+    <string name="iptv_sports_autoplay_checking">Kontrollerar strömmar… Tryck på Back för att avbryta.</string>
+    <string name="iptv_sports_autoplay_finding">Hittar kanaler… Tryck på Back för att avbryta.</string>
+    <string name="iptv_sports_autoplay_pick_source">Välj en ström bland kanalerna för den här matchen.</string>
+</resources>

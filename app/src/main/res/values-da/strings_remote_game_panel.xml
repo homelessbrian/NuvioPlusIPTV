@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Åbn kamppanel</string>
+    <string name="remote_action_game_panel_help">Vis live-tabellen, begivenheder, statistik og opstillinger over live-kampen, mens den fortsætter med at spille.</string>
+</resources>

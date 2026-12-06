@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">Greitieji kanalai</string>
+    <string name="iptv_quick_channels_subtitle">Spartieji klavišai po atkūrimo juosta. Paspauskite „Žemyn“ ant juostos, kad juos atidarytumėte.</string>
+    <string name="iptv_quick_channels_show">Rodyti greituosius kanalus</string>
+    <string name="iptv_quick_channels_opens_on">Atidaroma</string>
+    <string name="iptv_quick_channels_opens_on_hint">Sąrašas, rodomas pirmiausia</string>
+    <string name="iptv_quick_channels_first_list">Pirmas sąrašas</string>
+    <string name="iptv_quick_channels_last_used">Paskutinis naudotas</string>
+    <string name="iptv_quick_channels_lists_hint">Sąrašai eilutėje · OK įjungia arba išjungia, rodyklės perkelia</string>
+    <string name="iptv_quick_channels_recent">Neseniai žiūrėta</string>
+    <string name="iptv_quick_channels_favorites">Mėgstami</string>
+    <string name="iptv_quick_channels_built_in">Integruoti</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · grojaraščio grupė</string>
+    <string name="iptv_quick_channels_your_group">Jūsų grupė</string>
+    <string name="iptv_quick_channels_group_missing">Grupės nerasta</string>
+    <string name="iptv_quick_channels_group_missing_hint">Šiuo metu nėra jūsų grojaraščiuose</string>
+    <string name="iptv_quick_channels_add_group">Pridėti grojaraščio grupę…</string>
+    <string name="iptv_quick_channels_add_group_hint">Bet kuri grupė iš bet kurio grojaraščio, taip pat jūsų pačių grupės</string>
+    <string name="iptv_quick_channels_add_groups_title">Pridėti grojaraščio grupes</string>
+    <string name="iptv_quick_channels_no_groups">Grupių dar nėra. Pirmiausia pridėkite grojaraštį.</string>
+    <string name="iptv_quick_channels_add_groups_hint">Kiekviena pažymėta tampa atskiru sąrašu greituosiuose kanaluose.</string>
+    <string name="iptv_quick_channels_my_groups">Mano grupės</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$d kanalas</item>
+        <item quantity="few">%1$d kanalai</item>
+        <item quantity="many">%1$d kanalai</item>
+        <item quantity="other">%1$d kanalų</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">Tiekėjo tvarka</string>
+    <string name="iptv_vod_sort_name_az">A–Z</string>
+    <string name="iptv_vod_sort_name_za">Z–A</string>
+    <string name="iptv_vod_sort_newest">Naujausias leidimas</string>
+    <string name="iptv_vod_sort_oldest">Seniausias leidimas</string>
+    <string name="iptv_vod_sort_recently_added">Neseniai pridėta</string>
+    <string name="iptv_vod_sort_highest_rated">Geriausiai įvertinta</string>
+    <string name="iptv_vod_sort_shuffle">Atsitiktinės serijos</string>
+    <string name="iptv_vod_sort_provider_order_hint">Tvarka, kurią siunčia jūsų tiekėjas</string>
+    <string name="iptv_vod_sort_name_az_hint">Pirmiausia skaičiai ir simboliai, tada nuo A iki Z</string>
+    <string name="iptv_vod_sort_name_za_hint">Nuo Z iki A, tada skaičiai ir simboliai</string>
+    <string name="iptv_vod_sort_newest_hint">Pagal išleidimo metus, naujausi pirmiausia</string>
+    <string name="iptv_vod_sort_oldest_hint">Pagal išleidimo metus, seniausi pirmiausia</string>
+    <string name="iptv_vod_sort_recently_added_hint">Ką jūsų tiekėjas pridėjo vėliausiai</string>
+    <string name="iptv_vod_sort_highest_rated_hint">Pagal jūsų tiekėjo įvertinimą, geriausi pirmiausia</string>
+    <string name="iptv_vod_sort_shuffle_hint">Nauja atsitiktinė tvarka kiekvieną kartą pasirinkus</string>
+    <string name="iptv_vod_sort_default_hint">Atitinka numatytąją rūšiavimo tvarką nustatymuose</string>
+</resources>

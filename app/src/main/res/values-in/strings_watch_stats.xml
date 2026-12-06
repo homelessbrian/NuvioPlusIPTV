@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Statistik tontonan</string>
+    <string name="watch_stats_entry_detail">Total tontonan dan aktivitas menonton per profil</string>
+    <string name="watch_stats_track">Catat tontonan</string>
+    <string name="watch_stats_track_detail">Simpan jumlah putar dan waktu menonton di TV ini untuk semua profil. Nonaktif secara bawaan.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Memeriksa akses profil…</string>
+    <string name="watch_stats_pin_required">PIN diperlukan</string>
+    <string name="watch_stats_profile_unavailable">Tidak dapat memverifikasi akses ke profil ini. Coba lagi saat masuk dan online.</string>
+    <string name="watch_stats_tracking_failed">Tidak dapat mengubah pelacakan aktivitas.</string>
+    <string name="watch_stats_loading">Memuat statistik…</string>
+    <string name="watch_stats_read_failed">Tidak dapat memuat statistik.</string>
+    <string name="watch_stats_watched_totals">Total tontonan seumur hidup</string>
+    <string name="watch_stats_watched_detail">Dari riwayat tontonan profil ini di TV ini. Riwayat Trakt atau Simkl mungkin tidak lengkap di sini.</string>
+    <string name="watch_stats_movies">Film ditonton</string>
+    <string name="watch_stats_episodes">Episode ditonton</string>
+    <string name="watch_stats_shows">Acara ditonton</string>
+    <string name="watch_stats_activity">Aktivitas menonton di TV ini</string>
+    <string name="watch_stats_paused">Pelacakan nonaktif. Aktivitas yang dilacak sebelumnya masih tersedia.</string>
+    <string name="watch_stats_no_activity">Tidak ada aktivitas menonton yang tercatat untuk periode ini.</string>
+    <string name="watch_stats_live_time">Waktu TV langsung</string>
+    <string name="watch_stats_on_demand_time">Waktu film &amp; acara</string>
+    <string name="watch_stats_movie_plays">Putaran film</string>
+    <string name="watch_stats_episode_plays">Putaran episode</string>
+    <string name="watch_stats_top_channels">Saluran paling banyak ditonton</string>
+    <string name="watch_stats_no_channels">Tidak ada aktivitas saluran yang tercatat.</string>
+    <string name="watch_stats_top_genres">Genre teratas berdasarkan putaran</string>
+    <string name="watch_stats_genre_plays">Film %1$d · Episode %2$d</string>
+    <string name="watch_stats_no_genres">Tidak ada aktivitas genre yang tercatat.</string>
+    <string name="watch_stats_today">Hari ini</string>
+    <string name="watch_stats_this_week">Minggu Ini</string>
+    <string name="watch_stats_all_time">Sepanjang Waktu</string>
+    <string name="watch_stats_minutes">%1$d mnt</string>
+    <string name="watch_stats_under_minute">&lt;1 mnt</string>
+    <string name="watch_stats_hours_minutes">%1$d j %2$d mnt</string>
+</resources>

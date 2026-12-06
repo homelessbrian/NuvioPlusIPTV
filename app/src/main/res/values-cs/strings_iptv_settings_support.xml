@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Odeslat celé hlášení"</string>
     <string name="iptv_settings_support_report_no_network">"Připojte tuto TV k Wi-Fi, abyste mohli hlášení odeslat z telefonu."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Připojte telefon ke stejné Wi-Fi jako tuto TV.\n2. Naskenujte kód fotoaparátem telefonu, nebo napište adresu níže.\n3. Klepněte na Kopírovat krátké hlášení (vejde se do jedné zprávy na Discordu) a vložte jej do zprávy."</string>
+    <string name="iptv_settings_support_capture_start">Zaznamenat výkon obrazovky na 5 minut</string>
+    <string name="iptv_settings_support_capture_stop">Zastavit záznam výkonu</string>
+    <string name="iptv_settings_support_capture_hint">Zavřete tuto zprávu a použijte Průvodce, Sport nebo Multiview. Znovu ji otevřete pro zobrazení měření snímků a záseků. Záznam se pozastaví, když je aplikace na pozadí.</string>
 </resources>

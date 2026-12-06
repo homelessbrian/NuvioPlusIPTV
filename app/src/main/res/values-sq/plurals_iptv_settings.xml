@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="iptv_settings_playlist_count">
+        <item quantity="one">\"%1$d listë kanalesh\"</item>
+        <item quantity="other">\"%1$d lista kanalesh\"</item>
+    </plurals>
+    <plurals name="iptv_settings_guide_count">
+        <item quantity="one">\"%1$d udhëzues\"</item>
+        <item quantity="other">\"%1$d udhëzues\"</item>
+    </plurals>
+    <plurals name="iptv_settings_channel_count">
+        <item quantity="one">\"%1$d kanal\"</item>
+        <item quantity="other">\"%1$d kanale\"</item>
+    </plurals>
+    <plurals name="iptv_settings_program_count">
+        <item quantity="one">\"%1$d program i përputhur\"</item>
+        <item quantity="other">\"%1$d programe të përputhura\"</item>
+    </plurals>
+    <plurals name="iptv_settings_removed_count">
+        <item quantity="one">\"%1$d të hequra\"</item>
+        <item quantity="other">\"%1$d të hequra\"</item>
+    </plurals>
+    <plurals name="iptv_settings_minutes_short">
+        <item quantity="one">\"%1$d min\"</item>
+        <item quantity="other">\"%1$d min\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days">
+        <item quantity="one">\"%1$d ditë\"</item>
+        <item quantity="other">\"%1$d ditë\"</item>
+    </plurals>
+    <plurals name="iptv_settings_hours">
+        <item quantity="one">\"%1$d orë\"</item>
+        <item quantity="other">\"%1$d orë\"</item>
+    </plurals>
+    <plurals name="iptv_settings_seconds">
+        <item quantity="one">\"%1$d sekondë\"</item>
+        <item quantity="other">\"%1$d sekonda\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days_ago">
+        <item quantity="one">\"%1$d ditë më parë\"</item>
+        <item quantity="other">\"%1$d ditë më parë\"</item>
+    </plurals>
+    <plurals name="iptv_settings_weeks_ago">
+        <item quantity="one">\"%1$d javë më parë\"</item>
+        <item quantity="other">\"%1$d javë më parë\"</item>
+    </plurals>
+    <plurals name="iptv_settings_months_ago">
+        <item quantity="one">\"%1$d muaj më parë\"</item>
+        <item quantity="other">\"%1$d muaj më parë\"</item>
+    </plurals>
+</resources>

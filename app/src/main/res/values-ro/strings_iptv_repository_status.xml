@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Se actualizează playlistul \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_channels">Se citesc canalele…</string>
+    <string name="iptv_repository_status_downloading_guide">Se descarcă ghidul \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Se descarcă ghidul \\\"%1$s\\\"</string>
+    <string name="iptv_repository_status_matching_data">Se potrivesc datele ghidului…</string>
+    <string name="iptv_repository_status_updating_guide">Se actualizează ghidul…</string>
+    <string name="iptv_repository_status_adding_playlist">Se adaugă canale din \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_channels_from">Se citesc canalele din \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Se citesc canalele din \\\"%1$s\\\" (%2$d din %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Memorie insuficientă pentru ghidul \\\"%1$s\\\" — omis</string>
+    <string name="iptv_repository_status_reading_guide">Se citește ghidul \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Se citește ghidul \\\"%1$s\\\" (%2$d din %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Se citește ghidul \\\"%1$s\\\"… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Se citește ghidul \\\"%1$s\\\" (%2$d din %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Se potrivește ghidul \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Se potrivește ghidul \\\"%1$s\\\" (%2$d din %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Se descarcă playlistul \\\"%1$s\\\"</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s din %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Se încarcă canale din %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Serverul furnizorului nu a putut fi găsit.</string>
+    <string name="iptv_repository_status_timeout_short">Furnizorul a durat prea mult până a răspuns.</string>
+    <string name="iptv_repository_status_generic_error">Ceva nu a mers bine.</string>
+    <string name="iptv_repository_status_unknown_host_address">Serverul furnizorului nu a putut fi găsit (%1$s). Verifică adresa, internetul sau încearcă din nou mai târziu.</string>
+    <string name="iptv_repository_status_provider_timeout">Furnizorul a durat prea mult până a răspuns (timeout). S-ar putea să fie ocupat; încearcă din nou mai târziu.</string>
+    <string name="iptv_repository_status_address">adresă</string>
+    <string name="iptv_repository_status_playlist_update_failed">Playlistul \\\"%1$s\\\" nu a putut fi actualizat. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">Ghidul \\\"%1$s\\\" nu a putut fi actualizat. %2$s</string>
+    <string name="iptv_repository_status_expired">\\\"%1$s\\\" a expirat</string>
+    <string name="iptv_repository_status_expires_today">\\\"%1$s\\\" expiră azi</string>
+    <string name="iptv_repository_status_expires_tomorrow">\\\"%1$s\\\" expiră mâine</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Se adaugă canale din %1$d playlist nou…</item>
+        <item quantity="few">Se adaugă canale din %1$d playlisturi noi…</item>
+        <item quantity="other">Se adaugă canale din %1$d de playlisturi noi…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" expiră în %2$d zi</item>
+        <item quantity="few">\\\"%1$s\\\" expiră în %2$d zile</item>
+        <item quantity="other">\\\"%1$s\\\" expiră în %2$d de zile</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Spațiu de stocare insuficient pe acest dispozitiv. Ghidul de dinainte e păstrat.\"</string>
+</resources>

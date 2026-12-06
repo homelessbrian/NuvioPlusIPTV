@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vod_download_channel">Playlist-Downloads</string>
+    <string name="vod_download_notification">Playlist-Video wird gespeichert</string>
+</resources>

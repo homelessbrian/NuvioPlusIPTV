@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Μετονομασία εγγραφής</string>
+    <string name="iptv_rec_rename">Μετονομασία</string>
+    <string name="iptv_rec_rename_hint">Όνομα εγγραφής</string>
+    <string name="iptv_rec_rename_saving">Αποθήκευση…</string>
+    <string name="playback_buffer_adaptive">Προσαρμοστικό όριο buffer (πειραματικό)</string>
+    <string name="playback_buffer_adaptive_sub">Μειώνει πόσο κατεβάζει μπροστά το ExoPlayer κατά τη διάρκεια ταινιών και επεισοδίων όταν η μνήμη είναι χαμηλή. Ισχύει την επόμενη φορά που ανοίγετε την αναπαραγωγή.</string>
+    <string name="livetv_guide_filters">Φίλτρα καναλιών</string>
+    <string name="livetv_guide_filtered">Φιλτραρισμένο</string>
+    <string name="livetv_guide_filter_language">Γλώσσα</string>
+    <string name="livetv_guide_filter_listings">Προγράμματα παρόχου</string>
+    <string name="livetv_guide_filter_all">Όλα</string>
+    <string name="livetv_guide_filter_unknown">Άγνωστη γλώσσα</string>
+    <string name="livetv_guide_filter_include_unknown">Συμπερίληψη άγνωστων γλωσσών</string>
+    <string name="livetv_guide_filter_on">Ενεργό</string>
+    <string name="livetv_guide_filter_off">Ανενεργή</string>
+    <string name="livetv_guide_filter_has_listings">Με πρόγραμμα</string>
+    <string name="livetv_guide_filter_no_listings">Χωρίς πρόγραμμα</string>
+    <string name="livetv_guide_filter_placeholder">Μόνο όνομα καναλιού ή προσωρινή εκπομπή</string>
+    <string name="livetv_guide_filter_clear">Εκκαθάριση φίλτρων</string>
+    <string name="livetv_guide_filter_language_help">Χρησιμοποιεί ετικέτες γλώσσας λίστας αναπαραγωγής. Ο αγγλικός οδηγός δείχνει αγγλικό τίτλο εκδήλωσης όταν υπάρχει και κρύβει ειδικές εκδηλώσεις με σαφώς μη αγγλικούς τίτλους. Άλλες ροές χωρίς ετικέτα ακολουθούν τη ρύθμιση Συμπερίληψη άγνωστων γλωσσών.</string>
+    <string name="livetv_guide_dedicated_event">Ζωντανό γεγονός</string>
+    <string name="livetv_guide_filter_listings_help">Ελέγχει τον οδηγό παρόχου σας για τις επόμενες 24 ώρες.</string>
+    <string name="livetv_guide_filter_checking">Έλεγχος προγραμμάτων παρόχου…</string>
+    <string name="livetv_guide_filter_unavailable">Οι καταχωρίσεις παρόχου δεν είναι διαθέσιμες</string>
+    <string name="livetv_guide_filter_empty">Κανένα κανάλι δεν ταιριάζει με αυτά τα φίλτρα</string>
+    <string name="livetv_guide_filter_empty_help">Αλλάξτε ή καθαρίστε τα Φίλτρα καναλιών στο μενού ⚙ του οδηγού για να εμφανιστούν περισσότερα κανάλια.</string>
+    <string name="livetv_guide_channel_name_schedule">Από το όνομα καναλιού</string>
+    <string name="livetv_guide_channel_name_estimated">Από όνομα καναλιού · εκτιμώμενο τέλος</string>
+    <string name="iptv_recording_optimization">Βελτιστοποίηση εγγραφών</string>
+    <string name="iptv_recording_optimization_off">Ανενεργή</string>
+    <string name="iptv_recording_optimization_note">Συμπίεση νέων ολοκληρωμένων εγγραφών σε αυτή τη συσκευή ή USB σε HEVC. Αυτή η επιλογή παραμένει σε αυτή τη συσκευή. Κάποια λεπτομέρεια εικόνας μπορεί να χαθεί. Εκτελείται ενώ η εφαρμογή είναι ανοιχτή και η αναπαραγωγή έχει σταματήσει. Η οθόνη παραμένει ξύπνια κατά τη μετατροπή. Απαιτεί υποστηριζόμενο κωδικοποιητή υλικού και προσωρινό ελεύθερο χώρο. Το πρωτότυπο διατηρείται αν η μετατροπή δεν υποστηρίζεται ή δεν εξοικονομεί χώρο. Οι εγγραφές κοινόχρηστου φακέλου παραμένουν στην αρχική μορφή τους.</string>
+    <string name="iptv_recording_optimization_cancel">Ακύρωση μετατροπής HEVC</string>
+    <string name="iptv_recording_optimization_heading">Βελτιστοποίηση εγγραφών</string>
+    <string name="main_settings_search_title">Αναζήτηση ρυθμίσεων</string>
+    <string name="main_settings_search_hint">Εισάγετε όνομα ρύθμισης ή λέξη-κλειδί</string>
+    <string name="main_settings_search_submit">Αναζήτηση</string>
+    <string name="main_settings_search_empty">Δεν βρέθηκαν ρυθμίσεις.</string>
+</resources>

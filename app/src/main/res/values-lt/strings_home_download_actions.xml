@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">Atsisiųsti filmą</string>
     <string name="home_action_download_episodes">Atsisiųsti serijas</string>
     <string name="home_action_download_episode">Atsisiųsti seriją</string>
+    <string name="home_download_choose_season">Pasirinkite sezoną</string>
+    <string name="home_download_choose_episode">Pasirinkite seriją</string>
+    <string name="home_download_no_episodes">Nėra serijų, kurias būtų galima atsisiųsti</string>
 </resources>

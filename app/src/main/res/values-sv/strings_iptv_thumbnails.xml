@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Miniatyrer vid spolning</string>
+    <string name="playback_section_seek_thumbnails_desc">Förhandsvisningsbilder ovanför spolningslisten medan du spolar</string>
+    <string name="iptv_thumbs_title">Miniatyrer vid spolning</string>
+    <string name="iptv_thumbs_subtitle">Visar en förhandsvisningsbild ovanför spolningslisten medan du spolar. Bilderna görs på den här TV:n från själva videon</string>
+    <string name="iptv_thumbs_works_on">\"Fungerar på: filmer och serier i huvudspelaren (inklusive strömmade HLS-länkar), dina inspelningar, sportrepriser och höjdpunkter, catch-up, och att spola tillbaka Live TV (pausbufferten).\\nCatch-up: bilderna kommer från delen som sparats med Snabbare hopp i catch-up, eller direkt från leverantören för strömmad (HLS) catch-up.\\nFungerar inte på: torrents, DASH-länkar eller skyddade strömmar.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Den här enheten har begränsat minne. Miniatyrer kan orsaka hack. Om de gör det pausas de av sig själva och spolningslisten säger det.</string>
+    <string name="iptv_thumbs_include_4k">Inkludera 4K och HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Gör också miniatyrer för 4K- och HDR-videor. Startar på för enheter med gott om minne och av för enklare enheter, men du kan slå på den var som helst och prova. 4K-miniatyrer kan hacka eller inte fungera på enklare enheter, och använder mer data. Bilder av HDR-videor kan se urtvättade ut. Strömmade länkar använder sin minsta version, så det här spelar sällan någon roll för dem</string>
+    <string name="iptv_thumbs_when_to_make">När miniatyrer ska göras</string>
+    <string name="iptv_thumbs_when_seeking">Bara vid paus eller spolning</string>
+    <string name="iptv_thumbs_when_seeking_desc">Det lättaste valet: ingenting görs medan videon bara spelas</string>
+    <string name="iptv_thumbs_when_watching">Medan du tittar</string>
+    <string name="iptv_thumbs_when_watching_desc">Görs också i bakgrunden medan videon spelas, när den har laddat långt i förväg</string>
+    <string name="iptv_thumbs_when_right_away">Direkt</string>
+    <string name="iptv_thumbs_when_right_away_desc">Hela videon, från början, så snart den öppnas. Använder mest data</string>
+    <string name="iptv_thumbs_storage_limit">Lagringsgräns</string>
+    <string name="iptv_thumbs_storage_limit_desc">Sparade miniatyrer tar upp till så här mycket utrymme; videorna som sågs för längst sedan rensas först</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Rensa sparade miniatyrer</string>
+    <string name="iptv_thumbs_clear_desc">Raderar varje sparad miniatyr. De görs igen när det behövs</string>
+    <string name="iptv_thumbs_last_paused">Senast pausad för lågt minne: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Gör miniatyrer…</string>
+    <string name="iptv_thumbs_msg_low_memory">Miniatyrer pausade: lågt minne</string>
+    <string name="iptv_thumbs_msg_live">Inga miniatyrer för Live TV</string>
+    <string name="iptv_thumbs_msg_dash">Inga miniatyrer för DASH-länkar</string>
+    <string name="iptv_thumbs_msg_catchup_save">Slå på Snabbare hopp i catch-up för miniatyrer</string>
+    <string name="iptv_thumbs_msg_protected">Den här strömmen är skyddad: inga miniatyrer</string>
+    <string name="iptv_thumbs_msg_torrent">Inga miniatyrer för torrents</string>
+    <string name="iptv_thumbs_msg_link_kind">Inga miniatyrer för den här typen av länk</string>
+    <string name="iptv_thumbs_msg_unreadable">Den här strömmen kunde inte läsas för miniatyrer</string>
+    <string name="iptv_thumbs_msg_pieces_large">Den här strömmens delar är för stora för miniatyrer</string>
+    <string name="iptv_thumbs_msg_stopped">Miniatyrer slutade fungera för den här videon</string>
+    <string name="iptv_thumbs_msg_no_pictures">Servern skickade inga miniatyrbilder</string>
+    <string name="iptv_thumbs_msg_format">Den här videons format kan inte göra miniatyrer på den här enheten</string>
+    <string name="iptv_thumbs_msg_open_failed">Den här videon kunde inte öppnas för miniatyrer</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Inga miniatyrer för den här catch-up-strömmen</string>
+    <string name="iptv_thumbs_msg_one_decoder">Inga miniatyrer: den här TV:n behöver sin enda videoavkodare för videon</string>
+</resources>

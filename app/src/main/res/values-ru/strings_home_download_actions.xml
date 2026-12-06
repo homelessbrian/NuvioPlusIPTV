@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">Скачать фильм</string>
     <string name="home_action_download_episodes">Скачать серии</string>
     <string name="home_action_download_episode">Скачать серию</string>
+    <string name="home_download_choose_season">Выберите сезон</string>
+    <string name="home_download_choose_episode">Выберите серию</string>
+    <string name="home_download_no_episodes">Нет серий, доступных для загрузки</string>
 </resources>

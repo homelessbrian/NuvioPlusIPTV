@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tv_subtitle_size">Felirat mérete</string>
+    <string name="live_tv_subtitle_size_percent">%1$d%%</string>
+    <string name="live_tv_subtitle_position">Felirat pozíciója</string>
+    <string name="live_tv_subtitle_position_default">Alapértelmezett</string>
+    <string name="live_tv_subtitle_position_higher">%1$d%%-kal feljebb</string>
+    <string name="live_tv_subtitle_position_lower">%1$d%%-kal lejjebb</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vod_download_channel">Изтегляния от плейлист</string>
+    <string name="vod_download_notification">Запазване на видео от плейлист</string>
+</resources>

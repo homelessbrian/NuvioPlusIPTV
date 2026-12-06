@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Nyckelordsinspelning</string>
+    <string name="iptv_keyword_recording_dialog_description">Matcha ett ord eller en fras i programtitlar på den här kanalen.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Ord eller fras</string>
+    <string name="iptv_keyword_recording_dialog_added">Nyckelordsinspelning tillagd</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Den här nyckelordsinspelningen finns redan på den här kanalen.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Ange ett ord eller en fras med minst en bokstav eller siffra.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Kunde inte spara nyckelordsinspelningen. Försök igen.</string>
+</resources>

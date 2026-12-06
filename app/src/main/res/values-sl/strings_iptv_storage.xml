@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">Ta naprava</string>
+    <string name="iptv_storage_usb_drive">USB pogon</string>
+    <string name="iptv_storage_read_only">Samo za branje. Ta naprava lahko bere pogon, ne more pa nanj pisati (običajno pogon NTFS). Če ga formatirate kot exFAT, lahko nanj snemate.</string>
+    <string name="iptv_storage_unsupported_format">Ta naprava ne more brati oblike pogona. Formatiranje v exFAT to običajno odpravi.</string>
+    <string name="iptv_storage_not_ready">Še ni pripravljeno. Počakajte trenutek in znova odprite ta seznam.</string>
+    <string name="iptv_storage_no_app_folder">Android aplikaciji ni dal lastne mape na njem. Odklopite pogon in ga znova priklopite ali znova zaženite napravo.</string>
+    <string name="iptv_storage_unusable_state">Trenutno ni uporabno (%1$s).</string>
+</resources>

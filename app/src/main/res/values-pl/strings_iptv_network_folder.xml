@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"Utwórz"</string>
     <string name="iptv_network_find_bad_folder_name">"Wpisz nazwę folderu bez \\ / : * ? \" &lt; > ani |"</string>
     <string name="iptv_network_find_loading_folders">"Wczytywanie folderów…"</string>
+    <string name="iptv_network_home_address">Adres domowy</string>
+    <string name="iptv_network_away_address">Adres poza domem (opcjonalnie)</string>
+    <string name="iptv_network_away_hint">IP lub nazwa hosta Tailscale</string>
+    <string name="iptv_network_away_bad_address">Wpisz tylko adres IP lub nazwę hosta poza domem.</string>
+    <string name="iptv_network_location">Lokalizacja Folderu sieciowego</string>
+    <string name="iptv_network_location_description">Przełączaj adresy tego samego folderu udostępnionego.</string>
+    <string name="iptv_network_location_home">Strona główna</string>
+    <string name="iptv_network_location_away">Poza domem</string>
 </resources>

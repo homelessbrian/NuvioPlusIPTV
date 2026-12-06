@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"பெயரில் தரம் இல்லை"</string>
     <string name="iptv_backup_order_reset">"இயல்பு வரிசைக்குத் திரும்பு"</string>
     <string name="iptv_backup_order_no_sources">"இன்னும் பிளேலிஸ்ட் அல்லது துணைநிரல் இல்லை"</string>
+    <string name="iptv_sports_recheck">மீண்டும் சரிபார்</string>
+    <string name="iptv_sports_recheck_unavailable">சரிபார்க்க எந்தச் சேனலும் தயாராக இல்லை.</string>
+    <string name="iptv_sports_recheck_paused">இயக்கம் அல்லது பதிவின் போது சரிபார்ப்புகள் இடைநிறுத்தப்பட்டன</string>
 </resources>

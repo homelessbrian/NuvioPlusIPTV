@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Смотреть</string>
+    <string name="iptv_sports_autoplay">Автовоспроизведение матчей</string>
+    <string name="iptv_sports_autoplay_hint">Что происходит при выборе матча в прямом эфире.</string>
+    <string name="iptv_sports_autoplay_off">Выкл</string>
+    <string name="iptv_sports_autoplay_off_hint">Открыть матч и выбрать «Смотреть» или канал.</string>
+    <string name="iptv_sports_autoplay_immediate">Воспроизводить сразу</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Открыть источник с наивысшим рейтингом на весь экран.</string>
+    <string name="iptv_sports_autoplay_check">Сначала проверять потоки</string>
+    <string name="iptv_sports_autoplay_check_hint">Открыть лучший работающий источник на весь экран. Если проверка не подтвердит поток, выберите из каналов матча.</string>
+    <string name="iptv_sports_autoplay_limit">Потоков для проверки</string>
+    <string name="iptv_sports_autoplay_limit_hint">Максимальное число потоков, которые автовоспроизведение проверяет перед выбором источника.</string>
+    <string name="iptv_sports_autoplay_checking">Проверка потоков… Нажмите «Назад» для отмены.</string>
+    <string name="iptv_sports_autoplay_finding">Поиск каналов… Нажмите «Назад» для отмены.</string>
+    <string name="iptv_sports_autoplay_pick_source">Выберите поток из каналов этого матча.</string>
+</resources>

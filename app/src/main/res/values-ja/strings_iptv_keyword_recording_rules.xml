@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">キーワードルール</string>
+    <string name="iptv_keyword_recording_badge">キーワード</string>
+    <string name="iptv_keyword_recording_waiting">現在の録画が終わるのを待っています</string>
+    <string name="iptv_keyword_recording_rule_detail">%1$s の一致する番組タイトルを録画します。ルールを停止すると、予約済みの録画はキャンセルされます。</string>
+    <string name="iptv_keyword_recording_stop">キーワード録画を停止</string>
+    <string name="iptv_keyword_recording_keep">保持する録画数</string>
+    <string name="iptv_keyword_recording_keep_all">すべての録画を保持</string>
+    <string name="iptv_keyword_recording_retention_help">上限を設定すると、新しい録画が作られるにつれてこのルールの古い録画が削除されます。</string>
+    <string name="iptv_keyword_recording_padding_help">既に予約済みのものも含め、このルールのすべての一致に適用されます。初期値は Live TV の録画設定に従います。</string>
+</resources>

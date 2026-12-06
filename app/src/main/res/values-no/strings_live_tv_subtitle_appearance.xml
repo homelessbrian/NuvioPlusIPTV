@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tv_subtitle_size">Undertekststørrelse</string>
+    <string name="live_tv_subtitle_size_percent">%1$d%%</string>
+    <string name="live_tv_subtitle_position">Posisjon for undertekster</string>
+    <string name="live_tv_subtitle_position_default">Standard</string>
+    <string name="live_tv_subtitle_position_higher">%1$d%% høyere</string>
+    <string name="live_tv_subtitle_position_lower">%1$d%% lavere</string>
+</resources>

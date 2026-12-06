@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Duke përditësuar listën e kanaleve \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_channels">Duke lexuar kanalet…</string>
+    <string name="iptv_repository_status_downloading_guide">Duke shkarkuar udhëzuesin \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Duke shkarkuar udhëzuesin \\\"%1$s\\\"</string>
+    <string name="iptv_repository_status_matching_data">Duke përputhur të dhënat e udhëzuesit…</string>
+    <string name="iptv_repository_status_updating_guide">Duke përditësuar udhëzuesin…</string>
+    <string name="iptv_repository_status_adding_playlist">Duke shtuar kanale nga \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_channels_from">Duke lexuar kanale nga \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Duke lexuar kanale nga \\\"%1$s\\\" (%2$d nga %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Nuk ka memorie të mjaftueshme për udhëzuesin \\\"%1$s\\\" — u kapërcye</string>
+    <string name="iptv_repository_status_reading_guide">Duke lexuar udhëzuesin \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Duke lexuar udhëzuesin \\\"%1$s\\\" (%2$d nga %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Duke lexuar udhëzuesin \\\"%1$s\\\"… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Duke lexuar udhëzuesin \\\"%1$s\\\" (%2$d nga %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Duke përputhur udhëzuesin \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Duke përputhur udhëzuesin \\\"%1$s\\\" (%2$d nga %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Duke shkarkuar listën e kanaleve \\\"%1$s\\\"</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s nga %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Duke ngarkuar kanale nga %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Serveri i ofruesit nuk u gjet.</string>
+    <string name="iptv_repository_status_timeout_short">Ofruesit i mori shumë kohë për t\'u përgjigjur.</string>
+    <string name="iptv_repository_status_generic_error">Diçka shkoi keq.</string>
+    <string name="iptv_repository_status_unknown_host_address">Serveri i ofruesit nuk u gjet (%1$s). Kontrollo adresën, internetin tënd, ose provo përsëri më vonë.</string>
+    <string name="iptv_repository_status_provider_timeout">Ofruesit i mori shumë kohë për t\'u përgjigjur (timeout). Mund të jetë i zënë; provo përsëri më vonë.</string>
+    <string name="iptv_repository_status_address">adresa</string>
+    <string name="iptv_repository_status_playlist_update_failed">Lista e kanaleve \\\"%1$s\\\" nuk u përditësua. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">Udhëzuesi \\\"%1$s\\\" nuk u përditësua. %2$s</string>
+    <string name="iptv_repository_status_expired">\\\"%1$s\\\" ka skaduar</string>
+    <string name="iptv_repository_status_expires_today">\\\"%1$s\\\" skadon sot</string>
+    <string name="iptv_repository_status_expires_tomorrow">\\\"%1$s\\\" skadon nesër</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Po shtohen kanale nga %1$d listë e re kanalesh…</item>
+        <item quantity="other">Po shtohen kanale nga %1$d lista të reja kanalesh…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" skadon pas %2$d dite</item>
+        <item quantity="other">\\\"%1$s\\\" skadon pas %2$d ditësh</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Nuk ka hapësirë të mjaftueshme ruajtjeje në këtë pajisje. Udhëzuesi i mëparshëm ruhet.\"</string>
+</resources>

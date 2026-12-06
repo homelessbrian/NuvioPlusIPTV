@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Registrazione per parola chiave</string>
+    <string name="iptv_keyword_recording_dialog_description">Abbina una parola o frase nei titoli dei programmi su questo canale.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Parola o frase</string>
+    <string name="iptv_keyword_recording_dialog_added">Registrazione per parola chiave aggiunta</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Questa registrazione per parola chiave esiste già su questo canale.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Inserisci una parola o frase con almeno una lettera o un numero.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Impossibile salvare la registrazione per parola chiave. Riprova.</string>
+</resources>

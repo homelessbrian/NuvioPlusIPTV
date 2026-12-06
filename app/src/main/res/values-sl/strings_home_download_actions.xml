@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">Prenesi film</string>
     <string name="home_action_download_episodes">Prenesi epizode</string>
     <string name="home_action_download_episode">Prenesi epizodo</string>
+    <string name="home_download_choose_season">Izberite sezono</string>
+    <string name="home_download_choose_episode">Izberite epizodo</string>
+    <string name="home_download_no_episodes">Ni epizod za prenos</string>
 </resources>

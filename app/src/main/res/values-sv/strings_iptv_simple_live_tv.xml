@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_simple_live_tv_guide">TV-guide</string>
+    <string name="iptv_simple_live_tv_recent_channels">Senaste kanaler</string>
+    <string name="iptv_simple_live_tv_no_recent_channels">Kanaler du tittar på visas här.</string>
+</resources>

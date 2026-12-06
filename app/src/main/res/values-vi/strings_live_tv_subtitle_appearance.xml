@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tv_subtitle_size">Cỡ chữ</string>
+    <string name="live_tv_subtitle_size_percent">%1$d%%</string>
+    <string name="live_tv_subtitle_position">Vị trí phụ đề</string>
+    <string name="live_tv_subtitle_position_default">Mặc định</string>
+    <string name="live_tv_subtitle_position_higher">Cao hơn %1$d%%</string>
+    <string name="live_tv_subtitle_position_lower">Thấp hơn %1$d%%</string>
+</resources>

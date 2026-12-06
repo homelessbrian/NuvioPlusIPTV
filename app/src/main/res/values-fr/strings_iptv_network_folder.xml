@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"Créer"</string>
     <string name="iptv_network_find_bad_folder_name">"Saisissez un nom de dossier sans \\ / : * ? \" &lt; > ni |"</string>
     <string name="iptv_network_find_loading_folders">"Chargement des dossiers…"</string>
+    <string name="iptv_network_home_address">Adresse à domicile</string>
+    <string name="iptv_network_away_address">Adresse à l’extérieur (facultatif)</string>
+    <string name="iptv_network_away_hint">IP ou nom d’hôte Tailscale</string>
+    <string name="iptv_network_away_bad_address">Entrez uniquement l’adresse IP ou le nom d’hôte à l’extérieur.</string>
+    <string name="iptv_network_location">Emplacement du dossier réseau</string>
+    <string name="iptv_network_location_description">Basculer entre les adresses du même dossier partagé.</string>
+    <string name="iptv_network_location_home">Accueil</string>
+    <string name="iptv_network_location_away">À l’extérieur</string>
 </resources>

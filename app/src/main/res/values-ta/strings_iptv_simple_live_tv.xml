@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_simple_live_tv_guide">TV வழிகாட்டி</string>
+    <string name="iptv_simple_live_tv_recent_channels">சமீபத்திய சேனல்கள்</string>
+    <string name="iptv_simple_live_tv_no_recent_channels">நீங்கள் பார்க்கும் சேனல்கள் இங்கே தோன்றும்.</string>
+</resources>

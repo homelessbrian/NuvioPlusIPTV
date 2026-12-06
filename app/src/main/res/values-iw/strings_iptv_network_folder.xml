@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"יצירה"</string>
     <string name="iptv_network_find_bad_folder_name">"יש להקליד שם תיקייה בלי \\ / : * ? \" &lt; > או |"</string>
     <string name="iptv_network_find_loading_folders">"טוען תיקיות…"</string>
+    <string name="iptv_network_home_address">כתובת בית</string>
+    <string name="iptv_network_away_address">כתובת מרוחקת (אופציונלי)</string>
+    <string name="iptv_network_away_hint">IP או שם מארח של Tailscale</string>
+    <string name="iptv_network_away_bad_address">יש להזין רק את כתובת ה־IP או שם המארח המרוחק.</string>
+    <string name="iptv_network_location">מיקום תיקיית הרשת</string>
+    <string name="iptv_network_location_description">החלפת כתובות לאותה תיקייה משותפת.</string>
+    <string name="iptv_network_location_home">מסך הבית</string>
+    <string name="iptv_network_location_away">מרוחק</string>
 </resources>

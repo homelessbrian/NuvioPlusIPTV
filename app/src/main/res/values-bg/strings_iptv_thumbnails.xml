@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Миниатюри при превъртане</string>
+    <string name="playback_section_seek_thumbnails_desc">Картинки за преглед над лентата за превъртане, докато превъртате</string>
+    <string name="iptv_thumbs_title">Миниатюри при превъртане</string>
+    <string name="iptv_thumbs_subtitle">Показва картинка за преглед над лентата за превъртане, докато превъртате. Картинките се създават на този телевизор от самото видео</string>
+    <string name="iptv_thumbs_works_on">\"Работи при: филми и сериали в главния плейър (включително стриймвани HLS връзки), вашите записи, спортни повторения и акценти, Catch-up и превъртане назад на Live TV (буферът за пауза).\\nCatch-up: картинките идват от частта, запазена с „По-бързо прескачане при Catch-up“, или направо от доставчика за стриймван (HLS) Catch-up.\\nНе работи при: торенти, DASH връзки или защитени потоци.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Това устройство има ограничена памет. Миниатюрите може да причинят накъсване. Ако го направят, те спират сами и лентата за превъртане го показва.</string>
+    <string name="iptv_thumbs_include_4k">Включване на 4K и HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Създава миниатюри и за 4K и HDR видеоклипове. Започва включено за устройства с много памет и изключено за по-слабите, но можете да го включите навсякъде и да го пробвате. 4K миниатюрите може да накъсват или да не работят на по-слаби устройства и използват повече данни. Картинките от HDR видеоклипове може да изглеждат избледнели. Стриймваните връзки използват най-малката си версия, така че това рядко има значение за тях</string>
+    <string name="iptv_thumbs_when_to_make">Кога да се създават миниатюри</string>
+    <string name="iptv_thumbs_when_seeking">Само при пауза или превъртане</string>
+    <string name="iptv_thumbs_when_seeking_desc">Най-лекият избор: нищо не се създава, докато видеото просто се възпроизвежда</string>
+    <string name="iptv_thumbs_when_watching">Докато гледате</string>
+    <string name="iptv_thumbs_when_watching_desc">Създават се и на заден план, докато видеото се възпроизвежда, когато се е заредило достатъчно напред</string>
+    <string name="iptv_thumbs_when_right_away">Веднага</string>
+    <string name="iptv_thumbs_when_right_away_desc">Цялото видео, от началото, щом се отвори. Използва най-много данни</string>
+    <string name="iptv_thumbs_storage_limit">Лимит на съхранението</string>
+    <string name="iptv_thumbs_storage_limit_desc">Запазените миниатюри заемат до толкова място; видеоклиповете, гледани най-отдавна, се изчистват първи</string>
+    <string name="iptv_thumbs_size_mb">%1$s МБ</string>
+    <string name="iptv_thumbs_size_kb">%1$s КБ</string>
+    <string name="iptv_thumbs_clear">Изчистване на запазените миниатюри</string>
+    <string name="iptv_thumbs_clear_desc">Изтрива всяка запазена миниатюра. Създават се отново при нужда</string>
+    <string name="iptv_thumbs_last_paused">Последно спряно поради малко памет: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Създаване на миниатюри…</string>
+    <string name="iptv_thumbs_msg_low_memory">Миниатюрите са спрени: малко памет</string>
+    <string name="iptv_thumbs_msg_live">Няма миниатюри за Live TV</string>
+    <string name="iptv_thumbs_msg_dash">Няма миниатюри за DASH връзки</string>
+    <string name="iptv_thumbs_msg_catchup_save">Включете „По-бързо прескачане при Catch-up“ за миниатюри</string>
+    <string name="iptv_thumbs_msg_protected">Този поток е защитен: няма миниатюри</string>
+    <string name="iptv_thumbs_msg_torrent">Няма миниатюри за торенти</string>
+    <string name="iptv_thumbs_msg_link_kind">Няма миниатюри за този вид връзка</string>
+    <string name="iptv_thumbs_msg_unreadable">Този поток не можа да бъде прочетен за миниатюри</string>
+    <string name="iptv_thumbs_msg_pieces_large">Частите на този поток са твърде големи за миниатюри</string>
+    <string name="iptv_thumbs_msg_stopped">Миниатюрите спряха да работят за това видео</string>
+    <string name="iptv_thumbs_msg_no_pictures">Сървърът не изпрати картинки за миниатюри</string>
+    <string name="iptv_thumbs_msg_format">Форматът на това видео не може да създава миниатюри на това устройство</string>
+    <string name="iptv_thumbs_msg_open_failed">Това видео не можа да бъде отворено за миниатюри</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Няма миниатюри за този Catch-up поток</string>
+    <string name="iptv_thumbs_msg_one_decoder">Няма миниатюри: този телевизор се нуждае от единствения си видеодекодер за видеото</string>
+</resources>

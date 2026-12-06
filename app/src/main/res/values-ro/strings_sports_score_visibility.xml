@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Ascunde scorurile</string>
+    <string name="sports_hub_show_scores">Arată scorurile</string>
+    <string name="sports_hub_show_scores_hint">Selectează Arată scorurile în Sports Hub.</string>
+</resources>

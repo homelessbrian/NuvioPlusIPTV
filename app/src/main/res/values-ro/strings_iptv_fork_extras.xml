@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Redenumește înregistrarea</string>
+    <string name="iptv_rec_rename">Redenumește</string>
+    <string name="iptv_rec_rename_hint">Numele înregistrării</string>
+    <string name="iptv_rec_rename_saving">Se salvează…</string>
+    <string name="playback_buffer_adaptive">Limită adaptivă de buffer (experimental)</string>
+    <string name="playback_buffer_adaptive_sub">Reduce cât descarcă ExoPlayer în avans în timpul filmelor și episoadelor când memoria este puțină. Se aplică data viitoare când deschizi redarea.</string>
+    <string name="livetv_guide_filters">Filtre de canale</string>
+    <string name="livetv_guide_filtered">Filtrat</string>
+    <string name="livetv_guide_filter_language">Limbă</string>
+    <string name="livetv_guide_filter_listings">Listele furnizorului</string>
+    <string name="livetv_guide_filter_all">Toate</string>
+    <string name="livetv_guide_filter_unknown">Limbă necunoscută</string>
+    <string name="livetv_guide_filter_include_unknown">Include limbile necunoscute</string>
+    <string name="livetv_guide_filter_on">Pornit</string>
+    <string name="livetv_guide_filter_off">Oprit</string>
+    <string name="livetv_guide_filter_has_listings">Cu program</string>
+    <string name="livetv_guide_filter_no_listings">Fără program</string>
+    <string name="livetv_guide_filter_placeholder">Doar numele canalului sau program provizoriu</string>
+    <string name="livetv_guide_filter_clear">Șterge filtrele</string>
+    <string name="livetv_guide_filter_language_help">Folosește etichetele de limbă ale playlistului. Ghidul în engleză arată un titlu de eveniment în engleză când este disponibil și ascunde evenimentele dedicate cu titluri clar în alte limbi. Celelalte fluxuri fără etichetă urmează opțiunea Include limbile necunoscute.</string>
+    <string name="livetv_guide_dedicated_event">Eveniment live</string>
+    <string name="livetv_guide_filter_listings_help">Verifică ghidul furnizorului tău pentru următoarele 24 de ore.</string>
+    <string name="livetv_guide_filter_checking">Se verifică listele furnizorului…</string>
+    <string name="livetv_guide_filter_unavailable">Listele furnizorului nu sunt disponibile</string>
+    <string name="livetv_guide_filter_empty">Niciun canal nu se potrivește cu aceste filtre</string>
+    <string name="livetv_guide_filter_empty_help">Schimbă sau șterge filtrele de canale din meniul ⚙ al ghidului ca să arăți mai multe canale.</string>
+    <string name="livetv_guide_channel_name_schedule">Din numele canalului</string>
+    <string name="livetv_guide_channel_name_estimated">Din numele canalului · sfârșit estimat</string>
+    <string name="iptv_recording_optimization">Optimizarea înregistrărilor</string>
+    <string name="iptv_recording_optimization_off">Oprit</string>
+    <string name="iptv_recording_optimization_note">Comprimă înregistrările noi terminate de pe acest dispozitiv sau USB în HEVC. Această alegere rămâne pe acest dispozitiv. Se poate pierde o parte din detaliul imaginii. Rulează cât timp aplicația este deschisă și redarea este oprită. Ecranul rămâne treaz în timpul conversiei. Necesită un codor hardware suportat și spațiu liber temporar. Originalul se păstrează dacă conversia nu este suportată sau nu economisește spațiu. Înregistrările din folderul partajat rămân în formatul lor original.</string>
+    <string name="iptv_recording_optimization_cancel">Anulează conversia HEVC</string>
+    <string name="iptv_recording_optimization_heading">Optimizarea înregistrărilor</string>
+    <string name="main_settings_search_title">Caută în setări</string>
+    <string name="main_settings_search_hint">Introdu numele unei setări sau un cuvânt-cheie</string>
+    <string name="main_settings_search_submit">Căutare</string>
+    <string name="main_settings_search_empty">Nu s-au găsit setări.</string>
+</resources>

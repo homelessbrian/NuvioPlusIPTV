@@ -752,4 +752,13 @@
     <string name="iptv_settings_open_group_favorites_desc">"Deine Lieblingssender (die Standardgruppe, wenn du keine hast)"</string>
     <string name="iptv_settings_open_group_default">"Standardgruppe"</string>
     <string name="iptv_settings_open_group_default_desc">"Alle Sender, oder deine erste markierte Gruppe, wenn Alle Sender ausgeblendet ist"</string>
+    <string name="iptv_settings_adaptive_live_buffer">Adaptiver Live-TV-Puffer</string>
+    <string name="iptv_settings_adaptive_live_buffer_description">Baut auf 20 Sekunden gepuffertes Video auf. Die Wiedergabe verlangsamt sich schrittweise unter diesem Ziel, bis zu 0.90× bei 10 Sekunden oder weniger. Stimmen behalten ihre Tonhöhe. Aktiviere Ersatzsender, um den Feed zu wechseln, wenn der Puffer niedrig bleibt.</string>
+    <string name="iptv_settings_clean_vod_group_names">On-Demand-Gruppennamen bereinigen</string>
+    <string name="iptv_settings_clean_vod_group_names_description">Verwende dieselben Bereinigungswörter für Film- und Seriengruppen. Deine eigenen Namen bleiben, wie du sie festgelegt hast.</string>
+    <plurals name="iptv_grouped_stream_count">
+        <item quantity="one">%d Stream</item>
+        <item quantity="other">%d Streams</item>
+    </plurals>
+    <string name="iptv_choose_stream">Stream wählen</string>
 </resources>

@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Kualitas tidak ada di nama"</string>
     <string name="iptv_backup_order_reset">"Kembali ke urutan bawaan"</string>
     <string name="iptv_backup_order_no_sources">"Belum ada playlist atau add-on"</string>
+    <string name="iptv_sports_recheck">Periksa ulang</string>
+    <string name="iptv_sports_recheck_unavailable">Tidak ada saluran yang siap diperiksa.</string>
+    <string name="iptv_sports_recheck_paused">Pemeriksaan dijeda selama pemutaran atau perekaman</string>
 </resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Κανόνας λέξης-κλειδιού</string>
+    <string name="iptv_keyword_recording_badge">Λέξη-κλειδί</string>
+    <string name="iptv_keyword_recording_waiting">Αναμονή να τελειώσει η τρέχουσα εγγραφή</string>
+    <string name="iptv_keyword_recording_rule_detail">Εγγράφει αντίστοιχους τίτλους προγραμμάτων στο %1$s. Η διακοπή του κανόνα ακυρώνει τις προγραμματισμένες εγγραφές του.</string>
+    <string name="iptv_keyword_recording_stop">Διακοπή εγγραφής λέξης-κλειδιού</string>
+    <string name="iptv_keyword_recording_keep">Εγγραφές για διατήρηση</string>
+    <string name="iptv_keyword_recording_keep_all">Διατήρηση όλων των εγγραφών</string>
+    <string name="iptv_keyword_recording_retention_help">Αν ορίσετε όριο, οι παλαιότερες εγγραφές από αυτόν τον κανόνα διαγράφονται καθώς γίνονται νέες.</string>
+    <string name="iptv_keyword_recording_padding_help">Ισχύει για κάθε αντιστοίχιση αυτού του κανόνα, συμπεριλαμβανομένων εγγραφών που έχουν ήδη προγραμματιστεί. Η προεπιλογή ακολουθεί τις ρυθμίσεις Εγγραφών Live TV.</string>
+</resources>

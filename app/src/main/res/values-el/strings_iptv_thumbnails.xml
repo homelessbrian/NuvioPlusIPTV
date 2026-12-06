@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Μικρογραφίες αναζήτησης</string>
+    <string name="playback_section_seek_thumbnails_desc">Εικόνες προεπισκόπησης πάνω από τη μπάρα αναζήτησης κατά την αναζήτηση</string>
+    <string name="iptv_thumbs_title">Μικρογραφίες αναζήτησης</string>
+    <string name="iptv_thumbs_subtitle">Δείχνει εικόνα προεπισκόπησης πάνω από τη μπάρα αναζήτησης ενώ αναζητάτε. Οι εικόνες δημιουργούνται σε αυτή την TV από το ίδιο το βίντεο</string>
+    <string name="iptv_thumbs_works_on">\"Λειτουργεί σε: ταινίες και σειρές στο κύριο πρόγραμμα αναπαραγωγής (συμπεριλαμβανομένων συνδέσμων HLS σε ροή), τις εγγραφές σας, αθλητικές επαναλήψεις και στιγμιότυπα, επαναληπτική προβολή και επαναφορά Live TV (η προσωρινή μνήμη παύσης).\\nΕπαναληπτική προβολή: οι εικόνες προέρχονται από το μέρος που αποθηκεύτηκε με το Faster Catch-Up Skipping ή απευθείας από τον πάροχο για επαναληπτική προβολή σε ροή (HLS).\\nΔεν λειτουργεί σε: torrents, συνδέσμους DASH ή προστατευμένες ροές.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Αυτή η συσκευή έχει περιορισμένη μνήμη. Οι μικρογραφίες μπορεί να προκαλέσουν κολλήματα. Αν συμβεί, παύουν μόνες τους και η μπάρα αναζήτησης το αναφέρει.</string>
+    <string name="iptv_thumbs_include_4k">Συμπερίληψη 4K και HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Δημιουργεί επίσης μικρογραφίες για βίντεο 4K και HDR. Ξεκινά ενεργό για συσκευές με άφθονη μνήμη και απενεργοποιημένο για χαμηλότερες, αλλά μπορείτε να το ενεργοποιήσετε οπουδήποτε και να το δοκιμάσετε. Οι μικρογραφίες 4K μπορεί να κολλούν ή να μη λειτουργούν σε χαμηλότερες συσκευές και χρησιμοποιούν περισσότερα δεδομένα. Οι εικόνες βίντεο HDR μπορεί να φαίνονται ξεθωριασμένες. Οι σύνδεσμοι ροής χρησιμοποιούν τη μικρότερη έκδοσή τους, οπότε αυτό σπάνια έχει σημασία για αυτούς</string>
+    <string name="iptv_thumbs_when_to_make">Πότε να δημιουργούνται μικρογραφίες</string>
+    <string name="iptv_thumbs_when_seeking">Μόνο σε παύση ή αναζήτηση</string>
+    <string name="iptv_thumbs_when_seeking_desc">Η ελαφρύτερη επιλογή: τίποτα δεν δημιουργείται όσο το βίντεο απλώς παίζει</string>
+    <string name="iptv_thumbs_when_watching">Κατά την παρακολούθηση</string>
+    <string name="iptv_thumbs_when_watching_desc">Δημιουργούνται επίσης στο παρασκήνιο όσο παίζει το βίντεο, όταν έχει φορτώσει αρκετά μπροστά</string>
+    <string name="iptv_thumbs_when_right_away">Αμέσως</string>
+    <string name="iptv_thumbs_when_right_away_desc">Ολόκληρο το βίντεο, από την αρχή, μόλις ανοίξει. Χρησιμοποιεί τα περισσότερα δεδομένα</string>
+    <string name="iptv_thumbs_storage_limit">Όριο αποθήκευσης</string>
+    <string name="iptv_thumbs_storage_limit_desc">Οι αποθηκευμένες μικρογραφίες καταλαμβάνουν έως τόσο χώρο· τα βίντεο που παρακολουθήθηκαν πριν από περισσότερο καιρό διαγράφονται πρώτα</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Καθαρισμός αποθηκευμένων μικρογραφιών</string>
+    <string name="iptv_thumbs_clear_desc">Διαγράφει κάθε αποθηκευμένη μικρογραφία. Δημιουργούνται ξανά όταν χρειάζεται</string>
+    <string name="iptv_thumbs_last_paused">Τελευταία παύση λόγω χαμηλής μνήμης: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Δημιουργία μικρογραφιών…</string>
+    <string name="iptv_thumbs_msg_low_memory">Οι μικρογραφίες παύθηκαν: χαμηλή μνήμη</string>
+    <string name="iptv_thumbs_msg_live">Χωρίς μικρογραφίες για Live TV</string>
+    <string name="iptv_thumbs_msg_dash">Χωρίς μικρογραφίες για συνδέσμους DASH</string>
+    <string name="iptv_thumbs_msg_catchup_save">Ενεργοποιήστε την Ταχύτερη παράλειψη στο Catch-Up για μικρογραφίες</string>
+    <string name="iptv_thumbs_msg_protected">Αυτή η ροή είναι προστατευμένη: χωρίς μικρογραφίες</string>
+    <string name="iptv_thumbs_msg_torrent">Χωρίς μικρογραφίες για torrent</string>
+    <string name="iptv_thumbs_msg_link_kind">Χωρίς μικρογραφίες για αυτό το είδος συνδέσμου</string>
+    <string name="iptv_thumbs_msg_unreadable">Αυτή η ροή δεν μπόρεσε να διαβαστεί για μικρογραφίες</string>
+    <string name="iptv_thumbs_msg_pieces_large">Τα τμήματα αυτής της ροής είναι πολύ μεγάλα για μικρογραφίες</string>
+    <string name="iptv_thumbs_msg_stopped">Οι μικρογραφίες σταμάτησαν να λειτουργούν για αυτό το βίντεο</string>
+    <string name="iptv_thumbs_msg_no_pictures">Ο διακομιστής δεν έστειλε εικόνες μικρογραφιών</string>
+    <string name="iptv_thumbs_msg_format">Η μορφή αυτού του βίντεο δεν μπορεί να δημιουργήσει μικρογραφίες σε αυτή τη συσκευή</string>
+    <string name="iptv_thumbs_msg_open_failed">Αυτό το βίντεο δεν μπόρεσε να ανοίξει για μικρογραφίες</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Χωρίς μικρογραφίες για αυτή τη ροή επαναληπτικής προβολής</string>
+    <string name="iptv_thumbs_msg_one_decoder">Χωρίς μικρογραφίες: αυτή η TV χρειάζεται τον μοναδικό της αποκωδικοποιητή βίντεο για το βίντεο</string>
+</resources>

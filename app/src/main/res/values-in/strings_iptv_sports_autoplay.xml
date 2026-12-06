@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Tonton</string>
+    <string name="iptv_sports_autoplay">Putar Otomatis Pertandingan</string>
+    <string name="iptv_sports_autoplay_hint">Apa yang terjadi saat Anda memilih pertandingan langsung.</string>
+    <string name="iptv_sports_autoplay_off">Mati</string>
+    <string name="iptv_sports_autoplay_off_hint">Buka pertandingan dan pilih Tonton atau saluran.</string>
+    <string name="iptv_sports_autoplay_immediate">Putar segera</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Buka sumber peringkat teratas dalam layar penuh.</string>
+    <string name="iptv_sports_autoplay_check">Periksa stream dulu</string>
+    <string name="iptv_sports_autoplay_check_hint">Buka sumber terbaik yang berfungsi dalam layar penuh. Jika pemeriksaan tidak dapat mengonfirmasi stream, pilih dari saluran pertandingan.</string>
+    <string name="iptv_sports_autoplay_limit">Stream yang Diperiksa</string>
+    <string name="iptv_sports_autoplay_limit_hint">Jumlah maksimum stream yang diperiksa putar otomatis sebelum memilih sumber.</string>
+    <string name="iptv_sports_autoplay_checking">Memeriksa stream… Tekan Kembali untuk membatalkan.</string>
+    <string name="iptv_sports_autoplay_finding">Mencari saluran… Tekan Kembali untuk membatalkan.</string>
+    <string name="iptv_sports_autoplay_pick_source">Pilih stream dari saluran untuk pertandingan ini.</string>
+</resources>

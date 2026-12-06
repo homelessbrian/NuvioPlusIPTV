@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Добавяне към Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">Свързано към %1$s</string>
+    <string name="iptv_phone_heading">Добавяне към вашия телевизор</string>
+    <string name="iptv_phone_instructions">Попълнете това и докоснете Изпращане към телевизора. Показва се на вашия телевизор веднага.</string>
+    <string name="iptv_phone_what_to_add">Какво да се добави</string>
+    <string name="iptv_phone_m3u_tab">M3U връзка</string>
+    <string name="iptv_phone_epg_tab">Само EPG</string>
+    <string name="iptv_phone_name_label">Име (незадължително)</string>
+    <string name="iptv_phone_provider_placeholder">Моят доставчик</string>
+    <string name="iptv_phone_playlist_label">Връзка към плейлист</string>
+    <string name="iptv_phone_epg_optional_label">EPG връзка (незадължително)</string>
+    <string name="iptv_phone_user_agent_label">Потребителски агент (незадължително)</string>
+    <string name="iptv_phone_user_agent_placeholder">Оставете празно за стойността по подразбиране</string>
+    <string name="iptv_phone_server_label">Сървър</string>
+    <string name="iptv_phone_username_label">Потребителско име</string>
+    <string name="iptv_phone_password_label">Парола</string>
+    <string name="iptv_phone_include_live">Включване на ТВ канали</string>
+    <string name="iptv_phone_include_vod">Включване на филми и сериали (On Demand)</string>
+    <string name="iptv_phone_epg_label">EPG връзка</string>
+    <string name="iptv_phone_send">Изпращане до телевизора</string>
+    <string name="iptv_phone_network_note">Работи само в същата Wi‑Fi мрежа като вашия телевизор. Тази страница спира да работи, когато затворите екрана на телевизора си.</string>
+    <string name="iptv_phone_guide_placeholder">Програмен водач</string>
+    <string name="iptv_phone_sending">Изпращане…</string>
+    <string name="iptv_phone_unreachable">Не можа да се достигне вашият телевизор. Уверете се, че екранът за добавяне от телефона ви все още е отворен и сте в същата Wi‑Fi мрежа.</string>
+    <string name="iptv_phone_not_found">Не е намерено</string>
+    <string name="iptv_phone_nothing_to_send">Няма нищо за изпращане.</string>
+    <string name="iptv_phone_missing">Нещо липсва.</string>
+    <string name="iptv_phone_could_not_add">Телевизорът не можа да добави това. Опитайте отново.</string>
+    <string name="iptv_phone_playlist_missing">Поставете връзката към плейлиста.</string>
+    <string name="iptv_phone_playlist_scheme">Връзката към плейлиста трябва да започва с http:// или https://.</string>
+    <string name="iptv_phone_epg_scheme">EPG връзката трябва да започва с http:// или https://.</string>
+    <string name="iptv_phone_server_missing">Въведете адреса на сървъра.</string>
+    <string name="iptv_phone_server_invalid">Това не прилича на адрес на сървър.</string>
+    <string name="iptv_phone_credentials_missing">Въведете потребителското име и паролата.</string>
+    <string name="iptv_phone_inclusion_missing">Включете ТВ канали или филми и сериали.</string>
+    <string name="iptv_phone_epg_missing">Поставете EPG връзката.</string>
+    <string name="iptv_phone_kind_missing">Изберете какво да се добави.</string>
+</resources>

@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"নামে মান নেই"</string>
     <string name="iptv_backup_order_reset">"ডিফল্ট ক্রমে ফিরুন"</string>
     <string name="iptv_backup_order_no_sources">"এখনও কোনো প্লেলিস্ট বা অ্যাড-অন নেই"</string>
+    <string name="iptv_sports_recheck">আবার যাচাই করুন</string>
+    <string name="iptv_sports_recheck_unavailable">চেক করার জন্য কোনো চ্যানেল প্রস্তুত নেই।</string>
+    <string name="iptv_sports_recheck_paused">প্লেব্যাক বা রেকর্ডিংয়ের সময় চেক পজ করা</string>
 </resources>

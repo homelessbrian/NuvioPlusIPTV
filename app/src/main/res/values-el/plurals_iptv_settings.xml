@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="iptv_settings_playlist_count">
+        <item quantity="one">\"%1$d λίστα αναπαραγωγής\"</item>
+        <item quantity="other">\"%1$d λίστες αναπαραγωγής\"</item>
+    </plurals>
+    <plurals name="iptv_settings_guide_count">
+        <item quantity="one">\"%1$d οδηγός\"</item>
+        <item quantity="other">\"%1$d οδηγοί\"</item>
+    </plurals>
+    <plurals name="iptv_settings_channel_count">
+        <item quantity="one">\"%1$d κανάλι\"</item>
+        <item quantity="other">\"%1$d κανάλια\"</item>
+    </plurals>
+    <plurals name="iptv_settings_program_count">
+        <item quantity="one">\"%1$d πρόγραμμα αντιστοιχίστηκε\"</item>
+        <item quantity="other">\"%1$d προγράμματα αντιστοιχίστηκαν\"</item>
+    </plurals>
+    <plurals name="iptv_settings_removed_count">
+        <item quantity="one">\"%1$d αφαιρέθηκε\"</item>
+        <item quantity="other">\"%1$d αφαιρέθηκαν\"</item>
+    </plurals>
+    <plurals name="iptv_settings_minutes_short">
+        <item quantity="one">\"%1$d λεπτό\"</item>
+        <item quantity="other">\"%1$d λεπτά\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days">
+        <item quantity="one">\"%1$d ημέρα\"</item>
+        <item quantity="other">\"%1$d ημέρες\"</item>
+    </plurals>
+    <plurals name="iptv_settings_hours">
+        <item quantity="one">\"%1$d ώρα\"</item>
+        <item quantity="other">\"%1$d ώρες\"</item>
+    </plurals>
+    <plurals name="iptv_settings_seconds">
+        <item quantity="one">\"%1$d δευτερόλεπτο\"</item>
+        <item quantity="other">\"%1$d δευτερόλεπτα\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days_ago">
+        <item quantity="one">\"Πριν από %1$d ημέρα\"</item>
+        <item quantity="other">\"Πριν από %1$d ημέρες\"</item>
+    </plurals>
+    <plurals name="iptv_settings_weeks_ago">
+        <item quantity="one">\"Πριν από %1$d εβδομάδα\"</item>
+        <item quantity="other">\"Πριν από %1$d εβδομάδες\"</item>
+    </plurals>
+    <plurals name="iptv_settings_months_ago">
+        <item quantity="one">\"Πριν από %1$d μήνα\"</item>
+        <item quantity="other">\"Πριν από %1$d μήνες\"</item>
+    </plurals>
+</resources>

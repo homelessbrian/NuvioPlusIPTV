@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"Создать"</string>
     <string name="iptv_network_find_bad_folder_name">"Введите имя папки без \\ / : * ? \" &lt; > и |"</string>
     <string name="iptv_network_find_loading_folders">"Загрузка папок…"</string>
+    <string name="iptv_network_home_address">Домашний адрес</string>
+    <string name="iptv_network_away_address">Адрес вне дома (необязательно)</string>
+    <string name="iptv_network_away_hint">IP или имя хоста Tailscale</string>
+    <string name="iptv_network_away_bad_address">Введите только IP-адрес или имя хоста вне дома.</string>
+    <string name="iptv_network_location">Расположение сетевой папки</string>
+    <string name="iptv_network_location_description">Переключение адресов для одной общей папки.</string>
+    <string name="iptv_network_location_home">Главная</string>
+    <string name="iptv_network_location_away">Вне дома</string>
 </resources>

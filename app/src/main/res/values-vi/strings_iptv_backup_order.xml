@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Tên không có chất lượng"</string>
     <string name="iptv_backup_order_reset">"Trở về thứ tự mặc định"</string>
     <string name="iptv_backup_order_no_sources">"Chưa có danh sách phát hoặc tiện ích"</string>
+    <string name="iptv_sports_recheck">Kiểm tra lại</string>
+    <string name="iptv_sports_recheck_unavailable">Chưa có kênh nào sẵn sàng để kiểm tra.</string>
+    <string name="iptv_sports_recheck_paused">Tạm dừng kiểm tra khi phát hoặc ghi hình</string>
 </resources>

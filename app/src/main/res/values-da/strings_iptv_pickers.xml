@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">Hurtige kanaler</string>
+    <string name="iptv_quick_channels_subtitle">Genveje gemt under afspilningsbjælken. Tryk Ned på bjælken for at åbne dem.</string>
+    <string name="iptv_quick_channels_show">Vis hurtige kanaler</string>
+    <string name="iptv_quick_channels_opens_on">Åbner på</string>
+    <string name="iptv_quick_channels_opens_on_hint">Listen, den viser først</string>
+    <string name="iptv_quick_channels_first_list">Første liste</string>
+    <string name="iptv_quick_channels_last_used">Sidst brugte</string>
+    <string name="iptv_quick_channels_lists_hint">Lister i rækken · OK slår en til eller fra, pilene flytter den</string>
+    <string name="iptv_quick_channels_recent">Senest set</string>
+    <string name="iptv_quick_channels_favorites">Favoritter</string>
+    <string name="iptv_quick_channels_built_in">Indbygget</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · playlistegruppe</string>
+    <string name="iptv_quick_channels_your_group">Din gruppe</string>
+    <string name="iptv_quick_channels_group_missing">Gruppe ikke fundet</string>
+    <string name="iptv_quick_channels_group_missing_hint">Ikke i dine playlister lige nu</string>
+    <string name="iptv_quick_channels_add_group">Tilføj en playlistegruppe…</string>
+    <string name="iptv_quick_channels_add_group_hint">Enhver gruppe fra enhver playliste, også dine egne grupper</string>
+    <string name="iptv_quick_channels_add_groups_title">Tilføj playlistegrupper</string>
+    <string name="iptv_quick_channels_no_groups">Ingen grupper endnu. Tilføj først en playliste.</string>
+    <string name="iptv_quick_channels_add_groups_hint">Hver gruppe, du sætter flueben ved, bliver sin egen liste i Hurtige kanaler.</string>
+    <string name="iptv_quick_channels_my_groups">Mine grupper</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="other">%1$d kanaler</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">Udbyderens rækkefølge</string>
+    <string name="iptv_vod_sort_name_az">A–Z</string>
+    <string name="iptv_vod_sort_name_za">Z–A</string>
+    <string name="iptv_vod_sort_newest">Nyeste udgivelse</string>
+    <string name="iptv_vod_sort_oldest">Ældste udgivelse</string>
+    <string name="iptv_vod_sort_recently_added">Senest tilføjet</string>
+    <string name="iptv_vod_sort_highest_rated">Højest bedømt</string>
+    <string name="iptv_vod_sort_shuffle">Bland</string>
+    <string name="iptv_vod_sort_provider_order_hint">Rækkefølgen, din udbyder sender</string>
+    <string name="iptv_vod_sort_name_az_hint">Tal og symboler først, derefter A til Z</string>
+    <string name="iptv_vod_sort_name_za_hint">Z til A, derefter tal og symboler</string>
+    <string name="iptv_vod_sort_newest_hint">Efter udgivelsesår, nyeste først</string>
+    <string name="iptv_vod_sort_oldest_hint">Efter udgivelsesår, ældste først</string>
+    <string name="iptv_vod_sort_recently_added_hint">Det, din udbyder tilføjede senest</string>
+    <string name="iptv_vod_sort_highest_rated_hint">Efter din udbyders bedømmelse, bedste først</string>
+    <string name="iptv_vod_sort_shuffle_hint">En ny tilfældig rækkefølge, hver gang du vælger den</string>
+    <string name="iptv_vod_sort_default_hint">Følger standard sorteringsrækkefølge i Indstillinger</string>
+</resources>
