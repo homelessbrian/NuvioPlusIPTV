@@ -12,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -144,6 +145,32 @@ class SportsViewModel @Inject constructor(
     fun watch(m: ChannelMatch) {
         previewReturn.cancel()
         playAfterChecks(m, rememberWatched = false)
+    }
+
+    internal suspend fun startAutoplay(event: SportsEvent, match: ChannelMatch): Boolean {
+        previewReturn.cancel()
+        cancelPendingPlayback()
+        val request = playbackRequest
+        val allowed = channelProbeHost.playbackGuard(match.channel)
+        channelProbeHost.stopAndJoin()
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (request != playbackRequest || !allowed() || eventById(event.id)?.state == GameState.POST) return false
+        SportsLaunch.openedFromSports(event.id)
+        SportsLaunch.pickGame(event.id, match.channel.key)
+        playback.play(match.channel)
+        return true
+    }
+
+    internal suspend fun autoplaySource(
+        event: SportsEvent, matches: List<ChannelMatch>, mode: SportsAutoplayMode, limit: Int,
+    ): ChannelMatch? {
+        val sort = repo.channelOrder.value
+        val candidates = SportsAutoplay.candidates(matches, sort)
+        if (candidates.isEmpty()) return null
+        if (mode != SportsAutoplayMode.CHECK) return candidates.firstOrNull { channelProbeHost.playbackGuard(it.channel)() }
+        // Keep the playback guard tied to the current profile, even if the check page has closed.
+        val checks = channelProbeHost.checkForAutoplay(event.id, candidates.take(SportsAutoplay.checkCount(limit)).map { it.channel })
+        return SportsAutoplay.pick(candidates, checks, sort) { channelProbeHost.playbackGuard(it.channel)() }
     }
 
     private fun cancelPendingPlayback() {

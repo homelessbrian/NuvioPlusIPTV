@@ -16,13 +16,15 @@ data class SportsChannelSort(val ranking: BackupOrder.Ranking? = null) {
     fun ordered(matches: List<ChannelMatch>, heightOf: (ChannelMatch) -> Int): List<ChannelMatch> {
         val order = ranking ?: return matches
         if (matches.size < 2) return matches
-        val (picked, found) = matches.partition { it.score >= PICKED_SCORE }
+        val (picked, found) = matches.partition(::isPicked)
         return picked + order.sorted(found, { it.channel }) { qualityOf(it.channel, heightOf(it)) }
     }
 
     companion object {
         /** A channel chosen by hand scores at least this. */
         private const val PICKED_SCORE = 150
+
+        internal fun isPicked(match: ChannelMatch): Boolean = match.score >= PICKED_SCORE
 
         fun from(settings: LiveTvSettings): SportsChannelSort = SportsChannelSort(BackupOrder.ranking(settings))
 

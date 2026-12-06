@@ -41,6 +41,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -156,7 +158,7 @@ class SportsProbeHost @Inject constructor(
         }) {
             val next = repository.settings.value.autoCheckChannels
             if (automatic != next) {
-                if (!next) queue.stop()
+                if (!next && !checkingAutoplay) queue.stop()
                 if (guideSource != null) gameId?.let { queue.open(it, guideCandidates, next) }
             }
             automatic = next
@@ -196,7 +198,7 @@ class SportsProbeHost @Inject constructor(
     private fun matchesByKey(id: String): Map<String, LiveChannel> =
         repository.matches.value[id].orEmpty().associate { it.channel.key to it.channel }
 
-    internal fun open(id: String, candidates: List<LiveChannel>, automatic: Boolean) {
+    internal fun open(id: String, candidates: List<LiveChannel>, automatic: Boolean, probeTimeoutMs: Long? = null) {
         if (guideSource != null && candidates.distinctBy { it.key }.size < 2) {
             gameId?.let(::close)
             return
@@ -210,7 +212,29 @@ class SportsProbeHost @Inject constructor(
             if (guideSource == null) rebuildSourceIndex()
         }
         if (guideSource != null) guideCandidates = candidates
-        queue.open(id, candidates, if (guideSource != null) repository.settings.value.autoCheckChannels else automatic)
+        queue.open(id, candidates, if (guideSource != null) repository.settings.value.autoCheckChannels else automatic, probeTimeoutMs)
+    }
+
+    private var checkingAutoplay = false
+
+    internal suspend fun checkForAutoplay(id: String, candidates: List<LiveChannel>): Map<String, SportsProbeResult> {
+        checkingAutoplay = true
+        try {
+            open(id, candidates, automatic = true, probeTimeoutMs = SportsAutoplay.PER_STREAM_MS)
+            withTimeoutOrNull(SportsAutoplay.checkWindow(candidates.size)) {
+                results.first { checks ->
+                    candidates.all { candidate ->
+                        val check = checks[candidate.key]
+                        check != null && check.status != SportsProbeStatus.QUEUED &&
+                            check.status != SportsProbeStatus.CHECKING && !check.waitingForAccount
+                    }
+                }
+            }
+            return results.value
+        } finally {
+            checkingAutoplay = false
+            close(id)
+        }
     }
 
     internal fun close(id: String) {

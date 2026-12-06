@@ -597,6 +597,8 @@ internal object SharingStrings {
         "live/sports#autoCheckChannels" to R.string.sharing_f_live_sports_autocheckchannels,
         "live/sports#autoSwitch" to R.string.sharing_f_live_sports_autoswitch,
         "live/sports#bestChannelFirst" to R.string.sharing_f_live_sports_bestchannelfirst,
+        "live/sports#gameAutoplay" to R.string.iptv_sports_autoplay,
+        "live/sports#gameAutoplayChecks" to R.string.iptv_sports_autoplay_limit,
         "live/sports#blocked" to R.string.sharing_f_live_sports_blocked,
         "live/calendar_sports" to R.string.sharing_f_live_calendar_sports,
         "live/sports#channelRegion" to R.string.sharing_f_live_sports_channelregion,
