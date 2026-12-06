@@ -606,4 +606,15 @@
     <string name="iptv_player_channel_count">%1$d ch</string>
     <string name="iptv_player_captions">Captions</string>
     <string name="iptv_player_buffered">Buffered</string>
+    <string name="iptv_search_view_posters">Posters</string>
+    <string name="iptv_search_view_list">List</string>
+    <string name="iptv_search_view_cards">Cards</string>
+    <string name="iptv_search_view">View: %1$s</string>
+    <string name="iptv_search_show_more">Show %1$d more</string>
+    <string name="iptv_search_more_channels_match">%1$d more channels match</string>
+    <string name="iptv_search_channel_line">CH: %1$s</string>
+    <string name="iptv_search_tag_playing">PLAYING</string>
+    <string name="iptv_search_starts_in_min">in %1$d min</string>
+    <string name="iptv_search_starts_in_hours">in %1$dh %2$dm</string>
+    <string name="iptv_search_starts_in_days">in %1$d days</string>
 </resources>

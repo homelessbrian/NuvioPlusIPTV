@@ -281,7 +281,11 @@ fun LiveTvSearchRow(
     val count = minOf(shown, results.hits.size)
     val chipFocus = remember { FocusRequester() }
     val nextView = when (view) { "posters" -> "cards"; "cards" -> "list"; else -> "posters" }
-    val viewName = when (view) { "posters" -> "Posters"; "list" -> "List"; else -> "Cards" }
+    val viewName = when (view) {
+        "posters" -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_view_posters)
+        "list" -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_view_list)
+        else -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_view_cards)
+    }
     fun cardFor(index: Int, style: String, upToChip: Boolean, modifier: Modifier = Modifier): @Composable () -> Unit = {
         val hit = results.hits[index]
         LiveSearchCard(
@@ -306,14 +310,14 @@ fun LiveTvSearchRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             androidx.tv.material3.Text(
-                text = "Live TV",
+                text = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_live_tv),
                 style = androidx.tv.material3.MaterialTheme.typography.headlineMedium,
                 color = NuvioTheme.colors.TextPrimary,
                 maxLines = 1
             )
             Spacer(Modifier.width(18.dp))
             ViewChip(
-                label = "View: $viewName",
+                label = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_view, viewName),
                 modifier = Modifier
                     .focusRequester(chipFocus)
                     .focusProperties { if (upFocusRequester != null) up = upFocusRequester },
@@ -346,8 +350,8 @@ fun LiveTvSearchRow(
                     Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
                         Box(Modifier.weight(1f)) {
                             SearchResultWideCard(
-                                title = "Show $more more",
-                                lines = listOf("${results.hits.size - count} more channels match"),
+                                title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_show_more, more),
+                                lines = listOf(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_more_channels_match, results.hits.size - count)),
                                 poster = null, logo = null, thumbText = "+$more",
                                 posterCardStyle = posterCardStyle,
                                 onClick = { shown = count + more }
@@ -425,7 +429,7 @@ fun LiveTvSearchPreview(results: LiveTvSearchResults, modifier: Modifier = Modif
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f)))
         playback.error?.let {
             PlayerStatusMessage(
-                "Reconnecting…", it,
+                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reconnecting), it,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp),
                 compact = true
             )
@@ -461,12 +465,12 @@ private fun LiveSearchCard(
         posterFor(hit)?.let { value = it }
     }
     val title = p?.title?.takeIf { !LiveTvRepository.isPlaceholderTitle(it) }?.let { titleMarks(it).title } ?: hit.channel.name
-    val channelLine = if (title != hit.channel.name) "CH: ${hit.channel.name}" else null
+    val channelLine = if (title != hit.channel.name) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_channel_line, hit.channel.name) else null
     val tagBadge: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
         val tag = when {
-            playing -> "PLAYING"
-            live -> "LIVE"
-            upcoming -> "UPCOMING"
+            playing -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_tag_playing)
+            live -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.home_hero_live)
+            upcoming -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.calendar_upcoming).uppercase()
             else -> null
         }
         tag?.let {
@@ -490,7 +494,7 @@ private fun LiveSearchCard(
     when (style) {
         "posters" -> SearchResultCard(
             title = title,
-            lines = listOfNotNull("CH: ${hit.channel.name}", playlistName),
+            lines = listOfNotNull(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_channel_line, hit.channel.name), playlistName),
             poster = poster,
             logo = hit.channel.logo,
             posterCardStyle = posterCardStyle,
@@ -527,12 +531,12 @@ private fun LiveSearchCard(
     }
 }
 
-private fun startsInLabel(ms: Long): String {
+private fun startsInLabel(context: android.content.Context, ms: Long): String {
     val min = (ms / 60_000L).coerceAtLeast(1)
     return when {
-        min < 60 -> "in $min min"
-        min < 24 * 60 -> "in ${min / 60}h ${min % 60}m"
-        else -> "in ${min / (24 * 60)} days"
+        min < 60 -> context.getString(com.nuvio.tv.R.string.iptv_search_starts_in_min, min)
+        min < 24 * 60 -> context.getString(com.nuvio.tv.R.string.iptv_search_starts_in_hours, min / 60, min % 60)
+        else -> context.getString(com.nuvio.tv.R.string.iptv_search_starts_in_days, min / (24 * 60))
     }
 }
 
@@ -620,34 +624,34 @@ private fun ChannelQuickMenu(channel: LiveChannel, viewModel: LiveTvViewModel, p
     val first = remember { FocusRequester() }
     when (step) {
         "rename" -> TextInputDialog(
-            title = "Rename channel",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_channel),
             initial = channel.name,
-            hint = "Leave empty to use the playlist name",
-            confirmLabel = "Save",
+            hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_hint),
+            confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_save),
             onDismiss = onDismiss,
             onConfirm = { viewModel.renameChannel(channel, it); onDismiss() }
         )
         "number" -> TextInputDialog(
-            title = "Channel number",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.home_rows_sort_number),
             initial = channel.number.toString(),
-            hint = "Leave empty to use the playlist number",
-            confirmLabel = "Save",
+            hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_number_hint),
+            confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_save),
             numeric = true,
             onDismiss = onDismiss,
             onConfirm = { viewModel.setChannelNumber(channel, it.trim().toIntOrNull()); onDismiss() }
         )
         "newgroup" -> TextInputDialog(
-            title = "New group",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_new_group),
             initial = "",
-            hint = "Group name",
-            confirmLabel = "Save",
+            hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_group_name_hint),
+            confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_save),
             onDismiss = onDismiss,
             onConfirm = { name -> viewModel.createGroupWith(name, channel); onDismiss() }
         )
         "group" -> GroupPickerDialog(
             channel = channel,
             groups = viewModel.copyTargets(channel),
-            title = "Copy \"${channel.name}\" to…",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_copy_to_title, channel.name),
             onDismiss = onDismiss,
             onPick = { g -> viewModel.copyToGroup(g.id, channel); onDismiss() },
             onNewGroup = { step = "newgroup" }
@@ -657,11 +661,11 @@ private fun ChannelQuickMenu(channel: LiveChannel, viewModel: LiveTvViewModel, p
             // The Calendar's bell for the show in this result (follow the show / put the movie on the Calendar).
             val bell = com.nuvio.tv.livetv.calendar.rememberLiveBell(program, channel)
             LiveDialog(onDismiss = onDismiss, width = 440.dp) {
-                LiveText("${channel.number}  ${channel.name}", size = 20.sp, weight = FontWeight.Bold)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_channel_title, channel.number, channel.name), size = 20.sp, weight = FontWeight.Bold)
                 LiveText(channel.group, color = NuvioTheme.colors.TextSecondary, size = 13.sp)
                 Spacer(Modifier.height(14.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MenuItem(if (isFavorite) "Remove from favorites" else "Add to favorites", Modifier.focusRequester(first)) {
+                    MenuItem(androidx.compose.ui.res.stringResource(if (isFavorite) com.nuvio.tv.R.string.livetv_backups_remove_favorite else com.nuvio.tv.R.string.livetv_backups_add_favorite), Modifier.focusRequester(first)) {
                         viewModel.toggleFavorite(channel)
                         onDismiss()
                     }
@@ -669,10 +673,10 @@ private fun ChannelQuickMenu(channel: LiveChannel, viewModel: LiveTvViewModel, p
                         bell.toggle()
                         onDismiss()
                     }
-                    MenuItem("Copy to group…") { step = "group" }
-                    MenuItem("Rename channel…") { step = "rename" }
-                    MenuItem("Change channel number…") { step = "number" }
-                    MenuItem("Hide channel") {
+                    MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_copy_to_group)) { step = "group" }
+                    MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_channel_menu)) { step = "rename" }
+                    MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_change_number)) { step = "number" }
+                    MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_hide_channel)) {
                         viewModel.hideChannel(channel)
                         onDismiss()
                     }
