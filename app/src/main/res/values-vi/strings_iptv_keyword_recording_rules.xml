@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Quy tắc từ khóa</string>
+    <string name="iptv_keyword_recording_badge">Từ khóa</string>
+    <string name="iptv_keyword_recording_waiting">Đang chờ ghi hình hiện tại kết thúc</string>
+    <string name="iptv_keyword_recording_rule_detail">Ghi các chương trình có tiêu đề khớp trên %1$s. Dừng quy tắc sẽ hủy các lịch ghi của nó.</string>
+    <string name="iptv_keyword_recording_stop">Dừng ghi hình theo từ khóa</string>
+    <string name="iptv_keyword_recording_keep">Bản ghi cần giữ</string>
+    <string name="iptv_keyword_recording_keep_all">Giữ tất cả bản ghi</string>
+    <string name="iptv_keyword_recording_retention_help">Nếu bạn đặt giới hạn, các bản ghi cũ từ quy tắc này sẽ bị xóa khi có bản ghi mới.</string>
+    <string name="iptv_keyword_recording_padding_help">Áp dụng cho mọi nội dung khớp quy tắc này, kể cả các bản ghi đã lên lịch. Mặc định theo cài đặt Ghi hình của Live TV.</string>
+</resources>

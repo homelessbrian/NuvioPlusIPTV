@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">視聴統計</string>
+    <string name="watch_stats_entry_detail">プロフィールごとの視聴合計と視聴活動</string>
+    <string name="watch_stats_track">視聴を記録</string>
+    <string name="watch_stats_track_detail">このテレビのすべてのプロフィールについて、再生回数と視聴時間を保存します。初期値はオフです。</string>
+    <string name="watch_stats_profile">プロフィール</string>
+    <string name="watch_stats_check_access">プロフィールへのアクセスを確認中…</string>
+    <string name="watch_stats_pin_required">PIN が必要です</string>
+    <string name="watch_stats_profile_unavailable">このプロフィールへのアクセスを確認できませんでした。サインインしてオンラインの状態でもう一度お試しください。</string>
+    <string name="watch_stats_tracking_failed">活動の追跡を変更できませんでした。</string>
+    <string name="watch_stats_loading">統計を読み込み中…</string>
+    <string name="watch_stats_read_failed">統計を読み込めませんでした。</string>
+    <string name="watch_stats_watched_totals">累計の視聴合計</string>
+    <string name="watch_stats_watched_detail">このテレビのこのプロフィールの視聴履歴からです。Trakt や Simkl の履歴はここでは不完全な場合があります。</string>
+    <string name="watch_stats_movies">視聴した映画</string>
+    <string name="watch_stats_episodes">視聴したエピソード</string>
+    <string name="watch_stats_shows">視聴した番組</string>
+    <string name="watch_stats_activity">このテレビでの視聴活動</string>
+    <string name="watch_stats_paused">追跡はオフです。以前に追跡した活動は引き続き利用できます。</string>
+    <string name="watch_stats_no_activity">この期間に記録された視聴活動はありません。</string>
+    <string name="watch_stats_live_time">ライブTVの時間</string>
+    <string name="watch_stats_on_demand_time">映画と番組の時間</string>
+    <string name="watch_stats_movie_plays">映画の再生回数</string>
+    <string name="watch_stats_episode_plays">エピソードの再生回数</string>
+    <string name="watch_stats_top_channels">よく見るチャンネル</string>
+    <string name="watch_stats_no_channels">チャンネルの活動は記録されていません。</string>
+    <string name="watch_stats_top_genres">再生回数上位のジャンル</string>
+    <string name="watch_stats_genre_plays">映画 %1$d · エピソード %2$d</string>
+    <string name="watch_stats_no_genres">ジャンルの活動は記録されていません。</string>
+    <string name="watch_stats_today">今日</string>
+    <string name="watch_stats_this_week">今週</string>
+    <string name="watch_stats_all_time">全期間</string>
+    <string name="watch_stats_minutes">%1$d分</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d時間%2$d分</string>
+</resources>

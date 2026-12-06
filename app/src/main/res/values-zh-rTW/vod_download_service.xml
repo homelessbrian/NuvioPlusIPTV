@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vod_download_channel">播放清單下載</string>
+    <string name="vod_download_notification">正在儲存播放清單影片</string>
+</resources>

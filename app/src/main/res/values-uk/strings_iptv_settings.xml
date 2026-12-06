@@ -752,4 +752,15 @@
     <string name="iptv_settings_open_group_favorites_desc">"Ваші улюблені канали (група за замовчуванням, якщо їх немає)"</string>
     <string name="iptv_settings_open_group_default">"Група за замовчуванням"</string>
     <string name="iptv_settings_open_group_default_desc">"Усі канали або ваша перша група із зірочкою, якщо «Усі канали» приховано"</string>
+    <string name="iptv_settings_adaptive_live_buffer">Адаптивний буфер Live TV</string>
+    <string name="iptv_settings_adaptive_live_buffer_description">Нарощує до 20 секунд буферизованого відео. Нижче цієї цілі відтворення поступово сповільнюється, аж до 0,90× за 10 секунд або менше. Голоси зберігають висоту. Увімкніть резервні канали, щоб перемикати потоки, якщо буфер залишається низьким.</string>
+    <string name="iptv_settings_clean_vod_group_names">Очищати назви груп On Demand</string>
+    <string name="iptv_settings_clean_vod_group_names_description">Використовуйте ті самі слова очищення для груп фільмів і серіалів. Ваші користувацькі назви залишаться такими, як ви їх встановили.</string>
+    <plurals name="iptv_grouped_stream_count">
+        <item quantity="one">%d стрім</item>
+        <item quantity="few">%d стріми</item>
+        <item quantity="many">%d стрімів</item>
+        <item quantity="other">%d стріма</item>
+    </plurals>
+    <string name="iptv_choose_stream">Виберіть стрім</string>
 </resources>

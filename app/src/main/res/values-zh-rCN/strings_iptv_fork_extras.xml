@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">重命名录制</string>
+    <string name="iptv_rec_rename">重命名</string>
+    <string name="iptv_rec_rename_hint">录制名称</string>
+    <string name="iptv_rec_rename_saving">保存中…</string>
+    <string name="playback_buffer_adaptive">自适应缓冲上限（实验性）</string>
+    <string name="playback_buffer_adaptive_sub">在内存不足时，减少 ExoPlayer 在电影和剧集播放期间提前下载的量。下次打开播放时生效。</string>
+    <string name="livetv_guide_filters">频道筛选</string>
+    <string name="livetv_guide_filtered">已筛选</string>
+    <string name="livetv_guide_filter_language">语言</string>
+    <string name="livetv_guide_filter_listings">提供商节目表</string>
+    <string name="livetv_guide_filter_all">全部</string>
+    <string name="livetv_guide_filter_unknown">未知语言</string>
+    <string name="livetv_guide_filter_include_unknown">包含未知语言</string>
+    <string name="livetv_guide_filter_on">开启</string>
+    <string name="livetv_guide_filter_off">关闭</string>
+    <string name="livetv_guide_filter_has_listings">有节目单</string>
+    <string name="livetv_guide_filter_no_listings">无节目单</string>
+    <string name="livetv_guide_filter_placeholder">仅频道名称或占位节目</string>
+    <string name="livetv_guide_filter_clear">清除筛选</string>
+    <string name="livetv_guide_filter_language_help">使用播放列表的语言标签。英文节目指南在可用时显示英文事件标题，并隐藏标题明显非英文的专用事件。其他未标记的源跟随“包含未知语言”设置。</string>
+    <string name="livetv_guide_dedicated_event">直播事件</string>
+    <string name="livetv_guide_filter_listings_help">检查你的提供商节目指南的未来 24 小时。</string>
+    <string name="livetv_guide_filter_checking">正在检查提供商节目表…</string>
+    <string name="livetv_guide_filter_unavailable">提供商节目表不可用</string>
+    <string name="livetv_guide_filter_empty">没有频道符合这些筛选</string>
+    <string name="livetv_guide_filter_empty_help">更改或清除节目指南 ⚙ 菜单中的频道筛选以显示更多频道。</string>
+    <string name="livetv_guide_channel_name_schedule">来自频道名称</string>
+    <string name="livetv_guide_channel_name_estimated">来自频道名称 · 预计结束</string>
+    <string name="iptv_recording_optimization">录像优化</string>
+    <string name="iptv_recording_optimization_off">关闭</string>
+    <string name="iptv_recording_optimization_note">将此设备或 USB 上新完成的录制压缩为 HEVC。此选择保留在此设备上。可能会丢失一些画面细节。在应用打开且播放停止时运行。转换期间屏幕保持唤醒。需要支持的硬件编码器和临时可用空间。如果转换不受支持或不能节省空间，则保留原件。共享文件夹中的录制保持原始格式。</string>
+    <string name="iptv_recording_optimization_cancel">取消 HEVC 转换</string>
+    <string name="iptv_recording_optimization_heading">录像优化</string>
+    <string name="main_settings_search_title">搜索设置</string>
+    <string name="main_settings_search_hint">输入设置名称或关键词</string>
+    <string name="main_settings_search_submit">搜索</string>
+    <string name="main_settings_search_empty">未找到相关设置。</string>
+</resources>

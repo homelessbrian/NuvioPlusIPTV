@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Ghi hình theo từ khóa</string>
+    <string name="iptv_keyword_recording_dialog_description">Khớp một từ hoặc cụm từ trong tiêu đề chương trình trên kênh này.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Từ hoặc cụm từ</string>
+    <string name="iptv_keyword_recording_dialog_added">Đã thêm ghi hình theo từ khóa</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Ghi hình theo từ khóa này đã tồn tại trên kênh này.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Nhập một từ hoặc cụm từ có ít nhất một chữ cái hoặc chữ số.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Không thể lưu ghi hình theo từ khóa. Hãy thử lại.</string>
+</resources>

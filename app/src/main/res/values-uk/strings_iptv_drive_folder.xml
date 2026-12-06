@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"У власну папку застосунку"</string>
     <string name="iptv_move_new_ones_go_here">"Куди йдуть нові"</string>
     <string name="iptv_move_now_on">"Тепер на %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Щоб зберігати в будь-яку папку на диску, Android потребує увімкненого дозволу «Сховище» для цього застосунку. На наступному екрані відкрийте «Дозволи» та увімкніть «Сховище» для Nuvio + IPTV, потім натисніть «Назад». Застосунок використовує його лише для папок, які ви вибираєте.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Ця приставка не має екрана налаштувань дозволу «Сховище», тож папку на диску тут вибрати не можна.</string>
+    <string name="iptv_place_network_use">Використовувати мережеву папку</string>
+    <string name="iptv_place_network_use_note">\"Нові записи йдуть у %1$s\"</string>
+    <string name="iptv_place_network_change">\"Змінити мережеву папку…\"</string>
+    <string name="iptv_place_network_change_note">Виберіть інший компʼютер, NAS або спільну папку</string>
+    <string name="iptv_place_network_remove">Видалити мережеву папку</string>
+    <string name="iptv_place_network_remove_note">Повернутися до стану перед налаштуванням</string>
+    <string name="iptv_place_network_remove_message">Цей ТВ припинить використовувати %1$s. Записи, уже збережені там, залишаться і не будуть видалені.</string>
 </resources>

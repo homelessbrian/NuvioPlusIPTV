@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Відкрити панель гри</string>
+    <string name="remote_action_game_panel_help">Показати турнірну таблицю, події, статистику та склади поверх гри наживо, поки вона продовжує відтворюватися.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Статистика перегляду</string>
+    <string name="watch_stats_entry_detail">Загальні перегляди та активність перегляду за профілями</string>
+    <string name="watch_stats_track">Враховувати перегляд</string>
+    <string name="watch_stats_track_detail">Зберігати кількість відтворень і час перегляду на цьому ТВ для всіх профілів. Вимкнено за замовчуванням.</string>
+    <string name="watch_stats_profile">Профіль</string>
+    <string name="watch_stats_check_access">Перевірка доступу до профілю…</string>
+    <string name="watch_stats_pin_required">Потрібен PIN</string>
+    <string name="watch_stats_profile_unavailable">Не вдалося підтвердити доступ до цього профілю. Спробуйте ще раз, увійшовши в обліковий запис і підключившись до мережі.</string>
+    <string name="watch_stats_tracking_failed">Не вдалося змінити відстеження активності.</string>
+    <string name="watch_stats_loading">Завантаження статистики…</string>
+    <string name="watch_stats_read_failed">Не вдалося завантажити статистику.</string>
+    <string name="watch_stats_watched_totals">Загальні перегляди за весь час</string>
+    <string name="watch_stats_watched_detail">З історії переглядів цього профілю на цьому ТВ. Історія Trakt або Simkl тут може бути неповною.</string>
+    <string name="watch_stats_movies">Переглянуто фільмів</string>
+    <string name="watch_stats_episodes">Переглянуто епізодів</string>
+    <string name="watch_stats_shows">Переглянуто серіалів</string>
+    <string name="watch_stats_activity">Активність перегляду на цьому ТВ</string>
+    <string name="watch_stats_paused">Відстеження вимкнено. Раніше відстежена активність досі доступна.</string>
+    <string name="watch_stats_no_activity">За цей період активності перегляду не записано.</string>
+    <string name="watch_stats_live_time">Час ТБ в ефірі</string>
+    <string name="watch_stats_on_demand_time">Час фільмів і серіалів</string>
+    <string name="watch_stats_movie_plays">Відтворень фільмів</string>
+    <string name="watch_stats_episode_plays">Відтворень епізодів</string>
+    <string name="watch_stats_top_channels">Канали, які дивилися найчастіше</string>
+    <string name="watch_stats_no_channels">Активності каналів не записано.</string>
+    <string name="watch_stats_top_genres">Найпопулярніші жанри за відтвореннями</string>
+    <string name="watch_stats_genre_plays">Фільми %1$d · Епізоди %2$d</string>
+    <string name="watch_stats_no_genres">Активності жанрів не записано.</string>
+    <string name="watch_stats_today">Сьогодні</string>
+    <string name="watch_stats_this_week">Цей тиждень</string>
+    <string name="watch_stats_all_time">За весь час</string>
+    <string name="watch_stats_minutes">%1$d хв</string>
+    <string name="watch_stats_under_minute">&lt;1 хв</string>
+    <string name="watch_stats_hours_minutes">%1$d год %2$d хв</string>
+</resources>

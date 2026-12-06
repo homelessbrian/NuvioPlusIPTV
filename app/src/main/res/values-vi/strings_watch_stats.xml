@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Thống kê xem</string>
+    <string name="watch_stats_entry_detail">Tổng số đã xem và hoạt động xem theo hồ sơ</string>
+    <string name="watch_stats_track">Ghi lại việc xem</string>
+    <string name="watch_stats_track_detail">Lưu số lần phát và thời gian xem trên TV này cho mọi hồ sơ. Tắt theo mặc định.</string>
+    <string name="watch_stats_profile">Hồ sơ</string>
+    <string name="watch_stats_check_access">Đang kiểm tra quyền truy cập hồ sơ…</string>
+    <string name="watch_stats_pin_required">Cần mã PIN</string>
+    <string name="watch_stats_profile_unavailable">Không thể xác minh quyền truy cập hồ sơ này. Hãy thử lại khi đã đăng nhập và có mạng.</string>
+    <string name="watch_stats_tracking_failed">Không thể thay đổi theo dõi hoạt động.</string>
+    <string name="watch_stats_loading">Đang tải thống kê…</string>
+    <string name="watch_stats_read_failed">Không thể tải thống kê.</string>
+    <string name="watch_stats_watched_totals">Tổng số đã xem từ trước đến nay</string>
+    <string name="watch_stats_watched_detail">Từ lịch sử đã xem của hồ sơ này trên TV này. Lịch sử Trakt hoặc Simkl có thể chưa đầy đủ ở đây.</string>
+    <string name="watch_stats_movies">Phim đã xem</string>
+    <string name="watch_stats_episodes">Số tập đã xem</string>
+    <string name="watch_stats_shows">Chương trình đã xem</string>
+    <string name="watch_stats_activity">Hoạt động xem trên TV này</string>
+    <string name="watch_stats_paused">Theo dõi đã tắt. Hoạt động đã theo dõi trước đây vẫn khả dụng.</string>
+    <string name="watch_stats_no_activity">Không có hoạt động xem nào được ghi nhận trong giai đoạn này.</string>
+    <string name="watch_stats_live_time">Thời gian xem trực tiếp</string>
+    <string name="watch_stats_on_demand_time">Thời gian xem phim và chương trình</string>
+    <string name="watch_stats_movie_plays">Lượt phát phim</string>
+    <string name="watch_stats_episode_plays">Lượt phát tập phim</string>
+    <string name="watch_stats_top_channels">Kênh xem nhiều nhất</string>
+    <string name="watch_stats_no_channels">Chưa ghi nhận hoạt động kênh nào.</string>
+    <string name="watch_stats_top_genres">Thể loại hàng đầu theo lượt phát</string>
+    <string name="watch_stats_genre_plays">Phim %1$d · Tập phim %2$d</string>
+    <string name="watch_stats_no_genres">Không có hoạt động theo thể loại nào được ghi nhận.</string>
+    <string name="watch_stats_today">Hôm nay</string>
+    <string name="watch_stats_this_week">Tuần này</string>
+    <string name="watch_stats_all_time">Mọi lúc</string>
+    <string name="watch_stats_minutes">%1$d phút</string>
+    <string name="watch_stats_under_minute">&lt;1 phút</string>
+    <string name="watch_stats_hours_minutes">%1$d giờ %2$d phút</string>
+</resources>

@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"Створити"</string>
     <string name="iptv_network_find_bad_folder_name">"Введіть назву папки без \\ / : * ? \" &lt; > і |"</string>
     <string name="iptv_network_find_loading_folders">"Завантаження папок…"</string>
+    <string name="iptv_network_home_address">Домашня адреса</string>
+    <string name="iptv_network_away_address">Віддалена адреса (необовʼязково)</string>
+    <string name="iptv_network_away_hint">IP або імʼя хоста Tailscale</string>
+    <string name="iptv_network_away_bad_address">Введіть лише віддалену IP-адресу або імʼя хоста.</string>
+    <string name="iptv_network_location">Розташування мережевої папки</string>
+    <string name="iptv_network_location_description">Перемикайте адреси для тієї самої спільної папки.</string>
+    <string name="iptv_network_location_home">Головна</string>
+    <string name="iptv_network_location_away">Віддалена</string>
 </resources>

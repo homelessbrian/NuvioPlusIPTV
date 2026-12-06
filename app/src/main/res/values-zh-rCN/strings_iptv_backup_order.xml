@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"名称中没有画质"</string>
     <string name="iptv_backup_order_reset">"恢复默认顺序"</string>
     <string name="iptv_backup_order_no_sources">"还没有播放列表或插件"</string>
+    <string name="iptv_sports_recheck">重新检查</string>
+    <string name="iptv_sports_recheck_unavailable">没有可供检查的频道。</string>
+    <string name="iptv_sports_recheck_paused">播放或录制期间暂停检查</string>
 </resources>

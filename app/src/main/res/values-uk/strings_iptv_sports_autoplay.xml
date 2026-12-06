@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Дивитися</string>
+    <string name="iptv_sports_autoplay">Автовідтворення ігор</string>
+    <string name="iptv_sports_autoplay_hint">Що відбувається, коли ви вибираєте гру наживо.</string>
+    <string name="iptv_sports_autoplay_off">Вимк</string>
+    <string name="iptv_sports_autoplay_off_hint">Відкрийте гру та виберіть «Дивитися» або канал.</string>
+    <string name="iptv_sports_autoplay_immediate">Відтворювати одразу</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Відкрити найкраще джерело на весь екран.</string>
+    <string name="iptv_sports_autoplay_check">Спочатку перевіряти стріми</string>
+    <string name="iptv_sports_autoplay_check_hint">Відкрити найкраще робоче джерело на весь екран. Якщо перевірка не може підтвердити стрім, виберіть із каналів гри.</string>
+    <string name="iptv_sports_autoplay_limit">Скільки стрімів перевіряти</string>
+    <string name="iptv_sports_autoplay_limit_hint">Максимальна кількість стрімів, які автовідтворення перевіряє перед вибором джерела.</string>
+    <string name="iptv_sports_autoplay_checking">Перевірка стрімів… Натисніть «Назад», щоб скасувати.</string>
+    <string name="iptv_sports_autoplay_finding">Пошук каналів… Натисніть «Назад», щоб скасувати.</string>
+    <string name="iptv_sports_autoplay_pick_source">Виберіть стрім із каналів для цієї гри.</string>
+</resources>

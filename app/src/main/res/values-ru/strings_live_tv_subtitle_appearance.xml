@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tv_subtitle_size">Размер субтитров</string>
+    <string name="live_tv_subtitle_size_percent">%1$d%%</string>
+    <string name="live_tv_subtitle_position">Положение субтитров</string>
+    <string name="live_tv_subtitle_position_default">Стандартный</string>
+    <string name="live_tv_subtitle_position_higher">на %1$d%% выше</string>
+    <string name="live_tv_subtitle_position_lower">на %1$d%% ниже</string>
+</resources>

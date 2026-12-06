@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">关键词规则</string>
+    <string name="iptv_keyword_recording_badge">关键词</string>
+    <string name="iptv_keyword_recording_waiting">等待当前录制完成</string>
+    <string name="iptv_keyword_recording_rule_detail">录制 %1$s 上标题匹配的节目。停止规则将取消其已安排的录制。</string>
+    <string name="iptv_keyword_recording_stop">停止关键词录制</string>
+    <string name="iptv_keyword_recording_keep">要保留的录制</string>
+    <string name="iptv_keyword_recording_keep_all">保留所有录制</string>
+    <string name="iptv_keyword_recording_retention_help">如果设置了上限，此规则的较早录制会在生成新录制时被删除。</string>
+    <string name="iptv_keyword_recording_padding_help">适用于此规则的每次匹配，包括已安排的录制。默认跟随 Live TV 录制设置。</string>
+</resources>

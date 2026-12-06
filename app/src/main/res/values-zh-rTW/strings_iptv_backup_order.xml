@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"名稱中沒有畫質"</string>
     <string name="iptv_backup_order_reset">"恢復預設順序"</string>
     <string name="iptv_backup_order_no_sources">"還沒有播放清單或外掛"</string>
+    <string name="iptv_sports_recheck">重新檢查</string>
+    <string name="iptv_sports_recheck_unavailable">沒有可供檢查的頻道。</string>
+    <string name="iptv_sports_recheck_paused">播放或錄製期間暫停檢查</string>
 </resources>

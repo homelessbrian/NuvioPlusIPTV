@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">觀看</string>
+    <string name="iptv_sports_autoplay">比賽自動播放</string>
+    <string name="iptv_sports_autoplay_hint">選擇一場直播比賽時會發生什麼。</string>
+    <string name="iptv_sports_autoplay_off">關閉</string>
+    <string name="iptv_sports_autoplay_off_hint">開啟比賽並選擇觀看或某個頻道。</string>
+    <string name="iptv_sports_autoplay_immediate">立即播放</string>
+    <string name="iptv_sports_autoplay_immediate_hint">以全屏開啟排名最高的來源。</string>
+    <string name="iptv_sports_autoplay_check">先檢查流</string>
+    <string name="iptv_sports_autoplay_check_hint">以全屏開啟效果最好的可用來源。如果檢查無法確認某個流，請從比賽的頻道中選擇。</string>
+    <string name="iptv_sports_autoplay_limit">要檢查的流數</string>
+    <string name="iptv_sports_autoplay_limit_hint">自動播放選擇來源前最多檢查的流數量。</string>
+    <string name="iptv_sports_autoplay_checking">正在檢查流…按返回鍵取消。</string>
+    <string name="iptv_sports_autoplay_finding">正在查詢頻道…按返回鍵取消。</string>
+    <string name="iptv_sports_autoplay_pick_source">從這場比賽的頻道中選擇一個流。</string>
+</resources>

@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">Tải phim</string>
     <string name="home_action_download_episodes">Tải các tập</string>
     <string name="home_action_download_episode">Tải tập</string>
+    <string name="home_download_choose_season">Chọn một mùa</string>
+    <string name="home_download_choose_episode">Chọn một tập</string>
+    <string name="home_download_no_episodes">Không có tập nào để tải xuống</string>
 </resources>

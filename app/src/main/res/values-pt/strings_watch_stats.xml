@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Estatísticas de visualização</string>
+    <string name="watch_stats_entry_detail">Totais assistidos e atividade de exibição por perfil</string>
+    <string name="watch_stats_track">Registrar o que você assiste</string>
+    <string name="watch_stats_track_detail">Salva contagens de reprodução e tempo de exibição nesta TV para todos os perfis. Desligado por padrão.</string>
+    <string name="watch_stats_profile">Perfil</string>
+    <string name="watch_stats_check_access">Verificando acesso ao perfil…</string>
+    <string name="watch_stats_pin_required">PIN necessário</string>
+    <string name="watch_stats_profile_unavailable">Não foi possível verificar o acesso a este perfil. Tente de novo conectado e online.</string>
+    <string name="watch_stats_tracking_failed">Não foi possível mudar o rastreamento de atividade.</string>
+    <string name="watch_stats_loading">Carregando estatísticas…</string>
+    <string name="watch_stats_read_failed">Não foi possível carregar as estatísticas.</string>
+    <string name="watch_stats_watched_totals">Totais assistidos de sempre</string>
+    <string name="watch_stats_watched_detail">Do histórico de exibição deste perfil nesta TV. O histórico do Trakt ou Simkl pode estar incompleto aqui.</string>
+    <string name="watch_stats_movies">Filmes assistidos</string>
+    <string name="watch_stats_episodes">Episódios assistidos</string>
+    <string name="watch_stats_shows">Séries assistidas</string>
+    <string name="watch_stats_activity">Atividade de exibição nesta TV</string>
+    <string name="watch_stats_paused">O rastreamento está desligado. A atividade rastreada antes ainda está disponível.</string>
+    <string name="watch_stats_no_activity">Nenhuma atividade de exibição registrada neste período.</string>
+    <string name="watch_stats_live_time">Tempo de TV ao vivo</string>
+    <string name="watch_stats_on_demand_time">Tempo de filmes e séries</string>
+    <string name="watch_stats_movie_plays">Reproduções de filmes</string>
+    <string name="watch_stats_episode_plays">Reproduções de episódios</string>
+    <string name="watch_stats_top_channels">Canais mais assistidos</string>
+    <string name="watch_stats_no_channels">Nenhuma atividade de canal registrada.</string>
+    <string name="watch_stats_top_genres">Gêneros mais reproduzidos</string>
+    <string name="watch_stats_genre_plays">Filmes %1$d · Episódios %2$d</string>
+    <string name="watch_stats_no_genres">Nenhuma atividade de gênero registrada.</string>
+    <string name="watch_stats_today">Hoje</string>
+    <string name="watch_stats_this_week">Esta Semana</string>
+    <string name="watch_stats_all_time">Sempre</string>
+    <string name="watch_stats_minutes">%1$d min</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d h %2$d min</string>
+</resources>
