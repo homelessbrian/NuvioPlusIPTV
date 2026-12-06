@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">Create</string>
     <string name="iptv_network_find_bad_folder_name">Type a folder name without \\ / : * ? " &lt; &gt; or |</string>
     <string name="iptv_network_find_loading_folders">Loading folders…</string>
+    <string name="iptv_network_home_address">Home address</string>
+    <string name="iptv_network_away_address">Away address (optional)</string>
+    <string name="iptv_network_away_hint">Tailscale IP or hostname</string>
+    <string name="iptv_network_away_bad_address">Enter just the Away IP address or hostname.</string>
+    <string name="iptv_network_location">Network Folder Location</string>
+    <string name="iptv_network_location_description">Switch addresses for the same shared folder.</string>
+    <string name="iptv_network_location_home">Home</string>
+    <string name="iptv_network_location_away">Away</string>
 </resources>

@@ -57,7 +57,7 @@ object NetworkFolderStore {
 
     /** The VPN's Full app mode reaches this address directly (home network only; see VpnHomeBypass). */
     internal fun tellVpn(context: Context, config: NetworkFolderConfig?) {
-        val host = config?.host?.trim()?.let { h -> if (h.count { it == ':' } == 1) h.substringBefore(':') else h }
+        val host = config?.activeHost?.trim()?.let { h -> if (h.count { it == ':' } == 1) h.substringBefore(':') else h }
         com.nuvio.vpn.android.VpnHomeBypass.set(context.applicationContext, listOfNotNull(host))
     }
 
@@ -90,7 +90,7 @@ object NetworkFolderStore {
         val app = context.applicationContext
         scope.launch {
             runCatching {
-                if (prefs.networkFolderJson.first() == null) config(app)?.let { prefs.setNetworkFolderJson(toJson(it)) }
+                if (prefs.networkFolderJson.first() == null) config(app)?.let { prefs.setNetworkFolderJson(toJson(it, includeLocations = false)) }
             }
             prefs.networkFolderJson.collect { json ->
                 if (json == null) return@collect
@@ -119,13 +119,21 @@ object NetworkFolderStore {
             runCatching {
                 val synced = prefs.networkFolderJson.first()
                 if (config != null) {
-                    if (synced.isNullOrBlank()) prefs.setNetworkFolderJson(toJson(config))
+                    if (synced.isNullOrBlank()) prefs.setNetworkFolderJson(toJson(config, includeLocations = false))
                 } else if (!synced.isNullOrBlank() && fromJson(synced)?.let { before != null && sameFolder(it, before) } == true) {
                     prefs.setNetworkFolderJson("")
                 }
             }
         }
         return true
+    }
+
+    /** Switch within the same share while this device keeps both addresses. */
+    fun selectLocation(context: Context, away: Boolean): Boolean = synchronized(this) {
+        val current = config(context) ?: return@synchronized false
+        if (away && current.awayHost.isBlank()) return@synchronized false
+        if (away == current.awaySelected) return@synchronized true
+        save(context, current.copy(useAway = away))
     }
 
     /** A folder was saved on this TV (so it keeps its own address). */
@@ -150,8 +158,9 @@ object NetworkFolderStore {
 
     /** The connection to the folder set up, or null when there isn't one. */
     fun folder(context: Context): SmbFolder? {
-        val c = config(context) ?: return null
+        init(context)
         synchronized(this) {
+            val c = config(context) ?: return null
             folder?.takeIf { it.config == c }?.let { return it }
             runCatching { folder?.close() }
             return SmbFolder(c).also { folder = it }
@@ -204,16 +213,21 @@ object NetworkFolderStore {
         return Uri.parse(url.substringBeforeLast('/') + "/" + Uri.encode(file.name))
     }
 
-    private fun toJson(c: NetworkFolderConfig) = JSONObject().apply {
+    internal fun toJson(c: NetworkFolderConfig, includeLocations: Boolean = true) = JSONObject().apply {
         put("host", c.host); put("share", c.share); put("path", c.path)
         put("username", c.username); put("password", c.password); put("domain", c.domain)
+        if (includeLocations && c.awayHost.isNotBlank()) {
+            put("awayHost", c.awayHost)
+            put("useAway", c.awaySelected)
+        }
     }.toString()
 
-    private fun fromJson(s: String): NetworkFolderConfig? = runCatching {
+    internal fun fromJson(s: String): NetworkFolderConfig? = runCatching {
         val o = JSONObject(s)
         NetworkFolderConfig(
             host = o.getString("host"), share = o.getString("share"), path = o.optString("path"),
-            username = o.optString("username"), password = o.optString("password"), domain = o.optString("domain")
+            username = o.optString("username"), password = o.optString("password"), domain = o.optString("domain"),
+            awayHost = o.optString("awayHost"), useAway = o.optBoolean("useAway"),
         ).takeIf { it.host.isNotBlank() && it.share.isNotBlank() }
     }.getOrNull()
 }
