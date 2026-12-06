@@ -925,4 +925,18 @@
     <string name="iptv_sports_no_matched_channel">No matched channel</string>
     <string name="iptv_sports_plus_one_stream">+1 stream</string>
     <string name="iptv_sports_plus_streams">+%1$d streams</string>
+<string name="iptv_sports_network_no_guide_info">No guide info</string>
+<string name="iptv_sports_network_choose_channel_for">Choose a channel for…</string>
+<string name="iptv_sports_network_saved_uses">Saved: %1$s uses %2$s</string>
+<string name="iptv_sports_network_not_found_choose">Not found. OK to choose a channel</string>
+<string name="iptv_sports_network_subtitle">Each league\'s own channel, found in your playlists by name.</string>
+<string name="iptv_sports_network_hint_video">"OK: play here, OK again: full screen  ·  Hold OK: other copies, pick a channel"</string>
+<string name="iptv_sports_network_hint_watch">"OK: watch  ·  Hold OK: other copies, pick a channel"</string>
+<string name="iptv_sports_network_plus_more">+%1$d more</string>
+<string name="iptv_sports_network_other_copies_of">Other copies of %1$s</string>
+<string name="iptv_sports_network_ok_uses_copy">OK uses that copy.</string>
+<string name="iptv_sports_network_other_copies">Other copies…</string>
+<string name="iptv_sports_network_pick_different_channel">Pick a different channel…</string>
+<string name="iptv_sports_network_reset_automatic">Reset to automatic</string>
+<string name="iptv_sports_network_automatic_again">%1$s is automatic again</string>
 </resources>
