@@ -110,7 +110,7 @@ internal fun ManualRecordingDialog(
     fun repeatLabel(): String = when (REPEATS[repeat]) {
         R.string.iptv_manual_recording_repeat_custom ->
             if (customDays.isEmpty()) stringResource(R.string.iptv_manual_recording_pick_days)
-            else RepeatRule.daysLabel(customDays)
+            else RepeatRule.daysLabel(androidx.compose.ui.platform.LocalContext.current, customDays)
         else -> stringResource(REPEATS[repeat])
     }
 

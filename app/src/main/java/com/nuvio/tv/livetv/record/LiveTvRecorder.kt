@@ -1323,7 +1323,7 @@ class LiveTvRecorder @Inject constructor(
             if (!NetworkFolderStore.isNetworkDir(d)) runCatching { RecordingHevcBundle.recover(d) }
                 .onFailure { com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording optimization cleanup is pending (${it.javaClass.simpleName})") }
             val info = File(d, "info.json")
-            val read = runCatching { LiveTvRecording.fromJson(JSONObject(info.readText()), d.absolutePath) }.getOrNull() ?: return@forEach
+            val read = runCatching { LiveTvRecording.fromJson(JSONObject(info.readText()), d.absolutePath, context.getString(R.string.iptv_gear_recording)) }.getOrNull() ?: return@forEach
             // Another TV's recording on the network folder: shown as it is there, never changed here.
             if (NetworkFolderStore.isNetworkDir(d) && NetworkMarker.isMirror(d)) {
                 // That TV stopped sending it part way (closed, asleep, off the network): ended here,

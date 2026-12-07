@@ -1278,4 +1278,15 @@
 <string name="iptv_sports_row_this_week">This Week</string>
 <string name="iptv_sports_players_others">Others</string>
 <string name="iptv_sports_moment_assist">(assist: %1$s)</string>
+<string name="iptv_sports_standings_league">League</string>
+<string name="iptv_sports_standings_group">Group %1$s</string>
+<string name="iptv_sports_place_in">%1$s in %2$s</string>
+<string name="iptv_sports_playoff_line">Playoff line</string>
+<string name="iptv_sports_playoffs">Playoffs</string>
+<string name="iptv_sports_play_in">Play-In</string>
+<string name="iptv_sports_afcon_qualified_finals">Qualified for the finals</string>
+<string name="iptv_sports_afcon_qualified_hosts">Qualified as hosts</string>
+<string name="iptv_sports_afcon_in_place">In a qualifying place</string>
+<string name="iptv_sports_afcon_cant_qualify">Can\'t qualify</string>
+<string name="iptv_rec_manual_recording_on_days">Recording \"%1$s\" on %2$s at %3$s</string>
 </resources>

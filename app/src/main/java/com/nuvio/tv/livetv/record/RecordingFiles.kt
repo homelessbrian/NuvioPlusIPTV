@@ -370,7 +370,7 @@ internal class RecordingFiles(
                 if (isBusy(dir) || NetworkMarker.folder(dir) != config.label) continue
                 val local = File(dir, "info.json")
                 val before = runCatching { local.readText() }.getOrNull() ?: continue
-                val rec = LiveTvRecording.fromJson(runCatching { JSONObject(before) }.getOrNull() ?: continue, dir.absolutePath) ?: continue
+                val rec = LiveTvRecording.fromJson(runCatching { JSONObject(before) }.getOrNull() ?: continue, dir.absolutePath, context.getString(R.string.iptv_gear_recording)) ?: continue
                 if (rec.isRecording || rec.id != dir.name) continue
                 val remote = JSONObject(readRemoteInfo(folder, rec.id))
                 if (remote.optString("id") != rec.id || remote.optLong("startedAtMs") != rec.startedAtMs ||
@@ -789,7 +789,7 @@ internal class RecordingFiles(
     }.getOrDefault(0L)
 
     private fun info(dir: File): LiveTvRecording? =
-        runCatching { LiveTvRecording.fromJson(JSONObject(File(dir, "info.json").readText()), dir.absolutePath) }.getOrNull()
+        runCatching { LiveTvRecording.fromJson(JSONObject(File(dir, "info.json").readText()), dir.absolutePath, context.getString(R.string.iptv_gear_recording)) }.getOrNull()
 
     companion object {
         private const val MAX_INFO_BYTES = 1024 * 1024

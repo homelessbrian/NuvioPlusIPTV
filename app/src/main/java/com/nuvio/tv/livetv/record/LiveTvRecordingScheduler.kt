@@ -245,14 +245,27 @@ data class RepeatRule(
             o.optJSONArray("skipped")?.let { a -> (0 until a.length()).map { a.optLong(it) } }.orEmpty()
         )
 
-        /** "Every day", "Weekdays", "Weekends" or "Mon, Wed, Fri". */
-        fun daysLabel(days: Set<Int>): String {
+        /** Which shape a repeat's days take: one of the three named sets, or a custom list. */
+        enum class DaysKind { EVERY_DAY, WEEKDAYS, WEEKENDS, LIST }
+
+        /** The shape of [days], compared by day set — never by the translated label. */
+        fun daysKind(days: Set<Int>): DaysKind {
             val weekdays = setOf(2, 3, 4, 5, 6)
             return when {
-                days.size == 7 -> "Every day"
-                days == weekdays -> "Weekdays"
-                days == setOf(1, 7) -> "Weekends"
-                else -> {
+                days.size == 7 -> DaysKind.EVERY_DAY
+                days == weekdays -> DaysKind.WEEKDAYS
+                days == setOf(1, 7) -> DaysKind.WEEKENDS
+                else -> DaysKind.LIST
+            }
+        }
+
+        /** "Every day", "Weekdays", "Weekends" or "Mon, Wed, Fri", in the device's language. */
+        fun daysLabel(context: Context, days: Set<Int>): String {
+            return when (daysKind(days)) {
+                DaysKind.EVERY_DAY -> context.getString(R.string.iptv_manual_recording_repeat_every_day)
+                DaysKind.WEEKDAYS -> context.getString(R.string.iptv_manual_recording_repeat_weekdays)
+                DaysKind.WEEKENDS -> context.getString(R.string.iptv_manual_recording_repeat_weekends)
+                DaysKind.LIST -> {
                     val names = java.text.DateFormatSymbols.getInstance().shortWeekdays
                     // Monday first, Sunday last.
                     listOf(2, 3, 4, 5, 6, 7, 1).filter { it in days }.joinToString(", ") { names[it] }
@@ -360,12 +373,16 @@ class LiveTvRecordingScheduler @Inject constructor(
             mutex.withLock { _repeats.value = _repeats.value + rule; save() }
             expandRepeats()
         }
-        val daysText = when (val d = RepeatRule.daysLabel(days)) {
-            "Every day", "Weekdays", "Weekends" -> d.lowercase()
-            else -> "on $d"
-        }
         val time = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date(startMs))
-        return context.getString(R.string.iptv_rec_manual_recording, title, daysText, time)
+        return when (RepeatRule.daysKind(days)) {
+            RepeatRule.DaysKind.LIST -> context.getString(
+                R.string.iptv_rec_manual_recording_on_days, title, RepeatRule.daysLabel(context, days), time
+            )
+            else -> context.getString(
+                R.string.iptv_rec_manual_recording, title,
+                RepeatRule.daysLabel(context, days).lowercase(), time
+            )
+        }
     }
 
     /** Stops a repeating recording (and cancels the airings it set that haven't started). */

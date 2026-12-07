@@ -898,7 +898,7 @@ fun RecordingsScreen(
                                     title = r.title,
                                     poster = titlePosters[posterKey(r.title)],
                                     channelLogo = r.channel.logo,
-                                    line = RepeatRule.daysLabel(r.days) + " " + repeatTime(r.minuteOfDay, use24h),
+                                    line = RepeatRule.daysLabel(androidx.compose.ui.platform.LocalContext.current, r.days) + " " + repeatTime(r.minuteOfDay, use24h),
                                     channel = withPlaylist(r.channel.name, r.channel.sourceId),
                                     modifier = if (seriesRules.isEmpty() && r.id == repeatRules.first().id) Modifier.focusRequester(first) else Modifier,
                                     onClick = { repeatMenu = r }
@@ -1041,7 +1041,7 @@ fun RecordingsScreen(
         RecordingActionDialog(
             title = r.title,
             detail = (playlistOf(r.channel.sourceId)?.let { recContext.getString(R.string.iptv_rec_from_playlist, it) + "\n" } ?: "") +
-                recContext.getString(R.string.iptv_rec_repeat_detail, r.channel.name, RepeatRule.daysLabel(r.days), repeatTime(r.minuteOfDay, use24h)),
+                recContext.getString(R.string.iptv_rec_repeat_detail, r.channel.name, RepeatRule.daysLabel(recContext, r.days), repeatTime(r.minuteOfDay, use24h)),
             actions = listOf(
                 recContext.getString(R.string.iptv_rec_stop_repeating) to { repeatMenu = null; viewModel.scheduler.removeRepeat(r.id) },
                 recContext.getString(R.string.action_close) to { repeatMenu = null }

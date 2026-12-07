@@ -72,13 +72,13 @@ data class LiveTvRecording(
     }
 
     companion object {
-        fun fromJson(o: JSONObject, dir: String): LiveTvRecording? = runCatching {
+        fun fromJson(o: JSONObject, dir: String, fallbackTitle: String = "Recording"): LiveTvRecording? = runCatching {
             LiveTvRecording(
                 id = o.getString("id"),
                 channelKey = o.optString("channelKey"),
                 channelName = o.optString("channelName"),
                 channelLogo = o.optString("channelLogo").ifBlank { null },
-                title = o.optString("title").ifBlank { "Recording" },
+                title = o.optString("title").ifBlank { fallbackTitle },
                 episode = o.optString("episode").ifBlank { null },
                 description = o.optString("description").ifBlank { null },
                 programStartMs = o.optLong("programStartMs"),
