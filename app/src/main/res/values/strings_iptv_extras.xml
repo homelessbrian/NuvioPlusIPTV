@@ -1095,4 +1095,6 @@
 <string name="iptv_calendar_season_premieres">Season %1$s premieres</string>
 <string name="iptv_calendar_next_episode_finale">Next episode (finale)</string>
 <string name="iptv_calendar_next_episode">Next episode</string>
+<string name="iptv_rec_channel_description">Shown while Live TV is recording</string>
+<string name="iptv_rec_notification_recording">Recording Live TV</string>
 </resources>

@@ -56,8 +56,8 @@ class LiveTvRecordingService : Service() {
     override fun onCreate() {
         super.onCreate()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "Recordings", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while Live TV is recording"
+            val channel = NotificationChannel(CHANNEL_ID, getString(R.string.home_rows_recordings_title), NotificationManager.IMPORTANCE_LOW).apply {
+                description = getString(R.string.iptv_rec_channel_description)
                 setShowBadge(false)
                 setSound(null, null)
             }
@@ -69,7 +69,7 @@ class LiveTvRecordingService : Service() {
         scanNotification = intent?.getBooleanExtra("commercialScan", false) == true
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(if (scanNotification) getString(R.string.iptv_dvr_scanning) else "Recording Live TV")
+            .setContentText(if (scanNotification) getString(R.string.iptv_dvr_scanning) else getString(R.string.iptv_rec_notification_recording))
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
