@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Teljes jelentés küldése</string>
     <string name="iptv_settings_support_report_no_network">Csatlakoztasd ezt a TV-t Wi-Fi-hez, hogy telefonról küldhesd el a jelentést.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Tedd a telefonodat ugyanarra a Wi-Fi-re, mint ez a TV.\\n2. Olvasd be ezt a kódot a telefonod kamerájával, vagy írd be az alábbi címet.\\n3. Koppints a Rövid jelentés másolása gombra (elfér egy Discord-üzenetben), majd illeszd be az üzenetedbe.</string>
+    <string name="iptv_poster_diag_no_addons">Nincsenek telepített és engedélyezett bővítmények, ezért nincs mit keresni.</string>
+    <string name="iptv_poster_diag_no_searchable">Egyik %1$d bővítményednek sincs kereshető film- vagy sorozatkatalógusa. A poszterek a bővítménykeresésből jönnek (Cinemeta, TMDB, AIOMetadata és hasonlók).</string>
+    <string name="iptv_poster_diag_searching">„%1$s” keresése %2$d katalógusban (típusonként legfeljebb %3$d megjelenítése):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">időtúllépés</string>
+    <string name="iptv_poster_diag_error">hiba: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">nincs válasz</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d találat, nincs pontos címegyezés</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d találat, egyezik ezzel: „%2$s”, de nincs posztere</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d találat, egyezik ezzel: „%2$s”, poszterrel ✓</string>
 </resources>

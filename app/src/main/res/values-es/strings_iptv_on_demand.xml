@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Detener movimiento</string>
     <string name="iptv_od_moving_keep">Seguir</string>
     <string name="iptv_od_not_connected">No conectado · conecta %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Añadiendo géneros… quedan %1$,d</string>
+    <string name="iptv_ondemand_other_category">Otros</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Estándar</string>
+    <string name="iptv_ondemand_episode_number">Episodio %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Tu proveedor tiene este título más de una vez.</string>
+    <string name="iptv_od_on_demand">\"A la carta\"</string>
+    <string name="iptv_od_header">\"A la carta\"</string>
+    <string name="iptv_od_header_playlist">A la carta - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">No se pudo abrir la carpeta de descargas.</string>
 </resources>

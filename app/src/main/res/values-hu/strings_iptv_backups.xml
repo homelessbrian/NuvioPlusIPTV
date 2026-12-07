@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"%1$s további példányai"</string>
     <string name="livetv_backups_also_showing">"Ezek is adják: %1$s"</string>
+    <string name="livetv_backups_rename_channel">Csatorna átnevezése</string>
+    <string name="livetv_backups_rename_hint">Hagyd üresen a lejátszási lista nevének használatához</string>
+    <string name="livetv_backups_number_hint">Hagyd üresen a lejátszási lista számának használatához</string>
+    <string name="livetv_backups_new_group">Új csoport</string>
+    <string name="livetv_backups_group_name_hint">Csoport neve</string>
+    <string name="livetv_backups_copy_to_title">„%1$s” másolása ide…</string>
+    <string name="livetv_backups_stop_recording">Felvétel leállítása</string>
+    <string name="livetv_backups_cancel_recording">Felvétel törlése</string>
+    <string name="livetv_backups_record">Felvétel</string>
+    <string name="livetv_backups_stop_recording_series">Sorozatfelvétel leállítása</string>
+    <string name="livetv_backups_record_series">Sorozat rögzítése</string>
+    <string name="livetv_backups_watching">Nézem</string>
+    <string name="livetv_backups_now">Most: %1$s</string>
+    <string name="livetv_backups_channel_title">„%1$d  %2$s”</string>
+    <string name="livetv_backups_switch_to_copy">Váltás erre a példányra</string>
+    <string name="livetv_backups_this_show">Ez a műsor</string>
+    <string name="livetv_backups_record_new_episodes">Csak az új részek felvétele</string>
+    <string name="livetv_backups_schedule_recording">Felvétel ütemezése…</string>
+    <string name="livetv_backups_favorites_groups">Kedvencek és csoportok</string>
+    <string name="livetv_backups_remove_favorite">Eltávolítás a kedvencekből</string>
+    <string name="livetv_backups_add_favorite">Hozzáadás a kedvencekhez</string>
+    <string name="livetv_backups_copy_to_group">Másolás csoportba…</string>
+    <string name="livetv_backups_edit_channel">Csatorna szerkesztése</string>
+    <string name="livetv_backups_rename_channel_menu">Csatorna átnevezése…</string>
+    <string name="livetv_backups_change_number">Csatornaszám módosítása…</string>
+    <string name="livetv_backups_hide_channel">Csatorna elrejtése</string>
+    <string name="livetv_backups_hidden_notice">%1$s elrejtve. A Biztonsági másolatokban továbbra is látszik.</string>
 </resources>

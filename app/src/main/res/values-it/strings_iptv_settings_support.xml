@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Acquisisci prestazioni schermata per 5 minuti</string>
     <string name="iptv_settings_support_capture_stop">Interrompi acquisizione prestazioni</string>
     <string name="iptv_settings_support_capture_hint">Chiudi questo rapporto e usa Guida, Sports o Multiview. Riaprilo per vedere le misurazioni di fotogrammi e blocchi. L\'acquisizione si interrompe mentre l\'app è in background.</string>
+    <string name="iptv_poster_diag_no_addons">Nessun componente aggiuntivo è installato e attivo, quindi non c\'è niente da cercare.</string>
+    <string name="iptv_poster_diag_no_searchable">Nessuno dei tuoi %1$d componenti aggiuntivi ha un catalogo di film o serie ricercabile. I poster arrivano dalla ricerca dei componenti aggiuntivi (Cinemeta, TMDB, AIOMetadata e simili).</string>
+    <string name="iptv_poster_diag_searching">Cerco \"%1$s\" in %2$d cataloghi (mostro fino a %3$d per tipo):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">tempo scaduto</string>
+    <string name="iptv_poster_diag_error">errore: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">nessuna risposta</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d risultati, nessuna corrispondenza esatta del titolo</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d risultati, corrispondenza \"%2$s\" ma senza poster</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d risultati, corrispondenza \"%2$s\" con poster ✓</string>
 </resources>

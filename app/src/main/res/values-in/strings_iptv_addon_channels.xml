@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Ditambahkan"</string>
     <string name="iptv_addon_guide_matching_on">"Pencocokan panduan: Aktif"</string>
     <string name="iptv_addon_guide_matching_off">"Pencocokan panduan: Nonaktif"</string>
+    <string name="iptv_addon_link_damaged">Detail add-on channel ini rusak. Perbarui playlist.</string>
+    <string name="iptv_addon_link_no_link">%1$s belum punya tautan saat ini. Coba lagi nanti atau pilih channel lain.</string>
+    <string name="iptv_addon_link_no_longer_offers">Add-on sudah tidak lagi menyediakan \"%1$s\". Mungkin sudah diubah atau dihapus.</string>
+    <string name="iptv_addon_link_unreachable_local">Add-on untuk %1$s tidak bisa dihubungi. Jika ini aplikasi di TV ini (seperti CNCVerse Bridge), buka lalu coba lagi.</string>
+    <string name="iptv_addon_link_unreachable_remote">Add-on untuk %1$s tidak menjawab. Jika ini aplikasi di TV ini (seperti CNCVerse Bridge), pastikan aplikasinya berjalan, lalu coba lagi.</string>
 </resources>

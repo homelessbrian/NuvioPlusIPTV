@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">Kapcsold be a TV-csatornákat vagy a filmeket és sorozatokat.</string>
     <string name="iptv_phone_epg_missing">Illeszd be az EPG-hivatkozást.</string>
     <string name="iptv_phone_kind_missing">Válaszd ki, mit adj hozzá.</string>
+    <string name="iptv_phone_sent">Elküldve. Nézd a tévédet.</string>
 </resources>

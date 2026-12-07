@@ -41,4 +41,27 @@
         <item quantity="other">"「%1$s」はあと %2$d 日で期限切れになります"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"このデバイスの空き容量が足りません。以前の番組表はそのまま残ります。"</string>
+    <string name="iptv_repository_default_guide_name">%1$sの番組表</string>
+    <string name="iptv_repository_default_addon_name">アドオンチャンネル</string>
+    <string name="iptv_repository_default_stalker_name">Stalkerポータル</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s（内蔵）</string>
+    <string name="iptv_repository_uncategorized">未分類</string>
+    <string name="iptv_repository_unnamed_channel">チャンネル%1$s</string>
+    <string name="iptv_repository_not_a_playlist">リンクがチャンネル一覧ではなく%1$sを送ってきました。プロバイダーが特定のユーザーエージェントを求める場合は、このプレイリストの設定で入力してください。</string>
+    <string name="iptv_repository_not_a_playlist_video">ビデオまたはその他のファイル</string>
+    <string name="iptv_repository_not_a_playlist_web_page">ウェブページ</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d：プロバイダーが要求を拒否しました（ログインが間違っているか、このアプリをブロックしています。ユーザーエージェントの設定を試してください）</string>
+    <string name="iptv_repository_http_not_found">HTTP 404：そのアドレスには何もありません（サーバー、ポート、リンクを確認してください）</string>
+    <string name="iptv_repository_http_too_many">HTTP 429：要求が多すぎます。数分後にもう一度試してください</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d：プロバイダーがこのログインを今は拒否しました（接続が多すぎる、有効期限切れ、またはブロックされています）。使用中の他のアプリを閉じて、あとでもう一度試してください。</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d：プロバイダーのサーバーが応答しませんでした。あとでもう一度試してください</string>
+    <string name="iptv_repository_http_blocked">HTTP 884：プロバイダーがこのアプリをブロックしました（ユーザーエージェントの設定を試してください）</string>
+    <string name="iptv_repository_guide_user_agent_hint">この番組表のプロバイダーが特定のユーザーエージェントを求める場合は、番組表の設定で入力してください。</string>
+    <string name="iptv_repository_empty_response">空の応答</string>
+    <string name="iptv_repository_addon_list_removed">このアドオン一覧は削除されました。</string>
+    <string name="iptv_repository_xtream_login_failed">ログインに失敗しました：ユーザー名とパスワードを確認してください</string>
+    <string name="iptv_repository_xtream_account_status">アカウント%1$s</string>
+    <string name="iptv_repository_xtream_account_expired">アカウントは%1$sに期限切れになりました</string>
+    <string name="iptv_repository_not_xtream_response">Xtream APIの応答ではありません</string>
+    <string name="iptv_repository_no_live_channels">プロバイダーからライブチャンネルが返されませんでした</string>
 </resources>

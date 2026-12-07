@@ -45,4 +45,27 @@
         <item quantity="other">"« %1$s » expire dans %2$d jours"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"Espace de stockage insuffisant sur cet appareil. L'ancien guide est conservé."</string>
+    <string name="iptv_repository_default_guide_name">Guide %1$s</string>
+    <string name="iptv_repository_default_addon_name">Chaînes d\'add-ons</string>
+    <string name="iptv_repository_default_stalker_name">Portail Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (intégré)</string>
+    <string name="iptv_repository_uncategorized">Non classé</string>
+    <string name="iptv_repository_unnamed_channel">Chaîne %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Le lien a renvoyé %1$s au lieu d\'une liste de chaînes. Si le fournisseur demande un agent utilisateur précis, saisissez-le dans les réglages de cette playlist.</string>
+    <string name="iptv_repository_not_a_playlist_video">une vidéo ou un autre fichier</string>
+    <string name="iptv_repository_not_a_playlist_web_page">une page web</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d : le fournisseur a refusé la demande (mauvais identifiant, ou il bloque cette appli ; essayez de définir un agent utilisateur)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404 : rien à cette adresse (vérifiez le serveur, le port et le lien)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429 : trop de demandes, réessayez dans quelques minutes</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d : le fournisseur a refusé cet identifiant pour le moment (trop de connexions, expiré ou bloqué). Fermez les autres applis qui l\'utilisent et réessayez plus tard.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d : le serveur du fournisseur n\'a pas répondu, réessayez plus tard</string>
+    <string name="iptv_repository_http_blocked">HTTP 884 : le fournisseur a bloqué cette appli (essayez de définir un agent utilisateur)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Si le fournisseur de ce guide demande un agent utilisateur précis, saisissez-le dans les réglages du guide.</string>
+    <string name="iptv_repository_empty_response">Réponse vide</string>
+    <string name="iptv_repository_addon_list_removed">Cette liste d\'add-ons a été supprimée.</string>
+    <string name="iptv_repository_xtream_login_failed">Échec de la connexion : vérifiez le nom d\'utilisateur et le mot de passe</string>
+    <string name="iptv_repository_xtream_account_status">Compte %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Compte expiré le %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Pas une réponse d\'API Xtream</string>
+    <string name="iptv_repository_no_live_channels">Le fournisseur n\'a renvoyé aucune chaîne en direct</string>
 </resources>

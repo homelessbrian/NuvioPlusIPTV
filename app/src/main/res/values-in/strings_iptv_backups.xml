@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Salinan lain dari %1$s"</string>
     <string name="livetv_backups_also_showing">"Juga menayangkan %1$s"</string>
+    <string name="livetv_backups_rename_channel">Ganti nama saluran</string>
+    <string name="livetv_backups_rename_hint">Kosongkan untuk memakai nama playlist</string>
+    <string name="livetv_backups_number_hint">Kosongkan untuk memakai nomor playlist</string>
+    <string name="livetv_backups_new_group">Grup baru</string>
+    <string name="livetv_backups_group_name_hint">Nama grup</string>
+    <string name="livetv_backups_copy_to_title">Salin \"%1$s\" ke…</string>
+    <string name="livetv_backups_stop_recording">Berhenti merekam</string>
+    <string name="livetv_backups_cancel_recording">Batalkan rekaman</string>
+    <string name="livetv_backups_record">Rekam</string>
+    <string name="livetv_backups_stop_recording_series">Berhenti merekam serial</string>
+    <string name="livetv_backups_record_series">Rekam serial</string>
+    <string name="livetv_backups_watching">Sedang Ditonton</string>
+    <string name="livetv_backups_now">Sekarang: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Beralih ke salinan ini</string>
+    <string name="livetv_backups_this_show">Acara ini</string>
+    <string name="livetv_backups_record_new_episodes">Rekam episode baru saja</string>
+    <string name="livetv_backups_schedule_recording">Jadwalkan rekaman…</string>
+    <string name="livetv_backups_favorites_groups">Favorit &amp; grup</string>
+    <string name="livetv_backups_remove_favorite">Hapus dari favorit</string>
+    <string name="livetv_backups_add_favorite">Tambahkan ke favorit</string>
+    <string name="livetv_backups_copy_to_group">Salin ke grup…</string>
+    <string name="livetv_backups_edit_channel">Edit channel</string>
+    <string name="livetv_backups_rename_channel_menu">Ganti nama channel…</string>
+    <string name="livetv_backups_change_number">Ubah nomor channel…</string>
+    <string name="livetv_backups_hide_channel">Sembunyikan saluran</string>
+    <string name="livetv_backups_hidden_notice">%1$s disembunyikan. Masih tampil di Cadangan.</string>
 </resources>

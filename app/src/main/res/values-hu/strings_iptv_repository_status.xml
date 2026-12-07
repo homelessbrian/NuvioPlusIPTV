@@ -43,4 +43,27 @@
         <item quantity="other">\\\"%1$s\\\" %2$d nap múlva lejár</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"Nincs elég tárhely ezen az eszközön. A korábbi műsorújság megmarad.\"</string>
+    <string name="iptv_repository_default_guide_name">%1$s műsorújság</string>
+    <string name="iptv_repository_default_addon_name">Bővítménycsatornák</string>
+    <string name="iptv_repository_default_stalker_name">Stalker portál</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (beépített)</string>
+    <string name="iptv_repository_uncategorized">Besorolatlan</string>
+    <string name="iptv_repository_unnamed_channel">%1$s csatorna</string>
+    <string name="iptv_repository_not_a_playlist">A hivatkozás %1$s-t küldött csatornalista helyett. Ha a szolgáltató egy adott user agentet kér, add meg a lejátszási lista beállításaiban.</string>
+    <string name="iptv_repository_not_a_playlist_video">egy videó vagy más fájl</string>
+    <string name="iptv_repository_not_a_playlist_web_page">egy weboldal</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: a szolgáltató elutasította a kérést (hibás bejelentkezés, vagy blokkolja ezt az appot; próbálj meg beállítani egy user agentet)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: semmi nincs ezen a címen (ellenőrizd a szervert, a portot és a hivatkozást)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: túl sok kérés, próbáld újra néhány perc múlva</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: a szolgáltató egyelőre elutasította ezt a bejelentkezést (túl sok kapcsolat, lejárt, vagy blokkolva). Zárd be a többi appot, amely használja, és próbáld újra később.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: a szolgáltató szervere nem válaszolt, próbáld újra később</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: a szolgáltató blokkolta ezt az appot (próbálj meg beállítani egy user agentet)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Ha ennek a műsorújságnak a szolgáltatója egy adott user agentet kér, add meg a műsorújság beállításaiban.</string>
+    <string name="iptv_repository_empty_response">Üres válasz</string>
+    <string name="iptv_repository_addon_list_removed">Ez a bővítménylista eltávolítva.</string>
+    <string name="iptv_repository_xtream_login_failed">Sikertelen bejelentkezés: ellenőrizd a felhasználónevet és a jelszót</string>
+    <string name="iptv_repository_xtream_account_status">%1$s fiók</string>
+    <string name="iptv_repository_xtream_account_expired">A fiók lejárt: %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Nem Xtream API válasz</string>
+    <string name="iptv_repository_no_live_channels">A szolgáltató nem adott vissza élő csatornákat</string>
 </resources>

@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Unesi naziv postavke ili ključnu riječ</string>
     <string name="main_settings_search_submit">Pretraživanje</string>
     <string name="main_settings_search_empty">Nema pronađenih postavki.</string>
+    <string name="search_placeholder_live">Pretraži kanale i emisije</string>
+    <string name="search_placeholder_on_demand">Pretraži On Demand</string>
+    <string name="search_placeholder_live_on_demand">Pretraži kanale, emisije i On Demand</string>
+    <string name="search_start_subtitle_live">Upiši naziv kanala, broj ili emisiju</string>
+    <string name="search_start_subtitle_on_demand">Upiši naziv filma ili serije</string>
+    <string name="search_no_results_live">Nema pronađenih kanala ni emisija</string>
+    <string name="search_no_results_on_demand">Ništa pronađeno u On Demandu</string>
+    <string name="search_no_results_live_on_demand">Nema pronađenih kanala, emisija ni On Demanda</string>
 </resources>

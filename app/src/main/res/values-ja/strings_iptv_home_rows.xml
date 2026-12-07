@@ -121,4 +121,6 @@
     <string name="home_rows_recordings_title">"録画"</string>
     <string name="home_rows_pick_recordings_hint">"Live TVから録画した番組、新しい順"</string>
     <string name="home_rows_options_saved_subtitle">"保存済みの列"</string>
+    <string name="home_rows_sports_live_title">スポーツでライブ中</string>
+    <string name="home_rows_started_at">%1$sに開始</string>
 </resources>

@@ -121,4 +121,6 @@
     <string name="home_rows_recordings_title">"Rekaman"</string>
     <string name="home_rows_pick_recordings_hint">"Acara yang Anda rekam dari Live TV, terbaru dulu"</string>
     <string name="home_rows_options_saved_subtitle">"Baris tersimpan"</string>
+    <string name="home_rows_sports_live_title">Live Sekarang di Olahraga</string>
+    <string name="home_rows_started_at">Mulai %1$s</string>
 </resources>

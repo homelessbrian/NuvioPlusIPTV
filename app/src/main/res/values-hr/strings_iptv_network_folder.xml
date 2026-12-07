@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Prebaci adrese za istu dijeljenu mapu.</string>
     <string name="iptv_network_location_home">Početna</string>
     <string name="iptv_network_location_away">U odsutnosti</string>
+    <string name="iptv_network_auth_failed">Krivo korisničko ime ili lozinka za %1$s</string>
+    <string name="iptv_network_account_disabled">Taj račun isključen je na %1$s</string>
+    <string name="iptv_network_password_expired">Lozinka tog računa istekla je na %1$s</string>
+    <string name="iptv_network_no_share">Na %2$s nema zajedničke mape pod nazivom „%1$s“</string>
+    <string name="iptv_network_access_denied">U tu mapu ne može se spremati. Dijeli je s Čitanje/Pisanje za ovog korisnika</string>
+    <string name="iptv_network_folder_not_found">Te mape nema i nije se mogla napraviti</string>
+    <string name="iptv_network_disk_full">Mrežna mapa je puna</string>
+    <string name="iptv_network_smb_unsupported">%1$s to ne dopušta. Provjeri je li uključeno dijeljenje datoteka SMB 2 ili 3</string>
+    <string name="iptv_network_said_no">%1$s je rekao ne (%2$s)</string>
+    <string name="iptv_network_host_not_found">Nije se moglo pronaći „%1$s“. Pokušaj umjesto toga IP adresu računala (npr. 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Nije se moglo doći do %1$s. Provjeri je li uključen, na istoj mreži i je li dijeljenje datoteka uključeno</string>
+    <string name="iptv_network_timeout">%1$s nije odgovorio na vrijeme. Provjeri je li budan i na istoj mreži</string>
+    <string name="iptv_network_smb1_only">%1$s nudi samo staro dijeljenje datoteka (SMB 1). Uključi SMB 2 ili 3 na njemu</string>
+    <string name="iptv_network_failed">Mrežna mapa nije radila (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Mrežna mapa nije radila</string>
+    <string name="iptv_network_share_not_found">„%1$s“ na %2$s nije zajednička mapa</string>
+    <string name="iptv_network_test_save_failed">Testna datoteka tamo se nije mogla u potpunosti spremiti</string>
 </resources>

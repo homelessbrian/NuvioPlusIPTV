@@ -680,4 +680,8 @@
         <item quantity="many">%d paramètres</item>
         <item quantity="other">%d paramètres</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Un profil de destination a été supprimé. Choisissez à nouveau les destinations.</string>
+    <string name="sharing_err_profile_changed_review">Un profil a changé. Vérifiez à nouveau la copie.</string>
+    <string name="sharing_err_dest_profile_removed">Un profil de destination a été supprimé.</string>
+    <string name="sharing_err_playback_backup_restore">La sauvegarde des réglages de lecture n\'a pas pu être restaurée. Vérifiez ses réglages.</string>
 </resources>

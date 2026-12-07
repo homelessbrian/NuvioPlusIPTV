@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"עותקים נוספים של %1$s"</string>
     <string name="livetv_backups_also_showing">"משדרים גם את %1$s"</string>
+    <string name="livetv_backups_rename_channel">שינוי שם הערוץ</string>
+    <string name="livetv_backups_rename_hint">השאירו ריק כדי להשתמש בשם רשימת ההשמעה</string>
+    <string name="livetv_backups_number_hint">השאירו ריק כדי להשתמש במספר רשימת ההשמעה</string>
+    <string name="livetv_backups_new_group">קבוצה חדשה</string>
+    <string name="livetv_backups_group_name_hint">שם הקבוצה</string>
+    <string name="livetv_backups_copy_to_title">העתקת \"%1$s\" אל…</string>
+    <string name="livetv_backups_stop_recording">הפסקת הקלטה</string>
+    <string name="livetv_backups_cancel_recording">ביטול הקלטה</string>
+    <string name="livetv_backups_record">הקלטה</string>
+    <string name="livetv_backups_stop_recording_series">הפסקת הקלטת הסדרה</string>
+    <string name="livetv_backups_record_series">הקלטת סדרה</string>
+    <string name="livetv_backups_watching">בצפייה</string>
+    <string name="livetv_backups_now">עכשיו: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">מעבר לעותק הזה</string>
+    <string name="livetv_backups_this_show">התוכנית הזו</string>
+    <string name="livetv_backups_record_new_episodes">הקלטת פרקים חדשים בלבד</string>
+    <string name="livetv_backups_schedule_recording">תזמון הקלטה…</string>
+    <string name="livetv_backups_favorites_groups">מועדפים וקבוצות</string>
+    <string name="livetv_backups_remove_favorite">הסרה מהמועדפים</string>
+    <string name="livetv_backups_add_favorite">הוספה למועדפים</string>
+    <string name="livetv_backups_copy_to_group">העתקה לקבוצה…</string>
+    <string name="livetv_backups_edit_channel">עריכת ערוץ</string>
+    <string name="livetv_backups_rename_channel_menu">שינוי שם הערוץ…</string>
+    <string name="livetv_backups_change_number">שינוי מספר הערוץ…</string>
+    <string name="livetv_backups_hide_channel">הסתרת ערוץ</string>
+    <string name="livetv_backups_hidden_notice">%1$s הוסתר. הוא עדיין מוצג בגיבויים.</string>
 </resources>

@@ -43,4 +43,27 @@
         <item quantity="other">\\\"%1$s\\\" %2$d दिन में समाप्त होगा</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"इस डिवाइस पर पर्याप्त स्टोरेज जगह नहीं है। पहले की गाइड रखी गई है।\"</string>
+    <string name="iptv_repository_default_guide_name">%1$s गाइड</string>
+    <string name="iptv_repository_default_addon_name">ऐड-ऑन चैनल</string>
+    <string name="iptv_repository_default_stalker_name">Stalker पोर्टल</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (बिल्ट-इन)</string>
+    <string name="iptv_repository_uncategorized">बिना श्रेणी के</string>
+    <string name="iptv_repository_unnamed_channel">चैनल %1$s</string>
+    <string name="iptv_repository_not_a_playlist">लिंक ने चैनल सूची के बजाय %1$s भेजा। अगर प्रोवाइडर कोई खास यूज़र एजेंट माँगता है, तो उसे इस प्लेलिस्ट की सेटिंग्स में डालें।</string>
+    <string name="iptv_repository_not_a_playlist_video">वीडियो या दूसरी फ़ाइल</string>
+    <string name="iptv_repository_not_a_playlist_web_page">वेब पेज</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: प्रोवाइडर ने अनुरोध मना कर दिया (गलत लॉगिन, या यह इस ऐप को ब्लॉक करता है; यूज़र एजेंट सेट करके देखें)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: उस पते पर कुछ नहीं है (सर्वर, पोर्ट और लिंक जाँचें)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: बहुत ज़्यादा अनुरोध, कुछ मिनट में फिर कोशिश करें</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: प्रोवाइडर ने अभी के लिए यह लॉगिन मना कर दिया (बहुत ज़्यादा कनेक्शन, समाप्त, या ब्लॉक)। इसे इस्तेमाल करने वाले दूसरे ऐप बंद करें और बाद में फिर कोशिश करें।</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: प्रोवाइडर के सर्वर ने जवाब नहीं दिया, बाद में फिर कोशिश करें</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: प्रोवाइडर ने इस ऐप को ब्लॉक कर दिया (यूज़र एजेंट सेट करके देखें)</string>
+    <string name="iptv_repository_guide_user_agent_hint">अगर इस गाइड का प्रोवाइडर कोई खास यूज़र एजेंट माँगता है, तो उसे गाइड की सेटिंग्स में डालें।</string>
+    <string name="iptv_repository_empty_response">खाली जवाब</string>
+    <string name="iptv_repository_addon_list_removed">यह ऐड-ऑन सूची हटा दी गई।</string>
+    <string name="iptv_repository_xtream_login_failed">लॉगिन नहीं हो सका: यूज़रनेम और पासवर्ड जाँचें</string>
+    <string name="iptv_repository_xtream_account_status">खाता %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">खाता %1$s पर समाप्त हो गया</string>
+    <string name="iptv_repository_not_xtream_response">Xtream API जवाब नहीं है</string>
+    <string name="iptv_repository_no_live_channels">प्रोवाइडर ने कोई लाइव चैनल नहीं दिया</string>
 </resources>

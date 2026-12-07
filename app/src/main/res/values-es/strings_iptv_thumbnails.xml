@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">No se pudo abrir este vídeo para crear miniaturas</string>
     <string name="iptv_thumbs_msg_catchup_stream">Sin miniaturas para esta transmisión de diferido</string>
     <string name="iptv_thumbs_msg_one_decoder">"Sin miniaturas: esta TV necesita su único decodificador de vídeo para el vídeo"</string>
+    <string name="iptv_thumbs_msg_4k_off">Miniaturas 4K desactivadas en ajustes</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Miniaturas de búsqueda en pausa para que la reproducción sea fluida (poca memoria)</string>
+    <string name="iptv_thumbs_msg_youtube">Sin miniaturas para vídeos de YouTube</string>
 </resources>

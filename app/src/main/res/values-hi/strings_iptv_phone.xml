@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">टीवी चैनल या फ़िल्में और सीरीज़ चालू करें।</string>
     <string name="iptv_phone_epg_missing">EPG लिंक पेस्ट करें।</string>
     <string name="iptv_phone_kind_missing">चुनें कि क्या जोड़ना है।</string>
+    <string name="iptv_phone_sent">भेज दिया गया। अपने टीवी को देखें।</string>
 </resources>

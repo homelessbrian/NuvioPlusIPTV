@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Entrez un nom de paramètre ou un mot-clé</string>
     <string name="main_settings_search_submit">Recherche</string>
     <string name="main_settings_search_empty">Aucun paramètre trouvé.</string>
+    <string name="search_placeholder_live">Rechercher des chaînes et des émissions</string>
+    <string name="search_placeholder_on_demand">Rechercher On Demand</string>
+    <string name="search_placeholder_live_on_demand">Rechercher des chaînes, des émissions et On Demand</string>
+    <string name="search_start_subtitle_live">Tapez un nom de chaîne, un numéro ou une émission</string>
+    <string name="search_start_subtitle_on_demand">Tapez un nom de film ou de série</string>
+    <string name="search_no_results_live">Aucune chaîne ou émission trouvée</string>
+    <string name="search_no_results_on_demand">Rien trouvé dans On Demand</string>
+    <string name="search_no_results_live_on_demand">Aucune chaîne, émission ou On Demand trouvée</string>
 </resources>

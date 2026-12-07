@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Autres copies de %1$s"</string>
     <string name="livetv_backups_also_showing">"Diffusent aussi %1$s"</string>
+    <string name="livetv_backups_rename_channel">Renommer la chaîne</string>
+    <string name="livetv_backups_rename_hint">Laisser vide pour utiliser le nom de la playlist</string>
+    <string name="livetv_backups_number_hint">Laisser vide pour utiliser le numéro de la playlist</string>
+    <string name="livetv_backups_new_group">Nouveau groupe</string>
+    <string name="livetv_backups_group_name_hint">Nom du groupe</string>
+    <string name="livetv_backups_copy_to_title">Copier « %1$s » vers…</string>
+    <string name="livetv_backups_stop_recording">Arrêter l’enregistrement</string>
+    <string name="livetv_backups_cancel_recording">Annuler l’enregistrement</string>
+    <string name="livetv_backups_record">Enregistrer</string>
+    <string name="livetv_backups_stop_recording_series">Arrêter l\'enregistrement de la série</string>
+    <string name="livetv_backups_record_series">Enregistrer la série</string>
+    <string name="livetv_backups_watching">En cours</string>
+    <string name="livetv_backups_now">Maintenant : %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Basculer vers cette copie</string>
+    <string name="livetv_backups_this_show">Cette émission</string>
+    <string name="livetv_backups_record_new_episodes">Enregistrer les nouveaux épisodes seulement</string>
+    <string name="livetv_backups_schedule_recording">Programmer un enregistrement…</string>
+    <string name="livetv_backups_favorites_groups">Favoris et groupes</string>
+    <string name="livetv_backups_remove_favorite">Retirer des favoris</string>
+    <string name="livetv_backups_add_favorite">Ajouter aux favoris</string>
+    <string name="livetv_backups_copy_to_group">Copier dans un groupe…</string>
+    <string name="livetv_backups_edit_channel">Modifier la chaîne</string>
+    <string name="livetv_backups_rename_channel_menu">Renommer la chaîne…</string>
+    <string name="livetv_backups_change_number">Changer le numéro de chaîne…</string>
+    <string name="livetv_backups_hide_channel">Masquer la chaîne</string>
+    <string name="livetv_backups_hidden_notice">%1$s masquée. Elle s\'affiche toujours dans Sauvegardes.</string>
 </resources>

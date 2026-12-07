@@ -3,4 +3,5 @@
     <string name="iptv_pause_buffer_channel_stopped">Il canale ha smesso di inviare il video, quindi si torna alla diretta.</string>
     <string name="iptv_pause_buffer_no_room">Spazio libero insufficiente su questo TV per salvare il canale durante la pausa, quindi è una pausa normale.</string>
     <string name="iptv_pause_spot_gone">Questo canale conserva solo l\'ultimo minuto circa e il punto in pausa non c\'è più, quindi si torna in diretta.</string>
+    <string name="iptv_pause_couldnt_record">Non è stato possibile registrare questo canale per metterlo in pausa, quindi è tornato in diretta</string>
 </resources>

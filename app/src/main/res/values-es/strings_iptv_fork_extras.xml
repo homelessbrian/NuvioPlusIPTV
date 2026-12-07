@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Escribe un nombre de ajuste o palabra clave</string>
     <string name="main_settings_search_submit">Buscar</string>
     <string name="main_settings_search_empty">No se encontraron configuraciones.</string>
+    <string name="search_placeholder_live">Buscar canales y programas</string>
+    <string name="search_placeholder_on_demand">Buscar a la carta</string>
+    <string name="search_placeholder_live_on_demand">Buscar canales, programas y A la carta</string>
+    <string name="search_start_subtitle_live">Escribe el nombre, el número o el programa de un canal</string>
+    <string name="search_start_subtitle_on_demand">Escribe el nombre de una película o serie</string>
+    <string name="search_no_results_live">No se encontraron canales ni programas</string>
+    <string name="search_no_results_on_demand">Nada encontrado en A la carta</string>
+    <string name="search_no_results_live_on_demand">No se encontraron canales, programas ni A la carta</string>
 </resources>

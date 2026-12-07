@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Hentikan Pemindahan</string>
     <string name="iptv_od_moving_keep">Lanjutkan</string>
     <string name="iptv_od_not_connected">Tidak terhubung · colokkan %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Menambahkan genre… tersisa %1$,d</string>
+    <string name="iptv_ondemand_other_category">Lainnya</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standar</string>
+    <string name="iptv_ondemand_episode_number">Episode %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d mnt</string>
+    <string name="iptv_od_provider_more_than_once">Penyediamu punya judul ini lebih dari sekali.</string>
+    <string name="iptv_od_on_demand">\"On Demand\"</string>
+    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Folder unduhan tidak bisa dibuka.</string>
 </resources>

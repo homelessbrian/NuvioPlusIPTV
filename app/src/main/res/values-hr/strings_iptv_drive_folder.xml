@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Ukloni mrežnu mapu</string>
     <string name="iptv_place_network_remove_note">Natrag na stanje prije postavljanja</string>
     <string name="iptv_place_network_remove_message">Ovaj TV prestaje koristiti %1$s. Snimke već spremljene tamo ostaju na njemu i ne brišu se.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Preuzimanja</string>
+    <string name="iptv_drive_folder_save_downloads_here">Spremi preuzimanja ovdje</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Odaberi disk i mapu za preuzimanja.</string>
 </resources>

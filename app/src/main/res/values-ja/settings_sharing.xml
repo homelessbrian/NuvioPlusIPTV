@@ -678,4 +678,8 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d 件の設定</item>
     </plurals>
+    <string name="sharing_err_dest_removed">送信先プロフィールが削除されました。送信先をもう一度選んでください。</string>
+    <string name="sharing_err_profile_changed_review">プロフィールが変更されました。コピーをもう一度確認してください。</string>
+    <string name="sharing_err_dest_profile_removed">送信先プロフィールが削除されました。</string>
+    <string name="sharing_err_playback_backup_restore">再生設定のバックアップを復元できませんでした。設定を確認してください。</string>
 </resources>

@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">"この映像はサムネイル用に開けませんでした"</string>
     <string name="iptv_thumbs_msg_catchup_stream">"このキャッチアップのストリームにはサムネイルがありません"</string>
     <string name="iptv_thumbs_msg_one_decoder">"サムネイルなし：このテレビは唯一のビデオデコーダーを動画再生に使う必要があります"</string>
+    <string name="iptv_thumbs_msg_4k_off">4Kサムネイルは設定でオフになっています</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">再生をスムーズに保つため、シークサムネイルを一時停止しました（メモリ不足）</string>
+    <string name="iptv_thumbs_msg_youtube">YouTube動画のサムネイルはありません</string>
 </resources>

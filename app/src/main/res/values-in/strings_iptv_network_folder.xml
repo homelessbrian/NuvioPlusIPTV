@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Ganti alamat untuk folder bersama yang sama.</string>
     <string name="iptv_network_location_home">Beranda</string>
     <string name="iptv_network_location_away">Luar</string>
+    <string name="iptv_network_auth_failed">Nama pengguna atau kata sandi salah untuk %1$s</string>
+    <string name="iptv_network_account_disabled">Akun itu dimatikan di %1$s</string>
+    <string name="iptv_network_password_expired">Kata sandi akun itu sudah kedaluwarsa di %1$s</string>
+    <string name="iptv_network_no_share">Tidak ada folder bersama bernama \"%1$s\" di %2$s</string>
+    <string name="iptv_network_access_denied">Folder itu tidak bisa dipakai menyimpan. Bagikan dengan Baca/Tulis untuk pengguna ini</string>
+    <string name="iptv_network_folder_not_found">Folder itu tidak ada dan tidak bisa dibuat</string>
+    <string name="iptv_network_disk_full">Folder jaringan penuh</string>
+    <string name="iptv_network_smb_unsupported">%1$s tidak mengizinkan ini. Pastikan berbagi file SMB 2 atau 3 dinyalakan</string>
+    <string name="iptv_network_said_no">%1$s menolak (%2$s)</string>
+    <string name="iptv_network_host_not_found">Tidak dapat menemukan \"%1$s\". Coba alamat IP komputer sebagai gantinya (misalnya 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Tidak bisa menghubungi %1$s. Periksa apakah menyala, berada di jaringan yang sama, dan berbagi file aktif</string>
+    <string name="iptv_network_timeout">%1$s tidak menjawab tepat waktu. Periksa apakah menyala dan berada di jaringan yang sama</string>
+    <string name="iptv_network_smb1_only">%1$s hanya menawarkan berbagi file lama (SMB 1). Nyalakan SMB 2 atau 3 di sana</string>
+    <string name="iptv_network_failed">Folder jaringan tidak berfungsi (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Folder jaringan tidak berfungsi</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" di %2$s bukan folder bersama</string>
+    <string name="iptv_network_test_save_failed">File uji tidak bisa disimpan di sana secara penuh</string>
 </resources>

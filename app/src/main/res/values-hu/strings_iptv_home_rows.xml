@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">Felvételek</string>
     <string name="home_rows_pick_recordings_hint">Live TV-ről rögzített sorozatok, legújabb elöl</string>
     <string name="home_rows_options_saved_subtitle">Mentett sor</string>
+    <string name="home_rows_sports_live_title">Élő most a Sportban</string>
+    <string name="home_rows_started_at">%1$s-kor kezdődött</string>
 </resources>

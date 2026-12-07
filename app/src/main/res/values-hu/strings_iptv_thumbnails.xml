@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Ezt a videót nem sikerült megnyitni a bélyegképekhez</string>
     <string name="iptv_thumbs_msg_catchup_stream">Nincsenek bélyegképek ehhez az utólagos streamhez</string>
     <string name="iptv_thumbs_msg_one_decoder">Nincsenek bélyegképek: ennek a TV-nek az egyetlen videodekódere a videóhoz kell</string>
+    <string name="iptv_thumbs_msg_4k_off">A 4K miniatűrök ki vannak kapcsolva a beállításokban</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">A keresési miniatűrök szüneteltetve a gördülékeny lejátszás érdekében (kevés memória)</string>
+    <string name="iptv_thumbs_msg_youtube">Nincsenek miniatűrök a YouTube videókhoz</string>
 </resources>

@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Arrêter le déplacement</string>
     <string name="iptv_od_moving_keep">Continuer</string>
     <string name="iptv_od_not_connected">Non connecté · branchez %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Ajout des genres… il en reste %1$,d</string>
+    <string name="iptv_ondemand_other_category">Autres</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standard</string>
+    <string name="iptv_ondemand_episode_number">Épisode %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Votre fournisseur propose ce titre plus d\'une fois.</string>
+    <string name="iptv_od_on_demand">\"À la demande\"</string>
+    <string name="iptv_od_header">\"À la demande\"</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Impossible d\'ouvrir le dossier de téléchargement.</string>
 </resources>

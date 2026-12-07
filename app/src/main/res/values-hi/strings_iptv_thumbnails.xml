@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">यह वीडियो थंबनेल के लिए नहीं खोला जा सका</string>
     <string name="iptv_thumbs_msg_catchup_stream">इस कैच-अप स्ट्रीम के लिए कोई थंबनेल नहीं</string>
     <string name="iptv_thumbs_msg_one_decoder">कोई थंबनेल नहीं: इस टीवी को वीडियो के लिए अपने एकमात्र वीडियो डिकोडर की ज़रूरत है</string>
+    <string name="iptv_thumbs_msg_4k_off">सेटिंग्स में 4K थंबनेल बंद हैं</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">प्लेबैक सुचारू रखने के लिए खोज थंबनेल रुके हुए हैं (कम मेमोरी)</string>
+    <string name="iptv_thumbs_msg_youtube">YouTube वीडियो के लिए कोई थंबनेल नहीं है</string>
 </resources>

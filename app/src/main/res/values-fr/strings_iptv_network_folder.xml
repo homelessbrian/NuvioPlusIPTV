@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Basculer entre les adresses du même dossier partagé.</string>
     <string name="iptv_network_location_home">Accueil</string>
     <string name="iptv_network_location_away">À l’extérieur</string>
+    <string name="iptv_network_auth_failed">Nom d\'utilisateur ou mot de passe incorrect pour %1$s</string>
+    <string name="iptv_network_account_disabled">Ce compte est désactivé sur %1$s</string>
+    <string name="iptv_network_password_expired">Le mot de passe de ce compte a expiré sur %1$s</string>
+    <string name="iptv_network_no_share">Il n\'y a pas de dossier partagé appelé « %1$s » sur %2$s</string>
+    <string name="iptv_network_access_denied">Ce dossier ne peut pas recevoir d\'enregistrements. Partagez-le en Lecture/Écriture pour cet utilisateur</string>
+    <string name="iptv_network_folder_not_found">Ce dossier n\'existe pas et n\'a pas pu être créé</string>
+    <string name="iptv_network_disk_full">Le dossier réseau est plein</string>
+    <string name="iptv_network_smb_unsupported">%1$s ne permet pas ceci. Assurez-vous que le partage de fichiers SMB 2 ou 3 est activé</string>
+    <string name="iptv_network_said_no">%1$s a refusé (%2$s)</string>
+    <string name="iptv_network_host_not_found">Impossible de trouver « %1$s ». Essayez plutôt l\'adresse IP de l\'ordinateur (par exemple 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Impossible d\'atteindre %1$s. Vérifiez qu\'il est allumé, sur le même réseau, et que le partage de fichiers est activé</string>
+    <string name="iptv_network_timeout">%1$s n\'a pas répondu à temps. Vérifiez qu\'il est réveillé et sur le même réseau</string>
+    <string name="iptv_network_smb1_only">%1$s ne propose que l\'ancien partage de fichiers (SMB 1). Activez SMB 2 ou 3 dessus</string>
+    <string name="iptv_network_failed">Le dossier réseau n\'a pas fonctionné (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Le dossier réseau n\'a pas fonctionné</string>
+    <string name="iptv_network_share_not_found">« %1$s » sur %2$s n\'est pas un dossier partagé</string>
+    <string name="iptv_network_test_save_failed">Un fichier de test n\'a pas pu y être enregistré entièrement</string>
 </resources>

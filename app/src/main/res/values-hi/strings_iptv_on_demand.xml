@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">ले जाना रोकें</string>
     <string name="iptv_od_moving_keep">जारी रखें</string>
     <string name="iptv_od_not_connected">कनेक्ट नहीं है · %1$s लगाएँ</string>
+    <string name="iptv_ondemand_adding_genres">शैलियाँ जोड़ी जा रही हैं… %1$,d बाकी</string>
+    <string name="iptv_ondemand_other_category">अन्य</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">स्टैंडर्ड</string>
+    <string name="iptv_ondemand_episode_number">एपिसोड %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d मिनट</string>
+    <string name="iptv_od_provider_more_than_once">आपके प्रोवाइडर के पास यह शीर्षक एक से ज़्यादा बार है।</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">डाउनलोड फ़ोल्डर खुल नहीं सका।</string>
 </resources>

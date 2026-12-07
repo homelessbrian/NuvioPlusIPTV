@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Pošalji cijelo izvješće</string>
     <string name="iptv_settings_support_report_no_network">Poveži ovaj TV na Wi-Fi za slanje izvješća s telefona.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Stavi telefon na isti Wi-Fi kao ovaj TV.\\n2. Skeniraj ovaj kod kamerom telefona ili upiši adresu ispod.\\n3. Dodirni Kopiraj kratko izvješće (stane u jednu Discord poruku), zatim ga zalijepi u poruku.</string>
+    <string name="iptv_poster_diag_no_addons">Nijedan dodatak nije instaliran i omogućen, pa nema što pretraživati.</string>
+    <string name="iptv_poster_diag_no_searchable">Nijedan od tvojih %1$d dodataka nema pretraživi katalog filmova ili serija. Posteri dolaze iz pretraživanja dodataka (Cinemeta, TMDB, AIOMetadata i slično).</string>
+    <string name="iptv_poster_diag_searching">Pretraživanje „%1$s“ u %2$d kataloga (prikazuje se do %3$d po vrsti):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">isteklo vrijeme</string>
+    <string name="iptv_poster_diag_error">pogreška: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">nema odgovora</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d rezultata, bez točnog podudaranja naslova</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d rezultata, odgovara „%2$s“, ali nema poster</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d rezultata, odgovara „%2$s“ s posterom ✓</string>
 </resources>

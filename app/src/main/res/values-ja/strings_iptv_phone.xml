@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"テレビチャンネルか映画とシリーズをオンにしてください。"</string>
     <string name="iptv_phone_epg_missing">"EPG リンクを貼り付けてください。"</string>
     <string name="iptv_phone_kind_missing">"追加するものを選んでください。"</string>
+    <string name="iptv_phone_sent">送信しました。テレビを見てください。</string>
 </resources>

@@ -680,4 +680,8 @@
         <item quantity="many">%d ajustes</item>
         <item quantity="other">%d ajustes</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Se eliminó un perfil de destino. Vuelve a elegir los destinos.</string>
+    <string name="sharing_err_profile_changed_review">Un perfil cambió. Revisa la copia de nuevo.</string>
+    <string name="sharing_err_dest_profile_removed">Se eliminó un perfil de destino.</string>
+    <string name="sharing_err_playback_backup_restore">No se pudo restaurar la copia de seguridad de los ajustes de reproducción. Revisa sus ajustes.</string>
 </resources>

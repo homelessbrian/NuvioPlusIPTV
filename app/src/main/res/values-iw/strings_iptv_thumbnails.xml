@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">"לא ניתן לפתוח את הסרטון הזה לתמונות ממוזערות"</string>
     <string name="iptv_thumbs_msg_catchup_stream">"אין תמונות ממוזערות לשידור החוזר הזה"</string>
     <string name="iptv_thumbs_msg_one_decoder">"אין תמונות ממוזערות: הטלוויזיה צריכה את מפענח הווידאו היחיד שלה לסרטון"</string>
+    <string name="iptv_thumbs_msg_4k_off">תמונות ממוזערות 4K כבויות בהגדרות</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">תמונות ממוזערות לחיפוש מושהות כדי לשמור על הפעלה חלקה (זיכרון נמוך)</string>
+    <string name="iptv_thumbs_msg_youtube">אין תמונות ממוזערות לסרטוני YouTube</string>
 </resources>

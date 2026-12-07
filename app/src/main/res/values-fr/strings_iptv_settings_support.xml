@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Capturer les performances de l’écran pendant 5 minutes</string>
     <string name="iptv_settings_support_capture_stop">Arrêter la capture de performances</string>
     <string name="iptv_settings_support_capture_hint">Fermez ce rapport et utilisez le Guide, Sports ou Multi-vue. Rouvrez-le pour voir les mesures d’images et de blocages. La capture s’arrête quand l’application est en arrière-plan.</string>
+    <string name="iptv_poster_diag_no_addons">Aucun add-on installé et activé, il n\'y a donc rien à rechercher.</string>
+    <string name="iptv_poster_diag_no_searchable">Aucun de vos %1$d add-ons n\'a de catalogue de films ou de séries consultable. Les affiches proviennent de la recherche d\'add-ons (Cinemeta, TMDB, AIOMetadata et similaires).</string>
+    <string name="iptv_poster_diag_searching">Recherche de « %1$s » dans %2$d catalogues (affichage jusqu\'à %3$d par type) :</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s) : %4$s</string>
+    <string name="iptv_poster_diag_timed_out">délai dépassé</string>
+    <string name="iptv_poster_diag_error">erreur : %1$s</string>
+    <string name="iptv_poster_diag_no_answer">pas de réponse</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d résultats, aucune correspondance exacte de titre</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d résultats, correspondance « %2$s » mais sans affiche</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d résultats, correspondance « %2$s » avec une affiche ✓</string>
 </resources>

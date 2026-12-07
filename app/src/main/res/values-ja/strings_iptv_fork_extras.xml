@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">設定名またはキーワードを入力</string>
     <string name="main_settings_search_submit">検索</string>
     <string name="main_settings_search_empty">設定が見つかりません。</string>
+    <string name="search_placeholder_live">チャンネルと番組を検索</string>
+    <string name="search_placeholder_on_demand">On Demandを検索</string>
+    <string name="search_placeholder_live_on_demand">チャンネル、番組、On Demandを検索</string>
+    <string name="search_start_subtitle_live">チャンネル名、番号、または番組を入力</string>
+    <string name="search_start_subtitle_on_demand">映画またはシリーズ名を入力</string>
+    <string name="search_no_results_live">チャンネルや番組が見つかりませんでした</string>
+    <string name="search_no_results_on_demand">On Demandで何も見つかりませんでした</string>
+    <string name="search_no_results_live_on_demand">チャンネル、番組、On Demandが見つかりませんでした</string>
 </resources>

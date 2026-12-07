@@ -678,4 +678,8 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d pengaturan</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Profil tujuan telah dihapus. Pilih lagi tujuannya.</string>
+    <string name="sharing_err_profile_changed_review">Ada profil yang berubah. Periksa lagi salinannya.</string>
+    <string name="sharing_err_dest_profile_removed">Profil tujuan telah dihapus.</string>
+    <string name="sharing_err_playback_backup_restore">Cadangan pengaturan pemutaran gagal dipulihkan. Periksa pengaturannya.</string>
 </resources>

@@ -123,4 +123,6 @@
     <string name="home_rows_recordings_title">"Enregistrements"</string>
     <string name="home_rows_pick_recordings_hint">"Émissions enregistrées depuis Live TV, les plus récentes d\'abord"</string>
     <string name="home_rows_options_saved_subtitle">"Ligne de contenus sauvegardés"</string>
+    <string name="home_rows_sports_live_title">En direct dans Sports</string>
+    <string name="home_rows_started_at">Commencé %1$s</string>
 </resources>

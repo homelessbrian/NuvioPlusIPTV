@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Hálózati mappa eltávolítása</string>
     <string name="iptv_place_network_remove_note">Vissza a beállítás előtti állapotba</string>
     <string name="iptv_place_network_remove_message">Ez a TV többé nem használja a következőt: %1$s. Az oda már mentett felvételek rajta maradnak, és nem törlődnek.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Letöltések</string>
+    <string name="iptv_drive_folder_save_downloads_here">Letöltések mentése ide</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Válassz meghajtót és mappát a letöltésekhez.</string>
 </resources>

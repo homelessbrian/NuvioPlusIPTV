@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"%1$sの他のコピー"</string>
     <string name="livetv_backups_also_showing">"%1$sを放送中の他のチャンネル"</string>
+    <string name="livetv_backups_rename_channel">チャンネル名を変更</string>
+    <string name="livetv_backups_rename_hint">空欄のままにするとプレイリスト名が使われます</string>
+    <string name="livetv_backups_number_hint">空欄のままにするとプレイリスト番号が使われます</string>
+    <string name="livetv_backups_new_group">新しいグループ</string>
+    <string name="livetv_backups_group_name_hint">グループ名</string>
+    <string name="livetv_backups_copy_to_title">「%1$s」をコピー…</string>
+    <string name="livetv_backups_stop_recording">録画を停止</string>
+    <string name="livetv_backups_cancel_recording">録画をキャンセル</string>
+    <string name="livetv_backups_record">録画</string>
+    <string name="livetv_backups_stop_recording_series">シリーズ録画を停止</string>
+    <string name="livetv_backups_record_series">シリーズ録画</string>
+    <string name="livetv_backups_watching">視聴中</string>
+    <string name="livetv_backups_now">現在：%1$s</string>
+    <string name="livetv_backups_channel_title">「%1$d  %2$s」</string>
+    <string name="livetv_backups_switch_to_copy">このコピーに切り替える</string>
+    <string name="livetv_backups_this_show">この番組</string>
+    <string name="livetv_backups_record_new_episodes">新しいエピソードのみ録画</string>
+    <string name="livetv_backups_schedule_recording">録画を予約…</string>
+    <string name="livetv_backups_favorites_groups">お気に入りとグループ</string>
+    <string name="livetv_backups_remove_favorite">お気に入りから削除</string>
+    <string name="livetv_backups_add_favorite">お気に入りに追加</string>
+    <string name="livetv_backups_copy_to_group">グループへコピー…</string>
+    <string name="livetv_backups_edit_channel">チャンネルを編集</string>
+    <string name="livetv_backups_rename_channel_menu">チャンネル名を変更…</string>
+    <string name="livetv_backups_change_number">チャンネル番号を変更…</string>
+    <string name="livetv_backups_hide_channel">チャンネルを非表示</string>
+    <string name="livetv_backups_hidden_notice">%1$sを非表示にしました。バックアップには引き続き表示されます。</string>
 </resources>
