@@ -947,4 +947,20 @@
 <string name="iptv_sports_addon_stream">Add-on stream</string>
 <string name="iptv_sports_a_team_id">A team (id %1$s)</string>
 <string name="iptv_sports_a_game">A game</string>
+<string name="iptv_sports_live_upcoming">Live &amp; Upcoming</string>
+<string name="iptv_rec_new_count">%1$d new</string>
+<string name="iptv_rec_episodes_count">%1$d episodes</string>
+<string name="iptv_rec_show_all_watched">All watched</string>
+<string name="iptv_rec_show_watched_of">%1$d of %2$d watched</string>
+<string name="iptv_rec_show_breadcrumb">Recordings  ›  %1$s</string>
+<string name="iptv_rec_resume_episode">Resume %1$s</string>
+<string name="iptv_rec_play_episode">Play %1$s</string>
+<string name="iptv_rec_mark_all_watched">Mark All as Watched</string>
+<string name="iptv_rec_move_all_to">Move All to…</string>
+<string name="iptv_rec_delete_all_episodes">Delete All Episodes</string>
+<string name="iptv_rec_watched_count">%1$d watched</string>
+<string name="iptv_rec_episodes_heading">EPISODES</string>
+<string name="iptv_rec_watched_label">Watched</string>
+<string name="iptv_rec_minutes_left">%1$d min left</string>
+<string name="iptv_rec_new_badge">NEW</string>
 </resources>

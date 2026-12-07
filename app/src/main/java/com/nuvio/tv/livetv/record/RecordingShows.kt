@@ -34,6 +34,7 @@ import android.content.Context
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.livetv.ui.okTapOrHold
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -208,13 +209,13 @@ internal fun RecordedFolderCard(
                     Box(
                         Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(50))
                             .background(colors.Secondary).padding(horizontal = 9.dp, vertical = 2.dp)
-                    ) { LiveText("$fresh new", size = 12.sp, weight = FontWeight.Bold, color = colors.Background) }
+                    ) { LiveText(stringResource(R.string.iptv_rec_new_count, fresh), size = 12.sp, weight = FontWeight.Bold, color = colors.Background) }
                 }
                 Box(
                     Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(6.dp))
                         .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.7f)).padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
-                    LiveText("${show.episodes.size} episodes", size = 12.sp, weight = FontWeight.SemiBold, color = androidx.compose.ui.graphics.Color.White)
+                    LiveText(stringResource(R.string.iptv_rec_episodes_count, show.episodes.size), size = 12.sp, weight = FontWeight.SemiBold, color = androidx.compose.ui.graphics.Color.White)
                 }
             }
         }
@@ -226,7 +227,7 @@ internal fun RecordedFolderCard(
             marquee = focused
         )
         LiveText(
-            (if (watched >= show.episodes.size) "All watched" else "$watched of ${show.episodes.size} watched") +
+            (if (watched >= show.episodes.size) stringResource(R.string.iptv_rec_show_all_watched) else stringResource(R.string.iptv_rec_show_watched_of, watched, show.episodes.size)) +
                 " · " + shortDayLabel(LocalContext.current, airedMs(newest)),
             size = 12.sp,
             color = colors.TextSecondary
@@ -318,7 +319,7 @@ internal fun RecordedShowPage(
             ) {
                 // Same height as the Episodes line across, so the thumbnail lines up with the first episode.
                 Box(Modifier.height(HEADER_LINE), contentAlignment = Alignment.CenterStart) {
-                    LiveText("Recordings  ›  ${show.title}", size = 14.sp, color = colors.TextSecondary)
+                    LiveText(stringResource(R.string.iptv_rec_show_breadcrumb, show.title), size = 14.sp, color = colors.TextSecondary)
                 }
                 ArtThumb(
                     art[newestOf(show).id], newestOf(show).channelLogo, show.title,
@@ -326,19 +327,19 @@ internal fun RecordedShowPage(
                 )
                 LiveText(show.title, size = 28.sp, weight = FontWeight.Bold, maxLines = 2)
                 PillButton(
-                    (if (nextResume != null) "Resume " else "Play ") + episodeLabel(LocalContext.current, next),
+                    (if (nextResume != null) stringResource(R.string.iptv_rec_resume_episode, episodeLabel(LocalContext.current, next)) else stringResource(R.string.iptv_rec_play_episode, episodeLabel(LocalContext.current, next))),
                     primary = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(first).focusRequester(buttons[0])
                         .then(if (pageFocus != null) Modifier.focusRequester(pageFocus) else Modifier),
                     onFocus = { if (it) lastButton = 0 }, onClick = { onPlay(next) }, onMenu = { onMenu(next) }
                 )
                 if (watchedCount < show.episodes.size) {
-                    PillButton("Mark All as Watched", primary = false, modifier = Modifier.fillMaxWidth().focusRequester(buttons[1]), onFocus = { if (it) lastButton = 1 }, onClick = onMarkAllWatched, onMenu = onMarkAllWatched)
+                    PillButton(stringResource(R.string.iptv_rec_mark_all_watched), primary = false, modifier = Modifier.fillMaxWidth().focusRequester(buttons[1]), onFocus = { if (it) lastButton = 1 }, onClick = onMarkAllWatched, onMenu = onMarkAllWatched)
                 } else if (lastButton == 1) lastButton = 0
                 onMoveAll?.let {
-                    PillButton("Move All to…", primary = false, modifier = Modifier.fillMaxWidth().focusRequester(buttons[2]), onFocus = { f -> if (f) lastButton = 2 }, onClick = it, onMenu = it)
+                    PillButton(stringResource(R.string.iptv_rec_move_all_to), primary = false, modifier = Modifier.fillMaxWidth().focusRequester(buttons[2]), onFocus = { f -> if (f) lastButton = 2 }, onClick = it, onMenu = it)
                 }
-                PillButton("Delete All Episodes", primary = false, modifier = Modifier.fillMaxWidth().focusRequester(buttons[3]), onFocus = { if (it) lastButton = 3 }, onClick = onDeleteAll, onMenu = onDeleteAll)
+                PillButton(stringResource(R.string.iptv_rec_delete_all_episodes), primary = false, modifier = Modifier.fillMaxWidth().focusRequester(buttons[3]), onFocus = { if (it) lastButton = 3 }, onClick = onDeleteAll, onMenu = onDeleteAll)
             }
             Column(
                 Modifier.weight(1f).onPreviewKeyEvent { e ->
@@ -350,9 +351,9 @@ internal fun RecordedShowPage(
             ) {
                 EpisodesHeader(
                     listOf(
-                        "${show.episodes.size} episodes",
-                        "$watchedCount watched",
-                        "$freshCount new".takeIf { freshCount > 0 },
+                        stringResource(R.string.iptv_rec_episodes_count, show.episodes.size),
+                        stringResource(R.string.iptv_rec_watched_count, watchedCount),
+                        stringResource(R.string.iptv_rec_new_count, freshCount).takeIf { freshCount > 0 },
                         durationLabel(LocalContext.current, totalSec).takeIf { totalSec > 0 },
                         sizeLabel(totalBytes).takeIf { totalBytes > 0 }
                     ).filterNotNull()
@@ -395,7 +396,7 @@ private fun EpisodesHeader(parts: List<String>) {
     var size by remember(parts) { mutableStateOf(13f) }
     var ready by remember(parts) { mutableStateOf(false) }
     val text = androidx.compose.ui.text.buildAnnotatedString {
-        withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append("EPISODES") }
+        withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append(stringResource(R.string.iptv_rec_episodes_heading)) }
         parts.forEach { append("  ·  $it") }
     }
     Box(Modifier.fillMaxWidth().height(HEADER_LINE), contentAlignment = Alignment.CenterStart) {
@@ -488,7 +489,7 @@ private fun EpisodeRow(
                 marquee = focused
             )
             LiveText(
-                if (failed) rec.problem ?: "Couldn't be recorded"
+                if (failed) rec.problem ?: stringResource(R.string.iptv_rec_couldnt_record)
                 else listOfNotNull(
                     dateLabel(LocalContext.current, airedMs(rec)),
                     durationLabel(LocalContext.current, rec.durationSec).takeIf { rec.durationSec > 0 },
@@ -505,11 +506,11 @@ private fun EpisodeRow(
         }
         Spacer(Modifier.width(12.dp))
         when {
-            state.watched -> LiveText("Watched", size = 13.sp, color = colors.TextTertiary)
-            minutesLeft != null -> LiveText("$minutesLeft min left", size = 13.sp, weight = FontWeight.SemiBold)
+            state.watched -> LiveText(stringResource(R.string.iptv_rec_watched_label), size = 13.sp, color = colors.TextTertiary)
+            minutesLeft != null -> LiveText(stringResource(R.string.iptv_rec_minutes_left, minutesLeft), size = 13.sp, weight = FontWeight.SemiBold)
             else -> Box(
                 Modifier.clip(RoundedCornerShape(50)).background(colors.Secondary).padding(horizontal = 10.dp, vertical = 2.dp)
-            ) { LiveText("NEW", size = 12.sp, weight = FontWeight.Bold, color = colors.Background) }
+            ) { LiveText(stringResource(R.string.iptv_rec_new_badge), size = 12.sp, weight = FontWeight.Bold, color = colors.Background) }
         }
     }
 }
