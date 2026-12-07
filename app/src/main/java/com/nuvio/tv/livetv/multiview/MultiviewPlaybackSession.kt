@@ -832,7 +832,7 @@ private class AndroidMultiviewPanePlayer(
                     if (released || expected != generation) return@launch
                     resolving = false
                     if (!scheduleReconnect("couldn't open the portal stream")) {
-                        fail(StalkerGateway.failureMessage(failure))
+                        fail(StalkerGateway.failureMessageRes(failure).resolve(appContext))
                     }
                 }
             }

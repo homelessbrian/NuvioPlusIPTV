@@ -1192,7 +1192,7 @@ class LiveTvPlaybackController @Inject constructor(
                 throw cancelled
             } catch (failure: Exception) {
                 if (generation != stalkerGeneration) return@launch
-                scheduleReconnect(StalkerGateway.failureMessage(failure))
+                scheduleReconnect(StalkerGateway.failureMessageRes(failure).resolve(context))
             }
         }
     }

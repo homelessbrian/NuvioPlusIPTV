@@ -359,7 +359,8 @@ private fun openOnLabel(context: Context, page: String): String = when (page) {
 private fun sourceStatus(context: Context, enabled: Boolean, updated: Long, error: String?, count: String): String {
     if (!enabled) return context.getString(R.string.iptv_settings_disabled)
     val parts = mutableListOf<String>()
-    if (error != null) parts += context.getString(R.string.iptv_settings_error_1_s, error)
+    // A stored Stalker error is English; show it in the user's language when it is a known sentence.
+    if (error != null) parts += context.getString(R.string.iptv_settings_error_1_s, com.nuvio.tv.livetv.stalker.StalkerGateway.errorTextForMessage(error)?.resolve(context) ?: error)
     if (updated > 0) {
         parts += count
         parts += context.getString(R.string.iptv_settings_updated_at, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, context.settingsLocale).format(Date(updated)))

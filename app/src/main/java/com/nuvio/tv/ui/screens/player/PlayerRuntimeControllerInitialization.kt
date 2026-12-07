@@ -61,6 +61,7 @@ import androidx.media3.extractor.ts.TsExtractor
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.stalker.StalkerGateway
 import com.nuvio.tv.core.player.DolbyVisionCodecFallback
 import com.nuvio.tv.core.player.DolbyVisionBaseLayerPolicy
 import com.nuvio.tv.core.player.BitrateAwareLoadControl
@@ -233,8 +234,8 @@ internal fun PlayerRuntimeController.initializePlayer(
             throw cancelled
         } catch (failure: Exception) {
             if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
-            _uiState.update { it.copy(error = if (failure is com.nuvio.stalker.StalkerException) failure.message else
-                "Stalker playback could not be prepared. Check the source and VPN settings.", showLoadingOverlay = false) }
+            _uiState.update { it.copy(error = if (failure is com.nuvio.stalker.StalkerException) StalkerGateway.failureMessageRes(failure).resolve(context) else
+                context.getString(R.string.iptv_stalker_err_prepare_failed), showLoadingOverlay = false) }
             return@launch
         }
         if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
@@ -266,7 +267,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
             startupTrace?.mark(MovieStartupStep.ERROR)
             _uiState.update {
-                it.copy(error = if (isStalker) "VPN protection could not be verified for this Stalker stream."
+                it.copy(error = if (isStalker) context.getString(R.string.iptv_stalker_err_vpn_unverified)
                     else failure.message ?: "VPN connection could not be verified.", showLoadingOverlay = false)
             }
             return@launch
@@ -357,7 +358,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                 effectiveInternalPlayerEngine = if (isStalker) InternalPlayerEngine.EXOPLAYER else resolveAutoInternalPlayerEngine()
             }
             require(!isStalker || effectiveInternalPlayerEngine == InternalPlayerEngine.EXOPLAYER) {
-                "Stalker playback requires the internal ExoPlayer. Select ExoPlayer in player settings."
+                context.getString(R.string.iptv_stalker_err_requires_exoplayer)
             }
             runtimeInternalPlayerEngineOverride = overrideInternalPlayerEngine
             if (overrideInternalPlayerEngine == null && playerSettings.internalPlayerEngine == InternalPlayerEngine.AUTO) {
@@ -1704,7 +1705,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                             (_exoPlayer !== this@apply || streamFallbackJob?.isActive == true)) return
                         if (isReleasingPlayer && error.errorCode == PlaybackException.ERROR_CODE_TIMEOUT) return
                         cancelFirstFrameWatchdog()
-                        val detailedError = if (isStalker) "Stalker playback failed (${error.errorCodeName}). Retry playback to refresh the stream link."
+                        val detailedError = if (isStalker) context.getString(R.string.iptv_stalker_err_playback_failed, error.errorCodeName)
                             else error.toDisplayMessage(context)
                         val userFacingError = error.toUserFacingMessage(context, detailedError)
                         if (returnToFeatureAfterExtraFailure(detailedError)) return
@@ -2197,7 +2198,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             ) {
                 return@launch
             }
-            val displayError = if (isStalker) "Stalker playback could not start. Use the internal ExoPlayer and check the source and VPN settings."
+            val displayError = if (isStalker) context.getString(R.string.iptv_stalker_err_playback_could_not_start)
                 else e.toDisplayMessage(context, context.getString(com.nuvio.tv.R.string.player_error_initialize_failed))
             if (tryNextStream(displayError)) return@launch
             val diagnostics = LastPlaybackDiagnostics(
