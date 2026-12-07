@@ -1,5 +1,8 @@
 package com.nuvio.tv.livetv.home
 
+import android.content.Context
+import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.livetv.data.LiveTvChannelStore
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.ondemand.OnDemandRepository
@@ -10,6 +13,7 @@ import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsRepository
 import com.nuvio.tv.livetv.ui.RowGroupOption
 import com.nuvio.tv.livetv.ui.buildRowGroupOptions
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -33,6 +37,7 @@ data class SportsRowChoice(val source: String, val name: String, val icon: Strin
 @Singleton
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class HomeRowChoices @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val prefs: LiveTvPreferences,
     private val channelStore: LiveTvChannelStore,
     private val sports: SportsRepository,
@@ -40,7 +45,10 @@ class HomeRowChoices @Inject constructor(
 ) {
     /** Your own groups, then each playlist's groups (with the playlist's name and how many channels). */
     val groups: Flow<List<RowGroupOption>> = combine(prefs.userState, prefs.playlists, channelStore.displayChannels) { u, lists, channels ->
-        buildRowGroupOptions(u, lists, channels)
+        buildRowGroupOptions(
+            u, lists, channels,
+            context.withAppLocale().getString(R.string.iptv_settings_support_playlist_fallback)
+        )
     }.flowOn(Dispatchers.Default)
 
     val favoritesCount: Flow<Int> = prefs.userState.map { it.favorites.size }

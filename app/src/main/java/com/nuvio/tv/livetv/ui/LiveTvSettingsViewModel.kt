@@ -290,7 +290,7 @@ internal fun buildRowGroupOptions(
     user: LiveUserState,
     lists: List<PlaylistSource>,
     channels: List<com.nuvio.tv.livetv.model.LiveChannel>,
-    fallbackPlaylistName: String = "Playlist"
+    fallbackPlaylistName: String
 ): List<RowGroupOption> {
     val names = lists.associate { it.id to it.name }
     val order = lists.withIndex().associate { (i, p) -> p.id to i }

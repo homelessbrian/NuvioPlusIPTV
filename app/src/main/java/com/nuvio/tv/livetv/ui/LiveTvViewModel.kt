@@ -729,7 +729,8 @@ class LiveTvViewModel @Inject constructor(
 
     /** Every group that can go in Quick Channels (the same list Settings shows). */
     fun rowGroupOptions(): List<RowGroupOption> =
-        buildRowGroupOptions(userState.value, playlistList.value, repository.channels.value)
+        buildRowGroupOptions(userState.value, playlistList.value, repository.channels.value,
+            string(R.string.iptv_settings_support_playlist_fallback))
 
     fun requestGroupsOnReturn() {
         session.openGroupsOnReturn = true
