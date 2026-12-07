@@ -359,7 +359,7 @@ class OnDemandRepository @Inject constructor(
                     }.forEach { it.await() }
                 }
                 val left = runCatching { db.countNeedingGenres() }.getOrDefault(0)
-                _genreProgress.value = if (left > 0) "Adding genres… ${"%,d".format(left)} to go" else null
+                _genreProgress.value = if (left > 0) text(R.string.iptv_ondemand_adding_genres, left) else null
                 // Show the first genres soon after you switch to By genre, then every few hundred.
                 if (added >= if (shownOnce) 400 else 40) { _genreUpdates.value++; added = 0; shownOnce = true }
             }
@@ -455,7 +455,7 @@ class OnDemandRepository @Inject constructor(
                                 M3uVodEntry(
                                     name = name,
                                     logo = attrs["tvg-logo"]?.trim()?.takeIf { it.startsWith("http", ignoreCase = true) },
-                                    group = (attrs["group-title"] ?: extGroup)?.trim()?.ifEmpty { null } ?: "Uncategorized",
+                                    group = (attrs["group-title"] ?: extGroup)?.trim()?.ifEmpty { null } ?: text(R.string.iptv_repository_uncategorized),
                                     url = url
                                 )
                             )
@@ -562,7 +562,7 @@ class OnDemandRepository @Inject constructor(
         if (kind == VodKind.MOVIE) {
             val categories = client.vodCategories().associate { it.id to it.name }.toMutableMap()
             val movies = client.movies()
-            movies.forEach { if (!it.isSeries) categories.putIfAbsent(it.categoryId.orEmpty(), "Uncategorized") }
+            movies.forEach { if (!it.isSeries) categories.putIfAbsent(it.categoryId.orEmpty(), text(R.string.iptv_repository_uncategorized)) }
             ensureCurrentStalker(pl)
             prefs.withCurrentPlaylist(pl) { db.replace(pl.id, kind, categories.toList(), movies.asSequence().filterNot { it.isSeries }.map { movie ->
                 VodItem(pl.id, kind, movie.id, movie.title, movie.poster, movie.categoryId.orEmpty(),
@@ -578,7 +578,7 @@ class OnDemandRepository @Inject constructor(
             }
             val categories = (nativeCategories.map { "CLASSIC:${it.id}" to it.name } + vodCategories.map { "VOD:${it.id}" to it.name }).toMap().toMutableMap()
             val series = client.series()
-            series.forEach { categories.putIfAbsent("${it.variant.name}:${it.categoryId.orEmpty()}", "Uncategorized") }
+            series.forEach { categories.putIfAbsent("${it.variant.name}:${it.categoryId.orEmpty()}", text(R.string.iptv_repository_uncategorized)) }
             ensureCurrentStalker(pl)
             prefs.withCurrentPlaylist(pl) { db.replace(pl.id, kind, categories.toList(), series.asSequence().map { show ->
                 VodItem(pl.id, kind, "${show.variant.name}:${show.id}", show.title, show.poster, "${show.variant.name}:${show.categoryId.orEmpty()}",
@@ -598,7 +598,7 @@ class OnDemandRepository @Inject constructor(
             val arr = org.json.JSONArray(getText("$api&action=$catAction", pl.userAgent, refreshHttp))
             for (i in 0 until arr.length()) {
                 val c = arr.optJSONObject(i) ?: continue
-                categories += c.optString("category_id") to c.optString("category_name").ifBlank { "Other" }
+                categories += c.optString("category_id") to c.optString("category_name").ifBlank { text(R.string.iptv_ondemand_other_category) }
             }
         }
         _status.value = OnDemandStatus(true, text(if (kind == VodKind.MOVIE) R.string.iptv_status_importing_movies else R.string.iptv_status_importing_series, pl.name), silent = quietImport)
@@ -688,8 +688,8 @@ class OnDemandRepository @Inject constructor(
             onStop(e); return@sequence
         }
         response.use { r ->
-            if (!r.isSuccessful) { onStop(IllegalStateException("HTTP ${r.code}")); return@sequence }
-            val body = r.body ?: run { onStop(IllegalStateException("Empty response")); return@sequence }
+            if (!r.isSuccessful) { onStop(IllegalStateException(text(R.string.iptv_ondemand_http_error, r.code))); return@sequence }
+            val body = r.body ?: run { onStop(IllegalStateException(text(R.string.iptv_repository_empty_response))); return@sequence }
             JsonReader(body.charStream()).use { reader ->
                 // Panels don't always send perfectly valid JSON; be forgiving.
                 reader.isLenient = true
@@ -818,7 +818,7 @@ class OnDemandRepository @Inject constructor(
         all.map { v ->
             val cats = catNames.getOrPut(v.playlistId) { runCatching { db.categoryNames(v.playlistId, v.kind) }.getOrDefault(emptyMap()) }
             val quality = qualityOf(v.name)
-            val label = listOfNotNull(quality, v.ext?.uppercase()).joinToString(" · ").ifBlank { "Standard" }
+            val label = listOfNotNull(quality, v.ext?.uppercase()).joinToString(" · ").ifBlank { text(R.string.iptv_ondemand_quality_standard) }
             val detail = listOfNotNull(
                 playlists[v.playlistId]?.name.takeIf { playlists.size > 1 },
                 cats[v.categoryId],
@@ -948,14 +948,14 @@ class OnDemandRepository @Inject constructor(
                     val episodeRef = episode.stream.copy(sourceIdentity = identity)
                     val number = episode.number ?: episodeIndex + 1
                     episodes += VodEpisode(season.number ?: episode.seasonNumber ?: seasonIndex + 1,
-                        number, episode.id, "", episode.title.ifBlank { "Episode $number" }, episode.plot, episode.poster,
+                        number, episode.id, "", episode.title.ifBlank { text(R.string.iptv_ondemand_episode_number, number) }, episode.plot, episode.poster,
                         com.nuvio.stalker.StalkerPlaybackLocator(pl.id, episodeRef).encode(),
                         stalkerRef = episodeRef, playlistId = pl.id)
                 }
             }
         }
         return VodInfo(item.providerPlot, item.icon, null, item.genre, item.year?.toString(),
-            item.providerDurationSeconds?.let { "${it / 60} min" }, episodes.sortedWith(compareBy({ it.season }, { it.episode })))
+            item.providerDurationSeconds?.let { text(R.string.iptv_ondemand_duration_minutes, it / 60) }, episodes.sortedWith(compareBy({ it.season }, { it.episode })))
     }
 
     /** Reuses movie metadata already loaded from the provider. */
@@ -988,7 +988,7 @@ class OnDemandRepository @Inject constructor(
                         episode = num,
                         id = id,
                         ext = ext,
-                        title = e.optString("title").ifBlank { "Episode $num" },
+                        title = e.optString("title").ifBlank { text(R.string.iptv_ondemand_episode_number, num) },
                         plot = einfo?.optString("plot")?.takeIf { it.isNotBlank() },
                         image = einfo?.optString("movie_image")?.takeIf { it.startsWith("http") },
                         url = "${pl.xtreamBase()}/series/${enc(pl.xtreamUsername)}/${enc(pl.xtreamPassword)}/$id.$ext",
@@ -1191,8 +1191,8 @@ class OnDemandRepository @Inject constructor(
     private fun getText(url: String, userAgent: String, client: okhttp3.Call.Factory = http): String {
         val request = Request.Builder().url(url).header("User-Agent", userAgent.ifBlank { LiveTvRepository.DEFAULT_UA }).build()
         client.newCall(request).execute().use { r ->
-            if (!r.isSuccessful) error("HTTP ${r.code}")
-            return r.body?.string() ?: error("Empty response")
+            if (!r.isSuccessful) error(text(R.string.iptv_ondemand_http_error, r.code))
+            return r.body?.string() ?: error(text(R.string.iptv_repository_empty_response))
         }
     }
 

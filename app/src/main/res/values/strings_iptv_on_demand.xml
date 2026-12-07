@@ -197,4 +197,10 @@
     <string name="iptv_od_not_connected">Not connected · plug in %1$s</string>
     <string name="stream_notice_addons_retrying">Add-ons didn\'t answer, so only On Demand is listed. Trying them again…</string>
     <string name="stream_notice_addons_failed">Add-ons didn\'t answer, so only On Demand is listed. Press Refresh to try again.</string>
+    <string name="iptv_ondemand_adding_genres">Adding genres… %1$,d to go</string>
+    <string name="iptv_ondemand_other_category">Other</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standard</string>
+    <string name="iptv_ondemand_episode_number">Episode %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
 </resources>
