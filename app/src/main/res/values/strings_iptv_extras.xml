@@ -1141,5 +1141,9 @@
 <string name="iptv_rec_hevc_converting">Converting to HEVC</string>
 <string name="iptv_rec_hevc_saved">Saved %1$s with HEVC</string>
 <string name="iptv_rec_hevc_cleanup_failed">Temporary conversion files could not be removed; original kept</string>
+<string name="iptv_sports_channels_from">Channels from</string>
+<string name="iptv_sports_channels_from_desc">Shows only that region\'s channels for every game (handy for commentary in your language). Reminders and Watch now use them first too. The others are one click away.</string>
+<string name="iptv_sports_region_all">All regions</string>
+<string name="iptv_sports_none_for_game">None for this game</string>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>

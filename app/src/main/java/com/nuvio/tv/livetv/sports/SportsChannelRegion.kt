@@ -20,9 +20,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -172,17 +175,16 @@ internal fun RegionDialog(
 ) {
     val choices = remember(codes, current) { ChannelRegions.choicesFor(codes, current) }
     val selected = remember { FocusRequester() }
-    fun count(n: Int) = if (n == 1) "1 channel" else "$n channels"
+    fun count(n: Int) = pluralStringResource(R.plurals.iptv_quick_channels_count, n, n)
     SportsDialog(onDismiss = onDismiss, width = 520.dp) {
-        LiveText("Channels from", color = Color.White, size = 20.sp, weight = FontWeight.Bold)
+        LiveText(stringResource(R.string.iptv_sports_channels_from), color = Color.White, size = 20.sp, weight = FontWeight.Bold)
         LiveText(
-            "Shows only that region's channels for every game (handy for commentary in your language). " +
-                "Reminders and Watch now use them first too. The others are one click away.",
+            stringResource(R.string.iptv_sports_channels_from_desc),
             color = SportsLook.Dim, size = 12.sp, maxLines = 3
         )
         Spacer(Modifier.height(10.dp))
         SportsMenuRow(
-            (if (current.isBlank()) "✓  " else "     ") + "All regions",
+            (if (current.isBlank()) "✓  " else "     ") + stringResource(R.string.iptv_sports_region_all),
             if (current.isBlank()) Modifier.focusRequester(selected) else Modifier,
             detail = count(codes.size)
         ) { onPick("") }
@@ -190,7 +192,7 @@ internal fun RegionDialog(
             SportsMenuRow(
                 (if (code == current) "✓  " else "     ") + ChannelRegions.name(code),
                 if (code == current) Modifier.focusRequester(selected) else Modifier,
-                detail = if (n == 0) "None for this game" else count(n)
+                detail = if (n == 0) stringResource(R.string.iptv_sports_none_for_game) else count(n)
             ) { onPick(code) }
         }
     }
