@@ -905,6 +905,9 @@ class SportsRepository @Inject constructor(
         return (copies + others).firstOrNull()?.channel
     }
 
+    /** The "Live & Upcoming" row title, resolved here so the row builder (no Context) stays testable. */
+    internal fun liveUpcomingTitle(): String = context.getString(R.string.iptv_sports_live_upcoming)
+
     /** A live game and the other channels showing it (see [gameChannelsFor]). */
     data class GameChannels(
         val title: String,
