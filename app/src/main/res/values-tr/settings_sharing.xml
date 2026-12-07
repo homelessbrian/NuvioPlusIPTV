@@ -679,4 +679,8 @@
         <item quantity="one">%d ayar</item>
         <item quantity="other">%d ayar</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Bir hedef profil kaldırıldı. Hedefleri yeniden seç.</string>
+    <string name="sharing_err_profile_changed_review">Bir profil değişti. Kopyayı yeniden gözden geçir.</string>
+    <string name="sharing_err_dest_profile_removed">Bir hedef profil kaldırıldı.</string>
+    <string name="sharing_err_playback_backup_restore">Oynatma ayarları yedeği geri yüklenemedi. Ayarlarını kontrol et.</string>
 </resources>

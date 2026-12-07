@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">"Не вдалося відкрити це відео для мініатюр"</string>
     <string name="iptv_thumbs_msg_catchup_stream">"Для цього потоку архіву мініатюр немає"</string>
     <string name="iptv_thumbs_msg_one_decoder">"Без мініатюр: телевізору потрібен його єдиний відеодекодер для відео"</string>
+    <string name="iptv_thumbs_msg_4k_off">Мініатюри 4K вимкнено в налаштуваннях</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Мініатюри перемотування призупинено, щоб відтворення лишалося плавним (мало пам\'яті)</string>
+    <string name="iptv_thumbs_msg_youtube">Немає мініатюр для відео YouTube</string>
 </resources>

@@ -678,4 +678,8 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d cài đặt</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Đã xóa một hồ sơ đích. Hãy chọn lại các đích.</string>
+    <string name="sharing_err_profile_changed_review">Một hồ sơ đã thay đổi. Hãy xem lại bản sao.</string>
+    <string name="sharing_err_dest_profile_removed">Đã xóa một hồ sơ đích.</string>
+    <string name="sharing_err_playback_backup_restore">Không thể khôi phục bản sao lưu cài đặt phát lại. Hãy kiểm tra cài đặt của nó.</string>
 </resources>

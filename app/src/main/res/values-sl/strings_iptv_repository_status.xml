@@ -47,4 +47,27 @@
         <item quantity="other">\\\"%1$s\\\" poteče čez %2$d dni</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"Na tej napravi ni dovolj prostora za shranjevanje. Ohrani se prejšnji spored.\"</string>
+    <string name="iptv_repository_default_guide_name">Vodnik %1$s</string>
+    <string name="iptv_repository_default_addon_name">Kanali dodatkov</string>
+    <string name="iptv_repository_default_stalker_name">Portal Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (vgrajeno)</string>
+    <string name="iptv_repository_uncategorized">Nerazvrščeno</string>
+    <string name="iptv_repository_unnamed_channel">Kanal %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Povezava je poslala %1$s namesto seznama kanalov. Če ponudnik zahteva določen uporabniški agent, ga vnesite v nastavitvah tega seznama predvajanja.</string>
+    <string name="iptv_repository_not_a_playlist_video">video ali druga datoteka</string>
+    <string name="iptv_repository_not_a_playlist_web_page">spletna stran</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: ponudnik je zavrnil zahtevo (napačna prijava ali pa blokira to aplikacijo; poskusite nastaviti uporabniški agent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: na tem naslovu ni ničesar (preverite strežnik, vrata in povezavo)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: preveč zahtev, poskusite znova čez nekaj minut</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: ponudnik je to prijavo za zdaj zavrnil (preveč povezav, poteklo ali blokirano). Zaprite druge aplikacije, ki jo uporabljajo, in poskusite znova pozneje.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: strežnik ponudnika ni odgovoril, poskusite znova pozneje</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: ponudnik je blokiral to aplikacijo (poskusite nastaviti uporabniški agent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Če ponudnik tega vodnika zahteva določen uporabniški agent, ga vnesite v nastavitvah vodnika.</string>
+    <string name="iptv_repository_empty_response">Prazen odgovor</string>
+    <string name="iptv_repository_addon_list_removed">Ta seznam dodatkov je bil odstranjen.</string>
+    <string name="iptv_repository_xtream_login_failed">Prijava ni uspela: preverite uporabniško ime in geslo</string>
+    <string name="iptv_repository_xtream_account_status">Račun %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Račun je potekel %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Ni odgovor API-ja Xtream</string>
+    <string name="iptv_repository_no_live_channels">Ponudnik ni vrnil nobenih kanalov v živo</string>
 </resources>

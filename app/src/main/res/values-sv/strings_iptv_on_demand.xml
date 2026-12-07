@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Stoppa flytten</string>
     <string name="iptv_od_moving_keep">Fortsätt</string>
     <string name="iptv_od_not_connected">Inte ansluten · anslut %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Lägger till genrer… %1$,d kvar</string>
+    <string name="iptv_ondemand_other_category">Övrigt</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standard</string>
+    <string name="iptv_ondemand_episode_number">Avsnitt %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Din leverantör har den här titeln mer än en gång.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Kunde inte öppna nedladdningsmappen.</string>
 </resources>

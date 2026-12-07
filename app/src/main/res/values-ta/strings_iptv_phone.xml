@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">TV சேனல்கள் அல்லது திரைப்படங்கள் &amp; தொடர்களை இயக்கவும்.</string>
     <string name="iptv_phone_epg_missing">EPG இணைப்பை ஒட்டவும்.</string>
     <string name="iptv_phone_kind_missing">எதைச் சேர்க்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_phone_sent">அனுப்பப்பட்டது. உங்கள் டிவியைப் பார்க்கவும்.</string>
 </resources>

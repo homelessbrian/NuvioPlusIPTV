@@ -681,4 +681,8 @@
         <item quantity="few">%d nastavitve</item>
         <item quantity="other">%d nastavitev</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Ciljni profil je bil odstranjen. Znova izberite cilje.</string>
+    <string name="sharing_err_profile_changed_review">Profil se je spremenil. Znova preglejte kopijo.</string>
+    <string name="sharing_err_dest_profile_removed">Ciljni profil je bil odstranjen.</string>
+    <string name="sharing_err_playback_backup_restore">Varnostne kopije nastavitev predvajanja ni bilo mogoče obnoviti. Preverite njene nastavitve.</string>
 </resources>

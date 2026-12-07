@@ -124,4 +124,6 @@
     <string name="home_rows_recordings_title">"Записи"</string>
     <string name="home_rows_pick_recordings_hint">"Передачі, записані з Live TV, спочатку нові"</string>
     <string name="home_rows_options_saved_subtitle">"Рядок збереженого"</string>
+    <string name="home_rows_sports_live_title">Зараз наживо в «Спорт»</string>
+    <string name="home_rows_started_at">Почалося %1$s</string>
 </resources>

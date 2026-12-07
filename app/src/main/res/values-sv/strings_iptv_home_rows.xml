@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">Inspelningar</string>
     <string name="home_rows_pick_recordings_hint">Serier du spelat in från Live TV, nyaste först</string>
     <string name="home_rows_options_saved_subtitle">Sparad rad</string>
+    <string name="home_rows_sports_live_title">Live nu i Sport</string>
+    <string name="home_rows_started_at">Började %1$s</string>
 </resources>

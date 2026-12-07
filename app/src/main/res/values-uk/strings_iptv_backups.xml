@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Інші копії %1$s"</string>
     <string name="livetv_backups_also_showing">"Також показують: %1$s"</string>
+    <string name="livetv_backups_rename_channel">Перейменувати канал</string>
+    <string name="livetv_backups_rename_hint">Залиште порожнім, щоб використати назву плейлиста</string>
+    <string name="livetv_backups_number_hint">Залиште порожнім, щоб використати номер плейлиста</string>
+    <string name="livetv_backups_new_group">Нова група</string>
+    <string name="livetv_backups_group_name_hint">Назва групи</string>
+    <string name="livetv_backups_copy_to_title">Копіювати «%1$s» до…</string>
+    <string name="livetv_backups_stop_recording">Зупинити запис</string>
+    <string name="livetv_backups_cancel_recording">Скасувати запис</string>
+    <string name="livetv_backups_record">Записати</string>
+    <string name="livetv_backups_stop_recording_series">Зупинити запис серіалу</string>
+    <string name="livetv_backups_record_series">Записати серіал</string>
+    <string name="livetv_backups_watching">Дивлюся</string>
+    <string name="livetv_backups_now">Зараз: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Перейти до цієї копії</string>
+    <string name="livetv_backups_this_show">Це шоу</string>
+    <string name="livetv_backups_record_new_episodes">Записувати лише нові серії</string>
+    <string name="livetv_backups_schedule_recording">Запланувати запис…</string>
+    <string name="livetv_backups_favorites_groups">Вибране та групи</string>
+    <string name="livetv_backups_remove_favorite">Видалити з обраного</string>
+    <string name="livetv_backups_add_favorite">Додати до обраного</string>
+    <string name="livetv_backups_copy_to_group">Копіювати до групи…</string>
+    <string name="livetv_backups_edit_channel">Редагувати канал</string>
+    <string name="livetv_backups_rename_channel_menu">Перейменувати канал…</string>
+    <string name="livetv_backups_change_number">Змінити номер каналу…</string>
+    <string name="livetv_backups_hide_channel">Приховати канал</string>
+    <string name="livetv_backups_hidden_notice">%1$s приховано. Він досі відображається в резервних копіях.</string>
 </resources>

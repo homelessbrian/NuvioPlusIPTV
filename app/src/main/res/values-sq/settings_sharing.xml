@@ -679,4 +679,8 @@
         <item quantity="one">%d cilësim</item>
         <item quantity="other">%d cilësime</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Një profil destinacioni u hoq. Zgjidhni sërish destinacionet.</string>
+    <string name="sharing_err_profile_changed_review">Një profil ndryshoi. Rishikoni kopjen sërish.</string>
+    <string name="sharing_err_dest_profile_removed">Një profil destinacioni u hoq.</string>
+    <string name="sharing_err_playback_backup_restore">Kopja rezervë e cilësimeve të luajtjes nuk u rikthye dot. Kontrolloni cilësimet e saj.</string>
 </resources>

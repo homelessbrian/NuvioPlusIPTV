@@ -678,4 +678,8 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d 项设置</item>
     </plurals>
+    <string name="sharing_err_dest_removed">目标资料已被删除。请重新选择目标。</string>
+    <string name="sharing_err_profile_changed_review">资料已更改。请重新检查副本。</string>
+    <string name="sharing_err_dest_profile_removed">目标资料已被删除。</string>
+    <string name="sharing_err_playback_backup_restore">播放设置备份无法恢复。请检查相关设置。</string>
 </resources>

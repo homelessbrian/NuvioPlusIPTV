@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Fut një emër cilësimi ose fjalë kyçe</string>
     <string name="main_settings_search_submit">Kërko</string>
     <string name="main_settings_search_empty">Nuk u gjetën cilësime.</string>
+    <string name="search_placeholder_live">Kërko kanale dhe emisione</string>
+    <string name="search_placeholder_on_demand">Kërko On Demand</string>
+    <string name="search_placeholder_live_on_demand">Kërko kanale, emisione dhe On Demand</string>
+    <string name="search_start_subtitle_live">Shkruani një emër kanali, numër ose emision</string>
+    <string name="search_start_subtitle_on_demand">Shkruani një emër filmi ose seriali</string>
+    <string name="search_no_results_live">Nuk u gjetën kanale ose emisione</string>
+    <string name="search_no_results_on_demand">Asgjë nuk u gjet në On Demand</string>
+    <string name="search_no_results_live_on_demand">Nuk u gjetën kanale, emisione ose On Demand</string>
 </resources>

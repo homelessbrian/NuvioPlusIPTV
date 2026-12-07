@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Byt adresser för samma delade mapp.</string>
     <string name="iptv_network_location_home">Hem</string>
     <string name="iptv_network_location_away">Utanför hemmet</string>
+    <string name="iptv_network_auth_failed">Fel användarnamn eller lösenord för %1$s</string>
+    <string name="iptv_network_account_disabled">Det kontot är avstängt på %1$s</string>
+    <string name="iptv_network_password_expired">Det kontots lösenord har gått ut på %1$s</string>
+    <string name="iptv_network_no_share">Det finns ingen delad mapp som heter \"%1$s\" på %2$s</string>
+    <string name="iptv_network_access_denied">Den mappen kan inte sparas till. Dela den med Läs/Skriv för den här användaren</string>
+    <string name="iptv_network_folder_not_found">Den mappen finns inte och kunde inte skapas</string>
+    <string name="iptv_network_disk_full">Nätverksmappen är full</string>
+    <string name="iptv_network_smb_unsupported">%1$s tillåter inte detta. Kontrollera att SMB 2- eller 3-fildelning är påslagen</string>
+    <string name="iptv_network_said_no">%1$s sa nej (%2$s)</string>
+    <string name="iptv_network_host_not_found">Kunde inte hitta \"%1$s\". Prova datorns IP-adress istället (till exempel 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Kunde inte nå %1$s. Kontrollera att den är påslagen, på samma nätverk och att fildelning är på</string>
+    <string name="iptv_network_timeout">%1$s svarade inte i tid. Kontrollera att den är vaken och på samma nätverk</string>
+    <string name="iptv_network_smb1_only">%1$s erbjuder bara gammal fildelning (SMB 1). Slå på SMB 2 eller 3 på den</string>
+    <string name="iptv_network_failed">Nätverksmappen fungerade inte (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Nätverksmappen fungerade inte</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" på %2$s är inte en delad mapp</string>
+    <string name="iptv_network_test_save_failed">En testfil kunde inte sparas där i sin helhet</string>
 </resources>

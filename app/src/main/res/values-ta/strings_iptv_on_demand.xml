@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">நகர்த்துவதை நிறுத்தவும்</string>
     <string name="iptv_od_moving_keep">தொடரவும்</string>
     <string name="iptv_od_not_connected">இணைக்கப்படவில்லை · %1$s ஐ செருகவும்</string>
+    <string name="iptv_ondemand_adding_genres">வகைகளைச் சேர்க்கிறது… %1$,d மீதமுள்ளது</string>
+    <string name="iptv_ondemand_other_category">மற்றவை</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">தரநிலை</string>
+    <string name="iptv_ondemand_episode_number">அத்தியாயம் %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d நி</string>
+    <string name="iptv_od_provider_more_than_once">உங்கள் வழங்குநரிடம் இந்தத் தலைப்பு ஒன்றுக்கு மேற்பட்ட முறை உள்ளது.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">பதிவிறக்கக் கோப்புறையைத் திறக்க முடியவில்லை.</string>
 </resources>

@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">முழு அறிக்கையையும் அனுப்பவும்</string>
     <string name="iptv_settings_support_report_no_network">உங்கள் தொலைபேசியிலிருந்து அறிக்கையை அனுப்ப இந்த TV-ஐ Wi-Fi-உடன் இணைக்கவும்.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. உங்கள் தொலைபேசியை இந்த TV-இன் அதே Wi-Fi-இல் வைக்கவும்.\\n2. உங்கள் தொலைபேசி கேமராவால் இந்தக் குறியீட்டை ஸ்கேன் செய்யவும், அல்லது கீழே உள்ள முகவரியைத் தட்டச்சு செய்யவும்.\\n3. Copy short report-ஐத் தட்டவும் (அது ஒரு Discord செய்தியில் பொருந்தும்), பின்னர் அதை உங்கள் செய்தியில் ஒட்டவும்.</string>
+    <string name="iptv_poster_diag_no_addons">ஆட்-ஆன்கள் எதுவும் நிறுவப்பட்டு இயக்கப்படவில்லை, எனவே தேட எதுவும் இல்லை.</string>
+    <string name="iptv_poster_diag_no_searchable">உங்கள் %1$d ஆட்-ஆன்களில் எதற்கும் தேடக்கூடிய திரைப்படம் அல்லது தொடர் பட்டியல் இல்லை. போஸ்டர்கள் ஆட்-ஆன் தேடலிலிருந்து வரும் (Cinemeta, TMDB, AIOMetadata மற்றும் போன்றவை).</string>
+    <string name="iptv_poster_diag_searching">%2$d பட்டியல்களில் \"%1$s\"-ஐத் தேடுகிறது (ஒவ்வொரு வகைக்கும் %3$d வரை காட்டுகிறது):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">நேரம் முடிந்தது</string>
+    <string name="iptv_poster_diag_error">பிழை: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">பதில் இல்லை</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d முடிவுகள், சரியான தலைப்புப் பொருத்தம் இல்லை</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d முடிவுகள், \"%2$s\"-உடன் பொருந்தும் ஆனால் போஸ்டர் இல்லை</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d முடிவுகள், \"%2$s\"-உடன் பொருந்தும், போஸ்டருடன் ✓</string>
 </resources>

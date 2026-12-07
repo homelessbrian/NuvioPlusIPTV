@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">அமைப்பின் பெயர் அல்லது முக்கியச் சொல்லை உள்ளிடவும்</string>
     <string name="main_settings_search_submit">தேடல்</string>
     <string name="main_settings_search_empty">அமைப்புகள் எதுவும் கிடைக்கவில்லை.</string>
+    <string name="search_placeholder_live">சேனல்கள் &amp; நிகழ்ச்சிகளைத் தேடவும்</string>
+    <string name="search_placeholder_on_demand">On Demand-ஐத் தேடவும்</string>
+    <string name="search_placeholder_live_on_demand">சேனல்கள், நிகழ்ச்சிகள் &amp; On Demand-ஐத் தேடவும்</string>
+    <string name="search_start_subtitle_live">சேனல் பெயர், எண் அல்லது நிகழ்ச்சியைத் தட்டச்சு செய்யவும்</string>
+    <string name="search_start_subtitle_on_demand">திரைப்படம் அல்லது தொடரின் பெயரைத் தட்டச்சு செய்யவும்</string>
+    <string name="search_no_results_live">சேனல்கள் அல்லது நிகழ்ச்சிகள் எதுவும் கிடைக்கவில்லை</string>
+    <string name="search_no_results_on_demand">On Demand-இல் எதுவும் கிடைக்கவில்லை</string>
+    <string name="search_no_results_live_on_demand">சேனல்கள், நிகழ்ச்சிகள் அல்லது On Demand எதுவும் கிடைக்கவில்லை</string>
 </resources>

@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">நெட்வொர்க் கோப்புறையை அகற்றவும்</string>
     <string name="iptv_place_network_remove_note">அமைக்கப்படுவதற்கு முன்பு இருந்தது போல மீண்டும்</string>
     <string name="iptv_place_network_remove_message">இந்த TV %1$s ஐப் பயன்படுத்துவதை நிறுத்துகிறது. அங்கே ஏற்கனவே சேமிக்கப்பட்ட பதிவுகள் அதிலேயே இருக்கும், நீக்கப்படாது.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">பதிவிறக்கங்களை இங்கே சேமிக்கவும்</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">பதிவிறக்கங்களுக்கான டிரைவ் மற்றும் கோப்புறையைத் தேர்ந்தெடுக்கவும்.</string>
 </resources>

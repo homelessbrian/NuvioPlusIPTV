@@ -681,4 +681,8 @@
         <item quantity="many">%d налаштувань</item>
         <item quantity="other">%d налаштування</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Профіль призначення видалено. Виберіть призначення ще раз.</string>
+    <string name="sharing_err_profile_changed_review">Профіль змінено. Перегляньте копію ще раз.</string>
+    <string name="sharing_err_dest_profile_removed">Профіль призначення видалено.</string>
+    <string name="sharing_err_playback_backup_restore">Не вдалося відновити резервну копію налаштувань відтворення. Перевірте її налаштування.</string>
 </resources>

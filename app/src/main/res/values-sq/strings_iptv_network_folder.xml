@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Ndërro adresat për të njëjtën dosje të përbashkët.</string>
     <string name="iptv_network_location_home">Faqja kryesore</string>
     <string name="iptv_network_location_away">Larg</string>
+    <string name="iptv_network_auth_failed">Emër përdoruesi ose fjalëkalim i gabuar për %1$s</string>
+    <string name="iptv_network_account_disabled">Ajo llogari është e fikur te %1$s</string>
+    <string name="iptv_network_password_expired">Fjalëkalimi i asaj llogarie ka skaduar te %1$s</string>
+    <string name="iptv_network_no_share">Nuk ka dosje të përbashkët të quajtur \"%1$s\" te %2$s</string>
+    <string name="iptv_network_access_denied">Në atë dosje nuk mund të ruhet. Ndajeni me Lexim/Shkrim për këtë përdorues</string>
+    <string name="iptv_network_folder_not_found">Ajo dosje nuk është aty dhe nuk u bë dot</string>
+    <string name="iptv_network_disk_full">Dosja e rrjetit është plot</string>
+    <string name="iptv_network_smb_unsupported">%1$s nuk e lejon këtë. Sigurohuni që ndarja e skedarëve SMB 2 ose 3 të jetë e ndezur</string>
+    <string name="iptv_network_said_no">%1$s tha jo (%2$s)</string>
+    <string name="iptv_network_host_not_found">Nuk u gjet \"%1$s\". Provoni adresën IP të kompjuterit në vend të saj (si 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">%1$s nuk u arrit. Kontrolloni që të jetë i ndezur, në të njëjtin rrjet, dhe që ndarja e skedarëve të jetë e ndezur</string>
+    <string name="iptv_network_timeout">%1$s nuk u përgjigj në kohë. Kontrolloni që të jetë zgjuar dhe në të njëjtin rrjet</string>
+    <string name="iptv_network_smb1_only">%1$s ofron vetëm ndarje të vjetër skedarësh (SMB 1). Ndizni SMB 2 ose 3 te ai</string>
+    <string name="iptv_network_failed">Dosja e rrjetit nuk funksionoi (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Dosja e rrjetit nuk funksionoi</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" te %2$s nuk është një dosje e përbashkët</string>
+    <string name="iptv_network_test_save_failed">Një skedar testi nuk u ruajt dot plotësisht aty</string>
 </resources>

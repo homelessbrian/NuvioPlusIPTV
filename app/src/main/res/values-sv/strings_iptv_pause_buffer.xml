@@ -3,4 +3,5 @@
     <string name="iptv_pause_buffer_channel_stopped">Kanalen slutade skicka video, så den är tillbaka till live.</string>
     <string name="iptv_pause_buffer_no_room">Det finns inte tillräckligt med ledigt utrymme på den här TV:n för att spara kanalen under paus, så det blir en vanlig paus.</string>
     <string name="iptv_pause_spot_gone">Den här kanalen sparar bara ungefär den senaste minuten och stället du pausade på är borta, så den går tillbaka till live.</string>
+    <string name="iptv_pause_couldnt_record">Den här kanalen kunde inte spelas in för att pausa den, så den är tillbaka på live</string>
 </resources>

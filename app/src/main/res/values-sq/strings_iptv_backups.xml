@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Kopje të tjera të %1$s"</string>
     <string name="livetv_backups_also_showing">"Transmetojnë gjithashtu %1$s"</string>
+    <string name="livetv_backups_rename_channel">Riemërto kanalin</string>
+    <string name="livetv_backups_rename_hint">Lëreni bosh për të përdorur emrin e listës së luajtjes</string>
+    <string name="livetv_backups_number_hint">Lëreni bosh për të përdorur numrin e listës së luajtjes</string>
+    <string name="livetv_backups_new_group">Grup i ri</string>
+    <string name="livetv_backups_group_name_hint">Emri i grupit</string>
+    <string name="livetv_backups_copy_to_title">Kopjo \"%1$s\" te…</string>
+    <string name="livetv_backups_stop_recording">Ndalo regjistrimin</string>
+    <string name="livetv_backups_cancel_recording">Anulo regjistrimin</string>
+    <string name="livetv_backups_record">Regjistro</string>
+    <string name="livetv_backups_stop_recording_series">Ndalo regjistrimin e serialit</string>
+    <string name="livetv_backups_record_series">Regjistro serialin</string>
+    <string name="livetv_backups_watching">Duke shikuar</string>
+    <string name="livetv_backups_now">Tani: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Kalo te kjo kopje</string>
+    <string name="livetv_backups_this_show">Ky emision</string>
+    <string name="livetv_backups_record_new_episodes">Regjistro vetëm episodet e reja</string>
+    <string name="livetv_backups_schedule_recording">Programo një regjistrim…</string>
+    <string name="livetv_backups_favorites_groups">Të preferuarat dhe grupet</string>
+    <string name="livetv_backups_remove_favorite">Hiq nga të preferuarat</string>
+    <string name="livetv_backups_add_favorite">Shto te të preferuarat</string>
+    <string name="livetv_backups_copy_to_group">Kopjo te grupi…</string>
+    <string name="livetv_backups_edit_channel">Modifiko kanalin</string>
+    <string name="livetv_backups_rename_channel_menu">Riemërto kanalin…</string>
+    <string name="livetv_backups_change_number">Ndrysho numrin e kanalit…</string>
+    <string name="livetv_backups_hide_channel">Fshih kanalin</string>
+    <string name="livetv_backups_hidden_notice">%1$s u fsheh. Prapë shfaqet te Kopjet rezervë.</string>
 </resources>

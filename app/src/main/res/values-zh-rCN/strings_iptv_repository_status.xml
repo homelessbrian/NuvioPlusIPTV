@@ -41,4 +41,27 @@
         <item quantity="other">"“%1$s”将在 %2$d 天后到期"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"此设备存储空间不足。已保留之前的节目指南。"</string>
+    <string name="iptv_repository_default_guide_name">%1$s 节目单</string>
+    <string name="iptv_repository_default_addon_name">插件频道</string>
+    <string name="iptv_repository_default_stalker_name">Stalker 门户</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s（内置）</string>
+    <string name="iptv_repository_uncategorized">未分类</string>
+    <string name="iptv_repository_unnamed_channel">%1$s 频道</string>
+    <string name="iptv_repository_not_a_playlist">该链接返回的是 %1$s，而不是频道列表。如果提供方要求特定的用户代理，请在此播放列表的设置中输入。</string>
+    <string name="iptv_repository_not_a_playlist_video">视频或其他文件</string>
+    <string name="iptv_repository_not_a_playlist_web_page">网页</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d：提供方拒绝了请求（登录错误，或它屏蔽了本应用；请尝试设置用户代理）</string>
+    <string name="iptv_repository_http_not_found">HTTP 404：该地址没有任何内容（请检查服务器、端口和链接）</string>
+    <string name="iptv_repository_http_too_many">HTTP 429：请求过多，请几分钟后再试</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d：提供方暂时拒绝了此次登录（连接过多、已过期或被屏蔽）。请关闭其他使用它的应用，稍后再试。</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d：提供方的服务器没有回应，请稍后再试</string>
+    <string name="iptv_repository_http_blocked">HTTP 884：提供方屏蔽了本应用（请尝试设置用户代理）</string>
+    <string name="iptv_repository_guide_user_agent_hint">如果此节目单的提供方要求特定的用户代理，请在节目单的设置中输入。</string>
+    <string name="iptv_repository_empty_response">回应为空</string>
+    <string name="iptv_repository_addon_list_removed">此插件列表已被移除。</string>
+    <string name="iptv_repository_xtream_login_failed">登录失败：请检查用户名和密码</string>
+    <string name="iptv_repository_xtream_account_status">账号 %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">账号已于 %1$s 过期</string>
+    <string name="iptv_repository_not_xtream_response">不是 Xtream API 回应</string>
+    <string name="iptv_repository_no_live_channels">提供方没有返回直播频道</string>
 </resources>

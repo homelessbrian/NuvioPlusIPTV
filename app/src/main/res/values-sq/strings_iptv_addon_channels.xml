@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"U shtua"</string>
     <string name="iptv_addon_guide_matching_on">"Përputhja me guidën: Aktive"</string>
     <string name="iptv_addon_guide_matching_off">"Përputhja me guidën: Joaktive"</string>
+    <string name="iptv_addon_link_damaged">Detajet e shtesës së këtij kanali janë dëmtuar. Përditësoni listën e luajtjes.</string>
+    <string name="iptv_addon_link_no_link">%1$s nuk ka lidhje për momentin. Provoni sërish më vonë ose zgjidhni një kanal tjetër.</string>
+    <string name="iptv_addon_link_no_longer_offers">Shtesa nuk ofron më \"%1$s\". Mund të jetë ndryshuar ose hequr.</string>
+    <string name="iptv_addon_link_unreachable_local">Nuk u arrit shtesa për %1$s. Nëse është një aplikacion në këtë TV (si CNCVerse Bridge), hapeni dhe provoni sërish.</string>
+    <string name="iptv_addon_link_unreachable_remote">Shtesa për %1$s nuk u përgjigj. Nëse është një aplikacion në këtë TV (si CNCVerse Bridge), sigurohuni që po funksionon, pastaj provoni sërish.</string>
 </resources>

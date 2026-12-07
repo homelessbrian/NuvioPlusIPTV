@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Andra kopior av %1$s"</string>
     <string name="livetv_backups_also_showing">"Visar också %1$s"</string>
+    <string name="livetv_backups_rename_channel">Byt namn på kanal</string>
+    <string name="livetv_backups_rename_hint">Lämna tomt för att använda spellistans namn</string>
+    <string name="livetv_backups_number_hint">Lämna tomt för att använda spellistans nummer</string>
+    <string name="livetv_backups_new_group">Ny grupp</string>
+    <string name="livetv_backups_group_name_hint">Gruppnamn</string>
+    <string name="livetv_backups_copy_to_title">Kopiera \"%1$s\" till…</string>
+    <string name="livetv_backups_stop_recording">Stoppa inspelning</string>
+    <string name="livetv_backups_cancel_recording">Avbryt inspelning</string>
+    <string name="livetv_backups_record">Spela in</string>
+    <string name="livetv_backups_stop_recording_series">Stoppa serieinspelning</string>
+    <string name="livetv_backups_record_series">Spela in serie</string>
+    <string name="livetv_backups_watching">Tittar</string>
+    <string name="livetv_backups_now">Nu: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Byt till den här kopian</string>
+    <string name="livetv_backups_this_show">Det här programmet</string>
+    <string name="livetv_backups_record_new_episodes">Spela bara in nya avsnitt</string>
+    <string name="livetv_backups_schedule_recording">Schemalägg en inspelning…</string>
+    <string name="livetv_backups_favorites_groups">Favoriter &amp; grupper</string>
+    <string name="livetv_backups_remove_favorite">Ta bort från favoriter</string>
+    <string name="livetv_backups_add_favorite">Lägg till i favoriter</string>
+    <string name="livetv_backups_copy_to_group">Kopiera till grupp…</string>
+    <string name="livetv_backups_edit_channel">Redigera kanal</string>
+    <string name="livetv_backups_rename_channel_menu">Byt namn på kanal…</string>
+    <string name="livetv_backups_change_number">Ändra kanalnummer…</string>
+    <string name="livetv_backups_hide_channel">Dölj kanal</string>
+    <string name="livetv_backups_hidden_notice">%1$s dold. Den visas fortfarande i Säkerhetskopior.</string>
 </resources>

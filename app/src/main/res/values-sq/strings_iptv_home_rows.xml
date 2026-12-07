@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">Regjistrimet</string>
     <string name="home_rows_pick_recordings_hint">Programet që ke regjistruar nga Live TV, më të rejat të parat</string>
     <string name="home_rows_options_saved_subtitle">Rreshti i ruajtur</string>
+    <string name="home_rows_sports_live_title">Direkt tani te Sportet</string>
+    <string name="home_rows_started_at">Filloi %1$s</string>
 </resources>

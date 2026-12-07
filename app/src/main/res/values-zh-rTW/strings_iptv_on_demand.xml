@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">停止移動</string>
     <string name="iptv_od_moving_keep">繼續</string>
     <string name="iptv_od_not_connected">未連線 · 請插入 %1$s</string>
+    <string name="iptv_ondemand_adding_genres">正在新增型別…還剩 %1$,d 個</string>
+    <string name="iptv_ondemand_other_category">其他</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">標準</string>
+    <string name="iptv_ondemand_episode_number">第 %1$d 集</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d 分鐘</string>
+    <string name="iptv_od_provider_more_than_once">你的提供方有多個同名內容。</string>
+    <string name="iptv_od_on_demand">\"On Demand\"</string>
+    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">無法開啟下載資料夾。</string>
 </resources>

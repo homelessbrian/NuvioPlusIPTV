@@ -121,4 +121,6 @@
     <string name="home_rows_recordings_title">"Bản ghi"</string>
     <string name="home_rows_pick_recordings_hint">"Chương trình bạn đã ghi từ Live TV, mới nhất trước"</string>
     <string name="home_rows_options_saved_subtitle">"Hàng đã lưu"</string>
+    <string name="home_rows_sports_live_title">Trực tiếp ngay trong Thể thao</string>
+    <string name="home_rows_started_at">Đã bắt đầu %1$s</string>
 </resources>

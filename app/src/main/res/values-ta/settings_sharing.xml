@@ -679,4 +679,8 @@
         <item quantity="one">%d அமைப்பு</item>
         <item quantity="other">%d அமைப்புகள்</item>
     </plurals>
+    <string name="sharing_err_dest_removed">ஒரு இலக்கு சுயவிவரம் அகற்றப்பட்டது. இலக்குகளை மீண்டும் தேர்ந்தெடுக்கவும்.</string>
+    <string name="sharing_err_profile_changed_review">ஒரு சுயவிவரம் மாறியது. நகலை மீண்டும் சரிபார்க்கவும்.</string>
+    <string name="sharing_err_dest_profile_removed">ஒரு இலக்கு சுயவிவரம் அகற்றப்பட்டது.</string>
+    <string name="sharing_err_playback_backup_restore">இயக்க அமைப்புகளின் காப்புப்பிரதியை மீட்டமைக்க முடியவில்லை. அதன் அமைப்புகளைச் சரிபார்க்கவும்.</string>
 </resources>

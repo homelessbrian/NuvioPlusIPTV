@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Pošljite celotno poročilo</string>
     <string name="iptv_settings_support_report_no_network">Ta TV povežite z Wi-Fi, da poročilo pošljete s telefona.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Telefon povežite z istim Wi-Fi kot ta TV.\\n2. S kamero telefona skenirajte to kodo ali vnesite spodnji naslov.\\n3. Tapnite Kopiraj kratko poročilo (gre v eno sporočilo Discord), nato ga prilepite v svoje sporočilo.</string>
+    <string name="iptv_poster_diag_no_addons">Ni nameščenih in omogočenih dodatkov, zato ni ničesar za iskanje.</string>
+    <string name="iptv_poster_diag_no_searchable">Nobeden od vaših %1$d dodatkov nima iskalnega kataloga filmov ali serij. Plakati prihajajo iz iskanja dodatkov (Cinemeta, TMDB, AIOMetadata in podobni).</string>
+    <string name="iptv_poster_diag_searching">Iskanje »%1$s« v %2$d katalogih (prikazujem do %3$d na vrsto):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">časovna omejitev</string>
+    <string name="iptv_poster_diag_error">napaka: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">ni odgovora</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d rezultatov, ni natančnega ujemanja naslova</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d rezultatov, ujema se z »%2$s«, vendar nima plakata</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d rezultatov, ujema se z »%2$s« in ima plakat ✓</string>
 </resources>

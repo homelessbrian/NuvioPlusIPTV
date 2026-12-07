@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Preklopite naslove za isto skupno mapo.</string>
     <string name="iptv_network_location_home">Domov</string>
     <string name="iptv_network_location_away">Na daljavo</string>
+    <string name="iptv_network_auth_failed">Napačno uporabniško ime ali geslo za %1$s</string>
+    <string name="iptv_network_account_disabled">Ta račun je izklopljen na %1$s</string>
+    <string name="iptv_network_password_expired">Geslo tega računa je poteklo na %1$s</string>
+    <string name="iptv_network_no_share">Na %2$s ni skupne mape z imenom »%1$s«</string>
+    <string name="iptv_network_access_denied">V to mapo ni mogoče shranjevati. Delite jo z branjem/pisanjem za tega uporabnika</string>
+    <string name="iptv_network_folder_not_found">Te mape ni in je ni bilo mogoče ustvariti</string>
+    <string name="iptv_network_disk_full">Omrežna mapa je polna</string>
+    <string name="iptv_network_smb_unsupported">%1$s tega ne dovoljuje. Prepričajte se, da je vklopljeno deljenje datotek SMB 2 ali 3</string>
+    <string name="iptv_network_said_no">%1$s je rekel ne (%2$s)</string>
+    <string name="iptv_network_host_not_found">»%1$s« ni bilo mogoče najti. Poskusite raje IP-naslov računalnika (na primer 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">%1$s ni bilo mogoče doseči. Preverite, ali je vklopljeno, v istem omrežju in ali je deljenje datotek vklopljeno</string>
+    <string name="iptv_network_timeout">%1$s ni odgovoril pravočasno. Preverite, ali je buden in v istem omrežju</string>
+    <string name="iptv_network_smb1_only">%1$s ponuja samo staro deljenje datotek (SMB 1). Vklopite SMB 2 ali 3 na njem</string>
+    <string name="iptv_network_failed">Omrežna mapa ni delovala (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Omrežna mapa ni delovala</string>
+    <string name="iptv_network_share_not_found">»%1$s« na %2$s ni skupna mapa</string>
+    <string name="iptv_network_test_save_failed">Testne datoteke tam ni bilo mogoče v celoti shraniti</string>
 </resources>

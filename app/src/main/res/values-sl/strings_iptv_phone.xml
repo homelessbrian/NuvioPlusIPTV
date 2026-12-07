@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">Vklopite TV-kanale ali filme in serije.</string>
     <string name="iptv_phone_epg_missing">Prilepite povezavo EPG.</string>
     <string name="iptv_phone_kind_missing">Izberite, kaj želite dodati.</string>
+    <string name="iptv_phone_sent">Poslano. Poglejte na televizor.</string>
 </resources>

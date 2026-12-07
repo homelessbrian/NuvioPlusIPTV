@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Додано"</string>
     <string name="iptv_addon_guide_matching_on">"Зіставлення з телегідом: Увімк."</string>
     <string name="iptv_addon_guide_matching_off">"Зіставлення з телегідом: Вимк."</string>
+    <string name="iptv_addon_link_damaged">Дані доповнення цього каналу пошкоджено. Оновіть плейлист.</string>
+    <string name="iptv_addon_link_no_link">У %1$s зараз немає посилання. Спробуйте пізніше або виберіть інший канал.</string>
+    <string name="iptv_addon_link_no_longer_offers">Доповнення більше не пропонує «%1$s». Можливо, його змінено або видалено.</string>
+    <string name="iptv_addon_link_unreachable_local">Не вдалося зв\'язатися з доповненням для %1$s. Якщо це застосунок на цьому телевізорі (наприклад, CNCVerse Bridge), відкрийте його та спробуйте ще раз.</string>
+    <string name="iptv_addon_link_unreachable_remote">Доповнення для %1$s не відповіло. Якщо це застосунок на цьому телевізорі (наприклад, CNCVerse Bridge), переконайтеся, що він запущений, і спробуйте ще раз.</string>
 </resources>

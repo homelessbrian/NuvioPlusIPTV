@@ -43,4 +43,27 @@
         <item quantity="other">"\"%1$s\" %2$d gün içinde sona eriyor"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"Bu cihazda yeterli depolama alanı yok. Önceki rehber korunuyor."</string>
+    <string name="iptv_repository_default_guide_name">%1$s rehberi</string>
+    <string name="iptv_repository_default_addon_name">Eklenti kanalları</string>
+    <string name="iptv_repository_default_stalker_name">Stalker portalı</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (yerleşik)</string>
+    <string name="iptv_repository_uncategorized">Kategorisiz</string>
+    <string name="iptv_repository_unnamed_channel">Kanal %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Bağlantı, kanal listesi yerine %1$s gönderdi. Sağlayıcı belirli bir kullanıcı aracısı istiyorsa bu çalma listesinin ayarlarına gir.</string>
+    <string name="iptv_repository_not_a_playlist_video">bir video veya başka bir dosya</string>
+    <string name="iptv_repository_not_a_playlist_web_page">bir web sayfası</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: sağlayıcı isteği reddetti (yanlış giriş veya bu uygulamayı engelliyor; kullanıcı aracısı ayarlamayı dene)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: bu adreste bir şey yok (sunucuyu, bağlantı noktasını ve bağlantıyı kontrol et)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: çok fazla istek, birkaç dakika sonra tekrar dene</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: sağlayıcı bu girişi şimdilik reddetti (çok fazla bağlantı, süresi dolmuş veya engellenmiş). Bunu kullanan diğer uygulamaları kapat ve daha sonra tekrar dene.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: sağlayıcının sunucusu yanıt vermedi, daha sonra tekrar dene</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: sağlayıcı bu uygulamayı engelledi (kullanıcı aracısı ayarlamayı dene)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Bu rehberin sağlayıcısı belirli bir kullanıcı aracısı istiyorsa rehberin ayarlarına gir.</string>
+    <string name="iptv_repository_empty_response">Boş yanıt</string>
+    <string name="iptv_repository_addon_list_removed">Bu eklenti listesi kaldırıldı.</string>
+    <string name="iptv_repository_xtream_login_failed">Giriş başarısız: kullanıcı adını ve şifreyi kontrol et</string>
+    <string name="iptv_repository_xtream_account_status">Hesap %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Hesap %1$s tarihinde sona erdi</string>
+    <string name="iptv_repository_not_xtream_response">Xtream API yanıtı değil</string>
+    <string name="iptv_repository_no_live_channels">Sağlayıcı canlı kanal vermedi</string>
 </resources>

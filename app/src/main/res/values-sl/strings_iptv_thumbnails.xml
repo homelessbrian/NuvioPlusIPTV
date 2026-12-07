@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Tega videa ni bilo mogoče odpreti za sličice</string>
     <string name="iptv_thumbs_msg_catchup_stream">Ni sličic za ta pretok ogleda nazaj</string>
     <string name="iptv_thumbs_msg_one_decoder">Ni sličic: ta TV potrebuje svoj edini video dekoder za video</string>
+    <string name="iptv_thumbs_msg_4k_off">4K sličice izklopljene v nastavitvah</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Sličice za previjanje zaustavljene za nemoteno predvajanje (malo pomnilnika)</string>
+    <string name="iptv_thumbs_msg_youtube">Ni sličic za videe YouTube</string>
 </resources>

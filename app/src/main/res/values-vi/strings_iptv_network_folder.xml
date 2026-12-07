@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Chuyển đổi địa chỉ cho cùng thư mục chia sẻ.</string>
     <string name="iptv_network_location_home">Trang chủ</string>
     <string name="iptv_network_location_away">Ngoài nhà</string>
+    <string name="iptv_network_auth_failed">Sai tên người dùng hoặc mật khẩu cho %1$s</string>
+    <string name="iptv_network_account_disabled">Tài khoản đó đã tắt trên %1$s</string>
+    <string name="iptv_network_password_expired">Mật khẩu của tài khoản đó đã hết hạn trên %1$s</string>
+    <string name="iptv_network_no_share">Không có thư mục dùng chung tên \"%1$s\" trên %2$s</string>
+    <string name="iptv_network_access_denied">Không thể lưu vào thư mục đó. Hãy chia sẻ thư mục với quyền Đọc/Ghi cho người dùng này</string>
+    <string name="iptv_network_folder_not_found">Thư mục đó không có và không thể tạo được</string>
+    <string name="iptv_network_disk_full">Thư mục mạng đã đầy</string>
+    <string name="iptv_network_smb_unsupported">%1$s không cho phép điều này. Hãy chắc chắn chia sẻ tệp SMB 2 hoặc 3 đã bật</string>
+    <string name="iptv_network_said_no">%1$s đã từ chối (%2$s)</string>
+    <string name="iptv_network_host_not_found">Không tìm thấy \"%1$s\". Hãy thử địa chỉ IP của máy tính (ví dụ 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Không kết nối được tới %1$s. Hãy kiểm tra máy đã bật, cùng mạng, và chia sẻ tệp đã bật</string>
+    <string name="iptv_network_timeout">%1$s không trả lời kịp. Hãy kiểm tra máy đang thức và cùng mạng</string>
+    <string name="iptv_network_smb1_only">%1$s chỉ hỗ trợ chia sẻ tệp cũ (SMB 1). Hãy bật SMB 2 hoặc 3 trên máy đó</string>
+    <string name="iptv_network_failed">Thư mục mạng không hoạt động (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Thư mục mạng không hoạt động</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" trên %2$s không phải là thư mục dùng chung</string>
+    <string name="iptv_network_test_save_failed">Không thể lưu đầy đủ tệp thử nghiệm tại đó</string>
 </resources>

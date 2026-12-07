@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Ekran performansını 5 dakika yakala</string>
     <string name="iptv_settings_support_capture_stop">Performans yakalamayı durdur</string>
     <string name="iptv_settings_support_capture_hint">Bu raporu kapat ve Rehber, Spor veya Çoklu Görünüm kullan. Kare ve duraklama ölçümlerini görmek için yeniden aç. Uygulama arka plandayken yakalama durur.</string>
+    <string name="iptv_poster_diag_no_addons">Yüklü ve etkin eklenti yok, o yüzden aranacak bir şey yok.</string>
+    <string name="iptv_poster_diag_no_searchable">%1$d eklentinden hiçbirinin aranabilir film veya dizi kataloğu yok. Posterler eklenti aramasından gelir (Cinemeta, TMDB, AIOMetadata ve benzerleri).</string>
+    <string name="iptv_poster_diag_searching">\"%1$s\", %2$d katalogda aranıyor (tür başına en fazla %3$d gösteriliyor):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">zaman aşımı</string>
+    <string name="iptv_poster_diag_error">hata: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">yanıt yok</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d sonuç, tam başlık eşleşmesi yok</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d sonuç, \"%2$s\" ile eşleşiyor ama posteri yok</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d sonuç, \"%2$s\" ile eşleşiyor, posteri var ✓</string>
 </resources>

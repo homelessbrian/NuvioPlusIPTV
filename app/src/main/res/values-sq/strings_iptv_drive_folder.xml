@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Hiq dosjen e rrjetit</string>
     <string name="iptv_place_network_remove_note">Kthehu siç ishte përpara se të konfigurohej</string>
     <string name="iptv_place_network_remove_message">Ky televizor ndalon përdorimin e %1$s. Regjistrimet e ruajtura tashmë aty mbeten në të dhe nuk fshihen.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Ruaj shkarkimet këtu</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Zgjidhni një disk dhe dosje për shkarkimet.</string>
 </resources>

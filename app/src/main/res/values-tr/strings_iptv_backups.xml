@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"%1$s kanalının diğer kopyaları"</string>
     <string name="livetv_backups_also_showing">"Bunlarda da yayında: %1$s"</string>
+    <string name="livetv_backups_rename_channel">Kanalı yeniden adlandır</string>
+    <string name="livetv_backups_rename_hint">Çalma listesi adını kullanmak için boş bırak</string>
+    <string name="livetv_backups_number_hint">Çalma listesi numarasını kullanmak için boş bırak</string>
+    <string name="livetv_backups_new_group">Yeni grup</string>
+    <string name="livetv_backups_group_name_hint">Grup adı</string>
+    <string name="livetv_backups_copy_to_title">\"%1$s\" şuraya kopyala…</string>
+    <string name="livetv_backups_stop_recording">Kaydetmeyi durdur</string>
+    <string name="livetv_backups_cancel_recording">Kaydı iptal et</string>
+    <string name="livetv_backups_record">Kaydet</string>
+    <string name="livetv_backups_stop_recording_series">Dizi kaydını durdur</string>
+    <string name="livetv_backups_record_series">Diziyi kaydet</string>
+    <string name="livetv_backups_watching">İzleniyor</string>
+    <string name="livetv_backups_now">Şimdi: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Bu kopyaya geç</string>
+    <string name="livetv_backups_this_show">Bu program</string>
+    <string name="livetv_backups_record_new_episodes">Yalnızca yeni bölümleri kaydet</string>
+    <string name="livetv_backups_schedule_recording">Kayıt zamanla…</string>
+    <string name="livetv_backups_favorites_groups">Favoriler ve gruplar</string>
+    <string name="livetv_backups_remove_favorite">Favorilerden kaldır</string>
+    <string name="livetv_backups_add_favorite">Favorilere ekle</string>
+    <string name="livetv_backups_copy_to_group">Gruba kopyala…</string>
+    <string name="livetv_backups_edit_channel">Kanalı düzenle</string>
+    <string name="livetv_backups_rename_channel_menu">Kanalı yeniden adlandır…</string>
+    <string name="livetv_backups_change_number">Kanal numarasını değiştir…</string>
+    <string name="livetv_backups_hide_channel">Kanalı gizle</string>
+    <string name="livetv_backups_hidden_notice">%1$s gizlendi. Yedeklerde hâlâ görünür.</string>
 </resources>

@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"已添加"</string>
     <string name="iptv_addon_guide_matching_on">"节目单匹配：开"</string>
     <string name="iptv_addon_guide_matching_off">"节目单匹配：关"</string>
+    <string name="iptv_addon_link_damaged">该频道的插件信息已损坏。请更新播放列表。</string>
+    <string name="iptv_addon_link_no_link">%1$s 目前没有链接。请稍后再试，或选择其他频道。</string>
+    <string name="iptv_addon_link_no_longer_offers">插件不再提供“%1$s”。可能已被更改或删除。</string>
+    <string name="iptv_addon_link_unreachable_local">无法连接 %1$s 的插件。如果它是这台电视上的应用（如 CNCVerse Bridge），请打开它再试一次。</string>
+    <string name="iptv_addon_link_unreachable_remote">%1$s 的插件没有回应。如果它是这台电视上的应用（如 CNCVerse Bridge），请确认它正在运行，然后再试一次。</string>
 </resources>
