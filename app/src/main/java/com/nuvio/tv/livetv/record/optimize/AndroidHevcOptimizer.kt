@@ -27,6 +27,7 @@ import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
 import com.google.common.collect.ImmutableList
+import com.nuvio.tv.R
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
@@ -44,8 +45,8 @@ class AndroidHevcOptimizer(context: Context) {
     private val context = context.applicationContext
 
     fun unavailableReason(): String? = when {
-        Build.VERSION.SDK_INT < 29 -> "HEVC optimization requires Android 10 or newer."
-        hardwareEncoders().isEmpty() -> "This device has no supported hardware HEVC encoder."
+        Build.VERSION.SDK_INT < 29 -> context.getString(R.string.iptv_rec_hevc_skip_android10)
+        hardwareEncoders().isEmpty() -> context.getString(R.string.iptv_rec_hevc_skip_no_encoder)
         else -> null
     }
 
@@ -63,12 +64,12 @@ class AndroidHevcOptimizer(context: Context) {
                 onProgress(0)
                 val input = HevcMediaInspection.inspect(source, source = true)
                 val target = HevcOptimizationPolicy.targetBitrate(input.video.bytes, input.video.durationUs)
-                    ?: return@withContext HevcConversionResult.Skipped("This recording's video bitrate is already low or cannot be measured.")
+                    ?: return@withContext HevcConversionResult.Skipped(context.getString(R.string.iptv_rec_hevc_skip_low_bitrate))
                 val frameRate = input.video.frameRate
                 val encoder = hardwareEncoders().firstOrNull { supports(it, input, frameRate, target) }
-                    ?: return@withContext HevcConversionResult.Skipped("The hardware HEVC encoder cannot preserve this recording's resolution and frame rate.")
+                    ?: return@withContext HevcConversionResult.Skipped(context.getString(R.string.iptv_rec_hevc_skip_resolution))
                 if (output.parentFile?.usableSpace?.let { it < inputBytes + 64L * 1024 * 1024 } != false) {
-                    return@withContext HevcConversionResult.Skipped("Not enough temporary space to optimize this recording safely.")
+                    return@withContext HevcConversionResult.Skipped(context.getString(R.string.iptv_rec_hevc_skip_no_space))
                 }
                 currentCoroutineContext().ensureActive()
                 if (!output.createNewFile()) throw IOException("The conversion destination could not be reserved.")
@@ -76,21 +77,21 @@ class AndroidHevcOptimizer(context: Context) {
                 val result = export(source, output, input, encoder, target, onProgress)
                 currentCoroutineContext().ensureActive()
                 onProgress(97)
-                if (!HevcMediaInspection.fragmented(output)) return@withContext HevcConversionResult.Skipped("The converted recording's fragmented MP4 could not be verified.")
+                if (!HevcMediaInspection.fragmented(output)) return@withContext HevcConversionResult.Skipped(context.getString(R.string.iptv_rec_hevc_skip_unverified))
                 val converted = HevcMediaInspection.inspect(output, source = false)
                 val reason = HevcMediaInspection.verify(input, converted, result, encoder.name)
                 if (reason != null) return@withContext HevcConversionResult.Skipped(reason)
                 if (source.length() != inputBytes || source.lastModified() != modified) {
-                    return@withContext HevcConversionResult.Skipped("The original recording changed while it was being optimized.")
+                    return@withContext HevcConversionResult.Skipped(context.getString(R.string.iptv_rec_hevc_skip_changed))
                 }
                 if (!HevcOptimizationPolicy.worthwhile(inputBytes, output.length())) {
-                    return@withContext HevcConversionResult.Skipped("HEVC did not make this recording meaningfully smaller.")
+                    return@withContext HevcConversionResult.Skipped(context.getString(R.string.iptv_rec_hevc_skip_not_smaller))
                 }
                 onProgress(100)
                 ready = true
                 HevcConversionResult.Ready(output.length(), converted.video.durationUs / 1_000, encoder.name)
             } catch (e: HevcMediaInspection.Unsupported) {
-                HevcConversionResult.Skipped(e.message ?: "The recording cannot be optimized without losing features.")
+                HevcConversionResult.Skipped(e.message ?: context.getString(R.string.iptv_rec_hevc_skip_unsupported))
             } finally {
                 if (ownedOutput && !ready && output.exists() && !output.delete()) {
                     // Never remove the source to recover from a temporary-output cleanup failure.

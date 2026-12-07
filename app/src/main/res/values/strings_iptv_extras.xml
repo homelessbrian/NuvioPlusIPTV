@@ -1159,5 +1159,14 @@
 <string name="iptv_sports_next_for_team_day">NEXT FOR %1$s · %2$s</string>
 <string name="iptv_sports_coming_up_day">COMING UP · %1$s</string>
 <string name="iptv_sports_probe_unsupported_format">Unsupported format</string>
+<string name="iptv_rec_hevc_skip_android10">HEVC optimization requires Android 10 or newer.</string>
+<string name="iptv_rec_hevc_skip_no_encoder">This device has no supported hardware HEVC encoder.</string>
+<string name="iptv_rec_hevc_skip_low_bitrate">This recording\'s video bitrate is already low or cannot be measured.</string>
+<string name="iptv_rec_hevc_skip_resolution">The hardware HEVC encoder cannot preserve this recording\'s resolution and frame rate.</string>
+<string name="iptv_rec_hevc_skip_no_space">Not enough temporary space to optimize this recording safely.</string>
+<string name="iptv_rec_hevc_skip_unverified">The converted recording\'s fragmented MP4 could not be verified.</string>
+<string name="iptv_rec_hevc_skip_changed">The original recording changed while it was being optimized.</string>
+<string name="iptv_rec_hevc_skip_not_smaller">HEVC did not make this recording meaningfully smaller.</string>
+<string name="iptv_rec_hevc_skip_unsupported">The recording cannot be optimized without losing features.</string>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>
