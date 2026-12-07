@@ -689,6 +689,23 @@ class LiveTvDriveSync @Inject constructor(
                 }
                 shell.put("v", out.toString())
             }
+            "recording_watched" -> {
+                // Where you'd got to in each recording: per recording, whichever side changed it last
+                // wins (each entry ends with the time it changed; see RecordingResume).
+                fun map(e: JSONObject?) = runCatching { JSONObject(e?.optString("v").orEmpty().ifBlank { "{}" }) }.getOrDefault(JSONObject())
+                fun stamp(v: String): Long {
+                    val p = v.split(',')
+                    val needed = if (p[0] == "W" || p[0] == "X") 2 else 3
+                    return if (p.size >= needed) p[needed - 1].toLongOrNull() ?: 0L else 0L
+                }
+                val lm = map(l); val rm = map(r)
+                val out = JSONObject()
+                (lm.keys().asSequence() + rm.keys().asSequence()).toSet().forEach { id ->
+                    val lv = lm.optString(id); val rv = rm.optString(id)
+                    out.put(id, if (rv.isBlank() || (lv.isNotBlank() && stamp(lv) > stamp(rv))) lv else rv)
+                }
+                shell.put("v", out.toString())
+            }
             else -> null
         }
     }
@@ -875,7 +892,7 @@ class LiveTvDriveSync @Inject constructor(
         /** Settings that are lists of sources, merged source by source. */
         val SOURCE_LISTS = setOf("playlists", "epg_sources")
         val SET_ITEM_KEYS = setOf("hidden_channels", "hidden_groups", "vod_hidden_categories", "favorite_groups", "hidden_playlists")
-        val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies")
+        val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "recording_watched")
         val PROFILE_SUFFIX = Regex("""_p\d+$""")
         const val MODE_APPDATA = "appdata"
         const val MODE_FILE = "file"

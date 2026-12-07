@@ -192,6 +192,7 @@ class LiveTvPreferences @Inject internal constructor(
         val calendarChannelPicks = stringPreferencesKey("calendar_channel_picks")
         /** "Fix match" picks for recordings and On Demand titles (JSON object), see TitleMatchFixes. */
         val titleMatchFixes = stringPreferencesKey("title_match_fixes")
+        val recordingWatched = stringPreferencesKey("recording_watched")
         val calendarPlans = stringPreferencesKey("calendar_plans")
         val onDemandInStreams = booleanPreferencesKey("on_demand_in_streams")
         val onDemandStreamsPosition = stringPreferencesKey("on_demand_streams_position")
@@ -1115,6 +1116,17 @@ class LiveTvPreferences @Inject internal constructor(
 
     suspend fun editTitleMatchFixes(transform: (String) -> String) {
         store.edit { it[Keys.titleMatchFixes] = transform(it[Keys.titleMatchFixes] ?: "") }
+    }
+
+    /** Where you'd got to in each recording (JSON object), kept the same on every TV and phone by account sync. */
+    val recordingWatched: Flow<String> = store.data.map { it[Keys.recordingWatched] ?: "" }.distinctUntilChanged()
+
+    suspend fun editRecordingWatched(transform: (String) -> String) {
+        store.edit {
+            val before = it[Keys.recordingWatched] ?: ""
+            val after = transform(before)
+            if (after != before) it[Keys.recordingWatched] = after
+        }
     }
 
     /** The Calendar's Live TV plans ("record when it's in my guide", "record every new episode"), as JSON. */

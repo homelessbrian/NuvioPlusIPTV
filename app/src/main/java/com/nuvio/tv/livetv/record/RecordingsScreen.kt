@@ -1869,7 +1869,10 @@ internal fun RecordedCard(
             if (failed) rec.problem ?: "Couldn't be recorded"
             else listOfNotNull(
                 shortDayLabel(rec.programStartMs.takeIf { it > 0 } ?: rec.startedAtMs),
-                durationLabel(rec.durationSec).takeIf { rec.durationSec > 0 }
+                // Started but not finished: how much is left, instead of the full length.
+                resumeFraction?.takeIf { rec.durationSec > 0 && !watched }
+                    ?.let { f -> "${(((1f - f) * rec.durationSec) / 60f).toInt().coerceAtLeast(1)} min left" }
+                    ?: durationLabel(rec.durationSec).takeIf { rec.durationSec > 0 }
             ).joinToString(" · ") + (rec.problem?.let { " · $it" } ?: ""),
             size = 12.sp,
             color = if (failed) colors.Error else colors.TextSecondary

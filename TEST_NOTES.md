@@ -12,6 +12,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Where you got to in a recording (resume spot, watched tick) now follows it to your other TVs and phones on the same account; single recordings show "min left" once started
 
 ## Sports
 
