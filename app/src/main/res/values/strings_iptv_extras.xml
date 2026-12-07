@@ -1062,4 +1062,14 @@
 <string name="iptv_crash_hint_send_report">To send this report: put your phone on the same Wi-Fi as this TV, scan the code with your phone\'s camera, tap Copy short report and paste it in your message. No Wi-Fi? Take a photo of this screen instead. Use up/down to scroll.</string>
 <string name="iptv_crash_page_title">Nuvio + IPTV crash report</string>
 <string name="iptv_crash_restart_app">Restart app</string>
+<string name="iptv_sports_win_label">WIN</string>
+<string name="iptv_sports_win_chance_short">%1$d%% win</string>
+<string name="iptv_sports_starting">Starting</string>
+<string name="iptv_sports_countdown_minutes">in %1$d min</string>
+<string name="iptv_sports_countdown_hours">in %1$d h %2$d</string>
+<string name="iptv_sports_countdown_day">in %1$d day</string>
+<string name="iptv_sports_countdown_days">in %1$d days</string>
+<string name="iptv_sports_countdown_day_hours">in %1$d day %2$d h</string>
+<string name="iptv_sports_countdown_days_hours">in %1$d days %2$d h</string>
+<string name="iptv_sports_last_met">Last met %1$s</string>
 </resources>
