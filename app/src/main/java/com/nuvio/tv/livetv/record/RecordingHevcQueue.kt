@@ -7,6 +7,7 @@ import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.player.LiveWatching
 import com.nuvio.tv.livetv.record.optimize.AndroidHevcOptimizer
 import com.nuvio.tv.livetv.record.optimize.HevcConversionResult
+import com.nuvio.tv.livetv.record.optimize.HevcSkipReason
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -138,7 +139,7 @@ internal class RecordingHevcQueue(
             val work = File(dir, WORK)
             try {
                 val why = withContext(Dispatchers.Default) { engine.unavailableReason() }
-                if (why != null) { finish(rec, context.getString(R.string.iptv_rec_hevc_kept_original, why)); continue }
+                if (why != null) { finish(rec, context.getString(R.string.iptv_rec_hevc_kept_original, HevcSkipReason.resolve(context, why))); continue }
                 BackgroundWork.recordingConversionActive.value = true
                 _state.value = State(rec.id, rec.title, context.getString(R.string.iptv_rec_hevc_preparing), cancellable = true)
                 val jobContext = currentCoroutineContext()
@@ -152,7 +153,7 @@ internal class RecordingHevcQueue(
                 }
                 currentCoroutineContext().ensureActive()
                 when (result) {
-                    is HevcConversionResult.Skipped -> finish(rec, context.getString(R.string.iptv_rec_hevc_kept_original, result.reason))
+                    is HevcConversionResult.Skipped -> finish(rec, context.getString(R.string.iptv_rec_hevc_kept_original, HevcSkipReason.resolve(context, result.reason)))
                     is HevcConversionResult.Ready -> {
                         if (blocked(rec)) return
                         withContext(Dispatchers.IO) {
@@ -167,7 +168,7 @@ internal class RecordingHevcQueue(
                 // Leave the durable request: no output is published until the final guarded commit.
                 throw e
             } catch (e: Exception) {
-                finish(rec, "Couldn't finish HEVC conversion: ${e.message ?: "conversion failed"}")
+                finish(rec, context.getString(R.string.iptv_rec_hevc_failed, failureDetail(e)))
             } finally {
                 BackgroundWork.recordingConversionActive.value = false
                 withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
@@ -178,6 +179,14 @@ internal class RecordingHevcQueue(
                 }
             }
         }
+    }
+
+    /** Resolve a stored failure code to display text; unknown failures show their raw detail. */
+    private fun failureDetail(e: Throwable): String {
+        val code = e.message
+        val reason = code?.let { HevcSkipReason.fromCode(it) ?: HevcBundleReason.fromCode(it) }
+        return reason?.let { context.getString(it.messageRes) }
+            ?: code ?: context.getString(R.string.iptv_rec_hevc_failed_unknown)
     }
 
     private fun finish(rec: LiveTvRecording, message: String) {
