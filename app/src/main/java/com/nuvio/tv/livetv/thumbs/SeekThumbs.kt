@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.util.LruCache
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -80,7 +81,6 @@ object SeekThumbs {
 
     const val MSG_MAKING = "Making thumbnails…"
     const val MSG_LOW_MEMORY = "Thumbnails paused: low memory"
-    const val MSG_4K_OFF = "4K thumbnails off in settings"
     const val MSG_LIVE = "No thumbnails for Live TV"
     const val MSG_STREAMED = "No thumbnails for DASH links"
     const val MSG_CATCHUP_SAVE = "Turn on Faster Catch-Up Skipping for thumbnails"
@@ -158,7 +158,7 @@ object SeekThumbs {
             // Streamed links are read from their smallest version: checked once that's known.
             if (!settings.include4k && source !is Source.Hls && (videoHeight > 1088 || hdr)) {
                 sessions.remove(owner)?.stop()
-                setMessage(owner, MSG_4K_OFF)
+                setMessage(owner, app.getString(R.string.iptv_thumbs_msg_4k_off))
                 return
             }
             // The fast reader decodes on the CPU, so it never takes the playing video's decoder.
@@ -489,7 +489,7 @@ object SeekThumbs {
             if (lowMemoryNoted) return
             lowMemoryNoted = true
             LiveTvLoadReport.add("Seek thumbnails: paused to keep playback smooth ($why)")
-            LiveTvNotice.show("Seek thumbnails paused to keep playback smooth (low memory)")
+            LiveTvNotice.show(context.getString(R.string.iptv_thumbs_notice_paused_low_memory))
             SeekThumbSettings.update(context) { it.copy(lastLowMemoryAt = System.currentTimeMillis()) }
         }
 
@@ -588,7 +588,7 @@ object SeekThumbs {
                 val reader = native ?: NativeThumbs.Reader.open(s.url, s.headers)?.also { r ->
                     native = r
                     if (!include4k && (r.height > 1088 || r.width > 1920)) {
-                        fail(MSG_4K_OFF, FOUR_K + source.key)
+                        fail(context.getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
                         return null
                     }
                 }
@@ -637,7 +637,7 @@ object SeekThumbs {
                         return null
                     }
                     if (!include4k && (r.height > 1088 || r.hdr)) {
-                        fail(MSG_4K_OFF, FOUR_K + source.key)
+                        fail(context.getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
                         return null
                     }
                     hls = r
