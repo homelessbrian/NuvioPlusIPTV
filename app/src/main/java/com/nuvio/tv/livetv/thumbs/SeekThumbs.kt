@@ -87,6 +87,7 @@ object SeekThumbs {
     const val MSG_PROTECTED = "This stream is protected: no thumbnails"
     const val MSG_TORRENT = "No thumbnails for torrents"
     const val MSG_ONE_DECODER = "No thumbnails: this TV needs its only video decoder for the video"
+    const val MSG_YOUTUBE = "No thumbnails for YouTube videos"
 
     /** What each player is showing now (mime type and size), for [SeekThumbDecoders]. */
     private val playingFormats = java.util.concurrent.ConcurrentHashMap<Owner, Triple<String, Int, Int>>()

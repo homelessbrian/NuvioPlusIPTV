@@ -219,4 +219,5 @@
     <string name="iptv_guide_read_more_down">▼  Down to read more</string>
     <string name="iptv_guide_read_back_up">▲  Up to go back</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Up / Down to read</string>
+<string name="iptv_guide_no_program_guide">No Program Guide Available</string>
 </resources>

@@ -43,6 +43,7 @@ class LiveTvHomeRowViewModel @Inject constructor(
     channelStore: com.nuvio.tv.livetv.data.LiveTvChannelStore,
     private val recorder: com.nuvio.tv.livetv.record.LiveTvRecorder,
     driveSync: com.nuvio.tv.livetv.sync.LiveTvDriveSync,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     // Created with Home, so the player's settings and memory are in place before anything plays.
     @Suppress("unused") private val hooks: com.nuvio.tv.livetv.player.LiveTvPlayerHooks
 ) : ViewModel() {
@@ -125,7 +126,7 @@ class LiveTvHomeRowViewModel @Inject constructor(
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",
-                    "Recording \"${rec.title}\" is using a connection to this provider. If this channel doesn't play, your account may allow only one at a time."
+                    appContext.getString(com.nuvio.tv.R.string.iptv_rec_connection_in_use, rec.title)
                 )
             }
         }

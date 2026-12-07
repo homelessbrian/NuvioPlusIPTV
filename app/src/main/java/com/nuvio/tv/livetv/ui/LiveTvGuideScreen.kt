@@ -159,10 +159,12 @@ private const val HOUR_BLOCK_MS = 60L * 60L * 1000L
 
 /** Reuse prepared listings while the channel's guide inputs stay unchanged. */
 @Composable
-private fun rememberGuidePrograms(ch: LiveChannel?, list: List<EpgProgram>, nowMs: Long, pastHours: Int): List<EpgProgram> =
-    remember(ch?.key, ch?.catchup?.days, list, Math.floorDiv(nowMs, HOUR_BLOCK_MS), pastHours) {
-        if (ch == null) emptyList() else prepareGuidePrograms(ch, list, nowMs, pastHours)
+private fun rememberGuidePrograms(ch: LiveChannel?, list: List<EpgProgram>, nowMs: Long, pastHours: Int): List<EpgProgram> {
+    val noGuideTitle = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_program_guide)
+    return remember(ch?.key, ch?.catchup?.days, list, Math.floorDiv(nowMs, HOUR_BLOCK_MS), pastHours, noGuideTitle) {
+        if (ch == null) emptyList() else prepareGuidePrograms(ch, list, nowMs, pastHours, noGuideTitle)
     }
+}
 
 /** The first midnight (device time) after [ms]. */
 private fun nextMidnight(ms: Long): Long = java.util.Calendar.getInstance().apply {
@@ -5726,7 +5728,10 @@ private fun LogoFromPhoneDialog(channelName: String, onDismiss: () -> Unit, onUr
         val h = com.nuvio.tv.livetv.crash.PhoneInputServer.start(
             title = context.getString(com.nuvio.tv.R.string.iptv_guide_logo_for, channelName),
             prompt = context.getString(com.nuvio.tv.R.string.iptv_guide_logo_phone_prompt),
-            placeholder = "https://…/logo.png"
+            placeholder = "https://…/logo.png",
+            sendLabel = context.getString(com.nuvio.tv.R.string.iptv_phone_send),
+            sentMessage = context.getString(com.nuvio.tv.R.string.iptv_phone_sent),
+            nothingMessage = context.getString(com.nuvio.tv.R.string.iptv_phone_nothing_to_send)
         ) { v -> received = v }
         handle = h
         noNetwork = h == null

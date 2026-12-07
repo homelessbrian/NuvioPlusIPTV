@@ -40,4 +40,5 @@
     <string name="iptv_thumbs_msg_one_decoder">No thumbnails: this TV needs its only video decoder for the video</string>
     <string name="iptv_thumbs_msg_4k_off">4K thumbnails off in settings</string>
     <string name="iptv_thumbs_notice_paused_low_memory">Seek thumbnails paused to keep playback smooth (low memory)</string>
+<string name="iptv_thumbs_msg_youtube">No thumbnails for YouTube videos</string>
 </resources>
