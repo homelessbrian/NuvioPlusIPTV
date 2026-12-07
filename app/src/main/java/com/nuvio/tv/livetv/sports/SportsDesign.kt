@@ -64,10 +64,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Icon
 import coil3.compose.AsyncImage
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.ChannelLogo
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.formatClock
@@ -268,10 +270,11 @@ internal fun SportsBadge(text: String, background: Color, color: Color, modifier
  * Same height as the other badges (the border takes the place of some padding).
  */
 @Composable
-internal fun PlayingBadge(color: Color = NuvioTheme.colors.Secondary, text: String = "▶ PLAYING", modifier: Modifier = Modifier) {
+internal fun PlayingBadge(color: Color = NuvioTheme.colors.Secondary, text: String? = null, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(5.dp)
+    val label = text ?: stringResource(R.string.iptv_sports_playing_badge)
     LiveText(
-        text,
+        label,
         modifier = modifier.clip(shape).border(1.dp, color, shape).padding(horizontal = 5.dp, vertical = 0.5.dp),
         color = color, size = 9.sp, weight = FontWeight.Black
     )
@@ -329,8 +332,8 @@ internal fun ScoreLabel(eventId: String, score: String, dim: Boolean, size: Text
 @Composable
 internal fun OffensiveMarker(sport: Sport?, side: Side, size: TextUnit) {
     val label = when (sport) {
-        Sport.AMERICAN_FOOTBALL -> "${side.team.name} has possession"
-        Sport.BASEBALL, Sport.CRICKET -> "${side.team.name} batting"
+        Sport.AMERICAN_FOOTBALL -> stringResource(R.string.iptv_sports_has_possession, side.team.name)
+        Sport.BASEBALL, Sport.CRICKET -> stringResource(R.string.iptv_sports_batting, side.team.name)
         else -> return
     }
     LiveText(sport.icon, size = size, modifier = Modifier.padding(horizontal = 3.dp)
@@ -398,8 +401,8 @@ internal fun StateBadge(ev: SportsEvent, playing: Boolean, use24h: Boolean) {
     val colors = NuvioTheme.colors
     when {
         playing -> PlayingBadge()
-        ev.state == GameState.LIVE -> SportsBadge("● LIVE", SportsLook.Live, Color.White)
-        ev.state == GameState.POST -> SportsBadge("FINAL", Color.White.copy(alpha = 0.12f), Color.White)
+        ev.state == GameState.LIVE -> SportsBadge(stringResource(R.string.iptv_sports_live_badge), SportsLook.Live, Color.White)
+        ev.state == GameState.POST -> SportsBadge(stringResource(R.string.iptv_sports_final_badge), Color.White.copy(alpha = 0.12f), Color.White)
         ev.state == GameState.OFF -> SportsBadge((ev.status ?: "POSTPONED").uppercase(), Color(0x33FF8A80), Color(0xFFFF8A80))
         // Set to record: the start time, and REC under it.
         isRecording(ev) -> Column(horizontalAlignment = Alignment.End) {
@@ -548,7 +551,7 @@ internal fun GameCard(
 }
 
 /** How an event without two teams is shown: its headline, colour, label and whether it's a big event. */
-internal class EventLook(val headline: String, val color: Color, val text: Color, val label: String?, val premium: Boolean)
+internal class EventLook(val headline: String, val color: Color, val text: Color, val label: String?, val premium: Boolean, val labelRes: Int? = null)
 
 
 
@@ -577,7 +580,7 @@ internal fun eventLook(ev: SportsEvent, league: League?): EventLook {
             has("tna") || has("impact") -> Color(0xFF1E5AC8) to Color.White
             else -> leagueColor(league) to Color.White
         }
-        return EventLook(headline, color, text, if (premium) "★ PREMIUM LIVE EVENT" else "WEEKLY SHOW", premium)
+        return EventLook(headline, color, text, null, premium, labelRes = if (premium) R.string.iptv_sports_premium_live_event else R.string.iptv_sports_weekly_show)
     }
     return EventLook(ev.title, leagueColor(league), Color.White, league?.name?.uppercase(), false)
 }
@@ -609,7 +612,7 @@ internal fun EventBand(ev: SportsEvent, league: League?, sport: Sport, modifier:
             Spacer(Modifier.width(10.dp))
         }
         Column(Modifier.weight(1f)) {
-            look.label?.let {
+            (look.labelRes?.let { stringResource(it) } ?: look.label)?.let {
                 SportsBadge(
                     it,
                     if (look.premium) gold else Color.Black.copy(alpha = 0.35f),
@@ -619,7 +622,7 @@ internal fun EventBand(ev: SportsEvent, league: League?, sport: Sport, modifier:
             }
             // A long name scrolls (on the highlighted card, and on the game page) so all of it can be read.
             LiveText(look.headline, color = look.text, size = if (big) 28.sp else 19.sp, weight = FontWeight.Black, maxLines = 1, marquee = scroll)
-            (ev.note ?: ev.word?.let { "Mentions $it" } ?: ev.subtitle)?.let {
+            (ev.note ?: ev.word?.let { stringResource(R.string.iptv_sports_mentions_word, it) } ?: ev.subtitle)?.let {
                 OneLine(it, Color.White.copy(alpha = 0.72f), if (big) 13.sp else 10.sp)
             }
         }
@@ -832,7 +835,7 @@ internal fun SectionHeader(
         }
         LiveText(title, color = if (live) Color.White else Color(0xFFC9CCD6), size = 11.sp, weight = FontWeight.Black)
         Spacer(Modifier.weight(1f))
-        count?.let { LiveText(if (it == 1) "1 game" else "$it games", color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold) }
+        count?.let { LiveText(if (it == 1) stringResource(R.string.iptv_sports_one_game) else stringResource(R.string.iptv_sports_games_count, it), color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold) }
     }
 }
 
@@ -1081,15 +1084,15 @@ internal fun SportsChannelRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LiveText(name, modifier = Modifier.weight(1f, fill = false), color = ink, size = 13.sp, weight = FontWeight.ExtraBold, maxLines = 1)
                     when {
-                        starting && !playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent, text = "STARTING…") }
+                        starting && !playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent, text = stringResource(R.string.iptv_sports_starting_badge)) }
                         playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent) }
                         // The guide line already says whether it's on: the badge only flags a guess.
                         !showMatchConfidence || (m.sure && withGuide) -> Unit
-                        m.sure -> { Spacer(Modifier.width(7.dp)); SportsBadge("SHOWING IT", accent, NuvioTheme.colors.OnSecondary) }
+                        m.sure -> { Spacer(Modifier.width(7.dp)); SportsBadge(stringResource(R.string.iptv_sports_showing_it), accent, NuvioTheme.colors.OnSecondary) }
                         else -> {
                             Spacer(Modifier.width(7.dp))
                             LiveText(
-                                "MAYBE",
+                                stringResource(R.string.iptv_sports_maybe_badge),
                                 modifier = Modifier.border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(9.dp))
                                     .padding(horizontal = 7.dp, vertical = 1.dp),
                                 color = Color(0xFFC9CCD6), size = 9.sp, weight = FontWeight.Black
@@ -1098,18 +1101,18 @@ internal fun SportsChannelRow(
                     }
                     if (best && !down) {
                         Spacer(Modifier.width(7.dp))
-                        LiveText("BEST", color = accent, size = 9.sp, weight = FontWeight.Black)
+                        LiveText(stringResource(R.string.iptv_sports_best_badge), color = accent, size = 9.sp, weight = FontWeight.Black)
                     }
                 }
                 Spacer(Modifier.height(2.dp))
                 val line = when {
-                    focused && !m.sure -> "Guess: ${m.how}"
-                    finished -> if (m.catchup) "Replay from the start" else "No replay on this channel"
+                    focused && !m.sure -> stringResource(R.string.iptv_sports_guess_reason, m.how)
+                    finished -> if (m.catchup) stringResource(R.string.iptv_sports_replay_from_start) else stringResource(R.string.iptv_sports_no_replay_channel)
                     else -> m.program?.title?.takeIf { it != m.channel.name } ?: m.channel.group
                 }.let { base ->
                     val p = m.program
                     if (p != null && eventStartMs != null && kotlin.math.abs(p.startMs - eventStartMs) > 20 * 60_000L)
-                        "Airs ${com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h)} · $base" else base
+                        stringResource(R.string.iptv_sports_airs_at, com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h), base) else base
                 }
                 when {
                     problem || check?.waitingForAccount == true -> SportsProbeStatusLine(check, now)

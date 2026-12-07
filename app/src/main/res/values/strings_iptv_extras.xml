@@ -974,4 +974,21 @@
 <string name="iptv_sports_might_be_showing">Might be showing it</string>
 <string name="iptv_sports_choose_channel">choose a channel</string>
 <string name="iptv_sports_multiview">Multiview</string>
+<string name="iptv_sports_playing_badge">▶ PLAYING</string>
+<string name="iptv_sports_has_possession">%1$s has possession</string>
+<string name="iptv_sports_batting">%1$s batting</string>
+<string name="iptv_sports_live_badge">● LIVE</string>
+<string name="iptv_sports_final_badge">FINAL</string>
+<string name="iptv_sports_premium_live_event">★ PREMIUM LIVE EVENT</string>
+<string name="iptv_sports_weekly_show">WEEKLY SHOW</string>
+<string name="iptv_sports_mentions_word">Mentions %1$s</string>
+<string name="iptv_sports_one_game">1 game</string>
+<string name="iptv_sports_games_count">%1$d games</string>
+<string name="iptv_sports_starting_badge">STARTING…</string>
+<string name="iptv_sports_showing_it">SHOWING IT</string>
+<string name="iptv_sports_maybe_badge">MAYBE</string>
+<string name="iptv_sports_best_badge">BEST</string>
+<string name="iptv_sports_replay_from_start">Replay from the start</string>
+<string name="iptv_sports_no_replay_channel">No replay on this channel</string>
+<string name="iptv_sports_airs_at">Airs %1$s · %2$s</string>
 </resources>
