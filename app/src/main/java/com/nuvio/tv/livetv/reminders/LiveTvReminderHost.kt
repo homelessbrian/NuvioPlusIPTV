@@ -15,10 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.Reminder
@@ -99,7 +101,7 @@ fun LiveTvReminderHost(navController: NavController) {
     LiveDialog(onDismiss = { finish() }, width = 460.dp) {
         val now = System.currentTimeMillis()
         LiveText(
-            if (now < r.startMs) "Starting in a minute" else "Starting now",
+            if (now < r.startMs) stringResource(R.string.iptv_sports_starting_in_a_minute) else stringResource(R.string.home_hero_starting),
             color = NuvioTheme.colors.Secondary, size = 13.sp, weight = FontWeight.SemiBold
         )
         LiveText(r.title, size = 22.sp, weight = FontWeight.Bold, maxLines = 2)
@@ -109,7 +111,7 @@ fun LiveTvReminderHost(navController: NavController) {
         )
         Spacer(Modifier.height(14.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            MenuItem("Watch", Modifier.focusRequester(first)) {
+            MenuItem(stringResource(R.string.iptv_rec_watch), Modifier.focusRequester(first)) {
                 val channel = entry.liveTvRepository().channels.value.firstOrNull { it.key == r.channelKey }
                 finish()
                 if (channel != null) {
@@ -122,7 +124,7 @@ fun LiveTvReminderHost(navController: NavController) {
                     navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
                 }
             }
-            MenuItem("Dismiss") { finish() }
+            MenuItem(stringResource(R.string.web_btn_dismiss)) { finish() }
         }
     }
     LaunchedEffect(r) { delay(80); runCatching { first.requestFocus() } }
