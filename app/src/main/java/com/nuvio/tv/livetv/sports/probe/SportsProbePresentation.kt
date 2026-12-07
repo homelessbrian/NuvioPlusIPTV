@@ -31,7 +31,7 @@ internal fun SportsProbeStatusLine(result: SportsProbeResult?, now: Long, modifi
     }
     val unknownSize = stringResource(R.string.iptv_sports_probe_size_unknown).takeIf { result?.status == SportsProbeStatus.WORKING && result.height <= 0 }
     val check = result?.takeUnless { it.playbackVerified }
-    val detail = check?.detail?.takeIf(String::isNotBlank)
+    val detail = check?.detail?.takeIf(String::isNotBlank)?.let { probeDetailText(it) }
     val age = check?.checkedAtMs?.takeIf { it > 0 }?.let {
         val seconds = (now - it).coerceAtLeast(0) / 1_000
         when {
@@ -51,6 +51,35 @@ internal fun SportsProbeStatusLine(result: SportsProbeResult?, now: Long, modifi
  * runs, then "7 of 8 working · checked 2m ago" (green when all work, amber when some don't).
  * Null before anything has been checked.
  */
+
+/**
+ * Probe result details are made as English sentinels where they are produced — some are
+ * compared in the queue (e.g. "Timed out" drives the recheck decision) and asserted by tests
+ * (e.g. "Provider rate limited (HTTP 429)") — so they are only translated here, where they
+ * are shown. Anything not in the map (e.g. "HTTP 404", or a detail already resolved from a
+ * resource at creation) is shown as-is.
+ */
+@Composable
+internal fun probeDetailText(detail: String): String = when (detail) {
+    "No video track" -> stringResource(R.string.iptv_sports_probe_detail_no_video_track)
+    "Too little video" -> stringResource(R.string.iptv_sports_probe_detail_too_little_video)
+    "Check limit reached" -> stringResource(R.string.iptv_sports_probe_detail_check_limit)
+    "Provider rate limited (HTTP 429)" -> stringResource(R.string.iptv_sports_probe_detail_rate_limited_429)
+    "Provider rate limited" -> stringResource(R.string.iptv_sports_probe_detail_rate_limited)
+    SPORTS_PROBE_UNKNOWN_FORMAT -> stringResource(R.string.iptv_sports_probe_detail_unknown_format)
+    SPORTS_PROBE_TIMED_OUT -> stringResource(R.string.iptv_sports_probe_detail_timed_out)
+    "VPN or provider" -> stringResource(R.string.iptv_sports_probe_detail_vpn_or_provider)
+    "Channel is no longer available" -> stringResource(R.string.iptv_sports_probe_detail_channel_unavailable)
+    "Check cancelled" -> stringResource(R.string.iptv_sports_probe_detail_check_cancelled)
+    "Channel changed; check again" -> stringResource(R.string.iptv_sports_probe_detail_channel_changed)
+    "Video playing" -> stringResource(R.string.iptv_sports_probe_detail_video_playing)
+    "Video info pending" -> stringResource(R.string.iptv_sports_probe_detail_video_info_pending)
+    "Used backup" -> stringResource(R.string.iptv_sports_probe_detail_used_backup)
+    SPORTS_PROBE_ACCOUNT_WAITING -> stringResource(R.string.iptv_sports_probe_detail_waiting_connection)
+    SPORTS_PROBE_ACCOUNT_BUSY -> stringResource(R.string.iptv_sports_probe_detail_busy)
+    else -> detail
+}
+
 @Composable
 internal fun checkSummary(results: List<SportsProbeResult?>, now: Long): Pair<String, Color>? {
     val done = results.filterNotNull()

@@ -1289,4 +1289,20 @@
 <string name="iptv_sports_afcon_in_place">In a qualifying place</string>
 <string name="iptv_sports_afcon_cant_qualify">Can\'t qualify</string>
 <string name="iptv_rec_manual_recording_on_days">Recording \"%1$s\" on %2$s at %3$s</string>
+<string name="iptv_sports_probe_detail_no_video_track">No video track</string>
+<string name="iptv_sports_probe_detail_too_little_video">Too little video</string>
+<string name="iptv_sports_probe_detail_check_limit">Check limit reached</string>
+<string name="iptv_sports_probe_detail_rate_limited_429">Provider rate limited (HTTP 429)</string>
+<string name="iptv_sports_probe_detail_rate_limited">Provider rate limited</string>
+<string name="iptv_sports_probe_detail_unknown_format">Unknown stream format</string>
+<string name="iptv_sports_probe_detail_timed_out">Timed out</string>
+<string name="iptv_sports_probe_detail_vpn_or_provider">VPN or provider</string>
+<string name="iptv_sports_probe_detail_channel_unavailable">Channel is no longer available</string>
+<string name="iptv_sports_probe_detail_check_cancelled">Check cancelled</string>
+<string name="iptv_sports_probe_detail_channel_changed">Channel changed; check again</string>
+<string name="iptv_sports_probe_detail_video_playing">Video playing</string>
+<string name="iptv_sports_probe_detail_video_info_pending">Video info pending</string>
+<string name="iptv_sports_probe_detail_used_backup">Used backup</string>
+<string name="iptv_sports_probe_detail_waiting_connection">Waiting for connection status</string>
+<string name="iptv_sports_probe_detail_busy">Busy · check later</string>
 </resources>
