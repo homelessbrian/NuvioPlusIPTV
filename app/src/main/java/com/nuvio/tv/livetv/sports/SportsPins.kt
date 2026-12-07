@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.navigation.Screen
 import dagger.hilt.android.EntryPointAccessors
@@ -138,7 +140,7 @@ private fun PinStrip(ev: SportsEvent) {
                 }
             }
         }
-        val status = if (ev.state == GameState.POST) "Final" else ev.status
+        val status = if (ev.state == GameState.POST) stringResource(R.string.iptv_sports_status_final) else ev.status
         if (!status.isNullOrBlank()) {
             LiveText(
                 status,
