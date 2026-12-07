@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.matchFrameRate
@@ -1408,7 +1410,7 @@ class LiveTvPreferences @Inject internal constructor(
 
     suspend fun createCustomGroup(name: String): String {
         val id = com.nuvio.tv.livetv.model.ChannelGroup.CUSTOM_PREFIX + java.util.UUID.randomUUID().toString().take(8)
-        updateCustomGroups { it + CustomGroup(id, name.trim().ifBlank { "My group" }) }
+        updateCustomGroups { it + CustomGroup(id, name.trim().ifBlank { context.withAppLocale().getString(R.string.iptv_guide_my_group) }) }
         return id
     }
 
