@@ -1055,4 +1055,11 @@
 <string name="iptv_multiview_add_channel">Add a channel</string>
 <string name="iptv_multiview_ok_replace_or_retry">OK to replace or retry this pane</string>
 <string name="iptv_multiview_sound">SOUND</string>
+<string name="iptv_crash_no_details">No crash details were saved.</string>
+<string name="iptv_crash_title_freeze_recovered">Movie startup freeze recovered</string>
+<string name="iptv_crash_title_slow_start">Slow movie startup</string>
+<string name="iptv_crash_title_stopped">Nuvio + IPTV stopped</string>
+<string name="iptv_crash_hint_send_report">To send this report: put your phone on the same Wi-Fi as this TV, scan the code with your phone\'s camera, tap Copy short report and paste it in your message. No Wi-Fi? Take a photo of this screen instead. Use up/down to scroll.</string>
+<string name="iptv_crash_page_title">Nuvio + IPTV crash report</string>
+<string name="iptv_crash_restart_app">Restart app</string>
 </resources>
