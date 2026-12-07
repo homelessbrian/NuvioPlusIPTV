@@ -1196,5 +1196,9 @@
     <item quantity="one">+1 stream</item>
     <item quantity="other">+%1$d streams</item>
 </plurals>
+<string name="iptv_rec_stop_early_network">Stopped early: the network folder couldn\'t take it (%1$s). What was recorded is kept</string>
+<string name="iptv_rec_stop_early_copy_lag">copying to it couldn\'t keep up</string>
+<string name="iptv_rec_markers_copy_to_failed">The commercial markers could not be copied to the network folder</string>
+<string name="iptv_rec_markers_copy_from_failed">The commercial markers could not be copied from the network folder</string>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>

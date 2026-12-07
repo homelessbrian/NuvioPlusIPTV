@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.record
 
 import android.content.Context
+import com.nuvio.tv.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -485,8 +486,8 @@ internal class RecordingFiles(
         val lastOk = NetworkFolderStore.folder(context)?.lastOkAtMs ?: 0L
         val stuck = System.currentTimeMillis() - maxOf(lastOk, startedAtMs) > 60_000L
         if (!stuck && waiting <= limit * 2) return null
-        val why = problem ?: "copying to it couldn't keep up"
-        return "Stopped early: the network folder couldn't take it ($why). What was recorded is kept"
+        val why = problem ?: context.getString(R.string.iptv_rec_stop_early_copy_lag)
+        return context.getString(R.string.iptv_rec_stop_early_network, why)
     }
 
     /**
@@ -509,8 +510,8 @@ internal class RecordingFiles(
     fun heldStopReason(): String? {
         val lastOk = NetworkFolderStore.folder(context)?.lastOkAtMs ?: 0L
         if (System.currentTimeMillis() - maxOf(lastOk, startedAtMs) <= 60_000L) return null
-        val why = problem ?: "copying to it couldn't keep up"
-        return "Stopped early: the network folder couldn't take it ($why). What was recorded is kept"
+        val why = problem ?: context.getString(R.string.iptv_rec_stop_early_copy_lag)
+        return context.getString(R.string.iptv_rec_stop_early_network, why)
     }
 
     /** Bytes of a network recording still on this device waiting to go across. */
@@ -573,7 +574,7 @@ internal class RecordingFiles(
                 val edl = File(src, RecordingCommercials.sidecarName(f.path))
                 if (edl.isFile) {
                     check(folder.upload(edl, RecordingCommercials.sidecarName(name)) == edl.length()) {
-                        "The commercial markers could not be copied to the network folder"
+                        context.getString(R.string.iptv_rec_markers_copy_to_failed)
                     }
                 }
                 copied += got; bytes += got
@@ -638,7 +639,7 @@ internal class RecordingFiles(
                     val edlPath = RecordingCommercials.sidecarName(f.path)
                     folder.size(edlPath)?.let { size ->
                         check(folder.download(edlPath, File(tmp, RecordingCommercials.sidecarName(name))) == size) {
-                            "The commercial markers could not be copied from the network folder"
+                            context.getString(R.string.iptv_rec_markers_copy_from_failed)
                         }
                     }
                     copied += got; onCopied(copied)
