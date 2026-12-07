@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Xtream logins on a server with a folder in its address (like TiviMate allows, e.g. http://provider.com/iptv) now work: the folder is kept instead of being cut off
 - The guide no longer goes blank after an update when the provider's guide file was only half filled in: if a new guide download suddenly covers less than half the channels, the guide you had is kept (a guide that really got smaller is used after three downloads in a row)
 - Guide: Left in an empty group (empty Favorites, a search with no results) now opens the group list, as the screen says
 - Older Android 8.0 boxes (some Sony TVs): pictures no longer come up blank, and the guide does less background work so it scrolls more smoothly
