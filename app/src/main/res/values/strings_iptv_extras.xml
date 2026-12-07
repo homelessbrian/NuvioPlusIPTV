@@ -1027,4 +1027,27 @@
 <string name="iptv_sports_ok_full_table">OK · FULL TABLE ›</string>
 <string name="iptv_sports_win_start">START</string>
 <string name="iptv_sports_win_end">END</string>
+<string name="iptv_player_channel_switched">%1$s isn\'t working right now. Switched to %2$s, showing the same game.</string>
+<string name="iptv_player_captions_none_seen">%1$s (none seen yet)</string>
+<string name="iptv_player_recording_stopped">This recording stopped playing</string>
+<string name="iptv_player_catchup_provider_stopped">The provider stopped sending this show. Try again, or skip to another point</string>
+<string name="iptv_player_catchup_no_show">Catch-up didn\'t start: the provider sent nothing for this show</string>
+<string name="iptv_player_stream_ended">Stream ended</string>
+<string name="iptv_player_err_http_refused">Provider refused the stream (HTTP %1$d): account limit, expired, or blocked</string>
+<string name="iptv_player_err_http_not_found">Stream not found (HTTP 404). Try another stream format in the playlist\'s settings</string>
+<string name="iptv_player_err_http_too_many">Too many connections on this account (HTTP %1$d)</string>
+<string name="iptv_player_err_http_server">Provider\'s server error (HTTP %1$d)</string>
+<string name="iptv_player_err_http_other">Provider answered HTTP %1$d</string>
+<string name="iptv_player_err_bad_stream">The provider isn\'t sending this channel properly right now</string>
+<string name="iptv_player_err_no_connection">Can\'t reach the provider right now</string>
+<string name="iptv_player_err_no_stream">The provider doesn\'t have this channel\'s stream right now</string>
+<string name="iptv_player_err_protected">This channel is protected and couldn\'t be unlocked</string>
+<string name="iptv_player_err_cant_play">This TV couldn\'t play this channel\'s picture or sound</string>
+<string name="iptv_player_err_not_playing">This channel isn\'t playing right now</string>
+<string name="iptv_player_captions_none_found">None found in this stream</string>
+<string name="iptv_player_captions_checking">Checking…</string>
+<string name="iptv_player_captions_none">None</string>
+<string name="iptv_player_captions_not_checked">Not checked for this stream type</string>
+<string name="iptv_player_audio_fallback">Audio</string>
+<string name="iptv_player_track_number">Track %1$d</string>
 </resources>
