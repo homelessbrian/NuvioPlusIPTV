@@ -28,6 +28,7 @@ import androidx.media3.exoplayer.trackselection.FixedTrackSelection
 import androidx.media3.exoplayer.upstream.Allocation
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.DefaultAllocator
+import com.nuvio.tv.R
 import com.nuvio.tv.core.network.retryAfterDelayMillis
 import com.nuvio.tv.core.vpn.awaitVpnForPlayback
 import com.nuvio.tv.livetv.model.LiveChannel
@@ -123,7 +124,7 @@ class AndroidSportsChannelProbe @Inject constructor(
             awaitVpnForPlayback(context, url)
             preparationComplete()
             if (runCatching { URI(url).scheme?.lowercase() }.getOrNull() !in setOf("http", "https")) {
-                return result(SportsProbeStatus.UNVERIFIED, "Unsupported format")
+                return result(SportsProbeStatus.UNVERIFIED, context.getString(R.string.iptv_sports_probe_unsupported_format))
             }
             // A link that doesn't say what kind of stream it is: tried as HLS, then DASH, like
             // the player does, instead of being reported as not working.

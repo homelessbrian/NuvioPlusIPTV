@@ -1158,5 +1158,6 @@
 <string name="iptv_sports_final_on_day">FINAL · %1$s</string>
 <string name="iptv_sports_next_for_team_day">NEXT FOR %1$s · %2$s</string>
 <string name="iptv_sports_coming_up_day">COMING UP · %1$s</string>
+<string name="iptv_sports_probe_unsupported_format">Unsupported format</string>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>
