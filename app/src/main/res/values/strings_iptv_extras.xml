@@ -1005,4 +1005,26 @@
 <string name="iptv_calendar_bell_not_found">Couldn\'t find "%1$s" to follow</string>
 <string name="iptv_calendar_bell_value_on">On</string>
 <string name="iptv_calendar_bell_value_off">Off</string>
+<string name="iptv_sports_tab_match_info">Match Info</string>
+<string name="iptv_sports_tab_head_to_head">Head to Head</string>
+<string name="iptv_sports_tab_form">Form</string>
+<string name="iptv_sports_tab_table">Table</string>
+<string name="iptv_sports_tab_stats">Stats</string>
+<string name="iptv_sports_tab_lineups">Line-ups</string>
+<string name="iptv_sports_tab_top_players">Top Players</string>
+<string name="iptv_sports_tab_win_chance">Win Chance</string>
+<string name="iptv_sports_heading_form_last_five">FORM · LAST FIVE</string>
+<string name="iptv_sports_heading_last_meetings">LAST MEETINGS</string>
+<string name="iptv_sports_heading_match_info">MATCH INFO</string>
+<string name="iptv_sports_heading_win_probability">WIN PROBABILITY</string>
+<string name="iptv_sports_heading_team_stats">TEAM STATS</string>
+<string name="iptv_sports_heading_lineups">LINE-UPS</string>
+<string name="iptv_sports_referee">Referee: %1$s</string>
+<string name="iptv_sports_attendance">Attendance: %1$,d</string>
+<string name="iptv_sports_attendance_inline">attendance %1$,d</string>
+<string name="iptv_sports_draw_side">DRAW</string>
+<string name="iptv_sports_table_fallback">TABLE</string>
+<string name="iptv_sports_ok_full_table">OK · FULL TABLE ›</string>
+<string name="iptv_sports_win_start">START</string>
+<string name="iptv_sports_win_end">END</string>
 </resources>
