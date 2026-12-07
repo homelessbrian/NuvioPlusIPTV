@@ -94,8 +94,8 @@ internal fun dayWord(context: Context, ms: Long, now: Long): String {
 /** When a game is, for a card's footer: the clock when it's on, "Today 8:00 PM", "FT · Sat 17 Oct". */
 internal fun whenLabel(context: Context, ev: SportsEvent, now: Long, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
     GameState.LIVE -> cornerStatus(context, ev, use24h, hideScores)
-    GameState.POST -> (ev.status?.takeIf { it.length <= 6 } ?: context.getString(R.string.iptv_sports_status_final)) + " · " + dayWord(context, ev.startMs, now)
-    GameState.OFF -> (ev.status ?: context.getString(R.string.iptv_sports_postponed)) + " · " + dayWord(context, ev.startMs, now)
+    GameState.POST -> (displayStatus(context, ev)?.takeIf { it.length <= 6 } ?: context.getString(R.string.iptv_sports_status_final)) + " · " + dayWord(context, ev.startMs, now)
+    GameState.OFF -> (displayStatus(context, ev) ?: context.getString(R.string.iptv_sports_postponed)) + " · " + dayWord(context, ev.startMs, now)
     GameState.PRE -> dayWord(context, ev.startMs, now) + if (ev.hasTime) " " + formatClock(ev.startMs, use24h) else ""
 }
 
@@ -465,6 +465,13 @@ internal fun RowCard(
     val look = if (sides.size != 2) eventLook(ev, league) else null
     val premium = look?.premium == true
     val (round, place) = remember(ev.subtitle) { splitSubtitle(ev) }
+    // The round or week in the language on screen, from the event's own number when the feed gave
+    // one; otherwise the part split out of the subtitle ("Matchday …" has no number to rebuild from).
+    val roundText = when {
+        ev.round != null -> context.getString(R.string.iptv_sports_round, ev.round)
+        ev.week != null -> context.getString(R.string.iptv_sports_week, ev.week)
+        else -> round
+    }
     Column(
         modifier
             .width(222.dp)
@@ -481,7 +488,7 @@ internal fun RowCard(
         Row(Modifier.fillMaxWidth().height(24.dp).padding(start = 8.dp, end = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             EventMark(ev, league, 14.dp)
             Spacer(Modifier.width(6.dp))
-            OneLine(listOfNotNull(league?.name, round).joinToString(" · "), Color(0xFFB4B9C6), 9.sp, FontWeight.SemiBold, Modifier.weight(1f))
+            OneLine(listOfNotNull(league?.name, roundText).joinToString(" · "), Color(0xFFB4B9C6), 9.sp, FontWeight.SemiBold, Modifier.weight(1f))
             CornerBadge(ev, now, playing)
         }
         if (sides.size == 2) {
@@ -518,7 +525,7 @@ internal fun RowCard(
         Row(Modifier.fillMaxWidth().weight(1f).padding(start = 8.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             LiveText(whenLabel(context, ev, now, use24h, hideScores), color = Color.White, size = 9.sp, weight = FontWeight.Black)
             Box(Modifier.weight(1f)) {
-                (place ?: ev.note)?.let { OneLine(" · $it", SportsLook.Dim, 9.sp) }
+                (place ?: displayNote(context, ev))?.let { OneLine(" · $it", SportsLook.Dim, 9.sp) }
             }
             channel?.let {
                 LiveText(
@@ -597,6 +604,13 @@ private fun HeroCard(
         else -> stringResource(R.string.iptv_sports_coming_up_day, dayWord(context, ev.startMs, now).uppercase())
     }
     val (round, place) = remember(ev.subtitle) { splitSubtitle(ev) }
+    // The round or week in the language on screen, from the event's own number when the feed gave
+    // one; otherwise the part split out of the subtitle ("Matchday …" has no number to rebuild from).
+    val roundText = when {
+        ev.round != null -> context.getString(R.string.iptv_sports_round, ev.round)
+        ev.week != null -> context.getString(R.string.iptv_sports_week, ev.week)
+        else -> round
+    }
     Box(
         modifier
             .sportsFrame(focused, false, accent, radius = 16.dp)
@@ -674,7 +688,7 @@ private fun HeroCard(
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OneLine(
-                    listOfNotNull(league?.name, round, whenLabel(context, ev, now, use24h, hideScores), place, channel).joinToString("  ·  "),
+                    listOfNotNull(league?.name, roundText, whenLabel(context, ev, now, use24h, hideScores), place, channel).joinToString("  ·  "),
                     Color.White, 12.sp, FontWeight.SemiBold, Modifier.weight(1f)
                 )
                 if (count > 1) {

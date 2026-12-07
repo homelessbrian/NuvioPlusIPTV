@@ -98,7 +98,8 @@ internal object SportsLiveTable {
                     us == them -> l.pts += 1
                 }
                 l.score = "$us–$them"
-                l.clock = ev.status
+                // The clock as shown (a minute like "67'"; a code like "live" resolves to the word).
+                l.clock = context?.let { displayStatus(it, ev) } ?: ev.status
             }
             apply(home, hs, aws)
             apply(away, aws, hs)

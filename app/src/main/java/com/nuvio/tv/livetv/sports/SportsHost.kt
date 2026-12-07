@@ -294,6 +294,7 @@ private fun SwitchCountdown(ev: SportsEvent, match: ChannelMatch, onSwitch: () -
 /** "Bears score!" (or "Full time"): the game's two bands with the score, in the corner for a few seconds. */
 @Composable
 private fun ScoringAlertCard(a: SportsAlert) {
+    val context = LocalContext.current
     val ev = a.event
     val sides = ev.ordered(a.league.sport)
     Column(
@@ -306,7 +307,7 @@ private fun ScoringAlertCard(a: SportsAlert) {
             if (a.final) SportsBadge(if (a.league.sport == Sport.FOOTBALL || a.league.sport == Sport.HANDBALL) stringResource(R.string.iptv_sports_full_time) else stringResource(R.string.iptv_calendar_final), Color.White, SportsLook.Ink)
             else SportsBadge(stringResource(R.string.iptv_sports_team_scores, a.team.name.uppercase()), SportsLook.Flash, SportsLook.Ink)
             Spacer(Modifier.weight(1f))
-            if (!a.final) ev.status?.let { LiveText(it, color = Color.White, size = 11.sp, weight = FontWeight.Black) }
+            if (!a.final) displayStatus(context, ev)?.let { LiveText(it, color = Color.White, size = 11.sp, weight = FontWeight.Black) }
         }
         if (sides.size == 2) {
             val lead = sides.maxByOrNull { it.score?.toDoubleOrNull() ?: 0.0 }
@@ -352,7 +353,7 @@ fun SportsScoreTag(channelKey: String?) {
             }
             if (i == 0) Box(Modifier.width(1.dp).height(14.dp).background(SportsLook.Divider))
         }
-        ev.status?.let { LiveText(it, color = Color.White, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp)) }
+        displayStatus(context, ev)?.let { LiveText(it, color = Color.White, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp)) }
     }
 }
 
@@ -469,7 +470,7 @@ fun SportsPosterCard(ev: SportsEvent, modifier: Modifier = Modifier) {
                     LiveText(stringResource(R.string.iptv_calendar_vs), color = Color.White, size = (h.value * 0.10f).sp, weight = FontWeight.Black, maxLines = 1, shadow = true)
                 }
                 if (!tiny) {
-                    val status = ev.status?.takeIf { it.isNotBlank() }
+                    val status = displayStatus(context, ev)?.takeIf { it.isNotBlank() }
                     val live = ev.state == GameState.LIVE
                     if (live || status != null) {
                         Spacer(Modifier.height(2.dp))

@@ -48,6 +48,7 @@ internal object SportsStale {
         else ev.copy(
             state = GameState.POST,
             status = "Ended",
+            statusCode = "ended",
             progress = null,
             situation = null,
             away = ev.away?.copy(score = null, winner = false, onOffense = false),

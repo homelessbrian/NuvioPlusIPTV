@@ -56,7 +56,7 @@ class HomeRowChoices @Inject constructor(
     /** Each sport, then each league, as the Sports page shows them (your region first). */
     val sportsChoices: Flow<List<SportsRowChoice>> = sports.settings.map { s ->
         val leagues = SportsCatalog.ordered(s).filter { SportsCatalog.shown(it, s) }
-        val sportList = leagues.map { it.sport }.distinct().map { SportsRowChoice("sport:${it.name}", it.label, it.icon, false) }
+        val sportList = leagues.map { it.sport }.distinct().map { SportsRowChoice("sport:${it.name}", context.getString(it.labelRes), it.icon, false) }
         sportList + leagues.map { SportsRowChoice("league:${it.id}", it.name, it.sport.icon, true) }
     }.flowOn(Dispatchers.Default)
 

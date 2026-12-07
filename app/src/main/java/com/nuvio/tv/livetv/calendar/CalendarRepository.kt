@@ -602,7 +602,7 @@ class CalendarRepository @Inject constructor(
                 com.nuvio.tv.livetv.sports.GameState.POST ->
                     if (ss.hideScores || !ev.hasScore) text(R.string.iptv_calendar_score_final) else text(R.string.iptv_calendar_score_final_with, sides.joinToString("–") { it.score.orEmpty() })
                 com.nuvio.tv.livetv.sports.GameState.LIVE ->
-                    if (ss.hideScores || !ev.hasScore) text(R.string.iptv_calendar_score_live) else text(R.string.iptv_calendar_score_live_with, sides.joinToString("–") { it.score.orEmpty() }) + (ev.status?.let { " · $it" } ?: "")
+                    if (ss.hideScores || !ev.hasScore) text(R.string.iptv_calendar_score_live) else text(R.string.iptv_calendar_score_live_with, sides.joinToString("–") { it.score.orEmpty() }) + (com.nuvio.tv.livetv.sports.displayStatus(context.withAppLocale(), ev)?.let { " · $it" } ?: "")
                 else -> null
             }
             val end = com.nuvio.tv.livetv.sports.endEstimate(ev)

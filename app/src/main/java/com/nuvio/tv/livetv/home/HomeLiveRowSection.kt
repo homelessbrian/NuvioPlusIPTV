@@ -67,6 +67,7 @@ import com.nuvio.tv.livetv.sports.StateBadge
 import com.nuvio.tv.livetv.sports.StripGameCard
 import com.nuvio.tv.livetv.sports.TeamBand
 import com.nuvio.tv.livetv.sports.cornerStatus
+import com.nuvio.tv.livetv.sports.displayStatus
 import com.nuvio.tv.livetv.sports.progressOf
 import com.nuvio.tv.livetv.sports.sportsFrame
 import com.nuvio.tv.livetv.ui.DeadLogos
@@ -765,7 +766,7 @@ private fun TallGameCard(
                 upcoming != null -> ""
                 ev.state == GameState.LIVE -> cornerStatus(context, ev, use24h, hideScores)
                 ev.state == GameState.PRE -> if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
-                else -> ev.status.orEmpty()
+                else -> displayStatus(context, ev).orEmpty()
             }
             if (clock.isNotBlank()) LiveText(clock, color = Color.White, size = 11.sp, weight = FontWeight.Black)
             // No channel yet (a game coming up): the TV networks showing it, when known.

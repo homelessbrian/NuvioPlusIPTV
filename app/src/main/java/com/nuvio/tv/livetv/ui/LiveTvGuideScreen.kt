@@ -144,13 +144,16 @@ private data class MenuTarget(val channel: LiveChannel, val block: GuideBlock?)
 private fun EpgProgram.titleForGuide(englishEvent: Boolean): String =
     if (englishEvent) preferredEnglishEventTitle() ?: title else title
 
-private fun EpgProgram.infoTitleForGuide(englishEvent: Boolean): String {
+private fun EpgProgram.infoTitleForGuide(englishEvent: Boolean, noInfoText: String? = null): String {
     val displayTitle = titleForGuide(englishEvent)
     val text = titleMarks(displayTitle).title
+    // A listing with no real show shows the translated placeholder; the stored title
+    // stays English so the placeholder checks keep matching it.
+    val shown = if (noInfoText != null && LiveTvRepository.isPlaceholderTitle(text)) noInfoText else text
     val subtitle = subTitle?.takeUnless {
         englishEvent && (displayTitle != title || GuideEventTitles.isClearlyNonEnglish(it))
     }
-    return guideTitleWithSub(text, subtitle)
+    return guideTitleWithSub(shown, subtitle)
 }
 
 private fun floorSlot(ms: Long) = ms - Math.floorMod(ms, SLOT_MS)
@@ -3123,7 +3126,7 @@ private fun GuideHeader(
                 val p = if (schedule == null) rememberShowDetails(channel.key, block?.program) else block?.program
                 if (GuideInfoPart.TITLE !in hid) {
                     LiveText(
-                        text = p?.infoTitleForGuide(englishEvent) ?: channelName,
+                        text = p?.infoTitleForGuide(englishEvent, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_information)) ?: channelName,
                         modifier = Modifier.fillMaxWidth(),
                         size = if (small) 22.sp else 28.sp,
                         weight = FontWeight.ExtraBold,
@@ -3503,6 +3506,10 @@ private fun GuideRow(
                 val past = p.stopMs <= now
                 val isFocused = focusColumn != null && focusedBlock?.program == p
                 val marks = titleMarks(p.titleForGuide(englishEvent))
+                // A listing with no real show ("No information", "Programming", …) shows the
+                // translated placeholder; the stored title stays English so the
+                // placeholder checks keep matching it.
+                val shownTitle = if (LiveTvRepository.isPlaceholderTitle(marks.title)) noInfoText else marks.title
                 val subtitle = when {
                     schedule != null -> channelNameScheduleLabel(schedule)
                     settings.showProgramTimes && w > 64.dp -> formatRange(p.startMs, p.stopMs, settings.use24HourClock)
@@ -3521,7 +3528,7 @@ private fun GuideRow(
                     )
                     focusedShow = {
                         ProgramBlock(
-                            title = marks.title,
+                            title = shownTitle,
                             // "Show times in the guide": start and end under the title.
                             subtitle = subtitle,
                             x = x, width = w,
@@ -3540,7 +3547,7 @@ private fun GuideRow(
                 } else {
                     strip += StripItem(
                         x = x, width = w,
-                        title = (if (p.startMs < windowStart) "‹ " else "") + marks.title,
+                        title = (if (p.startMs < windowStart) "‹ " else "") + shownTitle,
                         subtitle = subtitle,
                         // One color for every show (the progress bar already marks what's on now).
                         fill = idleFill, edge = GuideGlassEdge,
@@ -5035,7 +5042,7 @@ private fun ProgramInfoDialog(
     val stepPx = with(androidx.compose.ui.platform.LocalDensity.current) { (16.sp * 1.3f).toPx() } * 3
     LiveDialog(onDismiss = onDismiss, width = 640.dp) {
       Column(Modifier.dpadScrollsText(scroll, scope, stepPx)) {
-        LiveText(p?.infoTitleForGuide(englishEvent) ?: channelName, size = 24.sp, weight = FontWeight.Bold, maxLines = 2)
+        LiveText(p?.infoTitleForGuide(englishEvent, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_information)) ?: channelName, size = 24.sp, weight = FontWeight.Bold, maxLines = 2)
         Spacer(Modifier.height(6.dp))
         if (block != null) {
             val meta = listOfNotNull(
@@ -5174,7 +5181,12 @@ private fun GuideShowResults(
                         onClick = { onPick(ch, p) }
                     ) { f ->
                         Column(Modifier.weight(1f)) {
-                            LiveText(p.title, color = focusedTextColor(f), weight = FontWeight.SemiBold)
+                            // The NEW mark comes off the title (it shows as a tag elsewhere),
+                            // and a listing with no real show shows the translated placeholder.
+                            val shownTitle = titleMarks(p.title).title.let {
+                                if (LiveTvRepository.isPlaceholderTitle(it)) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_information) else it
+                            }
+                            LiveText(shownTitle, color = focusedTextColor(f), weight = FontWeight.SemiBold)
                             LiveText(
                                 ch.name + " \u00B7 " + dayLabels.dayClock(p.startMs, now, use24h) + " \u2013 " + formatClock(p.stopMs, use24h),
                                 color = focusedSecondaryTextColor(f), size = 13.sp

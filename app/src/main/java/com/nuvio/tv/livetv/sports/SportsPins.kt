@@ -110,6 +110,7 @@ fun SportsPinsHost(navController: NavController) {
 /** One pinned game: each team on its colour with the score, the clock or "Final" underneath. */
 @Composable
 private fun PinStrip(ev: SportsEvent) {
+    val context = LocalContext.current
     val league = SportsCatalog.league(ev.leagueId) ?: return
     val sides = ev.ordered(league.sport)
     if (sides.size != 2) return
@@ -140,7 +141,7 @@ private fun PinStrip(ev: SportsEvent) {
                 }
             }
         }
-        val status = if (ev.state == GameState.POST) stringResource(R.string.iptv_sports_status_final) else ev.status
+        val status = if (ev.state == GameState.POST) stringResource(R.string.iptv_sports_status_final) else displayStatus(context, ev)
         if (!status.isNullOrBlank()) {
             LiveText(
                 status,

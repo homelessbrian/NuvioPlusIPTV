@@ -16,11 +16,11 @@ internal class SportsScoreDelay {
 
     /** The parts of a game the delay holds back. */
     private data class Live(
-        val state: GameState, val status: String?, val away: Side?, val home: Side?,
+        val state: GameState, val status: String?, val statusCode: String?, val away: Side?, val home: Side?,
         val situation: String?, val progress: Float?, val standings: List<Standing>
     )
 
-    private fun live(ev: SportsEvent) = Live(ev.state, ev.status, ev.away, ev.home, ev.situation, ev.progress, ev.standings)
+    private fun live(ev: SportsEvent) = Live(ev.state, ev.status, ev.statusCode, ev.away, ev.home, ev.situation, ev.progress, ev.standings)
 
     /** Event id -> its versions, oldest first. */
     private val history = HashMap<String, ArrayDeque<Snap>>()
@@ -63,7 +63,7 @@ internal class SportsScoreDelay {
             list.getOrNull(1)?.let { pending -> val due = pending.at + delayMs; if (next == null || due < next!!) next = due }
             val showEv = if (pick.ev === ev || live(pick.ev) == live(ev)) ev
                 else ev.copy(
-                    state = pick.ev.state, status = pick.ev.status, away = pick.ev.away, home = pick.ev.home,
+                    state = pick.ev.state, status = pick.ev.status, statusCode = pick.ev.statusCode, away = pick.ev.away, home = pick.ev.home,
                     situation = pick.ev.situation, progress = pick.ev.progress, standings = pick.ev.standings
                 )
             out += showEv

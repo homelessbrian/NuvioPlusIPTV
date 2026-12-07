@@ -66,7 +66,7 @@ internal object RugbyLive {
         val game = snap?.takeIf { now - it.atMs < TOO_OLD_MS }?.let { match(ev, it) }
         if (game != null) {
             val st = (game.status + " " + game.progress).lowercase(Locale.ROOT)
-            if (Regex("""\bht\b|half ?time|break""").containsMatchIn(st)) return ev.copy(status = "Half-time", progress = 0.5f)
+            if (Regex("""\bht\b|half ?time|break""").containsMatchIn(st)) return ev.copy(status = "Half-time", statusCode = "halftime", progress = 0.5f)
             val base = Regex("""^(\d{1,3})""").find(game.progress.trim())?.groupValues?.get(1)?.toIntOrNull()
             if (base != null && base in 1..120) {
                 val secondHalf = base > 40 || Regex("""\b2h\b|2nd|second""").containsMatchIn(st)
@@ -74,7 +74,7 @@ internal object RugbyLive {
                 val since = ((now - snap!!.atMs).coerceAtLeast(0L) / MINUTE).toInt().coerceAtMost(10)
                 val cap = if (secondHalf) maxOf(80, base) else maxOf(40, base)
                 val minute = (base + since).coerceAtMost(cap)
-                return ev.copy(status = "$minute'", progress = (minute / 80f).coerceIn(0.02f, 0.98f))
+                return ev.copy(status = "$minute'", statusCode = null, progress = (minute / 80f).coerceIn(0.02f, 0.98f))
             }
         }
         // No minute to be had: the half, from the time since kick-off.
@@ -83,7 +83,12 @@ internal object RugbyLive {
             elapsedMin < 54 -> "Half-time"
             else -> "2nd half"
         }
-        return ev.copy(status = half)
+        val halfCode = when (half) {
+            "1st half" -> "half1"
+            "Half-time" -> "halftime"
+            else -> "half2"
+        }
+        return ev.copy(status = half, statusCode = halfCode)
     }
 
     /** The same game in TheSportsDB's list: within 3 hours, both teams' names, or one and the same score. */

@@ -147,11 +147,11 @@ class HomeLiveRowsViewModel @Inject constructor(
             }
             val overline = listOfNotNull(
                 league?.name?.takeIf { it.isNotBlank() } ?: league?.short,
-                ev.note?.takeIf { it.isNotBlank() }
+                com.nuvio.tv.livetv.sports.displayNote(appContext, ev)?.takeIf { it.isNotBlank() }
             ).distinct().joinToString(" · ").takeIf { it.isNotBlank() }
             val watchOn = game.channels.map { it.channel.name }.distinct().take(3)
                 .ifEmpty { ev.broadcasts.distinct().take(3) }
-            val description = listOfNotNull(ev.subtitle, ev.about).firstOrNull { it.isNotBlank() }
+            val description = listOfNotNull(com.nuvio.tv.livetv.sports.displaySubtitle(appContext, ev), ev.about).firstOrNull { it.isNotBlank() }
             val away = ev.away
             val home = ev.home
             val art = if (away != null && home != null) {

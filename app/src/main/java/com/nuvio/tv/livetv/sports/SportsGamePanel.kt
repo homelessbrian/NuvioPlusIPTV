@@ -284,6 +284,7 @@ private fun PanelTabChip(text: String, selected: Boolean, focused: Boolean) {
 /** The two teams, the score and the clock. */
 @Composable
 private fun PanelHeader(game: SportsEvent, sport: Sport?, hideScores: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val sides = if (sport != null) game.ordered(sport) else game.sides
     Row(verticalAlignment = Alignment.CenterVertically) {
         sides.forEachIndexed { i, s ->
@@ -299,7 +300,7 @@ private fun PanelHeader(game: SportsEvent, sport: Sport?, hideScores: Boolean) {
         }
         Spacer(Modifier.weight(1f))
         if (game.state == GameState.LIVE) {
-            SportsBadge(listOfNotNull(stringResource(R.string.home_hero_live), game.status?.takeIf { !hideScores }).joinToString(" · "), SportsLook.Live, Color.White)
+            SportsBadge(listOfNotNull(stringResource(R.string.home_hero_live), displayStatus(context, game)?.takeIf { !hideScores }).joinToString(" · "), SportsLook.Live, Color.White)
         }
     }
 }
@@ -414,10 +415,16 @@ private fun EventsHeading(text: String) {
 
 @Composable
 private fun PlayRow(p: ScoringPlay) {
+    val text = when (p.textCode) {
+        "goal" -> stringResource(R.string.iptv_sports_moment_goal)
+        "score" -> stringResource(R.string.iptv_sports_play_score)
+        else -> p.text
+    } + (p.assist?.let { " " + stringResource(R.string.iptv_sports_moment_assist, it) } ?: "") +
+        (if (p.unassisted) " " + stringResource(R.string.iptv_sports_moment_unassisted) else "")
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         LiveText(p.clock, color = Color(0xFFC9CCD6), size = 11.sp, weight = FontWeight.Bold, modifier = Modifier.width(74.dp))
         LiveText(p.teamAbbr.orEmpty(), color = Color.White, size = 11.sp, weight = FontWeight.Black, modifier = Modifier.width(44.dp))
-        LiveText(p.text, color = Color.White, size = 12.sp, maxLines = 2, modifier = Modifier.weight(1f))
+        LiveText(text, color = Color.White, size = 12.sp, maxLines = 2, modifier = Modifier.weight(1f))
         if (p.awayScore != null && p.homeScore != null) {
             Spacer(Modifier.width(6.dp))
             LiveText("${p.awayScore}–${p.homeScore}", color = Color.White, size = 12.sp, weight = FontWeight.Black)
@@ -437,8 +444,16 @@ private fun CatchingUp() {
 @Composable
 private fun MomentRow(m: GameMoment, team: TeamInfo?) {
     if (m.kind == MomentKind.BREAK) {
+        val breakText = when (m.breakCode) {
+            "halftime" -> stringResource(R.string.iptv_sports_break_halftime)
+            "second_half" -> stringResource(R.string.iptv_sports_break_second_half)
+            "extra_time" -> stringResource(R.string.iptv_sports_break_extra_time)
+            "penalties" -> stringResource(R.string.iptv_sports_break_penalties)
+            "full_time" -> stringResource(R.string.iptv_sports_break_full_time)
+            else -> m.title
+        }
         LiveText(
-            m.title.uppercase(), color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Black,
+            breakText.uppercase(), color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Black,
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), align = TextAlign.Center
         )
         return
@@ -463,8 +478,19 @@ private fun MomentRow(m: GameMoment, team: TeamInfo?) {
         }
         if (team != null) { TeamLogo(team, 20.dp); Spacer(Modifier.width(8.dp)) }
         Column(Modifier.weight(1f)) {
-            LiveText(m.title, color = Color.White, size = 13.sp, weight = if (m.kind == MomentKind.GOAL) FontWeight.ExtraBold else FontWeight.SemiBold)
-            m.detail?.let { LiveText(it, color = SportsLook.Dim, size = 11.sp) }
+            val title = when (m.titleCode) {
+                "goal" -> stringResource(R.string.iptv_sports_moment_goal)
+                "substitution" -> stringResource(R.string.iptv_sports_moment_substitution)
+                else -> m.title
+            }
+            LiveText(title, color = Color.White, size = 13.sp, weight = if (m.kind == MomentKind.GOAL) FontWeight.ExtraBold else FontWeight.SemiBold)
+            val detail = listOfNotNull(
+                if (m.ownGoal) stringResource(R.string.iptv_sports_moment_own_goal) else null,
+                m.assist?.let { stringResource(R.string.iptv_sports_moment_assist, it) },
+                m.offPlayer?.let { stringResource(R.string.iptv_sports_moment_off, it) },
+                m.detail
+            ).joinToString(" · ").ifBlank { null }
+            detail?.let { LiveText(it, color = SportsLook.Dim, size = 11.sp) }
         }
     }
 }
@@ -557,7 +583,7 @@ internal fun GoalPopup(ev: SportsEvent, team: TeamInfo, table: LiveTable?, modif
             val goal = sport == Sport.FOOTBALL || sport == Sport.HOCKEY || sport == Sport.HANDBALL
             SportsBadge(if (goal) stringResource(R.string.iptv_sports_goal_team, team.name.uppercase()) else stringResource(R.string.iptv_sports_team_scores, team.name.uppercase()), SportsLook.Flash, SportsLook.Ink)
             Spacer(Modifier.weight(1f))
-            ev.status?.let { LiveText(it, color = Color.White, size = 11.sp, weight = FontWeight.Black) }
+            displayStatus(popupContext, ev)?.let { LiveText(it, color = Color.White, size = 11.sp, weight = FontWeight.Black) }
         }
         if (sides.size == 2) {
             val lead = sides.maxByOrNull { it.score?.toDoubleOrNull() ?: 0.0 }

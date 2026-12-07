@@ -303,7 +303,8 @@ private fun TableView(
     onRow: (StandingsRow) -> Unit,
     modifier: Modifier
 ) {
-    val groups = remember(table, view, conference) { table.view(view, conference) }
+    val leagueFallback = stringResource(R.string.iptv_sports_standings_league)
+    val groups = remember(table, view, conference, leagueFallback) { table.view(view, conference, leagueFallback) }
     val merged = table.hasDivisions && view != StandingsView.DIVISION
     val lines = remember(table, view) { table.playoffLines(view) }
     val listState = rememberLazyListState()
@@ -433,8 +434,8 @@ private fun TableView(
                             onClick = { onRow(r) }
                         )
                     }
-                    lines.firstOrNull { it.first == i + 1 && i + 1 < g.rows.size }?.let { (_, label) ->
-                        item(key = "line|$gi|" + i) { PlayoffLine(label) }
+                    lines.firstOrNull { it.first == i + 1 && i + 1 < g.rows.size }?.let { (_, labelRes) ->
+                        item(key = "line|$gi|" + i) { PlayoffLine(stringResource(labelRes)) }
                     }
                 }
             }
@@ -566,6 +567,7 @@ private fun PlayoffLine(label: String) {
 @Composable
 private fun TeamSummary(table: Standings, row: StandingsRow, mine: Boolean, viewModel: SportsViewModel, now: Long, use24h: Boolean) {
     val context = LocalContext.current
+    val ordinalFormat = remember(context) { Standings.ordinalFormat(context) }
     val known by viewModel.known.collectAsStateWithLifecycle()
     val fam = SportsCatalog.teamFamily(table.leagueId)
     val next = remember(known, row.id, now / 60_000L) {
@@ -574,7 +576,7 @@ private fun TeamSummary(table: Standings, row: StandingsRow, mine: Boolean, view
     }
     Column(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 14.dp, vertical = 11.dp)) {
         LiveText(
-            (row.name + if (mine) " ★" else "").uppercase() + " · " + (table.placeText(row.id)?.uppercase() ?: Standings.ordinal(row.pos).uppercase()),
+            (row.name + if (mine) " ★" else "").uppercase() + " · " + (table.placeText(row.id, context)?.uppercase() ?: Standings.ordinal(row.pos, ordinalFormat).uppercase()),
             color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black
         )
         Spacer(Modifier.height(4.dp))
@@ -583,7 +585,7 @@ private fun TeamSummary(table: Standings, row: StandingsRow, mine: Boolean, view
             val other = ev.sides.firstOrNull { it.team.id != row.id }?.team?.name
             val home = ev.sides.firstOrNull { it.team.id == row.id }?.home == true
             val text = when {
-                ev.state == GameState.LIVE -> stringResource(R.string.iptv_sports_now_game, (if (home) "v " else "@ ") + (other ?: ev.title) + (ev.status?.let { " · $it" } ?: ""))
+                ev.state == GameState.LIVE -> stringResource(R.string.iptv_sports_now_game, (if (home) "v " else "@ ") + (other ?: ev.title) + (displayStatus(context, ev)?.let { " · $it" } ?: ""))
                 else -> stringResource(R.string.iptv_sports_next_game, (if (home) "v " else "@ ") + (other ?: ev.title) + " · " + dayWord(context, ev.startMs, now) + " " + startLabel(context, ev, use24h))
             }
             Spacer(Modifier.height(2.dp))
@@ -629,6 +631,7 @@ private fun streakWords(s: String?): String? {
 @Composable
 private fun TableKey(table: Standings, view: StandingsView) {
     val context = LocalContext.current
+    val ordinalFormat = remember(context) { Standings.ordinalFormat(context) }
     val zones = remember(table) { table.groups.flatMap { g -> g.rows.mapNotNull { it.zone } }.distinctBy { it.label } }
     val letters = remember(table) { table.groups.flatMap { g -> g.rows.mapNotNull { r -> r.clincher?.let { it to (r.clincherText ?: context.getString(clinchWords(it))) } } }.distinctBy { it.first } }
     val lines = table.playoffLines(view)
@@ -651,7 +654,7 @@ private fun TableKey(table: Standings, view: StandingsView) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
                 Box(Modifier.size(width = 16.dp, height = 1.dp).background(NuvioTheme.colors.Secondary))
                 Spacer(Modifier.width(8.dp))
-                LiveText(lines.map { stringResource(R.string.iptv_sports_line_after, it.second, Standings.ordinal(it.first)) }.joinToString(" · "), color = Color(0xFFC9CCD6), size = 11.sp)
+                LiveText(lines.map { stringResource(R.string.iptv_sports_line_after, stringResource(it.second), Standings.ordinal(it.first, ordinalFormat)) }.joinToString(" · "), color = Color(0xFFC9CCD6), size = 11.sp)
             }
         }
     }
@@ -690,6 +693,7 @@ internal fun TeamCard(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val ordinalFormat = remember(context) { Standings.ordinalFormat(context) }
     val matches by viewModel.matches.collectAsStateWithLifecycle()
     var games by remember(team.key) { mutableStateOf<List<SportsEvent>?>(null) }
     var allGames by remember(team.key) { mutableStateOf(false) }
@@ -740,7 +744,7 @@ internal fun TeamCard(
                 Column(Modifier.weight(1f)) {
                     LiveText(team.fullName.ifBlank { team.name } + if (following) " ★" else "", size = 19.sp, weight = FontWeight.Black)
                     val where = listOfNotNull(
-                        if (hide) null else t?.placeText(team.id),
+                        if (hide) null else t?.placeText(team.id, context),
                         SportsCatalog.league(team.leagueId)?.name
                     ).distinct().joinToString(" · ")
                     if (where.isNotBlank()) LiveText(where, color = Color.White.copy(alpha = 0.85f), size = 11.sp, weight = FontWeight.Bold)
@@ -776,7 +780,7 @@ internal fun TeamCard(
         // The numbers.
         if (r != null && !hide && t != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                cardStats(t, r).forEach { (label, value) -> StatBox(label, value, Modifier.weight(1f)) }
+                cardStats(t, r, ordinalFormat).forEach { (label, value) -> StatBox(label, value, Modifier.weight(1f)) }
             }
             Spacer(Modifier.height(10.dp))
         }
@@ -819,16 +823,16 @@ internal fun TeamCard(
 }
 
 /** The card's quick numbers, by sport. */
-private fun cardStats(t: Standings, r: StandingsRow): List<Pair<Int, String>> {
+private fun cardStats(t: Standings, r: StandingsRow, ordinalFormat: android.icu.text.RuleBasedNumberFormat? = null): List<Pair<Int, String>> {
     val v = r.values
     return when (t.kind) {
         StandingsKind.TABLE -> listOfNotNull(
-            R.string.iptv_sports_stat_place to Standings.ordinal(r.pos),
+            R.string.iptv_sports_stat_place to Standings.ordinal(r.pos, ordinalFormat),
             v["points"]?.let { R.string.iptv_sports_stat_points to it },
             v["pointDifferential"]?.let { R.string.iptv_sports_stat_goal_diff to it },
             (r.form ?: r.record)?.let { R.string.iptv_sports_stat_form to (r.form ?: it) }
         )
-        StandingsKind.RACING -> listOfNotNull(R.string.iptv_sports_stat_place to Standings.ordinal(r.pos), v["points"]?.let { R.string.iptv_sports_stat_points to it }, v["behind"]?.let { R.string.iptv_sports_stat_behind to it })
+        StandingsKind.RACING -> listOfNotNull(R.string.iptv_sports_stat_place to Standings.ordinal(r.pos, ordinalFormat), v["points"]?.let { R.string.iptv_sports_stat_points to it }, v["behind"]?.let { R.string.iptv_sports_stat_behind to it })
         else -> listOfNotNull(
             R.string.iptv_sports_stat_record to (listOfNotNull(v["wins"], v["losses"], v["otLosses"] ?: v["ties"]?.takeIf { it != "0" }).joinToString("–")),
             r.streak?.let { R.string.iptv_sports_stat_streak to it },
@@ -883,7 +887,7 @@ private fun CardGame(ev: SportsEvent, team: TeamInfo, hide: Boolean, now: Long, 
         val vs = if (us?.home == true) (if (sport.homeFirst) "v " else "v ") else "@ "
         LiveText(vs + (them?.team?.name ?: ev.title), size = 12.sp, weight = FontWeight.ExtraBold)
         val whenText = when (ev.state) {
-            GameState.LIVE -> ev.status.orEmpty()
+            GameState.LIVE -> displayStatus(context, ev).orEmpty()
             GameState.PRE -> dayWord(context, ev.startMs, now) + " " + startLabel(context, ev, use24h)
             else -> SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(ev.startMs))
         }
@@ -994,7 +998,7 @@ private fun gameLine(ev: SportsEvent, team: TeamInfo, hide: Boolean, now: Long, 
     val them = ev.sides.firstOrNull { it.team.id != team.id }
     val vs = (if (us?.home == true) "v " else "@ ") + (them?.team?.name ?: ev.title)
     val whenText = when (ev.state) {
-        GameState.LIVE -> stringResource(R.string.home_hero_live) + " " + ev.status.orEmpty()
+        GameState.LIVE -> stringResource(R.string.home_hero_live) + " " + displayStatus(context, ev).orEmpty()
         GameState.PRE -> dayWord(context, ev.startMs, now) + " " + startLabel(context, ev, use24h)
         else -> SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(ev.startMs))
     }

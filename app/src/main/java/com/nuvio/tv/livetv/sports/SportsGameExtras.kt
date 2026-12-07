@@ -283,7 +283,20 @@ private fun TablePanel(x: GameExtras, opens: Boolean) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         Spacer(Modifier.width(22.dp))
         Spacer(Modifier.weight(1f))
-        x.tableHead.forEach { LiveText(it, color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black, modifier = Modifier.width(34.dp)) }
+        val heads = when (x.tableHeadCode) {
+            "soccer" -> listOf(
+                stringResource(R.string.iptv_sports_table_p),
+                stringResource(R.string.iptv_sports_table_gd),
+                stringResource(R.string.iptv_sports_table_pts)
+            )
+            "us" -> listOf(
+                stringResource(R.string.iptv_sports_table_w),
+                stringResource(R.string.iptv_sports_table_l),
+                stringResource(R.string.iptv_sports_table_pct)
+            )
+            else -> x.tableHead
+        }
+        heads.forEach { LiveText(it, color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black, modifier = Modifier.width(34.dp)) }
     }
     x.table.forEach { r ->
         r.group?.let { g ->

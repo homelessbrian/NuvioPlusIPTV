@@ -27,6 +27,11 @@ internal object SportsEventCodec {
             e.progress?.takeIf { !it.isNaN() && !it.isInfinite() }?.let { o.put("p", it.toDouble()) }
             e.espnId?.let { o.put("e", it) }
             e.note?.let { o.put("no", it) }
+            e.statusCode?.let { o.put("sc", it) }
+            e.noteCode?.let { o.put("nc", it) }
+            e.noteArg?.let { o.put("na", it) }
+            e.round?.let { o.put("rd", it) }
+            e.week?.let { o.put("wk", it) }
             e.endMs?.let { o.put("end", it) }
             e.word?.let { o.put("w", it) }
             if (e.standings.isNotEmpty()) o.put("sd", JSONArray().apply {
@@ -66,6 +71,11 @@ internal object SportsEventCodec {
                 progress = if (o.has("p")) o.optDouble("p").toFloat() else null,
                 espnId = str(o, "e"),
                 note = str(o, "no"),
+                statusCode = str(o, "sc"),
+                noteCode = str(o, "nc"),
+                noteArg = str(o, "na"),
+                round = if (o.has("rd")) o.optInt("rd").takeIf { it > 0 } else null,
+                week = if (o.has("wk")) o.optInt("wk").takeIf { it > 0 } else null,
                 endMs = if (o.has("end")) o.optLong("end") else null,
                 word = str(o, "w"),
                 standings = o.optJSONArray("sd")?.let { sd ->

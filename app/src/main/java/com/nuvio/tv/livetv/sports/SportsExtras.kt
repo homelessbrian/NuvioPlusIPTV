@@ -57,9 +57,16 @@ enum class MomentKind { GOAL, YELLOW, RED, SUB, BREAK, INJURY, TACTIC }
 /**
  * One moment of a game ("67' · GOAL · Erling Haaland · Assist: Phil Foden"). [home]: which side it
  * was (null for the breaks: half time, full time). [title]: who; [detail]: the rest ("Penalty",
- * "Off: Jiménez"), when there's any.
+ * when there's any — never the own-goal, assist or off-player parts, which are carried separately
+ * so they can be shown in the language on screen). [breakCode]: "halftime" | "second_half" |
+ * "extra_time" | "penalties" | "full_time". [titleCode]: "goal" | "substitution", when [title] is
+ * the English fallback word rather than a name.
  */
-data class GameMoment(val clock: String, val kind: MomentKind, val home: Boolean?, val title: String, val detail: String? = null)
+data class GameMoment(
+    val clock: String, val kind: MomentKind, val home: Boolean?, val title: String, val detail: String? = null,
+    val breakCode: String? = null, val titleCode: String? = null, val ownGoal: Boolean = false,
+    val assist: String? = null, val offPlayer: String? = null
+)
 
 data class GameExtras(
     val stats: List<StatLine> = emptyList(),
@@ -69,6 +76,8 @@ data class GameExtras(
     val meetings: List<Meeting> = emptyList(),
     val tableTitle: String? = null,
     val tableHead: List<String> = emptyList(),
+    /** What [tableHead] means ("soccer" | "us"), so the heads can be shown in the language on screen. Null: show [tableHead] as stored. */
+    val tableHeadCode: String? = null,
     val table: List<TableRow> = emptyList(),
     val venue: String? = null,
     val city: String? = null,
@@ -303,19 +312,31 @@ internal object SportsExtras {
             val home = if (kind == MomentKind.BREAK || teamId == null) null else (k.s("homeAway")?.let { it == "home" } ?: (homeId != null && teamId == homeId))
             val people = k.optJSONArray("participants").objs().mapNotNull { it.optJSONObject("athlete")?.let { a -> a.s("displayName") ?: a.s("shortName") } }
             when (kind) {
-                MomentKind.BREAK -> GameMoment(clock, kind, null, breakName ?: "")
+                MomentKind.BREAK -> GameMoment(clock, kind, null, breakName ?: "",
+                    breakCode = when (breakName) {
+                        "Half time" -> "halftime"
+                        "Second half" -> "second_half"
+                        "Extra time" -> "extra_time"
+                        "Penalties" -> "penalties"
+                        "Full time" -> "full_time"
+                        else -> null
+                    })
                 MomentKind.SUB -> {
                     // "Substitution, Arsenal. Harry Maguire replaces Bryan Mbeumo." — on first, off second.
                     val on = people.getOrNull(0) ?: Regex("""\.\s*(.+?) replaces""").find(k.s("text") ?: "")?.groupValues?.get(1)
                     val off = people.getOrNull(1) ?: Regex("""replaces (.+?)\.?$""").find(k.s("text") ?: "")?.groupValues?.get(1)
-                    GameMoment(clock, kind, home, on ?: "Substitution", off?.let { "Off: $it" })
+                    GameMoment(clock, kind, home, on ?: "Substitution",
+                        titleCode = if (on == null) "substitution" else null, offPlayer = off)
                 }
                 MomentKind.GOAL -> {
                     val how = label.substringAfter(" - ", "").takeIf { it.isNotBlank() && label.contains(" - ") }
                     val own = words.contains("own goal") || words.contains("own-goal")
+                    val scorer = people.firstOrNull()
                     val assist = people.getOrNull(1)?.takeIf { !own }
-                    GameMoment(clock, kind, home, people.firstOrNull() ?: label.ifBlank { "Goal" },
-                        listOfNotNull(if (own) "Own goal" else how, assist?.let { "Assist: $it" }, k.s("detail")).joinToString(" · ").ifBlank { null })
+                    GameMoment(clock, kind, home, scorer ?: label.ifBlank { "Goal" },
+                        listOfNotNull(how, k.s("detail")).joinToString(" · ").ifBlank { null },
+                        titleCode = if (scorer == null && label.isBlank()) "goal" else null,
+                        ownGoal = own, assist = assist)
                 }
                 else -> GameMoment(clock, kind, home, people.firstOrNull() ?: k.s("shortText") ?: label, k.s("detail"))
             }
@@ -362,7 +383,7 @@ internal object SportsExtras {
         }
         if (slice.isEmpty()) return e
         val title = mineGroups[0].s("header") ?: st.s("header")
-        return e.copy(tableTitle = title, tableHead = head, table = slice)
+        return e.copy(tableTitle = title, tableHead = head, tableHeadCode = if (soccerLike) "soccer" else "us", table = slice)
     }
 
     // ---- venue, weather, referee, attendance
