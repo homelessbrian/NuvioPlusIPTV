@@ -922,4 +922,7 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Login saved</string>
     <string name="iptv_vpn_login_needed"> · Login needed</string>
+    <string name="iptv_icon_show_iptv">Show "+ IPTV" on the icon</string>
+    <string name="iptv_icon_on">On: the Nuvio + IPTV icon and banner in your chosen color</string>
+    <string name="iptv_icon_off">Off: Nuvio\'s original icons, in your chosen color</string>
 </resources>
