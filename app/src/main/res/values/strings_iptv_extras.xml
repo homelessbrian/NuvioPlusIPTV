@@ -1129,4 +1129,6 @@
 <string name="iptv_sports_record_starts_at">Starts %1$s (%2$d min early)</string>
 <string name="iptv_sports_record_ends_at">Ends %1$s</string>
 <string name="iptv_sports_record_extra_after">(with %1$d min extra)</string>
+<string name="iptv_sports_opening_video">Opening the video…</string>
+<string name="iptv_sports_video_cant_play">That video can\'t be played right now. Try another one.</string>
 </resources>
