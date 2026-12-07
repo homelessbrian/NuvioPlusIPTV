@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.formatClock
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -297,14 +299,14 @@ internal fun MyTeamsRows(
                 ) {
                     LiveText(
                         when {
-                            follows.isEmpty -> "Follow teams and leagues to see their games here."
-                            sport != null -> "Nothing coming up in ${sport.label} yet."
-                            else -> "Nothing coming up yet."
+                            follows.isEmpty -> stringResource(R.string.iptv_sports_follow_empty)
+                            sport != null -> stringResource(R.string.iptv_sports_nothing_in_sport_yet, sport.label)
+                            else -> stringResource(R.string.iptv_sports_nothing_coming_yet)
                         },
                         size = 18.sp, weight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(10.dp))
-                    SportsAction("✎  Follow Teams & Leagues", modifier = Modifier.focusRequester(heroReq), onClick = onPick)
+                    SportsAction(stringResource(R.string.iptv_sports_follow_teams_leagues_action), modifier = Modifier.focusRequester(heroReq), onClick = onPick)
                 }
                 if (videoOn) {
                     Spacer(Modifier.width(16.dp))
@@ -324,7 +326,7 @@ internal fun MyTeamsRows(
                         RowHeader(row, follows, row.team?.let { places[it.key] })
                         if (row.events.isEmpty()) {
                             LiveText(
-                                "No games found for ${row.title} yet. They show here as soon as the schedule has them.",
+                                stringResource(R.string.iptv_sports_no_games_for_yet, row.title),
                                 color = SportsLook.Dim, size = 12.sp, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                             )
                         } else {
@@ -407,9 +409,9 @@ private fun RowHeader(row: SportsRow, follows: SportsFollows, place: String? = n
         val ahead = row.events.count { it.state != GameState.POST }
         LiveText(
             when (row.kind) {
-                SportsRow.Kind.UPCOMING -> "Everything you follow, soonest first"
-                SportsRow.Kind.LEAGUE -> if (ahead == 1) "1 game ahead" else "$ahead games ahead"
-                else -> if (ahead == 1) "1 game ahead" else "$ahead games ahead"
+                SportsRow.Kind.UPCOMING -> stringResource(R.string.iptv_sports_everything_followed)
+                SportsRow.Kind.LEAGUE -> if (ahead == 1) stringResource(R.string.iptv_sports_one_game_ahead) else stringResource(R.string.iptv_sports_games_ahead, ahead)
+                else -> if (ahead == 1) stringResource(R.string.iptv_sports_one_game_ahead) else stringResource(R.string.iptv_sports_games_ahead, ahead)
             },
             color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold
         )
@@ -530,10 +532,10 @@ private fun CornerBadge(ev: SportsEvent, now: Long, playing: Boolean) {
     when {
         playing -> PlayingBadge()
         rec -> RecBadge()
-        ev.state == GameState.LIVE -> SportsBadge("● LIVE", SportsLook.Live, Color.White)
+        ev.state == GameState.LIVE -> SportsBadge(stringResource(R.string.iptv_sports_live_badge), SportsLook.Live, Color.White)
         ev.state == GameState.PRE -> when (dayWord(ev.startMs, now)) {
-            "Today" -> OutlineBadge("TODAY", colors.Secondary)
-            "Tomorrow" -> OutlineBadge("TOMORROW", colors.Secondary)
+            "Today" -> OutlineBadge(stringResource(R.string.iptv_sports_today_badge), colors.Secondary)
+            "Tomorrow" -> OutlineBadge(stringResource(R.string.iptv_sports_tomorrow_badge), colors.Secondary)
             else -> Unit
         }
         else -> Unit
@@ -581,10 +583,10 @@ private fun HeroCard(
     val mine = sides.firstOrNull { follows.followsTeam(ev.leagueId, it.team.id) }
     val look = if (sides.size != 2) eventLook(ev, league) else null
     val label = when {
-        ev.state == GameState.LIVE -> "● LIVE NOW"
-        ev.state == GameState.POST -> "FINAL · ${dayWord(ev.startMs, now).uppercase()}"
-        mine != null -> "NEXT FOR ${mine.team.name.uppercase()} · ${dayWord(ev.startMs, now).uppercase()}"
-        else -> "COMING UP · ${dayWord(ev.startMs, now).uppercase()}"
+        ev.state == GameState.LIVE -> stringResource(R.string.iptv_sports_hero_live_now)
+        ev.state == GameState.POST -> stringResource(R.string.iptv_sports_final_on_day, dayWord(ev.startMs, now).uppercase())
+        mine != null -> stringResource(R.string.iptv_sports_next_for_team_day, mine.team.name.uppercase(), dayWord(ev.startMs, now).uppercase())
+        else -> stringResource(R.string.iptv_sports_coming_up_day, dayWord(ev.startMs, now).uppercase())
     }
     val (round, place) = remember(ev.subtitle) { splitSubtitle(ev) }
     Box(

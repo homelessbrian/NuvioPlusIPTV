@@ -1145,5 +1145,18 @@
 <string name="iptv_sports_channels_from_desc">Shows only that region\'s channels for every game (handy for commentary in your language). Reminders and Watch now use them first too. The others are one click away.</string>
 <string name="iptv_sports_region_all">All regions</string>
 <string name="iptv_sports_none_for_game">None for this game</string>
+<string name="iptv_sports_follow_empty">Follow teams and leagues to see their games here.</string>
+<string name="iptv_sports_nothing_in_sport_yet">Nothing coming up in %1$s yet.</string>
+<string name="iptv_sports_nothing_coming_yet">Nothing coming up yet.</string>
+<string name="iptv_sports_no_games_for_yet">No games found for %1$s yet. They show here as soon as the schedule has them.</string>
+<string name="iptv_sports_everything_followed">Everything you follow, soonest first</string>
+<string name="iptv_sports_one_game_ahead">1 game ahead</string>
+<string name="iptv_sports_games_ahead">%1$d games ahead</string>
+<string name="iptv_sports_today_badge">TODAY</string>
+<string name="iptv_sports_tomorrow_badge">TOMORROW</string>
+<string name="iptv_sports_hero_live_now">● LIVE NOW</string>
+<string name="iptv_sports_final_on_day">FINAL · %1$s</string>
+<string name="iptv_sports_next_for_team_day">NEXT FOR %1$s · %2$s</string>
+<string name="iptv_sports_coming_up_day">COMING UP · %1$s</string>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>
