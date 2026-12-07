@@ -95,7 +95,7 @@ internal fun SharingSettingsContent(onBack:()->Unit,initialFocusRequester:FocusR
    when {
     preview!=null -> {
      val p=preview!!
-     item { SharingActionRow(focus,route,context.getString(R.string.sharing_copy_direction,p.source.name,p.targets.joinToString { it.name }),count(p.fields.size)+". "+context.getString(R.string.sharing_copy_review_note),onClick={},key="summary") }
+     item { SharingActionRow(focus,route,context.getString(R.string.sharing_copy_direction,p.source.name,p.targets.joinToString { it.name }),context.getString(R.string.iptv_sharing_copy_summary,count(p.fields.size),context.getString(R.string.sharing_copy_review_note)),onClick={},key="summary") }
      items(p.fields,key={it.id}) { f->SharingActionRow(focus,route,label(f),categoryTitle(f.category),onClick={preview=null;category=f.category;query=""},key=f.id) }
      item { SharingActionRow(focus,route,context.getString(R.string.sharing_apply_copy),null,onClick={vm.run {apply(p);preview=null;copy=false;selected=emptySet()}},enabled=!busy,key="apply") }
     }
