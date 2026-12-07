@@ -195,6 +195,16 @@ internal object HlsPieces {
         writeAtomically(file, text)
     }
 
+    /**
+     * A master with the picture only, for a recording whose separate sound track has no piece
+     * yet. The codec list is left out (it names the sound's codec too, for a track that isn't
+     * there); the player reads the codecs from the pieces.
+     */
+    fun writeVideoMaster(file: File, choice: Choice, videoName: String) {
+        val attrs = choice.streamAttrs.replace(Regex(""",?CODECS="[^"]*""""), "").trim(',')
+        writeAtomically(file, "#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-STREAM-INF:$attrs\n$videoName\n")
+    }
+
     /** Seconds saved in a local playlist (for a master: in its picture playlist). */
     fun savedSec(playlist: File): Double = runCatching {
         var text = playlist.readText()

@@ -2828,6 +2828,14 @@ class LiveTvRepository @Inject constructor(
         val hidden = prefs.currentHiddenEverywhere()
         val skipped = HashSet<String>()
         val shownChannels = all.filter { c -> (!hidden.hides(c.key, c.groupId)).also { shown -> if (!shown) skipped += c.key } }
+        // The same guide files that were just refused (see "kept the stored guide" below): reading
+        // them again would only be refused again, so the stored guide stays without the work.
+        if (!forceRead) readGuideCollapse()?.let { (fp, _) ->
+            if (fp == guideFingerprint(settings, targets)) {
+                LIVE_REPORT.add("Guide: same guide files as the read that was kept back; stored guide stays")
+                return@withContext
+            }
+        }
         LIVE_REPORT.add(
             "Guide matching: ${shownChannels.size} of ${all.size} channels shown somewhere" +
                 " (${shownChannels.count { !it.tvgId.isNullOrBlank() }} with a tvg-id)"
@@ -3247,6 +3255,42 @@ class LiveTvRepository @Inject constructor(
         // Unassigned in Assign EPG: no guide for these channels, automatic match included.
         val unassigned = overrides.filterValues { it.isNone }.keys
         unassigned.forEach { key -> auto.remove(key) }
+        // A re-read must never leave the guide worse off than it was. A provider's guide file
+        // that's still being filled in matches almost nothing, and storing that replaced a guide
+        // that worked (and the next update read the same half-empty file again). So when this
+        // read loses more than half of the channels the stored guide had, it's not stored and the
+        // working guide stays. Only channels still in the playlists, matched automatically, from
+        // a guide that's still on for them, are counted, so deleting channels or playlists or
+        // switching a guide off never trips it. A guide that really did shrink is taken on the
+        // third update in a row that finds it the same way.
+        run {
+            val sourceOf = channels.associate { it.key to it.sourceId }
+            val liveFiles = reads.keys
+            // Add-on lists with name matching switched off lose their name matches on purpose.
+            val nameOff = nameMatchOff()
+            val before = _autoMatches.value.count { (key, m) ->
+                val src = sourceOf[key]
+                src != null && src !in nameOff && key !in overrides && m.sourceId in liveFiles && guideFor(m.sourceId, src)
+            }
+            val after = auto.keys.count { key -> key !in overrides && sourceOf[key].let { it != null && it !in nameOff } }
+            if (before >= MIN_GUIDE_FOR_COLLAPSE_CHECK && after * 2 < before) {
+                // Counted once per new guide download (the fingerprint holds each guide file's
+                // stamp), not once per app start that reads the same file again.
+                val fp = guideFingerprint(settings, targets)
+                val last = readGuideCollapse()
+                val seen = if (last?.first == fp) last.second else (last?.second ?: 0) + 1
+                if (seen < GUIDE_COLLAPSE_ACCEPT_AFTER) {
+                    writeGuideCollapse(fp, seen)
+                    LIVE_REPORT.add(
+                        "Guide: kept the stored guide — this read matched $after channels against the $before it had " +
+                            "(the guide file is probably still being filled in; seen $seen time(s))"
+                    )
+                    return@withContext
+                }
+                LIVE_REPORT.add("Guide: matched $after channels against $before in $seen guide downloads in a row, so the smaller guide is used")
+            }
+            clearGuideCollapse()
+        }
         // Which guide channels ended up feeding a playlist channel (for "Unassigned" in Assign EPG).
         val usedBySource = HashMap<String, MutableSet<String>>()
         auto.values.forEach { usedBySource.getOrPut(it.sourceId) { HashSet() } += it.xmltvId }
@@ -3315,6 +3359,20 @@ class LiveTvRepository @Inject constructor(
             // Not stored: what was on screen before stays until the next update.
             LIVE_REPORT.add("Guide couldn't be stored: the guide stays as it was until the next update")
         }
+    }
+
+    /** The last guide read that was kept back for losing most of its channels: its fingerprint and how many downloads in a row did. */
+    private fun readGuideCollapse(): Pair<String, Int>? = runCatching {
+        val lines = File(baseDir, GUIDE_COLLAPSE_FILE).takeIf { it.exists() }?.readLines() ?: return null
+        lines[0] to lines[1].trim().toInt()
+    }.getOrNull()
+
+    private fun writeGuideCollapse(fingerprint: String, count: Int) {
+        runCatching { File(baseDir, GUIDE_COLLAPSE_FILE).writeText(fingerprint + "\n" + count) }
+    }
+
+    private fun clearGuideCollapse() {
+        runCatching { File(baseDir, GUIDE_COLLAPSE_FILE).delete() }
     }
 
     /**
@@ -4662,6 +4720,11 @@ class LiveTvRepository @Inject constructor(
         private const val CONNECTION_USAGE_TIMEOUT_MS = 4_000L
         private const val MAX_CONNECTION_USAGE_BYTES = 64L * 1024
         private const val TAG = "LiveTvRepository"
+        /** A stored guide smaller than this isn't checked for a collapse (small guides change a lot). */
+        private const val MIN_GUIDE_FOR_COLLAPSE_CHECK = 50
+        /** A guide download that keeps losing most channels is taken on this many downloads in a row. */
+        private const val GUIDE_COLLAPSE_ACCEPT_AFTER = 3
+        private const val GUIDE_COLLAPSE_FILE = "guide_collapse_check"
         private const val HOUR = 60L * 60L * 1000L
         /** A server time zone lookup that failed is tried again after this long. */
         private const val ZONE_RETRY_MS = 2L * 60L * 1000L

@@ -783,6 +783,12 @@ class LiveTvViewModel @Inject constructor(
      * the catch-up seek bar; from where you left off unless [fromStart]. False if it can't
      * (gone, or nothing saved).
      */
+    /** A recording that's under way but hasn't saved its first piece yet (nothing to play so far). */
+    fun recordingStillStarting(recordingId: String): Boolean {
+        val rec = recorder.recordings.value.firstOrNull { it.id == recordingId } ?: return false
+        return rec.status == com.nuvio.tv.livetv.record.RecordingStatus.RECORDING && !recorder.playlistFile(rec).isFile
+    }
+
     fun playRecording(recordingId: String, fromStart: Boolean, poster: String? = null): Boolean {
         val rec = recorder.recordings.value.firstOrNull { it.id == recordingId } ?: return false
         val file = recorder.playlistFile(rec)

@@ -243,6 +243,9 @@ private fun LiveTvGuideScreenBody(
     // view, which is what froze it (or left it loading) on some TVs.
     // Decide before drawing, including when an existing guide receives another request.
     // Multiview handoffs still wait for their profile/channel checks below.
+    // Android 8.0 boxes (older Sony and similar) have little CPU and graphics to spare: the
+    // guide does less work in the background there (see legacyGuide below).
+    val legacyGuide = android.os.Build.VERSION.SDK_INT == android.os.Build.VERSION_CODES.O
     val queuedSportsHandoff by com.nuvio.tv.livetv.sports.SportsWatchLaunch.singleHandoff.collectAsStateWithLifecycle()
     var fullscreenShown by remember { mutableStateOf(false) }
     val fullscreen by remember {
@@ -629,6 +632,8 @@ private fun LiveTvGuideScreenBody(
             windowStart + guideWindowMs(settings) + 6 * 3_600_000L, rangeKeys)
     }
     LaunchedEffect(ui.selectedGroupId, ui.channels.size, guideGeneration, settings.epgOffsetMinutes) {
+        // Android 8.0: only the rows on screen are read (as you scroll), not the whole group ahead.
+        if (legacyGuide) return@LaunchedEffect
         delay(400) // flicking through groups: only the one you stop on
         viewModel.ensureGroupFullRange(ui.channels.map { it.key })
     }
@@ -820,7 +825,10 @@ private fun LiveTvGuideScreenBody(
         // A recording picked in Recordings or the Calendar.
         com.nuvio.tv.livetv.record.RecordingLaunch.take()?.let { r ->
             if (!viewModel.playRecording(r.recordingId, r.fromStart, r.poster)) {
-                com.nuvio.tv.livetv.record.LiveTvNotice.show("That recording can't be played")
+                com.nuvio.tv.livetv.record.LiveTvNotice.show(
+                    if (viewModel.recordingStillStarting(r.recordingId)) "That recording is still starting — try again in a few seconds"
+                    else "That recording can't be played"
+                )
                 fullscreenShown = false
                 com.nuvio.tv.livetv.record.RecordingLaunch.takeReturn()?.let { onReturnTo(it) }
                 fullscreenComing = false
@@ -1010,7 +1018,7 @@ private fun LiveTvGuideScreenBody(
         // channel): the show's poster, by the channel's name.
         val ch = headerChannel
         if (ch != null && com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, headerBlock?.program)) {
-            delay(250)
+            delay(if (legacyGuide) 800L else 250L)
             value = viewModel.channelPoster(ch, headerBlock?.program)
             return@produceState
         }
@@ -1019,7 +1027,7 @@ private fun LiveTvGuideScreenBody(
         // poster replaces it when found.
         if (LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState // channel logo
         value = p.icon
-        delay(250) // don't look up every show while scrolling quickly
+        delay(if (legacyGuide) 800L else 250L) // don't look up every show while scrolling quickly (slower on Android 8.0)
         viewModel.posterFor(p.title, p, headerChannel)?.let { value = it }
     }
 
@@ -1132,7 +1140,12 @@ private fun LiveTvGuideScreenBody(
      * catch-up channel goes back into earlier shows; once you're there, each Left steps back.
      */
     fun moveLeft(held: Boolean = false) {
-        val ch = focusedChannel ?: return
+        val ch = focusedChannel ?: run {
+            // An empty group (Favorites with nothing in it, a search with no results): the
+            // screen says "Press left to pick another group", so Left has to open the groups.
+            if (!held) { if (settings.browseByChannelName) nameFocus = true else focusGroups() }
+            return
+        }
         val from = if (column == GuideColumn.CHANNEL) now else cursorMs
         val block = blockAt(focusedPrograms, from)
         val atNow = now >= block.startMs && now < block.stopMs
@@ -1409,7 +1422,7 @@ private fun LiveTvGuideScreenBody(
                 }.coerceIn(minOf(130.dp, groupsFullWidth), groupsFullWidth)
                 val groupsWidth by androidx.compose.animation.core.animateDpAsState(
                     targetValue = if (groupsOpen) groupsFitWidth else 0.dp,
-                    animationSpec = androidx.compose.animation.core.tween(220),
+                    animationSpec = androidx.compose.animation.core.tween(if (legacyGuide) 0 else 220),
                     label = "groupsWidth"
                 )
                 if (groupsWidth > 1.dp) androidx.compose.runtime.CompositionLocalProvider(LocalGuideScale provides guideScale(settings)) { GroupColumn(

@@ -1158,12 +1158,23 @@ class LiveTvRecorder @Inject constructor(
         var am = audio?.fetch()
         if (vm.encrypted || am?.encrypted == true) return "This channel is encrypted and can't be recorded"
         var masterWritten = false
+        var masterHasAudio = false
         fun writePlaylists(ended: Boolean) {
             if (audio == null) { video.write(playlist, ended); return }
-            if (video.saved.isEmpty() || audio.saved.isEmpty()) return
-            audio.write(audioFile, ended)
+            // The picture plays on its own: a channel whose sound track is late or broken still
+            // gets a playable recording (before, nothing was written until both had a piece, and
+            // Watch said it couldn't be played for the whole recording). The sound is added to
+            // the master as soon as it has a piece.
+            if (video.saved.isEmpty()) return
+            val hasAudio = audio.saved.isNotEmpty()
+            if (hasAudio) audio.write(audioFile, ended)
             video.write(videoFile, ended)
-            if (!masterWritten) { hls.writeMaster(playlist, choice!!, videoFile.name, audioFile.name); masterWritten = true }
+            if (!masterWritten || masterHasAudio != hasAudio) {
+                if (hasAudio) hls.writeMaster(playlist, choice!!, videoFile.name, audioFile.name)
+                else hls.writeVideoMaster(playlist, choice!!, videoFile.name)
+                masterWritten = true
+                masterHasAudio = hasAudio
+            }
         }
         // Catch-up to the network folder: before each piece, wait while too much is still to go
         // across (the pieces saved so far are listed first, so they can be sent meanwhile).

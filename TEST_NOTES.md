@@ -8,12 +8,18 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- The guide no longer goes blank after an update when the provider's guide file was only half filled in: if a new guide download suddenly covers less than half the channels, the guide you had is kept (a guide that really got smaller is used after three downloads in a row)
+- Guide: Left in an empty group (empty Favorites, a search with no results) now opens the group list, as the screen says
+- Older Android 8.0 boxes (some Sony TVs): pictures no longer come up blank, and the guide does less background work so it scrolls more smoothly
 
 ## Rewind Anytime
 
 ## Recordings
 - Where you got to in a recording (resume spot, watched tick) now follows it to your other TVs and phones on the same account; single recordings show "min left" once started
+- Recordings of channels that send sound separately can be watched while they record even when the sound starts late (before: "That recording can't be played" for the whole recording). Watch on a recording that only just started now says it's still starting
 
 ## Sports
+- Leagues no longer vanish from Sports when the league list briefly fails to load
 
 ## Other
+- Dolby Vision: choosing "Convert to DV8.1" yourself now plays in Dolby Vision on boxes where only Auto did before (instead of HDR10)
