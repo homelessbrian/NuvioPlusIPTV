@@ -1191,5 +1191,10 @@
 <string name="iptv_sports_probe_checked_just_now">checked just now</string>
 <string name="iptv_sports_probe_checked_m_ago">checked %1$d m ago</string>
 <string name="iptv_sports_probe_checked_h_ago">checked %1$d h ago</string>
+<string name="iptv_sports_no_channel_found">No channel found for %1$s. Open it on the Sports page and use Fix Channel to pick one.</string>
+<plurals name="iptv_sports_extra_streams">
+    <item quantity="one">+1 stream</item>
+    <item quantity="other">+%1$d streams</item>
+</plurals>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>
