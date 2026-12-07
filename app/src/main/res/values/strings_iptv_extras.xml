@@ -998,4 +998,11 @@
 <string name="iptv_sports_guide_on_now">On now: %1$s</string>
 <string name="iptv_sports_guide_listing_ended">Its listing has ended</string>
 <string name="iptv_sports_guide_not_in_guide">Not in this channel\'s guide</string>
+<string name="iptv_calendar_bell_movie_off">Take this movie off your Calendar</string>
+<string name="iptv_calendar_bell_movie_on">Ring the bell: put this movie on your Calendar</string>
+<string name="iptv_calendar_bell_show_off">Turn off the bell for this show</string>
+<string name="iptv_calendar_bell_show_on">Ring the bell: follow this show</string>
+<string name="iptv_calendar_bell_not_found">Couldn\'t find "%1$s" to follow</string>
+<string name="iptv_calendar_bell_value_on">On</string>
+<string name="iptv_calendar_bell_value_off">Off</string>
 </resources>
