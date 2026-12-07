@@ -414,10 +414,10 @@ fun RemoteButtonsSettingsContent(
                 helperNote = context.getString(R.string.app_buttons_ready)
             }
             (waiting != null || wentToSettings) && !AppButtons.isOn(context) -> helperNote =
-                context.getString(
-                    if (AppButtons.needsRestrictedSettingsStep()) R.string.app_buttons_still_off_restricted
-                    else R.string.app_buttons_still_off
-                )
+                if (AppButtons.needsRestrictedSettingsStep()) {
+                    context.getString(R.string.app_buttons_still_off_restricted) + " " +
+                        context.getString(R.string.app_buttons_adb_hint, context.packageName)
+                } else context.getString(R.string.app_buttons_still_off)
             escaped != null && helperAvailable && !AppButtons.isOn(context) -> {
                 promptPurpose = escaped
                 openHelper(fromPrompt = true)
@@ -783,7 +783,10 @@ private fun AppButtonsHelperSheet(
             GuideText(stringResource(R.string.app_buttons_step_1))
             GuideText(stringResource(R.string.app_buttons_step_2))
             GuideText(stringResource(R.string.app_buttons_step_3))
-            if (AppButtons.needsRestrictedSettingsStep()) GuideText(stringResource(R.string.app_buttons_restricted_hint), secondary = true)
+            if (AppButtons.needsRestrictedSettingsStep()) {
+                GuideText(stringResource(R.string.app_buttons_restricted_hint), secondary = true)
+                GuideText(stringResource(R.string.app_buttons_adb_hint, LocalContext.current.packageName), secondary = true)
+            }
         }
         GuideText(stringResource(R.string.app_buttons_privacy), secondary = true)
         if (note != null) GuideReadout(stringResource(R.string.app_buttons_manage_title), note)

@@ -22,4 +22,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Leagues no longer vanish from Sports when the league list briefly fails to load
 
 ## Other
+- Remote button helper: when Android keeps flipping its switch off (Google TV and other boxes with no "Allow restricted settings" option), the setup page now shows the one ADB command that unlocks it
 - Dolby Vision: choosing "Convert to DV8.1" yourself now plays in Dolby Vision on boxes where only Auto did before (instead of HDR10)

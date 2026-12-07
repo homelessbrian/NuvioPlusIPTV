@@ -242,6 +242,7 @@
     <string name="app_buttons_step_2">2. Find Nuvio button helper (it may be under Downloaded apps or Services) and turn it on.</string>
     <string name="app_buttons_step_3">3. Press Back to come back here, then press your button again.</string>
     <string name="app_buttons_restricted_hint">On this TV, Android may not let the switch stay on until you allow restricted settings: choose Open App info, open the options menu (⋮), and choose Allow restricted settings. Then come back and turn the helper on.</string>
+    <string name="app_buttons_adb_hint">Google TV and some other boxes don't have that option, so the switch keeps flipping off. To allow it, turn on wireless or USB debugging in Developer options, then from a phone or computer with ADB run: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow. Then turn the helper on again.</string>
     <string name="app_buttons_privacy">Android warns that helpers like this can read your screen. This one doesn\'t: it only listens for remote buttons.</string>
     <string name="app_buttons_open_settings">Open Android settings</string>
     <string name="app_buttons_open_app_info">Open App info</string>
