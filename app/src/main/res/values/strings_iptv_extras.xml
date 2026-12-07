@@ -1072,4 +1072,5 @@
 <string name="iptv_sports_countdown_day_hours">in %1$d day %2$d h</string>
 <string name="iptv_sports_countdown_days_hours">in %1$d days %2$d h</string>
 <string name="iptv_sports_last_met">Last met %1$s</string>
+<string name="iptv_sports_probe_playback_paused">Playback paused</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
+import com.nuvio.tv.R
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
@@ -363,7 +364,7 @@ class SportsProbeHost @Inject constructor(
                 System.currentTimeMillis(), "Playing on this TV", playbackVerified = true,
                 frameRate = playback.measuredFps.takeIf { it in 1f..240f } ?: 0f)
             state.userPaused -> SportsProbeResult(SportsProbeStatus.UNVERIFIED, state.videoWidth, state.videoHeight,
-                System.currentTimeMillis(), "Playback paused")
+                System.currentTimeMillis(), context.getString(R.string.iptv_sports_probe_playback_paused))
             else -> null
         }
     }
