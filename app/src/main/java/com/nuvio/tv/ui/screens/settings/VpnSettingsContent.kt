@@ -133,7 +133,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     ) {
         SettingsDetailHeader(
             title = stringResource(VpnR.string.vpn_profiles_title),
-            subtitle = if (busy) "Saving…" else stringResource(VpnR.string.vpn_profiles_description)
+            subtitle = if (busy) stringResource(R.string.iptv_backup_saving) else stringResource(VpnR.string.vpn_profiles_description)
         )
         LazyColumn(
             state = rememberSettingsSearchListState(),
@@ -236,8 +236,8 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                             subtitle = if (profile.readable) {
                                 val kind = stringResource(VpnR.string.vpn_profiles_pending, profile.kind)
                                 val login = when (profile.login) {
-                                    VpnSettingsController.LOGIN_SAVED -> " · Login saved"
-                                    VpnSettingsController.LOGIN_REQUIRED -> " · Login needed"
+                                    VpnSettingsController.LOGIN_SAVED -> stringResource(R.string.iptv_vpn_login_saved)
+                                    VpnSettingsController.LOGIN_REQUIRED -> stringResource(R.string.iptv_vpn_login_needed)
                                     else -> ""
                                 }
                                 if (profile.selected) kind + " · " + stringResource(VpnR.string.vpn_profiles_selected) + login else kind + login

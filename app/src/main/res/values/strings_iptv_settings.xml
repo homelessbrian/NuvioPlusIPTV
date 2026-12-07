@@ -920,4 +920,6 @@
     <string name="iptv_settings_setup_sync_combine_both">"Combine Both"</string>
     <string name="iptv_settings_setup_sync_use_saved">"Use the Saved Setup"</string>
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
+    <string name="iptv_vpn_login_saved"> · Login saved</string>
+    <string name="iptv_vpn_login_needed"> · Login needed</string>
 </resources>
