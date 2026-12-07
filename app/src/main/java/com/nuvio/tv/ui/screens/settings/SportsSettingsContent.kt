@@ -170,7 +170,7 @@ fun SportsSettingsContent(
                     SettingsActionRow(
                         title = stringResource(R.string.iptv_sports_your_region),
                         subtitle = stringResource(R.string.iptv_sports_your_region_hint),
-                        value = if (s.region.isBlank()) stringResource(R.string.iptv_sports_region_name_this_tv, SportsCatalog.regionName(region)) else SportsCatalog.regionName(region),
+                        value = if (s.region.isBlank()) stringResource(R.string.iptv_sports_region_name_this_tv, stringResource(SportsCatalog.regionNameRes(region))) else stringResource(SportsCatalog.regionNameRes(region)),
                         leadingIcon = Icons.Default.Public,
                         onClick = { dialog = "region" }
                     )
@@ -188,7 +188,7 @@ fun SportsSettingsContent(
                         SettingsActionRow(
                             title = stringResource(R.string.iptv_sports_score_delay),
                             subtitle = stringResource(R.string.iptv_sports_score_delay_hint),
-                            value = SportsScoreDelay.label(s.scoreDelaySeconds),
+                            value = stringResource(SportsScoreDelay.labelRes(s.scoreDelaySeconds), SportsScoreDelay.labelArg(s.scoreDelaySeconds)),
                             leadingIcon = Icons.Default.Timer,
                             onClick = { dialog = "scoreDelay" }
                         )
@@ -302,7 +302,7 @@ fun SportsSettingsContent(
                     SettingsActionRow(
                         title = stringResource(R.string.iptv_sports_channels_from_title),
                         subtitle = stringResource(R.string.iptv_sports_channels_from_hint),
-                        value = ChannelRegions.shortName(s.channelRegion),
+                        value = ChannelRegions.shortNameRes(s.channelRegion)?.let { stringResource(it) } ?: ChannelRegions.shortName(s.channelRegion),
                         leadingIcon = Icons.Default.Public,
                         onClick = { dialog = "channelRegion" }
                     )
@@ -396,22 +396,22 @@ fun SportsSettingsContent(
 
         "region" -> SettingsSingleChoiceDialog(
             title = stringResource(R.string.iptv_sports_your_region_dialog),
-            options = listOf(SettingsPickerOption("", stringResource(R.string.iptv_sports_region_same_tv, SportsCatalog.regionName(SportsCatalog.deviceRegion())))) +
-                SportsCatalog.regions.map { SettingsPickerOption(it.first, it.second) },
+            options = listOf(SettingsPickerOption("", stringResource(R.string.iptv_sports_region_same_tv, stringResource(SportsCatalog.regionNameRes(SportsCatalog.deviceRegion()))))) +
+                SportsCatalog.regions.map { SettingsPickerOption(it.first, stringResource(SportsCatalog.regionNameRes(it.first))) },
             selectedValue = s.region,
             onOptionSelected = { v -> update { it.copy(region = v) }; close() },
             onDismiss = close
         )
         "channelRegion" -> SettingsSingleChoiceDialog(
             title = stringResource(R.string.home_rows_option_channels),
-            options = ChannelRegions.all.map { SettingsPickerOption(it.first, it.second) },
+            options = ChannelRegions.all.map { SettingsPickerOption(it.first, ChannelRegions.nameRes(it.first)?.let { res -> stringResource(res) } ?: it.second) },
             selectedValue = s.channelRegion,
             onOptionSelected = { v -> update { it.copy(channelRegion = v) }; close() },
             onDismiss = close
         )
         "scoreDelay" -> SettingsSingleChoiceDialog(
             title = stringResource(R.string.iptv_sports_score_delay),
-            options = SportsScoreDelay.CHOICES.map { SettingsPickerOption(it, SportsScoreDelay.label(it)) },
+            options = SportsScoreDelay.CHOICES.map { SettingsPickerOption(it, stringResource(SportsScoreDelay.labelRes(it), SportsScoreDelay.labelArg(it))) },
             selectedValue = s.scoreDelaySeconds,
             onOptionSelected = { v -> update { it.copy(scoreDelaySeconds = v) }; close() },
             onDismiss = close

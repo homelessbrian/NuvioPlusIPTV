@@ -253,6 +253,16 @@ object RecordingStorage {
         bytes >= 1024L * 1024 -> String.format(locale, "%.0f MB", bytes / (1024.0 * 1024))
         else -> String.format(locale, "%d KB", bytes / 1024)
     }
+
+    /** UI callers: the units come from resources, in the app's language. */
+    fun sizeLabel(context: Context, bytes: Long): String {
+        val c = context.withAppLocale()
+        return when {
+            bytes >= 1024L * 1024 * 1024 -> c.getString(R.string.iptv_size_gb, bytes / (1024.0 * 1024 * 1024))
+            bytes >= 1024L * 1024 -> c.getString(R.string.iptv_size_mb, bytes / (1024.0 * 1024))
+            else -> c.getString(R.string.iptv_size_kb, bytes / 1024)
+        }
+    }
 }
 
 /**

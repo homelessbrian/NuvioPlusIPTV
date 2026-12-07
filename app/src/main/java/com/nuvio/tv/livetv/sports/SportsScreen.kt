@@ -257,7 +257,7 @@ fun SportsScreen(
     val updatedAt by viewModel.updatedAt.collectAsStateWithLifecycle()
     // Scores refresh quietly. Only when they haven't been updated for a while (no connection, or
     // the scores service is down) does the corner say how old they are.
-    val updatedAgo = stringResource(R.string.iptv_sports_scores_updated_ago, SportsStale.ageText(now - updatedAt))
+    val updatedAgo = stringResource(R.string.iptv_sports_scores_updated_ago, SportsStale.ageText(androidx.compose.ui.platform.LocalContext.current, now - updatedAt))
     val updateNote: String? =
         if (!loading && updatedAt > 0L && now - updatedAt > 10 * 60_000L) updatedAgo
         else null
@@ -2251,7 +2251,7 @@ private fun GamePage(
                 }
             }
             if (noneInRegion) LiveText(
-                stringResource(R.string.iptv_sports_none_in_region, ChannelRegions.shortName(regionChoice)),
+                stringResource(R.string.iptv_sports_none_in_region, ChannelRegions.shortNameRes(regionChoice)?.let { stringResource(it) } ?: ChannelRegions.shortName(regionChoice)),
                 color = SportsLook.Dim, size = 11.sp, maxLines = 2, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)
             )
             when {
@@ -2295,7 +2295,7 @@ private fun GamePage(
                     }
                     if (regionChoice.isNotBlank() && !noneInRegion && elsewhere > 0) item(key = "other-regions") {
                         SportsAction(
-                            if (otherRegions) stringResource(R.string.iptv_sports_only_region_channels, ChannelRegions.shortName(regionChoice))
+                            if (otherRegions) stringResource(R.string.iptv_sports_only_region_channels, ChannelRegions.shortNameRes(regionChoice)?.let { stringResource(it) } ?: ChannelRegions.shortName(regionChoice))
                             else stringResource(R.string.iptv_sports_more_other_regions, elsewhere),
                             onClick = { otherRegions = !otherRegions }
                         )

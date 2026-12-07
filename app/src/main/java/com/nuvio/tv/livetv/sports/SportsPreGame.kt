@@ -66,10 +66,13 @@ private fun PreLabel(text: String) = LiveText(text, color = Color.White.copy(alp
  */
 @Composable
 internal fun PreGameTeamStats(t: PreGameTeam, wide: Boolean) {
+    // The place as "1st"/"1er"/"第1" in the language on screen (ICU knows the form).
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ordinalFormat = androidx.compose.runtime.remember(context) { Standings.ordinalFormat(context) }
     if (t.isEmpty) return
     if (wide) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(end = 10.dp)) {
-            t.place?.let { Column { PreLabel(stringResource(R.string.iptv_sports_table_fallback)); LiveText(Standings.ordinal(it), color = Color.White, size = 17.sp, weight = FontWeight.Black) } }
+            t.place?.let { Column { PreLabel(stringResource(R.string.iptv_sports_table_fallback)); LiveText(Standings.ordinal(it, ordinalFormat), color = Color.White, size = 17.sp, weight = FontWeight.Black) } }
             t.form?.takeIf { it.isNotEmpty() }?.let { f ->
                 Column { PreLabel(stringResource(R.string.iptv_sports_stat_form)); Spacer(Modifier.height(3.dp)); Row { f.forEach { FormSquare(it, 13.dp) } } }
             }
@@ -77,7 +80,7 @@ internal fun PreGameTeamStats(t: PreGameTeam, wide: Boolean) {
         }
     } else {
         Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(end = 6.dp)) {
-            val top = listOfNotNull(t.place?.let { Standings.ordinal(it) }, t.win?.let { stringResource(R.string.iptv_sports_win_chance_short, Math.round(it)) }).joinToString("  ·  ")
+            val top = listOfNotNull(t.place?.let { Standings.ordinal(it, ordinalFormat) }, t.win?.let { stringResource(R.string.iptv_sports_win_chance_short, Math.round(it)) }).joinToString("  ·  ")
             if (top.isNotEmpty()) LiveText(top, color = Color.White, size = 11.sp, weight = FontWeight.ExtraBold, maxLines = 1)
             t.form?.takeIf { it.isNotEmpty() }?.let { f ->
                 Spacer(Modifier.height(3.dp))

@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.ondemand
 import android.content.Context
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.tmdb.TmdbService
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.ProxyHeaders
 import com.nuvio.tv.domain.model.Stream
@@ -36,6 +37,10 @@ fun onDemandRepository(context: Context): OnDemandRepository =
 object OnDemandStreams {
     /** The label for the provider's copies in Nuvio's stream list. */
     const val GROUP_NAME = "📡 On Demand"
+
+    /** The group label as the stream picker shows it, in the app's language. */
+    fun groupDisplayName(context: Context): String =
+        context.withAppLocale().getString(com.nuvio.tv.R.string.iptv_od_streams_group)
 
     /** Binge group for every provider copy: the next episode is picked from your provider too. */
     const val BINGE_GROUP = "nuvio-iptv-on-demand"
@@ -96,15 +101,17 @@ object OnDemandStreams {
             EntryPointAccessors.fromApplication(context.applicationContext, OnDemandEntryPoint::class.java)
         }.getOrNull() ?: return source
         // Your provider's copies, and where they go in the list (their tab, left to right): set
-        // in Live TV settings, last by default.
+        // in Live TV settings, last by default. The picker shows the translated group name;
+        // the stable key stays GROUP_NAME for the comparisons.
+        val displayName = groupDisplayName(context)
         val onDemand = flow {
             emit(emptyList<Stream>() to "LAST")
             val position = runCatching { entry.liveTvPreferences().settings.first().onDemandStreamsPosition }.getOrDefault("LAST")
-            val found = runCatching { lookup(entry, type, videoId, season, episode, title, year) }.getOrDefault(emptyList())
+            val found = runCatching { lookup(entry, type, videoId, season, episode, title, year, displayName) }.getOrDefault(emptyList())
             if (found.isNotEmpty()) emit(found to position)
         }
         val label = SourceLookupReport.label(type, season, episode)
-        return combineResults(source, onDemand) { reason ->
+        return combineResults(source, onDemand, displayName) { reason ->
             SourceLookupReport.record(label, "On Demand only: $reason")
         }
     }
@@ -112,6 +119,7 @@ object OnDemandStreams {
     internal fun combineResults(
         source: Flow<NetworkResult<List<AddonStreams>>>,
         onDemand: Flow<Pair<List<Stream>, String>>,
+        groupDisplayName: String = GROUP_NAME,
         reportOnDemandOnly: (String) -> Unit
     ): Flow<NetworkResult<List<AddonStreams>>> = flow {
         var previousReason: String? = null
@@ -126,8 +134,8 @@ object OnDemandStreams {
             previousReason = reason
             when {
                 extra.isEmpty() -> result
-                result is NetworkResult.Success -> NetworkResult.Success(place(result.data, AddonStreams(GROUP_NAME, null, extra), position))
-                result is NetworkResult.Error -> NetworkResult.Success(listOf(AddonStreams(GROUP_NAME, null, extra)))
+                result is NetworkResult.Success -> NetworkResult.Success(place(result.data, AddonStreams(groupDisplayName, null, extra), position))
+                result is NetworkResult.Error -> NetworkResult.Success(listOf(AddonStreams(groupDisplayName, null, extra)))
                 else -> result
             }
         })
@@ -140,7 +148,8 @@ object OnDemandStreams {
         season: Int?,
         episode: Int?,
         title: String,
-        year: String?
+        year: String?,
+        groupDisplayName: String = GROUP_NAME
     ): List<Stream> {
         val show = runCatching { entry.liveTvPreferences().settings.first().let { it.onDemandInStreams && it.onDemandEnabled } }.getOrDefault(true)
         if (!show) return emptyList()
@@ -167,7 +176,7 @@ object OnDemandStreams {
             // The provider's file info when it sends it, otherwise the quality written in the title.
             val quality = t?.quality ?: nameQuality(s.title)
             Stream(
-                name = listOfNotNull(GROUP_NAME, quality).joinToString("\n"),
+                name = listOfNotNull(groupDisplayName, quality).joinToString("\n"),
                 title = s.label,
                 description = describe(s, quality),
                 url = s.url,

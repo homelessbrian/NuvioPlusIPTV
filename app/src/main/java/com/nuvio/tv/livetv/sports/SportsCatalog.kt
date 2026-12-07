@@ -509,6 +509,17 @@ object SportsCatalog {
 
     fun regionName(code: String): String = regions.firstOrNull { it.first == code }?.second ?: code
 
+    /** [regionName] as a resource (the codes are closed: [deviceRegion] maps the rest to OTHER). */
+    @androidx.annotation.StringRes
+    fun regionNameRes(code: String): Int = when (code) {
+        "US" -> com.nuvio.tv.R.string.iptv_sports_region_us
+        "UK" -> com.nuvio.tv.R.string.iptv_sports_region_uk
+        "IE" -> com.nuvio.tv.R.string.iptv_sports_region_ie
+        "CA" -> com.nuvio.tv.R.string.iptv_sports_region_ca
+        "AU" -> com.nuvio.tv.R.string.iptv_sports_region_au
+        else -> com.nuvio.tv.R.string.iptv_sports_region_other
+    }
+
     /**
      * In All Events: the region's leagues, with your own choices from the Leagues dialog applied
      * on top (anything you follow is added separately, see SportsRepository.activeLeagues).

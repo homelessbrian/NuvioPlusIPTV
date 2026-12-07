@@ -223,6 +223,7 @@ private fun VodDownloadConfirmation(
 ) {
     var checking by remember { mutableStateOf(true) }
     var size by remember { mutableStateOf<VodDownloadSize?>(null) }
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         size = try {
             sizeLookup()
@@ -237,7 +238,7 @@ private fun VodDownloadConfirmation(
     val sizeText = when (val result = size) {
         null -> stringResource(if (checking) R.string.iptv_od_checking_size else R.string.iptv_od_size_unknown)
         else -> {
-            val amount = RecordingStorage.sizeLabel(result.bytes)
+            val amount = RecordingStorage.sizeLabel(context, result.bytes)
             stringResource(if (result.estimated) R.string.iptv_od_size_estimated else R.string.iptv_od_size, amount)
         }
     }

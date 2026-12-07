@@ -152,6 +152,7 @@ class MultiviewPlaybackSession(
         onChanged = ::publishState,
         mayPlayChannel = mayPlayChannel,
         onSetupFailed = ::reportSetupFailure,
+        setupErrorText = { appContext.getString(R.string.iptv_multiview_couldnt_start) },
     )
 
     /**

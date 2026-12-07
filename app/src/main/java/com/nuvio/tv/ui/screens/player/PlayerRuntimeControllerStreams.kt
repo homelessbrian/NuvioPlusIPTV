@@ -857,8 +857,8 @@ private fun PlayerRuntimeController.openExternalStreamInBrowser(
     val externalUrl = stream.getStreamUrl()
     if (com.nuvio.tv.core.player.isStalkerPlaybackAddress(externalUrl)) {
         _uiState.update {
-            if (fromEpisodePanel) it.copy(episodeStreamsError = com.nuvio.tv.core.player.STALKER_EXTERNAL_PLAYBACK_UNAVAILABLE)
-            else it.copy(sourceStreamsError = com.nuvio.tv.core.player.STALKER_EXTERNAL_PLAYBACK_UNAVAILABLE)
+            if (fromEpisodePanel) it.copy(episodeStreamsError = context.getString(com.nuvio.tv.R.string.iptv_stalker_external_unavailable))
+            else it.copy(sourceStreamsError = context.getString(com.nuvio.tv.R.string.iptv_stalker_external_unavailable))
         }
         return true
     }

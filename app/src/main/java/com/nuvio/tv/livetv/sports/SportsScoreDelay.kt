@@ -94,6 +94,18 @@ internal class SportsScoreDelay {
             else -> "${seconds / 60} minutes"
         }
 
+        /** [label] as a resource, for settings rows (the tests assert the English [label]). */
+        @androidx.annotation.StringRes
+        fun labelRes(seconds: Int): Int = when {
+            seconds <= 0 -> com.nuvio.tv.R.string.iptv_sports_delay_off
+            seconds < 60 -> com.nuvio.tv.R.string.iptv_sports_delay_seconds
+            seconds == 60 -> com.nuvio.tv.R.string.iptv_sports_delay_minute
+            else -> com.nuvio.tv.R.string.iptv_sports_delay_minutes
+        }
+
+        /** The number [labelRes] formats: seconds under a minute, minutes otherwise. */
+        fun labelArg(seconds: Int): Int = if (seconds < 60) seconds else seconds / 60
+
         /**
          * The scoring plays the delayed score has reached: a play whose score is past what's shown
          * waits. Plays without a score are kept when the game shows any score at all.

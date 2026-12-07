@@ -2680,7 +2680,7 @@ class LiveTvRepository @Inject constructor(
             val agentOnly = if (playlistAgent.isNotBlank()) mapOf("User-Agent" to playlistAgent) else emptyMap()
             val parsed = runCatching {
                 openMaybeGzip(file).reader(Charsets.UTF_8).buffered(64 * 1024).use { reader ->
-                    M3uParser.read(reader, skipVod) { e ->
+                    M3uParser.read(reader, skipVod, context.withAppLocale().getString(R.string.iptv_channel_fallback)) { e ->
                         try {
                             parsedEntries++
                             if (!pl.isStalker && !pl.isAddon) {

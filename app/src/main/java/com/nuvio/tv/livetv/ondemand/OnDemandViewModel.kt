@@ -9,6 +9,7 @@ import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.parental.ParentalControls
+import com.nuvio.tv.ui.util.localizedGenreLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -991,7 +992,10 @@ class OnDemandViewModel @Inject constructor(
         val lang = com.nuvio.tv.LocaleCache.localeTag.takeIf { it != com.nuvio.tv.LocaleCache.UNSET && it.isNotBlank() }
             ?: java.util.Locale.getDefault().toLanguageTag()
         val local = tidyTry { tidy.genreNames(lang) } ?: emptyMap()
-        fun shown(g: TidyGenres.Genre) = local[g.en.lowercase()] ?: g.en
+        fun shown(g: TidyGenres.Genre) = local[g.en.lowercase()]
+            // TMDB has no name in this language: upstream Nuvio's own genre names, already
+            // translated, instead of the English fallback.
+            ?: localizedGenreLabel(appContext.withAppLocale(), g.en)
         val stamp = tidy.genreStamp.toString()
         val shownGenres = TidyGenres.ALL
             .map { g -> g to kinds.sumOf { counts[it]!![g.bit] } }
@@ -1902,7 +1906,8 @@ class OnDemandViewModel @Inject constructor(
                             .let { if (spec.source == com.nuvio.tv.livetv.home.HomeLiveRow.VOD_CONTINUE) it.copy(id = VodHomeIds.continueMetaId(item.uid)) else it }
                     },
                     hasMore = spec.limit == 0 && spec.rowId !in homeRowEnded,
-                    page = (items.size + HOME_PAGE - 1) / HOME_PAGE
+                    page = (items.size + HOME_PAGE - 1) / HOME_PAGE,
+                    addonName = str(R.string.iptv_settings_on_demand)
                 ).let { it.copy(supportsSkip = it.hasMore) }
             }.toMap()
         }
@@ -1969,7 +1974,8 @@ class OnDemandViewModel @Inject constructor(
             kind = c.kind,
             items = shown.map { item -> homeCard(item, pattern, false, previous[item.uid]) },
             hasMore = hasMore,
-            page = (items.size + HOME_PAGE - 1) / HOME_PAGE
+            page = (items.size + HOME_PAGE - 1) / HOME_PAGE,
+            addonName = str(R.string.iptv_settings_on_demand)
         )
         homeRowCache[c.uid] = CachedHomeRow(stored, stamp, name, pattern, hasMore, row)
         row

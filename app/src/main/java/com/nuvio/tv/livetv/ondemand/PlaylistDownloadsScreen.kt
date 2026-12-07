@@ -184,7 +184,7 @@ internal fun PlaylistDownloadsScreen(
                 LiveText(stringResource(R.string.iptv_od_downloads), size = 30.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 folder?.let { f ->
                     LiveText(
-                        free?.let { stringResource(R.string.iptv_od_saving_to_free, f.label, RecordingStorage.sizeLabel(it)) }
+                        free?.let { stringResource(R.string.iptv_od_saving_to_free, f.label, RecordingStorage.sizeLabel(context, it)) }
                             ?: stringResource(R.string.iptv_od_saving_to, f.label),
                         size = 15.sp, color = colors.TextSecondary
                     )
@@ -252,7 +252,7 @@ internal fun PlaylistDownloadsScreen(
                             DownloadPosterCard(
                                 poster = m.poster, title = m.shown().show,
                                 detail = if (m.id in offline) stringResource(R.string.iptv_od_not_connected, m.folderLabel)
-                                    else listOfNotNull(m.year?.toString(), RecordingStorage.sizeLabel(m.bytes)).joinToString(" · "),
+                                    else listOfNotNull(m.year?.toString(), RecordingStorage.sizeLabel(context, m.bytes)).joinToString(" · "),
                                 onClick = { play(m) }, onMenu = { showOptions(m) }
                             )
                         }
@@ -410,7 +410,7 @@ internal fun PlaylistDownloadsScreen(
                     onDismiss = { moveIds = null },
                     title = stringResource(R.string.iptv_od_move_title),
                     subtitle = if (places?.isEmpty() == true) stringResource(R.string.iptv_od_move_none_here)
-                        else stringResource(R.string.iptv_od_move_subtitle, picked.size, RecordingStorage.sizeLabel(picked.sumOf { it.bytes }), from)
+                        else stringResource(R.string.iptv_od_move_subtitle, picked.size, RecordingStorage.sizeLabel(context, picked.sumOf { it.bytes }), from)
                 ) {
                     places.orEmpty().forEach { place ->
                         SettingsActionRow(place.label,
@@ -452,7 +452,7 @@ internal fun PlaylistDownloadsScreen(
                     ProgressLine(fraction, colors.Secondary, Modifier.fillMaxWidth())
                     LiveText(
                         if (m.stopping) stringResource(R.string.iptv_od_moving_stopping) + "…"
-                        else RecordingStorage.sizeLabel(m.bytes) + " / " + RecordingStorage.sizeLabel(m.total) + " · " + stringResource(R.string.iptv_od_moving_hint),
+                        else RecordingStorage.sizeLabel(context, m.bytes) + " / " + RecordingStorage.sizeLabel(context, m.total) + " · " + stringResource(R.string.iptv_od_moving_hint),
                         size = 12.sp, color = colors.TextTertiary
                     )
                 }
@@ -522,13 +522,16 @@ internal fun groupShows(shown: List<Pair<VodDownload, VodDownloadShown>>): List<
         .sortedByDescending { s -> s.episodes.maxOf { it.addedMs } }
 
 @Composable
-private fun VodDownload.downloadStatusLabel(): String = when (status) {
-    VodDownloadStatus.QUEUED -> stringResource(R.string.iptv_od_queued)
-    VodDownloadStatus.DOWNLOADING -> if (total > 0) {
-        stringResource(R.string.iptv_od_downloading_pct, percent())
-    } else stringResource(R.string.iptv_od_downloading_size, RecordingStorage.sizeLabel(bytes))
-    VodDownloadStatus.COMPLETE -> stringResource(R.string.iptv_od_saved_size, RecordingStorage.sizeLabel(bytes))
-    VodDownloadStatus.FAILED -> error ?: stringResource(R.string.iptv_od_download_failed)
+private fun VodDownload.downloadStatusLabel(): String {
+    val context = LocalContext.current
+    return when (status) {
+        VodDownloadStatus.QUEUED -> stringResource(R.string.iptv_od_queued)
+        VodDownloadStatus.DOWNLOADING -> if (total > 0) {
+            stringResource(R.string.iptv_od_downloading_pct, percent())
+        } else stringResource(R.string.iptv_od_downloading_size, RecordingStorage.sizeLabel(context, bytes))
+        VodDownloadStatus.COMPLETE -> stringResource(R.string.iptv_od_saved_size, RecordingStorage.sizeLabel(context, bytes))
+        VodDownloadStatus.FAILED -> error ?: stringResource(R.string.iptv_od_download_failed)
+    }
 }
 
 private fun VodDownload.percent(): Int = if (total > 0) (bytes.toDouble() / total * 100).toInt().coerceIn(0, 100) else 0
@@ -544,14 +547,15 @@ private fun EmptyNote(text: String) {
 /** The download going now: what it is, how far along, and Cancel (like Recording now). */
 @Composable
 private fun DownloadingNowCard(entry: VodDownload, onCancel: () -> Unit, onMenu: () -> Unit) {
+    val context = LocalContext.current
     val colors = NuvioTheme.colors
     val shape = RoundedCornerShape(liveCorner())
     var focused by remember { mutableStateOf(false) }
     val (bg, ring) = cardColors(focused)
     val sh = entry.shown()
     val label = if (sh.series) listOfNotNull(sh.episodeName.ifBlank { null }, sh.show, sh.number()).joinToString(" · ") else sh.show
-    val progress = if (entry.total > 0) stringResource(R.string.iptv_od_progress, RecordingStorage.sizeLabel(entry.bytes), RecordingStorage.sizeLabel(entry.total), entry.percent())
-        else RecordingStorage.sizeLabel(entry.bytes)
+    val progress = if (entry.total > 0) stringResource(R.string.iptv_od_progress, RecordingStorage.sizeLabel(context, entry.bytes), RecordingStorage.sizeLabel(context, entry.total), entry.percent())
+        else RecordingStorage.sizeLabel(context, entry.bytes)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -711,6 +715,7 @@ private fun DownloadShowPage(
     onMoveAll: () -> Unit,
     onClose: () -> Unit
 ) {
+    val context = LocalContext.current
     androidx.activity.compose.BackHandler(onBack = onClose)
     val colors = NuvioTheme.colors
     val first = remember { FocusRequester() }
@@ -734,7 +739,7 @@ private fun DownloadShowPage(
             LiveText(
                 listOfNotNull(
                     show.countLabel(),
-                    show.savedBytes().takeIf { it > 0 }?.let { stringResource(R.string.iptv_od_saved_bytes, RecordingStorage.sizeLabel(it)) },
+                    show.savedBytes().takeIf { it > 0 }?.let { stringResource(R.string.iptv_od_saved_bytes, RecordingStorage.sizeLabel(context, it)) },
                     playlistName?.takeIf { it.isNotBlank() }
                 ).joinToString(" · "),
                 size = 14.sp, color = colors.TextSecondary, maxLines = 2

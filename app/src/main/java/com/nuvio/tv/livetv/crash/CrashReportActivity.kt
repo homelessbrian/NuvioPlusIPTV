@@ -57,7 +57,7 @@ class CrashReportActivity : Activity() {
         // 2,000 characters comfortably, so the full trace stays on screen only.
         // The whole report is a web page on the home network (opened from a phone on the same
         // Wi-Fi); the code holds its address. Without a network, the start of the report instead.
-        server = ReportServer.start(getString(R.string.iptv_crash_page_title), short = { shortCrash(report) }) { report }
+        server = ReportServer.start(getString(R.string.iptv_crash_page_title), short = { shortCrash(report) }, context = this) { report }
         val summary = report.substringBefore("FULL TRACE:").trim().take(1_800)
         val qr = runCatching {
             com.nuvio.tv.core.qr.QrCodeGenerator.generate(server?.url ?: summary, dp(200))

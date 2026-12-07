@@ -4290,6 +4290,7 @@ private fun ChannelContextMenu(
 ) {
     val first = remember { FocusRequester() }
     val infoItem = remember { FocusRequester() }
+    val menuContext = androidx.compose.ui.platform.LocalContext.current
     val ch = target.channel
     val program = target.block?.program
     val generated = program?.channelNameSchedule != null
@@ -4310,7 +4311,7 @@ private fun ChannelContextMenu(
                     onClick = onChooseStream
                 )
             }
-            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_gear_add_to_multiview), onClick = { com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(ch.key); onDismiss() }) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_gear_add_to_multiview), onClick = { com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(menuContext, ch.key); onDismiss() }) }
             // On now, with catch-up or a recording running: start it over (right under Watch).
             if (!generated && canRestart && (program == null || (now >= program.startMs && now < program.stopMs))) item {
                 MenuItem(restartLabel ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_watch_from_beginning), onClick = onRestart)

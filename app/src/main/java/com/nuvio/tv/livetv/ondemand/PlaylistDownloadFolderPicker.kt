@@ -144,7 +144,7 @@ internal fun PlaylistDownloadFolderPicker(
                 SettingsActionRow(
                     title = stringResource(
                         R.string.iptv_drive_folder_drive_row, choice.label,
-                        RecordingStorage.sizeLabel(choice.freeBytes, Locale.getDefault())
+                        RecordingStorage.sizeLabel(context, choice.freeBytes)
                     ),
                     subtitle = stringResource(R.string.iptv_place_app_folder_note),
                     enabled = !saving,

@@ -57,6 +57,8 @@ internal class MultiviewSessionCore(
     private val mayPlayChannel: (LiveChannel) -> Boolean = { true },
     /** A pane that couldn't even be set up: the reason goes to the report instead of being lost. */
     private val onSetupFailed: (Int, LiveChannel, Exception) -> Unit = { _, _, _ -> },
+    /** The setup-failure line shown in a pane, in the app's language when the caller has one. */
+    private val setupErrorText: () -> String = { "This TV couldn't start this stream. Try another channel." },
 ) {
     var layout: MultiviewLayout = initialLayout
         private set
@@ -291,7 +293,7 @@ internal class MultiviewSessionCore(
             setupErrors[paneId] = null
         } catch (failure: Exception) {
             releasePane(paneId)
-            setupErrors[paneId] = "This TV couldn't start this stream. Try another channel."
+            setupErrors[paneId] = setupErrorText()
             runCatching { onSetupFailed(paneId, channel, failure) }
         }
     }
