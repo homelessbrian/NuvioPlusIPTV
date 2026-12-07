@@ -745,4 +745,21 @@
     <string name="iptv_dvr_status_found">Pages de publicité : %1$d</string>
     <string name="iptv_dvr_status_none">Aucune page de publicité trouvée</string>
     <string name="iptv_dvr_status_failed">Impossible de rechercher les publicités</string>
+    <string name="iptv_settings_open_live_tv_on">"Ouvrir la TV en direct sur"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"Le groupe par lequel commence la liste des chaînes à l'ouverture de la TV en direct"</string>
+    <string name="iptv_settings_open_group_last">"Dernier groupe"</string>
+    <string name="iptv_settings_open_group_last_desc">"Le groupe où vous avez regardé une chaîne en dernier"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Vos chaînes favorites (le groupe par défaut si vous n'en avez aucune)"</string>
+    <string name="iptv_settings_open_group_default">"Groupe par défaut"</string>
+    <string name="iptv_settings_open_group_default_desc">"Toutes les chaînes, ou votre premier groupe étoilé si Toutes les chaînes est masqué"</string>
+    <string name="iptv_settings_adaptive_live_buffer">Mémoire tampon adaptative Live TV</string>
+    <string name="iptv_settings_adaptive_live_buffer_description">Vise 20 secondes de vidéo en mémoire tampon. La lecture ralentit progressivement sous cet objectif, jusqu’à 0,90× à 10 secondes ou moins. Les voix gardent leur hauteur. Activez les chaînes de secours pour changer de flux si la mémoire tampon reste basse.</string>
+    <string name="iptv_settings_clean_vod_group_names">Nettoyer les noms de groupes On Demand</string>
+    <string name="iptv_settings_clean_vod_group_names_description">Utiliser les mêmes mots de nettoyage pour les groupes de films et de séries. Vos noms personnalisés restent tels que vous les avez définis.</string>
+    <plurals name="iptv_grouped_stream_count">
+        <item quantity="one">%d flux</item>
+        <item quantity="many">%d flux</item>
+        <item quantity="other">%d flux</item>
+    </plurals>
+    <string name="iptv_choose_stream">Choisir un flux</string>
 </resources>

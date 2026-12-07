@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Renomear gravação</string>
+    <string name="iptv_rec_rename">Renomear</string>
+    <string name="iptv_rec_rename_hint">Nome da gravação</string>
+    <string name="iptv_rec_rename_saving">\"Salvando…\"</string>
+    <string name="settings_home_screen_rows">Linhas da tela inicial</string>
+    <string name="settings_home_screen_rows_subtitle">Escolha a ordem das linhas na sua tela inicial</string>
+    <string name="playback_buffer_adaptive">Limite de Buffer Adaptativo (Experimental)</string>
+    <string name="playback_buffer_adaptive_sub">Reduz quanto o ExoPlayer baixa adiantado durante filmes e episódios quando a memória está baixa. Vale na próxima vez que você abrir uma reprodução.</string>
+    <string name="livetv_guide_filters">Filtros de canais</string>
+    <string name="livetv_guide_filtered">Filtrado</string>
+    <string name="livetv_guide_filter_language">Idioma</string>
+    <string name="livetv_guide_filter_listings">Programação do provedor</string>
+    <string name="livetv_guide_filter_all">\"Todos\"</string>
+    <string name="livetv_guide_filter_unknown">Idioma desconhecido</string>
+    <string name="livetv_guide_filter_include_unknown">Incluir idiomas desconhecidos</string>
+    <string name="livetv_guide_filter_on">\"Ativado\"</string>
+    <string name="livetv_guide_filter_off">\"Desativado\"</string>
+    <string name="livetv_guide_filter_has_listings">Com programação</string>
+    <string name="livetv_guide_filter_no_listings">Sem programação</string>
+    <string name="livetv_guide_filter_placeholder">Só nome do canal ou marcador</string>
+    <string name="livetv_guide_filter_clear">Limpar filtros</string>
+    <string name="livetv_guide_filter_language_help">Usa os rótulos de idioma da playlist. O guia em inglês mostra um título de evento em inglês quando disponível e oculta eventos dedicados com títulos claramente não ingleses. Outras fontes sem rótulo seguem Incluir idiomas desconhecidos.</string>
+    <string name="livetv_guide_dedicated_event">Evento ao vivo</string>
+    <string name="livetv_guide_filter_listings_help">Verifica o guia do seu provedor para as próximas 24 horas.</string>
+    <string name="livetv_guide_filter_checking">Verificando a programação do provedor…</string>
+    <string name="livetv_guide_filter_unavailable">Programação do provedor indisponível</string>
+    <string name="livetv_guide_filter_empty">Nenhum canal corresponde a estes filtros</string>
+    <string name="livetv_guide_filter_empty_help">Altere ou limpe os Filtros de canais no menu ⚙ do guia para mostrar mais canais.</string>
+    <string name="livetv_guide_channel_name_schedule">Do nome do canal</string>
+    <string name="livetv_guide_channel_name_estimated">Do nome do canal · fim estimado</string>
+    <string name="iptv_recording_optimization">Otimização de gravações</string>
+    <string name="iptv_recording_optimization_off">\"Desativado\"</string>
+    <string name="iptv_recording_optimization_note">Comprime gravações novas já concluídas neste dispositivo ou USB para HEVC. Esta escolha fica neste dispositivo. Alguns detalhes da imagem podem ser perdidos. Roda enquanto o app está aberto e a reprodução está parada. A tela fica acordada durante a conversão. Requer um codificador de hardware compatível e espaço livre temporário. O original é mantido se a conversão não for suportada ou não economizar espaço. Gravações em pastas compartilhadas ficam no formato original.</string>
+    <string name="iptv_recording_optimization_cancel">Cancelar conversão HEVC</string>
+    <string name="iptv_recording_optimization_heading">Otimização de gravações</string>
+    <string name="main_settings_search_title">Pesquisar Configurações</string>
+    <string name="main_settings_search_hint">Digite o nome de uma configuração ou palavra-chave</string>
+    <string name="main_settings_search_submit">Pesquisar</string>
+    <string name="main_settings_search_empty">Nenhuma definição encontrada.</string>
+</resources>

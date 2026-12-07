@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Statistiky sledování</string>
+    <string name="watch_stats_entry_detail">Celkové sledování a aktivita podle profilu</string>
+    <string name="watch_stats_track">Zaznamenávat sledování</string>
+    <string name="watch_stats_track_detail">Ukládat počty přehrání a dobu sledování na této TV pro všechny profily. Ve výchozím stavu vypnuto.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Kontrola přístupu k profilu…</string>
+    <string name="watch_stats_pin_required">Vyžadován PIN</string>
+    <string name="watch_stats_profile_unavailable">Přístup k tomuto profilu se nepodařilo ověřit. Zkuste to znovu přihlášeni a online.</string>
+    <string name="watch_stats_tracking_failed">Sledování aktivity se nepodařilo změnit.</string>
+    <string name="watch_stats_loading">Načítání statistik…</string>
+    <string name="watch_stats_read_failed">Statistiky se nepodařilo načíst.</string>
+    <string name="watch_stats_watched_totals">Celkové sledování za celou dobu</string>
+    <string name="watch_stats_watched_detail">Z historie sledování tohoto profilu na této TV. Historie z Trakt nebo Simkl zde může být neúplná.</string>
+    <string name="watch_stats_movies">Shlédnuté filmy</string>
+    <string name="watch_stats_episodes">Shlédnuté epizody</string>
+    <string name="watch_stats_shows">Shlédnuté pořady</string>
+    <string name="watch_stats_activity">Aktivita sledování na této TV</string>
+    <string name="watch_stats_paused">Sledování je vypnuté. Dříve zaznamenaná aktivita je stále dostupná.</string>
+    <string name="watch_stats_no_activity">Za toto období není zaznamenána žádná aktivita sledování.</string>
+    <string name="watch_stats_live_time">Doba živého vysílání</string>
+    <string name="watch_stats_on_demand_time">Doba filmů a pořadů</string>
+    <string name="watch_stats_movie_plays">Přehrání filmů</string>
+    <string name="watch_stats_episode_plays">Přehrání epizod</string>
+    <string name="watch_stats_top_channels">Nejvíce sledované kanály</string>
+    <string name="watch_stats_no_channels">Žádná aktivita kanálů nezaznamenána.</string>
+    <string name="watch_stats_top_genres">Nejlepší žánry podle přehrání</string>
+    <string name="watch_stats_genre_plays">Filmy %1$d · Epizody %2$d</string>
+    <string name="watch_stats_no_genres">Žádná aktivita žánrů nezaznamenána.</string>
+    <string name="watch_stats_today">Dnes</string>
+    <string name="watch_stats_this_week">Tento týden</string>
+    <string name="watch_stats_all_time">Celá doba</string>
+    <string name="watch_stats_minutes">%1$d min</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d h %2$d min</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Šis televizorius negalėjo atkurti šio vaizdo įrašo. Pabandykite kitą šaltinį arba perjunkite į MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Rodyti profiliuose</string>
+    <string name="iptv_settings_show_on_profiles_value">Rodyti profiliuose: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Visi</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d iš %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Čia išjungti profiliai negaus kanalų, On Demand ar sporto iš %1$s. Pats grojaraštis liks visiems</string>
+    <string name="iptv_backup_file">Atsarginės kopijos failas</string>
+    <string name="iptv_backup_file_summary">Išsaugokite sąranką faile arba atkurkite ją</string>
+    <string name="iptv_backup_file_description">Jūsų Live TV sąrankos kopija viename .nptv faile: grojaraščiai ir jų prisijungimo duomenys, gidai, mėgstami, grupės, sportas ir nustatymai. Patogu be „Setup Sync“ arba norint turėti savo kopiją.</string>
+    <string name="iptv_backup_with_phone">Atsarginė kopija arba atkūrimas telefonu</string>
+    <string name="iptv_backup_with_phone_description">Nuskaitykite kodą, kad išsaugotumėte failą telefone arba atsiųstumėte jį atgal</string>
+    <string name="iptv_backup_save_on_tv">Išsaugoti atsarginę kopiją šiame televizoriuje</string>
+    <string name="iptv_backup_save_on_tv_description">Išsaugota: Atsisiuntimai › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Atkurti iš šio televizoriaus</string>
+    <string name="iptv_backup_restore_on_tv_description">Šiame televizoriuje išsaugotos atsarginės kopijos, naujausios pirmos</string>
+    <string name="iptv_backup_none_on_tv">Šiame televizoriuje dar nėra išsaugotų atsarginių kopijų. Pirmiausia išsaugokite vieną arba naudokite telefoną.</string>
+    <string name="iptv_backup_saving">Išsaugoma…</string>
+    <string name="iptv_backup_saved_to">Išsaugota: %1$s</string>
+    <string name="iptv_backup_save_failed">Atsarginės kopijos nepavyko išsaugoti šiame televizoriuje. Pabandykite telefoną.</string>
+    <string name="iptv_backup_restoring">Atkuriama…</string>
+    <string name="iptv_backup_restored">Atsarginė kopija atkurta. Įkeliami pasikeitę grojaraščiai ir gidai.</string>
+    <string name="iptv_backup_restore_failed">Šios atsarginės kopijos atkurti nepavyko (joje nėra grojaraščių ar gidų).</string>
+    <string name="iptv_backup_restore_confirm_title">Atkurti šią atsarginę kopiją?</string>
+    <string name="iptv_backup_restore_confirm_message">Išsaugota %1$s, %2$s. Ji pakeis šio televizoriaus Live TV sąranką. Įjungus „Setup Sync“, pasikeis ir kiti jūsų televizoriai.</string>
+    <string name="iptv_backup_restore_confirm_button">Atkurti</string>
+    <string name="iptv_backup_not_a_backup">Tai nėra Nuvio + IPTV atsarginės kopijos failas (.nptv).</string>
+    <string name="iptv_backup_private_note">Atsarginės kopijos faile yra jūsų grojaraščių prisijungimo duomenys. Saugokite jį privačiai.</string>
+    <string name="iptv_backup_phone_steps">1. Prijunkite telefoną prie to paties Wi-Fi kaip šis televizorius.\\n2. Nuskaitykite kodą telefono kamera.\\n3. Išsaugokite atsarginę kopiją arba pasirinkite atsarginės kopijos failą siųsti čia.</string>
+    <string name="iptv_backup_phone_check_tv">Išsiųsta. Norėdami baigti, televizoriuje pasirinkite „Atkurti“.</string>
+    <string name="iptv_backup_phone_title">Nuvio + IPTV atsarginė kopija</string>
+    <string name="iptv_backup_phone_save_heading">Išsaugoti atsarginę kopiją</string>
+    <string name="iptv_backup_phone_save_text">Išsaugo šio televizoriaus Live TV sąranką jūsų telefone kaip .nptv failą.</string>
+    <string name="iptv_backup_phone_save_button">Išsaugoti atsarginės kopijos failą</string>
+    <string name="iptv_backup_phone_restore_heading">Atkurti atsarginę kopiją</string>
+    <string name="iptv_backup_phone_restore_text">Pasirinkite .nptv failą siųsti į televizorių. Nieko nepasikeis, kol nepatvirtinsite televizoriuje.</string>
+    <string name="iptv_backup_phone_choose_file">Pasirinkite failą</string>
+    <string name="iptv_backup_phone_restore_button">Siųsti į televizorių</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Meccspanel megnyitása</string>
+    <string name="remote_action_game_panel_help">Mutatja az élő táblázatot, eseményeket, statisztikákat és összeállításokat az élő meccs fölött, miközben az tovább játszik.</string>
+</resources>

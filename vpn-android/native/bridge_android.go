@@ -108,7 +108,7 @@ func nuvioStats(id C.longlong, output *C.longlong) {
 //export nuvioProbe
 func nuvioProbe(id C.longlong) *C.char {
 	if tunnel := nativeTunnel(int64(id)); tunnel != nil {
-		return C.CString(tunnel.probe())
+		return C.CString(tunnel.probeDetailed())
 	}
 	return C.CString("unavailable")
 }

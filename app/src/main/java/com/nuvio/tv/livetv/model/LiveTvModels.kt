@@ -279,8 +279,24 @@ data class PlaylistSource(
                 val u = java.net.URI(s)
                 val host = u.host ?: return@runCatching s.trimEnd('/')
                 val port = if (u.port > 0) ":${u.port}" else ""
-                "${u.scheme.lowercase()}://$host$port"
+                "${u.scheme.lowercase()}://$host$port${serverPath(u.rawPath.orEmpty())}"
             }.getOrDefault(s.trimEnd('/'))
+        }
+
+        /** Ends of a pasted link that aren't part of the server: an Xtream file (get.php, player_api.php…) or channel link, a portal's /c. */
+        private val NOT_SERVER_PATH = Regex("""(/(live|movie|series|timeshift)/.*|/[^/]*\.php|/c)$""", RegexOption.IGNORE_CASE)
+
+        /**
+         * The folder part of a server address, kept like TiviMate does for providers whose
+         * Xtream server sits under a path (http://host/iptv), without a pasted link's ending.
+         */
+        private fun serverPath(raw: String): String {
+            var path = raw.trimEnd('/')
+            while (true) {
+                val m = NOT_SERVER_PATH.find(path) ?: break
+                path = path.substring(0, m.range.first).trimEnd('/')
+            }
+            return path
         }
 
         /** Username / password from a pasted link like ".../get.php?username=a&password=b". */
@@ -427,6 +443,9 @@ fun guideTitleWithSub(title: String, sub: String?): String =
 
 enum class ZapMode { GROUP, ALL }
 
+/** Which group Live TV opens on: the group you last watched in, Favorites, or the default group. */
+enum class OpenGroup { LAST, FAVORITES, DEFAULT }
+
 enum class ChannelSort { PLAYLIST, NUMBER, NAME }
 
 data class CustomGroup(
@@ -520,6 +539,8 @@ data class LiveTvSettings(
     val zapMode: ZapMode = ZapMode.GROUP,
     val autoPlayLastChannel: Boolean = false,
     val rememberLastGroup: Boolean = true,
+    /** Which group Live TV opens on. [rememberLastGroup] is kept equal to [OpenGroup.LAST] for older builds. */
+    val openGroup: OpenGroup = OpenGroup.LAST,
     val openFullscreenOnSelect: Boolean = false,
     val infoBannerSeconds: Int = 5,
     val playlistRefreshHours: Int = 24,
@@ -664,6 +685,8 @@ data class LiveTvSettings(
     val searchOrder: String = "live,ondemand,catalog",
     /** OK on a channel in search plays it behind the results first (OK again: full screen). */
     val searchPreview: Boolean = true,
+    /** How Live TV results look in search: "posters" (the original row), "cards" (wide cards in a grid) or "list". */
+    val searchResultsView: String = "cards",
     /** On Demand posters from your own addons (off = the provider's images only). */
     val onDemandAddonPosters: Boolean = true,
     /** Several playlists: list each playlist's groups under a foldable heading. */
@@ -1123,7 +1146,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-01 16:15"
+    const val KIT_STAMP = "2026-12-07 13:30"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String
@@ -1134,6 +1157,8 @@ object LiveTvLoadReport {
     fun add(text: String) {
         val t = (System.currentTimeMillis() - startedAt) / 100 / 10.0
         lines.update { (it + "+${t}s  $text").takeLast(160) }
+        // Also in the system log, so the timings can be read off the box (adb logcat -s LiveTvReport).
+        runCatching { android.util.Log.i("LiveTvReport", "+${t}s  $text") }
     }
 
     /** The device, for the top of the short report. */
@@ -1146,10 +1171,57 @@ object LiveTvLoadReport {
      * timings always stay, and routine lines go first (oldest first) when it's still too long.
      */
     fun shortText(limit: Int = 1_900): String = ReportShortener.shorten(
-        header = "kit $KIT_STAMP · ${com.nuvio.tv.BuildConfig.VERSION_NAME} (${com.nuvio.tv.BuildConfig.VERSION_CODE}) · $deviceLine",
+        header = (listOf("kit $KIT_STAMP · ${com.nuvio.tv.BuildConfig.VERSION_NAME} (${com.nuvio.tv.BuildConfig.VERSION_CODE}) · $deviceLine") +
+            settingsLines()).joinToString("\n"),
         lines = lines.value,
         limit = limit
     )
+
+    /** The whole report, as it's opened from a phone: build, the settings lines, then every line. */
+    fun fullText(): String = (listOf(buildLine) + settingsLines() + lines.value).joinToString("\n")
+
+    /**
+     * Reads the settings that decide what's shown (profile, playlists, On Demand view), set up by
+     * LiveTvPreferences. Read fresh for every copy, since the oldest report lines roll off.
+     */
+    @Volatile var settingsSource: (suspend () -> List<String>)? = null
+
+    /** [settingsSource] now (blocks briefly: call off the main thread). */
+    fun settingsLines(): List<String> {
+        val source = settingsSource ?: return emptyList()
+        return runCatching {
+            kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                kotlinx.coroutines.withTimeoutOrNull(2_000) { source() }
+            }
+        }.getOrNull() ?: listOf("Settings: couldn't be read")
+    }
+
+    /** The settings lines, worded the same as the phone app's. */
+    fun describeSettings(
+        profile: String,
+        playlists: List<PlaylistSource>,
+        user: LiveUserState,
+        settings: LiveTvSettings,
+    ): List<String> {
+        fun onOff(on: Boolean) = if (on) "on" else "off"
+        val playlistLine = if (playlists.isEmpty()) "Playlists: none" else "Playlists: " + playlists.joinToString(" | ") { p ->
+            val parts = buildList {
+                add(if (p.enabled) "on" else "off")
+                if (p.id in user.hiddenPlaylists) add("HIDDEN on this profile")
+                add(if (p.importLive) "live on" else "live off")
+                add(if (p.importVod) "movies & series on" else "movies & series off")
+            }
+            "\"${p.name}\": " + parts.joinToString(", ")
+        }
+        val picked = user.vodPlaylist
+        val pickedText = when (picked) {
+            null -> "all playlists"
+            else -> playlists.firstOrNull { it.id == picked }?.name?.let { "\"$it\"" } ?: "a playlist that's gone (shows all)"
+        }
+        val onDemandLine = "On Demand view: Tidy View ${onOff(user.vodTidy)} · Hide Non-English Titles ${onOff(settings.vodHideNonEnglish)}" +
+            " · playlist picker: $pickedText · hidden groups: ${user.vodHiddenCategories.size}"
+        return listOf("Profile: $profile", playlistLine, onDemandLine)
+    }
 }
 
 /** Shortens reports for pasting (see [LiveTvLoadReport.shortText]). */

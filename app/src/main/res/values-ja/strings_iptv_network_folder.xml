@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"作成"</string>
     <string name="iptv_network_find_bad_folder_name">"\\ / : * ? \" &lt; > | を含まないフォルダ名を入力してください"</string>
     <string name="iptv_network_find_loading_folders">"フォルダを読み込み中…"</string>
+    <string name="iptv_network_home_address">自宅のアドレス</string>
+    <string name="iptv_network_away_address">外出先のアドレス（任意）</string>
+    <string name="iptv_network_away_hint">Tailscale の IP またはホスト名</string>
+    <string name="iptv_network_away_bad_address">外出先の IP アドレスまたはホスト名だけを入力してください。</string>
+    <string name="iptv_network_location">ネットワークフォルダーの場所</string>
+    <string name="iptv_network_location_description">同じ共有フォルダーのアドレスを切り替えます。</string>
+    <string name="iptv_network_location_home">ホーム</string>
+    <string name="iptv_network_location_away">外出先</string>
 </resources>

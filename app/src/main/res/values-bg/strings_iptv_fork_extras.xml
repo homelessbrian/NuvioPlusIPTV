@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Преименуване на запис</string>
+    <string name="iptv_rec_rename">Преименуване</string>
+    <string name="iptv_rec_rename_hint">Име на записа</string>
+    <string name="iptv_rec_rename_saving">Запазване…</string>
+    <string name="playback_buffer_adaptive">Адаптивна граница на буфера (експериментално)</string>
+    <string name="playback_buffer_adaptive_sub">Намалете колко ExoPlayer изтегля предварително по време на филми и епизоди, когато паметта е ниска. Прилага се следващия път, когато отворите възпроизвеждане.</string>
+    <string name="livetv_guide_filters">Филтри на каналите</string>
+    <string name="livetv_guide_filtered">Филтрирано</string>
+    <string name="livetv_guide_filter_language">Език</string>
+    <string name="livetv_guide_filter_listings">Обяви на доставчика</string>
+    <string name="livetv_guide_filter_all">Всички</string>
+    <string name="livetv_guide_filter_unknown">Неизвестен език</string>
+    <string name="livetv_guide_filter_include_unknown">Включване на неизвестни езици</string>
+    <string name="livetv_guide_filter_on">Включено</string>
+    <string name="livetv_guide_filter_off">Изключено</string>
+    <string name="livetv_guide_filter_has_listings">С програма</string>
+    <string name="livetv_guide_filter_no_listings">Без програма</string>
+    <string name="livetv_guide_filter_placeholder">Само име на канала или временно предаване</string>
+    <string name="livetv_guide_filter_clear">Изчистване на филтрите</string>
+    <string name="livetv_guide_filter_language_help">Използва езиковите етикети на плейлиста. Английският програмен водач показва заглавие на събитие на английски, когато е налично, и скрива специализирани събития с ясно неанглийски заглавия. Другите немаркирани източници следват Включване на неизвестни езици.</string>
+    <string name="livetv_guide_dedicated_event">Събитие на живо</string>
+    <string name="livetv_guide_filter_listings_help">Проверява програмния водач на вашия доставчик за следващите 24 часа.</string>
+    <string name="livetv_guide_filter_checking">Проверка на обявите на доставчика…</string>
+    <string name="livetv_guide_filter_unavailable">Обявите на доставчика не са налични</string>
+    <string name="livetv_guide_filter_empty">Няма канали, отговарящи на тези филтри</string>
+    <string name="livetv_guide_filter_empty_help">Променете или изчистете Филтрите за канали в менюто ⚙ на програмния водач, за да покажете повече канали.</string>
+    <string name="livetv_guide_channel_name_schedule">От името на канала</string>
+    <string name="livetv_guide_channel_name_estimated">От името на канала · приблизителен край</string>
+    <string name="iptv_recording_optimization">Оптимизация на записите</string>
+    <string name="iptv_recording_optimization_off">Изключено</string>
+    <string name="iptv_recording_optimization_note">Компресирайте новите завършени записи на това устройство или USB към HEVC. Този избор остава на това устройство. Някои детайли на картината може да се загубят. Изпълнява се, докато приложението е отворено и възпроизвеждането е спряно. Екранът остава буден по време на конвертирането. Изисква поддържан хардуерен енкодер и временно свободно място. Оригиналът се запазва, ако конвертирането не се поддържа или не спестява място. Записите в споделени папки остават в оригиналния си формат.</string>
+    <string name="iptv_recording_optimization_cancel">Отказ на конвертирането към HEVC</string>
+    <string name="iptv_recording_optimization_heading">Оптимизация на записите</string>
+    <string name="main_settings_search_title">Търсене в настройките</string>
+    <string name="main_settings_search_hint">Въведете име на настройка или ключова дума</string>
+    <string name="main_settings_search_submit">Търсене</string>
+    <string name="main_settings_search_empty">Не са намерени настройки.</string>
+</resources>

@@ -79,6 +79,7 @@ import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.livetv.model.completePlaylistAddress
 import com.nuvio.tv.livetv.model.playlistAddressPrefix
 import com.nuvio.tv.livetv.model.ZapMode
+import com.nuvio.tv.livetv.model.OpenGroup
 import com.nuvio.tv.livetv.ui.LiveTvSettingsViewModel
 import com.nuvio.tv.livetv.ui.TextInputDialog
 import com.nuvio.tv.ui.components.NuvioDialog
@@ -90,7 +91,7 @@ import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.util.Date
 
-private val Context.settingsLocale: java.util.Locale
+internal val Context.settingsLocale: java.util.Locale
     get() = resources.configuration.locales[0]
 
 private val LIVE_TV_TITLE = R.string.iptv_settings_live_tv
@@ -168,11 +169,13 @@ private val LocalLiveFlat = androidx.compose.runtime.compositionLocalOf { false 
 @Composable
 fun LiveTvSettingsScreen(
     onBack: () -> Unit = {},
+    /** Opens Settings › Profiles & Sync (Sync & backups). */
+    onOpenSharing: (() -> Unit)? = null,
     viewModel: LiveTvSettingsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     SettingsStandaloneScaffold(title = context.getString(LIVE_TV_TITLE), subtitle = context.getString(LIVE_TV_SUBTITLE)) {
-        LiveTvSettingsContent(viewModel = viewModel, page = LiveTvPage.ALL)
+        LiveTvSettingsContent(viewModel = viewModel, page = LiveTvPage.ALL, onOpenSharing = onOpenSharing)
     }
 }
 
@@ -244,6 +247,7 @@ private sealed interface LiveDialog {
     data object ClockSize : LiveDialog
     data object ClockOpacity : LiveDialog
     data object ZapModeChoice : LiveDialog
+    data object OpenGroupChoice : LiveDialog
     data object BannerTime : LiveDialog
     data object PlaylistRefresh : LiveDialog
     data object EpgRefresh : LiveDialog
@@ -251,7 +255,6 @@ private sealed interface LiveDialog {
     data object FutureDays : LiveDialog
     data object PastHours : LiveDialog
     data object SortChoice : LiveDialog
-    data object HighlightChoice : LiveDialog
     data object CustomGroups : LiveDialog
     data object ChannelRow : LiveDialog
     data object BackupOrder : LiveDialog
@@ -342,6 +345,12 @@ private fun hoursLabel(context: Context, h: Int): String = when {
 /** Typed into the channel name editor, this turns the hidden developer tools on or off. */
 private const val DEVELOPER_WORD = "#nuviodev"
 
+private fun openGroupLabel(context: Context, group: OpenGroup): String = when (group) {
+    OpenGroup.LAST -> context.getString(R.string.iptv_settings_open_group_last)
+    OpenGroup.FAVORITES -> context.getString(R.string.iptv_settings_favorites)
+    OpenGroup.DEFAULT -> context.getString(R.string.iptv_settings_open_group_default)
+}
+
 private fun openOnLabel(context: Context, page: String): String = when (page) {
     "LIVE_TV" -> context.getString(R.string.iptv_settings_live_tv)
     "ON_DEMAND" -> context.getString(R.string.iptv_settings_on_demand)
@@ -366,12 +375,15 @@ private fun sourceStatus(context: Context, enabled: Boolean, updated: Long, erro
 internal fun LiveTvSettingsContent(
     viewModel: LiveTvSettingsViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null,
-    page: LiveTvPage = LiveTvPage.ALL
+    page: LiveTvPage = LiveTvPage.ALL,
+    /** Opens Settings › Profiles & Sync, where Setup Sync and backups live. */
+    onOpenSharing: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     // HUB: one Live TV page with its own row of tabs; the tab picked is the page shown.
     val hub = page == LiveTvPage.HUB
-    var tab by remember { mutableStateOf(LiveTvPage.MAIN) }
+    val jump = LocalSettingsSearchJump.current
+    var tab by remember(jump) { mutableStateOf(jump?.destination?.livePage ?: LiveTvPage.MAIN) }
     @Suppress("NAME_SHADOWING") val page = if (hub) tab else page
     fun show(p: LiveTvPage) = page == LiveTvPage.ALL || page == p
     val flat = page != LiveTvPage.ALL && page != LiveTvPage.MAIN
@@ -392,7 +404,6 @@ internal fun LiveTvSettingsContent(
     var dnsChoice by remember { mutableStateOf(com.nuvio.tv.livetv.data.ForkDns.choice) }
     val drive by viewModel.driveSync.state.collectAsStateWithLifecycle()
     val cloud by viewModel.cloudSync.state.collectAsStateWithLifecycle()
-    val syncParts by viewModel.cloudSync.enabledParts.collectAsStateWithLifecycle()
     val developerToolsOn by com.nuvio.tv.livetv.model.DeveloperTools.enabled.collectAsStateWithLifecycle()
     val onDemandHas by viewModel.onDemand.hasContent.collectAsStateWithLifecycle()
     val onDemandStatus by viewModel.onDemand.status.collectAsStateWithLifecycle()
@@ -401,7 +412,7 @@ internal fun LiveTvSettingsContent(
     fun update(t: (LiveTvSettings) -> LiveTvSettings) = viewModel.update(t)
 
     // Every section starts folded; OK on its header opens or closes it (not remembered).
-    var open by remember { mutableStateOf(setOf<String>()) }
+    var open by remember(jump) { mutableStateOf(setOfNotNull(jump?.destination?.section)) }
     fun toggle(key: String) { open = if (key in open) open - key else open + key }
     /** Asks before doing something that can't simply be undone. */
     fun confirm(title: String, message: String, label: String, action: () -> Unit) {
@@ -435,7 +446,7 @@ internal fun LiveTvSettingsContent(
         if (hub) LiveTabRow(selected = tab, first = initialFocusRequester, onSelect = { tab = it })
         androidx.compose.runtime.key(page) {
         androidx.compose.runtime.CompositionLocalProvider(LocalLiveFlat provides flat) {
-        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val listState = rememberSettingsSearchListState()
         val settleScope = androidx.compose.runtime.rememberCoroutineScope()
         val hiddenTop = with(androidx.compose.ui.platform.LocalDensity.current) { 150.dp.toPx() }
         LazyColumn(
@@ -458,109 +469,22 @@ internal fun LiveTvSettingsContent(
             contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
-            // ------------------------------------------------------------ Setup Sync
-            if (show(LiveTvPage.MAIN) && cloud.available) item(key = "cloud") {
-                CloudSyncCard(
-                    modifier = if (firstRequester != null) Modifier.focusRequester(firstRequester) else Modifier,
-                    state = cloud,
-                    enabledParts = syncParts,
-                    onTogglePart = { viewModel.cloudSync.setPart(it, it !in syncParts) },
-                    expanded = "cloud" in open,
-                    onToggleExpanded = { toggle("cloud") },
-                    onTurnOn = { viewModel.cloudSync.turnOn() },
-                    driveAvailable = drive.available,
-                    onImportDrive = {
-                        confirm(
-                            context.getString(R.string.iptv_settings_import_from_google_drive),
-                            if (drive.connected) context.getString(R.string.iptv_settings_your_google_drive_backup_is_combined_with_this)
-                            else context.getString(R.string.iptv_settings_you_sign_in_to_google_with_a_code),
-                            context.getString(R.string.iptv_settings_import)
-                        ) { viewModel.cloudSync.importFromDrive() }
-                    },
-                    onSyncNow = { viewModel.cloudSync.syncNow() },
-                    onRestorePrevious = {
-                        confirm(
-                            context.getString(R.string.iptv_settings_restore_the_earlier_copy),
-                            context.getString(R.string.iptv_settings_this_tv_s_setup_is_replaced_with_the),
-                            context.getString(R.string.iptv_settings_restore)
-                        ) { viewModel.cloudSync.restorePrevious() }
-                    },
-                    onTurnOff = { viewModel.cloudSync.turnOff() },
-                    onDelete = {
-                        confirm(
-                            context.getString(R.string.iptv_settings_delete_the_saved_setup),
-                            context.getString(R.string.iptv_settings_the_saved_copy_is_deleted_and_this_tv),
-                            context.getString(R.string.action_delete)
-                        ) { viewModel.cloudSync.deleteCloudCopy() }
-                    }
-                )
-            }
-
-            // ------------------------------------------------------------ Backup & Sync
-            if (show(LiveTvPage.MAIN)) item(key = "drive") {
-                DriveSyncCard(
-                    modifier = if (firstRequester != null && !cloud.available) Modifier.focusRequester(firstRequester) else Modifier,
-                    state = drive,
-                    expanded = "drive" in open,
-                    onToggleExpanded = { toggle("drive") },
-                    onConnect = { viewModel.driveSync.beginSignIn() },
-                    onAutoSync = { viewModel.driveSync.setAutoSync(it) },
-                    onBackUp = {
-                        confirm(
-                            context.getString(R.string.iptv_settings_back_up_now),
-                            context.getString(R.string.iptv_settings_the_copy_in_your_google_drive_is_replaced),
-                            context.getString(R.string.iptv_settings_back_up)
-                        ) { viewModel.driveSync.backUpNow() }
-                    },
-                    onRestore = { dialog = LiveDialog.ConfirmRestore },
-                    onDisconnect = {
-                        confirm(
-                            context.getString(R.string.iptv_settings_disconnect_google_drive),
-                            context.getString(R.string.iptv_settings_this_tv_stops_syncing_your_backup_stays_in),
-                            context.getString(R.string.iptv_settings_disconnect)
-                        ) { viewModel.driveSync.disconnect() }
-                    }
-                )
-            }
-
-            // ------------------------------------------------------------ Backup file (.nptv)
-            if (show(LiveTvPage.MAIN)) item(key = "backup_file") {
-                LiveSection(
-                    title = context.getString(R.string.iptv_backup_file),
-                    summary = backupMessage ?: context.getString(R.string.iptv_backup_file_summary),
-                    icon = Icons.Default.Backup,
-                    open = "backup_file" in open,
-                    onToggle = { toggle("backup_file") }
-                ) {
-                    Text(
-                        text = context.getString(R.string.iptv_backup_file_description),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextSecondary
-                    )
-                    SettingsActionRow(
-                        context.getString(R.string.iptv_backup_with_phone),
-                        context.getString(R.string.iptv_backup_with_phone_description),
-                        onClick = { withLogins { dialog = LiveDialog.BackupPhone } }
-                    )
-                    SettingsActionRow(
-                        context.getString(R.string.iptv_backup_save_on_tv),
-                        context.getString(R.string.iptv_backup_save_on_tv_description),
-                        onClick = {
-                            withLogins {
-                                backupMessage = context.getString(R.string.iptv_backup_saving)
-                                viewModel.saveBackupOnTv { where ->
-                                    backupMessage = if (where != null) context.getString(R.string.iptv_backup_saved_to, where)
-                                        else context.getString(R.string.iptv_backup_save_failed)
-                                }
-                            }
-                        }
-                    )
-                    SettingsActionRow(
-                        context.getString(R.string.iptv_backup_restore_on_tv),
-                        context.getString(R.string.iptv_backup_restore_on_tv_description),
-                        onClick = { dialog = LiveDialog.BackupsOnTv }
-                    )
+            // ------------------------------------------------------------ Sync & backups
+            // Setup Sync, Google Drive and backup files live in Settings › Profiles & Sync; this
+            // row takes you there.
+            if (show(LiveTvPage.MAIN) && onOpenSharing != null) item(key = "sync_shortcut") {
+                val syncStatus = when {
+                    cloud.available && cloud.signedIn && cloud.enabled -> context.getString(R.string.live_sync_shortcut_on)
+                    !cloud.available && drive.connected -> context.getString(R.string.live_sync_shortcut_on)
+                    else -> context.getString(R.string.live_sync_shortcut_off)
                 }
+                SettingsActionRow(
+                    title = context.getString(R.string.live_sync_shortcut_title),
+                    subtitle = syncStatus + " · " + context.getString(R.string.live_sync_shortcut_opens),
+                    onClick = onOpenSharing,
+                    leadingIcon = Icons.Default.Backup,
+                    modifier = if (firstRequester != null) Modifier.focusRequester(firstRequester) else Modifier
+                )
             }
 
             // ------------------------------------------------------------ Playlists & Guides
@@ -1175,12 +1099,6 @@ internal fun LiveTvSettingsContent(
                         value = guideBackdropLabel(context, s.guideBackdrop),
                         onClick = { update { it.copy(guideBackdrop = com.nuvio.tv.livetv.ui.GuideBackdrops.next(it.guideBackdrop)) } }
                     )
-                    SettingsActionRow(
-                        title = context.getString(R.string.iptv_settings_highlight_style),
-                        subtitle = context.getString(R.string.iptv_settings_how_the_selected_show_is_marked_an_outline),
-                        value = if (s.solidHighlight) context.getString(R.string.iptv_settings_solid) else context.getString(R.string.iptv_settings_outline),
-                        onClick = { dialog = LiveDialog.HighlightChoice }
-                    )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_24_hour_clock),
                         context.getString(R.string.iptv_settings_times_like_20_30_instead_of_8_30),
@@ -1201,11 +1119,11 @@ internal fun LiveTvSettingsContent(
                     focusFirst = firstFocus(LiveTvPage.PLAYBACK),
                 ) {
                     SubHeading(context.getString(R.string.iptv_settings_opening_live_tv))
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_open_on_last_group),
-                        context.getString(R.string.iptv_settings_live_tv_opens_on_the_group_you_last),
-                        s.rememberLastGroup,
-                        { update { it.copy(rememberLastGroup = !it.rememberLastGroup) } }
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_settings_open_live_tv_on),
+                        subtitle = context.getString(R.string.iptv_settings_open_live_tv_on_summary),
+                        value = openGroupLabel(context, s.openGroup),
+                        onClick = { dialog = LiveDialog.OpenGroupChoice }
                     )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_play_last_channel_in_the_preview),
@@ -1831,7 +1749,7 @@ internal fun LiveTvSettingsContent(
                     var tries = 0
                     while (waitingAccess && tries++ < 300) {
                         delay(1_000)
-                        if (com.nuvio.tv.livetv.record.DriveFolders.hasAccess()) { waitingAccess = false; pickingFolder = true }
+                        if (com.nuvio.tv.livetv.record.DriveFolders.hasAccess(recContext)) { waitingAccess = false; pickingFolder = true }
                     }
                     waitingAccess = false
                 }
@@ -1844,18 +1762,31 @@ internal fun LiveTvSettingsContent(
                             context.getString(R.string.iptv_drive_folder_unsupported),
                             context.getString(android.R.string.ok)
                         ) { }
-                        folders.hasAccess() -> pickingFolder = true
+                        folders.hasAccess(recContext) -> pickingFolder = true
                         else -> confirm(
                             context.getString(R.string.iptv_drive_folder_access_title),
-                            context.getString(R.string.iptv_drive_folder_access_message),
+                            context.getString(
+                                if (android.os.Build.VERSION.SDK_INT >= 30) R.string.iptv_drive_folder_access_message
+                                else R.string.iptv_drive_folder_access_message_legacy
+                            ),
                             context.getString(R.string.iptv_drive_folder_access_open)
                         ) {
                             if (folders.openAccessSettings(recContext)) waitingAccess = true
-                            else com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(R.string.iptv_drive_folder_access_missing))
+                            else com.nuvio.tv.livetv.record.LiveTvNotice.show(
+                                context.getString(
+                                    if (android.os.Build.VERSION.SDK_INT >= 30) R.string.iptv_drive_folder_access_missing
+                                    else R.string.iptv_drive_folder_access_missing_legacy
+                                )
+                            )
                         }
                     }
                 }
                 var editingNetwork by remember { mutableStateOf(false) }
+                var pickingNetworkLocation by remember { mutableStateOf(false) }
+                var switchingNetworkLocation by remember { mutableStateOf(false) }
+                val networkConfig = remember(networkVersion) { com.nuvio.tv.livetv.record.NetworkFolderStore.config(recContext) }
+                val homeLabel = context.getString(R.string.iptv_network_location_home)
+                val awayLabel = context.getString(R.string.iptv_network_location_away)
                 var pickingNetworkSpace by remember { mutableStateOf(false) }
                 var pickingKeepDays by remember { mutableStateOf(false) }
                 fun keepDaysLabel(days: Int) =
@@ -1880,14 +1811,25 @@ internal fun LiveTvSettingsContent(
                         onClick = { pickingDrive = true }
                     )
                     // Saving to the network folder: which folder, and how much may wait on this device.
-                    if (chosen?.isNetwork == true) {
-                        val networkConfig = remember(networkVersion) { com.nuvio.tv.livetv.record.NetworkFolderStore.config(recContext) }
+                    if (chosen?.isNetwork == true || networkConfig != null) {
                         SettingsActionRow(
                             title = context.getString(R.string.iptv_settings_network_folder),
                             subtitle = context.getString(R.string.iptv_settings_network_folder_row_subtitle),
-                            value = networkConfig?.label.orEmpty(),
+                            value = networkConfig?.activeLabel.orEmpty(),
+                            enabled = !switchingNetworkLocation,
                             onClick = { withLogins { editingNetwork = true } }
                         )
+                        if (networkConfig != null && networkConfig.awayHost.isNotBlank()) {
+                            SettingsActionRow(
+                                title = context.getString(R.string.iptv_network_location),
+                                subtitle = context.getString(R.string.iptv_network_location_description),
+                                value = if (networkConfig.awaySelected) awayLabel else homeLabel,
+                                trailingIcon = Icons.Default.ExpandMore,
+                                onClick = { if (!switchingNetworkLocation) withLogins { pickingNetworkLocation = true } }
+                            )
+                        }
+                    }
+                    if (chosen?.isNetwork == true) {
                         SettingsActionRow(
                             title = context.getString(R.string.iptv_settings_network_space),
                             subtitle = context.getString(R.string.iptv_settings_network_space_subtitle),
@@ -2091,13 +2033,36 @@ internal fun LiveTvSettingsContent(
                         onSaved = {
                             editingNetwork = false
                             networkVersion++
-                            update { it.copy(recordingStorage = com.nuvio.tv.livetv.record.NetworkFolderStore.STORAGE_ID) }
+                            if (networkConfig == null) {
+                                update { it.copy(recordingStorage = com.nuvio.tv.livetv.record.NetworkFolderStore.STORAGE_ID) }
+                            }
                         },
                         onRemoved = {
                             editingNetwork = false
                             networkVersion++
                             if (s.recordingStorage == com.nuvio.tv.livetv.record.NetworkFolderStore.STORAGE_ID) update { it.copy(recordingStorage = "") }
                         }
+                    )
+                    if (pickingNetworkLocation && networkConfig != null) SettingsSingleChoiceDialog(
+                        title = context.getString(R.string.iptv_network_location),
+                        options = listOf(
+                            SettingsPickerOption(false, homeLabel, description = networkConfig.host),
+                            SettingsPickerOption(true, awayLabel, description = networkConfig.awayHost),
+                        ),
+                        selectedValue = networkConfig.awaySelected,
+                        onOptionSelected = { away ->
+                            pickingNetworkLocation = false
+                            switchingNetworkLocation = true
+                            settleScope.launch {
+                                val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    com.nuvio.tv.livetv.record.NetworkFolderStore.selectLocation(recContext, away)
+                                }
+                                switchingNetworkLocation = false
+                                if (saved) networkVersion++
+                                else com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(R.string.iptv_network_save_failed))
+                            }
+                        },
+                        onDismiss = { pickingNetworkLocation = false }
                     )
                     if (pickingNetworkSpace) SettingsSingleChoiceDialog(
                         title = context.getString(R.string.iptv_settings_network_space),
@@ -2693,6 +2658,17 @@ internal fun LiveTvSettingsContent(
             onOptionSelected = { v -> viewModel.setPlaylistCatchupShift(d.source.id, v); close() },
             onDismiss = close
         )
+        LiveDialog.OpenGroupChoice -> SettingsSingleChoiceDialog(
+            title = context.getString(R.string.iptv_settings_open_live_tv_on),
+            options = listOf(
+                SettingsPickerOption(OpenGroup.LAST, openGroupLabel(context, OpenGroup.LAST), context.getString(R.string.iptv_settings_open_group_last_desc)),
+                SettingsPickerOption(OpenGroup.FAVORITES, openGroupLabel(context, OpenGroup.FAVORITES), context.getString(R.string.iptv_settings_open_group_favorites_desc)),
+                SettingsPickerOption(OpenGroup.DEFAULT, openGroupLabel(context, OpenGroup.DEFAULT), context.getString(R.string.iptv_settings_open_group_default_desc))
+            ),
+            selectedValue = s.openGroup,
+            onOptionSelected = { v -> update { it.copy(openGroup = v, rememberLastGroup = v == OpenGroup.LAST) }; close() },
+            onDismiss = close
+        )
         LiveDialog.ZapModeChoice -> SettingsSingleChoiceDialog(
             title = context.getString(R.string.iptv_settings_channel_up_down_switches_within),
             options = listOf(
@@ -2750,16 +2726,6 @@ internal fun LiveTvSettingsContent(
             onOptionSelected = { v -> update { it.copy(channelSort = v) }; close() },
             onDismiss = close
         )
-        LiveDialog.HighlightChoice -> SettingsSingleChoiceDialog(
-            title = context.getString(R.string.iptv_settings_highlight_style_2),
-            options = listOf(
-                SettingsPickerOption(false, context.getString(R.string.iptv_settings_outline), context.getString(R.string.iptv_settings_dark_tint_with_a_colored_border_logos_stay)),
-                SettingsPickerOption(true, context.getString(R.string.iptv_settings_solid), context.getString(R.string.iptv_settings_fill_with_the_theme_s_accent_color))
-            ),
-            selectedValue = s.solidHighlight,
-            onOptionSelected = { v -> update { it.copy(solidHighlight = v) }; close() },
-            onDismiss = close
-        )
         LiveDialog.CustomGroups -> UnhideDialog(
             title = context.getString(R.string.iptv_settings_my_groups_2),
             entries = user.customGroups.map { it.id to "${it.name} (${it.channelKeys.size})" },
@@ -2812,146 +2778,9 @@ private fun LoadingLine(message: String) {
 
 // ==================================================================== Google Drive sync
 
-/** Collapsed to one line until selected; then shows sign-in, backup and restore. */
+/** Google Drive sign-in: a QR code and a code to type on the phone. */
 @Composable
-private fun DriveSyncCard(
-    modifier: Modifier = Modifier,
-    state: com.nuvio.tv.livetv.sync.DriveSyncState,
-    expanded: Boolean,
-    onToggleExpanded: () -> Unit,
-    onConnect: () -> Unit,
-    onAutoSync: (Boolean) -> Unit,
-    onBackUp: () -> Unit,
-    onRestore: () -> Unit,
-    onDisconnect: () -> Unit
-) {
-    val context = LocalContext.current
-    val status = when {
-        !state.available -> context.getString(R.string.iptv_settings_not_available_in_this_build)
-        !state.connected -> context.getString(R.string.playback_afr_off)
-        state.busy -> context.getString(R.string.iptv_settings_syncing)
-        state.lastSyncMs > 0 -> context.getString(R.string.iptv_settings_last_synced_at, DateFormat.getTimeInstance(DateFormat.SHORT, context.settingsLocale).format(Date(state.lastSyncMs)))
-        else -> context.getString(R.string.iptv_settings_on)
-    }
-    LiveSection(
-        title = context.getString(R.string.iptv_settings_backup_sync),
-        summary = context.getString(R.string.iptv_settings_drive_status, status),
-        icon = Icons.Default.Backup,
-        open = expanded,
-        onToggle = onToggleExpanded,
-        modifier = modifier
-    ) {
-        run {
-            when {
-                !state.available -> Text(
-                    text = context.getString(R.string.iptv_settings_google_drive_sync_needs_to_be_set_up),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.colors.TextSecondary
-                )
-                !state.connected -> {
-                    Text(
-                        text = context.getString(R.string.iptv_settings_your_playlists_guides_favorites_hidden_channels_and_live),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextSecondary
-                    )
-                    SettingsActionRow(context.getString(R.string.iptv_settings_connect_google_drive), context.getString(R.string.iptv_settings_keeps_your_live_tv_setup_the_same_on), onClick = onConnect)
-                }
-                else -> {
-                    SettingsActionRow(context.getString(R.string.iptv_settings_account_2), context.getString(R.string.iptv_settings_the_google_account_your_live_tv_setup_is), state.email ?: context.getString(R.string.iptv_settings_connected), onClick = {})
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_sync_automatically),
-                        context.getString(R.string.iptv_settings_back_up_changes_and_pick_up_changes_made),
-                        state.autoSync,
-                        { onAutoSync(!state.autoSync) }
-                    )
-                    SettingsActionRow(context.getString(R.string.iptv_settings_back_up_now_2), context.getString(R.string.iptv_settings_save_this_tv_s_setup_to_google_drive), onClick = onBackUp)
-                    SettingsActionRow(context.getString(R.string.iptv_settings_restore_from_google_drive_2), context.getString(R.string.iptv_settings_replace_this_tv_s_setup_with_the_saved), onClick = onRestore)
-                    SettingsActionRow(context.getString(R.string.iptv_settings_disconnect), context.getString(R.string.iptv_settings_stop_syncing_on_this_tv_your_backup_stays), onClick = onDisconnect)
-                }
-            }
-            state.message?.let {
-                Text(text = it, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
-            }
-        }
-    }
-}
-
-@Composable
-private fun CloudSyncCard(
-    modifier: Modifier = Modifier,
-    state: com.nuvio.tv.livetv.sync.CloudSyncState,
-    enabledParts: Set<com.nuvio.tv.livetv.sync.SyncPart>,
-    onTogglePart: (com.nuvio.tv.livetv.sync.SyncPart) -> Unit,
-    expanded: Boolean,
-    onToggleExpanded: () -> Unit,
-    onTurnOn: () -> Unit,
-    driveAvailable: Boolean,
-    onImportDrive: () -> Unit,
-    onSyncNow: () -> Unit,
-    onRestorePrevious: () -> Unit,
-    onTurnOff: () -> Unit,
-    onDelete: () -> Unit
-) {
-    val context = LocalContext.current
-    val status = when {
-        !state.signedIn -> context.getString(R.string.iptv_settings_sign_in_to_nuvio_to_use_it)
-        !state.enabled -> context.getString(R.string.playback_afr_off)
-        state.busy -> context.getString(R.string.iptv_settings_syncing)
-        state.lastSyncMs > 0 -> context.getString(R.string.iptv_settings_last_synced_at, DateFormat.getTimeInstance(DateFormat.SHORT, context.settingsLocale).format(Date(state.lastSyncMs)))
-        else -> context.getString(R.string.iptv_settings_on)
-    }
-    LiveSection(
-        title = context.getString(R.string.iptv_settings_setup_sync),
-        summary = status,
-        icon = Icons.Default.Cloud,
-        open = expanded,
-        onToggle = onToggleExpanded,
-        modifier = modifier
-    ) {
-        run {
-            when {
-                !state.signedIn -> Text(
-                    text = context.getString(R.string.iptv_settings_sign_in_to_your_nuvio_account_settings_account),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.colors.TextSecondary
-                )
-                !state.enabled -> {
-                    Text(
-                        text = context.getString(R.string.iptv_settings_your_playlists_including_their_logins_guides_favorites_sports),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextSecondary
-                    )
-                    SettingsActionRow(context.getString(R.string.iptv_settings_turn_on), context.getString(R.string.iptv_settings_save_this_tv_s_setup_and_keep_every), onClick = onTurnOn)
-                    if (driveAvailable) SettingsActionRow(context.getString(R.string.iptv_settings_import_from_google_drive_2), context.getString(R.string.iptv_settings_bring_your_google_drive_backup_over_to_this), onClick = onImportDrive)
-                }
-                else -> {
-                    Text(
-                        text = context.getString(R.string.iptv_settings_keeps_your_playlists_and_settings_the_same_on),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextSecondary
-                    )
-                    SettingsActionRow(context.getString(R.string.iptv_settings_account_2), context.getString(R.string.iptv_settings_the_nuvio_sign_in_this_setup_follows), state.email ?: context.getString(R.string.iptv_settings_signed_in), onClick = {})
-                    SubHeading(context.getString(R.string.iptv_settings_what_to_sync))
-                    com.nuvio.tv.livetv.sync.SyncPart.values().forEach { part ->
-                        val (title, description) = syncPartLabels(context, part)
-                        SettingsToggleRow(title, description, part in enabledParts, { onTogglePart(part) })
-                    }
-                    SettingsActionRow(context.getString(R.string.iptv_settings_sync_now), context.getString(R.string.iptv_settings_changes_also_sync_by_themselves_a_few_seconds), onClick = onSyncNow)
-                    SettingsActionRow(context.getString(R.string.iptv_settings_restore_earlier_copy), context.getString(R.string.iptv_settings_go_back_to_the_copy_saved_before_the), onClick = onRestorePrevious)
-                    if (driveAvailable) SettingsActionRow(context.getString(R.string.iptv_settings_import_from_google_drive_2), context.getString(R.string.iptv_settings_bring_your_google_drive_backup_over_to_this), onClick = onImportDrive)
-                    SettingsActionRow(context.getString(R.string.iptv_settings_turn_off_setup_sync), context.getString(R.string.iptv_settings_stop_syncing_on_this_tv_the_saved_copy), onClick = onTurnOff)
-                    SettingsActionRow(context.getString(R.string.iptv_settings_delete_saved_setup), context.getString(R.string.iptv_settings_remove_the_saved_copy_and_stop_syncing), onClick = onDelete)
-                }
-            }
-            state.message?.let {
-                Text(text = it, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DriveSignInDialog(prompt: com.nuvio.tv.livetv.sync.SignInPrompt, onCancel: () -> Unit) {
+internal fun DriveSignInDialog(prompt: com.nuvio.tv.livetv.sync.SignInPrompt, onCancel: () -> Unit) {
     val context = LocalContext.current
     val cancelFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -3018,7 +2847,7 @@ private fun DriveSignInDialog(prompt: com.nuvio.tv.livetv.sync.SignInPrompt, onC
  * Restore is chosen on the TV.
  */
 @Composable
-private fun BackupPhoneDialog(
+internal fun BackupPhoneDialog(
     viewModel: LiveTvSettingsViewModel,
     onBackup: (com.nuvio.tv.livetv.sync.LiveTvBackupFile.Backup) -> Unit,
     onDismiss: () -> Unit
@@ -3119,7 +2948,7 @@ private fun BackupPhoneDialog(
 
 /** The backups saved on this TV (Downloads › Nuvio + IPTV), newest first: pick one to restore. */
 @Composable
-private fun BackupsOnTvDialog(
+internal fun BackupsOnTvDialog(
     viewModel: LiveTvSettingsViewModel,
     onPick: (com.nuvio.tv.livetv.sync.LiveTvBackupFile.Backup) -> Unit,
     onDismiss: () -> Unit
@@ -3709,7 +3538,7 @@ private fun ActionListDialog(
 }
 
 @Composable
-private fun ConfirmDeleteDialog(
+internal fun ConfirmDeleteDialog(
     title: String,
     message: String,
     onDismiss: () -> Unit,
@@ -3734,7 +3563,7 @@ private fun ConfirmDeleteDialog(
 }
 
 /** The restore prompt's text: what's replaced, when the saved copy was made and where, and a warning when it's old. */
-private fun restoreMessage(context: Context, loaded: Boolean, info: com.nuvio.tv.livetv.sync.LiveTvDriveSync.BackupInfo?, localChangedAt: Long): String {
+internal fun restoreMessage(context: Context, loaded: Boolean, info: com.nuvio.tv.livetv.sync.LiveTvDriveSync.BackupInfo?, localChangedAt: Long): String {
     val base = context.getString(R.string.iptv_settings_this_tv_s_live_tv_setup_playlists_guides)
     if (!loaded) return context.getString(R.string.iptv_settings_1_s_checking_when_it_was_saved, base)
     if (info == null || info.savedAtMs <= 0L) return base
@@ -3956,7 +3785,7 @@ private fun guideBackdropLabel(context: Context, id: String): String = context.g
     }
 )
 
-private fun syncPartLabels(context: Context, part: com.nuvio.tv.livetv.sync.SyncPart): Pair<String, String> {
+internal fun syncPartLabels(context: Context, part: com.nuvio.tv.livetv.sync.SyncPart): Pair<String, String> {
     val (title, description) = when (part) {
         com.nuvio.tv.livetv.sync.SyncPart.LOGINS -> R.string.iptv_settings_sync_logins to R.string.iptv_settings_sync_logins_description
         com.nuvio.tv.livetv.sync.SyncPart.VPN -> R.string.iptv_settings_sync_vpn to R.string.iptv_settings_sync_vpn_description

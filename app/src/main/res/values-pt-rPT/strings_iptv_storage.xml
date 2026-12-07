@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">Este Dispositivo</string>
+    <string name="iptv_storage_usb_drive">Unidade USB</string>
+    <string name="iptv_storage_read_only">Só de leitura. Esta box consegue ler a unidade, mas não escrever nela (normalmente uma unidade NTFS). Formatá-la como exFAT permite gravar nela.</string>
+    <string name="iptv_storage_unsupported_format">Esta box não consegue ler o formato da unidade. Formatá-la como exFAT costuma resolver isto.</string>
+    <string name="iptv_storage_not_ready">Ainda não está pronta. Aguarde um momento e abra esta lista de novo.</string>
+    <string name="iptv_storage_no_app_folder">O Android não deu à app a sua própria pasta nela. Desligue a unidade e volte a ligá-la, ou reinicie a box.</string>
+    <string name="iptv_storage_unusable_state">Não utilizável de momento (%1$s).</string>
+</resources>

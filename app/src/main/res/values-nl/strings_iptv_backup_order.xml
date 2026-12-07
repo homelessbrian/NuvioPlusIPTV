@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Kwaliteit niet in de naam"</string>
     <string name="iptv_backup_order_reset">"Terug naar standaardvolgorde"</string>
     <string name="iptv_backup_order_no_sources">"Nog geen playlists of add-ons"</string>
+    <string name="iptv_sports_recheck">Opnieuw controleren</string>
+    <string name="iptv_sports_recheck_unavailable">Er zijn geen zenders klaar om te controleren.</string>
+    <string name="iptv_sports_recheck_paused">Controles gepauzeerd tijdens afspelen of opnemen</string>
 </resources>

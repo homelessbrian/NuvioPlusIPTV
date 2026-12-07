@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Spielpanel öffnen</string>
+    <string name="remote_action_game_panel_help">Zeige die Live-Tabelle, Ereignisse, Statistiken und Aufstellungen über dem Live-Spiel, während es weiterläuft.</string>
+</resources>

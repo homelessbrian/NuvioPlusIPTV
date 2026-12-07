@@ -10,6 +10,7 @@
     <string name="vpn_requires_app_scope">Choose HTTP, HTTP + HTTPS or Full app to enable automatic protection.</string>
     <string name="vpn_ready_to_connect">Full app protection starts automatically while Nuvio is open, after Android VPN permission is granted.</string>
     <string name="vpn_active_app_detail">This app uses the VPN for internet traffic.</string>
+    <string name="vpn_wireguard_no_reply">The VPN server isn\'t answering. A WireGuard file works on only one device at a time: if this one is also used on another TV or phone, get a separate file for each device from your VPN provider.</string>
     <string name="vpn_verification_pending">The VPN connection is not verified yet. Keep it on to retry, or disconnect.</string>
     <string name="vpn_connection_error_detail">VPN protection is not verified. Disconnect before trying again.</string>
     <string name="vpn_connection_limits">Import a self-contained OpenVPN or WireGuard profile. OpenVPN providers may require separate service credentials.</string>
@@ -28,7 +29,7 @@
     <string name="vpn_scope_off_detail">Keep VPN protection off</string>
     <string name="vpn_scope_http_detail">Protect HTTP playback, playlist updates and guide updates. HTTPS uses the normal connection.</string>
     <string name="vpn_scope_app_detail">Protect internet traffic from this app, including HTTPS</string>
-    <string name="vpn_profiles_storage_notice">Configurations are encrypted on this device and included when Setup Sync is enabled. Android system backup stays excluded. Your original import file is unchanged.</string>
+    <string name="vpn_profiles_storage_notice">Configurations are encrypted on this device and included when Setup Sync is enabled. Each device needs its own WireGuard file, so turn off \"VPN profiles and protection\" in Setup Sync if you use WireGuard on more than one TV. Android system backup stays excluded. Your original import file is unchanged.</string>
     <string name="vpn_profiles_importing">Importing configuration…</string>
     <string name="vpn_profiles_imported">Configuration imported.</string>
     <string name="vpn_profiles_import_failed">Could not import this configuration. Use a self-contained OpenVPN or WireGuard text file, or a ZIP with one .ovpn and its certificate/key files, up to 1 MiB. Desktop scripts and files outside the ZIP are not supported.</string>

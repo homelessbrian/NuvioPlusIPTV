@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">চ্যানেলটি ভিডিও পাঠানো বন্ধ করেছে, তাই লাইভে ফিরে আসা হয়েছে।</string>
+    <string name="iptv_pause_buffer_no_room">বিরতির সময় চ্যানেলটি সংরক্ষণ করার মতো যথেষ্ট খালি জায়গা এই টিভিতে নেই, তাই এটি সাধারণ বিরতি।</string>
+    <string name="iptv_pause_spot_gone">এই চ্যানেলটি শুধু শেষ এক মিনিটের মতো রাখে, আর বিরতির জায়গাটি আর নেই, তাই আবার লাইভে ফিরে গেছে।</string>
 </resources>

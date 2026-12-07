@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Nøkkelordregel</string>
+    <string name="iptv_keyword_recording_badge">Nøkkelord</string>
+    <string name="iptv_keyword_recording_waiting">Venter på at det pågående opptaket blir ferdig</string>
+    <string name="iptv_keyword_recording_rule_detail">Tar opp programtitler som samsvarer på %1$s. Stopper du regelen, avbrytes de planlagte opptakene.</string>
+    <string name="iptv_keyword_recording_stop">Stopp nøkkelordopptak</string>
+    <string name="iptv_keyword_recording_keep">Opptak som skal beholdes</string>
+    <string name="iptv_keyword_recording_keep_all">Behold alle opptak</string>
+    <string name="iptv_keyword_recording_retention_help">Setter du en grense, slettes eldre opptak fra denne regelen etter hvert som nye lages.</string>
+    <string name="iptv_keyword_recording_padding_help">Gjelder alle treff for denne regelen, også opptak som allerede er planlagt. Standard følger opptaksinnstillingene for Live TV.</string>
+</resources>

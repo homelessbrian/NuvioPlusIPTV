@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Adaugă în Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">Conectat la %1$s</string>
+    <string name="iptv_phone_heading">Adaugă pe TV-ul tău</string>
+    <string name="iptv_phone_instructions">Completează și apasă Trimite la TV. Apare imediat pe TV-ul tău.</string>
+    <string name="iptv_phone_what_to_add">Ce adaugi</string>
+    <string name="iptv_phone_m3u_tab">Link M3U</string>
+    <string name="iptv_phone_epg_tab">Doar EPG</string>
+    <string name="iptv_phone_name_label">Nume (opțional)</string>
+    <string name="iptv_phone_provider_placeholder">Furnizorul meu</string>
+    <string name="iptv_phone_playlist_label">Link playlist</string>
+    <string name="iptv_phone_epg_optional_label">Link EPG (opțional)</string>
+    <string name="iptv_phone_user_agent_label">User agent (opțional)</string>
+    <string name="iptv_phone_user_agent_placeholder">Lasă gol pentru implicit</string>
+    <string name="iptv_phone_server_label">Server</string>
+    <string name="iptv_phone_username_label">Nume utilizator</string>
+    <string name="iptv_phone_password_label">Parolă</string>
+    <string name="iptv_phone_include_live">Include canale TV</string>
+    <string name="iptv_phone_include_vod">Include filme și seriale (On Demand)</string>
+    <string name="iptv_phone_epg_label">Link EPG</string>
+    <string name="iptv_phone_send">Trimite pe televizor</string>
+    <string name="iptv_phone_network_note">Funcționează doar pe același Wi‑Fi ca TV-ul tău. Această pagină nu mai funcționează când închizi ecranul de pe TV.</string>
+    <string name="iptv_phone_guide_placeholder">Ghid</string>
+    <string name="iptv_phone_sending">Se trimite…</string>
+    <string name="iptv_phone_unreachable">Nu s-a putut ajunge la TV-ul tău. Asigură-te că ecranul Adaugă de pe telefon e încă deschis și că ești pe același Wi‑Fi.</string>
+    <string name="iptv_phone_not_found">Negăsit</string>
+    <string name="iptv_phone_nothing_to_send">Nimic de trimis.</string>
+    <string name="iptv_phone_missing">Lipsește ceva.</string>
+    <string name="iptv_phone_could_not_add">TV-ul nu a putut adăuga asta. Încearcă din nou.</string>
+    <string name="iptv_phone_playlist_missing">Lipește linkul playlistului.</string>
+    <string name="iptv_phone_playlist_scheme">Linkul playlistului trebuie să înceapă cu http:// sau https://.</string>
+    <string name="iptv_phone_epg_scheme">Linkul EPG trebuie să înceapă cu http:// sau https://.</string>
+    <string name="iptv_phone_server_missing">Introdu adresa serverului.</string>
+    <string name="iptv_phone_server_invalid">Nu pare o adresă de server.</string>
+    <string name="iptv_phone_credentials_missing">Introdu numele de utilizator și parola.</string>
+    <string name="iptv_phone_inclusion_missing">Activează canalele TV sau filmele și serialele.</string>
+    <string name="iptv_phone_epg_missing">Lipește linkul EPG.</string>
+    <string name="iptv_phone_kind_missing">Alege ce adaugi.</string>
+</resources>

@@ -77,6 +77,7 @@ public final class VpnSettingsController {
     private volatile ProtectionMode savedMode = ProtectionMode.OFF;
     private volatile String selectedId;
     private volatile boolean needsCredentials;
+    private volatile boolean selectedWireGuard;
     private volatile boolean closed;
 
     public VpnSettingsController(Context context, Listener listener) {
@@ -145,10 +146,12 @@ public final class VpnSettingsController {
                 }
                 boolean shared = !settings.snapshot().overrides.containsKey(VpnPlaybackProtection.activeUserProfile());
                 boolean credentials = false;
+                boolean wireGuard = false;
                 ArrayList<Profile> list = new ArrayList<>();
                 for (AndroidProfileStore.Entry entry : entries) {
                     boolean isSelected = entry.id.equals(selected);
                     if (isSelected) credentials = entry.login == OpenVpnCredentials.Login.REQUIRED;
+                    if (isSelected) wireGuard = entry.protocol == ProfileImport.Protocol.WIREGUARD;
                     int login = entry.login == OpenVpnCredentials.Login.REQUIRED ? LOGIN_REQUIRED
                             : entry.login == OpenVpnCredentials.Login.SAVED ? LOGIN_SAVED : LOGIN_NONE;
                     list.add(new Profile(entry.id,
@@ -159,6 +162,7 @@ public final class VpnSettingsController {
                 savedMode = preferences.getMode();
                 selectedId = selected;
                 needsCredentials = credentials;
+                selectedWireGuard = wireGuard;
                 int message = available ? notice : R.string.vpn_profiles_selection_unavailable;
                 String shown = message == 0 ? null : text(message);
                 boolean failed = error;
@@ -344,6 +348,11 @@ public final class VpnSettingsController {
         return name == null || name.isEmpty() ? (protocol == ProfileImport.Protocol.OPENVPN ? "OpenVPN" : "WireGuard") : name;
     }
 
+    /** Waiting and nothing at all has come back from the server. */
+    static boolean waitingWithoutReply(VpnConnectionService.Snapshot snapshot) {
+        return snapshot.phase == VpnConnectionService.Phase.WAITING && snapshot.received == 0;
+    }
+
     /** The live connection card. Cheap; the screen reads it a couple of times a second. */
     public Connection connection() {
         VpnConnectionService.Snapshot snapshot = VpnConnectionService.snapshot();
@@ -360,6 +369,7 @@ public final class VpnSettingsController {
                 ? (snapshot.mode.isPlaybackScoped() ? (snapshot.mode == ProtectionMode.HTTP_HTTPS ? R.string.vpn_active_web_detail : R.string.vpn_active_http_detail) : R.string.vpn_active_app_detail)
                 : active && snapshot.authRejected ? R.string.vpn_auth_rejected
                 : active && snapshot.phase == VpnConnectionService.Phase.ERROR ? R.string.vpn_connection_error_detail
+                : waitingWithoutReply(snapshot) && selectedWireGuard ? R.string.vpn_wireguard_no_reply
                 : verifying ? R.string.vpn_verification_pending
                 : selectedId == null ? R.string.vpn_select_wireguard_profile
                 : needsCredentials ? R.string.vpn_credentials_required

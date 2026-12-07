@@ -244,7 +244,8 @@ internal fun PlayerRuntimeController.initializePlayer(
         val savedDownload = contentType == com.nuvio.tv.ui.navigation.Screen.PlaylistDownloads.CONTENT_TYPE ||
             com.nuvio.tv.livetv.ondemand.VodDownloadPlayback.isSaved(url)
         val documentDownload = savedDownload && url.startsWith("content://", ignoreCase = true)
-        val localDownload = documentDownload || (savedDownload && url.startsWith("file://", ignoreCase = true))
+        val localDownload = savedDownload && (documentDownload || url.startsWith("file://", ignoreCase = true) ||
+            com.nuvio.tv.livetv.ondemand.VodNetworkPlayback.owns(url))
         val diagnosticHost = if (isStalker) "stalker" else url.safeHost()
         if (prepared != null) {
             currentStreamMimeType = prepared.mimeType ?: PlayerMediaSourceFactory.inferMimeType(
@@ -351,6 +352,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             // Media3 opens document-provider URIs through Android's persisted grant.
             var effectiveInternalPlayerEngine = if (documentDownload) InternalPlayerEngine.EXOPLAYER
                 else overrideInternalPlayerEngine ?: playerSettings.internalPlayerEngine
+            if (clearKeysNeedExoPlayer) effectiveInternalPlayerEngine = InternalPlayerEngine.EXOPLAYER
             if (effectiveInternalPlayerEngine == InternalPlayerEngine.AUTO) {
                 effectiveInternalPlayerEngine = if (isStalker) InternalPlayerEngine.EXOPLAYER else resolveAutoInternalPlayerEngine()
             }
@@ -998,8 +1000,11 @@ internal fun PlayerRuntimeController.initializePlayer(
             }
             com.nuvio.tv.core.player.dvmkv.DolbyVisionCompatibility.setHdr10BaseLayerModeActive(isHdr10BaseLayerModeActive)
             isMapDv7ToHevcActiveForCurrentPlayback = mapDv7ToHevcEnabled
+            // Follows the conversion actually on for this playback, not only Auto's decision:
+            // choosing "Convert to DV8.1" by hand left the decoder fallback off, so a box whose
+            // Dolby Vision decoder doesn't list Profile 8 played the HDR10 base layer instead.
             val convertToDv81Active = !mapDv7ToHevcEnabled &&
-                    dv7AutoResult?.decision == DolbyVisionBaseLayerPolicy.Decision.CONVERT_TO_DV81
+                    isExperimentalDv7ToDv81ActiveForCurrentPlayback
             val forceSoftwareVideo = forceSoftwareVideoForStreamUrl == currentStreamUrl
             if (forceSoftwareVideo) Log.i(PlayerRuntimeController.TAG, "VIDEO_DECODER: this stream uses a software decoder after a hardware failure")
             val codecSelector = if (forceSoftwareVideo) {
@@ -1076,6 +1081,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                 initialForcePcm = hasTriedAudioPcmFallback || isBluetoothAudioOutput,
                 preferSoftwareAudioOnly = isBluetoothAudioOutput,
                 mapDv7ToHevc = mapDv7ToHevcEnabled,
+                isInBackgroundProvider = { isInBackground },
                 onPlaybackSpeedAwareAudioSinkCreated = { playbackSpeedAwareAudioSink = it },
                 onFfmpegAudioRendererChanged = { renderer ->
                     ffmpegAudioRenderer = renderer
@@ -1107,6 +1113,10 @@ internal fun PlayerRuntimeController.initializePlayer(
             if (stripHdr10PlusSei) {
                 Log.i(PlayerRuntimeController.TAG, "HDR10PLUS_STRIP: enabled — will remove HDR10+ SEI NALs")
             }
+            val zeroDoviLevel5 = deviceLocalPlayerPreferences.zeroDoviLevel5.first() && DoviBridge.isAvailable()
+            if (zeroDoviLevel5) {
+                Log.i(PlayerRuntimeController.TAG, "DV_L5_ZERO: enabled — will zero non-zero DV Level 5 offsets")
+            }
 
             // Always use DolbyVisionExtractorsFactory: when no DV feature is active it
             // still swaps stock Matroska for the vendored extractor (DTS-HD MA / DTS:X
@@ -1128,7 +1138,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                             manualDv81 = manualDv81Selected && !dv7Mode1Forced
                         ),
                         stripDvRpu = stripDvRpuEnabled,
-                        stripHdr10PlusSei = stripHdr10PlusSei
+                        stripHdr10PlusSei = stripHdr10PlusSei,
+                        zeroDoviLevel5 = zeroDoviLevel5
                     ).let { if (isStalker) it else autoSyncExtractorsFactory(it, url, headers) } // AutoSync hook
             configureBdavAutoSync() // AutoSync hook for Blu-ray clips
 
@@ -1166,6 +1177,15 @@ internal fun PlayerRuntimeController.initializePlayer(
             mediaSourceFactory.stalkerMediaPolicy = prepared?.policy
             delay(PLAYER_REBUILD_SETTLE_DELAY_MS)
             if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
+            // Sync background state in case the host activity already left RESUMED before
+            // PlayerScreen registered its lifecycle observer.
+            val hostLifecycleState =
+                (currentHostActivity() as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.currentState
+            if (hostLifecycleState != null &&
+                !hostLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+            ) {
+                isInBackground = true
+            }
             // Left the foreground while preparing: build on return instead of claiming a decoder
             // the foreground app may need. The resume rebuild uses currentStreamUrl.
             if (releaseDecoderOnBackground && isInBackground && requestedUrl == currentStreamUrl) {
@@ -1297,7 +1317,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                     mediaMetadata = buildMediaSessionMetadata(),
                     cacheKey = currentStreamCacheKey,
                     bluray = currentStreamBluray,
-                    startupTrace = startupTrace
+                    startupTrace = startupTrace,
+                    clearKeys = currentClearKeys
                 )
 
                 if (initialResumePosition > 0L) {
@@ -1623,6 +1644,11 @@ internal fun PlayerRuntimeController.initializePlayer(
                         ) {
                             updateExoWatchStats(player)
                         }
+                        if (player !== _exoPlayer || isReleasingPlayer) return
+                        if (events.containsAny(Player.EVENT_PLAYBACK_STATE_CHANGED, Player.EVENT_PLAY_WHEN_READY_CHANGED)) {
+                            val bufferingWithPlayIntent = player.isBufferingWithPlayIntent()
+                            _uiState.update { it.copy(isExoBufferingWithPlayIntent = bufferingWithPlayIntent) }
+                        }
                     }
 
                     override fun onTracksChanged(tracks: Tracks) {
@@ -1917,7 +1943,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                         // Fatal error: stop any next-episode auto-play that may have been
                         // armed by a short placeholder ENDED or residual post-play state.
                         cancelNextEpisodeAutoPlayOnFatalError()
-                        val canSwitchToMpvOnFatal = !isStalker && currentInternalPlayerEngine != InternalPlayerEngine.MVP_PLAYER &&
+                        val canSwitchToMpvOnFatal = !isStalker && !clearKeysNeedExoPlayer &&
+                            currentInternalPlayerEngine != InternalPlayerEngine.MVP_PLAYER &&
                             (error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
                              error.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED ||
                              error.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ||
@@ -2406,6 +2433,7 @@ internal fun PlayerRuntimeController.resetLoadingOverlayForNewStream() {
             showLoadingOverlay = state.loadingOverlayEnabled,
             isEpisodeAutoPlaySearching = false,
             showControls = false,
+            isExoBufferingWithPlayIntent = false,
             loadingMessage = preparingMessage,
             loadingIssueReportVisible = false,
             loadingIssueElapsedMs = 0L,
@@ -2445,6 +2473,7 @@ private class SubtitleOffsetRenderersFactory(
      */
     private val preferSoftwareAudioOnly: Boolean = false,
     private val mapDv7ToHevc: Boolean = false,
+    private val isInBackgroundProvider: () -> Boolean = { false },
     private val onPlaybackSpeedAwareAudioSinkCreated: (PlaybackSpeedAwareAudioSink) -> Unit,
     private val onFfmpegAudioRendererChanged: (FfmpegAudioRenderer?) -> Unit,
     private val onCuesShown: (List<Cue>) -> Unit = {},
@@ -2489,7 +2518,7 @@ private class SubtitleOffsetRenderersFactory(
                     .setEventListener(eventListener)
                     .setMaxDroppedFramesToNotify(DefaultRenderersFactory.MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY)
                     .setMapDV7ToHevc(mapDv7ToHevc)
-                out.add(HardwareFirstVideoRenderer(builder, startupTrace))
+                out.add(HardwareFirstVideoRenderer(builder, startupTrace, isInBackgroundProvider))
             } else {
                 out.add(renderer)
             }

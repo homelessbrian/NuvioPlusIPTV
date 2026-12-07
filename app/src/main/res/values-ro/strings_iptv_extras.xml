@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Acest televizor nu a putut reda acest videoclip. Încearcă altă sursă sau treci la MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Arată pe profiluri</string>
+    <string name="iptv_settings_show_on_profiles_value">Arată pe profiluri: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Toate</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d din %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Profilurile dezactivate aici nu primesc canale, On Demand sau Sport de la %1$s. Playlistul în sine rămâne pentru toată lumea</string>
+    <string name="iptv_backup_file">Fișier de backup</string>
+    <string name="iptv_backup_file_summary">Salvează-ți configurarea ca fișier sau restaurează una</string>
+    <string name="iptv_backup_file_description">O copie a configurării tale Live TV într-un singur fișier .nptv: playlisturi și datele lor de conectare, ghiduri, favorite, grupuri, Sport și setări. Util fără Setup Sync sau ca să păstrezi o copie proprie.</string>
+    <string name="iptv_backup_with_phone">Fă backup sau restaurează cu telefonul</string>
+    <string name="iptv_backup_with_phone_description">Scanează un cod ca să salvezi fișierul pe telefon sau trimite unul înapoi</string>
+    <string name="iptv_backup_save_on_tv">Salvează un backup pe acest televizor</string>
+    <string name="iptv_backup_save_on_tv_description">Salvat în Downloads › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Restaurează de pe acest televizor</string>
+    <string name="iptv_backup_restore_on_tv_description">Backupuri salvate pe acest televizor, cele mai noi primele</string>
+    <string name="iptv_backup_none_on_tv">Niciun backup salvat încă pe acest televizor. Salvează mai întâi unul sau folosește telefonul.</string>
+    <string name="iptv_backup_saving">Se salvează…</string>
+    <string name="iptv_backup_saved_to">Salvat în %1$s</string>
+    <string name="iptv_backup_save_failed">Backupul nu a putut fi salvat pe acest televizor. Încearcă cu telefonul.</string>
+    <string name="iptv_backup_restoring">Se restaurează…</string>
+    <string name="iptv_backup_restored">Backup restaurat. Playlisturile și ghidurile modificate se încarcă.</string>
+    <string name="iptv_backup_restore_failed">Acel backup nu a putut fi restaurat (nu are playlisturi sau ghiduri).</string>
+    <string name="iptv_backup_restore_confirm_title">Restaurezi acest backup?</string>
+    <string name="iptv_backup_restore_confirm_message">Salvat %1$s pe %2$s. Înlocuiește configurarea Live TV a acestui televizor. Cu Setup Sync pornit, se schimbă și celelalte televizoare ale tale.</string>
+    <string name="iptv_backup_restore_confirm_button">Restaurează</string>
+    <string name="iptv_backup_not_a_backup">Acesta nu e un fișier de backup Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_private_note">Fișierul de backup conține datele de conectare ale playlisturilor tale. Păstrează-l privat.</string>
+    <string name="iptv_backup_phone_steps">1. Pune telefonul pe aceeași rețea Wi-Fi ca acest televizor.\\n2. Scanează codul cu camera telefonului.\\n3. Salvează backupul sau alege un fișier de backup de trimis aici.</string>
+    <string name="iptv_backup_phone_check_tv">Trimis. Alege Restaurează pe televizor ca să termini.</string>
+    <string name="iptv_backup_phone_title">Backup Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_save_heading">Salvează un backup</string>
+    <string name="iptv_backup_phone_save_text">Salvează configurarea Live TV a acestui televizor pe telefonul tău ca fișier .nptv.</string>
+    <string name="iptv_backup_phone_save_button">Salvează fișierul de backup</string>
+    <string name="iptv_backup_phone_restore_heading">Restaurează un backup</string>
+    <string name="iptv_backup_phone_restore_text">Alege un fișier .nptv de trimis pe televizor. Nimic nu se schimbă până nu confirmi pe televizor.</string>
+    <string name="iptv_backup_phone_choose_file">Alege fișierul</string>
+    <string name="iptv_backup_phone_restore_button">Trimite pe televizor</string>
+</resources>

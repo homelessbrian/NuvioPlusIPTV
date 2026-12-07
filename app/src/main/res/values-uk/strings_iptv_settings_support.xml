@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Надіслати весь звіт"</string>
     <string name="iptv_settings_support_report_no_network">"Під’єднайте цей телевізор до Wi-Fi, щоб надіслати звіт із телефона."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Під’єднайте телефон до тієї самої мережі Wi-Fi, що й телевізор.\n2. Скануйте цей код камерою телефона або введіть адресу нижче.\n3. Натисніть «Копіювати короткий звіт» (вміщується в одне повідомлення Discord), потім вставте його в повідомлення."</string>
+    <string name="iptv_settings_support_capture_start">Записати продуктивність екрана протягом 5 хвилин</string>
+    <string name="iptv_settings_support_capture_stop">Зупинити запис продуктивності</string>
+    <string name="iptv_settings_support_capture_hint">Закрийте цей звіт і користуйтеся телегідом, спортом або Multiview. Відкрийте його знову, щоб побачити вимірювання кадрів і зависань. Запис зупиняється, поки застосунок у фоні.</string>
 </resources>

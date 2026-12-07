@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Anahtar Kelime Kaydı</string>
+    <string name="iptv_keyword_recording_dialog_description">Bu kanalda program başlıklarındaki bir kelimeyi veya ifadeyi eşleştir.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Kelime veya ifade</string>
+    <string name="iptv_keyword_recording_dialog_added">Anahtar kelime kaydı eklendi</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Bu anahtar kelime kaydı bu kanalda zaten var.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">En az bir harf veya rakam içeren bir kelime veya ifade gir.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Anahtar kelime kaydı kaydedilemedi. Tekrar dene.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Nøkkelordopptak</string>
+    <string name="iptv_keyword_recording_dialog_description">Match et ord eller en frase i programtitler på denne kanalen.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Ord eller frase</string>
+    <string name="iptv_keyword_recording_dialog_added">Nøkkelordopptak lagt til</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Dette nøkkelordopptaket finnes allerede på denne kanalen.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Skriv et ord eller en frase med minst én bokstav eller ett tall.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Kunne ikke lagre nøkkelordopptaket. Prøv igjen.</string>
+</resources>

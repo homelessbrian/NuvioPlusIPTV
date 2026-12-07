@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">映画をダウンロード</string>
     <string name="home_action_download_episodes">エピソードをダウンロード</string>
     <string name="home_action_download_episode">エピソードをダウンロード</string>
+    <string name="home_download_choose_season">シーズンを選択</string>
+    <string name="home_download_choose_episode">エピソードを選択</string>
+    <string name="home_download_no_episodes">ダウンロードできるエピソードがありません</string>
 </resources>

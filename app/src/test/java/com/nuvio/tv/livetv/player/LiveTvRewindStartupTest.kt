@@ -58,6 +58,7 @@ class LiveTvRewindStartupTest {
         every { recorder.session } answers { currentSession }
         every { recorder.savedMs } answers { publishedMs }
         every { recorder.hasRoomFor(any()) } returns true
+        every { recorder.minutesThatFit(any()) } answers { firstArg() }
         every { recorder.start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } answers { session }
         set(controller, "timeshift", recorder)
         source = mockk()

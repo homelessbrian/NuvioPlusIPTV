@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Kokybės nėra pavadinime"</string>
     <string name="iptv_backup_order_reset">"Grąžinti numatytąją tvarką"</string>
     <string name="iptv_backup_order_no_sources">"Dar nėra grojaraščių ar priedų"</string>
+    <string name="iptv_sports_recheck">Tikrinti iš naujo</string>
+    <string name="iptv_sports_recheck_unavailable">Nėra kanalų, kuriuos būtų galima patikrinti.</string>
+    <string name="iptv_sports_recheck_paused">Tikrinimai pristabdyti atkūrimo ar įrašymo metu</string>
 </resources>

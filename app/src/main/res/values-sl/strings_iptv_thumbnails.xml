@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Sličice za iskanje</string>
+    <string name="playback_section_seek_thumbnails_desc">Slike za predogled nad vrstico za iskanje med iskanjem</string>
+    <string name="iptv_thumbs_title">Sličice za iskanje</string>
+    <string name="iptv_thumbs_subtitle">Prikaže sliko za predogled nad vrstico za iskanje med iskanjem. Slike se izdelajo na tem TV-ju iz samega videa</string>
+    <string name="iptv_thumbs_works_on">\"Deluje za: filme in oddaje v glavnem predvajalniku (vključno s pretakanimi povezavami HLS), vaše posnetke, ponovitve tekem in najboljše trenutke, ogled nazaj in previjanje Live TV (medpomnilnik premora).\\nOgled nazaj: slike prihajajo iz dela, shranjenega s Faster Catch-Up Skipping, ali neposredno od ponudnika pri pretakanem (HLS) ogledu nazaj.\\nNe deluje za: torente, povezave DASH ali zaščitene pretoke.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Ta naprava ima omejen pomnilnik. Sličice lahko povzročijo zatikanje. Če se to zgodi, se ustavijo same in vrstica za iskanje to sporoči.</string>
+    <string name="iptv_thumbs_include_4k">Vključi 4K in HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Izdela tudi sličice za videe 4K in HDR. Pri napravah z veliko pomnilnika je privzeto vklopljeno, pri šibkejših izklopljeno, lahko pa ga vklopite kjer koli in poskusite. Sličice 4K se na šibkejših napravah lahko zatikajo ali ne delujejo in porabijo več podatkov. Slike videov HDR so lahko videti izprane. Pretakane povezave uporabljajo najmanjšo različico, zato je to zanje redko pomembno</string>
+    <string name="iptv_thumbs_when_to_make">Kdaj izdelati sličice</string>
+    <string name="iptv_thumbs_when_seeking">Samo ob premoru ali iskanju</string>
+    <string name="iptv_thumbs_when_seeking_desc">Najlažja izbira: med predvajanjem videa se ne izdela nič</string>
+    <string name="iptv_thumbs_when_watching">Med gledanjem</string>
+    <string name="iptv_thumbs_when_watching_desc">Izdelajo se tudi v ozadju med predvajanjem videa, ko je naložen precej vnaprej</string>
+    <string name="iptv_thumbs_when_right_away">Takoj</string>
+    <string name="iptv_thumbs_when_right_away_desc">Celoten video, od začetka, takoj ko se odpre. Porabi največ podatkov</string>
+    <string name="iptv_thumbs_storage_limit">Omejitev shrambe</string>
+    <string name="iptv_thumbs_storage_limit_desc">Shranjene sličice zavzamejo do toliko prostora; najprej se počistijo videi, ogledani pred najdaljšim časom</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Počisti shranjene sličice</string>
+    <string name="iptv_thumbs_clear_desc">Izbriše vse shranjene sličice. Po potrebi se izdelajo znova</string>
+    <string name="iptv_thumbs_last_paused">Nazadnje ustavljeno zaradi premalo pomnilnika: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Izdelava sličic…</string>
+    <string name="iptv_thumbs_msg_low_memory">Sličice ustavljene: premalo pomnilnika</string>
+    <string name="iptv_thumbs_msg_live">Ni sličic za Live TV</string>
+    <string name="iptv_thumbs_msg_dash">Ni sličic za povezave DASH</string>
+    <string name="iptv_thumbs_msg_catchup_save">Za sličice vklopite Faster Catch-Up Skipping</string>
+    <string name="iptv_thumbs_msg_protected">Ta pretok je zaščiten: ni sličic</string>
+    <string name="iptv_thumbs_msg_torrent">Ni sličic za torente</string>
+    <string name="iptv_thumbs_msg_link_kind">Ni sličic za to vrsto povezave</string>
+    <string name="iptv_thumbs_msg_unreadable">Tega pretoka ni bilo mogoče prebrati za sličice</string>
+    <string name="iptv_thumbs_msg_pieces_large">Deli tega pretoka so preveliki za sličice</string>
+    <string name="iptv_thumbs_msg_stopped">Sličice za ta video ne delujejo več</string>
+    <string name="iptv_thumbs_msg_no_pictures">Strežnik ni poslal slik za sličice</string>
+    <string name="iptv_thumbs_msg_format">Oblika tega videa na tej napravi ne more izdelati sličic</string>
+    <string name="iptv_thumbs_msg_open_failed">Tega videa ni bilo mogoče odpreti za sličice</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Ni sličic za ta pretok ogleda nazaj</string>
+    <string name="iptv_thumbs_msg_one_decoder">Ni sličic: ta TV potrebuje svoj edini video dekoder za video</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Raktinio žodžio taisyklė</string>
+    <string name="iptv_keyword_recording_badge">Raktinis žodis</string>
+    <string name="iptv_keyword_recording_waiting">Laukiama, kol baigsis dabartinis įrašas</string>
+    <string name="iptv_keyword_recording_rule_detail">Įrašo %1$s atitinkančius programų pavadinimus. Sustabdžius taisyklę, suplanuoti jos įrašai atšaukiami.</string>
+    <string name="iptv_keyword_recording_stop">Sustabdyti įrašymą pagal raktažodį</string>
+    <string name="iptv_keyword_recording_keep">Išsaugomų įrašų skaičius</string>
+    <string name="iptv_keyword_recording_keep_all">Išsaugoti visus įrašus</string>
+    <string name="iptv_keyword_recording_retention_help">Nustačius limitą, senesni šios taisyklės įrašai bus ištrinami, kai bus sukuriami nauji.</string>
+    <string name="iptv_keyword_recording_padding_help">Taikoma kiekvienam šios taisyklės atitikmeniui, įskaitant jau suplanuotus įrašus. Pagal numatytuosius nustatymus taikomi Live TV įrašų nustatymai.</string>
+</resources>

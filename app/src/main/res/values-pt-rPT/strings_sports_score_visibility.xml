@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Ocultar resultados</string>
+    <string name="sports_hub_show_scores">Mostrar resultados</string>
+    <string name="sports_hub_show_scores_hint">Selecione Mostrar resultados no Sports Hub.</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Αυτή η TV δεν μπόρεσε να αναπαράγει αυτό το βίντεο. Δοκιμάστε άλλη πηγή ή αλλάξτε σε MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Εμφάνιση στα προφίλ</string>
+    <string name="iptv_settings_show_on_profiles_value">Εμφάνιση σε προφίλ: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Όλα</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d από %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Τα προφίλ που είναι απενεργοποιημένα εδώ δεν λαμβάνουν κανάλια, On Demand ή Sports από %1$s. Η ίδια η λίστα αναπαραγωγής παραμένει για όλους</string>
+    <string name="iptv_backup_file">Αρχείο αντιγράφου ασφαλείας</string>
+    <string name="iptv_backup_file_summary">Αποθηκεύστε τη ρύθμισή σας ως αρχείο ή επαναφέρετε μία</string>
+    <string name="iptv_backup_file_description">Αντίγραφο της ρύθμισης Live TV σε ένα αρχείο .nptv: λίστες αναπαραγωγής και οι συνδέσεις τους, οδηγοί, αγαπημένα, ομάδες, Sports και ρυθμίσεις. Χρήσιμο χωρίς το Setup Sync ή για να κρατήσετε δικό σας αντίγραφο.</string>
+    <string name="iptv_backup_with_phone">Δημιουργία αντιγράφου ασφαλείας ή επαναφορά με το τηλέφωνό σας</string>
+    <string name="iptv_backup_with_phone_description">Σαρώστε έναν κωδικό για να αποθηκεύσετε το αρχείο στο τηλέφωνό σας ή στείλτε ένα πίσω</string>
+    <string name="iptv_backup_save_on_tv">Αποθήκευση αντιγράφου ασφαλείας σε αυτή την τηλεόραση</string>
+    <string name="iptv_backup_save_on_tv_description">Αποθηκεύτηκε στα Ληφθέντα › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Επαναφορά από αυτήν την TV</string>
+    <string name="iptv_backup_restore_on_tv_description">Αντίγραφα ασφαλείας αποθηκευμένα σε αυτή την TV, πρώτα τα νεότερα</string>
+    <string name="iptv_backup_none_on_tv">Δεν υπάρχουν ακόμα αποθηκευμένα αντίγραφα ασφαλείας σε αυτή την TV. Αποθηκεύστε ένα πρώτα ή χρησιμοποιήστε το τηλέφωνό σας.</string>
+    <string name="iptv_backup_saving">Αποθήκευση…</string>
+    <string name="iptv_backup_saved_to">Αποθηκεύτηκε σε %1$s</string>
+    <string name="iptv_backup_save_failed">Το αντίγραφο ασφαλείας δεν μπόρεσε να αποθηκευτεί σε αυτή την τηλεόραση. Δοκιμάστε το κινητό σας.</string>
+    <string name="iptv_backup_restoring">Επαναφορά…</string>
+    <string name="iptv_backup_restored">Το αντίγραφο ασφαλείας επαναφέρθηκε. Οι λίστες αναπαραγωγής και οι οδηγοί που άλλαξαν φορτώνονται.</string>
+    <string name="iptv_backup_restore_failed">Δεν ήταν δυνατή η επαναφορά αυτού του αντιγράφου ασφαλείας (δεν έχει λίστες αναπαραγωγής ή οδηγούς).</string>
+    <string name="iptv_backup_restore_confirm_title">Επαναφορά αυτού του αντιγράφου ασφαλείας;</string>
+    <string name="iptv_backup_restore_confirm_message">Αποθηκεύτηκε το %1$s στο %2$s. Αντικαθιστά τη ρύθμιση Live TV αυτής της TV. Με ενεργό το Setup Sync, αλλάζουν και οι άλλες TV σας.</string>
+    <string name="iptv_backup_restore_confirm_button">Επαναφορά</string>
+    <string name="iptv_backup_not_a_backup">Αυτό δεν είναι αρχείο αντιγράφου ασφαλείας Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_private_note">Το αρχείο αντιγράφου ασφαλείας περιέχει τα στοιχεία σύνδεσης των λιστών αναπαραγωγής σας. Κρατήστε το ιδιωτικό.</string>
+    <string name="iptv_backup_phone_steps">1. Συνδέστε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την TV.\\n2. Σαρώστε τον κωδικό με την κάμερα του τηλεφώνου σας.\\n3. Αποθηκεύστε το αντίγραφο ασφαλείας ή επιλέξτε αρχείο αντιγράφου ασφαλείας για αποστολή εδώ.</string>
+    <string name="iptv_backup_phone_check_tv">Στάλθηκε. Επιλέξτε Επαναφορά στην TV σας για ολοκλήρωση.</string>
+    <string name="iptv_backup_phone_title">Αντίγραφο ασφαλείας Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_save_heading">Αποθήκευση αντιγράφου ασφαλείας</string>
+    <string name="iptv_backup_phone_save_text">Αποθηκεύει τη ρύθμιση Live TV αυτής της TV στο τηλέφωνό σας ως αρχείο .nptv.</string>
+    <string name="iptv_backup_phone_save_button">Αποθήκευση αρχείου αντιγράφου ασφαλείας</string>
+    <string name="iptv_backup_phone_restore_heading">Επαναφορά αντιγράφου ασφαλείας</string>
+    <string name="iptv_backup_phone_restore_text">Επιλέξτε ένα αρχείο .nptv για αποστολή στην TV. Τίποτα δεν αλλάζει μέχρι να επιβεβαιώσετε στην TV.</string>
+    <string name="iptv_backup_phone_choose_file">Επιλέξτε αρχείο</string>
+    <string name="iptv_backup_phone_restore_button">Αποστολή στην τηλεόραση</string>
+</resources>

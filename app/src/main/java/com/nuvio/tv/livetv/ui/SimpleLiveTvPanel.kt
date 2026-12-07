@@ -95,7 +95,8 @@ internal fun SimpleLiveTvPanel(
                     selected = true,
                     onClick = onOpenGuide
                 ) { focused ->
-                    val color = focusedTextColor(focused)
+                    // Always "selected" (solid theme fill) until focused: text follows the fill.
+                    val color = if (focused) focusedTextColor(true) else NuvioTheme.colors.OnSecondary
                     Icon(Icons.Default.GridView, contentDescription = null, tint = color, modifier = Modifier.size(32.dp))
                     LiveText(
                         stringResource(R.string.iptv_simple_live_tv_guide),

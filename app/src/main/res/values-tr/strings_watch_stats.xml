@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">İzleme istatistikleri</string>
+    <string name="watch_stats_entry_detail">Profile göre izlenen toplamlar ve izleme etkinliği</string>
+    <string name="watch_stats_track">İzlemeyi kaydet</string>
+    <string name="watch_stats_track_detail">Tüm profiller için oynatma sayılarını ve izleme süresini bu TV\'de kaydet. Varsayılan olarak kapalı.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Profil erişimi denetleniyor…</string>
+    <string name="watch_stats_pin_required">PIN gerekli</string>
+    <string name="watch_stats_profile_unavailable">Bu profile erişim doğrulanamadı. Giriş yapmışken ve çevrimiçiyken tekrar dene.</string>
+    <string name="watch_stats_tracking_failed">Etkinlik izleme değiştirilemedi.</string>
+    <string name="watch_stats_loading">İstatistikler yükleniyor…</string>
+    <string name="watch_stats_read_failed">İstatistikler yüklenemedi.</string>
+    <string name="watch_stats_watched_totals">Tüm zamanların izlenen toplamları</string>
+    <string name="watch_stats_watched_detail">Bu TV\'deki bu profilin izleme geçmişinden. Trakt veya Simkl geçmişi burada eksik olabilir.</string>
+    <string name="watch_stats_movies">İzlenen filmler</string>
+    <string name="watch_stats_episodes">İzlenen bölümler</string>
+    <string name="watch_stats_shows">İzlenen diziler</string>
+    <string name="watch_stats_activity">Bu TV\'de izleme etkinliği</string>
+    <string name="watch_stats_paused">İzleme kapalı. Daha önce izlenen etkinlik hâlâ kullanılabilir.</string>
+    <string name="watch_stats_no_activity">Bu dönem için kaydedilmiş izleme etkinliği yok.</string>
+    <string name="watch_stats_live_time">Canlı TV süresi</string>
+    <string name="watch_stats_on_demand_time">Film ve dizi süresi</string>
+    <string name="watch_stats_movie_plays">Film oynatmaları</string>
+    <string name="watch_stats_episode_plays">Bölüm oynatmaları</string>
+    <string name="watch_stats_top_channels">En çok izlenen kanallar</string>
+    <string name="watch_stats_no_channels">Kaydedilmiş kanal etkinliği yok.</string>
+    <string name="watch_stats_top_genres">Oynatmalara göre en iyi türler</string>
+    <string name="watch_stats_genre_plays">Filmler %1$d · Bölümler %2$d</string>
+    <string name="watch_stats_no_genres">Kaydedilmiş tür etkinliği yok.</string>
+    <string name="watch_stats_today">Bugün</string>
+    <string name="watch_stats_this_week">Bu hafta</string>
+    <string name="watch_stats_all_time">Tüm zamanlar</string>
+    <string name="watch_stats_minutes">%1$d dk</string>
+    <string name="watch_stats_under_minute">&lt;1 dk</string>
+    <string name="watch_stats_hours_minutes">%1$d sa %2$d dk</string>
+</resources>

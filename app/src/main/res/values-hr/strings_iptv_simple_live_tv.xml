@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_simple_live_tv_guide">TV vodič</string>
+    <string name="iptv_simple_live_tv_recent_channels">Nedavni kanali</string>
+    <string name="iptv_simple_live_tv_no_recent_channels">Kanali koje gledaš pojavit će se ovdje.</string>
+</resources>

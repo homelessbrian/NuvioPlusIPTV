@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Cilësia më e mirë</string>
+    <string name="autoplay_mode_quality_desc">Luaj burimin më të mirë sipas rregullave të tua të cilësisë: rezolucioni, burimi, grupet e besuara të publikimeve, HDR dhe audio.</string>
+    <string name="quality_rules_title">Rregullat e cilësisë</string>
+    <string name="quality_rules_subtitle">Çfarë zgjedh Cilësia më e mirë dhe si rendit Cilësia më e mirë fillimisht, për çdo burim.</string>
+    <string name="quality_rules_open">Shfaq</string>
+    <string name="quality_rules_close">Fshih</string>
+    <string name="stream_sort_sources">Rendit burimet</string>
+    <string name="stream_sort_sources_sub">Renditja e listës së burimeve.</string>
+    <string name="stream_sort_source_order">Renditja e burimit</string>
+    <string name="stream_sort_source_order_desc">Ashtu siç i dërgon çdo burim.</string>
+    <string name="stream_sort_best_first">Cilësia më e mirë e para</string>
+    <string name="stream_sort_best_first_desc">Të renditura sipas rregullave të tua të cilësisë. Lidhjet që rregullat i lënë jashtë nuk listohen.</string>
+    <string name="quality_low_groups_title">Grupet e publikimeve me cilësi të ulët</string>
+    <string name="quality_low_groups_subtitle">Grupe të njohura për publikime të dobëta ose të rreme (lista TRaSH Guides).</string>
+    <string name="quality_low_groups_push_down">Zhvendos në fund</string>
+    <string name="quality_low_groups_hide">Fshih</string>
+    <string name="quality_low_groups_normal">Trajto si të tjerat</string>
+    <string name="quality_trusted_groups_title">Grupet e besuara të publikimeve</string>
+    <string name="quality_trusted_groups_subtitle">Më të mirat fillimisht. Fillon me listën TRaSH Guides. Pastroje për ta rikthyer atë listë.</string>
+    <string name="quality_rules_reset_title">Rivendos te e rekomanduara</string>
+    <string name="quality_rules_reset_subtitle">E kthen çdo rregull cilësie te konfigurimi i rekomanduar.</string>
+</resources>

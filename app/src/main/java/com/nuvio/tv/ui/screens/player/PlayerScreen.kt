@@ -10,6 +10,8 @@ import com.nuvio.tv.remote.RemoteScreen
 import com.nuvio.tv.remote.host.RemoteActionHost
 import com.nuvio.tv.remote.host.RemoteHostDefaults
 
+import com.nuvio.tv.ui.util.towardEnd
+import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.layout.boundsInWindow
 import android.graphics.RectF
@@ -247,7 +249,7 @@ fun PlayerScreen(
     // A keyboard left open on the page before (Search) never stays over the video.
     com.nuvio.tv.livetv.ui.HideKeyboardOn(onOpen = true)
     val context = LocalContext.current
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val containerFocusRequester = remember { FocusRequester() }
     val playPauseFocusRequester = remember { FocusRequester() }
     val progressBarFocusRequester = remember { FocusRequester() }
@@ -478,6 +480,7 @@ fun PlayerScreen(
             RemoteAction.AUDIO -> { viewModel.onEvent(PlayerEvent.OnShowAudioOverlay); true }
             RemoteAction.SUBTITLES -> { viewModel.onEvent(PlayerEvent.OnShowSubtitleOverlay); true }
             RemoteAction.RETURN -> { handleBackPress(); true }
+            RemoteAction.STOP_PLAYBACK -> { exitPlayer(); true }
             RemoteAction.NONE -> true
             else -> false
         }
@@ -947,12 +950,11 @@ fun PlayerScreen(
                             KeyEvent.KEYCODE_NUMPAD_ENTER,
                             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                                 // Resume directly from pause overlay in one click.
-                                viewModel.onEvent(PlayerEvent.OnPlayPause)
+                                viewModel.onEvent(PlayerEvent.OnSetPlaybackPaused(paused = false))
                             }
                             KeyEvent.KEYCODE_MEDIA_PLAY -> viewModel.setRemotePaused(false)
                             KeyEvent.KEYCODE_MEDIA_PAUSE -> viewModel.setRemotePaused(true)
-                            KeyEvent.KEYCODE_MEDIA_STOP -> {
-                            }
+                            KeyEvent.KEYCODE_MEDIA_STOP -> exitPlayer()
                             else -> {
                                 viewModel.onEvent(PlayerEvent.OnDismissPauseOverlay)
                             }
@@ -1035,7 +1037,8 @@ fun PlayerScreen(
                             true
                         }
                         KeyEvent.KEYCODE_MEDIA_STOP -> {
-                            viewModel.onEvent(PlayerEvent.OnPlayPause)
+                            // The remote's Stop button stops playback.
+                            exitPlayer()
                             true
                         }
                         KeyEvent.KEYCODE_MEDIA_NEXT,
@@ -1933,8 +1936,8 @@ fun PlayerScreen(
         }
         AnimatedVisibility(
             visible = uiState.showChaptersPanel && uiState.chapters.isNotEmpty() && uiState.error == null,
-            enter = slideInHorizontally(animationSpec = tween(220), initialOffsetX = { it }),
-            exit = slideOutHorizontally(animationSpec = tween(220), targetOffsetX = { it }),
+            enter = slideInHorizontally(animationSpec = tween(220), initialOffsetX = { it.towardEnd(isRtl) }),
+            exit = slideOutHorizontally(animationSpec = tween(220), targetOffsetX = { it.towardEnd(isRtl) }),
             modifier = playerControlsDim
         ) {
             val chaptersTimeline by viewModel.playbackTimeline.collectAsState()
@@ -1972,11 +1975,11 @@ fun PlayerScreen(
                 !uiState.showEpisodeAutoPlayLoadingOverlay,
             enter = slideInHorizontally(
                 animationSpec = tween(220),
-                initialOffsetX = { it }
+                initialOffsetX = { it.towardEnd(isRtl) }
             ),
             exit = slideOutHorizontally(
                 animationSpec = tween(220),
-                targetOffsetX = { it }
+                targetOffsetX = { it.towardEnd(isRtl) }
             ),
             modifier = playerControlsDim
         ) {
@@ -2018,11 +2021,11 @@ fun PlayerScreen(
             visible = uiState.showSourcesPanel && uiState.error == null,
             enter = slideInHorizontally(
                 animationSpec = tween(220),
-                initialOffsetX = { it }
+                initialOffsetX = { it.towardEnd(isRtl) }
             ),
             exit = slideOutHorizontally(
                 animationSpec = tween(220),
-                targetOffsetX = { it }
+                targetOffsetX = { it.towardEnd(isRtl) }
             ),
             modifier = playerControlsDim
         ) {
@@ -2063,11 +2066,11 @@ fun PlayerScreen(
             visible = uiState.showPartyPanel && uiState.error == null,
             enter = slideInHorizontally(
                 animationSpec = tween(220),
-                initialOffsetX = { it }
+                initialOffsetX = { it.towardEnd(isRtl) }
             ),
             exit = slideOutHorizontally(
                 animationSpec = tween(220),
-                targetOffsetX = { it }
+                targetOffsetX = { it.towardEnd(isRtl) }
             ),
             modifier = playerControlsDim
         ) {
@@ -3106,10 +3109,11 @@ private fun PlayerControlsOverlay(
                             !it.searching && it.countdownSec == null
                         } != false
 
+                    val canPause = uiState.isPlaying || uiState.isExoBufferingWithPlayIntent
                     ControlButton(
-                        icon = if (uiState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        iconPainter = if (uiState.isPlaying) customPausePainter else customPlayPainter,
-                        contentDescription = if (uiState.isPlaying) stringResource(R.string.cd_pause) else stringResource(R.string.cd_play),
+                        icon = if (canPause) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        iconPainter = if (canPause) customPausePainter else customPlayPainter,
+                        contentDescription = if (canPause) stringResource(R.string.cd_pause) else stringResource(R.string.cd_play),
                         onClick = onPlayPause,
                         focusRequester = playPauseFocusRequester,
                         upFocusRequester = progressUpTarget,
@@ -3209,15 +3213,16 @@ private fun PlayerControlsOverlay(
                         )
                     }
 
+                    val moreDialogRtl = isRtlLayout()
                     AnimatedVisibility(
                         visible = uiState.showMoreDialog,
                         enter = slideInHorizontally(
                             animationSpec = tween(NuvioMotion.tokens.durations.fast),
-                            initialOffsetX = { it / 2 }
+                            initialOffsetX = { (it / 2).towardEnd(moreDialogRtl) }
                         ) + fadeIn(animationSpec = tween(NuvioMotion.tokens.durations.fast)),
                         exit = slideOutHorizontally(
                             animationSpec = tween(160),
-                            targetOffsetX = { it / 2 }
+                            targetOffsetX = { (it / 2).towardEnd(moreDialogRtl) }
                         ) + fadeOut(animationSpec = tween(160))
                     ) {
                         Row(
@@ -4358,7 +4363,7 @@ private fun ErrorOverlay(
                             .onPlaced { targetButtonPlaced = true }
                             .onFocusChanged { mpvFocused = it.isFocused }
                             .focusProperties {
-                                right = if (showReportAction) reportFocusRequester else exitFocusRequester
+                                end = if (showReportAction) reportFocusRequester else exitFocusRequester
                             }
                     )
                 }
@@ -4377,8 +4382,8 @@ private fun ErrorOverlay(
                             .focusRequester(reportFocusRequester)
                             .onFocusChanged { reportFocused = it.isFocused }
                             .focusProperties {
-                                if (onSwitchMpvAction != null) left = mpvFocusRequester
-                                right = exitFocusRequester
+                                if (onSwitchMpvAction != null) start = mpvFocusRequester
+                                end = exitFocusRequester
                             }
                     )
                 }
@@ -4393,7 +4398,7 @@ private fun ErrorOverlay(
                         }
                         .onFocusChanged { exitFocused = it.isFocused }
                         .focusProperties {
-                            left = if (showReportAction) {
+                            start = if (showReportAction) {
                                 reportFocusRequester
                             } else if (onSwitchMpvAction != null) {
                                 mpvFocusRequester

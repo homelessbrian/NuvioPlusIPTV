@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Oppdaterer spillelisten \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels">Leser kanaler…</string>
+    <string name="iptv_repository_status_downloading_guide">Laster ned guiden \"%1$s\"…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Laster ned guiden \"%1$s\"</string>
+    <string name="iptv_repository_status_matching_data">Matcher guidedata…</string>
+    <string name="iptv_repository_status_updating_guide">Oppdaterer guiden…</string>
+    <string name="iptv_repository_status_adding_playlist">Legger til kanaler fra \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from">Leser kanaler fra \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Leser kanaler fra \"%1$s\" (%2$d av %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Ikke nok minne for guiden \"%1$s\" — hoppet over</string>
+    <string name="iptv_repository_status_reading_guide">Leser guiden \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Leser guiden \"%1$s\" (%2$d av %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Leser guiden \"%1$s\"… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Leser guiden \"%1$s\" (%2$d av %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Matcher guiden \"%1$s\"…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Matcher guiden \"%1$s\" (%2$d av %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Laster ned spillelisten \"%1$s\"</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s av %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Laster kanaler fra %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Fant ikke leverandørens server.</string>
+    <string name="iptv_repository_status_timeout_short">Leverandøren brukte for lang tid på å svare.</string>
+    <string name="iptv_repository_status_generic_error">Noe gikk galt.</string>
+    <string name="iptv_repository_status_unknown_host_address">Fant ikke leverandørens server (%1$s). Sjekk adressen, internettet ditt, eller prøv igjen senere.</string>
+    <string name="iptv_repository_status_provider_timeout">Leverandøren brukte for lang tid på å svare (timeout). Den kan være opptatt; prøv igjen senere.</string>
+    <string name="iptv_repository_status_address">adresse</string>
+    <string name="iptv_repository_status_playlist_update_failed">Spillelisten \"%1$s\" kunne ikke oppdateres. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">Guiden \"%1$s\" kunne ikke oppdateres. %2$s</string>
+    <string name="iptv_repository_status_expired">\"%1$s\" har utløpt</string>
+    <string name="iptv_repository_status_expires_today">\"%1$s\" utløper i dag</string>
+    <string name="iptv_repository_status_expires_tomorrow">\"%1$s\" utløper i morgen</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Legger til kanaler fra %1$d ny spilleliste…</item>
+        <item quantity="other">Legger til kanaler fra %1$d nye spillelister…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" utløper om %2$d dag</item>
+        <item quantity="other">\\\"%1$s\\\" utløper om %2$d dager</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Ikke nok lagringsplass på denne enheten. Den forrige guiden beholdes.\"</string>
+</resources>

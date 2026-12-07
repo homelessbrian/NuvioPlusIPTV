@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Anahtar kelime kuralı</string>
+    <string name="iptv_keyword_recording_badge">Anahtar kelime</string>
+    <string name="iptv_keyword_recording_waiting">Geçerli kaydın bitmesi bekleniyor</string>
+    <string name="iptv_keyword_recording_rule_detail">%1$s üzerinde eşleşen program başlıklarını kaydeder. Kuralı durdurmak planlanmış kayıtlarını iptal eder.</string>
+    <string name="iptv_keyword_recording_stop">Anahtar Kelime Kaydını Durdur</string>
+    <string name="iptv_keyword_recording_keep">Saklanacak Kayıtlar</string>
+    <string name="iptv_keyword_recording_keep_all">Tüm Kayıtları Sakla</string>
+    <string name="iptv_keyword_recording_retention_help">Bir sınır koyarsan, yenileri oluşturuldukça bu kuralın eski kayıtları silinir.</string>
+    <string name="iptv_keyword_recording_padding_help">Zaten planlanmış kayıtlar dahil, bu kuralın her eşleşmesi için geçerlidir. Varsayılan, Live TV Kayıtları ayarlarını izler.</string>
+</resources>

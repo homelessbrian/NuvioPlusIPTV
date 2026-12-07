@@ -32,14 +32,19 @@ internal object MultiviewVideoWindows {
         }
     }
 
-    /** True only on boxes known to show several video windows properly. */
-    val useVideoWindows: Boolean by lazy {
+    /**
+     * True on boxes known to show too few video windows (operator boxes, Broadcom chips): extra
+     * panes played there showed a black picture with sound, so nothing new is tried on them.
+     */
+    val fewVideoWindows: Boolean by lazy {
         val maker = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()
         val model = "${Build.MODEL} ${Build.DEVICE} ${Build.PRODUCT}".lowercase()
-        val fewWindows = fewWindowMakers.any { it in maker } || fewWindowModels.any { it in model } ||
+        fewWindowMakers.any { it in maker } || fewWindowModels.any { it in model } ||
             chipNamed("broadcom", "brcm")
-        !fewWindows && chipNamed("amlogic")
     }
+
+    /** True only on boxes known to show several video windows properly. */
+    val useVideoWindows: Boolean by lazy { !fewVideoWindows && chipNamed("amlogic") }
 
     /** An Amlogic chip, whatever box it is in. */
     val isAmlogic: Boolean by lazy { chipNamed("amlogic") }

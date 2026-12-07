@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">Denne enheten</string>
+    <string name="iptv_storage_usb_drive">USB-stasjon</string>
+    <string name="iptv_storage_read_only">Skrivebeskyttet. Denne boksen kan lese stasjonen, men ikke skrive til den (vanligvis en NTFS-stasjon). Formaterer du den som exFAT, kan du ta opp på den.</string>
+    <string name="iptv_storage_unsupported_format">Denne boksen kan ikke lese stasjonens format. Å formatere den som exFAT fikser vanligvis dette.</string>
+    <string name="iptv_storage_not_ready">Ikke klar ennå. Vent et øyeblikk og åpne denne listen igjen.</string>
+    <string name="iptv_storage_no_app_folder">Android ga ikke appen sin egen mappe på den. Koble fra stasjonen og koble den til igjen, eller start boksen på nytt.</string>
+    <string name="iptv_storage_unusable_state">Ikke brukbar akkurat nå (%1$s).</string>
+</resources>

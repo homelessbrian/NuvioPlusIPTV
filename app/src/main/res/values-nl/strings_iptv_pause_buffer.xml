@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">Het kanaal stuurt geen beeld meer, dus je bent terug naar live.</string>
+    <string name="iptv_pause_buffer_no_room">Niet genoeg vrije ruimte op deze tv om de zender tijdens het pauzeren op te slaan, dus het is een gewone pauze.</string>
+    <string name="iptv_pause_spot_gone">Deze zender bewaart alleen ongeveer de laatste minuut en het gepauzeerde punt is weg, dus terug naar live.</string>
 </resources>

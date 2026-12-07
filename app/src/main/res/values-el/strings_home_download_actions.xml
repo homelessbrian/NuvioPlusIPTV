@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">Λήψη ταινίας</string>
     <string name="home_action_download_episodes">Λήψη επεισοδίων</string>
     <string name="home_action_download_episode">Λήψη επεισοδίου</string>
+    <string name="home_download_choose_season">Επιλέξτε σεζόν</string>
+    <string name="home_download_choose_episode">Επιλογή επεισοδίου</string>
+    <string name="home_download_no_episodes">Δεν υπάρχουν διαθέσιμα επεισόδια για λήψη</string>
 </resources>

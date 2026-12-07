@@ -55,12 +55,13 @@ internal class SportsVideos(
         .readTimeout(20, TimeUnit.SECONDS)
         .callTimeout(40, TimeUnit.SECONDS)
         .followRedirects(true)
+        // Video lists only (not the videos themselves): outside the app's VPN, like the scores.
+        .socketFactory(com.nuvio.tv.livetv.data.OutsideVpn.socketFactory)
         .build()
 
     private fun get(url: String, headers: Map<String, String> = emptyMap()): String {
         val b = Request.Builder().url(url)
             .header("Accept", "application/json")
-            .header("User-Agent", UA)
         headers.forEach { (k, v) -> b.header(k, v) }
         http.newCall(b.build()).execute().use { r ->
             if (!r.isSuccessful) throw HttpError(r.code)
@@ -341,7 +342,6 @@ internal class SportsVideos(
         private const val MAX_PLAYS = 30
         private const val MAX_YOUTUBE = 24
         private val FROM_ORDER = listOf("NHL", "MLB", "ESPN", "YouTube")
-        private const val UA = "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 
         /** Sound files for picked YouTube videos, by their picture file (links expire: kept in memory only). */
         private val sounds = object : LinkedHashMap<String, String>(8, 0.75f, true) {

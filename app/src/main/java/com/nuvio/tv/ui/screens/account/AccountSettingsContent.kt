@@ -61,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import kotlinx.coroutines.launch
+import com.nuvio.tv.core.util.firstGraphemeOrNull
 
 @Composable
 fun AccountSettingsContent(
@@ -325,7 +326,7 @@ private fun ProfileSyncRow(profile: ProfileSyncStats) {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = profile.profileName.firstOrNull()?.uppercase() ?: "?",
+                text = profile.profileName.firstGraphemeOrNull()?.uppercase() ?: "?",
                 color = Color.White,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold

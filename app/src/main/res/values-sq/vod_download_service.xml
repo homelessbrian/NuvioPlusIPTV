@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vod_download_channel">Shkarkimet e listës së kanaleve</string>
+    <string name="vod_download_notification">Duke ruajtur videon e listës së kanaleve</string>
+</resources>

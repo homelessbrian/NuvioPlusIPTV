@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vod_download_channel">প্লেলিস্ট ডাউনলোড</string>
+    <string name="vod_download_notification">প্লেলিস্ট ভিডিও সেভ করা হচ্ছে</string>
+</resources>

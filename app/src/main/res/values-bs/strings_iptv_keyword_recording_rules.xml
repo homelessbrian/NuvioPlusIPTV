@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Pravilo ključne riječi</string>
+    <string name="iptv_keyword_recording_badge">Ključna riječ</string>
+    <string name="iptv_keyword_recording_waiting">Čeka se da trenutno snimanje završi</string>
+    <string name="iptv_keyword_recording_rule_detail">Snima naslove programa koji odgovaraju na %1$s. Zaustavljanje pravila otkazuje njegova zakazana snimanja.</string>
+    <string name="iptv_keyword_recording_stop">Zaustavi snimanje prema ključnoj riječi</string>
+    <string name="iptv_keyword_recording_keep">Snimci za čuvanje</string>
+    <string name="iptv_keyword_recording_keep_all">Sačuvaj sve snimke</string>
+    <string name="iptv_keyword_recording_retention_help">Ako postavite ograničenje, stariji snimci iz ovog pravila brišu se kako se prave novi.</string>
+    <string name="iptv_keyword_recording_padding_help">Važi za svako podudaranje ovog pravila, uključujući već zakazana snimanja. Zadano prati postavke snimanja za Live TV.</string>
+</resources>

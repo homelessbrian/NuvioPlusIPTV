@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">দেখুন</string>
+    <string name="iptv_sports_autoplay">খেলা অটোপ্লে</string>
+    <string name="iptv_sports_autoplay_hint">লাইভ খেলা বেছে নিলে যা হয়।</string>
+    <string name="iptv_sports_autoplay_off">বন্ধ</string>
+    <string name="iptv_sports_autoplay_off_hint">খেলা খুলুন এবং দেখুন বা একটি চ্যানেল বেছে নিন।</string>
+    <string name="iptv_sports_autoplay_immediate">সঙ্গে সঙ্গে প্লে করুন</string>
+    <string name="iptv_sports_autoplay_immediate_hint">সেরা র‍্যাংকের উৎস ফুলস্ক্রিনে খুলুন।</string>
+    <string name="iptv_sports_autoplay_check">প্রথমে স্ট্রিম যাচাই করুন</string>
+    <string name="iptv_sports_autoplay_check_hint">সবচেয়ে ভালো কাজ করা উৎস ফুলস্ক্রিনে খুলুন। যাচাইয়ে স্ট্রিম নিশ্চিত না হলে, খেলার চ্যানেল থেকে বেছে নিন।</string>
+    <string name="iptv_sports_autoplay_limit">যাচাই করার স্ট্রিম</string>
+    <string name="iptv_sports_autoplay_limit_hint">উৎস বাছার আগে অটোপ্লে সর্বোচ্চ কতগুলো স্ট্রিম যাচাই করে।</string>
+    <string name="iptv_sports_autoplay_checking">স্ট্রিম যাচাই হচ্ছে… বাতিল করতে Back চাপুন।</string>
+    <string name="iptv_sports_autoplay_finding">চ্যানেল খোঁজা হচ্ছে… বাতিল করতে Back চাপুন।</string>
+    <string name="iptv_sports_autoplay_pick_source">এই খেলার চ্যানেল থেকে একটি স্ট্রিম বেছে নিন।</string>
+</resources>

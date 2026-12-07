@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">频道已停止发送视频，因此已返回直播。</string>
+    <string name="iptv_pause_buffer_no_room">这台电视的可用空间不足，暂停时无法保存频道，所以是普通暂停。</string>
+    <string name="iptv_pause_spot_gone">此频道只保留最近约一分钟，暂停的位置已经没有了，所以已回到直播。</string>
 </resources>

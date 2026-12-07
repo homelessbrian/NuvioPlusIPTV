@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">प्लेलिस्ट \\\"%1$s\\\" अपडेट की जा रही है…</string>
+    <string name="iptv_repository_status_reading_channels">चैनल पढ़े जा रहे हैं…</string>
+    <string name="iptv_repository_status_downloading_guide">गाइड \\\"%1$s\\\" डाउनलोड हो रही है…</string>
+    <string name="iptv_repository_status_downloading_guide_label">गाइड \\\"%1$s\\\" डाउनलोड हो रहा है</string>
+    <string name="iptv_repository_status_matching_data">गाइड डेटा का मिलान हो रहा है…</string>
+    <string name="iptv_repository_status_updating_guide">गाइड अपडेट हो रहा है…</string>
+    <string name="iptv_repository_status_adding_playlist">\"%1$s\" से चैनल जोड़े जा रहे हैं…</string>
+    <string name="iptv_repository_status_reading_channels_from">\\\"%1$s\\\" से चैनल पढ़े जा रहे हैं…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">\\\"%1$s\\\" से चैनल पढ़े जा रहे हैं (%3$d में से %2$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">गाइड \\\"%1$s\\\" के लिए पर्याप्त मेमोरी नहीं — छोड़ दिया गया</string>
+    <string name="iptv_repository_status_reading_guide">गाइड \\\"%1$s\\\" पढ़ा जा रहा है…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">गाइड \\\"%1$s\\\" पढ़ी जा रही है (%3$d में से %2$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">गाइड \\\"%1$s\\\" पढ़ा जा रहा है… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">गाइड \\\"%1$s\\\" पढ़ा जा रहा है (%3$d में से %2$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">गाइड \\\"%1$s\\\" का मिलान हो रहा है…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">गाइड \\\"%1$s\\\" का मिलान (%3$d में से %2$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">प्लेलिस्ट \\\"%1$s\\\" डाउनलोड हो रही है</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %3$s में से %2$s</string>
+    <string name="iptv_repository_status_loading_channels">%1$s से चैनल लोड हो रहे हैं… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">प्रदाता का सर्वर नहीं मिला।</string>
+    <string name="iptv_repository_status_timeout_short">प्रदाता ने जवाब देने में बहुत ज़्यादा समय लिया।</string>
+    <string name="iptv_repository_status_generic_error">कुछ गलत हो गया।</string>
+    <string name="iptv_repository_status_unknown_host_address">प्रदाता का सर्वर (%1$s) नहीं मिला। पता, अपना इंटरनेट जाँचें, या बाद में फिर से कोशिश करें।</string>
+    <string name="iptv_repository_status_provider_timeout">प्रदाता ने जवाब देने में बहुत देर लगाई (timeout)। वह व्यस्त हो सकता है; बाद में फिर से कोशिश करें।</string>
+    <string name="iptv_repository_status_address">पता</string>
+    <string name="iptv_repository_status_playlist_update_failed">प्लेलिस्ट \\\"%1$s\\\" अपडेट नहीं हो सकी। %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">गाइड \"%1$s\" अपडेट नहीं हो सकी। %2$s</string>
+    <string name="iptv_repository_status_expired">\\\"%1$s\\\" की अवधि समाप्त हो गई है</string>
+    <string name="iptv_repository_status_expires_today">\\\"%1$s\\\" आज समाप्त होता है</string>
+    <string name="iptv_repository_status_expires_tomorrow">\\\"%1$s\\\" कल समाप्त होता है</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">%1$d नई प्लेलिस्ट से चैनल जोड़े जा रहे हैं…</item>
+        <item quantity="other">%1$d नई प्लेलिस्ट से चैनल जोड़े जा रहे हैं…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" %2$d दिन में समाप्त होगा</item>
+        <item quantity="other">\\\"%1$s\\\" %2$d दिन में समाप्त होगा</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"इस डिवाइस पर पर्याप्त स्टोरेज जगह नहीं है। पहले की गाइड रखी गई है।\"</string>
+</resources>

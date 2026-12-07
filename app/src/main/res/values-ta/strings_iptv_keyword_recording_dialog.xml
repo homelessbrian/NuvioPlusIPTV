@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">முக்கியச் சொல் பதிவு</string>
+    <string name="iptv_keyword_recording_dialog_description">இந்தச் சேனலில் நிகழ்ச்சித் தலைப்புகளில் ஒரு சொல் அல்லது சொற்றொடரைப் பொருத்தவும்.</string>
+    <string name="iptv_keyword_recording_dialog_hint">சொல் அல்லது சொற்றொடர்</string>
+    <string name="iptv_keyword_recording_dialog_added">முக்கியச் சொல் பதிவு சேர்க்கப்பட்டது</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">இந்த முக்கியச் சொல் பதிவு இந்த சேனலில் ஏற்கனவே உள்ளது.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">குறைந்தது ஒரு எழுத்து அல்லது எண்ணுடன் ஒரு சொல் அல்லது சொற்றொடரை உள்ளிடவும்.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">முக்கியச் சொல் பதிவைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
+</resources>

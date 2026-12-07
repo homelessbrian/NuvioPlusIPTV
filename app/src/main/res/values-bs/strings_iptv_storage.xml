@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">Ovaj uređaj</string>
+    <string name="iptv_storage_usb_drive">USB disk</string>
+    <string name="iptv_storage_read_only">Samo za čitanje. Ovaj uređaj može čitati disk, ali ne i pisati na njega (obično NTFS disk). Formatiranje kao exFAT omogućava snimanje na njega.</string>
+    <string name="iptv_storage_unsupported_format">Ovaj uređaj ne može čitati format diska. Formatiranje kao exFAT obično rješava ovo.</string>
+    <string name="iptv_storage_not_ready">Još nije spremno. Sačekajte trenutak i ponovo otvorite ovu listu.</string>
+    <string name="iptv_storage_no_app_folder">Android nije dao aplikaciji vlastiti folder na njemu. Isključite disk i ponovo ga uključite ili restartujte uređaj.</string>
+    <string name="iptv_storage_unusable_state">Trenutno nije upotrebljivo (%1$s).</string>
+</resources>

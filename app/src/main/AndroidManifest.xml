@@ -22,6 +22,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Live TV fork: recordings keep running in the background (foreground service, awake, Wi-Fi on). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Recordings on Android 14+: a kind of background service with no daily time limit (Android 15
+         caps data-sync services at 6 hours a day, which long or back-to-back recordings can reach). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Live TV fork: scheduled recordings start on time. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
@@ -32,6 +35,13 @@
          that don't give apps their own folder on the drive. Only asked for when a folder is picked. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
+    <!-- Live TV fork: the same folder picking on Android 10 and older, where the storage
+         permission is how an app writes anywhere on a drive. Only asked for when a folder is picked. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"
+        tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
 
     <uses-feature
         android:name="android.hardware.touchscreen"
@@ -56,6 +66,7 @@
         android:extractNativeLibs="true"
         android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:localeConfig="@xml/locale_config"
         android:theme="@style/Theme.MyApplication">
@@ -123,7 +134,11 @@
         <service
             android:name=".livetv.record.LiveTvRecordingService"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="dataSync|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Recording a live TV broadcast the user scheduled, for as long as the program runs" />
+        </service>
 
         <service
             android:name=".core.player.ExternalPlaybackKeepAliveService"

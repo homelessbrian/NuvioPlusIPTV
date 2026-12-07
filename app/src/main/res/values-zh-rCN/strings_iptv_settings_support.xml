@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"发送完整报告"</string>
     <string name="iptv_settings_support_report_no_network">"将这台电视连接到 Wi-Fi，即可从手机发送报告。"</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. 让手机连接与这台电视相同的 Wi-Fi。\n2. 用手机相机扫描此二维码，或输入下方地址。\n3. 点击“复制简短报告”（一条 Discord 消息即可容纳），然后粘贴到你的消息中。"</string>
+    <string name="iptv_settings_support_capture_start">捕获 5 分钟屏幕性能</string>
+    <string name="iptv_settings_support_capture_stop">停止性能捕获</string>
+    <string name="iptv_settings_support_capture_hint">关闭此报告并使用节目指南、体育或多画面。重新打开即可查看帧率和卡顿测量。应用在后台时捕获会停止。</string>
 </resources>

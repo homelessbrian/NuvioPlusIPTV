@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Ažuriranje plejliste \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels">Čitanje kanala…</string>
+    <string name="iptv_repository_status_downloading_guide">Preuzimanje vodiča \"%1$s\"…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Preuzimanje vodiča \"%1$s\"</string>
+    <string name="iptv_repository_status_matching_data">Usklađivanje podataka vodiča…</string>
+    <string name="iptv_repository_status_updating_guide">Ažuriranje vodiča…</string>
+    <string name="iptv_repository_status_adding_playlist">Dodavanje kanala iz \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from">Čitanje kanala iz \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Čitanje kanala iz \"%1$s\" (%2$d od %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Nema dovoljno memorije za vodič \"%1$s\" — preskočeno</string>
+    <string name="iptv_repository_status_reading_guide">Čitanje vodiča \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Čitanje vodiča \"%1$s\" (%2$d od %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Čitanje vodiča \"%1$s\"… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Čitanje vodiča \"%1$s\" (%2$d od %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Usklađivanje vodiča \"%1$s\"…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Usklađivanje vodiča \"%1$s\" (%2$d od %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Preuzimanje plejliste \"%1$s\"</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s od %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Učitavanje kanala iz %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Server provajdera nije moguće pronaći.</string>
+    <string name="iptv_repository_status_timeout_short">Provajderu je trebalo predugo da odgovori.</string>
+    <string name="iptv_repository_status_generic_error">Nešto je pošlo po zlu.</string>
+    <string name="iptv_repository_status_unknown_host_address">Server provajdera nije moguće pronaći (%1$s). Provjerite adresu, svoj internet ili pokušajte ponovo kasnije.</string>
+    <string name="iptv_repository_status_provider_timeout">Provajderu je trebalo predugo da odgovori (isteklo vrijeme). Možda je zauzet; pokušajte ponovo kasnije.</string>
+    <string name="iptv_repository_status_address">adresa</string>
+    <string name="iptv_repository_status_playlist_update_failed">Plejlista \"%1$s\" se nije mogla ažurirati. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">Vodič \"%1$s\" se nije mogao ažurirati. %2$s</string>
+    <string name="iptv_repository_status_expired">\"%1$s\" je istekao</string>
+    <string name="iptv_repository_status_expires_today">\"%1$s\" ističe danas</string>
+    <string name="iptv_repository_status_expires_tomorrow">\"%1$s\" ističe sutra</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Dodavanje kanala iz %1$d nove plejliste…</item>
+        <item quantity="few">Dodavanje kanala iz %1$d nove plejliste…</item>
+        <item quantity="other">Dodavanje kanala iz %1$d novih plejlista…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" ističe za %2$d dan</item>
+        <item quantity="few">\\\"%1$s\\\" ističe za %2$d dana</item>
+        <item quantity="other">\\\"%1$s\\\" ističe za %2$d dana</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Nema dovoljno prostora za pohranu na ovom uređaju. Zadržan je prethodni vodič.\"</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Miniaturer ved spoling</string>
+    <string name="playback_section_seek_thumbnails_desc">Forhåndsvisningsbilleder over spolelinjen, mens du spoler</string>
+    <string name="iptv_thumbs_title">Miniaturer ved spoling</string>
+    <string name="iptv_thumbs_subtitle">Viser et forhåndsvisningsbillede over spolelinjen, mens du spoler. Billeder laves på dette tv ud fra selve videoen</string>
+    <string name="iptv_thumbs_works_on">\"Virker på: film og serier i hovedafspilleren (inklusive streamede HLS-links), dine optagelser, sport-genudsendelser og højdepunkter, catch-up og tilbagespoling af Live TV (pausebufferen).\\nCatch-up: billeder kommer fra den del, der er gemt med Faster Catch-Up Skipping, eller direkte fra udbyderen ved streamet (HLS) catch-up.\\nVirker ikke på: torrents, DASH-links eller beskyttede streams.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Denne enhed har begrænset hukommelse. Miniaturer kan give hak. Hvis de gør, sætter de sig selv på pause, og spolelinjen siger det.</string>
+    <string name="iptv_thumbs_include_4k">Inkludér 4K og HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Laver også miniaturer til 4K- og HDR-videoer. Starter til på enheder med masser af hukommelse og fra på billigere enheder, men du kan slå det til overalt og prøve det. 4K-miniaturer kan hakke eller ikke virke på billigere enheder og bruger mere data. Billeder af HDR-videoer kan se udvaskede ud. Streamede links bruger deres mindste version, så det betyder sjældent noget for dem</string>
+    <string name="iptv_thumbs_when_to_make">Hvornår miniaturer laves</string>
+    <string name="iptv_thumbs_when_seeking">Kun ved pause eller spoling</string>
+    <string name="iptv_thumbs_when_seeking_desc">Det letteste valg: intet laves, mens videoen bare spiller</string>
+    <string name="iptv_thumbs_when_watching">Mens du ser</string>
+    <string name="iptv_thumbs_when_watching_desc">Laves også i baggrunden, mens videoen spiller, når den er indlæst godt forud</string>
+    <string name="iptv_thumbs_when_right_away">Med det samme</string>
+    <string name="iptv_thumbs_when_right_away_desc">Hele videoen, fra starten, så snart den åbner. Bruger mest data</string>
+    <string name="iptv_thumbs_storage_limit">Lagergrænse</string>
+    <string name="iptv_thumbs_storage_limit_desc">Gemte miniaturer fylder op til så meget; videoerne, der blev set for længst siden, ryddes først</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Ryd gemte miniaturer</string>
+    <string name="iptv_thumbs_clear_desc">Sletter alle gemte miniaturer. De laves igen, når der er brug for dem</string>
+    <string name="iptv_thumbs_last_paused">Sidst sat på pause pga. lav hukommelse: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Laver miniaturer…</string>
+    <string name="iptv_thumbs_msg_low_memory">Miniaturer sat på pause: lav hukommelse</string>
+    <string name="iptv_thumbs_msg_live">Ingen miniaturer til Live TV</string>
+    <string name="iptv_thumbs_msg_dash">Ingen miniaturer til DASH-links</string>
+    <string name="iptv_thumbs_msg_catchup_save">Slå Faster Catch-Up Skipping til for miniaturer</string>
+    <string name="iptv_thumbs_msg_protected">Denne stream er beskyttet: ingen miniaturer</string>
+    <string name="iptv_thumbs_msg_torrent">Ingen miniaturer til torrents</string>
+    <string name="iptv_thumbs_msg_link_kind">Ingen miniaturer til denne slags link</string>
+    <string name="iptv_thumbs_msg_unreadable">Denne stream kunne ikke læses til miniaturer</string>
+    <string name="iptv_thumbs_msg_pieces_large">Delene af denne stream er for store til miniaturer</string>
+    <string name="iptv_thumbs_msg_stopped">Miniaturer holdt op med at virke til denne video</string>
+    <string name="iptv_thumbs_msg_no_pictures">Serveren sendte ikke miniaturebilleder</string>
+    <string name="iptv_thumbs_msg_format">Formatet på denne video kan ikke lave miniaturer på denne enhed</string>
+    <string name="iptv_thumbs_msg_open_failed">Denne video kunne ikke åbnes til miniaturer</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Ingen miniaturer til denne catch-up-stream</string>
+    <string name="iptv_thumbs_msg_one_decoder">Ingen miniaturer: dette tv har brug for sin eneste videodekoder til videoen</string>
+</resources>

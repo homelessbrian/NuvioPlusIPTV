@@ -692,7 +692,6 @@ fun RecordingsScreen(
     fun posterOf(rec: LiveTvRecording): String? = posters[rec.id] ?: titlePosters[posterKey(rec.title)]
 
     androidx.compose.runtime.CompositionLocalProvider(
-        com.nuvio.tv.livetv.ui.LocalLiveSolidHighlight provides look.solidHighlight,
         com.nuvio.tv.livetv.ui.LocalGuideDarkness provides look.guideInfoBackground
     ) {
     Box(
@@ -1431,11 +1430,11 @@ internal fun PillButton(
     val colors = NuvioTheme.colors
     val shape = RoundedCornerShape(50)
     val bg = when {
-        focused -> colors.TextPrimary
-        primary -> colors.TextPrimary.copy(alpha = 0.85f)
+        primary -> colors.Secondary
+        focused -> colors.FocusBackground
         else -> com.nuvio.tv.livetv.ui.guideSurfaceVariant()
     }
-    val fg = if (focused || primary) colors.Background else colors.TextPrimary
+    val fg = if (primary) colors.OnSecondary else colors.TextPrimary
     Box(
         modifier = modifier
             .height(44.dp)
@@ -1469,7 +1468,7 @@ private fun RecordingsGearButton(onClick: () -> Unit) {
         modifier = Modifier
             .size(44.dp)
             .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(if (focused) colors.TextPrimary else com.nuvio.tv.livetv.ui.guideSurfaceVariant())
+            .background(if (focused) colors.FocusBackground else com.nuvio.tv.livetv.ui.guideSurfaceVariant())
             .border(2.dp, if (focused) colors.FocusRing else com.nuvio.tv.livetv.ui.GuideGlassEdge, androidx.compose.foundation.shape.CircleShape)
             .semantics { contentDescription = "Recording settings" }
             .onFocusChanged { focused = it.isFocused }
@@ -1483,7 +1482,7 @@ private fun RecordingsGearButton(onClick: () -> Unit) {
         androidx.tv.material3.Icon(
             androidx.compose.material.icons.Icons.Default.Settings,
             contentDescription = null,
-            tint = if (focused) colors.Background else colors.TextPrimary,
+            tint = colors.TextPrimary,
             modifier = Modifier.size(22.dp)
         )
     }
@@ -1511,8 +1510,8 @@ internal fun RecordingsTab(label: String, count: Int, selected: Boolean, modifie
             .clip(shape)
             .background(
                 when {
+                    selected -> accent
                     focused -> colors.FocusBackground
-                    selected -> accent.copy(alpha = 0.16f)
                     else -> Color.Transparent
                 }
             )
@@ -1520,7 +1519,6 @@ internal fun RecordingsTab(label: String, count: Int, selected: Boolean, modifie
                 2.dp,
                 when {
                     focused -> colors.FocusRing
-                    selected -> accent.copy(alpha = 0.6f)
                     else -> Color.Transparent
                 },
                 shape
@@ -1541,11 +1539,15 @@ internal fun RecordingsTab(label: String, count: Int, selected: Boolean, modifie
             label,
             size = 17.sp,
             weight = FontWeight.SemiBold,
-            color = if (selected || focused) colors.TextPrimary else colors.TextSecondary
+            color = when {
+                selected -> colors.OnSecondary
+                focused -> colors.TextPrimary
+                else -> colors.TextSecondary
+            }
         )
         if (count > 0) {
             Spacer(Modifier.width(8.dp))
-            LiveText("$count", size = 14.sp, color = colors.TextTertiary)
+            LiveText("$count", size = 14.sp, color = if (selected) colors.OnSecondary.copy(alpha = 0.8f) else colors.TextTertiary)
         }
     }
 }
@@ -1867,7 +1869,10 @@ internal fun RecordedCard(
             if (failed) rec.problem ?: "Couldn't be recorded"
             else listOfNotNull(
                 shortDayLabel(rec.programStartMs.takeIf { it > 0 } ?: rec.startedAtMs),
-                durationLabel(rec.durationSec).takeIf { rec.durationSec > 0 }
+                // Started but not finished: how much is left, instead of the full length.
+                resumeFraction?.takeIf { rec.durationSec > 0 && !watched }
+                    ?.let { f -> "${(((1f - f) * rec.durationSec) / 60f).toInt().coerceAtLeast(1)} min left" }
+                    ?: durationLabel(rec.durationSec).takeIf { rec.durationSec > 0 }
             ).joinToString(" · ") + (rec.problem?.let { " · $it" } ?: ""),
             size = 12.sp,
             color = if (failed) colors.Error else colors.TextSecondary

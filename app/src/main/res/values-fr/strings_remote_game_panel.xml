@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Ouvrir le panneau du match</string>
+    <string name="remote_action_game_panel_help">Affichez le classement en direct, les événements, les statistiques et les compositions par-dessus le match en direct pendant qu’il continue.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Skorları Gizle</string>
+    <string name="sports_hub_show_scores">Skorları göster</string>
+    <string name="sports_hub_show_scores_hint">Spor merkezinde Skorları göster\'i seç.</string>
+</resources>

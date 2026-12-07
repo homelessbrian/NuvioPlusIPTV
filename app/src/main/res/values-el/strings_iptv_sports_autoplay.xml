@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Παρακολούθηση</string>
+    <string name="iptv_sports_autoplay">Αυτόματη αναπαραγωγή αγώνα</string>
+    <string name="iptv_sports_autoplay_hint">Τι συμβαίνει όταν επιλέγετε ζωντανό αγώνα.</string>
+    <string name="iptv_sports_autoplay_off">Ανενεργή</string>
+    <string name="iptv_sports_autoplay_off_hint">Ανοίξτε τον αγώνα και επιλέξτε Παρακολούθηση ή ένα κανάλι.</string>
+    <string name="iptv_sports_autoplay_immediate">Άμεση αναπαραγωγή</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Άνοιγμα της κορυφαίας πηγής σε πλήρη οθόνη.</string>
+    <string name="iptv_sports_autoplay_check">Έλεγχος ροών πρώτα</string>
+    <string name="iptv_sports_autoplay_check_hint">Ανοίξτε την καλύτερη πηγή που λειτουργεί σε πλήρη οθόνη. Αν ένας έλεγχος δεν μπορεί να επιβεβαιώσει μια ροή, επιλέξτε από τα κανάλια του αγώνα.</string>
+    <string name="iptv_sports_autoplay_limit">Ροές προς έλεγχο</string>
+    <string name="iptv_sports_autoplay_limit_hint">Μέγιστος αριθμός ροών που ελέγχει η αυτόματη αναπαραγωγή πριν επιλέξει πηγή.</string>
+    <string name="iptv_sports_autoplay_checking">Έλεγχος ροών… Πατήστε Πίσω για ακύρωση.</string>
+    <string name="iptv_sports_autoplay_finding">Εύρεση καναλιών… Πατήστε Πίσω για ακύρωση.</string>
+    <string name="iptv_sports_autoplay_pick_source">Επιλέξτε ροή από τα κανάλια για αυτόν τον αγώνα.</string>
+</resources>

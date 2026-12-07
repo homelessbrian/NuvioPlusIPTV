@@ -428,25 +428,29 @@ private fun CatalogOrderCard(
                         com.nuvio.tv.livetv.home.HomeLiveRow.KIND_RECORDINGS -> stringResource(R.string.home_rows_pick_recordings_hint)
                         else -> item.addonName
                     }
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextSecondary
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NuvioTheme.colors.TextSecondary
+                        )
+                        if (item.isDisabled) {
+                            Text(
+                                text = stringResource(R.string.catalog_order_disabled_on_home),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = NuvioTheme.colors.Error
+                            )
+                        }
+                    }
                     if (hiddenEmpty && !item.isDisabled) {
                         Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
                         Text(
                             text = stringResource(R.string.home_rows_hidden_empty),
                             style = MaterialTheme.typography.bodySmall,
                             color = NuvioTheme.colors.TextTertiary
-                        )
-                    }
-                    if (item.isDisabled) {
-                        Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
-                        Text(
-                            text = stringResource(R.string.catalog_order_disabled_on_home),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = NuvioTheme.colors.Error
                         )
                     }
                 }

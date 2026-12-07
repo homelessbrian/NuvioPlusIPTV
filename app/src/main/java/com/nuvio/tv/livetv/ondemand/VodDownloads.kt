@@ -120,7 +120,7 @@ class VodDownloads @Inject constructor(
 ) {
     private val io = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private fun text(@androidx.annotation.StringRes id: Int, vararg args: Any): String = context.withAppLocale().getString(id, *args)
-    private val loaded = ConcurrentHashMap.newKeySet<Int>()
+    @Volatile private var loaded = false
     private val transferLock = Mutex()
     private val activeCalls = ConcurrentHashMap<String, Call>()
     private val visibleLists = ConcurrentHashMap<Int, StateFlow<List<VodDownload>>>()
@@ -131,7 +131,7 @@ class VodDownloads @Inject constructor(
     }
 
     fun entries(profileId: Int): StateFlow<List<VodDownload>> = visibleLists.getOrPut(profileId) {
-        combine(store.entries(profileId), prefs.userState, prefs.settings, profiles.activeProfileId) { items, user, settings, active ->
+        combine(store.entries(), prefs.userState, prefs.settings, profiles.activeProfileId) { items, user, settings, active ->
             if (active == profileId) items.filter { visible(it.playlist, it.category, user, ParentalControls.enabled(settings)) }
             else emptyList()
         }.stateIn(io, SharingStarted.WhileSubscribed(5_000L, 0L), emptyList())
@@ -207,7 +207,7 @@ class VodDownloads @Inject constructor(
     private suspend fun resolveTitles(profileId: Int, ids: Set<String>): Map<String, DownloadTitle> =
         withContext(Dispatchers.IO) {
             if (ids.isEmpty()) return@withContext emptyMap()
-            val rows = runCatching { store.read(profileId).items }.getOrDefault(emptyList()).filter { it.view.id in ids }
+            val rows = runCatching { store.read().items }.getOrDefault(emptyList()).filter { it.view.id in ids }
             loadPosterSources(rows)
             rows.associate { row ->
                 row.view.id to if (row.catalog != null) {
@@ -228,7 +228,7 @@ class VodDownloads @Inject constructor(
     private suspend fun resolvePosters(profileId: Int, ids: Set<String>, pattern: String): Map<String, String> =
         withContext(Dispatchers.IO) {
             if (ids.isEmpty()) return@withContext emptyMap()
-            val rows = runCatching { store.read(profileId).items }.getOrDefault(emptyList()).filter { it.view.id in ids }
+            val rows = runCatching { store.read().items }.getOrDefault(emptyList()).filter { it.view.id in ids }
             loadPosterSources(rows)
             rows.mapNotNull { row ->
                 val v = row.view
@@ -256,25 +256,26 @@ class VodDownloads @Inject constructor(
         else -> null
     }?.takeIf { it.length > 2 && it != "tmdb:" }
 
-    fun folder(profileId: Int): StateFlow<VodDownloadFolder?> = store.folder(profileId).also { load(profileId) }
+    fun folder(profileId: Int): StateFlow<VodDownloadFolder?> = store.folder().also { load(profileId) }
     suspend fun currentFolder(profileId: Int): VodDownloadFolder? = withContext(Dispatchers.IO) {
-        if (current(profileId)) store.read(profileId).folder else null
+        if (current(profileId)) store.read().folder else null
     }
 
+    /** Reads the TV's downloads once and picks up any left unfinished (by any profile). */
     private fun load(profile: Int) {
-        if (loaded.add(profile)) io.launch {
+        if (!loaded) { loaded = true; io.launch {
             try {
-                val lib = store.read(profile)
-                if (lib.items.any { it.view.status in pending } && current(profile)) start(profile)
-            } catch (_: Exception) { loaded.remove(profile) }
-        }
+                val lib = store.read()
+                if (lib.items.any { it.view.status in pending }) start(profile)
+            } catch (_: Exception) { loaded = false }
+        } }
     }
 
     suspend fun chooseFolder(profileId: Int, id: String, label: String): Boolean = withContext(Dispatchers.IO) {
         if (!current(profileId)) return@withContext false
         try {
             VodDownloadFiles(context, id).checkWritable()
-            store.edit(profileId) { it.copy(folder = VodDownloadFolder(id, label)) }
+            store.edit { it.copy(folder = VodDownloadFolder(id, label)) }
             true
         } catch (_: Exception) { false }
     }
@@ -285,7 +286,7 @@ class VodDownloads @Inject constructor(
             if ((item.kind == VodKind.SERIES) != (episode != null)) return@withContext text(R.string.iptv_od_err_choose_episode)
             if (episode != null && episode.playlistId.isNotEmpty() && episode.playlistId != item.playlistId)
                 return@withContext text(R.string.iptv_od_err_episode_playlist)
-            val folder = store.read(profileId).folder ?: return@withContext text(R.string.iptv_od_err_choose_folder)
+            val folder = store.read().folder ?: return@withContext text(R.string.iptv_od_err_choose_folder)
             val title = if (episode == null) item.name else "${item.name} · S${episode.season} E${episode.episode} · ${episode.title}"
             val view = VodDownload(UUID.randomUUID().toString(), title, folderLabel = folder.label,
                 playlist = item.playlistId, category = category(item),
@@ -306,7 +307,7 @@ class VodDownloads @Inject constructor(
             val source = catalogDownloadSource(pick.stream) ?: return@withContext text(R.string.iptv_od_err_direct_only)
             if (source is CatalogDownloadSource.Resolved && !directDebrid.shouldResolveToPlayableStream(source.stream()))
                 return@withContext text(R.string.iptv_od_err_debrid_unavailable)
-            val folder = store.read(profileId).folder ?: return@withContext text(R.string.iptv_od_err_choose_folder)
+            val folder = store.read().folder ?: return@withContext text(R.string.iptv_od_err_choose_folder)
             // Same details as a playlist download, so it lands in the right Movies / Series folder.
             val view = VodDownload(UUID.randomUUID().toString(), pick.displayTitle, folderLabel = folder.label,
                 show = pick.title, season = pick.season, episode = pick.episode,
@@ -322,7 +323,7 @@ class VodDownloads @Inject constructor(
 
     private fun queue(profileId: Int, row: SavedVod) {
         var queued = false
-        store.edit(profileId) { lib ->
+        store.edit { lib ->
             if (!current(profileId)) throw VodDownloadError(R.string.iptv_od_err_switch_profile)
             val prior = lib.items.firstOrNull { it.matches(row) }
             if (prior != null && prior.view.status != VodDownloadStatus.FAILED) return@edit lib
@@ -431,7 +432,7 @@ class VodDownloads @Inject constructor(
         try {
             ContextCompat.startForegroundService(context, Intent(context, VodDownloadService::class.java).putExtra("profile", profile))
         } catch (error: RuntimeException) {
-            store.edit(profile) { lib -> lib.copy(items = lib.items.map { row ->
+            store.edit { lib -> lib.copy(items = lib.items.map { row ->
                 if (row.view.status == VodDownloadStatus.QUEUED) row.failed(text(R.string.iptv_od_err_open_retry)) else row
             }) }
             throw error
@@ -440,14 +441,14 @@ class VodDownloads @Inject constructor(
 
     /** Space left in the download folder (null when it isn't set, isn't connected or can't say). */
     suspend fun freeBytes(profileId: Int): Long? = withContext(Dispatchers.IO) {
-        val folder = (if (current(profileId)) store.read(profileId).folder else null) ?: return@withContext null
+        val folder = (if (current(profileId)) store.read().folder else null) ?: return@withContext null
         runCatching { VodDownloadFiles(context, folder.id).freeBytes() }.getOrNull()
     }
 
     suspend fun retry(profileId: Int, id: String): String? = withContext(Dispatchers.IO) {
         if (!current(profileId)) return@withContext text(R.string.iptv_od_err_switch_profile)
         try {
-            val lib = store.edit(profileId) { it.replace(id) { row ->
+            val lib = store.edit { it.replace(id) { row ->
                 if (row.view.status == VodDownloadStatus.FAILED) row.queued() else row
             } }
             if (lib.items.any { it.view.id == id && it.view.status == VodDownloadStatus.QUEUED }) start(profileId)
@@ -460,9 +461,9 @@ class VodDownloads @Inject constructor(
     /** A saved download to play, with what the player needs to save its place (Continue Watching, resume). */
     suspend fun playback(profileId: Int, id: String): VodDownloadPlay? = withContext(Dispatchers.IO) {
         if (!current(profileId)) return@withContext null
-        val row = store.read(profileId).items.firstOrNull { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE }
+        val row = store.read().items.firstOrNull { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE }
             ?: return@withContext null
-        playbackOf(row)
+        playbackOf(profileId, row)
     }
 
     /**
@@ -472,17 +473,19 @@ class VodDownloads @Inject constructor(
     suspend fun savedCopy(uid: String, season: Int?, episode: Int?): VodDownloadPlay? = withContext(Dispatchers.IO) {
         if (!profiles.activeProfileReady.value) return@withContext null
         val profileId = profiles.activeProfileId.value
-        val row = runCatching { store.read(profileId).items }.getOrDefault(emptyList()).firstOrNull {
+        val row = runCatching { store.read().items }.getOrDefault(emptyList()).firstOrNull {
             it.catalog == null && it.uid == uid && it.view.status == VodDownloadStatus.COMPLETE &&
                 (it.episodeId == null || (it.season == season && it.number == episode))
         } ?: return@withContext null
-        playbackOf(row)
+        playbackOf(profileId, row)
     }
 
-    private suspend fun playbackOf(row: SavedVod): VodDownloadPlay? {
+    private suspend fun playbackOf(profileId: Int, row: SavedVod): VodDownloadPlay? {
         if (!visible(row.view.playlist, row.view.category, prefs.userState.first(), ParentalControls.enabled(prefs.settings.first())))
             return null
-        val uri = runCatching { VodDownloadFiles(context, row.destination.id).saved(row) }.getOrNull() ?: return null
+        val uri = runCatching {
+            VodDownloadFiles(context, row.destination.id).playbackUri(row) { current(profileId) }
+        }.getOrNull() ?: return null
         VodDownloadPlayback.mark(uri)
         val shown = row.view.shown()
         val season = row.season ?: shown.season
@@ -516,7 +519,7 @@ class VodDownloads @Inject constructor(
     suspend fun remove(profileId: Int, id: String): Boolean = withContext(Dispatchers.IO) {
         if (!current(profileId)) return@withContext false
         try {
-            val row = store.edit(profileId) { lib -> lib.replace(id) {
+            val row = store.edit { lib -> lib.replace(id) {
                 if (it.view.status in pending) it.failed(text(R.string.iptv_od_err_canceled)) else it
             } }.items.firstOrNull { it.view.id == id } ?: return@withContext true
             activeCalls[id]?.cancel()
@@ -525,10 +528,10 @@ class VodDownloads @Inject constructor(
             val lock = fileLocks.getOrPut(id) { Mutex() }
             lock.withLock {
                 // A move may have finished while this waited: remove the file where it is now.
-                val now = store.read(profileId).items.firstOrNull { it.view.id == id } ?: row
+                val now = store.read().items.firstOrNull { it.view.id == id } ?: row
                 if (now.extension.isNotEmpty()) VodDownloadFiles(context, now.destination.id).clean(now,
                     includeSaved = now.view.status == VodDownloadStatus.COMPLETE || now.publishingBytes > 0)
-                store.edit(profileId) { lib -> lib.copy(items = lib.items.filterNot { it.view.id == id }) }
+                store.edit { lib -> lib.copy(items = lib.items.filterNot { it.view.id == id }) }
             }
             fileLocks.remove(id, lock)
             true
@@ -553,7 +556,7 @@ class VodDownloads @Inject constructor(
     /** Saved downloads whose folder isn't reachable now (a drive or stick that isn't plugged in). */
     suspend fun disconnected(profileId: Int): Set<String> = withContext(Dispatchers.IO) {
         if (!current(profileId)) return@withContext emptySet()
-        val rows = runCatching { store.read(profileId).items }.getOrDefault(emptyList())
+        val rows = runCatching { store.read().items }.getOrDefault(emptyList())
             .filter { it.view.status == VodDownloadStatus.COMPLETE }
         val reachable = rows.map { it.destination.id }.distinct().associateWith { connected(it) }
         rows.filter { reachable[it.destination.id] != true }.map { it.view.id }.toSet()
@@ -566,11 +569,12 @@ class VodDownloads @Inject constructor(
      */
     suspend fun moveTargets(profileId: Int, ids: Collection<String>): List<VodDownloadFolder> = withContext(Dispatchers.IO) {
         if (!current(profileId)) return@withContext emptyList()
-        val lib = runCatching { store.read(profileId) }.getOrNull() ?: return@withContext emptyList()
+        val lib = runCatching { store.read() }.getOrNull() ?: return@withContext emptyList()
         val from = lib.items.filter { it.view.id in ids }.map { it.destination.id }.toSet()
         val places = LinkedHashMap<String, VodDownloadFolder>()
         lib.folder?.let { places[it.id] = it }
         lib.items.forEach { places.putIfAbsent(it.destination.id, it.destination) }
+        VodNetworkStorage.choice(context)?.let { places.putIfAbsent(it.id, it) }
         val drives = com.nuvio.tv.livetv.record.DriveFolders.drives(context)
         com.nuvio.tv.livetv.record.DriveFolders.saved(context).forEach { f ->
             val drive = drives.firstOrNull { it.id == f.drive } ?: return@forEach
@@ -584,7 +588,7 @@ class VodDownloads @Inject constructor(
     suspend fun startMove(profileId: Int, ids: Collection<String>, target: VodDownloadFolder): String? = withContext(Dispatchers.IO) {
         if (!current(profileId)) return@withContext text(R.string.iptv_od_err_switch_profile)
         if (_move.value != null) return@withContext text(R.string.iptv_od_move_busy)
-        val rows = store.read(profileId).items.filter {
+        val rows = store.read().items.filter {
             it.view.id in ids && it.view.status == VodDownloadStatus.COMPLETE && it.extension.isNotEmpty() && it.destination.id != target.id
         }
         if (rows.isEmpty()) return@withContext text(R.string.iptv_od_move_nothing, target.label)
@@ -658,8 +662,7 @@ class VodDownloads @Inject constructor(
     /** Copies one saved download into [target], then switches it there and removes the old file. */
     private fun moveOne(profileId: Int, row: SavedVod, target: VodDownloadFolder, onBytes: (Long) -> Unit): Boolean {
         val id = row.view.id
-        if (!current(profileId)) throw VodDownloadError(R.string.iptv_od_err_switch_profile)
-        val now = store.read(profileId).items.firstOrNull { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE }
+        val now = store.read().items.firstOrNull { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE }
             ?: return false
         if (now.destination.id == target.id) return false
         val src = VodDownloadFiles(context, now.destination.id)
@@ -674,6 +677,7 @@ class VodDownloads @Inject constructor(
             val part = dst.createPart(there)
             var finished = false
             try {
+                val fileSizeLimited = dst.fileSizeLimited()
                 src.input(srcUri).use { input ->
                     dst.output(part).use { output ->
                         val buffer = ByteArray(256 * 1024)
@@ -685,7 +689,7 @@ class VodDownloads @Inject constructor(
                             val read = input.read(buffer)
                             if (read < 0) break
                             try { output.write(buffer, 0, read) } catch (e: IOException) {
-                                if (written + read >= FAT32_MAX_FILE) throw VodDownloadError(R.string.iptv_od_move_too_big_one, now.view.title, target.label)
+                                if (fileSizeLimited && written + read >= FAT32_MAX_FILE) throw VodDownloadError(R.string.iptv_od_move_too_big_one, now.view.title, target.label)
                                 throw e
                             }
                             written += read
@@ -713,7 +717,7 @@ class VodDownloads @Inject constructor(
                 if (!finished) runCatching { dst.clean(there, includeSaved = false) }
             }
         }
-        val lib = store.edit(profileId) { l -> l.replace(id) { r ->
+        val lib = store.edit { l -> l.replace(id) { r ->
             if (r.view.status == VodDownloadStatus.COMPLETE && r.destination.id == now.destination.id)
                 r.copy(destination = target, view = r.view.copy(folderLabel = target.label)) else r
         } }
@@ -736,15 +740,15 @@ class VodDownloads @Inject constructor(
         transferLock.withLock {
             while (true) {
                 currentCoroutineContext().ensureActive()
-                val row = store.read(profile).items.firstOrNull { it.view.status in pending } ?: break
+                val row = store.read().items.firstOrNull { it.view.status in pending } ?: break
                 try {
                     fileLocks.getOrPut(row.view.id) { Mutex() }.withLock {
-                        if (store.read(profile).items.any { it.view.id == row.view.id && it.view.status in pending })
+                        if (store.read().items.any { it.view.id == row.view.id && it.view.status in pending })
                             transfer(profile, row)
                     }
                 } catch (e: CancellationException) { throw e }
                 catch (e: Exception) {
-                    store.edit(profile) { lib -> lib.replace(row.view.id) {
+                    store.edit { lib -> lib.replace(row.view.id) {
                         if (it.view.status in pending) it.failed((e as? VodDownloadError)?.displayMessage(context)
                             ?: text(R.string.iptv_od_err_interrupted)) else it
                     } }
@@ -756,7 +760,7 @@ class VodDownloads @Inject constructor(
     private suspend fun transfer(profile: Int, row: SavedVod) {
         val id = row.view.id
         fun checkRunning() {
-            if (!current(profile) || store.read(profile).items.none { it.view.id == id && it.view.status in pending })
+            if (store.read().items.none { it.view.id == id && it.view.status in pending })
                 throw VodDownloadError(R.string.iptv_od_err_changed)
         }
         checkRunning()
@@ -764,11 +768,11 @@ class VodDownloads @Inject constructor(
         // Android may kill the service between the filesystem rename and the durable library update.
         if (row.publishingBytes > 0) files.saved(row)?.let { uri ->
             if (files.size(uri) != row.publishingBytes) throw VodDownloadError(R.string.iptv_od_err_file_changed)
-            store.edit(profile) { lib -> lib.replace(id) { if (it.view.status in pending) it.complete(row.publishingBytes) else it } }
+            store.edit { lib -> lib.replace(id) { if (it.view.status in pending) it.complete(row.publishingBytes) else it } }
             return
         }
         if (row.extension.isNotEmpty()) files.clean(row, includeSaved = false)
-        store.edit(profile) { it.replace(id) { r -> if (r.view.status in pending)
+        store.edit { it.replace(id) { r -> if (r.view.status in pending)
             r.copy(publishingBytes = 0, view = r.view.copy(status = VodDownloadStatus.DOWNLOADING)) else r } }
         checkRunning()
         val catalog = row.catalog
@@ -794,7 +798,7 @@ class VodDownloads @Inject constructor(
                     throw VodDownloadError(R.string.iptv_od_err_no_end)
                 val staged = row.copy(extension = ext)
                 checkRunning()
-                store.edit(profile) { lib -> lib.replace(id) { it.copy(extension = ext) } }
+                store.edit { lib -> lib.replace(id) { it.copy(extension = ext) } }
                 var published = false
                 try {
                     val part = files.createPart(staged)
@@ -803,21 +807,23 @@ class VodDownloads @Inject constructor(
                         copyVodVideo(body.byteStream(), output, total) { written ->
                             if (SystemClock.elapsedRealtime() - lastUpdate >= 500) {
                                 checkRunning()
-                                store.progress(profile, id, written, total)
+                                store.progress(id, written, total)
                                 lastUpdate = SystemClock.elapsedRealtime()
                             }
                         }
                     }
                     checkRunning()
+                    if (VodNetworkStorage.isNetwork(row.destination.id) && files.size(part) != bytes)
+                        throw VodDownloadError(R.string.iptv_od_err_file_changed)
                     files.verifyVideo(part)
                     checkRunning()
-                    if (item != null && !canSave(item)) throw VodDownloadError(R.string.iptv_od_dl_unavailable)
+                    if (item != null && repository.isAdult(item)) throw VodDownloadError(R.string.iptv_od_dl_unavailable)
                     if (files.saved(staged) != null) throw VodDownloadError(R.string.iptv_od_err_exists)
-                    store.edit(profile) { lib -> lib.replace(id) { it.copy(publishingBytes = bytes) } }
+                    store.edit { lib -> lib.replace(id) { it.copy(publishingBytes = bytes) } }
                     files.publish(staged, part)
                     published = true
-                    val lib = store.edit(profile) { it.replace(id) { r ->
-                        if (r.view.status != VodDownloadStatus.DOWNLOADING || !current(profile)) r
+                    val lib = store.edit { it.replace(id) { r ->
+                        if (r.view.status != VodDownloadStatus.DOWNLOADING) r
                         else r.complete(bytes)
                     } }
                     if (lib.items.none { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE })
@@ -834,7 +840,8 @@ class VodDownloads @Inject constructor(
     }
 
     private suspend fun playlistTarget(row: SavedVod, item: VodItem): FileTarget {
-        if (!canSave(item)) throw VodDownloadError(R.string.iptv_od_dl_unavailable)
+        // Shared downloads: the profile in use now may hide this playlist; only adult titles are refused.
+        if (repository.isAdult(item)) throw VodDownloadError(R.string.iptv_od_dl_unavailable)
         val source = downloadSource(item) ?: throw VodDownloadError(R.string.iptv_od_err_playlist_gone)
         val url = if (row.episodeId == null) repository.movieUrl(item) else {
             repository.info(item)?.episodes?.firstOrNull { it.id == row.episodeId && it.season == row.season && it.episode == row.number }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Glejte</string>
+    <string name="iptv_sports_autoplay">Samodejno predvajanje tekem</string>
+    <string name="iptv_sports_autoplay_hint">Kaj se zgodi, ko izberete tekmo v živo.</string>
+    <string name="iptv_sports_autoplay_off">Izklopljeno</string>
+    <string name="iptv_sports_autoplay_off_hint">Odpre tekmo, nato izberete Glejte ali kanal.</string>
+    <string name="iptv_sports_autoplay_immediate">Predvajajte takoj</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Odpre najvišje uvrščeni vir na celotnem zaslonu.</string>
+    <string name="iptv_sports_autoplay_check">Najprej preverite pretoke</string>
+    <string name="iptv_sports_autoplay_check_hint">Odpre najbolje delujoči vir na celotnem zaslonu. Če preverjanje ne more potrditi pretoka, izberete med kanali tekme.</string>
+    <string name="iptv_sports_autoplay_limit">Pretoki za preverjanje</string>
+    <string name="iptv_sports_autoplay_limit_hint">Največje število pretokov, ki jih samodejno predvajanje preveri, preden izbere vir.</string>
+    <string name="iptv_sports_autoplay_checking">Preverjanje pretokov… Za preklic pritisnite Nazaj.</string>
+    <string name="iptv_sports_autoplay_finding">Iskanje kanalov… Za preklic pritisnite Nazaj.</string>
+    <string name="iptv_sports_autoplay_pick_source">Izberite pretok med kanali za to tekmo.</string>
+</resources>

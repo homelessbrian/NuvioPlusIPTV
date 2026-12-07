@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Regarder</string>
+    <string name="iptv_sports_autoplay">Lecture automatique des matchs</string>
+    <string name="iptv_sports_autoplay_hint">Ce qui se passe quand vous sélectionnez un match en direct.</string>
+    <string name="iptv_sports_autoplay_off">Désactivé</string>
+    <string name="iptv_sports_autoplay_off_hint">Ouvrez le match et choisissez Regarder ou une chaîne.</string>
+    <string name="iptv_sports_autoplay_immediate">Lire immédiatement</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Ouvrir la meilleure source en plein écran.</string>
+    <string name="iptv_sports_autoplay_check">Vérifier d’abord les flux</string>
+    <string name="iptv_sports_autoplay_check_hint">Ouvrir la meilleure source fonctionnelle en plein écran. Si une vérification ne peut pas confirmer un flux, choisissez parmi les chaînes du match.</string>
+    <string name="iptv_sports_autoplay_limit">Flux à vérifier</string>
+    <string name="iptv_sports_autoplay_limit_hint">Nombre maximal de flux vérifiés par la lecture automatique avant de choisir une source.</string>
+    <string name="iptv_sports_autoplay_checking">Vérification des flux… Appuyez sur Retour pour annuler.</string>
+    <string name="iptv_sports_autoplay_finding">Recherche de chaînes… Appuyez sur Retour pour annuler.</string>
+    <string name="iptv_sports_autoplay_pick_source">Choisissez un flux parmi les chaînes de ce match.</string>
+</resources>

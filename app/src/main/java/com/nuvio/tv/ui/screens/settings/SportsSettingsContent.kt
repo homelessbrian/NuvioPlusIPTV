@@ -43,6 +43,8 @@ import com.nuvio.tv.livetv.sports.ChannelRegions
 import com.nuvio.tv.livetv.sports.League
 import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsScoreDelay
+import com.nuvio.tv.livetv.sports.SportsAutoplay
+import com.nuvio.tv.livetv.sports.SportsAutoplayMode
 import com.nuvio.tv.livetv.sports.SportsSettings
 import com.nuvio.tv.livetv.sports.SportsViewModel
 import com.nuvio.tv.livetv.ui.LiveDialog
@@ -63,7 +65,7 @@ private enum class ChannelCheckMode(val title: String, val shortLabel: String, v
     WHILE_WATCHING(
         "Auto with preview",
         "With preview",
-        "Also check while live video plays. Uses a second provider connection."
+        "Check while live video plays if that IPTV login has a spare connection."
     )
 }
 
@@ -128,6 +130,7 @@ fun SportsSettingsContent(
             subtitle = "Scores and schedules, and which of your channels show each game"
         )
         LazyColumn(
+            state = rememberSettingsSearchListState(),
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
@@ -192,6 +195,14 @@ fun SportsSettingsContent(
                         s.scoreOnInfoBar,
                         { update { it.copy(scoreOnInfoBar = !it.scoreOnInfoBar) } }
                     )
+                    if (s.scoreOnInfoBar) {
+                        SettingsToggleRow(
+                            "Game Card on the Info Panel",
+                            "Shows the game's card in the top right corner when you press OK while watching. Off: only the small score on the info bar",
+                            s.cornerCard,
+                            { update { it.copy(cornerCard = !it.cornerCard) } }
+                        )
+                    }
                     SettingsToggleRow(
                         "Pinned Scoreboards",
                         "Pin up to 3 live games (from the info bar or a game's page) and their scores stay in the top-left corner while you watch. Off: the pin button is hidden",
@@ -222,6 +233,20 @@ fun SportsSettingsContent(
                         s.bestChannelFirst,
                         { update { it.copy(bestChannelFirst = !it.bestChannelFirst) } }
                     )
+                    SettingsActionRow(
+                        title = stringResource(R.string.iptv_sports_autoplay),
+                        subtitle = stringResource(R.string.iptv_sports_autoplay_hint),
+                        value = stringResource(s.gameAutoplay.titleResource()),
+                        onClick = { dialog = "gameAutoplay" },
+                    )
+                    if (s.gameAutoplay == SportsAutoplayMode.CHECK) {
+                        SettingsActionRow(
+                            title = stringResource(R.string.iptv_sports_autoplay_limit),
+                            subtitle = stringResource(R.string.iptv_sports_autoplay_limit_hint),
+                            value = s.gameAutoplayChecks.toString(),
+                            onClick = { dialog = "gameAutoplayChecks" },
+                        )
+                    }
                     ChannelChecksSetting(viewModel.repo)
                 }
             }
@@ -333,6 +358,27 @@ fun SportsSettingsContent(
 
     val close: () -> Unit = { dialog = null }
     when (dialog) {
+        "gameAutoplay" -> SettingsSingleChoiceDialog(
+            title = stringResource(R.string.iptv_sports_autoplay),
+            options = SportsAutoplayMode.entries.map { mode ->
+                val description = when (mode) {
+                    SportsAutoplayMode.OFF -> R.string.iptv_sports_autoplay_off_hint
+                    SportsAutoplayMode.IMMEDIATE -> R.string.iptv_sports_autoplay_immediate_hint
+                    SportsAutoplayMode.CHECK -> R.string.iptv_sports_autoplay_check_hint
+                }
+                SettingsPickerOption(mode, stringResource(mode.titleResource()), description = stringResource(description))
+            },
+            selectedValue = s.gameAutoplay,
+            onOptionSelected = { mode -> update { it.copy(gameAutoplayChoice = mode) }; dialog = null },
+            onDismiss = { dialog = null },
+        )
+        "gameAutoplayChecks" -> SettingsSingleChoiceDialog(
+            title = stringResource(R.string.iptv_sports_autoplay_limit),
+            options = SportsAutoplay.checkChoices.map { SettingsPickerOption(it, it.toString()) },
+            selectedValue = s.gameAutoplayChecks,
+            onOptionSelected = { count -> update { it.copy(gameAutoplayChecks = count) }; dialog = null },
+            onDismiss = { dialog = null },
+        )
         "channelOrder" -> {
             val live by viewModel.liveSettings.collectAsStateWithLifecycle(initialValue = null)
             val playlists by viewModel.playlists.collectAsStateWithLifecycle(initialValue = null)
@@ -532,4 +578,10 @@ private fun LinksDialog(s: SportsSettings, viewModel: SportsViewModel, onForgetA
         }
         runCatching { target.requestFocus() }
     }
+}
+
+private fun SportsAutoplayMode.titleResource(): Int = when (this) {
+    SportsAutoplayMode.OFF -> R.string.iptv_sports_autoplay_off
+    SportsAutoplayMode.IMMEDIATE -> R.string.iptv_sports_autoplay_immediate
+    SportsAutoplayMode.CHECK -> R.string.iptv_sports_autoplay_check
 }

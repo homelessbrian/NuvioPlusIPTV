@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">הקלטה לפי מילת מפתח</string>
+    <string name="iptv_keyword_recording_dialog_description">התאמת מילה או ביטוי בכותרות התוכניות בערוץ זה.</string>
+    <string name="iptv_keyword_recording_dialog_hint">מילה או ביטוי</string>
+    <string name="iptv_keyword_recording_dialog_added">הקלטה לפי מילת מפתח נוספה</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">הקלטה זו לפי מילת מפתח כבר קיימת בערוץ זה.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">יש להזין מילה או ביטוי עם לפחות אות או מספר אחד.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">לא ניתן לשמור את ההקלטה לפי מילת מפתח. יש לנסות שוב.</string>
+</resources>

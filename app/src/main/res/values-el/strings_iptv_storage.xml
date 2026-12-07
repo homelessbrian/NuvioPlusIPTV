@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">Αυτή η συσκευή</string>
+    <string name="iptv_storage_usb_drive">Μονάδα USB</string>
+    <string name="iptv_storage_read_only">Μόνο για ανάγνωση. Αυτή η συσκευή μπορεί να διαβάσει τη μονάδα αλλά όχι να γράψει σε αυτήν (συνήθως μονάδα NTFS). Η μορφοποίησή της ως exFAT σας επιτρέπει να εγγράφετε σε αυτήν.</string>
+    <string name="iptv_storage_unsupported_format">Αυτό το box δεν μπορεί να διαβάσει τη μορφή του δίσκου. Η διαμόρφωσή του σε exFAT συνήθως το διορθώνει.</string>
+    <string name="iptv_storage_not_ready">Δεν είναι έτοιμο ακόμα. Περιμένετε λίγο και ανοίξτε ξανά αυτή τη λίστα.</string>
+    <string name="iptv_storage_no_app_folder">Το Android δεν έδωσε στην εφαρμογή δικό της φάκελο σε αυτήν. Αποσυνδέστε τη μονάδα και συνδέστε την ξανά ή επανεκκινήστε τη συσκευή.</string>
+    <string name="iptv_storage_unusable_state">Δεν μπορεί να χρησιμοποιηθεί τώρα (%1$s).</string>
+</resources>

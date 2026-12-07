@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Uppdaterar spellista \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_channels">Läser kanaler…</string>
+    <string name="iptv_repository_status_downloading_guide">Laddar ned TV-guide \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Laddar ned TV-guide \\\"%1$s\\\"</string>
+    <string name="iptv_repository_status_matching_data">Matchar TV-guidedata…</string>
+    <string name="iptv_repository_status_updating_guide">Uppdaterar TV-guide…</string>
+    <string name="iptv_repository_status_adding_playlist">Lägger till kanaler från \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_channels_from">Läser kanaler från \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Läser kanaler från \\\"%1$s\\\" (%2$d av %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Inte tillräckligt med minne för TV-guide \\\"%1$s\\\" — hoppades över</string>
+    <string name="iptv_repository_status_reading_guide">Läser TV-guide \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Läser TV-guide \\\"%1$s\\\" (%2$d av %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Läser TV-guide \\\"%1$s\\\"… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Läser TV-guide \\\"%1$s\\\" (%2$d av %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Matchar TV-guide \\\"%1$s\\\"…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Matchar TV-guide \\\"%1$s\\\" (%2$d av %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Laddar ned spellista \\\"%1$s\\\"</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s av %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Laddar kanaler från %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Kunde inte hitta leverantörens server.</string>
+    <string name="iptv_repository_status_timeout_short">Leverantören tog för lång tid att svara.</string>
+    <string name="iptv_repository_status_generic_error">Något gick fel.</string>
+    <string name="iptv_repository_status_unknown_host_address">Kunde inte hitta leverantörens server (%1$s). Kontrollera adressen och din internetanslutning, eller försök igen senare.</string>
+    <string name="iptv_repository_status_provider_timeout">Leverantören tog för lång tid att svara (timeout). Den kan vara upptagen; försök igen senare.</string>
+    <string name="iptv_repository_status_address">adress</string>
+    <string name="iptv_repository_status_playlist_update_failed">Spellista \\\"%1$s\\\" kunde inte uppdateras. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">TV-guide \\\"%1$s\\\" kunde inte uppdateras. %2$s</string>
+    <string name="iptv_repository_status_expired">\\\"%1$s\\\" har gått ut</string>
+    <string name="iptv_repository_status_expires_today">\\\"%1$s\\\" går ut idag</string>
+    <string name="iptv_repository_status_expires_tomorrow">\\\"%1$s\\\" går ut imorgon</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Lägger till kanaler från %1$d ny spellista…</item>
+        <item quantity="other">Lägger till kanaler från %1$d nya spellistor…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" går ut om %2$d dag</item>
+        <item quantity="other">\\\"%1$s\\\" går ut om %2$d dagar</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Inte tillräckligt med lagringsutrymme på den här enheten. Den tidigare TV-guiden behålls.\"</string>
+</resources>

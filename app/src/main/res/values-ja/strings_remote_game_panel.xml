@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">試合パネルを開く</string>
+    <string name="remote_action_game_panel_help">ライブの試合を再生したまま、その上に順位表、イベント、統計、メンバー表を表示します。</string>
+</resources>

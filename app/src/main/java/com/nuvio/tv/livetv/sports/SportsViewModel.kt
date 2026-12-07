@@ -12,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -58,6 +59,32 @@ class SportsViewModel @Inject constructor(
         return channelKey
     }
 
+    /** The last watched channel (Live TV's), read when the page closes. */
+    private val lastWatchedKey: StateFlow<String?> = livePrefs.userState.map { it.lastChannelKey }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The page is closing (Settings, another page): remember the live channel in its window. */
+    internal fun rememberWindowOnLeave() {
+        val channelKey = playback.state.value.takeIf { it.catchupTitle == null }?.channelKey
+        previewReturn.prepareOnLeave(
+            profiles.activeProfileId.value, channelKey, SportsLaunch.pickedGame(channelKey), lastWatchedKey.value
+        )
+    }
+
+    /**
+     * A channel remembered when the page closed starts again only as Live TV's preview does
+     * ("Resume last channel in preview"), in the same app run, while its game isn't over and
+     * when nothing else was watched in the meantime.
+     */
+    internal suspend fun mayResumeAfterLeaving(request: SportsPreviewReturn.Request): Boolean {
+        if (!request.leftPage) return true
+        if (request.appOpen != com.nuvio.tv.livetv.ui.LiveTvAppOpens.count) return false
+        if (!livePrefs.currentSettings().resumeLastInPreview) return false
+        if (request.eventId != null && eventById(request.eventId)?.state == GameState.POST) return false
+        return livePrefs.userState.first().lastChannelKey == request.lastWatched
+    }
+
     val settings = repo.settings
     internal val liveSettings = livePrefs.settings
     internal val playlists = livePrefs.playlists
@@ -80,7 +107,7 @@ class SportsViewModel @Inject constructor(
         repo.known, repo.listingContext, _now.map { it / 60_000L }.distinctUntilChanged()
     ) { known, context, _ -> SportsEventListings.withContext(known, context, System.currentTimeMillis()) }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, repo.known.value)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), emptyList())
     val listingSourceLeagues = repo.listingSourceLeagues
     fun eventById(eventId: String): SportsEvent? = repo.eventById(eventId)
     val matches = repo.matches
@@ -118,7 +145,7 @@ class SportsViewModel @Inject constructor(
     ) { a, b -> a to b }
         .prepareSportsPages { (a, b) -> SportsPageLists.build(repo, a.q, a.events, a.known, a.matches, b.first, b.second, b.third, System.currentTimeMillis()) }
         // Only while the page is on screen.
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), null)
 
     private class PageInputs(val q: SportsPageQuery, val events: List<SportsEvent>, val known: List<SportsEvent>, val matches: Map<String, List<ChannelMatch>>)
 
@@ -144,6 +171,32 @@ class SportsViewModel @Inject constructor(
     fun watch(m: ChannelMatch) {
         previewReturn.cancel()
         playAfterChecks(m, rememberWatched = false)
+    }
+
+    internal suspend fun startAutoplay(event: SportsEvent, match: ChannelMatch): Boolean {
+        previewReturn.cancel()
+        cancelPendingPlayback()
+        val request = playbackRequest
+        val allowed = channelProbeHost.playbackGuard(match.channel)
+        channelProbeHost.stopAndJoin()
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (request != playbackRequest || !allowed() || eventById(event.id)?.state == GameState.POST) return false
+        SportsLaunch.openedFromSports(event.id)
+        SportsLaunch.pickGame(event.id, match.channel.key)
+        playback.play(match.channel)
+        return true
+    }
+
+    internal suspend fun autoplaySource(
+        event: SportsEvent, matches: List<ChannelMatch>, mode: SportsAutoplayMode, limit: Int,
+    ): ChannelMatch? {
+        val sort = repo.channelOrder.value
+        val candidates = SportsAutoplay.candidates(matches, sort)
+        if (candidates.isEmpty()) return null
+        if (mode != SportsAutoplayMode.CHECK) return candidates.firstOrNull { channelProbeHost.playbackGuard(it.channel)() }
+        // Keep the playback guard tied to the current profile, even if the check page has closed.
+        val checks = channelProbeHost.checkForAutoplay(event.id, candidates.take(SportsAutoplay.checkCount(limit)).map { it.channel })
+        return SportsAutoplay.pick(candidates, checks, sort) { channelProbeHost.playbackGuard(it.channel)() }
     }
 
     private fun cancelPendingPlayback() {

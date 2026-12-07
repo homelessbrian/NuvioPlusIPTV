@@ -157,13 +157,13 @@ internal object HlsPieces {
             it.startsWith("#EXT-X-MEDIA:") && attr(it, "TYPE") == "AUDIO" && attr(it, "GROUP-ID") == group
         }
         val want = iso3(language)
-        val chosen = renditions.firstOrNull { want != null && iso3(attr(it, "LANGUAGE")) == want }
+        val chosenAudio = renditions.firstOrNull { want != null && iso3(attr(it, "LANGUAGE")) == want }
             ?: renditions.firstOrNull { attr(it, "DEFAULT") == "YES" }
             ?: renditions.firstOrNull()
             ?: return Choice(video, null, null, attrs)
         // No URI: that sound is inside the picture's pieces already.
-        val audio = attr(chosen, "URI")?.let { resolve(masterUrl, it) }
-        return Choice(video, audio, attr(chosen, "LANGUAGE"), attrs)
+        val audio = attr(chosenAudio, "URI")?.let { resolve(masterUrl, it) }
+        return Choice(video, audio, attr(chosenAudio, "LANGUAGE"), attrs)
     }
 
     /** Index in [pieces] to start from so about [leadMs] up to the newest piece is saved (at least one piece). */
@@ -193,6 +193,16 @@ internal object HlsPieces {
             "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"aud\",NAME=\"Audio\"$lang,DEFAULT=YES,AUTOSELECT=YES,URI=\"$audioName\"\n" +
             "#EXT-X-STREAM-INF:${choice.streamAttrs},AUDIO=\"aud\"\n$videoName\n"
         writeAtomically(file, text)
+    }
+
+    /**
+     * A master with the picture only, for a recording whose separate sound track has no piece
+     * yet. The codec list is left out (it names the sound's codec too, for a track that isn't
+     * there); the player reads the codecs from the pieces.
+     */
+    fun writeVideoMaster(file: File, choice: Choice, videoName: String) {
+        val attrs = choice.streamAttrs.replace(Regex(""",?CODECS="[^"]*""""), "").trim(',')
+        writeAtomically(file, "#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-STREAM-INF:$attrs\n$videoName\n")
     }
 
     /** Seconds saved in a local playlist (for a master: in its picture playlist). */

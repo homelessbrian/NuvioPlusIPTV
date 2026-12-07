@@ -29,6 +29,8 @@ internal data class MultiviewPanePlayback(
     val error: String? = null,
     /** The stream dropped and is being reconnected; the last picture stays up meanwhile. */
     val isReconnecting: Boolean = false,
+    /** The stream carries HDR; false until its format is known, and for normal streams. */
+    val isHdr: Boolean = false,
 )
 
 /** Ports let lifecycle and sound arbitration be tested without codecs or an Android device. */

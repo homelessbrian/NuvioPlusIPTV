@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Nyckelordsregel</string>
+    <string name="iptv_keyword_recording_badge">Nyckelord</string>
+    <string name="iptv_keyword_recording_waiting">Väntar på att den aktuella inspelningen ska bli klar</string>
+    <string name="iptv_keyword_recording_rule_detail">Spelar in matchande programtitlar på %1$s. Om du stoppar regeln avbryts dess schemalagda inspelningar.</string>
+    <string name="iptv_keyword_recording_stop">Stoppa nyckelordsinspelning</string>
+    <string name="iptv_keyword_recording_keep">Inspelningar att behålla</string>
+    <string name="iptv_keyword_recording_keep_all">Behåll alla inspelningar</string>
+    <string name="iptv_keyword_recording_retention_help">Om du anger en gräns raderas äldre inspelningar från den här regeln när nya görs.</string>
+    <string name="iptv_keyword_recording_padding_help">Gäller för varje träff för den här regeln, inklusive inspelningar som redan är schemalagda. Standard följer inställningarna för Live TV-inspelningar.</string>
+</resources>

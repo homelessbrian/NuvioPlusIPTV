@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +40,7 @@ fun EssentialPlaybackSettingsContent(
     var showP2pConsentDialog by remember { mutableStateOf(false) }
     val settings = playerSettings
 
-    val listState = rememberLazyListState()
+    val listState = rememberSettingsSearchListState()
 
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(

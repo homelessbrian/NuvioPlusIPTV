@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Sehstatistik</string>
+    <string name="watch_stats_entry_detail">Gesehene Gesamtzahlen und Sehaktivität nach Profil</string>
+    <string name="watch_stats_track">Sehverhalten erfassen</string>
+    <string name="watch_stats_track_detail">Speichere Abspielzahlen und Sehzeit auf diesem Fernseher für alle Profile. Standardmäßig aus.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Profilzugriff wird geprüft…</string>
+    <string name="watch_stats_pin_required">PIN erforderlich</string>
+    <string name="watch_stats_profile_unavailable">Der Zugriff auf dieses Profil konnte nicht überprüft werden. Versuch es erneut, wenn du angemeldet und online bist.</string>
+    <string name="watch_stats_tracking_failed">Aktivitätsverfolgung konnte nicht geändert werden.</string>
+    <string name="watch_stats_loading">Statistiken werden geladen…</string>
+    <string name="watch_stats_read_failed">Statistiken konnten nicht geladen werden.</string>
+    <string name="watch_stats_watched_totals">Gesamtzahlen der gesamten Sehzeit</string>
+    <string name="watch_stats_watched_detail">Aus dem Sehverlauf dieses Profils auf diesem Fernseher. Der Trakt- oder Simkl-Verlauf kann hier unvollständig sein.</string>
+    <string name="watch_stats_movies">Gesehene Filme</string>
+    <string name="watch_stats_episodes">Gesehene Folgen</string>
+    <string name="watch_stats_shows">Gesehene Serien</string>
+    <string name="watch_stats_activity">Sehaktivität auf diesem Fernseher</string>
+    <string name="watch_stats_paused">Verfolgung ist aus. Zuvor verfolgte Aktivität ist weiterhin verfügbar.</string>
+    <string name="watch_stats_no_activity">Keine Sehaktivität für diesen Zeitraum aufgezeichnet.</string>
+    <string name="watch_stats_live_time">Live-TV-Zeit</string>
+    <string name="watch_stats_on_demand_time">Zeit für Filme &amp; Serien</string>
+    <string name="watch_stats_movie_plays">Filmwiedergaben</string>
+    <string name="watch_stats_episode_plays">Folgenwiedergaben</string>
+    <string name="watch_stats_top_channels">Meistgesehene Sender</string>
+    <string name="watch_stats_no_channels">Keine Senderaktivität aufgezeichnet.</string>
+    <string name="watch_stats_top_genres">Top-Genres nach Wiedergaben</string>
+    <string name="watch_stats_genre_plays">Filme %1$d · Folgen %2$d</string>
+    <string name="watch_stats_no_genres">Keine Genre-Aktivität aufgezeichnet.</string>
+    <string name="watch_stats_today">Heute</string>
+    <string name="watch_stats_this_week">Diese Woche</string>
+    <string name="watch_stats_all_time">Gesamtzeit</string>
+    <string name="watch_stats_minutes">%1$d Min.</string>
+    <string name="watch_stats_under_minute">&lt;1 Min.</string>
+    <string name="watch_stats_hours_minutes">%1$d Std. %2$d Min.</string>
+</resources>

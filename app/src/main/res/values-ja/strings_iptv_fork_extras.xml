@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">録画の名前を変更</string>
+    <string name="iptv_rec_rename">名前を変更</string>
+    <string name="iptv_rec_rename_hint">録画名</string>
+    <string name="iptv_rec_rename_saving">保存中…</string>
+    <string name="playback_buffer_adaptive">適応バッファ制限（実験的）</string>
+    <string name="playback_buffer_adaptive_sub">メモリが少ないとき、映画やエピソードで ExoPlayer が先読みする量を減らします。次に再生を開いたときに適用されます。</string>
+    <string name="livetv_guide_filters">チャンネルフィルター</string>
+    <string name="livetv_guide_filtered">フィルター中</string>
+    <string name="livetv_guide_filter_language">言語</string>
+    <string name="livetv_guide_filter_listings">プロバイダーの番組情報</string>
+    <string name="livetv_guide_filter_all">すべて</string>
+    <string name="livetv_guide_filter_unknown">不明な言語</string>
+    <string name="livetv_guide_filter_include_unknown">不明な言語を含む</string>
+    <string name="livetv_guide_filter_on">オン</string>
+    <string name="livetv_guide_filter_off">オフ</string>
+    <string name="livetv_guide_filter_has_listings">番組表あり</string>
+    <string name="livetv_guide_filter_no_listings">番組表なし</string>
+    <string name="livetv_guide_filter_placeholder">チャンネル名または仮の番組のみ</string>
+    <string name="livetv_guide_filter_clear">フィルターをクリア</string>
+    <string name="livetv_guide_filter_language_help">プレイリストの言語ラベルを使います。英語の番組表は、利用可能な場合は英語のイベントタイトルを表示し、明らかに英語でないタイトルの専用イベントを隠します。ラベルのない他のフィードは「不明な言語を含む」に従います。</string>
+    <string name="livetv_guide_dedicated_event">ライブイベント</string>
+    <string name="livetv_guide_filter_listings_help">プロバイダーの番組表で今後24時間を確認します。</string>
+    <string name="livetv_guide_filter_checking">プロバイダーの番組情報を確認中…</string>
+    <string name="livetv_guide_filter_unavailable">プロバイダーの番組情報を利用できません</string>
+    <string name="livetv_guide_filter_empty">これらのフィルターに一致するチャンネルがありません</string>
+    <string name="livetv_guide_filter_empty_help">番組表の ⚙ メニューでチャンネルフィルターを変更またはクリアすると、より多くのチャンネルが表示されます。</string>
+    <string name="livetv_guide_channel_name_schedule">チャンネル名から</string>
+    <string name="livetv_guide_channel_name_estimated">チャンネル名から · 推定終了</string>
+    <string name="iptv_recording_optimization">録画の最適化</string>
+    <string name="iptv_recording_optimization_off">オフ</string>
+    <string name="iptv_recording_optimization_note">このデバイスまたは USB 上の新しい完了済み録画を HEVC に圧縮します。この選択はこのデバイスに残ります。画質の一部が失われる場合があります。アプリが開いていて再生が停止しているときに実行されます。変換中は画面がスリープしません。対応するハードウェアエンコーダーと一時的な空き容量が必要です。変換が非対応の場合や容量を節約できない場合は、元のファイルが保持されます。共有フォルダーの録画は元の形式のままです。</string>
+    <string name="iptv_recording_optimization_cancel">HEVC 変換をキャンセル</string>
+    <string name="iptv_recording_optimization_heading">録画の最適化</string>
+    <string name="main_settings_search_title">設定を検索</string>
+    <string name="main_settings_search_hint">設定名またはキーワードを入力</string>
+    <string name="main_settings_search_submit">検索</string>
+    <string name="main_settings_search_empty">設定が見つかりません。</string>
+</resources>

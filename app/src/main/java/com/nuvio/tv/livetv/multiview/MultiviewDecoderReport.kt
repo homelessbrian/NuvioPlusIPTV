@@ -19,6 +19,16 @@ internal object MultiviewDecoderReport {
         return "$codec $size, $colour"
     }
 
+    /**
+     * True when the stream carries HDR (the extra brightness and colour range 4K channels use:
+     * HLG or HDR10/PQ). A pane drawn with the rest of the screen gets no HDR handling from the
+     * TV, so an HDR pane looks dark there; in one of the TV's own video windows it looks right.
+     */
+    fun isHdr(f: Format?): Boolean {
+        val transfer = f?.colorInfo?.colorTransfer ?: return false
+        return transfer == C.COLOR_TRANSFER_HLG || transfer == C.COLOR_TRANSFER_ST2084
+    }
+
     /** Picture size and frames a second, e.g. "1920x1080 at 60 frames a second". */
     fun picture(f: Format?): String {
         if (f == null || f.width <= 0 || f.height <= 0) return "picture size not known yet"

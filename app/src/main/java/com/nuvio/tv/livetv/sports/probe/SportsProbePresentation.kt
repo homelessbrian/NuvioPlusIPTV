@@ -24,7 +24,7 @@ internal fun SportsProbeStatusLine(result: SportsProbeResult?, now: Long, modifi
         SportsProbeStatus.UNAVAILABLE -> "Unavailable"
         SportsProbeStatus.UNVERIFIED -> "Unverified"
         SportsProbeStatus.PROTECTED -> "Protected"
-        SportsProbeStatus.DEFERRED -> "On hold"
+        SportsProbeStatus.DEFERRED -> "On hold".takeUnless { result.waitingForAccount }
         null -> "Not checked"
     }
     val unknownSize = "Size unknown".takeIf { result?.status == SportsProbeStatus.WORKING && result.height <= 0 }

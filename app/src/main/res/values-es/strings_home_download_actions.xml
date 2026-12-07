@@ -3,4 +3,7 @@
     <string name="home_action_download_movie">Descargar película</string>
     <string name="home_action_download_episodes">Descargar episodios</string>
     <string name="home_action_download_episode">Descargar episodio</string>
+    <string name="home_download_choose_season">Elige una temporada</string>
+    <string name="home_download_choose_episode">Elige un episodio</string>
+    <string name="home_download_no_episodes">No hay episodios disponibles para descargar</string>
 </resources>

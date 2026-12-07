@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"Nella cartella dell’app"</string>
     <string name="iptv_move_new_ones_go_here">"Dove vanno le nuove"</string>
     <string name="iptv_move_now_on">"Ora su %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Per salvare in qualsiasi cartella su un\'unità, Android deve attivare il permesso Spazio di archiviazione per questa app. Nella schermata successiva, apri Permessi e attiva Spazio di archiviazione per Nuvio + IPTV, poi premi Indietro. L\'app lo usa solo per le cartelle che scegli.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Questo box non ha una schermata impostazioni per il permesso Spazio di archiviazione, quindi qui non puoi scegliere una cartella su un\'unità.</string>
+    <string name="iptv_place_network_use">Usa la Cartella di rete</string>
+    <string name="iptv_place_network_use_note">\"Le nuove registrazioni vanno in %1$s\"</string>
+    <string name="iptv_place_network_change">\"Cambia cartella di rete…\"</string>
+    <string name="iptv_place_network_change_note">Scegli un altro computer, NAS o cartella condivisa</string>
+    <string name="iptv_place_network_remove">Rimuovi Cartella di rete</string>
+    <string name="iptv_place_network_remove_note">Torna a com\'era prima dell\'impostazione</string>
+    <string name="iptv_place_network_remove_message">Questa TV smette di usare %1$s. Le registrazioni già salvate lì restano e non vengono eliminate.</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">隐藏比分</string>
+    <string name="sports_hub_show_scores">显示比分</string>
+    <string name="sports_hub_show_scores_hint">在体育中心选择“显示比分”。</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Xem</string>
+    <string name="iptv_sports_autoplay">Tự động phát trận đấu</string>
+    <string name="iptv_sports_autoplay_hint">Điều gì xảy ra khi bạn chọn một trận đấu trực tiếp.</string>
+    <string name="iptv_sports_autoplay_off">Tắt</string>
+    <string name="iptv_sports_autoplay_off_hint">Mở trận đấu và chọn Xem hoặc một kênh.</string>
+    <string name="iptv_sports_autoplay_immediate">Phát ngay</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Mở nguồn xếp hạng cao nhất ở toàn màn hình.</string>
+    <string name="iptv_sports_autoplay_check">Kiểm tra luồng trước</string>
+    <string name="iptv_sports_autoplay_check_hint">Mở nguồn hoạt động tốt nhất ở chế độ toàn màn hình. Nếu kiểm tra không xác nhận được luồng, hãy chọn từ các kênh của trận đấu.</string>
+    <string name="iptv_sports_autoplay_limit">Luồng cần kiểm tra</string>
+    <string name="iptv_sports_autoplay_limit_hint">Số luồng tối đa tự động phát kiểm tra trước khi chọn nguồn.</string>
+    <string name="iptv_sports_autoplay_checking">Đang kiểm tra luồng… Nhấn Back để hủy.</string>
+    <string name="iptv_sports_autoplay_finding">Đang tìm kênh… Nhấn Quay lại để hủy.</string>
+    <string name="iptv_sports_autoplay_pick_source">Chọn một luồng từ các kênh của trận đấu này.</string>
+</resources>

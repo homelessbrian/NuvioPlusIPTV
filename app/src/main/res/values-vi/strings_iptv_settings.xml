@@ -745,4 +745,19 @@
     <string name="iptv_dvr_status_found">Đoạn quảng cáo: %1$d</string>
     <string name="iptv_dvr_status_none">Không tìm thấy đoạn quảng cáo</string>
     <string name="iptv_dvr_status_failed">Không thể kiểm tra quảng cáo</string>
+    <string name="iptv_settings_open_live_tv_on">"Mở TV trực tiếp tại"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"Nhóm mà danh sách kênh bắt đầu khi bạn mở TV trực tiếp"</string>
+    <string name="iptv_settings_open_group_last">"Nhóm gần nhất"</string>
+    <string name="iptv_settings_open_group_last_desc">"Nhóm bạn xem kênh gần đây nhất"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Các kênh yêu thích của bạn (nhóm mặc định nếu bạn chưa có)"</string>
+    <string name="iptv_settings_open_group_default">"Nhóm mặc định"</string>
+    <string name="iptv_settings_open_group_default_desc">"Tất cả kênh, hoặc nhóm gắn sao đầu tiên nếu Tất cả kênh bị ẩn"</string>
+    <string name="iptv_settings_adaptive_live_buffer">Bộ đệm Live TV thích ứng</string>
+    <string name="iptv_settings_adaptive_live_buffer_description">Tích lũy tới 20 giây video trong bộ đệm. Phát chậm dần dưới mục tiêu đó, xuống tới 0.90× ở 10 giây hoặc ít hơn. Giọng nói giữ nguyên cao độ. Bật kênh dự phòng để chuyển nguồn nếu bộ đệm vẫn thấp.</string>
+    <string name="iptv_settings_clean_vod_group_names">Dọn dẹp tên nhóm On Demand</string>
+    <string name="iptv_settings_clean_vod_group_names_description">Dùng cùng các từ làm sạch cho nhóm phim và loạt phim. Tên tùy chỉnh của bạn vẫn giữ nguyên như bạn đã đặt.</string>
+    <plurals name="iptv_grouped_stream_count">
+        <item quantity="other">%d luồng</item>
+    </plurals>
+    <string name="iptv_choose_stream">Chọn luồng</string>
 </resources>

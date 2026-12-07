@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"Vào thư mục riêng của ứng dụng"</string>
     <string name="iptv_move_new_ones_go_here">"Nơi lưu bản mới"</string>
     <string name="iptv_move_now_on">"Giờ lưu trên %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Để lưu vào bất kỳ thư mục nào trên ổ đĩa, Android cần quyền Lưu trữ được bật cho ứng dụng này. Ở màn hình tiếp theo, mở Quyền và bật Lưu trữ cho Nuvio + IPTV, rồi nhấn Quay lại. Ứng dụng chỉ dùng quyền này cho các thư mục bạn chọn.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Thiết bị này không có màn hình cài đặt cho quyền Lưu trữ, nên không thể chọn thư mục trên ổ đĩa tại đây.</string>
+    <string name="iptv_place_network_use">Dùng Thư mục mạng</string>
+    <string name="iptv_place_network_use_note">\"Bản ghi mới lưu vào %1$s\"</string>
+    <string name="iptv_place_network_change">\"Đổi thư mục mạng…\"</string>
+    <string name="iptv_place_network_change_note">Chọn máy tính, NAS hoặc thư mục chia sẻ khác</string>
+    <string name="iptv_place_network_remove">Xóa Thư mục mạng</string>
+    <string name="iptv_place_network_remove_note">Quay lại trạng thái trước khi thiết lập</string>
+    <string name="iptv_place_network_remove_message">TV này ngừng dùng %1$s. Các bản ghi đã lưu ở đó vẫn còn và không bị xóa.</string>
 </resources>

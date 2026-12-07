@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">மதிப்பெண்களை மறைக்கவும்</string>
+    <string name="sports_hub_show_scores">மதிப்பெண்களைக் காட்டவும்</string>
+    <string name="sports_hub_show_scores_hint">Sports Hub இல் மதிப்பெண்களைக் காட்டவும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+</resources>

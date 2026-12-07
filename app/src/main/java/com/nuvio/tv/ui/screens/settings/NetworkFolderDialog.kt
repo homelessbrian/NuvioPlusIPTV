@@ -68,6 +68,7 @@ internal fun NetworkFolderDialog(
     val context = LocalContext.current
     val existing = remember { NetworkFolderStore.config(context) }
     var address by remember { mutableStateOf(existing?.address.orEmpty()) }
+    var awayHost by remember { mutableStateOf(existing?.awayHost.orEmpty()) }
     var username by remember { mutableStateOf(existing?.username.orEmpty()) }
     var password by remember { mutableStateOf(existing?.password.orEmpty()) }
     var status by remember { mutableStateOf<String?>(null) }
@@ -98,7 +99,13 @@ internal fun NetworkFolderDialog(
 
     fun configOrNull(): NetworkFolderConfig? {
         val (host, share, path) = NetworkFolderConfig.parseAddress(address) ?: return null
-        return NetworkFolderConfig(host = host, share = share, path = path, username = username.trim(), password = password)
+        val away = awayHost.trim()
+        if (!NetworkFolderConfig.isValidAwayHost(away)) return null
+        return NetworkFolderConfig(
+            host = host, share = share, path = path, username = username.trim(), password = password,
+            domain = existing?.takeIf { it.host == host }?.domain.orEmpty(),
+            awayHost = away, useAway = away.isNotBlank() && existing?.awaySelected == true,
+        )
     }
 
     fun save(config: NetworkFolderConfig) {
@@ -121,7 +128,10 @@ internal fun NetworkFolderDialog(
         val config = configOrNull()
         if (config == null) {
             failed = false
-            status = context.getString(R.string.iptv_network_bad_address)
+            status = context.getString(
+                if (NetworkFolderConfig.isValidAwayHost(awayHost.trim())) R.string.iptv_network_bad_address
+                else R.string.iptv_network_away_bad_address
+            )
             return
         }
         checking = true
@@ -129,12 +139,12 @@ internal fun NetworkFolderDialog(
         status = context.getString(R.string.iptv_network_checking)
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                letPastVpn(config.host)
+                letPastVpn(config.activeHost)
                 runCatching { SmbFolder(config).use { it.test() } }
             }
             // The VPN in Full app mode can be why: say so (and what to do).
             val vpnTip = if (result.isFailure) withContext(Dispatchers.IO) {
-                runCatching { com.nuvio.vpn.android.VpnHomeBypass.hint(context, config.host) }.getOrNull()
+                runCatching { com.nuvio.vpn.android.VpnHomeBypass.hint(context, config.activeHost) }.getOrNull()
             } else null
             checking = false
             result.onSuccess { space ->
@@ -244,6 +254,7 @@ internal fun NetworkFolderDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .weight(1f, fill = false)
                 .heightIn(max = 320.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
@@ -258,12 +269,20 @@ internal fun NetworkFolderDialog(
                         onClick = { clearStatus(); searchRun++; step = FolderStep.SEARCH },
                         modifier = Modifier.focusRequester(firstItem)
                     )
-                    Field(context.getString(R.string.iptv_network_address)) {
+                    Field(context.getString(R.string.iptv_network_home_address)) {
                         NuvioTextField(
                             value = address,
                             onValueChange = { address = it; clearStatus() },
                             modifier = Modifier.fillMaxWidth(),
                             placeholder = context.getString(R.string.iptv_network_address_hint)
+                        )
+                    }
+                    Field(context.getString(R.string.iptv_network_away_address)) {
+                        NuvioTextField(
+                            value = awayHost,
+                            onValueChange = { awayHost = it; clearStatus() },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = context.getString(R.string.iptv_network_away_hint)
                         )
                     }
                     Field(context.getString(R.string.iptv_network_username)) {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">कीवर्ड रिकॉर्डिंग</string>
+    <string name="iptv_keyword_recording_dialog_description">इस चैनल पर कार्यक्रम टाइटल में कोई शब्द या वाक्यांश मिलाएँ।</string>
+    <string name="iptv_keyword_recording_dialog_hint">शब्द या वाक्यांश</string>
+    <string name="iptv_keyword_recording_dialog_added">कीवर्ड रिकॉर्डिंग जोड़ी गई</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">यह कीवर्ड रिकॉर्डिंग इस चैनल पर पहले से मौजूद है।</string>
+    <string name="iptv_keyword_recording_dialog_invalid">कम से कम एक अक्षर या संख्या वाला शब्द या वाक्यांश डालें।</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">कीवर्ड रिकॉर्डिंग सहेजी नहीं जा सकी। फिर से कोशिश करें।</string>
+</resources>

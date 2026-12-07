@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,10 +23,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nuvio.tv.livetv.record.DriveFolders
+import com.nuvio.tv.livetv.record.RecordingStorage
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.settings.DriveFolderDialog
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /** Android folder picker where available; Fire TV can instead use the existing TV drive browser. */
@@ -81,12 +85,24 @@ internal fun PlaylistDownloadFolderPicker(
         val listener = LifecycleEventObserver { _, event ->
             if (waitingForAccess && event == Lifecycle.Event.ON_RESUME) {
                 waitingForAccess = false
-                if (DriveFolders.hasAccess()) browse = true
+                if (DriveFolders.hasAccess(context)) browse = true
                 else problem = context.getString(R.string.iptv_od_allow_files)
             }
         }
         lifecycle.addObserver(listener)
         onDispose { lifecycle.removeObserver(listener) }
+    }
+
+    // The app's own folder on this device and each drive (the places recordings offer): no
+    // permission and no picker, so downloads can always be given somewhere to go.
+    val appChoices by produceState(emptyList<RecordingStorage.Choice>()) {
+        value = withContext(Dispatchers.IO) {
+            RecordingStorage.choices(context).filter { !it.isFolder && !it.isNetwork }
+        }
+    }
+
+    val network by produceState<VodDownloadFolder?>(null) {
+        value = withContext(Dispatchers.IO) { VodNetworkStorage.choice(context) }
     }
 
     if (browse) {
@@ -111,10 +127,29 @@ internal fun PlaylistDownloadFolderPicker(
             })
             if (DriveFolders.supported()) {
                 SettingsActionRow(stringResource(R.string.iptv_od_browse_drives), subtitle = stringResource(R.string.iptv_od_browse_drives_hint), enabled = !saving, onClick = {
-                    if (DriveFolders.hasAccess()) browse = true
+                    if (DriveFolders.hasAccess(context)) browse = true
                     else if (DriveFolders.openAccessSettings(context)) waitingForAccess = true
                     else problem = context.getString(R.string.iptv_od_no_file_settings)
                 })
+            }
+            network?.let { choice ->
+                SettingsActionRow(
+                    title = choice.label,
+                    subtitle = stringResource(R.string.iptv_od_network_folder_hint),
+                    enabled = !saving,
+                    onClick = { save(choice.id, choice.label) },
+                )
+            }
+            appChoices.forEach { choice ->
+                SettingsActionRow(
+                    title = stringResource(
+                        R.string.iptv_drive_folder_drive_row, choice.label,
+                        RecordingStorage.sizeLabel(choice.freeBytes, Locale.getDefault())
+                    ),
+                    subtitle = stringResource(R.string.iptv_place_app_folder_note),
+                    enabled = !saving,
+                    onClick = { save(VodDownloadFiles.appId(choice), choice.label) }
+                )
             }
         }
     }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Opdaterer playliste \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels">Læser kanaler…</string>
+    <string name="iptv_repository_status_downloading_guide">Downloader guide \"%1$s\"…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Downloader guide \"%1$s\"</string>
+    <string name="iptv_repository_status_matching_data">Matcher guidedata…</string>
+    <string name="iptv_repository_status_updating_guide">Opdaterer guide…</string>
+    <string name="iptv_repository_status_adding_playlist">Tilføjer kanaler fra \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from">Læser kanaler fra \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Læser kanaler fra \"%1$s\" (%2$d af %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Ikke hukommelse nok til guide \"%1$s\" — sprunget over</string>
+    <string name="iptv_repository_status_reading_guide">Læser guide \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Læser guide \"%1$s\" (%2$d af %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Læser guide \"%1$s\"… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Læser guide \"%1$s\" (%2$d af %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Matcher guide \"%1$s\"…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Matcher guide \"%1$s\" (%2$d af %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Downloader playliste \"%1$s\"</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s af %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Indlæser kanaler fra %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Kunne ikke finde udbyderens server.</string>
+    <string name="iptv_repository_status_timeout_short">Udbyderen var for længe om at svare.</string>
+    <string name="iptv_repository_status_generic_error">Noget gik galt.</string>
+    <string name="iptv_repository_status_unknown_host_address">Kunne ikke finde udbyderens server (%1$s). Tjek adressen og dit internet, eller prøv igen senere.</string>
+    <string name="iptv_repository_status_provider_timeout">Udbyderen var for længe om at svare (timeout). Den er muligvis optaget; prøv igen senere.</string>
+    <string name="iptv_repository_status_address">adresse</string>
+    <string name="iptv_repository_status_playlist_update_failed">Playliste \"%1$s\" kunne ikke opdateres. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">Guide \"%1$s\" kunne ikke opdateres. %2$s</string>
+    <string name="iptv_repository_status_expired">\"%1$s\" er udløbet</string>
+    <string name="iptv_repository_status_expires_today">\"%1$s\" udløber i dag</string>
+    <string name="iptv_repository_status_expires_tomorrow">\"%1$s\" udløber i morgen</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Tilføjer kanaler fra %1$d ny playliste…</item>
+        <item quantity="other">Tilføjer kanaler fra %1$d nye playlister…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" udløber om %2$d dag</item>
+        <item quantity="other">\\\"%1$s\\\" udløber om %2$d dage</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Ikke lagerplads nok på denne enhed. Den tidligere guide beholdes.\"</string>
+</resources>

@@ -50,6 +50,11 @@ class ProtectedProfilePreferences(
         if (!editor.commit()) throw IOException("Unable to save protected credentials")
     }
 
+    /** Profile ids with something saved. */
+    fun profileIds(): List<Int> = synchronized(lock) {
+        preferences.all.keys.mapNotNull { it.removePrefix("profile.").takeIf { k -> k != it }?.toIntOrNull() }
+    }
+
     fun clear() = synchronized(lock) {
         if (!preferences.edit().clear().commit()) throw IOException("Unable to clear protected credentials")
     }

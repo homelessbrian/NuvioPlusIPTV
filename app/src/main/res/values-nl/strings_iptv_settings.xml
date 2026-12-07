@@ -745,4 +745,20 @@
     <string name="iptv_dvr_status_found">Reclameblokken: %1$d</string>
     <string name="iptv_dvr_status_none">Geen reclameblokken gevonden</string>
     <string name="iptv_dvr_status_failed">Kon niet op reclame controleren</string>
+    <string name="iptv_settings_open_live_tv_on">"Live tv openen op"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"Met welke groep de zenderlijst begint als je Live tv opent"</string>
+    <string name="iptv_settings_open_group_last">"Laatste groep"</string>
+    <string name="iptv_settings_open_group_last_desc">"De groep waarin je het laatst een zender keek"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Je favoriete zenders (de standaardgroep als je er geen hebt)"</string>
+    <string name="iptv_settings_open_group_default">"Standaardgroep"</string>
+    <string name="iptv_settings_open_group_default_desc">"Alle zenders, of je eerste groep met ster als Alle zenders verborgen is"</string>
+    <string name="iptv_settings_adaptive_live_buffer">Adaptieve Live TV-buffer</string>
+    <string name="iptv_settings_adaptive_live_buffer_description">Bouwt op naar 20 seconden gebufferde video. Het afspelen vertraagt geleidelijk onder dat doel, tot 0.90× bij 10 seconden of minder. Stemmen houden hun toonhoogte. Zet back-upzenders aan om van feed te wisselen als de buffer laag blijft.</string>
+    <string name="iptv_settings_clean_vod_group_names">On Demand-groepsnamen opschonen</string>
+    <string name="iptv_settings_clean_vod_group_names_description">Gebruik dezelfde opschoonwoorden voor film- en seriegroepen. Je eigen namen blijven zoals je ze hebt ingesteld.</string>
+    <plurals name="iptv_grouped_stream_count">
+        <item quantity="one">%d stream</item>
+        <item quantity="other">%d streams</item>
+    </plurals>
+    <string name="iptv_choose_stream">Stream kiezen</string>
 </resources>

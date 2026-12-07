@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_simple_live_tv_guide">Програмен водач</string>
+    <string name="iptv_simple_live_tv_recent_channels">Скорошни канали</string>
+    <string name="iptv_simple_live_tv_no_recent_channels">Каналите, които гледате, ще се появят тук.</string>
+</resources>

@@ -238,7 +238,7 @@ class LiveTvCloudSync @Inject constructor(
                 _state.value = _state.value.copy(busy = true, message = null)
                 val message = runCatching {
                     val reply = call(uid, "GET", "/v1/setup/previous")
-                    val data = reply.json?.optJSONObject("data")
+                    val data = reply.json?.optJSONObject("data")?.let(CloudSpotTags::toLocal)
                     when {
                         reply.code == 404 -> text(R.string.iptv_status_sync_no_earlier_copy)
                         reply.code != 200 || data == null -> failText(reply.code)
@@ -251,6 +251,7 @@ class LiveTvCloudSync @Inject constructor(
                             }
                             when (val outcome = put(uid, revision, restored)) {
                                 is Put.Saved -> {
+                                    safetyBackup("restoring the earlier copy")
                                     applyShared(uid, data)
                                     saved(uid, restored, emptySet())
                                     text(R.string.iptv_status_sync_restored_earlier_copy)
@@ -364,6 +365,7 @@ class LiveTvCloudSync @Inject constructor(
                     val remote = fetch(uid) as? Remote.Found ?: return@runCatching text(R.string.iptv_status_sync_saved_unreachable)
                     val removedHere = prefs.removedSourceIds()
                     if (choice == CloudChoice.UseSaved) {
+                        safetyBackup("using the saved setup")
                         applyShared(uid, remote.data)
                         saved(uid, remote.data, emptySet())
                         setEnabled(uid, true)
@@ -372,7 +374,10 @@ class LiveTvCloudSync @Inject constructor(
                         val local = localView()
                         val remoteView = initialUpload(parts.strip(remote.data))
                         val merged = mergeSetups(null, local, remoteView, removedHere)
-                        if (merged.toString() != local.toString()) applyShared(uid, merged)
+                        if (merged.toString() != local.toString()) {
+                            safetyBackup("combining with the saved setup")
+                            applyShared(uid, merged)
+                        }
                         if (merged.toString() == remoteView.toString()) {
                             saved(uid, remote.data, emptySet())
                             setEnabled(uid, true)
@@ -509,7 +514,14 @@ class LiveTvCloudSync @Inject constructor(
                     val remoteView = initialUpload(parts.strip(remote.data))
                     val merged = mergeSetups(readBase(uid), parts.freshen(local, remoteView), remoteView, removedHere)
                     val changedHere = merged.toString() != local.toString()
-                    if (changedHere) applyShared(uid, merged, localFull)
+                    if (changedHere) {
+                        when {
+                            losesItems(local, merged) -> safetyBackup("a sync that takes out groups or favorites")
+                            store.getString(KEY_BACKUP_VERSION, null) != com.nuvio.tv.BuildConfig.VERSION_NAME ->
+                                safetyBackup("the first sync after an update")
+                        }
+                        applyShared(uid, merged, localFull)
+                    }
                     val news = if (changedHere) updatedText else null
                     val mergedFull = parts.keep(merged, remote.data)
                     if (merged.toString() == remoteView.toString() || !usable(mergedFull)) {
@@ -536,6 +548,39 @@ class LiveTvCloudSync @Inject constructor(
             }
         }
         return text(R.string.iptv_status_sync_incomplete)
+    }
+
+    /**
+     * Saves a backup file of this TV's Live TV setup before sync changes it in a way that could
+     * lose something (listed under Restore with the others; only the newest few are kept).
+     */
+    private suspend fun safetyBackup(reason: String) {
+        runCatching {
+            val data = prefs.exportForBackup()
+            withContext(Dispatchers.IO) { LiveTvBackupFile.saveAuto(context, data) }
+        }.onSuccess { where ->
+            if (where != null) store.edit().putString(KEY_BACKUP_VERSION, com.nuvio.tv.BuildConfig.VERSION_NAME).apply()
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                "Setup Sync: ${if (where != null) "saved a backup" else "couldn't save a backup"} before $reason"
+            )
+        }
+    }
+
+    /**
+     * True when [after] has fewer of your own groups, channels in them or favorites than [before]
+     * in any profile (a list missing counts as empty).
+     */
+    private fun losesItems(before: JSONObject, after: JSONObject): Boolean {
+        fun count(data: JSONObject, key: String): Int = runCatching {
+            val raw = data.optJSONObject(key)?.optString("v").orEmpty()
+            if (raw.isBlank()) return@runCatching 0
+            val arr = org.json.JSONArray(raw)
+            if (key.replace(PROFILE_TAIL, "") == "favorites") arr.length()
+            else (0 until arr.length()).sumOf { 1 + (arr.optJSONObject(it)?.optJSONArray("keys")?.length() ?: 0) }
+        }.getOrDefault(0)
+        return before.keys().asSequence()
+            .filter { it.replace(PROFILE_TAIL, "") in setOf("favorites", "custom_groups") }
+            .any { count(after, it) < count(before, it) }
     }
 
     private fun initialUpload(local: JSONObject): JSONObject =
@@ -652,7 +697,8 @@ class LiveTvCloudSync @Inject constructor(
 
     private suspend fun fetch(uid: String): Remote {
         val reply = call(uid, "GET", "/v1/setup")
-        val data = reply.json?.optJSONObject("data")
+        // Read with this device's spot tags (the cloud copy keeps plain ones, see CloudSpotTags).
+        val data = reply.json?.optJSONObject("data")?.let(CloudSpotTags::toLocal)
         return when {
             reply.code == 200 && data != null -> Remote.Found(reply.json?.optInt("revision") ?: 0, data)
             reply.code == 404 -> Remote.None
@@ -665,7 +711,8 @@ class LiveTvCloudSync @Inject constructor(
             .put("baseRevision", baseRevision)
             .put("device", Build.MODEL ?: "TV")
             .put("deviceId", deviceId)
-            .put("data", data)
+            // Plain channel tags in your own groups and copies, so released apps still find them.
+            .put("data", CloudSpotTags.toCloud(data))
         val reply = call(uid, "PUT", "/v1/setup", body)
         return when (reply.code) {
             200 -> Put.Saved(reply.json?.optInt("revision") ?: (baseRevision + 1))
@@ -737,5 +784,8 @@ class LiveTvCloudSync @Inject constructor(
         private const val KEY_LAST_SYNC = "last_sync"
         private const val KEY_LOCAL_HASH = "local_hash"
         private const val KEY_DEVICE_ID = "device_id"
+        /** The app version the last automatic backup was made on (one is made after each update). */
+        private const val KEY_BACKUP_VERSION = "safety_backup_version"
+        private val PROFILE_TAIL = Regex("""(_p\d+|_all)$""")
     }
 }

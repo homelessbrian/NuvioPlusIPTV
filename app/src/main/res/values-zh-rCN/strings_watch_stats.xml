@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">观看统计</string>
+    <string name="watch_stats_entry_detail">按个人资料统计的观看总计和观看活动</string>
+    <string name="watch_stats_track">记录观看</string>
+    <string name="watch_stats_track_detail">在此电视上为所有个人资料保存播放次数和观看时间。默认关闭。</string>
+    <string name="watch_stats_profile">个人资料</string>
+    <string name="watch_stats_check_access">正在检查个人资料访问…</string>
+    <string name="watch_stats_pin_required">需要 PIN</string>
+    <string name="watch_stats_profile_unavailable">无法验证对此个人资料的访问。请在登录且在线时重试。</string>
+    <string name="watch_stats_tracking_failed">无法更改活动跟踪。</string>
+    <string name="watch_stats_loading">正在加载统计…</string>
+    <string name="watch_stats_read_failed">无法加载统计。</string>
+    <string name="watch_stats_watched_totals">累计观看总计</string>
+    <string name="watch_stats_watched_detail">来自此个人资料在此电视上的观看历史。Trakt 或 Simkl 历史在此处可能不完整。</string>
+    <string name="watch_stats_movies">已看电影</string>
+    <string name="watch_stats_episodes">已看剧集</string>
+    <string name="watch_stats_shows">已看节目</string>
+    <string name="watch_stats_activity">此电视上的观看活动</string>
+    <string name="watch_stats_paused">跟踪已关闭。先前跟踪的活动仍然可用。</string>
+    <string name="watch_stats_no_activity">此期间没有记录观看活动。</string>
+    <string name="watch_stats_live_time">直播电视时长</string>
+    <string name="watch_stats_on_demand_time">电影和节目时间</string>
+    <string name="watch_stats_movie_plays">电影播放次数</string>
+    <string name="watch_stats_episode_plays">剧集播放次数</string>
+    <string name="watch_stats_top_channels">最常观看的频道</string>
+    <string name="watch_stats_no_channels">没有记录频道活动。</string>
+    <string name="watch_stats_top_genres">按播放次数排名的类型</string>
+    <string name="watch_stats_genre_plays">电影 %1$d · 剧集 %2$d</string>
+    <string name="watch_stats_no_genres">没有记录类型活动。</string>
+    <string name="watch_stats_today">今天</string>
+    <string name="watch_stats_this_week">本周</string>
+    <string name="watch_stats_all_time">全部时间</string>
+    <string name="watch_stats_minutes">%1$d 分钟</string>
+    <string name="watch_stats_under_minute">&lt;1 分钟</string>
+    <string name="watch_stats_hours_minutes">%1$d 小时 %2$d 分钟</string>
+</resources>

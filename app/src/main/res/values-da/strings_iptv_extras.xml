@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Dette TV kunne ikke afspille denne video. Prøv en anden kilde, eller skift til MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Vis på profiler</string>
+    <string name="iptv_settings_show_on_profiles_value">Vis på profiler: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Alle</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d af %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Profiler, der er slået fra her, får ingen kanaler, On Demand eller Sport fra %1$s. Selve playlisten forbliver for alle</string>
+    <string name="iptv_backup_file">Sikkerhedskopifil</string>
+    <string name="iptv_backup_file_summary">Gem din opsætning som en fil, eller gendan en</string>
+    <string name="iptv_backup_file_description">En kopi af din Live TV-opsætning i én .nptv-fil: playlister og deres logins, guider, favoritter, grupper, Sport og indstillinger. Praktisk uden Setup Sync, eller til at beholde din egen kopi.</string>
+    <string name="iptv_backup_with_phone">Sikkerhedskopiér eller gendan med din telefon</string>
+    <string name="iptv_backup_with_phone_description">Scan en kode for at gemme filen på din telefon, eller send en tilbage</string>
+    <string name="iptv_backup_save_on_tv">Gem en sikkerhedskopi på dette TV</string>
+    <string name="iptv_backup_save_on_tv_description">Gemt i Downloads › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Gendan fra dette TV</string>
+    <string name="iptv_backup_restore_on_tv_description">Sikkerhedskopier gemt på dette TV, nyeste først</string>
+    <string name="iptv_backup_none_on_tv">Ingen sikkerhedskopier gemt på dette TV endnu. Gem en først, eller brug din telefon.</string>
+    <string name="iptv_backup_saving">Gemmer…</string>
+    <string name="iptv_backup_saved_to">Gemt i %1$s</string>
+    <string name="iptv_backup_save_failed">Sikkerhedskopien kunne ikke gemmes på dette TV. Prøv din telefon i stedet.</string>
+    <string name="iptv_backup_restoring">Gendanner…</string>
+    <string name="iptv_backup_restored">Sikkerhedskopi gendannet. Playlister og guider, der er ændret, indlæses.</string>
+    <string name="iptv_backup_restore_failed">Den sikkerhedskopi kunne ikke gendannes (den har ingen playlister eller guider).</string>
+    <string name="iptv_backup_restore_confirm_title">Gendan denne sikkerhedskopi?</string>
+    <string name="iptv_backup_restore_confirm_message">Gemt %1$s på %2$s. Den erstatter Live TV-opsætningen på dette TV. Med Setup Sync slået til ændres dine andre TV også.</string>
+    <string name="iptv_backup_restore_confirm_button">Gendan</string>
+    <string name="iptv_backup_not_a_backup">Det er ikke en Nuvio + IPTV-sikkerhedskopifil (.nptv).</string>
+    <string name="iptv_backup_private_note">Sikkerhedskopifilen indeholder dine playliste-logins. Hold den privat.</string>
+    <string name="iptv_backup_phone_steps">1. Sæt din telefon på samme Wi-Fi som dette TV.\\n2. Scan koden med din telefons kamera.\\n3. Gem sikkerhedskopien, eller vælg en sikkerhedskopifil at sende hertil.</string>
+    <string name="iptv_backup_phone_check_tv">Sendt. Vælg Gendan på dit TV for at afslutte.</string>
+    <string name="iptv_backup_phone_title">Nuvio + IPTV-sikkerhedskopi</string>
+    <string name="iptv_backup_phone_save_heading">Gem en sikkerhedskopi</string>
+    <string name="iptv_backup_phone_save_text">Gemmer Live TV-opsætningen på dette TV på din telefon som en .nptv-fil.</string>
+    <string name="iptv_backup_phone_save_button">Gem sikkerhedskopifil</string>
+    <string name="iptv_backup_phone_restore_heading">Gendan en sikkerhedskopi</string>
+    <string name="iptv_backup_phone_restore_text">Vælg en .nptv-fil at sende til dit TV. Intet ændres, før du bekræfter på dit TV.</string>
+    <string name="iptv_backup_phone_choose_file">Vælg fil</string>
+    <string name="iptv_backup_phone_restore_button">Send til TV</string>
+</resources>

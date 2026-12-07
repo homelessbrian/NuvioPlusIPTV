@@ -745,4 +745,22 @@
     <string name="iptv_dvr_status_found">Рекламные паузы: %1$d</string>
     <string name="iptv_dvr_status_none">Рекламные паузы не найдены</string>
     <string name="iptv_dvr_status_failed">Не удалось найти рекламу</string>
+    <string name="iptv_settings_open_live_tv_on">"Открывать ТВ в прямом эфире на"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"С какой группы начинается список каналов при открытии ТВ в прямом эфире"</string>
+    <string name="iptv_settings_open_group_last">"Последняя группа"</string>
+    <string name="iptv_settings_open_group_last_desc">"Группа, в которой вы последний раз смотрели канал"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Ваши избранные каналы (группа по умолчанию, если их нет)"</string>
+    <string name="iptv_settings_open_group_default">"Группа по умолчанию"</string>
+    <string name="iptv_settings_open_group_default_desc">"Все каналы или ваша первая группа со звёздочкой, если «Все каналы» скрыты"</string>
+    <string name="iptv_settings_adaptive_live_buffer">Адаптивный буфер Live TV</string>
+    <string name="iptv_settings_adaptive_live_buffer_description">Набирает до 20 секунд видео в буфере. Ниже этого уровня воспроизведение постепенно замедляется — до 0,90× при 10 секундах и меньше. Высота голосов сохраняется. Включите резервные каналы, чтобы переключать потоки, если буфер остаётся низким.</string>
+    <string name="iptv_settings_clean_vod_group_names">Очищать названия групп On Demand</string>
+    <string name="iptv_settings_clean_vod_group_names_description">Используйте те же слова очистки для групп фильмов и сериалов. Ваши собственные названия останутся как вы задали.</string>
+    <plurals name="iptv_grouped_stream_count">
+        <item quantity="one">%d поток</item>
+        <item quantity="few">%d потока</item>
+        <item quantity="many">%d потоков</item>
+        <item quantity="other">%d потока</item>
+    </plurals>
+    <string name="iptv_choose_stream">Выбрать поток</string>
 </resources>

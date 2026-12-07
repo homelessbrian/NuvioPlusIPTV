@@ -745,4 +745,19 @@
     <string name="iptv_dvr_status_found">廣告時段：%1$d</string>
     <string name="iptv_dvr_status_none">未發現廣告時段</string>
     <string name="iptv_dvr_status_failed">無法偵測廣告</string>
+    <string name="iptv_settings_open_live_tv_on">"開啟直播電視時顯示"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"開啟直播電視時頻道清單從哪個群組開始"</string>
+    <string name="iptv_settings_open_group_last">"上次的群組"</string>
+    <string name="iptv_settings_open_group_last_desc">"你上次觀看頻道所在的群組"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"你收藏的頻道（沒有收藏時為預設群組）"</string>
+    <string name="iptv_settings_open_group_default">"預設群組"</string>
+    <string name="iptv_settings_open_group_default_desc">"全部頻道；若全部頻道已隱藏，則為第一個加星群組"</string>
+    <string name="iptv_settings_adaptive_live_buffer">自適應 Live TV 緩衝</string>
+    <string name="iptv_settings_adaptive_live_buffer_description">目標是緩衝 20 秒影片。低於該目標時播放會逐漸變慢，10 秒或更少時降至 0.90×。聲音音調保持不變。啟用備用頻道，以便在緩衝持續偏低時切換播放源。</string>
+    <string name="iptv_settings_clean_vod_group_names">清理 On Demand 分組名稱</string>
+    <string name="iptv_settings_clean_vod_group_names_description">對電影和劇集分組使用相同的清理詞。你的自定義名稱保持不變。</string>
+    <plurals name="iptv_grouped_stream_count">
+        <item quantity="other">%d 個流</item>
+    </plurals>
+    <string name="iptv_choose_stream">選擇流</string>
 </resources>

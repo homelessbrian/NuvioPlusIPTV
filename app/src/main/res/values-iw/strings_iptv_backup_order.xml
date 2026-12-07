@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"האיכות לא מופיעה בשם"</string>
     <string name="iptv_backup_order_reset">"חזרה לסדר ברירת המחדל"</string>
     <string name="iptv_backup_order_no_sources">"אין עדיין רשימות או תוספים"</string>
+    <string name="iptv_sports_recheck">בדיקה חוזרת</string>
+    <string name="iptv_sports_recheck_unavailable">אין ערוצים מוכנים לבדיקה.</string>
+    <string name="iptv_sports_recheck_paused">הבדיקות מושהות בזמן ניגון או הקלטה</string>
 </resources>

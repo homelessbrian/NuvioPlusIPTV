@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="iptv_settings_playlist_count">
+        <item quantity="one">\"%1$d grojaraštis\"</item>
+        <item quantity="few">\"%1$d grojaraščiai\"</item>
+        <item quantity="many">\"%1$d grojaraščiai\"</item>
+        <item quantity="other">\"%1$d grojaraščių\"</item>
+    </plurals>
+    <plurals name="iptv_settings_guide_count">
+        <item quantity="one">\"%1$d gidas\"</item>
+        <item quantity="few">\"%1$d gidai\"</item>
+        <item quantity="many">\"%1$d gidai\"</item>
+        <item quantity="other">\"%1$d gidų\"</item>
+    </plurals>
+    <plurals name="iptv_settings_channel_count">
+        <item quantity="one">\"%1$d kanalas\"</item>
+        <item quantity="few">\"%1$d kanalai\"</item>
+        <item quantity="many">\"%1$d kanalai\"</item>
+        <item quantity="other">\"%1$d kanalų\"</item>
+    </plurals>
+    <plurals name="iptv_settings_program_count">
+        <item quantity="one">\"%1$d programa atitinka\"</item>
+        <item quantity="few">\"%1$d programos atitinka\"</item>
+        <item quantity="many">\"%1$d programos atitinka\"</item>
+        <item quantity="other">\"%1$d programų atitinka\"</item>
+    </plurals>
+    <plurals name="iptv_settings_removed_count">
+        <item quantity="one">\"%1$d pašalinta\"</item>
+        <item quantity="few">\"%1$d pašalinta\"</item>
+        <item quantity="many">\"%1$d pašalinta\"</item>
+        <item quantity="other">\"%1$d pašalinta\"</item>
+    </plurals>
+    <plurals name="iptv_settings_minutes_short">
+        <item quantity="one">\"%1$d min\"</item>
+        <item quantity="few">\"%1$d min\"</item>
+        <item quantity="many">\"%1$d min\"</item>
+        <item quantity="other">\"%1$d min\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days">
+        <item quantity="one">\"%1$d diena\"</item>
+        <item quantity="few">\"%1$d dienos\"</item>
+        <item quantity="many">\"%1$d dienos\"</item>
+        <item quantity="other">\"%1$d dienų\"</item>
+    </plurals>
+    <plurals name="iptv_settings_hours">
+        <item quantity="one">\"%1$d valanda\"</item>
+        <item quantity="few">\"%1$d valandos\"</item>
+        <item quantity="many">\"%1$d valandos\"</item>
+        <item quantity="other">\"%1$d valandų\"</item>
+    </plurals>
+    <plurals name="iptv_settings_seconds">
+        <item quantity="one">\"%1$d sekundė\"</item>
+        <item quantity="few">\"%1$d sekundės\"</item>
+        <item quantity="many">\"%1$d sekundės\"</item>
+        <item quantity="other">\"%1$d sekundžių\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days_ago">
+        <item quantity="one">\"Prieš %1$d dieną\"</item>
+        <item quantity="few">\"Prieš %1$d dienas\"</item>
+        <item quantity="many">\"Prieš %1$d dienas\"</item>
+        <item quantity="other">\"Prieš %1$d dienų\"</item>
+    </plurals>
+    <plurals name="iptv_settings_weeks_ago">
+        <item quantity="one">\"Prieš %1$d savaitę\"</item>
+        <item quantity="few">\"Prieš %1$d savaites\"</item>
+        <item quantity="many">\"Prieš %1$d savaites\"</item>
+        <item quantity="other">\"Prieš %1$d savaičių\"</item>
+    </plurals>
+    <plurals name="iptv_settings_months_ago">
+        <item quantity="one">\"Prieš %1$d mėnesį\"</item>
+        <item quantity="few">\"Prieš %1$d mėnesius\"</item>
+        <item quantity="many">\"Prieš %1$d mėnesius\"</item>
+        <item quantity="other">\"Prieš %1$d mėnesių\"</item>
+    </plurals>
+</resources>

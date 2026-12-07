@@ -75,7 +75,18 @@ class LiveTvRecordingService : Service() {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                // Android 14+: no daily time limit, so long or back-to-back recordings aren't cut off
+                // (Android 15 stops data-sync services after 6 hours a day). Data sync if refused.
+                try {
+                    startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                } catch (e: Exception) {
+                    if (e is SecurityException || e is IllegalArgumentException) {
+                        Log.w(TAG, "special-use service refused, using data sync: ${e.message}")
+                        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+                    } else throw e
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             } else {
                 startForeground(NOTIFICATION_ID, notification)
@@ -111,6 +122,19 @@ class LiveTvRecordingService : Service() {
         wakeLock = null
         wifiLock = null
         super.onDestroy()
+    }
+
+    /**
+     * Android 15+ reached the daily limit for this kind of service (only if it had to run as data
+     * sync). The service must stop within seconds or Android closes the app; recordings already
+     * going keep running while the app is open, and the next one starts the service again.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Log.w(TAG, "Recording service reached its time limit (type $fgsType); stopping it")
+        com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording service reached Android's daily time limit; stopped it")
+        running = false
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        stopSelf()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

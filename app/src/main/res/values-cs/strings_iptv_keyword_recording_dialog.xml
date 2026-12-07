@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Nahrávání podle klíčového slova</string>
+    <string name="iptv_keyword_recording_dialog_description">Shoda slova nebo fráze v názvech pořadů na tomto kanálu.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Slovo nebo fráze</string>
+    <string name="iptv_keyword_recording_dialog_added">Nahrávání podle klíčového slova přidáno</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Toto nahrávání podle klíčového slova už na tomto kanálu existuje.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Zadejte slovo nebo frázi s alespoň jedním písmenem nebo číslicí.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Nahrávání podle klíčového slova se nepodařilo uložit. Zkuste to znovu.</string>
+</resources>

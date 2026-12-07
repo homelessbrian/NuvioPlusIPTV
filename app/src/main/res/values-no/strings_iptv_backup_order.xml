@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Kvalitet står ikke i navnet"</string>
     <string name="iptv_backup_order_reset">"Tilbake til standard rekkefølge"</string>
     <string name="iptv_backup_order_no_sources">"Ingen spillelister eller tillegg ennå"</string>
+    <string name="iptv_sports_recheck">Sjekk på nytt</string>
+    <string name="iptv_sports_recheck_unavailable">Ingen kanaler er klare til å sjekkes.</string>
+    <string name="iptv_sports_recheck_paused">Sjekking pauset under avspilling eller opptak</string>
 </resources>

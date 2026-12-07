@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">பிளேலிஸ்ட் \\\"%1$s\\\" புதுப்பிக்கிறது…</string>
+    <string name="iptv_repository_status_reading_channels">சேனல்களைப் படிக்கிறது…</string>
+    <string name="iptv_repository_status_downloading_guide">வழிகாட்டி \\\"%1$s\\\" பதிவிறக்குகிறது…</string>
+    <string name="iptv_repository_status_downloading_guide_label">வழிகாட்டி \\\"%1$s\\\" பதிவிறக்குகிறது</string>
+    <string name="iptv_repository_status_matching_data">வழிகாட்டி தரவைப் பொருத்துகிறது…</string>
+    <string name="iptv_repository_status_updating_guide">வழிகாட்டியைப் புதுப்பிக்கிறது…</string>
+    <string name="iptv_repository_status_adding_playlist">\\\"%1$s\\\" இலிருந்து சேனல்களைச் சேர்க்கிறது…</string>
+    <string name="iptv_repository_status_reading_channels_from">\\\"%1$s\\\" இலிருந்து சேனல்களைப் படிக்கிறது…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">\\\"%1$s\\\" இலிருந்து சேனல்களைப் படிக்கிறது (%2$d / %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">வழிகாட்டி \\\"%1$s\\\" க்கு போதுமான நினைவகம் இல்லை — தவிர்க்கப்பட்டது</string>
+    <string name="iptv_repository_status_reading_guide">வழிகாட்டி \\\"%1$s\\\" படிக்கிறது…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">வழிகாட்டி \\\"%1$s\\\" படிக்கிறது (%2$d / %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">வழிகாட்டி \\\"%1$s\\\" படிக்கிறது… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">வழிகாட்டி \\\"%1$s\\\" படிக்கிறது (%2$d / %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">வழிகாட்டி \\\"%1$s\\\" பொருத்துகிறது…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">வழிகாட்டி \\\"%1$s\\\" பொருத்துகிறது (%2$d / %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">பிளேலிஸ்ட் \\\"%1$s\\\" பதிவிறக்குகிறது</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s / %3$s</string>
+    <string name="iptv_repository_status_loading_channels">%1$s இலிருந்து சேனல்களை ஏற்றுகிறது… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">வழங்குநரின் சர்வரைக் கண்டறிய முடியவில்லை.</string>
+    <string name="iptv_repository_status_timeout_short">வழங்குநர் பதிலளிக்க மிக நீண்ட நேரம் எடுத்தது.</string>
+    <string name="iptv_repository_status_generic_error">ஏதோ தவறு ஏற்பட்டது.</string>
+    <string name="iptv_repository_status_unknown_host_address">வழங்குநரின் சர்வரைக் கண்டறிய முடியவில்லை (%1$s). முகவரியையும், உங்கள் இணையத்தையும் சரிபார்க்கவும், அல்லது பின்னர் மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="iptv_repository_status_provider_timeout">வழங்குநர் பதிலளிக்க மிக நீண்ட நேரம் எடுத்தது (timeout). அது பிஸியாக இருக்கலாம்; பின்னர் மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="iptv_repository_status_address">முகவரி</string>
+    <string name="iptv_repository_status_playlist_update_failed">பிளேலிஸ்ட் \\\"%1$s\\\" புதுப்பிக்க முடியவில்லை. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">வழிகாட்டி \\\"%1$s\\\" புதுப்பிக்க முடியவில்லை. %2$s</string>
+    <string name="iptv_repository_status_expired">\\\"%1$s\\\" காலாவதியானது</string>
+    <string name="iptv_repository_status_expires_today">\\\"%1$s\\\" இன்று காலாவதியாகிறது</string>
+    <string name="iptv_repository_status_expires_tomorrow">\\\"%1$s\\\" நாளை காலாவதியாகிறது</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">%1$d புதிய பிளேலிஸ்டிலிருந்து சேனல்கள் சேர்க்கப்படுகின்றன…</item>
+        <item quantity="other">%1$d புதிய பிளேலிஸ்ட்களிலிருந்து சேனல்கள் சேர்க்கப்படுகின்றன…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" %2$d நாளில் காலாவதியாகிறது</item>
+        <item quantity="other">\\\"%1$s\\\" %2$d நாட்களில் காலாவதியாகிறது</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"இந்த சாதனத்தில் போதுமான சேமிப்பு இடம் இல்லை. முந்தைய வழிகாட்டி வைத்திருக்கப்படுகிறது.\"</string>
+</resources>

@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Raporun tamamını gönder"</string>
     <string name="iptv_settings_support_report_no_network">"Raporu telefonundan göndermek için bu TV’yi Wi-Fi’a bağla."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Telefonunu bu TV ile aynı Wi-Fi ağına bağla.\n2. Bu kodu telefonunun kamerasıyla tara ya da aşağıdaki adresi yaz.\n3. Kısa raporu kopyala’ya dokun (tek bir Discord mesajına sığar), sonra mesajına yapıştır."</string>
+    <string name="iptv_settings_support_capture_start">Ekran performansını 5 dakika yakala</string>
+    <string name="iptv_settings_support_capture_stop">Performans yakalamayı durdur</string>
+    <string name="iptv_settings_support_capture_hint">Bu raporu kapat ve Rehber, Spor veya Çoklu Görünüm kullan. Kare ve duraklama ölçümlerini görmek için yeniden aç. Uygulama arka plandayken yakalama durur.</string>
 </resources>

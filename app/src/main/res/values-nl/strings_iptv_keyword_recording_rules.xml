@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Trefwoordregel</string>
+    <string name="iptv_keyword_recording_badge">Trefwoord</string>
+    <string name="iptv_keyword_recording_waiting">Wachten tot de huidige opname klaar is</string>
+    <string name="iptv_keyword_recording_rule_detail">Neemt overeenkomende programmatitels op %1$s op. De regel stoppen annuleert de geplande opnames ervan.</string>
+    <string name="iptv_keyword_recording_stop">Trefwoordopname stoppen</string>
+    <string name="iptv_keyword_recording_keep">Te bewaren opnames</string>
+    <string name="iptv_keyword_recording_keep_all">Alle opnames bewaren</string>
+    <string name="iptv_keyword_recording_retention_help">Als je een limiet instelt, worden oudere opnames van deze regel verwijderd als er nieuwe worden gemaakt.</string>
+    <string name="iptv_keyword_recording_padding_help">Geldt voor elke match van deze regel, ook voor al geplande opnames. Standaard volgt het de Live TV-opnameinstellingen.</string>
+</resources>

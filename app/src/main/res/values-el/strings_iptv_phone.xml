@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Προσθήκη στο Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">Συνδέθηκε σε %1$s</string>
+    <string name="iptv_phone_heading">Προσθήκη στην τηλεόρασή σας</string>
+    <string name="iptv_phone_instructions">Συμπληρώστε το και πατήστε Αποστολή στην TV. Εμφανίζεται αμέσως στην TV σας.</string>
+    <string name="iptv_phone_what_to_add">Τι να προστεθεί</string>
+    <string name="iptv_phone_m3u_tab">Σύνδεσμος M3U</string>
+    <string name="iptv_phone_epg_tab">Μόνο EPG</string>
+    <string name="iptv_phone_name_label">Όνομα (προαιρετικό)</string>
+    <string name="iptv_phone_provider_placeholder">Ο πάροχός μου</string>
+    <string name="iptv_phone_playlist_label">Σύνδεσμος λίστας αναπαραγωγής</string>
+    <string name="iptv_phone_epg_optional_label">Σύνδεσμος EPG (προαιρετικό)</string>
+    <string name="iptv_phone_user_agent_label">User agent (προαιρετικό)</string>
+    <string name="iptv_phone_user_agent_placeholder">Αφήστε κενό για προεπιλογή</string>
+    <string name="iptv_phone_server_label">Διακομιστής</string>
+    <string name="iptv_phone_username_label">Όνομα χρήστη</string>
+    <string name="iptv_phone_password_label">Κωδικός πρόσβασης</string>
+    <string name="iptv_phone_include_live">Συμπερίληψη καναλιών TV</string>
+    <string name="iptv_phone_include_vod">Συμπερίληψη ταινιών &amp; σειρών (On Demand)</string>
+    <string name="iptv_phone_epg_label">Σύνδεσμος EPG</string>
+    <string name="iptv_phone_send">Αποστολή στην τηλεόραση</string>
+    <string name="iptv_phone_network_note">Λειτουργεί μόνο στο ίδιο Wi-Fi με την TV σας. Αυτή η σελίδα σταματά να λειτουργεί όταν κλείνετε την οθόνη στην TV σας.</string>
+    <string name="iptv_phone_guide_placeholder">Οδηγός</string>
+    <string name="iptv_phone_sending">Αποστολή…</string>
+    <string name="iptv_phone_unreachable">Δεν ήταν δυνατή η σύνδεση με την TV σας. Βεβαιωθείτε ότι η οθόνη Προσθήκη από το τηλέφωνό σας είναι ακόμα ανοιχτή και είστε στο ίδιο Wi‑Fi.</string>
+    <string name="iptv_phone_not_found">Δεν βρέθηκε</string>
+    <string name="iptv_phone_nothing_to_send">Τίποτα για αποστολή.</string>
+    <string name="iptv_phone_missing">Κάτι λείπει.</string>
+    <string name="iptv_phone_could_not_add">Η TV δεν μπόρεσε να το προσθέσει. Δοκιμάστε ξανά.</string>
+    <string name="iptv_phone_playlist_missing">Επικολλήστε τον σύνδεσμο της λίστας αναπαραγωγής.</string>
+    <string name="iptv_phone_playlist_scheme">Ο σύνδεσμος της λίστας αναπαραγωγής πρέπει να ξεκινά με http:// ή https://.</string>
+    <string name="iptv_phone_epg_scheme">Ο σύνδεσμος EPG πρέπει να ξεκινά με http:// ή https://.</string>
+    <string name="iptv_phone_server_missing">Εισάγετε τη διεύθυνση διακομιστή.</string>
+    <string name="iptv_phone_server_invalid">Αυτό δεν μοιάζει με διεύθυνση διακομιστή.</string>
+    <string name="iptv_phone_credentials_missing">Εισάγετε όνομα χρήστη και κωδικό πρόσβασης.</string>
+    <string name="iptv_phone_inclusion_missing">Ενεργοποιήστε κανάλια TV ή ταινίες &amp; σειρές.</string>
+    <string name="iptv_phone_epg_missing">Επικολλήστε τον σύνδεσμο EPG.</string>
+    <string name="iptv_phone_kind_missing">Επιλέξτε τι θα προστεθεί.</string>
+</resources>

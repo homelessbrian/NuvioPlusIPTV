@@ -1,12 +1,15 @@
 package com.nuvio.tv.livetv.record
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.storage.StorageManager
+import android.os.storage.StorageVolume
 import android.provider.Settings
 import org.json.JSONArray
 import org.json.JSONObject
@@ -18,9 +21,10 @@ import java.io.File
  *
  * Some boxes (Ugoos, for one) never give apps their own folder on a USB drive, so the drive can't
  * be used the usual way. With Android's "All files access" switched on for the app (Android 11
- * and newer), any folder on any drive can be written to directly, like TiviMate does. Each folder
- * is remembered by its drive's id and its path on the drive, so it's found again when the drive
- * is plugged back in (wherever Android mounts it).
+ * and newer) — or the storage permission on older Android — any folder on any drive can be
+ * written to directly, like TiviMate does. Each folder is remembered by its drive's id and its
+ * path on the drive, so it's found again when the drive is plugged back in (wherever Android
+ * mounts it).
  */
 object DriveFolders {
     /** Start of a chosen folder's storage id: "folder:<drive>/<path on the drive>". */
@@ -39,11 +43,17 @@ object DriveFolders {
     /** A drive that can be browsed: where Android has it now. */
     data class Drive(val id: String, val label: String, val root: File, val primary: Boolean)
 
-    /** Android 11 and newer: the only versions that let an app write anywhere on a USB drive. */
-    fun supported(): Boolean = Build.VERSION.SDK_INT >= 30
+    /**
+     * The folder browser can be offered on this Android version: Android 11 and newer through
+     * "All files access", older Android through the storage permission (the manifest asks for
+     * it up to Android 10, with legacy storage on Android 10).
+     */
+    fun supported(): Boolean = true
 
-    /** "All files access" is switched on for the app. */
-    fun hasAccess(): Boolean = Build.VERSION.SDK_INT >= 30 && runCatching { Environment.isExternalStorageManager() }.getOrDefault(false)
+    /** The app may write anywhere on a drive: "All files access" (Android 11+), or the storage permission (older). */
+    fun hasAccess(context: Context): Boolean =
+        if (Build.VERSION.SDK_INT >= 30) runCatching { Environment.isExternalStorageManager() }.getOrDefault(false)
+        else context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
     fun isFolderId(id: String): Boolean = id.startsWith(PREFIX)
 
@@ -95,24 +105,42 @@ object DriveFolders {
 
     /** Drives (and the device's shared storage) that are plugged in and can be read now. */
     fun drives(context: Context): List<Drive> {
-        if (Build.VERSION.SDK_INT < 30) return emptyList()
         val sm = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager ?: return emptyList()
         val vols = runCatching { sm.storageVolumes.toList() }.getOrDefault(emptyList())
         return vols.mapNotNull { vol ->
             if (vol.state != Environment.MEDIA_MOUNTED) return@mapNotNull null
-            val root = runCatching { vol.directory }.getOrNull() ?: return@mapNotNull null
+            val root = rootOf(context, vol) ?: return@mapNotNull null
             val id = idOf(vol) ?: return@mapNotNull null
             val label = runCatching { vol.getDescription(context) }.getOrNull()?.takeIf { it.isNotBlank() } ?: id
             Drive(id, label, root, vol.isPrimary)
         }.sortedBy { it.primary }
     }
 
+    /** Where a drive is mounted now, or null if it can't be told. */
+    private fun rootOf(context: Context, vol: StorageVolume): File? {
+        if (Build.VERSION.SDK_INT >= 30) return runCatching { vol.directory }.getOrNull()
+        if (vol.isPrimary) return runCatching { Environment.getExternalStorageDirectory() }.getOrNull()
+        // Older Android has no StorageVolume.directory. The app's own folder on the drive sits
+        // at <root>/Android/data/<package>/files, so the root is that path with the tail cut off.
+        val suffix = "/Android/data/${context.packageName}/files"
+        val sm = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
+        val bases = runCatching { context.getExternalFilesDirs(null).toList() }.getOrDefault(emptyList())
+        for (base in bases) {
+            if (base == null || !base.absolutePath.endsWith(suffix)) continue
+            val onVol = runCatching { sm?.getStorageVolume(base)?.uuid }.getOrNull()
+            if (vol.uuid != null && onVol == vol.uuid) return File(base.absolutePath.removeSuffix(suffix))
+        }
+        // Last resort: the hidden getPath() some older boxes still allow.
+        return runCatching { (vol.javaClass.getMethod("getPath").invoke(vol) as? String)?.let { File(it) } }.getOrNull()
+    }
+
     /** How a drive is remembered: its id, or where it's mounted when it has none. */
-    fun idOf(vol: android.os.storage.StorageVolume): String? {
+    fun idOf(vol: StorageVolume): String? {
         if (vol.isPrimary) return PRIMARY
         vol.uuid?.let { return it }
-        if (Build.VERSION.SDK_INT < 30) return null
-        return runCatching { vol.directory }.getOrNull()?.let { "path:" + it.absolutePath.replace('/', '|') }
+        val path = if (Build.VERSION.SDK_INT >= 30) runCatching { vol.directory }.getOrNull()?.absolutePath
+            else runCatching { vol.javaClass.getMethod("getPath").invoke(vol) as? String }.getOrNull()
+        return path?.let { "path:" + it.replace('/', '|') }
     }
 
     /** Where a picked folder is now, or null if its drive isn't plugged in. */
@@ -154,16 +182,19 @@ object DriveFolders {
     }.getOrDefault(false)
 
     /**
-     * Opens Android's "All files access" screen for the app. Tries the app's own page first, then
-     * the list of apps, then the app's info page (some TV boxes leave the first ones out).
-     * False if none of them could be opened.
+     * Opens the Android settings screen where drive access is turned on for the app: the
+     * "All files access" screen on Android 11 and newer (the app's own page first, then the
+     * list of apps, then the app's info page — some TV boxes leave the first ones out), or the
+     * app's info page on older Android, where the Storage permission lives. False if none of
+     * them could be opened.
      */
     fun openAccessSettings(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 30) return false
         val pkg = Uri.parse("package:" + context.packageName)
-        val tries = listOf(
+        val tries = if (Build.VERSION.SDK_INT >= 30) listOf(
             Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkg),
             Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+        ) else listOf(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
         )
         for (intent in tries) {

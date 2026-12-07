@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Pravidlo kľúčového slova</string>
+    <string name="iptv_keyword_recording_badge">Kľúčové slovo</string>
+    <string name="iptv_keyword_recording_waiting">Čaká sa na dokončenie aktuálneho nahrávania</string>
+    <string name="iptv_keyword_recording_rule_detail">Nahráva zodpovedajúce tituly programov na %1$s. Zastavením pravidla sa zrušia jeho naplánované nahrávky.</string>
+    <string name="iptv_keyword_recording_stop">Zastaviť nahrávanie podľa kľúčového slova</string>
+    <string name="iptv_keyword_recording_keep">Nahrávky na uchovanie</string>
+    <string name="iptv_keyword_recording_keep_all">Ponechať všetky nahrávky</string>
+    <string name="iptv_keyword_recording_retention_help">Ak nastavíte limit, staršie nahrávky z tohto pravidla sa budú mazať pri vytváraní nových.</string>
+    <string name="iptv_keyword_recording_padding_help">Platí pre každú zhodu tohto pravidla vrátane už naplánovaných nahrávok. Predvolené nastavenie sa riadi nastaveniami nahrávok Live TV.</string>
+</resources>

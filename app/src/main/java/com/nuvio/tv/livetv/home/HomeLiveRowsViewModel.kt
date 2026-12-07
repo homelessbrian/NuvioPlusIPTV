@@ -339,7 +339,8 @@ class HomeLiveRowsViewModel @Inject constructor(
                 repository.channels.value.firstOrNull { c -> c.key == it.channelKey }?.sourceId == channel.sourceId
         }?.let { rec ->
             if (playback.playingChannel?.key != channel.key) {
-                com.nuvio.tv.livetv.record.LiveTvNotice.show(
+                com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
+                    "rec-connection:${rec.id}",
                     "Recording \"${rec.title}\" is using a connection to this provider. If this channel doesn't play, your account may allow only one at a time."
                 )
             }

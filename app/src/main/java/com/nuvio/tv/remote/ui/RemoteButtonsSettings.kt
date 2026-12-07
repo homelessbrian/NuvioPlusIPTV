@@ -145,6 +145,8 @@ fun RemoteButtonsSettingsContent(
     var helperFromPrompt by remember { mutableStateOf(false) }
     var promptPurpose by remember { mutableStateOf<GuideCapturePurpose?>(null) }
     var helperNote by remember { mutableStateOf<String?>(null) }
+    // Set when the user went to Android settings to turn the helper on (either flow).
+    var wentToHelperSettings by remember { mutableStateOf(false) }
 
     val listState = rememberLazyListState()
     val firstFocus = initialFocusRequester ?: remember { FocusRequester() }
@@ -207,7 +209,7 @@ fun RemoteButtonsSettingsContent(
         if (was == GuidePane.CHECK) focusTarget = "check"
         if (was == GuidePane.RESET) focusTarget = "reset"
         if (was == GuidePane.APP_HELPER) focusTarget = if (helperFromPrompt) "add" else "helper"
-        pane = null; draft = null; renameTarget = null; pendingFound = null; helperNote = null
+        pane = null; draft = null; renameTarget = null; pendingFound = null; helperNote = null; wentToHelperSettings = false
     }
     fun saveDraft() {
         val editing = draft ?: return
@@ -358,8 +360,10 @@ fun RemoteButtonsSettingsContent(
     fun goToAndroidSettings() {
         // Coming back with the helper on carries on where the user was: listening for that button.
         waitingForHelper = if (helperFromPrompt) promptPurpose ?: GuideCapturePurpose.ADD else null
+        wentToHelperSettings = true
         if (!AppButtons.openAccessibilitySettings(context)) {
             waitingForHelper = null
+            wentToHelperSettings = false
             helperNote = context.getString(R.string.app_buttons_no_settings)
         }
     }
@@ -398,8 +402,10 @@ fun RemoteButtonsSettingsContent(
     fun handleResume() {
         val waiting = waitingForHelper
         val escaped = escapedPurpose
+        val wentToSettings = wentToHelperSettings
         waitingForHelper = null
         escapedPurpose = null
+        wentToHelperSettings = false
         when {
             waiting != null && AppButtons.isOn(context) -> {
                 // Back from Android settings with the helper on: listen for the button again.
@@ -407,7 +413,11 @@ fun RemoteButtonsSettingsContent(
                 startCapture(waiting)
                 helperNote = context.getString(R.string.app_buttons_ready)
             }
-            waiting != null -> helperNote = context.getString(R.string.app_buttons_still_off)
+            (waiting != null || wentToSettings) && !AppButtons.isOn(context) -> helperNote =
+                if (AppButtons.needsRestrictedSettingsStep()) {
+                    context.getString(R.string.app_buttons_still_off_restricted) + " " +
+                        context.getString(R.string.app_buttons_adb_hint, context.packageName)
+                } else context.getString(R.string.app_buttons_still_off)
             escaped != null && helperAvailable && !AppButtons.isOn(context) -> {
                 promptPurpose = escaped
                 openHelper(fromPrompt = true)
@@ -773,7 +783,10 @@ private fun AppButtonsHelperSheet(
             GuideText(stringResource(R.string.app_buttons_step_1))
             GuideText(stringResource(R.string.app_buttons_step_2))
             GuideText(stringResource(R.string.app_buttons_step_3))
-            if (AppButtons.needsRestrictedSettingsStep()) GuideText(stringResource(R.string.app_buttons_restricted_hint), secondary = true)
+            if (AppButtons.needsRestrictedSettingsStep()) {
+                GuideText(stringResource(R.string.app_buttons_restricted_hint), secondary = true)
+                GuideText(stringResource(R.string.app_buttons_adb_hint, LocalContext.current.packageName), secondary = true)
+            }
         }
         GuideText(stringResource(R.string.app_buttons_privacy), secondary = true)
         if (note != null) GuideReadout(stringResource(R.string.app_buttons_manage_title), note)

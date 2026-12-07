@@ -270,10 +270,10 @@ private fun PanelTabChip(text: String, selected: Boolean, focused: Boolean) {
         text,
         modifier = Modifier
             .clip(shape)
-            .background(if (selected) Color.White else SportsLook.Card)
+            .background(if (selected) NuvioTheme.colors.Secondary else SportsLook.Card)
             .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, SportsLook.Border), shape)
             .padding(horizontal = 12.dp, vertical = 6.dp),
-        color = if (selected) SportsLook.Ink else Color.White,
+        color = if (selected) NuvioTheme.colors.OnSecondary else Color.White,
         size = 12.sp, weight = FontWeight.ExtraBold
     )
 }

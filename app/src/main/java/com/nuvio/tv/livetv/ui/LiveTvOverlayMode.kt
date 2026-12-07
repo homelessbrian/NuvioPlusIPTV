@@ -203,14 +203,15 @@ private fun OverlayModeContent(
         }
     }
     LaunchedEffect(Unit) { delay(60); runCatching { focus.requestFocus() } }
+    var stationPicker by remember { mutableStateOf<LiveChannel?>(null) }
     // Closes itself after a while without a key press.
-    if (autoClose) LaunchedEffect(activity) {
+    if (autoClose && stationPicker == null) LaunchedEffect(activity) {
         delay(15_000)
         if (futurePrompt == null && recordMenu == null && infoMenu == null) onClose()
     }
 
     val focusedChannel = channels.getOrNull(chIndex)
-    if (level == OverlayLevel.CHANNELS && recordMenu == null && futurePrompt == null) {
+    if (level == OverlayLevel.CHANNELS && recordMenu == null && futurePrompt == null && stationPicker == null) {
         focusedChannel?.let { stationChecks(viewModel, it.key, ui.alternatives(it.key)) }
     }
     // The schedule preview and show details follow the highlight once it settles, not on
@@ -354,7 +355,12 @@ private fun OverlayModeContent(
                 programs[c.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }?.let { c to it }
             }
             else -> null
-        } ?: return
+        } ?: run {
+            // No show on now to record, but the station has several copies: straight to its streams.
+            val ch = if (level == OverlayLevel.CHANNELS) focusedChannel else null
+            if (ch != null && ui.alternatives(ch.key).size > 1) stationPicker = ch
+            return
+        }
         recordMenu = target
     }
     /** OK is acted on when released, so holding it can open the record menu instead. */
@@ -525,6 +531,18 @@ private fun OverlayModeContent(
         }
     }
 
+    stationPicker?.let { station ->
+        GroupedGuideChannelPicker(
+            viewModel, station, ui.alternatives(station.key), programs, playback.channelKey, now, use24h,
+            onDismiss = { stationPicker = null; activity++ },
+            onPick = { feed ->
+                stationPicker = null
+                val wasPlaying = feed.key == playback.channelKey && playback.catchupTitle == null
+                if (!wasPlaying) viewModel.preview(feed)
+                if (wasPlaying || !settings.overlayKeepOpen || level == OverlayLevel.SCHEDULE) onClose() else activity++
+            },
+        )
+    }
     futurePrompt?.let { (ch, p) ->
         val first = remember { FocusRequester() }
         val bell = com.nuvio.tv.livetv.calendar.rememberLiveBell(p, ch)
@@ -602,6 +620,14 @@ private fun OverlayModeContent(
                     com.nuvio.tv.livetv.record.LiveTvNotice.show(viewModel.toggleSeries(ch, p, newOnly = true))
                     recordMenu = null
                     activity++
+                }
+                val streams = ui.alternatives(ch.key).size
+                if (streams > 1 && onNow) MenuItem(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_choose_stream) + " · " +
+                        androidx.compose.ui.res.pluralStringResource(com.nuvio.tv.R.plurals.iptv_grouped_stream_count, streams, streams)
+                ) {
+                    recordMenu = null
+                    stationPicker = ch
                 }
                 MenuItem("Program info", Modifier.focusRequester(infoItem)) {
                     recordMenu = null
@@ -766,9 +792,7 @@ private fun ChannelsPanel(
                 val p = programs[ch.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }
                 val isFocused = i == index
                 val colors = liveCellColors(focused = isFocused && focused, idle = if (isFocused) Color.White.copy(alpha = 0.08f) else Color.Transparent)
-                // On a solid highlight the accent-colored bits would disappear: make them white.
-                val onSolid = isFocused && focused && LocalLiveSolidHighlight.current
-                val accent = if (onSolid) Color.White else NuvioTheme.colors.Secondary
+                val accent = NuvioTheme.colors.Secondary
                 val shape = RoundedCornerShape(8.dp)
                 Row(
                     modifier = Modifier
@@ -796,14 +820,14 @@ private fun ChannelsPanel(
                             LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex)
                             if (ch.catchup != null) {
                                 Spacer(Modifier.width(4.dp))
-                                Icon(androidx.compose.material.icons.Icons.Default.History, contentDescription = "Catch-up", tint = if (onSolid) Color.White else NuvioTheme.colors.TextSecondary, modifier = Modifier.size(odp(13f)))
+                                Icon(androidx.compose.material.icons.Icons.Default.History, contentDescription = "Catch-up", tint = NuvioTheme.colors.TextSecondary, modifier = Modifier.size(odp(13f)))
                             }
-                            if (ch.key in favorites) LiveText("  ★", color = if (onSolid) Color.White else NuvioTheme.colors.Rating, size = osp(12f))
+                            if (ch.key in favorites) LiveText("  ★", color = NuvioTheme.colors.Rating, size = osp(12f))
                         }
                         LiveText(
                             p?.title?.let { titleMarks(it).title } ?: "No program information",
                             color = when {
-                                p == null -> if (onSolid) Color.White.copy(alpha = 0.8f) else NuvioTheme.colors.TextTertiary
+                                p == null -> NuvioTheme.colors.TextTertiary
                                 else -> accent
                             },
                             size = osp(13f),
@@ -814,8 +838,8 @@ private fun ChannelsPanel(
                             ProgressBar(
                                 p.progress(now),
                                 Modifier.fillMaxWidth(),
-                                color = if (onSolid) Color.White else null,
-                                trackColor = if (onSolid) Color.White.copy(alpha = 0.35f) else null
+                                color = null,
+                                trackColor = null
                             )
                         }
                     }
@@ -1040,10 +1064,9 @@ private fun SchedulePanel(
                             Spacer(Modifier.width(10.dp))
                             LiveText(titleMarks(p.title).title, color = colors.text, size = osp(14f), weight = if (live) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f), marquee = isFocused)
                             if (live && channel.key == playingKey) {
-                                val onSolid = isFocused && focused && LocalLiveSolidHighlight.current
                                 Icon(
                                     Icons.Default.PlayArrow, contentDescription = null,
-                                    tint = if (onSolid) Color.White else NuvioTheme.colors.Secondary,
+                                    tint = NuvioTheme.colors.Secondary,
                                     modifier = Modifier.size(odp(18f))
                                 )
                             }
@@ -1343,10 +1366,8 @@ private fun FlyoutRow(
         ?: viewModel.currentProgram(ch.key)
     val guide = gameGuide?.invoke(ch, p)
     val colors = liveCellColors(focused = isFocused, idle = if (ch.key == playingKey) Color.White.copy(alpha = 0.08f) else Color.Transparent)
-    // On a solid highlight the accent-colored bits would disappear: make them white.
-    val onSolid = isFocused && LocalLiveSolidHighlight.current
-    val accent = if (onSolid) Color.White else NuvioTheme.colors.Secondary
-    val dim = if (onSolid) Color.White.copy(alpha = 0.8f) else NuvioTheme.colors.TextSecondary
+    val accent = NuvioTheme.colors.Secondary
+    val dim = NuvioTheme.colors.TextSecondary
     val shape = RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier
@@ -1386,7 +1407,7 @@ private fun FlyoutRow(
             )
             if (guide != null) {
                 // "● Showing it now · Man City v Fulham", in the guide's colour (white on a solid highlight).
-                val gc = if (onSolid) Color.White else com.nuvio.tv.livetv.sports.guideColor(guide.kind, NuvioTheme.colors.Secondary)
+                val gc = com.nuvio.tv.livetv.sports.guideColor(guide.kind, NuvioTheme.colors.Secondary)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(gc))
                     Spacer(Modifier.width(5.dp))
@@ -1399,7 +1420,7 @@ private fun FlyoutRow(
                 }
             } else LiveText(
                 p?.title?.let { titleMarks(it).title } ?: "No program information",
-                color = if (p == null) (if (onSolid) Color.White.copy(alpha = 0.8f) else NuvioTheme.colors.TextTertiary) else accent,
+                color = if (p == null) NuvioTheme.colors.TextTertiary else accent,
                 size = osp(13f),
                 marquee = isFocused && resting
             )
@@ -1408,8 +1429,8 @@ private fun FlyoutRow(
                 ProgressBar(
                     p.progress(now),
                     Modifier.fillMaxWidth(),
-                    color = if (onSolid) Color.White else null,
-                    trackColor = if (onSolid) Color.White.copy(alpha = 0.35f) else null
+                    color = null,
+                    trackColor = null
                 )
             }
         }

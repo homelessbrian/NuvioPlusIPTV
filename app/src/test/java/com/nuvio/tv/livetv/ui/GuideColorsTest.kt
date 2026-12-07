@@ -62,6 +62,7 @@ class GuideColorsTest {
             val black = NuvioColorScheme(palette, amoledMode = true, amoledSurfacesMode = true)
             assertNotEquals(Color.Black, GuideColors.surface(normal, "solid").copy(alpha = 1f))
             assertNotEquals(GuideColors.BLACK_BACKDROP, GuideColors.backdrop("auto", normal))
+            assertNotEquals(GuideColors.BLACK_BACKDROP, GuideColors.backdrop("auto", black))
             assertEquals(Color.Black.copy(alpha = 0.94f), GuideColors.surface(black, "solid"))
             assertEquals(normal.FocusBackground, black.FocusBackground)
             assertEquals(normal.FocusRing, black.FocusRing)
@@ -72,12 +73,15 @@ class GuideColorsTest {
     }
 
     @Test
-    fun blackBackdropFollowsBackgroundFlagAndLeavesExplicitColorChoicesAlone() {
+    fun blackBackdropFollowsBackgroundFlagForOnyxAndLeavesThemeAndColorChoicesAlone() {
         listOf(off, surfacesOnly, backgroundOnly, both).forEach { colors ->
             val blackBackground = colors.Background == Color.Black
-            listOf("auto", "oled", "onyx").forEach { saved ->
+            val onyx = GuideColors.backdrop("onyx", colors)
+            assertEquals("onyx with black background=$blackBackground", blackBackground, onyx == GuideColors.BLACK_BACKDROP)
+            assertEquals(onyx, GuideColors.backdrop(onyx, colors))
+            listOf("auto", "oled").forEach { saved ->
                 val resolved = GuideColors.backdrop(saved, colors)
-                assertEquals("$saved with black background=$blackBackground", blackBackground, resolved == GuideColors.BLACK_BACKDROP)
+                assertNotEquals("$saved with black background=$blackBackground", GuideColors.BLACK_BACKDROP, resolved)
                 assertEquals(resolved, GuideColors.backdrop(resolved, colors))
             }
             listOf("original", "arctic", "emerald", "rose", "copper", "graphite").forEach { saved ->
@@ -89,22 +93,31 @@ class GuideColorsTest {
     }
 
     @Test
-    fun togglingAmoledChangesTheDrawingKeyAndRestoresTheSavedBackdrop() {
-        listOf("auto", "oled", "onyx").forEach { saved ->
-            val original = GuideColors.backdrop(saved, off)
-            val black = GuideColors.backdrop(saved, both)
-            assertNotEquals(original, black)
-            assertEquals(GuideColors.BLACK_BACKDROP, GuideColors.backdrop(original, both))
-            assertEquals(original, GuideColors.backdrop(saved, off))
-            assertFalse(GuideBackdrops.all.any { it.first == black })
-        }
+    fun togglingAmoledChangesTheOnyxDrawingKeyAndRestoresTheSavedBackdrop() {
+        val original = GuideColors.backdrop("onyx", off)
+        val black = GuideColors.backdrop("onyx", both)
+        assertNotEquals(original, black)
+        assertEquals(GuideColors.BLACK_BACKDROP, black)
+        assertEquals(original, GuideColors.backdrop("onyx", off))
+        assertFalse(GuideBackdrops.all.any { it.first == black })
         assertEquals(GuideColors.BLACK_BACKDROP, GuideBackdrops.normalize(GuideColors.BLACK_BACKDROP))
+    }
+
+    @Test
+    fun matchThemeBackdropIgnoresAmoledFlags() {
+        listOf("auto", "oled").forEach { saved ->
+            val themed = GuideColors.backdrop(saved, off)
+            assertEquals(themed, GuideColors.backdrop(saved, backgroundOnly))
+            assertEquals(themed, GuideColors.backdrop(saved, both))
+            assertNotEquals(GuideColors.BLACK_BACKDROP, themed)
+            assertFalse(GuideBackdrops.all.any { it.first == themed })
+        }
     }
 
     @Test
     fun blackPreviewCornersDrawOnlyTheBlackBackgroundAndNoHeaderGlow() {
         val scope = mockk<DrawScope>(relaxed = true)
-        val style = GuideColors.backdrop("auto", both)
+        val style = GuideColors.backdrop("onyx", both)
 
         with(scope) {
             drawGuideBackdrop(style, 1920f, 1080f)
@@ -121,6 +134,16 @@ class GuideColorsTest {
     fun explicitColoredBackdropKeepsHeaderGlowEvenWithBothAmoledOptions() {
         val scope = mockk<DrawScope>(relaxed = true)
         val style = GuideColors.backdrop("emerald", both)
+
+        with(scope) { drawThemeGlow(both.Secondary, both.BackgroundElevated, 1920f, 220f, style) }
+
+        verify(atLeast = 1) { scope.drawRect(brush = any(), size = Size(1920f, 220f)) }
+    }
+
+    @Test
+    fun matchThemeBackdropKeepsHeaderGlowEvenWithBothAmoledOptions() {
+        val scope = mockk<DrawScope>(relaxed = true)
+        val style = GuideColors.backdrop("auto", both)
 
         with(scope) { drawThemeGlow(both.Secondary, both.BackgroundElevated, 1920f, 220f, style) }
 

@@ -130,6 +130,8 @@
     <string name="iptv_od_err_no_end">The provider did not supply a verifiable end for this video file.</string>
     <string name="iptv_od_err_exists">A file with this name already exists in the folder.</string>
     <string name="iptv_od_err_direct_only">This source is not a supported direct video file. HLS and DASH playlists cannot be downloaded.</string>
+    <string name="iptv_od_network_folder_hint">Use your Network Folder for downloads. Set it up under Live TV → Recordings.</string>
+    <string name="iptv_od_err_network_folder">Reconnect the Network Folder used for this download.</string>
     <string name="iptv_od_err_reconnect_folder">Reconnect the drive or choose a writable download folder.</string>
     <string name="iptv_od_err_protected">Protected video cannot be saved for offline playback.</string>
     <string name="iptv_od_err_no_video">The downloaded file contains no readable video track.</string>
@@ -193,4 +195,6 @@
     <string name="iptv_od_moving_stop">Stop Moving</string>
     <string name="iptv_od_moving_keep">Keep Going</string>
     <string name="iptv_od_not_connected">Not connected · plug in %1$s</string>
+    <string name="stream_notice_addons_retrying">Add-ons didn\'t answer, so only On Demand is listed. Trying them again…</string>
+    <string name="stream_notice_addons_failed">Add-ons didn\'t answer, so only On Demand is listed. Press Refresh to try again.</string>
 </resources>

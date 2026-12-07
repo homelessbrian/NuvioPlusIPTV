@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.sports.probe
 import com.nuvio.stalker.StalkerContentKind
 import com.nuvio.stalker.StalkerStreamRef
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.stalker.StalkerGateway
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -24,19 +25,30 @@ import org.robolectric.annotation.Config
 @Config(manifest = Config.NONE, sdk = [34])
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SportsProbeDeadlineTest {
-    @Test fun `actual adapter stops provider preparation at the total seven second deadline`() = runTest {
+    @Test fun `actual adapter caps provider preparation at ten seconds normally and fifteen for a timeout recheck`() = runTest {
         val gateway = mockk<StalkerGateway>()
-        var closed = false
+        var closed = 0
         coEvery { gateway.prepare(any<LiveChannel>(), false) } coAnswers {
-            try { awaitCancellation() } finally { closed = true }
+            try { awaitCancellation() } finally { closed++ }
         }
         val channel = LiveChannel("deadline", "channel", "Fixture", "Channel", null, null, null,
-            "channel", "Sports", 1, "https://fixture.invalid/live.ts",
+            "channel", "Sports", 1, "https://fixture.invalid/live.ts?token=private-value",
             stalkerRef = StalkerStreamRef(StalkerContentKind.LIVE, "channel", "fixture"))
-        val observed = AndroidSportsChannelProbe(RuntimeEnvironment.getApplication(), gateway).check(channel)
-        assertEquals(7_000L, currentTime)
+        val probe = AndroidSportsChannelProbe(RuntimeEnvironment.getApplication(), gateway)
+        val observed = probe.check(channel)
+        assertEquals(10_000L, currentTime)
         assertEquals(SportsProbeStatus.DEFERRED, observed.status)
-        assertTrue("Provider cleanup did not finish before the check returned", closed)
+        assertEquals(1, closed)
+        val firstReport = LiveTvLoadReport.lines.value.last()
+        assertTrue(firstReport.contains("phase=resolving provider link; deadline=10000 ms"))
+        assertFalse(firstReport.contains("fixture.invalid"))
+        assertFalse(firstReport.contains("private-value"))
+
+        val retryStartedAt = currentTime
+        assertEquals(SportsProbeStatus.DEFERRED, probe.recheckTimeout(channel).status)
+        assertEquals(15_000L, currentTime - retryStartedAt)
+        assertEquals(2, closed)
+        assertTrue(LiveTvLoadReport.lines.value.last().contains("phase=resolving provider link; deadline=15000 ms"))
     }
 
     @Test fun `provider and media phases share one budget`() = runTest {

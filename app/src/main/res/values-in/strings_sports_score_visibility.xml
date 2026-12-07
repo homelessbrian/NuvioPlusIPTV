@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Sembunyikan Skor</string>
+    <string name="sports_hub_show_scores">Tampilkan Skor</string>
+    <string name="sports_hub_show_scores_hint">Pilih Tampilkan Skor di Sports Hub.</string>
+</resources>

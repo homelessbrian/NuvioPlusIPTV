@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"Dans le dossier propre à l’application"</string>
     <string name="iptv_move_new_ones_go_here">"Destination des nouveaux"</string>
     <string name="iptv_move_now_on">"Maintenant sur %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Pour enregistrer dans n’importe quel dossier d’un disque, Android a besoin que l’autorisation Stockage soit activée pour cette application. Sur l’écran suivant, ouvrez Autorisations et activez Stockage pour Nuvio + IPTV, puis appuyez sur Retour. L’application ne l’utilise que pour les dossiers que vous choisissez.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Ce boîtier n’a pas d’écran de paramètres pour l’autorisation Stockage, donc un dossier sur un disque ne peut pas être choisi ici.</string>
+    <string name="iptv_place_network_use">Utiliser le dossier réseau</string>
+    <string name="iptv_place_network_use_note">\"Les nouveaux enregistrements vont dans %1$s\"</string>
+    <string name="iptv_place_network_change">\"Changer de dossier réseau…\"</string>
+    <string name="iptv_place_network_change_note">Choisir un autre ordinateur, NAS ou dossier partagé</string>
+    <string name="iptv_place_network_remove">Retirer le dossier réseau</string>
+    <string name="iptv_place_network_remove_note">Revenir à l’état d’avant la configuration</string>
+    <string name="iptv_place_network_remove_message">Ce téléviseur arrête d’utiliser %1$s. Les enregistrements déjà enregistrés dessus y restent et ne sont pas supprimés.</string>
 </resources>

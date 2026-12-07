@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Înregistrare după cuvânt-cheie</string>
+    <string name="iptv_keyword_recording_dialog_description">Potrivește un cuvânt sau o expresie în titlurile emisiunilor de pe acest canal.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Cuvânt sau expresie</string>
+    <string name="iptv_keyword_recording_dialog_added">Înregistrare după cuvânt-cheie adăugată</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Această înregistrare după cuvânt-cheie există deja pe acest canal.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Introdu un cuvânt sau o expresie cu cel puțin o literă sau o cifră.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Înregistrarea după cuvânt-cheie nu a putut fi salvată. Încearcă din nou.</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Den här TV:n kunde inte spela upp den här videon. Prova en annan källa eller byt till MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Visa på profiler</string>
+    <string name="iptv_settings_show_on_profiles_value">Visa på profiler: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Alla</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d av %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Profiler som stängts av här får inga kanaler, On Demand eller Sport från %1$s. Själva spellistan finns kvar för alla</string>
+    <string name="iptv_backup_file">Säkerhetskopia</string>
+    <string name="iptv_backup_file_summary">Spara din inställning som en fil, eller återställ en</string>
+    <string name="iptv_backup_file_description">En kopia av din Live TV-inställning i en .nptv-fil: spellistor och deras inloggningar, guider, favoriter, grupper, Sport och inställningar. Praktiskt utan Setup Sync, eller för att behålla en egen kopia.</string>
+    <string name="iptv_backup_with_phone">Säkerhetskopiera eller återställ med telefonen</string>
+    <string name="iptv_backup_with_phone_description">Skanna en kod för att spara filen på telefonen, eller skicka tillbaka en</string>
+    <string name="iptv_backup_save_on_tv">Spara en säkerhetskopia på den här TV:n</string>
+    <string name="iptv_backup_save_on_tv_description">Sparad i Downloads › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Återställ från den här TV:n</string>
+    <string name="iptv_backup_restore_on_tv_description">Säkerhetskopior sparade på den här TV:n, nyaste först</string>
+    <string name="iptv_backup_none_on_tv">Inga säkerhetskopior sparade på den här TV:n än. Spara en först, eller använd telefonen.</string>
+    <string name="iptv_backup_saving">Sparar…</string>
+    <string name="iptv_backup_saved_to">Sparad till %1$s</string>
+    <string name="iptv_backup_save_failed">Säkerhetskopian kunde inte sparas på den här TV:n. Prova telefonen i stället.</string>
+    <string name="iptv_backup_restoring">Återställer…</string>
+    <string name="iptv_backup_restored">Säkerhetskopian återställd. Spellistor och guider som ändrats laddas.</string>
+    <string name="iptv_backup_restore_failed">Den säkerhetskopian kunde inte återställas (den har inga spellistor eller guider).</string>
+    <string name="iptv_backup_restore_confirm_title">Återställ den här säkerhetskopian?</string>
+    <string name="iptv_backup_restore_confirm_message">Sparad %1$s på %2$s. Den ersätter den här TV:ns Live TV-inställning. Med Setup Sync på ändras dina andra TV-apparater också.</string>
+    <string name="iptv_backup_restore_confirm_button">Återställ</string>
+    <string name="iptv_backup_not_a_backup">Det är inte en säkerhetskopia från Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_private_note">Säkerhetskopian innehåller dina inloggningar för spellistor. Håll den privat.</string>
+    <string name="iptv_backup_phone_steps">1. Sätt telefonen på samma Wi-Fi som den här TV:n.\\n2. Skanna koden med telefonens kamera.\\n3. Spara säkerhetskopian, eller välj en säkerhetskopia att skicka hit.</string>
+    <string name="iptv_backup_phone_check_tv">Skickad. Välj Återställ på TV:n för att slutföra.</string>
+    <string name="iptv_backup_phone_title">Nuvio + IPTV-säkerhetskopia</string>
+    <string name="iptv_backup_phone_save_heading">Spara en säkerhetskopia</string>
+    <string name="iptv_backup_phone_save_text">Sparar den här TV:ns Live TV-inställning på telefonen som en .nptv-fil.</string>
+    <string name="iptv_backup_phone_save_button">Spara säkerhetskopia</string>
+    <string name="iptv_backup_phone_restore_heading">Återställ en säkerhetskopia</string>
+    <string name="iptv_backup_phone_restore_text">Välj en .nptv-fil att skicka till TV:n. Inget ändras förrän du bekräftar på TV:n.</string>
+    <string name="iptv_backup_phone_choose_file">Välj fil</string>
+    <string name="iptv_backup_phone_restore_button">Skicka till TV</string>
+</resources>

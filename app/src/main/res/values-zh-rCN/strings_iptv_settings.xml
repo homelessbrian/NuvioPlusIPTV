@@ -745,4 +745,19 @@
     <string name="iptv_dvr_status_found">广告时段：%1$d</string>
     <string name="iptv_dvr_status_none">未发现广告时段</string>
     <string name="iptv_dvr_status_failed">无法检测广告</string>
+    <string name="iptv_settings_open_live_tv_on">"打开直播电视时显示"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"打开直播电视时频道列表从哪个分组开始"</string>
+    <string name="iptv_settings_open_group_last">"上次的分组"</string>
+    <string name="iptv_settings_open_group_last_desc">"你上次观看频道所在的分组"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"你收藏的频道（没有收藏时为默认分组）"</string>
+    <string name="iptv_settings_open_group_default">"默认分组"</string>
+    <string name="iptv_settings_open_group_default_desc">"全部频道；若全部频道已隐藏，则为第一个加星分组"</string>
+    <string name="iptv_settings_adaptive_live_buffer">自适应 Live TV 缓冲</string>
+    <string name="iptv_settings_adaptive_live_buffer_description">目标是缓冲 20 秒视频。低于该目标时播放会逐渐变慢，10 秒或更少时降至 0.90×。声音音调保持不变。启用备用频道，以便在缓冲持续偏低时切换播放源。</string>
+    <string name="iptv_settings_clean_vod_group_names">清理 On Demand 分组名称</string>
+    <string name="iptv_settings_clean_vod_group_names_description">对电影和剧集分组使用相同的清理词。你的自定义名称保持不变。</string>
+    <plurals name="iptv_grouped_stream_count">
+        <item quantity="other">%d 个流</item>
+    </plurals>
+    <string name="iptv_choose_stream">选择流</string>
 </resources>

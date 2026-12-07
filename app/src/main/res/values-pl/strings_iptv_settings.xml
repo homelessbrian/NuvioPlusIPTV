@@ -745,4 +745,22 @@
     <string name="iptv_dvr_status_found">Bloki reklamowe: %1$d</string>
     <string name="iptv_dvr_status_none">Nie znaleziono bloków reklamowych</string>
     <string name="iptv_dvr_status_failed">Nie udało się sprawdzić reklam</string>
+    <string name="iptv_settings_open_live_tv_on">"Otwieraj TV na żywo w"</string>
+    <string name="iptv_settings_open_live_tv_on_summary">"Od której grupy zaczyna się lista kanałów po otwarciu TV na żywo"</string>
+    <string name="iptv_settings_open_group_last">"Ostatnia grupa"</string>
+    <string name="iptv_settings_open_group_last_desc">"Grupa, w której ostatnio oglądałeś kanał"</string>
+    <string name="iptv_settings_open_group_favorites_desc">"Twoje ulubione kanały (domyślna grupa, jeśli ich nie masz)"</string>
+    <string name="iptv_settings_open_group_default">"Domyślna grupa"</string>
+    <string name="iptv_settings_open_group_default_desc">"Wszystkie kanały lub Twoja pierwsza grupa z gwiazdką, jeśli Wszystkie kanały są ukryte"</string>
+    <string name="iptv_settings_adaptive_live_buffer">Adaptacyjny bufor Live TV</string>
+    <string name="iptv_settings_adaptive_live_buffer_description">Dąży do 20 sekund zbuforowanego wideo. Poniżej tego celu odtwarzanie stopniowo zwalnia, aż do 0,90× przy 10 sekundach lub mniej. Głosy zachowują wysokość. Włącz kanały zapasowe, aby przełączać źródła, gdy bufor pozostaje niski.</string>
+    <string name="iptv_settings_clean_vod_group_names">Czyść nazwy grup On Demand</string>
+    <string name="iptv_settings_clean_vod_group_names_description">Używaj tych samych słów czyszczących dla grup filmów i seriali. Twoje własne nazwy zostają takie, jak je ustawiłeś.</string>
+    <plurals name="iptv_grouped_stream_count">
+        <item quantity="one">%d strumień</item>
+        <item quantity="few">%d strumienie</item>
+        <item quantity="many">%d strumieni</item>
+        <item quantity="other">%d strumienia</item>
+    </plurals>
+    <string name="iptv_choose_stream">Wybierz strumień</string>
 </resources>

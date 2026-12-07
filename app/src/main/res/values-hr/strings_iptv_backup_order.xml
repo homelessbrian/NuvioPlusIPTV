@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Kvaliteta nije u nazivu"</string>
     <string name="iptv_backup_order_reset">"Vrati zadani redoslijed"</string>
     <string name="iptv_backup_order_no_sources">"Još nema popisa ni dodataka"</string>
+    <string name="iptv_sports_recheck">Ponovno provjeri</string>
+    <string name="iptv_sports_recheck_unavailable">Nema kanala spremnih za provjeru.</string>
+    <string name="iptv_sports_recheck_paused">Provjere pauzirane tijekom reprodukcije ili snimanja</string>
 </resources>

@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"Naar de eigen map van de app"</string>
     <string name="iptv_move_new_ones_go_here">"Waar nieuwe heen gaan"</string>
     <string name="iptv_move_now_on">"Nu op %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Om in een map op een schijf op te slaan, moet Android de opslagtoestemming voor deze app aan hebben staan. Open op het volgende scherm Toestemmingen en zet Opslag aan voor Nuvio + IPTV, en druk dan op Terug. De app gebruikt het alleen voor de mappen die je kiest.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Dit apparaat heeft geen instellingenscherm voor de opslagtoestemming, dus een map op een schijf kan hier niet worden gekozen.</string>
+    <string name="iptv_place_network_use">De netwerkmap gebruiken</string>
+    <string name="iptv_place_network_use_note">\"Nieuwe opnames gaan naar %1$s\"</string>
+    <string name="iptv_place_network_change">\"Netwerkmap wijzigen…\"</string>
+    <string name="iptv_place_network_change_note">Kies een andere computer, NAS of gedeelde map</string>
+    <string name="iptv_place_network_remove">Netwerkmap verwijderen</string>
+    <string name="iptv_place_network_remove_note">Terug naar hoe het was vóór het instellen</string>
+    <string name="iptv_place_network_remove_message">Deze tv stopt met het gebruiken van %1$s. Opnames die daar al zijn opgeslagen blijven erop staan en worden niet verwijderd.</string>
 </resources>

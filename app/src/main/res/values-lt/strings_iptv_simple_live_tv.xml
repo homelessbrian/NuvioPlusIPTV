@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_simple_live_tv_guide">TV gidas</string>
+    <string name="iptv_simple_live_tv_recent_channels">Neseni kanalai</string>
+    <string name="iptv_simple_live_tv_no_recent_channels">Čia bus rodomi Jūsų žiūrimi kanalai.</string>
+</resources>

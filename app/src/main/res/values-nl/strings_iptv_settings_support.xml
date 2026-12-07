@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Het hele rapport versturen"</string>
     <string name="iptv_settings_support_report_no_network">"Verbind deze tv met wifi om het rapport via je telefoon te versturen."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Verbind je telefoon met hetzelfde wifi-netwerk als deze tv.\n2. Scan deze code met de camera van je telefoon, of typ het adres hieronder.\n3. Tik op Kort rapport kopiëren (past in één Discord-bericht) en plak het in je bericht."</string>
+    <string name="iptv_settings_support_capture_start">Schermprestaties 5 minuten vastleggen</string>
+    <string name="iptv_settings_support_capture_stop">Prestatievastlegging stoppen</string>
+    <string name="iptv_settings_support_capture_hint">Sluit dit rapport en gebruik Gids, Sport of Multiview. Open het opnieuw om frame- en haperingmetingen te zien. Vastleggen stopt als de app op de achtergrond staat.</string>
 </resources>

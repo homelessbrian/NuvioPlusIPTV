@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Skrýt skóre</string>
+    <string name="sports_hub_show_scores">Zobrazit skóre</string>
+    <string name="sports_hub_show_scores_hint">Vyberte Zobrazit skóre ve Sportovním centru.</string>
+</resources>

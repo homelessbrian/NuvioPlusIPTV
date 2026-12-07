@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"移到應用程式專屬資料夾"</string>
     <string name="iptv_move_new_ones_go_here">"新錄製儲存位置"</string>
     <string name="iptv_move_now_on">"現在儲存在 %1$s。"</string>
+    <string name="iptv_drive_folder_access_message_legacy">要儲存到磁碟上的任意資料夾，Android 需要為此應用程式開啟儲存權限。在下一個螢幕上，開啟“權限”併為 Nuvio + IPTV 開啟“儲存”，然後按返回鍵。應用程式僅將其用於你選擇的資料夾。</string>
+    <string name="iptv_drive_folder_access_missing_legacy">此盒子沒有儲存權限的設定螢幕，因此無法在此選擇磁碟上的資料夾。</string>
+    <string name="iptv_place_network_use">使用網路資料夾</string>
+    <string name="iptv_place_network_use_note">\"新錄製儲存到 %1$s\"</string>
+    <string name="iptv_place_network_change">\"更改網路資料夾…\"</string>
+    <string name="iptv_place_network_change_note">選擇其他電腦、NAS 或共享資料夾</string>
+    <string name="iptv_place_network_remove">移除網路資料夾</string>
+    <string name="iptv_place_network_remove_note">恢復到設定之前的樣子</string>
+    <string name="iptv_place_network_remove_message">此電視將停止使用 %1$s。已儲存到那裡的錄製仍會保留，不會被刪除。</string>
 </resources>

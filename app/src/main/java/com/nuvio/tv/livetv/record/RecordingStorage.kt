@@ -7,6 +7,7 @@ import java.io.File
 import java.util.Locale
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.withAppLocale
+import kotlinx.coroutines.launch
 
 /**
  * The places recordings can be saved: this device, and each USB drive (or SD card) that's
@@ -79,7 +80,7 @@ object RecordingStorage {
             out.add(0, Choice("", displayContext.getString(R.string.iptv_storage_this_device), f, runCatching { context.filesDir.usableSpace }.getOrDefault(0L), runCatching { context.filesDir.totalSpace }.getOrDefault(0L)))
         }
         // Folders picked on a drive (needs "All files access"; drives must be plugged in).
-        if (DriveFolders.hasAccess()) {
+        if (DriveFolders.hasAccess(context)) {
             val drives = DriveFolders.drives(context)
             for (saved in DriveFolders.saved(context)) {
                 val drive = drives.firstOrNull { it.id == saved.drive } ?: continue
@@ -100,7 +101,7 @@ object RecordingStorage {
             val space = NetworkFolderStore.cachedSpace(context)
             out += Choice(
                 id = NetworkFolderStore.STORAGE_ID,
-                label = displayContext.getString(R.string.iptv_storage_network_folder, cfg.host),
+                label = displayContext.getString(R.string.iptv_storage_network_folder, cfg.activeHost),
                 dir = NetworkFolderStore.root(context),
                 freeBytes = space?.first ?: 0L,
                 totalBytes = space?.second ?: 0L
@@ -258,37 +259,61 @@ object RecordingStorage {
 /**
  * Where you'd got to in each recording, so it carries on from there next time (saved by Nuvio's
  * player while a recording plays; kept out of Continue Watching and your watch history).
+ *
+ * Each entry also records when it last changed, and a copy is kept in Live TV's synced settings
+ * ("recording_watched"), so the newest spot (or watched tick) follows the recording to every TV and
+ * phone on the same account. Stored value: "position,length,time", "W,time" (watched) or
+ * "X,time" (cleared, kept so the clearing syncs too).
  */
 object RecordingResume {
     private const val PREFS = "livetv_recording_resume"
     const val CONTENT_TYPE = "recording"
     private const val PREFIX = "rec:"
+    /** Synced copy of the saved spots (a JSON object: recording id → value). */
+    const val SYNC_KEY = "recording_watched"
+    private const val WATCHED = "W"
+    private const val CLEARED = "X"
+    private const val MIRROR_DELAY_MS = 60_000L
+    private const val FORGET_CLEARED_AFTER_MS = 90L * 24 * 3600 * 1000
 
     fun contentIdFor(recordingId: String) = PREFIX + recordingId
     fun isRecording(contentType: String?) = contentType.equals(CONTENT_TYPE, ignoreCase = true)
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    private val mirrorLock = Any()
+    private val mirrorPending = HashSet<String>()
+    @Volatile private var syncStarted = false
+
+    /** When an entry last changed (0 for entries saved before times were kept). */
+    private fun stamp(v: String?): Long {
+        val p = v?.split(',') ?: return 0L
+        // "position,length,time", or "W,time" / "X,time"; the older "position,length" has no time.
+        val needed = if (p[0] == WATCHED || p[0] == CLEARED) 2 else 3
+        return if (p.size >= needed) p[needed - 1].toLongOrNull() ?: 0L else 0L
+    }
+
     fun save(context: Context, contentId: String?, positionMs: Long, durationMs: Long) {
         val id = contentId?.removePrefix(PREFIX) ?: return
         // Near the end counts as watched: start from the beginning next time.
         val done = durationMs > 0 && positionMs >= durationMs - 60_000L
+        val now = System.currentTimeMillis()
         runCatching {
             prefs(context).edit().apply {
-                if (done) putString(id, WATCHED) else putString(id, "$positionMs,$durationMs")
+                if (done) putString(id, "$WATCHED,$now") else putString(id, "$positionMs,$durationMs,$now")
             }.apply()
         }
+        mirror(context, id, now = done)
     }
-
-    /** The saved value that means "watched to the end" (reads as no position, so it plays from the start). */
-    private const val WATCHED = "W"
 
     /** Watched to the end (or marked as watched). */
     fun isWatched(context: Context, recordingId: String): Boolean =
-        runCatching { prefs(context).getString(recordingId, null) == WATCHED }.getOrDefault(false)
+        runCatching { prefs(context).getString(recordingId, null)?.substringBefore(',') == WATCHED }.getOrDefault(false)
 
     fun markWatched(context: Context, recordingId: String) {
-        runCatching { prefs(context).edit().putString(recordingId, WATCHED).apply() }
+        runCatching { prefs(context).edit().putString(recordingId, "$WATCHED,${System.currentTimeMillis()}").apply() }
+        mirror(context, recordingId, now = true)
     }
 
     /** Position and length, or null if not started (or finished). */
@@ -301,6 +326,95 @@ object RecordingResume {
     }
 
     fun clear(context: Context, recordingId: String) {
-        runCatching { prefs(context).edit().remove(recordingId).apply() }
+        runCatching { prefs(context).edit().putString(recordingId, "$CLEARED,${System.currentTimeMillis()}").apply() }
+        mirror(context, recordingId, now = true)
     }
+
+    // ---------------------------------------------------------------- sync with other devices
+
+    /**
+     * Starts keeping this device's spots and the synced copy the same (once). The synced copy comes
+     * from, and goes to, the other TVs and phones on the account through Live TV's account sync.
+     */
+    fun startSync(context: Context, synced: kotlinx.coroutines.flow.Flow<String>, write: suspend ((String) -> String) -> Unit) {
+        if (syncStarted) return
+        syncStarted = true
+        writeSynced = write
+        val app = context.applicationContext
+        scope.launch {
+            var first = true
+            synced.collect { raw ->
+                val changedHere = runCatching { applySynced(app, raw) }.getOrDefault(false)
+                // Spots this device has that the synced copy lacks (or has older): send them up.
+                if (first || changedHere) runCatching { write { current -> merged(app, current) } }
+                first = false
+            }
+        }
+    }
+
+    /** Takes in the synced copy: whatever changed later than this device's own entry wins. */
+    private fun applySynced(context: Context, raw: String): Boolean {
+        if (raw.isBlank()) return false
+        val remote = runCatching { org.json.JSONObject(raw) }.getOrNull() ?: return false
+        val p = prefs(context)
+        var edit: android.content.SharedPreferences.Editor? = null
+        remote.keys().forEach { id ->
+            val r = remote.optString(id).takeIf { it.isNotBlank() } ?: return@forEach
+            val l = p.getString(id, null)
+            if (stamp(r) > stamp(l) && r != l) {
+                if (edit == null) edit = p.edit()
+                edit!!.putString(id, r)
+            }
+        }
+        edit?.apply()
+        return edit != null
+    }
+
+    /** The synced copy [current] with this device's newer entries added (old entries get a time now). */
+    private fun merged(context: Context, current: String): String {
+        val out = runCatching { org.json.JSONObject(current.ifBlank { "{}" }) }.getOrDefault(org.json.JSONObject())
+        val p = prefs(context)
+        val now = System.currentTimeMillis()
+        var upgraded: android.content.SharedPreferences.Editor? = null
+        p.all.forEach { (id, any) ->
+            var v = any as? String ?: return@forEach
+            if (stamp(v) == 0L) {
+                // Saved before times were kept: it counts as changed now, so it syncs up once.
+                v = "$v,$now"
+                if (upgraded == null) upgraded = p.edit()
+                upgraded!!.putString(id, v)
+            }
+            if (stamp(v) > stamp(out.optString(id))) out.put(id, v)
+        }
+        upgraded?.apply()
+        // Cleared entries stop being kept after a while (they only exist so the clearing syncs).
+        out.keys().asSequence().toList().forEach { id ->
+            val v = out.optString(id)
+            if (v.substringBefore(',') == CLEARED && now - stamp(v) > FORGET_CLEARED_AFTER_MS) out.remove(id)
+        }
+        return out.toString()
+    }
+
+    /** Puts [id]'s entry in the synced copy: at once for watched/cleared, within a minute for a position. */
+    private fun mirror(context: Context, id: String, now: Boolean) {
+        val app = context.applicationContext
+        if (!syncStarted) return
+        if (!now) {
+            synchronized(mirrorLock) { if (!mirrorPending.add(id)) return }
+        }
+        scope.launch {
+            if (!now) kotlinx.coroutines.delay(MIRROR_DELAY_MS)
+            synchronized(mirrorLock) { mirrorPending.remove(id) }
+            runCatching {
+                val value = prefs(app).getString(id, null) ?: return@launch
+                writeSynced?.invoke { current ->
+                    val o = runCatching { org.json.JSONObject(current.ifBlank { "{}" }) }.getOrDefault(org.json.JSONObject())
+                    if (stamp(value) > stamp(o.optString(id))) o.put(id, value)
+                    o.toString()
+                }
+            }
+        }
+    }
+
+    @Volatile private var writeSynced: (suspend ((String) -> String) -> Unit)? = null
 }

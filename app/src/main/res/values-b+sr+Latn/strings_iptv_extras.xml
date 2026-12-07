@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Ovaj TV nije mogao da reprodukuje ovaj video. Pokušajte drugi izvor ili pređite na MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Prikažite na profilima</string>
+    <string name="iptv_settings_show_on_profiles_value">Prikažite na profilima: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Sve</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d od %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Profili isključeni ovde ne dobijaju kanale, On Demand ni Sport iz %1$s. Sama plejlista ostaje za sve</string>
+    <string name="iptv_backup_file">Datoteka rezervne kopije</string>
+    <string name="iptv_backup_file_summary">Sačuvajte podešavanje kao datoteku ili vratite neko</string>
+    <string name="iptv_backup_file_description">Kopija Vašeg Live TV podešavanja u jednoj .nptv datoteci: plejliste i njihove prijave, vodiči, omiljeni, grupe, Sport i podešavanja. Korisno bez sinhronizacije podešavanja ili da zadržite sopstvenu kopiju.</string>
+    <string name="iptv_backup_with_phone">Napravite rezervnu kopiju ili vratite pomoću telefona</string>
+    <string name="iptv_backup_with_phone_description">Skenirajte kod da sačuvate datoteku na telefonu ili pošaljete neku nazad</string>
+    <string name="iptv_backup_save_on_tv">Sačuvajte rezervnu kopiju na ovom TV-u</string>
+    <string name="iptv_backup_save_on_tv_description">Sačuvano u Preuzimanja › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Vratite sa ovog TV-a</string>
+    <string name="iptv_backup_restore_on_tv_description">Rezervne kopije sačuvane na ovom TV-u, najnovije prvo</string>
+    <string name="iptv_backup_none_on_tv">Još nema rezervnih kopija sačuvanih na ovom TV-u. Prvo sačuvajte neku ili koristite telefon.</string>
+    <string name="iptv_backup_saving">Čuvanje…</string>
+    <string name="iptv_backup_saved_to">Sačuvano u %1$s</string>
+    <string name="iptv_backup_save_failed">Rezervna kopija nije mogla da se sačuva na ovom TV-u. Pokušajte umesto toga telefon.</string>
+    <string name="iptv_backup_restoring">Vraćanje…</string>
+    <string name="iptv_backup_restored">Rezervna kopija je vraćena. Plejliste i vodiči koji su se promenili se učitavaju.</string>
+    <string name="iptv_backup_restore_failed">Ta rezervna kopija nije mogla da se vrati (nema plejlista ni vodiča).</string>
+    <string name="iptv_backup_restore_confirm_title">Vratiti ovu rezervnu kopiju?</string>
+    <string name="iptv_backup_restore_confirm_message">Sačuvano %1$s na %2$s. Zamenjuje Live TV podešavanje ovog TV-a. Sa uključenom sinhronizacijom podešavanja, i Vaši drugi TV-ovi će se promeniti.</string>
+    <string name="iptv_backup_restore_confirm_button">Vratite</string>
+    <string name="iptv_backup_not_a_backup">To nije datoteka rezervne kopije Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_private_note">Datoteka rezervne kopije sadrži Vaše prijave za plejliste. Čuvajte je privatno.</string>
+    <string name="iptv_backup_phone_steps">1. Povežite telefon na isti Wi-Fi kao ovaj TV.\\n2. Skenirajte kod kamerom telefona.\\n3. Sačuvajte rezervnu kopiju ili izaberite datoteku rezervne kopije za slanje ovde.</string>
+    <string name="iptv_backup_phone_check_tv">Poslato. Izaberite Vratite na TV-u da završite.</string>
+    <string name="iptv_backup_phone_title">Nuvio + IPTV rezervna kopija</string>
+    <string name="iptv_backup_phone_save_heading">Sačuvajte rezervnu kopiju</string>
+    <string name="iptv_backup_phone_save_text">Čuva Live TV podešavanje ovog TV-a na Vašem telefonu kao .nptv datoteku.</string>
+    <string name="iptv_backup_phone_save_button">Sačuvajte datoteku rezervne kopije</string>
+    <string name="iptv_backup_phone_restore_heading">Vratite rezervnu kopiju</string>
+    <string name="iptv_backup_phone_restore_text">Izaberite .nptv datoteku za slanje na TV. Ništa se ne menja dok ne potvrdite na TV-u.</string>
+    <string name="iptv_backup_phone_choose_file">Izaberite datoteku</string>
+    <string name="iptv_backup_phone_restore_button">Pošaljite na TV</string>
+</resources>

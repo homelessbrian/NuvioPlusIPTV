@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Öppna matchpanelen</string>
+    <string name="remote_action_game_panel_help">Visa den aktuella tabellen, händelser, statistik och laguppställningar över den direktsända matchen medan den fortsätter spela.</string>
+</resources>

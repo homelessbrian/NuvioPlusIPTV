@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Gửi toàn bộ báo cáo"</string>
     <string name="iptv_settings_support_report_no_network">"Kết nối TV này với Wi-Fi để gửi báo cáo từ điện thoại."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Cho điện thoại dùng cùng Wi-Fi với TV này.\n2. Quét mã này bằng camera điện thoại, hoặc gõ địa chỉ bên dưới.\n3. Chạm Sao chép báo cáo ngắn (vừa một tin nhắn Discord), rồi dán vào tin nhắn của bạn."</string>
+    <string name="iptv_settings_support_capture_start">Ghi hiệu năng màn hình trong 5 phút</string>
+    <string name="iptv_settings_support_capture_stop">Dừng ghi hiệu năng</string>
+    <string name="iptv_settings_support_capture_hint">Đóng báo cáo này và dùng Lịch phát sóng, Thể thao hoặc Multiview. Mở lại để xem số đo khung hình và độ khựng. Việc ghi số liệu dừng khi ứng dụng ở nền.</string>
 </resources>

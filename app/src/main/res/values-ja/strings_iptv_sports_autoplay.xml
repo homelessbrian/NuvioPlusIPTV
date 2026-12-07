@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">視聴</string>
+    <string name="iptv_sports_autoplay">試合の自動再生</string>
+    <string name="iptv_sports_autoplay_hint">ライブの試合を選んだときの動作です。</string>
+    <string name="iptv_sports_autoplay_off">オフ</string>
+    <string name="iptv_sports_autoplay_off_hint">試合を開いて「視聴」またはチャンネルを選びます。</string>
+    <string name="iptv_sports_autoplay_immediate">すぐに再生</string>
+    <string name="iptv_sports_autoplay_immediate_hint">最も評価の高いソースを全画面で開きます。</string>
+    <string name="iptv_sports_autoplay_check">先にストリームを確認</string>
+    <string name="iptv_sports_autoplay_check_hint">動作する最良のソースを全画面で開きます。確認でストリームを特定できない場合は、試合のチャンネルから選んでください。</string>
+    <string name="iptv_sports_autoplay_limit">確認するストリーム数</string>
+    <string name="iptv_sports_autoplay_limit_hint">自動再生がソースを選ぶ前に確認するストリームの最大数です。</string>
+    <string name="iptv_sports_autoplay_checking">ストリームを確認中… 戻るでキャンセル。</string>
+    <string name="iptv_sports_autoplay_finding">チャンネルを探しています… 戻るでキャンセル。</string>
+    <string name="iptv_sports_autoplay_pick_source">この試合のチャンネルからストリームを選んでください。</string>
+</resources>

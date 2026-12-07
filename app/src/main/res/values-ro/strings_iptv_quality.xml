@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Cea mai bună calitate</string>
+    <string name="autoplay_mode_quality_desc">Redă cea mai bună sursă după regulile tale de calitate: rezoluție, sursă, grupuri de release de încredere, HDR și audio.</string>
+    <string name="quality_rules_title">Reguli de calitate</string>
+    <string name="quality_rules_subtitle">Ce alege Cea mai bună calitate și cum sortează Cea mai bună calitate mai întâi, pentru fiecare sursă.</string>
+    <string name="quality_rules_open">Afișează</string>
+    <string name="quality_rules_close">Ascunde</string>
+    <string name="stream_sort_sources">Sortează sursele</string>
+    <string name="stream_sort_sources_sub">Ordinea listei de surse.</string>
+    <string name="stream_sort_source_order">Ordinea surselor</string>
+    <string name="stream_sort_source_order_desc">Așa cum le trimite fiecare sursă.</string>
+    <string name="stream_sort_best_first">Cea mai bună calitate prima</string>
+    <string name="stream_sort_best_first_desc">Ordonate după regulile tale de calitate. Linkurile omise de reguli nu sunt listate.</string>
+    <string name="quality_low_groups_title">Grupuri de release de calitate slabă</string>
+    <string name="quality_low_groups_subtitle">Grupuri cunoscute pentru lansări slabe sau false (lista TRaSH Guides).</string>
+    <string name="quality_low_groups_push_down">Mută la final</string>
+    <string name="quality_low_groups_hide">Ascunde</string>
+    <string name="quality_low_groups_normal">Tratează ca pe restul</string>
+    <string name="quality_trusted_groups_title">Grupuri de release de încredere</string>
+    <string name="quality_trusted_groups_subtitle">Cele mai bune primele. Începe cu lista TRaSH Guides. Golește-o ca să primești lista înapoi.</string>
+    <string name="quality_rules_reset_title">Resetează la recomandat</string>
+    <string name="quality_rules_reset_subtitle">Readuce fiecare regulă de calitate la configurația recomandată.</string>
+</resources>

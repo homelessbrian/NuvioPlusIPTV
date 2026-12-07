@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Omdøb optagelse</string>
+    <string name="iptv_rec_rename">Omdøb</string>
+    <string name="iptv_rec_rename_hint">Optagelsesnavn</string>
+    <string name="iptv_rec_rename_saving">Gemmer…</string>
+    <string name="playback_buffer_adaptive">Adaptiv buffergrænse (eksperimentel)</string>
+    <string name="playback_buffer_adaptive_sub">Reducer, hvor meget ExoPlayer downloader på forhånd under film og episoder, når hukommelsen er lav. Gælder næste gang, du åbner afspilning.</string>
+    <string name="livetv_guide_filters">Kanalfiltre</string>
+    <string name="livetv_guide_filtered">Filtreret</string>
+    <string name="livetv_guide_filter_language">Sprog</string>
+    <string name="livetv_guide_filter_listings">Udbyderprogrammer</string>
+    <string name="livetv_guide_filter_all">Alle</string>
+    <string name="livetv_guide_filter_unknown">Ukendt sprog</string>
+    <string name="livetv_guide_filter_include_unknown">Medtag ukendte sprog</string>
+    <string name="livetv_guide_filter_on">Til</string>
+    <string name="livetv_guide_filter_off">Fra</string>
+    <string name="livetv_guide_filter_has_listings">Har programmer</string>
+    <string name="livetv_guide_filter_no_listings">Ingen programmer</string>
+    <string name="livetv_guide_filter_placeholder">Kun kanalnavn eller pladsholder</string>
+    <string name="livetv_guide_filter_clear">Ryd filtre</string>
+    <string name="livetv_guide_filter_language_help">Bruger playlistens sprogetiketter. Den engelske guide viser en engelsk begivenhedstitel, når den er tilgængelig, og skjuler dedikerede begivenheder med tydeligt ikke-engelske titler. Andre feeds uden etiket følger Medtag ukendte sprog.</string>
+    <string name="livetv_guide_dedicated_event">Live-begivenhed</string>
+    <string name="livetv_guide_filter_listings_help">Tjekker din udbyderguide for de næste 24 timer.</string>
+    <string name="livetv_guide_filter_checking">Tjekker udbyderprogrammer…</string>
+    <string name="livetv_guide_filter_unavailable">Udbyderprogrammer er ikke tilgængelige</string>
+    <string name="livetv_guide_filter_empty">Ingen kanaler matcher disse filtre</string>
+    <string name="livetv_guide_filter_empty_help">Skift eller ryd Kanalfiltre i guidens ⚙-menu for at vise flere kanaler.</string>
+    <string name="livetv_guide_channel_name_schedule">Fra kanalnavn</string>
+    <string name="livetv_guide_channel_name_estimated">Fra kanalnavn · anslået slut</string>
+    <string name="iptv_recording_optimization">Optagelsesoptimering</string>
+    <string name="iptv_recording_optimization_off">Fra</string>
+    <string name="iptv_recording_optimization_note">Komprimer nye færdige optagelser på denne enhed eller USB til HEVC. Dette valg forbliver på denne enhed. Nogle billeddetaljer kan gå tabt. Kører, mens appen er åben, og afspilning er stoppet. Skærmen forbliver vågen under konvertering. Kræver en understøttet hardware-encoder og midlertidig ledig plads. Originalen beholdes, hvis konvertering ikke understøttes eller ikke sparer plads. Optagelser i delte mapper forbliver i deres originale format.</string>
+    <string name="iptv_recording_optimization_cancel">Annuller HEVC-konvertering</string>
+    <string name="iptv_recording_optimization_heading">Optagelsesoptimering</string>
+    <string name="main_settings_search_title">Søg i indstillinger</string>
+    <string name="main_settings_search_hint">Indtast et indstillingsnavn eller nøgleord</string>
+    <string name="main_settings_search_submit">Søg</string>
+    <string name="main_settings_search_empty">Ingen indstillinger fundet.</string>
+</resources>

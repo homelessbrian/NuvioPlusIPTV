@@ -20,6 +20,9 @@ that have that action, but never takes another screen's only button for a featur
 **Add another button**: press a button the list doesn't show (colour, number or app buttons) to add it.
 **Back** cancels either one. At the bottom: **Check buttons and shortcuts** and **Put all buttons back to normal**.
 
+Actions you can give any button include **Add to / remove from Favorites** (Watching Live TV: the channel
+playing; TV Guide: the highlighted channel) and **Stop playback** (Live TV, TV Guide, movies and recordings).
+
 App buttons like Netflix, YouTube or music are used by your TV before apps see them. If one opens
 another app while Nuvio is listening for it, Nuvio offers to set up the **Nuvio button helper**
 (Android's Accessibility settings), then listens for it again. With it on, those buttons do what you
@@ -42,11 +45,13 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **◀** (hold) | Scroll back through earlier shows (catch-up channels) |
 | **▲ / ▼** · **CH+ / CH−** | Channels · page up / down |
 | **0–9** | Jump to a channel number |
-| **Long-press OK** | Channel menu: favorites, **Remind me**, **Add to Multiview**, **Record**, **Watch from the beginning**, hide, **Manage visibility**, **Reorder**, **Copy**, rename, renumber, **Assign EPG** |
+| **Long-press OK** | Channel menu: favorites, **Remind me**, **Add to Multiview**, **Choose stream** (a station with several copies, when **Group duplicate channels** is on), **Record**, **Watch from the beginning**, hide, **Manage visibility**, **Reorder**, **Copy**, rename, renumber, **Assign EPG** |
 | **Hold Back** or **Play/Pause** | Back to full screen on what's playing |
+| **Stop** | Stop the preview |
 | **Long-press OK** on a playlist heading (in the groups) | **Rename playlist…** · add-on lists also **Guide matching** on/off · **Update now** |
 | **◀** at the left edge of a long list | Back up to the top first · again opens the menu |
 | **Back** | Back to "now" → the group list → the side menu · from a search, back to your group |
+| **Manage visibility** (channels or groups) | **OK** shows or hides · **◀** hide all and **▶** show all (each asks first; **Cancel** is highlighted) · **Back** saves and keeps the highlight where you were |
 
 In a show's info (hold OK), **▲ / ▼** read the whole description and **Back** returns to the menu.
 
@@ -62,6 +67,7 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 | **⏪ / ⏩** | Catch-up and paused live TV: 30 seconds back / forward (hold to go faster) |
 | **Long-press OK** or **Menu** | Audio, subtitles, screen size, picture shape, stream info, sleep timer, record, **Add to Multiview**, watch from the beginning, find & stream |
 | **Back** | Back to the guide |
+| **Stop** | Stop playback and go back (nothing keeps playing in the guide's preview) |
 
 ### Simple Live TV
 
@@ -74,6 +80,7 @@ Turn on **Simple Live TV** in **Settings → Live TV → Playback → Opening & 
 |---|---|
 | **▲ / ▼** | Channels (in a show's info, read the whole description) |
 | **OK** on a channel | Watch it |
+| **Hold OK** on a channel | Record menu, with **Choose stream** for a station with several copies (**Group duplicate channels**) |
 | **◀** | The groups (**OK** on a playlist heading folds or unfolds it) · at the left edge, up to the top of the list first |
 | **▶** | The channel's schedule · **▶** again for the date picker |
 | **Back** | Close the overlay |
@@ -120,7 +127,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 ### Sports
 | Button | Action |
 |---|---|
-| **OK** on a game | Game info: channels, score, Remind me, Record |
+| **OK** on a game | Game info: channels, score, Remind me, Record · with **Game Autoplay** on (Settings › Sports › Watching), a live game plays full screen instead |
 | **Hold OK** on a game | Watch it in the video window (again: full screen) |
 | **◀ / ▶** on the big card | Your next games |
 | **◀** on the first game in a row | Stays there (use **Back** to go up to the top) |
@@ -143,8 +150,10 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | Button | Action |
 |---|---|
 | **OK** on a channel | Watch it in the video window · again for full screen |
+| **OK** on **Watch** | The best channel full screen (with **Check streams first**, the best one that works) |
 | **▲** to the teams, then **OK** | The team's card |
 | **OK** on the Table panel | The whole table, with both teams marked |
+| **OK** on **Overview** (or **▼** from the tabs) | Into the overview when it holds more than fits (a fight card, a leaderboard); **▲ / ▼** scroll it, **▲** at the top goes back to the tabs |
 | **Back** | Back to the list |
 
 ### Tables
@@ -154,6 +163,16 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **▲ / ▼** in the table | Through the teams |
 | **OK** on a team | Its card: **Watch now** or **Remind me**, **Follow**, **All their games**, **Game info** |
 | **Back** | Closes a team's card · from a game's table, back to the game |
+
+### Calendar
+| Button | Action |
+|---|---|
+| **OK** on a show, movie or game | Live TV options when it's in your guide (watch, record, remind…), else its page · a game opens in Sports |
+| **Long-press OK** | Everything for it: Live TV options, its page, the bell, take it off the Calendar |
+| **OK** on a day (Month) | Goes to that day's list on the right |
+| **◀** in the day's list (Month) | Back to the day in the month |
+| **▼** from the buttons above the month | Onto the day you were on (or today) — never switches the month |
+| **Back** | Back to the first card (or today) · again opens the menu |
 
 ### Recordings
 | Button | Action |

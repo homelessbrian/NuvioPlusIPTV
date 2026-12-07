@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Buka panel pertandingan</string>
+    <string name="remote_action_game_panel_help">Tampilkan tabel langsung, peristiwa, statistik, dan susunan pemain di atas pertandingan langsung sementara tetap diputar.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">वॉच आँकड़े</string>
+    <string name="watch_stats_entry_detail">प्रोफ़ाइल के अनुसार देखे गए कुल और देखने की गतिविधि</string>
+    <string name="watch_stats_track">देखने की गतिविधि ट्रैक करें</string>
+    <string name="watch_stats_track_detail">सभी प्रोफ़ाइल के लिए इस टीवी पर प्ले गिनती और देखने का समय सहेजें। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="watch_stats_profile">प्रोफ़ाइल</string>
+    <string name="watch_stats_check_access">प्रोफ़ाइल एक्सेस जाँचा जा रहा है…</string>
+    <string name="watch_stats_pin_required">पिन आवश्यक</string>
+    <string name="watch_stats_profile_unavailable">इस प्रोफ़ाइल तक पहुँच की पुष्टि नहीं हो सकी। साइन इन और ऑनलाइन रहते हुए फिर से कोशिश करें।</string>
+    <string name="watch_stats_tracking_failed">गतिविधि ट्रैकिंग नहीं बदली जा सकी।</string>
+    <string name="watch_stats_loading">आँकड़े लोड हो रहे हैं…</string>
+    <string name="watch_stats_read_failed">आँकड़े लोड नहीं हो सके।</string>
+    <string name="watch_stats_watched_totals">जीवनभर के देखे गए कुल</string>
+    <string name="watch_stats_watched_detail">इस टीवी पर इस प्रोफ़ाइल के देखे गए इतिहास से। Trakt या Simkl इतिहास यहाँ अधूरा हो सकता है।</string>
+    <string name="watch_stats_movies">देखी गई फ़िल्में</string>
+    <string name="watch_stats_episodes">देखे गए एपिसोड</string>
+    <string name="watch_stats_shows">देखे गए शो</string>
+    <string name="watch_stats_activity">इस टीवी पर देखने की गतिविधि</string>
+    <string name="watch_stats_paused">ट्रैकिंग बंद है। पहले ट्रैक की गई गतिविधि अभी भी उपलब्ध है।</string>
+    <string name="watch_stats_no_activity">इस अवधि के लिए कोई देखने की गतिविधि दर्ज नहीं हुई।</string>
+    <string name="watch_stats_live_time">Live TV समय</string>
+    <string name="watch_stats_on_demand_time">फ़िल्में और शो समय</string>
+    <string name="watch_stats_movie_plays">फ़िल्म प्ले</string>
+    <string name="watch_stats_episode_plays">एपिसोड प्ले</string>
+    <string name="watch_stats_top_channels">सबसे ज़्यादा देखे गए चैनल</string>
+    <string name="watch_stats_no_channels">कोई चैनल गतिविधि रिकॉर्ड नहीं हुई।</string>
+    <string name="watch_stats_top_genres">प्ले के हिसाब से शीर्ष शैलियाँ</string>
+    <string name="watch_stats_genre_plays">फ़िल्में %1$d · एपिसोड %2$d</string>
+    <string name="watch_stats_no_genres">कोई शैली गतिविधि दर्ज नहीं की गई।</string>
+    <string name="watch_stats_today">आज</string>
+    <string name="watch_stats_this_week">इस सप्ताह</string>
+    <string name="watch_stats_all_time">सभी समय</string>
+    <string name="watch_stats_minutes">%1$d मिनट</string>
+    <string name="watch_stats_under_minute">&lt;1 मिनट</string>
+    <string name="watch_stats_hours_minutes">%1$d घंटे %2$d मिनट</string>
+</resources>

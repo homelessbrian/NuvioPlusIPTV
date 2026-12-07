@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"名前に画質なし"</string>
     <string name="iptv_backup_order_reset">"既定の順番に戻す"</string>
     <string name="iptv_backup_order_no_sources">"プレイリストもアドオンもまだありません"</string>
+    <string name="iptv_sports_recheck">再確認</string>
+    <string name="iptv_sports_recheck_unavailable">確認できるチャンネルがありません。</string>
+    <string name="iptv_sports_recheck_paused">再生中または録画中は確認を一時停止</string>
 </resources>

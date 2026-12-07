@@ -115,7 +115,7 @@ internal fun TablesPage(
     val leagueId = picked?.takeIf { id -> shown.any { it.id == id } } ?: shown.firstOrNull()?.id
     val table = leagueId?.let { tables[it] }
 
-    // The picked league first, then the others (to find out which have a table).
+    // Read a table when its league is selected.
     LaunchedEffect(leagueId) {
         val id = leagueId ?: return@LaunchedEffect
         val t = viewModel.repo.standings(id)
@@ -124,14 +124,6 @@ internal fun TablesPage(
             else none = none + id
         } else failed = failed - id
     }
-    LaunchedEffect(leagues) {
-        delay(400)
-        for (l in leagues) {
-            if (l.id == leagueId || tables[l.id] != null) continue
-            if (viewModel.repo.standings(l.id) == null && !viewModel.repo.mayHaveTable(l)) none = none + l.id
-        }
-    }
-
     // Division / Conference / League, and which conference (your team's, at first).
     var view by remember(leagueId) { mutableStateOf(StandingsView.DIVISION) }
     var conference by remember(leagueId) { mutableStateOf<String?>(null) }

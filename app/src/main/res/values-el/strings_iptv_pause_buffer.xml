@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_pause_buffer_channel_stopped">Το κανάλι σταμάτησε να στέλνει βίντεο, οπότε επιστρέψατε στη ζωντανή μετάδοση.</string>
+    <string name="iptv_pause_buffer_no_room">Δεν υπάρχει αρκετός ελεύθερος χώρος σε αυτή την τηλεόραση για αποθήκευση του καναλιού κατά την παύση, οπότε είναι απλή παύση.</string>
+    <string name="iptv_pause_spot_gone">Αυτό το κανάλι κρατά μόνο περίπου το τελευταίο λεπτό και το σημείο της παύσης δεν υπάρχει πια, οπότε επιστρέφει στη ζωντανή μετάδοση.</string>
 </resources>

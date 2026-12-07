@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"नाम में क्वालिटी नहीं"</string>
     <string name="iptv_backup_order_reset">"डिफ़ॉल्ट क्रम पर लौटें"</string>
     <string name="iptv_backup_order_no_sources">"अभी कोई प्लेलिस्ट या ऐड-ऑन नहीं"</string>
+    <string name="iptv_sports_recheck">फिर से जाँचें</string>
+    <string name="iptv_sports_recheck_unavailable">जाँचने के लिए कोई चैनल तैयार नहीं है।</string>
+    <string name="iptv_sports_recheck_paused">प्लेबैक या रिकॉर्डिंग के दौरान जाँच रुकी हुई है</string>
 </resources>

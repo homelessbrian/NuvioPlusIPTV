@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Ansehen</string>
+    <string name="iptv_sports_autoplay">Spiel-Autoplay</string>
+    <string name="iptv_sports_autoplay_hint">Was passiert, wenn du ein Live-Spiel auswählst.</string>
+    <string name="iptv_sports_autoplay_off">Aus</string>
+    <string name="iptv_sports_autoplay_off_hint">Öffne das Spiel und wähle Ansehen oder einen Sender.</string>
+    <string name="iptv_sports_autoplay_immediate">Sofort abspielen</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Öffnet die bestbewertete Quelle im Vollbild.</string>
+    <string name="iptv_sports_autoplay_check">Streams zuerst prüfen</string>
+    <string name="iptv_sports_autoplay_check_hint">Öffnet die beste funktionierende Quelle im Vollbild. Wenn eine Prüfung keinen Stream bestätigen kann, wähle aus den Sendern des Spiels.</string>
+    <string name="iptv_sports_autoplay_limit">Zu prüfende Streams</string>
+    <string name="iptv_sports_autoplay_limit_hint">Maximale Anzahl an Streams, die Autoplay prüft, bevor es eine Quelle wählt.</string>
+    <string name="iptv_sports_autoplay_checking">Streams werden geprüft… Drücke Zurück zum Abbrechen.</string>
+    <string name="iptv_sports_autoplay_finding">Sender werden gesucht… Drücke Zurück zum Abbrechen.</string>
+    <string name="iptv_sports_autoplay_pick_source">Wähle einen Stream aus den Sendern für dieses Spiel.</string>
+</resources>

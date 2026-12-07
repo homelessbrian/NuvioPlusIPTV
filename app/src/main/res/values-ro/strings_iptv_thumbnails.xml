@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Miniaturi la derulare</string>
+    <string name="playback_section_seek_thumbnails_desc">Imagini de previzualizare deasupra barei de derulare cât timp derulezi</string>
+    <string name="iptv_thumbs_title">Miniaturi la derulare</string>
+    <string name="iptv_thumbs_subtitle">Arată o imagine de previzualizare deasupra barei de derulare cât timp derulezi. Imaginile sunt create pe acest televizor, din video în sine</string>
+    <string name="iptv_thumbs_works_on">\"Funcționează pe: filme și emisiuni în playerul principal (inclusiv linkuri HLS transmise în flux), înregistrările tale, reluări și rezumate sportive, catch-up și derularea înapoi a Live TV (bufferul de pauză).\\nCatch-up: imaginile provin din partea salvată cu Faster Catch-Up Skipping sau direct de la furnizor pentru catch-up transmis în flux (HLS).\\nNu funcționează pe: torrente, linkuri DASH sau fluxuri protejate.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Acest dispozitiv are memorie limitată. Miniaturile pot cauza sacadări. Dacă se întâmplă, se opresc singure, iar bara de derulare îți arată asta.</string>
+    <string name="iptv_thumbs_include_4k">Include 4K și HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Face miniaturi și pentru videoclipuri 4K și HDR. Pornește activat pe dispozitivele cu multă memorie și dezactivat pe cele mai slabe, dar îl poți activa oriunde și îl poți încerca. Miniaturile 4K pot sacada sau pot să nu funcționeze pe dispozitivele mai slabe și folosesc mai multe date. Imaginile videoclipurilor HDR pot părea spălăcite. Linkurile transmise în flux folosesc versiunea lor cea mai mică, așa că pentru ele rareori contează</string>
+    <string name="iptv_thumbs_when_to_make">Când se fac miniaturile</string>
+    <string name="iptv_thumbs_when_seeking">Doar la pauză sau derulare</string>
+    <string name="iptv_thumbs_when_seeking_desc">Cea mai ușoară opțiune: nu se face nimic cât timp videoclipul doar se redă</string>
+    <string name="iptv_thumbs_when_watching">În timpul vizionării</string>
+    <string name="iptv_thumbs_when_watching_desc">Se fac și în fundal cât timp videoclipul se redă, când s-a încărcat mult înainte</string>
+    <string name="iptv_thumbs_when_right_away">Imediat</string>
+    <string name="iptv_thumbs_when_right_away_desc">Tot videoclipul, de la început, imediat ce se deschide. Folosește cele mai multe date</string>
+    <string name="iptv_thumbs_storage_limit">Limită de stocare</string>
+    <string name="iptv_thumbs_storage_limit_desc">Miniaturile salvate ocupă cel mult atât spațiu; videoclipurile vizionate cel mai demult sunt șterse primele</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Șterge miniaturile salvate</string>
+    <string name="iptv_thumbs_clear_desc">Șterge fiecare miniatură salvată. Sunt refăcute când e nevoie</string>
+    <string name="iptv_thumbs_last_paused">Ultima oprire din lipsă de memorie: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Se fac miniaturi…</string>
+    <string name="iptv_thumbs_msg_low_memory">Miniaturi oprite: memorie insuficientă</string>
+    <string name="iptv_thumbs_msg_live">Fără miniaturi pentru Live TV</string>
+    <string name="iptv_thumbs_msg_dash">Fără miniaturi pentru linkuri DASH</string>
+    <string name="iptv_thumbs_msg_catchup_save">Activează derularea mai rapidă la reluare pentru miniaturi</string>
+    <string name="iptv_thumbs_msg_protected">Acest flux este protejat: fără miniaturi</string>
+    <string name="iptv_thumbs_msg_torrent">Fără miniaturi pentru torrente</string>
+    <string name="iptv_thumbs_msg_link_kind">Fără miniaturi pentru acest tip de link</string>
+    <string name="iptv_thumbs_msg_unreadable">Acest flux nu a putut fi citit pentru miniaturi</string>
+    <string name="iptv_thumbs_msg_pieces_large">Bucățile acestui flux sunt prea mari pentru miniaturi</string>
+    <string name="iptv_thumbs_msg_stopped">Miniaturile au încetat să funcționeze pentru acest videoclip</string>
+    <string name="iptv_thumbs_msg_no_pictures">Serverul nu a trimis imagini pentru miniaturi</string>
+    <string name="iptv_thumbs_msg_format">Formatul acestui videoclip nu poate face miniaturi pe acest dispozitiv</string>
+    <string name="iptv_thumbs_msg_open_failed">Acest videoclip nu a putut fi deschis pentru miniaturi</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Fără miniaturi pentru acest flux de reluare</string>
+    <string name="iptv_thumbs_msg_one_decoder">Fără miniaturi: acest TV are nevoie de singurul său decodor video pentru videoclip</string>
+</resources>

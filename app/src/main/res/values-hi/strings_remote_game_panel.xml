@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">गेम पैनल खोलें</string>
+    <string name="remote_action_game_panel_help">लाइव गेम के ऊपर लाइव टेबल, इवेंट, आँकड़े और लाइन-अप दिखाएँ जबकि वह चलता रहे।</string>
+</resources>

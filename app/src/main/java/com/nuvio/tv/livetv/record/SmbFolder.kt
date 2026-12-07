@@ -33,14 +33,24 @@ data class NetworkFolderConfig(
     val username: String = "",
     val password: String = "",
     val domain: String = "",
+    val awayHost: String = "",
+    val useAway: Boolean = false,
 ) {
+    val awaySelected: Boolean get() = useAway && awayHost.isNotBlank()
+    val activeHost: String get() = if (awaySelected) awayHost else host
+
     /** How it's shown: \\192.168.1.20\Recordings\TV */
+    // Recording metadata and the cache use the Home address as the stable share identity.
     val label: String get() = "\\\\" + host + "\\" + share + (if (path.isEmpty()) "" else "\\" + path.replace('/', '\\'))
 
     /** What's typed in the Address box. */
     val address: String get() = label
 
+    val activeLabel: String get() = if (awaySelected) copy(host = awayHost).label else label
+
     companion object {
+        fun isValidAwayHost(value: String): Boolean = value.none { it.isWhitespace() || it in "/\\@?#" }
+
         /**
          * Reads an address typed any common way: \\host\share\folder, //host/share/folder,
          * smb://host/share/folder or host/share/folder. Null when there's no shared folder name.
@@ -74,7 +84,7 @@ class SmbFolder(val config: NetworkFolderConfig) : Closeable {
     private fun share(): DiskShare = synchronized(lock) {
         disk?.takeIf { it.isConnected }?.let { return it }
         dropLocked()
-        val (host, port) = hostAndPort(config.host)
+        val (host, port) = hostAndPort(config.activeHost)
         val c = if (port != null) client.connect(host, port) else client.connect(host)
         connection = c
         val auth = if (config.username.isBlank()) AuthenticationContext.guest()
@@ -82,7 +92,7 @@ class SmbFolder(val config: NetworkFolderConfig) : Closeable {
         val s = c.authenticate(auth)
         session = s
         val d = s.connectShare(config.share) as? DiskShare
-            ?: throw NetworkFolderException("\"${config.share}\" on ${config.host} isn't a shared folder")
+            ?: throw NetworkFolderException("\"${config.share}\" on ${config.activeHost} isn't a shared folder")
         disk = d
         d
     }
@@ -225,6 +235,24 @@ class SmbFolder(val config: NetworkFolderConfig) : Closeable {
             SMB2CreateDisposition.FILE_OPEN,
             EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)
         ).use { f -> f.rename(p(to), replaceExisting) }
+    }
+
+    /** Opens a file once for sequential or random reads. The caller closes the handle. */
+    internal fun openForRead(rel: String) = call { d ->
+        d.openFile(
+            p(rel), EnumSet.of(AccessMask.GENERIC_READ), EnumSet.noneOf(FileAttributes::class.java),
+            SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN,
+            EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)
+        )
+    }
+
+    /** Opens an existing staging file, or creates a new one exclusively. */
+    internal fun openForWrite(rel: String, create: Boolean) = call { d ->
+        d.openFile(
+            p(rel), EnumSet.of(AccessMask.GENERIC_WRITE), EnumSet.of(FileAttributes.FILE_ATTRIBUTE_NORMAL),
+            SMB2ShareAccess.ALL, if (create) SMB2CreateDisposition.FILE_CREATE else SMB2CreateDisposition.FILE_OPEN,
+            EnumSet.of(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE)
+        )
     }
 
     /** True if the file [rel] is there. */
@@ -423,7 +451,7 @@ class SmbFolder(val config: NetworkFolderConfig) : Closeable {
 
         /** A problem with the network folder, in plain words for the screen. */
         fun describe(e: Throwable, config: NetworkFolderConfig): String {
-            val host = config.host
+            val host = config.activeHost
             var t: Throwable? = e
             while (t != null) {
                 when (t) {

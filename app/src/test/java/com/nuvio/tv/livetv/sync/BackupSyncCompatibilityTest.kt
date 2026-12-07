@@ -141,7 +141,7 @@ class BackupSyncCompatibilityTest {
             every { exportDeviceSettings() } answers { JSONObject() }
         }
         val preferences = LiveTvPreferences(context, profileManager, mockk(relaxed = true), playback,
-            mockk(relaxed = true), mockk(relaxed = true))
+            mockk(relaxed = true), mockk(relaxed = true), sharingNative = io.mockk.mockk(relaxed = true))
         val repository = mockk<LiveTvRepository>(relaxed = true)
         val drive = LiveTvDriveSync(context, preferences, repository)
         mockkStatic(VpnBackup::class)

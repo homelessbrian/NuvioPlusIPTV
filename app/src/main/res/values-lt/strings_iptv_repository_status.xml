@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Atnaujinamas grojaraštis „%1$s“…</string>
+    <string name="iptv_repository_status_reading_channels">Skaitomi kanalai…</string>
+    <string name="iptv_repository_status_downloading_guide">Atsisiunčiamas gidas „%1$s“…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Atsisiunčiamas gidas „%1$s“</string>
+    <string name="iptv_repository_status_matching_data">Derinami gido duomenys…</string>
+    <string name="iptv_repository_status_updating_guide">Atnaujinamas gidas…</string>
+    <string name="iptv_repository_status_adding_playlist">Pridedami kanalai iš „%1$s“…</string>
+    <string name="iptv_repository_status_reading_channels_from">Skaitomi kanalai iš „%1$s“…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Skaitomi kanalai iš „%1$s“ (%2$d iš %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Nepakanka atminties gidui „%1$s“ — praleista</string>
+    <string name="iptv_repository_status_reading_guide">Skaitomas gidas „%1$s“…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Skaitomas gidas „%1$s“ (%2$d iš %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Skaitomas gidas „%1$s“… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Skaitomas gidas „%1$s“ (%2$d iš %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Derinamas gidas „%1$s“…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Derinamas gidas „%1$s“ (%2$d iš %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Atsisiunčiamas grojaraštis „%1$s“</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s iš %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Įkeliami kanalai iš %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Nepavyko rasti tiekėjo serverio.</string>
+    <string name="iptv_repository_status_timeout_short">Tiekėjas per ilgai neatsakė.</string>
+    <string name="iptv_repository_status_generic_error">Kažkas nutiko ne taip.</string>
+    <string name="iptv_repository_status_unknown_host_address">Nepavyko rasti tiekėjo serverio (%1$s). Patikrinkite adresą, interneto ryšį arba bandykite dar kartą vėliau.</string>
+    <string name="iptv_repository_status_provider_timeout">Tiekėjas per ilgai neatsakė (laiko limitas). Galbūt jis užimtas; bandykite dar kartą vėliau.</string>
+    <string name="iptv_repository_status_address">adresas</string>
+    <string name="iptv_repository_status_playlist_update_failed">Grojaraščio „%1$s“ nepavyko atnaujinti. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">Gido „%1$s“ nepavyko atnaujinti. %2$s</string>
+    <string name="iptv_repository_status_expired">„%1$s“ pasibaigė</string>
+    <string name="iptv_repository_status_expires_today">„%1$s“ baigiasi šiandien</string>
+    <string name="iptv_repository_status_expires_tomorrow">„%1$s“ baigiasi rytoj</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Pridedami kanalai iš %1$d naujo grojaraščio…</item>
+        <item quantity="few">Pridedami kanalai iš %1$d naujų grojaraščių…</item>
+        <item quantity="many">Pridedami kanalai iš %1$d naujų grojaraščių…</item>
+        <item quantity="other">Pridedami kanalai iš %1$d naujų grojaraščių…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" baigiasi po %2$d dienos</item>
+        <item quantity="few">\\\"%1$s\\\" baigiasi po %2$d dienų</item>
+        <item quantity="many">\\\"%1$s\\\" baigiasi po %2$d dienos</item>
+        <item quantity="other">\\\"%1$s\\\" baigiasi po %2$d dienų</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Šiame įrenginyje nepakanka vietos. Išsaugomas ankstesnis gidas.\"</string>
+</resources>

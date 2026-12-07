@@ -71,7 +71,8 @@ data class ChannelSnapshot(
     }
 
     companion object {
-        fun of(c: LiveChannel) = ChannelSnapshot(c.key, c.sourceId, c.name, c.logo,
+        // Recordings belong to the original channel, whichever spot they were set from.
+        fun of(c: LiveChannel) = ChannelSnapshot(com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(c.key), c.sourceId, c.name, c.logo,
             if (c.stalkerRef != null) "" else c.url, if (c.stalkerRef != null) emptyMap() else c.headers, c.catchup, c.stalkerRef)
 
         fun fromJson(o: JSONObject): ChannelSnapshot {
@@ -332,11 +333,11 @@ class LiveTvRecordingScheduler @Inject constructor(
 
     /** True if [program] on [channelKey] is set to record. */
     fun isScheduled(channelKey: String, program: EpgProgram): Boolean =
-        _schedules.value.any { it.channel.key == channelKey && it.startMs == program.startMs }
+        _schedules.value.any { it.channel.key == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey) && it.startMs == program.startMs }
 
     fun seriesFor(channelKey: String, title: String): SeriesRule? {
         val n = LiveTvRepository.normalize(title)
-        return _series.value.firstOrNull { !it.matchKeyword && it.channel.key == channelKey && it.norm == n }
+        return _series.value.firstOrNull { !it.matchKeyword && it.channel.key == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey) && it.norm == n }
     }
 
     /**
@@ -513,9 +514,10 @@ class LiveTvRecordingScheduler @Inject constructor(
 
     /** Cancels a scheduled show. */
     fun cancel(channelKey: String, startMs: Long) {
+        val base = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey)
         scope.launch {
             mutex.withLock {
-                val gone = _schedules.value.filter { it.channel.key == channelKey && it.startMs == startMs }
+                val gone = _schedules.value.filter { it.channel.key == base && it.startMs == startMs }
                 gone.forEach { markSeenLocked(it) }
                 gone.forEach { disarm(it) }
                 _schedules.value = _schedules.value - gone.toSet()
@@ -576,7 +578,7 @@ class LiveTvRecordingScheduler @Inject constructor(
         if (rule.keyword.isEmpty()) return@withContext KeywordRecordingResult.INVALID
         val added = mutex.withLock {
             loadLocked()
-            if (_series.value.any { it.matchKeyword && it.channel.key == channel.key && it.keyword == rule.keyword }) {
+            if (_series.value.any { it.matchKeyword && it.channel.key == rule.channel.key && it.keyword == rule.keyword }) {
                 false
             } else {
                 val rules = _series.value + rule

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Įrašymas pagal raktinį žodį</string>
+    <string name="iptv_keyword_recording_dialog_description">Rasti žodį arba frazę šio kanalo laidų pavadinimuose.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Žodis arba frazė</string>
+    <string name="iptv_keyword_recording_dialog_added">Įrašymas pagal raktinį žodį pridėtas</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Šis įrašymas pagal raktinį žodį šiame kanale jau yra.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Įveskite žodį arba frazę su bent viena raide arba skaičiumi.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Nepavyko išsaugoti įrašymo pagal raktinį žodį. Bandykite dar kartą.</string>
+</resources>

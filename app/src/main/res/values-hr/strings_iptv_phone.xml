@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Dodaj u Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">Povezano na %1$s</string>
+    <string name="iptv_phone_heading">Dodaj na svoj TV</string>
+    <string name="iptv_phone_instructions">Ispuni ovo i dodirni Pošalji na TV. Odmah se pojavljuje na tvom TV-u.</string>
+    <string name="iptv_phone_what_to_add">Što dodati</string>
+    <string name="iptv_phone_m3u_tab">M3U poveznica</string>
+    <string name="iptv_phone_epg_tab">Samo EPG</string>
+    <string name="iptv_phone_name_label">Naziv (neobavezno)</string>
+    <string name="iptv_phone_provider_placeholder">Moj pružatelj</string>
+    <string name="iptv_phone_playlist_label">Poveznica popisa</string>
+    <string name="iptv_phone_epg_optional_label">EPG poveznica (neobavezno)</string>
+    <string name="iptv_phone_user_agent_label">User agent (neobavezno)</string>
+    <string name="iptv_phone_user_agent_placeholder">Ostavi prazno za zadano</string>
+    <string name="iptv_phone_server_label">Poslužitelj</string>
+    <string name="iptv_phone_username_label">Korisničko ime</string>
+    <string name="iptv_phone_password_label">Lozinka</string>
+    <string name="iptv_phone_include_live">Uključi TV kanale</string>
+    <string name="iptv_phone_include_vod">Uključi filmove i serije (On Demand)</string>
+    <string name="iptv_phone_epg_label">EPG poveznica</string>
+    <string name="iptv_phone_send">Pošalji na TV</string>
+    <string name="iptv_phone_network_note">Radi samo na istom Wi‑Fi-ju kao tvoj TV. Ova stranica prestaje raditi kad zatvoriš zaslon na svom TV-u.</string>
+    <string name="iptv_phone_guide_placeholder">Vodič</string>
+    <string name="iptv_phone_sending">Slanje…</string>
+    <string name="iptv_phone_unreachable">Nije moguće dosegnuti tvoj TV. Provjeri je li zaslon Dodaj s telefona još otvoren i jesi li na istom Wi‑Fi-ju.</string>
+    <string name="iptv_phone_not_found">Nije pronađeno</string>
+    <string name="iptv_phone_nothing_to_send">Nema ničega za slanje.</string>
+    <string name="iptv_phone_missing">Nešto nedostaje.</string>
+    <string name="iptv_phone_could_not_add">TV to nije mogao dodati. Pokušaj ponovno.</string>
+    <string name="iptv_phone_playlist_missing">Zalijepi poveznicu popisa.</string>
+    <string name="iptv_phone_playlist_scheme">Poveznica popisa trebala bi počinjati s http:// ili https://.</string>
+    <string name="iptv_phone_epg_scheme">EPG poveznica trebala bi počinjati s http:// ili https://.</string>
+    <string name="iptv_phone_server_missing">Unesi adresu poslužitelja.</string>
+    <string name="iptv_phone_server_invalid">To ne izgleda kao adresa poslužitelja.</string>
+    <string name="iptv_phone_credentials_missing">Unesi korisničko ime i lozinku.</string>
+    <string name="iptv_phone_inclusion_missing">Uključi TV kanale ili filmove i serije.</string>
+    <string name="iptv_phone_epg_missing">Zalijepi EPG poveznicu.</string>
+    <string name="iptv_phone_kind_missing">Odaberi što dodati.</string>
+</resources>
