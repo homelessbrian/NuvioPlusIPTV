@@ -1115,4 +1115,18 @@
 <string name="iptv_rec_couldnt_save_archive_id">"%1$s" couldn\'t be saved: its portal archive identifier is unavailable</string>
 <string name="iptv_rec_couldnt_save_no_catchup">"%1$s" couldn\'t be saved: this channel\'s catch-up isn\'t available</string>
 <string name="iptv_rec_recording_on_channel">Recording "%1$s" on %2$s</string>
+<string name="iptv_sports_leaders">LEADERS</string>
+<string name="iptv_sports_tied">tied</string>
+<string name="iptv_sports_also_stood_out">ALSO STOOD OUT</string>
+<string name="iptv_sports_this_game">THIS GAME</string>
+<string name="iptv_sports_top_player_so_far">TOP PLAYER SO FAR</string>
+<string name="iptv_sports_player_of_game">PLAYER OF THE GAME</string>
+<string name="iptv_sports_back">‹  Back</string>
+<string name="iptv_sports_record">Record</string>
+<string name="iptv_sports_record_channel_heading">CHANNEL</string>
+<string name="iptv_sports_record_for">Record for</string>
+<string name="iptv_sports_record_starts_now">Starts now</string>
+<string name="iptv_sports_record_starts_at">Starts %1$s (%2$d min early)</string>
+<string name="iptv_sports_record_ends_at">Ends %1$s</string>
+<string name="iptv_sports_record_extra_after">(with %1$d min extra)</string>
 </resources>
