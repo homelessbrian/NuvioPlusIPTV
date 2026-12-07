@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.sports
 
+import android.content.Context
+import com.nuvio.tv.R
 import java.util.Locale
 
 /*
@@ -54,7 +56,7 @@ internal object SportsLiveTable {
      * [table]'s group with the watched game's teams in it, with every live game in [events] (same
      * league) counted in. Null when the game's teams aren't in the table.
      */
-    fun build(table: Standings, events: List<SportsEvent>, watching: SportsEvent): LiveTable? {
+    fun build(table: Standings, events: List<SportsEvent>, watching: SportsEvent, context: Context? = null): LiveTable? {
         val sides = watching.sides
         if (sides.size != 2) return null
         fun rowFor(rows: List<StandingsRow>, team: TeamInfo): StandingsRow? =
@@ -128,7 +130,7 @@ internal object SportsLiveTable {
                 zone = group.rows.firstOrNull { it.pos == i + 1 }?.zone
             )
         }
-        val title = group.name.ifBlank { SportsCatalog.league(watching.leagueId)?.name ?: "Table" }
+        val title = group.name.ifBlank { SportsCatalog.league(watching.leagueId)?.name ?: context?.getString(R.string.iptv_sports_tab_table) ?: "Table" }
         return LiveTable(title, rows, counted)
     }
 }

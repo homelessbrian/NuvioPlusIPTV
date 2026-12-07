@@ -289,7 +289,7 @@ fun SportsPicker(viewModel: SportsViewModel, onClose: () -> Unit) {
                             // (then step into one and unfollow it, say the CFL, to take it back off).
                             val inSport = leagues
                             if (inSport.size > 1) {
-                                val name = runCatching { Sport.valueOf(sport).label }.getOrDefault(stringResource(R.string.iptv_sports_this_sport))
+                                val name = runCatching { stringResource(Sport.valueOf(sport).labelRes) }.getOrDefault(stringResource(R.string.iptv_sports_this_sport))
                                 val k = inSport.count { it.id in follows.pins }
                                 SportsPill(
                                     when {
@@ -562,7 +562,7 @@ private fun SportRow(sport: Sport, selected: Boolean, count: Int, modifier: Modi
             contentAlignment = Alignment.Center
         ) { LiveText(sport.icon, size = 14.sp) }
         Spacer(Modifier.width(10.dp))
-        LiveText(sport.label, color = Color.White, size = 13.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        LiveText(stringResource(sport.labelRes), color = Color.White, size = 13.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
         if (count > 0) SportsBadge("$count", accent, NuvioTheme.colors.OnSecondary)
     }
 }

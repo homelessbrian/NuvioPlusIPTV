@@ -1,33 +1,35 @@
 package com.nuvio.tv.livetv.sports
 
+import androidx.annotation.StringRes
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import org.json.JSONArray
 import org.json.JSONObject
 
 /** The sports the Sports page sorts everything into (the chips and the Pick Your Teams list). */
-enum class Sport(val label: String, val icon: String) {
-    AMERICAN_FOOTBALL("American Football", "🏈"),
-    BASKETBALL("Basketball", "🏀"),
-    HOCKEY("Hockey", "🏒"),
-    BASEBALL("Baseball", "⚾"),
-    FOOTBALL("Football", "⚽"),
-    RUGBY("Rugby", "🏉"),
-    FIGHTING("Fighting", "🥊"),
-    RACING("Racing", "🏁"),
-    GOLF("Golf", "⛳"),
-    TENNIS("Tennis", "🎾"),
-    CRICKET("Cricket", "🏏"),
-    DARTS("Darts", "🎯"),
-    SNOOKER("Snooker", "🎱"),
-    WRESTLING("Wrestling", "💪"),
-    AUSSIE_RULES("Aussie Rules", "🏉"),
-    VOLLEYBALL("Volleyball", "🏐"),
-    LACROSSE("Lacrosse", "🥍"),
-    GAELIC("Gaelic Games", "☘️"),
-    NETBALL("Netball", "🤾"),
-    HANDBALL("Handball", "🤾"),
-    OTHER("More Sports", "🏅");
+enum class Sport(@StringRes val labelRes: Int, val icon: String) {
+    AMERICAN_FOOTBALL(R.string.iptv_sports_sport_american_football, "🏈"),
+    BASKETBALL(R.string.iptv_sports_sport_basketball, "🏀"),
+    HOCKEY(R.string.iptv_sports_sport_hockey, "🏒"),
+    BASEBALL(R.string.iptv_sports_sport_baseball, "⚾"),
+    FOOTBALL(R.string.iptv_sports_sport_football, "⚽"),
+    RUGBY(R.string.iptv_sports_sport_rugby, "🏉"),
+    FIGHTING(R.string.iptv_sports_sport_fighting, "🥊"),
+    RACING(R.string.iptv_sports_sport_racing, "🏁"),
+    GOLF(R.string.iptv_sports_sport_golf, "⛳"),
+    TENNIS(R.string.iptv_sports_sport_tennis, "🎾"),
+    CRICKET(R.string.iptv_sports_sport_cricket, "🏏"),
+    DARTS(R.string.iptv_sports_sport_darts, "🎯"),
+    SNOOKER(R.string.iptv_sports_sport_snooker, "🎱"),
+    WRESTLING(R.string.iptv_sports_sport_wrestling, "💪"),
+    AUSSIE_RULES(R.string.iptv_sports_sport_aussie_rules, "🏉"),
+    VOLLEYBALL(R.string.iptv_sports_sport_volleyball, "🏐"),
+    LACROSSE(R.string.iptv_sports_sport_lacrosse, "🥍"),
+    GAELIC(R.string.iptv_sports_sport_gaelic, "☘️"),
+    NETBALL(R.string.iptv_sports_sport_netball, "🤾"),
+    HANDBALL(R.string.iptv_sports_sport_handball, "🤾"),
+    OTHER(R.string.iptv_sports_sport_other, "🏅");
 
     /** Scores are rare enough that each one is worth a pop-up (not basketball, where it would be every few seconds). */
     val fewScores: Boolean get() = this == FOOTBALL || this == HOCKEY || this == AMERICAN_FOOTBALL || this == BASEBALL || this == RUGBY || this == LACROSSE
@@ -492,7 +494,7 @@ data class ChannelLink(
     /** null: that channel isn't in your playlists any more. */
     val channelName: String?
 ) {
-    enum class Kind(val heading: String) { NETWORK("Networks"), TEAM("Teams"), LEAGUE("Leagues and events"), GAME("Single games") }
+    enum class Kind(@StringRes val headingRes: Int) { NETWORK(R.string.iptv_sports_link_networks), TEAM(R.string.iptv_sports_link_teams), LEAGUE(R.string.iptv_sports_link_leagues), GAME(R.string.iptv_sports_link_games) }
 
     companion object {
         private val WORDS = setOf("plus", "one", "two", "news", "golf", "the", "and", "of", "sport", "sports", "main", "max", "box", "arena", "now", "play", "live")

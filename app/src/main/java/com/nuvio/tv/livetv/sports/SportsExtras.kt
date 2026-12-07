@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -113,7 +114,7 @@ internal object SportsExtras {
         else -> emptyList()
     }
 
-    fun parse(root: JSONObject, ev: SportsEvent, sport: Sport): GameExtras {
+    fun parse(root: JSONObject, ev: SportsEvent, sport: Sport, context: Context? = null): GameExtras {
         val homeId = ev.home?.team?.id
         val awayId = ev.away?.team?.id
         val names = listOfNotNull(ev.home?.team, ev.away?.team).associate { it.id to it.name }
@@ -126,7 +127,7 @@ internal object SportsExtras {
             meetings = runCatching { meetings(root, ::nameOf) }.getOrDefault(emptyList()),
             lineups = runCatching { lineups(root, ::nameOf) }.getOrDefault(emptyList()),
             moments = runCatching { moments(root, homeId) }.getOrDefault(emptyList()),
-            incidents = runCatching { SportsMatchIncidents.parse(root, ev, sport) }.getOrDefault(emptyList())
+            incidents = runCatching { SportsMatchIncidents.parse(root, ev, sport, context) }.getOrDefault(emptyList())
         ).let { e -> runCatching { table(root, e, setOfNotNull(homeId, awayId), names.values.toSet()) }.getOrDefault(e) }
             .let { e -> runCatching { info(root, e) }.getOrDefault(e) }
             .let { e -> runCatching { odds(root, e) }.getOrDefault(e) }

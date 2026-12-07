@@ -399,6 +399,7 @@ internal fun TeamBand(
 @Composable
 internal fun StateBadge(ev: SportsEvent, playing: Boolean, use24h: Boolean) {
     val colors = NuvioTheme.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
     when {
         playing -> PlayingBadge()
         ev.state == GameState.LIVE -> SportsBadge(stringResource(R.string.iptv_sports_live_badge), SportsLook.Live, Color.White)
@@ -406,11 +407,11 @@ internal fun StateBadge(ev: SportsEvent, playing: Boolean, use24h: Boolean) {
         ev.state == GameState.OFF -> SportsBadge((ev.status ?: "POSTPONED").uppercase(), Color(0x33FF8A80), Color(0xFFFF8A80))
         // Set to record: the start time, and REC under it.
         isRecording(ev) -> Column(horizontalAlignment = Alignment.End) {
-            SportsBadge(startLabel(ev, use24h), Color.White.copy(alpha = 0.10f), Color.White)
+            SportsBadge(startLabel(context, ev, use24h), Color.White.copy(alpha = 0.10f), Color.White)
             Spacer(Modifier.height(3.dp))
             RecBadge()
         }
-        else -> SportsBadge(startLabel(ev, use24h), Color.White.copy(alpha = 0.10f), Color.White)
+        else -> SportsBadge(startLabel(context, ev, use24h), Color.White.copy(alpha = 0.10f), Color.White)
     }
 }
 
@@ -425,6 +426,7 @@ internal fun GameProgress(fraction: Float, modifier: Modifier = Modifier) {
 /** The status column on the right of a game card: badge, clock, the down and distance, the bar. */
 @Composable
 internal fun StatusColumn(ev: SportsEvent, playing: Boolean, now: Long, use24h: Boolean, hideScores: Boolean, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     Column(
         modifier
             .fillMaxHeight()
@@ -435,9 +437,9 @@ internal fun StatusColumn(ev: SportsEvent, playing: Boolean, now: Long, use24h: 
         StateBadge(ev, playing, use24h)
         Spacer(Modifier.height(4.dp))
         val clockText = when (ev.state) {
-            GameState.LIVE -> cornerStatus(ev, use24h, hideScores)
+            GameState.LIVE -> cornerStatus(context, ev, use24h, hideScores)
             GameState.POST -> ev.status?.takeIf { it != "Final" && it != "FT" } ?: if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
-            GameState.PRE -> (if (ev.hasTime && ev.startMs - now < 6 * 3_600_000L) untilLabel(ev.startMs, now, Long.MAX_VALUE) else "").ifBlank { ev.note.orEmpty() }
+            GameState.PRE -> (if (ev.hasTime && ev.startMs - now < 6 * 3_600_000L) untilLabel(context, ev.startMs, now, Long.MAX_VALUE) else "").ifBlank { ev.note.orEmpty() }
             GameState.OFF -> ""
         }
         if (clockText.isNotBlank()) LiveText(clockText, color = Color.White, size = 12.sp, weight = FontWeight.Black)
@@ -678,7 +680,8 @@ internal fun UpcomingRow(
             .padding(start = 12.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val time = startLabel(ev, use24h)
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val time = startLabel(context, ev, use24h)
         val ampm = time.takeLast(2).takeIf { it == "AM" || it == "PM" }
         Row(Modifier.width(62.dp), verticalAlignment = Alignment.Bottom) {
             LiveText(if (ampm != null) time.dropLast(2).trim() else time, color = Color.White, size = 14.sp, weight = FontWeight.Black)

@@ -1,7 +1,9 @@
 package com.nuvio.tv.livetv.sports
 
+import android.content.Context
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.formatClock
 
 // ------------------------------------------------------------------ colors
@@ -26,32 +28,32 @@ internal fun leagueColor(l: League?): Color = Color(l?.color ?: 0xFF2A2F3A)
 
 // ------------------------------------------------------------------ words for times and states
 
-internal fun startLabel(ev: SportsEvent, use24h: Boolean): String = when {
+internal fun startLabel(context: Context, ev: SportsEvent, use24h: Boolean): String = when {
     ev.hasTime -> formatClock(ev.startMs, use24h)
     // Several days (a tournament, a race weekend): when it begins, not "All day".
-    ev.endMs != null && ev.endMs - ev.startMs > 20 * 3_600_000L -> "Starts"
-    else -> "All day"
+    ev.endMs != null && ev.endMs - ev.startMs > 20 * 3_600_000L -> context.getString(R.string.iptv_sports_starts)
+    else -> context.getString(R.string.iptv_calendar_all_day)
 }
 
 /** "in 1 h 51", "in 12 min", "Tonight", "Tomorrow". */
-internal fun untilLabel(startMs: Long, now: Long, dayEnd: Long): String {
+internal fun untilLabel(context: Context, startMs: Long, now: Long, dayEnd: Long): String {
     val m = ((startMs - now) / 60_000L).toInt()
     return when {
-        m <= 0 -> "Starting"
-        m < 60 -> "in $m min"
-        m < 6 * 60 -> "in ${m / 60} h ${m % 60}"
-        startMs < dayEnd -> "Later today"
+        m <= 0 -> context.getString(R.string.iptv_sports_starting)
+        m < 60 -> context.getString(R.string.iptv_sports_in_minutes, m)
+        m < 6 * 60 -> context.getString(R.string.iptv_sports_in_hours_minutes, m / 60, m % 60)
+        startMs < dayEnd -> context.getString(R.string.iptv_sports_later_today)
         else -> ""
     }
 }
 
 /** What the corner of a card says: the game clock, "Started 1:00", "Final", or the start time. */
-internal fun cornerStatus(ev: SportsEvent, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
+internal fun cornerStatus(context: Context, ev: SportsEvent, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
     GameState.LIVE -> if (!hideScores && ev.status != null && ev.source != EventSource.GUIDE && ev.hasScore) ev.status
-    else "Started " + formatClock(ev.startMs, use24h)
-    GameState.POST -> if (ev.source == EventSource.GUIDE) "Ended" else (ev.status ?: "Final")
-    GameState.OFF -> ev.status ?: "Postponed"
-    GameState.PRE -> startLabel(ev, use24h)
+    else context.getString(R.string.iptv_sports_started_at, formatClock(ev.startMs, use24h))
+    GameState.POST -> if (ev.source == EventSource.GUIDE) context.getString(R.string.iptv_sports_status_ended) else (ev.status ?: context.getString(R.string.iptv_sports_status_final))
+    GameState.OFF -> ev.status ?: context.getString(R.string.iptv_sports_postponed)
+    GameState.PRE -> startLabel(context, ev, use24h)
 }
 
 /** Time bar: how far through, from the game clock when known, otherwise from the start time and usual length. */

@@ -820,6 +820,7 @@ private val TILE_H = 60.dp
  */
 @Composable
 private fun GamesRow(games: List<PanelGame>, focus: Int?, hideScores: Boolean, use24h: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val colors = NuvioTheme.colors
     val state = androidx.compose.foundation.lazy.rememberLazyListState()
     LaunchedEffect(focus, games.size) {
@@ -863,7 +864,7 @@ private fun GamesRow(games: List<PanelGame>, focus: Int?, hideScores: Boolean, u
                     focused = f, width = 150.dp,
                     corner = {
                         LiveText(
-                            (if (live) "● " else "") + com.nuvio.tv.livetv.sports.cornerStatus(ev, use24h, hideScores),
+                            (if (live) "● " else "") + com.nuvio.tv.livetv.sports.cornerStatus(context, ev, use24h, hideScores),
                             size = 8.sp, weight = FontWeight.Bold, color = if (f) fg else if (live) LIVE_RED else fgDim
                         )
                         Spacer(Modifier.weight(1f))

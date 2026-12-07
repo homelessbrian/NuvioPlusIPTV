@@ -565,6 +565,7 @@ private fun PlayoffLine(label: String) {
 /** Under the video: the highlighted team (or yours) in a few words, and its next game. */
 @Composable
 private fun TeamSummary(table: Standings, row: StandingsRow, mine: Boolean, viewModel: SportsViewModel, now: Long, use24h: Boolean) {
+    val context = LocalContext.current
     val known by viewModel.known.collectAsStateWithLifecycle()
     val fam = SportsCatalog.teamFamily(table.leagueId)
     val next = remember(known, row.id, now / 60_000L) {
@@ -583,7 +584,7 @@ private fun TeamSummary(table: Standings, row: StandingsRow, mine: Boolean, view
             val home = ev.sides.firstOrNull { it.team.id == row.id }?.home == true
             val text = when {
                 ev.state == GameState.LIVE -> stringResource(R.string.iptv_sports_now_game, (if (home) "v " else "@ ") + (other ?: ev.title) + (ev.status?.let { " · $it" } ?: ""))
-                else -> stringResource(R.string.iptv_sports_next_game, (if (home) "v " else "@ ") + (other ?: ev.title) + " · " + dayWord(ev.startMs, now) + " " + startLabel(ev, use24h))
+                else -> stringResource(R.string.iptv_sports_next_game, (if (home) "v " else "@ ") + (other ?: ev.title) + " · " + dayWord(context, ev.startMs, now) + " " + startLabel(context, ev, use24h))
             }
             Spacer(Modifier.height(2.dp))
             OneLine(text, Color(0xFFC9CCD6), 12.sp)
@@ -862,6 +863,7 @@ private fun CardHeading(text: String) {
 /** One of the team's games on its card: W/D/L, the opponent, the date, the score (or the time). */
 @Composable
 private fun CardGame(ev: SportsEvent, team: TeamInfo, hide: Boolean, now: Long, use24h: Boolean, live: Boolean = false) {
+    val context = LocalContext.current
     val us = ev.sides.firstOrNull { it.team.id == team.id }
     val them = ev.sides.firstOrNull { it.team.id != team.id }
     val sport = SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER
@@ -882,7 +884,7 @@ private fun CardGame(ev: SportsEvent, team: TeamInfo, hide: Boolean, now: Long, 
         LiveText(vs + (them?.team?.name ?: ev.title), size = 12.sp, weight = FontWeight.ExtraBold)
         val whenText = when (ev.state) {
             GameState.LIVE -> ev.status.orEmpty()
-            GameState.PRE -> dayWord(ev.startMs, now) + " " + startLabel(ev, use24h)
+            GameState.PRE -> dayWord(context, ev.startMs, now) + " " + startLabel(context, ev, use24h)
             else -> SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(ev.startMs))
         }
         LiveText("  ·  $whenText", color = SportsLook.Dim, size = 11.sp, modifier = Modifier.weight(1f))
@@ -905,7 +907,9 @@ private fun PlayerList(roster: Roster, first: FocusRequester, onPick: (Player) -
     val firstId = remember(roster) { groups.firstOrNull()?.second?.firstOrNull()?.let { it.id + it.name } }
     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp).keepFocusWhileHeld(horizontal = false), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         groups.forEach { (pos, list) ->
-            item(key = "h:$pos") { CardHeading(pos.uppercase()) }
+            // The group key is the position as written in the data; only "Others" is our own
+            // fallback word, so only it gets translated (the key itself stays English).
+            item(key = "h:$pos") { CardHeading(if (pos == "Others") stringResource(R.string.iptv_sports_players_others).uppercase() else pos.uppercase()) }
             items(list.size, key = { "p:" + pos + list[it].id + list[it].name }) { i ->
                 val p = list[i]
                 var focused by remember { mutableStateOf(false) }
@@ -985,12 +989,13 @@ private fun AllGames(team: TeamInfo, games: List<SportsEvent>, hide: Boolean, no
 
 @Composable
 private fun gameLine(ev: SportsEvent, team: TeamInfo, hide: Boolean, now: Long, use24h: Boolean): String {
+    val context = LocalContext.current
     val us = ev.sides.firstOrNull { it.team.id == team.id }
     val them = ev.sides.firstOrNull { it.team.id != team.id }
     val vs = (if (us?.home == true) "v " else "@ ") + (them?.team?.name ?: ev.title)
     val whenText = when (ev.state) {
         GameState.LIVE -> stringResource(R.string.home_hero_live) + " " + ev.status.orEmpty()
-        GameState.PRE -> dayWord(ev.startMs, now) + " " + startLabel(ev, use24h)
+        GameState.PRE -> dayWord(context, ev.startMs, now) + " " + startLabel(context, ev, use24h)
         else -> SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(ev.startMs))
     }
     val score = if (!hide && us?.score != null && them?.score != null && ev.state != GameState.PRE) "  ${us.score}–${them.score}" else ""

@@ -123,7 +123,7 @@ internal fun PreGameTimeColumn(ev: SportsEvent, sides: List<Side>, x: GameExtras
             LiveText(formatClock(ev.startMs, use24h), color = Color.White, size = 22.sp, weight = FontWeight.Black, maxLines = 1)
             LiveText(countdownLabel(context, ev.startMs, now), color = SportsLook.Dim, size = 11.sp)
         } else {
-            LiveText(startLabel(ev, use24h), color = Color.White, size = 18.sp, weight = FontWeight.Black)
+            LiveText(startLabel(context, ev, use24h), color = Color.White, size = 18.sp, weight = FontWeight.Black)
             ev.note?.let { LiveText(it, color = SportsLook.Dim, size = 11.sp, maxLines = 1) }
         }
         (channel?.takeIf { it.isNotBlank() } ?: ev.broadcasts.firstOrNull())?.let { b ->

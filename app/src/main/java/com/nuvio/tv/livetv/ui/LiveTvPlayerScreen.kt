@@ -638,7 +638,7 @@ fun LiveTvPlayerScreen(
         val league = com.nuvio.tv.livetv.sports.SportsCatalog.league(g.leagueId)
         val table = runCatching {
             sports.table(g.leagueId)?.takeIf { com.nuvio.tv.livetv.sports.SportsLiveTable.supports(league?.sport, it.kind) }
-                ?.let { com.nuvio.tv.livetv.sports.SportsLiveTable.build(it, sports.events.value, g) }
+                ?.let { com.nuvio.tv.livetv.sports.SportsLiveTable.build(it, sports.events.value, g, context) }
         }.getOrNull()
         goalNote = GoalNote(g, scorer.team, table)
         delay(8_000)

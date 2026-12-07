@@ -95,6 +95,7 @@ internal fun LiveGamePanel(
 ) {
     val settings by vm.settings.collectAsState()
     val events by vm.events.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val league = SportsCatalog.league(game.leagueId)
     val sport = league?.sport
     val latest = rememberUpdatedState(game)
@@ -133,7 +134,7 @@ internal fun LiveGamePanel(
         }
     }
     val live = remember(table, events, game) {
-        table?.takeIf { SportsLiveTable.supports(sport, it.kind) }?.let { SportsLiveTable.build(it, events, game) }
+        table?.takeIf { SportsLiveTable.supports(sport, it.kind) }?.let { SportsLiveTable.build(it, events, game, context) }
     }
 
     val home = game.home?.team
@@ -544,6 +545,12 @@ private const val MAX_EVENT_ROWS = 60
 internal fun GoalPopup(ev: SportsEvent, team: TeamInfo, table: LiveTable?, modifier: Modifier = Modifier) {
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport
+    // The team's place in the live table ("up to 3rd") in the language on screen.
+    val popupContext = androidx.compose.ui.platform.LocalContext.current
+    val ordinalFormat = remember(popupContext) {
+        val locale = popupContext.resources.configuration.locales.get(0, java.util.Locale.getDefault())
+        android.icu.text.RuleBasedNumberFormat(locale, android.icu.text.RuleBasedNumberFormat.ORDINAL)
+    }
     val sides = if (sport != null) ev.ordered(sport) else ev.sides
     Column(modifier.padding(top = 28.dp, end = 32.dp).width(320.dp).sportsFrame(focused = false, playing = true, accent = SportsLook.Flash)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -563,9 +570,9 @@ internal fun GoalPopup(ev: SportsEvent, team: TeamInfo, table: LiveTable?, modif
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
             if (row != null && table != null && table.liveGames > 0) {
                 val move = when {
-                    row.move > 0 -> stringResource(R.string.iptv_sports_table_up_to, ordinal(row.pos))
-                    row.move < 0 -> stringResource(R.string.iptv_sports_table_down_to, ordinal(row.pos))
-                    else -> stringResource(R.string.iptv_sports_table_stays, ordinal(row.pos))
+                    row.move > 0 -> stringResource(R.string.iptv_sports_table_up_to, ordinal(row.pos, ordinalFormat))
+                    row.move < 0 -> stringResource(R.string.iptv_sports_table_down_to, ordinal(row.pos, ordinalFormat))
+                    else -> stringResource(R.string.iptv_sports_table_stays, ordinal(row.pos, ordinalFormat))
                 }
                 LiveText(stringResource(R.string.iptv_sports_live_table_line, row.name, move), color = Color.White, size = 12.sp, weight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
@@ -575,7 +582,9 @@ internal fun GoalPopup(ev: SportsEvent, team: TeamInfo, table: LiveTable?, modif
     }
 }
 
-private fun ordinal(n: Int): String {
-    val suffix = if (n % 100 in 11..13) "th" else when (n % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
-    return "$n$suffix"
-}
+/** A league-table place ("3rd") in the language on screen; English when no format is passed. */
+private fun ordinal(n: Int, format: android.icu.text.RuleBasedNumberFormat? = null): String =
+    format?.format(n.toLong()) ?: run {
+        val suffix = if (n % 100 in 11..13) "th" else when (n % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
+        "$n$suffix"
+    }

@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -72,26 +73,30 @@ import java.util.Locale
  * through a row's games. OK opens the game info; hold OK plays it.
  */
 
-/** "Today", "Tomorrow", "Yesterday", or "Sat 24 Oct". */
-internal fun dayWord(ms: Long, now: Long): String {
+/** Days from today to [ms]: 0 today, 1 tomorrow, -1 yesterday. CornerBadge compares this, never the translated word. */
+internal fun dayDiff(ms: Long, now: Long): Int {
     fun day(t: Long) = Calendar.getInstance().apply {
         timeInMillis = t; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }.timeInMillis
-    val diff = Math.round((day(ms) - day(now)) / 86_400_000.0).toInt()
-    return when (diff) {
-        0 -> "Today"
-        1 -> "Tomorrow"
-        -1 -> "Yesterday"
+    return Math.round((day(ms) - day(now)) / 86_400_000.0).toInt()
+}
+
+/** "Today", "Tomorrow", "Yesterday", or "Sat 24 Oct". */
+internal fun dayWord(context: Context, ms: Long, now: Long): String {
+    return when (dayDiff(ms, now)) {
+        0 -> context.getString(R.string.calendar_today)
+        1 -> context.getString(R.string.calendar_tomorrow)
+        -1 -> context.getString(R.string.calendar_yesterday)
         else -> SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(ms))
     }
 }
 
 /** When a game is, for a card's footer: the clock when it's on, "Today 8:00 PM", "FT · Sat 17 Oct". */
-internal fun whenLabel(ev: SportsEvent, now: Long, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
-    GameState.LIVE -> cornerStatus(ev, use24h, hideScores)
-    GameState.POST -> (ev.status?.takeIf { it.length <= 6 } ?: "Final") + " · " + dayWord(ev.startMs, now)
-    GameState.OFF -> (ev.status ?: "Postponed") + " · " + dayWord(ev.startMs, now)
-    GameState.PRE -> dayWord(ev.startMs, now) + if (ev.hasTime) " " + formatClock(ev.startMs, use24h) else ""
+internal fun whenLabel(context: Context, ev: SportsEvent, now: Long, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
+    GameState.LIVE -> cornerStatus(context, ev, use24h, hideScores)
+    GameState.POST -> (ev.status?.takeIf { it.length <= 6 } ?: context.getString(R.string.iptv_sports_status_final)) + " · " + dayWord(context, ev.startMs, now)
+    GameState.OFF -> (ev.status ?: context.getString(R.string.iptv_sports_postponed)) + " · " + dayWord(context, ev.startMs, now)
+    GameState.PRE -> dayWord(context, ev.startMs, now) + if (ev.hasTime) " " + formatClock(ev.startMs, use24h) else ""
 }
 
 /** The round or week from a game's subtitle ("Round 12", "Week 8"), and the rest (the ground). */
@@ -155,6 +160,7 @@ internal fun MyTeamsRows(
     fun playing(ev: SportsEvent) = ev.id == playingId
     fun channelOf(ev: SportsEvent) = matches[ev.id]?.firstOrNull()?.channel?.name ?: ev.broadcasts.firstOrNull()
     val heroes = page.heroes
+    val context = androidx.compose.ui.platform.LocalContext.current
     var heroIndex by remember { mutableStateOf(0) }
     val heroAt = heroIndex.coerceIn(0, (heroes.size - 1).coerceAtLeast(0))
     val hero = heroes.getOrNull(heroAt)
@@ -254,7 +260,7 @@ internal fun MyTeamsRows(
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f).fillMaxHeight()) {
                         OneLine(
-                            listOfNotNull(gameName(ev), whenLabel(ev, now, use24h, settings.hideScores)).joinToString("  ·  "),
+                            listOfNotNull(gameName(ev), whenLabel(context, ev, now, use24h, settings.hideScores)).joinToString("  ·  "),
                             Color.White, 13.sp, FontWeight.Black, Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 4.dp)
                         )
                         viewModel?.let { vm ->
@@ -300,7 +306,7 @@ internal fun MyTeamsRows(
                     LiveText(
                         when {
                             follows.isEmpty -> stringResource(R.string.iptv_sports_follow_empty)
-                            sport != null -> stringResource(R.string.iptv_sports_nothing_in_sport_yet, sport.label)
+                            sport != null -> stringResource(R.string.iptv_sports_nothing_in_sport_yet, stringResource(sport.labelRes))
                             else -> stringResource(R.string.iptv_sports_nothing_coming_yet)
                         },
                         size = 18.sp, weight = FontWeight.Bold
@@ -452,6 +458,7 @@ internal fun RowCard(
         }
     }
     val accent = NuvioTheme.colors.Secondary
+    val context = androidx.compose.ui.platform.LocalContext.current
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
@@ -509,7 +516,7 @@ internal fun RowCard(
             }
         }
         Row(Modifier.fillMaxWidth().weight(1f).padding(start = 8.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            LiveText(whenLabel(ev, now, use24h, hideScores), color = Color.White, size = 9.sp, weight = FontWeight.Black)
+            LiveText(whenLabel(context, ev, now, use24h, hideScores), color = Color.White, size = 9.sp, weight = FontWeight.Black)
             Box(Modifier.weight(1f)) {
                 (place ?: ev.note)?.let { OneLine(" · $it", SportsLook.Dim, 9.sp) }
             }
@@ -533,9 +540,9 @@ private fun CornerBadge(ev: SportsEvent, now: Long, playing: Boolean) {
         playing -> PlayingBadge()
         rec -> RecBadge()
         ev.state == GameState.LIVE -> SportsBadge(stringResource(R.string.iptv_sports_live_badge), SportsLook.Live, Color.White)
-        ev.state == GameState.PRE -> when (dayWord(ev.startMs, now)) {
-            "Today" -> OutlineBadge(stringResource(R.string.iptv_sports_today_badge), colors.Secondary)
-            "Tomorrow" -> OutlineBadge(stringResource(R.string.iptv_sports_tomorrow_badge), colors.Secondary)
+        ev.state == GameState.PRE -> when (dayDiff(ev.startMs, now)) {
+            0 -> OutlineBadge(stringResource(R.string.iptv_sports_today_badge), colors.Secondary)
+            1 -> OutlineBadge(stringResource(R.string.iptv_sports_tomorrow_badge), colors.Secondary)
             else -> Unit
         }
         else -> Unit
@@ -577,6 +584,7 @@ private fun HeroCard(
 ) {
     var focused by remember { mutableStateOf(false) }
     val accent = NuvioTheme.colors.Secondary
+    val context = androidx.compose.ui.platform.LocalContext.current
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
@@ -584,9 +592,9 @@ private fun HeroCard(
     val look = if (sides.size != 2) eventLook(ev, league) else null
     val label = when {
         ev.state == GameState.LIVE -> stringResource(R.string.iptv_sports_hero_live_now)
-        ev.state == GameState.POST -> stringResource(R.string.iptv_sports_final_on_day, dayWord(ev.startMs, now).uppercase())
-        mine != null -> stringResource(R.string.iptv_sports_next_for_team_day, mine.team.name.uppercase(), dayWord(ev.startMs, now).uppercase())
-        else -> stringResource(R.string.iptv_sports_coming_up_day, dayWord(ev.startMs, now).uppercase())
+        ev.state == GameState.POST -> stringResource(R.string.iptv_sports_final_on_day, dayWord(context, ev.startMs, now).uppercase())
+        mine != null -> stringResource(R.string.iptv_sports_next_for_team_day, mine.team.name.uppercase(), dayWord(context, ev.startMs, now).uppercase())
+        else -> stringResource(R.string.iptv_sports_coming_up_day, dayWord(context, ev.startMs, now).uppercase())
     }
     val (round, place) = remember(ev.subtitle) { splitSubtitle(ev) }
     Box(
@@ -666,7 +674,7 @@ private fun HeroCard(
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OneLine(
-                    listOfNotNull(league?.name, round, whenLabel(ev, now, use24h, hideScores), place, channel).joinToString("  ·  "),
+                    listOfNotNull(league?.name, round, whenLabel(context, ev, now, use24h, hideScores), place, channel).joinToString("  ·  "),
                     Color.White, 12.sp, FontWeight.SemiBold, Modifier.weight(1f)
                 )
                 if (count > 1) {

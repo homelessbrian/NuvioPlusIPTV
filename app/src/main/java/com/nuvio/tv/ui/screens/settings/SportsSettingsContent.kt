@@ -472,7 +472,7 @@ private fun LeaguesDialog(s: SportsSettings, onToggle: (League) -> Unit, onDismi
                     LiveText(if (on) "✓" else " ", color = focusedTextColor(focused), size = 16.sp, weight = FontWeight.Bold)
                     LiveText("${l.sport.icon}  ${l.name}", color = focusedTextColor(focused), size = 15.sp, modifier = Modifier.weight(1f))
                     LiveText(
-                        if (l.guideOnly) stringResource(R.string.iptv_sports_from_your_guide) else l.sport.label,
+                        if (l.guideOnly) stringResource(R.string.iptv_sports_from_your_guide) else stringResource(l.sport.labelRes),
                         color = if (focused) focusedTextColor(true) else NuvioTheme.colors.TextSecondary, size = 12.sp
                     )
                 }
@@ -546,7 +546,7 @@ private fun LinksDialog(s: SportsSettings, viewModel: SportsViewModel, onForgetA
             links.forEachIndexed { i, l ->
                 if (i == 0 || links[i - 1].kind != l.kind) item(key = "h:" + l.kind.name) {
                     LiveText(
-                        l.kind.heading.uppercase(), color = NuvioTheme.colors.TextSecondary, size = 11.sp, weight = FontWeight.Bold,
+                        stringResource(l.kind.headingRes).uppercase(), color = NuvioTheme.colors.TextSecondary, size = 11.sp, weight = FontWeight.Bold,
                         modifier = Modifier.padding(top = if (i == 0) 0.dp else 10.dp, bottom = 4.dp)
                     )
                 }

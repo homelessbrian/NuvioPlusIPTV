@@ -532,7 +532,7 @@ private fun DrawnGameCard(
     val channel = game.channels.firstOrNull()?.channel
     val status = listOfNotNull(
         league?.short?.takeIf { it.isNotBlank() } ?: league?.name,
-        upcoming ?: cornerStatus(ev, use24h, hideScores)
+        upcoming ?: cornerStatus(context, ev, use24h, hideScores)
     ).joinToString("  ·  ").ifBlank { null }
     val tags = when (ev.state) {
         GameState.LIVE -> listOf(Tags.LIVE)
@@ -706,6 +706,7 @@ private fun TallGameCard(
     upcoming: String? = null
 ) {
     var focused by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val ev = game.event
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
@@ -731,7 +732,7 @@ private fun TallGameCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             EventMark(ev, league, 17.dp)
-            LiveText(league?.short ?: sport.label, Modifier.weight(1f), color = Color.White.copy(alpha = 0.78f), size = 10.sp, weight = FontWeight.SemiBold)
+            LiveText(league?.short ?: stringResource(sport.labelRes), Modifier.weight(1f), color = Color.White.copy(alpha = 0.78f), size = 10.sp, weight = FontWeight.SemiBold)
             if (upcoming != null) SportsBadge(upcoming, Color.White.copy(alpha = 0.10f), Color.White)
             else StateBadge(ev, playing, use24h)
         }
@@ -762,7 +763,7 @@ private fun TallGameCard(
         ) {
             val clock = when {
                 upcoming != null -> ""
-                ev.state == GameState.LIVE -> cornerStatus(ev, use24h, hideScores)
+                ev.state == GameState.LIVE -> cornerStatus(context, ev, use24h, hideScores)
                 ev.state == GameState.PRE -> if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
                 else -> ev.status.orEmpty()
             }

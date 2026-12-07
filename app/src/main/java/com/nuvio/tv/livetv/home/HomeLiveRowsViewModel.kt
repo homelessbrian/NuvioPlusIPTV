@@ -130,10 +130,10 @@ class HomeLiveRowsViewModel @Inject constructor(
             val tag = when {
                 live -> null
                 pre && ev.hasTime -> dayAndTime(ev.startMs, now, clock24)
-                else -> com.nuvio.tv.livetv.sports.cornerStatus(ev, clock24, hideScores)
+                else -> com.nuvio.tv.livetv.sports.cornerStatus(appContext, ev, clock24, hideScores)
             }
             val status = when {
-                live -> listOf(com.nuvio.tv.livetv.sports.cornerStatus(ev, clock24, hideScores))
+                live -> listOf(com.nuvio.tv.livetv.sports.cornerStatus(appContext, ev, clock24, hideScores))
                 pre && ev.hasTime -> {
                     val m = ((ev.startMs - now) / 60_000L).toInt()
                     listOfNotNull(when {

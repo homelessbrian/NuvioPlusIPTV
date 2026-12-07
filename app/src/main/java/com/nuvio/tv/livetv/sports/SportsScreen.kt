@@ -1147,7 +1147,7 @@ private fun SportsHub(
             ) {
                 item(key = "sport_all") { FilterIcon("▦", stringResource(R.string.stream_filter_all), allSport == null, withLabel = true) { onAllSportPick(null); contentJump++ } }
                 items(allSports, key = { "sport_" + it.name }) { sp ->
-                    FilterIcon(sp.icon, sp.label, allSport == sp.name, withLabel = true) { onAllSportPick(sp.name); contentJump++ }
+                    FilterIcon(sp.icon, stringResource(sp.labelRes), allSport == sp.name, withLabel = true) { onAllSportPick(sp.name); contentJump++ }
                 }
             }
         }
@@ -1200,7 +1200,7 @@ private fun SportsHub(
                 // Sports you follow: My Teams for that sport only.
                 if (followedSports.size > 1) {
                     item(key = "sep1") { ChipGap() }
-                    items(followedSports, key = { CHIP_SPORT + it.name }) { s -> FilterIcon(s.icon, s.label, effectiveChip == CHIP_SPORT + s.name, on(CHIP_SPORT + s.name)) { pickChip(CHIP_SPORT + s.name) } }
+                    items(followedSports, key = { CHIP_SPORT + it.name }) { s -> FilterIcon(s.icon, stringResource(s.labelRes), effectiveChip == CHIP_SPORT + s.name, on(CHIP_SPORT + s.name)) { pickChip(CHIP_SPORT + s.name) } }
                 }
             }
             Spacer(Modifier.width(gap))
@@ -1483,6 +1483,7 @@ private fun GameList(
     onChooseLeagues: () -> Unit = {}
 ) {
     val playingId = playingEventId(playingKey, sections.live + sections.upcoming + sections.weekLong + sections.finished, matches, now)
+    val context = androidx.compose.ui.platform.LocalContext.current
     fun playing(ev: SportsEvent) = ev.id == playingId
     val comingUpLabel = stringResource(R.string.iptv_sports_coming_up)
     val scheduleLabel = stringResource(R.string.iptv_sports_schedule)
@@ -1543,7 +1544,7 @@ private fun GameList(
         if (sections.upcoming.isNotEmpty()) {
             // A league's week: a heading per day ("SATURDAY 24 OCT"); a day: one heading.
             val groups: List<Pair<String, List<SportsEvent>>> =
-                if (byDate) sections.upcoming.groupBy { dayWord(it.startMs, now) }.toList()
+                if (byDate) sections.upcoming.groupBy { dayWord(context, it.startMs, now) }.toList()
                 else listOf((if (day == 0) comingUpLabel else if (day > 0) scheduleLabel else didntStartLabel) to sections.upcoming)
             groups.forEach { (label, groupList) ->
             item(key = "up_label_$label") { SectionHeader(label.uppercase(), count = groupList.size, bottom = 0.dp) }
@@ -1633,7 +1634,7 @@ private fun LeaguesPicker(
     val q = query.trim().lowercase()
     val searching = q.isNotEmpty()
     val shown = if (!searching) groups else groups.mapNotNull { (s, list) ->
-        val hits = if (s.label.lowercase().contains(q)) list else list.filter { it.name.lowercase().contains(q) || it.short.lowercase().contains(q) }
+        val hits = if (stringResource(s.labelRes).lowercase().contains(q)) list else list.filter { it.name.lowercase().contains(q) || it.short.lowercase().contains(q) }
         if (hits.isEmpty()) null else s to hits
     }
     SportsDialog(onDismiss = onDismiss, width = 620.dp) {
@@ -1665,7 +1666,7 @@ private fun LeaguesPicker(
                     // Any league here that can be turned on and isn't: the button turns them on; otherwise it turns them off.
                     val someOff = list.any { it.id !in followed && !SportsCatalog.shown(it, settings) }
                     SportsMenuRow(
-                        label = (if (isOpen) "▾   " else "▸   ") + "${sport.icon}  ${sport.label}",
+                        label = (if (isOpen) "▾   " else "▸   ") + "${sport.icon}  ${stringResource(sport.labelRes)}",
                         detail = if (searching) stringResource(R.string.iptv_sports_leagues_found, list.size) else stringResource(R.string.iptv_sports_leagues_on_of, on, total.size),
                         modifier = if (gi == 0) Modifier.focusRequester(first) else Modifier,
                         action = if (someOff) stringResource(R.string.iptv_sports_turn_all_on) else stringResource(R.string.iptv_sports_turn_all_off),
@@ -2447,7 +2448,7 @@ private fun GamePage(
                     }
                     ev.state == GameState.PRE -> {
                         LiveText(
-                            SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date(ev.startMs)) + " · " + startLabel(ev, use24h),
+                            SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date(ev.startMs)) + " · " + startLabel(noticeContext, ev, use24h),
                             size = 14.sp, weight = FontWeight.Bold
                         )
                         if (ev.broadcasts.isNotEmpty()) LiveText(stringResource(R.string.iptv_sports_on_tv, ev.broadcasts.joinToString(", ")), color = SportsLook.Dim, size = 12.sp)
@@ -2630,6 +2631,7 @@ private fun GameScoreColumn(
     modifier: Modifier,
     compact: Boolean = false,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val showScore = ev.hasScore && !hideScores && ev.state != GameState.PRE
     val live = ev.state == GameState.LIVE
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
@@ -2658,7 +2660,7 @@ private fun GameScoreColumn(
                     LiveText(ev.title, color = Color.White, size = 13.sp, weight = FontWeight.ExtraBold, maxLines = 3)
                 }
                 LiveText(
-                    (if (live) "● " else "") + cornerStatus(ev, use24h, hideScores),
+                    (if (live) "● " else "") + cornerStatus(context, ev, use24h, hideScores),
                     color = if (live) SportsLook.Live else SportsLook.Dim, size = 11.sp, weight = FontWeight.Black, maxLines = 2
                 )
                 if (live) GameProgress(progressOf(ev, now))
@@ -2691,7 +2693,7 @@ private fun GameScoreColumn(
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LiveText(
-                    (if (live) "● " else "") + cornerStatus(ev, use24h, hideScores).uppercase(),
+                    (if (live) "● " else "") + cornerStatus(context, ev, use24h, hideScores).uppercase(),
                     color = Color.White, size = 10.sp, weight = FontWeight.Black, maxLines = 1,
                     modifier = Modifier.clip(RoundedCornerShape(5.dp))
                         .background(if (live) SportsLook.Live else Color.Black.copy(alpha = 0.42f))

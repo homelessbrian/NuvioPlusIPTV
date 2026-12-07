@@ -687,7 +687,7 @@ internal fun StripGameCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             EventMark(event, league, 17.dp)
-            LiveText(league?.short ?: sport.label, Modifier.weight(1f),
+            LiveText(league?.short ?: stringResource(sport.labelRes), Modifier.weight(1f),
                 color = Color.White.copy(alpha = 0.78f), size = 10.sp, weight = FontWeight.SemiBold)
             SportsBadge(
                 if (assignedPanes.isNotEmpty()) assignedPanes.joinToString(" · ") { stringResource(R.string.iptv_sports_pane_number, it + 1) }
