@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Finde den Nuvio-Tastenhelfer (er kann unter Heruntergeladene Apps oder Dienste sein) und schalte ihn ein.</string>
     <string name="app_buttons_step_3">3. Drücke Zurück, um hierher zurückzukommen, und drücke dann deine Taste erneut.</string>
     <string name="app_buttons_restricted_hint">Auf diesem Fernseher lässt Android den Schalter möglicherweise nicht eingeschaltet, bis du eingeschränkte Einstellungen erlaubst: Wähle App-Info öffnen, öffne das Optionsmenü (⋮) und wähle Eingeschränkte Einstellungen zulassen. Komm dann zurück und schalte den Helfer ein.</string>
+    <string name="app_buttons_adb_hint">Google TV und einige andere Boxen haben diese Option nicht, deshalb schaltet sich der Schalter immer wieder aus. Um es zu erlauben, aktiviere in den Entwickleroptionen kabelloses Debugging oder USB-Debugging und führe dann auf einem Handy oder Computer mit ADB aus: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Schalte danach den Helfer wieder ein.</string>
     <string name="app_buttons_privacy">Android warnt, dass Helfer wie dieser deinen Bildschirm lesen können. Dieser tut es nicht: Er hört nur auf Fernbedienungstasten.</string>
     <string name="app_buttons_open_settings">Android-Einstellungen öffnen</string>
     <string name="app_buttons_open_app_info">App-Info öffnen</string>

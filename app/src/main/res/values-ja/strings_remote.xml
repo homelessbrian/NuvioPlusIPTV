@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Nuvio ボタンヘルパー（ダウンロード済みアプリまたはサービスの配下にある場合があります）を見つけてオンにしてください。</string>
     <string name="app_buttons_step_3">3. 戻るを押してここに戻り、ボタンをもう一度押してください。</string>
     <string name="app_buttons_restricted_hint">このテレビでは、制限付き設定を許可するまで Android がスイッチをオンのままにしない場合があります。「アプリ情報を開く」を選び、オプションメニュー（⋮）を開いて、「制限付き設定を許可」を選んでください。その後戻ってヘルパーをオンにしてください。</string>
+    <string name="app_buttons_adb_hint">Google TV などの一部の機器にはこのオプションがないため、スイッチがすぐオフに戻ります。許可するには、開発者向けオプションでワイヤレスデバッグまたは USB デバッグをオンにし、ADB が使えるスマホやパソコンから次を実行してください: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow 。その後もう一度ヘルパーをオンにしてください。</string>
     <string name="app_buttons_privacy">Android は、このようなヘルパーが画面を読み取れる可能性があると警告します。このヘルパーは読み取りません。リモコンのボタンだけを待ち受けます。</string>
     <string name="app_buttons_open_settings">Android 設定を開く</string>
     <string name="app_buttons_open_app_info">アプリ情報を開く</string>

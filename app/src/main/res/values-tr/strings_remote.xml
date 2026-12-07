@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Nuvio tuş yardımcısını bul (İndirilen uygulamalar veya Hizmetler altında olabilir) ve aç.</string>
     <string name="app_buttons_step_3">3. Buraya geri gelmek için Geri\'ye bas, sonra tuşuna tekrar bas.</string>
     <string name="app_buttons_restricted_hint">Bu TV\'de Android, kısıtlı ayarlara izin verene kadar anahtarın açık kalmasına izin vermeyebilir: Uygulama bilgilerini aç\'ı seç, seçenekler menüsünü (⋮) aç ve Kısıtlı ayarlara izin ver\'i seç. Sonra geri gel ve yardımcıyı aç.</string>
+    <string name="app_buttons_adb_hint">Google TV ve bazı diğer cihazlarda bu seçenek yok, bu yüzden anahtar sürekli kapanıyor. İzin vermek için Geliştirici seçeneklerinde kablosuz veya USB hata ayıklamayı aç, ardından ADB olan bir telefon ya da bilgisayardan şunu çalıştır: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Sonra yardımcıyı yeniden aç.</string>
     <string name="app_buttons_privacy">Android, bunun gibi yardımcıların ekranını okuyabileceği konusunda uyarır. Bu okumaz: yalnızca kumanda tuşlarını dinler.</string>
     <string name="app_buttons_open_settings">Android ayarlarını aç</string>
     <string name="app_buttons_open_app_info">Uygulama bilgilerini aç</string>

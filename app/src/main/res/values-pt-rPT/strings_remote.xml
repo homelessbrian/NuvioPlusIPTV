@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Encontre Assistente de botões do Nuvio (pode estar em Aplicações transferidas ou Serviços) e ative-o.</string>
     <string name="app_buttons_step_3">3. Prima Voltar para regressar aqui e depois prima o seu botão novamente.</string>
     <string name="app_buttons_restricted_hint">Nesta TV, o Android pode não deixar o interruptor ligado até permitir as definições restritas: escolha Abrir informações da aplicação, abra o menu de opções (⋮) e escolha Permitir definições restritas. Depois volte e ligue o assistente.</string>
+    <string name="app_buttons_adb_hint">O Google TV e algumas outras boxes não têm essa opção, por isso o interruptor volta sempre a desligar. Para permitir, ative a depuração sem fios ou USB nas Opções de programador e, a partir de um telemóvel ou computador com ADB, execute: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Depois ligue novamente o assistente.</string>
     <string name="app_buttons_privacy">O Android avisa que assistentes como este podem ler o seu ecrã. Este não lê: apenas escuta os botões do comando.</string>
     <string name="app_buttons_open_settings">Abrir definições do Android</string>
     <string name="app_buttons_open_app_info">Abrir informações da aplicação</string>

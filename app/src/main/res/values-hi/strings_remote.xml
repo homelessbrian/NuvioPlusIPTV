@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Nuvio बटन हेल्पर खोजें (यह Downloaded apps या Services के अंतर्गत हो सकता है) और उसे चालू करें।</string>
     <string name="app_buttons_step_3">3. यहाँ वापस आने के लिए बैक दबाएँ, फिर अपना बटन फिर से दबाएँ।</string>
     <string name="app_buttons_restricted_hint">इस टीवी पर, Android स्विच को चालू नहीं रहने दे सकता जब तक आप प्रतिबंधित सेटिंग की अनुमति न दें: Open App info चुनें, विकल्प मेनू (⋮) खोलें, और Allow restricted settings चुनें। फिर वापस आएँ और हेल्पर चालू करें।</string>
+    <string name="app_buttons_adb_hint">Google TV और कुछ अन्य बॉक्स में यह विकल्प नहीं होता, इसलिए स्विच बार-बार बंद हो जाता है। इसकी अनुमति देने के लिए, Developer options में wireless या USB debugging चालू करें, फिर ADB वाले फ़ोन या कंप्यूटर से चलाएँ: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow । फिर हेल्पर को दोबारा चालू करें।</string>
     <string name="app_buttons_privacy">Android चेतावनी देता है कि ऐसे हेल्पर आपकी स्क्रीन पढ़ सकते हैं। यह नहीं पढ़ता: यह केवल रिमोट बटन सुनता है।</string>
     <string name="app_buttons_open_settings">Android सेटिंग खोलें</string>
     <string name="app_buttons_open_app_info">App info खोलें</string>

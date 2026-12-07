@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Gjej ndihmësin e butonave Nuvio (mund të jetë te Aplikacionet e shkarkuara ose Shërbimet) dhe ndize.</string>
     <string name="app_buttons_step_3">3. Shtyp Back për t\'u kthyer këtu, pastaj shtyp përsëri butonin tënd.</string>
     <string name="app_buttons_restricted_hint">Në këtë televizor, Android mund të mos e lejojë çelësin të mbetet i ndezur derisa të lejosh cilësimet e kufizuara: zgjidh Hap informacionin e aplikacionit, hap menunë e opsioneve (⋮) dhe zgjidh Lejo cilësimet e kufizuara. Pastaj kthehu dhe ndiz ndihmësin.</string>
+    <string name="app_buttons_adb_hint">Google TV dhe disa pajisje të tjera nuk e kanë këtë opsion, prandaj çelësi fiket vazhdimisht. Për ta lejuar, aktivizo korrigjimin pa tel ose me USB te Opsionet e zhvilluesit, pastaj nga një telefon ose kompjuter me ADB ekzekuto: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Pastaj ndize përsëri ndihmësin.</string>
     <string name="app_buttons_privacy">Android paralajmëron se ndihmës si ky mund ta lexojnë ekranin tënd. Ky nuk e bën: ai dëgjon vetëm butonat e telekomandës.</string>
     <string name="app_buttons_open_settings">Hap cilësimet e Android</string>
     <string name="app_buttons_open_app_info">Hap informacionin e aplikacionit</string>

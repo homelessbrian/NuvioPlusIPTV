@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. 找到 Nuvio 按键助手（可能在“已下载的应用”或“服务”下）并开启它。</string>
     <string name="app_buttons_step_3">3. 按返回键回到这里，然后再次按你的按键。</string>
     <string name="app_buttons_restricted_hint">在此电视上，在你允许受限设置之前，Android 可能不允许开关保持开启：选择“打开应用信息”，打开选项菜单（⋮），然后选择“允许受限设置”。然后回来开启助手。</string>
+    <string name="app_buttons_adb_hint">Google TV 和其他一些设备没有这个选项，所以开关会一直自动关闭。要允许它，请在“开发者选项”中开启无线调试或 USB 调试，然后在装有 ADB 的手机或电脑上运行：adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow 。然后重新开启助手。</string>
     <string name="app_buttons_privacy">Android 警告此类助手可以读取你的屏幕。这个不会：它只监听遥控器按键。</string>
     <string name="app_buttons_open_settings">打开 Android 设置</string>
     <string name="app_buttons_open_app_info">打开应用信息</string>

@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Busca Ayudante de botones de Nuvio (puede estar en Apps descargadas o Servicios) y actívalo.</string>
     <string name="app_buttons_step_3">3. Pulsa Atrás para volver aquí y luego pulsa tu botón de nuevo.</string>
     <string name="app_buttons_restricted_hint">En este televisor, Android puede no dejar el interruptor activado hasta que permitas los ajustes restringidos: elige Abrir información de la app, abre el menú de opciones (⋮) y elige Permitir ajustes restringidos. Luego vuelve y activa el ayudante.</string>
+    <string name="app_buttons_adb_hint">Google TV y algunos otros dispositivos no tienen esa opción, así que el interruptor se sigue desactivando. Para permitirlo, activa la depuración inalámbrica o por USB en Opciones de desarrollador y, desde un teléfono o un ordenador con ADB, ejecuta: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Luego vuelve a activar el ayudante.</string>
     <string name="app_buttons_privacy">Android advierte de que ayudantes como este pueden leer tu pantalla. Este no lo hace: solo escucha los botones del mando.</string>
     <string name="app_buttons_open_settings">Abrir ajustes de Android</string>
     <string name="app_buttons_open_app_info">Abrir información de la app</string>

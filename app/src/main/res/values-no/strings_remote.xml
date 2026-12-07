@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Finn Nuvio-knappehjelper (den kan være under Nedlastede apper eller Tjenester) og slå den på.</string>
     <string name="app_buttons_step_3">3. Trykk på Tilbake for å komme tilbake hit, deretter trykk på knappen din igjen.</string>
     <string name="app_buttons_restricted_hint">På denne TV-en lar Android kanskje ikke bryteren bli på før du tillater begrensede innstillinger: velg Åpne Appinfo, åpne alternativmenyen (⋮), og velg Tillat begrensede innstillinger. Kom deretter tilbake og slå på hjelperen.</string>
+    <string name="app_buttons_adb_hint">Google TV og noen andre bokser har ikke det alternativet, så bryteren slår seg av igjen. For å tillate det slår du på trådløs eller USB-feilsøking under Utvikleralternativer, og kjører deretter dette fra en telefon eller datamaskin med ADB: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Slå så på hjelperen igjen.</string>
     <string name="app_buttons_privacy">Android advarer om at hjelpere som denne kan lese skjermen din. Denne gjør det ikke: den lytter bare etter fjernkontrollknapper.</string>
     <string name="app_buttons_open_settings">Åpne Android-innstillinger</string>
     <string name="app_buttons_open_app_info">Åpne Appinfo</string>

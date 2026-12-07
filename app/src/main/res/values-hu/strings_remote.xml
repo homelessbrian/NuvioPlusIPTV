@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Keresd meg a Nuvio gombsegédet (a Letöltött alkalmazások vagy Szolgáltatások alatt lehet), és kapcsold be.</string>
     <string name="app_buttons_step_3">3. Nyomd meg a Mégse gombot, hogy visszagyere ide, majd nyomd meg újra a gombodat.</string>
     <string name="app_buttons_restricted_hint">Ezen a TV-n az Android lehet, hogy nem engedi bekapcsolva maradni a kapcsolót, amíg nem engedélyezed a korlátozott beállításokat: válaszd az Alkalmazásinfó megnyitása lehetőséget, nyisd meg a lehetőségek menüt (⋮), és válaszd a Korlátozott beállítások engedélyezése lehetőséget. Aztán gyere vissza, és kapcsold be a segédet.</string>
+    <string name="app_buttons_adb_hint">A Google TV-n és néhány más eszközön nincs ilyen lehetőség, ezért a kapcsoló mindig visszakapcsol. Az engedélyezéshez kapcsold be a vezeték nélküli vagy USB-hibakeresést a Fejlesztői beállításokban, majd egy ADB-vel rendelkező telefonról vagy számítógépről futtasd: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Utána kapcsold be újra a segédet.</string>
     <string name="app_buttons_privacy">Az Android figyelmeztet, hogy az ilyen segédek olvashatják a képernyődet. Ez nem teszi: csak a távirányító gombjait figyeli.</string>
     <string name="app_buttons_open_settings">Android beállítások megnyitása</string>
     <string name="app_buttons_open_app_info">Alkalmazásinfó megnyitása</string>

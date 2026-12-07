@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Pronađite Nuvio pomoćnik za dugmad (može da bude pod Preuzete aplikacije ili Usluge) i uključite ga.</string>
     <string name="app_buttons_step_3">3. Pritisnite Nazad da se vratite ovde, zatim ponovo pritisnite dugme.</string>
     <string name="app_buttons_restricted_hint">Na ovom TV-u Android možda neće dozvoliti da prekidač ostane uključen dok ne dozvolite ograničena podešavanja: izaberite Otvorite Informacije o aplikaciji, otvorite meni opcija (⋮) i izaberite Dozvolite ograničena podešavanja. Zatim se vratite i uključite pomoćnik.</string>
+    <string name="app_buttons_adb_hint">Google TV i neki drugi uređaji nemaju tu opciju, pa se prekidač stalno vraća na isključeno. Da biste to dozvolili, uključite bežično ili USB otklanjanje grešaka u Opcijama za programere, pa sa telefona ili računara sa ADB-om pokrenite: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Zatim ponovo uključite pomoćnik.</string>
     <string name="app_buttons_privacy">Android upozorava da pomoćnici poput ovog mogu da čitaju vaš ekran. Ovaj ne može: samo osluškuje dugmad daljinskog upravljača.</string>
     <string name="app_buttons_open_settings">Otvorite Android podešavanja</string>
     <string name="app_buttons_open_app_info">Otvorite Informacije o aplikaciji</string>

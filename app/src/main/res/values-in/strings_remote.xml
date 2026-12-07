@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Temukan Pembantu tombol Nuvio (mungkin di Aplikasi yang diunduh atau Layanan) dan aktifkan.</string>
     <string name="app_buttons_step_3">3. Tekan Kembali untuk kembali ke sini, lalu tekan tombol Anda lagi.</string>
     <string name="app_buttons_restricted_hint">Di TV ini, Android mungkin tidak membiarkan sakelar tetap aktif sampai Anda mengizinkan pengaturan terbatas: pilih Buka info aplikasi, buka menu opsi (⋮), dan pilih Izinkan pengaturan terbatas. Lalu kembali dan aktifkan pembantu.</string>
+    <string name="app_buttons_adb_hint">Google TV dan beberapa perangkat lain tidak punya opsi itu, jadi sakelar terus mati sendiri. Untuk mengizinkannya, aktifkan debug nirkabel atau USB di Opsi developer, lalu dari ponsel atau komputer dengan ADB jalankan: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Lalu aktifkan pembantu lagi.</string>
     <string name="app_buttons_privacy">Android memperingatkan bahwa pembantu seperti ini dapat membaca layar Anda. Pembantu ini tidak: ia hanya mendengarkan tombol remote.</string>
     <string name="app_buttons_open_settings">Buka pengaturan Android</string>
     <string name="app_buttons_open_app_info">Buka info aplikasi</string>

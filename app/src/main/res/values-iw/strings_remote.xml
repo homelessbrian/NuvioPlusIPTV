@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. יש למצוא את עוזר הלחצנים של Nuvio (ייתכן תחת אפליקציות שהורדו או שירותים) ולהפעיל אותו.</string>
     <string name="app_buttons_step_3">3. יש ללחוץ חזרה כדי לחזור לכאן, ואז ללחוץ על הלחצן שוב.</string>
     <string name="app_buttons_restricted_hint">בטלוויזיה זו, Android עשוי לא לאפשר למתג להישאר פעיל עד שמאפשרים הגדרות מוגבלות: יש לבחור פתיחת פרטי אפליקציה, לפתוח את תפריט האפשרויות (⋮), ולבחור אפשר הגדרות מוגבלות. ואז לחזור ולהפעיל את העוזר.</string>
+    <string name="app_buttons_adb_hint">ב-Google TV ובמכשירים אחרים מסוימים אין את האפשרות הזו, ולכן המתג חוזר לכבוי. כדי לאפשר זאת, יש להפעיל ניפוי באגים אלחוטי או ב-USB באפשרויות למפתחים, ואז להריץ מטלפון או ממחשב עם ADB: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . לאחר מכן יש להפעיל שוב את העוזר.</string>
     <string name="app_buttons_privacy">Android מזהיר שעוזרים כאלה יכולים לקרוא את המסך. זה לא: הוא רק מאזין ללחצני השלט.</string>
     <string name="app_buttons_open_settings">פתיחת הגדרות Android</string>
     <string name="app_buttons_open_app_info">פתיחת פרטי אפליקציה</string>

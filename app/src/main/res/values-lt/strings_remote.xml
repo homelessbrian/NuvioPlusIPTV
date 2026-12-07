@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Raskite Nuvio mygtukų pagalbininką (jis gali būti skiltyje Atsisiųstos programėlės arba Paslaugos) ir įjunkite jį.</string>
     <string name="app_buttons_step_3">3. Paspauskite Atgal, kad grįžtumėte čia, tada dar kartą paspauskite savo mygtuką.</string>
     <string name="app_buttons_restricted_hint">Šiame televizoriuje Android gali neleisti jungikliui likti įjungtam, kol neleisite ribotų nustatymų: pasirinkite Atidaryti programėlės informaciją, atidarykite parinkčių meniu (⋮) ir pasirinkite Leisti ribotus nustatymus. Tada grįžkite ir įjunkite pagalbininką.</string>
+    <string name="app_buttons_adb_hint">Google TV ir kai kurie kiti įrenginiai neturi šios parinkties, todėl jungiklis vis išsijungia. Norėdami leisti, Kūrėjo parinktyse įjunkite belaidį arba USB derinimą, tada iš telefono ar kompiuterio su ADB paleiskite: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Tada vėl įjunkite pagalbininką.</string>
     <string name="app_buttons_privacy">Android įspėja, kad tokie pagalbininkai gali skaityti Jūsų ekraną. Šis to nedaro: jis klauso tik nuotolinio valdymo pulto mygtukų.</string>
     <string name="app_buttons_open_settings">Atidaryti Android nustatymus</string>
     <string name="app_buttons_open_app_info">Atidaryti programėlės informaciją</string>

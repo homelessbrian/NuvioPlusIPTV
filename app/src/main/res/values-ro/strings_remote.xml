@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Găsește Asistent Nuvio pentru butoane (poate fi la Aplicații descărcate sau Servicii) și activează-l.</string>
     <string name="app_buttons_step_3">3. Apasă Înapoi ca să revii aici, apoi apasă din nou butonul.</string>
     <string name="app_buttons_restricted_hint">Pe acest TV, Android s-ar putea să nu lase comutatorul activat până nu permiți setările restricționate: alege Deschide informațiile aplicației, deschide meniul de opțiuni (⋮) și alege Permite setările restricționate. Apoi revino și activează asistentul.</string>
+    <string name="app_buttons_adb_hint">Google TV și alte câteva dispozitive nu au această opțiune, așa că comutatorul se tot dezactivează. Ca să permiți, activează remedierea erorilor wireless sau prin USB din Opțiuni dezvoltator, apoi de pe un telefon sau computer cu ADB rulează: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Apoi activează din nou asistentul.</string>
     <string name="app_buttons_privacy">Android avertizează că asistenții ca acesta îți pot citi ecranul. Acesta nu o face: ascultă doar butoanele telecomenzii.</string>
     <string name="app_buttons_open_settings">Deschide setările Android</string>
     <string name="app_buttons_open_app_info">Deschide informațiile aplicației</string>

@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Trova Helper pulsanti Nuvio (potrebbe essere in App scaricate o Servizi) e attivalo.</string>
     <string name="app_buttons_step_3">3. Premi Indietro per tornare qui, poi premi di nuovo il pulsante.</string>
     <string name="app_buttons_restricted_hint">Su questa TV, Android potrebbe non lasciare attivo l\'interruttore finché non consenti le impostazioni limitate: scegli Apri info app, apri il menu opzioni (⋮) e scegli Consenti impostazioni limitate. Poi torna e attiva l\'helper.</string>
+    <string name="app_buttons_adb_hint">Google TV e alcuni altri dispositivi non hanno questa opzione, quindi l\'interruttore continua a disattivarsi. Per consentirlo, attiva il debug wireless o USB in Opzioni sviluppatore, poi da un telefono o un computer con ADB esegui: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Quindi riattiva l\'helper.</string>
     <string name="app_buttons_privacy">Android avvisa che helper come questo possono leggere lo schermo. Questo non lo fa: ascolta solo i pulsanti del telecomando.</string>
     <string name="app_buttons_open_settings">Apri impostazioni Android</string>
     <string name="app_buttons_open_app_info">Apri info app</string>

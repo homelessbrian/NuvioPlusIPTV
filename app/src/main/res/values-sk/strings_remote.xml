@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Nájdite Pomocníka tlačidiel Nuvio (môže byť v Stiahnutých aplikáciách alebo Službách) a zapnite ho.</string>
     <string name="app_buttons_step_3">3. Stlačením tlačidla Späť sa vráťte sem a potom znova stlačte svoje tlačidlo.</string>
     <string name="app_buttons_restricted_hint">Na tomto TV môže Android nedovoliť, aby prepínač zostal zapnutý, kým nepovolíte obmedzené nastavenia: vyberte Otvoriť informácie o aplikácii, otvorte menu možností (⋮) a vyberte Povoliť obmedzené nastavenia. Potom sa vráťte a zapnite pomocníka.</string>
+    <string name="app_buttons_adb_hint">Google TV a niektoré ďalšie zariadenia túto možnosť nemajú, takže sa prepínač stále vypína. Ak to chcete povoliť, zapnite bezdrôtové alebo USB ladenie v Možnostiach pre vývojárov a z telefónu alebo počítača s ADB spustite: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Potom pomocníka znova zapnite.</string>
     <string name="app_buttons_privacy">Android varuje, že pomocníci ako tento môžu čítať vašu obrazovku. Tento to nerobí: počúva iba tlačidlá diaľkového ovládača.</string>
     <string name="app_buttons_open_settings">Otvoriť nastavenia Androidu</string>
     <string name="app_buttons_open_app_info">Otvoriť informácie o aplikácii</string>

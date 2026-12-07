@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Znajdź Pomocnik przycisków Nuvio (może być w Pobrane aplikacje lub Usługi) i włącz go.</string>
     <string name="app_buttons_step_3">3. Naciśnij Wstecz, aby tu wrócić, a potem naciśnij swój przycisk ponownie.</string>
     <string name="app_buttons_restricted_hint">Na tym telewizorze Android może nie pozwolić, by przełącznik pozostał włączony, dopóki nie zezwolisz na ustawienia ograniczone: wybierz Otwórz informacje o aplikacji, otwórz menu opcji (⋮) i wybierz Zezwól na ustawienia ograniczone. Potem wróć i włącz pomocnika.</string>
+    <string name="app_buttons_adb_hint">Google TV i niektóre inne urządzenia nie mają tej opcji, więc przełącznik ciągle się wyłącza. Aby na to zezwolić, włącz debugowanie bezprzewodowe lub USB w Opcjach programisty, a następnie z telefonu lub komputera z ADB uruchom: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Potem ponownie włącz pomocnika.</string>
     <string name="app_buttons_privacy">Android ostrzega, że tacy pomocnicy mogą czytać twój ekran. Ten nie: nasłuchuje tylko przycisków pilota.</string>
     <string name="app_buttons_open_settings">Otwórz ustawienia Androida</string>
     <string name="app_buttons_open_app_info">Otwórz informacje o aplikacji</string>

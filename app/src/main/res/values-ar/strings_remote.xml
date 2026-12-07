@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. اعثر على «مساعد أزرار Nuvio» (قد يكون تحت التطبيقات المنزّلة أو الخدمات) وشغّله.</string>
     <string name="app_buttons_step_3">3. اضغط رجوع للعودة إلى هنا، ثم اضغط زرّك مجددًا.</string>
     <string name="app_buttons_restricted_hint">على هذا التلفاز، قد لا يسمح Android ببقاء المفتاح مشغّلًا حتى تسمح بالإعدادات المقيدة: اختر «فتح معلومات التطبيق»، وافتح قائمة الخيارات (⋮)، واختر «السماح بالإعدادات المقيدة». ثم عد وشغّل المساعد.</string>
+    <string name="app_buttons_adb_hint">لا يتوفر هذا الخيار في Google TV وبعض الأجهزة الأخرى، لذلك يعود المفتاح إلى الإيقاف. للسماح به، شغّل تصحيح الأخطاء اللاسلكي أو عبر USB في «خيارات المطوّرين»، ثم شغّل هذا الأمر من هاتف أو كمبيوتر عليه ADB: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . بعد ذلك شغّل المساعد مرة أخرى.</string>
     <string name="app_buttons_privacy">يحذّر Android من أن مساعدين كهذا يمكنهم قراءة شاشتك. هذا لا يفعل: يستمع فقط لأزرار جهاز التحكم.</string>
     <string name="app_buttons_open_settings">فتح إعدادات Android</string>
     <string name="app_buttons_open_app_info">فتح معلومات التطبيق</string>

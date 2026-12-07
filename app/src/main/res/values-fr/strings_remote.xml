@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Trouvez Assistant de touches Nuvio (il peut être dans Applications téléchargées ou Services) et activez-le.</string>
     <string name="app_buttons_step_3">3. Appuyez sur Retour pour revenir ici, puis appuyez à nouveau sur votre touche.</string>
     <string name="app_buttons_restricted_hint">Sur cette TV, Android peut empêcher l’interrupteur de rester activé tant que vous n’autorisez pas les paramètres restreints : choisissez Ouvrir les infos de l’application, ouvrez le menu d’options (⋮), et choisissez Autoriser les paramètres restreints. Revenez ensuite et activez l’assistant.</string>
+    <string name="app_buttons_adb_hint">Google TV et certains autres boîtiers n’ont pas cette option, donc l’interrupteur se désactive sans cesse. Pour l’autoriser, activez le débogage sans fil ou USB dans les Options pour les développeurs, puis depuis un téléphone ou un ordinateur avec ADB, lancez : adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Réactivez ensuite l’assistant.</string>
     <string name="app_buttons_privacy">Android avertit que les assistants de ce type peuvent lire votre écran. Celui-ci ne le fait pas : il écoute uniquement les touches de la télécommande.</string>
     <string name="app_buttons_open_settings">Ouvrir les paramètres Android</string>
     <string name="app_buttons_open_app_info">Ouvrir les infos de l’application</string>

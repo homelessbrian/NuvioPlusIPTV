@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Pronađi Nuvio pomoćnik za tipke (može biti pod Preuzete aplikacije ili Usluge) i uključi ga.</string>
     <string name="app_buttons_step_3">3. Pritisni Natrag da se vratiš ovdje, zatim ponovno pritisni svoju tipku.</string>
     <string name="app_buttons_restricted_hint">Na ovom TV-u Android možda ne dopusti da prekidač ostane uključen dok ne dopustiš ograničene postavke: odaberi Otvori informacije o aplikaciji, otvori izbornik opcija (⋮) i odaberi Dopusti ograničene postavke. Zatim se vrati i uključi pomoćnika.</string>
+    <string name="app_buttons_adb_hint">Google TV i neki drugi uređaji nemaju tu opciju, pa se prekidač stalno isključuje. Da to dopustiš, uključi bežično ili USB otklanjanje pogrešaka u Opcijama za razvojne programere, zatim s telefona ili računala s ADB-om pokreni: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Zatim ponovno uključi pomoćnika.</string>
     <string name="app_buttons_privacy">Android upozorava da pomoćnici poput ovog mogu čitati tvoj ekran. Ovaj to ne radi: sluša samo tipke daljinskog upravljača.</string>
     <string name="app_buttons_open_settings">Otvori Android postavke</string>
     <string name="app_buttons_open_app_info">Otvori informacije o aplikaciji</string>

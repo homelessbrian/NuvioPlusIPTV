@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Tìm trợ lý nút Nuvio (có thể ở trong Ứng dụng đã tải xuống hoặc Dịch vụ) và bật nó lên.</string>
     <string name="app_buttons_step_3">3. Nhấn Quay lại để trở về đây, rồi nhấn lại nút của bạn.</string>
     <string name="app_buttons_restricted_hint">Trên TV này, Android có thể không cho công tắc ở trạng thái bật cho đến khi bạn cho phép cài đặt bị hạn chế: chọn Mở thông tin ứng dụng, mở menu tùy chọn (⋮), và chọn Cho phép cài đặt bị hạn chế. Sau đó quay lại và bật trợ lý.</string>
+    <string name="app_buttons_adb_hint">Google TV và một số thiết bị khác không có tùy chọn đó, nên công tắc cứ tự tắt. Để cho phép, hãy bật gỡ lỗi không dây hoặc gỡ lỗi USB trong Tùy chọn cho nhà phát triển, rồi từ điện thoại hoặc máy tính có ADB, chạy: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Sau đó bật lại trợ lý.</string>
     <string name="app_buttons_privacy">Android cảnh báo các trợ lý như thế này có thể đọc màn hình của bạn. Trợ lý này thì không: nó chỉ nghe nút điều khiển.</string>
     <string name="app_buttons_open_settings">Mở cài đặt Android</string>
     <string name="app_buttons_open_app_info">Mở Thông tin ứng dụng</string>

@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Najděte Pomocníka tlačítek Nuvio (může být pod Staženými aplikacemi nebo Službami) a zapněte ho.</string>
     <string name="app_buttons_step_3">3. Stiskněte Zpět pro návrat sem, pak stiskněte tlačítko znovu.</string>
     <string name="app_buttons_restricted_hint">Na této TV Android nemusí dovolit, aby přepínač zůstal zapnutý, dokud nepovolíte omezená nastavení: zvolte Otevřít info o aplikaci, otevřete nabídku možností (⋮) a zvolte Povolit omezená nastavení. Pak se vraťte a zapněte pomocníka.</string>
+    <string name="app_buttons_adb_hint">Google TV a některá další zařízení tuto možnost nemají, takže se přepínač stále vypíná. Pro povolení zapněte bezdrátové nebo USB ladění v Možnostech pro vývojáře a z telefonu nebo počítače s ADB spusťte: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Pak pomocníka znovu zapněte.</string>
     <string name="app_buttons_privacy">Android varuje, že pomocníci jako tento mohou číst vaši obrazovku. Tento ne: naslouchá jen tlačítkům ovladače.</string>
     <string name="app_buttons_open_settings">Otevřít nastavení Androidu</string>
     <string name="app_buttons_open_app_info">Otevřít info o aplikaci</string>

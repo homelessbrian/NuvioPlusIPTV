@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">২. Nuvio বোতাম হেল্পার খুঁজুন (এটি Downloaded apps বা Services-এর অধীনে থাকতে পারে) এবং চালু করুন।</string>
     <string name="app_buttons_step_3">৩. এখানে ফিরে আসতে Back চাপুন, তারপর আবার আপনার বোতাম চাপুন।</string>
     <string name="app_buttons_restricted_hint">এই টিভিতে, আপনি restricted settings অনুমোদন না করা পর্যন্ত Android সুইচটি চালু থাকতে নাও দিতে পারে: Open App info বেছে নিন, অপশন মেনু (⋮) খুলুন, এবং Allow restricted settings বেছে নিন। তারপর ফিরে এসে হেল্পার চালু করুন।</string>
+    <string name="app_buttons_adb_hint">Google TV এবং কিছু অন্য বক্সে এই অপশনটি নেই, তাই সুইচটি বারবার বন্ধ হয়ে যায়। এটি অনুমোদন করতে, Developer options-এ wireless বা USB debugging চালু করুন, তারপর ADB আছে এমন ফোন বা কম্পিউটার থেকে চালান: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow । তারপর আবার হেল্পার চালু করুন।</string>
     <string name="app_buttons_privacy">Android সতর্ক করে যে এই ধরনের হেল্পার আপনার স্ক্রিন পড়তে পারে। এটি পারে না: এটি শুধু রিমোট বোতাম শোনে।</string>
     <string name="app_buttons_open_settings">Android সেটিংস খুলুন</string>
     <string name="app_buttons_open_app_info">অ্যাপের তথ্য খুলুন</string>

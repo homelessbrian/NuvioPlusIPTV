@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Poiščite Nuvio pomočnik za gumbe (lahko je pod Prenesene aplikacije ali Storitve) in ga vklopite.</string>
     <string name="app_buttons_step_3">3. Pritisnite Back, da se vrnete sem, nato znova pritisnite svoj gumb.</string>
     <string name="app_buttons_restricted_hint">Na tem televizorju Android morda ne bo dovolil, da stikalo ostane vklopljeno, dokler ne dovolite omejenih nastavitev: izberite Odprite informacije o aplikaciji, odprite meni z možnostmi (⋮) in izberite Dovoli omejene nastavitve. Nato se vrnite in vklopite pomočnika.</string>
+    <string name="app_buttons_adb_hint">Google TV in nekatere druge naprave te možnosti nimajo, zato se stikalo vedno znova izklopi. Če želite to dovoliti, v Možnostih za razvijalce vklopite brezžično ali USB odpravljanje napak, nato pa v telefonu ali računalniku z ADB zaženite: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Nato znova vklopite pomočnika.</string>
     <string name="app_buttons_privacy">Android opozarja, da lahko takšni pomočniki berejo vaš zaslon. Ta ne: posluša samo gumbe daljinskega upravljalnika.</string>
     <string name="app_buttons_open_settings">Odprite nastavitve Androida</string>
     <string name="app_buttons_open_app_info">Odprite informacije o aplikaciji</string>

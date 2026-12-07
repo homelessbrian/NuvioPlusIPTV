@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Zoek Nuvio-knophelper (hij kan onder Gedownloade apps of Services staan) en zet hem aan.</string>
     <string name="app_buttons_step_3">3. Druk op Terug om hier terug te komen, en druk dan opnieuw op je knop.</string>
     <string name="app_buttons_restricted_hint">Op deze tv laat Android de schakelaar misschien niet aan staan tot je beperkte instellingen toestaat: kies App-info openen, open het optiemenu (⋮), en kies Beperkte instellingen toestaan. Kom dan terug en zet de helper aan.</string>
+    <string name="app_buttons_adb_hint">Google TV en sommige andere boxen hebben die optie niet, dus de schakelaar springt steeds weer uit. Om het toe te staan, zet je draadloze of USB-foutopsporing aan in Ontwikkelaarsopties en voer je vanaf een telefoon of computer met ADB uit: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Zet daarna de helper weer aan.</string>
     <string name="app_buttons_privacy">Android waarschuwt dat helpers zoals deze je scherm kunnen lezen. Deze niet: hij luistert alleen naar knoppen van de afstandsbediening.</string>
     <string name="app_buttons_open_settings">Android-instellingen openen</string>
     <string name="app_buttons_open_app_info">App-info openen</string>

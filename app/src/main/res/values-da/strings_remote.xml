@@ -240,6 +240,7 @@
     <string name="app_buttons_step_2">2. Find Nuvio knaphjælper (den kan være under Downloadede apps eller Tjenester) og slå den til.</string>
     <string name="app_buttons_step_3">3. Tryk på Tilbage for at komme tilbage hertil, og tryk derefter på din knap igen.</string>
     <string name="app_buttons_restricted_hint">På dette TV lader Android måske ikke kontakten forblive slået til, før du tillader begrænsede indstillinger: vælg Åbn App-info, åbn indstillingsmenuen (⋮), og vælg Tillad begrænsede indstillinger. Kom derefter tilbage og slå hjælperen til.</string>
+    <string name="app_buttons_adb_hint">Google TV og nogle andre bokse har ikke den indstilling, så kontakten bliver ved med at slå fra. For at tillade det skal du slå trådløs eller USB-fejlretning til under Indstillinger for udviklere og derefter køre dette fra en telefon eller computer med ADB: adb shell appops set %1$s ACCESS_RESTRICTED_SETTINGS allow . Slå så hjælperen til igen.</string>
     <string name="app_buttons_privacy">Android advarer om, at hjælpere som denne kan læse din skærm. Denne gør ikke: den lytter kun efter fjernbetjeningsknapper.</string>
     <string name="app_buttons_open_settings">Åbn Android-indstillinger</string>
     <string name="app_buttons_open_app_info">Åbn App-info</string>
