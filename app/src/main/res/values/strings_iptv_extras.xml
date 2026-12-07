@@ -1074,4 +1074,25 @@
 <string name="iptv_sports_last_met">Last met %1$s</string>
 <string name="iptv_sports_probe_playback_paused">Playback paused</string>
 <string name="iptv_crash_no_report_saved">No crash or freeze has been saved yet.</string>
+<string name="iptv_calendar_bell_movie_out_home">Bell on: you\'ll get a card on Home when %1$s is out to watch at home</string>
+<string name="iptv_calendar_in_theaters_date">In theaters %1$s</string>
+<string name="iptv_calendar_was_in_theaters">Was in theaters %1$s</string>
+<string name="iptv_calendar_out_at_home_date">Out to watch at home %1$s</string>
+<string name="iptv_calendar_out_at_home_since">Out at home since %1$s</string>
+<string name="iptv_calendar_on_disc_date">On disc %1$s</string>
+<string name="iptv_calendar_on_disc_since">On disc since %1$s</string>
+<string name="iptv_calendar_no_home_date">No date yet to watch at home</string>
+<string name="iptv_calendar_recording_on">Recording on %1$s</string>
+<string name="iptv_calendar_recording_new_episodes">Recording new episodes</string>
+<string name="iptv_calendar_record_on">Record on %1$s</string>
+<string name="iptv_calendar_records_when_in_guide">Records when it\'s in your guide</string>
+<string name="iptv_calendar_live_tv_options">Live TV options</string>
+<string name="iptv_calendar_live_tv_next_episode">LIVE TV · NEXT EPISODE</string>
+<string name="iptv_calendar_live_tv_this_episode">LIVE TV · THIS EPISODE</string>
+<string name="iptv_calendar_record_on_when">Record on %1$s · %2$s</string>
+<string name="iptv_calendar_live_tv_options_menu">Live TV options (record, remind, channel…)</string>
+<string name="iptv_calendar_series_premiere">Series premiere</string>
+<string name="iptv_calendar_season_premieres">Season %1$s premieres</string>
+<string name="iptv_calendar_next_episode_finale">Next episode (finale)</string>
+<string name="iptv_calendar_next_episode">Next episode</string>
 </resources>
