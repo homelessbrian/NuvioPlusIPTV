@@ -342,7 +342,7 @@ class LiveTvRecorder @Inject constructor(
                 // An add-on channel: recorded from the link the add-on gives for it now.
                 val addonLink = if (com.nuvio.tv.livetv.data.AddonChannels.isRef(url)) runCatching {
                     com.nuvio.tv.livetv.data.AddonChannels.pick(channel)
-                }.onFailure { LiveTvNotice.show(com.nuvio.tv.livetv.data.AddonChannels.failureMessage(it, channel)) }.getOrNull() else null
+                }.onFailure { LiveTvNotice.show(com.nuvio.tv.livetv.data.AddonChannels.failureMessage(context, it, channel)) }.getOrNull() else null
                 record(rec, addonLink?.url ?: url, addonLink?.headers ?: channel.headers, finite, fallbacks, onFinished, channel.sourceId, resumeFrom, expectedSec,
                     stalkerStream?.let { ref -> { stalker.prepare(channel.sourceId, ref) } })
             } finally {
@@ -367,7 +367,7 @@ class LiveTvRecorder @Inject constructor(
                 if (space != null && space.first < NETWORK_LOW) LiveTvNotice.show(context.getString(R.string.iptv_rec_network_nearly_full, RecordingStorage.sizeLabel(space.first), title))
             }
             .onFailure { e ->
-                LiveTvNotice.show(context.getString(R.string.iptv_rec_network_unreachable_records_here, SmbFolder.describe(e, folder.config), title))
+                LiveTvNotice.show(context.getString(R.string.iptv_rec_network_unreachable_records_here, SmbFolder.describe(context, e, folder.config), title))
             }
     }
 
@@ -733,7 +733,7 @@ class LiveTvRecorder @Inject constructor(
                 val space = runCatching { folder?.space() }
                 val problem = when {
                     folder == null -> context.getString(R.string.iptv_rec_move_no_network_folder)
-                    space.isFailure -> context.getString(R.string.iptv_rec_move_network_unreachable, SmbFolder.describe(space.exceptionOrNull()!!, folder.config))
+                    space.isFailure -> context.getString(R.string.iptv_rec_move_network_unreachable, SmbFolder.describe(context, space.exceptionOrNull()!!, folder.config))
                     else -> space.getOrNull()?.let { (free, _) ->
                         if (total + MOVE_MARGIN > free) context.getString(R.string.iptv_rec_move_network_not_enough_room, RecordingStorage.sizeLabel(total), RecordingStorage.sizeLabel(free)) else null
                     }

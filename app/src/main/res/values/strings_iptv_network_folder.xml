@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Switch addresses for the same shared folder.</string>
     <string name="iptv_network_location_home">Home</string>
     <string name="iptv_network_location_away">Away</string>
+<string name="iptv_network_auth_failed">Wrong username or password for %1$s</string>
+<string name="iptv_network_account_disabled">That account is turned off on %1$s</string>
+<string name="iptv_network_password_expired">That account\'s password has expired on %1$s</string>
+<string name="iptv_network_no_share">There\'s no shared folder called \"%1$s\" on %2$s</string>
+<string name="iptv_network_access_denied">That folder can\'t be saved to. Share it with Read/Write for this user</string>
+<string name="iptv_network_folder_not_found">That folder isn\'t there and couldn\'t be made</string>
+<string name="iptv_network_disk_full">The network folder is full</string>
+<string name="iptv_network_smb_unsupported">%1$s doesn\'t allow this. Make sure SMB 2 or 3 file sharing is turned on</string>
+<string name="iptv_network_said_no">%1$s said no (%2$s)</string>
+<string name="iptv_network_host_not_found">Couldn\'t find \"%1$s\". Try the computer\'s IP address instead (like 192.168.1.20)</string>
+<string name="iptv_network_unreachable">Couldn\'t reach %1$s. Check it\'s turned on, on the same network, and that file sharing is on</string>
+<string name="iptv_network_timeout">%1$s didn\'t answer in time. Check it\'s awake and on the same network</string>
+<string name="iptv_network_smb1_only">%1$s only offers old file sharing (SMB 1). Turn on SMB 2 or 3 on it</string>
+<string name="iptv_network_failed">The network folder didn\'t work (%1$s)</string>
+<string name="iptv_network_failed_no_detail">The network folder didn\'t work</string>
+<string name="iptv_network_share_not_found">\"%1$s\" on %2$s isn\'t a shared folder</string>
+<string name="iptv_network_test_save_failed">A test file couldn\'t be saved there in full</string>
 </resources>

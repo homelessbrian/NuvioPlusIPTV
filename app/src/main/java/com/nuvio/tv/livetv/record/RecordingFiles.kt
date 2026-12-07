@@ -119,7 +119,7 @@ internal class RecordingFiles(
                 more = true
                 if (net) {
                     val folder = NetworkFolderStore.folder(context)
-                    val p = if (folder != null) SmbFolder.describe(e, folder.config) else (e.message ?: e.javaClass.simpleName)
+                    val p = if (folder != null) SmbFolder.describe(context, e, folder.config) else (e.message ?: e.javaClass.simpleName)
                     if (p != problem) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Network folder: couldn't copy a recording across ($p)")
                     problem = p
                     netFailed = true

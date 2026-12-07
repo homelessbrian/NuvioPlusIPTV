@@ -1305,4 +1305,18 @@
 <string name="iptv_sports_probe_detail_used_backup">Used backup</string>
 <string name="iptv_sports_probe_detail_waiting_connection">Waiting for connection status</string>
 <string name="iptv_sports_probe_detail_busy">Busy · check later</string>
+<string name="iptv_calendar_out_now_home">Now out to watch at home</string>
+<string name="iptv_calendar_on_channel_now">On %1$s now</string>
+<string name="iptv_captions_cc1">Closed captions</string>
+<string name="iptv_captions_cc2">Closed captions (CC2)</string>
+<string name="iptv_captions_cc3">Closed captions (CC3)</string>
+<string name="iptv_captions_cc4">Closed captions (CC4)</string>
+<string name="iptv_captions_digital">Closed captions (digital)</string>
+<string name="iptv_captions_short_cc1">CC1</string>
+<string name="iptv_captions_short_cc2">CC2</string>
+<string name="iptv_captions_short_cc3">CC3</string>
+<string name="iptv_captions_short_cc4">CC4</string>
+<string name="iptv_captions_short_digital">Digital (708)</string>
+<string name="iptv_247_person_directed">Films directed by %1$s. Known for %2$s.</string>
+<string name="iptv_247_person_with">Films with %1$s. Known for %2$s.</string>
 </resources>

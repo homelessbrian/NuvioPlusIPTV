@@ -1491,7 +1491,18 @@ class LiveTvViewModel @Inject constructor(
         if (!com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(channel)) return null
         val names = showNames247(channel, programTitle)
         // TMDB first: it knows shows, film series, actors and films by name.
-        matcher247.match(channel, names)?.let { return it.toMeta() }
+        matcher247.match(channel, names)?.let { match ->
+            val meta = match.toMeta()
+            // A person match's overview is built from a template ("Films directed by ….
+            // Known for …"): say it in the user's language when the pieces are known
+            // (older saved matches only carry the English wording, and keep it).
+            return if (match.kind == "person" && match.knownFor.isNotEmpty()) {
+                meta.copy(description = string(
+                    if (match.directing) R.string.iptv_247_person_directed else R.string.iptv_247_person_with,
+                    match.title, match.knownFor.joinToString(", ")
+                ))
+            } else meta
+        }
         for (name in names) posterResolver.aboutTitle(name, urgent)?.let { return it }
         return null
     }

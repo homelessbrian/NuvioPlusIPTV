@@ -169,7 +169,7 @@ class CalendarRepository @Inject constructor(
                     autoShows.value = emptyList()
                     baseEntries = emptyList()
                     _state.value = CalendarState()
-                    CalendarHomeFeed.publish(emptyList(), emptyList())
+                    CalendarHomeFeed.publish(context, emptyList(), emptyList())
                 }
                 // Let this profile's bells and hidden shows load first.
                 delay(500)
@@ -387,7 +387,7 @@ class CalendarRepository @Inject constructor(
             autoShows.value = emptyList()
             baseEntries = emptyList()
             _state.value = CalendarState()
-            CalendarHomeFeed.publish(emptyList(), emptyList())
+            CalendarHomeFeed.publish(context, emptyList(), emptyList())
             return
         }
         val all = candidates()
@@ -1656,7 +1656,7 @@ class CalendarRepository @Inject constructor(
             .filter { it.kind == CalendarKind.MOVIE && it.followed && CalendarTag.AT_HOME in it.tags && !it.watched &&
                 !it.day.isAfter(today) && !it.day.isBefore(today.minusDays(14)) }
             .distinctBy { it.contentId }
-        CalendarHomeFeed.publish(released, upcoming, movies)
+        CalendarHomeFeed.publish(context, released, upcoming, movies)
     }
 
     companion object {

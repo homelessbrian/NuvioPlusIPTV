@@ -809,7 +809,7 @@ private class AndroidMultiviewPanePlayer(
                     if (released || expected != generation) return@launch
                     resolving = false
                     if (!scheduleReconnect("couldn't get the add-on's link")) {
-                        fail(com.nuvio.tv.livetv.data.AddonChannels.failureMessage(failure, channel))
+                        fail(com.nuvio.tv.livetv.data.AddonChannels.failureMessage(appContext, failure, channel))
                     }
                 }
             }

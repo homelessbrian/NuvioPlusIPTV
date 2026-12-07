@@ -1,7 +1,10 @@
 package com.nuvio.tv.livetv.data
 
+import android.content.Context
+import com.nuvio.tv.R
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.poster.CustomPosterScreen
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.domain.model.MetaPreview
@@ -21,6 +24,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,6 +36,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class LiveTvPosterResolver @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val addonRepository: AddonRepository,
     private val catalogRepository: CatalogRepository,
     private val store: LiveTvPosterStore
@@ -145,19 +150,21 @@ class LiveTvPosterResolver @Inject constructor(
 
     /**
      * "Test poster lookup" in settings: what the lookup sees for [title], in plain words, to
-     * track down why a poster isn't showing.
+     * track down why a poster isn't showing. In the user's language (the error detail from an
+     * addon itself stays as the addon worded it).
      */
     suspend fun diagnose(title: String): String {
+        val strings = context.withAppLocale()
         val query = LiveTvSearchBridge.cleanTitle(title).ifBlank { title.trim() }
         val addons = withTimeoutOrNull(8_000) {
             addonRepository.getInstalledAddons().first { it.enabledAddons().isNotEmpty() }
-        }?.enabledAddons() ?: return "No addons are installed and enabled, so there's nothing to search."
+        }?.enabledAddons() ?: return strings.getString(R.string.iptv_poster_diag_no_addons)
         val targets = searchTargets(addons)
         if (targets.isEmpty()) {
-            return "None of your ${addons.size} addons has a searchable movie or series catalog. Posters come from addon search (Cinemeta, TMDB, AIOMetadata and similar)."
+            return strings.getString(R.string.iptv_poster_diag_no_searchable, addons.size)
         }
         val lines = ArrayList<String>()
-        lines += "Searching \"$query\" in ${targets.size} catalogs (showing up to $MAX_CATALOGS per type):"
+        lines += strings.getString(R.string.iptv_poster_diag_searching, query, targets.size, MAX_CATALOGS)
         val results = kotlinx.coroutines.coroutineScope {
             targets.take(MAX_CATALOGS * 2).map { (addon, catalog) ->
                 async {
@@ -175,20 +182,20 @@ class LiveTvPosterResolver @Inject constructor(
         val wanted = normalize(query)
         results.forEach { (addon, catalog, r) ->
             val text = when (r) {
-                null -> "timed out"
-                is NetworkResult.Error -> "error: ${r.message}"
+                null -> strings.getString(R.string.iptv_poster_diag_timed_out)
+                is NetworkResult.Error -> strings.getString(R.string.iptv_poster_diag_error, r.message)
                 is NetworkResult.Success -> {
                     val items = r.data.items
                     val exact = items.firstOrNull { normalize(it.name) == wanted }
-                    "${items.size} results" + when {
-                        exact == null -> ", no exact title match"
-                        exact.poster.isNullOrBlank() -> ", match \"${exact.name}\" but it has no poster"
-                        else -> ", match \"${exact.name}\" with a poster ✓"
+                    when {
+                        exact == null -> strings.getString(R.string.iptv_poster_diag_results_no_match, items.size)
+                        exact.poster.isNullOrBlank() -> strings.getString(R.string.iptv_poster_diag_results_no_poster, items.size, exact.name)
+                        else -> strings.getString(R.string.iptv_poster_diag_results_with_poster, items.size, exact.name)
                     }
                 }
-                else -> "no answer"
+                else -> strings.getString(R.string.iptv_poster_diag_no_answer)
             }
-            lines += "• ${addon.displayName} / ${catalog.name} (${catalog.apiType}): $text"
+            lines += strings.getString(R.string.iptv_poster_diag_catalog_line, addon.displayName, catalog.name, catalog.apiType, text)
         }
         return lines.joinToString("\n")
     }

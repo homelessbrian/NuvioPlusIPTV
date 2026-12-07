@@ -1227,7 +1227,7 @@ class LiveTvPlaybackController @Inject constructor(
                 throw cancelled
             } catch (failure: Exception) {
                 if (generation != stalkerGeneration) return@launch
-                scheduleReconnect(com.nuvio.tv.livetv.data.AddonChannels.failureMessage(failure, channel))
+                scheduleReconnect(com.nuvio.tv.livetv.data.AddonChannels.failureMessage(context, failure, channel))
             }
         }
     }
@@ -2055,7 +2055,7 @@ class LiveTvPlaybackController @Inject constructor(
     /** Stream Info: which captions the channel carries. */
     fun captionsInfo(): String {
         val found = LiveCaptions.found.value
-        if (found.isNotEmpty()) return LiveCaptions.summary(found)
+        if (found.isNotEmpty()) return LiveCaptions.summaryRes(found).joinToString(", ") { context.getString(it) }
         val subs = tracksOf(C.TRACK_TYPE_TEXT).filter { it.kind == null }
         if (subs.isNotEmpty()) return subs.joinToString(", ") { it.label }
         return when {
@@ -2201,7 +2201,7 @@ class LiveTvPlaybackController @Inject constructor(
                 if (!group.isTrackSupported(ti)) continue
                 val f = group.getTrackFormat(ti)
                 val kind = LiveCaptions.kindOf(f)
-                val captions = kind?.let { LiveCaptions.label(it) }
+                val captions = kind?.let { context.getString(LiveCaptions.labelRes(it)) }
                 val parts = listOfNotNull(
                     captions ?: f.label,
                     f.language?.let { java.util.Locale.forLanguageTag(it).displayLanguage.ifBlank { it } },
