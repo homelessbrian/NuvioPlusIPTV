@@ -991,4 +991,11 @@
 <string name="iptv_sports_replay_from_start">Replay from the start</string>
 <string name="iptv_sports_no_replay_channel">No replay on this channel</string>
 <string name="iptv_sports_airs_at">Airs %1$s · %2$s</string>
+<string name="iptv_sports_guide_showing_now">Showing it now</string>
+<string name="iptv_sports_guide_something_else_now">Something else on now</string>
+<string name="iptv_sports_guide_on_now_listed_at">On now: %1$s · the game is listed at %2$s</string>
+<string name="iptv_sports_guide_shows_at">Shows it at %1$s</string>
+<string name="iptv_sports_guide_on_now">On now: %1$s</string>
+<string name="iptv_sports_guide_listing_ended">Its listing has ended</string>
+<string name="iptv_sports_guide_not_in_guide">Not in this channel\'s guide</string>
 </resources>

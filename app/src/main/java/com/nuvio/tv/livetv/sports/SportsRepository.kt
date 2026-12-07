@@ -922,7 +922,7 @@ class SportsRepository @Inject constructor(
             val m = matched[ch.key] ?: return null
             // An add-on's stream of the game has no guide: it's the game itself.
             if (ch.sourceId == SportsAddonSource.SOURCE_ID) return GuideLine(GuideKind.NOW, context.getString(R.string.iptv_sports_addon_stream), null)
-            return guideLine(ev, m, onNow, now, use24h)
+            return guideLine(context, ev, m, onNow, now, use24h)
         }
     }
 

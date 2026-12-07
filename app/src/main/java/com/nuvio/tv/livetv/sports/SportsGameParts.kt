@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.sports
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,25 +73,25 @@ internal fun guideColor(kind: GuideKind, accent: Color): Color = when (kind) {
  * now, from the guide (null: nothing listed). [m]'s own programme is the listing the game was
  * matched to, when there is one.
  */
-internal fun guideLine(ev: SportsEvent, m: ChannelMatch, onNow: EpgProgram?, now: Long, use24h: Boolean): GuideLine {
+internal fun guideLine(context: Context, ev: SportsEvent, m: ChannelMatch, onNow: EpgProgram?, now: Long, use24h: Boolean): GuideLine {
     val p = m.program
     val nowTitle = onNow?.title?.takeIf { it.isNotBlank() }
     fun differs(a: EpgProgram?, b: EpgProgram?) = a == null || b == null || a.startMs != b.startMs || a.title != b.title
     return when {
-        p != null && now >= p.startMs && now < p.stopMs -> GuideLine(GuideKind.NOW, "Showing it now", p.title.takeIf { it.isNotBlank() })
+        p != null && now >= p.startMs && now < p.stopMs -> GuideLine(GuideKind.NOW, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_showing_now), p.title.takeIf { it.isNotBlank() })
         p != null && p.startMs > now -> {
             val at = formatClock(p.startMs, use24h)
             val onNowTitle = nowTitle?.takeIf { differs(onNow, p) }
             // The game has started but this channel's listing is later: something else is on now.
-            if (ev.state == GameState.LIVE && onNowTitle != null) GuideLine(GuideKind.OTHER, "Something else on now", "On now: $onNowTitle · the game is listed at $at")
-            else GuideLine(GuideKind.LATER, "Shows it at $at", onNowTitle?.let { "On now: $it" })
+            if (ev.state == GameState.LIVE && onNowTitle != null) GuideLine(GuideKind.OTHER, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_something_else_now), context.getString(com.nuvio.tv.R.string.iptv_sports_guide_on_now_listed_at, onNowTitle, at))
+            else GuideLine(GuideKind.LATER, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_shows_at, at), onNowTitle?.let { context.getString(com.nuvio.tv.R.string.iptv_sports_guide_on_now, it) })
         }
-        p != null -> GuideLine(GuideKind.ENDED, "Its listing has ended", nowTitle?.let { "On now: $it" })
+        p != null -> GuideLine(GuideKind.ENDED, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_listing_ended), nowTitle?.let { context.getString(com.nuvio.tv.R.string.iptv_sports_guide_on_now, it) })
         nowTitle != null -> GuideLine(
             if (ev.state == GameState.LIVE) GuideKind.OTHER else GuideKind.UNKNOWN,
-            "Not in this channel's guide", "On now: $nowTitle"
+            context.getString(com.nuvio.tv.R.string.iptv_sports_guide_not_in_guide), context.getString(com.nuvio.tv.R.string.iptv_sports_guide_on_now, nowTitle)
         )
-        else -> GuideLine(GuideKind.UNKNOWN, "No guide info", null)
+        else -> GuideLine(GuideKind.UNKNOWN, context.getString(com.nuvio.tv.R.string.iptv_sports_network_no_guide_info), null)
     }
 }
 
@@ -261,6 +262,7 @@ internal fun GameChannelsDialog(
 ) {
     val ev = game.event
     val league = SportsCatalog.league(ev.leagueId)
+    val context = androidx.compose.ui.platform.LocalContext.current
     val sides = ev.ordered(league?.sport ?: Sport.OTHER)
     val first = remember { FocusRequester() }
     // One row per channel: its other copies (HD, SD) folded in, as on the game page.
@@ -317,7 +319,7 @@ internal fun GameChannelsDialog(
                         LiveText("${sec.channels.size}", color = SportsLook.Dim, size = 10.sp)
                     }
                 }
-                val guide = if (m.channel.sourceId == SportsAddonSource.SOURCE_ID) null else guideLine(ev, m, onNow(m.channel.key), now, use24h)
+                val guide = if (m.channel.sourceId == SportsAddonSource.SOURCE_ID) null else guideLine(context, ev, m, onNow(m.channel.key), now, use24h)
                 Row(
                     Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary, radius = 12.dp)
                         .padding(horizontal = 12.dp, vertical = 8.dp),

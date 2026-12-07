@@ -193,6 +193,7 @@ private fun ChannelsList(ev: SportsEvent, ms: List<ChannelMatch>, viewModel: Spo
         return
     }
     val shown = remember(ms) { ms.take(5) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val clock = if (now > 0L) now else System.currentTimeMillis()
     var guideNow by remember(ev.id) { mutableStateOf<Map<String, com.nuvio.tv.livetv.model.EpgProgram?>>(emptyMap()) }
     val keys = remember(shown) { shown.filter { it.channel.sourceId != SportsAddonSource.SOURCE_ID }.map { it.channel.key }.distinct() }
@@ -203,7 +204,7 @@ private fun ChannelsList(ev: SportsEvent, ms: List<ChannelMatch>, viewModel: Spo
     LiveText(stringResource(R.string.iptv_sports_on_your_channels), color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Black, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
     shown.forEach { m ->
         val line = if (ev.state == GameState.POST || m.channel.sourceId == SportsAddonSource.SOURCE_ID) null
-        else guideLine(ev, m, guideNow[m.channel.key], clock, use24h)
+        else guideLine(context, ev, m, guideNow[m.channel.key], clock, use24h)
         Row(
             Modifier.fillMaxWidth().padding(bottom = 4.dp).sportsFrame(false, accent = NuvioTheme.colors.Secondary, radius = 10.dp)
                 .padding(horizontal = 12.dp, vertical = if (line != null) 5.dp else 8.dp),

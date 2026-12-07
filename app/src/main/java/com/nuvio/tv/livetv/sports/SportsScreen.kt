@@ -2278,7 +2278,7 @@ private fun GamePage(
                             probePosition = i.takeIf { showChecks },
                             best = m.channel.key == bestKey,
                             guide = if (ev.state == GameState.POST || m.channel.sourceId == SportsAddonSource.SOURCE_ID) null
-                                else guideLine(ev, m, guideNow[m.channel.key], now, use24h),
+                                else guideLine(noticeContext, ev, m, guideNow[m.channel.key], now, use24h),
                             modifier = (if (i == 0 && (regionButton || sortButton || canRecheck))
                                 Modifier.focusProperties {
                                     up = when {
