@@ -288,12 +288,12 @@ internal fun GameChannelsDialog(
             size = 18.sp, weight = FontWeight.Bold
         )
         LiveText(
-            listOfNotNull(league?.name, cornerStatus(ev, use24h, hideScores = true), "choose a channel").joinToString("  ·  "),
+            listOfNotNull(league?.name, cornerStatus(ev, use24h, hideScores = true), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_choose_channel)).joinToString("  ·  "),
             color = SportsLook.Dim, size = 12.sp
         )
         Spacer(Modifier.height(10.dp))
         if (rows.isEmpty()) {
-            LiveText("None of your channels or add-ons show this game right now.", color = SportsLook.Dim, size = 13.sp)
+            LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_no_channels_show_game), color = SportsLook.Dim, size = 13.sp)
             return@SportsDialog
         }
         androidx.compose.foundation.lazy.LazyColumn(
@@ -332,13 +332,13 @@ internal fun GameChannelsDialog(
                             }
                         }
                         if (guide != null) GuideLineText(guide, modifier = Modifier.padding(top = 2.dp))
-                        else if (m.channel.sourceId == SportsAddonSource.SOURCE_ID) LiveText("Add-on stream · ${m.channel.sourceName}", color = SportsLook.Dim, size = 10.sp)
-                        else if (!m.sure) LiveText("Might be showing it", color = SportsLook.Dim, size = 10.sp)
+                        else if (m.channel.sourceId == SportsAddonSource.SOURCE_ID) LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_addon_stream_source, m.channel.sourceName), color = SportsLook.Dim, size = 10.sp)
+                        else if (!m.sure) LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_might_be_showing), color = SportsLook.Dim, size = 10.sp)
                     }
                     Spacer(Modifier.width(8.dp))
-                    SportsAction("▶  Watch", modifier = if (i == 0) Modifier.focusRequester(first) else Modifier) { onWatch(m) }
+                    SportsAction("▶  " + androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_rec_watch), modifier = if (i == 0) Modifier.focusRequester(first) else Modifier) { onWatch(m) }
                     Spacer(Modifier.width(6.dp))
-                    SportsAction("▦  Multiview") { onMultiview(m) }
+                    SportsAction("▦  " + androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_multiview)) { onMultiview(m) }
                 }
                 }
             }

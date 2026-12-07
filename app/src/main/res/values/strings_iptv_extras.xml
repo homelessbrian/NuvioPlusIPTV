@@ -969,4 +969,9 @@
 <string name="iptv_calendar_bell_turned_off">Bell turned off for %1$s</string>
 <string name="iptv_calendar_hidden_from_calendar">%1$s is hidden from the Calendar (Hidden shows brings it back)</string>
 <string name="iptv_calendar_forgotten_finds_channel">Forgotten: the Calendar finds the channel itself again</string>
+<string name="iptv_sports_no_channels_show_game">None of your channels or add-ons show this game right now.</string>
+<string name="iptv_sports_addon_stream_source">Add-on stream · %1$s</string>
+<string name="iptv_sports_might_be_showing">Might be showing it</string>
+<string name="iptv_sports_choose_channel">choose a channel</string>
+<string name="iptv_sports_multiview">Multiview</string>
 </resources>
