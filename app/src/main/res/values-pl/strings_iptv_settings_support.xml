@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Przechwytuj wydajność ekranu przez 5 minut</string>
     <string name="iptv_settings_support_capture_stop">Zatrzymaj przechwytywanie wydajności</string>
     <string name="iptv_settings_support_capture_hint">Zamknij ten raport i używaj Przewodnika, Sports lub Multiview. Otwórz go ponownie, aby zobaczyć pomiary klatek i zatrzymań. Przechwytywanie zatrzymuje się, gdy aplikacja jest w tle.</string>
+    <string name="iptv_poster_diag_no_addons">Żaden dodatek nie jest zainstalowany i włączony, więc nie ma czego szukać.</string>
+    <string name="iptv_poster_diag_no_searchable">Żaden z Twoich %1$d dodatków nie ma przeszukiwalnego katalogu filmów ani seriali. Plakaty pochodzą z wyszukiwania dodatków (Cinemeta, TMDB, AIOMetadata i podobne).</string>
+    <string name="iptv_poster_diag_searching">Szukam „%1$s” w %2$d katalogach (pokazuję do %3$d na typ):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">przekroczono czas oczekiwania</string>
+    <string name="iptv_poster_diag_error">błąd: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">brak odpowiedzi</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d wyników, brak dokładnego dopasowania tytułu</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d wyników, pasuje do „%2$s”, ale nie ma plakatu</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d wyników, pasuje do „%2$s” i ma plakat ✓</string>
 </resources>

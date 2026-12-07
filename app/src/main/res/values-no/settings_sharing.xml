@@ -679,4 +679,8 @@
         <item quantity="one">%d innstilling</item>
         <item quantity="other">%d innstillinger</item>
     </plurals>
+    <string name="sharing_err_dest_removed">En destinasjonsprofil ble fjernet. Velg destinasjonene på nytt.</string>
+    <string name="sharing_err_profile_changed_review">En profil ble endret. Gå gjennom kopien på nytt.</string>
+    <string name="sharing_err_dest_profile_removed">En destinasjonsprofil ble fjernet.</string>
+    <string name="sharing_err_playback_backup_restore">Sikkerhetskopien av avspillingsinnstillingene kunne ikke gjenopprettes. Sjekk innstillingene.</string>
 </resources>

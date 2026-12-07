@@ -43,4 +43,27 @@
         <item quantity="other">\\\"%1$s\\\" utløper om %2$d dager</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"Ikke nok lagringsplass på denne enheten. Den forrige guiden beholdes.\"</string>
+    <string name="iptv_repository_default_guide_name">%1$s-guide</string>
+    <string name="iptv_repository_default_addon_name">Tilleggskanaler</string>
+    <string name="iptv_repository_default_stalker_name">Stalker-portal</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (innebygd)</string>
+    <string name="iptv_repository_uncategorized">Ukategorisert</string>
+    <string name="iptv_repository_unnamed_channel">Kanal %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Lenken sendte %1$s i stedet for en kanalliste. Hvis leverandøren ber om en bestemt brukeragent, skriv den inn i denne spillelistens innstillinger.</string>
+    <string name="iptv_repository_not_a_playlist_video">en video eller annen fil</string>
+    <string name="iptv_repository_not_a_playlist_web_page">en nettside</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: leverandøren avviste forespørselen (feil pålogging, eller den blokkerer denne appen; prøv å sette en brukeragent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: ingenting på den adressen (sjekk serveren, porten og lenken)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: for mange forespørsler, prøv igjen om noen minutter</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: leverandøren avviste denne påloggingen foreløpig (for mange tilkoblinger, utløpt eller blokkert). Lukk andre apper som bruker den, og prøv igjen senere.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: leverandørens server svarte ikke, prøv igjen senere</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: leverandøren blokkerte denne appen (prøv å sette en brukeragent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Hvis denne guidens leverandør ber om en bestemt brukeragent, skriv den inn i guidens innstillinger.</string>
+    <string name="iptv_repository_empty_response">Tomt svar</string>
+    <string name="iptv_repository_addon_list_removed">Denne tilleggslisten ble fjernet.</string>
+    <string name="iptv_repository_xtream_login_failed">Pålogging mislyktes: sjekk brukernavnet og passordet</string>
+    <string name="iptv_repository_xtream_account_status">Konto %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Kontoen utløp %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Ikke et Xtream API-svar</string>
+    <string name="iptv_repository_no_live_channels">Leverandøren ga ingen direktesendte kanaler</string>
 </resources>

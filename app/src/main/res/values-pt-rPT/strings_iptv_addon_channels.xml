@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Adicionada"</string>
     <string name="iptv_addon_guide_matching_on">"Correspondência do guia: Ligada"</string>
     <string name="iptv_addon_guide_matching_off">"Correspondência do guia: Desligada"</string>
+    <string name="iptv_addon_link_damaged">Os dados do complemento deste canal estão danificados. Atualize a lista de reprodução.</string>
+    <string name="iptv_addon_link_no_link">%1$s não tem ligação de momento. Tente mais tarde ou escolha outro canal.</string>
+    <string name="iptv_addon_link_no_longer_offers">O complemento já não oferece \"%1$s\". Pode ter sido alterado ou removido.</string>
+    <string name="iptv_addon_link_unreachable_local">Não foi possível contactar o complemento de %1$s. Se for uma app nesta TV (como a CNCVerse Bridge), abra-a e tente novamente.</string>
+    <string name="iptv_addon_link_unreachable_remote">O complemento de %1$s não respondeu. Se for uma app nesta TV (como a CNCVerse Bridge), confirme que está a correr e tente novamente.</string>
 </resources>

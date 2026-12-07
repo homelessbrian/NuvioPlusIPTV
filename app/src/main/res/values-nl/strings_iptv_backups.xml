@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Andere kopieën van %1$s"</string>
     <string name="livetv_backups_also_showing">"Zenden ook %1$s uit"</string>
+    <string name="livetv_backups_rename_channel">Zender hernoemen</string>
+    <string name="livetv_backups_rename_hint">Laat leeg om de naam van de afspeellijst te gebruiken</string>
+    <string name="livetv_backups_number_hint">Laat leeg om het nummer van de afspeellijst te gebruiken</string>
+    <string name="livetv_backups_new_group">Nieuwe groep</string>
+    <string name="livetv_backups_group_name_hint">Groepsnaam</string>
+    <string name="livetv_backups_copy_to_title">Kopieer \"%1$s\" naar…</string>
+    <string name="livetv_backups_stop_recording">Opnemen stoppen</string>
+    <string name="livetv_backups_cancel_recording">Opname annuleren</string>
+    <string name="livetv_backups_record">Opnemen</string>
+    <string name="livetv_backups_stop_recording_series">Stop met opnemen van serie</string>
+    <string name="livetv_backups_record_series">Serie opnemen</string>
+    <string name="livetv_backups_watching">Aan het kijken</string>
+    <string name="livetv_backups_now">Nu: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Schakel over naar deze kopie</string>
+    <string name="livetv_backups_this_show">Dit programma</string>
+    <string name="livetv_backups_record_new_episodes">Alleen nieuwe afleveringen opnemen</string>
+    <string name="livetv_backups_schedule_recording">Opname plannen…</string>
+    <string name="livetv_backups_favorites_groups">Favorieten &amp; groepen</string>
+    <string name="livetv_backups_remove_favorite">Verwijderen uit favorieten</string>
+    <string name="livetv_backups_add_favorite">Toevoegen aan favorieten</string>
+    <string name="livetv_backups_copy_to_group">Kopieer naar groep…</string>
+    <string name="livetv_backups_edit_channel">Zender bewerken</string>
+    <string name="livetv_backups_rename_channel_menu">Zender hernoemen…</string>
+    <string name="livetv_backups_change_number">Zendernummer wijzigen…</string>
+    <string name="livetv_backups_hide_channel">Zender verbergen</string>
+    <string name="livetv_backups_hidden_notice">%1$s verborgen. Deze staat nog wel in Back-ups.</string>
 </resources>

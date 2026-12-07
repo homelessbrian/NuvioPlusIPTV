@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Schermprestaties 5 minuten vastleggen</string>
     <string name="iptv_settings_support_capture_stop">Prestatievastlegging stoppen</string>
     <string name="iptv_settings_support_capture_hint">Sluit dit rapport en gebruik Gids, Sport of Multiview. Open het opnieuw om frame- en haperingmetingen te zien. Vastleggen stopt als de app op de achtergrond staat.</string>
+    <string name="iptv_poster_diag_no_addons">Er zijn geen add-ons geïnstalleerd en ingeschakeld, dus er is niets te doorzoeken.</string>
+    <string name="iptv_poster_diag_no_searchable">Geen van je %1$d add-ons heeft een doorzoekbare film- of seriecatalogus. Posters komen uit add-onzoekopdrachten (Cinemeta, TMDB, AIOMetadata en vergelijkbare).</string>
+    <string name="iptv_poster_diag_searching">Zoeken naar \"%1$s\" in %2$d catalogi (tot %3$d per type weergegeven):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">time-out</string>
+    <string name="iptv_poster_diag_error">fout: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">geen antwoord</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d resultaten, geen exacte titelovereenkomst</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d resultaten, overeenkomst met \"%2$s\" maar zonder poster</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d resultaten, overeenkomst met \"%2$s\" met een poster ✓</string>
 </resources>

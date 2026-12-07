@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Переключение адресов для одной общей папки.</string>
     <string name="iptv_network_location_home">Главная</string>
     <string name="iptv_network_location_away">Вне дома</string>
+    <string name="iptv_network_auth_failed">Неверное имя пользователя или пароль для %1$s</string>
+    <string name="iptv_network_account_disabled">Эта учётная запись отключена на %1$s</string>
+    <string name="iptv_network_password_expired">У этой учётной записи истёк пароль на %1$s</string>
+    <string name="iptv_network_no_share">На %2$s нет общей папки «%1$s»</string>
+    <string name="iptv_network_access_denied">В эту папку нельзя сохранять. Предоставьте к ней доступ на чтение/запись для этого пользователя</string>
+    <string name="iptv_network_folder_not_found">Этой папки нет, и её не удалось создать</string>
+    <string name="iptv_network_disk_full">Сетевая папка заполнена</string>
+    <string name="iptv_network_smb_unsupported">%1$s не разрешает это. Убедитесь, что включён общий доступ к файлам SMB 2 или 3</string>
+    <string name="iptv_network_said_no">%1$s отказал (%2$s)</string>
+    <string name="iptv_network_host_not_found">Не удалось найти «%1$s». Попробуйте IP-адрес компьютера (например, 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Не удалось связаться с %1$s. Проверьте, что он включён, в той же сети и что общий доступ к файлам включён</string>
+    <string name="iptv_network_timeout">%1$s не ответил вовремя. Проверьте, что он не спит и в той же сети</string>
+    <string name="iptv_network_smb1_only">%1$s предлагает только старый общий доступ к файлам (SMB 1). Включите на нём SMB 2 или 3</string>
+    <string name="iptv_network_failed">Сетевая папка не работает (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Сетевая папка не работает</string>
+    <string name="iptv_network_share_not_found">«%1$s» на %2$s — не общая папка</string>
+    <string name="iptv_network_test_save_failed">Не удалось полностью сохранить там тестовый файл</string>
 </resources>

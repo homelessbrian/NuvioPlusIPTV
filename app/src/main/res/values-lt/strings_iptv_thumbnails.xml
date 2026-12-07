@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Šio vaizdo nepavyko atidaryti miniatiūroms</string>
     <string name="iptv_thumbs_msg_catchup_stream">Nėra miniatiūrų šiam archyvo srautui</string>
     <string name="iptv_thumbs_msg_one_decoder">Nėra miniatiūrų: šiam TV reikia vienintelio vaizdo dekoderio vaizdui</string>
+    <string name="iptv_thumbs_msg_4k_off">4K miniatiūros išjungtos nustatymuose</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Paieškos miniatiūros pristabdytos, kad atkūrimas būtų sklandus (mažai atminties)</string>
+    <string name="iptv_thumbs_msg_youtube">„YouTube“ vaizdo įrašams miniatiūrų nėra</string>
 </resources>

@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Odstrániť sieťový priečinok</string>
     <string name="iptv_place_network_remove_note">Späť do stavu pred nastavením</string>
     <string name="iptv_place_network_remove_message">Tento televízor prestane používať %1$s. Nahrávky, ktoré tam už sú uložené, tam zostanú a neodstránia sa.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Uložiť stiahnuté súbory sem</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Vyberte disk a priečinok na stiahnuté súbory.</string>
 </resources>

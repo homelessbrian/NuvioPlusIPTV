@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Przełączaj adresy tego samego folderu udostępnionego.</string>
     <string name="iptv_network_location_home">Strona główna</string>
     <string name="iptv_network_location_away">Poza domem</string>
+    <string name="iptv_network_auth_failed">Zła nazwa użytkownika lub hasło dla %1$s</string>
+    <string name="iptv_network_account_disabled">To konto jest wyłączone na %1$s</string>
+    <string name="iptv_network_password_expired">Hasło do tego konta wygasło na %1$s</string>
+    <string name="iptv_network_no_share">Nie ma folderu współdzielonego o nazwie „%1$s” na %2$s</string>
+    <string name="iptv_network_access_denied">Nie można zapisywać w tym folderze. Udostępnij go z odczytem/zapisem dla tego użytkownika</string>
+    <string name="iptv_network_folder_not_found">Tego folderu nie ma i nie udało się go utworzyć</string>
+    <string name="iptv_network_disk_full">Folder sieciowy jest pełny</string>
+    <string name="iptv_network_smb_unsupported">%1$s na to nie pozwala. Upewnij się, że udostępnianie plików SMB 2 lub 3 jest włączone</string>
+    <string name="iptv_network_said_no">%1$s odmówiło (%2$s)</string>
+    <string name="iptv_network_host_not_found">Nie udało się znaleźć „%1$s”. Spróbuj zamiast tego adresu IP komputera (np. 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Nie udało się połączyć z %1$s. Sprawdź, czy jest włączone, w tej samej sieci i czy udostępnianie plików jest włączone</string>
+    <string name="iptv_network_timeout">%1$s nie odpowiedziało na czas. Sprawdź, czy jest obudzone i w tej samej sieci</string>
+    <string name="iptv_network_smb1_only">%1$s oferuje tylko stare udostępnianie plików (SMB 1). Włącz na nim SMB 2 lub 3</string>
+    <string name="iptv_network_failed">Folder sieciowy nie zadziałał (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Folder sieciowy nie zadziałał</string>
+    <string name="iptv_network_share_not_found">„%1$s” na %2$s nie jest folderem współdzielonym</string>
+    <string name="iptv_network_test_save_failed">Nie udało się zapisać tam w całości pliku testowego</string>
 </resources>

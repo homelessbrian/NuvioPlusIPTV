@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Schimbă adresele pentru același dosar partajat.</string>
     <string name="iptv_network_location_home">Acasă</string>
     <string name="iptv_network_location_away">Din afară</string>
+    <string name="iptv_network_auth_failed">Nume de utilizator sau parolă greșită pentru %1$s</string>
+    <string name="iptv_network_account_disabled">Contul respectiv este dezactivat pe %1$s</string>
+    <string name="iptv_network_password_expired">Parola contului respectiv a expirat pe %1$s</string>
+    <string name="iptv_network_no_share">Nu există un dosar partajat numit „%1$s” pe %2$s</string>
+    <string name="iptv_network_access_denied">Dosarul respectiv nu poate fi salvat. Partajează-l cu Citire/Scriere pentru acest utilizator</string>
+    <string name="iptv_network_folder_not_found">Dosarul respectiv nu există și nu a putut fi creat</string>
+    <string name="iptv_network_disk_full">Dosarul de rețea este plin</string>
+    <string name="iptv_network_smb_unsupported">%1$s nu permite asta. Asigură-te că partajarea de fișiere SMB 2 sau 3 este activată</string>
+    <string name="iptv_network_said_no">%1$s a refuzat (%2$s)</string>
+    <string name="iptv_network_host_not_found">Nu s-a găsit „%1$s”. Încearcă adresa IP a computerului (de exemplu 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Nu s-a putut ajunge la %1$s. Verifică dacă este pornit, în aceeași rețea și dacă partajarea de fișiere este activată</string>
+    <string name="iptv_network_timeout">%1$s n-a răspuns la timp. Verifică dacă este treaz și în aceeași rețea</string>
+    <string name="iptv_network_smb1_only">%1$s oferă doar partajare veche de fișiere (SMB 1). Activează SMB 2 sau 3 pe el</string>
+    <string name="iptv_network_failed">Dosarul de rețea n-a funcționat (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Dosarul de rețea n-a funcționat</string>
+    <string name="iptv_network_share_not_found">„%1$s” de pe %2$s nu este un dosar partajat</string>
+    <string name="iptv_network_test_save_failed">Un fișier de test nu a putut fi salvat acolo complet</string>
 </resources>

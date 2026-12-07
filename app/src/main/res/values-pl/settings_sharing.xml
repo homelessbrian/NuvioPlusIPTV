@@ -681,4 +681,8 @@
         <item quantity="many">%d ustawień</item>
         <item quantity="other">%d ustawienia</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Usunięto profil docelowy. Wybierz miejsca docelowe jeszcze raz.</string>
+    <string name="sharing_err_profile_changed_review">Profil się zmienił. Przejrzyj kopię jeszcze raz.</string>
+    <string name="sharing_err_dest_profile_removed">Usunięto profil docelowy.</string>
+    <string name="sharing_err_playback_backup_restore">Nie udało się przywrócić kopii zapasowej ustawień odtwarzania. Sprawdź jej ustawienia.</string>
 </resources>

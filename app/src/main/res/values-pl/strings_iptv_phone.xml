@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"Włącz kanały TV albo filmy i seriale."</string>
     <string name="iptv_phone_epg_missing">"Wklej link EPG."</string>
     <string name="iptv_phone_kind_missing">"Wybierz, co dodać."</string>
+    <string name="iptv_phone_sent">Wysłano. Spójrz na telewizor.</string>
 </resources>

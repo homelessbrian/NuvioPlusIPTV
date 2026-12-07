@@ -47,4 +47,27 @@
         <item quantity="other">"Срок «%1$s» истекает через %2$d дня"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"Недостаточно места на этом устройстве. Прежняя телепрограмма сохранена."</string>
+    <string name="iptv_repository_default_guide_name">Гид %1$s</string>
+    <string name="iptv_repository_default_addon_name">Каналы дополнений</string>
+    <string name="iptv_repository_default_stalker_name">Портал Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (встроенный)</string>
+    <string name="iptv_repository_uncategorized">Без категории</string>
+    <string name="iptv_repository_unnamed_channel">Канал %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Ссылка прислала %1$s вместо списка каналов. Если провайдер требует конкретный user agent, введите его в настройках этого плейлиста.</string>
+    <string name="iptv_repository_not_a_playlist_video">видео или другой файл</string>
+    <string name="iptv_repository_not_a_playlist_web_page">веб-страницу</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: провайдер отклонил запрос (неверный вход, или он блокирует это приложение; попробуйте задать user agent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: по этому адресу ничего нет (проверьте сервер, порт и ссылку)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: слишком много запросов, попробуйте через несколько минут</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: провайдер пока отклонил этот вход (слишком много подключений, истёк срок или заблокировано). Закройте другие приложения, которые его используют, и попробуйте позже.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: сервер провайдера не ответил, попробуйте позже</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: провайдер заблокировал это приложение (попробуйте задать user agent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Если провайдер этого гида требует конкретный user agent, введите его в настройках гида.</string>
+    <string name="iptv_repository_empty_response">Пустой ответ</string>
+    <string name="iptv_repository_addon_list_removed">Этот список дополнений был удалён.</string>
+    <string name="iptv_repository_xtream_login_failed">Вход не удался: проверьте имя пользователя и пароль</string>
+    <string name="iptv_repository_xtream_account_status">Учётная запись %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Учётная запись истекла %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Не ответ Xtream API</string>
+    <string name="iptv_repository_no_live_channels">Провайдер не вернул живых каналов</string>
 </resources>

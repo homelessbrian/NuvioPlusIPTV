@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Pašalinti tinklo aplanką</string>
     <string name="iptv_place_network_remove_note">Grįžti prie ankstesnės būsenos</string>
     <string name="iptv_place_network_remove_message">Šis televizorius nustos naudoti %1$s. Ten jau išsaugoti įrašai liks ir nebus ištrinti.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Išsaugoti atsisiuntimus čia</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Pasirinkite diską ir aplanką atsisiuntimams.</string>
 </resources>

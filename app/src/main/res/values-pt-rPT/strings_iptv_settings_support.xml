@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Enviar o relatório inteiro</string>
     <string name="iptv_settings_support_report_no_network">Ligue esta TV ao Wi-Fi para enviar o relatório a partir do seu telemóvel.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Coloque o seu telemóvel na mesma rede Wi-Fi que esta TV.\\n2. Digitalize este código com a câmara do seu telemóvel, ou escreva o endereço abaixo.\\n3. Toque em Copy short report (cabe numa mensagem do Discord) e depois cole-o na sua mensagem.</string>
+    <string name="iptv_poster_diag_no_addons">Não há complementos instalados e ativados, por isso não há nada para pesquisar.</string>
+    <string name="iptv_poster_diag_no_searchable">Nenhum dos seus %1$d complementos tem um catálogo de filmes ou séries pesquisável. Os pósteres vêm da pesquisa de complementos (Cinemeta, TMDB, AIOMetadata e semelhantes).</string>
+    <string name="iptv_poster_diag_searching">A pesquisar \"%1$s\" em %2$d catálogos (a mostrar até %3$d por tipo):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">tempo esgotado</string>
+    <string name="iptv_poster_diag_error">erro: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">sem resposta</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d resultados, sem correspondência exata do título</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d resultados, corresponde a \"%2$s\" mas não tem póster</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d resultados, corresponde a \"%2$s\" com um póster ✓</string>
 </resources>

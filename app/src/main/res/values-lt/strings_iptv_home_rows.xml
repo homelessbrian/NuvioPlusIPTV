@@ -124,4 +124,6 @@
     <string name="home_rows_recordings_title">Įrašai</string>
     <string name="home_rows_pick_recordings_hint">Jūsų iš Live TV įrašytos laidos, naujausios pirmos</string>
     <string name="home_rows_options_saved_subtitle">Išsaugota eilutė</string>
+    <string name="home_rows_sports_live_title">Tiesiogiai dabar Sporte</string>
+    <string name="home_rows_started_at">Prasidėjo %1$s</string>
 </resources>

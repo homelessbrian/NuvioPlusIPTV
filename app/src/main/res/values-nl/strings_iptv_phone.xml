@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"Zet tv-zenders of films en series aan."</string>
     <string name="iptv_phone_epg_missing">"Plak de EPG-link."</string>
     <string name="iptv_phone_kind_missing">"Kies wat je wilt toevoegen."</string>
+    <string name="iptv_phone_sent">Verzonden. Kijk naar je tv.</string>
 </resources>

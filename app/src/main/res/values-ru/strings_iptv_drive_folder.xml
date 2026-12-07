@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Убрать сетевую папку</string>
     <string name="iptv_place_network_remove_note">Вернуть как было до настройки</string>
     <string name="iptv_place_network_remove_message">Этот телевизор перестанет использовать %1$s. Записи, уже сохранённые там, останутся и не будут удалены.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Загрузки Nuvio</string>
+    <string name="iptv_drive_folder_save_downloads_here">Сохранять загрузки здесь</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Выберите диск и папку для загрузок.</string>
 </resources>

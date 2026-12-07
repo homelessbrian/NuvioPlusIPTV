@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Wissel adressen voor dezelfde gedeelde map.</string>
     <string name="iptv_network_location_home">Startscherm</string>
     <string name="iptv_network_location_away">Onderweg</string>
+    <string name="iptv_network_auth_failed">Verkeerde gebruikersnaam of wachtwoord voor %1$s</string>
+    <string name="iptv_network_account_disabled">Dat account staat uit op %1$s</string>
+    <string name="iptv_network_password_expired">Het wachtwoord van dat account is verlopen op %1$s</string>
+    <string name="iptv_network_no_share">Er is geen gedeelde map met de naam \"%1$s\" op %2$s</string>
+    <string name="iptv_network_access_denied">Er kan niet naar die map worden geschreven. Deel hem met lezen/schrijven voor deze gebruiker</string>
+    <string name="iptv_network_folder_not_found">Die map bestaat niet en kon niet worden gemaakt</string>
+    <string name="iptv_network_disk_full">De netwerkmap is vol</string>
+    <string name="iptv_network_smb_unsupported">%1$s staat dit niet toe. Zorg dat SMB 2- of 3-bestandsdeling is ingeschakeld</string>
+    <string name="iptv_network_said_no">%1$s zei nee (%2$s)</string>
+    <string name="iptv_network_host_not_found">\"%1$s\" kon niet worden gevonden. Probeer in plaats daarvan het IP-adres van de computer (zoals 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">%1$s kon niet worden bereikt. Controleer of het aan staat, op hetzelfde netwerk zit en of bestandsdeling aan staat</string>
+    <string name="iptv_network_timeout">%1$s antwoordde niet op tijd. Controleer of het wakker is en op hetzelfde netwerk zit</string>
+    <string name="iptv_network_smb1_only">%1$s biedt alleen oude bestandsdeling (SMB 1). Schakel SMB 2 of 3 erop in</string>
+    <string name="iptv_network_failed">De netwerkmap werkte niet (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">De netwerkmap werkte niet</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" op %2$s is geen gedeelde map</string>
+    <string name="iptv_network_test_save_failed">Een testbestand kon daar niet volledig worden opgeslagen</string>
 </resources>

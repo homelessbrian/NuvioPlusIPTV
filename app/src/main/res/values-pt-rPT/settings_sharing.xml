@@ -680,4 +680,8 @@
         <item quantity="many">%d definições</item>
         <item quantity="other">%d definições</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Foi removido um perfil de destino. Escolha novamente os destinos.</string>
+    <string name="sharing_err_profile_changed_review">Um perfil foi alterado. Reveja a cópia novamente.</string>
+    <string name="sharing_err_dest_profile_removed">Foi removido um perfil de destino.</string>
+    <string name="sharing_err_playback_backup_restore">Não foi possível restaurar a cópia de segurança das definições de reprodução. Verifique as definições.</string>
 </resources>

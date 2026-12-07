@@ -3,4 +3,5 @@
     <string name="iptv_pause_buffer_channel_stopped">Kanál prestal posielať video, preto sa prehrávanie vrátilo do živého vysielania.</string>
     <string name="iptv_pause_buffer_no_room">Na tomto televízore nie je dosť voľného miesta na uloženie kanála počas pozastavenia, takže ide o obyčajnú pauzu.</string>
     <string name="iptv_pause_spot_gone">Tento kanál uchováva len zhruba poslednú minútu a miesto pozastavenia už neexistuje, takže sa vracia do živého vysielania.</string>
+    <string name="iptv_pause_couldnt_record">Tento kanál sa nedal nahrať na pozastavenie, takže je späť naživo</string>
 </resources>

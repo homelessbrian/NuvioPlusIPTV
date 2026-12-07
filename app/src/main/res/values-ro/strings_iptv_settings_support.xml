@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Trimite tot raportul</string>
     <string name="iptv_settings_support_report_no_network">Conectează acest televizor la Wi-Fi ca să trimiți raportul de pe telefon.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Pune telefonul pe același Wi-Fi ca acest televizor.\\n2. Scanează acest cod cu camera telefonului sau tastează adresa de mai jos.\\n3. Apasă Copy short report (încape într-un singur mesaj Discord), apoi lipește-l în mesajul tău.</string>
+    <string name="iptv_poster_diag_no_addons">Niciun supliment nu este instalat și activat, așa că nu este nimic de căutat.</string>
+    <string name="iptv_poster_diag_no_searchable">Niciunul dintre cele %1$d suplimente ale tale nu are un catalog de filme sau seriale care poate fi căutat. Afișele vin din căutarea în suplimente (Cinemeta, TMDB, AIOMetadata și altele similare).</string>
+    <string name="iptv_poster_diag_searching">Se caută „%1$s” în %2$d cataloage (se afișează până la %3$d pe tip):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">timpul a expirat</string>
+    <string name="iptv_poster_diag_error">eroare: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">niciun răspuns</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d rezultate, nicio potrivire exactă de titlu</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d rezultate, se potrivește „%2$s”, dar nu are afiș</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d rezultate, se potrivește „%2$s” cu afiș ✓</string>
 </resources>

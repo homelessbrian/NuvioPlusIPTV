@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Elimină dosarul în rețea</string>
     <string name="iptv_place_network_remove_note">Înapoi la cum era înainte de configurare</string>
     <string name="iptv_place_network_remove_message">Acest televizor nu mai folosește %1$s. Înregistrările deja salvate acolo rămân pe el și nu sunt șterse.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Salvează descărcările aici</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Alege o unitate și un dosar pentru descărcări.</string>
 </resources>

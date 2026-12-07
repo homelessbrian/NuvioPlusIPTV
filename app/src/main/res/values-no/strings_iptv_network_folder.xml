@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Bytt adresser for den samme delte mappen.</string>
     <string name="iptv_network_location_home">Hjem</string>
     <string name="iptv_network_location_away">Borte</string>
+    <string name="iptv_network_auth_failed">Feil brukernavn eller passord for %1$s</string>
+    <string name="iptv_network_account_disabled">Den kontoen er slått av på %1$s</string>
+    <string name="iptv_network_password_expired">Den kontoens passord har utløpt på %1$s</string>
+    <string name="iptv_network_no_share">Det finnes ingen delt mappe som heter «%1$s» på %2$s</string>
+    <string name="iptv_network_access_denied">Den mappen kan ikke lagres til. Del den med Lese/Skrive for denne brukeren</string>
+    <string name="iptv_network_folder_not_found">Den mappen finnes ikke og kunne ikke opprettes</string>
+    <string name="iptv_network_disk_full">Nettverksmappen er full</string>
+    <string name="iptv_network_smb_unsupported">%1$s tillater ikke dette. Sjekk at SMB 2- eller 3-fildeling er slått på</string>
+    <string name="iptv_network_said_no">%1$s sa nei (%2$s)</string>
+    <string name="iptv_network_host_not_found">Kunne ikke finne «%1$s». Prøv datamaskinens IP-adresse i stedet (som 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Kunne ikke nå %1$s. Sjekk at den er slått på, på samme nettverk, og at fildeling er på</string>
+    <string name="iptv_network_timeout">%1$s svarte ikke i tide. Sjekk at den er våken og på samme nettverk</string>
+    <string name="iptv_network_smb1_only">%1$s tilbyr bare gammel fildeling (SMB 1). Slå på SMB 2 eller 3 på den</string>
+    <string name="iptv_network_failed">Nettverksmappen fungerte ikke (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Nettverksmappen fungerte ikke</string>
+    <string name="iptv_network_share_not_found">«%1$s» på %2$s er ikke en delt mappe</string>
+    <string name="iptv_network_test_save_failed">En testfil kunne ikke lagres der i sin helhet</string>
 </resources>

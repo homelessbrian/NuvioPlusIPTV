@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Siųsti visą ataskaitą</string>
     <string name="iptv_settings_support_report_no_network">Prijunkite šį TV prie Wi-Fi, kad ataskaitą išsiųstumėte iš telefono.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Prijunkite telefoną prie to paties Wi-Fi kaip ir šis TV.\\n2. Nuskaitykite šį kodą telefono kamera arba įveskite žemiau nurodytą adresą.\\n3. Bakstelėkite Copy short report (telpa į vieną Discord žinutę), tada įklijuokite į savo žinutę.</string>
+    <string name="iptv_poster_diag_no_addons">Jokie priedai neįdiegti ir neįjungti, todėl nėra ko ieškoti.</string>
+    <string name="iptv_poster_diag_no_searchable">Nė vienas iš jūsų %1$d priedų neturi ieškomo filmų ar serialų katalogo. Plakatai gaunami iš priedų paieškos (Cinemeta, TMDB, AIOMetadata ir panašūs).</string>
+    <string name="iptv_poster_diag_searching">Ieškoma „%1$s“ %2$d kataloguose (rodoma iki %3$d kiekvieno tipo):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">baigėsi laikas</string>
+    <string name="iptv_poster_diag_error">klaida: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">nėra atsakymo</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d rezultatų, tikslaus pavadinimo atitikimo nėra</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d rezultatų, atitinka „%2$s“, bet plakato nėra</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d rezultatų, atitinka „%2$s“ su plakatu ✓</string>
 </resources>

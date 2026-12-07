@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Send hele rapporten</string>
     <string name="iptv_settings_support_report_no_network">Koble denne TV-en til Wi-Fi for å sende rapporten fra telefonen din.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Sett telefonen din på samme Wi-Fi som denne TV-en.\\n2. Skann denne koden med telefonens kamera, eller skriv inn adressen nedenfor.\\n3. Trykk på Kopier kort rapport (den får plass i én Discord-melding), og lim den deretter inn i meldingen din.</string>
+    <string name="iptv_poster_diag_no_addons">Ingen tillegg er installert og aktivert, så det er ingenting å søke i.</string>
+    <string name="iptv_poster_diag_no_searchable">Ingen av dine %1$d tillegg har en søkbar film- eller seriekatalog. Plakater kommer fra tilleggssøk (Cinemeta, TMDB, AIOMetadata og lignende).</string>
+    <string name="iptv_poster_diag_searching">Søker «%1$s» i %2$d kataloger (viser opptil %3$d per type):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">tidsavbrudd</string>
+    <string name="iptv_poster_diag_error">feil: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">ingen svar</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d resultater, ingen nøyaktig titteltreff</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d resultater, treff «%2$s», men den har ingen plakat</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d resultater, treff «%2$s» med en plakat ✓</string>
 </resources>

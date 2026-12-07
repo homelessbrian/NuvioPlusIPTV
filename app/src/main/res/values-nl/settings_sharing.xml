@@ -679,4 +679,8 @@
         <item quantity="one">%d instelling</item>
         <item quantity="other">%d instellingen</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Er is een bestemmingsprofiel verwijderd. Kies de bestemmingen opnieuw.</string>
+    <string name="sharing_err_profile_changed_review">Een profiel is gewijzigd. Controleer de kopie opnieuw.</string>
+    <string name="sharing_err_dest_profile_removed">Er is een bestemmingsprofiel verwijderd.</string>
+    <string name="sharing_err_playback_backup_restore">De back-up van de afspeelinstellingen kon niet worden hersteld. Controleer de instellingen.</string>
 </resources>

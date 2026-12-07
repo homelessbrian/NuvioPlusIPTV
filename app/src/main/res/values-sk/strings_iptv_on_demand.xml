@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Zastaviť presúvanie</string>
     <string name="iptv_od_moving_keep">Pokračovať</string>
     <string name="iptv_od_not_connected">Nepripojené · pripojte %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Pridávam žánre… zostáva %1$,d</string>
+    <string name="iptv_ondemand_other_category">Ostatné</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Štandardné</string>
+    <string name="iptv_ondemand_episode_number">Epizóda %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Váš poskytovateľ má tento titul viac ako raz.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Nepodarilo sa otvoriť priečinok stiahnutých súborov.</string>
 </resources>

@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">Slå på TV-kanaler eller filmer og serier.</string>
     <string name="iptv_phone_epg_missing">Lim inn EPG-lenken.</string>
     <string name="iptv_phone_kind_missing">Velg hva som skal legges til.</string>
+    <string name="iptv_phone_sent">Sendt. Se på TV-en din.</string>
 </resources>

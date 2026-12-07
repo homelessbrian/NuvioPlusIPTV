@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Introdu numele unei setări sau un cuvânt-cheie</string>
     <string name="main_settings_search_submit">Căutare</string>
     <string name="main_settings_search_empty">Nu s-au găsit setări.</string>
+    <string name="search_placeholder_live">Caută canale și emisiuni</string>
+    <string name="search_placeholder_on_demand">Caută On Demand</string>
+    <string name="search_placeholder_live_on_demand">Caută canale, emisiuni și On Demand</string>
+    <string name="search_start_subtitle_live">Scrie numele, numărul canalului sau emisiunea</string>
+    <string name="search_start_subtitle_on_demand">Scrie numele unui film sau serial</string>
+    <string name="search_no_results_live">Niciun canal sau emisiune găsită</string>
+    <string name="search_no_results_on_demand">Nimic găsit în On Demand</string>
+    <string name="search_no_results_live_on_demand">Niciun canal, emisiune sau On Demand găsit</string>
 </resources>

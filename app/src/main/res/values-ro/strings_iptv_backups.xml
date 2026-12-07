@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Alte copii ale %1$s"</string>
     <string name="livetv_backups_also_showing">"Transmit și %1$s"</string>
+    <string name="livetv_backups_rename_channel">Redenumește canalul</string>
+    <string name="livetv_backups_rename_hint">Lasă gol pentru a folosi numele listei de redare</string>
+    <string name="livetv_backups_number_hint">Lasă gol pentru a folosi numărul listei de redare</string>
+    <string name="livetv_backups_new_group">Grup nou</string>
+    <string name="livetv_backups_group_name_hint">Numele grupului</string>
+    <string name="livetv_backups_copy_to_title">Copiază „%1$s” în…</string>
+    <string name="livetv_backups_stop_recording">Oprește înregistrarea</string>
+    <string name="livetv_backups_cancel_recording">Anulează înregistrarea</string>
+    <string name="livetv_backups_record">Înregistrează</string>
+    <string name="livetv_backups_stop_recording_series">Oprește înregistrarea serialului</string>
+    <string name="livetv_backups_record_series">Înregistrează serialul</string>
+    <string name="livetv_backups_watching">În vizionare</string>
+    <string name="livetv_backups_now">Acum: %1$s</string>
+    <string name="livetv_backups_channel_title">„%1$d  %2$s”</string>
+    <string name="livetv_backups_switch_to_copy">Comută la această copie</string>
+    <string name="livetv_backups_this_show">Această emisiune</string>
+    <string name="livetv_backups_record_new_episodes">Înregistrează doar episoadele noi</string>
+    <string name="livetv_backups_schedule_recording">Programează o înregistrare…</string>
+    <string name="livetv_backups_favorites_groups">Favorite și grupuri</string>
+    <string name="livetv_backups_remove_favorite">Elimină din favorite</string>
+    <string name="livetv_backups_add_favorite">Adaugă la favorite</string>
+    <string name="livetv_backups_copy_to_group">Copiază în grup…</string>
+    <string name="livetv_backups_edit_channel">Editează canalul</string>
+    <string name="livetv_backups_rename_channel_menu">Redenumește canalul…</string>
+    <string name="livetv_backups_change_number">Schimbă numărul canalului…</string>
+    <string name="livetv_backups_hide_channel">Ascunde canalul</string>
+    <string name="livetv_backups_hidden_notice">%1$s ascuns. Încă apare în Copii de rezervă.</string>
 </resources>

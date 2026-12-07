@@ -45,4 +45,27 @@
         <item quantity="other">\\\"%1$s\\\" expiră în %2$d de zile</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"Spațiu de stocare insuficient pe acest dispozitiv. Ghidul de dinainte e păstrat.\"</string>
+    <string name="iptv_repository_default_guide_name">Ghidul %1$s</string>
+    <string name="iptv_repository_default_addon_name">Canale de supliment</string>
+    <string name="iptv_repository_default_stalker_name">Portal Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (încorporat)</string>
+    <string name="iptv_repository_uncategorized">Necategorizat</string>
+    <string name="iptv_repository_unnamed_channel">Canalul %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Linkul a trimis %1$s în loc de o listă de canale. Dacă furnizorul cere un anumit agent utilizator, introdu-l în setările acestei liste de redare.</string>
+    <string name="iptv_repository_not_a_playlist_video">un videoclip sau alt fișier</string>
+    <string name="iptv_repository_not_a_playlist_web_page">o pagină web</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: furnizorul a refuzat cererea (autentificare greșită sau blochează această aplicație; încearcă să setezi un agent utilizator)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: nimic la acea adresă (verifică serverul, portul și linkul)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: prea multe cereri, încearcă din nou peste câteva minute</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: furnizorul a refuzat momentan această autentificare (prea multe conexiuni, expirată sau blocată). Închide celelalte aplicații care o folosesc și încearcă din nou mai târziu.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: serverul furnizorului n-a răspuns, încearcă din nou mai târziu</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: furnizorul a blocat această aplicație (încearcă să setezi un agent utilizator)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Dacă furnizorul acestui ghid cere un anumit agent utilizator, introdu-l în setările ghidului.</string>
+    <string name="iptv_repository_empty_response">Răspuns gol</string>
+    <string name="iptv_repository_addon_list_removed">Această listă de suplimente a fost eliminată.</string>
+    <string name="iptv_repository_xtream_login_failed">Autentificare eșuată: verifică numele de utilizator și parola</string>
+    <string name="iptv_repository_xtream_account_status">Contul %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Contul a expirat pe %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Nu este un răspuns API Xtream</string>
+    <string name="iptv_repository_no_live_channels">Furnizorul n-a returnat canale live</string>
 </resources>

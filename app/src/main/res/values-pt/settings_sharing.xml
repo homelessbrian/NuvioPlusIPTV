@@ -680,4 +680,8 @@
         <item quantity="many">%d configurações</item>
         <item quantity="other">%d configurações</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Um perfil de destino foi removido. Escolha os destinos novamente.</string>
+    <string name="sharing_err_profile_changed_review">Um perfil mudou. Revise a cópia novamente.</string>
+    <string name="sharing_err_dest_profile_removed">Um perfil de destino foi removido.</string>
+    <string name="sharing_err_playback_backup_restore">Não foi possível restaurar o backup das configurações de reprodução. Verifique as configurações.</string>
 </resources>

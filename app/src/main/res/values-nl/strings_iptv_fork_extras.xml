@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Voer een instellingsnaam of trefwoord in</string>
     <string name="main_settings_search_submit">Zoeken</string>
     <string name="main_settings_search_empty">Geen instellingen gevonden.</string>
+    <string name="search_placeholder_live">Zenders &amp; programma\'s zoeken</string>
+    <string name="search_placeholder_on_demand">On Demand zoeken</string>
+    <string name="search_placeholder_live_on_demand">Zenders, programma\'s &amp; On Demand zoeken</string>
+    <string name="search_start_subtitle_live">Typ een zendernaam, nummer of programma</string>
+    <string name="search_start_subtitle_on_demand">Typ een film- of serienaam</string>
+    <string name="search_no_results_live">Geen zenders of programma\'s gevonden</string>
+    <string name="search_no_results_on_demand">Niets gevonden in On Demand</string>
+    <string name="search_no_results_live_on_demand">Geen zenders, programma\'s of On Demand gevonden</string>
 </resources>

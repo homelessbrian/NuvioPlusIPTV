@@ -680,4 +680,8 @@
         <item quantity="few">%d setări</item>
         <item quantity="other">%d de setări</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Un profil de destinație a fost eliminat. Alege din nou destinațiile.</string>
+    <string name="sharing_err_profile_changed_review">Un profil s-a schimbat. Verifică din nou copia.</string>
+    <string name="sharing_err_dest_profile_removed">Un profil de destinație a fost eliminat.</string>
+    <string name="sharing_err_playback_backup_restore">Copie de rezervă a setărilor de redare nu a putut fi restaurată. Verifică setările.</string>
 </resources>
