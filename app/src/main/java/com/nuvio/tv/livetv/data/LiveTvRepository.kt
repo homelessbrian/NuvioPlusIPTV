@@ -253,11 +253,11 @@ class LiveTvRepository @Inject constructor(
         val id = UUID.randomUUID().toString()
         prefs.updatePlaylists {
             it + PlaylistSource(
-                id = id, name = name.ifBlank { "Playlist" }, url = url.trim(), userAgent = userAgent.trim(),
+                id = id, name = name.ifBlank { statusText(R.string.iptv_settings_support_playlist_fallback) }, url = url.trim(), userAgent = userAgent.trim(),
                 importVod = importVod, vodSwitchSet = !importVod
             )
         }
-        val guideId = addGuideForNewPlaylist(id, name.ifBlank { "Playlist" }, epgUrl)
+        val guideId = addGuideForNewPlaylist(id, name.ifBlank { statusText(R.string.iptv_settings_support_playlist_fallback) }, epgUrl)
         scope.launch { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOfNotNull(id, guideId)) }
         return id
     }
@@ -287,7 +287,7 @@ class LiveTvRepository @Inject constructor(
             return existing.id
         }
         val guideId = UUID.randomUUID().toString()
-        prefs.updateEpgSources { it + EpgSource(id = guideId, name = "$playlistName guide", url = url) }
+        prefs.updateEpgSources { it + EpgSource(id = guideId, name = statusText(R.string.iptv_repository_default_guide_name, playlistName), url = url) }
         prefs.updatePlaylists { list -> list.map { if (it.id == playlistId) it else it.copy(guidesOff = it.guidesOff + guideId) } }
         return guideId
     }
@@ -316,7 +316,7 @@ class LiveTvRepository @Inject constructor(
         val id = UUID.randomUUID().toString()
         prefs.updatePlaylists {
             it + PlaylistSource(
-                id = id, name = name.ifBlank { "Add-on channels" }, url = addonUrl,
+                id = id, name = name.ifBlank { statusText(R.string.iptv_repository_default_addon_name) }, url = addonUrl,
                 sourceType = PlaylistSource.ADDON_TYPE, addonType = type, addonCatalog = catalogId,
                 importVod = false, vodSwitchSet = true
             )
@@ -371,9 +371,9 @@ class LiveTvRepository @Inject constructor(
 
     suspend fun addStalker(name: String, config: com.nuvio.stalker.StalkerConfig, importVod: Boolean = true, importLive: Boolean = true, useEmbeddedEpg: Boolean = true, epgUrl: String = ""): String {
         val id = UUID.randomUUID().toString()
-        prefs.updatePlaylists { it + PlaylistSource(id, name.ifBlank { "Stalker portal" }, "",
+        prefs.updatePlaylists { it + PlaylistSource(id, name.ifBlank { statusText(R.string.iptv_repository_default_stalker_name) }, "",
             sourceType = "stalker", stalkerConfig = config, importVod = importVod, importLive = importLive, useEmbeddedEpg = useEmbeddedEpg) }
-        val guideId = addGuideForNewPlaylist(id, name.ifBlank { "Stalker portal" }, epgUrl)
+        val guideId = addGuideForNewPlaylist(id, name.ifBlank { statusText(R.string.iptv_repository_default_stalker_name) }, epgUrl)
         scope.launch { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOfNotNull(id, guideId)) }
         return id
     }
@@ -855,8 +855,9 @@ class LiveTvRepository @Inject constructor(
                 if (!pl.hasCatalog && !pl.isAddon) refreshM3uAccount(pl)
                 val err = result.exceptionOrNull()?.let { e ->
                     if (pl.isStalker) com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateError(e) else when (e) {
-                        is java.net.UnknownHostException -> "Couldn't find the provider's server (${e.message?.substringAfter("\"")?.substringBefore("\"") ?: "address"}). Check the address, your internet, or try again later."
-                        is java.net.SocketTimeoutException -> "The provider took too long to answer (timeout). It may be busy; try again later."
+                        is java.net.UnknownHostException -> statusText(R.string.iptv_repository_status_unknown_host_address,
+                            e.message?.substringAfter("\"")?.substringBefore("\"") ?: statusText(R.string.iptv_repository_status_address))
+                        is java.net.SocketTimeoutException -> statusText(R.string.iptv_repository_status_provider_timeout)
                         else -> e.message ?: e.javaClass.simpleName
                     }
                 }
@@ -910,7 +911,7 @@ class LiveTvRepository @Inject constructor(
                     } else if (target.url.startsWith("addon:")) {
                         // As saved now: the list may have just been found at a new address above.
                         val source = prefs.currentPlaylists().firstOrNull { it.id == target.playlistId }
-                            ?: throw AddonChannels.AddonLinkException("This add-on list was removed.")
+                            ?: throw AddonChannels.AddonLinkException(statusText(R.string.iptv_repository_addon_list_removed))
                         downloadAddonGuide(source, file, settings)
                     } else downloadGuide(
                         target, file,
@@ -2483,14 +2484,14 @@ class LiveTvRepository @Inject constructor(
             if (pl.isAddon) {
                 // The add-on's own guide, when its list has one (Stremio's native EPG).
                 if (addonGuideFile(pl.id).exists()) {
-                    targets += EpgTarget("auto_addon_${pl.id}", null, "${pl.name} (built-in)", "addon:${pl.id}", "",
+                    targets += EpgTarget("auto_addon_${pl.id}", null, statusText(R.string.iptv_repository_built_in_guide_name, pl.name), "addon:${pl.id}", "",
                         playlistId = pl.id, shiftMs = pl.guideShiftMinutes * 60_000L)
                 }
                 continue
             }
             if (pl.isStalker) {
                 val identity = pl.stalkerConfig?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.configIdentity(it) } ?: "invalid"
-                targets += EpgTarget("auto_stalker_${pl.id}_$identity", null, "${pl.name} (built-in)", "stalker:${pl.id}", "",
+                targets += EpgTarget("auto_stalker_${pl.id}_$identity", null, statusText(R.string.iptv_repository_built_in_guide_name, pl.name), "stalker:${pl.id}", "",
                     playlistId = pl.id, shiftMs = pl.guideShiftMinutes * 60_000L)
                 continue
             }
@@ -2505,7 +2506,7 @@ class LiveTvRepository @Inject constructor(
                 ownersByUrl.getOrPut(url) { HashSet() } += pl.id
                 if (existing == null) {
                     targets += EpgTarget(
-                        "auto_" + sha1(url), null, "${pl.name} (built-in)", url, pl.effectiveUserAgent,
+                        "auto_" + sha1(url), null, statusText(R.string.iptv_repository_built_in_guide_name, pl.name), url, pl.effectiveUserAgent,
                         playlistId = pl.id, shiftMs = pl.guideShiftMinutes * 60_000L,
                         autoAgent = pl.userAgent.isBlank()
                     )
@@ -2686,8 +2687,8 @@ class LiveTvRepository @Inject constructor(
                             }
                             val portalRef = if (pl.isStalker) decodeStalkerEntry(e.url) ?: return@read else null
                             val groupTitle = if (portalRef != null && e.group?.startsWith("stalker-group:") == true) {
-                                runCatching { String(android.util.Base64.decode(e.group.removePrefix("stalker-group:"), android.util.Base64.NO_WRAP), Charsets.UTF_8) }.getOrDefault("Uncategorized")
-                            } else e.group?.ifBlank { null } ?: "Uncategorized"
+                                runCatching { String(android.util.Base64.decode(e.group.removePrefix("stalker-group:"), android.util.Base64.NO_WRAP), Charsets.UTF_8) }.getOrDefault(statusText(R.string.iptv_repository_uncategorized))
+                            } else e.group?.ifBlank { null } ?: statusText(R.string.iptv_repository_uncategorized)
                             val baseKey = if (portalRef != null) "${pl.id}|stalker|${portalRef.providerId.encodeURLParameter()}" else "${pl.id}|${e.tvgId ?: ""}|${e.name}"
                             var key = baseKey
                             var n = 2
@@ -3656,7 +3657,7 @@ class LiveTvRepository @Inject constructor(
                 throw NotAPlaylistException("an error (${httpError(response.code)})")
             }
             if (!response.isSuccessful) throw HttpStatusException(response.code, httpError(response.code))
-            val body = response.body ?: error("Empty response")
+            val body = response.body ?: error(statusText(R.string.iptv_repository_empty_response))
             val tmp = File(target.parentFile, target.name + ".tmp")
             // With a label: how much has come in so far, so a big download doesn't look frozen.
             val total = body.contentLength().takeIf { it > 0 }
@@ -3704,7 +3705,7 @@ class LiveTvRepository @Inject constructor(
             }
             if (tmp.length() == 0L) {
                 tmp.delete()
-                error("Empty response")
+                error(statusText(R.string.iptv_repository_empty_response))
             }
             val comparison = try { DownloadContent.compare(target, tmp, downloadedDecoded) }
             catch (error: Throwable) { tmp.delete(); throw error }
@@ -3776,7 +3777,7 @@ class LiveTvRepository @Inject constructor(
         val changed = try {
             download(target.url, file, second, progressLabel = label, full = true, reportAs = target.name)
         } catch (e: HttpStatusException) {
-            throw HttpStatusException(e.code, httpError(e.code) + ". If this guide's provider asks for a specific user agent, enter it in the guide's settings.")
+            throw HttpStatusException(e.code, httpError(e.code) + ". " + statusText(R.string.iptv_repository_guide_user_agent_hint))
         }
         LIVE_REPORT.add("Guide \"${target.name}\": loaded with ${nameOf(second)}" + if (target.sourceId != null) "; using it for this guide from now on" else "")
         target.sourceId?.let { id ->
@@ -3816,7 +3817,7 @@ class LiveTvRepository @Inject constructor(
         val changed = try {
             download(url, file, second, progressLabel = label, full = true, checkPlaylist = true)
         } catch (e: NotAPlaylistException) {
-            error("The link sent $firstProblem instead of a channel list. If the provider asks for a specific user agent, enter it in this playlist's settings.")
+            error(statusText(R.string.iptv_repository_not_a_playlist, firstProblem))
         }
         val remember = if (second == DEFAULT_UA) "" else second
         prefs.updatePlaylists { list -> list.map { if (it.id == pl.id) it.copy(fallbackUserAgent = remember) else it } }
@@ -3862,8 +3863,8 @@ class LiveTvRepository @Inject constructor(
         val text = String(bytes, Charsets.UTF_8)
         if (text.contains("#EXTM3U", ignoreCase = true) || text.contains("#EXTINF", ignoreCase = true)) return null
         val binary = bytes.take(1024).any { val c = it.toInt() and 0xff; c == 0 || c < 0x09 }
-        if (binary) return "a video or other file"
-        if (text.trimStart('\uFEFF', ' ', '\t', '\r', '\n').startsWith("<")) return "a web page"
+        if (binary) return statusText(R.string.iptv_repository_not_a_playlist_video)
+        if (text.trimStart('\uFEFF', ' ', '\t', '\r', '\n').startsWith("<")) return statusText(R.string.iptv_repository_not_a_playlist_web_page)
         return null
     }
 
@@ -3939,7 +3940,7 @@ class LiveTvRepository @Inject constructor(
                 out.appendLine("#EXTM3U")
                 out.appendLine("#NUVIO-STALKER-CONFIG:" + identity)
                 for (c in channels) {
-                    val group = groups[c.groupId] ?: "Uncategorized"
+                    val group = groups[c.groupId] ?: statusText(R.string.iptv_repository_uncategorized)
                     val encodedGroup = "stalker-group:" + android.util.Base64.encodeToString(group.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
                     val encoded = android.util.Base64.encodeToString(c.stream.copy(sourceIdentity = identity).encode().toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
                     out.append("#EXTINF:-1 tvg-id=\"").append(attr(c.id)).append("\" tvg-name=\"").append(attr(c.name))
@@ -4029,18 +4030,18 @@ class LiveTvRepository @Inject constructor(
             info.optJSONObject("user_info")?.let { ui ->
                 accountOf(ui)?.let { saveAccount(pl, it) }
                 noteDispatcharr(pl, ui)
-                if (ui.optString("auth") == "0") throw XtreamLoginError("Login failed: check the username and password")
+                if (ui.optString("auth") == "0") throw XtreamLoginError(statusText(R.string.iptv_repository_xtream_login_failed))
                 val status = ui.optString("status")
                 if (status.isNotBlank() && !status.equals("Active", ignoreCase = true)) {
-                    throw XtreamLoginError("Account $status")
+                    throw XtreamLoginError(statusText(R.string.iptv_repository_xtream_account_status, status))
                 }
                 ui.optString("exp_date").toLongOrNull()?.let { exp ->
                     if (exp > 0 && exp * 1000 < System.currentTimeMillis()) {
                         val date = java.text.DateFormat.getDateInstance().format(java.util.Date(exp * 1000))
-                        throw XtreamLoginError("Account expired on $date")
+                        throw XtreamLoginError(statusText(R.string.iptv_repository_xtream_account_expired, date))
                     }
                 }
-            } ?: if (info.has("user_info")) Unit else error("Not an Xtream API response")
+            } ?: if (info.has("user_info")) Unit else error(statusText(R.string.iptv_repository_not_xtream_response))
 
             // 2. Categories (in the provider's order, kept for the guide's group list)
             val categories = HashMap<String, String>()
@@ -4171,7 +4172,7 @@ class LiveTvRepository @Inject constructor(
         try {
             http.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) error(httpError(response.code))
-                val body = response.body ?: error("Empty response")
+                val body = response.body ?: error(statusText(R.string.iptv_repository_empty_response))
                 // Written zipped straight away (like downloads), instead of saved plain and zipped
                 // again afterwards, which read and wrote the whole list a second time.
                 fastGzip(tmp.outputStream()).bufferedWriter().use { out ->
@@ -4201,7 +4202,7 @@ class LiveTvRepository @Inject constructor(
                             reader.endObject()
                             val streamId = f["stream_id"]
                             if (streamId.isNullOrBlank()) continue
-                            val title = (f["name"] ?: "Channel $streamId").replace("\n", " ").trim()
+                            val title = (f["name"] ?: statusText(R.string.iptv_repository_unnamed_channel, streamId)).replace("\n", " ").trim()
                             val attrs = buildString {
                                 fun attr(k: String, v: String?) {
                                     if (!v.isNullOrBlank()) append(" $k=\"${v.replace("\"", "'")}\"")
@@ -4209,7 +4210,7 @@ class LiveTvRepository @Inject constructor(
                                 attr("tvg-id", f["epg_channel_id"])
                                 attr("tvg-name", title)
                                 attr("tvg-logo", f["stream_icon"])
-                                attr("group-title", categories[f["category_id"]] ?: "Uncategorized")
+                                attr("group-title", categories[f["category_id"]] ?: statusText(R.string.iptv_repository_uncategorized))
                                 attr("tvg-chno", f["num"])
                                 attr("tvg-language", sequenceOf("audio_language", "tvg_language", "language")
                                     .mapNotNull(f::get).firstOrNull { it.isNotBlank() }
@@ -4234,7 +4235,7 @@ class LiveTvRepository @Inject constructor(
         }
         if (count == 0) {
             tmp.delete()
-            error("The provider returned no live channels")
+            error(statusText(R.string.iptv_repository_no_live_channels))
         }
         if (!tmp.renameTo(target)) {
             tmp.copyTo(target, overwrite = true)
@@ -4374,7 +4375,7 @@ class LiveTvRepository @Inject constructor(
         val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
         http.newCall(request).execute().use { response ->
             if (!response.isSuccessful) error(httpError(response.code))
-            val body = response.body ?: error("Empty response")
+            val body = response.body ?: error(statusText(R.string.iptv_repository_empty_response))
             var input: java.io.InputStream = java.io.BufferedInputStream(body.byteStream())
             input.mark(2)
             val b0 = input.read(); val b1 = input.read()
@@ -4583,20 +4584,20 @@ class LiveTvRepository @Inject constructor(
         val request = Request.Builder().url(url).header("User-Agent", userAgent.ifBlank { DEFAULT_UA }).build()
         http.newCall(request).execute().use { response ->
             if (!response.isSuccessful) error(httpError(response.code))
-            return response.body?.string() ?: error("Empty response")
+            return response.body?.string() ?: error(statusText(R.string.iptv_repository_empty_response))
         }
     }
 
     /** Plain-English reasons for the HTTP errors people actually hit. */
     private fun httpError(code: Int): String = when (code) {
-        401, 403 -> "HTTP $code: the provider refused the request (wrong login, or it blocks this app; try setting a user agent)"
-        404 -> "HTTP 404: nothing at that address (check the server, port and link)"
-        429 -> "HTTP 429: too many requests, try again in a few minutes"
+        401, 403 -> statusText(R.string.iptv_repository_http_refused, code)
+        404 -> statusText(R.string.iptv_repository_http_not_found)
+        429 -> statusText(R.string.iptv_repository_http_too_many)
         // Not standard codes: Xtream panels use these when an account is over its connection
         // limit, expired, or blocked for the moment.
-        456, 458, 461 -> "HTTP $code: the provider refused this login for now (too many connections, expired, or blocked). Close other apps using it and try again later."
-        502, 503, 504, 520, 521, 522, 523, 524 -> "HTTP $code: the provider's server didn't respond, try again later"
-        884 -> "HTTP 884: the provider blocked this app (try setting a user agent)"
+        456, 458, 461 -> statusText(R.string.iptv_repository_http_login_refused, code)
+        502, 503, 504, 520, 521, 522, 523, 524 -> statusText(R.string.iptv_repository_http_server_error, code)
+        884 -> statusText(R.string.iptv_repository_http_blocked)
         else -> "HTTP $code"
     }
 

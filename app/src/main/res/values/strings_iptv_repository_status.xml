@@ -43,4 +43,27 @@
         <item quantity="other">\"%1$s\" expires in %2$d days</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"Not enough storage space on this device. The guide from before is kept."</string>
+    <string name="iptv_repository_default_guide_name">%1$s guide</string>
+    <string name="iptv_repository_default_addon_name">Add-on channels</string>
+    <string name="iptv_repository_default_stalker_name">Stalker portal</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (built-in)</string>
+    <string name="iptv_repository_uncategorized">Uncategorized</string>
+    <string name="iptv_repository_unnamed_channel">Channel %1$s</string>
+    <string name="iptv_repository_not_a_playlist">The link sent %1$s instead of a channel list. If the provider asks for a specific user agent, enter it in this playlist\'s settings.</string>
+    <string name="iptv_repository_not_a_playlist_video">a video or other file</string>
+    <string name="iptv_repository_not_a_playlist_web_page">a web page</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: the provider refused the request (wrong login, or it blocks this app; try setting a user agent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: nothing at that address (check the server, port and link)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: too many requests, try again in a few minutes</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: the provider refused this login for now (too many connections, expired, or blocked). Close other apps using it and try again later.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: the provider\'s server didn\'t respond, try again later</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: the provider blocked this app (try setting a user agent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">If this guide\'s provider asks for a specific user agent, enter it in the guide\'s settings.</string>
+    <string name="iptv_repository_empty_response">Empty response</string>
+    <string name="iptv_repository_addon_list_removed">This add-on list was removed.</string>
+    <string name="iptv_repository_xtream_login_failed">Login failed: check the username and password</string>
+    <string name="iptv_repository_xtream_account_status">Account %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Account expired on %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Not an Xtream API response</string>
+    <string name="iptv_repository_no_live_channels">The provider returned no live channels</string>
 </resources>
