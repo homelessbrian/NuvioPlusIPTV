@@ -19,11 +19,11 @@ internal object LiveRowsWebPage {
       </div>"""
 
     /** The sheet both Add a row and Edit use. */
-    fun sheetHtml(): String = """
+    fun sheetHtml(context: Context): String = """
   <div class="import-overlay" id="liveSheet" onclick="if (event.target === this) closeLiveSheet()">
     <div class="import-modal live-modal">
       <div class="live-head">
-        <button class="btn-icon" id="liveBack" onclick="liveSheetBack()" aria-label="Back">
+        <button class="btn-icon" id="liveBack" onclick="liveSheetBack()" aria-label="${context.getString(R.string.home_rows_web_back).replace("&", "&amp;").replace("\"", "&quot;")}">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         <div style="flex:1;min-width:0">
