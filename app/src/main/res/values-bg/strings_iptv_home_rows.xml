@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">Записи</string>
     <string name="home_rows_pick_recordings_hint">Предавания, които сте записали от Live TV, най-новите първо</string>
     <string name="home_rows_options_saved_subtitle">Запазен ред</string>
+    <string name="home_rows_sports_live_title">На живо сега в Спорт</string>
+    <string name="home_rows_started_at">Започна %1$s</string>
 </resources>

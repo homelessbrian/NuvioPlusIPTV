@@ -679,4 +679,8 @@
         <item quantity="one">%d ρύθμιση</item>
         <item quantity="other">%d ρυθμίσεις</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Ένα προφίλ προορισμού καταργήθηκε. Επιλέξτε ξανά τους προορισμούς.</string>
+    <string name="sharing_err_profile_changed_review">Κάποιο προφίλ άλλαξε. Ελέγξτε ξανά το αντίγραφο.</string>
+    <string name="sharing_err_dest_profile_removed">Ένα προφίλ προορισμού καταργήθηκε.</string>
+    <string name="sharing_err_playback_backup_restore">Δεν ήταν δυνατή η επαναφορά του αντιγράφου ασφαλείας των ρυθμίσεων αναπαραγωγής. Ελέγξτε τις ρυθμίσεις του.</string>
 </resources>

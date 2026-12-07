@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">إزالة مجلد الشبكة</string>
     <string name="iptv_place_network_remove_note">العودة إلى ما كان قبل الإعداد</string>
     <string name="iptv_place_network_remove_message">يتوقف هذا التلفاز عن استخدام %1$s. التسجيلات المحفوظة هناك أصلًا تبقى عليه ولا تُحذف.</string>
+    <string name="iptv_drive_folder_downloads_default_name">تنزيلات Nuvio</string>
+    <string name="iptv_drive_folder_save_downloads_here">احفظ التنزيلات هنا</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">اختر محرك أقراص ومجلدًا للتنزيلات.</string>
 </resources>

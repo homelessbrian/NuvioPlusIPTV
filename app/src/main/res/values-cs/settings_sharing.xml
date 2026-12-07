@@ -681,4 +681,8 @@
         <item quantity="many">%d nastavení</item>
         <item quantity="other">%d nastavení</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Cílový profil byl odebrán. Znovu zvolte cíle.</string>
+    <string name="sharing_err_profile_changed_review">Profil se změnil. Znovu zkontrolujte kopii.</string>
+    <string name="sharing_err_dest_profile_removed">Cílový profil byl odebrán.</string>
+    <string name="sharing_err_playback_backup_restore">Zálohu nastavení přehrávání se nepodařilo obnovit. Zkontrolujte její nastavení.</string>
 </resources>

@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">একই শেয়ার করা ফোল্ডারের জন্য ঠিকানা বদলান।</string>
     <string name="iptv_network_location_home">হোম</string>
     <string name="iptv_network_location_away">অ্যাওয়ে</string>
+    <string name="iptv_network_auth_failed">%1$s-এর ইউজারনেম বা পাসওয়ার্ড ভুল</string>
+    <string name="iptv_network_account_disabled">%1$s-এ সেই অ্যাকাউন্ট বন্ধ আছে</string>
+    <string name="iptv_network_password_expired">%1$s-এ সেই অ্যাকাউন্টের পাসওয়ার্ডের মেয়াদ শেষ হয়েছে</string>
+    <string name="iptv_network_no_share">%2$s-এ \"%1$s\" নামে কোনো শেয়ার করা ফোল্ডার নেই</string>
+    <string name="iptv_network_access_denied">সেই ফোল্ডারে সেভ করা যাবে না। এই ইউজারের জন্য Read/Write দিয়ে শেয়ার করুন</string>
+    <string name="iptv_network_folder_not_found">সেই ফোল্ডার নেই, আর তৈরি করা যায়নি</string>
+    <string name="iptv_network_disk_full">নেটওয়ার্ক ফোল্ডার ভরে গেছে</string>
+    <string name="iptv_network_smb_unsupported">%1$s এটি করতে দেয় না। SMB 2 বা 3 ফাইল শেয়ারিং চালু আছে কি না দেখুন</string>
+    <string name="iptv_network_said_no">%1$s না বলেছে (%2$s)</string>
+    <string name="iptv_network_host_not_found">\"%1$s\" খুঁজে পাওয়া যায়নি। বরং কম্পিউটারের IP ঠিকানা চেষ্টা করুন (যেমন 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">%1$s-এ পৌঁছানো যায়নি। এটি চালু আছে, একই নেটওয়ার্কে আছে, আর ফাইল শেয়ারিং চালু আছে কি না দেখুন</string>
+    <string name="iptv_network_timeout">%1$s সময়মতো উত্তর দেয়নি। এটি জেগে আছে আর একই নেটওয়ার্কে আছে কি না দেখুন</string>
+    <string name="iptv_network_smb1_only">%1$s শুধু পুরোনো ফাইল শেয়ারিং (SMB 1) দেয়। এতে SMB 2 বা 3 চালু করুন</string>
+    <string name="iptv_network_failed">নেটওয়ার্ক ফোল্ডার কাজ করেনি (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">নেটওয়ার্ক ফোল্ডার কাজ করেনি</string>
+    <string name="iptv_network_share_not_found">%2$s-এ \"%1$s\" শেয়ার করা ফোল্ডার নয়</string>
+    <string name="iptv_network_test_save_failed">সেখানে একটি পরীক্ষামূলক ফাইল পুরোপুরি সেভ করা যায়নি</string>
 </resources>

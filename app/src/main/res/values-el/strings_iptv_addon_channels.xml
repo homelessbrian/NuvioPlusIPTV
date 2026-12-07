@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Προστέθηκε"</string>
     <string name="iptv_addon_guide_matching_on">"Αντιστοίχιση οδηγού: Ενεργή"</string>
     <string name="iptv_addon_guide_matching_off">"Αντιστοίχιση οδηγού: Ανενεργή"</string>
+    <string name="iptv_addon_link_damaged">Τα στοιχεία του πρόσθετου αυτού του καναλιού είναι κατεστραμμένα. Ενημερώστε τη λίστα αναπαραγωγής.</string>
+    <string name="iptv_addon_link_no_link">Το %1$s δεν έχει σύνδεσμο αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα ή διαλέξτε άλλο κανάλι.</string>
+    <string name="iptv_addon_link_no_longer_offers">Το πρόσθετο δεν προσφέρει πλέον το \"%1$s\". Μπορεί να άλλαξε ή να καταργήθηκε.</string>
+    <string name="iptv_addon_link_unreachable_local">Δεν ήταν δυνατή η επικοινωνία με το πρόσθετο για το %1$s. Αν είναι εφαρμογή σε αυτήν την τηλεόραση (όπως το CNCVerse Bridge), ανοίξτε την και δοκιμάστε ξανά.</string>
+    <string name="iptv_addon_link_unreachable_remote">Το πρόσθετο για το %1$s δεν απάντησε. Αν είναι εφαρμογή σε αυτήν την τηλεόραση (όπως το CNCVerse Bridge), βεβαιωθείτε ότι εκτελείται και δοκιμάστε ξανά.</string>
 </resources>

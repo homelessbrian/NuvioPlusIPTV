@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Αλλαγή διεύθυνσης για τον ίδιο κοινόχρηστο φάκελο.</string>
     <string name="iptv_network_location_home">Αρχική</string>
     <string name="iptv_network_location_away">Εκτός σπιτιού</string>
+    <string name="iptv_network_auth_failed">Λάθος όνομα χρήστη ή κωδικός για το %1$s</string>
+    <string name="iptv_network_account_disabled">Αυτός ο λογαριασμός είναι απενεργοποιημένος στο %1$s</string>
+    <string name="iptv_network_password_expired">Ο κωδικός αυτού του λογαριασμού έχει λήξει στο %1$s</string>
+    <string name="iptv_network_no_share">Δεν υπάρχει κοινόχρηστος φάκελος με το όνομα \"%1$s\" στο %2$s</string>
+    <string name="iptv_network_access_denied">Δεν μπορεί να γίνει αποθήκευση σε αυτόν τον φάκελο. Κοινοποιήστε τον με Ανάγνωση/Εγγραφή για αυτόν τον χρήστη</string>
+    <string name="iptv_network_folder_not_found">Αυτός ο φάκελος δεν υπάρχει και δεν μπόρεσε να δημιουργηθεί</string>
+    <string name="iptv_network_disk_full">Ο φάκελος δικτύου είναι γεμάτος</string>
+    <string name="iptv_network_smb_unsupported">Το %1$s δεν το επιτρέπει αυτό. Βεβαιωθείτε ότι η κοινή χρήση αρχείων SMB 2 ή 3 είναι ενεργοποιημένη</string>
+    <string name="iptv_network_said_no">Το %1$s είπε όχι (%2$s)</string>
+    <string name="iptv_network_host_not_found">Δεν βρέθηκε το \"%1$s\". Δοκιμάστε τη διεύθυνση IP του υπολογιστή (π.χ. 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Δεν ήταν δυνατή η πρόσβαση στο %1$s. Ελέγξτε ότι είναι ενεργοποιημένο, στο ίδιο δίκτυο και ότι η κοινή χρήση αρχείων είναι ενεργή</string>
+    <string name="iptv_network_timeout">Το %1$s δεν απάντησε εγκαίρως. Ελέγξτε ότι είναι ξύπνιο και στο ίδιο δίκτυο</string>
+    <string name="iptv_network_smb1_only">Το %1$s προσφέρει μόνο παλιά κοινή χρήση αρχείων (SMB 1). Ενεργοποιήστε το SMB 2 ή 3 σε αυτό</string>
+    <string name="iptv_network_failed">Ο φάκελος δικτύου δεν λειτούργησε (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Ο φάκελος δικτύου δεν λειτούργησε</string>
+    <string name="iptv_network_share_not_found">Το \"%1$s\" στο %2$s δεν είναι κοινόχρηστος φάκελος</string>
+    <string name="iptv_network_test_save_failed">Δεν ήταν δυνατή η πλήρης αποθήκευση ενός αρχείου δοκιμής εκεί</string>
 </resources>

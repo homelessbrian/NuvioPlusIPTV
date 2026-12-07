@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Adressen für denselben freigegebenen Ordner wechseln.</string>
     <string name="iptv_network_location_home">Startseite</string>
     <string name="iptv_network_location_away">Unterwegs</string>
+    <string name="iptv_network_auth_failed">Falscher Benutzername oder falsches Passwort für %1$s</string>
+    <string name="iptv_network_account_disabled">Dieses Konto ist auf %1$s ausgeschaltet</string>
+    <string name="iptv_network_password_expired">Das Passwort dieses Kontos ist auf %1$s abgelaufen</string>
+    <string name="iptv_network_no_share">Es gibt keinen geteilten Ordner namens „%1$s“ auf %2$s</string>
+    <string name="iptv_network_access_denied">In diesen Ordner kann nicht gespeichert werden. Teile ihn mit Lese-/Schreibzugriff für diesen Benutzer</string>
+    <string name="iptv_network_folder_not_found">Dieser Ordner ist nicht da und konnte nicht erstellt werden</string>
+    <string name="iptv_network_disk_full">Der Netzwerkordner ist voll</string>
+    <string name="iptv_network_smb_unsupported">%1$s erlaubt das nicht. Stell sicher, dass SMB 2 oder 3 Dateifreigabe eingeschaltet ist</string>
+    <string name="iptv_network_said_no">%1$s sagte nein (%2$s)</string>
+    <string name="iptv_network_host_not_found">„%1$s“ konnte nicht gefunden werden. Versuch stattdessen die IP-Adresse des Computers (wie 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">%1$s war nicht erreichbar. Prüfe, ob es eingeschaltet ist, im selben Netzwerk, und ob Dateifreigabe an ist</string>
+    <string name="iptv_network_timeout">%1$s hat nicht rechtzeitig geantwortet. Prüfe, ob es wach ist und im selben Netzwerk</string>
+    <string name="iptv_network_smb1_only">%1$s bietet nur alte Dateifreigabe (SMB 1). Schalte SMB 2 oder 3 darauf ein</string>
+    <string name="iptv_network_failed">Der Netzwerkordner hat nicht funktioniert (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Der Netzwerkordner hat nicht funktioniert</string>
+    <string name="iptv_network_share_not_found">„%1$s“ auf %2$s ist kein geteilter Ordner</string>
+    <string name="iptv_network_test_save_failed">Eine Testdatei konnte dort nicht vollständig gespeichert werden</string>
 </resources>

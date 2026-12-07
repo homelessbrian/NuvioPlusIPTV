@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"যোগ হয়েছে"</string>
     <string name="iptv_addon_guide_matching_on">"গাইড মেলানো: চালু"</string>
     <string name="iptv_addon_guide_matching_off">"গাইড মেলানো: বন্ধ"</string>
+    <string name="iptv_addon_link_damaged">এই চ্যানেলের অ্যাড-অনের তথ্য নষ্ট হয়েছে। প্লেলিস্ট আপডেট করুন।</string>
+    <string name="iptv_addon_link_no_link">%1$s-এর এখন কোনো লিংক নেই। পরে আবার চেষ্টা করুন বা অন্য চ্যানেল বেছে নিন।</string>
+    <string name="iptv_addon_link_no_longer_offers">অ্যাড-অনটি আর \"%1$s\" দিচ্ছে না। এটি বদলে বা সরিয়ে ফেলা হতে পারে।</string>
+    <string name="iptv_addon_link_unreachable_local">%1$s-এর অ্যাড-অনে পৌঁছানো যায়নি। এটি এই টিভির কোনো অ্যাপ হলে (যেমন CNCVerse Bridge), সেটি খুলে আবার চেষ্টা করুন।</string>
+    <string name="iptv_addon_link_unreachable_remote">%1$s-এর অ্যাড-অন সাড়া দেয়নি। এটি এই টিভির কোনো অ্যাপ হলে (যেমন CNCVerse Bridge), সেটি চলছে কি না দেখে আবার চেষ্টা করুন।</string>
 </resources>

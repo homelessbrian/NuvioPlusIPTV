@@ -680,4 +680,8 @@
         <item quantity="few">%d postavke</item>
         <item quantity="other">%d postavki</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Odredišni profil je uklonjen. Ponovo odaberite odredišta.</string>
+    <string name="sharing_err_profile_changed_review">Profil je promijenjen. Ponovo pregledajte kopiju.</string>
+    <string name="sharing_err_dest_profile_removed">Odredišni profil je uklonjen.</string>
+    <string name="sharing_err_playback_backup_restore">Rezervna kopija postavki reprodukcije nije se mogla vratiti. Provjerite njene postavke.</string>
 </resources>

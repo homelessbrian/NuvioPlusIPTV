@@ -679,4 +679,8 @@
         <item quantity="one">%dটি সেটিংস</item>
         <item quantity="other">%dটি সেটিংস</item>
     </plurals>
+    <string name="sharing_err_dest_removed">একটি গন্তব্য প্রোফাইল সরানো হয়েছে। আবার গন্তব্য বেছে নিন।</string>
+    <string name="sharing_err_profile_changed_review">একটি প্রোফাইল বদলেছে। কপিটি আবার দেখে নিন।</string>
+    <string name="sharing_err_dest_profile_removed">একটি গন্তব্য প্রোফাইল সরানো হয়েছে।</string>
+    <string name="sharing_err_playback_backup_restore">প্লেব্যাক সেটিংসের ব্যাকআপ ফেরানো যায়নি। এর সেটিংস দেখে নিন।</string>
 </resources>

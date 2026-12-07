@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"%1$s-এর অন্যান্য কপি"</string>
     <string name="livetv_backups_also_showing">"আরও যেখানে চলছে: %1$s"</string>
+    <string name="livetv_backups_rename_channel">চ্যানেলের নাম বদলান</string>
+    <string name="livetv_backups_rename_hint">প্লেলিস্টের নাম ব্যবহার করতে খালি রাখুন</string>
+    <string name="livetv_backups_number_hint">প্লেলিস্টের নম্বর ব্যবহার করতে খালি রাখুন</string>
+    <string name="livetv_backups_new_group">নতুন গ্রুপ</string>
+    <string name="livetv_backups_group_name_hint">গ্রুপের নাম</string>
+    <string name="livetv_backups_copy_to_title">\"%1$s\" কপি করুন…</string>
+    <string name="livetv_backups_stop_recording">রেকর্ড করা বন্ধ করুন</string>
+    <string name="livetv_backups_cancel_recording">রেকর্ডিং বাতিল করুন</string>
+    <string name="livetv_backups_record">রেকর্ড করুন</string>
+    <string name="livetv_backups_stop_recording_series">সিরিজ রেকর্ড বন্ধ করুন</string>
+    <string name="livetv_backups_record_series">সিরিজ রেকর্ড করুন</string>
+    <string name="livetv_backups_watching">দেখছি</string>
+    <string name="livetv_backups_now">এখন: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">এই কপিতে বদলান</string>
+    <string name="livetv_backups_this_show">এই শো</string>
+    <string name="livetv_backups_record_new_episodes">শুধু নতুন পর্ব রেকর্ড করুন</string>
+    <string name="livetv_backups_schedule_recording">রেকর্ডিং শিডিউল করুন…</string>
+    <string name="livetv_backups_favorites_groups">প্রিয় ও গ্রুপ</string>
+    <string name="livetv_backups_remove_favorite">প্রিয় থেকে সরান</string>
+    <string name="livetv_backups_add_favorite">প্রিয়তে যোগ করুন</string>
+    <string name="livetv_backups_copy_to_group">গ্রুপে কপি করুন…</string>
+    <string name="livetv_backups_edit_channel">চ্যানেল এডিট করুন</string>
+    <string name="livetv_backups_rename_channel_menu">চ্যানেলের নাম বদলান…</string>
+    <string name="livetv_backups_change_number">চ্যানেল নম্বর বদলান…</string>
+    <string name="livetv_backups_hide_channel">চ্যানেল লুকান</string>
+    <string name="livetv_backups_hidden_notice">%1$s লুকানো হয়েছে। এটি এখনও ব্যাকআপে দেখা যাবে।</string>
 </resources>

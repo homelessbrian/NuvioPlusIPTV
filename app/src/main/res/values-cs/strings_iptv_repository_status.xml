@@ -47,4 +47,27 @@
         <item quantity="other">"„%1$s“ vyprší za %2$d dní"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"V zařízení není dost místa. Předchozí průvodce zůstává."</string>
+    <string name="iptv_repository_default_guide_name">Průvodce %1$s</string>
+    <string name="iptv_repository_default_addon_name">Kanály z doplňků</string>
+    <string name="iptv_repository_default_stalker_name">Portál Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (vestavěný)</string>
+    <string name="iptv_repository_uncategorized">Nezařazeno</string>
+    <string name="iptv_repository_unnamed_channel">Kanál %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Odkaz poslal %1$s místo seznamu kanálů. Pokud poskytovatel vyžaduje konkrétní user agent, zadejte ho v nastavení tohoto playlistu.</string>
+    <string name="iptv_repository_not_a_playlist_video">video nebo jiný soubor</string>
+    <string name="iptv_repository_not_a_playlist_web_page">webová stránka</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: poskytovatel požadavek odmítl (špatné přihlášení, nebo blokuje tuto aplikaci; zkuste nastavit user agent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: na té adrese nic není (zkontrolujte server, port a odkaz)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: příliš mnoho požadavků, zkuste to znovu za pár minut</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: poskytovatel toto přihlášení zatím odmítl (příliš mnoho připojení, vypršelo, nebo blokováno). Zavřete ostatní aplikace, které ho používají, a zkuste to později znovu.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: server poskytovatele neodpověděl, zkuste to později znovu</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: poskytovatel zablokoval tuto aplikaci (zkuste nastavit user agent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Pokud poskytovatel tohoto průvodce vyžaduje konkrétní user agent, zadejte ho v nastavení průvodce.</string>
+    <string name="iptv_repository_empty_response">Prázdná odpověď</string>
+    <string name="iptv_repository_addon_list_removed">Tento seznam doplňků byl odebrán.</string>
+    <string name="iptv_repository_xtream_login_failed">Přihlášení selhalo: zkontrolujte uživatelské jméno a heslo</string>
+    <string name="iptv_repository_xtream_account_status">Účet %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Účet vypršel %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Není to odpověď Xtream API</string>
+    <string name="iptv_repository_no_live_channels">Poskytovatel nevrátil žádné živé kanály</string>
 </resources>

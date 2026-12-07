@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Εισάγετε όνομα ρύθμισης ή λέξη-κλειδί</string>
     <string name="main_settings_search_submit">Αναζήτηση</string>
     <string name="main_settings_search_empty">Δεν βρέθηκαν ρυθμίσεις.</string>
+    <string name="search_placeholder_live">Αναζήτηση καναλιών &amp; εκπομπών</string>
+    <string name="search_placeholder_on_demand">Αναζήτηση On Demand</string>
+    <string name="search_placeholder_live_on_demand">Αναζήτηση καναλιών, εκπομπών &amp; On Demand</string>
+    <string name="search_start_subtitle_live">Πληκτρολογήστε όνομα καναλιού, αριθμό ή εκπομπή</string>
+    <string name="search_start_subtitle_on_demand">Πληκτρολογήστε όνομα ταινίας ή σειράς</string>
+    <string name="search_no_results_live">Δεν βρέθηκαν κανάλια ή εκπομπές</string>
+    <string name="search_no_results_on_demand">Δεν βρέθηκε τίποτα στο On Demand</string>
+    <string name="search_no_results_live_on_demand">Δεν βρέθηκαν κανάλια, εκπομπές ή On Demand</string>
 </resources>

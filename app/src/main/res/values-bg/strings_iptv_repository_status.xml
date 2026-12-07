@@ -43,4 +43,27 @@
         <item quantity="other">\\\"%1$s\\\" изтича след %2$d дни</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"Недостатъчно място за съхранение на това устройство. Програмният водач от преди се запазва.\"</string>
+    <string name="iptv_repository_default_guide_name">Програма за %1$s</string>
+    <string name="iptv_repository_default_addon_name">Канали от добавки</string>
+    <string name="iptv_repository_default_stalker_name">Stalker портал</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (вградено)</string>
+    <string name="iptv_repository_uncategorized">Без категория</string>
+    <string name="iptv_repository_unnamed_channel">Канал %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Връзката изпрати %1$s вместо списък с канали. Ако доставчикът иска конкретен user agent, въведете го в настройките на този плейлист.</string>
+    <string name="iptv_repository_not_a_playlist_video">видео или друг файл</string>
+    <string name="iptv_repository_not_a_playlist_web_page">уеб страница</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: доставчикът отказа заявката (грешен вход или блокира това приложение; опитайте да зададете user agent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: нищо на този адрес (проверете сървъра, порта и връзката)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: твърде много заявки, опитайте отново след няколко минути</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: доставчикът отказа този вход засега (твърде много връзки, изтекъл или блокиран). Затворете другите приложения, които го използват, и опитайте отново по-късно.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: сървърът на доставчика не отговори, опитайте отново по-късно</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: доставчикът блокира това приложение (опитайте да зададете user agent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Ако доставчикът на тази програма иска конкретен user agent, въведете го в настройките на програмата.</string>
+    <string name="iptv_repository_empty_response">Празен отговор</string>
+    <string name="iptv_repository_addon_list_removed">Този списък с добавки беше премахнат.</string>
+    <string name="iptv_repository_xtream_login_failed">Входът се провали: проверете потребителското име и паролата</string>
+    <string name="iptv_repository_xtream_account_status">Акаунт %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Акаунтът изтече на %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Не е Xtream API отговор</string>
+    <string name="iptv_repository_no_live_channels">Доставчикът не върна канали на живо</string>
 </resources>

@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Zaznamenat výkon obrazovky na 5 minut</string>
     <string name="iptv_settings_support_capture_stop">Zastavit záznam výkonu</string>
     <string name="iptv_settings_support_capture_hint">Zavřete tuto zprávu a použijte Průvodce, Sport nebo Multiview. Znovu ji otevřete pro zobrazení měření snímků a záseků. Záznam se pozastaví, když je aplikace na pozadí.</string>
+    <string name="iptv_poster_diag_no_addons">Žádné doplňky nejsou nainstalovány a zapnuty, takže není co hledat.</string>
+    <string name="iptv_poster_diag_no_searchable">Žádný z vašich %1$d doplňků nemá prohledávatelný katalog filmů nebo seriálů. Plakáty pocházejí z hledání v doplňcích (Cinemeta, TMDB, AIOMetadata a podobné).</string>
+    <string name="iptv_poster_diag_searching">Hledám „%1$s“ v %2$d katalozích (zobrazuji až %3$d na typ):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">vypršel čas</string>
+    <string name="iptv_poster_diag_error">chyba: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">žádná odpověď</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d výsledků, žádná přesná shoda názvu</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d výsledků, shoda „%2$s“, ale bez plakátu</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d výsledků, shoda „%2$s“ s plakátem ✓</string>
 </resources>

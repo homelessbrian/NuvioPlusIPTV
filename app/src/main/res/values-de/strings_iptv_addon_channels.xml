@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Hinzugefügt"</string>
     <string name="iptv_addon_guide_matching_on">"EPG-Zuordnung: An"</string>
     <string name="iptv_addon_guide_matching_off">"EPG-Zuordnung: Aus"</string>
+    <string name="iptv_addon_link_damaged">Die Add-on-Details dieses Senders sind beschädigt. Aktualisiere die Playlist.</string>
+    <string name="iptv_addon_link_no_link">%1$s hat im Moment keinen Link. Versuch es später noch einmal oder wähle einen anderen Sender.</string>
+    <string name="iptv_addon_link_no_longer_offers">Das Add-on bietet „%1$s“ nicht mehr an. Es wurde vielleicht geändert oder entfernt.</string>
+    <string name="iptv_addon_link_unreachable_local">Das Add-on für %1$s war nicht erreichbar. Wenn es eine App auf diesem TV ist (wie CNCVerse Bridge), öffne sie und versuch es noch einmal.</string>
+    <string name="iptv_addon_link_unreachable_remote">Das Add-on für %1$s hat nicht geantwortet. Wenn es eine App auf diesem TV ist (wie CNCVerse Bridge), stell sicher, dass sie läuft, und versuch es dann noch einmal.</string>
 </resources>

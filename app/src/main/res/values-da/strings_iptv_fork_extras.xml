@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Indtast et indstillingsnavn eller nøgleord</string>
     <string name="main_settings_search_submit">Søg</string>
     <string name="main_settings_search_empty">Ingen indstillinger fundet.</string>
+    <string name="search_placeholder_live">Søg i kanaler og programmer</string>
+    <string name="search_placeholder_on_demand">Søg i On Demand</string>
+    <string name="search_placeholder_live_on_demand">Søg i kanaler, programmer og On Demand</string>
+    <string name="search_start_subtitle_live">Skriv et kanalnavn, nummer eller program</string>
+    <string name="search_start_subtitle_on_demand">Skriv et film- eller serienavn</string>
+    <string name="search_no_results_live">Ingen kanaler eller programmer fundet</string>
+    <string name="search_no_results_on_demand">Intet fundet i On Demand</string>
+    <string name="search_no_results_live_on_demand">Ingen kanaler, programmer eller On Demand fundet</string>
 </resources>

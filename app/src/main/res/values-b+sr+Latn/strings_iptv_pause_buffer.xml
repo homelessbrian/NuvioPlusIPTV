@@ -3,4 +3,5 @@
     <string name="iptv_pause_buffer_channel_stopped">Kanal je prestao da šalje video, pa je vraćeno na uživo.</string>
     <string name="iptv_pause_buffer_no_room">Nema dovoljno slobodnog prostora na ovom TV-u da se kanal sačuva tokom pauze, pa je ovo obična pauza.</string>
     <string name="iptv_pause_spot_gone">Ovaj kanal čuva samo poslednji minut ili tako nešto, a mesto pauze više ne postoji, pa se vraća uživo.</string>
+    <string name="iptv_pause_couldnt_record">Ovaj kanal nije mogao da se snimi da bi se pauzirao, pa se vratio na uživo</string>
 </resources>

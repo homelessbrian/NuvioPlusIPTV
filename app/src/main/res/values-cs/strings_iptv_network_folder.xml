@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Přepínat adresy pro stejnou sdílenou složku.</string>
     <string name="iptv_network_location_home">Domů</string>
     <string name="iptv_network_location_away">Mimo domov</string>
+    <string name="iptv_network_auth_failed">Špatné uživatelské jméno nebo heslo pro %1$s</string>
+    <string name="iptv_network_account_disabled">Ten účet je na %1$s vypnutý</string>
+    <string name="iptv_network_password_expired">Heslo toho účtu na %1$s vypršelo</string>
+    <string name="iptv_network_no_share">Na %2$s není žádná sdílená složka s názvem „%1$s“</string>
+    <string name="iptv_network_access_denied">Do té složky nelze ukládat. Nasdílejte ji pro tohoto uživatele s právy Čtení/Zápis</string>
+    <string name="iptv_network_folder_not_found">Ta složka tam není a nepodařilo se ji vytvořit</string>
+    <string name="iptv_network_disk_full">Síťová složka je plná</string>
+    <string name="iptv_network_smb_unsupported">%1$s to nepovoluje. Zkontrolujte, že je zapnuté sdílení souborů SMB 2 nebo 3</string>
+    <string name="iptv_network_said_no">%1$s řekl ne (%2$s)</string>
+    <string name="iptv_network_host_not_found">„%1$s“ se nepodařilo najít. Zkuste místo toho IP adresu počítače (například 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">%1$s nebyl dostupný. Zkontrolujte, že je zapnutý, ve stejné síti a že je zapnuté sdílení souborů</string>
+    <string name="iptv_network_timeout">%1$s včas neodpověděl. Zkontrolujte, že je vzhůru a ve stejné síti</string>
+    <string name="iptv_network_smb1_only">%1$s nabízí jen staré sdílení souborů (SMB 1). Zapněte na něm SMB 2 nebo 3</string>
+    <string name="iptv_network_failed">Síťová složka nefungovala (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Síťová složka nefungovala</string>
+    <string name="iptv_network_share_not_found">„%1$s“ na %2$s není sdílená složka</string>
+    <string name="iptv_network_test_save_failed">Testovací soubor se tam nepodařilo uložit celý</string>
 </resources>

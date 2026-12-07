@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Изпращане на целия отчет</string>
     <string name="iptv_settings_support_report_no_network">Свържете този телевизор към Wi-Fi, за да изпратите отчета от телефона си.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Свържете телефона си към същия Wi-Fi като този телевизор.\\n2. Сканирайте този код с камерата на телефона си или въведете адреса по-долу.\\n3. Докоснете „Копиране на кратък отчет“ (събира се в едно съобщение в Discord), след което го поставете в съобщението си.</string>
+    <string name="iptv_poster_diag_no_addons">Няма инсталирани и включени добавки, затова няма какво да се търси.</string>
+    <string name="iptv_poster_diag_no_searchable">Никоя от %1$d ви добавки няма каталог с филми или сериали, който може да се търси. Плакатите идват от търсенето в добавки (Cinemeta, TMDB, AIOMetadata и подобни).</string>
+    <string name="iptv_poster_diag_searching">Търся \"%1$s\" в %2$d каталога (показват се до %3$d от вид):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">времето изтече</string>
+    <string name="iptv_poster_diag_error">грешка: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">няма отговор</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d резултата, без точно съвпадение на заглавието</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d резултата, съвпадат с \"%2$s\", но няма плакат</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d резултата, съвпадат с \"%2$s\" и има плакат ✓</string>
 </resources>

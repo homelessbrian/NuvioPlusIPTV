@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Αφαίρεση φακέλου δικτύου</string>
     <string name="iptv_place_network_remove_note">Επιστροφή όπως ήταν πριν ρυθμιστεί</string>
     <string name="iptv_place_network_remove_message">Αυτή η TV σταματά να χρησιμοποιεί το %1$s. Οι εγγραφές που έχουν ήδη αποθηκευτεί εκεί παραμένουν σε αυτήν και δεν διαγράφονται.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Λήψεις Nuvio</string>
+    <string name="iptv_drive_folder_save_downloads_here">Αποθήκευση λήψεων εδώ</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Επιλέξτε μονάδα δίσκου και φάκελο για τις λήψεις.</string>
 </resources>

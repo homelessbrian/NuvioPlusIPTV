@@ -679,4 +679,8 @@
         <item quantity="one">%d Einstellung</item>
         <item quantity="other">%d Einstellungen</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Ein Zielprofil wurde entfernt. Wähle die Ziele erneut aus.</string>
+    <string name="sharing_err_profile_changed_review">Ein Profil hat sich geändert. Prüfe die Kopie noch einmal.</string>
+    <string name="sharing_err_dest_profile_removed">Ein Zielprofil wurde entfernt.</string>
+    <string name="sharing_err_playback_backup_restore">Das Backup der Wiedergabe-Einstellungen konnte nicht wiederhergestellt werden. Prüfe die Einstellungen.</string>
 </resources>

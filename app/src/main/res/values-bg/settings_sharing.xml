@@ -679,4 +679,8 @@
         <item quantity="one">%d настройка</item>
         <item quantity="other">%d настройки</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Профил за дестинация беше премахнат. Изберете отново дестинациите.</string>
+    <string name="sharing_err_profile_changed_review">Профил беше променен. Прегледайте отново копието.</string>
+    <string name="sharing_err_dest_profile_removed">Профил за дестинация беше премахнат.</string>
+    <string name="sharing_err_playback_backup_restore">Архивът с настройки за възпроизвеждане не можа да се възстанови. Проверете настройките му.</string>
 </resources>

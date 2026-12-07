@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Добавено"</string>
     <string name="iptv_addon_guide_matching_on">"Съпоставяне с програмата: Вкл."</string>
     <string name="iptv_addon_guide_matching_off">"Съпоставяне с програмата: Изкл."</string>
+    <string name="iptv_addon_link_damaged">Данните за добавката на този канал са повредени. Обновете плейлиста.</string>
+    <string name="iptv_addon_link_no_link">%1$s няма връзка в момента. Опитайте по-късно или изберете друг канал.</string>
+    <string name="iptv_addon_link_no_longer_offers">Добавката вече не предлага \"%1$s\". Възможно е да е променена или премахната.</string>
+    <string name="iptv_addon_link_unreachable_local">Не можахме да се свържем с добавката за %1$s. Ако е приложение на този телевизор (например CNCVerse Bridge), отворете го и опитайте отново.</string>
+    <string name="iptv_addon_link_unreachable_remote">Добавката за %1$s не отговори. Ако е приложение на този телевизор (например CNCVerse Bridge), уверете се, че работи, и опитайте отново.</string>
 </resources>

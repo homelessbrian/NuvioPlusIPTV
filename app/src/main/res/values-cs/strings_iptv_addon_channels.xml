@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Přidáno"</string>
     <string name="iptv_addon_guide_matching_on">"Párování s průvodcem: Zapnuto"</string>
     <string name="iptv_addon_guide_matching_off">"Párování s průvodcem: Vypnuto"</string>
+    <string name="iptv_addon_link_damaged">Údaje o doplňku tohoto kanálu jsou poškozené. Aktualizujte playlist.</string>
+    <string name="iptv_addon_link_no_link">%1$s momentálně nemá žádný odkaz. Zkuste to později nebo vyberte jiný kanál.</string>
+    <string name="iptv_addon_link_no_longer_offers">Doplněk už „%1$s“ nenabízí. Možná byl změněn nebo odebrán.</string>
+    <string name="iptv_addon_link_unreachable_local">Doplněk pro %1$s se nepodařilo kontaktovat. Pokud je to aplikace na této TV (například CNCVerse Bridge), otevřete ji a zkuste to znovu.</string>
+    <string name="iptv_addon_link_unreachable_remote">Doplněk pro %1$s neodpověděl. Pokud je to aplikace na této TV (například CNCVerse Bridge), zkontrolujte, že běží, a zkuste to znovu.</string>
 </resources>

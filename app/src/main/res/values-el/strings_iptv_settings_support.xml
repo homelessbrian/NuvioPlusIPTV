@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Αποστολή ολόκληρης της αναφοράς</string>
     <string name="iptv_settings_support_report_no_network">Συνδέστε αυτή την τηλεόραση σε Wi-Fi για να στείλετε την αναφορά από το κινητό σας.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Βάλτε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την TV.\\n2. Σαρώστε αυτόν τον κωδικό με την κάμερα του τηλεφώνου σας ή πληκτρολογήστε τη διεύθυνση παρακάτω.\\n3. Πατήστε Αντιγραφή σύντομης αναφοράς (χωράει σε ένα μήνυμα Discord) και μετά επικολλήστε την στο μήνυμά σας.</string>
+    <string name="iptv_poster_diag_no_addons">Δεν έχουν εγκατασταθεί και ενεργοποιηθεί πρόσθετα, οπότε δεν υπάρχει τίποτα για αναζήτηση.</string>
+    <string name="iptv_poster_diag_no_searchable">Κανένα από τα %1$d πρόσθετά σας δεν έχει κατάλογο ταινιών ή σειρών με δυνατότητα αναζήτησης. Οι αφίσες προέρχονται από αναζήτηση πρόσθετων (Cinemeta, TMDB, AIOMetadata και παρόμοια).</string>
+    <string name="iptv_poster_diag_searching">Αναζήτηση \"%1$s\" σε %2$d καταλόγους (εμφάνιση έως %3$d ανά τύπο):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">έληξε ο χρόνος</string>
+    <string name="iptv_poster_diag_error">σφάλμα: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">καμία απάντηση</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d αποτελέσματα, χωρίς ακριβή αντιστοιχία τίτλου</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d αποτελέσματα, αντιστοιχία \"%2$s\" αλλά χωρίς αφίσα</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d αποτελέσματα, αντιστοιχία \"%2$s\" με αφίσα ✓</string>
 </resources>

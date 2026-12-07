@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">إيقاف النقل</string>
     <string name="iptv_od_moving_keep">الاستمرار</string>
     <string name="iptv_od_not_connected">غير موصول · وصّل %1$s</string>
+    <string name="iptv_ondemand_adding_genres">جارٍ إضافة الأنواع… بقي %1$,d</string>
+    <string name="iptv_ondemand_other_category">أخرى</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">قياسي</string>
+    <string name="iptv_ondemand_episode_number">الحلقة %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d د</string>
+    <string name="iptv_od_provider_more_than_once">لدى مزوّدك هذا العنوان أكثر من مرة.</string>
+    <string name="iptv_od_on_demand">\"On Demand\"</string>
+    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">تعذّر فتح مجلد التنزيل.</string>
 </resources>

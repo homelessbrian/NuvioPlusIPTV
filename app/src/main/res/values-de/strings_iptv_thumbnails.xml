@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">"Dieses Video konnte für Vorschaubilder nicht geöffnet werden"</string>
     <string name="iptv_thumbs_msg_catchup_stream">"Keine Vorschaubilder für diesen Catch-up-Stream"</string>
     <string name="iptv_thumbs_msg_one_decoder">"Keine Vorschaubilder: Dieser Fernseher braucht seinen einzigen Video-Decoder für das Video"</string>
+    <string name="iptv_thumbs_msg_4k_off">4K-Thumbnails in den Einstellungen aus</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Such-Thumbnails pausiert, damit die Wiedergabe flüssig bleibt (wenig Speicher)</string>
+    <string name="iptv_thumbs_msg_youtube">Keine Thumbnails für YouTube-Videos</string>
 </resources>

@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">Ενεργοποιήστε κανάλια TV ή ταινίες &amp; σειρές.</string>
     <string name="iptv_phone_epg_missing">Επικολλήστε τον σύνδεσμο EPG.</string>
     <string name="iptv_phone_kind_missing">Επιλέξτε τι θα προστεθεί.</string>
+    <string name="iptv_phone_sent">Στάλθηκε. Κοιτάξτε την τηλεόρασή σας.</string>
 </resources>

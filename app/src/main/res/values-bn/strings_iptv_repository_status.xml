@@ -43,4 +43,27 @@
         <item quantity="other">\\\"%1$s\\\" %2$d দিনের মধ্যে মেয়াদ শেষ হবে</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"এই ডিভাইসে যথেষ্ট স্টোরেজ জায়গা নেই। আগের গাইডটি রাখা হয়েছে।\"</string>
+    <string name="iptv_repository_default_guide_name">%1$s গাইড</string>
+    <string name="iptv_repository_default_addon_name">অ্যাড-অন চ্যানেল</string>
+    <string name="iptv_repository_default_stalker_name">Stalker পোর্টাল</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (বিল্ট-ইন)</string>
+    <string name="iptv_repository_uncategorized">শ্রেণিবিহীন</string>
+    <string name="iptv_repository_unnamed_channel">চ্যানেল %1$s</string>
+    <string name="iptv_repository_not_a_playlist">লিংকটি চ্যানেল তালিকার বদলে %1$s পাঠিয়েছে। প্রোভাইডার নির্দিষ্ট ইউজার এজেন্ট চাইলে, এই প্লেলিস্টের সেটিংসে সেটি দিন।</string>
+    <string name="iptv_repository_not_a_playlist_video">একটি ভিডিও বা অন্য ফাইল</string>
+    <string name="iptv_repository_not_a_playlist_web_page">একটি ওয়েব পাতা</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: প্রোভাইডার অনুরোধ মানেনি (ভুল লগিন, বা এটি এই অ্যাপকে ব্লক করে; ইউজার এজেন্ট সেট করে দেখুন)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: সেই ঠিকানায় কিছু নেই (সার্ভার, পোর্ট ও লিংক দেখুন)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: অনেক বেশি অনুরোধ, কয়েক মিনিটে আবার চেষ্টা করুন</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: প্রোভাইডার এই লগিন আপাতত মানেনি (অনেক বেশি সংযোগ, মেয়াদ শেষ, বা ব্লক করা)। এটি ব্যবহার করা অন্য অ্যাপ বন্ধ করুন এবং পরে আবার চেষ্টা করুন।</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: প্রোভাইডারের সার্ভার উত্তর দেয়নি, পরে আবার চেষ্টা করুন</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: প্রোভাইডার এই অ্যাপকে ব্লক করেছে (ইউজার এজেন্ট সেট করে দেখুন)</string>
+    <string name="iptv_repository_guide_user_agent_hint">এই গাইডের প্রোভাইডার নির্দিষ্ট ইউজার এজেন্ট চাইলে, গাইডের সেটিংসে সেটি দিন।</string>
+    <string name="iptv_repository_empty_response">খালি উত্তর</string>
+    <string name="iptv_repository_addon_list_removed">এই অ্যাড-অন তালিকা সরানো হয়েছে।</string>
+    <string name="iptv_repository_xtream_login_failed">লগিন ব্যর্থ: ইউজারনেম ও পাসওয়ার্ড দেখুন</string>
+    <string name="iptv_repository_xtream_account_status">অ্যাকাউন্ট %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">%1$s-এ অ্যাকাউন্টের মেয়াদ শেষ হয়েছে</string>
+    <string name="iptv_repository_not_xtream_response">Xtream API-র উত্তর নয়</string>
+    <string name="iptv_repository_no_live_channels">প্রোভাইডার কোনো লাইভ চ্যানেল দেয়নি</string>
 </resources>

@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Denne video kunne ikke åbnes til miniaturer</string>
     <string name="iptv_thumbs_msg_catchup_stream">Ingen miniaturer til denne catch-up-stream</string>
     <string name="iptv_thumbs_msg_one_decoder">Ingen miniaturer: dette tv har brug for sin eneste videodekoder til videoen</string>
+    <string name="iptv_thumbs_msg_4k_off">4K-miniaturebilleder slået fra i indstillinger</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Søgeminiaturebilleder sat på pause for at holde afspilningen jævn (lav hukommelse)</string>
+    <string name="iptv_thumbs_msg_youtube">Ingen miniaturebilleder til YouTube-videoer</string>
 </resources>

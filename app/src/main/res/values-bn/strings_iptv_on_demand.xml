@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">সরানো বন্ধ করুন</string>
     <string name="iptv_od_moving_keep">চালিয়ে যান</string>
     <string name="iptv_od_not_connected">সংযুক্ত নেই · %1$s লাগান</string>
+    <string name="iptv_ondemand_adding_genres">জঁর যোগ করা হচ্ছে… আরও %1$,dটি বাকি</string>
+    <string name="iptv_ondemand_other_category">অন্যান্য</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">স্ট্যান্ডার্ড</string>
+    <string name="iptv_ondemand_episode_number">পর্ব %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d মি</string>
+    <string name="iptv_od_provider_more_than_once">আপনার প্রোভাইডারের কাছে এই টাইটেল একাধিকবার আছে।</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">ডাউনলোড ফোল্ডার খোলা যায়নি।</string>
 </resources>

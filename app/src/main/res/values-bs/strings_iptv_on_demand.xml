@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Zaustavi premještanje</string>
     <string name="iptv_od_moving_keep">Nastavi</string>
     <string name="iptv_od_not_connected">Nije povezano · priključite %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Dodavanje žanrova… još %1$,d</string>
+    <string name="iptv_ondemand_other_category">Ostalo</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standardno</string>
+    <string name="iptv_ondemand_episode_number">Epizoda %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Vaš provajder ima ovaj naslov više puta.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Mapa za preuzimanje se nije mogla otvoriti.</string>
 </resources>

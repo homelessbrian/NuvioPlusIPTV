@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Άλλα αντίγραφα του %1$s"</string>
     <string name="livetv_backups_also_showing">"Δείχνουν επίσης %1$s"</string>
+    <string name="livetv_backups_rename_channel">Μετονομασία καναλιού</string>
+    <string name="livetv_backups_rename_hint">Αφήστε κενό για να χρησιμοποιηθεί το όνομα της λίστας αναπαραγωγής</string>
+    <string name="livetv_backups_number_hint">Αφήστε κενό για να χρησιμοποιηθεί ο αριθμός της λίστας αναπαραγωγής</string>
+    <string name="livetv_backups_new_group">Νέα ομάδα</string>
+    <string name="livetv_backups_group_name_hint">Όνομα ομάδας</string>
+    <string name="livetv_backups_copy_to_title">Αντιγραφή του \"%1$s\" σε…</string>
+    <string name="livetv_backups_stop_recording">Διακοπή εγγραφής</string>
+    <string name="livetv_backups_cancel_recording">Ακύρωση εγγραφής</string>
+    <string name="livetv_backups_record">Εγγραφή</string>
+    <string name="livetv_backups_stop_recording_series">Διακοπή εγγραφής σειράς</string>
+    <string name="livetv_backups_record_series">Εγγραφή σειράς</string>
+    <string name="livetv_backups_watching">Παρακολουθώ</string>
+    <string name="livetv_backups_now">Τώρα: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Μετάβαση σε αυτό το αντίγραφο</string>
+    <string name="livetv_backups_this_show">Αυτή η σειρά</string>
+    <string name="livetv_backups_record_new_episodes">Εγγραφή μόνο νέων επεισοδίων</string>
+    <string name="livetv_backups_schedule_recording">Προγραμματισμός εγγραφής…</string>
+    <string name="livetv_backups_favorites_groups">Αγαπημένα &amp; ομάδες</string>
+    <string name="livetv_backups_remove_favorite">Αφαίρεση από τα αγαπημένα</string>
+    <string name="livetv_backups_add_favorite">Προσθήκη στα αγαπημένα</string>
+    <string name="livetv_backups_copy_to_group">Αντιγραφή σε ομάδα…</string>
+    <string name="livetv_backups_edit_channel">Επεξεργασία καναλιού</string>
+    <string name="livetv_backups_rename_channel_menu">Μετονομασία καναλιού…</string>
+    <string name="livetv_backups_change_number">Αλλαγή αριθμού καναλιού…</string>
+    <string name="livetv_backups_hide_channel">Απόκρυψη καναλιού</string>
+    <string name="livetv_backups_hidden_notice">Το %1$s αποκρύφτηκε. Εξακολουθεί να εμφανίζεται στα Αντίγραφα ασφαλείας.</string>
 </resources>

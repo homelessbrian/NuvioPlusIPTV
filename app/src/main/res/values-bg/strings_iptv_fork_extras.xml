@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Въведете име на настройка или ключова дума</string>
     <string name="main_settings_search_submit">Търсене</string>
     <string name="main_settings_search_empty">Не са намерени настройки.</string>
+    <string name="search_placeholder_live">Търси канали и предавания</string>
+    <string name="search_placeholder_on_demand">Търси в On Demand</string>
+    <string name="search_placeholder_live_on_demand">Търси канали, предавания и On Demand</string>
+    <string name="search_start_subtitle_live">Въведете име, номер или предаване на канал</string>
+    <string name="search_start_subtitle_on_demand">Въведете име на филм или сериал</string>
+    <string name="search_no_results_live">Няма намерени канали или предавания</string>
+    <string name="search_no_results_on_demand">Нищо не е намерено в On Demand</string>
+    <string name="search_no_results_live_on_demand">Няма намерени канали, предавания или On Demand</string>
 </resources>

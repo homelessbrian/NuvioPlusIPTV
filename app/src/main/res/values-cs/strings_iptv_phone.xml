@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"Zapněte TV kanály nebo filmy a seriály."</string>
     <string name="iptv_phone_epg_missing">"Vložte odkaz EPG."</string>
     <string name="iptv_phone_kind_missing">"Vyberte, co přidat."</string>
+    <string name="iptv_phone_sent">Odesláno. Podívejte se na svou TV.</string>
 </resources>

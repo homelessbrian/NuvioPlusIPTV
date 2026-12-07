@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">একটি সেটিংয়ের নাম বা কীওয়ার্ড লিখুন</string>
     <string name="main_settings_search_submit">সার্চ</string>
     <string name="main_settings_search_empty">কোনো সেটিংস পাওয়া যায়নি।</string>
+    <string name="search_placeholder_live">চ্যানেল ও শো সার্চ করুন</string>
+    <string name="search_placeholder_on_demand">On Demand সার্চ করুন</string>
+    <string name="search_placeholder_live_on_demand">চ্যানেল, শো ও On Demand সার্চ করুন</string>
+    <string name="search_start_subtitle_live">চ্যানেলের নাম, নম্বর বা শো লিখুন</string>
+    <string name="search_start_subtitle_on_demand">মুভি বা সিরিজের নাম লিখুন</string>
+    <string name="search_no_results_live">কোনো চ্যানেল বা শো পাওয়া যায়নি</string>
+    <string name="search_no_results_on_demand">On Demand-এ কিছু পাওয়া যায়নি</string>
+    <string name="search_no_results_live_on_demand">কোনো চ্যানেল, শো বা On Demand পাওয়া যায়নি</string>
 </resources>

@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Netzwerkordner entfernen</string>
     <string name="iptv_place_network_remove_note">Zurück zum Zustand vor der Einrichtung</string>
     <string name="iptv_place_network_remove_message">Dieser Fernseher nutzt %1$s nicht mehr. Dort bereits gespeicherte Aufnahmen bleiben erhalten und werden nicht gelöscht.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio-Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Downloads hier speichern</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Wähle ein Laufwerk und einen Ordner für Downloads.</string>
 </resources>
