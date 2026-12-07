@@ -19,6 +19,7 @@ import android.os.SystemClock
 import android.util.AtomicFile
 import android.util.Log
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.R
 import com.nuvio.tv.core.player.MovieStartupTrace
 import java.io.File
 import java.lang.ref.WeakReference
@@ -150,7 +151,7 @@ object CrashCatcher {
         runCatching {
             context.startActivity(
                 Intent(context, CrashReportActivity::class.java)
-                    .putExtra(EXTRA_REPORT, lastReport(context) ?: "No crash or freeze has been saved yet.")
+                    .putExtra(EXTRA_REPORT, lastReport(context) ?: context.getString(R.string.iptv_crash_no_report_saved))
                     .apply { if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
             )
         }
