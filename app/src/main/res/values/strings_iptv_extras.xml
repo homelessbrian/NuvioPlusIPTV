@@ -1097,4 +1097,22 @@
 <string name="iptv_calendar_next_episode">Next episode</string>
 <string name="iptv_rec_channel_description">Shown while Live TV is recording</string>
 <string name="iptv_rec_notification_recording">Recording Live TV</string>
+<string name="iptv_rec_show_already_on">That show has already been on</string>
+<string name="iptv_rec_couldnt_start_recording">Couldn\'t start recording "%1$s": %2$s</string>
+<string name="iptv_rec_start_failure_storage">storage unavailable</string>
+<string name="iptv_rec_starting_recording_now">Starting recording "%1$s" now</string>
+<string name="iptv_rec_set_overlap">Set to record "%1$s" (%2$s). It overlaps "%3$s"; your account may only allow one at a time.</string>
+<string name="iptv_rec_saving_from_catchup">Saving "%1$s" from catch-up</string>
+<string name="iptv_rec_set_catchup">Set to record "%1$s" (%2$s). It\'s saved from catch-up after it ends.</string>
+<string name="iptv_rec_set_to_record">Set to record "%1$s" (%2$s)</string>
+<string name="iptv_rec_already_set">"%1$s" is already set to record</string>
+<string name="iptv_rec_recording_new_episodes_on">Recording new episodes of "%1$s" on %2$s</string>
+<string name="iptv_rec_recording_every_on">Recording every "%1$s" on %2$s</string>
+<string name="iptv_rec_manual_recording">Recording "%1$s" %2$s at %3$s</string>
+<string name="iptv_rec_missed_off">"%1$s" was missed (the box was off or asleep)</string>
+<string name="iptv_rec_missed">"%1$s" was missed</string>
+<string name="iptv_rec_couldnt_save_portal_changed">"%1$s" couldn\'t be saved: its portal identity changed</string>
+<string name="iptv_rec_couldnt_save_archive_id">"%1$s" couldn\'t be saved: its portal archive identifier is unavailable</string>
+<string name="iptv_rec_couldnt_save_no_catchup">"%1$s" couldn\'t be saved: this channel\'s catch-up isn\'t available</string>
+<string name="iptv_rec_recording_on_channel">Recording "%1$s" on %2$s</string>
 </resources>

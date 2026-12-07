@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.data.CatchupUrlBuilder
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
@@ -364,7 +365,7 @@ class LiveTvRecordingScheduler @Inject constructor(
             else -> "on $d"
         }
         val time = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date(startMs))
-        return "Recording \"$title\" $daysText at $time"
+        return context.getString(R.string.iptv_rec_manual_recording, title, daysText, time)
     }
 
     /** Stops a repeating recording (and cancels the airings it set that haven't started). */
@@ -444,7 +445,7 @@ class LiveTvRecordingScheduler @Inject constructor(
                 program.providerSourceIdentity == channel.stalkerRef.sourceIdentity))
         val title = cleanTitle(program.title)
         val (padPre, padPost) = paddingFor(seriesId)
-        if (program.stopMs <= now && !useCatchup) return null to "That show has already been on"
+        if (program.stopMs <= now && !useCatchup) return null to context.getString(R.string.iptv_rec_show_already_on)
         val s = RecordingSchedule(
             id = "s" + System.nanoTime(),
             channel = ChannelSnapshot.of(channel),
@@ -470,18 +471,18 @@ class LiveTvRecordingScheduler @Inject constructor(
                         recorder.start(channel, channel.url, title, full.episode, full.description,
                             program.startMs, program.stopMs, program.stopMs + padPost,
                             onFinished = { seriesId?.let { keepOnlyNewest(it) } }, seriesId = seriesId)
-                    }.onFailure { LiveTvNotice.show("Couldn't start recording \"$title\": ${it.message ?: "storage unavailable"}") }
+                    }.onFailure { LiveTvNotice.show(context.getString(R.string.iptv_rec_couldnt_start_recording, title, it.message ?: context.getString(R.string.iptv_rec_start_failure_storage))) }
                 }
             }
-            return null to "Starting recording \"$title\" now"
+            return null to context.getString(R.string.iptv_rec_starting_recording_now, title)
         }
         val clash = clashWith(s)
         val whenText = timeLabel(program.startMs)
         return s to when {
-            clash != null -> "Set to record \"$title\" ($whenText). It overlaps \"${clash.title}\"; your account may only allow one at a time."
-            useCatchup && program.stopMs <= now -> "Saving \"$title\" from catch-up"
-            useCatchup -> "Set to record \"$title\" ($whenText). It's saved from catch-up after it ends."
-            else -> "Set to record \"$title\" ($whenText)"
+            clash != null -> context.getString(R.string.iptv_rec_set_overlap, title, whenText, clash.title)
+            useCatchup && program.stopMs <= now -> context.getString(R.string.iptv_rec_saving_from_catchup, title)
+            useCatchup -> context.getString(R.string.iptv_rec_set_catchup, title, whenText)
+            else -> context.getString(R.string.iptv_rec_set_to_record, title, whenText)
         }
     }
 
@@ -543,7 +544,7 @@ class LiveTvRecordingScheduler @Inject constructor(
      */
     fun addSeries(channel: LiveChannel, program: EpgProgram, newOnly: Boolean = false): String {
         val title = cleanTitle(program.title)
-        seriesFor(channel.key, title)?.let { return "\"$title\" is already set to record" }
+        seriesFor(channel.key, title)?.let { return context.getString(R.string.iptv_rec_already_set, title) }
         val rule = SeriesRule("r" + System.nanoTime(), ChannelSnapshot.of(channel), title, newOnly = newOnly)
         val now = System.currentTimeMillis()
         val takePicked = program.stopMs > now && (!newOnly || isNew(program))
@@ -567,8 +568,8 @@ class LiveTvRecordingScheduler @Inject constructor(
             }
             expandSeries()
         }
-        return if (newOnly) "Recording new episodes of \"$title\" on ${channel.name}"
-        else "Recording every \"$title\" on ${channel.name}"
+        return if (newOnly) context.getString(R.string.iptv_rec_recording_new_episodes_on, title, channel.name)
+        else context.getString(R.string.iptv_rec_recording_every_on, title, channel.name)
     }
 
     /** Records upcoming guide airings with a title containing [keyword] on this channel. */
@@ -782,7 +783,7 @@ class LiveTvRecordingScheduler @Inject constructor(
         _schedules.value.forEach { s ->
             if (!s.useCatchup && s.stopMs < now) {
                 // Missed while the box was off.
-                scope.launch { drop(s, "\"${s.title}\" was missed (the box was off or asleep)") }
+                scope.launch { drop(s, context.getString(R.string.iptv_rec_missed_off, s.title)) }
             } else arm(s)
         }
     }
@@ -838,7 +839,7 @@ class LiveTvRecordingScheduler @Inject constructor(
             if (_schedules.value.none { it == pending }) return@launch
             val now = System.currentTimeMillis()
             if (!s.useCatchup) {
-                if (now >= s.stopMs) { drop(s, "\"${s.title}\" was missed"); return@launch }
+                if (now >= s.stopMs) { drop(s, context.getString(R.string.iptv_rec_missed, s.title)); return@launch }
                 // Too early (the alarm came early): set it again.
                 if (now < s.startMs - s.pre - 60_000L || (matchKeyword && now < s.nextTryMs)) {
                     arm(s); recorder.stopServiceIfIdle(); return@launch
@@ -862,7 +863,7 @@ class LiveTvRecordingScheduler @Inject constructor(
                     return@launch
                 }
                 remove(s)
-                LiveTvNotice.show("Recording \"${s.title}\" on ${channel.name}")
+                LiveTvNotice.show(context.getString(R.string.iptv_rec_recording_on_channel, s.title, channel.name))
                 if (_repeats.value.any { it.id == s.seriesId }) expandRepeats()
                 return@launch
             }
@@ -871,11 +872,11 @@ class LiveTvRecordingScheduler @Inject constructor(
             val catchup = channel.catchup ?: s.channel.catchup
             val stalkerArchive = channel.stalkerRef?.let { ref ->
                 if (s.providerSourceIdentity != ref.sourceIdentity) {
-                    drop(s, "\"${s.title}\" couldn't be saved: its portal identity changed")
+                    drop(s, context.getString(R.string.iptv_rec_couldnt_save_portal_changed, s.title))
                     return@launch
                 }
                 val programId = s.providerProgramId?.takeIf { it.isNotBlank() }
-                    ?: run { drop(s, "\"${s.title}\" couldn't be saved: its portal archive identifier is unavailable"); return@launch }
+                    ?: run { drop(s, context.getString(R.string.iptv_rec_couldnt_save_archive_id, s.title)); return@launch }
                 ref.copy(kind = StalkerContentKind.ARCHIVE, command = "", programId = programId)
             }
             val settings = prefs.currentSettings()
@@ -903,7 +904,7 @@ class LiveTvRecordingScheduler @Inject constructor(
             }
             if (url == null) {
                 // No catch-up link after all: nothing to download.
-                drop(s, "\"${s.title}\" couldn't be saved: this channel's catch-up isn't available")
+                drop(s, context.getString(R.string.iptv_rec_couldnt_save_no_catchup, s.title))
                 return@launch
             }
             // One catch-up download per provider at a time, oldest show first: most accounts allow
