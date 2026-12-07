@@ -6,6 +6,45 @@ import org.json.JSONObject
 enum class RecordingStatus { RECORDING, DONE, FAILED }
 
 /**
+ * Why a recording failed, stored next to [LiveTvRecording.problem] so deciding whether a later
+ * try can help never depends on the (translated) wording. Old records have no code; callers fall
+ * back to matching the stored English words.
+ */
+enum class RecordingProblemCode(val code: String) {
+    /** No room left to save to: a later try can't fix it by itself. */
+    STORAGE("storage"),
+    /** No connection at all: the provider wasn't reached. */
+    OFFLINE("offline");
+
+    companion object {
+        fun fromCode(code: String?): RecordingProblemCode? = entries.firstOrNull { it.code == code }
+
+        private val STORAGE_WORDS = listOf("not enough storage space", "no space left", "enospc",
+            "storage ran out", "drive it was recording to was removed",
+            "recording folder could not be created")
+        private val OFFLINE_WORDS = listOf("unable to resolve host", "unknownhost", "failed to connect",
+            "network is unreachable", "connectexception", "no address associated",
+            "software caused connection abort", "couldn't find the provider", "couldn't connect")
+
+        /** Best-effort code from stored English words (old records without a code). */
+        fun matchesStorage(text: String?): Boolean {
+            val t = text?.lowercase() ?: return false
+            return STORAGE_WORDS.any { it in t }
+        }
+
+        /** Best-effort code from stored English words (old records without a code). */
+        fun matchesOffline(text: String?): Boolean {
+            val t = text?.lowercase() ?: return false
+            return OFFLINE_WORDS.any { it in t }
+        }
+
+        /** Code from a raw failure message (exception text, still English at production time). */
+        fun fromText(text: String?): RecordingProblemCode? =
+            if (matchesStorage(text)) STORAGE else if (matchesOffline(text)) OFFLINE else null
+    }
+}
+
+/**
  * One recording: what it is (show, channel, times) and how it went. Saved as `info.json` in the
  * recording's own folder, next to its pieces and playlist, so a folder is complete on its own.
  */
@@ -30,6 +69,8 @@ data class LiveTvRecording(
     val sizeBytes: Long = 0L,
     /** Why it failed or stopped early, in plain words. */
     val problem: String? = null,
+    /** Why it failed, as a code ([RecordingProblemCode]); null on old records. */
+    val problemCode: RecordingProblemCode? = null,
     /** The folder it's in (absolute path). */
     val dir: String,
     /** Recorded by a series rule (its id): "keep the last N" applies. */
@@ -61,6 +102,7 @@ data class LiveTvRecording(
         put("endedAtMs", endedAtMs ?: 0L); put("status", status.name)
         put("durationSec", durationSec); put("sizeBytes", sizeBytes)
         put("problem", problem ?: "")
+        put("problemCode", problemCode?.code ?: "")
         put("seriesId", seriesId ?: "")
         put("fromCatchup", fromCatchup)
         put("expectedSec", expectedSec)
@@ -90,6 +132,7 @@ data class LiveTvRecording(
                 durationSec = o.optDouble("durationSec", 0.0),
                 sizeBytes = o.optLong("sizeBytes"),
                 problem = o.optString("problem").ifBlank { null },
+                problemCode = RecordingProblemCode.fromCode(o.optString("problemCode").ifBlank { null }),
                 dir = dir,
                 seriesId = o.optString("seriesId").ifBlank { null },
                 fromCatchup = o.optBoolean("fromCatchup", false),
