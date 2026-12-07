@@ -203,4 +203,5 @@
     <string name="iptv_ondemand_quality_standard">Standard</string>
     <string name="iptv_ondemand_episode_number">Episode %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Your provider has this title more than once.</string>
 </resources>
