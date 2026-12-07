@@ -548,6 +548,6 @@ class SportsProbeHostTest {
         fun source() = LiveChannel("fixture", "provider", "Provider", "Fixture", null, null, null,
             "probe-locked-group", "Sports", 1, "https://fixture.invalid/stream.ts")
         fun secondFeed() = source().copy(key = "other-feed", url = "https://fixture.invalid/other-feed.ts")
-        fun match(channel: LiveChannel) = ChannelMatch(channel, 100, "Fixture", null, null, false)
+        fun match(channel: LiveChannel) = ChannelMatch(channel, 100, MatchReason.Legacy("Fixture"), null, null, false)
     }
 }

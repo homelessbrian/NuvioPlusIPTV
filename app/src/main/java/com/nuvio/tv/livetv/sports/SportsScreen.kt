@@ -1304,7 +1304,7 @@ private fun SportsHub(
             val tables by viewModel.repo.standings.collectAsStateWithLifecycle()
             LaunchedEffect(follows.teams) { viewModel.repo.loadTeamTables() }
             remember(tables, follows.teams) {
-                follows.teams.mapNotNull { t -> tables[t.leagueId]?.placeText(t.teamId)?.let { t.key to it } }.toMap()
+                follows.teams.mapNotNull { t -> tables[t.leagueId]?.placeText(t.teamId, context)?.let { t.key to it } }.toMap()
             }
         } else emptyMap()
         Box(Modifier.fillMaxSize()) {
@@ -2135,7 +2135,7 @@ private fun GamePage(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
             LiveText(stringResource(R.string.iptv_sports_back_label, backText), color = SportsLook.Dim, size = 12.sp, weight = FontWeight.Bold)
             Spacer(Modifier.width(10.dp))
-            LiveText(listOfNotNull(league?.name, ev.subtitle?.takeIf { sides.size == 2 }).joinToString(" · "), color = SportsLook.Dim, size = 12.sp)
+            LiveText(listOfNotNull(league?.name, displaySubtitle(noticeContext, ev)?.takeIf { sides.size == 2 }).joinToString(" · "), color = SportsLook.Dim, size = 12.sp)
         }
     }
     val scoreboard: @Composable () -> Unit = {
@@ -2163,7 +2163,7 @@ private fun GamePage(
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
             ) {
                 itemsIndexed(replays, key = { _, m -> m.channel.key }) { i, m ->
-                    ChannelLine(m.channel, m.how, teams = sides.takeIf { it.size == 2 }?.map { bandColor(teamColor(it.team)) }, modifier = when {
+                    ChannelLine(m.channel, m.how.text(), teams = sides.takeIf { it.size == 2 }?.map { bandColor(teamColor(it.team)) }, modifier = when {
                         i == 0 -> Modifier.focusRequester(firstReplay)
                         m.channel.key == backReplayKey -> Modifier.focusRequester(backReplay)
                         else -> Modifier
@@ -2457,7 +2457,7 @@ private fun GamePage(
                         stringResource(R.string.iptv_sports_no_live_score),
                         color = SportsLook.Dim, size = 12.sp, maxLines = 2
                     )
-                    else -> LiveText(ev.note ?: ev.subtitle ?: league?.name.orEmpty(), color = SportsLook.Dim, size = 12.sp, maxLines = 3)
+                    else -> LiveText(displayNote(noticeContext, ev) ?: displaySubtitle(noticeContext, ev) ?: league?.name.orEmpty(), color = SportsLook.Dim, size = 12.sp, maxLines = 3)
                 }
                 // What the show or event is (wrestling: from TheSportsDB).
                 ev.about?.let {

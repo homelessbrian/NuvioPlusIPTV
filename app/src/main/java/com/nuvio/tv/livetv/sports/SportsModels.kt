@@ -138,6 +138,8 @@ data class SportsEvent(
     val subtitle: String?,
     /** "3rd · 4:12", "72'", "Final", "Halftime"… (the start time is worked out on screen). */
     val status: String?,
+    /** What [status] means, so it can be shown in the language on screen ("final" | "ft" | "live" | "postponed" | "halftime" | "half1" | "half2" | "ended"). Null: show [status] as stored. */
+    val statusCode: String? = null,
     val away: Side?,
     val home: Side?,
     val broadcasts: List<String> = emptyList(),
@@ -152,6 +154,14 @@ data class SportsEvent(
     val espnId: String? = null,
     /** Short note on event cards ("Day 4 of 7", "Main card"). */
     val note: String? = null,
+    /** What [note] means, so it can be shown in the language on screen ("tbc" | "starts_today" | "until" | "race" | "race_live" | "race_session_live" | "race_next"). Null: show [note] as stored. */
+    val noteCode: String? = null,
+    /** The session label for [noteCode] "race_session_live" / "race_next". */
+    val noteArg: String? = null,
+    /** The round number when the subtitle starts "Round N" (TheSportsDB games). */
+    val round: Int? = null,
+    /** The week number when the subtitle contains "Week N" (ESPN games). */
+    val week: Int? = null,
     /** When it ends, when known (shows found in the guide). */
     val endMs: Long? = null,
     /** A name you follow that this show mentions ("Luke Littler"). */
@@ -174,7 +184,8 @@ data class SportsEvent(
 data class ChannelMatch(
     val channel: LiveChannel,
     val score: Int,
-    val how: String,
+    /** Why this channel matches: a code, so the wording shown can be translated at display time. */
+    val how: MatchReason,
     val program: EpgProgram?,
     val quality: String?,
     val catchup: Boolean,
@@ -182,6 +193,156 @@ data class ChannelMatch(
     val cachedGuideTitle: String? = null
 ) {
     val sure: Boolean get() = score >= 80
+}
+
+/** What kind of replay or highlight a video is (shared by add-on lists and official videos). */
+enum class VideoKind(val englishLabel: String) {
+    FULL_GAME("Full game"),
+    REPLAY("Replay"),
+    CONDENSED("Condensed"),
+    CONDENSED_GAME("Condensed game"),
+    RECAP("Recap"),
+    HIGHLIGHTS("Highlights"),
+    PLAY("Play");
+
+    companion object {
+        fun fromEnglishLabel(label: String): VideoKind? = entries.firstOrNull { it.englishLabel == label }
+    }
+}
+
+/**
+ * Why a channel matches a game, as a code — never translated text. The English wording is
+ * only ever produced from it ([englishText], for diagnostics and old saved records) or
+ * resolved to the current language where it is shown ([MatchReason.text]).
+ */
+sealed class MatchReason {
+    /** Found in the guide: the show's title. */
+    data class Guide(val title: String) : MatchReason()
+
+    /** The channel's own name says it's the game. */
+    object ChannelName : MatchReason()
+
+    /** The network ESPN lists for the game. */
+    data class ListedByEspn(val network: String) : MatchReason()
+
+    /** A channel you picked for a network, league or team: what you picked it for. */
+    data class YourChannel(val label: String) : MatchReason()
+
+    /** A channel you picked for this game. */
+    object YourPick : MatchReason()
+
+    /** A channel straight from its league tile (not tied to a game). */
+    object LeagueNetwork : MatchReason()
+
+    /** A live stream from an add-on: the add-on's name. */
+    data class FromAddon(val addon: String) : MatchReason()
+
+    /** A replay or highlight: its kind, where it's from, and its length when known. */
+    data class Video(val kind: VideoKind, val from: String, val clock: String?) : MatchReason()
+
+    /** A reason from an old saved record that no code covers: shown as it was saved. */
+    data class Legacy(val text: String) : MatchReason()
+
+    /** The English wording, for diagnostics and old saved records. */
+    fun englishText(): String = when (this) {
+        is Guide -> "Guide: $title"
+        ChannelName -> "Channel name"
+        is ListedByEspn -> "$network listed by ESPN"
+        is YourChannel -> "Your channel for $label"
+        YourPick -> "Your pick"
+        LeagueNetwork -> "League network"
+        is FromAddon -> "From $addon"
+        is Video -> listOfNotNull(kind.englishLabel, from, clock).joinToString(" · ")
+        is Legacy -> text
+    }
+
+    /** The guide title that supports this match, when it has one. */
+    fun guideEvidenceTitle(program: EpgProgram?): String? = when (this) {
+        is Guide -> title
+        is ListedByEspn -> program?.title
+        else -> null
+    }
+
+    /** One line for saved records (matches.json, slot cache). Old English text still reads back. */
+    fun encode(): String = when (this) {
+        is Guide -> "g\u0001" + codeEsc(title)
+        ChannelName -> "n"
+        is ListedByEspn -> "e\u0001" + codeEsc(network)
+        is YourChannel -> "y\u0001" + codeEsc(label)
+        YourPick -> "p"
+        LeagueNetwork -> "l"
+        is FromAddon -> "f\u0001" + codeEsc(addon)
+        is Video -> "v\u0001" + kind.name + "\u0001" + codeEsc(from) + "\u0001" + codeEsc(clock ?: "")
+        is Legacy -> "x\u0001" + codeEsc(text)
+    }
+
+    companion object {
+        private fun codeEsc(s: String): String = s.replace("\\", "\\\\").replace("\u0001", "\\u")
+
+        private fun codeUnesc(s: String): String {
+            if ('\\' !in s) return s
+            val b = StringBuilder(s.length)
+            var i = 0
+            while (i < s.length) {
+                val c = s[i]
+                if (c == '\\' && i + 1 < s.length) {
+                    when (s[i + 1]) {
+                        '\\' -> b.append('\\')
+                        'u' -> b.append('\u0001')
+                        else -> b.append(s[i + 1])
+                    }
+                    i += 2
+                } else {
+                    b.append(c)
+                    i++
+                }
+            }
+            return b.toString()
+        }
+
+        /** Reads [encode] output, or an old saved record's English reason text. */
+        fun decode(s: String): MatchReason {
+            if ('\u0001' in s) {
+                val parts = s.split('\u0001')
+                return when (parts[0]) {
+                    "g" -> Guide(codeUnesc(parts.getOrElse(1) { "" }))
+                    "n" -> ChannelName
+                    "e" -> ListedByEspn(codeUnesc(parts.getOrElse(1) { "" }))
+                    "y" -> YourChannel(codeUnesc(parts.getOrElse(1) { "" }))
+                    "p" -> YourPick
+                    "l" -> LeagueNetwork
+                    "f" -> FromAddon(codeUnesc(parts.getOrElse(1) { "" }))
+                    "v" -> Video(
+                        runCatching { VideoKind.valueOf(parts.getOrElse(1) { "" }) }.getOrNull() ?: VideoKind.REPLAY,
+                        codeUnesc(parts.getOrElse(2) { "" }),
+                        codeUnesc(parts.getOrElse(3) { "" }).takeIf { it.isNotEmpty() }
+                    )
+                    "x" -> Legacy(codeUnesc(parts.getOrElse(1) { "" }))
+                    else -> fromEnglish(s)
+                }
+            }
+            return fromEnglish(s)
+        }
+
+        /** An old saved record's English reason text, read back as the same reason. */
+        fun fromEnglish(text: String): MatchReason = when {
+            text.startsWith("Guide: ") -> Guide(text.removePrefix("Guide: "))
+            text == "Channel name" -> ChannelName
+            text.endsWith(" listed by ESPN") -> ListedByEspn(text.removeSuffix(" listed by ESPN"))
+            text.startsWith("Your channel for ") -> YourChannel(text.removePrefix("Your channel for "))
+            text == "Your pick" -> YourPick
+            text == "League network" -> LeagueNetwork
+            text.startsWith("From ") -> FromAddon(text.removePrefix("From "))
+            else -> parseVideo(text) ?: Legacy(text)
+        }
+
+        private fun parseVideo(text: String): Video? {
+            val parts = text.split(" · ")
+            if (parts.size < 2) return null
+            val kind = VideoKind.fromEnglishLabel(parts[0]) ?: return null
+            return Video(kind, parts[1], parts.getOrNull(2))
+        }
+    }
 }
 
 // ------------------------------------------------------------------ settings and follows

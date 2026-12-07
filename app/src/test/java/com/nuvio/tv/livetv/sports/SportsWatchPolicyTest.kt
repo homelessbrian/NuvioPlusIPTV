@@ -98,7 +98,7 @@ class SportsWatchPolicyTest {
         val latest = old.copy(url = "https://example.invalid/renewed",
             headers = mapOf("X-Request" to "renewed"),
             drm = DrmInfo("widevine", "https://example.invalid/renewed-license", mapOf("X-License" to "renewed")))
-        val selected = match(old, 80).copy(how = "Chosen broadcast", quality = "HD", catchup = true)
+        val selected = match(old, 80).copy(how = MatchReason.Legacy("Chosen broadcast"), quality = "HD", catchup = true)
         val current = mapOf(latest.key to latest)
         val result = SportsWatchPolicy.resolveMatch(listOf(match(channel("first")), selected), old.key) { current[it.key] }
         assertSame(latest, result?.channel)
@@ -342,7 +342,7 @@ class SportsWatchPolicyTest {
     private fun channel(key: String) = LiveChannel(key, "playlist", "Fixture", key, null, null, null,
         "sports", "Sports", 1, "https://example.invalid/$key")
 
-    private fun match(channel: LiveChannel, score: Int = 100) = ChannelMatch(channel, score, "Fixture", null, null, false)
+    private fun match(channel: LiveChannel, score: Int = 100) = ChannelMatch(channel, score, MatchReason.Legacy("Fixture"), null, null, false)
 
     private fun page(
         sections: DaySections = DaySections(emptyList(), emptyList(), emptyList(), emptyList(), 0),

@@ -404,7 +404,7 @@ internal fun StateBadge(ev: SportsEvent, playing: Boolean, use24h: Boolean) {
         playing -> PlayingBadge()
         ev.state == GameState.LIVE -> SportsBadge(stringResource(R.string.iptv_sports_live_badge), SportsLook.Live, Color.White)
         ev.state == GameState.POST -> SportsBadge(stringResource(R.string.iptv_sports_final_badge), Color.White.copy(alpha = 0.12f), Color.White)
-        ev.state == GameState.OFF -> SportsBadge((ev.status ?: "POSTPONED").uppercase(), Color(0x33FF8A80), Color(0xFFFF8A80))
+        ev.state == GameState.OFF -> SportsBadge((displayStatus(context, ev) ?: context.getString(R.string.iptv_sports_postponed)).uppercase(), Color(0x33FF8A80), Color(0xFFFF8A80))
         // Set to record: the start time, and REC under it.
         isRecording(ev) -> Column(horizontalAlignment = Alignment.End) {
             SportsBadge(startLabel(context, ev, use24h), Color.White.copy(alpha = 0.10f), Color.White)
@@ -438,8 +438,10 @@ internal fun StatusColumn(ev: SportsEvent, playing: Boolean, now: Long, use24h: 
         Spacer(Modifier.height(4.dp))
         val clockText = when (ev.state) {
             GameState.LIVE -> cornerStatus(context, ev, use24h, hideScores)
-            GameState.POST -> ev.status?.takeIf { it != "Final" && it != "FT" } ?: if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
-            GameState.PRE -> (if (ev.hasTime && ev.startMs - now < 6 * 3_600_000L) untilLabel(context, ev.startMs, now, Long.MAX_VALUE) else "").ifBlank { ev.note.orEmpty() }
+            GameState.POST -> if (ev.statusCode in setOf("final", "ft") || ev.status in setOf("Final", "FT")) {
+                if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
+            } else displayStatus(context, ev) ?: if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
+            GameState.PRE -> (if (ev.hasTime && ev.startMs - now < 6 * 3_600_000L) untilLabel(context, ev.startMs, now, Long.MAX_VALUE) else "").ifBlank { displayNote(context, ev).orEmpty() }
             GameState.OFF -> ""
         }
         if (clockText.isNotBlank()) LiveText(clockText, color = Color.White, size = 12.sp, weight = FontWeight.Black)
@@ -594,6 +596,7 @@ internal fun eventLook(ev: SportsEvent, league: League?): EventLook {
  */
 @Composable
 internal fun EventBand(ev: SportsEvent, league: League?, sport: Sport, modifier: Modifier = Modifier, big: Boolean = false, scroll: Boolean = big) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val look = eventLook(ev, league)
     val c = bandColor(look.color)
     val gold = Color(0xFFFFCE54)
@@ -624,7 +627,7 @@ internal fun EventBand(ev: SportsEvent, league: League?, sport: Sport, modifier:
             }
             // A long name scrolls (on the highlighted card, and on the game page) so all of it can be read.
             LiveText(look.headline, color = look.text, size = if (big) 28.sp else 19.sp, weight = FontWeight.Black, maxLines = 1, marquee = scroll)
-            (ev.note ?: ev.word?.let { stringResource(R.string.iptv_sports_mentions_word, it) } ?: ev.subtitle)?.let {
+            (displayNote(context, ev) ?: ev.word?.let { stringResource(R.string.iptv_sports_mentions_word, it) } ?: displaySubtitle(context, ev))?.let {
                 OneLine(it, Color.White.copy(alpha = 0.72f), if (big) 13.sp else 10.sp)
             }
         }
@@ -1109,7 +1112,7 @@ internal fun SportsChannelRow(
                 }
                 Spacer(Modifier.height(2.dp))
                 val line = when {
-                    focused && !m.sure -> stringResource(R.string.iptv_sports_guess_reason, m.how)
+                    focused && !m.sure -> stringResource(R.string.iptv_sports_guess_reason, m.how.text())
                     finished -> if (m.catchup) stringResource(R.string.iptv_sports_replay_from_start) else stringResource(R.string.iptv_sports_no_replay_channel)
                     else -> m.program?.title?.takeIf { it != m.channel.name } ?: m.channel.group
                 }.let { base ->

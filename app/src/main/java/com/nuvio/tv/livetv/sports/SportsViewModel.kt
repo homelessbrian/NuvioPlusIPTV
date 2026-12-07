@@ -320,7 +320,7 @@ class SportsViewModel @Inject constructor(
     }
 
     /** League Networks: a channel straight from its tile (not tied to a game). */
-    private fun asMatch(ch: LiveChannel) = ChannelMatch(ch, 150, "League network", null, null, false)
+    private fun asMatch(ch: LiveChannel) = ChannelMatch(ch, 150, MatchReason.LeagueNetwork, null, null, false)
 
     /** Plays the channel in the Sports page's window. */
     fun playChannelHere(ch: LiveChannel) = playHere(asMatch(ch))
@@ -349,7 +349,7 @@ class SportsViewModel @Inject constructor(
             startMs = ev.startMs - extraEarly,
             stopMs = ev.startMs + minutes * 60_000L,
             title = ev.title,
-            description = listOfNotNull(league?.name, ev.subtitle).joinToString(" · ").ifBlank { null }
+            description = listOfNotNull(league?.name, displaySubtitle(context, ev)).joinToString(" · ").ifBlank { null }
         )
         return recordings.add(m.channel, program)
     }

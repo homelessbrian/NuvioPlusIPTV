@@ -72,7 +72,7 @@ class SportsChannelIndexTest {
             val expectedDays = reference.guideEventsDays(days, leagues, followed, eligible.associateBy { it.key }, shift, now)
             val expectedSlots = reference.match(input).matches
             assertTrue(expectedDays.values.flatten().isNotEmpty())
-            assertTrue(expectedSlots.getValue("nfl").any { it.how.startsWith("Guide:") })
+            assertTrue(expectedSlots.getValue("nfl").any { it.how is MatchReason.Guide })
             var fullScans = 0
             var indexedScans = 0
             val indexed = SportsMatcher(database, sportsTable = true, checkpoint = {

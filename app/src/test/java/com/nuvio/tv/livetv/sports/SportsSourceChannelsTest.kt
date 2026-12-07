@@ -47,7 +47,7 @@ class SportsSourceChannelsTest {
             val scheduledMatch = result.getValue(scheduled.id).single()
             assertEquals(league, guideChannel.key, scheduledMatch.channel.key)
             assertEquals(league, guideMatch.program, scheduledMatch.program)
-            assertTrue(league, scheduledMatch.how.startsWith("Guide:"))
+            assertTrue(league, scheduledMatch.how is MatchReason.Guide)
             assertEquals(league, 95, scheduledMatch.score)
         }
     }
@@ -62,7 +62,7 @@ class SportsSourceChannelsTest {
             for (event in listOf(guide, scheduled)) {
                 val picked = result.getValue(event.id).single { it.channel.key == pickedChannel.key }
                 assertEquals("$league ${event.source}", 140, picked.score)
-                assertTrue("$league ${event.source}", picked.how.startsWith("Your channel for"))
+                assertTrue("$league ${event.source}", picked.how is MatchReason.YourChannel)
             }
         }
     }

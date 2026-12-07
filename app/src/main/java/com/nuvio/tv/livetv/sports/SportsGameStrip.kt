@@ -628,7 +628,7 @@ private fun StripStreamCard(
             LiveText(match.channel.sourceName, Modifier.weight(1f), size = 10.sp,
                 color = NuvioTheme.colors.TextSecondary)
         }
-        val reason = match.how.takeIf { it.isNotBlank() }
+        val reason = match.how.text().takeIf { it.isNotBlank() }
         LiveText(if (!match.sure && reason != null) stringResource(R.string.iptv_sports_guess_reason, reason) else reason.orEmpty(),
             size = 10.sp, color = NuvioTheme.colors.TextSecondary)
     }
@@ -664,12 +664,13 @@ internal fun StripGameCard(
     }
     val channel = game.channels.firstOrNull { it.channel.key == paneChannelKeys.getOrNull(focusedPane) }
         ?: game.channels.firstOrNull()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val available = channel != null
     val status = when (event.state) {
-        GameState.LIVE -> if (!hideScores && event.hasScore) event.status ?: stringResource(R.string.iptv_sports_status_live) else stringResource(R.string.iptv_sports_status_live)
+        GameState.LIVE -> if (!hideScores && event.hasScore) displayStatus(context, event) ?: stringResource(R.string.iptv_sports_status_live) else stringResource(R.string.iptv_sports_status_live)
         GameState.PRE -> upcoming ?: stringResource(R.string.iptv_sports_status_starting_soon)
-        GameState.POST -> if (hideScores) stringResource(R.string.iptv_sports_status_ended) else event.status ?: stringResource(R.string.iptv_sports_status_final)
-        GameState.OFF -> event.status ?: stringResource(R.string.iptv_sports_status_unavailable)
+        GameState.POST -> if (hideScores) stringResource(R.string.iptv_sports_status_ended) else displayStatus(context, event) ?: stringResource(R.string.iptv_sports_status_final)
+        GameState.OFF -> displayStatus(context, event) ?: stringResource(R.string.iptv_sports_status_unavailable)
     }
     Column(
         modifier.then(if (cardHeight != null) Modifier.fillMaxWidth().height(cardHeight) else Modifier.width(250.dp).fillMaxHeight())

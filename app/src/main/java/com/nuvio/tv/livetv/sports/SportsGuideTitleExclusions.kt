@@ -21,15 +21,16 @@ internal class SportsGuideTitleExclusions(titles: List<String>) {
             list.mapNotNull { match ->
                 // Older caches kept the guide title only in the reason, or only the network name.
                 val title = match.program?.title ?: match.cachedGuideTitle
-                    ?: match.how.takeIf { it.startsWith("Guide: ") }?.removePrefix("Guide: ")
+                    ?: (match.how as? MatchReason.Guide)?.title
                 when {
                     title == null -> match.takeUnless {
-                        it.how.endsWith(" listed by ESPN") &&
+                        match.how is MatchReason.ListedByEspn &&
                             (it.score == SportsMatcher.NATIONAL_GUIDE_SCORE || it.score == SportsMatcher.REGIONAL_GUIDE_SCORE)
                     }
                     !matches(title) -> match
                     // A manual pick or an independently matched channel name still stands.
-                    match.how.startsWith("Your ") || match.how == "Channel name" ->
+                    match.how is MatchReason.YourChannel || match.how is MatchReason.YourPick ||
+                        match.how == MatchReason.ChannelName ->
                         match.copy(program = null, cachedGuideTitle = null, catchup = false)
                     else -> null
                 }

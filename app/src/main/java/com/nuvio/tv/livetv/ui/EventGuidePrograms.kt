@@ -7,6 +7,7 @@ import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.sports.ChannelMatch
 import com.nuvio.tv.livetv.sports.EventSource
 import com.nuvio.tv.livetv.sports.GameState
+import com.nuvio.tv.livetv.sports.MatchReason
 import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsEvent
 import java.time.DayOfWeek
@@ -184,7 +185,7 @@ internal object EventGuidePrograms {
             if (!event.hasTime || event.state == GameState.OFF || event.source == EventSource.GUIDE ||
                 event.startMs !in (now - MAX_EVENT_MS)..(now + LOOK_AHEAD_MS)) continue
             for (match in matches[event.id].orEmpty()) {
-                if (match.how != "Channel name" || match.score < 95 || match.program != null) continue
+                if (match.how != MatchReason.ChannelName || match.score < 95 || match.program != null) continue
                 val slot = slots[match.channel.key] ?: continue
                 // A cached match must still be for the exact feed and its current, unrenamed label.
                 if (slot.channel.sourceId != match.channel.sourceId || slot.channel.name != match.channel.name) continue

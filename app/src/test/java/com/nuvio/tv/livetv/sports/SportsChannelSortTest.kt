@@ -109,6 +109,6 @@ class SportsChannelSortTest {
             key = key, sourceId = sourceId, sourceName = sourceId, name = key, tvgId = null, tvgName = null,
             logo = null, groupId = "group", group = group, number = 1, url = "https://stream.example/$key"
         ),
-        score = score, how = "", program = null, quality = null, catchup = false
+        score = score, how = MatchReason.Legacy(""), program = null, quality = null, catchup = false
     )
 }

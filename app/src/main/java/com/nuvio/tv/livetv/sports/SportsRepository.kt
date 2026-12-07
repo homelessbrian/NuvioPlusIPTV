@@ -750,7 +750,7 @@ class SportsRepository @Inject constructor(
                 LiveTvLoadReport.add("Sports: looked for ${ev.title} directly: nothing yet (${took} ms)")
                 return@withContext false
             }
-            LiveTvLoadReport.add("Sports: found ${found.size} channels for ${ev.title} by looking for it directly in ${took} ms (${found.first().how})")
+            LiveTvLoadReport.add("Sports: found ${found.size} channels for ${ev.title} by looking for it directly in ${took} ms (${found.first().how.englishText()})")
             _matches.update { it + (ev.id to found) }
             rebuildLiveScores()
             true
@@ -2731,7 +2731,7 @@ class SportsRepository @Inject constructor(
             val o = org.json.JSONObject().put("id", id)
             val items = org.json.JSONArray()
             list.forEach { m ->
-                items.put(org.json.JSONObject().put("k", m.channel.key).put("s", m.score).put("h", m.how)
+                items.put(org.json.JSONObject().put("k", m.channel.key).put("s", m.score).put("h", m.how.englishText()).put("hr", m.how.encode())
                     .put("q", m.quality ?: org.json.JSONObject.NULL).put("c", m.catchup)
                     .put("gt", m.program?.title ?: m.cachedGuideTitle))
             }
@@ -2750,7 +2750,8 @@ class SportsRepository @Inject constructor(
             for (j in 0 until items.length()) {
                 val it = items.getJSONObject(j)
                 val ch = chans[it.getString("k")] ?: continue
-                list += ChannelMatch(ch, it.getInt("s"), it.getString("h"), null, if (it.isNull("q")) null else it.getString("q"),
+                list += ChannelMatch(ch, it.getInt("s"), it.optString("hr").takeIf { hr -> hr.isNotEmpty() }?.let(MatchReason::decode)
+                    ?: MatchReason.fromEnglish(it.optString("h")), null, if (it.isNull("q")) null else it.getString("q"),
                     it.optBoolean("c"), it.optString("gt").takeIf(String::isNotEmpty))
             }
             if (list.isNotEmpty()) out[o.getString("id")] = list
@@ -3019,7 +3020,7 @@ class SportsRepository @Inject constructor(
         for ((id, v) in now.eventChannels) {
             if (before.eventChannels[id] == latest.eventChannels[id]) continue
             val ch = byKey[v.substringBeforeLast('|')] ?: continue
-            val mine = ChannelMatch(ch, 200, "Your pick", null, SportsMatcher.nameQuality(ch.name), false)
+            val mine = ChannelMatch(ch, 200, MatchReason.YourPick, null, SportsMatcher.nameQuality(ch.name), false)
             out[id] = listOf(mine) + out[id].orEmpty().filter { it.channel.key != ch.key }
         }
         val newlyBlocked = latest.blocked - before.blocked
@@ -3554,7 +3555,7 @@ class SportsRepository @Inject constructor(
         // Show it on the game straight away (the next channel search keeps it there), and
         // search again now rather than waiting for the guide to finish loading.
         channelStore.displayChannels.value.firstOrNull { it.key == channelKey }?.let { ch ->
-            val mine = ChannelMatch(ch, 200, "Your pick", null, SportsMatcher.nameQuality(ch.name), false)
+            val mine = ChannelMatch(ch, 200, MatchReason.YourPick, null, SportsMatcher.nameQuality(ch.name), false)
             synchronized(gameSearches) {
                 channelEdits++
                 _matches.update { prev -> prev + (ev.id to (listOf(mine) + prev[ev.id].orEmpty().filter { it.channel.key != channelKey })) }

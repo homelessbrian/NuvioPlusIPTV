@@ -1,7 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
 import android.content.Context
-import com.nuvio.tv.R
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.network.safeApiCall
 import com.nuvio.tv.data.remote.api.AddonApi
@@ -152,7 +151,7 @@ class SportsAddonSource @Inject constructor(
                 out += ChannelMatch(
                     channel = channelFor(g, s, i, s.label),
                     score = ADDON_SCORE,
-                    how = context.getString(R.string.iptv_sports_from_addon, a.displayName),
+                    how = MatchReason.FromAddon(a.displayName),
                     program = null,
                     quality = SportsMatcher.nameQuality(s.info),
                     catchup = false
@@ -212,7 +211,7 @@ class SportsAddonSource @Inject constructor(
             out += ChannelMatch(
                 channel = channelFor(v.g, v.s, v.i, title),
                 score = ADDON_SCORE,
-                how = "${v.kind.label} · ${v.g.addon.displayName}",
+                how = MatchReason.Video(v.kind.toVideoKind(), v.g.addon.displayName, null),
                 program = null,
                 quality = SportsMatcher.nameQuality(v.s.info),
                 catchup = false
@@ -264,6 +263,14 @@ class SportsAddonSource @Inject constructor(
 
     /** What a replay stream is, in the order they're listed. */
     private enum class VodKind(val label: String) { FULL("Full game"), REPLAY("Replay"), CONDENSED("Condensed"), HIGHLIGHTS("Highlights") }
+
+    /** VodKind as a match reason, so its wording can be translated where shown. */
+    private fun VodKind.toVideoKind(): VideoKind = when (this) {
+        VodKind.FULL -> VideoKind.FULL_GAME
+        VodKind.REPLAY -> VideoKind.REPLAY
+        VodKind.CONDENSED -> VideoKind.CONDENSED
+        VodKind.HIGHLIGHTS -> VideoKind.HIGHLIGHTS
+    }
 
     /** The stream's own words win ("Condensed Game" in a replays list); else the list it came from. */
     private fun vodKind(info: String, listKind: VodKind): VodKind = when {

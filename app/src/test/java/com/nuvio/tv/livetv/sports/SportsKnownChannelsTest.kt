@@ -86,7 +86,7 @@ class SportsKnownChannelsTest {
             "The imported card is visible in My Sports and must inherit the same saved competition channel",
             listOf(fixture.channel.key), matches[fixture.imported.id].orEmpty().map { it.channel.key }
         )
-        assertTrue(matches.getValue(fixture.imported.id).single().how.startsWith("Your channel for"))
+        assertTrue(matches.getValue(fixture.imported.id).single().how is MatchReason.YourChannel)
     }
 
     @Test fun `guide channels reach an imported show without a saved choice or matching channel name`() = runBlocking {
@@ -102,7 +102,7 @@ class SportsKnownChannelsTest {
             "The existing guide bridge must receive imported cards that My Sports can display",
             listOf(fixture.channel.key), matches[fixture.imported.id].orEmpty().map { it.channel.key }
         )
-        assertTrue(matches.getValue(fixture.imported.id).single().how.startsWith("Guide:"))
+        assertTrue(matches.getValue(fixture.imported.id).single().how is MatchReason.Guide)
     }
 
     @Test fun `schedule-only restores legacy fixture channels without changing raw event lists`() = runBlocking {
@@ -118,7 +118,7 @@ class SportsKnownChannelsTest {
         runQuickMatch()
         val published = awaitMatches(fixture.imported.id)
         assertEquals(listOf(fixture.channel.key), published[fixture.imported.id].orEmpty().map { it.channel.key })
-        assertTrue(published.getValue(fixture.imported.id).single().how.startsWith("Guide:"))
+        assertTrue(published.getValue(fixture.imported.id).single().how is MatchReason.Guide)
     }
 
     @Test fun `legacy listing context is opt in and SportsDB arrival keeps its existing precedence`() = runBlocking {
@@ -163,7 +163,7 @@ class SportsKnownChannelsTest {
         runQuickMatch()
         val published = awaitMatches(guide.id)
         assertEquals(listOf(fixture.channel.key), published[guide.id].orEmpty().map { it.channel.key })
-        assertTrue(published.getValue(guide.id).single().how.startsWith("Guide:"))
+        assertTrue(published.getValue(guide.id).single().how is MatchReason.Guide)
     }
 
     @Test fun `resetting listing source retains an explicit legacy reminder and cached game lookup`() = runBlocking {
@@ -185,7 +185,7 @@ class SportsKnownChannelsTest {
             listOf(fixture.channel.key), matches.value[fixture.imported.id].orEmpty().map { it.channel.key })
         val published = awaitMatches(fixture.imported.id)
         assertEquals(listOf(fixture.channel.key), published[fixture.imported.id].orEmpty().map { it.channel.key })
-        assertTrue(published.getValue(fixture.imported.id).single().how.startsWith("Guide:"))
+        assertTrue(published.getValue(fixture.imported.id).single().how is MatchReason.Guide)
         assertTrue(repository.switchesFor(fixture.imported))
         @Suppress("UNCHECKED_CAST")
         val reminderContext = field("reminderContext").get(repository) as StateFlow<List<SportsEvent>>

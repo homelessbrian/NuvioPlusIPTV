@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
 class SportsAutoplayTest {
     private fun match(key: String, score: Int = 100) = ChannelMatch(
         LiveChannel(key, key, key, key, null, null, null, "sports", "Sports", 1, "https://fixture.invalid/$key.ts"),
-        score, "", null, null, false,
+        score, MatchReason.Legacy(""), null, null, false,
     )
 
     @Test fun legacySettingsDefaultToOffAndExplicitChoicesRoundTrip() {

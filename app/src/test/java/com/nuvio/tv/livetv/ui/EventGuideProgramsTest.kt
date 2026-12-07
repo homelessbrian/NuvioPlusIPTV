@@ -4,6 +4,7 @@ import com.nuvio.tv.livetv.model.ChannelNameSchedule
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.sports.ChannelMatch
+import com.nuvio.tv.livetv.sports.MatchReason
 import com.nuvio.tv.livetv.sports.EventSource
 import com.nuvio.tv.livetv.sports.GameState
 import com.nuvio.tv.livetv.sports.SportsEvent
@@ -121,7 +122,7 @@ class EventGuideProgramsTest {
     )
 
     private fun match(channel: LiveChannel) = ChannelMatch(
-        channel, 95, "Channel name", null, quality = null, catchup = false,
+        channel, 95, MatchReason.ChannelName, null, quality = null, catchup = false,
     )
 
     private fun time(instant: String) = Instant.parse(instant).toEpochMilli()

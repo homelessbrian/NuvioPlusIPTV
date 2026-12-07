@@ -1458,4 +1458,17 @@
 <string name="iptv_rec_hevc_bundle_ambiguous_decode_times">The converted MP4 has ambiguous fragment decode times</string>
 <string name="iptv_rec_hevc_bundle_truncated_metadata_number">Truncated converted MP4 metadata number</string>
 <string name="iptv_rec_hevc_bundle_timestamp_too_large">The converted MP4 timestamp or box length is too large</string>
+<string name="iptv_sports_match_guide">Guide: %1$s</string>
+<string name="iptv_sports_match_channel_name">Channel name</string>
+<string name="iptv_sports_match_listed_by_espn">%1$s listed by ESPN</string>
+<string name="iptv_sports_match_your_channel">Your channel for %1$s</string>
+<string name="iptv_sports_match_your_pick">Your pick</string>
+<string name="iptv_sports_match_league_network">League network</string>
+<string name="iptv_sports_video_full_game">Full game</string>
+<string name="iptv_sports_video_replay">Replay</string>
+<string name="iptv_sports_video_condensed">Condensed</string>
+<string name="iptv_sports_video_condensed_game">Condensed game</string>
+<string name="iptv_sports_video_recap">Recap</string>
+<string name="iptv_sports_video_highlights">Highlights</string>
+<string name="iptv_sports_video_play">Play</string>
 </resources>

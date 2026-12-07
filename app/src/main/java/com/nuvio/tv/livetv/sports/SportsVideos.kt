@@ -41,6 +41,15 @@ internal class SportsVideos(
         REPLAY("Replay"), CONDENSED("Condensed game"), RECAP("Recap"), HIGHLIGHTS("Highlights"), PLAY("Play")
     }
 
+    /** Kind as a match reason, so its wording can be translated where shown. */
+    internal fun Kind.toVideoKind(): VideoKind = when (this) {
+        Kind.REPLAY -> VideoKind.REPLAY
+        Kind.CONDENSED -> VideoKind.CONDENSED_GAME
+        Kind.RECAP -> VideoKind.RECAP
+        Kind.HIGHLIGHTS -> VideoKind.HIGHLIGHTS
+        Kind.PLAY -> VideoKind.PLAY
+    }
+
     class Video(
         val id: String,
         val title: String,
@@ -398,7 +407,7 @@ internal class SportsVideos(
                 url = v.url
             ),
             score = SportsAddonSource.ADDON_SCORE,
-            how = listOfNotNull(v.kind.label, v.from, v.seconds?.let(::clock)).joinToString(" · "),
+            how = MatchReason.Video(v.kind.toVideoKind(), v.from, v.seconds?.let(::clock)),
             program = null,
             quality = null,
             catchup = false
@@ -415,26 +424,26 @@ internal class SportsVideos(
             showCondensed: Boolean = true
         ): List<ChannelMatch> {
             fun rank(m: ChannelMatch): Int {
-                val how = m.how
+                val kind = (m.how as? MatchReason.Video)?.kind ?: return 6
                 val isOfficial = m.channel.sourceId == SOURCE_ID
                 return when {
-                    how.startsWith("Full game") || how.startsWith(Kind.REPLAY.label) -> 0
-                    how.startsWith(Kind.CONDENSED.label) -> 1
-                    !isOfficial && how.startsWith("Condensed") -> 2
-                    how.startsWith(Kind.RECAP.label) -> 3
-                    isOfficial && how.startsWith(Kind.HIGHLIGHTS.label) -> 4
+                    kind == VideoKind.FULL_GAME || kind == VideoKind.REPLAY -> 0
+                    kind == VideoKind.CONDENSED_GAME -> 1
+                    !isOfficial && kind == VideoKind.CONDENSED -> 2
+                    kind == VideoKind.RECAP -> 3
+                    isOfficial && kind == VideoKind.HIGHLIGHTS -> 4
                     !isOfficial -> 5
                     else -> 6
                 }
             }
             // Sports settings: Show Highlights / Show Condensed Games.
             fun shown(m: ChannelMatch): Boolean {
-                val how = m.how
+                val kind = (m.how as? MatchReason.Video)?.kind
                 val isOfficial = m.channel.sourceId == SOURCE_ID
-                if (!showCondensed && how.startsWith("Condensed")) return false
+                if (!showCondensed && (kind == VideoKind.CONDENSED || kind == VideoKind.CONDENSED_GAME)) return false
                 if (!showHighlights) {
-                    if (how.startsWith(Kind.HIGHLIGHTS.label)) return false
-                    if (isOfficial && (how.startsWith(Kind.RECAP.label) || how.startsWith(Kind.PLAY.label))) return false
+                    if (kind == VideoKind.HIGHLIGHTS) return false
+                    if (isOfficial && (kind == VideoKind.RECAP || kind == VideoKind.PLAY)) return false
                 }
                 return true
             }

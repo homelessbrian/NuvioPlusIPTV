@@ -103,9 +103,9 @@ class SportsMatcherPlaybackTest {
         val game = matches.getValue("game")
         assertEquals(guideIndices.mapTo(HashSet()) { "guide-$it" } + setOf("name-at-end", "network-at-end"),
             game.mapTo(HashSet()) { it.channel.key })
-        for (index in guideIndices) assertTrue(game.single { it.channel.key == "guide-$index" }.how.startsWith("Guide:"))
-        assertEquals("Channel name", game.single { it.channel.key == "name-at-end" }.how)
-        assertTrue(game.single { it.channel.key == "network-at-end" }.how.contains("listed by ESPN"))
+        for (index in guideIndices) assertTrue(game.single { it.channel.key == "guide-$index" }.how is MatchReason.Guide)
+        assertEquals(MatchReason.ChannelName, game.single { it.channel.key == "name-at-end" }.how)
+        assertTrue(game.single { it.channel.key == "network-at-end" }.how is MatchReason.ListedByEspn)
     }
 
     private fun input() = SportsMatcher.Input(
