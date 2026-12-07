@@ -1170,5 +1170,26 @@
 <string name="iptv_rec_hevc_skip_unsupported">The recording cannot be optimized without losing features.</string>
 <string name="iptv_rec_connection_in_use">Recording \"%1$s\" is using a connection to this provider. If this channel doesn\'t play, your account may allow only one at a time.</string>
 <string name="iptv_sports_from_addon">From %1$s</string>
+<string name="iptv_sports_probe_waiting">Waiting</string>
+<string name="iptv_sports_probe_checking">Checking…</string>
+<string name="iptv_sports_probe_playing">Playing</string>
+<string name="iptv_sports_probe_working">Working</string>
+<string name="iptv_sports_probe_unavailable">Unavailable</string>
+<string name="iptv_sports_probe_unverified">Unverified</string>
+<string name="iptv_sports_probe_protected">Protected</string>
+<string name="iptv_sports_probe_on_hold">On hold</string>
+<string name="iptv_sports_probe_not_checked">Not checked</string>
+<string name="iptv_sports_probe_size_unknown">Size unknown</string>
+<string name="iptv_sports_probe_age_minutes">%1$d m ago</string>
+<string name="iptv_sports_probe_age_hours">%1$d h ago</string>
+<string name="iptv_sports_probe_checking_channels">Checking channels…</string>
+<string name="iptv_sports_probe_all_working">All %1$d working</string>
+<string name="iptv_sports_probe_n_working">%1$d working</string>
+<string name="iptv_sports_probe_n_of_m_working">%1$d of %2$d working</string>
+<string name="iptv_sports_probe_n_not_checked">%1$d not checked</string>
+<string name="iptv_sports_probe_checking_lower">checking…</string>
+<string name="iptv_sports_probe_checked_just_now">checked just now</string>
+<string name="iptv_sports_probe_checked_m_ago">checked %1$d m ago</string>
+<string name="iptv_sports_probe_checked_h_ago">checked %1$d h ago</string>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>
