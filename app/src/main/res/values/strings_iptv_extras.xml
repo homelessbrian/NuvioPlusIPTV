@@ -1131,5 +1131,15 @@
 <string name="iptv_sports_record_extra_after">(with %1$d min extra)</string>
 <string name="iptv_sports_opening_video">Opening the video…</string>
 <string name="iptv_sports_video_cant_play">That video can\'t be played right now. Try another one.</string>
+<string name="iptv_rec_hevc_kept_shared_folder">Kept original: shared-folder recordings are not converted on this TV</string>
+<string name="iptv_rec_hevc_couldnt_queue">Couldn\'t queue HEVC conversion: %1$s</string>
+<string name="iptv_rec_hevc_cancelled">Conversion cancelled; original kept</string>
+<string name="iptv_rec_hevc_paused_off">Paused: recording optimization is Off</string>
+<string name="iptv_rec_hevc_waiting">Waiting until playback and recording stop</string>
+<string name="iptv_rec_hevc_kept_original">Kept original: %1$s</string>
+<string name="iptv_rec_hevc_preparing">Preparing HEVC conversion</string>
+<string name="iptv_rec_hevc_converting">Converting to HEVC</string>
+<string name="iptv_rec_hevc_saved">Saved %1$s with HEVC</string>
+<string name="iptv_rec_hevc_cleanup_failed">Temporary conversion files could not be removed; original kept</string>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>
