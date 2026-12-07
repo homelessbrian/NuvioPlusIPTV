@@ -1050,4 +1050,9 @@
 <string name="iptv_player_captions_not_checked">Not checked for this stream type</string>
 <string name="iptv_player_audio_fallback">Audio</string>
 <string name="iptv_player_track_number">Track %1$d</string>
+<string name="iptv_multiview_press_ok">Press OK</string>
+<string name="iptv_multiview_stream_unavailable">Stream unavailable</string>
+<string name="iptv_multiview_add_channel">Add a channel</string>
+<string name="iptv_multiview_ok_replace_or_retry">OK to replace or retry this pane</string>
+<string name="iptv_multiview_sound">SOUND</string>
 </resources>
