@@ -341,7 +341,7 @@ class HomeLiveRowsViewModel @Inject constructor(
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",
-                    "Recording \"${rec.title}\" is using a connection to this provider. If this channel doesn't play, your account may allow only one at a time."
+                    appContext.getString(com.nuvio.tv.R.string.iptv_rec_connection_in_use, rec.title)
                 )
             }
         }
