@@ -963,4 +963,10 @@
 <string name="iptv_rec_watched_label">Watched</string>
 <string name="iptv_rec_minutes_left">%1$d min left</string>
 <string name="iptv_rec_new_badge">NEW</string>
+<string name="iptv_calendar_is_on_calendar">%1$s is on your Calendar</string>
+<string name="iptv_calendar_taken_off_calendar">%1$s taken off your Calendar</string>
+<string name="iptv_calendar_bell_on_new_episodes">Bell on: new episodes of %1$s will show on Home and in your Calendar</string>
+<string name="iptv_calendar_bell_turned_off">Bell turned off for %1$s</string>
+<string name="iptv_calendar_hidden_from_calendar">%1$s is hidden from the Calendar (Hidden shows brings it back)</string>
+<string name="iptv_calendar_forgotten_finds_channel">Forgotten: the Calendar finds the channel itself again</string>
 </resources>
