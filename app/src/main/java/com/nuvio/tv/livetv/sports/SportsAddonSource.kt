@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.sports
 
 import android.content.Context
+import com.nuvio.tv.R
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.network.safeApiCall
 import com.nuvio.tv.data.remote.api.AddonApi
@@ -151,7 +152,7 @@ class SportsAddonSource @Inject constructor(
                 out += ChannelMatch(
                     channel = channelFor(g, s, i, s.label),
                     score = ADDON_SCORE,
-                    how = "From ${a.displayName}",
+                    how = context.getString(R.string.iptv_sports_from_addon, a.displayName),
                     program = null,
                     quality = SportsMatcher.nameQuality(s.info),
                     catchup = false

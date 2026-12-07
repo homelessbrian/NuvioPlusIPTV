@@ -1169,5 +1169,6 @@
 <string name="iptv_rec_hevc_skip_not_smaller">HEVC did not make this recording meaningfully smaller.</string>
 <string name="iptv_rec_hevc_skip_unsupported">The recording cannot be optimized without losing features.</string>
 <string name="iptv_rec_connection_in_use">Recording \"%1$s\" is using a connection to this provider. If this channel doesn\'t play, your account may allow only one at a time.</string>
+<string name="iptv_sports_from_addon">From %1$s</string>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>
