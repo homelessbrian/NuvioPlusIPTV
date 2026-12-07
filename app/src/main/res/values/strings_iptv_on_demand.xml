@@ -207,4 +207,5 @@
     <string name="iptv_od_on_demand">On Demand</string>
     <string name="iptv_od_header">On Demand</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+<string name="iptv_od_dl_cant_open_folder">Couldn\'t open the download folder.</string>
 </resources>

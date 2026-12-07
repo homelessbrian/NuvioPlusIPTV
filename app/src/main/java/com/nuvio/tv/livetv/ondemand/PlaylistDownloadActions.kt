@@ -189,11 +189,11 @@ internal fun rememberCatalogDownloadAction(): (CatalogDownloadPick) -> Unit {
                         choosingFolder = true
                         return@LaunchedEffect
                     }
-                    notify(downloads.enqueue(profile, pick) ?: "Added to Downloads")
+                    notify(downloads.enqueue(profile, pick) ?: context.getString(R.string.iptv_od_dl_added))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    notify("Couldn't open the download folder.")
+                    notify(context.getString(R.string.iptv_od_dl_cant_open_folder))
                 }
                 clear()
             }
