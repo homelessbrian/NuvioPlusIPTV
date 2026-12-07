@@ -17,6 +17,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Recordings
 - Where you got to in a recording (resume spot, watched tick) now follows it to your other TVs and phones on the same account; single recordings show "min left" once started
 - Recordings of channels that send sound separately can be watched while they record even when the sound starts late (before: "That recording can't be played" for the whole recording). Watch on a recording that only just started now says it's still starting
+- Long or back-to-back recordings on Android 14+ TVs no longer get cut off (or close the app) after 6 hours of recording in a day
+- Recordings played on this TV can no longer be read by other apps on the same TV
 
 ## Sports
 - Leagues no longer vanish from Sports when the league list briefly fails to load

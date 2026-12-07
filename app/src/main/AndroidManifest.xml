@@ -22,6 +22,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Live TV fork: recordings keep running in the background (foreground service, awake, Wi-Fi on). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Recordings on Android 14+: a kind of background service with no daily time limit (Android 15
+         caps data-sync services at 6 hours a day, which long or back-to-back recordings can reach). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Live TV fork: scheduled recordings start on time. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
@@ -131,7 +134,11 @@
         <service
             android:name=".livetv.record.LiveTvRecordingService"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="dataSync|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Recording a live TV broadcast the user scheduled, for as long as the program runs" />
+        </service>
 
         <service
             android:name=".core.player.ExternalPlaybackKeepAliveService"
