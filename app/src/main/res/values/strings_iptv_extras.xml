@@ -1230,5 +1230,15 @@
 <string name="iptv_calendar_status_waiting">Waiting for news of another season</string>
 <string name="iptv_calendar_status_running">No new episodes announced yet</string>
 <string name="iptv_calendar_status_in_development">In development</string>
+<string name="iptv_multiview_stream_lost">Lost the connection to this stream. Retry or choose another channel.</string>
+<string name="iptv_multiview_provider_refused">The provider refused this stream. Check the account or try another channel.</string>
+<string name="iptv_multiview_provider_limit">The provider\'s connection limit was reached. Remove a pane or try again.</string>
+<string name="iptv_multiview_stream_not_available">This stream is unavailable. Try another channel.</string>
+<string name="iptv_multiview_provider_trouble">The provider is having trouble. Try again later.</string>
+<string name="iptv_multiview_provider_cant_open">The provider couldn\'t open this stream. Try again.</string>
+<string name="iptv_multiview_cant_decode">This TV can\'t decode this stream alongside the others. Remove a pane or choose another channel.</string>
+<string name="iptv_multiview_protected_locked">This protected channel couldn\'t be unlocked. Try another channel.</string>
+<string name="iptv_multiview_cant_reach">Can\'t reach this stream. Check the connection or try again.</string>
+<string name="iptv_multiview_couldnt_play">This stream couldn\'t play. Retry or choose another channel.</string>
 <string name="iptv_loading_updating_live_tv">Updating Live TV…</string>
 </resources>
