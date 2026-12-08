@@ -17,3 +17,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- VPN import: if the TV has no working file picker (some Google TVs say "You don't have an app that can do this"), your own file manager opens instead; you can also open a .ovpn, .conf or ZIP file with Nuvio + IPTV from a file manager to import it

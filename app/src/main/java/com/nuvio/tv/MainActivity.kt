@@ -1160,6 +1160,12 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         }
                     }
 
+                    val openedVpnFile by com.nuvio.tv.ui.screens.settings.VpnOpenedFile.pending.collectAsState()
+                    LaunchedEffect(navController, layoutChosen, openedVpnFile) {
+                        if (openedVpnFile == null || !layoutChosen) return@LaunchedEffect
+                        navController.navigate(Screen.Settings.route) { launchSingleTop = true }
+                    }
+
                     LaunchedEffect(navController, layoutChosen, pendingDeepLink) {
                         val url = pendingDeepLink ?: return@LaunchedEffect
                         if (!layoutChosen) return@LaunchedEffect
@@ -1641,6 +1647,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     }
 
     private fun captureDeepLinkIntent(intent: Intent?) {
+        // A VPN profile file opened from a file manager: Settings › VPN imports it.
+        if (com.nuvio.tv.ui.screens.settings.VpnOpenedFile.offer(this, intent)) return
         val url = intent?.dataString?.trim()?.takeIf(String::isNotBlank) ?: return
         pendingDeepLinkUrl.value = url
     }
