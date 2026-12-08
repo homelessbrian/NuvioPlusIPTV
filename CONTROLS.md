@@ -17,18 +17,15 @@ with no button, and then lets you give that feature another button.
 that have that action, but never takes another screen's only button for a feature.
 
 **Find a button**: press any button on your remote to jump to it. Nothing changes.
-**Add another button**: press a button the list doesn't show (colour, number or app buttons) to add it.
+**Add another button**: press a button the list doesn't show (colour or number buttons) to add it.
 **Back** cancels either one. At the bottom: **Check buttons and shortcuts** and **Put all buttons back to normal**.
 
 Actions you can give any button include **Add to / remove from Favorites** (Watching Live TV: the channel
 playing; TV Guide: the highlighted channel) and **Stop playback** (Live TV, TV Guide, movies and recordings).
 
-App buttons like Netflix, YouTube or music are used by your TV before apps see them. If one opens
-another app while Nuvio is listening for it, Nuvio offers to set up the **Nuvio button helper**
-(Android's Accessibility settings), then listens for it again. With it on, those buttons do what you
-set **only while you're in Nuvio**; everywhere else they open their apps as normal. It's also under
-**More → App buttons**. Home, Power and volume can't be changed. Some TVs (including some Fire TVs)
-don't let apps use their app buttons at all.
+App buttons like Netflix, YouTube or music are used by your TV before apps see them, so they can't be
+changed here: if one opens another app while Nuvio is listening for it, Nuvio says the TV keeps that
+button. Home, Power and volume can't be changed either.
 
 A change applies to the selected screen (or every screen where it works, with that switch on). Navigation in settings, menus and pickers stays
 unchanged. This TV keeps its own layout across app profiles; automatic setup sync does not replace

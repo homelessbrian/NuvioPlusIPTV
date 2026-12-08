@@ -26,7 +26,7 @@
 - **📥 Downloads:** save movies and episodes to the TV, an SD card or a USB drive and watch them offline, from On Demand, Home or a title's page. Downloads has its own spot in the side menu and a Home row.
 - **🏟️ Live game panel:** while a game plays, the play bar's **Game** button shows the live table, events, stats, line-ups and top players, in every sport, plus an optional goal pop-up.
 - **🧩 Channels from add-ons:** add an add-on's channel list (like Pengu Play or CNCVerse Bridge) as a Live TV playlist, with the add-on's own guide.
-- **🎮 Remote buttons:** choose what every button does on every screen, and use app buttons like Netflix or YouTube inside Nuvio.
+- **🎮 Remote buttons:** choose what every button does on every screen.
 - **📺 Live TV:** faster Rewind Anytime start, **Group duplicate channels**, **Channel filters**, **Simple Live TV**, audio sync for each channel, and subtitle size and position.
 - **⏺️ Recordings:** **Keyword recording**, renaming, **Recording optimization** to save space, and a Recordings row for Home.
 - **🏆 Sports:** channel checks with quality badges, a tidier top bar with a clock, possession and batting icons, and per-league choices.
@@ -361,7 +361,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **In the side menu:** Live TV, Sports, On Demand, Recordings and the Calendar sit in Nuvio's side menu, with their settings inside Nuvio's own Settings.
 - **Menu & Features:** turn pages on or off for each profile (including Live TV, Sports, On Demand and Recordings), put the side menu in your order, and put Discover in the menu or inside Search. **How the Menu Looks** adds a line above Live TV and **Shrink the Menu to Fit**.
 - **Open the App On:** start straight on Home, Live TV, Sports, the Calendar, On Demand and more.
-- **🎮 Remote buttons:** a Settings section where you choose what each button does, for a press or a hold, on every screen, with Undo. App buttons like Netflix, YouTube or music can be used inside Nuvio through the optional **Nuvio button helper** (outside Nuvio they work as normal).
+- **🎮 Remote buttons:** a Settings section where you choose what each button does, for a press or a hold, on every screen, with Undo.
 - **Watch Stats** (**Settings → Account**, off by default): what you've watched today, this week and in total, for each profile.
 - **Home screen row:** your favorite channels and what's on now, next to Continue watching.
 - **Live TV, Sports and On Demand rows:** **Settings → Content & Discovery → Home Screen Rows → Add a row**. Favorites, a playlist group, your own groups, games on now, a movie or series category, or Recently added. They work in every Home layout and keep their place on all your TVs. The **Saved** section adds **Downloaded** and **Recordings** rows.
