@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Ersatzsender: %1$s</string>
+    <string name="iptv_series_backup_title">Ersatzsender</string>
+    <string name="iptv_series_backup_automatic">Automatisch</string>
+    <string name="iptv_series_backup_automatic_count">Automatisch (%1$d)</string>
+    <string name="iptv_series_backup_off">Aus</string>
+    <string name="iptv_series_backup_none">Keine gefunden</string>
+    <string name="iptv_series_backup_help">%1$s: Wenn Catch-up bei %2$s nach allen Versuchen fehlschlägt, wird die Folge von der ersten funktionierenden Kopie unten gespeichert. Kopien werden automatisch gefunden, in deiner Senderreihenfolge. Entferne den Haken, um eine zu überspringen.</string>
+    <string name="iptv_series_backup_detail">Wenn Catch-up fehlschlägt, werden Folgen stattdessen von %1$s gespeichert.</string>
+    <string name="iptv_series_backup_detail_off">Ersatzsender sind für diese Serie aus.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · kein Catch-up, nicht nutzbar</string>
+    <string name="iptv_series_backup_none_found">Keine Kopien dieses Senders in deinen anderen Playlists</string>
+    <string name="iptv_series_backup_switching">Catch-up für „%1$s“ ist bei %2$s fehlgeschlagen. Wird stattdessen von %3$s gespeichert.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Diese Kopie hat kein Catch-up und kann daher nicht genutzt werden.</string>
+    <string name="iptv_series_backup_close">Schließen</string>
+</resources>

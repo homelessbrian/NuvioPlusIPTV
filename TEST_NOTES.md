@@ -12,6 +12,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Series recordings: if catch-up keeps failing on the series' playlist, the episode is saved from the same channel in your other playlists (Backup Channels in the series menu: Automatic, Off, or untick copies)
 
 ## Sports
 

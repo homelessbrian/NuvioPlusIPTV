@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">バックアップチャンネル: %1$s</string>
+    <string name="iptv_series_backup_title">バックアップチャンネル</string>
+    <string name="iptv_series_backup_automatic">自動</string>
+    <string name="iptv_series_backup_automatic_count">自動（%1$d）</string>
+    <string name="iptv_series_backup_off">オフ</string>
+    <string name="iptv_series_backup_none">見つかりません</string>
+    <string name="iptv_series_backup_help">%1$s: %2$s でのキャッチアップがすべての試行後も失敗した場合、下の一覧で最初に使えるコピーからエピソードを保存します。コピーはチャンネルの順番に従って自動で見つかります。スキップするにはチェックを外してください。</string>
+    <string name="iptv_series_backup_detail">キャッチアップが失敗した場合、エピソードは %1$s から保存されます。</string>
+    <string name="iptv_series_backup_detail_off">このシリーズのバックアップチャンネルはオフです。</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · キャッチアップなし、使用できません</string>
+    <string name="iptv_series_backup_none_found">他のプレイリストにこのチャンネルのコピーはありません</string>
+    <string name="iptv_series_backup_switching">「%1$s」のキャッチアップが %2$s で失敗しました。代わりに %3$s から保存します。</string>
+    <string name="iptv_series_backup_no_catchup_notice">このコピーにはキャッチアップがないため使用できません。</string>
+    <string name="iptv_series_backup_close">閉じる</string>
+</resources>

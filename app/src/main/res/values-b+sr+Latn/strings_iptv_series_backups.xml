@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Rezervni kanali: %1$s</string>
+    <string name="iptv_series_backup_title">Rezervni kanali</string>
+    <string name="iptv_series_backup_automatic">Automatski</string>
+    <string name="iptv_series_backup_automatic_count">Automatski (%1$d)</string>
+    <string name="iptv_series_backup_off">Isključeno</string>
+    <string name="iptv_series_backup_none">Nije pronađeno</string>
+    <string name="iptv_series_backup_help">%1$s: ako snimanje iz arhive ne uspe na %2$s posle svih pokušaja, epizoda se čuva sa prve kopije ispod koja radi. Kopije se pronalaze automatski, po vašem redosledu kanala. Poništite izbor kopije da je preskočite.</string>
+    <string name="iptv_series_backup_detail">Ako arhiva ne uspe, epizode se čuvaju sa %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Rezervni kanali su isključeni za ovu seriju.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · nema arhive, ne može se koristiti</string>
+    <string name="iptv_series_backup_none_found">Nema kopija ovog kanala u drugim plejlistama</string>
+    <string name="iptv_series_backup_switching">Arhiva za \"%1$s\" nije uspela na %2$s. Čuva se sa %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Ova kopija nema arhivu, pa se ne može koristiti.</string>
+    <string name="iptv_series_backup_close">Zatvori</string>
+</resources>

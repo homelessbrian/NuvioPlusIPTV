@@ -2045,6 +2045,13 @@ class LiveTvRepository @Inject constructor(
             .getOrNull()?.takeIf { it.isNotEmpty() } ?: _programs.value[key].orEmpty()
     }
 
+    /** A channel's stored listings between [fromMs] and [toMs] (a series' backup copy looks for its airing). */
+    suspend fun listingsBetween(channelKey: String, fromMs: Long, toMs: Long): List<EpgProgram> = withContext(Dispatchers.IO) {
+        val key = guideKeyFor(channelKey)
+        val list = if (!guideInDb) null else runCatching { guideDb.channelRange(key, fromMs, toMs) }.getOrNull()
+        (list?.takeIf { it.isNotEmpty() } ?: _programs.value[key].orEmpty()).filter { it.stopMs > fromMs && it.startMs < toMs }
+    }
+
     fun ensureChannelSchedule(channelKey: String) = loadScheduleWindow(channelKey, full = true)
 
     /** The overlay's fourteen-row preview previously used the global 21-hour window. */
