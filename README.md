@@ -2,6 +2,11 @@
 
 # Nuvio + IPTV
 
+> ## 📱 Now on iPhone and iPad!
+> Corey has brought the Nuvio + IPTV phone app to iOS. It's up to date with the Android version and uses the same Nuvio account sync, so your setup comes with you.
+>
+> [![Get it for iPhone and iPad](https://img.shields.io/badge/NEW-Get%20it%20for%20iPhone%20%26%20iPad-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)
+
 **Everything in Nuvio, plus everything IPTV: a TiviMate-style Live TV guide, Multiview for up to four channels at once, a Sports hub that finds every game on your own channels with a live game panel, a Calendar of your shows, movies and games, catch-up, recordings that skip the commercials, your provider's movies and series in a tidy Nuvio-style view, downloads to watch offline, and a built-in VPN for your playback, all in one app for Google TV, Android TV and Fire TV. Your setup follows your Nuvio account, and there's a [phone app](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile) too, now on [iPhone and iPad](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest) as well.**
 
 [![Latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV?include_prereleases&label=latest&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV/releases)
