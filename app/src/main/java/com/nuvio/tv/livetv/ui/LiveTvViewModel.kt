@@ -2085,7 +2085,8 @@ internal fun backupQuality(name: String): String? {
     }
 }
 
-internal fun backupName(name: String): String = normalizedChannelName(name, BACKUP_NOISE)
+// Spaces left out, so providers that write it "itv1" and "itv 1" still count as the same channel.
+internal fun backupName(name: String): String = normalizedChannelName(name, BACKUP_NOISE).replace(" ", "")
 
 private fun normalizedChannelName(name: String, noise: Regex): String {
     var s = name.lowercase()

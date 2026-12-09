@@ -9,6 +9,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 
+- Backups now find copies of a channel even when playlists space its name differently (e.g. "itv1" and "itv 1"); also used for series recording backup channels
+
 ## Rewind Anytime
 
 ## Recordings
