@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 
+- Large playlists use less memory when the guide loads at startup (fewer crashes on low-memory boxes)
 - Backups now find copies of a channel even when playlists space its name differently (e.g. "itv1" and "itv 1"); also used for series recording backup channels
 
 ## Rewind Anytime
