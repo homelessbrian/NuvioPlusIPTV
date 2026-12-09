@@ -570,12 +570,17 @@ private fun StripButton(control: StripControl, onClick: () -> Unit, modifier: Mo
     LiveText(
         control.label,
         modifier = modifier.onFocusChanged { focused = it.isFocused }
-            .sportsFrame(focused, playing = control.selected, accent = NuvioTheme.colors.Secondary, radius = 8.dp)
+            .sportsFrame(focused, accent = NuvioTheme.colors.Secondary, radius = 8.dp,
+                background = if (control.selected) NuvioTheme.colors.Secondary else SportsLook.Card)
             .semantics { if (!control.enabled) disabled() }
             .focusProperties { canFocus = true }
             .clickable { if (control.enabled) onClick() }
             .padding(horizontal = 11.dp, vertical = 5.dp),
-        color = if (control.enabled) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+        color = when {
+            control.selected -> NuvioTheme.colors.OnSecondary
+            control.enabled -> NuvioTheme.colors.TextPrimary
+            else -> NuvioTheme.colors.TextSecondary
+        },
         size = 12.sp,
         weight = if (control.selected) FontWeight.Bold else FontWeight.Medium,
     )
@@ -595,7 +600,7 @@ private fun StripStreamCard(
     Column(
         modifier.width(250.dp).fillMaxHeight()
             .onFocusChanged { focused = it.isFocused }
-            .sportsFrame(focused, playing = playing, accent = accent, radius = 10.dp)
+            .sportsFrame(focused, accent = accent, radius = 10.dp, chosen = playing)
             .focusProperties { canFocus = true }
             .clickable(onClick = onClick)
             .padding(8.dp),
@@ -661,6 +666,7 @@ internal fun StripGameCard(
     val channel = game.channels.firstOrNull { it.channel.key == paneChannelKeys.getOrNull(focusedPane) }
         ?: game.channels.firstOrNull()
     val available = channel != null
+    val chosen = selected || assignedPanes.isNotEmpty()
     val status = when (event.state) {
         GameState.LIVE -> if (!hideScores && event.hasScore) event.status ?: "Live" else "Live"
         GameState.PRE -> upcoming ?: "Starting soon"
@@ -670,28 +676,33 @@ internal fun StripGameCard(
     Column(
         modifier.then(if (cardHeight != null) Modifier.fillMaxWidth().height(cardHeight) else Modifier.width(250.dp).fillMaxHeight())
             .onFocusChanged { ownFocus = it.isFocused }
-            .sportsFrame(focused, playing = selected || assignedPanes.isNotEmpty(),
-                accent = NuvioTheme.colors.Secondary, radius = 10.dp)
+            // Playing in a pane (or picked): tinted, with a solid theme-colour top line. Never an
+            // outline, so it can't be mistaken for the remote's highlight.
+            .sportsFrame(focused, accent = NuvioTheme.colors.Secondary, radius = 10.dp, chosen = chosen)
             // Unmatched games remain focusable so their status can be read; OK cannot tune them.
             .semantics(mergeDescendants = true) { if (!available) disabled() }
             .focusProperties { canFocus = cursorOn == null }
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(24.dp).padding(horizontal = 9.dp),
+            Modifier.fillMaxWidth().height(24.dp)
+                .then(if (chosen) Modifier.background(NuvioTheme.colors.Secondary) else Modifier)
+                .padding(horizontal = 9.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             EventMark(event, league, 17.dp)
             LiveText(league?.short ?: sport.label, Modifier.weight(1f),
-                color = Color.White.copy(alpha = 0.78f), size = 10.sp, weight = FontWeight.SemiBold)
+                color = if (chosen) NuvioTheme.colors.OnSecondary else Color.White.copy(alpha = 0.78f),
+                size = 10.sp, weight = if (chosen) FontWeight.Bold else FontWeight.SemiBold)
             SportsBadge(
                 if (assignedPanes.isNotEmpty()) assignedPanes.joinToString(" · ") { "P${it + 1}" }
                 else if (event.state == GameState.LIVE) "LIVE" else if (upcoming != null) "NEXT" else "SOON",
-                if (assignedPanes.isNotEmpty()) NuvioTheme.colors.Secondary
+                // On the solid top line the pane tag is drawn the other way round so it still shows.
+                if (assignedPanes.isNotEmpty()) NuvioTheme.colors.OnSecondary
                 else if (upcoming != null && event.state != GameState.LIVE) Color.White.copy(alpha = 0.14f)
                 else SportsLook.Live.copy(alpha = 0.85f),
-                if (assignedPanes.isNotEmpty()) NuvioTheme.colors.OnSecondary else Color.White,
+                if (assignedPanes.isNotEmpty()) NuvioTheme.colors.Secondary else Color.White,
             )
         }
         if (sides.size == 2) {

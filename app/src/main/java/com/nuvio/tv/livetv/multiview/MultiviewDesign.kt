@@ -94,7 +94,7 @@ internal fun Modifier.multiviewBackdrop(backdrop: String): Modifier {
 internal fun Modifier.multiviewPanel(level: String, shape: Shape = MultiviewPanelShape): Modifier =
     glass(glassColor(level), shape)
 
-/** A small button in a Multiview header: Sports' card frame, accent edge when [selected]. */
+/** A small button in a Multiview header: Sports' card frame, filled with the theme colour when [selected]. */
 @Composable
 internal fun MultiviewChip(
     text: String,
@@ -107,10 +107,16 @@ internal fun MultiviewChip(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val color = if (enabled) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary
+    // Picked: filled with the theme colour. Only the remote's highlight is an outline.
+    val color = when {
+        selected -> NuvioTheme.colors.OnSecondary
+        enabled -> NuvioTheme.colors.TextPrimary
+        else -> NuvioTheme.colors.TextSecondary
+    }
     Row(
         modifier.onFocusChanged { focused = it.isFocused }
-            .sportsFrame(focused, playing = selected, accent = NuvioTheme.colors.Secondary, radius = 8.dp)
+            .sportsFrame(focused, accent = NuvioTheme.colors.Secondary, radius = 8.dp,
+                background = if (selected) NuvioTheme.colors.Secondary else SportsLook.Card)
             .semantics { if (!enabled) disabled() }
             .clickable { if (enabled) onClick() }
             .padding(horizontal = 11.dp, vertical = 5.dp),

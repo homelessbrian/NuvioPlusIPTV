@@ -133,6 +133,8 @@ internal fun bandColor(c: Color): Color = lerp(c, SportsLook.Ink, if (c.luminanc
  * The card frame: dark surface and thin border. Highlighted: the app's own focus ring (the same
  * 2dp ring in the theme's colours as posters and rows everywhere else) and a little bigger, no
  * glow. Playing in the window (or a big event): a border in [accent].
+ * [chosen] (picked, or playing in a Multiview pane): the card is tinted with the theme colour
+ * and keeps its plain border, so only the remote's highlight is ever an outline.
  */
 @Composable
 internal fun Modifier.sportsFrame(
@@ -141,9 +143,11 @@ internal fun Modifier.sportsFrame(
     accent: Color,
     radius: Dp = 14.dp,
     background: Color = SportsLook.Card,
-    clipContent: Boolean = true
+    clipContent: Boolean = true,
+    chosen: Boolean = false
 ): Modifier {
     val cardShape = RoundedCornerShape(radius)
+    val fill = if (chosen) lerp(background, NuvioTheme.colors.Secondary, 0.26f) else background
     val ring = NuvioTheme.focusRing.brush()
     val focusScale = if (focused) 1.02f else 1f
     val frame = if (clipContent) {
@@ -152,10 +156,10 @@ internal fun Modifier.sportsFrame(
             scaleY = focusScale
             shape = cardShape
             clip = true
-        }.background(background)
+        }.background(fill)
     } else {
         // The schedule row insets all its children. Only its background needs rounded corners.
-        scale(focusScale).background(background, cardShape)
+        scale(focusScale).background(fill, cardShape)
     }
     return frame
         // The border on top of everything inside (team bands reach the edges).

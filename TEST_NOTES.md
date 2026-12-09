@@ -20,6 +20,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Sports
 
+- Multiview and Sports: what's picked or playing in a pane is now filled with your theme colour, so the remote's outline highlight no longer looks the same (Multiview tabs and sport chips, games in panes, the game list while watching, Follow picker, Tables league buttons)
+
 ## Other
 
 - Smoother start: Live TV's saved channels and guide load just after Home appears (straight away when you open Live TV, Sports or a Home Live TV row), and Sports reads the other leagues' saved scores only when they're needed or a few minutes later
