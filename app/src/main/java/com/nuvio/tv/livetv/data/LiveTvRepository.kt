@@ -1781,6 +1781,25 @@ class LiveTvRepository @Inject constructor(
     /** Channels whose listings are loaded for the whole guide (as many days ahead as set). */
     private val fullRangeChannels = java.util.Collections.synchronizedSet(HashSet<String>())
 
+    init {
+        // Memory nearly full, or the app left the screen: keep now/next for every channel, but
+        // let go of the extra guide hours of channels that aren't on screen. They're read from
+        // the stored guide again when their group is opened.
+        scope.launch { MemoryPressure.events.collect { releaseOffScreenGuide() } }
+    }
+
+    private suspend fun releaseOffScreenGuide() {
+        if (!guideInDb) return
+        rangeMutex.withLock {
+            val viewport = guideViewport
+            val kept = guideRangeCache.retain(_programs.value, noBaseWindow, viewport.keys, viewport.window,
+                basePrograms = guideNowNext.programs(), pinnedWindows = pinnedGuideWindows(),
+                maxChannels = 0, maxPrograms = 0)
+            fullRangeChannels.removeAll(kept.incomplete)
+            if (kept.programs !== _programs.value) _programs.value = kept.programs
+        }
+    }
+
     /**
      * Goes up each time the guide baseline is replaced (a guide
      * update, a rebuild after changing Guide Days Ahead…). The guide screen then asks for its

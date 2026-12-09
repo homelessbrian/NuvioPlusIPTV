@@ -28,3 +28,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Smoother start: Live TV's saved channels and guide load just after Home appears (straight away when you open Live TV, Sports or a Home Live TV row), and Sports reads the other leagues' saved scores only when they're needed or a few minutes later
 - Opening the app while a movie or episode plays no longer re-reads an out-of-date channel list or guide until it ends (stops the video stalling)
 - Home: hold OK on an On Demand card for "Remove from Home", or "Remove from Continue Watching" on Continue Watching On Demand
+- Uses less memory: when memory gets nearly full or the app leaves the screen, guide hours for channels not on screen and some stored pictures are let go (they load again when needed); channels you've renamed or renumbered no longer make the app keep two copies of every channel

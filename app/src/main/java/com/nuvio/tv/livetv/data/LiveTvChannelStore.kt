@@ -109,12 +109,14 @@ class LiveTvChannelStore @Inject constructor(
                 } else emptyMap()
             channels.map { c ->
                 val id = stableId(c.key)
-                c.copy(
-                    name = user.channelNames[c.key] ?: id?.let { namesById[it] }
-                        ?: cleaned[c.key] ?: c.name,
-                    number = user.channelNumbers[c.key] ?: id?.let { numbersById[it] } ?: c.number,
-                    group = user.groupNames[c.groupId] ?: cleanedGroups[c.group] ?: c.group
-                )
+                val name = user.channelNames[c.key] ?: id?.let { namesById[it] }
+                    ?: cleaned[c.key] ?: c.name
+                val number = user.channelNumbers[c.key] ?: id?.let { numbersById[it] } ?: c.number
+                val group = user.groupNames[c.groupId] ?: cleanedGroups[c.group] ?: c.group
+                // Only channels that actually change are copied: the rest stay the same objects as
+                // the playlist's list, so the app doesn't hold every channel twice.
+                if (name == c.name && number == c.number && group == c.group) c
+                else c.copy(name = name, number = number, group = group)
             }
         }
     }
