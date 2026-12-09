@@ -520,7 +520,7 @@ class LiveTvRepository @Inject constructor(
 
     private suspend fun loadFromCache() {
         if (_epgLogos.value.isEmpty()) _epgLogos.value = withContext(Dispatchers.IO) { readEpgLogos() }
-        mutex.withLock { rebuildLocked() }
+        mutex.withLock { rebuildLocked(waitForMovie = true) }
     }
 
     // ---------------------------------------------------------------- logos from the guide
@@ -962,7 +962,13 @@ class LiveTvRepository @Inject constructor(
         _status.value = LiveTvStatus(loading = false, loadedOnce = true)
     }
 
-    private suspend fun rebuildLocked(matchGuide: Boolean = true) {
+    /**
+     * [waitForMovie]: the start-up load. When the saved copy is out of date and has to be read
+     * again from the playlist or guide files, that waits while a movie or episode plays in Nuvio's
+     * player: those reads take hundreds of MB, and the video stalled while memory was cleared.
+     * (Automatic updates already wait the same way; the quick read of the saved copy never does.)
+     */
+    private suspend fun rebuildLocked(matchGuide: Boolean = true, waitForMovie: Boolean = false) {
         // Reading the saved channels and guide takes a second or two and changes nothing, so no
         // "Loading channels…" bubble for it (people took it for a full reload every time). The
         // bubble only shows if the playlists really have to be read again.
@@ -988,6 +994,7 @@ class LiveTvRepository @Inject constructor(
             if (guideShown) LIVE_REPORT.add("Saved channels and stored guide shown while the channel list is brought up to date")
         }
         if (!savedUsed) {
+            if (waitForMovie) awaitMovieForStartupRead("channel list")
             // No bubble here: buildChannels says so itself for each playlist it has to read.
             buildChannels()
             saveChannels()
@@ -1006,6 +1013,7 @@ class LiveTvRepository @Inject constructor(
             if (dropRemovedPlaylistsFromGuide(settings, targets)) {
                 LIVE_REPORT.add("Guide kept: turned-off playlists' channels taken out in ${System.currentTimeMillis() - t0} ms")
             } else {
+                if (waitForMovie) awaitMovieForStartupRead("guide")
                 buildPrograms(settings, targets)
                 LIVE_REPORT.add("Guide re-read from guide files in ${System.currentTimeMillis() - t0} ms")
             }
@@ -1014,6 +1022,14 @@ class LiveTvRepository @Inject constructor(
         }
         } finally { routineRun = false }
         _status.value = LiveTvStatus(loading = false, loadedOnce = true)
+    }
+
+    /** See [rebuildLocked]: waits while a movie or episode plays, and says so in the report. */
+    private suspend fun awaitMovieForStartupRead(what: String) {
+        if (!BackgroundWork.onDemandPlaying.value) return
+        val t0 = System.currentTimeMillis()
+        BackgroundWork.awaitOnDemandIdle()
+        LIVE_REPORT.add("Start-up $what read waited ${(System.currentTimeMillis() - t0) / 1000} s for the movie or episode to finish")
     }
 
     /** Which parts of a saved copy's fingerprint differ (for the start-up report). */

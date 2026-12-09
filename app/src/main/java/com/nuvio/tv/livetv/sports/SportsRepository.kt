@@ -1051,6 +1051,10 @@ class SportsRepository @Inject constructor(
             }
             val tFirst = System.currentTimeMillis()
             scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) { loadSavedTv() }
+            // The other leagues' saved scores (well over a hundred files) are read when something
+            // needs them (the Sports page, a Home Sports row, a followed game) or a few minutes after
+            // Home is drawn, not at start-up: that read took the processor and memory Home needed.
+            awaitOtherLeaguesWanted()
             withContext(com.nuvio.tv.livetv.data.BackgroundWork.quiet) { runCatching { loadCache(skip = first) } }
             cacheLoaded.value = true
             LiveTvLoadReport.add(
@@ -1061,6 +1065,22 @@ class SportsRepository @Inject constructor(
             runCatching { updateLoop() }.onFailure { Log.w(TAG, "Sports updates stopped", it) }
         }
         scope.launch { matchLoop() }
+    }
+
+    /** A Home Sports row is shown: it lists games from every league, so their saved scores are read now. */
+    fun wantAllSavedScores() { otherLeaguesWanted.value = true }
+
+    private val otherLeaguesWanted = MutableStateFlow(false)
+
+    private suspend fun awaitOtherLeaguesWanted() {
+        val t0 = System.currentTimeMillis()
+        while (viewers.value == 0 && !otherLeaguesWanted.value && !followedGameOn() && SportsLive.pins.value.isEmpty() &&
+            !com.nuvio.tv.livetv.startup.AppSettled.settledFor(OTHER_LEAGUES_AFTER_HOME, OTHER_LEAGUES_FALLBACK)
+        ) {
+            withTimeoutOrNull(1_000) { combine(viewers, otherLeaguesWanted) { v, w -> v > 0 || w }.first { it } }
+        }
+        val waited = System.currentTimeMillis() - t0
+        if (waited > 1_000) LiveTvLoadReport.add("Sports: other leagues' saved scores read ${waited / 1000} s after start-up")
     }
 
     /**
@@ -3720,6 +3740,10 @@ class SportsRepository @Inject constructor(
         private const val HOUR = 60 * MINUTE
         private const val SUMMARY_CACHE_SIZE = 50
         /** Sports' first scores round: this long after Home is drawn… */
+        /** The other leagues' saved scores: this long after Home is drawn… */
+        private const val OTHER_LEAGUES_AFTER_HOME = 180_000L
+        /** …or this long after the app started, when Home never shows. */
+        private const val OTHER_LEAGUES_FALLBACK = 240_000L
         private const val FIRST_ROUND_AFTER_HOME = 35_000L
         /** …or this long after the app started, when Home never shows. */
         private const val FIRST_ROUND_FALLBACK = 55_000L

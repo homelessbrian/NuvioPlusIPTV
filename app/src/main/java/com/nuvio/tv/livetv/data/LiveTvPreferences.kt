@@ -289,6 +289,8 @@ class LiveTvPreferences @Inject internal constructor(
         val vodHiddenCategories = stringSetPreferencesKey("vod_hidden_categories")
         /** On Demand Tidy View: parts switched off ("part:<id>") and genres / directors hidden (their folder ids). */
         val vodTidyHidden = stringSetPreferencesKey("vod_tidy_hidden")
+        /** On Demand titles taken off Home's On Demand rows (their uids); they stay in On Demand. */
+        val vodHiddenHome = stringSetPreferencesKey("vod_hidden_home")
         val vodGroupOrder = stringPreferencesKey("vod_group_order")
         val vodGroupNames = stringPreferencesKey("vod_group_names")
         val onDemandImports = stringPreferencesKey("on_demand_imports")
@@ -344,7 +346,8 @@ class LiveTvPreferences @Inject internal constructor(
         Keys.vodGroupOrder, Keys.vodSorts, Keys.vodPlaylist, Keys.vodTidy, Keys.sportsMine, Keys.homeRows
     )
     private val personalSetKeys: List<Preferences.Key<Set<String>>> = listOf(
-        Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups, Keys.hiddenPlaylists, Keys.vodTidyHidden
+        Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups, Keys.hiddenPlaylists, Keys.vodTidyHidden,
+        Keys.vodHiddenHome
     )
 
     /**
@@ -996,7 +999,8 @@ class LiveTvPreferences @Inject internal constructor(
             vodSorts = decodeStringMap(p[Keys.vodSorts]),
             vodPlaylist = p[Keys.vodPlaylist]?.takeIf { it.isNotBlank() },
             vodTidy = p[Keys.vodTidy] == "1",
-            vodTidyHidden = p[Keys.vodTidyHidden] ?: emptySet()
+            vodTidyHidden = p[Keys.vodTidyHidden] ?: emptySet(),
+            vodHiddenHome = p[Keys.vodHiddenHome] ?: emptySet()
         )
 
     suspend fun currentPlaylists(): List<PlaylistSource> = playlists.first()
@@ -1664,6 +1668,11 @@ class LiveTvPreferences @Inject internal constructor(
     /** On Demand: show only this playlist there (null = every playlist). */
     suspend fun setVodPlaylist(playlistId: String?) {
         store.edit { p -> if (playlistId.isNullOrBlank()) p.remove(my(Keys.vodPlaylist)) else p[my(Keys.vodPlaylist)] = playlistId }
+    }
+
+    /** Home's "Remove from Home" on an On Demand card: the title stops showing on Home (it stays in On Demand). */
+    suspend fun hideVodOnHome(uid: String) {
+        store.edit { p -> p[my(Keys.vodHiddenHome)] = (p[my(Keys.vodHiddenHome)] ?: emptySet()) + uid }
     }
 
     /** On Demand Tidy View: what this profile has switched off or hidden (see [Keys.vodTidyHidden]). */

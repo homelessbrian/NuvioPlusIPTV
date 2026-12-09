@@ -868,6 +868,8 @@ data class LiveUserState(
     val vodTidy: Boolean = false,
     /** On Demand Tidy View: parts switched off ("part:trend", "part:genres"…) and hidden genres / directors (folder ids). */
     val vodTidyHidden: Set<String> = emptySet(),
+    /** On Demand titles taken off Home's On Demand rows (their uids); Continue Watching keeps its own list. */
+    val vodHiddenHome: Set<String> = emptySet(),
     /** Playlists this profile doesn't show (their ids): no channels, On Demand or Sports from them. */
     val hiddenPlaylists: Set<String> = emptySet()
 ) {
@@ -1146,7 +1148,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-08 18:55"
+    const val KIT_STAMP = "2026-12-09 18:10"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

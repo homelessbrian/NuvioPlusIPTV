@@ -1744,7 +1744,7 @@ class OnDemandViewModel @Inject constructor(
                 // A row set to show all its titles reads a page now and more as you scroll along it.
                 val size = if (spec.limit == 0) HOME_PAGE else spec.limit
                 val (kind, raw) = readHomeRow(spec, 0, size, user, s, cats, excluded, merge)
-                val page = dedupe(emptyList(), raw)
+                val page = dedupe(emptyList(), withoutRemovedFromHome(raw, user, spec))
                 primePosters(page, withDetails = homeRowKey(spec.rowId) in homeWorkingRowKeys())
                 if (generation != homeRowsGeneration || revision != repository.version.value) return@launch
                 setHomeItems(homeRowKey(spec.rowId), page)
@@ -1866,7 +1866,7 @@ class OnDemandViewModel @Inject constructor(
                     val (_, raw) = readHomeRow(spec, offset, HOME_PAGE, user, s, cats, excluded, s.vodMergeDuplicates)
                     offset += raw.size
                     if (raw.size < HOME_PAGE) ended = true
-                    more = dedupe(have, raw)
+                    more = dedupe(have, withoutRemovedFromHome(raw, user, spec))
                     if (more.isNotEmpty() || ended || ++pages >= 20) break
                 }
                 primePosters(more)
@@ -2286,6 +2286,36 @@ class OnDemandViewModel @Inject constructor(
             out += item
         }
         return out
+    }
+
+    /** Titles taken off Home stay off its On Demand rows; Continue Watching On Demand keeps its own list. */
+    private fun withoutRemovedFromHome(items: List<VodItem>, user: com.nuvio.tv.livetv.model.LiveUserState, spec: HomeScreenRowSpec): List<VodItem> =
+        if (spec.source == com.nuvio.tv.livetv.home.HomeLiveRow.VOD_CONTINUE || user.vodHiddenHome.isEmpty()) items
+        else items.filterNot { it.uid in user.vodHiddenHome }
+
+    /**
+     * Home's remove on an On Demand card. On a Continue Watching card its saved place is cleared, so
+     * it leaves Continue Watching (the row reads again by itself); on any other card the title stops
+     * showing on Home's On Demand rows (it stays in On Demand).
+     */
+    fun removeFromHome(metaId: String) {
+        val uid = VodHomeIds.uidOf(metaId) ?: return
+        viewModelScope.launch {
+            if (VodHomeIds.isContinue(metaId)) {
+                val contentId = continueAt[uid]?.contentId ?: VodHomeIds.metaId(uid)
+                runCatching { watchProgressRepository.removeProgress(contentId) }
+            } else {
+                prefs.hideVodOnHome(uid)
+                for (spec in homeRowSpecs) {
+                    if (spec.source == com.nuvio.tv.livetv.home.HomeLiveRow.VOD_CONTINUE) continue
+                    val key = homeRowKey(spec.rowId)
+                    val have = homeItems[key] ?: continue
+                    if (have.none { it.uid == uid }) continue
+                    setHomeItems(key, have.filterNot { it.uid == uid })
+                }
+                publishHomeScreenRows()
+            }
+        }
     }
 
     /** A Continue Watching On Demand card: the title and where it was left (null for any other card). */

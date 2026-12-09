@@ -343,6 +343,7 @@ internal object SharingStrings {
         "live/vod_sorts" to R.string.sharing_f_live_vod_sorts,
         "live/vod_tidy" to R.string.sharing_f_live_vod_tidy,
         "live/vod_tidy_hidden" to R.string.sharing_f_live_vod_tidy_hidden,
+        "live/vod_hidden_home" to R.string.sharing_f_live_vod_hidden_home,
         "profile:player_settings/ass_subtitle_background_color" to R.string.sharing_f_profile_player_settings_ass_subtitle_background_color,
         "profile:player_settings/ass_subtitle_background_radius" to R.string.sharing_f_profile_player_settings_ass_subtitle_background_radius,
         "profile:player_settings/ass_subtitle_bold" to R.string.sharing_f_profile_player_settings_ass_subtitle_bold,
