@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_quick_channels_title">কুইক চ্যানেলস</string>
+    <string name="iptv_quick_channels_subtitle">প্লে বারের নিচে লুকানো শর্টকাট। সেগুলো খুলতে বারে নিচে চাপুন।</string>
+    <string name="iptv_quick_channels_show">কুইক চ্যানেলস দেখান</string>
+    <string name="iptv_quick_channels_opens_on">যেটিতে খোলে</string>
+    <string name="iptv_quick_channels_opens_on_hint">এটি প্রথমে যে তালিকাটি দেখায়</string>
+    <string name="iptv_quick_channels_first_list">প্রথম তালিকা</string>
+    <string name="iptv_quick_channels_last_used">শেষ ব্যবহৃতটি</string>
+    <string name="iptv_quick_channels_lists_hint">সারির তালিকাগুলো · OK দিয়ে একটি চালু বা বন্ধ হয়, তীর চিহ্ন দিয়ে সেটি সরানো যায়</string>
+    <string name="iptv_quick_channels_recent">সম্প্রতি দেখা</string>
+    <string name="iptv_quick_channels_favorites">প্রিয়</string>
+    <string name="iptv_quick_channels_built_in">বিল্ট-ইন</string>
+    <string name="iptv_quick_channels_playlist_group">%1$s · প্লেলিস্ট গ্রুপ</string>
+    <string name="iptv_quick_channels_your_group">আপনার গ্রুপ</string>
+    <string name="iptv_quick_channels_group_missing">গ্রুপ পাওয়া যায়নি</string>
+    <string name="iptv_quick_channels_group_missing_hint">এই মুহূর্তে আপনার প্লেলিস্টগুলোতে নেই</string>
+    <string name="iptv_quick_channels_add_group">একটি প্লেলিস্ট গ্রুপ যোগ করুন…</string>
+    <string name="iptv_quick_channels_add_group_hint">যেকোনো প্লেলিস্টের যেকোনো গ্রুপ, আপনার নিজের গ্রুপগুলোও</string>
+    <string name="iptv_quick_channels_add_groups_title">প্লেলিস্ট গ্রুপ যোগ করুন</string>
+    <string name="iptv_quick_channels_no_groups">এখনও কোনো গ্রুপ নেই। প্রথমে একটি প্লেলিস্ট যোগ করুন।</string>
+    <string name="iptv_quick_channels_add_groups_hint">আপনি যেটিতেই টিক দেবেন সেটি কুইক চ্যানেলসে নিজস্ব তালিকা হয়ে যাবে।</string>
+    <string name="iptv_quick_channels_my_groups">আমার গ্রুপগুলো</string>
+    <plurals name="iptv_quick_channels_count">
+        <item quantity="one">%1$dটি চ্যানেল</item>
+        <item quantity="other">%1$dটি চ্যানেল</item>
+    </plurals>
+    <string name="iptv_vod_sort_provider_order">প্রোভাইডারের ক্রম</string>
+    <string name="iptv_vod_sort_name_az">A–Z</string>
+    <string name="iptv_vod_sort_name_za">Z–A</string>
+    <string name="iptv_vod_sort_newest">সবচেয়ে নতুন রিলিজ</string>
+    <string name="iptv_vod_sort_oldest">সবচেয়ে পুরোনো রিলিজ</string>
+    <string name="iptv_vod_sort_recently_added">সম্প্রতি যোগ করা হয়েছে</string>
+    <string name="iptv_vod_sort_highest_rated">সর্বোচ্চ রেটিংপ্রাপ্ত</string>
+    <string name="iptv_vod_sort_shuffle">এলোমেলো</string>
+    <string name="iptv_vod_sort_provider_order_hint">আপনার প্রোভাইডার যে ক্রমে পাঠায়</string>
+    <string name="iptv_vod_sort_name_az_hint">প্রথমে সংখ্যা ও চিহ্ন, তারপর A থেকে Z</string>
+    <string name="iptv_vod_sort_name_za_hint">Z থেকে A, তারপর সংখ্যা ও চিহ্ন</string>
+    <string name="iptv_vod_sort_newest_hint">রিলিজের বছর অনুযায়ী, নতুনগুলো প্রথমে</string>
+    <string name="iptv_vod_sort_oldest_hint">রিলিজের বছর অনুযায়ী, পুরোনোগুলো প্রথমে</string>
+    <string name="iptv_vod_sort_recently_added_hint">আপনার প্রোভাইডার সবচেয়ে সম্প্রতি যা যোগ করেছে</string>
+    <string name="iptv_vod_sort_highest_rated_hint">আপনার প্রোভাইডারের রেটিং অনুযায়ী, সেরাগুলো প্রথমে</string>
+    <string name="iptv_vod_sort_shuffle_hint">প্রতিবার বেছে নিলে নতুন এলোমেলো ক্রম</string>
+    <string name="iptv_vod_sort_default_hint">সেটিংসের ডিফল্ট সাজানোর ক্রম অনুসরণ করে</string>
+</resources>

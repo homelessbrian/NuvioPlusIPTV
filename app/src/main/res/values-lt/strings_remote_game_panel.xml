@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Atidaryti rungtynių skydelį</string>
+    <string name="remote_action_game_panel_help">Rodyti tiesioginę lentelę, įvykius, statistiką ir sudėtis virš tiesioginių rungtynių, kol jos toliau vyksta.</string>
+</resources>

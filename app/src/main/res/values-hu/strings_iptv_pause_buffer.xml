@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">A csatorna leállította a videó küldését, ezért visszatért az élő adáshoz.</string>
+    <string name="iptv_pause_buffer_no_room">Nincs elég szabad hely ezen a tévén a csatorna mentéséhez szünet közben, ezért ez egyszerű szünet.</string>
+    <string name="iptv_pause_spot_gone">Ez a csatorna csak nagyjából az utolsó percet őrzi meg, és a megállított rész már nincs meg, ezért visszaugrik az élő adásra.</string>
+</resources>

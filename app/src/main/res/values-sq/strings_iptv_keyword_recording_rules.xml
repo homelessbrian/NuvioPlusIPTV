@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Rregulli i fjalës kyçe</string>
+    <string name="iptv_keyword_recording_badge">Fjalë kyçe</string>
+    <string name="iptv_keyword_recording_waiting">Duke pritur që regjistrimi aktual të përfundojë</string>
+    <string name="iptv_keyword_recording_rule_detail">Regjistron titujt e programeve që përputhen në %1$s. Ndalimi i rregullit anulon regjistrimet e tij të planifikuara.</string>
+    <string name="iptv_keyword_recording_stop">Ndalo regjistrimin me fjalë kyçe</string>
+    <string name="iptv_keyword_recording_keep">Regjistrimet që duhen mbajtur</string>
+    <string name="iptv_keyword_recording_keep_all">Mbaj të gjitha regjistrimet</string>
+    <string name="iptv_keyword_recording_retention_help">Nëse vendos një kufi, regjistrimet më të vjetra nga ky rregull fshihen ndërsa bëhen të reja.</string>
+    <string name="iptv_keyword_recording_padding_help">Vlen për çdo përputhje të këtij rregulli, përfshirë regjistrimet e planifikuara tashmë. Parazgjedhja ndjek cilësimet e regjistrimeve të Live TV.</string>
+</resources>

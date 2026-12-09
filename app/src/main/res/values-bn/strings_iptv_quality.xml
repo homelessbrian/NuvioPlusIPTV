@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">সেরা মান</string>
+    <string name="autoplay_mode_quality_desc">আপনার মানের নিয়ম অনুযায়ী সেরা উৎসটি প্লে করুন: রেজোলিউশন, উৎস, বিশ্বস্ত রিলিজ গ্রুপ, HDR ও অডিও।</string>
+    <string name="quality_rules_title">মানের নিয়ম</string>
+    <string name="quality_rules_subtitle">প্রতিটি উৎসের জন্য সেরা মান কী বেছে নেয় এবং সেরা মান প্রথমে কীভাবে সাজায়।</string>
+    <string name="quality_rules_open">দেখান</string>
+    <string name="quality_rules_close">হাইড করুন</string>
+    <string name="stream_sort_sources">উৎস সাজান</string>
+    <string name="stream_sort_sources_sub">উৎস তালিকার ক্রম।</string>
+    <string name="stream_sort_source_order">উৎসের ক্রম</string>
+    <string name="stream_sort_source_order_desc">প্রতিটি উৎস যেভাবে পাঠায়।</string>
+    <string name="stream_sort_best_first">সেরা মানের প্রথম</string>
+    <string name="stream_sort_best_first_desc">আপনার মানের নিয়ম অনুযায়ী ক্রম করা। নিয়মে বাদ পড়া লিংকগুলো তালিকায় থাকে না।</string>
+    <string name="quality_low_groups_title">নিম্নমানের রিলিজ গ্রুপ</string>
+    <string name="quality_low_groups_subtitle">খারাপ বা ভুয়া রিলিজের জন্য পরিচিত গ্রুপ (TRaSH Guides তালিকা)।</string>
+    <string name="quality_low_groups_push_down">নিচে সরান</string>
+    <string name="quality_low_groups_hide">হাইড করুন</string>
+    <string name="quality_low_groups_normal">বাকিগুলোর মতোই ধরুন</string>
+    <string name="quality_trusted_groups_title">বিশ্বস্ত রিলিজ গ্রুপ</string>
+    <string name="quality_trusted_groups_subtitle">সেরাগুলো প্রথমে। TRaSH Guides তালিকা দিয়ে শুরু হয়। সেই তালিকা ফিরে পেতে এটি মুছুন।</string>
+    <string name="quality_rules_reset_title">প্রস্তাবিত অবস্থায় রিসেট করুন</string>
+    <string name="quality_rules_reset_subtitle">প্রতিটি মানের নিয়মকে প্রস্তাবিত সেটআপে ফিরিয়ে দেয়।</string>
+</resources>

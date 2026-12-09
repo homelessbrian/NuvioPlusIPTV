@@ -57,7 +57,7 @@ object NetworkFolderStore {
 
     /** The VPN's Full app mode reaches this address directly (home network only; see VpnHomeBypass). */
     internal fun tellVpn(context: Context, config: NetworkFolderConfig?) {
-        val host = config?.host?.trim()?.let { h -> if (h.count { it == ':' } == 1) h.substringBefore(':') else h }
+        val host = config?.activeHost?.trim()?.let { h -> if (h.count { it == ':' } == 1) h.substringBefore(':') else h }
         com.nuvio.vpn.android.VpnHomeBypass.set(context.applicationContext, listOfNotNull(host))
     }
 
@@ -90,7 +90,7 @@ object NetworkFolderStore {
         val app = context.applicationContext
         scope.launch {
             runCatching {
-                if (prefs.networkFolderJson.first() == null) config(app)?.let { prefs.setNetworkFolderJson(toJson(it)) }
+                if (prefs.networkFolderJson.first() == null) config(app)?.let { prefs.setNetworkFolderJson(toJson(it, includeLocations = false)) }
             }
             prefs.networkFolderJson.collect { json ->
                 if (json == null) return@collect
@@ -111,21 +111,32 @@ object NetworkFolderStore {
      */
     fun save(context: Context, config: NetworkFolderConfig?): Boolean {
         val before = config(context)
-        if (!store(context, config)) return false
-        info(context).edit().putBoolean(OWN, true).apply()
+        if (!store(context, config, owned = true)) return false
         val prefs = syncPrefs
         val scope = syncScope
         if (prefs != null && scope != null) scope.launch {
             runCatching {
                 val synced = prefs.networkFolderJson.first()
                 if (config != null) {
-                    if (synced.isNullOrBlank()) prefs.setNetworkFolderJson(toJson(config))
+                    if (synced.isNullOrBlank()) prefs.setNetworkFolderJson(toJson(config, includeLocations = false))
                 } else if (!synced.isNullOrBlank() && fromJson(synced)?.let { before != null && sameFolder(it, before) } == true) {
                     prefs.setNetworkFolderJson("")
                 }
             }
         }
         return true
+    }
+
+    /** Restore the device's folder without changing the portable sync seed. */
+    internal fun restoreFromBackup(context: Context, config: NetworkFolderConfig): Boolean =
+        store(context, config, owned = true)
+
+    /** Switch within the same share while this device keeps both addresses. */
+    fun selectLocation(context: Context, away: Boolean): Boolean = synchronized(this) {
+        val current = config(context) ?: return@synchronized false
+        if (away && current.awayHost.isBlank()) return@synchronized false
+        if (away == current.awaySelected) return@synchronized true
+        save(context, current.copy(useAway = away))
     }
 
     /** A folder was saved on this TV (so it keeps its own address). */
@@ -136,9 +147,11 @@ object NetworkFolderStore {
         a.host.trim().equals(b.host.trim(), true) && a.share.trim().equals(b.share.trim(), true) && a.path.trim().equals(b.path.trim(), true)
 
     /** Saves (or forgets) the folder on this TV only. */
-    private fun store(context: Context, config: NetworkFolderConfig?): Boolean {
+    private fun store(context: Context, config: NetworkFolderConfig?, owned: Boolean = false): Boolean {
         synchronized(this) {
+            if (!owned && ownHere(context)) return false
             if (runCatching { secure(context).write(0, config?.let { toJson(it) }) }.isFailure) return false
+            if (owned) info(context).edit().putBoolean(OWN, true).apply()
             cached = config
             loaded = true
             folder?.let { old -> if (old.config != config) { runCatching { old.close() }; folder = null } }
@@ -150,8 +163,9 @@ object NetworkFolderStore {
 
     /** The connection to the folder set up, or null when there isn't one. */
     fun folder(context: Context): SmbFolder? {
-        val c = config(context) ?: return null
+        init(context)
         synchronized(this) {
+            val c = config(context) ?: return null
             folder?.takeIf { it.config == c }?.let { return it }
             runCatching { folder?.close() }
             return SmbFolder(c).also { folder = it }
@@ -204,16 +218,21 @@ object NetworkFolderStore {
         return Uri.parse(url.substringBeforeLast('/') + "/" + Uri.encode(file.name))
     }
 
-    private fun toJson(c: NetworkFolderConfig) = JSONObject().apply {
+    internal fun toJson(c: NetworkFolderConfig, includeLocations: Boolean = true) = JSONObject().apply {
         put("host", c.host); put("share", c.share); put("path", c.path)
         put("username", c.username); put("password", c.password); put("domain", c.domain)
+        if (includeLocations && c.awayHost.isNotBlank()) {
+            put("awayHost", c.awayHost)
+            put("useAway", c.awaySelected)
+        }
     }.toString()
 
-    private fun fromJson(s: String): NetworkFolderConfig? = runCatching {
+    internal fun fromJson(s: String): NetworkFolderConfig? = runCatching {
         val o = JSONObject(s)
         NetworkFolderConfig(
             host = o.getString("host"), share = o.getString("share"), path = o.optString("path"),
-            username = o.optString("username"), password = o.optString("password"), domain = o.optString("domain")
+            username = o.optString("username"), password = o.optString("password"), domain = o.optString("domain"),
+            awayHost = o.optString("awayHost"), useAway = o.optBoolean("useAway"),
         ).takeIf { it.host.isNotBlank() && it.share.isNotBlank() }
     }.getOrNull()
 }

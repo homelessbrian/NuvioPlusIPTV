@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">Iskanje…</string>
+    <string name="iptv_settings_support_poster_test_failed">Preizkus ni uspel: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">Seznam predvajanja</string>
+    <string name="iptv_settings_support_remote_title">Preizkus gumbov daljinskega upravljalnika</string>
+    <string name="iptv_settings_support_remote_instructions">Pritisnite kateri koli gumb. Najnovejši zgoraj; obarvane vrstice pomenijo drug gumb v 250 ms po prejšnjem (na primer OK, poslan z Up/Down). Za zapiranje trikrat zapored pritisnite Nazaj.</string>
+    <string name="iptv_settings_support_remote_waiting">Čakanje na gumb…</string>
+    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_up">UP</string>
+    <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
+    <string name="iptv_settings_support_remote_repeat">ponovitev %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">dolg pritisk</string>
+    <string name="iptv_settings_support_remote_canceled">preklicano</string>
+    <string name="iptv_settings_support_remote_held">držano %1$d ms</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s koda %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Poročilo o zagonu Live TV</string>
+    <string name="iptv_settings_support_report_subtitle">Od zagona aplikacije. ▲ ▼ za drsenje.</string>
+    <string name="iptv_settings_support_report_empty">Še nič: najprej odprite Live TV.</string>
+    <string name="iptv_settings_support_capture_start">Zajemite zmogljivost zaslona za 5 minut</string>
+    <string name="iptv_settings_support_capture_stop">Ustavite zajem zmogljivosti</string>
+    <string name="iptv_settings_support_capture_hint">Zaprite to poročilo in uporabite Spored, Šport ali Multiview. Znova ga odprite, da vidite meritve sličic in zatikanja. Zajem se ustavi, ko je aplikacija v ozadju.</string>
+    <string name="iptv_settings_support_report_send">Pošljite celotno poročilo</string>
+    <string name="iptv_settings_support_report_no_network">Ta TV povežite z Wi-Fi, da poročilo pošljete s telefona.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Telefon povežite z istim Wi-Fi kot ta TV.\\n2. S kamero telefona skenirajte to kodo ali vnesite spodnji naslov.\\n3. Tapnite Kopiraj kratko poročilo (gre v eno sporočilo Discord), nato ga prilepite v svoje sporočilo.</string>
+</resources>

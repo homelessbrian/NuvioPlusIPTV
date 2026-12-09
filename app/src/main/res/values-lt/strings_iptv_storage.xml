@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">Šis įrenginys</string>
+    <string name="iptv_storage_usb_drive">USB diskas</string>
+    <string name="iptv_storage_read_only">Tik skaityti. Šis priedėlis gali skaityti diską, bet negali į jį rašyti (paprastai NTFS diskas). Suformatavus jį exFAT formatu, galėsite į jį įrašyti.</string>
+    <string name="iptv_storage_unsupported_format">Šis priedėlis negali perskaityti disko formato. Suformatavus jį exFAT formatu, tai paprastai išsprendžiama.</string>
+    <string name="iptv_storage_not_ready">Dar neparuošta. Palaukite akimirką ir atidarykite šį sąrašą vėl.</string>
+    <string name="iptv_storage_no_app_folder">Android nesuteikė programėlei savo aplanko jame. Atjunkite diską ir prijunkite vėl arba paleiskite priedėlį iš naujo.</string>
+    <string name="iptv_storage_unusable_state">Šiuo metu negalima naudoti (%1$s).</string>
+</resources>

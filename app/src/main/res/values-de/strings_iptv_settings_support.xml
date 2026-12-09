@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Den ganzen Bericht senden"</string>
     <string name="iptv_settings_support_report_no_network">"Verbinde diesen Fernseher mit dem WLAN, um den Bericht vom Handy zu senden."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Verbinde dein Handy mit demselben WLAN wie diesen Fernseher.\n2. Scanne diesen Code mit der Kamera deines Handys oder gib die Adresse unten ein.\n3. Tippe auf „Kurzbericht kopieren“ (passt in eine Discord-Nachricht) und füge ihn in deine Nachricht ein."</string>
+    <string name="iptv_settings_support_capture_start">Bildschirmleistung 5 Minuten lang aufzeichnen</string>
+    <string name="iptv_settings_support_capture_stop">Leistungsaufzeichnung stoppen</string>
+    <string name="iptv_settings_support_capture_hint">Schließe diesen Bericht und nutze Programmführer, Sport oder Multi-view. Öffne ihn erneut, um Bild- und Aussetzer-Messungen zu sehen. Die Aufzeichnung stoppt, solange die App im Hintergrund ist.</string>
 </resources>

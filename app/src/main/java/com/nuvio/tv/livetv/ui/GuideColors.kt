@@ -6,7 +6,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.nuvio.tv.ui.theme.NuvioColorScheme
 
-/** The guide follows the app's black backgrounds/surfaces without changing its saved backdrop. */
+/**
+ * The guide follows the app's theme colours (and its black surfaces) without changing its
+ * saved backdrop. "Match Theme" (auto) keeps the theme's colours even when AMOLED blacks
+ * the app background; only an explicit Onyx backdrop goes solid black.
+ */
 internal object GuideColors {
     // Resolved drawing key only: never a saved backdrop choice.
     const val BLACK_BACKDROP = "amoled:black"
@@ -14,7 +18,7 @@ internal object GuideColors {
     fun backdrop(style: String, colors: NuvioColorScheme): String {
         val key = GuideBackdrops.normalize(style)
         if (key == BLACK_BACKDROP) return key
-        if (colors.Background == Color.Black && (key == "auto" || key.startsWith("auto:") || key == "onyx")) {
+        if (colors.Background == Color.Black && key == "onyx") {
             return BLACK_BACKDROP
         }
         if (key != "auto") return key

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">הערוץ הפסיק לשלוח וידאו, ולכן חזרנו לשידור החי.</string>
+    <string name="iptv_pause_buffer_no_room">אין מספיק מקום פנוי בטלוויזיה הזו כדי לשמור את הערוץ בזמן ההשהיה, לכן זו השהיה רגילה.</string>
+    <string name="iptv_pause_spot_gone">הערוץ הזה שומר רק בערך את הדקה האחרונה, והנקודה שבה עצרת כבר לא קיימת, לכן חוזרים לשידור החי.</string>
+</resources>

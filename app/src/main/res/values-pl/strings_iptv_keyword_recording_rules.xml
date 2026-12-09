@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Reguła słowa kluczowego</string>
+    <string name="iptv_keyword_recording_badge">Słowo kluczowe</string>
+    <string name="iptv_keyword_recording_waiting">Oczekiwanie na zakończenie bieżącego nagrywania</string>
+    <string name="iptv_keyword_recording_rule_detail">Nagrywa pasujące tytuły programów na %1$s. Zatrzymanie reguły anuluje jej zaplanowane nagrania.</string>
+    <string name="iptv_keyword_recording_stop">Zatrzymaj nagrywanie wg słowa kluczowego</string>
+    <string name="iptv_keyword_recording_keep">Nagrania do zachowania</string>
+    <string name="iptv_keyword_recording_keep_all">Zachowaj wszystkie nagrania</string>
+    <string name="iptv_keyword_recording_retention_help">Jeśli ustawisz limit, starsze nagrania z tej reguły będą usuwane, gdy powstaną nowe.</string>
+    <string name="iptv_keyword_recording_padding_help">Dotyczy każdego dopasowania tej reguły, także nagrań już zaplanowanych. Domyślnie podąża za ustawieniami nagrań Live TV.</string>
+</resources>

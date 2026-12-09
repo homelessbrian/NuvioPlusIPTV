@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Bedste kvalitet</string>
+    <string name="autoplay_mode_quality_desc">Afspil den bedste kilde efter dine kvalitetsregler: opløsning, kilde, betroede udgivelsesgrupper, HDR og lyd.</string>
+    <string name="quality_rules_title">Kvalitetsregler</string>
+    <string name="quality_rules_subtitle">Hvad Bedste kvalitet vælger, og hvordan Bedste kvalitet først sorterer, for hver kilde.</string>
+    <string name="quality_rules_open">Vis</string>
+    <string name="quality_rules_close">Skjul</string>
+    <string name="stream_sort_sources">Sorter kilder</string>
+    <string name="stream_sort_sources_sub">Rækkefølgen i kildelisten.</string>
+    <string name="stream_sort_source_order">Kilderækkefølge</string>
+    <string name="stream_sort_source_order_desc">Som hver kilde sender dem.</string>
+    <string name="stream_sort_best_first">Bedste kvalitet først</string>
+    <string name="stream_sort_best_first_desc">Rangeret efter dine kvalitetsregler. Links, som reglerne udelader, vises ikke.</string>
+    <string name="quality_low_groups_title">Udgivelsesgrupper med lav kvalitet</string>
+    <string name="quality_low_groups_subtitle">Grupper kendt for dårlige eller falske udgivelser (TRaSH Guides-listen).</string>
+    <string name="quality_low_groups_push_down">Flyt til bunden</string>
+    <string name="quality_low_groups_hide">Skjul</string>
+    <string name="quality_low_groups_normal">Behandl som resten</string>
+    <string name="quality_trusted_groups_title">Betroede udgivelsesgrupper</string>
+    <string name="quality_trusted_groups_subtitle">Bedste først. Starter med TRaSH Guides-listen. Ryd den for at få listen tilbage.</string>
+    <string name="quality_rules_reset_title">Nulstil til anbefalet</string>
+    <string name="quality_rules_reset_subtitle">Sætter hver kvalitetsregel tilbage til den anbefalede opsætning.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Melhor qualidade</string>
+    <string name="autoplay_mode_quality_desc">Reproduza a melhor fonte segundo as suas regras de qualidade: resolução, fonte, grupos de lançamento fiáveis, HDR e áudio.</string>
+    <string name="quality_rules_title">Regras de qualidade</string>
+    <string name="quality_rules_subtitle">O que a Melhor qualidade escolhe e como Melhor qualidade primeiro ordena, para todas as fontes.</string>
+    <string name="quality_rules_open">Mostrar</string>
+    <string name="quality_rules_close">Ocultar</string>
+    <string name="stream_sort_sources">Ordenar fontes</string>
+    <string name="stream_sort_sources_sub">A ordem da lista de fontes.</string>
+    <string name="stream_sort_source_order">Ordem das fontes</string>
+    <string name="stream_sort_source_order_desc">Como cada fonte as envia.</string>
+    <string name="stream_sort_best_first">Melhor qualidade primeiro</string>
+    <string name="stream_sort_best_first_desc">Classificadas pelas suas regras de qualidade. Links excluídos pelas regras não são listados.</string>
+    <string name="quality_low_groups_title">Grupos de lançamento de baixa qualidade</string>
+    <string name="quality_low_groups_subtitle">Grupos conhecidos por lançamentos fracos ou falsos (lista TRaSH Guides).</string>
+    <string name="quality_low_groups_push_down">Mover para o fundo</string>
+    <string name="quality_low_groups_hide">Ocultar</string>
+    <string name="quality_low_groups_normal">Tratar como os outros</string>
+    <string name="quality_trusted_groups_title">Grupos de lançamento fiáveis</string>
+    <string name="quality_trusted_groups_subtitle">Melhor primeiro. Começa com a lista TRaSH Guides. Limpe para recuperar essa lista.</string>
+    <string name="quality_rules_reset_title">Repor recomendado</string>
+    <string name="quality_rules_reset_subtitle">Repõe todas as regras de qualidade na configuração recomendada.</string>
+</resources>

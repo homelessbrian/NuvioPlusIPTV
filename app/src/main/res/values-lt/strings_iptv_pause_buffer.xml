@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">Kanalas nustojo siųsti vaizdą, todėl grįžta į tiesioginę transliaciją.</string>
+    <string name="iptv_pause_buffer_no_room">Šiame televizoriuje nepakanka laisvos vietos kanalui išsaugoti pristabdžius, todėl tai paprasta pauzė.</string>
+    <string name="iptv_pause_spot_gone">Šis kanalas laiko tik maždaug paskutinę minutę, o pristabdyta vieta jau dingo, todėl grįžtama į tiesioginę transliaciją.</string>
+</resources>

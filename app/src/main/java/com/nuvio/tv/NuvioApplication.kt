@@ -1,6 +1,8 @@
 package com.nuvio.tv
 
 import android.app.ActivityManager
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 import android.app.Application
 import android.content.Context
 import android.os.Build
@@ -54,6 +56,7 @@ import javax.inject.Inject
 @HiltAndroidApp
 class NuvioApplication : Application(), SingletonImageLoader.Factory {
 
+    @Inject lateinit var sharingAuth: com.nuvio.tv.core.auth.AuthManager
     @Inject lateinit var startupSyncService: StartupSyncService
     @Inject lateinit var androidTvChannelSyncService: AndroidTvChannelSyncService
     @Inject lateinit var sentrySettingsDataStore: SentrySettingsDataStore
@@ -101,10 +104,30 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     override fun onCreate() {
+        val process = if (Build.VERSION.SDK_INT >= 28) Application.getProcessName() else {
+            val manager = getSystemService(ActivityManager::class.java)
+            manager?.runningAppProcesses?.firstOrNull { it.pid == android.os.Process.myPid() }?.processName
+        }
+        if (process == "$packageName:wireguard_sdk") {
+            // Only the WireGuard service belongs in this process.
+            super.onCreate()
+            return
+        }
         // Before super.onCreate(): Hilt creates injected services there, and the budget is read once.
+        val sharingPrefs=getSharedPreferences("settings_sharing",MODE_PRIVATE)
+        com.nuvio.tv.settings.sharing.SharingPolicy.install(sharingPrefs.getString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,null)) {
+            sharingPrefs.edit().putString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,it).commit()
+        }
         MemoryBudget.init(this)
         com.nuvio.tv.core.player.PlaybackDeviceSupport.init(this)
         super.onCreate()
+        com.nuvio.tv.settings.sharing.SharingPolicy.bindAccount(
+            { sharingAuth.currentUserId.orEmpty() },
+            { account -> sharingPrefs.getString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY+"_"+account,null) },
+            { account,value -> sharingPrefs.edit().putString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY+"_"+account,value).commit() })
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.IO).launch {
+            sharingAuth.authState.collect { com.nuvio.tv.settings.sharing.SharingPolicy.ensureAccount() }
+        }
         registerActivityLifecycleCallbacks(com.nuvio.tv.core.usenet.UsenetAppLifecycle())
         SentryInitializer.start(this, sentrySettingsDataStore)
         PluginRuntimeHooks.onApplicationCreate(this)

@@ -99,7 +99,7 @@ internal fun PlaylistDownloadsScreen(
         // Posters from your poster provider (as on On Demand cards), filled in once they're worked out.
         val posters by remember(downloads, profile) { downloads.posters(profile) }.collectAsStateWithLifecycle(emptyMap())
         val entries = remember(saved, posters) {
-            saved.map { e -> posters[e.id]?.takeIf { it != e.poster }?.let { e.copy(poster = it) } ?: e }
+            saved.map { e -> e.withPoster(posters[e.id]) }
         }
         val folder by remember(downloads, profile) { downloads.folder(profile) }.collectAsStateWithLifecycle()
         val playlistNames by remember(downloads) { downloads.playlistNames }.collectAsStateWithLifecycle(emptyMap())
@@ -114,6 +114,19 @@ internal fun PlaylistDownloadsScreen(
         // The folder a Home card opened: Back from it returns to Home, not to the Downloads list.
         var launchedShow by rememberSaveable { mutableStateOf(launch?.showKey) }
         var unavailable by remember { mutableStateOf(false) }
+        // Moving downloads: which ones are being placed, choosing a folder for them, and stopping a move.
+        var moveIds by remember { mutableStateOf<List<String>?>(null) }
+        var moveChoose by remember { mutableStateOf(false) }
+        var confirmStopMove by remember { mutableStateOf(false) }
+        val moving by remember(downloads) { downloads.move }.collectAsStateWithLifecycle()
+        // Saved downloads on a drive or stick that isn't plugged in (checked every few seconds).
+        val offline by produceState(emptySet<String>(), entries.map { it.id to it.folderLabel }) {
+            while (true) {
+                value = downloads.disconnected(profile)
+                kotlinx.coroutines.delay(5_000)
+            }
+        }
+        fun moveOrStop(ids: List<String>) { if (moving != null) confirmStopMove = true else if (ids.isNotEmpty()) moveIds = ids }
         var pickedTab by rememberSaveable { mutableStateOf(if (launch?.showKey != null) TAB_SERIES else null) }
         val folderButton = remember { FocusRequester() }
         val tabReqs = remember { List(3) { FocusRequester() } }
@@ -238,7 +251,8 @@ internal fun PlaylistDownloadsScreen(
                         gridItems(movies, key = { it.id }) { m ->
                             DownloadPosterCard(
                                 poster = m.poster, title = m.shown().show,
-                                detail = listOfNotNull(m.year?.toString(), RecordingStorage.sizeLabel(m.bytes)).joinToString(" · "),
+                                detail = if (m.id in offline) stringResource(R.string.iptv_od_not_connected, m.folderLabel)
+                                    else listOfNotNull(m.year?.toString(), RecordingStorage.sizeLabel(m.bytes)).joinToString(" · "),
                                 onClick = { play(m) }, onMenu = { showOptions(m) }
                             )
                         }
@@ -283,7 +297,9 @@ internal fun PlaylistDownloadsScreen(
                 onPlay = { play(it) },
                 onOk = { ok(it) },
                 onMenu = { showOptions(it) },
+                offline = offline,
                 onRemoveAll = { confirmShow = s.key },
+                onMoveAll = { moveOrStop(s.episodes.filter { it.status == VodDownloadStatus.COMPLETE }.map { it.id }) },
                 onClose = {
                     val leave = onLeave
                     if (leave != null && openShow != null && openShow == launchedShow) {
@@ -357,6 +373,11 @@ internal fun PlaylistDownloadsScreen(
                             }
                         })
                     }
+                    if (complete) {
+                        SettingsActionRow(stringResource(R.string.iptv_od_move_to), subtitle = null, onClick = {
+                            dismiss(); moveOrStop(listOf(entry.id))
+                        })
+                    }
                     if (entry.status == VodDownloadStatus.FAILED) {
                         SettingsActionRow(stringResource(R.string.iptv_od_retry_download), subtitle = null, onClick = {
                             scope.launch {
@@ -367,6 +388,73 @@ internal fun PlaylistDownloadsScreen(
                     }
                     SettingsActionRow(stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download),
                         subtitle = null, onClick = { confirmRemoval = true })
+                }
+            }
+        }
+
+        // ---- Move To: the places they can go, or a folder on a stick or drive just plugged in.
+        moveIds?.let { ids ->
+            val picked = entries.filter { it.id in ids && it.status == VodDownloadStatus.COMPLETE }
+            val places by produceState<List<VodDownloadFolder>?>(null, ids) { value = downloads.moveTargets(profile, ids) }
+            val start: (VodDownloadFolder) -> Unit = { target ->
+                moveIds = null
+                moveChoose = false
+                scope.launch { downloads.startMove(profile, ids, target)?.let { notify(it) } }
+            }
+            if (picked.isEmpty()) moveIds = null
+            else if (moveChoose) {
+                PlaylistDownloadFolderPicker(profile, onChosen = {}, onDismiss = { moveChoose = false }, onPicked = start)
+            } else {
+                val from = picked.map { it.folderLabel }.distinct().joinToString(", ")
+                NuvioDialog(
+                    onDismiss = { moveIds = null },
+                    title = stringResource(R.string.iptv_od_move_title),
+                    subtitle = if (places?.isEmpty() == true) stringResource(R.string.iptv_od_move_none_here)
+                        else stringResource(R.string.iptv_od_move_subtitle, picked.size, RecordingStorage.sizeLabel(picked.sumOf { it.bytes }), from)
+                ) {
+                    places.orEmpty().forEach { place ->
+                        SettingsActionRow(place.label,
+                            subtitle = if (place.id == folder?.id) stringResource(R.string.iptv_od_move_where_new) else null,
+                            onClick = { start(place) })
+                    }
+                    SettingsActionRow(stringResource(R.string.iptv_od_move_choose_folder),
+                        subtitle = stringResource(R.string.iptv_od_move_choose_hint), onClick = { moveChoose = true })
+                }
+            }
+        }
+        if (confirmStopMove) {
+            if (moving == null) confirmStopMove = false
+            else NuvioDialog(onDismiss = { confirmStopMove = false }, title = stringResource(R.string.iptv_od_moving_q),
+                subtitle = moving?.title) {
+                SettingsActionRow(stringResource(R.string.iptv_od_moving_stop), subtitle = null, onClick = {
+                    confirmStopMove = false; downloads.stopMove()
+                })
+                SettingsActionRow(stringResource(R.string.iptv_od_moving_keep), subtitle = null, onClick = { confirmStopMove = false })
+            }
+        }
+        // ---- A move going on: what's moving and how far along (like moving recordings).
+        moving?.let { m ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+                Column(
+                    modifier = Modifier
+                        .padding(end = 48.dp, bottom = 28.dp)
+                        .width(340.dp)
+                        .clip(RoundedCornerShape(liveCorner()))
+                        .background(com.nuvio.tv.livetv.ui.guideSurface())
+                        .border(1.dp, com.nuvio.tv.livetv.ui.GuideGlassEdge, RoundedCornerShape(liveCorner()))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    LiveText(stringResource(if (m.stopping) R.string.iptv_od_moving_stopping else R.string.iptv_od_moving_title), size = 14.sp, weight = FontWeight.Bold)
+                    LiveText(m.title, size = 13.sp, color = colors.TextSecondary, maxLines = 1)
+                    LiveText(stringResource(R.string.iptv_od_moving_to, m.to, (m.done + 1).coerceAtMost(m.count), m.count), size = 12.sp, color = colors.TextTertiary)
+                    val fraction = if (m.total > 0) (m.bytes.toFloat() / m.total).coerceIn(0f, 1f) else 0f
+                    ProgressLine(fraction, colors.Secondary, Modifier.fillMaxWidth())
+                    LiveText(
+                        if (m.stopping) stringResource(R.string.iptv_od_moving_stopping) + "…"
+                        else RecordingStorage.sizeLabel(m.bytes) + " / " + RecordingStorage.sizeLabel(m.total) + " · " + stringResource(R.string.iptv_od_moving_hint),
+                        size = 12.sp, color = colors.TextTertiary
+                    )
                 }
             }
         }
@@ -550,6 +638,7 @@ private fun DownloadRow(
     name: String,
     number: String?,
     modifier: Modifier = Modifier,
+    offline: Boolean = false,
     onClick: () -> Unit,
     onMenu: () -> Unit
 ) {
@@ -590,10 +679,10 @@ private fun DownloadRow(
                 }
             }
             LiveText(
-                entry.downloadStatusLabel(),
+                if (offline) stringResource(R.string.iptv_od_not_connected, entry.folderLabel) else entry.downloadStatusLabel(),
                 size = 13.sp,
                 color = when {
-                    failed -> colors.Error
+                    failed || offline -> colors.Error
                     busy -> colors.Secondary
                     else -> colors.TextSecondary
                 }
@@ -617,7 +706,9 @@ private fun DownloadShowPage(
     onPlay: (VodDownload) -> Unit,
     onOk: (VodDownload) -> Unit,
     onMenu: (VodDownload) -> Unit,
+    offline: Set<String>,
     onRemoveAll: () -> Unit,
+    onMoveAll: () -> Unit,
     onClose: () -> Unit
 ) {
     androidx.activity.compose.BackHandler(onBack = onClose)
@@ -656,6 +747,13 @@ private fun DownloadShowPage(
                     onFocus = {}, onClick = { onPlay(firstSaved) }, onMenu = { onMenu(firstSaved) }
                 )
             }
+            if (firstSaved != null) {
+                PillButton(
+                    stringResource(R.string.iptv_od_move_all), primary = false,
+                    modifier = Modifier.fillMaxWidth(),
+                    onFocus = {}, onClick = onMoveAll, onMenu = onMoveAll
+                )
+            }
             PillButton(
                 stringResource(R.string.iptv_od_remove_all), primary = false,
                 modifier = Modifier.fillMaxWidth().then(if (firstSaved == null) Modifier.focusRequester(first) else Modifier),
@@ -682,6 +780,7 @@ private fun DownloadShowPage(
                         picture = { EpisodeStill(e.still ?: e.poster, sh.episodeName.ifBlank { show.name }) },
                         name = sh.episodeName.ifBlank { sh.number() ?: show.name },
                         number = sh.number().takeIf { sh.episodeName.isNotBlank() },
+                        offline = e.id in offline,
                         onClick = { onOk(e) }, onMenu = { onMenu(e) }
                     )
                 }

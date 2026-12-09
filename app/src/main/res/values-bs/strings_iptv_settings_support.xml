@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">Pretraga…</string>
+    <string name="iptv_settings_support_poster_test_failed">Test nije uspio: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">Plejlista</string>
+    <string name="iptv_settings_support_remote_title">Tester dugmadi daljinskog upravljača</string>
+    <string name="iptv_settings_support_remote_instructions">Pritisnite bilo koje dugme. Najnovije na vrhu; redovi u boji su drugo dugme unutar 250 ms od prethodnog (na primjer OK poslan s Gore/Dolje). Pritisnite Nazad 3 puta zaredom da zatvorite.</string>
+    <string name="iptv_settings_support_remote_waiting">Čeka se dugme…</string>
+    <string name="iptv_settings_support_remote_action_down">DOLJE</string>
+    <string name="iptv_settings_support_remote_action_up">GORE</string>
+    <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
+    <string name="iptv_settings_support_remote_repeat">ponovljeno %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">dugi pritisak</string>
+    <string name="iptv_settings_support_remote_canceled">otkazano</string>
+    <string name="iptv_settings_support_remote_held">držano %1$d ms</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s kod %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Izvještaj o pokretanju Live TV-a</string>
+    <string name="iptv_settings_support_report_subtitle">Od pokretanja aplikacije. ▲ ▼ za pomicanje.</string>
+    <string name="iptv_settings_support_report_empty">Još ništa: prvo otvorite Live TV.</string>
+    <string name="iptv_settings_support_capture_start">Snimite performanse ekrana 5 minuta</string>
+    <string name="iptv_settings_support_capture_stop">Zaustavite snimanje performansi</string>
+    <string name="iptv_settings_support_capture_hint">Zatvorite ovaj izvještaj i koristite Vodič, Sports ili Multiview. Ponovo ga otvorite da vidite mjerenja frejmova i zastajanja. Snimanje se zaustavlja dok je aplikacija u pozadini.</string>
+    <string name="iptv_settings_support_report_send">Pošaljite cijeli izvještaj</string>
+    <string name="iptv_settings_support_report_no_network">Povežite ovaj TV na Wi-Fi da pošaljete izvještaj s telefona.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Stavite telefon na isti Wi-Fi kao ovaj TV.\\n2. Skenirajte ovaj kod kamerom telefona ili upišite adresu ispod.\\n3. Dodirnite Kopiraj kratki izvještaj (stane u jednu Discord poruku), zatim ga zalijepite u svoju poruku.</string>
+</resources>

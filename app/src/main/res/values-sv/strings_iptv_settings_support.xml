@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">Söker…</string>
+    <string name="iptv_settings_support_poster_test_failed">Test misslyckades: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">Spellista</string>
+    <string name="iptv_settings_support_remote_title">Knapptestare för fjärrkontroll</string>
+    <string name="iptv_settings_support_remote_instructions">Tryck på valfri knapp. Nyast överst; färgade rader är en annan knapp inom 250 ms efter den föregående (till exempel OK skickad med Upp/Ned). Tryck på Back 3 gånger i rad för att stänga.</string>
+    <string name="iptv_settings_support_remote_waiting">Väntar på en knapp…</string>
+    <string name="iptv_settings_support_remote_action_down">NED</string>
+    <string name="iptv_settings_support_remote_action_up">UPP</string>
+    <string name="iptv_settings_support_remote_action_multiple">FLERA</string>
+    <string name="iptv_settings_support_remote_repeat">upprepa %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">lång tryckning</string>
+    <string name="iptv_settings_support_remote_canceled">avbruten</string>
+    <string name="iptv_settings_support_remote_held">hölls %1$d ms</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s kod %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Live TV-startrapport</string>
+    <string name="iptv_settings_support_report_subtitle">Sedan appen startade. ▲ ▼ för att bläddra.</string>
+    <string name="iptv_settings_support_report_empty">Inget än: öppna Live TV först.</string>
+    <string name="iptv_settings_support_capture_start">Fånga skärmprestanda i 5 minuter</string>
+    <string name="iptv_settings_support_capture_stop">Stoppa prestandafångst</string>
+    <string name="iptv_settings_support_capture_hint">Stäng den här rapporten och använd TV-guide, Sport eller Multiview. Öppna den igen för att se bildrute- och stoppmätningar. Fångsten stoppas medan appen är i bakgrunden.</string>
+    <string name="iptv_settings_support_report_send">Skicka hela rapporten</string>
+    <string name="iptv_settings_support_report_no_network">Anslut den här TV:n till Wi-Fi för att skicka rapporten från din telefon.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Sätt din telefon på samma Wi-Fi som den här TV:n.\\n2. Skanna den här koden med din telefons kamera, eller skriv adressen nedan.\\n3. Tryck på Kopiera kort rapport (den får plats i ett Discord-meddelande) och klistra sedan in den i ditt meddelande.</string>
+</resources>

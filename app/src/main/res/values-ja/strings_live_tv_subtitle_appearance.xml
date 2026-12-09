@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_tv_subtitle_size">字幕サイズ</string>
+    <string name="live_tv_subtitle_size_percent">%1$d%%</string>
+    <string name="live_tv_subtitle_position">字幕の位置</string>
+    <string name="live_tv_subtitle_position_default">デフォルト</string>
+    <string name="live_tv_subtitle_position_higher">%1$d%% 上</string>
+    <string name="live_tv_subtitle_position_lower">%1$d%% 下</string>
+</resources>

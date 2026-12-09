@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">நகர்வு சிறுபடங்கள்</string>
+    <string name="playback_section_seek_thumbnails_desc">நீங்கள் நகர்த்தும்போது நகர்வுப் பட்டிக்கு மேலே முன்னோட்டப் படங்கள்</string>
+    <string name="iptv_thumbs_title">நகர்வு சிறுபடங்கள்</string>
+    <string name="iptv_thumbs_subtitle">நீங்கள் நகர்த்தும்போது நகர்வுப் பட்டிக்கு மேலே முன்னோட்டப் படத்தைக் காட்டும். படங்கள் வீடியோவிலிருந்தே இந்த TV-இல் உருவாக்கப்படும்</string>
+    <string name="iptv_thumbs_works_on">\"வேலை செய்யும் இடங்கள்: முக்கிய பிளேயரில் உள்ள திரைப்படங்கள் மற்றும் நிகழ்ச்சிகள் (ஸ்ட்ரீம் செய்யப்பட்ட HLS இணைப்புகள் உட்பட), உங்கள் பதிவுகள், விளையாட்டு மறுஒளிபரப்புகள் மற்றும் சிறப்பம்சங்கள், கேட்ச்-அப், மற்றும் Live TV-ஐ பின்னோக்கி நகர்த்துதல் (இடைநிறுத்த பஃபர்).\\nகேட்ச்-அப்: Faster Catch-Up Skipping உடன் சேமிக்கப்பட்ட பகுதியிலிருந்து அல்லது ஸ்ட்ரீம் செய்யப்பட்ட (HLS) கேட்ச்-அப்பிற்கு நேரடியாக வழங்குநரிடமிருந்து படங்கள் வரும்.\\nவேலை செய்யாத இடங்கள்: டொரண்டுகள், DASH இணைப்புகள், அல்லது பாதுகாக்கப்பட்ட ஸ்ட்ரீம்கள்.\"</string>
+    <string name="iptv_thumbs_low_memory_note">இந்தச் சாதனத்தில் குறைந்த நினைவகம் உள்ளது. சிறுபடங்கள் தடுமாற்றத்தை ஏற்படுத்தலாம். அப்படி நடந்தால், அவை தாமாகவே இடைநிற்கும் மற்றும் நகர்வுப் பட்டி அதைக் கூறும்.</string>
+    <string name="iptv_thumbs_include_4k">4K மற்றும் HDR-ஐச் சேர்க்கவும்</string>
+    <string name="iptv_thumbs_include_4k_desc">4K மற்றும் HDR வீடியோக்களுக்கும் சிறுபடங்களை உருவாக்கும். அதிக நினைவகம் உள்ள சாதனங்களில் இயக்கத்தில் தொடங்கும் மற்றும் குறைந்த நிலை சாதனங்களில் முடக்கத்தில் தொடங்கும், ஆனால் நீங்கள் எங்கும் அதை இயக்கி முயற்சிக்கலாம். 4K சிறுபடங்கள் குறைந்த நிலை சாதனங்களில் தடுமாறலாம் அல்லது வேலை செய்யாமல் போகலாம், மற்றும் அதிக தரவைப் பயன்படுத்தும். HDR வீடியோக்களின் படங்கள் மங்கலாகத் தோன்றலாம். ஸ்ட்ரீம் செய்யப்பட்ட இணைப்புகள் அவற்றின் மிகச் சிறிய பதிப்பைப் பயன்படுத்தும், எனவே இது அவற்றுக்கு அரிதாகவே முக்கியம்</string>
+    <string name="iptv_thumbs_when_to_make">சிறுபடங்களை எப்போது உருவாக்க வேண்டும்</string>
+    <string name="iptv_thumbs_when_seeking">இடைநிறுத்தப்பட்டிருக்கும்போது அல்லது நகர்த்தும்போது மட்டும்</string>
+    <string name="iptv_thumbs_when_seeking_desc">மிக இலகுவான தேர்வு: வீடியோ இயங்கிக்கொண்டிருக்கும்போது எதுவும் உருவாக்கப்படாது</string>
+    <string name="iptv_thumbs_when_watching">பார்க்கும்போது</string>
+    <string name="iptv_thumbs_when_watching_desc">வீடியோ இயங்கும்போது பின்னணியிலும் உருவாக்கப்படும், அது முன்னதாகவே நன்றாக ஏற்றப்பட்டிருக்கும்போது</string>
+    <string name="iptv_thumbs_when_right_away">உடனே</string>
+    <string name="iptv_thumbs_when_right_away_desc">முழு வீடியோவும், தொடக்கத்திலிருந்து, அது திறந்தவுடன். மிக அதிக தரவைப் பயன்படுத்தும்</string>
+    <string name="iptv_thumbs_storage_limit">சேமிப்பக வரம்பு</string>
+    <string name="iptv_thumbs_storage_limit_desc">சேமிக்கப்பட்ட சிறுபடங்கள் இவ்வளவு இடம் வரை எடுக்கும்; மிக நீண்ட காலத்திற்கு முன் பார்த்த வீடியோக்கள் முதலில் அழிக்கப்படும்</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">சேமிக்கப்பட்ட சிறுபடங்களை அழிக்கவும்</string>
+    <string name="iptv_thumbs_clear_desc">ஒவ்வொரு சேமிக்கப்பட்ட சிறுபடத்தையும் நீக்கும். தேவைப்படும்போது அவை மீண்டும் உருவாக்கப்படும்</string>
+    <string name="iptv_thumbs_last_paused">குறைந்த நினைவகத்திற்காக கடைசியாக இடைநிறுத்தப்பட்டது: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">சிறுபடங்களை உருவாக்குகிறது…</string>
+    <string name="iptv_thumbs_msg_low_memory">சிறுபடங்கள் இடைநிறுத்தப்பட்டன: குறைந்த நினைவகம்</string>
+    <string name="iptv_thumbs_msg_live">Live TV-க்கு சிறுபடங்கள் இல்லை</string>
+    <string name="iptv_thumbs_msg_dash">DASH இணைப்புகளுக்கு சிறுபடங்கள் இல்லை</string>
+    <string name="iptv_thumbs_msg_catchup_save">சிறுபடங்களுக்கு Faster Catch-Up Skipping-ஐ இயக்கவும்</string>
+    <string name="iptv_thumbs_msg_protected">இந்த ஸ்ட்ரீம் பாதுகாக்கப்பட்டது: சிறுபடங்கள் இல்லை</string>
+    <string name="iptv_thumbs_msg_torrent">டொரண்டுகளுக்கு சிறுபடங்கள் இல்லை</string>
+    <string name="iptv_thumbs_msg_link_kind">இந்த வகை இணைப்பிற்கு சிறுபடங்கள் இல்லை</string>
+    <string name="iptv_thumbs_msg_unreadable">சிறுபடங்களுக்கு இந்த ஸ்ட்ரீமைப் படிக்க முடியவில்லை</string>
+    <string name="iptv_thumbs_msg_pieces_large">இந்த ஸ்ட்ரீமின் பகுதிகள் சிறுபடங்களுக்கு மிகப் பெரியவை</string>
+    <string name="iptv_thumbs_msg_stopped">இந்த வீடியோவிற்கு சிறுபடங்கள் வேலை செய்வதை நிறுத்தின</string>
+    <string name="iptv_thumbs_msg_no_pictures">சேவையகம் சிறுபடப் படங்களை அனுப்பவில்லை</string>
+    <string name="iptv_thumbs_msg_format">இந்த வீடியோவின் வடிவம் இந்தச் சாதனத்தில் சிறுபடங்களை உருவாக்க முடியாது</string>
+    <string name="iptv_thumbs_msg_open_failed">சிறுபடங்களுக்கு இந்த வீடியோவைத் திறக்க முடியவில்லை</string>
+    <string name="iptv_thumbs_msg_catchup_stream">இந்த கேட்ச்-அப் ஸ்ட்ரீமிற்கு சிறுபடங்கள் இல்லை</string>
+    <string name="iptv_thumbs_msg_one_decoder">சிறுபடங்கள் இல்லை: இந்த TV-க்கு வீடியோவிற்கு அதன் ஒரே வீடியோ டிகோடர் தேவை</string>
+</resources>

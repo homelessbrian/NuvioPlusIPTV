@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">إعادة تسمية التسجيل</string>
+    <string name="iptv_rec_rename">إعادة تسمية</string>
+    <string name="iptv_rec_rename_hint">اسم التسجيل</string>
+    <string name="iptv_rec_rename_saving">جارٍ الحفظ…</string>
+    <string name="playback_buffer_adaptive">حد المخزن التكيّفي (تجريبي)</string>
+    <string name="playback_buffer_adaptive_sub">قلّل مقدار ما ينزّله ExoPlayer مسبقًا أثناء الأفلام والحلقات عند انخفاض الذاكرة. ينطبق في المرة التالية التي تفتح فيها التشغيل.</string>
+    <string name="livetv_guide_filters">فلاتر القنوات</string>
+    <string name="livetv_guide_filtered">مُصفّى</string>
+    <string name="livetv_guide_filter_language">اللغة</string>
+    <string name="livetv_guide_filter_listings">قوائم المزوّد</string>
+    <string name="livetv_guide_filter_all">الكل</string>
+    <string name="livetv_guide_filter_unknown">لغة غير معروفة</string>
+    <string name="livetv_guide_filter_include_unknown">تضمين اللغات غير المعروفة</string>
+    <string name="livetv_guide_filter_on">مفعّل</string>
+    <string name="livetv_guide_filter_off">معطّل</string>
+    <string name="livetv_guide_filter_has_listings">بها برامج</string>
+    <string name="livetv_guide_filter_no_listings">بلا برامج</string>
+    <string name="livetv_guide_filter_placeholder">اسم القناة أو عنصر نائب فقط</string>
+    <string name="livetv_guide_filter_clear">مسح المرشحات</string>
+    <string name="livetv_guide_filter_language_help">يستخدم تسميات لغة قائمة التشغيل. يعرض الدليل الإنجليزي عنوان حدث إنجليزيًا عند توفره ويخفي الأحداث المخصصة ذات العناوين غير الإنجليزية بوضوح. البثوث الأخرى غير المسماة تتبع «تضمين اللغات غير المعروفة».</string>
+    <string name="livetv_guide_dedicated_event">حدث مباشر</string>
+    <string name="livetv_guide_filter_listings_help">يفحص دليل مزوّدك للساعات الـ 24 التالية.</string>
+    <string name="livetv_guide_filter_checking">فحص قوائم المزوّد…</string>
+    <string name="livetv_guide_filter_unavailable">قوائم المزوّد غير متاحة</string>
+    <string name="livetv_guide_filter_empty">لا قنوات تطابق هذه المرشحات</string>
+    <string name="livetv_guide_filter_empty_help">غيّر أو امسح مرشحات القنوات في قائمة ⚙ في الدليل لإظهار قنوات أكثر.</string>
+    <string name="livetv_guide_channel_name_schedule">من اسم القناة</string>
+    <string name="livetv_guide_channel_name_estimated">من اسم القناة · نهاية تقديرية</string>
+    <string name="iptv_recording_optimization">تحسين التسجيلات</string>
+    <string name="iptv_recording_optimization_off">معطّل</string>
+    <string name="iptv_recording_optimization_note">ضغط التسجيلات المنتهية الجديدة على هذا الجهاز أو USB إلى HEVC. يبقى هذا الاختيار على هذا الجهاز. قد تُفقد بعض تفاصيل الصورة. يعمل أثناء فتح التطبيق وتوقف التشغيل. تبقى الشاشة مستيقظة أثناء التحويل. يتطلب مشفّر أجهزة مدعومًا ومساحة حرة مؤقتة. يُحتفظ بالأصل إذا كان التحويل غير مدعوم أو لا يوفّر مساحة. تسجيلات المجلد المشترك تبقى بتنسيقها الأصلي.</string>
+    <string name="iptv_recording_optimization_cancel">إلغاء تحويل HEVC</string>
+    <string name="iptv_recording_optimization_heading">تحسين التسجيلات</string>
+    <string name="main_settings_search_title">البحث في الإعدادات</string>
+    <string name="main_settings_search_hint">أدخل اسم إعداد أو كلمة مفتاحية</string>
+    <string name="main_settings_search_submit">بحث</string>
+    <string name="main_settings_search_empty">لم يتم العثور على إعدادات.</string>
+</resources>

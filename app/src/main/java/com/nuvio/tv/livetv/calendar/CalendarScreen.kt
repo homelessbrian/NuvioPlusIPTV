@@ -177,6 +177,7 @@ fun CalendarScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val airing by viewModel.airing.collectAsStateWithLifecycle()
     val follows by viewModel.follows.collectAsStateWithLifecycle()
+    val following by viewModel.following.collectAsStateWithLifecycle()
     val hidden by viewModel.hidden.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val use24h by viewModel.use24h.collectAsStateWithLifecycle()
@@ -214,7 +215,7 @@ fun CalendarScreen(
     val restoreKey = remember { lastCard }
     var options by remember { mutableStateOf<CalendarEntry?>(null) }
     var liveCard by remember { mutableStateOf<CalendarEntry?>(null) }
-    var followOptions by remember { mutableStateOf<CalendarFollow?>(null) }
+    var followOptions by remember { mutableStateOf<CalendarFollowing?>(null) }
     var picker by remember { mutableStateOf<Pair<CalendarEntry, Boolean>?>(null) }
     var channelFor by remember { mutableStateOf<CalendarEntry?>(null) }
     val firstItem = remember { FocusRequester() }
@@ -277,7 +278,7 @@ fun CalendarScreen(
         )
     }
     fun isPlainFollow(e: CalendarEntry) = e.key.startsWith("follow|")
-    val followRows = if (tab == CalTab.FOLLOWING) follows.distinctBy { it.id }.map { it to followEntry(it) } else emptyList()
+    val followRows = if (tab == CalTab.FOLLOWING) following.map { it.follow to followEntry(it.follow) } else emptyList()
     // The entry shown big at the top: the one highlighted, else the next thing coming.
     val hero = if (tab == CalTab.FOLLOWING) (followRows.firstOrNull { "follow|" + it.first.id == heroKey } ?: followRows.firstOrNull())?.second
         else pool.firstOrNull { it.key == heroKey } ?: pool.firstOrNull()
@@ -381,10 +382,10 @@ fun CalendarScreen(
         val showHero = when (tab) {
             CalTab.UPCOMING, CalTab.RECENT -> !grid
             CalTab.AIRING -> true
-            CalTab.FOLLOWING -> follows.isNotEmpty()
+            CalTab.FOLLOWING -> following.isNotEmpty()
             else -> false
         }
-        if (showHero) HeroBackdrop(hero)
+        if (showHero) HeroBackdrop(hero, use24h)
         Column(Modifier.fillMaxSize()) {
             // ---------------------------------------------------------------- the big picture
             if (showHero) {
@@ -406,7 +407,7 @@ fun CalendarScreen(
                     Spacer(Modifier.width(14.dp))
                     LiveText(
                         when {
-                            tab == CalTab.FOLLOWING -> "${follows.distinctBy { it.id }.size} with the bell on"
+                            tab == CalTab.FOLLOWING -> "${following.size} followed · ${following.count { it.bell }} with the bell on"
                             tab == CalTab.HIDDEN -> "Left off your Calendar"
                             state.loading -> state.progress?.let { (a, b) -> "Looking up your shows… $a of $b" } ?: "Looking up your shows…"
                             else -> "Times in your time zone"
@@ -440,7 +441,7 @@ fun CalendarScreen(
                 val downToFilters = if (hasFilters) Modifier.focusProperties { down = filterEnd } else Modifier
                 if (tab == CalTab.UPCOMING || tab == CalTab.RECENT) {
                     Segmented(
-                        listOf("LIST" to "List", "WEEK" to "Week", "MONTH" to "Month"), view,
+                        listOf("LIST" to "Agenda", "WEEK" to "Week", "MONTH" to "Month"), view,
                         selectedModifier = Modifier.focusRequester(viewFocus),
                         modifier = downToFilters
                     ) { v ->
@@ -564,19 +565,21 @@ fun CalendarScreen(
                         )
                     }
                     CalTab.FOLLOWING -> {
-                        if (follows.isEmpty()) EmptyNote(
-                            "Ring the bell on a show's page, in Live TV or in Search (hold OK) to follow it.",
-                            headline = "No bells rung yet",
+                        if (following.isEmpty()) EmptyNote(
+                            "Shows you're watching or keep in your Library (and your Trakt, Simkl or MDBList lists) are followed for you. " +
+                                "Ring the bell on a show's page, in Live TV or in Search (hold OK) to add one.",
+                            headline = if (state.loading) "Looking up your shows…" else "Nothing followed yet",
                             action = "See what's airing today", actionFocus = firstItem, onAction = { tab = CalTab.AIRING; heroKey = null }
                         )
                         else FollowingGrid(
-                            follows = follows.distinctBy { it.id }, entries = all, now = now, use24h = use24h, firstFocus = firstItem, reset = resetKey,
+                            following = following, entries = all, now = now, use24h = use24h, firstFocus = firstItem, reset = resetKey,
                             seriesOn = { f -> viewModel.plans.value.any { it.kind == CalendarPlan.SERIES && (it.contentId == f.id || it.contentId == f.imdbId) } },
                             statusOf = { f -> followEntry(f).takeIf { !isPlainFollow(it) }?.let { e -> viewModel.status(e) } },
                             onFocus = { f -> heroKey = "follow|" + f.id },
-                            onOpen = { f ->
+                            onOpen = { fw ->
+                                val f = fw.follow
                                 // No page for a show TVmaze alone knows: its options instead.
-                                if (f.id.startsWith("tvmaze:")) followOptions = f
+                                if (f.id.startsWith("tvmaze:")) followOptions = fw
                                 else if (!f.isAiring) onOpenDetail(f.id, f.type, f.addonBaseUrl, null, null)
                                 else f.imdbId?.let { onOpenDetail(it, "movie", null, null, null) }
                             },
@@ -685,7 +688,8 @@ fun CalendarScreen(
                 onDismiss = close
             )
         }
-        followOptions?.let { f ->
+        followOptions?.let { fw ->
+            val f = fw.follow
             val close = { followOptions = null }
             val fe = followEntry(f).takeIf { !isPlainFollow(it) }
             CalendarMenu(
@@ -696,12 +700,28 @@ fun CalendarScreen(
                         close()
                         if (f.isAiring) onOpenDetail(f.imdbId!!, "movie", null, null, null) else onOpenDetail(f.id, f.type, f.addonBaseUrl, null, null)
                     })
-                    add(MenuAction(if (f.isAiring) "Take it off your Calendar" else "Turn off the bell") {
-                        val list = follows.distinctBy { it.id }
-                        val i = list.indexOfFirst { it.id == f.id }
-                        val n = (list.getOrNull(i + 1) ?: list.getOrNull(i - 1))?.let { "follow|" + it.id }
-                        close(); viewModel.toggleFollow(f); focusAfterRemoving(n)
-                    })
+                    val list = following
+                    val i = list.indexOfFirst { it.follow.id == f.id }
+                    val n = (list.getOrNull(i + 1) ?: list.getOrNull(i - 1))?.let { "follow|" + it.follow.id }
+                    if (fw.bell) {
+                        // Still followed for you (you're watching it, it's in your Library): it stays.
+                        val left = fw.reasons - CalendarReason.BELL
+                        val stays = !f.isAiring && left.isNotEmpty()
+                        val because = when {
+                            CalendarReason.WATCHING in left -> "you're watching it"
+                            CalendarReason.LIBRARY in left -> "it's in your Library"
+                            else -> "it's on your lists"
+                        }
+                        add(MenuAction(if (f.isAiring) "Take it off your Calendar" else "Turn off the bell",
+                            if (stays) "It stays on your Calendar: $because" else null) {
+                            close(); viewModel.toggleFollow(f); if (!stays) focusAfterRemoving(n)
+                        })
+                    } else {
+                        add(MenuAction("Ring the bell", "Its new episodes on Home too") { close(); viewModel.toggleFollow(f) })
+                        add(MenuAction("Take it off your Calendar", "It comes back from Hidden") {
+                            close(); viewModel.hide(f); focusAfterRemoving(n)
+                        })
+                    }
                 },
                 onDismiss = close
             )
@@ -764,7 +784,7 @@ private fun entryLine(e: CalendarEntry, use24h: Boolean): String = listOfNotNull
  * Nuvio's Home). Never a poster: those cut off heads when stretched wide.
  */
 @Composable
-private fun HeroBackdrop(e: CalendarEntry?) {
+private fun HeroBackdrop(e: CalendarEntry?, use24h: Boolean) {
     val art = when {
         e == null || e.kind == CalendarKind.GAME -> null
         e.spoiler -> e.background
@@ -794,7 +814,7 @@ private fun HeroBackdrop(e: CalendarEntry?) {
                 }
         ) {
             if (e != null && e.kind == CalendarKind.GAME && e.teams.size == 2) {
-                GameArt(e, big = true, modifier = Modifier.fillMaxSize())
+                GameArt(e, use24h, big = true, modifier = Modifier.fillMaxSize())
             } else {
                 Crossfade(targetState = art, animationSpec = tween(350), label = "calendarHero") { url ->
                     if (url != null) {
@@ -865,10 +885,15 @@ private fun Hero(
     }
 }
 
-// -------------------------------------------------------------------- rows of cards, by day
+// -------------------------------------------------------------------- the agenda: rows of cards, by day
 
-private data class DayRow(val day: LocalDate, val games: Boolean, val list: List<CalendarEntry>, val firstOfDay: Boolean)
+/** One day of the agenda: its date on the left, everything that day in one row. */
+private data class DayRow(val day: LocalDate, val list: List<CalendarEntry>)
 
+/**
+ * The agenda (Nuvio's Calendar layout): a row per day, the date down the left side (today in
+ * the theme's accent) and that day's episodes, movies and games across.
+ */
 @Composable
 private fun DayRows(
     entries: List<CalendarEntry>,
@@ -895,23 +920,16 @@ private fun DayRows(
         delay(80)
         runCatching { firstFocus.requestFocus() }
     }
-    // Each day: its shows and movies in one row, its games in a row of their own under it.
     val rows = remember(entries, newestFirst) {
-        val byDay = entries.distinctBy { it.key }.groupBy { it.day }.toList()
+        entries.distinctBy { it.key }.groupBy { it.day }.toList()
             .let { if (newestFirst) it.sortedByDescending { d -> d.first } else it.sortedBy { d -> d.first } }
-        byDay.flatMap { (day, list) ->
-            val (games, rest) = list.partition { it.kind == CalendarKind.GAME }
-            listOfNotNull(
-                rest.takeIf { it.isNotEmpty() }?.let { DayRow(day, false, it, true) },
-                games.takeIf { it.isNotEmpty() }?.let { DayRow(day, true, it, rest.isEmpty()) }
-            )
-        }
+            .map { (day, list) -> DayRow(day, list) }
     }
     // Coming back: the card's row on screen and scrolled across to it, so it can take the highlight.
     val restoreAt = remember {
         restore?.let { k ->
             rows.withIndex().firstNotNullOfOrNull { (ri, r) ->
-                r.list.indexOfFirst { it.key == k }.takeIf { it >= 0 }?.let { ci -> Triple(ri, r.day.toString() + if (r.games) "g" else "s", ci) }
+                r.list.indexOfFirst { it.key == k }.takeIf { it >= 0 }?.let { ci -> Triple(ri, r.day.toString(), ci) }
             }
         }
     }
@@ -929,7 +947,7 @@ private fun DayRows(
         if (!held) onFocus(e)
     }
     LazyColumn(
-        state = listState, contentPadding = PaddingValues(bottom = 60.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+        state = listState, contentPadding = PaddingValues(bottom = 60.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.onPreviewKeyEvent { k ->
             val code = k.nativeKeyEvent.keyCode
             // A fresh press of any key means nothing is held (the release may have gone elsewhere).
@@ -950,28 +968,17 @@ private fun DayRows(
             }
         }
     ) {
-        itemsIndexed(rows, key = { _, r -> r.day.toString() + if (r.games) "g" else "s" }) { rowIndex, r ->
-            Column {
-                Row(Modifier.padding(start = 64.dp, bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
-                    if (r.firstOfDay) {
-                        LiveText(dayWord(r.day, today), size = 17.sp, weight = FontWeight.Bold)
-                        Spacer(Modifier.width(8.dp))
-                        LiveText(r.day.format(DateTimeFormatter.ofPattern("EEE MMM d")), size = 13.sp, color = NuvioTheme.colors.TextSecondary)
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    LiveText(
-                        if (r.games) "Games · ${r.list.size}" else "· ${r.list.size}",
-                        size = 13.sp, weight = if (r.games) FontWeight.SemiBold else FontWeight.Normal, color = NuvioTheme.colors.TextSecondary
-                    )
-                }
-                val rowKey = r.day.toString() + if (r.games) "g" else "s"
+        itemsIndexed(rows, key = { _, r -> r.day.toString() }) { rowIndex, r ->
+            val rowKey = r.day.toString()
+            Row(verticalAlignment = Alignment.Top) {
+                DateBadge(r.day, today, Modifier.padding(start = 44.dp, top = 22.dp).width(64.dp))
                 LazyRow(
                     // Right at the end of a row stays there (no jumping to a card in the next row).
-                    modifier = Modifier.keepFocusIn(right = true),
+                    modifier = Modifier.weight(1f).keepFocusIn(right = true),
                     state = rowStates.getOrPut(rowKey) {
                         LazyListState(restoreAt?.takeIf { it.second == rowKey }?.let { (it.third - 1).coerceAtLeast(0) } ?: 0)
                     },
-                    contentPadding = PaddingValues(start = 64.dp, end = 40.dp, top = 6.dp, bottom = 6.dp),
+                    contentPadding = PaddingValues(start = 14.dp, end = 40.dp, top = 6.dp, bottom = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     itemsIndexed(r.list, key = { _, e -> e.key }) { i, e ->
@@ -984,6 +991,30 @@ private fun DayRows(
                 }
             }
         }
+    }
+}
+
+/** The agenda's date down the left: weekday (or TODAY), the day, the month; today in the theme's accent. */
+@Composable
+private fun DateBadge(day: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
+    val accent = NuvioTheme.focusRing.solidColor
+    val isToday = day == today
+    val locale = java.util.Locale.getDefault()
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        LiveText(
+            if (isToday) "TODAY" else day.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale).uppercase(locale),
+            size = 11.sp, weight = FontWeight.SemiBold,
+            color = if (isToday) accent else NuvioTheme.colors.TextSecondary
+        )
+        LiveText(
+            day.dayOfMonth.toString(), size = 28.sp, weight = FontWeight.Bold,
+            color = if (isToday) accent else NuvioTheme.colors.TextPrimary
+        )
+        LiveText(
+            day.month.getDisplayName(java.time.format.TextStyle.SHORT, locale).uppercase(locale) +
+                if (day.year != today.year) " " + day.year else "",
+            size = 11.sp, weight = FontWeight.Medium, color = NuvioTheme.colors.TextSecondary
+        )
     }
 }
 
@@ -1103,7 +1134,7 @@ private fun seasonDrop(e: CalendarEntry): String? {
  * cells and the big picture behind the hero), so the middle says so itself.
  */
 @Composable
-private fun GameArt(e: CalendarEntry, big: Boolean, modifier: Modifier, standalone: Boolean = big) {
+private fun GameArt(e: CalendarEntry, use24h: Boolean, big: Boolean, modifier: Modifier, standalone: Boolean = big) {
     val a = e.teams.getOrNull(0)
     val b = e.teams.getOrNull(1)
     val theme = NuvioTheme.colors
@@ -1159,7 +1190,7 @@ private fun GameArt(e: CalendarEntry, big: Boolean, modifier: Modifier, standalo
                     LiveText(text, size = (base * factor).sp, weight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, shadow = true)
                 }
                 standalone -> LiveText(
-                    e.airMs?.let { formatClock(it, false) } ?: "vs",
+                    e.airMs?.let { formatClock(it, use24h) } ?: "vs",
                     size = if (big) 34.sp else if (compact) 12.sp else 16.sp, weight = FontWeight.ExtraBold,
                     color = Color.White, maxLines = 1, shadow = true
                 )
@@ -1296,15 +1327,17 @@ private fun WeekView(
     onOptions: (CalendarEntry) -> Unit
 ) {
     val today = LocalDate.now()
-    val thisWeek = today.minusDays((today.dayOfWeek.value % 7).toLong())
-    fun weekOf(day: LocalDate) = day.minusDays((day.dayOfWeek.value % 7).toLong())
+    // Weeks start on the day they do where you are (Sunday in the US), like Nuvio's month.
+    val firstDow = remember { java.time.temporal.WeekFields.of(java.util.Locale.getDefault()).firstDayOfWeek }
+    fun weekOf(day: LocalDate) = day.with(java.time.temporal.TemporalAdjusters.previousOrSame(firstDow))
+    val thisWeek = weekOf(today)
     val restored = remember { restore?.let { k -> entries.firstOrNull { it.key == k } } }
     // The week you were looking at stays when you go to a game or a show and come back.
     var start by rememberSaveable { mutableStateOf(restored?.let { weekOf(it.day) } ?: thisWeek) }
     val byDay = rememberCalendarWeekDays(entries, start)
     val columnStates = remember {
         List(7) { d ->
-            val at = restored?.takeIf { weekOf(it.day) == start && (it.day.dayOfWeek.value % 7) == d }
+            val at = restored?.takeIf { weekOf(it.day) == start && ChronoUnit.DAYS.between(start, it.day).toInt() == d }
                 ?.let { r -> byDay[r.day].orEmpty().indexOfFirst { it.key == r.key } }
             LazyListState((at ?: 0).coerceAtLeast(0))
         }
@@ -1411,7 +1444,7 @@ private fun DetailBar(e: CalendarEntry?, st: CalendarLiveStatus?, use24h: Boolea
         val onNow = e.live || (airMs != null && now in airMs until airMs + (e.runtimeMin ?: 30) * 60_000L)
         Box(Modifier.size(width = 96.dp, height = 54.dp).clip(RoundedCornerShape(8.dp)).background(theme.BackgroundCard)) {
             if (e.kind == CalendarKind.GAME && e.teams.size == 2) {
-                GameArt(e, big = false, standalone = false, modifier = Modifier.fillMaxSize())
+                GameArt(e, use24h, big = false, standalone = false, modifier = Modifier.fillMaxSize())
             } else {
                 val art = if (e.spoiler) e.background ?: e.poster else e.episodeImage ?: e.background ?: e.poster
                 if (art != null) coil3.compose.AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -1472,7 +1505,7 @@ private fun MiniCard(
                 .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick, onLongClick = onLongClick)
         ) {
             if (game) {
-                GameArt(e, big = false, modifier = Modifier.fillMaxSize())
+                GameArt(e, use24h, big = false, modifier = Modifier.fillMaxSize())
             } else {
                 val art = if (e.spoiler) e.background ?: e.poster else e.episodeImage ?: e.background ?: e.poster
                 if (art != null) coil3.compose.AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -1503,6 +1536,19 @@ private fun MiniCard(
 
 // -------------------------------------------------------------------- the month
 
+/** Nuvio's month: day cells this wide apart, small posters this size stacked in them. */
+private val CELL_GAP = 6.dp
+private val ART_W = 16.dp
+private val ART_H = 24.dp
+private val ART_STEP = 11.dp
+private val PANEL_W = 340.dp
+
+/**
+ * The month (Nuvio's Calendar layout): the month's days as a grid on the left, each with small
+ * pictures of what's out that day (and dots for what's in your guide, recording or set to remind
+ * you), and the highlighted day's list on the right. OK on a day goes to its list; Left from the
+ * list goes back to the day.
+ */
 @Composable
 private fun MonthView(
     entries: List<CalendarEntry>,
@@ -1517,6 +1563,8 @@ private fun MonthView(
     onOptions: (CalendarEntry) -> Unit
 ) {
     val today = LocalDate.now()
+    val locale = remember { java.util.Locale.getDefault() }
+    val firstDow = remember(locale) { java.time.temporal.WeekFields.of(locale).firstDayOfWeek }
     val restoredDay = remember {
         restore?.let { k ->
             entries.firstOrNull { it.key == k }?.day
@@ -1526,6 +1574,10 @@ private fun MonthView(
     // The month and day you were on stay when you go to a game or a show and come back.
     var shown by rememberSaveable { mutableStateOf(restoredDay?.let { YearMonth.from(it) } ?: YearMonth.now()) }
     var selected by rememberSaveable { mutableStateOf(restoredDay ?: today) }
+    val cellFocus = remember { HashMap<LocalDate, FocusRequester>() }
+    fun cell(day: LocalDate) = cellFocus.getOrPut(day) { FocusRequester() }
+    val panelFocus = remember { FocusRequester() }
+    var pendingFocus by remember { mutableStateOf<LocalDate?>(null) }
     // Back: this month, today.
     LaunchedEffect(reset) {
         if (reset == 0) return@LaunchedEffect
@@ -1534,86 +1586,116 @@ private fun MonthView(
         delay(80)
         runCatching { firstFocus.requestFocus() }
     }
+    LaunchedEffect(pendingFocus, shown) {
+        val d = pendingFocus ?: return@LaunchedEffect
+        delay(60)
+        runCatching { cell(d).requestFocus() }
+        pendingFocus = null
+    }
     val byDay = remember(entries) {
-        // Shows and movies first in each day: a game only stands for a day that has nothing else.
+        // Shows and movies first in each day, then games.
         entries.distinctBy { it.key }.groupBy { it.day }.mapValues { (_, l) -> l.sortedBy { it.kind == CalendarKind.GAME } }
     }
-    val stripFocus = remember { FocusRequester() }
-    val list = byDay[selected].orEmpty()
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(end = 32.dp)) {
-    // Five cards always fit across the screen (the fifth used to run off the edge).
-    val stripGap = 10.dp
-    val stripW = (maxWidth - 64.dp - 6.dp - stripGap * 4) / 5
-    Column(Modifier.fillMaxSize()) {
-        // The highlighted day, big: its releases as cards.
-        Row(Modifier.padding(start = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-            LiveText(selected.format(DateTimeFormatter.ofPattern("EEEE, MMM d")), size = 22.sp, weight = FontWeight.ExtraBold)
-            Spacer(Modifier.width(10.dp))
-            LiveText(
-                (if (list.isEmpty()) "Nothing out" else "${list.size} on this day") + " · " + dayWord(selected, today).lowercase(),
-                size = 13.sp, color = NuvioTheme.colors.TextSecondary
-            )
-            Spacer(Modifier.weight(1f))
-            Pill("‹", false) { shown = shown.minusMonths(1) }
-            LiveText(shown.format(DateTimeFormatter.ofPattern("MMMM yyyy")), size = 15.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp))
-            Pill("›", false) { shown = shown.plusMonths(1) }
-        }
-        Spacer(Modifier.height(6.dp))
-        Box(Modifier.height(stripW / 2f + 34.dp)) {
-            if (list.isEmpty()) {
-                LiveText("Highlight a day with a picture to see what's out", size = 14.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.padding(start = 64.dp, top = 30.dp))
-            } else {
-                // Coming back to a card in the strip: scrolled across to it.
-                val stripState = remember(selected) {
-                    LazyListState(restore?.let { k -> list.indexOfFirst { it.key == k } }?.takeIf { it > 0 }?.minus(1) ?: 0)
-                }
-                LazyRow(
-                    // Right at the end of the strip stays there (it used to jump up to the month arrows).
-                    modifier = Modifier.keepFocusIn(right = true),
-                    state = stripState,
-                    contentPadding = PaddingValues(start = 64.dp, end = 6.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(stripGap)
-                ) {
-                    itemsIndexed(list, key = { _, e -> e.key }) { i, e ->
-                        WideCard(
-                            e = e, use24h = use24h, now = now, st = status(e), width = stripW, aspect = 2f, gameHeight = 96.dp, compactCaption = true,
-                            modifier = (if (i == 0) Modifier.focusRequester(stripFocus) else Modifier).cardFocus(e.key),
-                            onFocus = {}, onClick = { onOpen(e) }, onLongClick = { onOptions(e) }
-                        )
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth().padding(start = 64.dp)) {
-            listOf("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT").forEach {
-                LiveText(it, size = 10.sp, weight = FontWeight.Bold, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.weight(1f).padding(start = 4.dp))
-            }
-        }
-        Spacer(Modifier.height(3.dp))
-        val firstDay = shown.atDay(1)
-        val start = firstDay.minusDays((firstDay.dayOfWeek.value % 7).toLong())
-        val weeks = ((ChronoUnit.DAYS.between(start, shown.atEndOfMonth()) / 7) + 1).toInt()
-        Column(Modifier.weight(1f).padding(start = 64.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (w in 0 until weeks) {
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (d in 0 until 7) {
-                        val day = start.plusDays((w * 7 + d).toLong())
-                        DayCell(
-                            day = day,
-                            inMonth = day.month == shown.month,
-                            today = day == today,
-                            entries = byDay[day].orEmpty(),
-                            modifier = Modifier.weight(1f).fillMaxHeight()
-                                .then(if (day == today && shown == YearMonth.now()) Modifier.focusRequester(firstFocus).homeMark() else Modifier)
-                                .cardFocus(dayKey(day)),
-                            onFocus = { selected = day },
-                            onClick = { if (byDay[day].orEmpty().isNotEmpty()) runCatching { stripFocus.requestFocus() } }
-                        )
-                    }
-                }
-            }
-        }
+    fun showMonth(m: YearMonth, focus: LocalDate?) {
+        shown = m
+        selected = focus ?: if (m == YearMonth.now()) today else m.atDay(1)
+        pendingFocus = focus
     }
+    val list = byDay[selected].orEmpty()
+    val next = remember(byDay, selected) { byDay.keys.filter { it.isAfter(selected) }.minOrNull() }
+    Row(
+        Modifier.fillMaxSize().padding(start = 56.dp, end = 32.dp, bottom = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            // ‹ December 2026 ›                                  Today
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Pill("‹", false) { showMonth(shown.minusMonths(1), null) }
+                LiveText(
+                    shown.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)), size = 18.sp, weight = FontWeight.SemiBold,
+                    align = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.widthIn(min = 180.dp).padding(horizontal = 8.dp)
+                )
+                Pill("›", false) { showMonth(shown.plusMonths(1), null) }
+                Spacer(Modifier.weight(1f))
+                Pill("Today", false) { showMonth(YearMonth.now(), today) }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
+                for (d in 0 until 7) {
+                    LiveText(
+                        firstDow.plus(d.toLong()).getDisplayName(java.time.format.TextStyle.SHORT, locale).uppercase(locale),
+                        size = 10.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextSecondary,
+                        modifier = Modifier.weight(1f).padding(start = 4.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            // Always six weeks, like Nuvio's (the grid doesn't jump in size between months).
+            val firstDay = shown.atDay(1)
+            val start = firstDay.minusDays(((firstDay.dayOfWeek.value - firstDow.value + 7) % 7).toLong())
+            // Coming into the days from above (the filters or the month buttons) lands on the day
+            // you were on (or today / the 1st), not whichever day sits under the button: that
+            // could be a faded day from the month before, which would switch the month.
+            Column(
+                Modifier.weight(1f).fillMaxWidth()
+                    .focusProperties {
+                        onEnter = {
+                            if (requestedFocusDirection != FocusDirection.Enter) {
+                                val target = when {
+                                    YearMonth.from(selected) == shown -> selected
+                                    shown == YearMonth.now() -> today
+                                    else -> shown.atDay(1)
+                                }
+                                runCatching { cell(target).requestFocus(FocusDirection.Enter) }
+                            }
+                        }
+                    }
+                    .focusGroup(),
+                verticalArrangement = Arrangement.spacedBy(CELL_GAP)
+            ) {
+                for (w in 0 until 6) {
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
+                        for (d in 0 until 7) {
+                            val day = start.plusDays((w * 7 + d).toLong())
+                            val dayList = byDay[day].orEmpty()
+                            DayCell(
+                                day = day,
+                                inMonth = day.month == shown.month,
+                                today = day == today,
+                                selected = day == selected,
+                                entries = dayList,
+                                statuses = { dayList.map(status) },
+                                modifier = Modifier.weight(1f).fillMaxHeight()
+                                    .focusRequester(cell(day))
+                                    .then(if (day == today && shown == YearMonth.now()) Modifier.focusRequester(firstFocus).homeMark() else Modifier)
+                                    .cardFocus(dayKey(day)),
+                                onFocus = {
+                                    selected = day
+                                    // A day from the month before or after: that month comes up.
+                                    if (day.month != shown.month) showMonth(YearMonth.from(day), day)
+                                },
+                                onClick = { if (dayList.isNotEmpty()) runCatching { panelFocus.requestFocus() } }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        DayPanel(
+            day = selected,
+            today = today,
+            entries = list,
+            next = next,
+            use24h = use24h,
+            now = now,
+            firstFocus = panelFocus,
+            status = status,
+            onBackToGrid = { runCatching { cell(selected).requestFocus() } },
+            onJump = { d -> if (YearMonth.from(d) == shown) { selected = d; runCatching { cell(d).requestFocus() } } else showMonth(YearMonth.from(d), d) },
+            onOpen = onOpen,
+            onOptions = onOptions,
+            modifier = Modifier.width(PANEL_W).fillMaxHeight()
+        )
     }
 }
 
@@ -1623,66 +1705,221 @@ private fun DayCell(
     day: LocalDate,
     inMonth: Boolean,
     today: Boolean,
+    selected: Boolean,
     entries: List<CalendarEntry>,
+    statuses: () -> List<CalendarLiveStatus>,
     modifier: Modifier,
     onFocus: () -> Unit,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(8.dp)
-    val top = entries.firstOrNull()
-    val games = entries.filter { it.kind == CalendarKind.GAME }
-    val art = when {
-        top == null || top.kind == CalendarKind.GAME -> null
-        top.spoiler -> top.background ?: top.poster
-        else -> top.episodeImage ?: top.background ?: top.poster
+    val theme = NuvioTheme.colors
+    val accent = NuvioTheme.focusRing.solidColor
+    val shape = RoundedCornerShape(10.dp)
+    val bg = when {
+        focused -> theme.FocusBackground
+        !inMonth -> Color.Transparent
+        entries.isNotEmpty() -> theme.BackgroundCard
+        else -> theme.BackgroundCard.copy(alpha = 0.45f)
     }
+    val st = statuses()
+    val inGuide = entries.any { it.guide != null }
+    val recording = st.any { it.recording || it.series }
+    val reminder = st.any { it.reminder || it.waitRecord || it.waitRemind }
     Box(
         modifier
-            .graphicsLayer { alpha = if (inMonth) 1f else 0.45f }
+            .graphicsLayer { val s = if (focused) 1.06f else 1f; scaleX = s; scaleY = s }
             .clip(shape)
-            .background(NuvioTheme.colors.BackgroundCard)
-            .border(if (today) 2.dp else 0.dp, if (today) NuvioTheme.colors.Secondary else Color.Transparent, shape)
-            .focusRing(focused, shape)
+            .background(bg)
+            .border(
+                when { focused -> 2.dp; selected -> 1.5.dp; else -> 0.dp },
+                when { focused -> NuvioTheme.colors.FocusRing; selected -> accent.copy(alpha = 0.7f); else -> Color.Transparent },
+                shape
+            )
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .padding(5.dp)
     ) {
-        if (art != null) {
-            coil3.compose.AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
-        } else if (top != null && top.teams.size == 2) {
-            // Only games that day: the game, in its teams' colours.
-            GameArt(top, big = false, standalone = true, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.9f })
-        }
-        LiveText(
-            if (day.dayOfMonth == 1) day.format(DateTimeFormatter.ofPattern("MMM d")) else day.dayOfMonth.toString(),
-            size = 12.sp, weight = if (today || focused) FontWeight.ExtraBold else FontWeight.SemiBold, color = Color.White, shadow = true,
-            modifier = Modifier.align(Alignment.TopStart).padding(5.dp)
-        )
-        // Games that day besides a show: your team's logo in the corner.
-        if (games.isNotEmpty() && top?.kind != CalendarKind.GAME) {
-            Row(Modifier.align(Alignment.TopEnd).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                games.take(2).forEach { g ->
-                    Box(Modifier.size(18.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.6f)).padding(2.dp)) {
-                        g.poster?.let { coil3.compose.AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
-                    }
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (inMonth) 1f else 0.4f }) {
+            // The day; today in a filled circle in the theme's accent.
+            if (today) {
+                Box(Modifier.size(22.dp).clip(RoundedCornerShape(50)).background(accent), contentAlignment = Alignment.Center) {
+                    LiveText(day.dayOfMonth.toString(), size = 11.sp, weight = FontWeight.Bold, color = theme.Background)
                 }
+            } else {
+                LiveText(
+                    day.dayOfMonth.toString(), size = 12.sp,
+                    weight = if (entries.isNotEmpty()) FontWeight.Bold else FontWeight.Medium,
+                    color = if (entries.isNotEmpty()) theme.TextPrimary else theme.TextSecondary,
+                    modifier = Modifier.padding(start = 2.dp)
+                )
             }
-        }
-        when {
-            top == null -> Unit
-            top.kind != CalendarKind.GAME || top.teams.size != 2 -> CellCaption(top.title, entries.size)
-            entries.size > 1 -> Box(Modifier.align(Alignment.BottomEnd).padding(4.dp)) { LiveTag("+${entries.size - 1}", Color.Black.copy(alpha = 0.78f), Color.White) }
-            else -> Unit
+            // In your guide · recording · reminder.
+            Row(Modifier.align(Alignment.TopEnd).padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (inGuide) Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(theme.Secondary))
+                if (recording) Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(LIVE_RED))
+                if (reminder) Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).border(1.5.dp, Color(0xFFFFD27A), RoundedCornerShape(50)))
+            }
+            if (entries.isNotEmpty()) ArtStack(entries, Modifier.align(Alignment.BottomStart))
         }
     }
 }
 
+/** Up to three small pictures of a day's releases stacked side by side (a game: its two colours), then "+2". */
 @Composable
-private fun BoxScope.CellCaption(title: String, count: Int) {
-    Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 5.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        LiveText(title, size = 10.sp, weight = FontWeight.Bold, color = Color.White, shadow = true, modifier = Modifier.weight(1f))
-        if (count > 1) LiveTag("+${count - 1}", Color.Black.copy(alpha = 0.78f), Color.White)
+private fun ArtStack(entries: List<CalendarEntry>, modifier: Modifier = Modifier) {
+    val shown = entries.take(3)
+    val more = entries.size - shown.size
+    val shape = RoundedCornerShape(3.dp)
+    val outline = NuvioTheme.colors.Background
+    Row(modifier, verticalAlignment = Alignment.Bottom) {
+        Box(Modifier.width(ART_W + ART_STEP * (shown.size - 1)).height(ART_H)) {
+            shown.forEachIndexed { i, e ->
+                Box(
+                    Modifier.offset(x = ART_STEP * i).size(ART_W, ART_H).clip(shape)
+                        .background(NuvioTheme.colors.BackgroundElevated).border(1.dp, outline, shape)
+                ) {
+                    if (e.kind == CalendarKind.GAME && e.teams.size == 2) {
+                        Column(Modifier.fillMaxSize()) {
+                            e.teams.forEach { t ->
+                                Box(Modifier.weight(1f).fillMaxWidth().background(t.color?.let { Color(it).copy(alpha = 1f) } ?: Color(0xFF3A4150)))
+                            }
+                        }
+                    } else {
+                        val art = if (e.spoiler) e.poster ?: e.background else e.poster ?: e.background ?: e.episodeImage
+                        if (art != null) coil3.compose.AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    }
+                }
+            }
+        }
+        if (more > 0) LiveText("+$more", size = 10.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.padding(start = 3.dp))
+    }
+}
+
+/**
+ * The highlighted day's list, to the right of the month: the date, how many, and each release as a
+ * row (picture, name, episode, and what it is to Live TV). Left goes back to the day in the grid.
+ */
+@Composable
+private fun DayPanel(
+    day: LocalDate,
+    today: LocalDate,
+    entries: List<CalendarEntry>,
+    next: LocalDate?,
+    use24h: Boolean,
+    now: Long,
+    firstFocus: FocusRequester,
+    status: (CalendarEntry) -> CalendarLiveStatus,
+    onBackToGrid: () -> Unit,
+    onJump: (LocalDate) -> Unit,
+    onOpen: (CalendarEntry) -> Unit,
+    onOptions: (CalendarEntry) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val theme = NuvioTheme.colors
+    val locale = java.util.Locale.getDefault()
+    val listState = remember(day) { LazyListState() }
+    Column(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(theme.BackgroundCard.copy(alpha = 0.6f))
+            .padding(14.dp)
+            .onPreviewKeyEvent { k ->
+                if (k.nativeKeyEvent.keyCode != android.view.KeyEvent.KEYCODE_DPAD_LEFT) return@onPreviewKeyEvent false
+                if (k.type == KeyEventType.KeyUp) onBackToGrid()
+                true
+            }
+    ) {
+        LiveText(day.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", locale)), size = 17.sp, weight = FontWeight.SemiBold)
+        val count = when (entries.size) { 0 -> "Nothing on this day"; 1 -> "1 on your calendar"; else -> "${entries.size} on your calendar" }
+        LiveText(
+            when (ChronoUnit.DAYS.between(today, day)) { 0L -> "Today · $count"; 1L -> "Tomorrow · $count"; -1L -> "Yesterday · $count"; else -> count },
+            size = 12.sp, color = if (day == today) NuvioTheme.focusRing.solidColor else theme.TextSecondary
+        )
+        Spacer(Modifier.height(10.dp))
+        if (entries.isEmpty()) {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                LiveText("Nothing airing", size = 14.sp, color = theme.TextSecondary)
+                if (next != null) {
+                    Spacer(Modifier.height(14.dp))
+                    Pill("Next: " + next.format(DateTimeFormatter.ofPattern(if (next.year == today.year) "EEE MMM d" else "EEE MMM d yyyy", locale)), false,
+                        Modifier.focusRequester(firstFocus)) { onJump(next) }
+                }
+            }
+        } else {
+            LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxSize()) {
+                itemsIndexed(entries, key = { _, e -> e.key }) { i, e ->
+                    PanelRow(
+                        e = e, use24h = use24h, now = now, st = status(e),
+                        modifier = (if (i == 0) Modifier.focusRequester(firstFocus) else Modifier).cardFocus(e.key),
+                        onClick = { onOpen(e) }, onLongClick = { onOptions(e) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A row in the day's list: picture, name, the episode (or league, or release), then its tags and Live TV marks. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PanelRow(
+    e: CalendarEntry,
+    use24h: Boolean,
+    now: Long,
+    st: CalendarLiveStatus,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val theme = NuvioTheme.colors
+    val shape = RoundedCornerShape(10.dp)
+    val airMs = e.airMs
+    val onNow = e.live || (airMs != null && now in airMs until airMs + (e.runtimeMin ?: 30) * 60_000L)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(if (focused) theme.FocusBackground else Color.Transparent)
+            .focusRing(focused, shape)
+            .onFocusChanged { focused = it.isFocused }
+            .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick, onLongClick = onLongClick)
+            .padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(Modifier.width(96.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(6.dp)).background(theme.BackgroundElevated)) {
+            if (e.kind == CalendarKind.GAME && e.teams.size == 2) {
+                GameArt(e, use24h, big = false, standalone = false, modifier = Modifier.fillMaxSize())
+            } else {
+                val art = if (e.spoiler) e.background ?: e.poster else e.episodeImage ?: e.background ?: e.poster
+                if (art != null) coil3.compose.AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LiveText(
+                if (e.kind == CalendarKind.GAME && e.teams.size == 2) e.teams.joinToString(" vs ") { it.name } else e.title,
+                size = 13.sp, weight = FontWeight.SemiBold, marquee = focused
+            )
+            LiveText(
+                when (e.kind) {
+                    CalendarKind.GAME -> listOfNotNull(e.note ?: e.league, cardTime(e, use24h), e.score).joinToString(" · ")
+                    CalendarKind.MOVIE -> listOfNotNull(cardTime(e, use24h), e.note).joinToString(" · ")
+                    else -> listOfNotNull(
+                        e.episodeCode, seasonDrop(e), if (e.spoiler) null else e.episodeTitle,
+                        cardTime(e, use24h).takeIf { airMs != null || e.streaming }
+                    ).joinToString(" · ")
+                },
+                size = 11.sp, color = theme.TextSecondary, marquee = focused
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (onNow) LiveTag("LIVE", LIVE_RED, Color.White)
+                e.tags.firstOrNull { it != CalendarTag.ON_TV }?.let { TagChip(it) }
+                (e.guide?.channelName)?.let { LiveTag(("On my TV · " + it).uppercase().take(26), theme.Secondary.copy(alpha = 0.22f), theme.TextPrimary) }
+                if (st != CalendarLiveStatus()) LiveBadges(st, compact = true)
+            }
+        }
     }
 }
 
@@ -1781,7 +2018,7 @@ private fun PosterGrid(
 
 @Composable
 private fun FollowingGrid(
-    follows: List<CalendarFollow>,
+    following: List<CalendarFollowing>,
     entries: List<CalendarEntry>,
     now: Long,
     use24h: Boolean,
@@ -1791,8 +2028,8 @@ private fun FollowingGrid(
     /** The status of the show's episode up top (recording, reminder…); null when it has none. */
     statusOf: (CalendarFollow) -> CalendarLiveStatus?,
     onFocus: (CalendarFollow) -> Unit,
-    onOpen: (CalendarFollow) -> Unit,
-    onOptions: (CalendarFollow) -> Unit
+    onOpen: (CalendarFollowing) -> Unit,
+    onOptions: (CalendarFollowing) -> Unit
 ) {
     val today = LocalDate.now()
     val gridState = rememberLazyGridState()
@@ -1807,7 +2044,8 @@ private fun FollowingGrid(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        itemsIndexed(follows, key = { _, f -> f.id }) { i, f ->
+        itemsIndexed(following, key = { _, fw -> fw.follow.id }) { i, fw ->
+            val f = fw.follow
             val next = entries.firstOrNull { (it.contentId == (f.imdbId ?: f.id) || it.contentId == f.id || it.key == f.id) && whenOf(it) > now }
             val caption = when {
                 f.isAiring -> "On ${f.channelName ?: "TV"} · ${dayWord(java.time.Instant.ofEpochMilli(f.startMs).atZone(ZoneId.systemDefault()).toLocalDate(), today)} ${formatClock(f.startMs, use24h)}"
@@ -1816,10 +2054,11 @@ private fun FollowingGrid(
                 else -> "Nothing announced yet"
             }
             PosterCard(
-                poster = f.poster, title = f.name, caption = caption, corner = null, bell = true, tag = null,
+                // A bell, or why it's followed for you ("WATCHING", "LIBRARY", "YOUR LISTS").
+                poster = f.poster, title = f.name, caption = caption, corner = fw.why, bell = fw.bell, tag = null,
                 st = (statusOf(f) ?: CalendarLiveStatus()).let { if (seriesOn(f)) it.copy(series = true) else it }.takeIf { it != CalendarLiveStatus() },
                 modifier = (if (i == 0) Modifier.focusRequester(firstFocus).homeMark() else Modifier).cardFocus("follow|" + f.id),
-                onFocus = { onFocus(f) }, onClick = { onOpen(f) }, onLongClick = { onOptions(f) }
+                onFocus = { onFocus(f) }, onClick = { onOpen(fw) }, onLongClick = { onOptions(fw) }
             )
         }
     }
@@ -1967,7 +2206,9 @@ private fun IconPill(modifier: Modifier = Modifier, onClick: () -> Unit) {
 private fun TagChip(tag: CalendarTag) {
     val (bg, fg) = when (tag) {
         CalendarTag.NEW -> LIVE_RED to Color.White
-        CalendarTag.SERIES_PREMIERE, CalendarTag.SEASON_PREMIERE -> Color(0xFF2B4C8C) to Color(0xFFDCE6FF)
+        // Nuvio's own badge colours (Continue Watching and Nuvio's Calendar).
+        CalendarTag.SERIES_PREMIERE -> com.nuvio.tv.ui.components.CwPremiereBadgeColor to Color.White
+        CalendarTag.SEASON_PREMIERE -> com.nuvio.tv.ui.components.CwNewSeasonBadgeColor to Color.White
         CalendarTag.SEASON_FINALE, CalendarTag.SERIES_FINALE -> Color(0xFF8A4B12) to Color(0xFFFFE2C7)
         CalendarTag.AT_HOME -> Color(0xFF1C6B45) to Color(0xFFD6F5E4)
         CalendarTag.IN_THEATERS, CalendarTag.ON_DISC -> Color(0xFF3A3D48) to Color(0xFFE6E8EE)

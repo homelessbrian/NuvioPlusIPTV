@@ -44,6 +44,12 @@ object LiveTvPreload {
         // until the app has settled.
         kotlinx.coroutines.delay(300)
         val prefs = entry.liveTvPreferences()
+        // Where you'd got to in recordings follows you between TVs and phones (account sync).
+        runCatching {
+            com.nuvio.tv.livetv.record.RecordingResume.startSync(
+                context.applicationContext, prefs.recordingWatched, prefs::editRecordingWatched
+            )
+        }
         val settings = prefs.settings.first()
         val playlists = prefs.playlists.first()
         if (!settings.showInSidebar || playlists.none { it.liveEnabled }) return
@@ -88,9 +94,16 @@ object StartPage {
         Screen.Calendar.route, Screen.Library.route, Screen.Search.route
     )
 
-    /** The page to open on, or null for Home. */
-    fun cachedRoute(context: Context): String? = runCatching {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
+    // "Open the App On" is chosen per profile, so the copy is kept per profile too: the first
+    // profile keeps the original name, the others use "route_p<id>".
+    private fun keyFor(profileId: Int): String = if (profileId <= 1) KEY else "${KEY}_p$profileId"
+
+    /** The page to open on for [profileId], or null for Home. */
+    fun cachedRoute(context: Context, profileId: Int = 1): String? = runCatching {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // A profile with no copy yet falls back to the one shared copy from before this was
+        // per-profile (it is refreshed for the profile in use as soon as the app runs).
+        prefs.getString(keyFor(profileId), null) ?: prefs.getString(KEY, null)
     }.getOrNull()?.takeIf { it in ROUTES }
 
     /** The page for a setting ([LiveTvSettings.openOn]); null for Home. Live TV only while it's in the menu. */
@@ -108,11 +121,19 @@ object StartPage {
         }
     }
 
-    fun save(context: Context, route: String?) {
+    fun save(context: Context, route: String?, profileId: Int = 1) {
         runCatching {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            if (prefs.getString(KEY, null) == route) return
-            prefs.edit().apply { if (route == null) remove(KEY) else putString(KEY, route) }.apply()
+            val key = keyFor(profileId)
+            if (prefs.getString(key, null) == route) return
+            prefs.edit().apply { if (route == null) remove(key) else putString(key, route) }.apply()
+        }
+    }
+
+    /** Takes out a deleted profile's copy. */
+    fun forget(context: Context, profileId: Int) {
+        runCatching {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(keyFor(profileId)).apply()
         }
     }
 }

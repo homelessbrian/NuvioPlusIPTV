@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Statystyki oglądania</string>
+    <string name="watch_stats_entry_detail">Łączne obejrzenia i aktywność oglądania według profilu</string>
+    <string name="watch_stats_track">Zapisuj oglądanie</string>
+    <string name="watch_stats_track_detail">Zapisuj liczby odtworzeń i czas oglądania na tym telewizorze dla wszystkich profili. Domyślnie wyłączone.</string>
+    <string name="watch_stats_profile">Profil</string>
+    <string name="watch_stats_check_access">Sprawdzanie dostępu do profilu…</string>
+    <string name="watch_stats_pin_required">Wymagany PIN</string>
+    <string name="watch_stats_profile_unavailable">Nie udało się zweryfikować dostępu do tego profilu. Spróbuj ponownie, będąc zalogowanym i online.</string>
+    <string name="watch_stats_tracking_failed">Nie udało się zmienić śledzenia aktywności.</string>
+    <string name="watch_stats_loading">Ładowanie statystyk…</string>
+    <string name="watch_stats_read_failed">Nie udało się załadować statystyk.</string>
+    <string name="watch_stats_watched_totals">Łączne obejrzenia w historii</string>
+    <string name="watch_stats_watched_detail">Z historii obejrzeń tego profilu na tym telewizorze. Historia Trakt lub Simkl może być tu niepełna.</string>
+    <string name="watch_stats_movies">Obejrzane filmy</string>
+    <string name="watch_stats_episodes">Obejrzane odcinki</string>
+    <string name="watch_stats_shows">Obejrzane seriale</string>
+    <string name="watch_stats_activity">Aktywność oglądania na tym telewizorze</string>
+    <string name="watch_stats_paused">Śledzenie jest wyłączone. Wcześniej śledzona aktywność jest nadal dostępna.</string>
+    <string name="watch_stats_no_activity">Brak zapisanej aktywności oglądania w tym okresie.</string>
+    <string name="watch_stats_live_time">Czas telewizji na żywo</string>
+    <string name="watch_stats_on_demand_time">Czas filmów i seriali</string>
+    <string name="watch_stats_movie_plays">Odtworzenia filmów</string>
+    <string name="watch_stats_episode_plays">Odtworzenia odcinków</string>
+    <string name="watch_stats_top_channels">Najczęściej oglądane kanały</string>
+    <string name="watch_stats_no_channels">Brak zapisanej aktywności kanałów.</string>
+    <string name="watch_stats_top_genres">Najlepsze gatunki wg odtworzeń</string>
+    <string name="watch_stats_genre_plays">Filmy %1$d · Odcinki %2$d</string>
+    <string name="watch_stats_no_genres">Brak zapisanej aktywności gatunków.</string>
+    <string name="watch_stats_today">Dzisiaj</string>
+    <string name="watch_stats_this_week">Ten tydzień</string>
+    <string name="watch_stats_all_time">Cały czas</string>
+    <string name="watch_stats_minutes">%1$d min</string>
+    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_hours_minutes">%1$d godz. %2$d min</string>
+</resources>

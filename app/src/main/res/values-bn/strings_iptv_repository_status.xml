@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">প্লেলিস্ট \\\"%1$s\\\" আপডেট করা হচ্ছে…</string>
+    <string name="iptv_repository_status_reading_channels">চ্যানেল পড়া হচ্ছে…</string>
+    <string name="iptv_repository_status_downloading_guide">গাইড \\\"%1$s\\\" ডাউনলোড করা হচ্ছে…</string>
+    <string name="iptv_repository_status_downloading_guide_label">গাইড \\\"%1$s\\\" ডাউনলোড করা হচ্ছে</string>
+    <string name="iptv_repository_status_matching_data">গাইড ডেটা মেলানো হচ্ছে…</string>
+    <string name="iptv_repository_status_updating_guide">গাইড আপডেট করা হচ্ছে…</string>
+    <string name="iptv_repository_status_adding_playlist">\\\"%1$s\\\" থেকে চ্যানেল যোগ করা হচ্ছে…</string>
+    <string name="iptv_repository_status_reading_channels_from">\\\"%1$s\\\" থেকে চ্যানেল পড়া হচ্ছে…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">\\\"%1$s\\\" থেকে চ্যানেল পড়া হচ্ছে (%3$d-এর মধ্যে %2$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">গাইড \\\"%1$s\\\"-এর জন্য যথেষ্ট মেমরি নেই — বাদ দেওয়া হয়েছে</string>
+    <string name="iptv_repository_status_reading_guide">গাইড \\\"%1$s\\\" পড়া হচ্ছে…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">গাইড \\\"%1$s\\\" পড়া হচ্ছে (%3$d-এর মধ্যে %2$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">গাইড \\\"%1$s\\\" পড়া হচ্ছে… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">গাইড \\\"%1$s\\\" পড়া হচ্ছে (%3$d-এর মধ্যে %2$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">গাইড \\\"%1$s\\\" মেলানো হচ্ছে…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">গাইড \\\"%1$s\\\" মেলানো হচ্ছে (%3$d-এর মধ্যে %2$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">প্লেলিস্ট \\\"%1$s\\\" ডাউনলোড করা হচ্ছে</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %3$s-এর মধ্যে %2$s</string>
+    <string name="iptv_repository_status_loading_channels">%1$s থেকে চ্যানেল লোড করা হচ্ছে… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">প্রোভাইডারের সার্ভার পাওয়া যায়নি।</string>
+    <string name="iptv_repository_status_timeout_short">প্রোভাইডার উত্তর দিতে অনেক সময় নিয়েছে।</string>
+    <string name="iptv_repository_status_generic_error">কিছু একটা ভুল হয়েছে।</string>
+    <string name="iptv_repository_status_unknown_host_address">প্রোভাইডারের সার্ভার পাওয়া যায়নি (%1$s)। ঠিকানা ও আপনার ইন্টারনেট দেখুন, অথবা পরে আবার চেষ্টা করুন।</string>
+    <string name="iptv_repository_status_provider_timeout">প্রোভাইডার উত্তর দিতে অনেক সময় নিয়েছে (timeout)। এটি ব্যস্ত থাকতে পারে; পরে আবার চেষ্টা করুন।</string>
+    <string name="iptv_repository_status_address">ঠিকানা</string>
+    <string name="iptv_repository_status_playlist_update_failed">প্লেলিস্ট \\\"%1$s\\\" আপডেট করা যায়নি। %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">গাইড \\\"%1$s\\\" আপডেট করা যায়নি। %2$s</string>
+    <string name="iptv_repository_status_expired">\\\"%1$s\\\"-এর মেয়াদ শেষ হয়ে গেছে</string>
+    <string name="iptv_repository_status_expires_today">\\\"%1$s\\\"-এর মেয়াদ আজ শেষ হচ্ছে</string>
+    <string name="iptv_repository_status_expires_tomorrow">\\\"%1$s\\\"-এর মেয়াদ আগামীকাল শেষ হচ্ছে</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">%1$dটি নতুন প্লেলিস্ট থেকে চ্যানেল যোগ করা হচ্ছে…</item>
+        <item quantity="other">%1$dটি নতুন প্লেলিস্ট থেকে চ্যানেল যোগ করা হচ্ছে…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" %2$d দিনের মধ্যে মেয়াদ শেষ হবে</item>
+        <item quantity="other">\\\"%1$s\\\" %2$d দিনের মধ্যে মেয়াদ শেষ হবে</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"এই ডিভাইসে যথেষ্ট স্টোরেজ জায়গা নেই। আগের গাইডটি রাখা হয়েছে।\"</string>
+</resources>

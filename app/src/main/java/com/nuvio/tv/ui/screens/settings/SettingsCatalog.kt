@@ -10,7 +10,10 @@ internal enum class SettingsRailGroup {
 }
 
 internal enum class SettingsCategory(val group: SettingsRailGroup) {
+    SEARCH(SettingsRailGroup.YOU),
     ACCOUNT(SettingsRailGroup.YOU),
+    // Profiles & Sync: Nuvio's profiles, sync to other devices and backups on one page.
+    SHARING(SettingsRailGroup.YOU),
     PROFILES(SettingsRailGroup.YOU),
     WATCH_PARTY(SettingsRailGroup.YOU),
     APPEARANCE(SettingsRailGroup.LOOK),
@@ -39,8 +42,9 @@ internal fun visibleSettingsCategories(
     isWatchPartyAvailable: Boolean = false
 ): List<SettingsCategory> = SettingsCategory.entries.filter { category ->
     when (category) {
-        SettingsCategory.ACCOUNT,
-        SettingsCategory.PROFILES -> isPrimaryProfile
+        SettingsCategory.ACCOUNT -> isPrimaryProfile
+        // Manage Profiles lives on Profiles & Sync now.
+        SettingsCategory.PROFILES -> false
         SettingsCategory.WATCH_PARTY -> isWatchPartyAvailable
         SettingsCategory.DEBUG -> isDebugBuild && !isEssentialMode
         SettingsCategory.EXPERIENCE -> false

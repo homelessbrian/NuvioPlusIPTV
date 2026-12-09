@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">Saluran berhenti mengirim video, jadi kembali ke siaran langsung.</string>
+    <string name="iptv_pause_buffer_no_room">Ruang kosong di TV ini tidak cukup untuk menyimpan saluran saat dijeda, jadi ini jeda biasa.</string>
+    <string name="iptv_pause_spot_gone">Saluran ini hanya menyimpan sekitar satu menit terakhir dan titik jeda sudah hilang, jadi kembali ke siaran langsung.</string>
+</resources>

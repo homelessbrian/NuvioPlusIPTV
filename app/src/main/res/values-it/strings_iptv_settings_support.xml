@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"Invia l’intero rapporto"</string>
     <string name="iptv_settings_support_report_no_network">"Collega questa TV al Wi-Fi per inviare il rapporto dal telefono."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Collega il telefono allo stesso Wi-Fi di questa TV.\n2. Scansiona questo codice con la fotocamera del telefono, o digita l’indirizzo qui sotto.\n3. Tocca Copia rapporto breve (sta in un messaggio Discord), poi incollalo nel tuo messaggio."</string>
+    <string name="iptv_settings_support_capture_start">Acquisisci prestazioni schermata per 5 minuti</string>
+    <string name="iptv_settings_support_capture_stop">Interrompi acquisizione prestazioni</string>
+    <string name="iptv_settings_support_capture_hint">Chiudi questo rapporto e usa Guida, Sports o Multiview. Riaprilo per vedere le misurazioni di fotogrammi e blocchi. L\'acquisizione si interrompe mentre l\'app è in background.</string>
 </resources>

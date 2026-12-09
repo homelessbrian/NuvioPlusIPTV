@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">Канал перестал передавать видео, поэтому воспроизведение вернулось к прямому эфиру.</string>
+    <string name="iptv_pause_buffer_no_room">На этом телевизоре недостаточно свободного места, чтобы сохранять канал во время паузы, поэтому это обычная пауза.</string>
+    <string name="iptv_pause_spot_gone">Этот канал хранит только примерно последнюю минуту, и места паузы уже нет, поэтому возвращаемся в прямой эфир.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_simple_live_tv_guide">টিভি গাইড</string>
+    <string name="iptv_simple_live_tv_recent_channels">সাম্প্রতিক চ্যানেল</string>
+    <string name="iptv_simple_live_tv_no_recent_channels">আপনি যে চ্যানেল দেখেন সেগুলো এখানে আসবে।</string>
+</resources>

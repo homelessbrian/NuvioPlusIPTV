@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">キーワード録画</string>
+    <string name="iptv_keyword_recording_dialog_description">このチャンネルの番組タイトルにある単語やフレーズに一致させます。</string>
+    <string name="iptv_keyword_recording_dialog_hint">単語またはフレーズ</string>
+    <string name="iptv_keyword_recording_dialog_added">キーワード録画を追加しました</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">このキーワード録画はこのチャンネルに既にあります。</string>
+    <string name="iptv_keyword_recording_dialog_invalid">文字または数字を1つ以上含む単語やフレーズを入力してください。</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">キーワード録画を保存できませんでした。もう一度お試しください。</string>
+</resources>

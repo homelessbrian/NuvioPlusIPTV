@@ -464,7 +464,7 @@ internal fun liveSubtitle(e: CalendarEntry, now: Long, use24h: Boolean): String 
 internal fun LiveMenuHost(state: LiveMenuState, kicker: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val entryPoint = remember { entryPointOf(context) } ?: return
-    val repo = remember { entryPoint.calendarRepository() }
+    val repo = remember { entryPoint.liveCalendarRepository() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Changes (recordings, plans, reminders, picks) redraw it.
     repo.plans.collectAsState().value
@@ -472,7 +472,7 @@ internal fun LiveMenuHost(state: LiveMenuState, kicker: String) {
     repo.channelPicks.collectAsState().value
     val e = state.entry ?: return
     val now = System.currentTimeMillis()
-    val use24h = false
+    val use24h = repo.settings.collectAsState().value.use24HourClock
     if (state.menu) {
         val close = { state.menu = false }
         val st = repo.liveStatus(e)
@@ -567,7 +567,7 @@ internal fun LiveMenuHost(state: LiveMenuState, kicker: String) {
 @Composable
 fun CalendarSavedChannelsDialog(onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val repo = remember { entryPointOf(context)?.calendarRepository() } ?: run { onDismiss(); return }
+    val repo = remember { entryPointOf(context)?.liveCalendarRepository() } ?: run { onDismiss(); return }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val picks by repo.channelPicks.collectAsState()
     val list = remember(picks) { repo.savedChannels() }

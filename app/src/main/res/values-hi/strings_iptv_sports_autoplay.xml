@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">देखें</string>
+    <string name="iptv_sports_autoplay">गेम ऑटोप्ले</string>
+    <string name="iptv_sports_autoplay_hint">जब आप लाइव गेम चुनते हैं तो क्या होता है।</string>
+    <string name="iptv_sports_autoplay_off">ऑफ</string>
+    <string name="iptv_sports_autoplay_off_hint">गेम खोलें और देखें या एक चैनल चुनें।</string>
+    <string name="iptv_sports_autoplay_immediate">तुरंत चलाएँ</string>
+    <string name="iptv_sports_autoplay_immediate_hint">सबसे ऊपर रैंक वाला स्रोत फ़ुलस्क्रीन में खोलें।</string>
+    <string name="iptv_sports_autoplay_check">पहले स्ट्रीम जाँचें</string>
+    <string name="iptv_sports_autoplay_check_hint">सबसे अच्छा चल रहा स्रोत फ़ुलस्क्रीन में खोलें। यदि जाँच स्ट्रीम की पुष्टि नहीं कर पाती, तो गेम के चैनलों में से चुनें।</string>
+    <string name="iptv_sports_autoplay_limit">जाँचने के लिए स्ट्रीम</string>
+    <string name="iptv_sports_autoplay_limit_hint">स्रोत चुनने से पहले ऑटोप्ले द्वारा जाँची जाने वाली स्ट्रीम की अधिकतम संख्या।</string>
+    <string name="iptv_sports_autoplay_checking">स्ट्रीम जाँची जा रही हैं… रद्द करने के लिए बैक दबाएँ।</string>
+    <string name="iptv_sports_autoplay_finding">चैनल खोजे जा रहे हैं… रद्द करने के लिए बैक दबाएँ।</string>
+    <string name="iptv_sports_autoplay_pick_source">इस गेम के लिए चैनलों से एक स्ट्रीम चुनें।</string>
+</resources>

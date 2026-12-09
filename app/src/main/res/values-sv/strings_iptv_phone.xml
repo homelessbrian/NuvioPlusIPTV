@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Lägg till i Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">Ansluten till %1$s</string>
+    <string name="iptv_phone_heading">Lägg till på din TV</string>
+    <string name="iptv_phone_instructions">Fyll i det här och tryck på Skicka till TV. Det visas på din TV direkt.</string>
+    <string name="iptv_phone_what_to_add">Vad som ska läggas till</string>
+    <string name="iptv_phone_m3u_tab">M3U-länk</string>
+    <string name="iptv_phone_epg_tab">Endast EPG</string>
+    <string name="iptv_phone_name_label">Namn (valfritt)</string>
+    <string name="iptv_phone_provider_placeholder">Min leverantör</string>
+    <string name="iptv_phone_playlist_label">Spellistelänk</string>
+    <string name="iptv_phone_epg_optional_label">EPG-länk (valfritt)</string>
+    <string name="iptv_phone_user_agent_label">User agent (valfritt)</string>
+    <string name="iptv_phone_user_agent_placeholder">Lämna tomt för standard</string>
+    <string name="iptv_phone_server_label">Server</string>
+    <string name="iptv_phone_username_label">Användarnamn</string>
+    <string name="iptv_phone_password_label">Lösenord</string>
+    <string name="iptv_phone_include_live">Inkludera TV-kanaler</string>
+    <string name="iptv_phone_include_vod">Inkludera filmer &amp; serier (On Demand)</string>
+    <string name="iptv_phone_epg_label">EPG-länk</string>
+    <string name="iptv_phone_send">Skicka till TV</string>
+    <string name="iptv_phone_network_note">Fungerar bara på samma Wi‑Fi som din TV. Sidan slutar fungera när du stänger skärmen på din TV.</string>
+    <string name="iptv_phone_guide_placeholder">TV-guide</string>
+    <string name="iptv_phone_sending">Skickar…</string>
+    <string name="iptv_phone_unreachable">Kunde inte nå din TV. Kontrollera att skärmen Lägg till från telefonen fortfarande är öppen och att du är på samma Wi‑Fi.</string>
+    <string name="iptv_phone_not_found">Hittades inte</string>
+    <string name="iptv_phone_nothing_to_send">Inget att skicka.</string>
+    <string name="iptv_phone_missing">Något saknas.</string>
+    <string name="iptv_phone_could_not_add">TV:n kunde inte lägga till det. Försök igen.</string>
+    <string name="iptv_phone_playlist_missing">Klistra in spellistelänken.</string>
+    <string name="iptv_phone_playlist_scheme">Spellistelänken ska börja med http:// eller https://.</string>
+    <string name="iptv_phone_epg_scheme">EPG-länken ska börja med http:// eller https://.</string>
+    <string name="iptv_phone_server_missing">Ange serveradressen.</string>
+    <string name="iptv_phone_server_invalid">Det ser inte ut som en serveradress.</string>
+    <string name="iptv_phone_credentials_missing">Ange användarnamn och lösenord.</string>
+    <string name="iptv_phone_inclusion_missing">Aktivera TV-kanaler eller filmer &amp; serier.</string>
+    <string name="iptv_phone_epg_missing">Klistra in EPG-länken.</string>
+    <string name="iptv_phone_kind_missing">Välj vad som ska läggas till.</string>
+</resources>

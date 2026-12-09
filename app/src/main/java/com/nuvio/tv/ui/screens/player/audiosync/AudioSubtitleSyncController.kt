@@ -14,6 +14,7 @@ import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.text.CuesWithTiming
 import com.nuvio.tv.R
+import com.nuvio.tv.core.player.SubtitleEpisode
 import com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus
 import com.nuvio.tv.ui.screens.player.autosync.AutomaticSubtitleSync
 import com.nuvio.tv.ui.screens.player.parseSidecarTimedCuesRobust
@@ -305,6 +306,9 @@ internal class AudioSubtitleSyncController(
 
     /** The mapping currently applied to the session's subtitle (subtitle time -> media time), if any. */
     fun currentModel(): SubtitleSyncModel? = model.takeIf { enabled && session != null }
+
+    /** True when [currentModel] is confirmed rather than an early provisional estimate. */
+    val isModelConfirmed: Boolean get() = enabled && session != null && model != null && !estimated
 
     /** Extra delay to add to the user's subtitle delay at the current playback position. */
     fun autoDelayMs(): Int {
@@ -833,6 +837,10 @@ internal class AudioSubtitleSyncController(
     @Volatile
     private var contentKey: String? = null
 
+    /** Picks the playing episode's subtitle when a reference comes as a season pack. */
+    @Volatile
+    private var contentEpisode: SubtitleEpisode? = null
+
     /** English subtitles from the public OpenSubtitles service, independent of addon language settings. */
     @Volatile
     private var fallbackCandidates: List<ReferenceCandidate> = emptyList()
@@ -844,7 +852,8 @@ internal class AudioSubtitleSyncController(
     private enum class FallbackState { Idle, Loading, Done }
 
     /** The title being played, used to look up English references when the addons return none. */
-    fun setContent(type: String?, videoId: String?) {
+    fun setContent(type: String?, videoId: String?, episode: SubtitleEpisode? = null) {
+        contentEpisode = episode
         val key = if (type.isNullOrBlank() || videoId.isNullOrBlank()) null else "$type|$videoId"
         if (key == contentKey) return
         contentKey = key
@@ -892,7 +901,13 @@ internal class AudioSubtitleSyncController(
         var attempt = 0
         while (true) {
             try {
-                return runBlocking { AutomaticSubtitleSync.downloadSubtitleBody(url = candidate.url, headers = candidate.headers) }
+                return runBlocking {
+                    AutomaticSubtitleSync.downloadSubtitleBody(
+                        url = candidate.url,
+                        headers = candidate.headers,
+                        episode = contentEpisode,
+                    )
+                }
             } catch (error: Exception) {
                 val throttled = error.message.orEmpty().contains("429")
                 if (!throttled || ++attempt > DOWNLOAD_RETRIES || released) throw error

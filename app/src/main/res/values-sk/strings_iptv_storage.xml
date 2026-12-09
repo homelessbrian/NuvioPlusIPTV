@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">Toto zariadenie</string>
+    <string name="iptv_storage_usb_drive">USB disk</string>
+    <string name="iptv_storage_read_only">Len na čítanie. Toto zariadenie dokáže disk čítať, ale nie naň zapisovať (zvyčajne disk NTFS). Naformátovanie ako exFAT vám umožní naň nahrávať.</string>
+    <string name="iptv_storage_unsupported_format">Toto zariadenie nedokáže prečítať formát disku. Naformátovanie ako exFAT to zvyčajne vyrieši.</string>
+    <string name="iptv_storage_not_ready">Ešte nie je pripravené. Počkajte chvíľu a otvorte tento zoznam znova.</string>
+    <string name="iptv_storage_no_app_folder">Android nedal aplikácii na ňom vlastný priečinok. Odpojte disk a znova ho zapojte alebo reštartujte zariadenie.</string>
+    <string name="iptv_storage_unusable_state">Momentálne nepoužiteľné (%1$s).</string>
+</resources>

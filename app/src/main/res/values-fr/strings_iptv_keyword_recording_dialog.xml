@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Enregistrement par mot-clé</string>
+    <string name="iptv_keyword_recording_dialog_description">Correspondre à un mot ou une expression dans les titres des programmes de cette chaîne.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Mot ou expression</string>
+    <string name="iptv_keyword_recording_dialog_added">Enregistrement par mot-clé ajouté</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Cet enregistrement par mot-clé existe déjà sur cette chaîne.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Entrez un mot ou une expression avec au moins une lettre ou un chiffre.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Impossible d’enregistrer l’enregistrement par mot-clé. Réessayez.</string>
+</resources>

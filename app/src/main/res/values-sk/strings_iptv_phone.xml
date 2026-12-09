@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Pridať do Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">Pripojené k %1$s</string>
+    <string name="iptv_phone_heading">Pridať do vášho televízora</string>
+    <string name="iptv_phone_instructions">Vyplňte toto a ťuknite na Odoslať do televízora. Hneď sa zobrazí vo vašom televízore.</string>
+    <string name="iptv_phone_what_to_add">Čo pridať</string>
+    <string name="iptv_phone_m3u_tab">Odkaz M3U</string>
+    <string name="iptv_phone_epg_tab">Len EPG</string>
+    <string name="iptv_phone_name_label">Názov (voliteľné)</string>
+    <string name="iptv_phone_provider_placeholder">Môj poskytovateľ</string>
+    <string name="iptv_phone_playlist_label">Odkaz na playlist</string>
+    <string name="iptv_phone_epg_optional_label">Odkaz na EPG (voliteľné)</string>
+    <string name="iptv_phone_user_agent_label">Používateľský agent (voliteľné)</string>
+    <string name="iptv_phone_user_agent_placeholder">Nechajte prázdne pre predvolené</string>
+    <string name="iptv_phone_server_label">Server</string>
+    <string name="iptv_phone_username_label">Používateľské meno</string>
+    <string name="iptv_phone_password_label">Heslo</string>
+    <string name="iptv_phone_include_live">Zahrnúť TV kanály</string>
+    <string name="iptv_phone_include_vod">Zahrnúť filmy a seriály (On Demand)</string>
+    <string name="iptv_phone_epg_label">Odkaz na EPG</string>
+    <string name="iptv_phone_send">Odoslať do televízora</string>
+    <string name="iptv_phone_network_note">Funguje len v rovnakej Wi‑Fi sieti ako váš televízor. Táto stránka prestane fungovať, keď zatvoríte obrazovku na televízore.</string>
+    <string name="iptv_phone_guide_placeholder">Sprievodca</string>
+    <string name="iptv_phone_sending">Odosiela sa…</string>
+    <string name="iptv_phone_unreachable">Nepodarilo sa spojiť s vaším televízorom. Uistite sa, že obrazovka Pridať z telefónu je stále otvorená a ste v rovnakej Wi‑Fi sieti.</string>
+    <string name="iptv_phone_not_found">Nenašlo sa</string>
+    <string name="iptv_phone_nothing_to_send">Niet čo odoslať.</string>
+    <string name="iptv_phone_missing">Niečo chýba.</string>
+    <string name="iptv_phone_could_not_add">Televízor to nedokázal pridať. Skúste to znova.</string>
+    <string name="iptv_phone_playlist_missing">Vložte odkaz na playlist.</string>
+    <string name="iptv_phone_playlist_scheme">Odkaz na playlist by mal začínať http:// alebo https://.</string>
+    <string name="iptv_phone_epg_scheme">Odkaz na EPG by mal začínať http:// alebo https://.</string>
+    <string name="iptv_phone_server_missing">Zadajte adresu servera.</string>
+    <string name="iptv_phone_server_invalid">Toto nevyzerá ako adresa servera.</string>
+    <string name="iptv_phone_credentials_missing">Zadajte používateľské meno a heslo.</string>
+    <string name="iptv_phone_inclusion_missing">Zapnite TV kanály alebo filmy a seriály.</string>
+    <string name="iptv_phone_epg_missing">Vložte odkaz na EPG.</string>
+    <string name="iptv_phone_kind_missing">Vyberte, čo pridať.</string>
+</resources>

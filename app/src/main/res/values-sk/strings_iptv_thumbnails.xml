@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Miniatúry pri posúvaní</string>
+    <string name="playback_section_seek_thumbnails_desc">Náhľadové obrázky nad lištou posunu pri posúvaní</string>
+    <string name="iptv_thumbs_title">Miniatúry pri posúvaní</string>
+    <string name="iptv_thumbs_subtitle">Zobrazuje náhľadový obrázok nad lištou posunu pri posúvaní. Obrázky sa vytvárajú na tomto televízore zo samotného videa</string>
+    <string name="iptv_thumbs_works_on">\"Funguje na: filmoch a seriáloch v hlavnom prehrávači (vrátane streamovaných odkazov HLS), vašich nahrávkach, športových záznamoch a zostrihoch, catch-up a pretáčaní Live TV (buffer pozastavenia).\\nCatch-up: obrázky pochádzajú z časti uloženej funkciou Rýchlejšie preskakovanie catch-up alebo priamo od poskytovateľa pri streamovanom (HLS) catch-up.\\nNefunguje na: torrentoch, odkazoch DASH ani chránených streamoch.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Toto zariadenie má obmedzenú pamäť. Miniatúry môžu spôsobovať trhanie. Ak sa tak stane, samy sa pozastavia a lišta posunu to oznámi.</string>
+    <string name="iptv_thumbs_include_4k">Zahrnúť 4K a HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Vytvára miniatúry aj pre videá 4K a HDR. Začína zapnuté pre zariadenia s dostatkom pamäte a vypnuté pre slabšie, ale môžete to zapnúť kdekoľvek a vyskúšať. Miniatúry 4K môžu na slabších zariadeniach trhať alebo nefungovať a spotrebujú viac dát. Obrázky videí HDR môžu vyzerať vyblednuto. Streamované odkazy používajú svoju najmenšiu verziu, takže pri nich na tom zriedka záleží</string>
+    <string name="iptv_thumbs_when_to_make">Kedy vytvárať miniatúry</string>
+    <string name="iptv_thumbs_when_seeking">Len pri pozastavení alebo posúvaní</string>
+    <string name="iptv_thumbs_when_seeking_desc">Najľahšia voľba: nič sa nevytvára, kým sa video len prehráva</string>
+    <string name="iptv_thumbs_when_watching">Počas sledovania</string>
+    <string name="iptv_thumbs_when_watching_desc">Vytvárajú sa aj na pozadí počas prehrávania videa, keď je načítané dostatočne dopredu</string>
+    <string name="iptv_thumbs_when_right_away">Hneď</string>
+    <string name="iptv_thumbs_when_right_away_desc">Celé video, od začiatku, hneď ako sa otvorí. Spotrebuje najviac dát</string>
+    <string name="iptv_thumbs_storage_limit">Limit úložiska</string>
+    <string name="iptv_thumbs_storage_limit_desc">Uložené miniatúry zaberajú najviac toľko miesta; videá sledované najskôr sa vymažú ako prvé</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Vymazať uložené miniatúry</string>
+    <string name="iptv_thumbs_clear_desc">Vymaže každú uloženú miniatúru. Vytvoria sa znova, keď budú potrebné</string>
+    <string name="iptv_thumbs_last_paused">Naposledy pozastavené pre nedostatok pamäte: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Vytvárajú sa miniatúry…</string>
+    <string name="iptv_thumbs_msg_low_memory">Miniatúry pozastavené: nedostatok pamäte</string>
+    <string name="iptv_thumbs_msg_live">Žiadne miniatúry pre Live TV</string>
+    <string name="iptv_thumbs_msg_dash">Žiadne miniatúry pre odkazy DASH</string>
+    <string name="iptv_thumbs_msg_catchup_save">Zapnite Rýchlejšie preskakovanie catch-up pre miniatúry</string>
+    <string name="iptv_thumbs_msg_protected">Tento stream je chránený: žiadne miniatúry</string>
+    <string name="iptv_thumbs_msg_torrent">Žiadne miniatúry pre torrenty</string>
+    <string name="iptv_thumbs_msg_link_kind">Žiadne miniatúry pre tento typ odkazu</string>
+    <string name="iptv_thumbs_msg_unreadable">Tento stream sa nedal prečítať pre miniatúry</string>
+    <string name="iptv_thumbs_msg_pieces_large">Časti tohto streamu sú príliš veľké pre miniatúry</string>
+    <string name="iptv_thumbs_msg_stopped">Miniatúry prestali pre toto video fungovať</string>
+    <string name="iptv_thumbs_msg_no_pictures">Server neposlal obrázky miniatúr</string>
+    <string name="iptv_thumbs_msg_format">Formát tohto videa nedokáže na tomto zariadení vytvárať miniatúry</string>
+    <string name="iptv_thumbs_msg_open_failed">Toto video sa nedalo otvoriť pre miniatúry</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Žiadne miniatúry pre tento catch-up stream</string>
+    <string name="iptv_thumbs_msg_one_decoder">Žiadne miniatúry: tento televízor potrebuje svoj jediný video dekodér pre video</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Reservekanaler: %1$s</string>
+    <string name="iptv_series_backup_title">Reservekanaler</string>
+    <string name="iptv_series_backup_automatic">Automatisk</string>
+    <string name="iptv_series_backup_automatic_count">Automatisk (%1$d)</string>
+    <string name="iptv_series_backup_off">Av</string>
+    <string name="iptv_series_backup_none">Ingen funnet</string>
+    <string name="iptv_series_backup_help">%1$s: hvis catch-up feiler på %2$s etter alle forsøk, lagres episoden fra den første kopien nedenfor som virker. Kopier finnes automatisk, i kanalrekkefølgen din. Fjern haken for å hoppe over en.</string>
+    <string name="iptv_series_backup_detail">Hvis catch-up feiler, lagres episoder fra %1$s i stedet.</string>
+    <string name="iptv_series_backup_detail_off">Reservekanaler er slått av for denne serien.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · ingen catch-up, kan ikke brukes</string>
+    <string name="iptv_series_backup_none_found">Ingen kopier av denne kanalen i de andre spillelistene dine</string>
+    <string name="iptv_series_backup_switching">Catch-up for «%1$s» feilet på %2$s. Lagrer den fra %3$s i stedet.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Denne kopien har ikke catch-up, så den kan ikke brukes.</string>
+    <string name="iptv_series_backup_close">Lukk</string>
+</resources>

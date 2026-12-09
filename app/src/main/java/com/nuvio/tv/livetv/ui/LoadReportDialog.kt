@@ -66,7 +66,7 @@ fun LoadReportDialog(onDismiss: () -> Unit) {
     var noNetwork by remember { mutableStateOf(false) }
     androidx.compose.runtime.DisposableEffect(reportTitle) {
         val h = com.nuvio.tv.livetv.crash.ReportServer.start(reportTitle, short = { LiveTvLoadReport.shortText() }) {
-            LiveTvLoadReport.buildLine + "\n" + LiveTvLoadReport.lines.value.joinToString("\n")
+            LiveTvLoadReport.fullText()
         }
         handle = h
         noNetwork = h == null
@@ -82,6 +82,10 @@ fun LoadReportDialog(onDismiss: () -> Unit) {
             color = NuvioTheme.colors.TextSecondary, size = 13.sp
         )
         LiveText(LiveTvLoadReport.buildLine, color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+        val settingsLines by androidx.compose.runtime.produceState(emptyList<String>()) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LiveTvLoadReport.settingsLines() }
+        }
+        settingsLines.forEach { LiveText(it, color = NuvioTheme.colors.TextSecondary, size = 13.sp) }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             // Scrolls with the remote (it couldn't be scrolled at all): opens at the newest lines,

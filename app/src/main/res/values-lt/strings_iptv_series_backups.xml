@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Atsarginiai kanalai: %1$s</string>
+    <string name="iptv_series_backup_title">Atsarginiai kanalai</string>
+    <string name="iptv_series_backup_automatic">Automatiškai</string>
+    <string name="iptv_series_backup_automatic_count">Automatiškai (%1$d)</string>
+    <string name="iptv_series_backup_off">Išjungta</string>
+    <string name="iptv_series_backup_none">Nerasta</string>
+    <string name="iptv_series_backup_help">%1$s: jei archyvo įrašas %2$s nepavyksta po visų bandymų, serija išsaugoma iš pirmos veikiančios kopijos žemiau. Kopijos randamos automatiškai, pagal jūsų kanalų tvarką. Nuimkite žymėjimą, kad praleistumėte kopiją.</string>
+    <string name="iptv_series_backup_detail">Jei archyvas nepavyksta, serijos išsaugomos iš %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Atsarginiai kanalai šiam serialui išjungti.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · nėra archyvo, negalima naudoti</string>
+    <string name="iptv_series_backup_none_found">Kituose jūsų grojaraščiuose šio kanalo kopijų nėra</string>
+    <string name="iptv_series_backup_switching">„%1$s“ archyvas %2$s nepavyko. Išsaugoma iš %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Ši kopija neturi archyvo, todėl jos naudoti negalima.</string>
+    <string name="iptv_series_backup_close">Uždaryti</string>
+</resources>

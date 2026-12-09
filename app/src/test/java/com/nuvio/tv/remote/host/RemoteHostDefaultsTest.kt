@@ -158,4 +158,10 @@ class RemoteHostDefaultsTest {
         }
         assertEquals(true, RemoteCatalog.isProtected(RemoteScreen.LIVE_TV, RemoteButton(KeyEvent.KEYCODE_BACK)))
     }
+
+    @Test fun `the remote's Stop button stops playback everywhere something plays`() {
+        assertEquals(RemoteAction.STOP_PLAYBACK, RemoteHostDefaults.live(LiveTvSettings()).action(KeyEvent.KEYCODE_MEDIA_STOP))
+        assertEquals(RemoteAction.STOP_PLAYBACK, RemoteHostDefaults.movie().action(KeyEvent.KEYCODE_MEDIA_STOP))
+        assertEquals(RemoteAction.STOP_PLAYBACK, RemoteHostDefaults.recording().action(KeyEvent.KEYCODE_MEDIA_STOP))
+    }
 }

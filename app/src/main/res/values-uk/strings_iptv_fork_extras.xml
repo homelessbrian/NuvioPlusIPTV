@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Перейменувати запис</string>
+    <string name="iptv_rec_rename">Перейменувати</string>
+    <string name="iptv_rec_rename_hint">Назва запису</string>
+    <string name="iptv_rec_rename_saving">Збереження…</string>
+    <string name="playback_buffer_adaptive">Ліміт адаптивного буфера (експериментально)</string>
+    <string name="playback_buffer_adaptive_sub">Зменшуйте, скільки ExoPlayer завантажує наперед під час фільмів і епізодів, коли памʼяті мало. Застосовується наступного разу, коли ви відкриєте відтворення.</string>
+    <string name="livetv_guide_filters">Фільтри каналів</string>
+    <string name="livetv_guide_filtered">Відфільтровано</string>
+    <string name="livetv_guide_filter_language">Мова</string>
+    <string name="livetv_guide_filter_listings">Програма провайдера</string>
+    <string name="livetv_guide_filter_all">Всі</string>
+    <string name="livetv_guide_filter_unknown">Невідома мова</string>
+    <string name="livetv_guide_filter_include_unknown">Включати невідомі мови</string>
+    <string name="livetv_guide_filter_on">Увімк</string>
+    <string name="livetv_guide_filter_off">Вимк</string>
+    <string name="livetv_guide_filter_has_listings">З програмою</string>
+    <string name="livetv_guide_filter_no_listings">Без програми</string>
+    <string name="livetv_guide_filter_placeholder">Лише назва каналу або заглушка</string>
+    <string name="livetv_guide_filter_clear">Очистити фільтри</string>
+    <string name="livetv_guide_filter_language_help">Використовує мовні мітки плейлиста. Англійський телегід показує англійську назву події, коли вона доступна, і приховує спеціальні події з явно неанглійськими назвами. Інші потоки без міток дотримуються параметра «Включати невідомі мови».</string>
+    <string name="livetv_guide_dedicated_event">Подія наживо</string>
+    <string name="livetv_guide_filter_listings_help">Перевіряє телегід вашого провайдера на наступні 24 години.</string>
+    <string name="livetv_guide_filter_checking">Перевірка програми провайдера…</string>
+    <string name="livetv_guide_filter_unavailable">Програма провайдера недоступна</string>
+    <string name="livetv_guide_filter_empty">Жоден канал не відповідає цим фільтрам</string>
+    <string name="livetv_guide_filter_empty_help">Змініть або очистьте фільтри каналів у меню ⚙ телегіда, щоб показати більше каналів.</string>
+    <string name="livetv_guide_channel_name_schedule">З назви каналу</string>
+    <string name="livetv_guide_channel_name_estimated">З назви каналу · орієнтовний кінець</string>
+    <string name="iptv_recording_optimization">Оптимізація записів</string>
+    <string name="iptv_recording_optimization_off">Вимк</string>
+    <string name="iptv_recording_optimization_note">Стискати нові завершені записи на цьому пристрої або USB у HEVC. Цей вибір залишається на цьому пристрої. Деякі деталі зображення можуть втратитися. Працює, поки застосунок відкрито, а відтворення зупинено. Екран не гасне під час конвертації. Потрібен підтримуваний апаратний кодер і тимчасове вільне місце. Оригінал зберігається, якщо конвертація не підтримується або не заощаджує місце. Записи зі спільних папок залишаються в початковому форматі.</string>
+    <string name="iptv_recording_optimization_cancel">Скасувати конвертацію HEVC</string>
+    <string name="iptv_recording_optimization_heading">Оптимізація записів</string>
+    <string name="main_settings_search_title">Пошук налаштувань</string>
+    <string name="main_settings_search_hint">Введіть назву налаштування або ключове слово</string>
+    <string name="main_settings_search_submit">Пошук</string>
+    <string name="main_settings_search_empty">Налаштувань не знайдено.</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">रिकॉर्डिंग का नाम बदलें</string>
+    <string name="iptv_rec_rename">नाम बदलें</string>
+    <string name="iptv_rec_rename_hint">रिकॉर्डिंग नाम</string>
+    <string name="iptv_rec_rename_saving">सेव हो रहा है…</string>
+    <string name="playback_buffer_adaptive">एडैप्टिव बफर सीमा (प्रयोगात्मक)</string>
+    <string name="playback_buffer_adaptive_sub">मेमोरी कम होने पर फ़िल्मों और एपिसोड के दौरान ExoPlayer कितना पहले डाउनलोड करता है, इसे कम करें। अगली बार प्लेबैक खोलने पर लागू होता है।</string>
+    <string name="livetv_guide_filters">चैनल फ़िल्टर</string>
+    <string name="livetv_guide_filtered">फ़िल्टर किया गया</string>
+    <string name="livetv_guide_filter_language">भाषा</string>
+    <string name="livetv_guide_filter_listings">प्रदाता लिस्टिंग</string>
+    <string name="livetv_guide_filter_all">सभी</string>
+    <string name="livetv_guide_filter_unknown">अज्ञात भाषा</string>
+    <string name="livetv_guide_filter_include_unknown">अज्ञात भाषाएँ शामिल करें</string>
+    <string name="livetv_guide_filter_on">चालू</string>
+    <string name="livetv_guide_filter_off">ऑफ</string>
+    <string name="livetv_guide_filter_has_listings">लिस्टिंग हैं</string>
+    <string name="livetv_guide_filter_no_listings">कोई लिस्टिंग नहीं</string>
+    <string name="livetv_guide_filter_placeholder">केवल चैनल नाम या प्लेसहोल्डर</string>
+    <string name="livetv_guide_filter_clear">फ़िल्टर साफ़ करें</string>
+    <string name="livetv_guide_filter_language_help">प्लेलिस्ट भाषा लेबल उपयोग करता है। अंग्रेज़ी गाइड उपलब्ध होने पर अंग्रेज़ी इवेंट टाइटल दिखाता है और स्पष्ट रूप से गैर-अंग्रेज़ी टाइटल वाले समर्पित इवेंट छिपाता है। अन्य बिना लेबल वाले फ़ीड Include unknown languages का पालन करते हैं।</string>
+    <string name="livetv_guide_dedicated_event">लाइव इवेंट</string>
+    <string name="livetv_guide_filter_listings_help">अगले 24 घंटों के लिए आपके प्रदाता का गाइड जाँचता है।</string>
+    <string name="livetv_guide_filter_checking">प्रदाता लिस्टिंग जाँची जा रही हैं…</string>
+    <string name="livetv_guide_filter_unavailable">प्रदाता लिस्टिंग उपलब्ध नहीं हैं</string>
+    <string name="livetv_guide_filter_empty">कोई चैनल इन फ़िल्टर से मेल नहीं खाता</string>
+    <string name="livetv_guide_filter_empty_help">अधिक चैनल दिखाने के लिए गाइड के ⚙ मेनू में चैनल फ़िल्टर बदलें या साफ़ करें।</string>
+    <string name="livetv_guide_channel_name_schedule">चैनल नाम से</string>
+    <string name="livetv_guide_channel_name_estimated">चैनल नाम से · अनुमानित समाप्ति</string>
+    <string name="iptv_recording_optimization">रिकॉर्डिंग अनुकूलन</string>
+    <string name="iptv_recording_optimization_off">ऑफ</string>
+    <string name="iptv_recording_optimization_note">इस डिवाइस या USB पर नई पूरी हुई रिकॉर्डिंग को HEVC में कंप्रेस करें। यह पसंद इसी डिवाइस पर रहती है। कुछ चित्र विवरण खो सकता है। ऐप खुला होने और प्लेबैक बंद होने पर चलता है। रूपांतरण के दौरान स्क्रीन जागती रहती है। समर्थित हार्डवेयर एनकोडर और अस्थायी खाली जगह ज़रूरी है। रूपांतरण असमर्थित हो या जगह न बचे तो मूल रखा जाता है। साझा फ़ोल्डर की रिकॉर्डिंग अपने मूल फ़ॉर्मेट में रहती हैं।</string>
+    <string name="iptv_recording_optimization_cancel">HEVC रूपांतरण रद्द करें</string>
+    <string name="iptv_recording_optimization_heading">रिकॉर्डिंग अनुकूलन</string>
+    <string name="main_settings_search_title">सेटिंग्स खोजें</string>
+    <string name="main_settings_search_hint">सेटिंग का नाम या कीवर्ड डालें</string>
+    <string name="main_settings_search_submit">खोज</string>
+    <string name="main_settings_search_empty">कोई सेटिंग नहीं मिली।</string>
+</resources>

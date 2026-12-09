@@ -43,16 +43,17 @@ object RemoteCatalog {
             RemoteAction.BROWSE_NEXT_CHANNEL, RemoteAction.BROWSE_PREVIOUS_CHANNEL, RemoteAction.PLAY_PAUSE,
             RemoteAction.OPTIONS, RemoteAction.AUDIO, RemoteAction.SUBTITLES, RemoteAction.MULTIVIEW,
             RemoteAction.SEEK_BACK, RemoteAction.SEEK_FORWARD, RemoteAction.RETURN, RemoteAction.GAME_PANEL,
-            RemoteAction.NONE)
+            RemoteAction.TOGGLE_FAVORITE, RemoteAction.STOP_PLAYBACK, RemoteAction.NONE)
         RemoteScreen.TV_GUIDE -> listOf(RemoteAction.ACTIVATE, RemoteAction.CHANNEL_MENU, RemoteAction.RETURN_FULLSCREEN,
-            RemoteAction.SEARCH, RemoteAction.PAGE_UP, RemoteAction.PAGE_DOWN, RemoteAction.LAST_CHANNEL, RemoteAction.NONE)
+            RemoteAction.SEARCH, RemoteAction.PAGE_UP, RemoteAction.PAGE_DOWN, RemoteAction.LAST_CHANNEL,
+            RemoteAction.TOGGLE_FAVORITE, RemoteAction.STOP_PLAYBACK, RemoteAction.NONE)
         RemoteScreen.SPORTS -> listOf(RemoteAction.SHOW_INFO, RemoteAction.ACTIVATE, RemoteAction.RETURN_FULLSCREEN, RemoteAction.PLAY_PAUSE, RemoteAction.NONE)
         RemoteScreen.MULTIVIEW -> listOf(RemoteAction.CHANGE_PANE, RemoteAction.EXPAND_PANE,
             RemoteAction.NEXT_AUDIO_PANE, RemoteAction.OPTIONS, RemoteAction.NONE)
         RemoteScreen.MOVIE -> listOf(RemoteAction.PLAY_PAUSE, RemoteAction.PLAY, RemoteAction.PAUSE,
             RemoteAction.NEXT_CHAPTER, RemoteAction.PREVIOUS_CHAPTER, RemoteAction.SEEK_BACK, RemoteAction.SEEK_FORWARD,
             RemoteAction.SHOW_INFO, RemoteAction.SHOW_CONTROLS, RemoteAction.OPTIONS, RemoteAction.AUDIO, RemoteAction.SUBTITLES,
-            RemoteAction.RETURN, RemoteAction.NONE)
+            RemoteAction.RETURN, RemoteAction.STOP_PLAYBACK, RemoteAction.NONE)
     }
 
     fun defaults(screen: RemoteScreen): List<RemoteDefaultBinding> {
@@ -81,6 +82,7 @@ object RemoteCatalog {
                 add(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, RemoteAction.SEEK_FORWARD)
                 add(KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD, RemoteAction.SEEK_BACK)
                 add(KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD, RemoteAction.SEEK_FORWARD)
+                add(KeyEvent.KEYCODE_MEDIA_STOP, RemoteAction.STOP_PLAYBACK)
                 add(KeyEvent.KEYCODE_BACK, RemoteAction.RETURN)
             }
             RemoteScreen.TV_GUIDE -> {
@@ -99,6 +101,7 @@ object RemoteCatalog {
                 add(KeyEvent.KEYCODE_MEDIA_REWIND, RemoteAction.NAVIGATE_LEFT)
                 add(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, RemoteAction.NAVIGATE_RIGHT)
                 add(KeyEvent.KEYCODE_LAST_CHANNEL, RemoteAction.LAST_CHANNEL)
+                add(KeyEvent.KEYCODE_MEDIA_STOP, RemoteAction.STOP_PLAYBACK)
             }
             RemoteScreen.SPORTS -> {
                 add(KeyEvent.KEYCODE_DPAD_CENTER, RemoteAction.SHOW_INFO)
@@ -125,7 +128,7 @@ object RemoteCatalog {
                 add(KeyEvent.KEYCODE_DPAD_RIGHT, RemoteAction.SEEK_FORWARD)
                 add(KeyEvent.KEYCODE_MEDIA_REWIND, RemoteAction.SEEK_BACK)
                 add(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, RemoteAction.SEEK_FORWARD)
-                add(KeyEvent.KEYCODE_MEDIA_STOP, RemoteAction.PLAY_PAUSE)
+                add(KeyEvent.KEYCODE_MEDIA_STOP, RemoteAction.STOP_PLAYBACK)
                 add(KeyEvent.KEYCODE_DPAD_UP, RemoteAction.SHOW_CONTROLS)
                 add(KeyEvent.KEYCODE_DPAD_DOWN, RemoteAction.SHOW_CONTROLS)
                 add(KeyEvent.KEYCODE_INFO, RemoteAction.SHOW_INFO)

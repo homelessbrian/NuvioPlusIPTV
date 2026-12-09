@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"A minőség nincs a névben"</string>
     <string name="iptv_backup_order_reset">"Vissza az alapértelmezett sorrendhez"</string>
     <string name="iptv_backup_order_no_sources">"Még nincs lista vagy kiegészítő"</string>
+    <string name="iptv_sports_recheck">Újraellenőrzés</string>
+    <string name="iptv_sports_recheck_unavailable">Nincsenek ellenőrzésre kész csatornák.</string>
+    <string name="iptv_sports_recheck_paused">Ellenőrzések szünetelnek lejátszás vagy felvétel közben</string>
 </resources>

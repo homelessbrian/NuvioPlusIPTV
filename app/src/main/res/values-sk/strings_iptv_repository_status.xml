@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">Aktualizuje sa playlist \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels">Čítajú sa kanály…</string>
+    <string name="iptv_repository_status_downloading_guide">Sťahuje sa sprievodca \"%1$s\"…</string>
+    <string name="iptv_repository_status_downloading_guide_label">Sťahuje sa sprievodca \"%1$s\"</string>
+    <string name="iptv_repository_status_matching_data">Priraďujú sa údaje sprievodcu…</string>
+    <string name="iptv_repository_status_updating_guide">Aktualizuje sa sprievodca…</string>
+    <string name="iptv_repository_status_adding_playlist">Pridávajú sa kanály z \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from">Čítajú sa kanály z \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">Čítajú sa kanály z \"%1$s\" (%2$d z %3$d)…</string>
+    <string name="iptv_repository_status_guide_memory_skipped">Nedostatok pamäte pre sprievodcu \"%1$s\" — preskočené</string>
+    <string name="iptv_repository_status_reading_guide">Číta sa sprievodca \"%1$s\"…</string>
+    <string name="iptv_repository_status_reading_guide_numbered">Číta sa sprievodca \"%1$s\" (%2$d z %3$d)…</string>
+    <string name="iptv_repository_status_reading_guide_progress">Číta sa sprievodca \"%1$s\"… %2$d%%</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">Číta sa sprievodca \"%1$s\" (%2$d z %3$d)… %4$d%%</string>
+    <string name="iptv_repository_status_matching_guide">Priraďuje sa sprievodca \"%1$s\"…</string>
+    <string name="iptv_repository_status_matching_guide_numbered">Priraďuje sa sprievodca \"%1$s\" (%2$d z %3$d)…</string>
+    <string name="iptv_repository_status_downloading_playlist_label">Sťahuje sa playlist \"%1$s\"</string>
+    <string name="iptv_repository_status_download_progress">%1$s… %2$s</string>
+    <string name="iptv_repository_status_download_progress_total">%1$s… %2$s z %3$s</string>
+    <string name="iptv_repository_status_loading_channels">Načítavajú sa kanály z %1$s… %2$,d</string>
+    <string name="iptv_repository_status_size_gb">%1$.1f GB</string>
+    <string name="iptv_repository_status_size_mb">%1$.1f MB</string>
+    <string name="iptv_repository_status_size_kb">%1$d KB</string>
+    <string name="iptv_repository_status_unknown_host_short">Nepodarilo sa nájsť server poskytovateľa.</string>
+    <string name="iptv_repository_status_timeout_short">Poskytovateľovi trvalo príliš dlho odpovedať.</string>
+    <string name="iptv_repository_status_generic_error">Niečo sa pokazilo.</string>
+    <string name="iptv_repository_status_unknown_host_address">Nepodarilo sa nájsť server poskytovateľa (%1$s). Skontrolujte adresu, svoje internetové pripojenie, alebo to skúste neskôr znova.</string>
+    <string name="iptv_repository_status_provider_timeout">Poskytovateľovi trvalo príliš dlho odpovedať (vypršal čas). Môže byť zaneprázdnený; skúste to neskôr znova.</string>
+    <string name="iptv_repository_status_address">adresa</string>
+    <string name="iptv_repository_status_playlist_update_failed">Playlist \"%1$s\" sa nepodarilo aktualizovať. %2$s</string>
+    <string name="iptv_repository_status_guide_update_failed">Sprievodcu \"%1$s\" sa nepodarilo aktualizovať. %2$s</string>
+    <string name="iptv_repository_status_expired">\"%1$s\" vypršal</string>
+    <string name="iptv_repository_status_expires_today">\"%1$s\" vyprší dnes</string>
+    <string name="iptv_repository_status_expires_tomorrow">\"%1$s\" vyprší zajtra</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="one">Pridávanie kanálov z %1$d nového playlistu…</item>
+        <item quantity="few">Pridávanie kanálov z %1$d nových playlistov…</item>
+        <item quantity="many">Pridávanie kanálov z %1$d nových playlistov…</item>
+        <item quantity="other">Pridávanie kanálov z %1$d nových playlistov…</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="one">\\\"%1$s\\\" vyprší o %2$d deň</item>
+        <item quantity="few">\\\"%1$s\\\" vyprší o %2$d dni</item>
+        <item quantity="many">\\\"%1$s\\\" vyprší o %2$d dní</item>
+        <item quantity="other">\\\"%1$s\\\" vyprší o %2$d dní</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">\"Nedostatok úložného miesta v tomto zariadení. Predchádzajúci sprievodca sa ponechá.\"</string>
+</resources>

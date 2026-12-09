@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">सर्वोत्तम क्वालिटी</string>
+    <string name="autoplay_mode_quality_desc">अपने क्वालिटी नियमों से सबसे अच्छा स्रोत चलाएँ: रिज़ॉल्यूशन, स्रोत, विश्वसनीय रिलीज़ ग्रुप, HDR और ऑडियो।</string>
+    <string name="quality_rules_title">क्वालिटी नियम</string>
+    <string name="quality_rules_subtitle">Best quality क्या चुनता है और Best quality first कैसे क्रमबद्ध करता है, हर स्रोत के लिए।</string>
+    <string name="quality_rules_open">दिखाएँ</string>
+    <string name="quality_rules_close">छिपाएँ</string>
+    <string name="stream_sort_sources">स्रोत क्रमबद्ध करें</string>
+    <string name="stream_sort_sources_sub">स्रोत सूची का क्रम।</string>
+    <string name="stream_sort_source_order">स्रोत क्रम</string>
+    <string name="stream_sort_source_order_desc">जैसे हर स्रोत उन्हें भेजता है।</string>
+    <string name="stream_sort_best_first">सबसे अच्छी क्वालिटी पहले</string>
+    <string name="stream_sort_best_first_desc">आपके क्वालिटी नियमों के अनुसार क्रमबद्ध। नियम जिन लिंक को छोड़ देते हैं वे सूची में नहीं हैं।</string>
+    <string name="quality_low_groups_title">कम क्वालिटी वाले रिलीज़ ग्रुप</string>
+    <string name="quality_low_groups_subtitle">खराब या नकली रिलीज़ के लिए जाने जाने वाले ग्रुप (TRaSH Guides सूची)।</string>
+    <string name="quality_low_groups_push_down">नीचे ले जाएँ</string>
+    <string name="quality_low_groups_hide">छिपाएँ</string>
+    <string name="quality_low_groups_normal">बाकी की तरह मानें</string>
+    <string name="quality_trusted_groups_title">विश्वसनीय रिलीज़ ग्रुप</string>
+    <string name="quality_trusted_groups_subtitle">सबसे अच्छा पहले। TRaSH Guides लिस्ट से शुरू होता है। उस लिस्ट को वापस पाने के लिए इसे साफ़ करें।</string>
+    <string name="quality_rules_reset_title">अनुशंसित पर रीसेट करें</string>
+    <string name="quality_rules_reset_subtitle">हर क्वालिटी नियम को सुझाए गए सेटअप पर वापस रखता है।</string>
+</resources>

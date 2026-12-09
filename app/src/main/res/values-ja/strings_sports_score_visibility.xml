@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">スコアを隠す</string>
+    <string name="sports_hub_show_scores">スコアを表示</string>
+    <string name="sports_hub_show_scores_hint">スポーツハブで「スコアを表示」を選択してください。</string>
+</resources>

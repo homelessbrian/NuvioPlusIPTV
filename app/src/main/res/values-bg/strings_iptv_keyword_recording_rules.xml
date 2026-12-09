@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Правило по ключова дума</string>
+    <string name="iptv_keyword_recording_badge">Ключова дума</string>
+    <string name="iptv_keyword_recording_waiting">Изчакване текущият запис да приключи</string>
+    <string name="iptv_keyword_recording_rule_detail">Записва съвпадащи заглавия на програми в %1$s. Спирането на правилото отменя планираните му записи.</string>
+    <string name="iptv_keyword_recording_stop">Спиране на записа по ключова дума</string>
+    <string name="iptv_keyword_recording_keep">Записи за запазване</string>
+    <string name="iptv_keyword_recording_keep_all">Запазване на всички записи</string>
+    <string name="iptv_keyword_recording_retention_help">Ако зададете лимит, по-старите записи от това правило се изтриват при създаване на нови.</string>
+    <string name="iptv_keyword_recording_padding_help">Важи за всяко съвпадение на това правило, включително вече планираните записи. По подразбиране следва настройките за записи на Live TV.</string>
+</resources>

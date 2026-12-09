@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Oglądaj</string>
+    <string name="iptv_sports_autoplay">Autoodtwarzanie meczów</string>
+    <string name="iptv_sports_autoplay_hint">Co się dzieje, gdy wybierzesz mecz na żywo.</string>
+    <string name="iptv_sports_autoplay_off">Wyłączone</string>
+    <string name="iptv_sports_autoplay_off_hint">Otwórz mecz i wybierz Oglądaj lub kanał.</string>
+    <string name="iptv_sports_autoplay_immediate">Odtwarzaj od razu</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Otwórz najwyżej ocenione źródło na pełnym ekranie.</string>
+    <string name="iptv_sports_autoplay_check">Najpierw sprawdź strumienie</string>
+    <string name="iptv_sports_autoplay_check_hint">Otwórz najlepsze działające źródło na pełnym ekranie. Jeśli sprawdzenie nie potwierdzi strumienia, wybierz spośród kanałów meczu.</string>
+    <string name="iptv_sports_autoplay_limit">Strumienie do sprawdzenia</string>
+    <string name="iptv_sports_autoplay_limit_hint">Maksymalna liczba strumieni sprawdzanych przez autoodtwarzanie przed wyborem źródła.</string>
+    <string name="iptv_sports_autoplay_checking">Sprawdzanie strumieni… Naciśnij Wstecz, aby anulować.</string>
+    <string name="iptv_sports_autoplay_finding">Szukanie kanałów… Naciśnij Wstecz, aby anulować.</string>
+    <string name="iptv_sports_autoplay_pick_source">Wybierz strumień spośród kanałów tego meczu.</string>
+</resources>

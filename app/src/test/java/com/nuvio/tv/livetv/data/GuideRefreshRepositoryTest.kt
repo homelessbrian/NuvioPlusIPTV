@@ -1,0 +1,185 @@
+package com.nuvio.tv.livetv.data
+
+import android.app.Application
+import android.content.Context
+import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.livetv.model.*
+import com.nuvio.tv.livetv.stalker.StalkerGateway
+import io.mockk.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import okhttp3.mockwebserver.*
+import org.junit.Test
+import org.junit.Before
+import org.junit.After
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.SQLiteMode
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.*
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.test.*
+
+/** Real HTTP downloads, playlist/XML parsing, and SQLite publication. No provider/account data. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class GuideRefreshRepositoryTest {
+    private val server = MockWebServer()
+    private lateinit var repository: LiveTvRepository
+    private lateinit var database: EpgDatabase
+    private lateinit var owner: CoroutineScope
+    private lateinit var queue: GuideRefreshQueue
+    private var sources = emptyList<PlaylistSource>()
+    private var guides = emptyList<EpgSource>()
+    private var secondRequested: CountDownLatch? = null
+    private var releaseSecond: CountDownLatch? = null
+    private val fixtureNow = System.currentTimeMillis()
+    private var title = "Fixture programme"
+    private var transport = "first"
+    private var guideDownloads = 0
+    private val prefs = mockk<LiveTvPreferences>(relaxed = true)
+
+    @Before fun setup() {
+        // TV's data-only JVM target does not package app string resources.
+        val labels = mockk<Context>(relaxed = true)
+        every { labels.getString(any(), *anyVararg()) } returns "Fixture update status"
+        mockkStatic("com.nuvio.tv.core.util.AppLocaleContextKt")
+        every { any<Context>().withAppLocale() } returns labels
+        val context = RuntimeEnvironment.getApplication()
+        // These data-only tests do not start the activity/provider that normally restores it.
+        com.nuvio.vpn.android.VpnPlaybackProtection::class.java.getDeclaredMethod("initialize", android.content.Context::class.java)
+            .apply { isAccessible = true }.invoke(null, context)
+        com.nuvio.vpn.android.VpnPlaybackProtection.setActiveUserProfile(1)
+        File(context.filesDir, "livetv").deleteRecursively()
+        context.deleteDatabase("livetv_guide2.db")
+        database = EpgDatabase(context)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.path == "/two.m3u") {
+                    secondRequested?.countDown()
+                    check(releaseSecond?.await(15, TimeUnit.SECONDS) != false)
+                }
+                val body = if (request.path == "/guide.xml") {
+                    guideDownloads++
+                    guide()
+                } else playlist(if (request.path == "/one.m3u") 0 else 20)
+                return MockResponse().setBody(body)
+            }
+        }
+        server.start()
+        sources = listOf("one", "two").map { PlaylistSource(it, it, server.url("/$it.m3u").toString(), useEmbeddedEpg = false) }
+        guides = listOf(EpgSource("guide", "Guide", server.url("/guide.xml").toString()))
+        coEvery { prefs.currentPlaylists() } answers { sources }
+        coEvery { prefs.currentEpgSources() } answers { guides }
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24)
+        every { prefs.userState } returns MutableStateFlow(LiveUserState())
+        coEvery { prefs.currentHiddenEverywhere() } returns HiddenEverywhere(emptyList())
+        coEvery { prefs.renamedChannelsChecked() } returns true
+        coEvery { prefs.updatePlaylists(any()) } coAnswers { sources = firstArg<(List<PlaylistSource>) -> List<PlaylistSource>>().invoke(sources) }
+        coEvery { prefs.updateEpgSources(any()) } coAnswers { guides = firstArg<(List<EpgSource>) -> List<EpgSource>>().invoke(guides) }
+        repository = LiveTvRepository(context, prefs, database, mockk<StalkerGateway>(relaxed = true))
+        owner = field("scope")
+        queue = field("refreshQueue")
+        LiveTvLoadReport.lines.value = emptyList()
+        BackgroundWork.nuvioPlaying.value = false
+        BackgroundWork.liveHold.value = false
+    }
+
+    @Suppress("UNCHECKED_CAST") private fun <T> field(name: String): T =
+        LiveTvRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repository) as T
+
+    @After fun cleanup() {
+        releaseSecond?.countDown()
+        BackgroundWork.nuvioPlaying.value = false
+        if (::owner.isInitialized) runBlocking { owner.coroutineContext[Job]!!.cancelAndJoin() }
+        server.shutdown()
+        if (::database.isInitialized) database.close()
+        unmockkStatic("com.nuvio.tv.core.util.AppLocaleContextKt")
+    }
+
+    private suspend fun update(request: GuideRefreshRequest) = withTimeout(25_000) { queue.submit(request) }
+    private fun matchingPasses() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }
+    private fun playlist(offset: Int) = buildString {
+        append("#EXTM3U\n")
+        repeat(20) { val id = offset + it
+            append("#EXTINF:-1 tvg-id=\"c$id\" group-title=\"Fixture\",Channel $id\n")
+            append("http://stream.example.invalid/channel-$id.ts?token=$transport\n")
+        }
+    }
+    private fun guide() = buildString {
+        val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val now = fixtureNow
+        append("<?xml version=\"1.0\"?><tv>")
+        repeat(40) { append("<channel id=\"c$it\"><display-name>Channel $it</display-name></channel>") }
+        repeat(40) { append("<programme channel=\"c$it\" start=\"${fmt.format(Date(now - 60_000))}\" stop=\"${fmt.format(Date(now + 3_600_000))}\"><title>$title</title></programme>") }
+        append("</tv>")
+    }
+
+    @Test fun changesDuringDownloadsAreIncludedBeforeOneFinalPublication() = runBlocking {
+        secondRequested = CountDownLatch(1); releaseSecond = CountDownLatch(1)
+        val first = async(Dispatchers.Default) { update(GuideRefreshRequest(forcePlaylists = true)) }
+        assertTrue(secondRequested!!.await(10, TimeUnit.SECONDS))
+        val second = async(start = CoroutineStart.UNDISPATCHED) { update(GuideRefreshRequest(forceEpg = true)) }
+        releaseSecond!!.countDown()
+        first.await(); second.await()
+        assertEquals(1, matchingPasses())
+        assertEquals(40, repository.channels.value.size)
+        assertEquals(40, repository.autoMatches.value.size)
+        assertEquals(40, database.nowNext(System.currentTimeMillis()).size)
+        assertTrue(guideDownloads >= 1)
+    }
+
+    @Test fun changedPlaybackLinksDoNotRebuildAnOtherwiseUnchangedGuide() = runBlocking {
+        update(GuideRefreshRequest(forceEpg = true))
+        val before = database.revision()
+        LiveTvLoadReport.lines.value = emptyList()
+        transport = "new-token"
+        update(GuideRefreshRequest(forceIds = setOf("one", "two", "guide")))
+        assertTrue(repository.channels.value.all { "token=new-token" in it.url })
+        assertEquals(0, matchingPasses())
+        assertEquals(before, database.revision())
+        assertEquals(40, database.nowNext(System.currentTimeMillis()).size)
+    }
+
+    @Test fun explicitRepairStillParsesUnchangedGuideAndCachedRebuildDoesNotDownload() = runBlocking {
+        update(GuideRefreshRequest(forceEpg = true))
+        val before = guideDownloads
+        LiveTvLoadReport.lines.value = emptyList()
+        update(GuideRefreshRequest(download = false, rebuildChannels = true, quiet = true))
+        assertEquals(before, guideDownloads)
+        assertEquals(0, matchingPasses())
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(before + 1, guideDownloads)
+        assertEquals(1, matchingPasses())
+        assertTrue(LiveTvLoadReport.lines.value.any { "0 of 1 guide files used as stored, 1 read" in it })
+    }
+    @Test fun oldGuideRemainsAvailableUntilUpdatedFilesAreMatched() = runBlocking {
+        update(GuideRefreshRequest(forceEpg = true))
+        title = "Updated programme"
+        secondRequested = CountDownLatch(1); releaseSecond = CountDownLatch(1)
+        val updating = async(Dispatchers.Default) { update(GuideRefreshRequest(forcePlaylists = true, forceEpg = true)) }
+        assertTrue(secondRequested!!.await(10, TimeUnit.SECONDS))
+        assertTrue(database.nowNext(fixtureNow).values.flatten().all { it.title == "Fixture programme" })
+        releaseSecond!!.countDown(); updating.await()
+        val now = database.nowNext(fixtureNow).values.flatten()
+        assertEquals(40, now.size)
+        assertTrue(now.all { it.title == "Updated programme" })
+    }
+
+    @Test fun manualUpdateWakesAutomaticCheckWaitingBehindPlayback() = runBlocking {
+        BackgroundWork.nuvioPlaying.value = true
+        val automatic = async(Dispatchers.Default) { update(GuideRefreshRequest(automatic = true, quiet = true)) }
+        withTimeout(10_000) { LiveTvLoadReport.lines.first { lines -> lines.any { "Update check waiting" in it } } }
+        repository.refreshEpgOnly()
+        automatic.await()
+        assertEquals(1, matchingPasses())
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+}

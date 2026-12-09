@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">Kanalen holdt op med at sende video, så den er tilbage til live.</string>
+    <string name="iptv_pause_buffer_no_room">Der er ikke nok ledig plads på dette TV til at gemme kanalen under pause, så det er en almindelig pause.</string>
+    <string name="iptv_pause_spot_gone">Denne kanal gemmer kun det sidste minut eller deromkring, og stedet du satte på pause er væk, så den går tilbage til live.</string>
+</resources>

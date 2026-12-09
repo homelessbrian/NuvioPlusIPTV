@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">সিক থাম্বনেইল</string>
+    <string name="playback_section_seek_thumbnails_desc">সিক করার সময় সিক বারের ওপরে প্রিভিউ ছবি</string>
+    <string name="iptv_thumbs_title">সিক থাম্বনেইল</string>
+    <string name="iptv_thumbs_subtitle">সিক করার সময় সিক বারের ওপরে একটি প্রিভিউ ছবি দেখায়। ছবিগুলো এই টিভিতেই ভিডিও থেকে বানানো হয়</string>
+    <string name="iptv_thumbs_works_on">\"যেখানে কাজ করে: প্রধান প্লেয়ারে মুভি ও শো (স্ট্রিম করা HLS লিংকসহ), আপনার রেকর্ডিং, স্পোর্টস রিপ্লে ও হাইলাইট, ক্যাচ-আপ এবং Live TV রিওয়াইন্ড (পজ বাফার)।\\nক্যাচ-আপ: ছবি আসে Faster Catch-Up Skipping দিয়ে সেভ করা অংশ থেকে, বা স্ট্রিম করা (HLS) ক্যাচ-আপের জন্য সরাসরি প্রোভাইডার থেকে।\\nযেখানে কাজ করে না: টরেন্ট, DASH লিংক বা সুরক্ষিত স্ট্রিম।\"</string>
+    <string name="iptv_thumbs_low_memory_note">এই ডিভাইসে মেমরি সীমিত। থাম্বনেইলের কারণে আটকে আটকে চলতে পারে। তেমন হলে সেগুলো নিজে থেকেই পজ হয়ে যায় এবং সিক বারে তা জানানো হয়।</string>
+    <string name="iptv_thumbs_include_4k">4K এবং HDR অন্তর্ভুক্ত করুন</string>
+    <string name="iptv_thumbs_include_4k_desc">4K এবং HDR ভিডিওর জন্যও থাম্বনেইল তৈরি করে। প্রচুর মেমরিওয়ালা ডিভাইসে এটি চালু অবস্থায় শুরু হয় এবং কম ক্ষমতার ডিভাইসে বন্ধ থাকে, তবে আপনি যেকোনো জায়গায় এটি চালু করে চেষ্টা করতে পারেন। কম ক্ষমতার ডিভাইসে 4K থাম্বনেইল আটকে আটকে চলতে পারে বা কাজ নাও করতে পারে, এবং বেশি ডেটা খরচ হয়। HDR ভিডিওর ছবি ফ্যাকাশে দেখাতে পারে। স্ট্রিম করা লিংকগুলো তাদের সবচেয়ে ছোট সংস্করণ ব্যবহার করে, তাই সেগুলোর জন্য এটি খুব কমই গুরুত্বপূর্ণ</string>
+    <string name="iptv_thumbs_when_to_make">কখন থাম্বনেইল তৈরি করা হবে</string>
+    <string name="iptv_thumbs_when_seeking">শুধু পজ বা সিক করার সময়</string>
+    <string name="iptv_thumbs_when_seeking_desc">সবচেয়ে হালকা পছন্দ: ভিডিও শুধু চলার সময় কিছুই তৈরি হয় না</string>
+    <string name="iptv_thumbs_when_watching">দেখার সময়</string>
+    <string name="iptv_thumbs_when_watching_desc">ভিডিও চলার সময় ব্যাকগ্রাউন্ডেও তৈরি হয়, যখন তা অনেকটা এগিয়ে লোড হয়ে যায়</string>
+    <string name="iptv_thumbs_when_right_away">সঙ্গে সঙ্গে</string>
+    <string name="iptv_thumbs_when_right_away_desc">পুরো ভিডিও, শুরু থেকেই, খোলার সঙ্গে সঙ্গেই। সবচেয়ে বেশি ডেটা খরচ হয়</string>
+    <string name="iptv_thumbs_storage_limit">স্টোরেজ সীমা</string>
+    <string name="iptv_thumbs_storage_limit_desc">সেভ করা থাম্বনেইল সর্বোচ্চ এতটুকু জায়গা নেয়; সবচেয়ে আগে দেখা ভিডিওগুলো প্রথমে সরানো হয়</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">সেভ করা থাম্বনেইল সরান</string>
+    <string name="iptv_thumbs_clear_desc">সেভ করা প্রতিটি থাম্বনেইল মুছে দেয়। প্রয়োজন হলে সেগুলো আবার তৈরি হয়।</string>
+    <string name="iptv_thumbs_last_paused">কম মেমরির জন্য শেষ পজ: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">থাম্বনেইল তৈরি হচ্ছে…</string>
+    <string name="iptv_thumbs_msg_low_memory">থাম্বনেইল পজ হয়েছে: কম মেমরি</string>
+    <string name="iptv_thumbs_msg_live">Live TV-এর জন্য কোনো থাম্বনেইল নেই</string>
+    <string name="iptv_thumbs_msg_dash">DASH লিংকের জন্য কোনো থাম্বনেইল নেই</string>
+    <string name="iptv_thumbs_msg_catchup_save">থাম্বনেইলের জন্য দ্রুততর ক্যাচ আপ স্কিপিং চালু করুন</string>
+    <string name="iptv_thumbs_msg_protected">এই স্ট্রিম সুরক্ষিত: কোনো থাম্বনেইল নেই</string>
+    <string name="iptv_thumbs_msg_torrent">টরেন্টের জন্য কোনো থাম্বনেইল নেই</string>
+    <string name="iptv_thumbs_msg_link_kind">এই ধরনের লিংকের জন্য কোনো থাম্বনেইল নেই</string>
+    <string name="iptv_thumbs_msg_unreadable">থাম্বনেইলের জন্য এই স্ট্রিম পড়া যায়নি</string>
+    <string name="iptv_thumbs_msg_pieces_large">থাম্বনেইলের জন্য এই স্ট্রিমের টুকরোগুলো খুব বড়</string>
+    <string name="iptv_thumbs_msg_stopped">এই ভিডিওর জন্য থাম্বনেইল কাজ করা বন্ধ করেছে</string>
+    <string name="iptv_thumbs_msg_no_pictures">সার্ভার থাম্বনেইলের ছবি পাঠায়নি</string>
+    <string name="iptv_thumbs_msg_format">এই ভিডিওর ফরম্যাট এই ডিভাইসে থাম্বনেইল তৈরি করতে পারে না</string>
+    <string name="iptv_thumbs_msg_open_failed">থাম্বনেইলের জন্য এই ভিডিও খোলা যায়নি</string>
+    <string name="iptv_thumbs_msg_catchup_stream">এই ক্যাচ আপ স্ট্রিমের জন্য কোনো থাম্বনেইল নেই</string>
+    <string name="iptv_thumbs_msg_one_decoder">কোনো থাম্বনেইল নেই: এই টিভির একমাত্র ভিডিও ডিকোডারটি ভিডিওর জন্যই দরকার</string>
+</resources>

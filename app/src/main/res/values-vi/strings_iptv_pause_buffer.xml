@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">Kênh đã ngừng gửi video nên đã quay lại phát trực tiếp.</string>
+    <string name="iptv_pause_buffer_no_room">TV này không đủ dung lượng trống để lưu kênh khi tạm dừng, nên đây là tạm dừng thường.</string>
+    <string name="iptv_pause_spot_gone">Kênh này chỉ giữ khoảng một phút gần nhất và đoạn đã tạm dừng không còn nữa, nên quay lại trực tiếp.</string>
+</resources>

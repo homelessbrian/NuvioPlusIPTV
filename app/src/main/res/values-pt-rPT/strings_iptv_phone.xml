@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_phone_title">Adicionar ao Nuvio + IPTV</string>
+    <string name="iptv_phone_connected_to">Ligado a %1$s</string>
+    <string name="iptv_phone_heading">Adicionar à sua TV</string>
+    <string name="iptv_phone_instructions">Preencha isto e toque em Enviar para TV. Aparece na sua TV de imediato.</string>
+    <string name="iptv_phone_what_to_add">O que adicionar</string>
+    <string name="iptv_phone_m3u_tab">Link M3U</string>
+    <string name="iptv_phone_epg_tab">Apenas EPG</string>
+    <string name="iptv_phone_name_label">Nome (opcional)</string>
+    <string name="iptv_phone_provider_placeholder">O meu fornecedor</string>
+    <string name="iptv_phone_playlist_label">Link da playlist</string>
+    <string name="iptv_phone_epg_optional_label">Link EPG (opcional)</string>
+    <string name="iptv_phone_user_agent_label">Agente de utilizador (opcional)</string>
+    <string name="iptv_phone_user_agent_placeholder">Deixe vazio para predefinido</string>
+    <string name="iptv_phone_server_label">Servidor</string>
+    <string name="iptv_phone_username_label">Nome de utilizador</string>
+    <string name="iptv_phone_password_label">Palavra-passe</string>
+    <string name="iptv_phone_include_live">Incluir canais de TV</string>
+    <string name="iptv_phone_include_vod">Incluir filmes e séries (On Demand)</string>
+    <string name="iptv_phone_epg_label">Link EPG</string>
+    <string name="iptv_phone_send">Enviar para a TV</string>
+    <string name="iptv_phone_network_note">Só funciona no mesmo Wi‑Fi que a sua TV. Esta página deixa de funcionar quando fecha o ecrã na sua TV.</string>
+    <string name="iptv_phone_guide_placeholder">Guia</string>
+    <string name="iptv_phone_sending">A enviar…</string>
+    <string name="iptv_phone_unreachable">Não foi possível contactar a sua TV. Certifique-se de que o ecrã Adicionar do seu telemóvel continua aberto e de que está no mesmo Wi‑Fi.</string>
+    <string name="iptv_phone_not_found">Não encontrado</string>
+    <string name="iptv_phone_nothing_to_send">Nada para enviar.</string>
+    <string name="iptv_phone_missing">Falta alguma coisa.</string>
+    <string name="iptv_phone_could_not_add">A TV não conseguiu adicionar isso. Tente novamente.</string>
+    <string name="iptv_phone_playlist_missing">Cole o link da playlist.</string>
+    <string name="iptv_phone_playlist_scheme">O link da playlist deve começar por http:// ou https://.</string>
+    <string name="iptv_phone_epg_scheme">O link EPG deve começar por http:// ou https://.</string>
+    <string name="iptv_phone_server_missing">Introduza o endereço do servidor.</string>
+    <string name="iptv_phone_server_invalid">Isso não parece um endereço de servidor.</string>
+    <string name="iptv_phone_credentials_missing">Introduza o nome de utilizador e a palavra-passe.</string>
+    <string name="iptv_phone_inclusion_missing">Ative canais de TV ou filmes e séries.</string>
+    <string name="iptv_phone_epg_missing">Cole o link EPG.</string>
+    <string name="iptv_phone_kind_missing">Escolha o que adicionar.</string>
+</resources>

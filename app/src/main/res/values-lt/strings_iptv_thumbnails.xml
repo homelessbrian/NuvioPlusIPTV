@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Slinkties miniatiūros</string>
+    <string name="playback_section_seek_thumbnails_desc">Peržiūros paveikslėliai virš slinkties juostos slenkant</string>
+    <string name="iptv_thumbs_title">Slinkties miniatiūros</string>
+    <string name="iptv_thumbs_subtitle">Rodo peržiūros paveikslėlį virš slinkties juostos slenkant. Paveikslėliai kuriami šiame TV iš paties vaizdo</string>
+    <string name="iptv_thumbs_works_on">\"Veikia: filmams ir serialams pagrindiniame grotuve (įskaitant srautines HLS nuorodas), Jūsų įrašams, sporto pakartojimams ir akcentams, archyvui ir Live TV atsukimui (pristabdymo buferiui).\\nArchyvas: paveikslėliai imami iš dalies, išsaugotos naudojant Faster Catch-Up Skipping, arba tiesiai iš tiekėjo srautiniam (HLS) archyvui.\\nNeveikia: torrentams, DASH nuorodoms ar apsaugotiems srautams.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Šis įrenginys turi ribotą atmintį. Miniatiūros gali sukelti strigimą. Jei taip nutinka, jos pristabdomos pačios, o slinkties juosta tai parodo.</string>
+    <string name="iptv_thumbs_include_4k">Įtraukti 4K ir HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Taip pat kuria miniatiūras 4K ir HDR vaizdams. Įrenginiuose su daug atminties prasideda įjungta, žemesnės klasės įrenginiuose – išjungta, bet galite įjungti bet kur ir išbandyti. 4K miniatiūros žemesnės klasės įrenginiuose gali strigti arba neveikti ir naudoja daugiau duomenų. HDR vaizdų paveikslėliai gali atrodyti išblukę. Srautinės nuorodos naudoja mažiausią versiją, todėl joms tai retai svarbu</string>
+    <string name="iptv_thumbs_when_to_make">Kada kurti miniatiūras</string>
+    <string name="iptv_thumbs_when_seeking">Tik pristabdžius arba slenkant</string>
+    <string name="iptv_thumbs_when_seeking_desc">Lengviausias pasirinkimas: niekas nekuriama, kol vaizdas tiesiog leidžiamas</string>
+    <string name="iptv_thumbs_when_watching">Žiūrint</string>
+    <string name="iptv_thumbs_when_watching_desc">Taip pat kuriamos fone, kol vaizdas leidžiamas, kai jis gerokai įkeltas į priekį</string>
+    <string name="iptv_thumbs_when_right_away">Iškart</string>
+    <string name="iptv_thumbs_when_right_away_desc">Visas vaizdas, nuo pradžios, vos jį atidarius. Naudoja daugiausia duomenų</string>
+    <string name="iptv_thumbs_storage_limit">Saugyklos riba</string>
+    <string name="iptv_thumbs_storage_limit_desc">Išsaugotos miniatiūros užima iki tiek vietos; seniausiai žiūrėti vaizdai valomi pirmiausia</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Valyti išsaugotas miniatiūras</string>
+    <string name="iptv_thumbs_clear_desc">Ištrina kiekvieną išsaugotą miniatiūrą. Jos vėl sukuriamos, kai reikia</string>
+    <string name="iptv_thumbs_last_paused">Paskutinį kartą pristabdyta dėl mažos atminties: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Kuriamos miniatiūros…</string>
+    <string name="iptv_thumbs_msg_low_memory">Miniatiūros pristabdytos: maža atmintis</string>
+    <string name="iptv_thumbs_msg_live">Nėra miniatiūrų Live TV</string>
+    <string name="iptv_thumbs_msg_dash">Nėra miniatiūrų DASH nuorodoms</string>
+    <string name="iptv_thumbs_msg_catchup_save">Įjunkite Faster Catch-Up Skipping miniatiūroms</string>
+    <string name="iptv_thumbs_msg_protected">Šis srautas apsaugotas: miniatiūrų nėra</string>
+    <string name="iptv_thumbs_msg_torrent">Nėra miniatiūrų torrentams</string>
+    <string name="iptv_thumbs_msg_link_kind">Nėra miniatiūrų tokio tipo nuorodai</string>
+    <string name="iptv_thumbs_msg_unreadable">Šio srauto nepavyko perskaityti miniatiūroms</string>
+    <string name="iptv_thumbs_msg_pieces_large">Šio srauto dalys per didelės miniatiūroms</string>
+    <string name="iptv_thumbs_msg_stopped">Miniatiūros nustojo veikti šiam vaizdui</string>
+    <string name="iptv_thumbs_msg_no_pictures">Serveris neatsiuntė miniatiūrų paveikslėlių</string>
+    <string name="iptv_thumbs_msg_format">Šio vaizdo formatas šiame įrenginyje negali kurti miniatiūrų</string>
+    <string name="iptv_thumbs_msg_open_failed">Šio vaizdo nepavyko atidaryti miniatiūroms</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Nėra miniatiūrų šiam archyvo srautui</string>
+    <string name="iptv_thumbs_msg_one_decoder">Nėra miniatiūrų: šiam TV reikia vienintelio vaizdo dekoderio vaizdui</string>
+</resources>

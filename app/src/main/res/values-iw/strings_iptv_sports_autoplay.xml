@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">צפייה</string>
+    <string name="iptv_sports_autoplay">ניגון אוטומטי של משחק</string>
+    <string name="iptv_sports_autoplay_hint">מה קורה כשבוחרים משחק חי.</string>
+    <string name="iptv_sports_autoplay_off">כבוי</string>
+    <string name="iptv_sports_autoplay_off_hint">פתיחת המשחק ובחירת צפייה או ערוץ.</string>
+    <string name="iptv_sports_autoplay_immediate">ניגון מיידי</string>
+    <string name="iptv_sports_autoplay_immediate_hint">פתיחת המקור המדורג הגבוה ביותר במסך מלא.</string>
+    <string name="iptv_sports_autoplay_check">בדיקת זרמים קודם</string>
+    <string name="iptv_sports_autoplay_check_hint">פתיחת המקור התקין הטוב ביותר במסך מלא. אם בדיקה לא יכולה לאשר זרם, יש לבחור מערוצי המשחק.</string>
+    <string name="iptv_sports_autoplay_limit">זרמים לבדיקה</string>
+    <string name="iptv_sports_autoplay_limit_hint">מספר הזרמים המרבי שהניגון האוטומטי בודק לפני בחירת מקור.</string>
+    <string name="iptv_sports_autoplay_checking">בודק זרמים… יש ללחוץ חזרה לביטול.</string>
+    <string name="iptv_sports_autoplay_finding">מחפש ערוצים… יש ללחוץ חזרה לביטול.</string>
+    <string name="iptv_sports_autoplay_pick_source">בחירת זרם מהערוצים של משחק זה.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">Der Sender hat aufgehört, Video zu senden, daher geht es zurück zum Live-Programm.</string>
+    <string name="iptv_pause_buffer_no_room">Auf diesem Fernseher ist nicht genug Speicher frei, um den Sender während der Pause zu speichern, daher ist es eine normale Pause.</string>
+    <string name="iptv_pause_spot_gone">Dieser Sender hält nur etwa die letzte Minute bereit und die pausierte Stelle ist weg, daher geht es zurück zum Live-Programm.</string>
+</resources>

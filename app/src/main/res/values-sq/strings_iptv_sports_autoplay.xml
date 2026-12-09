@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Shiko</string>
+    <string name="iptv_sports_autoplay">Luajtja automatike e ndeshjes</string>
+    <string name="iptv_sports_autoplay_hint">Çfarë ndodh kur zgjedh një ndeshje live.</string>
+    <string name="iptv_sports_autoplay_off">Joaktiv</string>
+    <string name="iptv_sports_autoplay_off_hint">Hap ndeshjen dhe zgjidh Shiko ose një kanal.</string>
+    <string name="iptv_sports_autoplay_immediate">Luaj menjëherë</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Hap burimin më të mirë në ekran të plotë.</string>
+    <string name="iptv_sports_autoplay_check">Kontrollo fillimisht transmetimet</string>
+    <string name="iptv_sports_autoplay_check_hint">Hap burimin më të mirë që funksionon në ekran të plotë. Nëse një kontroll nuk konfirmon dot një transmetim, zgjidh nga kanalet e ndeshjes.</string>
+    <string name="iptv_sports_autoplay_limit">Transmetimet për t\'u kontrolluar</string>
+    <string name="iptv_sports_autoplay_limit_hint">Numri maksimal i transmetimeve që luajtja automatike kontrollon para se të zgjedhë një burim.</string>
+    <string name="iptv_sports_autoplay_checking">Po kontrollohen transmetimet… Shtyp Kthehu për të anuluar.</string>
+    <string name="iptv_sports_autoplay_finding">Po gjenden kanalet… Shtyp Kthehu për të anuluar.</string>
+    <string name="iptv_sports_autoplay_pick_source">Zgjidh një transmetim nga kanalet për këtë ndeshje.</string>
+</resources>

@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Kvalita není v názvu"</string>
     <string name="iptv_backup_order_reset">"Zpět na výchozí pořadí"</string>
     <string name="iptv_backup_order_no_sources">"Zatím žádné playlisty ani doplňky"</string>
+    <string name="iptv_sports_recheck">Zkontrolovat znovu</string>
+    <string name="iptv_sports_recheck_unavailable">Žádné kanály nejsou připraveny ke kontrole.</string>
+    <string name="iptv_sports_recheck_paused">Kontroly pozastaveny během přehrávání nebo nahrávání</string>
 </resources>

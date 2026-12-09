@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Trefwoordopname</string>
+    <string name="iptv_keyword_recording_dialog_description">Match een woord of zin in programmatitels op deze zender.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Woord of zin</string>
+    <string name="iptv_keyword_recording_dialog_added">Trefwoordopname toegevoegd</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Deze trefwoordopname bestaat al op deze zender.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Voer een woord of zin in met minstens één letter of cijfer.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">De trefwoordopname kon niet worden opgeslagen. Probeer het opnieuw.</string>
+</resources>

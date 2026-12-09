@@ -94,7 +94,8 @@ class MultiviewViewModel @Inject constructor(
             .map { g ->
                 // Your own groups can hold channels from hidden playlist groups, which Multiview can't play.
                 val count = if (g.id.startsWith(ChannelGroup.CUSTOM_PREFIX)) {
-                    input.user.customGroups.firstOrNull { it.id == g.id }?.channelKeys?.distinct()?.count { it in allowed } ?: 0
+                    input.user.customGroups.firstOrNull { it.id == g.id }?.channelKeys?.distinct()
+                        ?.count { com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it) in allowed } ?: 0
                 } else g.count
                 MultiviewGroup(g.id, g.title, count, g.sourceId, g.sourceId?.let { sourceNames[it] })
             }
@@ -107,8 +108,10 @@ class MultiviewViewModel @Inject constructor(
         val input = pickerInput.value ?: return@withContext emptyList()
         val ui = buildUi(input.channels, input.user, input.settings, groupId ?: ChannelGroup.ALL, "", true, exactGroup = true)
         val allowed = allowedKeys(ui.allVisibleChannels)
-        ui.channels.asSequence().filter { it.key in allowed }.distinctBy { it.key }
-            .map { MultiviewChannelOption(it.key, it.name, it.number, it.group) }.toList()
+        // Panes play original channels: a copy spot in the list stands for its original here.
+        ui.channels.asSequence().filter { com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it.key) in allowed }
+            .distinctBy { com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it.key) }
+            .map { MultiviewChannelOption(com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it.key), it.name, it.number, it.group) }.toList()
     }
 
     private fun allowedKeys(visible: List<LiveChannel>): Set<String> = visible.mapTo(HashSet(visible.size)) { it.key }

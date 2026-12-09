@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Fshih rezultatet</string>
+    <string name="sports_hub_show_scores">Shfaq rezultatet</string>
+    <string name="sports_hub_show_scores_hint">Zgjidh Shfaq rezultatet në Sports Hub.</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Felvétel átnevezése</string>
+    <string name="iptv_rec_rename">Átnevezés</string>
+    <string name="iptv_rec_rename_hint">Felvétel neve</string>
+    <string name="iptv_rec_rename_saving">Mentés...</string>
+    <string name="playback_buffer_adaptive">Adaptív pufferkorlát (kísérleti)</string>
+    <string name="playback_buffer_adaptive_sub">Csökkenti, mennyit tölt le előre az ExoPlayer filmek és epizódok közben, ha kevés a memória. A következő lejátszás megnyitásakor érvényes.</string>
+    <string name="livetv_guide_filters">Csatornaszűrők</string>
+    <string name="livetv_guide_filtered">Szűrve</string>
+    <string name="livetv_guide_filter_language">Nyelv</string>
+    <string name="livetv_guide_filter_listings">Szolgáltatói listák</string>
+    <string name="livetv_guide_filter_all">Összes</string>
+    <string name="livetv_guide_filter_unknown">Ismeretlen nyelv</string>
+    <string name="livetv_guide_filter_include_unknown">Ismeretlen nyelvek belefoglalása</string>
+    <string name="livetv_guide_filter_on">Be</string>
+    <string name="livetv_guide_filter_off">Ki</string>
+    <string name="livetv_guide_filter_has_listings">Van műsor</string>
+    <string name="livetv_guide_filter_no_listings">Nincs műsor</string>
+    <string name="livetv_guide_filter_placeholder">Csak csatornanév vagy helykitöltő</string>
+    <string name="livetv_guide_filter_clear">Szűrők törlése</string>
+    <string name="livetv_guide_filter_language_help">A lejátszási lista nyelvcímkéit használja. Az angol útmutató angol eseménycímet mutat, ha elérhető, és elrejti a kifejezetten nem angol című dedikált eseményeket. Más címkézetlen streamek az Ismeretlen nyelvek belefoglalását követik.</string>
+    <string name="livetv_guide_dedicated_event">Élő esemény</string>
+    <string name="livetv_guide_filter_listings_help">Ellenőrzi a szolgáltatói útmutatódat a következő 24 órára.</string>
+    <string name="livetv_guide_filter_checking">Szolgáltatói listák ellenőrzése…</string>
+    <string name="livetv_guide_filter_unavailable">A szolgáltatói listák nem érhetők el</string>
+    <string name="livetv_guide_filter_empty">Egy csatorna sem felel meg ezeknek a szűrőknek</string>
+    <string name="livetv_guide_filter_empty_help">Változtasd meg vagy töröld a Csatornaszűrőket az útmutató ⚙ menüjében további csatornák mutatáshoz.</string>
+    <string name="livetv_guide_channel_name_schedule">Csatornanévből</string>
+    <string name="livetv_guide_channel_name_estimated">Csatornanévből · becsült befejezés</string>
+    <string name="iptv_recording_optimization">Felvételek optimalizálása</string>
+    <string name="iptv_recording_optimization_off">Ki</string>
+    <string name="iptv_recording_optimization_note">Tömöríti az új befejezett felvételeket ezen az eszközön vagy USB-n HEVC-be. Ez a választás ezen az eszközön marad. Néhány képrészlet elveszhet. Akkor fut, amikor az alkalmazás nyitva van és a lejátszás le van állítva. A képernyő ébren marad átalakítás közben. Támogatott hardveres kódolót és ideiglenes szabad helyet igényel. Az eredeti megmarad, ha az átalakítás nem támogatott vagy nem takarít meg helyet. A megosztott mappás felvételek eredeti formátumukban maradnak.</string>
+    <string name="iptv_recording_optimization_cancel">HEVC átalakítás megszakítása</string>
+    <string name="iptv_recording_optimization_heading">Felvételek optimalizálása</string>
+    <string name="main_settings_search_title">Beállítások keresése</string>
+    <string name="main_settings_search_hint">Adj meg beállításnevet vagy kulcsszót</string>
+    <string name="main_settings_search_submit">Keresés</string>
+    <string name="main_settings_search_empty">Nem találhatók beállítások.</string>
+</resources>

@@ -720,21 +720,20 @@ private fun UpcomingTeam(side: Side, followed: Boolean, modifier: Modifier) {
 
 // ------------------------------------------------------------------ the top of the page
 
-/** Yesterday / Today / Tomorrow: the day on screen outlined in the accent colour. */
+/** Yesterday / Today / Tomorrow: the day on screen filled with the theme colour. */
 @Composable
 internal fun DayTab(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val accent = NuvioTheme.colors.Secondary
     val shape = RoundedCornerShape(50)
     // The same height as the buttons in the top bar, so the rows line up evenly.
     Box(
         modifier
             .height(SportsSpace.Control)
             .clip(shape)
-            .background(if (selected) accent.copy(alpha = 0.14f) else Color.Transparent)
+            .background(if (selected) NuvioTheme.colors.Secondary else Color.Transparent)
             .border(
                 if (focused) NuvioTheme.focusRing.border(1.5.dp)
-                else androidx.compose.foundation.BorderStroke(1.5.dp, if (selected) accent else Color.Transparent),
+                else androidx.compose.foundation.BorderStroke(1.5.dp, Color.Transparent),
                 shape
             )
             .onFocusChanged { focused = it.isFocused }
@@ -744,7 +743,7 @@ internal fun DayTab(text: String, selected: Boolean, modifier: Modifier = Modifi
     ) {
         LiveText(
             text,
-            color = if (selected) Color.White else SportsLook.Dim,
+            color = if (selected) NuvioTheme.colors.OnSecondary else SportsLook.Dim,
             size = 12.sp, weight = FontWeight.Bold
         )
     }
@@ -752,7 +751,7 @@ internal fun DayTab(text: String, selected: Boolean, modifier: Modifier = Modifi
 
 /**
  * A filter at the top of the Sports page. My Teams, Live and All always show their name next
- * to the icon ([withLabel]); a sport is just its symbol. The one switched on is filled white.
+ * to the icon ([withLabel]); a sport is just its symbol. The one switched on is filled with the theme colour.
  */
 @Composable
 internal fun FilterIcon(
@@ -772,7 +771,7 @@ internal fun FilterIcon(
     val shape = RoundedCornerShape(50)
     // [labelOnFocus]: a round icon button that only spells out its name while it has the highlight.
     val showLabel = withLabel || (labelOnFocus && focused)
-    val tint = iconColor ?: if (selected) SportsLook.Ink else Color(0xFFD7DAE3)
+    val tint = iconColor ?: if (selected) NuvioTheme.colors.OnSecondary else Color(0xFFD7DAE3)
     Row(
         modifier
             .height(SportsSpace.Control)
@@ -780,7 +779,7 @@ internal fun FilterIcon(
             .clip(shape)
             .background(
                 when {
-                    selected -> Color.White
+                    selected -> NuvioTheme.colors.Secondary
                     focused -> SportsLook.CardRaised
                     else -> SportsLook.Card
                 }
@@ -877,10 +876,10 @@ internal fun SportsAction(
         Row(
             modifier
                 .clip(shape)
-                .background(if (selected) Color.White.copy(alpha = 0.14f) else SportsLook.Card)
+                .background(if (selected) NuvioTheme.colors.Secondary else SportsLook.Card)
                 .border(
                     if (focused) NuvioTheme.focusRing.border(2.dp)
-                    else androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color.White.copy(alpha = 0.35f) else SportsLook.Border),
+                    else androidx.compose.foundation.BorderStroke(1.dp, if (selected) NuvioTheme.colors.Secondary else SportsLook.Border),
                     shape
                 )
                 .onFocusChanged { focused = it.isFocused }
@@ -890,7 +889,7 @@ internal fun SportsAction(
         ) {
             Box(Modifier.size(10.dp).clip(RoundedCornerShape(50)).background(dot))
             Spacer(Modifier.width(7.dp))
-            LiveText(text, color = Color.White.copy(alpha = if (enabled) 1f else 0.45f), size = 12.sp, weight = FontWeight.ExtraBold)
+            LiveText(text, color = (if (selected) NuvioTheme.colors.OnSecondary else Color.White).copy(alpha = if (enabled) 1f else 0.45f), size = 12.sp, weight = FontWeight.ExtraBold)
         }
         return
     }
@@ -898,27 +897,48 @@ internal fun SportsAction(
         text,
         modifier = modifier
             .clip(shape)
-            .background(if (selected) Color.White.copy(alpha = 0.14f) else SportsLook.Card)
+            .background(if (selected) NuvioTheme.colors.Secondary else SportsLook.Card)
             .border(
                 if (focused) NuvioTheme.focusRing.border(2.dp)
-                else androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color.White.copy(alpha = 0.35f) else SportsLook.Border),
+                else androidx.compose.foundation.BorderStroke(1.dp, if (selected) NuvioTheme.colors.Secondary else SportsLook.Border),
                 shape
             )
             .onFocusChanged { focused = it.isFocused }
             .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
-        color = Color.White.copy(alpha = if (enabled) 1f else 0.45f),
+        color = (if (selected) NuvioTheme.colors.OnSecondary else Color.White).copy(alpha = if (enabled) 1f else 0.45f),
         size = 12.sp, weight = FontWeight.ExtraBold
     )
 }
 
 /** A line in a Sports pop-up: white when highlighted, like the cards. */
 @Composable
-internal fun SportsMenuRow(label: String, modifier: Modifier = Modifier, detail: String? = null, onClick: () -> Unit) {
+internal fun SportsMenuRow(
+    label: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    /** A small button at the end of the line, reached with Right (for example "Turn all off"). */
+    action: String? = null,
+    onAction: () -> Unit = {},
+    onClick: () -> Unit
+) {
+    if (action == null) {
+        SportsMenuLine(label, modifier.fillMaxWidth(), detail, onClick)
+        return
+    }
+    // The line and its button are two separate things to highlight (Right goes from one to the other).
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        SportsMenuLine(label, modifier.weight(1f), detail, onClick)
+        Spacer(Modifier.width(10.dp))
+        SportsAction(action, onClick = onAction)
+    }
+}
+
+@Composable
+private fun SportsMenuLine(label: String, modifier: Modifier, detail: String?, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier
-            .fillMaxWidth()
             .clip(SportsLook.SmallShape)
             .background(if (focused) NuvioTheme.colors.FocusBackground.copy(alpha = 0.25f) else Color.Transparent)
             .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(0.dp, Color.Transparent), SportsLook.SmallShape)
@@ -1018,6 +1038,7 @@ internal fun SportsChannelRow(
     best: Boolean = false,
     /** Picked, waiting for the channel check to let go of the provider: shows STARTING. */
     starting: Boolean = false,
+    showMatchConfidence: Boolean = true,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -1034,7 +1055,7 @@ internal fun SportsChannelRow(
     val withGuide = guide != null && !finished
     val (tags, name) = remember(m.channel.name) { ChannelNameTags.split(m.channel.name) }
     val check = probe.takeIf { showProbe }
-    // A problem the stream check found replaces the guide line (working channels say nothing extra).
+    // Problems and account holds replace the guide line. Working checks need no extra line.
     val problem = check != null && check.status in PROBLEMS
     val down = check?.status == com.nuvio.tv.livetv.sports.probe.SportsProbeStatus.UNAVAILABLE
     Box(
@@ -1063,7 +1084,7 @@ internal fun SportsChannelRow(
                         starting && !playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent, text = "STARTING…") }
                         playing -> { Spacer(Modifier.width(7.dp)); PlayingBadge(accent) }
                         // The guide line already says whether it's on: the badge only flags a guess.
-                        m.sure && withGuide -> Unit
+                        !showMatchConfidence || (m.sure && withGuide) -> Unit
                         m.sure -> { Spacer(Modifier.width(7.dp)); SportsBadge("SHOWING IT", accent, NuvioTheme.colors.OnSecondary) }
                         else -> {
                             Spacer(Modifier.width(7.dp))
@@ -1091,7 +1112,7 @@ internal fun SportsChannelRow(
                         "Airs ${com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h)} · $base" else base
                 }
                 when {
-                    problem -> SportsProbeStatusLine(check, now)
+                    problem || check?.waitingForAccount == true -> SportsProbeStatusLine(check, now)
                     withGuide && guide != null -> {
                         // "● Live PL: Everton v Liverpool": on now needs no words, the dot says it.
                         val detail = if (focused && !m.sure) line else guide.detail ?: line

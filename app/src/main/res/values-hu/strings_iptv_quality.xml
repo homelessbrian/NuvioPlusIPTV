@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Legjobb minőség</string>
+    <string name="autoplay_mode_quality_desc">A legjobb forrást játssza le a minőségi szabályaid alapján: felbontás, forrás, megbízható release-csoportok, HDR és hang.</string>
+    <string name="quality_rules_title">Minőségi szabályok</string>
+    <string name="quality_rules_subtitle">Mit választ a Legjobb minőség, és hogyan rendez a Legjobb minőség először, minden forrásra.</string>
+    <string name="quality_rules_open">Megjelenítés</string>
+    <string name="quality_rules_close">Elrejtés</string>
+    <string name="stream_sort_sources">Források rendezése</string>
+    <string name="stream_sort_sources_sub">A forráslista sorrendje.</string>
+    <string name="stream_sort_source_order">Forrássorrend</string>
+    <string name="stream_sort_source_order_desc">Ahogy az egyes források küldik.</string>
+    <string name="stream_sort_best_first">Legjobb minőség elöl</string>
+    <string name="stream_sort_best_first_desc">A minőségi szabályaid szerint rangsorolva. A szabályok által kihagyott hivatkozások nem szerepelnek.</string>
+    <string name="quality_low_groups_title">Gyenge minőségű release-csoportok</string>
+    <string name="quality_low_groups_subtitle">Gyenge vagy hamis release-ekről ismert csoportok (TRaSH Guides lista).</string>
+    <string name="quality_low_groups_push_down">Áthelyezés alulra</string>
+    <string name="quality_low_groups_hide">Elrejtés</string>
+    <string name="quality_low_groups_normal">Kezelés a többihez hasonlóan</string>
+    <string name="quality_trusted_groups_title">Megbízható release-csoportok</string>
+    <string name="quality_trusted_groups_subtitle">Legjobb elöl. A TRaSH Guides listával kezdődik. Töröld ki, hogy visszakapd azt a listát.</string>
+    <string name="quality_rules_reset_title">Visszaállítás az ajánlottra</string>
+    <string name="quality_rules_reset_subtitle">Minden minőségi szabályt visszaállít az ajánlott beállításra.</string>
+</resources>

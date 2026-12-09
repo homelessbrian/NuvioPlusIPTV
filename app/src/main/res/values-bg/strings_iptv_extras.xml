@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Този телевизор не можа да възпроизведе това видео. Опитайте друг източник или превключете на MPV.</string>
+    <string name="iptv_settings_show_on_profiles">Показване в профилите</string>
+    <string name="iptv_settings_show_on_profiles_value">Показване в профилите: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Всички</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d от %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Профилите, изключени тук, няма да получават канали, On Demand или Спорт от %1$s. Самият плейлист остава за всички</string>
+    <string name="iptv_backup_file">Файл за резервно копие</string>
+    <string name="iptv_backup_file_summary">Запазете настройките си като файл или възстановете такъв</string>
+    <string name="iptv_backup_file_description">Копие на Вашите настройки за Live TV в един .nptv файл: плейлисти и техните данни за вход, програмни водачи, любими, групи, Спорт и настройки. Удобно без Setup Sync или за да запазите собствено копие.</string>
+    <string name="iptv_backup_with_phone">Резервно копие или възстановяване с телефона Ви</string>
+    <string name="iptv_backup_with_phone_description">Сканирайте код, за да запазите файла на телефона си, или изпратете такъв обратно</string>
+    <string name="iptv_backup_save_on_tv">Запазване на резервно копие на този телевизор</string>
+    <string name="iptv_backup_save_on_tv_description">Запазва се в Downloads › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Възстановяване от този телевизор</string>
+    <string name="iptv_backup_restore_on_tv_description">Резервни копия, запазени на този телевизор, най-новите първо</string>
+    <string name="iptv_backup_none_on_tv">Все още няма резервни копия на този телевизор. Запазете първо едно или използвайте телефона си.</string>
+    <string name="iptv_backup_saving">Запазване…</string>
+    <string name="iptv_backup_saved_to">Запазено в %1$s</string>
+    <string name="iptv_backup_save_failed">Резервното копие не можа да се запази на този телевизор. Опитайте с телефона си.</string>
+    <string name="iptv_backup_restoring">Възстановяване…</string>
+    <string name="iptv_backup_restored">Резервното копие е възстановено. Плейлистите и програмните водачи, които са се променили, се зареждат.</string>
+    <string name="iptv_backup_restore_failed">Това резервно копие не можа да се възстанови (няма плейлисти или програмни водачи).</string>
+    <string name="iptv_backup_restore_confirm_title">Възстановяване на това резервно копие?</string>
+    <string name="iptv_backup_restore_confirm_message">Запазено %1$s на %2$s. Заменя настройките за Live TV на този телевизор. При включен Setup Sync другите Ви телевизори също ще се променят.</string>
+    <string name="iptv_backup_restore_confirm_button">Възстановяване</string>
+    <string name="iptv_backup_not_a_backup">Това не е файл за резервно копие на Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_private_note">Файлът за резервно копие съдържа данните Ви за вход в плейлистите. Пазете го на сигурно място.</string>
+    <string name="iptv_backup_phone_steps">1. Свържете телефона си към същата Wi-Fi мрежа като този телевизор.\\n2. Сканирайте кода с камерата на телефона си.\\n3. Запазете резервното копие или изберете файл за резервно копие, който да изпратите тук.</string>
+    <string name="iptv_backup_phone_check_tv">Изпратено. Изберете Възстановяване на телевизора, за да завършите.</string>
+    <string name="iptv_backup_phone_title">Резервно копие на Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_save_heading">Запазване на резервно копие</string>
+    <string name="iptv_backup_phone_save_text">Запазва настройките за Live TV на този телевизор на телефона Ви като .nptv файл.</string>
+    <string name="iptv_backup_phone_save_button">Запазване на файла за резервно копие</string>
+    <string name="iptv_backup_phone_restore_heading">Възстановяване на резервно копие</string>
+    <string name="iptv_backup_phone_restore_text">Изберете .nptv файл, който да изпратите на телевизора. Нищо не се променя, докато не потвърдите на телевизора.</string>
+    <string name="iptv_backup_phone_choose_file">Избор на файл</string>
+    <string name="iptv_backup_phone_restore_button">Изпращане до телевизора</string>
+</resources>

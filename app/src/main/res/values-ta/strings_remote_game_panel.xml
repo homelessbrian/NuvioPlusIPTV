@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">விளையாட்டுப் பலகத்தைத் திறக்கவும்</string>
+    <string name="remote_action_game_panel_help">நேரடி விளையாட்டு இயங்கிக்கொண்டிருக்கும்போது அதன் மேல் நேரடி அட்டவணை, நிகழ்வுகள், புள்ளிவிவரங்கள் மற்றும் அணி வரிசைகளைக் காட்டவும்.</string>
+</resources>

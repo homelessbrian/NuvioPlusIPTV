@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="iptv_settings_playlist_count">
+        <item quantity="one">\"%1$dটি প্লেলিস্ট\"</item>
+        <item quantity="other">\"%1$dটি প্লেলিস্ট\"</item>
+    </plurals>
+    <plurals name="iptv_settings_guide_count">
+        <item quantity="one">\"%1$dটি গাইড\"</item>
+        <item quantity="other">\"%1$dটি গাইড\"</item>
+    </plurals>
+    <plurals name="iptv_settings_channel_count">
+        <item quantity="one">\"%1$dটি চ্যানেল\"</item>
+        <item quantity="other">\"%1$dটি চ্যানেল\"</item>
+    </plurals>
+    <plurals name="iptv_settings_program_count">
+        <item quantity="one">\"%1$dটি প্রোগ্রাম মিলেছে\"</item>
+        <item quantity="other">\"%1$dটি প্রোগ্রাম মিলেছে\"</item>
+    </plurals>
+    <plurals name="iptv_settings_removed_count">
+        <item quantity="one">\"%1$dটি সরানো হয়েছে\"</item>
+        <item quantity="other">\"%1$dটি সরানো হয়েছে\"</item>
+    </plurals>
+    <plurals name="iptv_settings_minutes_short">
+        <item quantity="one">\"%1$d মিনিট\"</item>
+        <item quantity="other">\"%1$d মিনিট\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days">
+        <item quantity="one">\"%1$d দিন\"</item>
+        <item quantity="other">\"%1$d দিন\"</item>
+    </plurals>
+    <plurals name="iptv_settings_hours">
+        <item quantity="one">\"%1$d ঘণ্টা\"</item>
+        <item quantity="other">\"%1$d ঘণ্টা\"</item>
+    </plurals>
+    <plurals name="iptv_settings_seconds">
+        <item quantity="one">\"%1$d সেকেন্ড\"</item>
+        <item quantity="other">\"%1$d সেকেন্ড\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days_ago">
+        <item quantity="one">\"%1$d দিন আগে\"</item>
+        <item quantity="other">\"%1$d দিন আগে\"</item>
+    </plurals>
+    <plurals name="iptv_settings_weeks_ago">
+        <item quantity="one">\"%1$d সপ্তাহ আগে\"</item>
+        <item quantity="other">\"%1$d সপ্তাহ আগে\"</item>
+    </plurals>
+    <plurals name="iptv_settings_months_ago">
+        <item quantity="one">\"%1$d মাস আগে\"</item>
+        <item quantity="other">\"%1$d মাস আগে\"</item>
+    </plurals>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_decoder_message">Ez a TV nem tudta lejátszani ezt a videót. Próbálj másik forrást, vagy válts MPV-re.</string>
+    <string name="iptv_settings_show_on_profiles">Mutatás a profilokon</string>
+    <string name="iptv_settings_show_on_profiles_value">Mutatás a profilokon: %1$s</string>
+    <string name="iptv_settings_show_on_profiles_all">Összes</string>
+    <string name="iptv_settings_show_on_profiles_count">%1$d / %2$d</string>
+    <string name="iptv_settings_show_on_profiles_description">Az itt kikapcsolt profilok nem kapnak csatornákat, On Demand vagy Sport tartalmat innen: %1$s. Maga a lejátszási lista mindenki számára megmarad</string>
+    <string name="iptv_backup_file">Biztonsági mentési fájl</string>
+    <string name="iptv_backup_file_summary">Mentsd el a beállításaidat fájlként, vagy állíts vissza egyet</string>
+    <string name="iptv_backup_file_description">A Live TV beállításaid másolata egyetlen .nptv fájlban: lejátszási listák és bejelentkezéseik, műsorújságok, kedvencek, csoportok, Sport és beállítások. Hasznos a Setup Sync nélkül, vagy hogy saját másolatot őrizz meg.</string>
+    <string name="iptv_backup_with_phone">Biztonsági mentés vagy visszaállítás a telefonoddal</string>
+    <string name="iptv_backup_with_phone_description">Olvass be egy kódot, hogy a fájlt a telefonodon mentsd, vagy küldj vissza egyet</string>
+    <string name="iptv_backup_save_on_tv">Biztonsági mentés mentése ezen a TV-n</string>
+    <string name="iptv_backup_save_on_tv_description">Mentve ide: Letöltések › Nuvio + IPTV</string>
+    <string name="iptv_backup_restore_on_tv">Visszaállítás erről a TV-ről</string>
+    <string name="iptv_backup_restore_on_tv_description">Ezen a TV-n mentett biztonsági mentések, legújabb elöl</string>
+    <string name="iptv_backup_none_on_tv">Még nincsenek biztonsági mentések ezen a TV-n. Ments el egyet előbb, vagy használd a telefonodat.</string>
+    <string name="iptv_backup_saving">Mentés...</string>
+    <string name="iptv_backup_saved_to">Mentve ide: %1$s</string>
+    <string name="iptv_backup_save_failed">A biztonsági mentést nem lehetett elmenteni ezen a TV-n. Próbáld a telefonodat helyette.</string>
+    <string name="iptv_backup_restoring">Visszaállítás…</string>
+    <string name="iptv_backup_restored">Biztonsági mentés visszaállítva. A megváltozott lejátszási listák és műsorújságok betöltődnek.</string>
+    <string name="iptv_backup_restore_failed">Azt a biztonsági mentést nem lehetett visszaállítani (nincsenek benne lejátszási listák vagy műsorújságok).</string>
+    <string name="iptv_backup_restore_confirm_title">Visszaállítod ezt a biztonsági mentést?</string>
+    <string name="iptv_backup_restore_confirm_message">Mentve: %1$s, %2$s. Ez lecseréli ennek a TV-nek a Live TV beállításait. Bekapcsolt Setup Sync mellett a többi TV-d is megváltozik.</string>
+    <string name="iptv_backup_restore_confirm_button">Visszaállítás</string>
+    <string name="iptv_backup_not_a_backup">Ez nem Nuvio + IPTV biztonsági mentési fájl (.nptv).</string>
+    <string name="iptv_backup_private_note">A biztonsági mentési fájl tartalmazza a lejátszási listáid bejelentkezéseit. Tartsd privátban.</string>
+    <string name="iptv_backup_phone_steps">1. Tedd a telefonodat ugyanarra a Wi-Fi-re, mint ez a TV.\\n2. Olvasd be a kódot a telefonod kamerájával.\\n3. Mentsd el a biztonsági mentést, vagy válassz ki egy biztonsági mentési fájlt, hogy ide küldhesd.</string>
+    <string name="iptv_backup_phone_check_tv">Elküldve. Válaszd a Visszaállítást a TV-den a befejezéshez.</string>
+    <string name="iptv_backup_phone_title">Nuvio + IPTV biztonsági mentés</string>
+    <string name="iptv_backup_phone_save_heading">Biztonsági mentés mentése</string>
+    <string name="iptv_backup_phone_save_text">Elmenti ennek a TV-nek a Live TV beállításait a telefonodra .nptv fájlként.</string>
+    <string name="iptv_backup_phone_save_button">Biztonsági mentési fájl mentése</string>
+    <string name="iptv_backup_phone_restore_heading">Biztonsági mentés visszaállítása</string>
+    <string name="iptv_backup_phone_restore_text">Válassz egy .nptv fájlt, hogy a TV-re küldd. Semmi sem változik, amíg meg nem erősíted a TV-n.</string>
+    <string name="iptv_backup_phone_choose_file">Fájl választása</string>
+    <string name="iptv_backup_phone_restore_button">Küldés a TV-re</string>
+</resources>

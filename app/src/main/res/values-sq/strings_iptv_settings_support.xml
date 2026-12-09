@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">Po kërkohet…</string>
+    <string name="iptv_settings_support_poster_test_failed">Testi dështoi: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">Lista</string>
+    <string name="iptv_settings_support_remote_title">Testuesi i butonave të telekomandës</string>
+    <string name="iptv_settings_support_remote_instructions">Shtyp çdo buton. Më të rejat në krye; rreshtat me ngjyra janë një buton tjetër brenda 250 ms nga ai më parë (për shembull OK dërguar me Lart/Poshtë). Shtyp Kthehu 3 herë radhazi për ta mbyllur.</string>
+    <string name="iptv_settings_support_remote_waiting">Në pritje të një butoni…</string>
+    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_up">UP</string>
+    <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
+    <string name="iptv_settings_support_remote_repeat">përsërit %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">shtypje e gjatë</string>
+    <string name="iptv_settings_support_remote_canceled">anuluar</string>
+    <string name="iptv_settings_support_remote_held">mbajtur %1$d ms</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s kodi %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Raporti i nisjes Live TV</string>
+    <string name="iptv_settings_support_report_subtitle">Që kur nisi aplikacioni. ▲ ▼ për të lëvizur.</string>
+    <string name="iptv_settings_support_report_empty">Ende asgjë: hap fillimisht Live TV.</string>
+    <string name="iptv_settings_support_capture_start">Kap performancën e ekranit për 5 minuta</string>
+    <string name="iptv_settings_support_capture_stop">Ndalo kapjen e performancës</string>
+    <string name="iptv_settings_support_capture_hint">Mbylle këtë raport dhe përdor Udhëzuesin, Sports ose Multiview. Rihapë për të parë matjet e kuadrove dhe ngecjeve. Kapja ndalon kur aplikacioni është në sfond.</string>
+    <string name="iptv_settings_support_report_send">Dërgo gjithë raportin</string>
+    <string name="iptv_settings_support_report_no_network">Lidhe këtë televizor me Wi-Fi për të dërguar raportin nga telefoni yt.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Vendose telefonin në të njëjtin Wi-Fi si ky televizor.\\n2. Skanoje këtë kod me kamerën e telefonit tënd, ose shkruaj adresën më poshtë.\\n3. Trokit Kopjo raportin e shkurtër (futet në një mesazh Discord), pastaj ngjite në mesazhin tënd.</string>
+</resources>

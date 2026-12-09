@@ -137,12 +137,18 @@ object M3uParser {
     }
 
     /**
-     * DRM from "#KODIPROP" lines: license_type (clearkey / com.widevine.alpha /
-     * com.microsoft.playready), license_key (URL, possibly "url|Header=…", or ClearKey
-     * "kid:key" pairs / JSON), manifest_type.
+     * DRM from "#KODIPROP" lines. Newer Kodi style first: "drm" / "drm_legacy" carry the
+     * whole description (see [drmFromNewStyle]); then the older pair — license_type
+     * (clearkey / com.widevine.alpha / com.microsoft.playready), license_key (URL,
+     * possibly "url|Header=…", or ClearKey "kid:key" pairs / JSON), manifest_type.
      */
     private fun drmFrom(props: Map<String, String>): com.nuvio.tv.livetv.model.DrmInfo? {
-        val type = (props["license_type"] ?: props["drm"])?.lowercase() ?: return null
+        val manifestType = props["manifest_type"]?.lowercase()
+        drmFromNewStyle(props["drm"], manifestType)?.let { return it }
+        drmFromNewStyle(props["drm_legacy"], manifestType)?.let { return it }
+        // A bare system name in "drm" still counts as the type, as before; a JSON or
+        // pipe value that didn't parse above must not be mistaken for one.
+        val type = (props["license_type"] ?: props["drm"]?.takeIf { v -> v.none { it == '{' || it == '|' } })?.lowercase() ?: return null
         val scheme = when {
             "clearkey" in type || "org.w3" in type -> "clearkey"
             "widevine" in type -> "widevine"
@@ -172,6 +178,87 @@ object M3uParser {
             manifestType = props["manifest_type"]?.lowercase()
         )
     }
+
+    /** "org.w3.clearkey" / "com.widevine.alpha" / "com.microsoft.playready" → our scheme name. */
+    private fun drmScheme(system: String): String? {
+        val s = system.trim().lowercase()
+        return when {
+            "clearkey" in s || "org.w3" in s -> "clearkey"
+            "widevine" in s -> "widevine"
+            "playready" in s -> "playready"
+            else -> null
+        }
+    }
+
+    /** License headers as playlists write them: "Header=value&Header2=value" (values URL-encoded). */
+    private fun licenseHeadersFrom(raw: String?): Map<String, String> {
+        val headers = LinkedHashMap<String, String>()
+        raw?.takeIf { it.isNotBlank() }?.split('&')?.forEach { h ->
+            val k = h.substringBefore('=').trim()
+            if (k.isNotEmpty()) headers[normalizeHeader(k)] =
+                runCatching { java.net.URLDecoder.decode(h.substringAfter('=', ""), "UTF-8") }.getOrDefault(h.substringAfter('=', ""))
+        }
+        return headers
+    }
+
+    /** A ClearKey "data:application/json;base64,…" license, decoded to the JSON key set itself. */
+    private fun decodeDataLicense(license: String): String {
+        if (!license.startsWith("data:", ignoreCase = true)) return license
+        val b64 = license.substringAfter("base64,", "")
+        if (b64.isBlank()) return license
+        return runCatching {
+            String(android.util.Base64.decode(b64, android.util.Base64.DEFAULT), Charsets.UTF_8).trim()
+        }.getOrDefault(license)
+    }
+
+    /**
+     * The newer Kodi DRM description ("drm" / "drm_legacy" properties): either JSON —
+     * {"<system>":{"license":{"server_url":…, "req_headers":…, "keyids":{kid:key}}}} —
+     * or "system|license|headers", where license is a server URL or ClearKey "kid:key"
+     * pairs. Null when the value carries nothing the player can use (a bare system name,
+     * an unknown system, malformed JSON), so the older style still gets its chance.
+     * Custom license-request bodies (req_data, wrapper/unwrapper) aren't read: the
+     * player sends the standard request, as before.
+     */
+    private fun drmFromNewStyle(value: String?, manifestType: String?): com.nuvio.tv.livetv.model.DrmInfo? {
+        val v = value?.trim()?.removeSurrounding("\"")?.takeIf { it.isNotBlank() } ?: return null
+        if (v.startsWith("{")) return drmFromJson(v, manifestType)
+        val parts = v.split('|')
+        if (parts.size < 2) return null
+        val scheme = drmScheme(parts[0]) ?: return null
+        val license = decodeDataLicense(parts[1].trim())
+        if (license.isBlank()) return null
+        return com.nuvio.tv.livetv.model.DrmInfo(scheme, license, licenseHeadersFrom(parts.getOrNull(2)), manifestType)
+    }
+
+    private fun drmFromJson(json: String, manifestType: String?): com.nuvio.tv.livetv.model.DrmInfo? = runCatching {
+        val root = org.json.JSONObject(json)
+        fun licenseOf(system: String) = root.optJSONObject(system)?.optJSONObject("license")
+        fun priorityOf(system: String) = root.optJSONObject(system)?.optInt("priority", Int.MAX_VALUE) ?: Int.MAX_VALUE
+        val systems = root.keys().asSequence().filter { drmScheme(it) != null }.toList()
+        // The playlist's own priority wins; otherwise an entry carrying ClearKey keys in
+        // the playlist, then Widevine, then PlayReady, then a ClearKey server.
+        val chosen = systems.filter { priorityOf(it) != Int.MAX_VALUE }.minByOrNull { priorityOf(it) }
+            ?: systems.firstOrNull { licenseOf(it)?.has("keyids") == true }
+            ?: systems.firstOrNull { drmScheme(it) == "widevine" }
+            ?: systems.firstOrNull { drmScheme(it) == "playready" }
+            ?: systems.firstOrNull()
+            ?: return@runCatching null
+        val scheme = drmScheme(chosen) ?: return@runCatching null
+        val lic = licenseOf(chosen) ?: return@runCatching null
+        val headers = licenseHeadersFrom(lic.optString("req_headers").takeIf { it.isNotBlank() })
+        // ClearKey keys carried in the playlist: "keyids" is a kid → key map (hex).
+        lic.optJSONObject("keyids")?.let { map ->
+            val pairs = map.keys().asSequence()
+                .map { kid -> kid.trim() to map.optString(kid).trim() }
+                .filter { (kid, key) -> kid.isNotEmpty() && key.isNotEmpty() }
+                .joinToString(",") { (kid, key) -> "$kid:$key" }
+            if (pairs.isNotBlank()) return@runCatching com.nuvio.tv.livetv.model.DrmInfo(scheme, pairs, headers, manifestType)
+        }
+        val url = lic.optString("server_url").trim()
+        if (url.isBlank()) return@runCatching null
+        com.nuvio.tv.livetv.model.DrmInfo(scheme, decodeDataLicense(url + lic.optString("req_params").trim()), headers, manifestType)
+    }.getOrNull()
 
     private fun buildEntry(
         info: String,

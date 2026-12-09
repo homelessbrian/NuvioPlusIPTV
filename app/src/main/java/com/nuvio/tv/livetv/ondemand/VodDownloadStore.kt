@@ -70,61 +70,108 @@ internal data class DownloadLibrary(
     val items: List<SavedVod> = emptyList(),
 )
 
+/**
+ * Downloads belong to the TV, not a profile (like recordings): every profile sees one list, each
+ * through its own hidden playlists/groups and PIN locks (see [VodDownloads.entries]). Earlier
+ * versions kept a list per profile; the first read merges those into the shared one.
+ */
 @Singleton
-class VodDownloadStore @Inject constructor(@ApplicationContext context: Context) : ProfileScopedCredentialStore {
+class VodDownloadStore @Inject constructor(@ApplicationContext private val context: Context) : ProfileScopedCredentialStore {
     private val disk = ProtectedProfilePreferences(context, "playlist_vod_downloads", "playlist_vod_downloads")
     private val json = Json { ignoreUnknownKeys = true }
-    private val libraries = mutableMapOf<Int, DownloadLibrary>()
-    private val lists = mutableMapOf<Int, MutableStateFlow<List<VodDownload>>>()
-    private val folders = mutableMapOf<Int, MutableStateFlow<VodDownloadFolder?>>()
+    private var library: DownloadLibrary? = null
+    private val list = MutableStateFlow<List<VodDownload>>(emptyList())
+    private val chosenFolder = MutableStateFlow<VodDownloadFolder?>(null)
 
-    @Synchronized internal fun entries(id: Int): StateFlow<List<VodDownload>> =
-        lists.getOrPut(id) { MutableStateFlow(emptyList()) }
+    internal fun entries(): StateFlow<List<VodDownload>> = list
 
-    @Synchronized internal fun folder(id: Int): StateFlow<VodDownloadFolder?> =
-        folders.getOrPut(id) { MutableStateFlow(null) }
+    internal fun folder(): StateFlow<VodDownloadFolder?> = chosenFolder
 
     /** First load and all durable mutations run on IO. Progress updates only change the observable list. */
-    @Synchronized internal fun read(id: Int): DownloadLibrary = libraries[id] ?: run {
-        val library = disk.read(id)?.let { json.decodeFromString<DownloadLibrary>(it) } ?: DownloadLibrary()
-        libraries[id] = library
-        publish(id, library)
-        library
+    @Synchronized internal fun read(): DownloadLibrary = library ?: run {
+        val loaded = disk.read(SHARED)?.let { json.decodeFromString<DownloadLibrary>(it) } ?: DownloadLibrary()
+        val merged = mergeProfileLists(loaded)
+        library = merged
+        publish(merged)
+        merged
     }
 
-    @Synchronized internal fun edit(id: Int, change: (DownloadLibrary) -> DownloadLibrary): DownloadLibrary {
-        val before = read(id)
+    @Synchronized internal fun edit(change: (DownloadLibrary) -> DownloadLibrary): DownloadLibrary {
+        val before = read()
         val after = change(before)
         if (after != before) {
-            disk.write(id, json.encodeToString(DownloadLibrary.serializer(), after))
-            libraries[id] = after
-            publish(id, after)
+            disk.write(SHARED, json.encodeToString(DownloadLibrary.serializer(), after))
+            library = after
+            publish(after)
         }
         return after
     }
 
-    @Synchronized internal fun progress(profile: Int, id: String, bytes: Long, total: Long) {
-        val flow = lists[profile] ?: return
-        flow.value = flow.value.map {
+    @Synchronized internal fun progress(id: String, bytes: Long, total: Long) {
+        list.value = list.value.map {
             if (it.id == id && it.status == VodDownloadStatus.DOWNLOADING) it.copy(bytes = bytes, total = total) else it
         }
     }
 
-    private fun publish(id: Int, library: DownloadLibrary) {
-        lists.getOrPut(id) { MutableStateFlow(emptyList()) }.value = library.items.map { it.view }
-        folders.getOrPut(id) { MutableStateFlow(null) }.value = library.folder
+    private fun publish(library: DownloadLibrary) {
+        list.value = library.items.map { it.view }
+        chosenFolder.value = library.folder
     }
 
+    /**
+     * Moves each profile's own list (earlier versions) into the shared one. The same title saved by
+     * two profiles is kept once: a finished copy wins over an unfinished or failed one, a copy whose
+     * file is there now over one on a drive that isn't plugged in, else the main profile's. The
+     * extra copy's file is removed to free the space.
+     */
+    private fun mergeProfileLists(shared: DownloadLibrary): DownloadLibrary {
+        val old = disk.profileIds().filter { it != SHARED }.sorted()
+        if (old.isEmpty()) return shared
+        val lists = old.mapNotNull { id ->
+            runCatching { disk.read(id)?.let { json.decodeFromString<DownloadLibrary>(it) } }.getOrNull()
+        }
+        val items = shared.items.toMutableList()
+        val extra = mutableListOf<SavedVod>()
+        for (row in lists.flatMap { it.items }) {
+            if (items.any { it.view.id == row.view.id }) continue
+            val i = items.indexOfFirst { it.matches(row) }
+            if (i < 0) { items += row; continue }
+            if (rank(row) > rank(items[i])) { extra += items[i]; items[i] = row } else extra += row
+        }
+        val merged = DownloadLibrary(shared.folder ?: lists.firstNotNullOfOrNull { it.folder }, items)
+        disk.write(SHARED, json.encodeToString(DownloadLibrary.serializer(), merged))
+        old.forEach { disk.write(it, null) }
+        extra.forEach { row ->
+            if (row.extension.isEmpty()) return@forEach
+            runCatching {
+                VodDownloadFiles(context, row.destination.id).clean(row,
+                    includeSaved = row.view.status == VodDownloadStatus.COMPLETE || row.publishingBytes > 0)
+            }
+        }
+        return merged
+    }
+
+    private fun rank(row: SavedVod): Int = when (row.view.status) {
+        VodDownloadStatus.COMPLETE ->
+            if (runCatching { VodDownloadFiles(context, row.destination.id).saved(row) != null }.getOrDefault(false)) 3 else 2
+        VodDownloadStatus.QUEUED, VodDownloadStatus.DOWNLOADING -> 1
+        VodDownloadStatus.FAILED -> 0
+    }
+
+    /** A profile going doesn't take the TV's downloads with it; an old list of its own is merged first. */
     @Synchronized override fun removeProfile(profileId: Int) {
-        disk.write(profileId, null)
-        libraries.remove(profileId)
-        publish(profileId, DownloadLibrary())
+        read()
     }
 
     @Synchronized override fun clearAllProfiles() {
         disk.clear()
-        (lists.keys + folders.keys).forEach { publish(it, DownloadLibrary()) }
-        libraries.clear()
+        library = null
+        publish(DownloadLibrary())
+    }
+
+    private companion object {
+        /** Profiles are numbered from 1, so 0 holds the TV's shared list. */
+        const val SHARED = 0
     }
 }
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Regla de palabra clave</string>
+    <string name="iptv_keyword_recording_badge">Palabra clave</string>
+    <string name="iptv_keyword_recording_waiting">Esperando a que termine la grabación actual</string>
+    <string name="iptv_keyword_recording_rule_detail">Graba títulos de programas que coincidan en %1$s. Detener la regla cancela sus grabaciones programadas.</string>
+    <string name="iptv_keyword_recording_stop">Detener grabación por palabra clave</string>
+    <string name="iptv_keyword_recording_keep">Grabaciones a conservar</string>
+    <string name="iptv_keyword_recording_keep_all">Conservar todas las grabaciones</string>
+    <string name="iptv_keyword_recording_retention_help">Si pones un límite, las grabaciones antiguas de esta regla se eliminan al hacerse nuevas.</string>
+    <string name="iptv_keyword_recording_padding_help">Se aplica a cada coincidencia de esta regla, incluidas las grabaciones ya programadas. Por defecto sigue los ajustes de Grabaciones de Live TV.</string>
+</resources>

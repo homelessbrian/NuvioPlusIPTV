@@ -248,6 +248,9 @@ final class OpenVpn2Session implements OpenVpnEngine, OpenVpn2Management.Callbac
     @Override public String lastDetail() { return detail; }
     @Override public TunnelTraffic statistics() {
         if (!isUp()) management.end();
+        else if (management.wantsStateQuery()) {
+            try { command("state\n"); } catch (IOException failed) { management.stateQueryFailed(); }
+        }
         return management.statistics();
     }
     @Override public boolean probe() { return AppVpnProbe.verify(service); }

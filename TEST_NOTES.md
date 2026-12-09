@@ -9,14 +9,12 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 
+- Backups now find copies of a channel even when playlists space its name differently (e.g. "itv1" and "itv 1"); also used for series recording backup channels
+
 ## Rewind Anytime
 
 ## Recordings
-- Recordings row on Home: the top of the screen shows the show's full details (backdrop, logo, description, genres, rating); a recorded show's folder card now shows the show's description
 
 ## Sports
 
-
 ## Other
-- Downloaded row on Home: the top of the screen now shows the movie or show's backdrop, logo, description and details like other rows
-- Opening a show's folder from the Downloaded or Recordings row on Home: Back from the folder goes straight back to Home

@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"Ke folder milik aplikasi"</string>
     <string name="iptv_move_new_ones_go_here">"Tujuan rekaman baru"</string>
     <string name="iptv_move_now_on">"Sekarang di %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Untuk menyimpan ke folder mana pun di drive, Android memerlukan izin Penyimpanan diaktifkan untuk aplikasi ini. Di layar berikutnya, buka Izin dan aktifkan Penyimpanan untuk Nuvio + IPTV, lalu tekan Kembali. Aplikasi hanya menggunakannya untuk folder yang Anda pilih.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Box ini tidak memiliki layar pengaturan untuk izin Penyimpanan, jadi folder di drive tidak dapat dipilih di sini.</string>
+    <string name="iptv_place_network_use">Gunakan Folder Jaringan</string>
+    <string name="iptv_place_network_use_note">\"Rekaman baru masuk ke %1$s\"</string>
+    <string name="iptv_place_network_change">\"Ganti Folder Jaringan…\"</string>
+    <string name="iptv_place_network_change_note">Pilih komputer, NAS, atau folder bersama lain</string>
+    <string name="iptv_place_network_remove">Hapus Folder Jaringan</string>
+    <string name="iptv_place_network_remove_note">Kembali seperti sebelum diatur</string>
+    <string name="iptv_place_network_remove_message">TV ini berhenti menggunakan %1$s. Rekaman yang sudah disimpan di sana tetap ada dan tidak dihapus.</string>
 </resources>

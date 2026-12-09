@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Якість не вказана в назві"</string>
     <string name="iptv_backup_order_reset">"Повернути типовий порядок"</string>
     <string name="iptv_backup_order_no_sources">"Ще немає плейлистів чи доповнень"</string>
+    <string name="iptv_sports_recheck">Перевірити знову</string>
+    <string name="iptv_sports_recheck_unavailable">Немає каналів, готових до перевірки.</string>
+    <string name="iptv_sports_recheck_paused">Перевірки призупинено під час відтворення або запису</string>
 </resources>

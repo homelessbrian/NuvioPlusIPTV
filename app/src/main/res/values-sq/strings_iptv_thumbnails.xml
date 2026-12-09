@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Miniaturat e kërkimit</string>
+    <string name="playback_section_seek_thumbnails_desc">Foto paraprake mbi shiritin e kërkimit ndërsa kërkon</string>
+    <string name="iptv_thumbs_title">Miniaturat e kërkimit</string>
+    <string name="iptv_thumbs_subtitle">Shfaq një foto paraprake mbi shiritin e kërkimit ndërsa kërkon. Fotot bëhen në këtë televizor nga vetë videoja</string>
+    <string name="iptv_thumbs_works_on">\"Funksionon në: filma dhe emisione në luajtësin kryesor (përfshirë lidhjet HLS të transmetuara), regjistrimet e tua, përsëritjet dhe momentet kryesore sportive, catch-up, dhe kthimin pas Live TV (buferi i pauzës).\\nCatch-up: fotot vijnë nga pjesa e ruajtur me Faster Catch-Up Skipping, ose drejt nga ofruesi për catch-up të transmetuar (HLS).\\nNuk funksionon në: torrentë, lidhje DASH, ose transmetime të mbrojtura.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Kjo pajisje ka memorie të kufizuar. Miniaturat mund të shkaktojnë ngecje. Nëse e bëjnë, ato pauzojnë vetë dhe shiriti i kërkimit e tregon këtë.</string>
+    <string name="iptv_thumbs_include_4k">Përfshi 4K dhe HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Bën gjithashtu miniatura për videot 4K dhe HDR. Nis aktiv për pajisjet me shumë memorie dhe joaktiv për ato më të dobëta, por mund ta aktivizosh kudo dhe ta provosh. Miniaturat 4K mund të ngecin ose të mos funksionojnë në pajisjet më të dobëta, dhe përdorin më shumë të dhëna. Fotot e videove HDR mund të duken të zbehura. Lidhjet e transmetuara përdorin versionin e tyre më të vogël, ndaj kjo rrallë ka rëndësi për to</string>
+    <string name="iptv_thumbs_when_to_make">Kur të bëhen miniaturat</string>
+    <string name="iptv_thumbs_when_seeking">Vetëm kur është në pauzë ose kërkim</string>
+    <string name="iptv_thumbs_when_seeking_desc">Zgjedhja më e lehtë: asgjë nuk bëhet ndërsa videoja thjesht luhet</string>
+    <string name="iptv_thumbs_when_watching">Gjatë shikimit</string>
+    <string name="iptv_thumbs_when_watching_desc">Bëhen gjithashtu në sfond ndërsa videoja luhet, kur është ngarkuar mirë përpara</string>
+    <string name="iptv_thumbs_when_right_away">Menjëherë</string>
+    <string name="iptv_thumbs_when_right_away_desc">Gjithë videoja, nga fillimi, sapo hapet. Përdor më shumë të dhëna</string>
+    <string name="iptv_thumbs_storage_limit">Kufiri i hapësirës ruajtëse</string>
+    <string name="iptv_thumbs_storage_limit_desc">Miniaturat e ruajtura zënë deri në kaq hapësirë; videot e shikuara më herët pastrohen të parat</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Pastro miniaturat e ruajtura</string>
+    <string name="iptv_thumbs_clear_desc">Fshin çdo miniaturë të ruajtur. Ato bëhen përsëri kur nevojiten</string>
+    <string name="iptv_thumbs_last_paused">Pauza e fundit për memorie të ulët: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Po bëhen miniaturat…</string>
+    <string name="iptv_thumbs_msg_low_memory">Miniaturat në pauzë: memorie e ulët</string>
+    <string name="iptv_thumbs_msg_live">S\'ka miniatura për Live TV</string>
+    <string name="iptv_thumbs_msg_dash">S\'ka miniatura për lidhjet DASH</string>
+    <string name="iptv_thumbs_msg_catchup_save">Aktivizo Faster Catch-Up Skipping për miniaturat</string>
+    <string name="iptv_thumbs_msg_protected">Ky transmetim është i mbrojtur: s\'ka miniatura</string>
+    <string name="iptv_thumbs_msg_torrent">S\'ka miniatura për torrentët</string>
+    <string name="iptv_thumbs_msg_link_kind">S\'ka miniatura për këtë lloj lidhjeje</string>
+    <string name="iptv_thumbs_msg_unreadable">Ky transmetim nuk u lexua dot për miniaturat</string>
+    <string name="iptv_thumbs_msg_pieces_large">Pjesët e këtij transmetimi janë shumë të mëdha për miniaturat</string>
+    <string name="iptv_thumbs_msg_stopped">Miniaturat ndaluan së funksionuari për këtë video</string>
+    <string name="iptv_thumbs_msg_no_pictures">Serveri nuk dërgoi foto miniaturash</string>
+    <string name="iptv_thumbs_msg_format">Formati i kësaj videoje nuk bën dot miniatura në këtë pajisje</string>
+    <string name="iptv_thumbs_msg_open_failed">Kjo video nuk u hap dot për miniaturat</string>
+    <string name="iptv_thumbs_msg_catchup_stream">S\'ka miniatura për këtë transmetim catch-up</string>
+    <string name="iptv_thumbs_msg_one_decoder">S\'ka miniatura: këtij televizori i duhet dekoderi i tij i vetëm i videos për videon</string>
+</resources>

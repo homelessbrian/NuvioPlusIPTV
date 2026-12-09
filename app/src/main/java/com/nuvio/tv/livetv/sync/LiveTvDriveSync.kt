@@ -286,7 +286,7 @@ class LiveTvDriveSync @Inject constructor(
         emptyRefused = false
         _state.value = _state.value.copy(busy = true, message = if (force) text(R.string.iptv_status_backing_up) else null)
         val result = runCatching {
-            var data = if (force) prefs.exportForBackup() else prefs.exportForSync()
+            var data = if (force) prefs.exportForBackup(includeNetworkFolder = explicitBackup) else prefs.exportForSync()
             if (!explicitBackup) data = DeviceSettingsBackup.withoutRecordingOptimization(data, stripDeviceSnapshot = true)
             val removedHere = prefs.removedSourceIds()
             val hash0 = sha(data.toString())
@@ -299,7 +299,9 @@ class LiveTvDriveSync @Inject constructor(
             remoteCopy(token)?.let { remote ->
                 val remoteData = remote.optJSONObject("data")
                 if (remoteData != null) {
-                    if (!force) DeviceSettingsBackup.keepSaved(data, remoteData)
+                    if (!force || (!explicitBackup && remoteData.has(DeviceSettingsBackup.KEY))) {
+                        DeviceSettingsBackup.keepSaved(data, remoteData)
+                    }
                     remoteData.keys().forEach { key ->
                         if (TvSharedSettingsSync.isFamily(key) && !data.has(key)) data.put(key, remoteData.get(key))
                     }
@@ -515,6 +517,15 @@ class LiveTvDriveSync @Inject constructor(
                 runCatching { unionSources(a?.optString("v") ?: "[]", b?.optString("v") ?: "[]", removedHere, local.optJSONObject(k)?.optString("v")) }.getOrNull()
                     ?.let { out.put(k, JSONObject(shell.toString()).put("v", it)) }
             }
+            // Favorites, your own groups, copies and hidden lists are combined item by item, never
+            // one side's list replacing the other's: signing in on a TV that already had groups
+            // used to lose them (or the saved copy's) on the first sync.
+            HashSet<String>().apply { local.keys().forEach { add(it) }; remote.keys().forEach { add(it) } }.forEach { k ->
+                if (k.replace(PROFILE_SUFFIX, "") !in ITEM_KEYS) return@forEach
+                val l = local.optJSONObject(k); val r = remote.optJSONObject(k)
+                if (l == null || r == null) { (l ?: r)?.let { out.put(k, it) }; return@forEach }
+                runCatching { mergeItems(k, null, l, r) }.getOrNull()?.let { out.put(k, it) }
+            }
             return DeviceSettingsBackup.withoutRecordingOptimization(out)
         }
         val out = JSONObject(remote.toString())
@@ -532,6 +543,13 @@ class LiveTvDriveSync @Inject constructor(
             // On an upgrade both peers can have settings unknown to the common base. Prefer the
             // saved setting until this TV has observed it, just as it would on a new installation.
             if (TvSharedSettingsSync.isFamily(k) && !base.has(k) && remote.has(k)) return@forEach
+            // Favorites, your own groups, copies and hidden lists: a list missing on one side is
+            // never "everything was removed". Only items someone actually removed go (a profile's
+            // whole list missing from one device's copy used to wipe it on every device).
+            if (k.replace(PROFILE_SUFFIX, "") in ITEM_KEYS) {
+                if (!local.has(k) && base.has(k)) return@forEach
+                if (!remote.has(k) && local.has(k)) { out.put(k, local.get(k)); return@forEach }
+            }
             val l = local.opt(k)?.toString()
             val b = base.opt(k)?.toString()
             if (l != b) {
@@ -661,11 +679,30 @@ class LiveTvDriveSync @Inject constructor(
                 mergeList(bg.keys.toList(), lg.keys.toList(), rg.keys.toList()).forEach { id ->
                     val lo = lg[id]; val bo = bg[id]; val ro = rg[id]
                     val g = JSONObject((ro ?: lo)!!.toString())
-                    if (lo != null && bo != null && ro != null) {
-                        if (lo.optString("name") != bo.optString("name")) g.put("name", lo.optString("name"))
+                    if (lo != null && ro != null) {
+                        // A group on both sides: channels combined (with nothing synced before, both
+                        // sides' channels are kept).
+                        if (bo != null && lo.optString("name") != bo.optString("name")) g.put("name", lo.optString("name"))
                         g.put("keys", org.json.JSONArray(mergeList(keys(bo), keys(lo), keys(ro))))
                     }
                     out.put(g)
+                }
+                shell.put("v", out.toString())
+            }
+            "recording_watched" -> {
+                // Where you'd got to in each recording: per recording, whichever side changed it last
+                // wins (each entry ends with the time it changed; see RecordingResume).
+                fun map(e: JSONObject?) = runCatching { JSONObject(e?.optString("v").orEmpty().ifBlank { "{}" }) }.getOrDefault(JSONObject())
+                fun stamp(v: String): Long {
+                    val p = v.split(',')
+                    val needed = if (p[0] == "W" || p[0] == "X") 2 else 3
+                    return if (p.size >= needed) p[needed - 1].toLongOrNull() ?: 0L else 0L
+                }
+                val lm = map(l); val rm = map(r)
+                val out = JSONObject()
+                (lm.keys().asSequence() + rm.keys().asSequence()).toSet().forEach { id ->
+                    val lv = lm.optString(id); val rv = rm.optString(id)
+                    out.put(id, if (rv.isBlank() || (lv.isNotBlank() && stamp(lv) > stamp(rv))) lv else rv)
                 }
                 shell.put("v", out.toString())
             }
@@ -855,7 +892,7 @@ class LiveTvDriveSync @Inject constructor(
         /** Settings that are lists of sources, merged source by source. */
         val SOURCE_LISTS = setOf("playlists", "epg_sources")
         val SET_ITEM_KEYS = setOf("hidden_channels", "hidden_groups", "vod_hidden_categories", "favorite_groups", "hidden_playlists")
-        val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies")
+        val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "recording_watched")
         val PROFILE_SUFFIX = Regex("""_p\d+$""")
         const val MODE_APPDATA = "appdata"
         const val MODE_FILE = "file"

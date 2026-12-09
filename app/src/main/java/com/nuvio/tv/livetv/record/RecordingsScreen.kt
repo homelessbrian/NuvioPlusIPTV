@@ -590,6 +590,8 @@ fun RecordingsScreen(
     }
     var seriesMenu by remember { mutableStateOf<SeriesRule?>(null) }
     var seriesKeepMenu by remember { mutableStateOf<SeriesRule?>(null) }
+    // A series' Backup Channels (by id, so ticking a copy shows at once).
+    var seriesBackupMenu by remember { mutableStateOf<String?>(null) }
     // A series' own extra time: which one is being picked ("pre" / "post").
     var seriesPadMenu by remember { mutableStateOf<Pair<SeriesRule, String>?>(null) }
     val liveSettings by viewModel.look.collectAsStateWithLifecycle()
@@ -655,7 +657,8 @@ fun RecordingsScreen(
     val optimization by viewModel.optimization.collectAsStateWithLifecycle()
     var showOptimization by remember(optimization) { mutableStateOf(true) }
     LaunchedEffect(optimization) {
-        if (optimization?.cancellable == false) { kotlinx.coroutines.delay(10_000); showOptimization = false }
+        val shown = optimization
+        if (shown?.cancellable == false) { kotlinx.coroutines.delay(10_000); showOptimization = false; viewModel.recorder.dismissOptimization(shown) }
     }
     val playNow: (LiveTvRecording) -> Unit = { rec ->
         // Nothing saved yet (it's still connecting): say so instead of an error.
@@ -691,7 +694,6 @@ fun RecordingsScreen(
     fun posterOf(rec: LiveTvRecording): String? = posters[rec.id] ?: titlePosters[posterKey(rec.title)]
 
     androidx.compose.runtime.CompositionLocalProvider(
-        com.nuvio.tv.livetv.ui.LocalLiveSolidHighlight provides look.solidHighlight,
         com.nuvio.tv.livetv.ui.LocalGuideDarkness provides look.guideInfoBackground
     ) {
     Box(
@@ -1010,9 +1012,26 @@ fun RecordingsScreen(
                 " (repeats of episodes already recorded are skipped). Stopping it also cancels the airings it set that haven't started; what's recorded is kept."
         val stopLabel = if (r.matchKeyword) recContext.getString(R.string.iptv_keyword_recording_stop) else "Stop Recording Series"
         val keepLabel = if (r.matchKeyword) recContext.getString(R.string.iptv_keyword_recording_keep) else "Episodes to Keep"
+        // Backup channels: the same channel in other playlists, for when catch-up fails here.
+        var backupCopies by remember(r.id) { mutableStateOf<List<SeriesBackupCopy>?>(null) }
+        LaunchedEffect(r) { if (!r.matchKeyword) backupCopies = runCatching { viewModel.scheduler.backupCopies(r) }.getOrNull() }
+        val usableBackups = backupCopies.orEmpty().filter { it.usable && !it.skipped }
+        val backupState = when {
+            r.backupsOff -> recContext.getString(R.string.iptv_series_backup_off)
+            backupCopies == null -> recContext.getString(R.string.iptv_series_backup_automatic)
+            usableBackups.isEmpty() -> recContext.getString(R.string.iptv_series_backup_none)
+            else -> recContext.getString(R.string.iptv_series_backup_automatic_count, usableBackups.size)
+        }
+        val backupLine = when {
+            r.matchKeyword -> null
+            r.backupsOff -> recContext.getString(R.string.iptv_series_backup_detail_off)
+            usableBackups.isNotEmpty() -> recContext.getString(R.string.iptv_series_backup_detail, usableBackups.first().playlistName)
+            else -> null
+        }
         RecordingActionDialog(
             title = r.title,
-            detail = (playlistOf(r.channel.sourceId)?.let { "Recording from playlist: $it\n" } ?: "") + ruleDetail,
+            detail = (playlistOf(r.channel.sourceId)?.let { "Recording from playlist: $it\n" } ?: "") + ruleDetail +
+                (backupLine?.let { "\n$it" } ?: ""),
             actions = buildList {
                 add(stopLabel to { seriesMenu = null; viewModel.scheduler.removeSeries(r.id) })
                 if (!r.matchKeyword) add(("Record: " + (if (r.newOnly) "New Episodes Only" else "All Episodes")) to {
@@ -1024,6 +1043,9 @@ fun RecordingsScreen(
                 })
                 add(("Keep Recording After: " + (if (r.postMin < 0) "Default (${minLabel(liveSettings.recordPostMinutes)})" else minLabel(r.postMin))) to {
                     seriesMenu = null; seriesPadMenu = r to "post"
+                })
+                if (!r.matchKeyword) add(recContext.getString(R.string.iptv_series_backup_row, backupState) to {
+                    seriesMenu = null; seriesBackupMenu = r.id
                 })
                 if (!r.matchKeyword) add("Fix Match" to { seriesMenu = null; fixMatchFor = r.title to true })
                 add("Close" to { seriesMenu = null })
@@ -1042,6 +1064,48 @@ fun RecordingsScreen(
                 "Close" to { repeatMenu = null }
             ),
             onDismiss = { repeatMenu = null }
+        )
+    }
+    val backupRule = seriesBackupMenu?.let { id -> seriesRules.firstOrNull { it.id == id } }
+    if (seriesBackupMenu != null && backupRule == null) LaunchedEffect(seriesBackupMenu) { seriesBackupMenu = null }
+    backupRule?.let { r ->
+        val id = r.id
+        var copies by remember(id) { mutableStateOf<List<SeriesBackupCopy>?>(null) }
+        // Again after each tick, so the list shows what's used now.
+        LaunchedEffect(r) { copies = runCatching { viewModel.scheduler.backupCopies(r) }.getOrDefault(emptyList()) }
+        val check = "  ✓"
+        RecordingActionDialog(
+            title = recContext.getString(R.string.iptv_series_backup_title),
+            detail = recContext.getString(R.string.iptv_series_backup_help, r.title, playlistOf(r.channel.sourceId) ?: r.channel.name),
+            actions = buildList {
+                add((recContext.getString(R.string.iptv_series_backup_automatic) + if (!r.backupsOff) check else "") to {
+                    viewModel.scheduler.setBackupsOff(r.id, false)
+                })
+                add((recContext.getString(R.string.iptv_series_backup_off) + if (r.backupsOff) check else "") to {
+                    viewModel.scheduler.setBackupsOff(r.id, true)
+                })
+                val list = copies
+                if (list != null && list.isEmpty()) {
+                    add(recContext.getString(R.string.iptv_series_backup_none_found) to {})
+                }
+                var n = 0
+                list.orEmpty().forEach { c ->
+                    val name = c.channel.name + " · " + c.playlistName
+                    if (c.usable) {
+                        n++
+                        val used = !r.backupsOff && !c.skipped
+                        add(("$n. $name" + if (used) check else "") to {
+                            viewModel.scheduler.setBackupUsed(r.id, com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(c.channel.key), !used)
+                        })
+                    } else {
+                        add(recContext.getString(R.string.iptv_series_backup_no_catchup, name) to {
+                            LiveTvNotice.show(recContext.getString(R.string.iptv_series_backup_no_catchup_notice))
+                        })
+                    }
+                }
+                add(recContext.getString(R.string.iptv_series_backup_close) to { seriesBackupMenu = null })
+            },
+            onDismiss = { seriesBackupMenu = null }
         )
     }
     seriesPadMenu?.let { (r, which) ->
@@ -1430,11 +1494,11 @@ internal fun PillButton(
     val colors = NuvioTheme.colors
     val shape = RoundedCornerShape(50)
     val bg = when {
-        focused -> colors.TextPrimary
-        primary -> colors.TextPrimary.copy(alpha = 0.85f)
+        primary -> colors.Secondary
+        focused -> colors.FocusBackground
         else -> com.nuvio.tv.livetv.ui.guideSurfaceVariant()
     }
-    val fg = if (focused || primary) colors.Background else colors.TextPrimary
+    val fg = if (primary) colors.OnSecondary else colors.TextPrimary
     Box(
         modifier = modifier
             .height(44.dp)
@@ -1468,7 +1532,7 @@ private fun RecordingsGearButton(onClick: () -> Unit) {
         modifier = Modifier
             .size(44.dp)
             .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(if (focused) colors.TextPrimary else com.nuvio.tv.livetv.ui.guideSurfaceVariant())
+            .background(if (focused) colors.FocusBackground else com.nuvio.tv.livetv.ui.guideSurfaceVariant())
             .border(2.dp, if (focused) colors.FocusRing else com.nuvio.tv.livetv.ui.GuideGlassEdge, androidx.compose.foundation.shape.CircleShape)
             .semantics { contentDescription = "Recording settings" }
             .onFocusChanged { focused = it.isFocused }
@@ -1482,7 +1546,7 @@ private fun RecordingsGearButton(onClick: () -> Unit) {
         androidx.tv.material3.Icon(
             androidx.compose.material.icons.Icons.Default.Settings,
             contentDescription = null,
-            tint = if (focused) colors.Background else colors.TextPrimary,
+            tint = colors.TextPrimary,
             modifier = Modifier.size(22.dp)
         )
     }
@@ -1510,8 +1574,8 @@ internal fun RecordingsTab(label: String, count: Int, selected: Boolean, modifie
             .clip(shape)
             .background(
                 when {
+                    selected -> accent
                     focused -> colors.FocusBackground
-                    selected -> accent.copy(alpha = 0.16f)
                     else -> Color.Transparent
                 }
             )
@@ -1519,7 +1583,6 @@ internal fun RecordingsTab(label: String, count: Int, selected: Boolean, modifie
                 2.dp,
                 when {
                     focused -> colors.FocusRing
-                    selected -> accent.copy(alpha = 0.6f)
                     else -> Color.Transparent
                 },
                 shape
@@ -1540,11 +1603,15 @@ internal fun RecordingsTab(label: String, count: Int, selected: Boolean, modifie
             label,
             size = 17.sp,
             weight = FontWeight.SemiBold,
-            color = if (selected || focused) colors.TextPrimary else colors.TextSecondary
+            color = when {
+                selected -> colors.OnSecondary
+                focused -> colors.TextPrimary
+                else -> colors.TextSecondary
+            }
         )
         if (count > 0) {
             Spacer(Modifier.width(8.dp))
-            LiveText("$count", size = 14.sp, color = colors.TextTertiary)
+            LiveText("$count", size = 14.sp, color = if (selected) colors.OnSecondary.copy(alpha = 0.8f) else colors.TextTertiary)
         }
     }
 }
@@ -1866,7 +1933,10 @@ internal fun RecordedCard(
             if (failed) rec.problem ?: "Couldn't be recorded"
             else listOfNotNull(
                 shortDayLabel(rec.programStartMs.takeIf { it > 0 } ?: rec.startedAtMs),
-                durationLabel(rec.durationSec).takeIf { rec.durationSec > 0 }
+                // Started but not finished: how much is left, instead of the full length.
+                resumeFraction?.takeIf { rec.durationSec > 0 && !watched }
+                    ?.let { f -> "${(((1f - f) * rec.durationSec) / 60f).toInt().coerceAtLeast(1)} min left" }
+                    ?: durationLabel(rec.durationSec).takeIf { rec.durationSec > 0 }
             ).joinToString(" · ") + (rec.problem?.let { " · $it" } ?: ""),
             size = 12.sp,
             color = if (failed) colors.Error else colors.TextSecondary

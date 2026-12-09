@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Reservkanaler: %1$s</string>
+    <string name="iptv_series_backup_title">Reservkanaler</string>
+    <string name="iptv_series_backup_automatic">Automatiskt</string>
+    <string name="iptv_series_backup_automatic_count">Automatiskt (%1$d)</string>
+    <string name="iptv_series_backup_off">Av</string>
+    <string name="iptv_series_backup_none">Inga hittades</string>
+    <string name="iptv_series_backup_help">%1$s: om catch-up misslyckas på %2$s efter alla försök sparas avsnittet från den första kopian nedan som fungerar. Kopior hittas automatiskt, i din kanalordning. Avmarkera en för att hoppa över den.</string>
+    <string name="iptv_series_backup_detail">Om catch-up misslyckas sparas avsnitt från %1$s i stället.</string>
+    <string name="iptv_series_backup_detail_off">Reservkanaler är avstängda för den här serien.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · ingen catch-up, kan inte användas</string>
+    <string name="iptv_series_backup_none_found">Inga kopior av den här kanalen i dina andra spellistor</string>
+    <string name="iptv_series_backup_switching">Catch-up för \"%1$s\" misslyckades på %2$s. Sparar från %3$s i stället.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Den här kopian har ingen catch-up, så den kan inte användas.</string>
+    <string name="iptv_series_backup_close">Stäng</string>
+</resources>

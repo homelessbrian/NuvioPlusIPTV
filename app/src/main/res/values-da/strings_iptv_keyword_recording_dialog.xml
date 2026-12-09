@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Optagelse med nøgleord</string>
+    <string name="iptv_keyword_recording_dialog_description">Match et ord eller en sætning i programtitler på denne kanal.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Ord eller sætning</string>
+    <string name="iptv_keyword_recording_dialog_added">Nøgleordsoptagelse tilføjet</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Denne nøgleordsoptagelse findes allerede på denne kanal.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Indtast et ord eller en sætning med mindst ét bogstav eller tal.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Søgeordsoptagelsen kunne ikke gemmes. Prøv igen.</string>
+</resources>

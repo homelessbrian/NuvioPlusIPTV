@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Kulcsszavas felvétel</string>
+    <string name="iptv_keyword_recording_dialog_description">Szó vagy kifejezés keresése a műsorcímekben ezen a csatornán.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Szó vagy kifejezés</string>
+    <string name="iptv_keyword_recording_dialog_added">Kulcsszavas felvétel hozzáadva</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Ez a kulcsszavas felvétel már létezik ezen a csatornán.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Adj meg legalább egy betűt vagy számot tartalmazó szót vagy kifejezést.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Nem sikerült menteni a kulcsszavas felvételt. Próbáld újra.</string>
+</resources>

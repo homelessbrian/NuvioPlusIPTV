@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"Do własnego folderu aplikacji"</string>
     <string name="iptv_move_new_ones_go_here">"Gdzie trafiają nowe"</string>
     <string name="iptv_move_now_on">"Teraz na: %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Aby zapisywać do dowolnego folderu na dysku, Android wymaga włączonego uprawnienia Pamięć dla tej aplikacji. Na następnym ekranie otwórz Uprawnienia i włącz Pamięć dla Nuvio + IPTV, a potem naciśnij Wstecz. Aplikacja używa go tylko do folderów, które wybierzesz.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Ta przystawka nie ma ekranu ustawień uprawnienia Pamięć, więc folderu na dysku nie da się tu wybrać.</string>
+    <string name="iptv_place_network_use">Użyj Folderu sieciowego</string>
+    <string name="iptv_place_network_use_note">\"Nowe nagrania trafiają do: %1$s\"</string>
+    <string name="iptv_place_network_change">\"Zmień folder sieciowy…\"</string>
+    <string name="iptv_place_network_change_note">Wybierz inny komputer, NAS lub folder udostępniony</string>
+    <string name="iptv_place_network_remove">Usuń Folder sieciowy</string>
+    <string name="iptv_place_network_remove_note">Powrót do stanu sprzed konfiguracji</string>
+    <string name="iptv_place_network_remove_message">Ten telewizor przestaje używać %1$s. Nagrania już tam zapisane zostają i nie są usuwane.</string>
 </resources>

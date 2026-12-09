@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_rule">Aturan kata kunci</string>
+    <string name="iptv_keyword_recording_badge">Kata kunci</string>
+    <string name="iptv_keyword_recording_waiting">Menunggu rekaman saat ini selesai</string>
+    <string name="iptv_keyword_recording_rule_detail">Merekam judul acara yang cocok di %1$s. Menghentikan aturan membatalkan rekaman terjadwalnya.</string>
+    <string name="iptv_keyword_recording_stop">Hentikan Rekaman Kata Kunci</string>
+    <string name="iptv_keyword_recording_keep">Rekaman yang Disimpan</string>
+    <string name="iptv_keyword_recording_keep_all">Simpan Semua Rekaman</string>
+    <string name="iptv_keyword_recording_retention_help">Jika Anda menetapkan batas, rekaman lama dari aturan ini dihapus saat rekaman baru dibuat.</string>
+    <string name="iptv_keyword_recording_padding_help">Berlaku untuk setiap kecocokan aturan ini, termasuk rekaman yang sudah terjadwal. Bawaan mengikuti pengaturan Rekaman Live TV.</string>
+</resources>

@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"アプリ専用フォルダへ"</string>
     <string name="iptv_move_new_ones_go_here">"新しい録画の保存先"</string>
     <string name="iptv_move_now_on">"現在 %1$s に保存中。"</string>
+    <string name="iptv_drive_folder_access_message_legacy">ドライブ上のフォルダーへ保存するには、このアプリのストレージ権限をオンにする必要があります。次の画面で「権限」を開き、Nuvio + IPTV の「ストレージ」をオンにして、戻るを押してください。アプリは選んだフォルダーにのみ使用します。</string>
+    <string name="iptv_drive_folder_access_missing_legacy">この端末にはストレージ権限の設定画面がないため、ドライブ上のフォルダーはここでは選べません。</string>
+    <string name="iptv_place_network_use">ネットワークフォルダーを使用</string>
+    <string name="iptv_place_network_use_note">\"新しい録画の保存先: %1$s\"</string>
+    <string name="iptv_place_network_change">\"ネットワークフォルダを変更…\"</string>
+    <string name="iptv_place_network_change_note">別のコンピューター、NAS、共有フォルダーを選択</string>
+    <string name="iptv_place_network_remove">ネットワークフォルダーを削除</string>
+    <string name="iptv_place_network_remove_note">設定前の状態に戻します</string>
+    <string name="iptv_place_network_remove_message">このテレビは %1$s の使用をやめます。既に保存された録画はそのまま残り、削除されません。</string>
 </resources>

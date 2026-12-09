@@ -47,4 +47,13 @@
     <string name="iptv_move_into_app_folder">"A la carpeta propia de la app"</string>
     <string name="iptv_move_new_ones_go_here">"Dónde van las nuevas"</string>
     <string name="iptv_move_now_on">"Ahora en %1$s."</string>
+    <string name="iptv_drive_folder_access_message_legacy">Para guardar en cualquier carpeta de una unidad, Android necesita el permiso de Almacenamiento activado para esta app. En la siguiente pantalla, abre Permisos y activa Almacenamiento para Nuvio + IPTV, y luego pulsa Atrás. La app solo lo usa para las carpetas que elijas.</string>
+    <string name="iptv_drive_folder_access_missing_legacy">Este dispositivo no tiene pantalla de ajustes para el permiso de Almacenamiento, así que aquí no se puede elegir una carpeta de una unidad.</string>
+    <string name="iptv_place_network_use">Usar la carpeta de red</string>
+    <string name="iptv_place_network_use_note">\"Las nuevas grabaciones van a %1$s\"</string>
+    <string name="iptv_place_network_change">\"Cambiar carpeta de red…\"</string>
+    <string name="iptv_place_network_change_note">Elige otro ordenador, NAS o carpeta compartida</string>
+    <string name="iptv_place_network_remove">Quitar carpeta de red</string>
+    <string name="iptv_place_network_remove_note">Volver a como estaba antes de configurarla</string>
+    <string name="iptv_place_network_remove_message">Este televisor deja de usar %1$s. Las grabaciones ya guardadas allí se quedan y no se eliminan.</string>
 </resources>

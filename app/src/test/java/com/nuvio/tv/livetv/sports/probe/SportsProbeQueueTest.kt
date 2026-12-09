@@ -6,11 +6,13 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -21,6 +23,157 @@ class SportsProbeQueueTest {
         "https://fixture.invalid/$key.ts",
     )
     private fun working(width: Int = 1920) = SportsProbeResult(SportsProbeStatus.WORKING, width, 1080)
+
+    @Test fun autoplayTimeoutReleasesTheProbeAndLeavesTheNextStreamAvailable() = runTest {
+        val slow = channel("slow")
+        val next = channel("next")
+        val cache = SportsProbeCache()
+        var released = false
+        val queue = SportsProbeQueue(
+            backgroundScope,
+            SportsChannelProbe { candidate ->
+                if (candidate == slow) {
+                    try { awaitCancellation() } finally { released = true }
+                }
+                assertTrue(released)
+                working()
+            },
+            { true }, { false }, now = { 100L }, cache = cache,
+        )
+        queue.open("game", listOf(slow, next), automatic = true, probeTimeoutMs = 4_000L)
+        runCurrent()
+        assertEquals(SportsProbeStatus.CHECKING, queue.results.value.getValue(slow.key).status)
+        advanceTimeBy(4_001)
+        runCurrent()
+        assertTrue(released)
+        assertEquals(SportsProbeStatus.UNVERIFIED, queue.results.value.getValue(slow.key).status)
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(next.key).status)
+        assertNull(cache.find(SportsProbeCache.key(0, slow), 100L))
+        queue.close()
+    }
+
+    @Test fun `a full login defers only its unchecked channels and resumes when capacity opens`() = runTest {
+        val played = channel("playing")
+        val sameLogin = channel("same-login")
+        val saved = channel("saved")
+        val otherLogin = channel("other-login").copy(sourceId = "other-account")
+        var full = true
+        val calls = mutableListOf<String>()
+        val cache = SportsProbeCache()
+        val now = 100L
+        val sameLoginKey = SportsProbeCache.key(0, sameLogin)
+        cache.remember(SportsProbeCache.key(0, saved), working().copy(checkedAtMs = now), now)
+        val queue = SportsProbeQueue(
+            backgroundScope, SportsChannelProbe { calls += it.key; working() }, { true }, { false },
+            observation = { if (it == played) working().copy(playbackVerified = true) else null },
+            now = { now }, playingChannelKey = { played.key }, cache = cache,
+            accountHoldReason = { candidate ->
+                SPORTS_PROBE_ACCOUNT_BUSY.takeIf { full && candidate.sourceId == played.sourceId }
+            },
+        )
+        queue.open("game", listOf(played, sameLogin, saved, otherLogin), true)
+        runCurrent()
+
+        assertEquals(listOf(otherLogin.key), calls)
+        assertTrue(queue.results.value.getValue(played.key).playbackVerified)
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(saved.key).status)
+        val held = queue.results.value.getValue(sameLogin.key)
+        assertEquals(SportsProbeStatus.DEFERRED, held.status)
+        assertEquals(SPORTS_PROBE_ACCOUNT_BUSY, held.detail)
+        assertTrue(held.waitingForAccount)
+        assertFalse(queue.blockedByPlayback.value)
+        assertNull(cache.find(sameLoginKey, now))
+
+        queue.refresh()
+        runCurrent()
+        assertEquals(listOf(otherLogin.key), calls)
+        full = false
+        queue.refresh()
+        runCurrent()
+
+        assertEquals(listOf(otherLogin.key, sameLogin.key), calls)
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(sameLogin.key).status)
+        assertEquals(SportsProbeStatus.WORKING, cache.find(sameLoginKey, now)?.status)
+        queue.close()
+    }
+
+    @Test fun `a newly full login cancels its running check before another login starts`() = runTest {
+        val sameLogin = channel("same-login")
+        val otherLogin = channel("other-login").copy(sourceId = "other-account")
+        var full = false
+        val calls = mutableListOf<String>()
+        val cleanup = CompletableDeferred<Unit>()
+        val cache = SportsProbeCache()
+        val queue = SportsProbeQueue(
+            backgroundScope, SportsChannelProbe { channel ->
+                calls += channel.key
+                if (calls.size == 1) {
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        withContext(NonCancellable) { cleanup.await() }
+                    }
+                }
+                working()
+            }, { true }, { false }, now = { 100L }, cache = cache,
+            accountHoldReason = { candidate -> SPORTS_PROBE_ACCOUNT_BUSY.takeIf { full && candidate == sameLogin } },
+        )
+        queue.open("game", listOf(sameLogin, otherLogin), true)
+        runCurrent()
+
+        full = true
+        queue.refresh()
+        runCurrent()
+        assertEquals(listOf(sameLogin.key), calls)
+        assertTrue(queue.results.value.getValue(sameLogin.key).waitingForAccount)
+
+        cleanup.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(sameLogin.key, otherLogin.key), calls)
+        assertNull(cache.find(SportsProbeCache.key(0, sameLogin), 100L))
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(otherLogin.key).status)
+
+        full = false
+        queue.refresh()
+        runCurrent()
+        assertEquals(listOf(sameLogin.key, otherLogin.key, sameLogin.key), calls)
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(sameLogin.key).status)
+        queue.close()
+    }
+
+    @Test fun `a held manual request does not prevent another login from being rechecked`() = runTest {
+        val held = channel("held")
+        val otherLogin = channel("other-login").copy(sourceId = "other-account")
+        var full = true
+        val calls = mutableListOf<String>()
+        val queue = SportsProbeQueue(
+            backgroundScope, SportsChannelProbe { channel ->
+                calls += channel.key
+                if (calls.size == 1) SportsProbeResult(SportsProbeStatus.UNAVAILABLE) else working()
+            }, { true }, { false },
+            accountHoldReason = { candidate -> SPORTS_PROBE_ACCOUNT_BUSY.takeIf { full && candidate == held } },
+        )
+        queue.open("game", listOf(held, otherLogin), false)
+        assertTrue(queue.recheck("game"))
+        runCurrent()
+
+        assertEquals(listOf(otherLogin.key), calls)
+        assertTrue(queue.results.value.getValue(held.key).waitingForAccount)
+        assertFalse(queue.rechecking.value)
+        assertTrue(queue.recheck("game"))
+        runCurrent()
+
+        assertEquals(listOf(otherLogin.key, otherLogin.key), calls)
+        assertFalse(queue.rechecking.value)
+        full = false
+        queue.refresh()
+        runCurrent()
+
+        assertEquals(listOf(otherLogin.key, otherLogin.key, held.key), calls)
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(held.key).status)
+        assertFalse(queue.rechecking.value)
+        queue.close()
+    }
 
     @Test fun `rapid replacements wait for cancelled cleanup and only start the newest game`() = runTest {
         val started = mutableListOf<String>()
@@ -188,6 +341,46 @@ class SportsProbeQueueTest {
         runCurrent()
         assertEquals(listOf(first.key), calls)
         assertEquals(setOf(first.key), queue.results.value.keys)
+        assertFalse(queue.rechecking.value)
+        queue.close()
+    }
+
+    @Test fun `only previous timeouts get the longer deadline on manual recheck`() = runTest {
+        val slow = channel("timed-out")
+        val incomplete = channel("incomplete")
+        val unavailable = channel("unavailable")
+        val unchecked = channel("unchecked")
+        val attempts = mutableListOf<Pair<String, Boolean>>()
+        val engine = object : SportsChannelProbe {
+            override suspend fun check(channel: LiveChannel): SportsProbeResult {
+                attempts += channel.key to false
+                return when (channel) {
+                    slow -> SportsProbeResult(SportsProbeStatus.UNVERIFIED, detail = SPORTS_PROBE_TIMED_OUT)
+                    incomplete -> SportsProbeResult(SportsProbeStatus.UNVERIFIED, detail = "No video track")
+                    unavailable -> SportsProbeResult(SportsProbeStatus.UNAVAILABLE, detail = "HTTP 404")
+                    else -> working()
+                }
+            }
+
+            override suspend fun recheckTimeout(channel: LiveChannel): SportsProbeResult {
+                attempts += channel.key to true
+                return working()
+            }
+        }
+        val queue = SportsProbeQueue(backgroundScope, engine, { true }, { false })
+        queue.open("game", listOf(slow, incomplete, unavailable), true)
+        runCurrent()
+        assertEquals(listOf(slow.key to false, incomplete.key to false, unavailable.key to false), attempts)
+        assertEquals(SPORTS_PROBE_TIMED_OUT, queue.results.value.getValue(slow.key).detail)
+
+        queue.open("game", listOf(slow, incomplete, unavailable, unchecked), false)
+        assertTrue(queue.recheck("game"))
+        runCurrent()
+        assertEquals(
+            listOf(slow.key to true, incomplete.key to false, unavailable.key to false, unchecked.key to false),
+            attempts.drop(3),
+        )
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(slow.key).status)
         assertFalse(queue.rechecking.value)
         queue.close()
     }

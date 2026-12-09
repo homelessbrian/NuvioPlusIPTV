@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="iptv_settings_playlist_count">
+        <item quantity="one">\"%1$d பிளேலிஸ்ட்\"</item>
+        <item quantity="other">\"%1$d பிளேலிஸ்ட்கள்\"</item>
+    </plurals>
+    <plurals name="iptv_settings_guide_count">
+        <item quantity="one">\"%1$d வழிகாட்டி\"</item>
+        <item quantity="other">\"%1$d வழிகாட்டிகள்\"</item>
+    </plurals>
+    <plurals name="iptv_settings_channel_count">
+        <item quantity="one">\"%1$d சேனல்\"</item>
+        <item quantity="other">\"%1$d சேனல்கள்\"</item>
+    </plurals>
+    <plurals name="iptv_settings_program_count">
+        <item quantity="one">\"%1$d நிகழ்ச்சி பொருந்தியது\"</item>
+        <item quantity="other">\"%1$d நிகழ்ச்சிகள் பொருந்தின\"</item>
+    </plurals>
+    <plurals name="iptv_settings_removed_count">
+        <item quantity="one">\"%1$d அகற்றப்பட்டது\"</item>
+        <item quantity="other">\"%1$d அகற்றப்பட்டன\"</item>
+    </plurals>
+    <plurals name="iptv_settings_minutes_short">
+        <item quantity="one">\"%1$d நிமிடம்\"</item>
+        <item quantity="other">\"%1$d நிமிடங்கள்\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days">
+        <item quantity="one">\"%1$d நாள்\"</item>
+        <item quantity="other">\"%1$d நாட்கள்\"</item>
+    </plurals>
+    <plurals name="iptv_settings_hours">
+        <item quantity="one">\"%1$d மணி நேரம்\"</item>
+        <item quantity="other">\"%1$d மணி நேரம்\"</item>
+    </plurals>
+    <plurals name="iptv_settings_seconds">
+        <item quantity="one">\"%1$d வினாடி\"</item>
+        <item quantity="other">\"%1$d வினாடிகள்\"</item>
+    </plurals>
+    <plurals name="iptv_settings_days_ago">
+        <item quantity="one">\"%1$d நாள் முன்பு\"</item>
+        <item quantity="other">\"%1$d நாட்கள் முன்பு\"</item>
+    </plurals>
+    <plurals name="iptv_settings_weeks_ago">
+        <item quantity="one">\"%1$d வாரம் முன்பு\"</item>
+        <item quantity="other">\"%1$d வாரங்கள் முன்பு\"</item>
+    </plurals>
+    <plurals name="iptv_settings_months_ago">
+        <item quantity="one">\"%1$d மாதம் முன்பு\"</item>
+        <item quantity="other">\"%1$d மாதங்கள் முன்பு\"</item>
+    </plurals>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">चैनल ने वीडियो भेजना बंद कर दिया, इसलिए लाइव पर वापस आ गए हैं।</string>
+    <string name="iptv_pause_buffer_no_room">रोकने के दौरान चैनल सहेजने के लिए इस टीवी पर पर्याप्त खाली जगह नहीं है, इसलिए यह सामान्य विराम है।</string>
+    <string name="iptv_pause_spot_gone">यह चैनल केवल लगभग आख़िरी एक मिनट रखता है और रुकी हुई जगह अब नहीं है, इसलिए लाइव पर वापस।</string>
+</resources>

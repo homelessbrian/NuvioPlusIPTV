@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">فتح لوحة المباراة</string>
+    <string name="remote_action_game_panel_help">إظهار الجدول المباشر والأحداث والإحصائيات والتشكيلات فوق المباراة المباشرة أثناء استمرار تشغيلها.</string>
+</resources>

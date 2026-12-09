@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">Kjo pajisje</string>
+    <string name="iptv_storage_usb_drive">Disku USB</string>
+    <string name="iptv_storage_read_only">Vetëm për lexim. Kjo kuti mund ta lexojë diskun, por jo të shkruajë në të (zakonisht një disk NTFS). Formatimi si exFAT të lejon të regjistrosh në të.</string>
+    <string name="iptv_storage_unsupported_format">Kjo kuti nuk e lexon dot formatin e diskut. Formatimi si exFAT zakonisht e rregullon këtë.</string>
+    <string name="iptv_storage_not_ready">Ende nuk është gati. Prit një çast dhe hape përsëri këtë listë.</string>
+    <string name="iptv_storage_no_app_folder">Android nuk i dha aplikacionit dosjen e vet në të. Hiqe diskun dhe futë përsëri, ose rinis kutinë.</string>
+    <string name="iptv_storage_unusable_state">Nuk përdoret dot tani (%1$s).</string>
+</resources>

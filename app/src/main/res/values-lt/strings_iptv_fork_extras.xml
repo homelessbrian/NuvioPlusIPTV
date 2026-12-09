@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Pervadinti įrašą</string>
+    <string name="iptv_rec_rename">Pervadinti</string>
+    <string name="iptv_rec_rename_hint">Įrašo pavadinimas</string>
+    <string name="iptv_rec_rename_saving">Išsaugoma…</string>
+    <string name="playback_buffer_adaptive">Adaptyvus buferio limitas (eksperimentinis)</string>
+    <string name="playback_buffer_adaptive_sub">Sumažinkite, kiek ExoPlayer iš anksto atsisiunčia filmų ir serijų metu, kai atminties mažai. Įsigalios kitą kartą atidarius atkūrimą.</string>
+    <string name="livetv_guide_filters">Kanalų filtrai</string>
+    <string name="livetv_guide_filtered">Filtruota</string>
+    <string name="livetv_guide_filter_language">Kalba</string>
+    <string name="livetv_guide_filter_listings">Tiekėjo sąrašai</string>
+    <string name="livetv_guide_filter_all">Visi</string>
+    <string name="livetv_guide_filter_unknown">Nežinoma kalba</string>
+    <string name="livetv_guide_filter_include_unknown">Įtraukti nežinomas kalbas</string>
+    <string name="livetv_guide_filter_on">Įjungta</string>
+    <string name="livetv_guide_filter_off">Išjungta</string>
+    <string name="livetv_guide_filter_has_listings">Turi sąrašų</string>
+    <string name="livetv_guide_filter_no_listings">Nėra sąrašų</string>
+    <string name="livetv_guide_filter_placeholder">Tik kanalo pavadinimas arba vietos žymeklis</string>
+    <string name="livetv_guide_filter_clear">Išvalyti filtrus</string>
+    <string name="livetv_guide_filter_language_help">Naudoja grojaraščio kalbų žymas. Angliškas gidas rodo anglišką įvykio pavadinimą, kai jis pasiekiamas, ir slepia specialius įvykius su aiškiai neangliškais pavadinimais. Kiti nepažymėti srautai vadovaujasi nustatymu Įtraukti nežinomas kalbas.</string>
+    <string name="livetv_guide_dedicated_event">Tiesioginis įvykis</string>
+    <string name="livetv_guide_filter_listings_help">Tikrina Jūsų tiekėjo gidą artimiausioms 24 valandoms.</string>
+    <string name="livetv_guide_filter_checking">Tikrinami tiekėjo sąrašai…</string>
+    <string name="livetv_guide_filter_unavailable">Tiekėjo sąrašai nepasiekiami</string>
+    <string name="livetv_guide_filter_empty">Nė vienas kanalas neatitinka šių filtrų</string>
+    <string name="livetv_guide_filter_empty_help">Pakeiskite arba išvalykite Kanalų filtrus gido ⚙ meniu, kad būtų rodoma daugiau kanalų.</string>
+    <string name="livetv_guide_channel_name_schedule">Iš kanalo pavadinimo</string>
+    <string name="livetv_guide_channel_name_estimated">Iš kanalo pavadinimo · numatoma pabaiga</string>
+    <string name="iptv_recording_optimization">Įrašymo optimizavimas</string>
+    <string name="iptv_recording_optimization_off">Išjungta</string>
+    <string name="iptv_recording_optimization_note">Suspauskite naujus baigtus įrašus šiame įrenginyje arba USB į HEVC. Šis pasirinkimas lieka šiame įrenginyje. Kai kurios vaizdo detalės gali būti prarastos. Veikia, kol programėlė atidaryta ir atkūrimas sustabdytas. Konvertavimo metu ekranas lieka įjungtas. Reikalingas palaikomas aparatinis koduotuvas ir laisvos vietos laikinam saugojimui. Originalas išsaugomas, jei konvertavimas nepalaikomas arba nesutaupo vietos. Bendrinamų aplankų įrašai lieka pradiniu formatu.</string>
+    <string name="iptv_recording_optimization_cancel">Atšaukti HEVC konvertavimą</string>
+    <string name="iptv_recording_optimization_heading">Įrašymo optimizavimas</string>
+    <string name="main_settings_search_title">Ieškoti nustatymuose</string>
+    <string name="main_settings_search_hint">Įveskite nustatymo pavadinimą arba raktažodį</string>
+    <string name="main_settings_search_submit">Paieška</string>
+    <string name="main_settings_search_empty">Nustatymų nerasta.</string>
+</resources>

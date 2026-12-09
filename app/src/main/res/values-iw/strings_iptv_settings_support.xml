@@ -20,4 +20,7 @@
     <string name="iptv_settings_support_report_send">"שליחת הדוח המלא"</string>
     <string name="iptv_settings_support_report_no_network">"חברו את הטלוויזיה הזו ל-Wi-Fi כדי לשלוח את הדוח מהטלפון."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. חברו את הטלפון לאותה רשת Wi-Fi של הטלוויזיה הזו.\n2. סרקו את הקוד במצלמת הטלפון, או הקלידו את הכתובת למטה.\n3. הקישו על העתקת דוח קצר (נכנס בהודעת Discord אחת), ואז הדביקו אותו בהודעה."</string>
+    <string name="iptv_settings_support_capture_start">לכידת ביצועי מסך למשך 5 דקות</string>
+    <string name="iptv_settings_support_capture_stop">עצירת לכידת הביצועים</string>
+    <string name="iptv_settings_support_capture_hint">יש לסגור דוח זה ולהשתמש במדריך, בספורט או ב־Multiview. פתיחה מחדש תציג מדידות פריימים ותקיעות. הלכידה נעצרת כשהאפליקציה ברקע.</string>
 </resources>

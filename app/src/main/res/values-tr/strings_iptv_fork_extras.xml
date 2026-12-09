@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Kaydı yeniden adlandır</string>
+    <string name="iptv_rec_rename">Yeniden adlandır</string>
+    <string name="iptv_rec_rename_hint">Kayıt adı</string>
+    <string name="iptv_rec_rename_saving">Kaydediliyor…</string>
+    <string name="playback_buffer_adaptive">Uyarlanabilir arabellek sınırı (Deneysel)</string>
+    <string name="playback_buffer_adaptive_sub">Bellek düşükken film ve bölümler sırasında ExoPlayer\'ın önceden ne kadar indireceğini azalt. Oynatmayı bir sonraki açışında geçerli olur.</string>
+    <string name="livetv_guide_filters">Kanal filtreleri</string>
+    <string name="livetv_guide_filtered">Filtrelendi</string>
+    <string name="livetv_guide_filter_language">Dil</string>
+    <string name="livetv_guide_filter_listings">Sağlayıcı listeleri</string>
+    <string name="livetv_guide_filter_all">Hepsi</string>
+    <string name="livetv_guide_filter_unknown">Bilinmeyen dil</string>
+    <string name="livetv_guide_filter_include_unknown">Bilinmeyen dilleri ekle</string>
+    <string name="livetv_guide_filter_on">Açık</string>
+    <string name="livetv_guide_filter_off">Kapalı</string>
+    <string name="livetv_guide_filter_has_listings">Yayın akışı var</string>
+    <string name="livetv_guide_filter_no_listings">Yayın akışı yok</string>
+    <string name="livetv_guide_filter_placeholder">Yalnızca kanal adı veya yer tutucu</string>
+    <string name="livetv_guide_filter_clear">Filtreleri temizle</string>
+    <string name="livetv_guide_filter_language_help">Oynatma listesi dil etiketlerini kullanır. İngilizce rehber, varsa İngilizce etkinlik başlığı gösterir ve açıkça İngilizce olmayan başlıklı özel etkinlikleri gizler. Diğer etiketsiz yayınlar Bilinmeyen dilleri ekle\'yi izler.</string>
+    <string name="livetv_guide_dedicated_event">Canlı etkinlik</string>
+    <string name="livetv_guide_filter_listings_help">Sonraki 24 saat için sağlayıcı rehberini denetler.</string>
+    <string name="livetv_guide_filter_checking">Sağlayıcı listeleri denetleniyor…</string>
+    <string name="livetv_guide_filter_unavailable">Sağlayıcı listeleri kullanılamıyor</string>
+    <string name="livetv_guide_filter_empty">Bu filtrelere uyan kanal yok</string>
+    <string name="livetv_guide_filter_empty_help">Daha fazla kanal göstermek için rehberin ⚙ menüsündeki Kanal filtrelerini değiştir veya temizle.</string>
+    <string name="livetv_guide_channel_name_schedule">Kanal adından</string>
+    <string name="livetv_guide_channel_name_estimated">Kanal adından · tahmini bitiş</string>
+    <string name="iptv_recording_optimization">Kayıt optimizasyonu</string>
+    <string name="iptv_recording_optimization_off">Kapalı</string>
+    <string name="iptv_recording_optimization_note">Yeni biten kayıtları bu cihazda veya USB\'de HEVC\'ye sıkıştır. Bu seçim bu cihazda kalır. Bazı görüntü ayrıntıları kaybolabilir. Uygulama açıkken ve oynatma durmuşken çalışır. Dönüştürme sırasında ekran uyanık kalır. Desteklenen bir donanım kodlayıcısı ve geçici boş alan gerekir. Dönüştürme desteklenmiyorsa veya alan kazandırmıyorsa orijinal korunur. Paylaşılan klasör kayıtları orijinal biçiminde kalır.</string>
+    <string name="iptv_recording_optimization_cancel">HEVC dönüştürmeyi iptal et</string>
+    <string name="iptv_recording_optimization_heading">Kayıt optimizasyonu</string>
+    <string name="main_settings_search_title">Ayarlarda ara</string>
+    <string name="main_settings_search_hint">Bir ayar adı veya anahtar kelime gir</string>
+    <string name="main_settings_search_submit">Arama</string>
+    <string name="main_settings_search_empty">Ayar bulunamadı.</string>
+</resources>

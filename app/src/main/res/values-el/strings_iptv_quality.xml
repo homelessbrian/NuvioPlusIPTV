@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_mode_quality">Καλύτερη ποιότητα</string>
+    <string name="autoplay_mode_quality_desc">Αναπαραγωγή της καλύτερης πηγής σύμφωνα με τους κανόνες Ποιότητάς σας: ανάλυση, πηγή, αξιόπιστες ομάδες κυκλοφορίας, HDR και ήχος.</string>
+    <string name="quality_rules_title">Κανόνες ποιότητας</string>
+    <string name="quality_rules_subtitle">Τι επιλέγει η Καλύτερη ποιότητα και πώς ταξινομεί η Καλύτερη ποιότητα πρώτα, για κάθε πηγή.</string>
+    <string name="quality_rules_open">Εμφάνιση</string>
+    <string name="quality_rules_close">Απόκρυψη</string>
+    <string name="stream_sort_sources">Ταξινόμηση πηγών</string>
+    <string name="stream_sort_sources_sub">Η σειρά της λίστας πηγών.</string>
+    <string name="stream_sort_source_order">Σειρά πηγής</string>
+    <string name="stream_sort_source_order_desc">Όπως τα στέλνει κάθε πηγή.</string>
+    <string name="stream_sort_best_first">Ποιότητα, υψηλότερη πρώτα</string>
+    <string name="stream_sort_best_first_desc">Κατάταξη σύμφωνα με τους Κανόνες ποιότητας σας. Οι σύνδεσμοι που αφήνουν έξω οι κανόνες δεν παρατίθενται.</string>
+    <string name="quality_low_groups_title">Ομάδες κυκλοφοριών χαμηλής ποιότητας</string>
+    <string name="quality_low_groups_subtitle">Ομάδες γνωστές για κακές ή ψεύτικες κυκλοφορίες (λίστα TRaSH Guides).</string>
+    <string name="quality_low_groups_push_down">Μετακίνηση στο τέλος</string>
+    <string name="quality_low_groups_hide">Απόκρυψη</string>
+    <string name="quality_low_groups_normal">Αντιμετώπιση όπως τα υπόλοιπα</string>
+    <string name="quality_trusted_groups_title">Αξιόπιστες ομάδες κυκλοφορίας</string>
+    <string name="quality_trusted_groups_subtitle">Τα καλύτερα πρώτα. Ξεκινά με τη λίστα TRaSH Guides. Καθαρίστε την για να επιστρέψει αυτή η λίστα.</string>
+    <string name="quality_rules_reset_title">Επαναφορά στις προτεινόμενες</string>
+    <string name="quality_rules_reset_subtitle">Επαναφέρει κάθε κανόνα Ποιότητας στη συνιστώμενη ρύθμιση.</string>
+</resources>

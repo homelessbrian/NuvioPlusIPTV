@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">The channel stopped sending video, so it\'s back to live.</string>
+    <string name="iptv_pause_buffer_no_room">Not enough free space on this TV to save the channel while paused, so it\'s a plain pause.</string>
+    <string name="iptv_pause_spot_gone">This channel only keeps the last minute or so, and the paused spot is gone, so it\'s back to live.</string>
+</resources>

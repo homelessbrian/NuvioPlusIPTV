@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">Ez az eszköz</string>
+    <string name="iptv_storage_usb_drive">USB-meghajtó</string>
+    <string name="iptv_storage_read_only">Csak olvasható. Ez a box tudja olvasni a meghajtót, de írni nem tud rá (általában NTFS-meghajtó). Az exFAT-ra formázás lehetővé teszi a rögzítést rá.</string>
+    <string name="iptv_storage_unsupported_format">Ez a box nem tudja olvasni a meghajtó formátumát. Az exFAT-ra formázás általában megoldja ezt.</string>
+    <string name="iptv_storage_not_ready">Még nem kész. Várj egy pillanatot, és nyisd meg újra ezt a listát.</string>
+    <string name="iptv_storage_no_app_folder">Az Android nem adott az alkalmazásnak saját mappát rajta. Húzd ki a meghajtót, és dugd vissza, vagy indítsd újra a boxot.</string>
+    <string name="iptv_storage_unusable_state">Jelenleg nem használható (%1$s).</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">\"Mesmo canal\"</string>
+    <string name="livetv_backups_addon_tag">\"Add-on\"</string>
+    <string name="livetv_backups_playlist_tag">\"Playlist\"</string>
+    <string name="livetv_backups_quality_other">\"Outra qualidade\"</string>
+    <string name="iptv_backup_order_title">\"Ordem dos canais\"</string>
+    <string name="iptv_backup_order_row_subtitle">\"Como as Reservas, os Canais Rápidos e as páginas de jogos do Sports ordenam os feeds de um canal, e qual o Sports escolhe\"</string>
+    <string name="iptv_backup_order_gear_hint">\"Títulos e a sua ordem\"</string>
+    <string name="iptv_backup_order_group_by">\"Agrupar por\"</string>
+    <string name="iptv_backup_order_group_by_hint">\"OK altera. Dentro de cada título, os canais seguem a outra ordem abaixo\"</string>
+    <string name="iptv_backup_order_by_source">\"Playlist / add-on\"</string>
+    <string name="iptv_backup_order_by_quality">\"Qualidade\"</string>
+    <string name="iptv_backup_order_no_headings">\"Sem títulos\"</string>
+    <string name="iptv_backup_order_sources">\"Ordem de playlists e add-ons\"</string>
+    <string name="iptv_sports_sort_sources">\"Ordenar canais\"</string>
+    <string name="iptv_sports_recheck">Verificar novamente</string>
+    <string name="iptv_sports_recheck_unavailable">Nenhum canal está pronto para verificação.</string>
+    <string name="iptv_sports_recheck_paused">Verificações em pausa durante a reprodução ou gravação</string>
+    <string name="iptv_backup_order_sources_hint">\"as setas movem um; os novos vão para o fundo\"</string>
+    <string name="iptv_backup_order_qualities">\"Ordem de qualidade\"</string>
+    <string name="iptv_backup_order_qualities_hint">\"coloque FHD acima de 4K se o 4K tiver dificuldades nesta TV\"</string>
+    <string name="iptv_backup_order_quality_unknown">\"Qualidade não está no nome\"</string>
+    <string name="iptv_backup_order_reset">\"Voltar à ordem predefinida\"</string>
+    <string name="iptv_backup_order_no_sources">\"Ainda sem playlists nem add-ons\"</string>
+</resources>

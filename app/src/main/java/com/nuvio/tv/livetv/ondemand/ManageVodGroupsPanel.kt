@@ -428,16 +428,13 @@ private fun IconSquare(icon: androidx.compose.ui.graphics.vector.ImageVector, fo
             .size(34.dp)
             .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .background(if (focused) colors.FocusRing else Color.White.copy(alpha = 0.08f)),
+            .background(if (focused) colors.FocusBackground else Color.White.copy(alpha = 0.08f))
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             icon, contentDescription = null,
-            tint = when {
-                focused -> colors.Background
-                enabled -> colors.TextPrimary
-                else -> colors.TextTertiary
-            },
+            tint = if (enabled) colors.TextPrimary else colors.TextTertiary,
             modifier = Modifier.size(18.dp)
         )
     }
@@ -454,15 +451,15 @@ private fun PanelButton(label: String, primary: Boolean, focused: Boolean, onCli
             .clickable(onClick = onClick)
             .background(
                 when {
-                    focused -> colors.FocusRing
                     primary -> colors.Secondary
+                    focused -> colors.FocusBackground
                     else -> Color.White.copy(alpha = 0.06f)
                 }
             )
-            .border(if (primary || focused) 0.dp else 1.dp, Color.White.copy(alpha = 0.15f), shape),
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(if (primary) 0.dp else 1.dp, Color.White.copy(alpha = 0.15f)), shape),
         contentAlignment = Alignment.Center
     ) {
-        LiveText(label, size = 15.sp, weight = FontWeight.SemiBold, color = if (focused) colors.Background else colors.TextPrimary)
+        LiveText(label, size = 15.sp, weight = FontWeight.SemiBold, color = if (primary) colors.OnSecondary else colors.TextPrimary)
     }
 }
 
@@ -477,19 +474,20 @@ private fun SortChip(label: String, custom: Boolean, focused: Boolean, onClick: 
             .clickable(onClick = onClick)
             .background(
                 when {
-                    focused -> colors.FocusRing
-                    custom -> colors.Secondary.copy(alpha = 0.3f)
+                    custom -> colors.Secondary
+                    focused -> colors.FocusBackground
                     else -> Color.White.copy(alpha = 0.08f)
                 }
             )
+            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         LiveText(
             label, size = 12.sp, weight = FontWeight.SemiBold, maxLines = 1,
             color = when {
-                focused -> colors.Background
-                custom -> colors.TextPrimary
+                custom -> colors.OnSecondary
+                focused -> colors.TextPrimary
                 else -> colors.TextSecondary
             }
         )

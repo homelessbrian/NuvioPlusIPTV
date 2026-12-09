@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">தேடுகிறது…</string>
+    <string name="iptv_settings_support_poster_test_failed">சோதனை தோல்வியடைந்தது: %1$s</string>
+    <string name="iptv_settings_support_playlist_fallback">பிளேலிஸ்ட்</string>
+    <string name="iptv_settings_support_remote_title">ரிமோட் பொத்தான் சோதனையாளர்</string>
+    <string name="iptv_settings_support_remote_instructions">எந்தப் பொத்தானையும் அழுத்தவும். புதியது மேலே; நிறத்தில் உள்ள வரிகள் முந்தையதற்கு 250 ms-க்குள் வேறு பொத்தான் (எடுத்துக்காட்டாக Up/Down உடன் அனுப்பப்பட்ட OK). மூடுவதற்கு பின்-ஐ 3 முறை தொடர்ச்சியாக அழுத்தவும்.</string>
+    <string name="iptv_settings_support_remote_waiting">பொத்தானுக்காகக் காத்திருக்கிறது…</string>
+    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_up">UP</string>
+    <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
+    <string name="iptv_settings_support_remote_repeat">மீண்டும் %1$d</string>
+    <string name="iptv_settings_support_remote_long_press">நீண்ட அழுத்தம்</string>
+    <string name="iptv_settings_support_remote_canceled">ரத்து செய்யப்பட்டது</string>
+    <string name="iptv_settings_support_remote_held">%1$d ms பிடித்திருந்தது</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_report_title">Live TV தொடக்க அறிக்கை</string>
+    <string name="iptv_settings_support_report_subtitle">செயலி தொடங்கியதிலிருந்து. உருட்ட ▲ ▼.</string>
+    <string name="iptv_settings_support_report_empty">இன்னும் எதுவும் இல்லை: முதலில் Live TV-ஐத் திறக்கவும்.</string>
+    <string name="iptv_settings_support_capture_start">5 நிமிடங்களுக்கு திரை செயல்திறனைப் பிடிக்கவும்</string>
+    <string name="iptv_settings_support_capture_stop">செயல்திறன் பிடிப்பை நிறுத்தவும்</string>
+    <string name="iptv_settings_support_capture_hint">இந்த அறிக்கையை மூடி வழிகாட்டி, விளையாட்டு அல்லது Multiview-ஐப் பயன்படுத்தவும். ஃபிரேம் மற்றும் தடை அளவீடுகளைக் காண மீண்டும் திறக்கவும். செயலி பின்னணியில் இருக்கும்போது பிடிப்பு நிற்கும்.</string>
+    <string name="iptv_settings_support_report_send">முழு அறிக்கையையும் அனுப்பவும்</string>
+    <string name="iptv_settings_support_report_no_network">உங்கள் தொலைபேசியிலிருந்து அறிக்கையை அனுப்ப இந்த TV-ஐ Wi-Fi-உடன் இணைக்கவும்.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. உங்கள் தொலைபேசியை இந்த TV-இன் அதே Wi-Fi-இல் வைக்கவும்.\\n2. உங்கள் தொலைபேசி கேமராவால் இந்தக் குறியீட்டை ஸ்கேன் செய்யவும், அல்லது கீழே உள்ள முகவரியைத் தட்டச்சு செய்யவும்.\\n3. Copy short report-ஐத் தட்டவும் (அது ஒரு Discord செய்தியில் பொருந்தும்), பின்னர் அதை உங்கள் செய்தியில் ஒட்டவும்.</string>
+</resources>

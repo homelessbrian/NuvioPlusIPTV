@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Kijken</string>
+    <string name="iptv_sports_autoplay">Wedstrijd-autoplay</string>
+    <string name="iptv_sports_autoplay_hint">Wat er gebeurt als je een live wedstrijd selecteert.</string>
+    <string name="iptv_sports_autoplay_off">Uit</string>
+    <string name="iptv_sports_autoplay_off_hint">Open de wedstrijd en kies Kijken of een zender.</string>
+    <string name="iptv_sports_autoplay_immediate">Direct afspelen</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Open de hoogst gerangschikte bron op volledig scherm.</string>
+    <string name="iptv_sports_autoplay_check">Eerst streams controleren</string>
+    <string name="iptv_sports_autoplay_check_hint">Open de beste werkende bron op volledig scherm. Als een controle een stream niet kan bevestigen, kies dan uit de zenders van de wedstrijd.</string>
+    <string name="iptv_sports_autoplay_limit">Te controleren streams</string>
+    <string name="iptv_sports_autoplay_limit_hint">Maximum aantal streams dat autoplay controleert voordat het een bron kiest.</string>
+    <string name="iptv_sports_autoplay_checking">Streams controleren… Druk op Terug om te annuleren.</string>
+    <string name="iptv_sports_autoplay_finding">Zenders zoeken… Druk op Terug om te annuleren.</string>
+    <string name="iptv_sports_autoplay_pick_source">Kies een stream uit de zenders voor deze wedstrijd.</string>
+</resources>

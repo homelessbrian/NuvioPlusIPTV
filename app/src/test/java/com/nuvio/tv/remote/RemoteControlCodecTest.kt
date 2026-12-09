@@ -51,10 +51,22 @@ class RemoteControlCodecTest {
             valid + "{}",
             JSONObject(valid).put("version", 2).toString(),
             JSONObject(valid).put("version", "1").toString(),
-            JSONObject(valid).apply { getJSONArray("bindings").getJSONObject(0).put("action", "FUTURE_ACTION") }.toString(),
             JSONObject(valid).apply { getJSONArray("bindings").getJSONObject(0).getJSONObject("button").put("keyCode", 21.5) }.toString()
         ).forEach { raw -> assertThrows(IllegalArgumentException::class.java) { RemoteControlCodec.validate(raw) } }
         assertEquals(RemoteConfiguration(), RemoteControlCodec.decodeOrDefault("broken cache"))
+    }
+
+    @Test fun anActionFromANewerVersionDropsOnlyThatButtonAndKeepsTheRest() {
+        val right = RemoteButton(KeyEvent.KEYCODE_DPAD_RIGHT)
+        val kept = RemoteConfiguration().withBinding(RemoteScreen.LIVE_TV, RemotePress.ONCE, left, RemoteAction.OPEN_GUIDE)
+        val raw = JSONObject(RemoteControlCodec.encode(kept.withBinding(RemoteScreen.LIVE_TV, RemotePress.ONCE, right, RemoteAction.SHOW_INFO)))
+            .apply {
+                val bindings = getJSONArray("bindings")
+                for (i in 0 until bindings.length()) bindings.getJSONObject(i).let {
+                    if (it.getString("action") == RemoteAction.SHOW_INFO.name) it.put("action", "FUTURE_ACTION")
+                }
+            }.toString()
+        assertEquals(kept, RemoteControlCodec.decode(raw))
     }
 
     @Test fun lastShortcutCheckIncludesBothPressTypesAndOnlyWarnsWhenTheActionIsActuallyLost() {
@@ -95,5 +107,20 @@ class RemoteControlCodecTest {
         assertTrue(restored.confirmedButtons.isEmpty())
         val older = JSONObject(raw).apply { remove("confirmedButtons") }.toString()
         assertEquals(restored, RemoteControlCodec.decode(older))
+    }
+
+    @Test fun automaticSharingKeepsTheReceivingRemotesObservedButtons() {
+        val sourceButton=RemoteButton(KeyEvent.KEYCODE_PROG_YELLOW)
+        val localButton=RemoteButton(KeyEvent.KEYCODE_INFO)
+        val source=RemoteConfiguration(extras=listOf(RemoteExtraButton(sourceButton,"Star")))
+            .withBinding(RemoteScreen.LIVE_TV,RemotePress.ONCE,sourceButton,RemoteAction.CHANNEL_BROWSER).confirmButton(sourceButton)
+        val local=RemoteConfiguration().confirmButton(localButton)
+        val wire=RemoteControlCodec.forRestoredDevice(RemoteControlCodec.encode(source))
+        val result=RemoteControlCodec.decode(RemoteControlCodec.fromSharedDevice(wire,RemoteControlCodec.encode(local)))
+        assertEquals(source.bindings,result.bindings);assertEquals(source.extras,result.extras)
+        assertEquals(local.confirmedButtons,result.confirmedButtons)
+        assertFalse(result.confirmedButtons.contains(sourceButton))
+        val reset=RemoteControlCodec.decode(RemoteControlCodec.fromSharedDevice("",RemoteControlCodec.encode(local)))
+        assertTrue(reset.bindings.isEmpty());assertEquals(local.confirmedButtons,reset.confirmedButtons)
     }
 }

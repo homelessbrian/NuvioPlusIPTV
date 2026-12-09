@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">打开比赛面板</string>
+    <string name="remote_action_game_panel_help">在直播比赛继续播放时，在其上方显示实时积分榜、事件、统计和阵容。</string>
+</resources>

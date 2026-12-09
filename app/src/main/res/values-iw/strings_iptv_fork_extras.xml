@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">שינוי שם הקלטה</string>
+    <string name="iptv_rec_rename">שינוי שם</string>
+    <string name="iptv_rec_rename_hint">שם ההקלטה</string>
+    <string name="iptv_rec_rename_saving">שומר…</string>
+    <string name="playback_buffer_adaptive">מגבלת מאגר אדפטיבית (ניסיוני)</string>
+    <string name="playback_buffer_adaptive_sub">הפחתת כמות ההורדה מראש של ExoPlayer במהלך סרטים ופרקים כשהזיכרון נמוך. חל בפעם הבאה שפותחים ניגון.</string>
+    <string name="livetv_guide_filters">מסנני ערוצים</string>
+    <string name="livetv_guide_filtered">מסונן</string>
+    <string name="livetv_guide_filter_language">שפה</string>
+    <string name="livetv_guide_filter_listings">רישומי ספק</string>
+    <string name="livetv_guide_filter_all">הכול</string>
+    <string name="livetv_guide_filter_unknown">שפה לא ידועה</string>
+    <string name="livetv_guide_filter_include_unknown">כולל שפות לא ידועות</string>
+    <string name="livetv_guide_filter_on">פעיל</string>
+    <string name="livetv_guide_filter_off">כבוי</string>
+    <string name="livetv_guide_filter_has_listings">עם לוח שידורים</string>
+    <string name="livetv_guide_filter_no_listings">בלי לוח שידורים</string>
+    <string name="livetv_guide_filter_placeholder">שם הערוץ או תוכנית זמנית בלבד</string>
+    <string name="livetv_guide_filter_clear">ניקוי מסננים</string>
+    <string name="livetv_guide_filter_language_help">משתמש בתוויות שפה של רשימות השמעה. המדריך באנגלית מציג כותרת אירוע באנגלית כשזמינה ומסתיר אירועים ייעודיים עם כותרות בבירור לא באנגלית. מקורות אחרים ללא תווית עוקבים אחרי כולל שפות לא ידועות.</string>
+    <string name="livetv_guide_dedicated_event">אירוע חי</string>
+    <string name="livetv_guide_filter_listings_help">בודק את מדריך הספק ל־24 השעות הבאות.</string>
+    <string name="livetv_guide_filter_checking">בודק רישומי ספק…</string>
+    <string name="livetv_guide_filter_unavailable">רישומי הספק לא זמינים</string>
+    <string name="livetv_guide_filter_empty">אין ערוצים התואמים מסננים אלה</string>
+    <string name="livetv_guide_filter_empty_help">יש לשנות או לנקות את מסנני הערוצים בתפריט ⚙ של המדריך כדי להציג עוד ערוצים.</string>
+    <string name="livetv_guide_channel_name_schedule">משם הערוץ</string>
+    <string name="livetv_guide_channel_name_estimated">משם הערוץ · סיום משוער</string>
+    <string name="iptv_recording_optimization">אופטימיזציה של הקלטות</string>
+    <string name="iptv_recording_optimization_off">כבוי</string>
+    <string name="iptv_recording_optimization_note">דחיסת הקלטות גמורות חדשות במכשיר זה או ב־USB ל־HEVC. בחירה זו נשארת במכשיר זה. חלק מפרטי התמונה עלולים ללכת לאיבוד. פועל כשהאפליקציה פתוחה והניגון מופסק. המסך נשאר ער במהלך ההמרה. דורש מקודד חומרה נתמך ומקום פנוי זמני. המקור נשמר אם ההמרה לא נתמכת או לא חוסכת מקום. הקלטות מתיקייה משותפת נשארות בפורמט המקורי שלהן.</string>
+    <string name="iptv_recording_optimization_cancel">ביטול המרת HEVC</string>
+    <string name="iptv_recording_optimization_heading">אופטימיזציה של הקלטות</string>
+    <string name="main_settings_search_title">חיפוש הגדרות</string>
+    <string name="main_settings_search_hint">הזנת שם הגדרה או מילת מפתח</string>
+    <string name="main_settings_search_submit">חיפוש</string>
+    <string name="main_settings_search_empty">לא נמצאו הגדרות.</string>
+</resources>

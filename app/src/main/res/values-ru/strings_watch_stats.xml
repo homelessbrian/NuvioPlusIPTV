@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Статистика просмотра</string>
+    <string name="watch_stats_entry_detail">Итоги просмотров и активность по профилям</string>
+    <string name="watch_stats_track">Учитывать просмотр</string>
+    <string name="watch_stats_track_detail">Сохранять счётчики воспроизведений и время просмотра на этом телевизоре для всех профилей. По умолчанию выключено.</string>
+    <string name="watch_stats_profile">Профиль</string>
+    <string name="watch_stats_check_access">Проверка доступа к профилю…</string>
+    <string name="watch_stats_pin_required">Требуется PIN</string>
+    <string name="watch_stats_profile_unavailable">Не удалось проверить доступ к этому профилю. Попробуйте ещё раз, войдя в аккаунт и будучи онлайн.</string>
+    <string name="watch_stats_tracking_failed">Не удалось изменить отслеживание активности.</string>
+    <string name="watch_stats_loading">Загрузка статистики…</string>
+    <string name="watch_stats_read_failed">Не удалось загрузить статистику.</string>
+    <string name="watch_stats_watched_totals">Итоги просмотров за всё время</string>
+    <string name="watch_stats_watched_detail">Из истории просмотров этого профиля на этом телевизоре. История Trakt или Simkl здесь может быть неполной.</string>
+    <string name="watch_stats_movies">Просмотрено фильмов</string>
+    <string name="watch_stats_episodes">Просмотрено серий</string>
+    <string name="watch_stats_shows">Просмотрено сериалов</string>
+    <string name="watch_stats_activity">Активность просмотра на этом телевизоре</string>
+    <string name="watch_stats_paused">Отслеживание выключено. Ранее отслеженная активность по-прежнему доступна.</string>
+    <string name="watch_stats_no_activity">За этот период активность просмотра не записана.</string>
+    <string name="watch_stats_live_time">Время ТВ в эфире</string>
+    <string name="watch_stats_on_demand_time">Время фильмов и сериалов</string>
+    <string name="watch_stats_movie_plays">Воспроизведений фильмов</string>
+    <string name="watch_stats_episode_plays">Воспроизведений серий</string>
+    <string name="watch_stats_top_channels">Самые просматриваемые каналы</string>
+    <string name="watch_stats_no_channels">Активность каналов не записана.</string>
+    <string name="watch_stats_top_genres">Топ жанров по воспроизведениям</string>
+    <string name="watch_stats_genre_plays">Фильмов: %1$d · Серий: %2$d</string>
+    <string name="watch_stats_no_genres">Активность по жанрам не записана.</string>
+    <string name="watch_stats_today">Сегодня</string>
+    <string name="watch_stats_this_week">Эта неделя</string>
+    <string name="watch_stats_all_time">За всё время</string>
+    <string name="watch_stats_minutes">%1$d мин</string>
+    <string name="watch_stats_under_minute">&lt;1 мин</string>
+    <string name="watch_stats_hours_minutes">%1$d ч %2$d мин</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_section_seek_thumbnails">Sličice za traženje</string>
+    <string name="playback_section_seek_thumbnails_desc">Slike pregleda iznad trake za traženje dok tražiš</string>
+    <string name="iptv_thumbs_title">Sličice za traženje</string>
+    <string name="iptv_thumbs_subtitle">Prikazuje sliku pregleda iznad trake za traženje dok tražiš. Slike se izrađuju na ovom TV-u iz samog videa</string>
+    <string name="iptv_thumbs_works_on">\"Radi na: filmovima i emisijama u glavnom Playeru (uključujući streamane HLS poveznice), tvojim snimkama, sportskim ponavljanjima i sažecima, Sustigni i premotavanju Live TV-a (međuspremnik pauze).\\nSustigni: slike dolaze iz dijela spremljenog s Faster Catch-Up Skipping ili izravno od davatelja za streamani (HLS) Sustigni.\\nNe radi na: torrentima, DASH poveznicama ili zaštićenim streamovima.\"</string>
+    <string name="iptv_thumbs_low_memory_note">Ovaj uređaj ima ograničenu memoriju. Minijature mogu uzrokovati zastoje. Ako se to dogodi, same se pauziraju i traka za traženje to pokazuje.</string>
+    <string name="iptv_thumbs_include_4k">Uključi 4K i HDR</string>
+    <string name="iptv_thumbs_include_4k_desc">Izrađuje i minijature za 4K i HDR videozapise. Na uređajima s puno memorije uključeno je od početka, a na slabijima isključeno, ali možeš uključiti bilo gdje i isprobati. 4K minijature mogu zastajkivati ili ne raditi na slabijim uređajima i troše više podataka. Slike HDR videozapisa mogu izgledati isprano. Linkovi koji se streamaju koriste svoju najmanju verziju, pa je to za njih rijetko važno</string>
+    <string name="iptv_thumbs_when_to_make">Kada izrađivati minijature</string>
+    <string name="iptv_thumbs_when_seeking">Samo kada je pauzirano ili tijekom traženja</string>
+    <string name="iptv_thumbs_when_seeking_desc">Najlakši izbor: ništa se ne izrađuje dok se video samo reproducira</string>
+    <string name="iptv_thumbs_when_watching">Tijekom gledanja</string>
+    <string name="iptv_thumbs_when_watching_desc">Izrađuje se i u pozadini dok se video reproducira, kada je učitan dovoljno unaprijed</string>
+    <string name="iptv_thumbs_when_right_away">Odmah</string>
+    <string name="iptv_thumbs_when_right_away_desc">Cijeli video, od početka, čim se otvori. Troši najviše podataka</string>
+    <string name="iptv_thumbs_storage_limit">Ograničenje pohrane</string>
+    <string name="iptv_thumbs_storage_limit_desc">Spremljene minijature zauzimaju do ovoliko prostora; prvo se brišu videozapisi gledani najdavnije</string>
+    <string name="iptv_thumbs_size_mb">%1$s MB</string>
+    <string name="iptv_thumbs_size_kb">%1$s KB</string>
+    <string name="iptv_thumbs_clear">Izbriši spremljene minijature</string>
+    <string name="iptv_thumbs_clear_desc">Briše svaku spremljenu minijaturu. Ponovno se izrađuju kada zatreba</string>
+    <string name="iptv_thumbs_last_paused">Zadnje pauzirano zbog malo memorije: %1$s, %2$s</string>
+    <string name="iptv_thumbs_msg_making">Izrada minijatura…</string>
+    <string name="iptv_thumbs_msg_low_memory">Minijature pauzirane: malo memorije</string>
+    <string name="iptv_thumbs_msg_live">Nema minijatura za Live TV</string>
+    <string name="iptv_thumbs_msg_dash">Nema minijatura za DASH linkove</string>
+    <string name="iptv_thumbs_msg_catchup_save">Uključi Brže preskakanje Sustigni za minijature</string>
+    <string name="iptv_thumbs_msg_protected">Ovaj stream je zaštićen: nema minijatura</string>
+    <string name="iptv_thumbs_msg_torrent">Nema minijatura za torrente</string>
+    <string name="iptv_thumbs_msg_link_kind">Nema minijatura za ovu vrstu linka</string>
+    <string name="iptv_thumbs_msg_unreadable">Ovaj stream nije bilo moguće pročitati za minijature</string>
+    <string name="iptv_thumbs_msg_pieces_large">Dijelovi ovog streama preveliki su za minijature</string>
+    <string name="iptv_thumbs_msg_stopped">Minijature su prestale raditi za ovaj video</string>
+    <string name="iptv_thumbs_msg_no_pictures">Poslužitelj nije poslao slike minijatura</string>
+    <string name="iptv_thumbs_msg_format">Format ovog videa ne može izrađivati minijature na ovom uređaju</string>
+    <string name="iptv_thumbs_msg_open_failed">Ovaj video nije bilo moguće otvoriti za minijature</string>
+    <string name="iptv_thumbs_msg_catchup_stream">Nema minijatura za ovaj Sustigni stream</string>
+    <string name="iptv_thumbs_msg_one_decoder">Nema minijatura: ovom TV-u jedini video dekoder treba za video</string>
+</resources>

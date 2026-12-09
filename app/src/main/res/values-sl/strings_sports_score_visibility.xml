@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Skrijte rezultate</string>
+    <string name="sports_hub_show_scores">Prikažite rezultate</string>
+    <string name="sports_hub_show_scores_hint">Izberite Prikažite rezultate v Sports Hub.</string>
+</resources>

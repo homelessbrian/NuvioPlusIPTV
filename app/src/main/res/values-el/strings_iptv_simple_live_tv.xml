@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_simple_live_tv_guide">Οδηγός TV</string>
+    <string name="iptv_simple_live_tv_recent_channels">Πρόσφατα κανάλια</string>
+    <string name="iptv_simple_live_tv_no_recent_channels">Τα κανάλια που παρακολουθείτε θα εμφανίζονται εδώ.</string>
+</resources>

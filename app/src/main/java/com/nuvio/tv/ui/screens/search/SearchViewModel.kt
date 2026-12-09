@@ -143,7 +143,7 @@ class SearchViewModel @Inject constructor(
                             discoverResults = emptyList(),
                             pendingDiscoverResults = emptyList(),
                             discoverHasMore = true,
-                            discoverPage = 1
+                            discoverNextSkip = 0
                         )
                     }
                 }
@@ -197,8 +197,34 @@ class SearchViewModel @Inject constructor(
         val cornerRadiusDp: Int
     )
 
+    /**
+     * Live TV fork: false when this search leaves out movies & series (search opened from the
+     * guide or On Demand, as set in Live TV settings). Then the addons aren't searched, no addon
+     * titles are suggested and Discover isn't loaded, since none of it would be shown.
+     */
+    private var addonSearchEnabled = true
+
+    fun setAddonSearchEnabled(enabled: Boolean) {
+        if (addonSearchEnabled == enabled) return
+        addonSearchEnabled = enabled
+        lastRequestKey = null
+        lastCompletedRequestKey = null
+        val state = _uiState.value
+        if (enabled) {
+            performSearch(state.submittedQuery.ifBlank { state.query }, keepSuggestions = true)
+            fetchSuggestions(state.query.trim())
+        } else {
+            suggestionJob?.cancel()
+            cancelSearchRun()
+            catalogRowsUpdateJob?.cancel()
+            resetCatalogAccumulator()
+            _uiState.update { it.copy(isSearching = false, error = null, catalogRows = emptyList(), suggestions = emptyList()) }
+        }
+    }
+
     fun ensureDiscoverLoaded() {
         val state = _uiState.value
+        if (!addonSearchEnabled) return
         if (state.discoverLocation == DiscoverLocation.OFF) return
         if (state.discoverInitialized || state.discoverLoading) return
         viewModelScope.launch { loadDiscoverCatalogs() }
@@ -375,7 +401,7 @@ class SearchViewModel @Inject constructor(
     private fun fetchSuggestions(query: String) {
         suggestionJob?.cancel()
 
-        if (query.length < MIN_SEARCH_QUERY_LENGTH) {
+        if (query.length < MIN_SEARCH_QUERY_LENGTH || !addonSearchEnabled) {
             _uiState.update { it.copy(suggestions = emptyList()) }
             return
         }
@@ -579,6 +605,13 @@ class SearchViewModel @Inject constructor(
                 )
             }
             ensureDiscoverLoaded()
+            return
+        }
+
+        // Live TV fork: movies & series left out of this search; the screen shows only its own rows.
+        if (!addonSearchEnabled) {
+            cancelSearchRun()
+            _uiState.update { it.copy(isSearching = false, error = null, catalogRows = emptyList()) }
             return
         }
 
@@ -980,7 +1013,7 @@ class SearchViewModel @Inject constructor(
                 discoverResults = emptyList(),
                 pendingDiscoverResults = emptyList(),
                 discoverHasMore = true,
-                discoverPage = 1
+                discoverNextSkip = 0
             )
         }
         selectedCatalog?.let { catalog ->
@@ -1006,7 +1039,7 @@ class SearchViewModel @Inject constructor(
                 selectedDiscoverGenre = selectedGenre,
                 discoverResults = emptyList(),
                 pendingDiscoverResults = emptyList(),
-                discoverPage = 1,
+                discoverNextSkip = 0,
                 discoverHasMore = true
             )
         }
@@ -1027,7 +1060,7 @@ class SearchViewModel @Inject constructor(
                 selectedDiscoverGenre = null,
                 discoverResults = emptyList(),
                 pendingDiscoverResults = emptyList(),
-                discoverPage = 1,
+                discoverNextSkip = 0,
                 discoverHasMore = true
             )
         }
@@ -1043,7 +1076,7 @@ class SearchViewModel @Inject constructor(
                 selectedDiscoverGenre = genre,
                 discoverResults = emptyList(),
                 pendingDiscoverResults = emptyList(),
-                discoverPage = 1,
+                discoverNextSkip = 0,
                 discoverHasMore = true
             )
         }
@@ -1094,7 +1127,7 @@ class SearchViewModel @Inject constructor(
                         discoverLoading = true,
                         discoverResults = emptyList(),
                         pendingDiscoverResults = emptyList(),
-                        discoverPage = 1,
+                        discoverNextSkip = 0,
                         discoverHasMore = true
                     )
                 }
@@ -1102,8 +1135,7 @@ class SearchViewModel @Inject constructor(
                 _uiState.update { it.copy(discoverLoadingMore = true) }
             }
 
-            val currentPage = if (reset) 1 else state.discoverPage + 1
-            val skip = if (currentPage <= 1) 0 else (currentPage - 1) * selectedCatalog.skipStep
+            val skip = if (reset) 0 else state.discoverNextSkip
             val visibleCountBeforeRequest = state.discoverResults.size
             val extraArgs = buildMap<String, String> {
                 state.selectedDiscoverGenre?.takeIf { it.isNotBlank() }?.let { put("genre", it) }
@@ -1164,7 +1196,7 @@ class SearchViewModel @Inject constructor(
                                 discoverResults = visible,
                                 pendingDiscoverResults = pending,
                                 discoverHasMore = if (shouldStopPagination) false else result.data.hasMore,
-                                discoverPage = if (shouldStopPagination) it.discoverPage else currentPage
+                                discoverNextSkip = if (shouldStopPagination) it.discoverNextSkip else result.data.nextCatalogSkip()
                             )
                         }
                         revealBatchAfterNextDiscoverFetch = false

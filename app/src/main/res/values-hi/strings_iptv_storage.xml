@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_storage_this_device">यह डिवाइस</string>
+    <string name="iptv_storage_usb_drive">USB ड्राइव</string>
+    <string name="iptv_storage_read_only">केवल पढ़ने के लिए। यह बॉक्स ड्राइव को पढ़ सकता है लेकिन उस पर लिख नहीं सकता (आमतौर पर NTFS ड्राइव)। इसे exFAT के रूप में फ़ॉर्मेट करने से आप उस पर रिकॉर्ड कर सकते हैं।</string>
+    <string name="iptv_storage_unsupported_format">यह बॉक्स ड्राइव का फ़ॉर्मेट नहीं पढ़ सकता। इसे exFAT के रूप में फ़ॉर्मेट करने से आमतौर पर यह ठीक हो जाता है।</string>
+    <string name="iptv_storage_not_ready">अभी तैयार नहीं है। एक पल प्रतीक्षा करें और यह लिस्ट फिर से खोलें।</string>
+    <string name="iptv_storage_no_app_folder">Android ने इस पर ऐप को उसका अपना फ़ोल्डर नहीं दिया। ड्राइव को निकालकर फिर लगाएँ, या बॉक्स को रीस्टार्ट करें।</string>
+    <string name="iptv_storage_unusable_state">अभी उपयोग योग्य नहीं (%1$s)।</string>
+</resources>

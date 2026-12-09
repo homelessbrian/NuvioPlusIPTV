@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Opname hernoemen</string>
+    <string name="iptv_rec_rename">Hernoemen</string>
+    <string name="iptv_rec_rename_hint">Opnamenaam</string>
+    <string name="iptv_rec_rename_saving">Opslaan…</string>
+    <string name="playback_buffer_adaptive">Adaptieve bufferlimiet (experimenteel)</string>
+    <string name="playback_buffer_adaptive_sub">Verminder hoeveel ExoPlayer vooruit downloadt tijdens films en afleveringen als het geheugen laag is. Geldt de volgende keer dat je het afspelen opent.</string>
+    <string name="livetv_guide_filters">Zenderfilters</string>
+    <string name="livetv_guide_filtered">Gefilterd</string>
+    <string name="livetv_guide_filter_language">Taal</string>
+    <string name="livetv_guide_filter_listings">Providerprogramma\'s</string>
+    <string name="livetv_guide_filter_all">Alle</string>
+    <string name="livetv_guide_filter_unknown">Onbekende taal</string>
+    <string name="livetv_guide_filter_include_unknown">Onbekende talen meenemen</string>
+    <string name="livetv_guide_filter_on">Aan</string>
+    <string name="livetv_guide_filter_off">Uit</string>
+    <string name="livetv_guide_filter_has_listings">Met programma\'s</string>
+    <string name="livetv_guide_filter_no_listings">Zonder programma\'s</string>
+    <string name="livetv_guide_filter_placeholder">Alleen zendernaam of plaatshouder</string>
+    <string name="livetv_guide_filter_clear">Filters wissen</string>
+    <string name="livetv_guide_filter_language_help">Gebruikt taallabels van playlists. De Engelse gids toont een Engelse evenementtitel als die beschikbaar is en verbergt speciale evenementen met duidelijk niet-Engelse titels. Andere feeds zonder label volgen Onbekende talen meenemen.</string>
+    <string name="livetv_guide_dedicated_event">Live-evenement</string>
+    <string name="livetv_guide_filter_listings_help">Controleert de gids van je provider voor de komende 24 uur.</string>
+    <string name="livetv_guide_filter_checking">Providerprogramma\'s controleren…</string>
+    <string name="livetv_guide_filter_unavailable">Providerprogramma\'s zijn niet beschikbaar</string>
+    <string name="livetv_guide_filter_empty">Geen zenders komen overeen met deze filters</string>
+    <string name="livetv_guide_filter_empty_help">Verander of wis Zenderfilters in het ⚙-menu van de gids om meer zenders te tonen.</string>
+    <string name="livetv_guide_channel_name_schedule">Uit zendernaam</string>
+    <string name="livetv_guide_channel_name_estimated">Uit zendernaam · geschat einde</string>
+    <string name="iptv_recording_optimization">Opnameoptimalisatie</string>
+    <string name="iptv_recording_optimization_off">Uit</string>
+    <string name="iptv_recording_optimization_note">Comprimeer nieuwe klaar opnames op dit apparaat of USB naar HEVC. Deze keuze blijft op dit apparaat. Sommige beelddetails kunnen verloren gaan. Draait terwijl de app open is en het afspelen gestopt is. Het scherm blijft wakker tijdens de conversie. Vereist een ondersteunde hardware-encoder en tijdelijke vrije ruimte. Het origineel blijft bewaard als de conversie niet wordt ondersteund of geen ruimte bespaart. Opnames in gedeelde mappen blijven in hun originele formaat.</string>
+    <string name="iptv_recording_optimization_cancel">HEVC-conversie annuleren</string>
+    <string name="iptv_recording_optimization_heading">Opnameoptimalisatie</string>
+    <string name="main_settings_search_title">Instellingen zoeken</string>
+    <string name="main_settings_search_hint">Voer een instellingsnaam of trefwoord in</string>
+    <string name="main_settings_search_submit">Zoeken</string>
+    <string name="main_settings_search_empty">Geen instellingen gevonden.</string>
+</resources>

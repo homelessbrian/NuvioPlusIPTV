@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Calitatea nu apare în nume"</string>
     <string name="iptv_backup_order_reset">"Înapoi la ordinea implicită"</string>
     <string name="iptv_backup_order_no_sources">"Încă nu există liste sau suplimente"</string>
+    <string name="iptv_sports_recheck">Reverifică</string>
+    <string name="iptv_sports_recheck_unavailable">Niciun canal nu e gata de verificat.</string>
+    <string name="iptv_sports_recheck_paused">Verificări întrerupte în timpul redării sau înregistrării</string>
 </resources>

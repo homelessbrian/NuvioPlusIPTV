@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,15 +23,24 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nuvio.tv.livetv.record.DriveFolders
+import com.nuvio.tv.livetv.record.RecordingStorage
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.settings.DriveFolderDialog
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /** Android folder picker where available; Fire TV can instead use the existing TV drive browser. */
 @Composable
-internal fun PlaylistDownloadFolderPicker(profile: Int, onChosen: () -> Unit, onDismiss: () -> Unit) {
+internal fun PlaylistDownloadFolderPicker(
+    profile: Int,
+    onChosen: () -> Unit,
+    onDismiss: () -> Unit,
+    /** Set to only pick a folder (to move downloads into), leaving where new downloads go as it is. */
+    onPicked: ((VodDownloadFolder) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var browse by rememberSaveable { mutableStateOf(false) }
@@ -42,9 +52,11 @@ internal fun PlaylistDownloadFolderPicker(profile: Int, onChosen: () -> Unit, on
         if (saving) return
         saving = true
         scope.launch {
-            val saved = vodDownloads(context).chooseFolder(profile, id, label)
+            val saved = if (onPicked != null) vodDownloads(context).checkFolder(id)
+                else vodDownloads(context).chooseFolder(profile, id, label)
             saving = false
-            if (saved) onChosen() else {
+            if (saved && onPicked != null) onPicked(VodDownloadFolder(id, label))
+            else if (saved) onChosen() else {
                 browse = false
                 problem = context.getString(R.string.iptv_od_folder_write_failed)
             }
@@ -73,7 +85,7 @@ internal fun PlaylistDownloadFolderPicker(profile: Int, onChosen: () -> Unit, on
         val listener = LifecycleEventObserver { _, event ->
             if (waitingForAccess && event == Lifecycle.Event.ON_RESUME) {
                 waitingForAccess = false
-                if (DriveFolders.hasAccess()) browse = true
+                if (DriveFolders.hasAccess(context)) browse = true
                 else problem = context.getString(R.string.iptv_od_allow_files)
             }
         }
@@ -81,13 +93,30 @@ internal fun PlaylistDownloadFolderPicker(profile: Int, onChosen: () -> Unit, on
         onDispose { lifecycle.removeObserver(listener) }
     }
 
+    // The app's own folder on this device and each drive (the places recordings offer): no
+    // permission and no picker, so downloads can always be given somewhere to go.
+    val appChoices by produceState(emptyList<RecordingStorage.Choice>()) {
+        value = withContext(Dispatchers.IO) {
+            RecordingStorage.choices(context).filter { !it.isFolder && !it.isNetwork }
+        }
+    }
+
+    val network by produceState<VodDownloadFolder?>(null) {
+        value = withContext(Dispatchers.IO) { VodNetworkStorage.choice(context) }
+    }
+
     if (browse) {
         DriveFolderDialog(locale = Locale.getDefault(), forDownloads = true, onDismiss = { browse = false }, onChosen = { id ->
             val folder = DriveFolders.parse(id)
-            if (folder != null) save(id, folder.drive + "/" + folder.path)
+            if (folder != null) {
+                // Moving: name the drive as it's shown (not its id), as the Move To list does.
+                val drive = if (onPicked != null) DriveFolders.drives(context).firstOrNull { it.id == folder.drive } else null
+                val name = drive?.let { if (it.primary) context.getString(R.string.iptv_od_move_this_device) else it.label }
+                save(id, if (name != null) (if (folder.path.isEmpty()) name else "$name › ${folder.path}") else folder.drive + "/" + folder.path)
+            }
         })
     } else {
-        NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.iptv_od_dl_folder),
+        NuvioDialog(onDismiss = onDismiss, title = stringResource(if (onPicked != null) R.string.iptv_od_move_title else R.string.iptv_od_dl_folder),
             subtitle = problem ?: stringResource(R.string.iptv_od_dl_folder_hint)) {
             SettingsActionRow(stringResource(R.string.iptv_od_choose_folder), subtitle = null, enabled = !saving, onClick = {
                 try {
@@ -98,10 +127,29 @@ internal fun PlaylistDownloadFolderPicker(profile: Int, onChosen: () -> Unit, on
             })
             if (DriveFolders.supported()) {
                 SettingsActionRow(stringResource(R.string.iptv_od_browse_drives), subtitle = stringResource(R.string.iptv_od_browse_drives_hint), enabled = !saving, onClick = {
-                    if (DriveFolders.hasAccess()) browse = true
+                    if (DriveFolders.hasAccess(context)) browse = true
                     else if (DriveFolders.openAccessSettings(context)) waitingForAccess = true
                     else problem = context.getString(R.string.iptv_od_no_file_settings)
                 })
+            }
+            network?.let { choice ->
+                SettingsActionRow(
+                    title = choice.label,
+                    subtitle = stringResource(R.string.iptv_od_network_folder_hint),
+                    enabled = !saving,
+                    onClick = { save(choice.id, choice.label) },
+                )
+            }
+            appChoices.forEach { choice ->
+                SettingsActionRow(
+                    title = stringResource(
+                        R.string.iptv_drive_folder_drive_row, choice.label,
+                        RecordingStorage.sizeLabel(choice.freeBytes, Locale.getDefault())
+                    ),
+                    subtitle = stringResource(R.string.iptv_place_app_folder_note),
+                    enabled = !saving,
+                    onClick = { save(VodDownloadFiles.appId(choice), choice.label) }
+                )
             }
         }
     }

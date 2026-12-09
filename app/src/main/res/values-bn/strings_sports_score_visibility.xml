@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">স্কোর লুকান</string>
+    <string name="sports_hub_show_scores">স্কোর দেখান</string>
+    <string name="sports_hub_show_scores_hint">Sports Hub-এ স্কোর দেখান বেছে নিন।</string>
+</resources>

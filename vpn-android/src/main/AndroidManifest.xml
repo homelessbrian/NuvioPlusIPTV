@@ -4,6 +4,17 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Finding a file picker or file manager for importing a VPN profile. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
     <application>
         <provider android:name="com.nuvio.vpn.android.VpnInitializationProvider"
             android:authorities="${applicationId}.nuvio.vpn.init" android:exported="false"
@@ -12,9 +23,12 @@
             android:exported="false" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:label="@string/vpn_profiles_title" />
-        <service android:name="com.wireguard.android.backend.GoBackend$VpnService" android:enabled="true">
+        <service android:name="com.wireguard.android.backend.GoBackend$VpnService" android:enabled="true"
+            android:process=":wireguard_sdk">
             <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="false" />
         </service>
+        <service android:name="com.nuvio.vpn.android.WireGuardBackendService"
+            android:exported="false" android:process=":wireguard_sdk" />
         <service android:name="com.nuvio.vpn.android.VpnConnectionService"
             android:exported="false" android:permission="android.permission.BIND_VPN_SERVICE" android:foregroundServiceType="specialUse">
             <intent-filter><action android:name="android.net.VpnService" /></intent-filter>

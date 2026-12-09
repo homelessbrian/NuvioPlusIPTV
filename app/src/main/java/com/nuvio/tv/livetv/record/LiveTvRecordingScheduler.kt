@@ -71,7 +71,8 @@ data class ChannelSnapshot(
     }
 
     companion object {
-        fun of(c: LiveChannel) = ChannelSnapshot(c.key, c.sourceId, c.name, c.logo,
+        // Recordings belong to the original channel, whichever spot they were set from.
+        fun of(c: LiveChannel) = ChannelSnapshot(com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(c.key), c.sourceId, c.name, c.logo,
             if (c.stalkerRef != null) "" else c.url, if (c.stalkerRef != null) emptyMap() else c.headers, c.catchup, c.stalkerRef)
 
         fun fromJson(o: JSONObject): ChannelSnapshot {
@@ -114,6 +115,8 @@ data class RecordingSchedule(
     val isNew: Boolean? = null,
     /** Stored listing time, before the user's display offset. Used if its synopsis arrives later. */
     val guideStartMs: Long? = null,
+    /** Channels this airing's catch-up already failed on (the series' channel, then backups tried). */
+    val tried: List<String> = emptyList(),
 ) {
     val pre: Long get() = if (preMs >= 0) preMs else LiveTvRecordingScheduler.PRE_MS
     val post: Long get() = if (postMs >= 0) postMs else LiveTvRecordingScheduler.POST_MS
@@ -128,6 +131,7 @@ data class RecordingSchedule(
         providerSourceIdentity?.let { put("providerSourceIdentity", it) }
         isNew?.let { put("isNew", it) }
         guideStartMs?.let { put("guideStartMs", it) }
+        if (tried.isNotEmpty()) put("tried", JSONArray(tried))
     }
 
     companion object {
@@ -149,9 +153,21 @@ data class RecordingSchedule(
             providerSourceIdentity = o.optString("providerSourceIdentity").ifBlank { null },
             isNew = if (o.has("isNew")) o.optBoolean("isNew") else null,
             guideStartMs = o.optLong("guideStartMs").takeIf { it > 0 },
+            tried = o.optJSONArray("tried")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }.orEmpty(),
         )
     }
 }
+
+/** A copy of a series' channel in another playlist (Backup Channels). */
+data class SeriesBackupCopy(
+    val channel: LiveChannel,
+    val playlistName: String,
+    val catchupDays: Int,
+    /** Has catch-up, so it can be used. */
+    val usable: Boolean,
+    /** Unticked in Backup Channels. */
+    val skipped: Boolean,
+)
 
 /** A recording rule for one channel, matching a series title or a keyword phrase. */
 data class SeriesRule(
@@ -173,7 +189,11 @@ data class SeriesRule(
     val postMin: Int = -1,
     val matchKeyword: Boolean = false,
     /** Guide start times of individual keyword airings canceled by hand. */
-    val skippedStarts: List<Long> = emptyList()
+    val skippedStarts: List<Long> = emptyList(),
+    /** Backup channels turned off for this series (catch-up isn't tried from other playlists). */
+    val backupsOff: Boolean = false,
+    /** Copies in other playlists (channel keys) unticked in Backup Channels. */
+    val backupSkip: List<String> = emptyList()
 ) {
     val norm: String get() = LiveTvRepository.normalize(title)
     val hasOwnTimes: Boolean get() = preMin >= 0 || postMin >= 0
@@ -190,6 +210,8 @@ data class SeriesRule(
         put("preMin", preMin); put("postMin", postMin)
         if (matchKeyword) put("matchKeyword", true)
         if (skippedStarts.isNotEmpty()) put("skippedStarts", JSONArray(skippedStarts))
+        if (backupsOff) put("backupsOff", true)
+        if (backupSkip.isNotEmpty()) put("backupSkip", JSONArray(backupSkip))
     }
 
     companion object {
@@ -200,7 +222,9 @@ data class SeriesRule(
             o.optInt("preMin", -1),
             o.optInt("postMin", -1),
             o.optBoolean("matchKeyword"),
-            o.optJSONArray("skippedStarts")?.let { a -> (0 until a.length()).map { a.optLong(it) }.filter { it > 0L } }.orEmpty()
+            o.optJSONArray("skippedStarts")?.let { a -> (0 until a.length()).map { a.optLong(it) }.filter { it > 0L } }.orEmpty(),
+            o.optBoolean("backupsOff"),
+            o.optJSONArray("backupSkip")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }.orEmpty()
         )
     }
 }
@@ -332,11 +356,11 @@ class LiveTvRecordingScheduler @Inject constructor(
 
     /** True if [program] on [channelKey] is set to record. */
     fun isScheduled(channelKey: String, program: EpgProgram): Boolean =
-        _schedules.value.any { it.channel.key == channelKey && it.startMs == program.startMs }
+        _schedules.value.any { it.channel.key == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey) && it.startMs == program.startMs }
 
     fun seriesFor(channelKey: String, title: String): SeriesRule? {
         val n = LiveTvRepository.normalize(title)
-        return _series.value.firstOrNull { !it.matchKeyword && it.channel.key == channelKey && it.norm == n }
+        return _series.value.firstOrNull { !it.matchKeyword && it.channel.key == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey) && it.norm == n }
     }
 
     /**
@@ -513,9 +537,10 @@ class LiveTvRecordingScheduler @Inject constructor(
 
     /** Cancels a scheduled show. */
     fun cancel(channelKey: String, startMs: Long) {
+        val base = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey)
         scope.launch {
             mutex.withLock {
-                val gone = _schedules.value.filter { it.channel.key == channelKey && it.startMs == startMs }
+                val gone = _schedules.value.filter { it.channel.key == base && it.startMs == startMs }
                 gone.forEach { markSeenLocked(it) }
                 gone.forEach { disarm(it) }
                 _schedules.value = _schedules.value - gone.toSet()
@@ -576,7 +601,7 @@ class LiveTvRecordingScheduler @Inject constructor(
         if (rule.keyword.isEmpty()) return@withContext KeywordRecordingResult.INVALID
         val added = mutex.withLock {
             loadLocked()
-            if (_series.value.any { it.matchKeyword && it.channel.key == channel.key && it.keyword == rule.keyword }) {
+            if (_series.value.any { it.matchKeyword && it.channel.key == rule.channel.key && it.keyword == rule.keyword }) {
                 false
             } else {
                 val rules = _series.value + rule
@@ -630,6 +655,119 @@ class LiveTvRecordingScheduler @Inject constructor(
                 save()
             }
         }
+    }
+
+    // ------------------------------------------------------------------ backup channels
+
+    /** Turns a series' backup channels off (or back to automatic). */
+    fun setBackupsOff(seriesId: String, off: Boolean) {
+        scope.launch {
+            mutex.withLock {
+                _series.value = _series.value.map { if (it.id == seriesId) it.copy(backupsOff = off) else it }
+                save()
+            }
+        }
+    }
+
+    /** Ticks ([use]) or unticks one copy in a series' Backup Channels; ticking one also turns backups on. */
+    fun setBackupUsed(seriesId: String, channelKey: String, use: Boolean) {
+        scope.launch {
+            mutex.withLock {
+                _series.value = _series.value.map { r ->
+                    if (r.id != seriesId) r
+                    else if (use) r.copy(backupsOff = false, backupSkip = r.backupSkip - channelKey)
+                    else r.copy(backupSkip = (r.backupSkip + channelKey).distinct())
+                }
+                save()
+            }
+        }
+    }
+
+    /**
+     * The same channel in your other playlists, for a series' Backup Channels: found by name the way
+     * the Backups list finds them (quality tags ignored, other local stations and locked groups left
+     * out), in your Channel Order. Only copies with catch-up can be used.
+     */
+    suspend fun backupCopies(rule: SeriesRule): List<SeriesBackupCopy> = withContext(Dispatchers.Default) {
+        val channels = repository.channels.value
+        val main = channels.firstOrNull { it.key == rule.channel.key } ?: rule.channel.toChannel()
+        val name = com.nuvio.tv.livetv.ui.backupName(main.name)
+        if (name.length < 2) return@withContext emptyList()
+        val note = com.nuvio.tv.livetv.ui.stationNote(main.name)
+        val settings = prefs.currentSettings()
+        val locked = runCatching { prefs.userState.first().lockedGroups }.getOrDefault(emptySet())
+        val names = prefs.currentPlaylists().associate { it.id to it.name }
+        val found = channels.asSequence()
+            .filter { it.sourceId != main.sourceId && !com.nuvio.tv.livetv.model.BackupOrder.isAddon(it) }
+            .filter { com.nuvio.tv.livetv.ui.backupName(it.name) == name }
+            .filter { c -> val b = com.nuvio.tv.livetv.ui.stationNote(c.name); note == null || b == null || note == b }
+            .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, settings, locked) }
+            .distinctBy { com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it.key) }
+            .toList()
+        com.nuvio.tv.livetv.model.BackupOrder.organize(found, settings, names) { it }.flatMap { it.channels }.map { c ->
+            val days = c.catchup?.days ?: 0
+            SeriesBackupCopy(
+                channel = c,
+                playlistName = names[c.sourceId] ?: c.sourceName,
+                catchupDays = days,
+                usable = days > 0,
+                skipped = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(c.key) in rule.backupSkip,
+            )
+        }
+    }
+
+    /**
+     * A series episode whose catch-up failed on its channel (out of tries, or no catch-up there any
+     * more): sets it again on the series' next backup copy, with a fresh set of tries. False when
+     * there's none left to try (backups off, none found, none with catch-up that still keeps it).
+     */
+    private suspend fun tryBackup(s: RecordingSchedule): Boolean {
+        if (!s.useCatchup) return false
+        val rule = _series.value.firstOrNull { it.id == s.seriesId } ?: return false
+        if (rule.matchKeyword || rule.backupsOff) return false
+        val now = System.currentTimeMillis()
+        val tried = (s.tried + s.channel.key).distinct()
+        val copies = runCatching { backupCopies(rule) }.getOrDefault(emptyList())
+            .filter { it.usable && !it.skipped && com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it.channel.key) !in tried }
+        for (copy in copies) {
+            val ch = copy.channel
+            // The provider has to still keep the show.
+            if (s.stopMs + copy.catchupDays * 24 * 60 * 60_000L - 60 * 60_000L <= now) continue
+            // The same airing in this copy's own guide (its times can be a few minutes off).
+            val listing = runCatching { repository.listingsBetween(ch.key, s.startMs - 45 * 60_000L, s.stopMs + 45 * 60_000L) }
+                .getOrDefault(emptyList())
+                .filter { LiveTvRepository.normalize(cleanTitle(it.title)) == rule.norm }
+                .minByOrNull { kotlin.math.abs(it.startMs - s.startMs) }
+                ?.takeIf { kotlin.math.abs(it.startMs - s.startMs) <= 30 * 60_000L }
+            val stalker = ch.stalkerRef
+            if (stalker != null && (listing?.providerProgramId.isNullOrBlank() || listing?.providerSourceIdentity != stalker.sourceIdentity)) continue
+            val next = s.copy(
+                id = "s" + System.nanoTime(),
+                channel = ChannelSnapshot.of(ch),
+                startMs = listing?.startMs ?: s.startMs,
+                stopMs = listing?.stopMs ?: s.stopMs,
+                attempts = 0,
+                nextTryMs = now,
+                providerProgramId = listing?.providerProgramId,
+                providerSourceIdentity = listing?.providerSourceIdentity,
+                tried = tried,
+            )
+            val added = mutex.withLock {
+                val rest = _schedules.value.filterNot { it.id == s.id }
+                if (rest.any { it.channel.key == next.channel.key && it.startMs == next.startMs }) return@withLock false
+                _schedules.value = (rest + next).sortedBy { it.startMs }
+                save()
+                arm(next)
+                true
+            }
+            if (!added) continue
+            val from = prefs.currentPlaylists().firstOrNull { it.id == s.channel.sourceId }?.name ?: s.channel.name
+            val message = context.getString(com.nuvio.tv.R.string.iptv_series_backup_switching, s.title, from, copy.playlistName)
+            LiveTvNotice.show(message)
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add(message)
+            return true
+        }
+        return false
     }
 
     /** Stops a series rule (and cancels the airings it set that haven't started). */
@@ -869,11 +1007,14 @@ class LiveTvRecordingScheduler @Inject constructor(
             val catchup = channel.catchup ?: s.channel.catchup
             val stalkerArchive = channel.stalkerRef?.let { ref ->
                 if (s.providerSourceIdentity != ref.sourceIdentity) {
-                    drop(s, "\"${s.title}\" couldn't be saved: its portal identity changed")
+                    if (!tryBackup(s)) drop(s, "\"${s.title}\" couldn't be saved: its portal identity changed")
                     return@launch
                 }
                 val programId = s.providerProgramId?.takeIf { it.isNotBlank() }
-                    ?: run { drop(s, "\"${s.title}\" couldn't be saved: its portal archive identifier is unavailable"); return@launch }
+                    ?: run {
+                        if (!tryBackup(s)) drop(s, "\"${s.title}\" couldn't be saved: its portal archive identifier is unavailable")
+                        return@launch
+                    }
                 ref.copy(kind = StalkerContentKind.ARCHIVE, command = "", programId = programId)
             }
             val settings = prefs.currentSettings()
@@ -893,11 +1034,15 @@ class LiveTvRecordingScheduler @Inject constructor(
                 // providers send at full speed; one long TS stream is often sent at viewing speed
                 // or slower. The TS link stays as the fall-back if the HLS one sends nothing.
                 CatchupUrlBuilder.build(channel.url, it, s.startMs - s.pre - shift, s.stopMs + s.post - shift, now,
-                    preferHls = settings.catchupPreferHls, serverTimezone = zone)
+                    preferHls = when (playlist?.catchupFormat) {
+                        "hls" -> true
+                        "ts" -> false
+                        else -> settings.catchupPreferHls
+                    }, serverTimezone = zone)
             }
             if (url == null) {
                 // No catch-up link after all: nothing to download.
-                drop(s, "\"${s.title}\" couldn't be saved: this channel's catch-up isn't available")
+                if (!tryBackup(s)) drop(s, "\"${s.title}\" couldn't be saved: this channel's catch-up isn't available")
                 return@launch
             }
             // One catch-up download per provider at a time, oldest show first: most accounts allow
@@ -940,7 +1085,11 @@ class LiveTvRecordingScheduler @Inject constructor(
                     // still keeps the show, and straight away once the connection is back.
                     val offline = rec.status == RecordingStatus.FAILED && (!online() || looksOffline(rec.problem))
                     val keptUntil = s.stopMs + (catchup?.days ?: 1).coerceAtLeast(1) * 24 * 60 * 60_000L - 60 * 60_000L
-                    val retryable = offline || s.attempts < MAX_TRIES
+                    // A full or missing drive is still full or missing in half an hour: the failed
+                    // recording stays in the list with its reason instead of quietly going round again.
+                    val hopeless = rec.status == RecordingStatus.FAILED && !offline && storageProblem(rec.problem)
+                    if (hopeless) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("\"${s.title}\": not tried again (${rec.problem})")
+                    val retryable = !hopeless && (offline || s.attempts < MAX_TRIES)
                     if (rec.status == RecordingStatus.FAILED && retryable && System.currentTimeMillis() < keptUntil) {
                         // Not ready at the provider yet (or a hiccup): try again in a while.
                         recorder.delete(rec.id)
@@ -959,6 +1108,10 @@ class LiveTvRecordingScheduler @Inject constructor(
                                 arm(retry)
                             }
                         }
+                    } else if (rec.status == RecordingStatus.FAILED && !hopeless && !matchKeyword) {
+                        // Out of tries here (or the provider no longer keeps it): the series' backup
+                        // channels in other playlists, if it has any. The failed try goes once one takes over.
+                        scope.launch { if (tryBackup(s)) recorder.delete(rec.id) }
                     }
                 },
                 expectedSec = if (stalkerArchive != null) (s.stopMs - s.startMs) / 1000.0 else (s.stopMs + s.post - (s.startMs - s.pre)) / 1000.0,
@@ -992,6 +1145,13 @@ class LiveTvRecordingScheduler @Inject constructor(
         val n = cm.activeNetwork ?: return@runCatching false
         cm.getNetworkCapabilities(n)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }.getOrDefault(true)
+
+    /** Failures a later try can't fix by itself: the drive is full, gone, or can't be written to. */
+    private fun storageProblem(problem: String?): Boolean {
+        val p = problem?.lowercase() ?: return false
+        return listOf("not enough storage space", "no space left", "enospc", "drive it was recording to was removed",
+            "recording folder could not be created").any { it in p }
+    }
 
     /** Failures that mean "no connection at all", not "the provider said no". */
     private fun looksOffline(problem: String?): Boolean {

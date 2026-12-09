@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Ẩn tỷ số</string>
+    <string name="sports_hub_show_scores">Hiển thị tỉ số</string>
+    <string name="sports_hub_show_scores_hint">Chọn Hiện tỷ số trong Trung tâm Thể thao.</string>
+</resources>

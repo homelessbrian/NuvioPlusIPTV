@@ -65,6 +65,13 @@ class LiveTvTimeshift(private val context: Context) {
     val liveReaderViable: Boolean get() = synchronized(this) { liveFeed?.bytes?.liveReaderViable == true }
     @Synchronized fun setLivePaused(paused: Boolean) { liveFeed?.bytes?.setPaused(paused) }
 
+    /**
+     * The recording stopped because the channel stopped sending (not because you went live):
+     * once play reaches the end of what was saved, say why it went back to live.
+     */
+    @Volatile var endedByProblem = false
+        private set
+
     /** Time dropped from the start of an HLS recording (past the time limit). */
     @Volatile var trimmedMs: Long = 0L
         private set
@@ -91,10 +98,20 @@ class LiveTvTimeshift(private val context: Context) {
         runCatching { (baseDir.takeIf { it.exists() || it.mkdirs() } ?: context.cacheDir).usableSpace > (minutes * 35L + 300L) * 1024 * 1024 }.getOrDefault(false)
 
     /**
+     * How many minutes of buffer fit in the free space now (same rough measure as [hasRoomFor]),
+     * up to [max]: a box short on space gets a shorter buffer instead of none. 0: not even one.
+     */
+    fun minutesThatFit(max: Int): Int =
+        runCatching {
+            val freeMb = (baseDir.takeIf { it.exists() || it.mkdirs() } ?: context.cacheDir).usableSpace / (1024 * 1024)
+            ((freeMb - 300L) / 35L).coerceIn(0L, max.toLong()).toInt()
+        }.getOrDefault(0)
+
+    /**
      * Starts recording [url] (with [headers]). Returns the session to play, or null if this
      * stream can't be recorded (encrypted HLS, a link that won't open…).
      */
-    @Synchronized fun start(
+    @Synchronized internal fun start(
         url: String,
         headers: Map<String, String>,
         /** Older parts dropped past this (null: keep it all, for a catch-up replay). */
@@ -107,6 +124,8 @@ class LiveTvTimeshift(private val context: Context) {
         leadMs: Long? = null,
         /** HLS with separate sound: the language being listened to. */
         audioLanguage: String? = null,
+        /** HLS: the quality the player was showing, saved in that quality rather than the top one. */
+        watching: HlsPieces.Watching? = null,
         refreshStream: (suspend () -> StalkerPlayback)? = null,
         policy: StalkerMediaPolicy? = null,
         mimeType: String? = null,
@@ -126,6 +145,7 @@ class LiveTvTimeshift(private val context: Context) {
         trimmedMs = 0L
         savedMs = 0L
         firstBatchMs = 0L
+        endedByProblem = false
         recording = true
         historyAvailable = true
         val s = if (isHls) {
@@ -133,7 +153,7 @@ class LiveTvTimeshift(private val context: Context) {
             Session(Kind.HLS, now, Uri.fromFile(local), dir).also {
                 job = scope.launch {
                     previousProvider?.join()
-                    recordHls(url, headers, dir, local, keepMinutes ?: 24 * 60, live = reconnect, leadMs = leadMs, audioLanguage = audioLanguage, label = label, refreshStream = refreshStream, initialPolicy = policy)
+                    recordHls(url, headers, dir, local, keepMinutes ?: 24 * 60, live = reconnect, leadMs = leadMs, audioLanguage = audioLanguage, watching = watching, label = label, refreshStream = refreshStream, initialPolicy = policy)
                 }
             }
         } else {
@@ -320,7 +340,11 @@ class LiveTvTimeshift(private val context: Context) {
                 }
                 report.add("$label: connection ended after ${(System.currentTimeMillis() - t0) / 1000}s, ${bytes / 1024} KB ($why); reconnecting")
                 // Got nothing at all several times running: give up (the provider won't serve it).
-                if (bytes == 0L && attempt >= 9) { report.add("Pause buffer: gave up (no data)"); break }
+                if (bytes == 0L && attempt >= 9) {
+                    report.add("Pause buffer: gave up (no data)")
+                    if (reconnect) withWriter(writer, dir) { endedByProblem = true }
+                    break
+                }
                 if (bytes > 0) attempt = 1
             }
         } finally {
@@ -397,6 +421,7 @@ class LiveTvTimeshift(private val context: Context) {
         live: Boolean,
         leadMs: Long?,
         audioLanguage: String?,
+        watching: HlsPieces.Watching?,
         label: String,
         refreshStream: (suspend () -> StalkerPlayback)? = null,
         initialPolicy: StalkerMediaPolicy? = null,
@@ -409,12 +434,16 @@ class LiveTvTimeshift(private val context: Context) {
             LiveHttp.open(address, requestHeaders, 20_000, policy)
         }
         val stopped = { !writer.isActive || !recording || !ownsWriter(writer, dir) }
+        // Set once the saved playlists exist: ends them, so play reaches their end (and goes back
+        // to live) instead of waiting for pieces that will never come.
+        var endPlaylists: (() -> Unit)? = null
+        var failed = false
         try {
             checkWriter(writer, dir)
             val (firstText, firstUrl) = LiveHttp.fetch(url, headers, policy)
             checkWriter(writer, dir)
             val choice = if (HlsPieces.isMaster(firstText)) {
-                HlsPieces.pick(firstUrl, firstText, audioLanguage) ?: return
+                HlsPieces.pick(firstUrl, firstText, audioLanguage, watching) ?: return
             } else null
             val videoUrl = choice?.videoUrl ?: firstUrl
             val audioUrl = choice?.audioUrl
@@ -434,9 +463,22 @@ class LiveTvTimeshift(private val context: Context) {
                 return
             }
             if (audio != null) report.add("$label: saving picture and sound separately (sound: ${choice?.audioLanguage ?: "default"})")
+            choice?.let { report.add("$label: saving ${it.streamAttrs.substringBefore(',')}" + if (watching != null) " (the quality being watched)" else "") }
+            endPlaylists = {
+                if (audio == null) video.write(local, ended = true)
+                else if (video.saved.isNotEmpty() && audio.saved.isNotEmpty()) {
+                    audio.write(audioFile, ended = true)
+                    video.write(videoFile, ended = true)
+                }
+            }
             var masterWritten = false
             var lastProgressAt = System.currentTimeMillis()
             var lastSavedName: String? = null
+            // When a new piece last came in (a portal refresh doesn't count), and playlist
+            // look-ups that failed in a row: a channel that stops sending is given up on, rather
+            // than tried forever while play waits at the end of what's saved.
+            var lastPieceAt = System.currentTimeMillis()
+            var fetchFailures = 0
             suspend fun refreshPortal() {
                 val fresh = refreshStream?.invoke() ?: return
                 checkWriter(writer, dir)
@@ -445,7 +487,7 @@ class LiveTvTimeshift(private val context: Context) {
                 policy = fresh.policy
                 val (text, servedAt) = LiveHttp.fetch(fresh.url, fresh.headers, policy)
                 checkWriter(writer, dir)
-                val refreshed = if (HlsPieces.isMaster(text)) HlsPieces.pick(servedAt, text, audioLanguage) else null
+                val refreshed = if (HlsPieces.isMaster(text)) HlsPieces.pick(servedAt, text, audioLanguage, watching) else null
                 if ((refreshed?.audioUrl != null) != (audio != null)) throw IllegalStateException("The portal changed its audio format.")
                 video.url = refreshed?.videoUrl ?: servedAt
                 audio?.url = refreshed?.audioUrl ?: audio?.url.orEmpty()
@@ -472,28 +514,54 @@ class LiveTvTimeshift(private val context: Context) {
                     if (firstBatchMs == 0L && video.saved.isNotEmpty()) firstBatchMs = (video.totalSec * 1000).toLong()
                 }
                 checkWriter(writer, dir)
+                // Dropped pieces are deleted only once the rewritten playlists no longer list them.
                 if (audio == null) {
                     video.write(local, ended = false)
+                    video.deleteDropped()
                 } else if (video.saved.isNotEmpty() && audio.saved.isNotEmpty()) {
                     audio.write(audioFile, ended = false)
                     checkWriter(writer, dir)
                     video.write(videoFile, ended = false)
+                    audio.deleteDropped()
+                    video.deleteDropped()
                     if (!masterWritten) {
                         checkWriter(writer, dir)
                         HlsPieces.writeMaster(local, choice!!, videoFile.name, audioFile.name)
                         masterWritten = true
                     }
                 }
-                if (video.saved.lastOrNull()?.name != lastSavedName) { lastSavedName = video.saved.lastOrNull()?.name; lastProgressAt = System.currentTimeMillis() }
-                else if (refreshStream != null && live && System.currentTimeMillis() - lastProgressAt > 20_000L) refreshPortal()
+                val now = System.currentTimeMillis()
+                if (video.saved.lastOrNull()?.name != lastSavedName) {
+                    lastSavedName = video.saved.lastOrNull()?.name
+                    lastProgressAt = now
+                    lastPieceAt = now
+                } else {
+                    // Nothing new for a while: 3 piece lengths (at least 30 s); portal channels
+                    // get longer, as they first try a fresh link (after 20 s).
+                    val stallMs = if (refreshStream != null) 90_000L else maxOf(vm.target * 3_000L, 30_000L)
+                    if (live && now - lastPieceAt > stallMs) {
+                        report.add("$label: no new video for ${(now - lastPieceAt) / 1000}s; stopped")
+                        failed = true
+                        break
+                    }
+                    if (refreshStream != null && live && now - lastProgressAt > 20_000L) refreshPortal()
+                }
                 delay((vm.target * 1000L / 2).coerceIn(1_000L, 6_000L))
                 try {
                     vm = video.fetch()
                     checkWriter(writer, dir)
+                    fetchFailures = 0
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    delay(2_000)
+                    fetchFailures++
+                    if (fetchFailures >= MAX_FETCH_FAILURES) {
+                        report.add("$label: the channel's playlist failed $fetchFailures times in a row; stopped")
+                        failed = true
+                        break
+                    }
+                    // 2, 4, then 8 s between tries.
+                    delay((2_000L shl (fetchFailures - 1).coerceAtMost(2)))
                     if (refreshStream != null) refreshPortal()
                     continue
                 }
@@ -505,8 +573,17 @@ class LiveTvTimeshift(private val context: Context) {
             val problem = if (refreshStream != null) "Stalker stream unavailable" else e.message ?: e.javaClass.simpleName
             Log.w(TAG, "HLS recording stopped: $problem")
             report.add("$label: HLS saving stopped ($problem)")
+            failed = true
         } finally {
-            synchronized(this) { if (job === writer && session?.dir == dir) recording = false }
+            // Not when you went live or changed channel (that cancels this, and the files go).
+            val owner = synchronized(this) {
+                (writer.isActive && job === writer && session?.dir == dir).also { mine ->
+                    if (job === writer && session?.dir == dir) recording = false
+                    if (mine && failed && live) endedByProblem = true
+                }
+            }
+            // After recording is off, so reaching this end goes back to live rather than waiting.
+            if (owner) endPlaylists?.let { end -> runCatching { end() } }
         }
     }
 
@@ -556,6 +633,8 @@ class LiveTvTimeshift(private val context: Context) {
 
     private companion object {
         const val TAG = "LiveTvTimeshift"
+        /** Playlist look-ups failed in a row (2, 4, 8, 8, 8 s apart) before the buffer stops. */
+        const val MAX_FETCH_FAILURES = 6
         /** Buffers and saved replays in use right now (by any player): never cleaned up. */
         val ACTIVE: MutableSet<File> = java.util.Collections.synchronizedSet(HashSet())
     }

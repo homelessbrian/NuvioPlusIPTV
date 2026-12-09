@@ -72,7 +72,6 @@ import com.nuvio.tv.livetv.sports.StripGameCard
 import com.nuvio.tv.livetv.ui.ChannelLogo
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.LiveTextField
-import com.nuvio.tv.livetv.ui.LocalLiveSolidHighlight
 import com.nuvio.tv.livetv.ui.liveCellColors
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.livetv.ui.LONG_PRESS_MS
@@ -904,9 +903,7 @@ private fun PickerChannelRow(
     indent: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val colors = liveCellColors(focused = selected && active, idle = if (selected) Color.White.copy(alpha = 0.08f) else Color.Transparent)
-    // On a solid highlight the accent-coloured bits would disappear: make them white.
-    val onSolid = selected && active && LocalLiveSolidHighlight.current
-    val accent = if (onSolid) Color.White else NuvioTheme.colors.Secondary
+    val accent = NuvioTheme.colors.Secondary
     Row(
         Modifier.fillMaxWidth().height(62.dp).padding(start = 8.dp + indent, end = 8.dp, top = 3.dp, bottom = 3.dp)
             .clip(RowShape).background(colors.background).border(2.dp, colors.border, RowShape)
@@ -1065,6 +1062,32 @@ internal object MultiviewLayoutMemory {
 
     fun save(context: android.content.Context, layout: MultiviewLayout) {
         context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).edit().putString(KEY, layout.name).apply()
+    }
+}
+
+/**
+ * How this box did when an HDR pane tried one of the TV's video windows in the grid: "passed"
+ * (smooth, picture shown), "failed" (black or choppy — never tried again), or nothing yet.
+ * Remembered per box (a plain preference, not synced), so a failed box is not retried every visit.
+ */
+internal object MultiviewHdrWindowMemory {
+    private const val FILE = "multiview"
+    private const val KEY = "hdr_grid_window"
+
+    /** True when the trial passed, false when it failed, null when this box has not been tried. */
+    fun verdict(context: android.content.Context): Boolean? =
+        when (context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).getString(KEY, null)) {
+            "passed" -> true
+            "failed" -> false
+            else -> null
+        }
+
+    fun rememberPassed(context: android.content.Context) {
+        context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).edit().putString(KEY, "passed").apply()
+    }
+
+    fun rememberFailed(context: android.content.Context) {
+        context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE).edit().putString(KEY, "failed").apply()
     }
 }
 

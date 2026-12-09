@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"إنشاء"</string>
     <string name="iptv_network_find_bad_folder_name">"اكتب اسم مجلد دون \\ / : * ? \" &lt; > أو |"</string>
     <string name="iptv_network_find_loading_folders">"جارٍ تحميل المجلدات…"</string>
+    <string name="iptv_network_home_address">عنوان المنزل</string>
+    <string name="iptv_network_away_address">عنوان الخارج (اختياري)</string>
+    <string name="iptv_network_away_hint">IP أو اسم مضيف Tailscale</string>
+    <string name="iptv_network_away_bad_address">أدخل عنوان IP الخارجي أو اسم المضيف فقط.</string>
+    <string name="iptv_network_location">موقع مجلد الشبكة</string>
+    <string name="iptv_network_location_description">بدّل العناوين للمجلد المشترك نفسه.</string>
+    <string name="iptv_network_location_home">الرئيسية</string>
+    <string name="iptv_network_location_away">الخارج</string>
 </resources>

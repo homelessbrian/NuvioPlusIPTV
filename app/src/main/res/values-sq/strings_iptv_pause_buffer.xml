@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_pause_buffer_channel_stopped">Kanali ndaloi së dërguari video, prandaj u kthye te transmetimi i drejtpërdrejtë.</string>
+    <string name="iptv_pause_buffer_no_room">Nuk ka hapësirë të lirë të mjaftueshme në këtë televizor për të ruajtur kanalin gjatë pauzës, ndaj është pauzë e thjeshtë.</string>
+    <string name="iptv_pause_spot_gone">Ky kanal ruan vetëm rreth minutën e fundit dhe pika e pauzës nuk ekziston më, ndaj kthehet te drejtpërdrejti.</string>
+</resources>

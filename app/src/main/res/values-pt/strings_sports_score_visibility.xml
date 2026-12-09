@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_hub_hide_scores">Ocultar placares</string>
+    <string name="sports_hub_show_scores">Mostrar Placares</string>
+    <string name="sports_hub_show_scores_hint">Seleciona Mostrar Placares no Hub de Esportes.</string>
+</resources>

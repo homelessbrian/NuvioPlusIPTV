@@ -85,6 +85,7 @@ object RemoteHostDefaults {
         RemoteDefaultBinding(RemoteButton(KeyEvent.KEYCODE_DPAD_DOWN), RemotePress.ONCE, RemoteAction.SHOW_CONTROLS),
         RemoteDefaultBinding(RemoteButton(KeyEvent.KEYCODE_MENU), RemotePress.ONCE, RemoteAction.OPTIONS),
         RemoteDefaultBinding(RemoteButton(KeyEvent.KEYCODE_MEDIA_PLAY), RemotePress.ONCE, RemoteAction.PLAY_PAUSE),
-        RemoteDefaultBinding(RemoteButton(KeyEvent.KEYCODE_MEDIA_PAUSE), RemotePress.ONCE, RemoteAction.PLAY_PAUSE)
+        RemoteDefaultBinding(RemoteButton(KeyEvent.KEYCODE_MEDIA_PAUSE), RemotePress.ONCE, RemoteAction.PLAY_PAUSE),
+        RemoteDefaultBinding(RemoteButton(KeyEvent.KEYCODE_MEDIA_STOP), RemotePress.ONCE, RemoteAction.STOP_PLAYBACK)
     )
 }

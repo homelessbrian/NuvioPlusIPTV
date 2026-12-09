@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_sports_watch_now">Vizionează</string>
+    <string name="iptv_sports_autoplay">Redare automată meci</string>
+    <string name="iptv_sports_autoplay_hint">Ce se întâmplă când selectezi un meci live.</string>
+    <string name="iptv_sports_autoplay_off">Oprit</string>
+    <string name="iptv_sports_autoplay_off_hint">Deschide meciul și alege Vizionează sau un canal.</string>
+    <string name="iptv_sports_autoplay_immediate">Redă imediat</string>
+    <string name="iptv_sports_autoplay_immediate_hint">Deschide sursa cea mai bine clasată pe tot ecranul.</string>
+    <string name="iptv_sports_autoplay_check">Verifică mai întâi fluxurile</string>
+    <string name="iptv_sports_autoplay_check_hint">Deschide cea mai bună sursă funcțională pe tot ecranul. Dacă o verificare nu poate confirma un flux, alege dintre canalele meciului.</string>
+    <string name="iptv_sports_autoplay_limit">Fluxuri de verificat</string>
+    <string name="iptv_sports_autoplay_limit_hint">Numărul maxim de fluxuri pe care redarea automată le verifică înainte să aleagă o sursă.</string>
+    <string name="iptv_sports_autoplay_checking">Se verifică fluxurile… Apasă Înapoi ca să anulezi.</string>
+    <string name="iptv_sports_autoplay_finding">Se caută canale… Apasă Înapoi ca să anulezi.</string>
+    <string name="iptv_sports_autoplay_pick_source">Alege un flux dintre canalele pentru acest meci.</string>
+</resources>

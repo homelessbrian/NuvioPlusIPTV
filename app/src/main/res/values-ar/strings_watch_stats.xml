@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">إحصائيات المشاهدة</string>
+    <string name="watch_stats_entry_detail">إجماليات المشاهدة ونشاط المشاهدة حسب الملف الشخصي</string>
+    <string name="watch_stats_track">تسجيل المشاهدة</string>
+    <string name="watch_stats_track_detail">حفظ أعداد التشغيل ووقت المشاهدة على هذا التلفاز لكل الملفات الشخصية. متوقف افتراضيًا.</string>
+    <string name="watch_stats_profile">الملف الشخصي</string>
+    <string name="watch_stats_check_access">فحص الوصول إلى الملف الشخصي…</string>
+    <string name="watch_stats_pin_required">رمز PIN مطلوب</string>
+    <string name="watch_stats_profile_unavailable">تعذّر التحقق من الوصول إلى هذا الملف الشخصي. حاول مجددًا أثناء تسجيل الدخول والاتصال بالإنترنت.</string>
+    <string name="watch_stats_tracking_failed">تعذّر تغيير تتبّع النشاط.</string>
+    <string name="watch_stats_loading">تحميل الإحصائيات…</string>
+    <string name="watch_stats_read_failed">تعذّر تحميل الإحصائيات.</string>
+    <string name="watch_stats_watched_totals">إجماليات المشاهدة مدى الحياة</string>
+    <string name="watch_stats_watched_detail">من سجل مشاهدة هذا الملف الشخصي على هذا التلفاز. قد يكون سجل Trakt أو Simkl غير مكتمل هنا.</string>
+    <string name="watch_stats_movies">أفلام شوهدت</string>
+    <string name="watch_stats_episodes">حلقات شوهدت</string>
+    <string name="watch_stats_shows">عروض شوهدت</string>
+    <string name="watch_stats_activity">نشاط المشاهدة على هذا التلفاز</string>
+    <string name="watch_stats_paused">التتبّع متوقف. النشاط المتتبَّع سابقًا ما زال متاحًا.</string>
+    <string name="watch_stats_no_activity">لا نشاط مشاهدة مسجلًا لهذه الفترة.</string>
+    <string name="watch_stats_live_time">وقت البث المباشر</string>
+    <string name="watch_stats_on_demand_time">وقت الأفلام والعروض</string>
+    <string name="watch_stats_movie_plays">مرات تشغيل الأفلام</string>
+    <string name="watch_stats_episode_plays">مرات تشغيل الحلقات</string>
+    <string name="watch_stats_top_channels">القنوات الأكثر مشاهدة</string>
+    <string name="watch_stats_no_channels">لا نشاط قنوات مسجلًا.</string>
+    <string name="watch_stats_top_genres">أهم الأنواع حسب مرات التشغيل</string>
+    <string name="watch_stats_genre_plays">أفلام %1$d · حلقات %2$d</string>
+    <string name="watch_stats_no_genres">لا نشاط أنواع مسجلًا.</string>
+    <string name="watch_stats_today">اليوم</string>
+    <string name="watch_stats_this_week">هذا الأسبوع</string>
+    <string name="watch_stats_all_time">كل الأوقات</string>
+    <string name="watch_stats_minutes">%1$d د</string>
+    <string name="watch_stats_under_minute">&lt;1 دقيقة</string>
+    <string name="watch_stats_hours_minutes">%1$d س %2$d د</string>
+</resources>

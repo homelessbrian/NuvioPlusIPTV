@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">Schlüsselwort-Aufnahme</string>
+    <string name="iptv_keyword_recording_dialog_description">Ein Wort oder einen Ausdruck in Sendungstiteln auf diesem Sender abgleichen.</string>
+    <string name="iptv_keyword_recording_dialog_hint">Wort oder Ausdruck</string>
+    <string name="iptv_keyword_recording_dialog_added">Schlüsselwort-Aufnahme hinzugefügt</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">Diese Schlüsselwort-Aufnahme gibt es auf diesem Sender bereits.</string>
+    <string name="iptv_keyword_recording_dialog_invalid">Gib ein Wort oder einen Ausdruck mit mindestens einem Buchstaben oder einer Zahl ein.</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">Die Schlüsselwort-Aufnahme konnte nicht gespeichert werden. Versuch es erneut.</string>
+</resources>

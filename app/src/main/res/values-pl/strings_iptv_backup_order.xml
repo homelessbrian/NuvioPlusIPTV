@@ -19,4 +19,7 @@
     <string name="iptv_backup_order_quality_unknown">"Jakość nie w nazwie"</string>
     <string name="iptv_backup_order_reset">"Przywróć domyślną kolejność"</string>
     <string name="iptv_backup_order_no_sources">"Brak playlist i dodatków"</string>
+    <string name="iptv_sports_recheck">Sprawdź ponownie</string>
+    <string name="iptv_sports_recheck_unavailable">Żadne kanały nie są gotowe do sprawdzenia.</string>
+    <string name="iptv_sports_recheck_paused">Sprawdzanie wstrzymane podczas odtwarzania lub nagrywania</string>
 </resources>

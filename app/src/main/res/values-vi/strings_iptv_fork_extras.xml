@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_rec_rename_title">Đổi tên bản ghi</string>
+    <string name="iptv_rec_rename">Đổi tên</string>
+    <string name="iptv_rec_rename_hint">Tên bản ghi</string>
+    <string name="iptv_rec_rename_saving">Đang lưu…</string>
+    <string name="playback_buffer_adaptive">Giới hạn bộ đệm thích ứng (Thử nghiệm)</string>
+    <string name="playback_buffer_adaptive_sub">Giảm lượng ExoPlayer tải trước trong phim và tập phim khi bộ nhớ thấp. Áp dụng lần tới bạn mở phát.</string>
+    <string name="livetv_guide_filters">Bộ lọc kênh</string>
+    <string name="livetv_guide_filtered">Đã lọc</string>
+    <string name="livetv_guide_filter_language">Ngôn ngữ</string>
+    <string name="livetv_guide_filter_listings">Danh sách nhà cung cấp</string>
+    <string name="livetv_guide_filter_all">Tất cả</string>
+    <string name="livetv_guide_filter_unknown">Ngôn ngữ không xác định</string>
+    <string name="livetv_guide_filter_include_unknown">Bao gồm ngôn ngữ không xác định</string>
+    <string name="livetv_guide_filter_on">Bật</string>
+    <string name="livetv_guide_filter_off">Tắt</string>
+    <string name="livetv_guide_filter_has_listings">Có lịch phát</string>
+    <string name="livetv_guide_filter_no_listings">Không có lịch phát</string>
+    <string name="livetv_guide_filter_placeholder">Chỉ tên kênh hoặc chương trình tạm</string>
+    <string name="livetv_guide_filter_clear">Xóa bộ lọc</string>
+    <string name="livetv_guide_filter_language_help">Sử dụng nhãn ngôn ngữ của danh sách phát. Lịch tiếng Anh hiển thị tiêu đề sự kiện tiếng Anh khi có và ẩn các sự kiện chuyên dụng có tiêu đề rõ ràng không phải tiếng Anh. Các nguồn không có nhãn khác tuân theo Bao gồm ngôn ngữ không xác định.</string>
+    <string name="livetv_guide_dedicated_event">Sự kiện trực tiếp</string>
+    <string name="livetv_guide_filter_listings_help">Kiểm tra lịch của nhà cung cấp trong 24 giờ tới.</string>
+    <string name="livetv_guide_filter_checking">Đang kiểm tra danh sách nhà cung cấp…</string>
+    <string name="livetv_guide_filter_unavailable">Danh sách nhà cung cấp không khả dụng</string>
+    <string name="livetv_guide_filter_empty">Không có kênh nào khớp với các bộ lọc này</string>
+    <string name="livetv_guide_filter_empty_help">Thay đổi hoặc xóa Bộ lọc kênh trong menu ⚙ của lịch để hiện thêm kênh.</string>
+    <string name="livetv_guide_channel_name_schedule">Từ tên kênh</string>
+    <string name="livetv_guide_channel_name_estimated">Từ tên kênh · kết thúc ước tính</string>
+    <string name="iptv_recording_optimization">Tối ưu bản ghi</string>
+    <string name="iptv_recording_optimization_off">Tắt</string>
+    <string name="iptv_recording_optimization_note">Nén các bản ghi mới đã xong trên thiết bị này hoặc USB sang HEVC. Lựa chọn này chỉ áp dụng trên thiết bị này. Một số chi tiết hình ảnh có thể bị mất. Chạy khi ứng dụng đang mở và việc phát đã dừng. Màn hình vẫn sáng trong lúc chuyển đổi. Cần bộ mã hóa phần cứng được hỗ trợ và dung lượng trống tạm thời. Bản gốc được giữ lại nếu không hỗ trợ chuyển đổi hoặc không tiết kiệm được dung lượng. Bản ghi trong thư mục chia sẻ giữ nguyên định dạng gốc.</string>
+    <string name="iptv_recording_optimization_cancel">Hủy chuyển đổi HEVC</string>
+    <string name="iptv_recording_optimization_heading">Tối ưu bản ghi</string>
+    <string name="main_settings_search_title">Tìm kiếm cài đặt</string>
+    <string name="main_settings_search_hint">Nhập tên cài đặt hoặc từ khóa</string>
+    <string name="main_settings_search_submit">Tìm kiếm</string>
+    <string name="main_settings_search_empty">Không tìm thấy cài đặt nào.</string>
+</resources>

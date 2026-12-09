@@ -50,4 +50,12 @@
     <string name="iptv_network_find_create">"Vytvořit"</string>
     <string name="iptv_network_find_bad_folder_name">"Zadejte název složky bez \\ / : * ? \" &lt; > a |"</string>
     <string name="iptv_network_find_loading_folders">"Načítání složek…"</string>
+    <string name="iptv_network_home_address">Domácí adresa</string>
+    <string name="iptv_network_away_address">Adresa mimo domov (volitelné)</string>
+    <string name="iptv_network_away_hint">IP nebo název hostitele Tailscale</string>
+    <string name="iptv_network_away_bad_address">Zadejte jen IP adresu nebo název hostitele mimo domov.</string>
+    <string name="iptv_network_location">Umístění síťové složky</string>
+    <string name="iptv_network_location_description">Přepínat adresy pro stejnou sdílenou složku.</string>
+    <string name="iptv_network_location_home">Domů</string>
+    <string name="iptv_network_location_away">Mimo domov</string>
 </resources>

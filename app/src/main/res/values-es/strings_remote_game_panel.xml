@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_action_game_panel">Abrir panel del partido</string>
+    <string name="remote_action_game_panel_help">Muestra la tabla en directo, eventos, estadísticas y alineaciones sobre el partido en directo mientras sigue reproduciéndose.</string>
+</resources>

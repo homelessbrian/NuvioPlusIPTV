@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_keyword_recording_dialog_title">কিওয়ার্ড রেকর্ডিং</string>
+    <string name="iptv_keyword_recording_dialog_description">এই চ্যানেলে প্রোগ্রামের টাইটেলে একটি শব্দ বা বাক্যাংশ মেলান।</string>
+    <string name="iptv_keyword_recording_dialog_hint">শব্দ বা বাক্যাংশ</string>
+    <string name="iptv_keyword_recording_dialog_added">কিওয়ার্ড রেকর্ডিং যোগ করা হয়েছে</string>
+    <string name="iptv_keyword_recording_dialog_duplicate">এই কিওয়ার্ড রেকর্ডিং এই চ্যানেলে ইতিমধ্যে আছে।</string>
+    <string name="iptv_keyword_recording_dialog_invalid">অন্তত একটি অক্ষর বা নম্বরসহ একটি শব্দ বা বাক্যাংশ লিখুন।</string>
+    <string name="iptv_keyword_recording_dialog_save_failed">কিওয়ার্ড রেকর্ডিং সেভ করা যায়নি। আবার চেষ্টা করুন।</string>
+</resources>
