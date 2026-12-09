@@ -1,7 +1,7 @@
 # Nuvio + IPTV 1.2.0-beta.5.1
 
 ## Highlights
-- **Now on iPhone and iPad:** Corey has brought Nuvio + IPTV to iOS, and his latest build is up to date with the Android phone app. It uses the same Nuvio account sync, so your TV setup comes with you. Get it from [Corey's latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/tag/ios-v1.1.0-beta.6-build177)
+- **Now on iPhone and iPad:** Corey has brought Nuvio + IPTV to iOS, and his latest build is up to date with the Android phone app. It uses the same Nuvio account sync, so your TV setup comes with you. Get it from [Corey's latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)
 - **Profiles & Sync:** profiles, sync and backups now live on one page under Settings › Account. You can also choose, setting by setting, what's shared between profiles and what syncs to your other devices. Live TV keeps one **Sync & backups** row that opens it
 - **Search Settings:** find any setting from the top of Settings and jump straight to it
 - **One Calendar:** Nuvio's new Calendar (Agenda and Month views) with everything from ours built in: games, shows in your guide, recordings and reminders
