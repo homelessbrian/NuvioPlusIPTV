@@ -2,4 +2,5 @@
 <resources>
     <string name="iptv_guide_add_favorite_group">\"Dodajte v priljubljene skupine\"</string>
     <string name="iptv_guide_remove_favorite_group">\"Odstranite iz priljubljenih skupin\"</string>
+    <string name="iptv_guide_sort_a_z">"Razvrsti po imenu (A–Z)"</string>
 </resources>

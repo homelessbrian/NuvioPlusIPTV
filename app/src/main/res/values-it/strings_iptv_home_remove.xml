@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">Rimuovi da Continua a guardare</string>
+    <string name="livetv_home_remove_home">Rimuovi dalla Home</string>
+    <string name="sharing_f_live_vod_hidden_home">Rimossi dalla Home</string>
+</resources>

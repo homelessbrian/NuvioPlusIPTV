@@ -2,4 +2,5 @@
 <resources>
     <string name="iptv_guide_add_favorite_group">\"Shto në grupet e preferuara\"</string>
     <string name="iptv_guide_remove_favorite_group">\"Hiq nga grupet e preferuara\"</string>
+    <string name="iptv_guide_sort_a_z">"Rendit sipas emrit (A–Z)"</string>
 </resources>

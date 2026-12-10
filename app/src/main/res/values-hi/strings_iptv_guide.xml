@@ -2,4 +2,5 @@
 <resources>
     <string name="iptv_guide_add_favorite_group">\"पसंदीदा ग्रुप में जोड़ें\"</string>
     <string name="iptv_guide_remove_favorite_group">\"पसंदीदा ग्रुप से हटाएँ\"</string>
+    <string name="iptv_guide_sort_a_z">"नाम से क्रमबद्ध करें (A–Z)"</string>
 </resources>

@@ -547,10 +547,11 @@ private fun SportRow(sport: Sport, selected: Boolean, count: Int, modifier: Modi
             .fillMaxWidth()
             .height(40.dp)
             .clip(SportsLook.SmallShape)
-            .background(if (selected) accent.copy(alpha = 0.14f) else Color.Transparent)
+            // Picked: filled with the theme colour. Only the remote's highlight is an outline.
+            .background(if (selected) accent else Color.Transparent)
             .border(
                 if (focused) NuvioTheme.focusRing.border(1.5.dp)
-                else androidx.compose.foundation.BorderStroke(1.5.dp, if (selected) accent else Color.Transparent),
+                else androidx.compose.foundation.BorderStroke(1.5.dp, Color.Transparent),
                 SportsLook.SmallShape
             )
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
@@ -564,8 +565,8 @@ private fun SportRow(sport: Sport, selected: Boolean, count: Int, modifier: Modi
             contentAlignment = Alignment.Center
         ) { LiveText(sport.icon, size = 14.sp) }
         Spacer(Modifier.width(10.dp))
-        LiveText(sport.label, color = Color.White, size = 13.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        if (count > 0) SportsBadge("$count", accent, NuvioTheme.colors.OnSecondary)
+        LiveText(sport.label, color = if (selected) NuvioTheme.colors.OnSecondary else Color.White, size = 13.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        if (count > 0) SportsBadge("$count", if (selected) NuvioTheme.colors.OnSecondary else accent, if (selected) accent else NuvioTheme.colors.OnSecondary)
     }
 }
 
@@ -588,7 +589,7 @@ private fun LeagueCard(
             .padding(4.dp)
             .then(modifier)
             .height(54.dp)
-            .sportsFrame(focused, playing = selected && !focused, accent = accent, radius = 12.dp)
+            .sportsFrame(focused, accent = accent, radius = 12.dp, chosen = selected)
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 12.dp),
@@ -656,7 +657,7 @@ private fun TeamTile(team: TeamInfo, followed: Boolean, showLeague: Boolean, mod
         modifier
             .fillMaxWidth()
             .height(62.dp)
-            .sportsFrame(focused, playing = followed && !focused, accent = Color(0xFFF5C400), radius = 12.dp)
+            .sportsFrame(focused, accent = NuvioTheme.colors.Secondary, radius = 12.dp, chosen = followed)
             .background(Brush.horizontalGradient(0f to c.copy(alpha = 0.92f), 0.75f to c.copy(alpha = 0.25f), 1f to c.copy(alpha = 0.05f)))
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)

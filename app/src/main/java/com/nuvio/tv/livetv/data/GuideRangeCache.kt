@@ -69,7 +69,10 @@ internal class GuideRangeCache(
         viewport: Window? = null,
         trimBase: Boolean = false,
         basePrograms: Map<String, List<EpgProgram>>? = null,
-        pinnedWindows: Map<String, List<Window>> = emptyMap()
+        pinnedWindows: Map<String, List<Window>> = emptyMap(),
+        // Lower limits for one call: 0 and 0 let go of every browsed channel that isn't on screen.
+        maxChannels: Int = this.maxChannels,
+        maxPrograms: Int = this.maxPrograms
     ): Retained {
         var next: HashMap<String, List<EpgProgram>>? = null
         val incomplete = HashSet<String>()

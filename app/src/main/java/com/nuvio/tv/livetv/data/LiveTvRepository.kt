@@ -520,7 +520,7 @@ class LiveTvRepository @Inject constructor(
 
     private suspend fun loadFromCache() {
         if (_epgLogos.value.isEmpty()) _epgLogos.value = withContext(Dispatchers.IO) { readEpgLogos() }
-        mutex.withLock { rebuildLocked() }
+        mutex.withLock { rebuildLocked(waitForMovie = true) }
     }
 
     // ---------------------------------------------------------------- logos from the guide
@@ -962,7 +962,13 @@ class LiveTvRepository @Inject constructor(
         _status.value = LiveTvStatus(loading = false, loadedOnce = true)
     }
 
-    private suspend fun rebuildLocked(matchGuide: Boolean = true) {
+    /**
+     * [waitForMovie]: the start-up load. When the saved copy is out of date and has to be read
+     * again from the playlist or guide files, that waits while a movie or episode plays in Nuvio's
+     * player: those reads take hundreds of MB, and the video stalled while memory was cleared.
+     * (Automatic updates already wait the same way; the quick read of the saved copy never does.)
+     */
+    private suspend fun rebuildLocked(matchGuide: Boolean = true, waitForMovie: Boolean = false) {
         // Reading the saved channels and guide takes a second or two and changes nothing, so no
         // "Loading channels…" bubble for it (people took it for a full reload every time). The
         // bubble only shows if the playlists really have to be read again.
@@ -988,6 +994,7 @@ class LiveTvRepository @Inject constructor(
             if (guideShown) LIVE_REPORT.add("Saved channels and stored guide shown while the channel list is brought up to date")
         }
         if (!savedUsed) {
+            if (waitForMovie) awaitMovieForStartupRead("channel list")
             // No bubble here: buildChannels says so itself for each playlist it has to read.
             buildChannels()
             saveChannels()
@@ -1006,6 +1013,7 @@ class LiveTvRepository @Inject constructor(
             if (dropRemovedPlaylistsFromGuide(settings, targets)) {
                 LIVE_REPORT.add("Guide kept: turned-off playlists' channels taken out in ${System.currentTimeMillis() - t0} ms")
             } else {
+                if (waitForMovie) awaitMovieForStartupRead("guide")
                 buildPrograms(settings, targets)
                 LIVE_REPORT.add("Guide re-read from guide files in ${System.currentTimeMillis() - t0} ms")
             }
@@ -1014,6 +1022,14 @@ class LiveTvRepository @Inject constructor(
         }
         } finally { routineRun = false }
         _status.value = LiveTvStatus(loading = false, loadedOnce = true)
+    }
+
+    /** See [rebuildLocked]: waits while a movie or episode plays, and says so in the report. */
+    private suspend fun awaitMovieForStartupRead(what: String) {
+        if (!BackgroundWork.onDemandPlaying.value) return
+        val t0 = System.currentTimeMillis()
+        BackgroundWork.awaitOnDemandIdle()
+        LIVE_REPORT.add("Start-up $what read waited ${(System.currentTimeMillis() - t0) / 1000} s for the movie or episode to finish")
     }
 
     /** Which parts of a saved copy's fingerprint differ (for the start-up report). */
@@ -1052,6 +1068,10 @@ class LiveTvRepository @Inject constructor(
         // Stray entries are left out unless that's switched off. Only "off" is added, so lists
         // saved before this setting existed stay valid (they're cleaned at the next update).
         if (!pl.isStalker && !prefs.currentSettings().hideStrayEntries) sb.append(":stray=off")
+        // Playlist reading version: changing it makes each playlist read once more after an
+        // update, so channels saved by an older version pick up what it couldn't read (the
+        // newer Kodi DRM lines). The saved list still shows right away while that happens.
+        if (!pl.isStalker) sb.append(":read=2")
         return sb.toString()
     }
 
@@ -1760,6 +1780,25 @@ class LiveTvRepository @Inject constructor(
 
     /** Channels whose listings are loaded for the whole guide (as many days ahead as set). */
     private val fullRangeChannels = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    init {
+        // Memory nearly full, or the app left the screen: keep now/next for every channel, but
+        // let go of the extra guide hours of channels that aren't on screen. They're read from
+        // the stored guide again when their group is opened.
+        scope.launch { MemoryPressure.events.collect { releaseOffScreenGuide() } }
+    }
+
+    private suspend fun releaseOffScreenGuide() {
+        if (!guideInDb) return
+        rangeMutex.withLock {
+            val viewport = guideViewport
+            val kept = guideRangeCache.retain(_programs.value, noBaseWindow, viewport.keys, viewport.window,
+                basePrograms = guideNowNext.programs(), pinnedWindows = pinnedGuideWindows(),
+                maxChannels = 0, maxPrograms = 0)
+            fullRangeChannels.removeAll(kept.incomplete)
+            if (kept.programs !== _programs.value) _programs.value = kept.programs
+        }
+    }
 
     /**
      * Goes up each time the guide baseline is replaced (a guide
@@ -2519,6 +2558,10 @@ class LiveTvRepository @Inject constructor(
                 }
             }
         }
+        // Channels matched by hand to a built-in guide on an older phone version carry the phone's
+        // old name for it: read as this TV's name, so they keep their guide after syncing.
+        prefs.setGuideIdAliases(targets.filter { it.sourceId == null && it.fileId.startsWith("auto_") && !it.url.startsWith("stalker:") && !it.url.startsWith("addon:") }
+            .associate { oldPhoneGuideId(it.url) to it.fileId })
         // Which playlists each guide is for (each playlist's Guides switches). A playlist's own
         // built-in guide is always on for it (its "Load built-in guide" switch decides that).
         val live = allPlaylists.filter { it.liveEnabled }
@@ -4722,6 +4765,16 @@ class LiveTvRepository @Inject constructor(
 
     private fun sha1(s: String): String =
         MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
+
+    /** What phone versions before 2026-12-09 called a built-in guide (a 64-bit FNV-1a of its link). */
+    private fun oldPhoneGuideId(url: String): String {
+        var h = -3750763034362895579L
+        for (ch in url) {
+            h = h xor ch.code.toLong()
+            h *= 1099511628211L
+        }
+        return "auto_" + h.toULong().toString(16).padStart(16, '0')
+    }
 
     companion object {
         private const val CONNECTION_USAGE_TIMEOUT_MS = 4_000L

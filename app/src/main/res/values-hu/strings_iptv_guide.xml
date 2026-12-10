@@ -2,4 +2,5 @@
 <resources>
     <string name="iptv_guide_add_favorite_group">\"Hozzáadás a kedvenc csoportokhoz\"</string>
     <string name="iptv_guide_remove_favorite_group">\"Eltávolítás a kedvenc csoportokból\"</string>
+    <string name="iptv_guide_sort_a_z">"Rendezés név szerint (A–Z)"</string>
 </resources>

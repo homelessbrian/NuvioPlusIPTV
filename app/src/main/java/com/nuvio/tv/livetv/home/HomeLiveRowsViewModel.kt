@@ -311,6 +311,11 @@ class HomeLiveRowsViewModel @Inject constructor(
             }.distinctUntilChanged().collect { homeRows.setEmptyLiveRows(it) }
         }
         viewModelScope.launch {
+            // A Sports row lists games from every league: their saved scores are wanted now.
+            rows.first { list -> list.any { it.kind == HomeLiveRow.KIND_SPORTS } }
+            sportsRepo.wantAllSavedScores()
+        }
+        viewModelScope.launch {
             // Nothing to do until a row is added.
             rows.first { list -> list.any { it.kind == HomeLiveRow.KIND_CHANNELS } }
             repository.ensureLoaded()

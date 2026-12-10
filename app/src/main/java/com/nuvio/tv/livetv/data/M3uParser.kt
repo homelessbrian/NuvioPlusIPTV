@@ -85,7 +85,8 @@ object M3uParser {
                 line.startsWith("#EXTVLCOPT:", ignoreCase = true) -> {
                     val opt = line.substringAfter(':')
                     val key = opt.substringBefore('=').trim().lowercase()
-                    val value = opt.substringAfter('=', "").trim()
+                    // Some playlists quote the value (http-user-agent="Mozilla/5.0 …").
+                    val value = opt.substringAfter('=', "").trim().removeSurrounding("\"").trim()
                     when (key) {
                         "http-user-agent" -> pendingHeaders["User-Agent"] = value
                         "http-referrer", "http-referer" -> pendingHeaders["Referer"] = value

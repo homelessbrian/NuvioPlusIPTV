@@ -67,6 +67,8 @@ class LiveTvRecorder @Inject constructor(
     private val jobs = ConcurrentHashMap<String, Job>()
     private val recordingIds = AtomicLong()
     private val stopRequested = ConcurrentHashMap.newKeySet<String>()
+    /** Deleted by hand: when their job ends, their folder isn't written again (saving would make it again). */
+    private val deletedIds = ConcurrentHashMap.newKeySet<String>()
     /** Ended here because the job didn't stop in time: when the job does end, it just goes quietly. */
     private val forced = ConcurrentHashMap.newKeySet<String>()
     /** Why a recording was stopped by the app (storage ran out, network folder full…), kept for its end. */
@@ -421,6 +423,7 @@ class LiveTvRecorder @Inject constructor(
             LiveTvNotice.show("That's still being recorded on another TV: delete it once it's finished")
             return
         }
+        if (jobs.containsKey(id)) deletedIds += id
         if (target?.fromOtherTv != true) stop(id)
         RecordingResume.clear(context, id)
         val rec = _recordings.value.firstOrNull { it.id == id }
@@ -1047,7 +1050,16 @@ class LiveTvRecorder @Inject constructor(
                     else if (byHand) "Stopped before anything was recorded"
                     else (problem ?: "Nothing could be recorded from this channel")
                 )
-                if (_recordings.value.any { it.id == done.id }) { save(done); update(done); optimizationWorker.request(done) }
+                // Its final state is written whenever its folder is still there, even if the list
+                // lost it while it recorded: skipping that left info.json saying "recording", and the
+                // next start treated it as cut off by a crash. A recording deleted by hand stays gone.
+                val listed = _recordings.value.any { it.id == done.id }
+                val keep = done.id !in deletedIds && File(done.dir).isDirectory
+                if (keep) {
+                    save(done); update(done); optimizationWorker.request(done)
+                    if (!listed) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" had dropped out of the list while it recorded: its final state is saved and it's listed again")
+                }
+                deletedIds.remove(done.id)
                 jobs.remove(rec.id)
                 optimizationWorker.changed()
                 stopRequested.remove(rec.id)

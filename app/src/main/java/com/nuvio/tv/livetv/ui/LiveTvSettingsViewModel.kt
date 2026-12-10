@@ -132,6 +132,14 @@ class LiveTvSettingsViewModel @Inject constructor(
         viewModelScope.launch { prefs.updateSettings(transform) }
     }
 
+    /** Picking a channel sort: Favorites and your own groups follow it again, even if you'd arranged them by hand. */
+    fun setChannelSort(sort: com.nuvio.tv.livetv.model.ChannelSort) {
+        viewModelScope.launch {
+            prefs.updateSettings { it.copy(channelSort = sort) }
+            prefs.clearOwnOrder()
+        }
+    }
+
     /** "Hide Stray Entries": the channel list is made again once the switch is saved. */
     fun toggleHideStrayEntries() {
         viewModelScope.launch {

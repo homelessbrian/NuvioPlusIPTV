@@ -9,12 +9,16 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 
-- Backups now find copies of a channel even when playlists space its name differently (e.g. "itv1" and "itv 1"); also used for series recording backup channels
+- Channels matched by hand (Assign EPG) to another playlist's built-in guide now keep that guide when syncing between the TV and phone apps
 
 ## Rewind Anytime
 
 ## Recordings
 
+
 ## Sports
 
+
 ## Other
+
+- Hold OK on Favorites or one of your own groups: new "Sort by name (A–Z)" puts that list in A–Z order (you can still move channels afterwards)
