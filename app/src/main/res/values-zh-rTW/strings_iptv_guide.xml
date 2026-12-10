@@ -2,4 +2,5 @@
 <resources>
     <string name="iptv_guide_add_favorite_group">"加入收藏群組"</string>
     <string name="iptv_guide_remove_favorite_group">"從收藏群組中移除"</string>
+    <string name="iptv_guide_sort_a_z">"依名稱排序（A–Z）"</string>
 </resources>

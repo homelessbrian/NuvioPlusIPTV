@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.ui.filterOrSame
 import android.content.Context
 import android.util.Log
 import com.nuvio.tv.livetv.data.EpgDatabase
@@ -1051,6 +1052,10 @@ class SportsRepository @Inject constructor(
             }
             val tFirst = System.currentTimeMillis()
             scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) { loadSavedTv() }
+            // The other leagues' saved scores (well over a hundred files) are read when something
+            // needs them (the Sports page, a Home Sports row, a followed game) or a few minutes after
+            // Home is drawn, not at start-up: that read took the processor and memory Home needed.
+            awaitOtherLeaguesWanted()
             withContext(com.nuvio.tv.livetv.data.BackgroundWork.quiet) { runCatching { loadCache(skip = first) } }
             cacheLoaded.value = true
             LiveTvLoadReport.add(
@@ -1061,6 +1066,22 @@ class SportsRepository @Inject constructor(
             runCatching { updateLoop() }.onFailure { Log.w(TAG, "Sports updates stopped", it) }
         }
         scope.launch { matchLoop() }
+    }
+
+    /** A Home Sports row is shown: it lists games from every league, so their saved scores are read now. */
+    fun wantAllSavedScores() { otherLeaguesWanted.value = true }
+
+    private val otherLeaguesWanted = MutableStateFlow(false)
+
+    private suspend fun awaitOtherLeaguesWanted() {
+        val t0 = System.currentTimeMillis()
+        while (viewers.value == 0 && !otherLeaguesWanted.value && !followedGameOn() && SportsLive.pins.value.isEmpty() &&
+            !com.nuvio.tv.livetv.startup.AppSettled.settledFor(OTHER_LEAGUES_AFTER_HOME, OTHER_LEAGUES_FALLBACK)
+        ) {
+            withTimeoutOrNull(1_000) { combine(viewers, otherLeaguesWanted) { v, w -> v > 0 || w }.first { it } }
+        }
+        val waited = System.currentTimeMillis() - t0
+        if (waited > 1_000) LiveTvLoadReport.add("Sports: other leagues' saved scores read ${waited / 1000} s after start-up")
     }
 
     /**
@@ -2537,8 +2558,8 @@ class SportsRepository @Inject constructor(
         scope.launch {
             val saved = withContext(Dispatchers.IO) { runCatching { File(dir, "matches.json").takeIf { it.exists() }?.readText() }.getOrNull() }
             if (saved != null) {
-                val chans = channelStore.displayChannels.first { it.isNotEmpty() }.associateBy { it.key }
-                if (_matches.value.isEmpty() || synchronized(gameSearches) { gameSearches.isNotEmpty() }) runCatching { restoreMatches(saved, chans) }
+                val all = channelStore.displayChannels.first { it.isNotEmpty() }
+                if (_matches.value.isEmpty() || synchronized(gameSearches) { gameSearches.isNotEmpty() }) runCatching { restoreMatches(saved, all) }
             }
             val searchedDuringRestore = synchronized(gameSearches) { initialMatchesRead = true; gameSearches.isNotEmpty() }
             if (searchedDuringRestore) sportsCatching { saveMatches() }
@@ -2740,8 +2761,16 @@ class SportsRepository @Inject constructor(
         File(dir, "matches.json").writeText(arr.toString())
     }
 
-    private fun restoreMatches(text: String, chans: Map<String, LiveChannel>) {
+    private fun restoreMatches(text: String, all: List<LiveChannel>) {
         val arr = org.json.JSONArray(text)
+        // Only the channels last time's games used, not a lookup of every channel.
+        val wanted = HashSet<String>()
+        for (i in 0 until arr.length()) {
+            val items = arr.getJSONObject(i).getJSONArray("m")
+            for (j in 0 until items.length()) wanted += items.getJSONObject(j).getString("k")
+        }
+        val chans = HashMap<String, LiveChannel>(wanted.size * 2)
+        if (wanted.isNotEmpty()) all.forEach { if (it.key in wanted) chans[it.key] = it }
         val out = HashMap<String, List<ChannelMatch>>()
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
@@ -2792,7 +2821,8 @@ class SportsRepository @Inject constructor(
         // after the provider renamed them).
         val all = channelStore.displayChannels.value
         val picked = SportsPickedChannels.keys(SportsPickedChannels.resolve(sp, all))
-        return all.filter { ch ->
+        // Nothing hidden or locked: the channel list itself, not another copy of it.
+        return all.filterOrSame { ch ->
             !user.hidesPlaylistOf(ch) &&
             (ch.key in picked || (ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups)) &&
                 !ParentalControls.isLocked(ch.groupId, ch.group, live, user.lockedGroups) &&
@@ -2914,7 +2944,7 @@ class SportsRepository @Inject constructor(
                         events = matchingEvents, channels = channels, quality = user.channelQuality,
                         shiftMs = shift, settings = s, now = now, readGuide = false,
                         networksUntil = now + 3 * HOUR, exclusions = exclusions,
-                        channelSort = SportsChannelSort.from(live)
+                        channelSort = SportsChannelSort.from(live), byKey = keys
                     ))
                 }.onSuccess { quick ->
                     if (quick.matches.isNotEmpty()) {
@@ -2949,7 +2979,7 @@ class SportsRepository @Inject constructor(
                     now = now,
                     gentle = !pageOnly(), requestedGames = requested.keys,
                     exclusions = exclusions,
-                    channelSort = SportsChannelSort.from(live)
+                    channelSort = SportsChannelSort.from(live), byKey = keys
                 ),
                 onUrgent = { early ->
                     matchingCheckpoint()
@@ -3014,7 +3044,11 @@ class SportsRepository @Inject constructor(
         if (latest.eventChannels == before.eventChannels && latest.blocked == before.blocked) return found
         val channels = channelStore.displayChannels.value
         val now = SportsPickedChannels.resolve(latest, channels)
-        val byKey = channels.associateBy { it.key }
+        // Only the picks that changed, not a lookup of every channel.
+        val wanted = now.eventChannels.filter { (id, _) -> before.eventChannels[id] != latest.eventChannels[id] }
+            .values.mapTo(HashSet()) { it.substringBeforeLast('|') }
+        val byKey = HashMap<String, LiveChannel>()
+        if (wanted.isNotEmpty()) channels.forEach { if (it.key in wanted) byKey[it.key] = it }
         val out = HashMap(found)
         for ((id, v) in now.eventChannels) {
             if (before.eventChannels[id] == latest.eventChannels[id]) continue
@@ -3720,6 +3754,10 @@ class SportsRepository @Inject constructor(
         private const val HOUR = 60 * MINUTE
         private const val SUMMARY_CACHE_SIZE = 50
         /** Sports' first scores round: this long after Home is drawn… */
+        /** The other leagues' saved scores: this long after Home is drawn… */
+        private const val OTHER_LEAGUES_AFTER_HOME = 180_000L
+        /** …or this long after the app started, when Home never shows. */
+        private const val OTHER_LEAGUES_FALLBACK = 240_000L
         private const val FIRST_ROUND_AFTER_HOME = 35_000L
         /** …or this long after the app started, when Home never shows. */
         private const val FIRST_ROUND_FALLBACK = 55_000L

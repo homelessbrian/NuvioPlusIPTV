@@ -115,6 +115,8 @@ data class RecordingSchedule(
     val isNew: Boolean? = null,
     /** Stored listing time, before the user's display offset. Used if its synopsis arrives later. */
     val guideStartMs: Long? = null,
+    /** Channels this airing's catch-up already failed on (the series' channel, then backups tried). */
+    val tried: List<String> = emptyList(),
 ) {
     val pre: Long get() = if (preMs >= 0) preMs else LiveTvRecordingScheduler.PRE_MS
     val post: Long get() = if (postMs >= 0) postMs else LiveTvRecordingScheduler.POST_MS
@@ -129,6 +131,7 @@ data class RecordingSchedule(
         providerSourceIdentity?.let { put("providerSourceIdentity", it) }
         isNew?.let { put("isNew", it) }
         guideStartMs?.let { put("guideStartMs", it) }
+        if (tried.isNotEmpty()) put("tried", JSONArray(tried))
     }
 
     companion object {
@@ -150,9 +153,21 @@ data class RecordingSchedule(
             providerSourceIdentity = o.optString("providerSourceIdentity").ifBlank { null },
             isNew = if (o.has("isNew")) o.optBoolean("isNew") else null,
             guideStartMs = o.optLong("guideStartMs").takeIf { it > 0 },
+            tried = o.optJSONArray("tried")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }.orEmpty(),
         )
     }
 }
+
+/** A copy of a series' channel in another playlist (Backup Channels). */
+data class SeriesBackupCopy(
+    val channel: LiveChannel,
+    val playlistName: String,
+    val catchupDays: Int,
+    /** Has catch-up, so it can be used. */
+    val usable: Boolean,
+    /** Unticked in Backup Channels. */
+    val skipped: Boolean,
+)
 
 /** A recording rule for one channel, matching a series title or a keyword phrase. */
 data class SeriesRule(
@@ -174,7 +189,11 @@ data class SeriesRule(
     val postMin: Int = -1,
     val matchKeyword: Boolean = false,
     /** Guide start times of individual keyword airings canceled by hand. */
-    val skippedStarts: List<Long> = emptyList()
+    val skippedStarts: List<Long> = emptyList(),
+    /** Backup channels turned off for this series (catch-up isn't tried from other playlists). */
+    val backupsOff: Boolean = false,
+    /** Copies in other playlists (channel keys) unticked in Backup Channels. */
+    val backupSkip: List<String> = emptyList()
 ) {
     val norm: String get() = LiveTvRepository.normalize(title)
     val hasOwnTimes: Boolean get() = preMin >= 0 || postMin >= 0
@@ -191,6 +210,8 @@ data class SeriesRule(
         put("preMin", preMin); put("postMin", postMin)
         if (matchKeyword) put("matchKeyword", true)
         if (skippedStarts.isNotEmpty()) put("skippedStarts", JSONArray(skippedStarts))
+        if (backupsOff) put("backupsOff", true)
+        if (backupSkip.isNotEmpty()) put("backupSkip", JSONArray(backupSkip))
     }
 
     companion object {
@@ -201,7 +222,9 @@ data class SeriesRule(
             o.optInt("preMin", -1),
             o.optInt("postMin", -1),
             o.optBoolean("matchKeyword"),
-            o.optJSONArray("skippedStarts")?.let { a -> (0 until a.length()).map { a.optLong(it) }.filter { it > 0L } }.orEmpty()
+            o.optJSONArray("skippedStarts")?.let { a -> (0 until a.length()).map { a.optLong(it) }.filter { it > 0L } }.orEmpty(),
+            o.optBoolean("backupsOff"),
+            o.optJSONArray("backupSkip")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }.orEmpty()
         )
     }
 }
@@ -634,6 +657,119 @@ class LiveTvRecordingScheduler @Inject constructor(
         }
     }
 
+    // ------------------------------------------------------------------ backup channels
+
+    /** Turns a series' backup channels off (or back to automatic). */
+    fun setBackupsOff(seriesId: String, off: Boolean) {
+        scope.launch {
+            mutex.withLock {
+                _series.value = _series.value.map { if (it.id == seriesId) it.copy(backupsOff = off) else it }
+                save()
+            }
+        }
+    }
+
+    /** Ticks ([use]) or unticks one copy in a series' Backup Channels; ticking one also turns backups on. */
+    fun setBackupUsed(seriesId: String, channelKey: String, use: Boolean) {
+        scope.launch {
+            mutex.withLock {
+                _series.value = _series.value.map { r ->
+                    if (r.id != seriesId) r
+                    else if (use) r.copy(backupsOff = false, backupSkip = r.backupSkip - channelKey)
+                    else r.copy(backupSkip = (r.backupSkip + channelKey).distinct())
+                }
+                save()
+            }
+        }
+    }
+
+    /**
+     * The same channel in your other playlists, for a series' Backup Channels: found by name the way
+     * the Backups list finds them (quality tags ignored, other local stations and locked groups left
+     * out), in your Channel Order. Only copies with catch-up can be used.
+     */
+    suspend fun backupCopies(rule: SeriesRule): List<SeriesBackupCopy> = withContext(Dispatchers.Default) {
+        val channels = repository.channels.value
+        val main = channels.firstOrNull { it.key == rule.channel.key } ?: rule.channel.toChannel()
+        val name = com.nuvio.tv.livetv.ui.backupName(main.name)
+        if (name.length < 2) return@withContext emptyList()
+        val note = com.nuvio.tv.livetv.ui.stationNote(main.name)
+        val settings = prefs.currentSettings()
+        val locked = runCatching { prefs.userState.first().lockedGroups }.getOrDefault(emptySet())
+        val names = prefs.currentPlaylists().associate { it.id to it.name }
+        val found = channels.asSequence()
+            .filter { it.sourceId != main.sourceId && !com.nuvio.tv.livetv.model.BackupOrder.isAddon(it) }
+            .filter { com.nuvio.tv.livetv.ui.backupName(it.name) == name }
+            .filter { c -> val b = com.nuvio.tv.livetv.ui.stationNote(c.name); note == null || b == null || note == b }
+            .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, settings, locked) }
+            .distinctBy { com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it.key) }
+            .toList()
+        com.nuvio.tv.livetv.model.BackupOrder.organize(found, settings, names) { it }.flatMap { it.channels }.map { c ->
+            val days = c.catchup?.days ?: 0
+            SeriesBackupCopy(
+                channel = c,
+                playlistName = names[c.sourceId] ?: c.sourceName,
+                catchupDays = days,
+                usable = days > 0,
+                skipped = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(c.key) in rule.backupSkip,
+            )
+        }
+    }
+
+    /**
+     * A series episode whose catch-up failed on its channel (out of tries, or no catch-up there any
+     * more): sets it again on the series' next backup copy, with a fresh set of tries. False when
+     * there's none left to try (backups off, none found, none with catch-up that still keeps it).
+     */
+    private suspend fun tryBackup(s: RecordingSchedule): Boolean {
+        if (!s.useCatchup) return false
+        val rule = _series.value.firstOrNull { it.id == s.seriesId } ?: return false
+        if (rule.matchKeyword || rule.backupsOff) return false
+        val now = System.currentTimeMillis()
+        val tried = (s.tried + s.channel.key).distinct()
+        val copies = runCatching { backupCopies(rule) }.getOrDefault(emptyList())
+            .filter { it.usable && !it.skipped && com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it.channel.key) !in tried }
+        for (copy in copies) {
+            val ch = copy.channel
+            // The provider has to still keep the show.
+            if (s.stopMs + copy.catchupDays * 24 * 60 * 60_000L - 60 * 60_000L <= now) continue
+            // The same airing in this copy's own guide (its times can be a few minutes off).
+            val listing = runCatching { repository.listingsBetween(ch.key, s.startMs - 45 * 60_000L, s.stopMs + 45 * 60_000L) }
+                .getOrDefault(emptyList())
+                .filter { LiveTvRepository.normalize(cleanTitle(it.title)) == rule.norm }
+                .minByOrNull { kotlin.math.abs(it.startMs - s.startMs) }
+                ?.takeIf { kotlin.math.abs(it.startMs - s.startMs) <= 30 * 60_000L }
+            val stalker = ch.stalkerRef
+            if (stalker != null && (listing?.providerProgramId.isNullOrBlank() || listing?.providerSourceIdentity != stalker.sourceIdentity)) continue
+            val next = s.copy(
+                id = "s" + System.nanoTime(),
+                channel = ChannelSnapshot.of(ch),
+                startMs = listing?.startMs ?: s.startMs,
+                stopMs = listing?.stopMs ?: s.stopMs,
+                attempts = 0,
+                nextTryMs = now,
+                providerProgramId = listing?.providerProgramId,
+                providerSourceIdentity = listing?.providerSourceIdentity,
+                tried = tried,
+            )
+            val added = mutex.withLock {
+                val rest = _schedules.value.filterNot { it.id == s.id }
+                if (rest.any { it.channel.key == next.channel.key && it.startMs == next.startMs }) return@withLock false
+                _schedules.value = (rest + next).sortedBy { it.startMs }
+                save()
+                arm(next)
+                true
+            }
+            if (!added) continue
+            val from = prefs.currentPlaylists().firstOrNull { it.id == s.channel.sourceId }?.name ?: s.channel.name
+            val message = context.getString(com.nuvio.tv.R.string.iptv_series_backup_switching, s.title, from, copy.playlistName)
+            LiveTvNotice.show(message)
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add(message)
+            return true
+        }
+        return false
+    }
+
     /** Stops a series rule (and cancels the airings it set that haven't started). */
     fun removeSeries(id: String) {
         scope.launch {
@@ -871,11 +1007,14 @@ class LiveTvRecordingScheduler @Inject constructor(
             val catchup = channel.catchup ?: s.channel.catchup
             val stalkerArchive = channel.stalkerRef?.let { ref ->
                 if (s.providerSourceIdentity != ref.sourceIdentity) {
-                    drop(s, "\"${s.title}\" couldn't be saved: its portal identity changed")
+                    if (!tryBackup(s)) drop(s, "\"${s.title}\" couldn't be saved: its portal identity changed")
                     return@launch
                 }
                 val programId = s.providerProgramId?.takeIf { it.isNotBlank() }
-                    ?: run { drop(s, "\"${s.title}\" couldn't be saved: its portal archive identifier is unavailable"); return@launch }
+                    ?: run {
+                        if (!tryBackup(s)) drop(s, "\"${s.title}\" couldn't be saved: its portal archive identifier is unavailable")
+                        return@launch
+                    }
                 ref.copy(kind = StalkerContentKind.ARCHIVE, command = "", programId = programId)
             }
             val settings = prefs.currentSettings()
@@ -903,7 +1042,7 @@ class LiveTvRecordingScheduler @Inject constructor(
             }
             if (url == null) {
                 // No catch-up link after all: nothing to download.
-                drop(s, "\"${s.title}\" couldn't be saved: this channel's catch-up isn't available")
+                if (!tryBackup(s)) drop(s, "\"${s.title}\" couldn't be saved: this channel's catch-up isn't available")
                 return@launch
             }
             // One catch-up download per provider at a time, oldest show first: most accounts allow
@@ -969,6 +1108,10 @@ class LiveTvRecordingScheduler @Inject constructor(
                                 arm(retry)
                             }
                         }
+                    } else if (rec.status == RecordingStatus.FAILED && !hopeless && !matchKeyword) {
+                        // Out of tries here (or the provider no longer keeps it): the series' backup
+                        // channels in other playlists, if it has any. The failed try goes once one takes over.
+                        scope.launch { if (tryBackup(s)) recorder.delete(rec.id) }
                     }
                 },
                 expectedSec = if (stalkerArchive != null) (s.stopMs - s.startMs) / 1000.0 else (s.stopMs + s.post - (s.startMs - s.pre)) / 1000.0,

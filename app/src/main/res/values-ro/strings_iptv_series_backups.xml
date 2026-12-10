@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Canale de rezervă: %1$s</string>
+    <string name="iptv_series_backup_title">Canale de rezervă</string>
+    <string name="iptv_series_backup_automatic">Automat</string>
+    <string name="iptv_series_backup_automatic_count">Automat (%1$d)</string>
+    <string name="iptv_series_backup_off">Oprit</string>
+    <string name="iptv_series_backup_none">Niciunul găsit</string>
+    <string name="iptv_series_backup_help">%1$s: dacă înregistrarea din arhivă eșuează pe %2$s după toate încercările, episodul este salvat de pe prima copie de mai jos care funcționează. Copiile sunt găsite automat, în ordinea canalelor tale. Debifează una ca s-o sari.</string>
+    <string name="iptv_series_backup_detail">Dacă arhiva eșuează, episoadele sunt salvate de pe %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Canalele de rezervă sunt oprite pentru acest serial.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · fără arhivă, nu poate fi folosit</string>
+    <string name="iptv_series_backup_none_found">Nicio copie a acestui canal în celelalte playlisturi</string>
+    <string name="iptv_series_backup_switching">Arhiva pentru „%1$s” a eșuat pe %2$s. Se salvează de pe %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Această copie nu are arhivă, așa că nu poate fi folosită.</string>
+    <string name="iptv_series_backup_close">Închide</string>
+</resources>

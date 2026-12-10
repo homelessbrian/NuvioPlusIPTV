@@ -2,4 +2,5 @@
 <resources>
     <string name="iptv_guide_add_favorite_group">\"Добавяне към любимите групи\"</string>
     <string name="iptv_guide_remove_favorite_group">\"Премахване от любимите групи\"</string>
+    <string name="iptv_guide_sort_a_z">"Подреди по име (А–Я)"</string>
 </resources>

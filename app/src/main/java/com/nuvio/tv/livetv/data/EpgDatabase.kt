@@ -175,11 +175,14 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      * the next piece fail ("Couldn't read row … from CursorWindow"), closing the app. If the list
      * changed while it was being read (or a read still failed), it's read again.
      */
-    private fun links(keys: Collection<String>?): List<Link> {
+    private fun links(keys: Collection<String>?): List<Link> =
+        readStableLinks(emptyList()) { readLinks(keys) }
+
+    private inline fun <T : Any> readStableLinks(fallback: T, read: () -> T): T {
         repeat(LINK_READ_TRIES) { attempt ->
             val at = changes
             val got = try {
-                readLinks(keys)
+                read()
             } catch (e: IllegalStateException) {
                 null
             } catch (e: android.database.sqlite.SQLiteException) {
@@ -189,28 +192,34 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             if (attempt < LINK_READ_TRIES - 1) Thread.sleep(LINK_READ_RETRY_MS)
         }
         // Still changing: the last complete read (or nothing this time) rather than closing the app.
-        return runCatching { readLinks(keys) }.getOrDefault(emptyList())
+        return runCatching { read() }.getOrDefault(fallback)
+    }
+
+    private inline fun forEachLinkRow(columns: String, consume: (Cursor) -> Unit) {
+        val db = readableDatabase
+        var after = 0L
+        while (true) {
+            var read = 0
+            db.rawQuery(
+                "SELECT rowid, $columns FROM chan WHERE rowid > ? ORDER BY rowid LIMIT $LINK_PAGE",
+                arrayOf(after.toString())
+            ).use { c ->
+                while (c.moveToNext()) {
+                    after = c.getLong(0)
+                    consume(c)
+                    read++
+                }
+            }
+            if (read < LINK_PAGE) break
+        }
     }
 
     private fun readLinks(keys: Collection<String>?): List<Link> {
-        val db = readableDatabase
         val out = ArrayList<Link>()
         if (keys == null) {
-            var after = 0L
-            while (true) {
-                var read = 0
-                db.rawQuery(
-                    "SELECT rowid, ch, gid, sh FROM chan WHERE rowid > $after ORDER BY rowid LIMIT $LINK_PAGE", null
-                ).use { c ->
-                    while (c.moveToNext()) {
-                        after = c.getLong(0)
-                        out += Link(c.getString(1), c.getLong(2), c.getLong(3))
-                        read++
-                    }
-                }
-                if (read < LINK_PAGE) break
-            }
+            forEachLinkRow("ch, gid, sh") { c -> out += Link(c.getString(1), c.getLong(2), c.getLong(3)) }
         } else {
+            val db = readableDatabase
             keys.distinct().chunked(400).forEach { part ->
                 db.rawQuery("SELECT ch, gid, sh FROM chan WHERE ch IN (" + part.joinToString(",") { "?" } + ")", part.toTypedArray()).use { c ->
                     while (c.moveToNext()) out += Link(c.getString(0), c.getLong(1), c.getLong(2))
@@ -241,13 +250,27 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     private fun allGroups(): List<Group> {
         val at = changes
         allGroupsCache?.let { (stamp, ref) -> if (stamp == at) ref.get()?.let { return it } }
-        val built = groups(links(null))
+        val built = readStableLinks(emptyList()) { readAllGroups() }
         if (changes == at) allGroupsCache = at to java.lang.ref.SoftReference(built)
         return built
     }
 
-    fun mappedChannels(): Set<String> = buildSet {
-        allGroups().forEach { group -> group.byGid.values.forEach { addAll(it) } }
+    /**
+     * Every channel's guide channel, grouped as it's read a page at a time: no list of every
+     * link is built first (on huge playlists that list and the groups made from it were both in
+     * memory at once, right after a guide update).
+     */
+    private fun readAllGroups(): List<Group> {
+        val byShift = LinkedHashMap<Long, HashMap<Long, MutableList<String>>>()
+        forEachLinkRow("ch, gid, sh") { c ->
+            byShift.getOrPut(c.getLong(3)) { HashMap() }.getOrPut(c.getLong(2)) { ArrayList(1) } += c.getString(1)
+        }
+        return byShift.map { (sh, byGid) -> Group(sh, byGid) }
+    }
+
+    /** Read just the mapped playlist keys so startup does not build the guide search groups. */
+    fun mappedChannels(): Set<String> = readStableLinks(emptySet()) {
+        buildSet { forEachLinkRow("ch") { add(it.getString(1)) } }
     }
 
     @Volatile private var allGroupsCache: Pair<Long, java.lang.ref.SoftReference<List<Group>>>? = null

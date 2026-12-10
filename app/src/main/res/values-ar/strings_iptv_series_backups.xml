@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">القنوات الاحتياطية: %1$s</string>
+    <string name="iptv_series_backup_title">القنوات الاحتياطية</string>
+    <string name="iptv_series_backup_automatic">تلقائي</string>
+    <string name="iptv_series_backup_automatic_count">تلقائي (%1$d)</string>
+    <string name="iptv_series_backup_off">إيقاف</string>
+    <string name="iptv_series_backup_none">لم يُعثر على شيء</string>
+    <string name="iptv_series_backup_help">%1$s: إذا فشل التسجيل من الأرشيف على %2$s بعد كل المحاولات، تُحفظ الحلقة من أول نسخة تعمل أدناه. يتم العثور على النسخ تلقائيًا، حسب ترتيب القنوات لديك. ألغِ تحديد نسخة لتخطيها.</string>
+    <string name="iptv_series_backup_detail">إذا فشل الأرشيف، تُحفظ الحلقات من %1$s بدلاً من ذلك.</string>
+    <string name="iptv_series_backup_detail_off">القنوات الاحتياطية متوقفة لهذا المسلسل.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · لا يوجد أرشيف، لا يمكن استخدامها</string>
+    <string name="iptv_series_backup_none_found">لا توجد نسخ من هذه القناة في قوائم التشغيل الأخرى</string>
+    <string name="iptv_series_backup_switching">فشل الأرشيف لـ \"%1$s\" على %2$s. يتم حفظه من %3$s بدلاً من ذلك.</string>
+    <string name="iptv_series_backup_no_catchup_notice">هذه النسخة لا تحتوي على أرشيف، لذلك لا يمكن استخدامها.</string>
+    <string name="iptv_series_backup_close">إغلاق</string>
+</resources>

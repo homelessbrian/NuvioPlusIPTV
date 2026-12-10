@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Εφεδρικά κανάλια: %1$s</string>
+    <string name="iptv_series_backup_title">Εφεδρικά κανάλια</string>
+    <string name="iptv_series_backup_automatic">Αυτόματα</string>
+    <string name="iptv_series_backup_automatic_count">Αυτόματα (%1$d)</string>
+    <string name="iptv_series_backup_off">Ανενεργό</string>
+    <string name="iptv_series_backup_none">Δεν βρέθηκαν</string>
+    <string name="iptv_series_backup_help">%1$s: αν το catch-up αποτύχει στο %2$s μετά από όλες τις προσπάθειες, το επεισόδιο αποθηκεύεται από το πρώτο αντίγραφο παρακάτω που λειτουργεί. Τα αντίγραφα βρίσκονται αυτόματα, με τη σειρά καναλιών σας. Καταργήστε την επιλογή για να παραλείψετε ένα.</string>
+    <string name="iptv_series_backup_detail">Αν το catch-up αποτύχει, τα επεισόδια αποθηκεύονται από το %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Τα εφεδρικά κανάλια είναι απενεργοποιημένα για αυτή τη σειρά.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · χωρίς catch-up, δεν μπορεί να χρησιμοποιηθεί</string>
+    <string name="iptv_series_backup_none_found">Δεν υπάρχουν αντίγραφα αυτού του καναλιού στις άλλες λίστες σας</string>
+    <string name="iptv_series_backup_switching">Το catch-up για «%1$s» απέτυχε στο %2$s. Αποθηκεύεται από το %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Αυτό το αντίγραφο δεν έχει catch-up, οπότε δεν μπορεί να χρησιμοποιηθεί.</string>
+    <string name="iptv_series_backup_close">Κλείσιμο</string>
+</resources>

@@ -2,7 +2,12 @@
 
 # Nuvio + IPTV
 
-**Everything in Nuvio, plus everything IPTV: a TiviMate-style Live TV guide, Multiview for up to four channels at once, a Sports hub that finds every game on your own channels with a live game panel, a Calendar of your shows, movies and games, catch-up, recordings that skip the commercials, your provider's movies and series in a tidy Nuvio-style view, downloads to watch offline, and a built-in VPN for your playback, all in one app for Google TV, Android TV and Fire TV. Your setup follows your Nuvio account, and there's a [phone app](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile) too.**
+> ## 📱 Now on iPhone and iPad!
+> Corey has brought the Nuvio + IPTV phone app to iOS. It's up to date with the Android version and uses the same Nuvio account sync, so your setup comes with you.
+>
+> [![Get it for iPhone and iPad](https://img.shields.io/badge/NEW-Get%20it%20for%20iPhone%20%26%20iPad-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)
+
+**Everything in Nuvio, plus everything IPTV: a TiviMate-style Live TV guide, Multiview for up to four channels at once, a Sports hub that finds every game on your own channels with a live game panel, a Calendar of your shows, movies and games, catch-up, recordings that skip the commercials, your provider's movies and series in a tidy Nuvio-style view, downloads to watch offline, and a built-in VPN for your playback, all in one app for Google TV, Android TV and Fire TV. Your setup follows your Nuvio account, and there's a [phone app](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile) too, now on [iPhone and iPad](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest) as well.**
 
 [![Latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV?include_prereleases&label=latest&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV/releases)
 [![Downloads](https://img.shields.io/github/downloads/homelessbrian/NuvioPlusIPTV/total?style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV/releases)
@@ -21,17 +26,16 @@
 
 ## 🆕 New in this update
 
-- **⏭️ Skip commercials in recordings (BETA):** the TV finds the ad breaks in your finished recordings. During a break a **Skip ad** pop-up appears already highlighted, so just press OK, or let it skip them for you.
-- **🎞️ On Demand Tidy View:** one switch turns your provider's movies and series into a Nuvio-style page: Trending, Popular and Top Rated rows, every title sorted into Genres, and a Directors collection.
-- **📥 Downloads:** save movies and episodes to the TV, an SD card or a USB drive and watch them offline, from On Demand, Home or a title's page. Downloads has its own spot in the side menu and a Home row.
-- **🏟️ Live game panel:** while a game plays, the play bar's **Game** button shows the live table, events, stats, line-ups and top players, in every sport, plus an optional goal pop-up.
-- **🧩 Channels from add-ons:** add an add-on's channel list (like Pengu Play or CNCVerse Bridge) as a Live TV playlist, with the add-on's own guide.
-- **🎮 Remote buttons:** choose what every button does on every screen, and use app buttons like Netflix or YouTube inside Nuvio.
-- **📺 Live TV:** faster Rewind Anytime start, **Group duplicate channels**, **Channel filters**, **Simple Live TV**, audio sync for each channel, and subtitle size and position.
-- **⏺️ Recordings:** **Keyword recording**, renaming, **Recording optimization** to save space, and a Recordings row for Home.
-- **🏆 Sports:** channel checks with quality badges, a tidier top bar with a clock, possession and batting icons, and per-league choices.
-- **⚡ Faster and lighter,** with fixes for TVs with little memory and very big playlists.
-- **Built on Nuvio 1.2.0-beta.4.**
+- **📱 Now on iPhone and iPad:** Corey has brought Nuvio + IPTV to iOS, up to date with the Android phone app. Get it from [Corey's latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest).
+- **☁️ Profiles & Sync:** profiles, sync and backups on one page under **Settings → Account**, with a choice for each setting of what's shared between profiles and what syncs.
+- **🔎 Search Settings:** find any setting from the top of Settings and jump straight to it.
+- **📅 One Calendar:** Nuvio's new Calendar (Agenda and Month) with games, guide airings, recordings and reminders built in.
+- **⏺️ Backup Channels for series recordings:** when catch-up fails, the episode is saved from the same channel in another playlist.
+- **🏆 Game Autoplay:** pick a game and it plays right away, with an option to check the streams first.
+- **🗄️ Network folder:** a second **Away** address for when you're not home, and downloads can be saved there too.
+- **📺 Live TV:** **Choose stream** for grouped channels, **Open Live TV On**, per-playlist **Catch-up format**, and new search result views.
+- **🌍 18 more languages** for Nuvio + IPTV's own screens, plus lots of fixes.
+- **Built on Nuvio 1.2.0-beta.5.**
 
 ---
 
@@ -172,7 +176,7 @@ Have a sports addon installed in Nuvio, like **HighFly** or **StremVerse**? Spor
 - **What's on it:** new episodes of the shows you follow, when your movies come out in theaters and at home, and games for the teams you follow in Sports.
 - **Works with Trakt and Simkl:** shows in your Trakt or Simkl library and shows you're watching are added automatically, no bells needed. MDBList works too.
 - **Your Country:** sets which country's TV schedule Airing Today shows, and the movie release dates you see.
-- **Views:** List, Week or Month. Choose the one it opens on under **Settings → Calendar → Opens In**.
+- **Views:** **Agenda**, or **Month** with the chosen day's list underneath. This is Nuvio's own Calendar, with everything below built in.
 - **Filters:** All, Shows, Movies, Sports and **On my TV**.
 - **Events over several days:** F1, NASCAR and IndyCar weekends show each session on its own day and time, and golf and tennis tournaments show on every day they're on ("Day 2 of 4").
 - **Airing today** (news and talk shows can be left out) and **Recently aired** (with **Unwatched only**).
@@ -209,7 +213,8 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **Setup Sync (Nuvio Account Sync):** sign in to Nuvio and your Live TV setup (playlists, guides, favorites, hidden and renamed channels, reminders, Sports and Calendar follows, VPN profiles and settings) is restored and kept in sync on every TV and phone with that account. You can **choose what to sync**.
 - **A new TV in minutes:** sign in with the QR code and everything comes back by itself.
 - **Encrypted:** your saved setup, including your IPTV logins, is encrypted before it's stored. Nothing is written to Nuvio's own servers.
-- **In your control:** **Settings → Live TV → Setup Sync** has Sync Now, Restore Earlier Copy, Turn Off and Delete Saved Setup.
+- **Profiles & Sync:** **Settings → Account → Profiles & Sync** keeps profiles, sync and backups in one place (Live TV's **Sync & backups** row opens it too). It has Sync Now, Restore Earlier Copy, Turn Off and Delete Saved Setup, and **Choices for each setting** lets you pick, setting by setting, what's shared between profiles and what syncs to your other devices.
+- **Safe syncing:** a missing list never wipes your groups or favorites, the first sync on a new TV combines both sides, and a backup is made automatically before a risky sync.
 - **Seek preview:** Setup Sync remembers whether previews are on, when to make them and the storage limit. A new TV or Android phone can restore these choices even without a playlist. **Include 4K** stays on each device, and each device makes its own preview pictures.
 - **Per TV:** audio passthrough, buffer size, match frame rate, aspect ratio, decoder and Dolby Vision options, and other choices that depend on a TV's screen, sound or memory stay on each TV. A backup file you restore yourself still carries them.
 - **Combined, not overwritten:** favorites, hidden channels and your own groups are combined between devices item by item, and your channel and guide order stays the way you set it.
@@ -221,6 +226,8 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 ## 📱 On your phone too
 
 **[Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile)** brings Live TV, the guide, Multiview, Sports, catch-up, recordings and On Demand to Android phones and tablets. Sign in to the same Nuvio account and it uses the same setup as your TV.
+
+**On iPhone or iPad?** Corey has brought the phone app to iOS, up to date with the Android version. Get it from [Corey's latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest) (it's installed by sideloading).
 
 ---
 
@@ -283,11 +290,12 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **Record from the player:** until you stop it, until the show ends, or until a set time. Shows on catch-up channels are saved from catch-up after they end, which is the most reliable way.
 - **Recorded, Scheduled and Series tabs** with posters. Scheduled is grouped by day, and Recording Now sits in a strip above the tabs. The round gear opens **Recordings settings**, also under **Settings → Live TV → Recordings**.
 - **Save to this device, a USB drive or a network folder.** **Settings → Live TV → Recordings → Save Recordings To** lists each place once: On This Box, USB Drives and Network. Choose what happens when space runs low: stop recording, or delete the oldest.
-- **Network folder (NAS or computer):** **Find on Network** searches your home network, you sign in and pick a shared folder. Recordings are one file per show, like "Show - S01E02.ts", that plays in VLC and other apps. Every TV on the same folder shares one library, and the folder follows your Setup Sync. It works with the VPN in Full app mode too.
+- **Network folder (NAS or computer):** **Find on Network** searches your home network, you sign in and pick a shared folder. Recordings are one file per show, like "Show - S01E02.ts", that plays in VLC and other apps. Every TV on the same folder shares one library, and the folder follows your Setup Sync. Add an **Away address** (like Tailscale) for when you're not home. It works with the VPN in Full app mode too.
 - **Any folder on a USB drive:** for boxes that don't give the app its own folder on a drive, pick any folder and turn on All files access once.
 - **Move To** moves recordings between places. **Delete Recordings After** (3 to 30 days) clears old ones, and **Keep Forever** protects the ones you pick.
 - **Fix Match:** hold OK on a recording (or an On Demand title) to search for the right show or movie. A pick covers every recording of that show and syncs.
 - **Series:** **Record new episodes only**, and repeating recordings every day, on weekdays or the days you pick.
+- **Backup Channels:** when catch-up fails for a series episode, it's saved from the same channel in another playlist instead. Copies are found automatically (in your Channel Order), and **Backup Channels** in the series menu lets you untick any or turn it off.
 - **Choose the padding:** how early recordings start and how long they keep going after the show.
 - **Recordings carry on with the app closed or the box in standby**, and catch-up saves wait for the connection to come back.
 - **Skip commercials (BETA):** under **Settings → Live TV → Recordings**, turn on **Auto-skip commercials** and the TV finds the ad breaks in your finished recordings while nothing is playing or recording. Breaks are marked on the seek bar, and each recording shows how its check is going. During a break a **Skip ad** pop-up appears already highlighted (with **Show Skip commercials button**), so just press OK. Rewind into a skipped break to watch it. The original video is always kept.
@@ -298,6 +306,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **One folder per show,** even when some episodes have an extra part in the title ("South Park - City Endings").
 - **Recordings row on Home:** add your finished recordings to Home (Reorder Home Catalogs → Add a row → Saved).
 - **Watch while it records,** with skipping back and forward.
+- **Pick up where you left off:** your place in a recording and its watched tick follow you to your other TVs and phones.
 - **Recordings button (●)** next to the guide's ⚙.
 - **Size and details** for every recording: channel, air time, length, size and where it's saved, plus the episode's description (from TMDB when the guide had none).
 - **Keeps playing:** a recording that freezes or hits an error picks up from the same spot by itself.
@@ -305,7 +314,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 ### 🗂️ Channel management
 - **Favorite groups:** hold OK on a group and choose **Add to favorite groups**. They sit at the top with a star.
 - **Show on Profiles:** choose which profiles see each playlist (with 2 or more profiles).
-- **Backup File:** **Settings → Live TV → Backup File** saves your whole setup as one .nptv file, on the TV or with your phone, and restores it.
+- **Backup File:** **Settings → Account → Profiles & Sync → Backups** saves your whole setup as one .nptv file, on the TV or with your phone, and restores it.
 - **Manage visibility** and **reorder** for channels *and* groups. Move several groups at once.
 - **Copy, rename and renumber** channels (tick several to **copy them to a group** at once), **create your own groups,** and **number channels 1, 2, 3…** in each group.
 - **Channel numbers from your playlist** are used when it has them.
@@ -361,7 +370,8 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **In the side menu:** Live TV, Sports, On Demand, Recordings and the Calendar sit in Nuvio's side menu, with their settings inside Nuvio's own Settings.
 - **Menu & Features:** turn pages on or off for each profile (including Live TV, Sports, On Demand and Recordings), put the side menu in your order, and put Discover in the menu or inside Search. **How the Menu Looks** adds a line above Live TV and **Shrink the Menu to Fit**.
 - **Open the App On:** start straight on Home, Live TV, Sports, the Calendar, On Demand and more.
-- **🎮 Remote buttons:** a Settings section where you choose what each button does, for a press or a hold, on every screen, with Undo. App buttons like Netflix, YouTube or music can be used inside Nuvio through the optional **Nuvio button helper** (outside Nuvio they work as normal).
+- **Search Settings:** type at the top of Settings to find any setting, Live TV ones included, and jump straight to it.
+- **🎮 Remote buttons:** a Settings section where you choose what each button does, for a press or a hold, on every screen, with Undo.
 - **Watch Stats** (**Settings → Account**, off by default): what you've watched today, this week and in total, for each profile.
 - **Home screen row:** your favorite channels and what's on now, next to Continue watching.
 - **Live TV, Sports and On Demand rows:** **Settings → Content & Discovery → Home Screen Rows → Add a row**. Favorites, a playlist group, your own groups, games on now, a movie or series category, or Recently added. They work in every Home layout and keep their place on all your TVs. The **Saved** section adds **Downloaded** and **Recordings** rows.
@@ -401,9 +411,9 @@ The universal version works everywhere. The device-specific ones are smaller dow
 
 Requires **Android 7.0 or newer** (Fire OS 6 or later). It installs **alongside** the official Nuvio app.
 
-**On a phone or tablet?** Get **[Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)** instead.
+**On a phone or tablet?** Get **[Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)** instead. **iPhone or iPad?** Get Corey's iOS version from his **[latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)**.
 
-**Updating:** updates appear **inside the app**. Each new Nuvio release is followed by a matching Nuvio + IPTV version (currently based on Nuvio 1.2.0-beta.4).
+**Updating:** updates appear **inside the app**. Each new Nuvio release is followed by a matching Nuvio + IPTV version (currently based on Nuvio 1.2.0-beta.5).
 
 ---
 
@@ -418,7 +428,7 @@ Requires **Android 7.0 or newer** (Fire OS 6 or later). It installs **alongside*
    - turn on the **home screen row**
    - choose where recordings are saved under **Recordings**
    - set a parental **PIN**
-   - turn on **Setup Sync** (signed in to Nuvio)
+   - turn on **Setup Sync** (signed in to Nuvio) in **Settings → Account → Profiles & Sync**
    - import a WireGuard or OpenVPN profile under **Settings → VPN** if you want your playback protected
 6. In **Sports**, press **✎ Follow Teams & Leagues** to pick your teams. Set your region and reminders under **Settings → Sports**.
 7. Open **Calendar** and ring the bell on the shows you watch.
@@ -584,7 +594,7 @@ Your Live TV setup (playlists, guides, logins, favorites and settings), encrypte
 <details>
 <summary><b>My setup didn't come over to my other TV or phone.</b></summary>
 
-Make sure both are signed in to the same Nuvio account and **Setup Sync** is on in **Settings → Live TV**, then press **Sync Now**.
+Make sure both are signed in to the same Nuvio account and **Setup Sync** is on in **Settings → Account → Profiles & Sync**, then press **Sync Now**.
 </details>
 
 <details>
@@ -608,6 +618,7 @@ Nuvio + IPTV is free. If it's made your TV better and you'd like to say thanks, 
 - **[Erik Kaashoek and the Comskip contributors](https://github.com/erikkaashoek/Comskip)** develop the detector used for on-device recording analysis and external EDL files. The detector uses [Argtable3](https://github.com/argtable/argtable3) and the [FFmpeg](https://ffmpeg.org/) libraries shipped with Nuvio’s player.
 
 - **🙌 [ghbarker](https://github.com/ghbarker): a huge thank you.** He built the **built-in VPN** (WireGuard and OpenVPN playback protection), **Multiview** and **Stalker / Ministra portals**, and contributed them to this project, along with a lot of speed work. He also made the original [phone port](https://github.com/ghbarker/NuvioMobile-IPTV) that the phone app is built on.
+- **[CoreyHayward](https://github.com/CoreyHayward)** (Corey) brought the phone app to **[iPhone and iPad](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS)** and keeps it up to date.
 - **[Nuvio](https://github.com/NuvioMedia/NuvioTV)** by the NuvioMedia team: Nuvio + IPTV is built on their work and follows their releases.
 - Guide and overlay design inspired by **TiviMate**.
 - **[Nuvio Arc](https://github.com/Ysosrs123)** by Ysosrs123: thanks for the ideas behind best-quality source sorting and auto-play, "Set up for this TV" and fast seek thumbnails.

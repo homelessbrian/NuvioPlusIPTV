@@ -261,7 +261,7 @@ internal fun TablesPage(
     }
 }
 
-/** A league's button above the table: its mark and name, outlined when it's the one showing. */
+/** A league's button above the table: its mark and name, filled with the theme colour when it's the one showing. */
 @Composable
 private fun LeagueButton(league: League, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
@@ -271,7 +271,7 @@ private fun LeagueButton(league: League, selected: Boolean, modifier: Modifier =
         modifier
             .height(SportsSpace.Control)
             .clip(shape)
-            .background(if (selected) accent.copy(alpha = 0.14f) else SportsLook.Card)
+            .background(if (selected) accent else SportsLook.Card)
             .border(if (focused) NuvioTheme.focusRing.border(1.5.dp) else androidx.compose.foundation.BorderStroke(1.5.dp, if (selected) accent else SportsLook.Border), shape)
             .onFocusChanged { focused = it.isFocused; if (it.isFocused && !selected) onClick() }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
@@ -280,7 +280,7 @@ private fun LeagueButton(league: League, selected: Boolean, modifier: Modifier =
     ) {
         LeagueMark(league, 22.dp)
         Spacer(Modifier.width(7.dp))
-        LiveText(league.name, color = Color.White, size = 12.sp, weight = FontWeight.ExtraBold)
+        LiveText(league.name, color = if (selected) NuvioTheme.colors.OnSecondary else Color.White, size = 12.sp, weight = FontWeight.ExtraBold)
     }
 }
 

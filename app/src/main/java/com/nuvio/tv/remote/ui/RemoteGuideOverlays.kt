@@ -184,7 +184,7 @@ internal fun RemoteGuideOverlays(
                 GuideText(stringResource(R.string.remote_guide_review_safe_navigation), secondary = true)
             }
         }
-        GuidePane.ADD, GuidePane.APP_HELPER -> Unit
+        GuidePane.ADD -> Unit
         GuidePane.CHECK -> RemoteGuideChecks(screen, configuration, defaults, captureAction, captureTimedOut,
             status, firstFocus, onKey, onDismiss, onCancelCapture, onButton, onReplacement)
         GuidePane.RESET -> GuideSheet(stringResource(R.string.remote_guide_reset_title), onDismiss, onKey,

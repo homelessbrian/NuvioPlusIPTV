@@ -2720,6 +2720,7 @@ private fun LiveTvGuideScreenBody(
             val isCustom = g.id.startsWith(ChannelGroup.CUSTOM_PREFIX)
             val favAddText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_add_favorite_group)
             val favRemoveText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_remove_favorite_group)
+            val sortAzText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_sort_a_z)
             ActionMenuDialog(
                 title = g.title,
                 actions = buildList {
@@ -2744,6 +2745,11 @@ private fun LiveTvGuideScreenBody(
                         viewModel.setGroupFavorite(g.id, false); groupMenu = null
                     }) else add(favAddText to {
                         viewModel.setGroupFavorite(g.id, true); groupMenu = null
+                    })
+                    // Favorites / your own groups: put them in A–Z order once (you can still move channels after).
+                    if ((g.id == ChannelGroup.FAVORITES || isCustom) && g.count > 1) add(sortAzText to {
+                        groupMenu = null
+                        viewModel.sortListByName(g.id)
                     })
                     if (viewModel.parentalEnabled()) {
                         if (viewModel.isGroupLockSet(g.id)) add("Remove parental lock…" to {
@@ -4522,8 +4528,10 @@ private fun EpgSidePanel(
         // the wrong listings, e.g. a guide's "Programming" placeholder).
         val using = if (current?.isNone == true) "Unassigned: no guide (Automatic puts it back)" else (current ?: automatic)?.let { a ->
             val src = sources.firstOrNull { it.sourceId == a.sourceId }
-            val name = src?.channels?.firstOrNull { it.id == a.xmltvId }?.displayName ?: a.xmltvId
-            (if (current != null) "Assigned: " else "Automatic: ") + name + (src?.let { " · ${it.label}" } ?: "")
+            val name = src?.channels?.firstOrNull { it.id == a.xmltvId }?.displayName
+            (if (current != null) "Assigned: " else "Automatic: ") +
+                (if (name != null && name != a.xmltvId) "$name · ${a.xmltvId}" else a.xmltvId) +
+                (src?.let { " · ${it.label}" } ?: "")
         } ?: "Automatic: no guide found"
         val sub = statusMessage ?: listOfNotNull(
             channel.name,
@@ -4655,9 +4663,13 @@ private fun EpgSidePanel(
             // Some guides list the same channel id twice: index keeps the keys unique.
             itemsIndexed(rows, key = { i, r -> r.source.sourceId + "|" + r.entry.id + "|" + i }) { index, r ->
                 val selected = current != null && current.sourceId == r.source.sourceId && current.xmltvId == r.entry.id
+                // No pick of your own: the guide channel found automatically gets its own tag.
+                val autoMatch = current == null && automatic != null &&
+                    automatic.sourceId == r.source.sourceId && automatic.xmltvId == r.entry.id
                 EpgPanelRow(
                     row = r,
                     selected = selected,
+                    autoMatch = autoMatch,
                     style = style,
                     modifier = (if (index == focusIndex) Modifier.focusRequester(itemFocus) else Modifier)
                         .onFocusChanged { if (it.isFocused) focusIndex = index },
@@ -4745,9 +4757,10 @@ private fun epgTileColors(focused: Boolean, selected: Boolean): LiveCellColors =
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun EpgPanelRow(row: EpgRow, selected: Boolean, style: LiveMenuStyle, modifier: Modifier, onClick: () -> Unit) {
+private fun EpgPanelRow(row: EpgRow, selected: Boolean, autoMatch: Boolean = false, style: LiveMenuStyle, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val colors = epgTileColors(focused, selected)
+    val marked = selected || autoMatch
+    val colors = epgTileColors(focused, marked)
     val shape = RoundedCornerShape(liveCorner())
     Row(
         modifier = modifier
@@ -4758,7 +4771,7 @@ private fun EpgPanelRow(row: EpgRow, selected: Boolean, style: LiveMenuStyle, mo
                 if (focused) 2.dp else 1.dp,
                 when {
                     focused -> colors.border
-                    selected -> NuvioTheme.colors.Secondary.copy(alpha = 0.8f)
+                    marked -> NuvioTheme.colors.Secondary.copy(alpha = 0.8f)
                     else -> Color.Transparent
                 },
                 shape
@@ -4782,15 +4795,27 @@ private fun EpgPanelRow(row: EpgRow, selected: Boolean, style: LiveMenuStyle, mo
                 row.entry.displayName,
                 color = colors.text,
                 size = 15.sp,
-                weight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                weight = if (marked) FontWeight.Bold else FontWeight.SemiBold,
                 marquee = focused
             )
-            LiveText(row.source.label, color = focusedSecondaryTextColor(focused), size = 12.sp)
+            // The guide's channel id (e.g. "cnbc.us") and where the guide comes from, like the phone.
+            LiveText(
+                if (row.entry.id.isNotBlank()) row.entry.id + "  ·  " + row.source.label else row.source.label,
+                color = focusedSecondaryTextColor(focused),
+                size = 12.sp,
+                marquee = focused
+            )
         }
-        // The guide channel in use: a tag on the right.
-        if (selected) {
+        // The guide channel in use: your pick, or the automatic match.
+        if (marked) {
             Spacer(Modifier.width(8.dp))
-            LiveTag("IN USE", NuvioTheme.colors.Secondary, NuvioTheme.colors.OnSecondary)
+            LiveTag(
+                androidx.compose.ui.res.stringResource(
+                    if (selected) com.nuvio.tv.R.string.iptv_assign_epg_tag_in_use else com.nuvio.tv.R.string.iptv_assign_epg_tag_auto
+                ),
+                NuvioTheme.colors.Secondary,
+                NuvioTheme.colors.OnSecondary
+            )
         }
     }
 }
@@ -5656,7 +5681,7 @@ private fun LogoChoiceRow(choice: com.nuvio.tv.livetv.data.LogoChoice, inUse: Bo
         }
         if (inUse) {
             Spacer(Modifier.width(8.dp))
-            LiveTag("IN USE", NuvioTheme.colors.Secondary, NuvioTheme.colors.OnSecondary)
+            LiveTag(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_assign_epg_tag_in_use), NuvioTheme.colors.Secondary, NuvioTheme.colors.OnSecondary)
         }
     }
 }

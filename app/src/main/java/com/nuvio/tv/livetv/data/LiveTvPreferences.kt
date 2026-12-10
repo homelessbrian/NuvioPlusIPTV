@@ -281,6 +281,8 @@ class LiveTvPreferences @Inject internal constructor(
         val launcherRows = stringPreferencesKey("launcher_rows")
         val lockedGroups = stringSetPreferencesKey("locked_groups")
         val favoriteGroups = stringSetPreferencesKey("favorite_groups")
+        // Favorites / your own groups you arranged by hand while Name or Number sort is on.
+        val ownOrderLists = stringSetPreferencesKey("own_order_lists")
         val collapsedPlaylists = stringSetPreferencesKey("collapsed_playlists")
         val reminders = stringPreferencesKey("reminders")
         val channelQuality = stringPreferencesKey("channel_quality")
@@ -289,6 +291,8 @@ class LiveTvPreferences @Inject internal constructor(
         val vodHiddenCategories = stringSetPreferencesKey("vod_hidden_categories")
         /** On Demand Tidy View: parts switched off ("part:<id>") and genres / directors hidden (their folder ids). */
         val vodTidyHidden = stringSetPreferencesKey("vod_tidy_hidden")
+        /** On Demand titles taken off Home's On Demand rows (their uids); they stay in On Demand. */
+        val vodHiddenHome = stringSetPreferencesKey("vod_hidden_home")
         val vodGroupOrder = stringPreferencesKey("vod_group_order")
         val vodGroupNames = stringPreferencesKey("vod_group_names")
         val onDemandImports = stringPreferencesKey("on_demand_imports")
@@ -344,7 +348,8 @@ class LiveTvPreferences @Inject internal constructor(
         Keys.vodGroupOrder, Keys.vodSorts, Keys.vodPlaylist, Keys.vodTidy, Keys.sportsMine, Keys.homeRows
     )
     private val personalSetKeys: List<Preferences.Key<Set<String>>> = listOf(
-        Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups, Keys.hiddenPlaylists, Keys.vodTidyHidden
+        Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups, Keys.ownOrderLists, Keys.hiddenPlaylists, Keys.vodTidyHidden,
+        Keys.vodHiddenHome
     )
 
     /**
@@ -955,8 +960,22 @@ class LiveTvPreferences @Inject internal constructor(
 
     suspend fun currentHiddenEverywhere(): HiddenEverywhere = hiddenEverywhere.first()
 
-    val userState: Flow<LiveUserState> = kotlinx.coroutines.flow.combine(store.data, deviceStore.data, profileManager.activeProfileId) { p0, d, id ->
-        userStateMemo.get(p0, d, id) { buildUserState(profileView(p0, id), d) }
+    /**
+     * Older phone versions named a playlist's built-in guide differently from the TV, so a channel
+     * matched to it by hand there (and synced here) pointed at a guide this TV didn't know. Old
+     * name -> this TV's name, filled in by the repository from the current built-in guides.
+     */
+    private val guideIdAliases = kotlinx.coroutines.flow.MutableStateFlow<Map<String, String>>(emptyMap())
+
+    fun setGuideIdAliases(aliases: Map<String, String>) { guideIdAliases.value = aliases }
+
+    private fun LiveUserState.withGuideAliases(aliases: Map<String, String>): LiveUserState {
+        if (aliases.isEmpty() || epgOverrides.values.none { it.sourceId in aliases }) return this
+        return copy(epgOverrides = epgOverrides.mapValues { (_, a) -> aliases[a.sourceId]?.let { a.copy(sourceId = it) } ?: a })
+    }
+
+    val userState: Flow<LiveUserState> = kotlinx.coroutines.flow.combine(store.data, deviceStore.data, profileManager.activeProfileId, guideIdAliases) { p0, d, id, aliases ->
+        userStateMemo.get(p0, d, id) { buildUserState(profileView(p0, id), d) }.withGuideAliases(aliases)
     // Read off the main thread: this runs on every settings change, and on a slow box with
     // memory nearly full it used to hold up the screen until Android closed the app.
     }.flowOn(Dispatchers.Default).distinctUntilChanged()
@@ -986,6 +1005,7 @@ class LiveTvPreferences @Inject internal constructor(
             channelCopies = decodeListMap(p[Keys.channelCopies]),
             lockedGroups = p[Keys.lockedGroups] ?: emptySet(),
             favoriteGroups = p[Keys.favoriteGroups] ?: emptySet(),
+            ownOrderLists = p[Keys.ownOrderLists] ?: emptySet(),
             reminders = decodeReminders(p[Keys.reminders]),
             channelQuality = decodeStringMap(d[Keys.channelQuality] ?: p[Keys.channelQuality]),
             channelAudio = decodeStringMap(p[Keys.channelAudio]),
@@ -996,7 +1016,8 @@ class LiveTvPreferences @Inject internal constructor(
             vodSorts = decodeStringMap(p[Keys.vodSorts]),
             vodPlaylist = p[Keys.vodPlaylist]?.takeIf { it.isNotBlank() },
             vodTidy = p[Keys.vodTidy] == "1",
-            vodTidyHidden = p[Keys.vodTidyHidden] ?: emptySet()
+            vodTidyHidden = p[Keys.vodTidyHidden] ?: emptySet(),
+            vodHiddenHome = p[Keys.vodHiddenHome] ?: emptySet()
         )
 
     suspend fun currentPlaylists(): List<PlaylistSource> = playlists.first()
@@ -1666,6 +1687,11 @@ class LiveTvPreferences @Inject internal constructor(
         store.edit { p -> if (playlistId.isNullOrBlank()) p.remove(my(Keys.vodPlaylist)) else p[my(Keys.vodPlaylist)] = playlistId }
     }
 
+    /** Home's "Remove from Home" on an On Demand card: the title stops showing on Home (it stays in On Demand). */
+    suspend fun hideVodOnHome(uid: String) {
+        store.edit { p -> p[my(Keys.vodHiddenHome)] = (p[my(Keys.vodHiddenHome)] ?: emptySet()) + uid }
+    }
+
     /** On Demand Tidy View: what this profile has switched off or hidden (see [Keys.vodTidyHidden]). */
     suspend fun setVodTidyHidden(hidden: Set<String>) {
         store.edit { p -> if (hidden.isEmpty()) p.remove(my(Keys.vodTidyHidden)) else p[my(Keys.vodTidyHidden)] = hidden }
@@ -2025,6 +2051,19 @@ class LiveTvPreferences @Inject internal constructor(
             result = 1
         }
         return result
+    }
+
+    /** Favorites (or one of your own groups) now keeps your hand-made order even with Name / Number sort. */
+    suspend fun markOwnOrder(listId: String) {
+        store.edit { p ->
+            val cur = p[my(Keys.ownOrderLists)] ?: emptySet()
+            if (listId !in cur) p[my(Keys.ownOrderLists)] = cur + listId
+        }
+    }
+
+    /** Picking a channel sort again: Favorites and your own groups follow it again. */
+    suspend fun clearOwnOrder() {
+        store.edit { p -> if (!p[my(Keys.ownOrderLists)].isNullOrEmpty()) p[my(Keys.ownOrderLists)] = emptySet() }
     }
 
     suspend fun clearFavorites() {

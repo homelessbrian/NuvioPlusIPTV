@@ -117,9 +117,15 @@ fun MultiviewScreen(
     val restore = remember { MultiviewReturn.take(startOnSports, openingProfile) }
     val profileExitRequested = remember { booleanArrayOf(false) }
     val latestOnBack by rememberUpdatedState(onBack)
+    // Channels set aside with "Add to Multiview" (or the play bar's Multiview button).
+    val queued = remember { MultiviewQueue.take() }
     // The Sports games come from the Sports watch model, created only once the Sports tab is used
-    // (so plain Live TV Multiview doesn't pay for it).
-    var sportsUsed by remember { mutableStateOf(startOnSports || restore?.sportsMode == true || restore?.events?.isNotEmpty() == true) }
+    // (so plain Live TV Multiview doesn't pay for it). A game's add-on stream set aside is only
+    // known to Sports, so it is loaded right away then (still opening on the Channels tab).
+    var sportsUsed by remember {
+        mutableStateOf(startOnSports || restore?.sportsMode == true || restore?.events?.isNotEmpty() == true ||
+            queued.any { it.startsWith(ADDON_KEY) })
+    }
     val sports: SportsWatchViewModel? = if (sportsUsed) hiltViewModel<SportsWatchViewModel>() else null
     val sportsRef = remember { arrayOfNulls<SportsWatchViewModel>(1) }
     SideEffect { sportsRef[0] = sports }
@@ -189,7 +195,6 @@ fun MultiviewScreen(
     }
     var returnGame by remember { mutableStateOf(restore?.gameId) }
     var sportsSeeded by remember { mutableStateOf(request?.channelKey == null) }
-    val queued = remember { MultiviewQueue.take() }
     var seeded by remember { mutableStateOf(queued.isEmpty()) }
     val lifecycleOwner = LocalLifecycleOwner.current
     var editorOpen by remember { mutableStateOf(true) }

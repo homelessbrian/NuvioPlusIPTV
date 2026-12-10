@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Kanały zapasowe: %1$s</string>
+    <string name="iptv_series_backup_title">Kanały zapasowe</string>
+    <string name="iptv_series_backup_automatic">Automatycznie</string>
+    <string name="iptv_series_backup_automatic_count">Automatycznie (%1$d)</string>
+    <string name="iptv_series_backup_off">Wyłączone</string>
+    <string name="iptv_series_backup_none">Nie znaleziono</string>
+    <string name="iptv_series_backup_help">%1$s: jeśli nagranie z archiwum na %2$s nie uda się po wszystkich próbach, odcinek zostanie zapisany z pierwszej działającej kopii poniżej. Kopie są wyszukiwane automatycznie, według Twojej kolejności kanałów. Odznacz kopię, aby ją pominąć.</string>
+    <string name="iptv_series_backup_detail">Jeśli archiwum zawiedzie, odcinki są zapisywane z %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Kanały zapasowe są wyłączone dla tego serialu.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · brak archiwum, nie można użyć</string>
+    <string name="iptv_series_backup_none_found">Brak kopii tego kanału na Twoich innych playlistach</string>
+    <string name="iptv_series_backup_switching">Archiwum „%1$s” na %2$s nie powiodło się. Zapisywanie z %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Ta kopia nie ma archiwum, więc nie można jej użyć.</string>
+    <string name="iptv_series_backup_close">Zamknij</string>
+</resources>

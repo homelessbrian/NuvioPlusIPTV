@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">देखना जारी रखें से हटाएँ</string>
+    <string name="livetv_home_remove_home">होम से हटाएँ</string>
+    <string name="sharing_f_live_vod_hidden_home">होम से हटाए गए</string>
+</resources>

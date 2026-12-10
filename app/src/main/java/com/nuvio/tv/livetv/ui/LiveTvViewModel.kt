@@ -1169,6 +1169,7 @@ class LiveTvViewModel @Inject constructor(
 
     fun toggleFavorite(channel: LiveChannel) = viewModelScope.launch { prefs.toggleFavorite(channel.key) }
     fun moveFavorite(channel: LiveChannel, delta: Int) = viewModelScope.launch {
+        keepShownOrder(ChannelGroup.FAVORITES)
         when (prefs.moveFavorite(channel.key, delta)) {
             -1 -> com.nuvio.tv.livetv.record.LiveTvNotice.show("That channel isn't in your Favorites list anymore, so it can't be moved.")
             0 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(if (delta < 0) "Already at the top of Favorites." else "Already at the bottom of Favorites.")
@@ -1742,6 +1743,7 @@ class LiveTvViewModel @Inject constructor(
     fun addToGroup(groupId: String, channel: LiveChannel) = viewModelScope.launch { prefs.addToCustomGroup(groupId, channel.key) }
     fun removeFromGroup(groupId: String, channel: LiveChannel) = viewModelScope.launch { prefs.removeFromCustomGroup(groupId, channel.key) }
     fun moveInGroup(groupId: String, channel: LiveChannel, delta: Int) = viewModelScope.launch {
+        keepShownOrder(groupId)
         when (prefs.moveInCustomGroup(groupId, channel.key, delta)) {
             -1 -> com.nuvio.tv.livetv.record.LiveTvNotice.show("That channel isn't in this group anymore, so it can't be moved.")
             0 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(if (delta < 0) "Already at the top of this group." else "Already at the bottom of this group.")
@@ -1945,13 +1947,37 @@ class LiveTvViewModel @Inject constructor(
     // ------------------------------------------------------------ reorder / copy
 
     /**
-     * Groups you can reorder: not Search or Recently watched (that one follows what you watch),
-     * and only with Playlist order (Name and Number sort every group, so a moved channel wouldn't stay put).
+     * Groups you can reorder: not Search or Recently watched (that one follows what you watch).
+     * Playlist groups only with Playlist order (Name and Number sort them, so a moved channel
+     * wouldn't stay put); Favorites and your own groups always (they keep your order once moved).
      */
     fun canReorder(groupId: String) = groupId != ChannelGroup.SEARCH && groupId != ChannelGroup.RECENT &&
-        settings.value.channelSort == ChannelSort.PLAYLIST
+        (settings.value.channelSort == ChannelSort.PLAYLIST || isOwnList(groupId))
+
+    private fun isOwnList(groupId: String) =
+        groupId == ChannelGroup.FAVORITES || groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)
+
+    /**
+     * Before the first hand move in Favorites / your own group while Name or Number sort is on:
+     * save the order on screen as yours, so the move starts from what you see, and keep it from then on.
+     */
+    private suspend fun keepShownOrder(groupId: String) {
+        if (settings.value.channelSort == ChannelSort.PLAYLIST || groupId in userState.value.ownOrderLists) return
+        val shown = channelsInGroup(groupId).map { it.key }
+        if (groupId == ChannelGroup.FAVORITES) prefs.setFavoritesOrder(shown) else prefs.setCustomGroupOrder(groupId, shown)
+        prefs.markOwnOrder(groupId)
+    }
+
+    /** "Sort by name (A–Z)" on Favorites / your own group: saves that order as the list's own. */
+    fun sortListByName(groupId: String) = viewModelScope.launch {
+        if (!isOwnList(groupId)) return@launch
+        val keys = ChannelNameSort.sort(channelsInGroup(groupId)).map { it.key }
+        if (groupId == ChannelGroup.FAVORITES) prefs.setFavoritesOrder(keys) else prefs.setCustomGroupOrder(groupId, keys)
+        prefs.markOwnOrder(groupId)
+    }
 
     fun saveOrder(groupId: String, keys: List<String>) = viewModelScope.launch {
+        if (isOwnList(groupId) && settings.value.channelSort != ChannelSort.PLAYLIST) prefs.markOwnOrder(groupId)
         when {
             groupId == ChannelGroup.FAVORITES -> prefs.setFavoritesOrder(keys)
             groupId.startsWith(ChannelGroup.CUSTOM_PREFIX) -> prefs.setCustomGroupOrder(groupId, keys)
@@ -2085,7 +2111,8 @@ internal fun backupQuality(name: String): String? {
     }
 }
 
-internal fun backupName(name: String): String = normalizedChannelName(name, BACKUP_NOISE)
+// Spaces left out, so providers that write it "itv1" and "itv 1" still count as the same channel.
+internal fun backupName(name: String): String = normalizedChannelName(name, BACKUP_NOISE).replace(" ", "")
 
 private fun normalizedChannelName(name: String, noise: Regex): String {
     var s = name.lowercase()
@@ -2112,6 +2139,7 @@ internal fun sameForLiveTvLists(a: LiveUserState, b: LiveUserState): Boolean =
         a.lockedGroups == b.lockedGroups && a.customGroups == b.customGroups &&
         a.channelOrder == b.channelOrder && a.groupOrder == b.groupOrder &&
         a.channelCopies == b.channelCopies && a.favoriteGroups == b.favoriteGroups &&
+        a.ownOrderLists == b.ownOrderLists &&
         // A copy spot's own rename/number/logo changes only its row (the original's list is unchanged).
         a.channelNames == b.channelNames && a.channelNumbers == b.channelNumbers && a.channelLogos == b.channelLogos
 
@@ -2139,7 +2167,10 @@ internal fun buildUi(
     val byKey = visible.associateBy { it.key }
     // Every channel from a playlist this profile shows, for building copy spots: a spot can
     // show even when the channel's own group (or its home spot) is hidden.
-    val pool = channels.filter { !user.hidesPlaylistOf(it) }.associateBy { it.key }
+    // Only built when something needs it (favorites from a hidden group, copied channels).
+    val pool by lazy(LazyThreadSafetyMode.NONE) {
+        HashMap<String, LiveChannel>().also { m -> channels.forEach { if (!user.hidesPlaylistOf(it)) m[it.key] = it } }
+    }
     // A favorite stays in Favorites when its group is hidden (hiding a group only hides the
     // group, like your own groups). Hidden channels and parental-locked groups still keep it out.
     val favorites = user.favorites.mapNotNull { k ->
@@ -2282,9 +2313,9 @@ internal fun buildUi(
     val groupId = if (exactGroup) groupIdRaw ?: "" else groupIdRaw?.takeIf { id -> groups.any { it.id == id } } ?: defaultGroupId
     val rawList = when {
         groupId == ChannelGroup.ALL && s.showAllChannelsGroup -> ordered(ChannelGroup.ALL, visible)
-        // Favorites always show in your own order — if you move a channel, it moves.
-        // (Number / Name sort still applies to playlist groups and search.)
-        groupId == ChannelGroup.FAVORITES -> favorites
+        // Favorites follow Name / Number sort, until you move a channel in them by hand:
+        // from then on they keep your order (picking a sort again in Settings undoes that).
+        groupId == ChannelGroup.FAVORITES -> if (groupId in user.ownOrderLists) favorites else sorted(favorites)
         groupId == ChannelGroup.RECENT -> recent
         groupId == ChannelGroup.SEARCH -> {
             val q = query.trim()
@@ -2294,10 +2325,11 @@ internal fun buildUi(
         }
         groupId in lockedIds -> emptyList()
         groupId.startsWith(ChannelGroup.CUSTOM_PREFIX) ->
-            // Your own groups keep your order too, so Move up/down always shows.
-            user.customGroups.firstOrNull { it.id == groupId }?.channelKeys
+            // Your own groups work like Favorites: sorted, or your order once you've moved one.
+            (user.customGroups.firstOrNull { it.id == groupId }?.channelKeys
                 ?.mapNotNull { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }
-                ?.filter { it.key !in user.hiddenChannels }.orEmpty()
+                ?.filter { it.key !in user.hiddenChannels }.orEmpty())
+                .let { if (groupId in user.ownOrderLists) it else sorted(it) }
         else -> ordered(groupId, groupChannels(groupId)).distinctBy { it.key }
     }
     val selectedRows = stations?.rows(rawList)

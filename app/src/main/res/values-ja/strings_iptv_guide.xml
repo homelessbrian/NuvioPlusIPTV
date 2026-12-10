@@ -2,4 +2,5 @@
 <resources>
     <string name="iptv_guide_add_favorite_group">"お気に入りグループに追加"</string>
     <string name="iptv_guide_remove_favorite_group">"お気に入りグループから削除"</string>
+    <string name="iptv_guide_sort_a_z">"名前順に並べ替え（A–Z）"</string>
 </resources>
