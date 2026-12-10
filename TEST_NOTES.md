@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 
+- Channels matched by hand (Assign EPG) to another playlist's built-in guide now keep that guide when syncing between the TV and phone apps
 
 ## Rewind Anytime
 

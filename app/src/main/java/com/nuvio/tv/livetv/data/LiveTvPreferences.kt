@@ -960,8 +960,22 @@ class LiveTvPreferences @Inject internal constructor(
 
     suspend fun currentHiddenEverywhere(): HiddenEverywhere = hiddenEverywhere.first()
 
-    val userState: Flow<LiveUserState> = kotlinx.coroutines.flow.combine(store.data, deviceStore.data, profileManager.activeProfileId) { p0, d, id ->
-        userStateMemo.get(p0, d, id) { buildUserState(profileView(p0, id), d) }
+    /**
+     * Older phone versions named a playlist's built-in guide differently from the TV, so a channel
+     * matched to it by hand there (and synced here) pointed at a guide this TV didn't know. Old
+     * name -> this TV's name, filled in by the repository from the current built-in guides.
+     */
+    private val guideIdAliases = kotlinx.coroutines.flow.MutableStateFlow<Map<String, String>>(emptyMap())
+
+    fun setGuideIdAliases(aliases: Map<String, String>) { guideIdAliases.value = aliases }
+
+    private fun LiveUserState.withGuideAliases(aliases: Map<String, String>): LiveUserState {
+        if (aliases.isEmpty() || epgOverrides.values.none { it.sourceId in aliases }) return this
+        return copy(epgOverrides = epgOverrides.mapValues { (_, a) -> aliases[a.sourceId]?.let { a.copy(sourceId = it) } ?: a })
+    }
+
+    val userState: Flow<LiveUserState> = kotlinx.coroutines.flow.combine(store.data, deviceStore.data, profileManager.activeProfileId, guideIdAliases) { p0, d, id, aliases ->
+        userStateMemo.get(p0, d, id) { buildUserState(profileView(p0, id), d) }.withGuideAliases(aliases)
     // Read off the main thread: this runs on every settings change, and on a slow box with
     // memory nearly full it used to hold up the screen until Android closed the app.
     }.flowOn(Dispatchers.Default).distinctUntilChanged()

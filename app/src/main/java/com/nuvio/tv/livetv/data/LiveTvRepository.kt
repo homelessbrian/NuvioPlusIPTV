@@ -2558,6 +2558,10 @@ class LiveTvRepository @Inject constructor(
                 }
             }
         }
+        // Channels matched by hand to a built-in guide on an older phone version carry the phone's
+        // old name for it: read as this TV's name, so they keep their guide after syncing.
+        prefs.setGuideIdAliases(targets.filter { it.sourceId == null && it.fileId.startsWith("auto_") && !it.url.startsWith("stalker:") && !it.url.startsWith("addon:") }
+            .associate { oldPhoneGuideId(it.url) to it.fileId })
         // Which playlists each guide is for (each playlist's Guides switches). A playlist's own
         // built-in guide is always on for it (its "Load built-in guide" switch decides that).
         val live = allPlaylists.filter { it.liveEnabled }
@@ -4761,6 +4765,16 @@ class LiveTvRepository @Inject constructor(
 
     private fun sha1(s: String): String =
         MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)
+
+    /** What phone versions before 2026-12-09 called a built-in guide (a 64-bit FNV-1a of its link). */
+    private fun oldPhoneGuideId(url: String): String {
+        var h = -3750763034362895579L
+        for (ch in url) {
+            h = h xor ch.code.toLong()
+            h *= 1099511628211L
+        }
+        return "auto_" + h.toULong().toString(16).padStart(16, '0')
+    }
 
     companion object {
         private const val CONNECTION_USAGE_TIMEOUT_MS = 4_000L
