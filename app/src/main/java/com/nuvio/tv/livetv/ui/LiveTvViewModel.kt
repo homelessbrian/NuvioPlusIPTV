@@ -2167,7 +2167,10 @@ internal fun buildUi(
     val byKey = visible.associateBy { it.key }
     // Every channel from a playlist this profile shows, for building copy spots: a spot can
     // show even when the channel's own group (or its home spot) is hidden.
-    val pool = channels.filter { !user.hidesPlaylistOf(it) }.associateBy { it.key }
+    // Only built when something needs it (favorites from a hidden group, copied channels).
+    val pool by lazy(LazyThreadSafetyMode.NONE) {
+        HashMap<String, LiveChannel>().also { m -> channels.forEach { if (!user.hidesPlaylistOf(it)) m[it.key] = it } }
+    }
     // A favorite stays in Favorites when its group is hidden (hiding a group only hides the
     // group, like your own groups). Hidden channels and parental-locked groups still keep it out.
     val favorites = user.favorites.mapNotNull { k ->

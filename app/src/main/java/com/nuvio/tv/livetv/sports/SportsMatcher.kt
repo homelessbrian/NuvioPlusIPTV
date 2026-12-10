@@ -67,7 +67,9 @@ internal class SportsMatcher(
         val onlyGame: String? = null,
         val exclusions: SportsGuideTitleExclusions = SportsGuideTitleExclusions.Empty,
         /** Your channel order (Backups & Game Channels): which channels a game keeps when it has too many. */
-        val channelSort: SportsChannelSort = SportsChannelSort()
+        val channelSort: SportsChannelSort = SportsChannelSort(),
+        /** [channels] by key, when the caller already has it (saves building another one each search). */
+        val byKey: Map<String, LiveChannel>? = null
     )
 
     /** One guide find from step 1, kept to be used again while the guide and the half-hour's games stay the same. */
@@ -161,7 +163,7 @@ internal class SportsMatcher(
      */
     fun match(input: Input, onUrgent: ((Map<String, List<ChannelMatch>>) -> Unit)? = null): Result {
         checkpoint()
-        val byKey = input.channels.associateBy { it.key }
+        val byKey = input.byKey ?: input.channels.associateBy { it.key }
         val rank = preferenceRank(input.settings)
         // A provider's channel can match many games. Parse its label once for this pass,
         // including channels whose names contain no quality information.
