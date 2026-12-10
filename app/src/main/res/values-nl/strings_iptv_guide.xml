@@ -2,4 +2,5 @@
 <resources>
     <string name="iptv_guide_add_favorite_group">"Toevoegen aan favoriete groepen"</string>
     <string name="iptv_guide_remove_favorite_group">"Verwijderen uit favoriete groepen"</string>
+    <string name="iptv_guide_sort_a_z">"Sorteren op naam (A–Z)"</string>
 </resources>

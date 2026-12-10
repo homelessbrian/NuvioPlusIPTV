@@ -32,3 +32,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Home: hold OK on an On Demand card for "Remove from Home", or "Remove from Continue Watching" on Continue Watching On Demand
 - Uses less memory: when memory gets nearly full or the app leaves the screen, guide hours for channels not on screen and some stored pictures are let go (they load again when needed); channels you've renamed or renumbered no longer make the app keep two copies of every channel
 - Favorites and your own groups follow Name (A–Z) / Number sort again; once you move a channel in one by hand (Move up/down or Reorder channels, now offered there with any sort), that list keeps your order. Picking a sort again in Settings puts them back on it
+- Hold OK on Favorites or one of your own groups: new "Sort by name (A–Z)" puts that list in A–Z order (you can still move channels afterwards)

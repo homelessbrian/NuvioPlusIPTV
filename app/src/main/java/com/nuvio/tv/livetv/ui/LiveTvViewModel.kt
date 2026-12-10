@@ -1968,6 +1968,14 @@ class LiveTvViewModel @Inject constructor(
         prefs.markOwnOrder(groupId)
     }
 
+    /** "Sort by name (A–Z)" on Favorites / your own group: saves that order as the list's own. */
+    fun sortListByName(groupId: String) = viewModelScope.launch {
+        if (!isOwnList(groupId)) return@launch
+        val keys = ChannelNameSort.sort(channelsInGroup(groupId)).map { it.key }
+        if (groupId == ChannelGroup.FAVORITES) prefs.setFavoritesOrder(keys) else prefs.setCustomGroupOrder(groupId, keys)
+        prefs.markOwnOrder(groupId)
+    }
+
     fun saveOrder(groupId: String, keys: List<String>) = viewModelScope.launch {
         if (isOwnList(groupId) && settings.value.channelSort != ChannelSort.PLAYLIST) prefs.markOwnOrder(groupId)
         when {
