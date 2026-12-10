@@ -2894,7 +2894,8 @@ class LiveTvRepository @Inject constructor(
         // of their own, so their listings are stored under the spot's tag. Spots without
         // their own guide read the original's listings and need nothing here.
         val userNow = prefs.userState.first()
-        val byBaseKey = shownChannels.associateBy { it.key }
+        // Built only when a copy spot has a guide of its own (a map of every channel otherwise).
+        val byBaseKey by lazy { shownChannels.associateBy { it.key } }
         val spotChannels = buildList {
             val spots = HashSet<String>()
             userNow.channelCopies.values.forEach { spots += it }
@@ -2922,8 +2923,15 @@ class LiveTvRepository @Inject constructor(
         val windowEnd = now + futureMs
 
         // Hand-picked guides (long-press > Change EPG) win over automatic matching.
-        val channelKeys = channels.mapTo(HashSet()) { it.key }
-        val overrides = prefs.userState.first().epgOverrides.filterKeys { it in channelKeys }
+        // Only the hand-picked keys are looked up (not a set of every channel's key).
+        val overrides = userNow.epgOverrides.let { picked ->
+            if (picked.isEmpty()) emptyMap()
+            else {
+                val present = HashSet<String>()
+                channels.forEach { if (it.key in picked) present += it.key }
+                picked.filterKeys { it in present }
+            }
+        }
 
         val byTvgId = HashMap<String, MutableList<LiveChannel>>()
         val byName = HashMap<String, MutableList<LiveChannel>>()
@@ -2972,8 +2980,27 @@ class LiveTvRepository @Inject constructor(
             val meta: Map<String, EpgDatabase.StagedMeta>,
             val idHits: Map<String, Collection<LiveChannel>>,
             val nameHits: Map<String, Collection<LiveChannel>>,
-            val reused: Boolean
+            val reused: Boolean,
+            /** Logos of the guide channels kept after [slim] (the full channel list is let go). */
+            val icons: Map<String, String> = emptyMap()
         )
+        /**
+         * Once a guide's report is written, only what picking between guides needs is kept from
+         * it: the counts and logos of the guide channels that matched or were picked by hand. Its
+         * whole channel list (tens of thousands of names and logo links on big guides) used to
+         * stay in memory while the next guide was read, which left the second guide no room.
+         */
+        fun slim(read: GuideRead): GuideRead {
+            val needed = HashSet<String>((read.idHits.size + read.nameHits.size) * 2 + 16)
+            needed += read.idHits.keys
+            needed += read.nameHits.keys
+            overrides.values.forEach { if (it.sourceId == read.target.fileId) needed += it.xmltvId }
+            val icons = HashMap<String, String>()
+            read.entries.forEach { e -> if (e.id in needed) e.icon?.takeIf { it.isNotBlank() }?.let { icons[e.id] = it } }
+            val meta = HashMap<String, EpgDatabase.StagedMeta>(needed.size * 2)
+            needed.forEach { id -> read.meta[id]?.let { meta[id] = it } }
+            return GuideRead(read.target, read.order, emptyList(), meta, read.idHits, read.nameHits, read.reused, icons)
+        }
         // What a guide's stored listings depend on besides the file itself: the hours kept.
         val windowStamp = "|${settings.epgPastHours}|${settings.epgFutureDays}"
 
@@ -3260,6 +3287,7 @@ class LiveTvRepository @Inject constructor(
             if (target.sourceId != null) {
                 prefs.updateEpgSources { l -> l.map { if (it.id == target.sourceId) it.copy(programCount = count) else it } }
             }
+            reads[target.fileId] = slim(read)
         }
 
         // Every guide is looked at; each channel keeps its best candidate:
@@ -3292,17 +3320,18 @@ class LiveTvRepository @Inject constructor(
         // A guide channel that's now the pick (or picked by hand) but whose listings weren't kept,
         // because no channel used it last time: its guide file is read once more to get them.
         run {
-            val picks = best.values.map { it.sourceId to it.xmltvId } + overrides.values.filter { !it.isNone }.map { it.sourceId to it.xmltvId }
             val again = LinkedHashMap<String, Int>()
-            picks.forEach { (src, xid) ->
-                val m = reads[src]?.meta?.get(xid) ?: return@forEach
+            fun check(src: String, xid: String) {
+                val m = reads[src]?.meta?.get(xid) ?: return
                 if (!m.hasRows && m.count > 0) again[src] = (again[src] ?: 0) + 1
             }
+            best.values.forEach { check(it.sourceId, it.xmltvId) }
+            overrides.values.forEach { if (!it.isNone) check(it.sourceId, it.xmltvId) }
             if (again.isNotEmpty()) {
                 again.forEach { (src, n) ->
                     val old = reads[src] ?: return@forEach
                     LIVE_REPORT.add("Guide \"${old.target.name}\": read again, $n channel(s) use listings from it that weren't kept")
-                    readGuide(old.order, old.target, force = true)?.let { reads[src] = it }
+                    readGuide(old.order, old.target, force = true)?.let { reads[src] = slim(it) }
                 }
                 best = choose()
             }
@@ -3310,6 +3339,7 @@ class LiveTvRepository @Inject constructor(
 
         val auto = HashMap<String, EpgAssignment>()
         best.forEach { (key, c) -> auto[key] = EpgAssignment(c.sourceId, c.xmltvId) }
+        best.clear()
         // Unassigned in Assign EPG: no guide for these channels, automatic match included.
         val unassigned = overrides.filterValues { it.isNone }.keys
         unassigned.forEach { key -> auto.remove(key) }
@@ -3349,26 +3379,25 @@ class LiveTvRepository @Inject constructor(
             }
             clearGuideCollapse()
         }
-        // Which guide channels ended up feeding a playlist channel (for "Unassigned" in Assign EPG).
-        val usedBySource = HashMap<String, MutableSet<String>>()
-        auto.values.forEach { usedBySource.getOrPut(it.sourceId) { HashSet() } += it.xmltvId }
-        overrides.values.forEach { usedBySource.getOrPut(it.sourceId) { HashSet() } += it.xmltvId }
         _autoMatches.value = auto
         // Assign EPG's lists: only kept in memory while a picker that shows them is open.
-        if (listsWanted) _epgSources.value = reads.values.map { read ->
-            EpgSourceChannels(
-                read.target.fileId, read.target.name, guideLabel(read.target),
-                read.entries.sortedBy { it.displayName.lowercase() }, usedBySource[read.target.fileId].orEmpty(),
-                guideUsers[read.target.fileId]
-            )
-        }
+        // (Read back from the stored guide: the guides' full channel lists aren't kept during matching.)
+        if (listsWanted) runCatching { sourceListsFromDb(targets) }
+            .onFailure { Log.w(TAG, "Couldn't get the guides' channel lists", it) }
+            .getOrNull()?.let { if (listsWanted) _epgSources.value = it }
         // Each channel's logo in the guide it's matched to (or assigned), for playlists that
         // prefer the guide's logos, and for channels whose playlist has none.
-        val iconsBySource = reads.values.associate { read ->
-            read.target.fileId to read.entries.mapNotNull { e -> e.icon?.takeIf { it.isNotBlank() }?.let { e.id to it } }.toMap()
-        }
+        val iconsBySource = reads.values.associate { read -> read.target.fileId to read.icons }
         val logos = HashMap<String, String>()
-        (auto + overrides).forEach { (key, a) -> iconsBySource[a.sourceId]?.get(a.xmltvId)?.let { logos[key] = it } }
+        auto.forEach { (key, a) -> iconsBySource[a.sourceId]?.get(a.xmltvId)?.let { logos[key] = it } }
+        overrides.forEach { (key, a) -> iconsBySource[a.sourceId]?.get(a.xmltvId)?.let { logos[key] = it } }
+        // Matching is done: its indexes and the guides' read results are let go before the guide
+        // is stored and read back.
+        val readCount = reads.size
+        val reusedCount = reads.values.count { it.reused }
+        reads.clear()
+        byTvgId.clear()
+        byName.clear()
         _epgLogos.value = logos
         saveEpgLogos(logos)
         epgDetailsPending = false
@@ -3384,10 +3413,9 @@ class LiveTvRepository @Inject constructor(
             val fp = guideFingerprint(settings, targets)
             guideDb.applyGuide(fp, links, auto, guideParts(settings, targets, fp), targets.map { it.fileId })
         }.onFailure { Log.w(TAG, "Couldn't store the guide", it) }.isSuccess
-        val reusedCount = reads.values.count { it.reused }
         LIVE_REPORT.add(
             "Guide: ${links.size} channels pointed at their guide in ${System.currentTimeMillis() - storeStart} ms" +
-                " ($reusedCount of ${reads.size} guide files used as stored, ${reads.size - reusedCount} read)"
+                " ($reusedCount of $readCount guide files used as stored, ${readCount - reusedCount} read)"
         )
         if (stored) {
             // Only now/next stays global. Detailed hours are read for visible/recent channels.

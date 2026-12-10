@@ -250,9 +250,22 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     private fun allGroups(): List<Group> {
         val at = changes
         allGroupsCache?.let { (stamp, ref) -> if (stamp == at) ref.get()?.let { return it } }
-        val built = groups(links(null))
+        val built = readStableLinks(emptyList()) { readAllGroups() }
         if (changes == at) allGroupsCache = at to java.lang.ref.SoftReference(built)
         return built
+    }
+
+    /**
+     * Every channel's guide channel, grouped as it's read a page at a time: no list of every
+     * link is built first (on huge playlists that list and the groups made from it were both in
+     * memory at once, right after a guide update).
+     */
+    private fun readAllGroups(): List<Group> {
+        val byShift = LinkedHashMap<Long, HashMap<Long, MutableList<String>>>()
+        forEachLinkRow("ch, gid, sh") { c ->
+            byShift.getOrPut(c.getLong(3)) { HashMap() }.getOrPut(c.getLong(2)) { ArrayList(1) } += c.getString(1)
+        }
+        return byShift.map { (sh, byGid) -> Group(sh, byGid) }
     }
 
     /** Read just the mapped playlist keys so startup does not build the guide search groups. */
