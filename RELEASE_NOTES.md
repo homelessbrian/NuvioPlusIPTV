@@ -8,6 +8,7 @@
 - Multiview opened from the play bar while watching a game's add-on stream keeps that stream in the first pane, instead of stopping and leaving the panes empty
 - Opening the app while a movie or episode is playing no longer makes the video stall
 - Finished recordings no longer show as failed the next time the app starts, and a recording deleted while it's recording stays deleted
+- Channels you matched by hand to a playlist's built-in guide keep that guide on your other devices after syncing, instead of showing a blank guide
 
 ### Also new
 - **Sort by name (A–Z):** hold OK on Favorites or one of your own groups to put it in A–Z order
