@@ -10,6 +10,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Live TV
 
 - Fixed the app crashing on open with very large playlists: matching the guide used far more memory than it needed
+- Live TV and Sports use less memory with very large playlists (fewer extra copies of the channel list)
 - Channels matched by hand (Assign EPG) to another playlist's built-in guide now keep that guide when syncing between the TV and phone apps
 
 ## Rewind Anytime
