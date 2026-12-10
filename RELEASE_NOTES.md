@@ -1,6 +1,14 @@
 # Nuvio + IPTV 1.2.0-beta.6.1
 
-## Hotfix
+## Hotfix 2
+
+### Fixed
+- The app no longer crashes on open with very big playlists while it matches the guide
+- Live TV and Sports use much less memory with big playlists, so a second guide now fits on small TVs
+
+---
+
+## From 1.2.0-beta.6.1
 
 ### Fixed
 - Favorites and your own groups follow Name/Number sort again. If you move a channel in one by hand, that list keeps your order
