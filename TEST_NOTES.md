@@ -25,6 +25,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Other
 
+- Updated to Nuvio 1.2.0-beta.6: rebuilt Trakt sync, library badge on Home cards, descriptions on premiere cards, "Play without audio" when a stream's audio can't play, subtitle fixes (right-to-left languages, line spacing), lighter blur, and several crash fixes
 - Smoother start: Live TV's saved channels and guide load just after Home appears (straight away when you open Live TV, Sports or a Home Live TV row), and Sports reads the other leagues' saved scores only when they're needed or a few minutes later
 - Opening the app while a movie or episode plays no longer re-reads an out-of-date channel list or guide until it ends (stops the video stalling)
 - Home: hold OK on an On Demand card for "Remove from Home", or "Remove from Continue Watching" on Continue Watching On Demand

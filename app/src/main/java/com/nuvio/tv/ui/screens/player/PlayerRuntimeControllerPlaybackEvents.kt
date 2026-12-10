@@ -9,6 +9,9 @@ import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import com.nuvio.tv.R
 import com.nuvio.tv.core.player.BitrateAwareLoadControl
+import com.nuvio.tv.core.player.DolbyVisionConversionStats
+import com.nuvio.tv.core.player.DolbyVisionMetadataFormatter
+import com.nuvio.tv.core.player.DoviBridge
 import com.nuvio.tv.core.player.LastPlaybackDiagnostics
 import com.nuvio.tv.core.tracking.TRACKING_COMPLETION_BAR_PERCENT
 import com.nuvio.tv.core.tracking.TRACKING_SCROBBLE_DIAGNOSTIC_TAG
@@ -2547,6 +2550,22 @@ fun PlayerRuntimeController.onEvent(
             )
             switchToInternalPlayerEngine(InternalPlayerEngine.MVP_PLAYER, reason = "user-error-dialog-switch-to-mpv")
         }
+        PlayerEvent.OnPlayWithoutAudio -> {
+            _uiState.update {
+                it.copy(
+                    canPlayWithoutAudio = false,
+                    error = null,
+                    isBuffering = true,
+                    showLoadingOverlay = true,
+                    showPauseOverlay = false
+                )
+            }
+            pendingAudioPcmFallbackRebuild = true
+            audioDisabledForcedStreamUrls.add(currentStreamUrl)
+            retryCurrentStreamWithAudioDisabled(
+                _exoPlayer?.currentPosition ?: _playbackTimeline.value.currentPosition
+            )
+        }
         PlayerEvent.OnShowStreamInfo -> {
             val info = buildStreamInfoData()
             _uiState.update {
@@ -2593,6 +2612,27 @@ internal fun PlayerRuntimeController.buildStreamInfoData(): StreamInfoData {
     val videoCodec = activeVideoFormat?.let { format ->
         CustomDefaultTrackNameProvider.resolveCodecName(format.sampleMimeType, format.codecs)
     } ?: currentVideoCodec
+    val videoDolbyVisionInfo = if (currentInternalPlayerEngine == InternalPlayerEngine.EXOPLAYER) {
+        val effectiveMime = activeVideoFormat?.sampleMimeType ?: currentVideoTrackMimeType
+        val effectiveCodecs = activeVideoFormat?.codecs ?: currentVideoTrackCodecs
+        val effectiveColorTransfer =
+            activeVideoFormat?.colorInfo?.colorTransfer ?: currentVideoTrackColorTransfer
+        DolbyVisionMetadataFormatter.formatStreamInfoLabel(
+            rpuMetadata = DolbyVisionConversionStats.getLastRpuMetadata(),
+            sourceProfile = DolbyVisionConversionStats.getLastSourceProfile(),
+            blSignalCompatibilityId = DolbyVisionConversionStats.getLastBlSignalCompatibilityId(),
+            activeVideoMimeType = effectiveMime,
+            activeVideoCodecs = effectiveCodecs,
+            colorTransfer = effectiveColorTransfer,
+            convertedToDv81 = DoviBridge.getConversionSuccessCount() > 0L ||
+                DolbyVisionConversionStats.getCodecStringRewriteCount() > 0L,
+            playingBaseLayerFallback = isMapDv7ToHevcActiveForCurrentPlayback,
+            conversionMode = DolbyVisionConversionStats.getLastSelectedConversionMode(),
+            activeVideoDecoderName = currentVideoDecoderName
+        )
+    } else {
+        null
+    }
 
     return StreamInfoData(
         addonName = currentAddonName,
@@ -2602,6 +2642,7 @@ internal fun PlayerRuntimeController.buildStreamInfoData(): StreamInfoData {
         filename = currentFilename,
         fileSize = currentVideoSize,
         videoCodec = videoCodec,
+        videoDolbyVisionInfo = videoDolbyVisionInfo,
         videoWidth = videoWidth,
         videoHeight = videoHeight,
         videoFrameRate = state.detectedFrameRate.takeIf { it > 0f },
