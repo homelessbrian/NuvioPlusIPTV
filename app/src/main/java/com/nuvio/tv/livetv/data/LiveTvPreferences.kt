@@ -281,6 +281,8 @@ class LiveTvPreferences @Inject internal constructor(
         val launcherRows = stringPreferencesKey("launcher_rows")
         val lockedGroups = stringSetPreferencesKey("locked_groups")
         val favoriteGroups = stringSetPreferencesKey("favorite_groups")
+        // Favorites / your own groups you arranged by hand while Name or Number sort is on.
+        val ownOrderLists = stringSetPreferencesKey("own_order_lists")
         val collapsedPlaylists = stringSetPreferencesKey("collapsed_playlists")
         val reminders = stringPreferencesKey("reminders")
         val channelQuality = stringPreferencesKey("channel_quality")
@@ -346,7 +348,7 @@ class LiveTvPreferences @Inject internal constructor(
         Keys.vodGroupOrder, Keys.vodSorts, Keys.vodPlaylist, Keys.vodTidy, Keys.sportsMine, Keys.homeRows
     )
     private val personalSetKeys: List<Preferences.Key<Set<String>>> = listOf(
-        Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups, Keys.hiddenPlaylists, Keys.vodTidyHidden,
+        Keys.hiddenChannels, Keys.hiddenGroups, Keys.vodHiddenCategories, Keys.favoriteGroups, Keys.ownOrderLists, Keys.hiddenPlaylists, Keys.vodTidyHidden,
         Keys.vodHiddenHome
     )
 
@@ -989,6 +991,7 @@ class LiveTvPreferences @Inject internal constructor(
             channelCopies = decodeListMap(p[Keys.channelCopies]),
             lockedGroups = p[Keys.lockedGroups] ?: emptySet(),
             favoriteGroups = p[Keys.favoriteGroups] ?: emptySet(),
+            ownOrderLists = p[Keys.ownOrderLists] ?: emptySet(),
             reminders = decodeReminders(p[Keys.reminders]),
             channelQuality = decodeStringMap(d[Keys.channelQuality] ?: p[Keys.channelQuality]),
             channelAudio = decodeStringMap(p[Keys.channelAudio]),
@@ -2034,6 +2037,19 @@ class LiveTvPreferences @Inject internal constructor(
             result = 1
         }
         return result
+    }
+
+    /** Favorites (or one of your own groups) now keeps your hand-made order even with Name / Number sort. */
+    suspend fun markOwnOrder(listId: String) {
+        store.edit { p ->
+            val cur = p[my(Keys.ownOrderLists)] ?: emptySet()
+            if (listId !in cur) p[my(Keys.ownOrderLists)] = cur + listId
+        }
+    }
+
+    /** Picking a channel sort again: Favorites and your own groups follow it again. */
+    suspend fun clearOwnOrder() {
+        store.edit { p -> if (!p[my(Keys.ownOrderLists)].isNullOrEmpty()) p[my(Keys.ownOrderLists)] = emptySet() }
     }
 
     suspend fun clearFavorites() {

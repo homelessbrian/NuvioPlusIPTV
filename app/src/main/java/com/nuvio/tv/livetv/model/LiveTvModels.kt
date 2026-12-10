@@ -847,6 +847,8 @@ data class LiveUserState(
     val lockedGroups: Set<String> = emptySet(),
     /** Groups you starred ("Add to favorite groups"): listed first, above every playlist. */
     val favoriteGroups: Set<String> = emptySet(),
+    /** Favorites / your own groups arranged by hand: they keep that order even with Name or Number sort. */
+    val ownOrderLists: Set<String> = emptySet(),
     /** Shows you asked to be reminded about. */
     val reminders: List<Reminder> = emptyList(),
     /** Channel key -> picture quality seen when it last played ("4K", "FHD", "HD", "SD"). */
@@ -1148,7 +1150,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-10 00:25"
+    const val KIT_STAMP = "2026-12-10 00:45"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

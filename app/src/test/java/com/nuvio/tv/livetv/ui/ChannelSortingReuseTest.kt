@@ -92,6 +92,24 @@ class ChannelSortingReuseTest {
     }
 
     @Test
+    fun `Favorites and your own groups follow Name sort until arranged by hand`() {
+        val input = listOf(channel("d", "Delta", 4, "g"), channel("b", "Beta", 2, "g"),
+            channel("a", "Alpha", 1, "g"), channel("c", "Charlie", 3, "g"))
+        val custom = "${ChannelGroup.CUSTOM_PREFIX}mine"
+        val user = LiveUserState(favorites = listOf("d", "b", "a", "c"),
+            customGroups = listOf(CustomGroup(custom, "Mine", listOf("c", "a", "d"))))
+        val name = LiveTvSettings(channelSort = ChannelSort.NAME)
+        assertEquals(listOf("a", "b", "c", "d"), keys(buildUi(input, user, name, ChannelGroup.FAVORITES, "", true, exactGroup = true).channels))
+        assertEquals(listOf("a", "c", "d"), keys(buildUi(input, user, name, custom, "", true, exactGroup = true).channels))
+        val handMade = user.copy(ownOrderLists = setOf(ChannelGroup.FAVORITES, custom))
+        assertEquals(listOf("d", "b", "a", "c"), keys(buildUi(input, handMade, name, ChannelGroup.FAVORITES, "", true, exactGroup = true).channels))
+        assertEquals(listOf("c", "a", "d"), keys(buildUi(input, handMade, name, custom, "", true, exactGroup = true).channels))
+        // Playlist order always shows your saved order.
+        val playlist = LiveTvSettings(channelSort = ChannelSort.PLAYLIST)
+        assertEquals(listOf("d", "b", "a", "c"), keys(buildUi(input, user, playlist, ChannelGroup.FAVORITES, "", true, exactGroup = true).channels))
+    }
+
+    @Test
     fun `sequential numbering copies the displayed list without renumbering the shared global pool`() {
         val a = channel("a", "Alpha", 40)
         val b = channel("b", "Beta", 10)
