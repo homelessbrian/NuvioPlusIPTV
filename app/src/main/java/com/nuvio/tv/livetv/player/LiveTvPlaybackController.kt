@@ -568,8 +568,10 @@ class LiveTvPlaybackController @Inject constructor(
             _state.value.catchupTitle == null && _shiftStartedAt.value == null && _recordingPlayback.value == null &&
             p.isCurrentMediaItemSeekable && p.duration != C.TIME_UNSET &&
             // Live: only with a real rewind window (a short one would run out while paused, so
-            // those keep the pause buffer). A replay: any real length.
-            p.duration >= (if (p.isCurrentMediaItemDynamic) OWN_LIVE_WINDOW_MS else OWN_MIN_MS)
+            // those keep the pause buffer). A replay: a minute or more. Modern Interface: a highlight of any
+            // real length, so a Short (under a minute) gets its own timeline too, with a working scrubber and pause.
+            p.duration >= (if (p.isCurrentMediaItemDynamic) OWN_LIVE_WINDOW_MS
+                else if (com.nuvio.tv.livetv.ui.ModernLook.on) OWN_SHORT_MIN_MS else OWN_MIN_MS)
     }
 
     private fun currentWindowIsPlaceholder(p: ExoPlayer): Boolean {
@@ -1916,6 +1918,13 @@ class LiveTvPlaybackController @Inject constructor(
         p.seekTo((p.currentPosition + ms).coerceAtLeast(0))
     }
 
+    /** Jump to an absolute spot in a video / own-timeline stream (the scrub bar). */
+    fun seekToMs(positionMs: Long) {
+        val p = _player ?: return
+        val d = p.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: Long.MAX_VALUE
+        p.seekTo(positionMs.coerceIn(0L, d))
+    }
+
     /** Captions are showing (a text track is selected and text isn't switched off). */
     fun captionsOn(): Boolean {
         val p = _player ?: return false
@@ -2101,6 +2110,75 @@ class LiveTvPlaybackController @Inject constructor(
     fun audioLabel(): String = tracksOf(C.TRACK_TYPE_AUDIO).firstOrNull { it.selected }?.label?.take(18) ?: "Audio"
 
     fun audioTracks(): List<LiveTrackOption> = tracksOf(C.TRACK_TYPE_AUDIO)
+
+    /** The video's available resolutions (one entry per height, highest first), for the Quality menu. */
+    fun videoTracks(): List<LiveTrackOption> {
+        val p = _player ?: return emptyList()
+        val byHeight = linkedMapOf<Int, LiveTrackOption>()
+        p.currentTracks.groups.forEachIndexed { gi, group ->
+            if (group.type != C.TRACK_TYPE_VIDEO) return@forEachIndexed
+            for (ti in 0 until group.length) {
+                if (!group.isTrackSupported(ti)) continue
+                val h = group.getTrackFormat(ti).height
+                if (h <= 0) continue
+                val existing = byHeight[h]
+                if (existing == null || group.isTrackSelected(ti)) {
+                    byHeight[h] = LiveTrackOption(gi, ti, "${h}p", group.isTrackSelected(ti))
+                }
+            }
+        }
+        return byHeight.entries.sortedByDescending { it.key }.map { it.value }
+    }
+
+    /** True when no video resolution is pinned: the player adapts on its own (the Quality menu's Auto). */
+    fun isVideoQualityAuto(): Boolean {
+        val p = _player ?: return true
+        val overrides = p.trackSelectionParameters.overrides
+        return p.currentTracks.groups.none { group ->
+            group.type == C.TRACK_TYPE_VIDEO && overrides.containsKey(group.mediaTrackGroup)
+        }
+    }
+
+    /** Picked in the Quality menu: that resolution stays; null is Auto (the player adapts on its own). */
+    fun pickVideoQuality(option: LiveTrackOption?) {
+        val p = _player ?: return
+        val builder = p.trackSelectionParameters.buildUpon()
+        if (option == null) {
+            builder.clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+        } else {
+            val group = p.currentTracks.groups.getOrNull(option.groupIndex) ?: return
+            builder.setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex))
+        }
+        p.trackSelectionParameters = builder.build()
+    }
+
+    /** The picture qualities the playing YouTube video was published in (one per height), or empty. */
+    fun videoQualityOptions(): List<com.nuvio.tv.data.trailer.YouTubeVideoQuality> {
+        val url = currentUrl ?: return emptyList()
+        if (currentChannel?.sourceId != com.nuvio.tv.livetv.sports.SportsVideos.SOURCE_ID) return emptyList()
+        return com.nuvio.tv.livetv.sports.SportsVideos.videoQualities(url)
+    }
+
+    /**
+     * Switch the playing YouTube video to another published height, keeping the same
+     * sound file and picking up where it left off.
+     */
+    fun switchVideoQuality(quality: com.nuvio.tv.data.trailer.YouTubeVideoQuality) {
+        val p = _player ?: return
+        val ch = currentChannel ?: return
+        val oldUrl = currentUrl ?: return
+        if (quality.url == oldUrl) return
+        // The sound file goes with the new picture file, or the switch plays silent.
+        com.nuvio.tv.livetv.sports.SportsVideos.soundFor(oldUrl)?.let { sound ->
+            com.nuvio.tv.livetv.sports.SportsVideos.setSound(quality.url, sound)
+        }
+        val position = p.currentPosition.coerceAtLeast(0L)
+        currentUrl = quality.url
+        p.setMediaSource(buildMediaSource(quality.url, ch.headers, isLive = _state.value.catchupTitle == null))
+        p.prepare()
+        p.seekTo(position)
+        p.playWhenReady = true
+    }
 
     /** Saved audio choices: channel key -> "language|label|channels" (kept up to date by Live TV). */
     var channelAudio: Map<String, String> = emptyMap()
@@ -2610,6 +2688,10 @@ class LiveTvPlaybackController @Inject constructor(
                 error = if (playbackState == Player.STATE_READY) null else _state.value.error,
                 reconnectAttempt = if (playbackState == Player.STATE_READY) 0 else _state.value.reconnectAttempt
             )
+            // The scrubber needs the video's own timeline (position and length). The timeline
+            // change that carries the length can arrive before the player knows it, so a video
+            // stayed without a scrubber. Once the player is ready the length is known: check again.
+            if (playbackState == Player.STATE_READY && com.nuvio.tv.livetv.ui.ModernLook.on) updateOwnTimeline()
             if (playbackState == Player.STATE_ENDED && fastLive != null) {
                 // The analytics callback identifies the exact session that ended.
                 return
@@ -3224,6 +3306,8 @@ class LiveTvPlaybackController @Inject constructor(
         private const val HISTORY_RESUME_LEAD_MS = 3_000L
         /** A sports addon stream needs at least this much timeline to pause and skip in it by itself. */
         private const val OWN_MIN_MS = 60_000L
+        /** Modern Interface only: the shortest highlight (a YouTube Short) that gets its own timeline. */
+        private const val OWN_SHORT_MIN_MS = 1_000L
         /** A live sports addon stream with at least this much rewind window is paused and skipped in by itself. */
         private const val OWN_LIVE_WINDOW_MS = 5 * 60_000L
         /** This much further behind live than it normally plays counts as "behind live" in a sports addon game. */

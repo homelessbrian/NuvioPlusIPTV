@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.runtime.collectAsState
@@ -620,6 +621,12 @@ internal fun LiveTvSettingsContent(
                         onClick = { dialog = LiveDialog.NameEditor }
                     )
                     SettingsToggleRow(
+                        context.getString(R.string.iptv_settings_auto_clean_channel_names),
+                        context.getString(R.string.iptv_settings_auto_clean_channel_names_summary),
+                        s.cleanChannelNames,
+                        { update { it.copy(cleanChannelNames = !it.cleanChannelNames) } }
+                    )
+                    SettingsToggleRow(
                         context.getString(R.string.iptv_settings_also_clean_group_names),
                         context.getString(R.string.iptv_settings_take_the_same_words_off_group_names_too),
                         s.cleanGroupNames,
@@ -867,6 +874,46 @@ internal fun LiveTvSettingsContent(
                     onToggle = { toggle("layout") },
                     focusFirst = firstFocus(LiveTvPage.GUIDE)
                 ) {
+                    SubHeading(context.getString(R.string.iptv_settings_look))
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_settings_modern_interface),
+                        context.getString(R.string.iptv_settings_modern_interface_summary),
+                        s.modernInterface,
+                        { update { it.copy(modernInterface = !it.modernInterface) } }
+                    )
+                    // The Modern Interface's own options: shown only while it is on.
+                    if (s.modernInterface) {
+                        SettingsActionRow(
+                            title = context.getString(R.string.iptv_settings_modern_motion),
+                            subtitle = context.getString(R.string.iptv_settings_modern_motion_summary),
+                            value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, s.modernMotion),
+                            onClick = { update { it.copy(modernMotion = com.nuvio.tv.livetv.modern.modernNext(it.modernMotion, listOf("smooth", "light", "off"))) } }
+                        )
+                        SettingsActionRow(
+                            title = context.getString(R.string.iptv_settings_modern_size),
+                            subtitle = context.getString(R.string.iptv_settings_modern_size_summary),
+                            value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, s.modernSize),
+                            onClick = { update { it.copy(modernSize = com.nuvio.tv.livetv.modern.modernNext(it.modernSize, listOf("compact", "default", "large", "xlarge"))) } }
+                        )
+                        SettingsToggleRow(
+                            context.getString(R.string.iptv_settings_modern_card_gradient),
+                            context.getString(R.string.iptv_settings_modern_card_gradient_summary),
+                            s.modernCardGradient,
+                            { update { it.copy(modernCardGradient = !it.modernCardGradient) } }
+                        )
+                        SettingsActionRow(
+                            title = context.getString(R.string.iptv_settings_modern_full_bar),
+                            subtitle = context.getString(R.string.iptv_settings_modern_full_bar_summary),
+                            value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, s.modernFullBar),
+                            onClick = { update { it.copy(modernFullBar = com.nuvio.tv.livetv.modern.modernNext(it.modernFullBar, listOf("fade", "panel", "full"))) } }
+                        )
+                        SettingsToggleRow(
+                            context.getString(R.string.iptv_settings_modern_flags),
+                            context.getString(R.string.iptv_settings_modern_flags_summary),
+                            s.modernFlags,
+                            { update { it.copy(modernFlags = !it.modernFlags) } }
+                        )
+                    }
                     SubHeading(context.getString(R.string.iptv_settings_top_of_the_guide))
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_show_info_panel),

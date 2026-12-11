@@ -526,6 +526,16 @@ class LiveTvRepository @Inject constructor(
     // ---------------------------------------------------------------- logos from the guide
 
     private val epgLogosFile get() = File(baseDir, "epg_logos.json")
+
+    /**
+     * The soft-launch file of the profile in use (see [LiveTvSoftLaunch]), or null while it isn't known yet which profile
+     * that is (a snapshot of another profile's list is never shown).
+     */
+    internal fun softLaunchFile(): File? = runCatching {
+        val pm = dagger.hilt.android.EntryPointAccessors
+            .fromApplication(context, com.nuvio.tv.livetv.startup.LiveTvStartupEntryPoint::class.java).profileManager()
+        if (!pm.activeProfileReady.value) null else File(baseDir, "soft_launch_p${pm.activeProfileId.value}.json")
+    }.getOrNull()
     private val _epgLogos = MutableStateFlow<Map<String, String>>(emptyMap())
 
     /** Channel key -> the logo its matched guide channel has (playlists can prefer these). */

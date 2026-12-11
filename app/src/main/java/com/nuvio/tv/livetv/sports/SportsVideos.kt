@@ -47,7 +47,9 @@ internal class SportsVideos(
         val kind: Kind,
         val from: String,
         val seconds: Int?,
-        val url: String
+        val url: String,
+        /** A YouTube Short (vertical): its link is a youtube.com/shorts/ one, or its feed said so. */
+        val short: Boolean = SportsVideos.isShortLink(url)
     )
 
     private val http: OkHttpClient = ForkHttp.builder()
@@ -80,10 +82,13 @@ internal class SportsVideos(
             val nhl = async { if (ev.leagueId == NHL_LEAGUE) safe { nhl(ev) } else emptyList() }
             val mlb = async { if (ev.leagueId == MLB_LEAGUE) safe { mlb(ev) } else emptyList() }
             val yt = async { if (AppFeaturePolicy.inAppTrailerPlaybackEnabled) safe { youTubeFor(ev) } else emptyList() }
+            // Every league with an official channel or ESPN league videos (the Champions League, Serie A…): the league
+            // row's clips that are about this game. Same list as the league page's row, no extra request.
+            val row = async { safe { leagueRowFor(ev) } }
             val league = nhl.await() + mlb.await()
             // NHL lists every goal and so does ESPN: one set of them is plenty.
             val espnKept = if (league.any { it.kind == Kind.PLAY }) espn.filter { it.kind != Kind.PLAY } else espn
-            val all = league + espnKept + yt.await()
+            val all = league + espnKept + yt.await() + row.await()
             all.distinctBy { it.url }
                 .sortedWith(compareBy<Video> { it.kind.ordinal }.thenBy { FROM_ORDER.indexOf(it.from).let { i -> if (i < 0) 99 else i } })
                 .let { list ->
@@ -192,6 +197,16 @@ internal class SportsVideos(
     // ------------------------------------------------------------------ YouTube (TheSportsDB + the sports' channels)
 
     @Volatile private var ytList: Pair<Long, JSONObject>? = null
+    /** The shared highlights file couldn't be read (this build has no nuvio-data copy): not asked again until then. */
+    @Volatile private var ytListFailedUntil = 0L
+
+    /** [ev]'s clips from its league's "Highlights & Recaps" row (see [SportsHighlights.forGame]). */
+    private suspend fun leagueRowFor(ev: SportsEvent): List<Video> {
+        val league = SportsCatalog.league(ev.leagueId) ?: return emptyList()
+        return SportsHighlights.forGame(league, ev)
+            .filter { AppFeaturePolicy.inAppTrailerPlaybackEnabled || youTubeId(it.url) == null }
+            .map { it.asVideo() }
+    }
 
     /**
      * YouTube highlights for [ev]: the ones TheSportsDB lists for its games, then the sports' own
@@ -200,8 +215,20 @@ internal class SportsVideos(
      */
     private fun youTubeFor(ev: SportsEvent): List<Video> {
         val cached = ytList
-        val root = if (cached != null && System.currentTimeMillis() - cached.first < YT_LIST_TTL) cached.second
-        else JSONObject(dataGet(SportsFeeds.DATA_URL + "sportsdb/highlights.json")).also { ytList = System.currentTimeMillis() to it }
+        val now = System.currentTimeMillis()
+        val root = if (cached != null && now - cached.first < YT_LIST_TTL) cached.second
+        else {
+            // A file that isn't there (HTTP 404) is not asked for on every game page: once per half hour at most.
+            if (now < ytListFailedUntil) return emptyList()
+            try {
+                JSONObject(dataGet(SportsFeeds.DATA_URL + "sportsdb/highlights.json")).also { ytList = System.currentTimeMillis() to it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                ytListFailedUntil = System.currentTimeMillis() + if (e.message?.contains("404") == true) 30 * 60_000L else 5 * 60_000L
+                throw e
+            }
+        }
         // An older game: its month(s) from the archive too (the file above only holds the last week).
         val roots = listOf(root) + if (System.currentTimeMillis() - ev.startMs > ARCHIVE_AFTER_MS) {
             listOf(utcDay(ev.startMs, -1), utcDay(maxOf(ev.endMs ?: ev.startMs, ev.startMs), 4))
@@ -353,6 +380,13 @@ internal class SportsVideos(
         /** The separate sound file that goes with this picture file (a YouTube video), or null. */
         fun soundFor(videoUrl: String): String? = synchronized(sounds) { sounds[videoUrl] }
 
+        /** Attach the sound file to a different picture file (a quality switch keeps the same sound). */
+        fun setSound(videoUrl: String, audioUrl: String) = rememberSound(videoUrl, audioUrl)
+
+        /** The picture qualities a YouTube video was published in, or empty. */
+        fun videoQualities(videoUrl: String): List<com.nuvio.tv.data.trailer.YouTubeVideoQuality> =
+            com.nuvio.tv.data.trailer.InAppYouTubeExtractor.videoQualitiesFor(videoUrl)
+
         /** A picked video needs working out before it plays (see [playable]). */
         fun needsResolving(ch: LiveChannel): Boolean =
             ch.sourceId == SOURCE_ID && (ch.url.startsWith(BRIGHTCOVE_SCHEME) || youTubeId(ch.url) != null)
@@ -440,6 +474,10 @@ internal class SportsVideos(
             }
             return (addon + official).filter(::shown).withIndex().sortedWith(compareBy({ rank(it.value) }, { it.index })).map { it.value }
         }
+
+        /** A youtube.com/shorts/ link. */
+        fun isShortLink(url: String): Boolean = SHORTS_URL.containsMatchIn(url)
+        private val SHORTS_URL = Regex("youtube\\.com/shorts/[A-Za-z0-9_-]{11}")
 
         internal fun youTubeId(url: String): String? =
             Regex("(?:youtube\\.com/(?:watch\\?(?:.*&)?v=|embed/|shorts/)|youtu\\.be/)([A-Za-z0-9_-]{11})").find(url)?.groupValues?.get(1)

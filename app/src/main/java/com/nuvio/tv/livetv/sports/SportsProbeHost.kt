@@ -371,7 +371,10 @@ class SportsProbeHost @Inject constructor(
     private fun replayAllowed(candidate: LiveChannel): Boolean {
         val sports = repository.settings.value
         if (!sports.showInSidebar) return false
-        val published = (repository.vodMatches.value.keys + repository.videoMatches.value.keys).any { id ->
+        // A Highlights & Recaps clip (and a UFC trailer) is the app's own video channel, built fresh from the league's
+        // official feeds: it is never in a game's published video list, so that list cannot be the test for it. The
+        // rules below (hidden leagues, hidden channels, parental locks) still apply.
+        val published = candidate.sourceId == SportsVideos.SOURCE_ID || (repository.vodMatches.value.keys + repository.videoMatches.value.keys).any { id ->
             val matches = SportsVideos.merge(
                 repository.vodMatches.value[id].orEmpty(), repository.videoMatches.value[id].orEmpty(),
                 sports.showHighlights, sports.showCondensed,
