@@ -201,7 +201,31 @@ fun LiveTvGuideScreen(
     // only has the built-in defaults, and it drew one frame of the old look, then redrew.
     val settingsLoaded by viewModel.settingsLoaded.collectAsStateWithLifecycle()
     val menuLoaded by viewModel.menuStyleLoaded.collectAsStateWithLifecycle()
-    if (!settingsLoaded || !menuLoaded) {
+    var startupChecked by remember(viewModel) { mutableStateOf(false) }
+    var startFullscreen by remember(viewModel) { mutableStateOf(false) }
+    DisposableEffect(viewModel) {
+        onDispose { if (startFullscreen) LiveTvFullscreen.active.value = false }
+    }
+    LaunchedEffect(settingsLoaded, viewModel) {
+        if (!settingsLoaded || startupChecked) return@LaunchedEffect
+        fun mayStartLastChannel() = !LiveTvFullscreen.pending &&
+            com.nuvio.tv.livetv.sports.SportsWatchLaunch.singleHandoff.value == null &&
+            viewModel.playbackState.value.channelKey == null
+
+        if (mayStartLastChannel()) {
+            // The guide's normal path still handles a missing cache or a first import. Give
+            // an existing channel list a short head start while reading the menu preferences.
+            viewModel.autoPlayCandidate(waitForChannelsMs = 550, consumeOnMiss = false)?.let { channel ->
+                if (mayStartLastChannel()) {
+                    startFullscreen = true
+                    LiveTvFullscreen.active.value = true
+                    viewModel.preview(channel)
+                }
+            }
+        }
+        startupChecked = true
+    }
+    if (!settingsLoaded || !startupChecked || (!menuLoaded && !startFullscreen)) {
         Box(Modifier.fillMaxSize().background(NuvioTheme.colors.Background))
         return
     }
@@ -217,7 +241,8 @@ fun LiveTvGuideScreen(
         onReturnToSports = onReturnToSports,
         onReturnTo = onReturnTo,
         onOpenSportsGame = onOpenSportsGame,
-        viewModel = viewModel
+        viewModel = viewModel,
+        initialFullscreen = startFullscreen,
     )
 }
 
@@ -236,7 +261,8 @@ private fun LiveTvGuideScreenBody(
     onReturnToSports: () -> Unit = {},
     onReturnTo: (String) -> Unit = {},
     onOpenSportsGame: (String) -> Unit = {},
-    viewModel: LiveTvViewModel = hiltViewModel()
+    viewModel: LiveTvViewModel = hiltViewModel(),
+    initialFullscreen: Boolean = false,
 ) {
     // Full screen happens right here, TiviMate style: the same video view grows from the
     // preview window to the whole screen and back. The picture never moves to a different
@@ -247,7 +273,7 @@ private fun LiveTvGuideScreenBody(
     // guide does less work in the background there (see legacyGuide below).
     val legacyGuide = android.os.Build.VERSION.SDK_INT == android.os.Build.VERSION_CODES.O
     val queuedSportsHandoff by com.nuvio.tv.livetv.sports.SportsWatchLaunch.singleHandoff.collectAsStateWithLifecycle()
-    var fullscreenShown by remember { mutableStateOf(false) }
+    var fullscreenShown by remember { mutableStateOf(initialFullscreen) }
     val fullscreen by remember {
         derivedStateOf {
             fullscreenShown || (LiveTvFullscreen.pending && queuedSportsHandoff == null &&
