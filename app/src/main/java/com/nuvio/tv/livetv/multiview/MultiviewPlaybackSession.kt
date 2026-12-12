@@ -190,6 +190,10 @@ class MultiviewPlaybackSession(
     fun setLayout(layout: MultiviewLayout) = onMain { core.setLayout(layout) }
     fun assignChannel(paneId: Int, channel: LiveChannel) = onMain { core.assignChannel(paneId, channel) }
     fun clearPane(paneId: Int) = onMain { core.clearPane(paneId) }
+    fun makePrimary(paneId: Int): Boolean {
+        checkMainThread()
+        return core.makePrimary(paneId)
+    }
     fun removePane(paneId: Int) = onMain { core.removePane(paneId) }
     fun focusPane(paneId: Int) = onMain { core.focusPane(paneId) }
     fun retryPane(paneId: Int) = onMain { core.retryPane(paneId) }
@@ -215,9 +219,9 @@ class MultiviewPlaybackSession(
         LiveTvLoadReport.add("Multiview: ${failed.name} won't play: switched P${paneId + 1} to ${backup.name} (${backup.group})")
         // Not from inside the failing player's own callback: it is released by the switch.
         mainHandler.post {
-            if (!released && core.playerAt(paneId) === player && core.channelAt(paneId)?.key == failed.key) {
-                core.assignChannel(paneId, backup)
-            }
+            if (released) return@post
+            val currentPane = (0 until core.layout.paneCount).firstOrNull { core.playerAt(it) === player } ?: return@post
+            if (core.channelAt(currentPane)?.key == failed.key) core.assignChannel(currentPane, backup)
         }
         return true
     }

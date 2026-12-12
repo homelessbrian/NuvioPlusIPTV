@@ -112,6 +112,7 @@ import com.nuvio.tv.LocalContentFocusRequester
 import com.nuvio.tv.livetv.data.CatchupUrlBuilder
 import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.ChannelNameSchedule
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.guide.GuideEventTitles
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.descriptionText
@@ -190,7 +191,8 @@ fun LiveTvGuideScreen(
     /** Full screen, the Channel Row's Games list: the game you're watching, on the Sports page. */
     onOpenSportsGame: (String) -> Unit = {},
     /** Asked when this screen goes away: false when it's only a Live TV screen on top (full screen, settings…) that Back returns from. */
-    leftLiveTv: () -> Boolean = { true }
+    leftLiveTv: () -> Boolean = { true },
+    isCurrentDestination: Boolean = true,
 ) {
     // Left Live TV for somewhere else: Recently Watched shows its real order when you come back.
     val leftCheck = androidx.compose.runtime.rememberUpdatedState(leftLiveTv)
@@ -217,6 +219,7 @@ fun LiveTvGuideScreen(
         onReturnToSports = onReturnToSports,
         onReturnTo = onReturnTo,
         onOpenSportsGame = onOpenSportsGame,
+        isCurrentDestination = isCurrentDestination,
         viewModel = viewModel
     )
 }
@@ -236,6 +239,7 @@ private fun LiveTvGuideScreenBody(
     onReturnToSports: () -> Unit = {},
     onReturnTo: (String) -> Unit = {},
     onOpenSportsGame: (String) -> Unit = {},
+    isCurrentDestination: Boolean = true,
     viewModel: LiveTvViewModel = hiltViewModel()
 ) {
     // Full screen happens right here, TiviMate style: the same video view grows from the
@@ -284,6 +288,12 @@ private fun LiveTvGuideScreenBody(
     var fullscreenComing by remember { mutableStateOf(false) }
     fun goFullscreen() {
         fullscreenShown = true
+    }
+    fun openMultiview(channelKey: String?) {
+        com.nuvio.tv.livetv.multiview.MultiviewQueue.preparePrimary(
+            viewModel.activeProfileId.value, channelKey?.let(ChannelPlacement::baseKeyOf)
+        )
+        onOpenMultiview()
     }
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val channelFilters by viewModel.guideFilters.collectAsStateWithLifecycle()
@@ -370,16 +380,18 @@ private fun LiveTvGuideScreenBody(
         viewModel.playback.attach()
         onDispose { viewModel.playback.detach() }
     }
-    // Sports Multiview releases its owners before sending this key. Wait until this guide is
-    // the resumed destination, then resolve the source again under the current profile rules.
+    // Multiview releases the panes before sending this key. The current guide can receive
+    // it as soon as it starts, even if the navigation transition delays RESUMED.
     val sportsHandoff = queuedSportsHandoff
-    if (sportsHandoff != null) {
-        val source: com.nuvio.tv.livetv.sports.SportsWatchViewModel = hiltViewModel()
+    if (sportsHandoff != null && isCurrentDestination) {
+        val source = if (sportsHandoff.sportsSource) {
+            hiltViewModel<com.nuvio.tv.livetv.sports.SportsWatchViewModel>()
+        } else null
         val owner = LocalLifecycleOwner.current
         DisposableEffect(source, sportsHandoff) {
-            val lease = source.acquireViewing()
+            val lease = source?.acquireViewing()
             onDispose {
-                lease.close()
+                lease?.close()
                 // Leaving before resolution abandons this request, without clearing a newer one.
                 com.nuvio.tv.livetv.sports.SportsWatchLaunch.cancelSingleHandoff(sportsHandoff)
             }
@@ -387,17 +399,19 @@ private fun LiveTvGuideScreenBody(
         LaunchedEffect(sportsHandoff, owner) {
             val handoff = sportsHandoff
             fullscreenComing = true
-            owner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+            owner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.STARTED) }
             val channel = withTimeoutOrNull(15_000L) {
-                combine(source.currentProfile, source.allowedChannels) { profile, allowed ->
+                if (source == null) viewModel.awaitMultiviewPlaylistChannel(handoff.profileId, handoff.channelKey)
+                else combine(source.currentProfile, source.allowedChannels) { profile, allowed ->
                     profile to allowed.firstOrNull { it.key == handoff.channelKey && source.mayPlay(it) }
                 }.first { (profile, channel) -> profile != handoff.profileId || channel != null }.second
             }
-            // Loading a fresh source may have outlasted this destination's resumed state.
-            owner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+            owner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.STARTED) }
             if (com.nuvio.tv.livetv.sports.SportsWatchLaunch.singleHandoff.value != handoff) return@LaunchedEffect
             LiveTvFullscreen.pending = false
-            if (channel == null || source.currentProfile.value != handoff.profileId || !source.mayPlay(channel)) {
+            val profile = viewModel.activeProfileId.value
+            if (channel == null || profile != handoff.profileId ||
+                !(source?.mayPlay(channel) ?: viewModel.mayResumeMultiviewPlaylistChannel(profile, channel))) {
                 viewModel.playback.stop()
                 fullscreenShown = false
                 fullscreenComing = false
@@ -410,7 +424,7 @@ private fun LiveTvGuideScreenBody(
             com.nuvio.tv.livetv.sports.SportsLaunch.pickGame(handoff.eventId, channel.key)
             fullscreenShown = true
             fullscreenComing = false
-            com.nuvio.tv.livetv.sports.SportsWatchLaunch.finishSingleHandoff(handoff, source.currentProfile.value)
+            com.nuvio.tv.livetv.sports.SportsWatchLaunch.finishSingleHandoff(handoff, profile)
         }
     }
     // Preview window off: nothing plays behind the guide. Not when the guide is only on its way
@@ -1380,7 +1394,12 @@ private fun LiveTvGuideScreenBody(
                     if (!toSearch) runCatching { gridFocus.requestFocus() }
                 },
                 onRecordings = onOpenRecordings,
-                onMultiview = onOpenMultiview,
+                onMultiview = {
+                    val playback = viewModel.playback.state.value
+                    openMultiview(playback.channelKey.takeIf {
+                        playback.catchupTitle == null && viewModel.playback.recordingPlayback.value == null
+                    })
+                },
                 playlistName = if (settings.showPlaylistInInfo) headerChannel?.sourceId?.let { playlistNames[it] } else null,
                 settings = settings,
                 now = now,
@@ -2914,7 +2933,7 @@ private fun LiveTvGuideScreenBody(
                 embedded = true,
                 onOpenSettings = onOpenSettings,
                 onOpenSportsMultiview = { panes -> onOpenSportsMultiview(panes, playback.channelKey) },
-                onOpenMultiview = onOpenMultiview,
+                onOpenMultiview = ::openMultiview,
                 onOpenSportsGame = { id ->
                     // Leaving full screen for the Sports page: Back there comes back to full screen.
                     com.nuvio.tv.livetv.record.RecordingLaunch.clearReturn()

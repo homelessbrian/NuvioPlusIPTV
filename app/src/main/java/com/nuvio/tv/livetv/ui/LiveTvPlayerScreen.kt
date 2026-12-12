@@ -120,7 +120,7 @@ fun LiveTvPlayerScreen(
     viewModel: LiveTvViewModel = hiltViewModel(),
     onOpenSportsMultiview: (Int) -> Unit = {},
     /** The play bar's Multiview button: the normal Multiview, starting with this channel. */
-    onOpenMultiview: () -> Unit = {},
+    onOpenMultiview: (String?) -> Unit = {},
     /** The Games list in the Channel Row: OK on the game you're watching opens its Sports game page. */
     onOpenSportsGame: (String) -> Unit = {}
 ) {
@@ -567,8 +567,7 @@ fun LiveTvPlayerScreen(
         browseKey = null
         channelOverlay = ChannelOverlay.NONE
         dialog = PlayerDialog.NONE
-        current?.key?.let { com.nuvio.tv.livetv.multiview.MultiviewQueue.add(it) }
-        onOpenMultiview()
+        onOpenMultiview(current?.key)
     }
     fun playSportsGame(eventId: String, channelKey: String? = null): Boolean {
         val match = sports.resolve(eventId, channelKey) ?: return false

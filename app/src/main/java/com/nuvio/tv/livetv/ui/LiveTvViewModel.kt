@@ -275,6 +275,24 @@ class LiveTvViewModel @Inject constructor(
     val displayChannels: StateFlow<List<LiveChannel>> = channelStore.displayChannels
     private val channelKeyLookup = ChannelKeyLookup<LiveChannel> { it.key }
 
+    internal val activeProfileId get() = prefs.activeProfileId
+
+    /** Resolve just the returning channel, with the same visibility rules as the pane picker. */
+    internal suspend fun awaitMultiviewPlaylistChannel(profileId: Int, channelKey: String): LiveChannel? =
+        combine(activeProfileId, prefs.activeProfileReady, displayChannels, prefs.userState, prefs.settings) {
+                profile, ready, channels, user, settings ->
+            profile to if (ready && profile == profileId) {
+                channelKeyLookup.find(channels, channelKey)?.takeIf {
+                    liveTvChannelVisibility(listOf(it), user, settings).visible.isNotEmpty()
+                }
+            } else null
+        }.first { (profile, channel) -> profile != profileId || channel != null }.second
+
+    internal fun mayResumeMultiviewPlaylistChannel(profileId: Int, channel: LiveChannel): Boolean =
+        prefs.activeProfileReady.value && activeProfileId.value == profileId &&
+            channelKeyLookup.find(displayChannels.value, channel.key) == channel &&
+            liveTvChannelVisibility(listOf(channel), userState.value, settings.value).visible.isNotEmpty()
+
     internal val guideFilterSession = session.guideFilters
     internal val guideFilters = guideFilterSession.selection
     internal val guideFilterCoverage = guideFilterSession.coverage

@@ -10,6 +10,17 @@ import com.nuvio.tv.livetv.record.LiveTvNotice
 object MultiviewQueue {
     const val MAX = 4
     private val keys = ArrayList<String>()
+    private var primary: Pair<Int, String>? = null
+
+    /** Snapshot the playing channel before navigation can release the single player. */
+    @Synchronized
+    internal fun preparePrimary(profileId: Int, channelKey: String?) {
+        primary = channelKey?.let { profileId to it }
+    }
+
+    @Synchronized
+    internal fun takePrimary(profileId: Int): String? =
+        primary.also { primary = null }?.takeIf { it.first == profileId }?.second
 
     /** Returns how many are set aside now, or -1 when Multiview is already full. */
     @Synchronized

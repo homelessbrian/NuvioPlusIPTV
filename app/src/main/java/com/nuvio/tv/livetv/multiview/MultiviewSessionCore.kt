@@ -6,9 +6,9 @@ import com.nuvio.tv.livetv.model.LiveChannel
  * Keep ONE..FOUR first and in this order: code that wants "the layout with N panes" takes the
  * first entry with that count. The others are alternative arrangements with the same count.
  */
-enum class MultiviewLayout(val paneCount: Int) {
-    ONE(1), TWO(2), THREE(3), FOUR(4),
-    TWO_STACKED(2), THREE_WIDE_TOP(3), THREE_BIG_LEFT(3), FOUR_WIDE_TOP(4)
+enum class MultiviewLayout(val paneCount: Int, val hasLargePrimary: Boolean = false) {
+    ONE(1), TWO(2), THREE(3, true), FOUR(4),
+    TWO_STACKED(2), THREE_WIDE_TOP(3, true), THREE_BIG_LEFT(3, true), FOUR_WIDE_TOP(4, true)
 }
 
 /** Download-ahead targets share one budget, including empty/hidden slots. */
@@ -119,6 +119,28 @@ internal class MultiviewSessionCore(
         reconcileAudioFocus()
         applyPlaybackAndSound()
         onChanged()
+    }
+
+    /** Move both stream owners together so swapping panes keeps their decoders and buffers. */
+    fun makePrimary(paneId: Int): Boolean {
+        if (released || !layout.hasLargePrimary || paneId !in 1 until layout.paneCount) return false
+        val channel = channels[paneId] ?: return false
+        if (!isChannelAllowed(channel)) return false
+        channels.swapWithPrimary(paneId)
+        players.swapWithPrimary(paneId)
+        setupErrors.swapWithPrimary(paneId)
+        if (focusedPane != 0 || !hasAudioFocus) focusPane(0)
+        else {
+            applyPlaybackAndSound()
+            onChanged()
+        }
+        return true
+    }
+
+    private fun <T> Array<T>.swapWithPrimary(paneId: Int) {
+        val selected = this[paneId]
+        this[paneId] = this[0]
+        this[0] = selected
     }
 
     /** Remove this slot, retaining every other player's stream, decoder and buffer ownership. */
