@@ -142,7 +142,7 @@ class LiveTvRepository @Inject constructor(
     @Volatile private var placementGuideKeys: Set<String> = emptySet()
 
     /** The tag listings are stored under for [key]: the original's, unless this spot has its own guide. */
-    private fun guideKeyFor(key: String): String =
+    internal fun guideKeyFor(key: String): String =
         if (key in placementGuideKeys) key else ChannelPlacement.baseKeyOf(key)
 
     private fun guideKeysFor(keys: Collection<String>): List<String> = keys.map { guideKeyFor(it) }.distinct()
