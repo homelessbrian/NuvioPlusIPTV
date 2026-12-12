@@ -286,7 +286,7 @@ class LiveTvDriveSync @Inject constructor(
         emptyRefused = false
         _state.value = _state.value.copy(busy = true, message = if (force) text(R.string.iptv_status_backing_up) else null)
         val result = runCatching {
-            var data = if (force) prefs.exportForBackup(includeNetworkFolder = explicitBackup) else prefs.exportForSync()
+            var data = projectXtreamBackupHosts(if (force) prefs.exportForBackup(includeNetworkFolder = explicitBackup) else prefs.exportForSync())
             if (!explicitBackup) data = DeviceSettingsBackup.withoutRecordingOptimization(data, stripDeviceSnapshot = true)
             val removedHere = prefs.removedSourceIds()
             val hash0 = sha(data.toString())
@@ -297,7 +297,7 @@ class LiveTvDriveSync @Inject constructor(
             // took the other TVs' newer copy for an older one, skipped it, and then saved over it
             // without the playlists they had added (which then vanished from every TV).
             remoteCopy(token)?.let { remote ->
-                val remoteData = remote.optJSONObject("data")
+                val remoteData = remote.optJSONObject("data")?.let { projectXtreamBackupHosts(it) }
                 if (remoteData != null) {
                     if (!force || (!explicitBackup && remoteData.has(DeviceSettingsBackup.KEY))) {
                         DeviceSettingsBackup.keepSaved(data, remoteData)
@@ -395,7 +395,7 @@ class LiveTvDriveSync @Inject constructor(
             val json = JSONObject(text)
             val savedAt = json.optLong("savedAt")
             val fromThisTv = json.optString("deviceId") == deviceId
-            val remoteData = json.optJSONObject("data") ?: return@runCatching false
+            val remoteData = json.optJSONObject("data")?.let { projectXtreamBackupHosts(it) } ?: return@runCatching false
             // Nothing new: saved by this TV, or the same as what this TV last synced. (Not judged
             // by the time it was saved: TVs' clocks differ, and a newer copy was skipped.)
             // An explicit restore replaces the setup and does not depend on an old local cache.
@@ -407,7 +407,7 @@ class LiveTvDriveSync @Inject constructor(
             // "Restore" replaces this TV's setup; automatic sync keeps changes made on this TV
             // since the last sync and takes everything else from the other TV.
             val data = if (force) remoteData
-            else merge(base, local = prefs.exportForSync(), remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
+            else merge(base, local = projectXtreamBackupHosts(prefs.exportForSync()), remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
             applyLocally(data, includeDeviceSettings = force && !onlyIfExists)
             store.edit()
                 .putLong(KEY_APPLIED_AT, savedAt)
@@ -442,7 +442,8 @@ class LiveTvDriveSync @Inject constructor(
         try {
             val before = if (includeDeviceSettings) prefs.exportForBackup() else prefs.exportForSync()
             val playlistsBefore = prefs.currentPlaylists()
-            val changed = if (includeDeviceSettings) prefs.importFromBackup(data) else prefs.importFromSync(data)
+            val changed = if (includeDeviceSettings) prefs.importFromBackup(data)
+                else prefs.importFromSync(projectXtreamBackupHosts(data, playlistsBefore))
             val after = if (includeDeviceSettings) prefs.exportForBackup() else prefs.exportForSync()
             com.nuvio.tv.livetv.model.PlaylistServerChanges.lines(playlistsBefore, prefs.currentPlaylists())
                 .forEach { com.nuvio.tv.livetv.model.LiveTvLoadReport.add(it) }
