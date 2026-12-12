@@ -13,6 +13,13 @@ internal object LiveStreamFormats {
     /** Live channels whose link looks like HLS but sends plain TS: read as TS (until the app restarts). */
     val plainTs: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
 
+    /** MIME supplied by a resolver wins over clues in the URL. */
+    fun isHls(url: String, mimeType: String? = null): Boolean =
+        if (mimeType != null) mimeType == MimeTypes.APPLICATION_M3U8
+        else url.contains("m3u8", ignoreCase = true) ||
+            url.substringBefore('?').contains("/hls/", ignoreCase = true) ||
+            com.nuvio.tv.livetv.model.PlaylistSource.asksForHls(url)
+
     /** Formats tried, in order, for a link that doesn't say what it is ("container unsupported"). */
     val FORMAT_GUESSES = listOf(MimeTypes.APPLICATION_M3U8, MimeTypes.APPLICATION_MPD)
 
