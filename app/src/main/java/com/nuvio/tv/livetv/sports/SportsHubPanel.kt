@@ -113,7 +113,7 @@ internal fun HubIdlePanel(
         if (ev == null) {
             Column(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(16.dp)) {
                 LiveText("Pick a game to see it here", color = Color.White, size = 14.sp, weight = FontWeight.Bold)
-                LiveText("Hold OK on a game to watch it here while you browse.", color = SportsLook.Dim, size = 11.sp)
+                LiveText("Pick a channel from game info to watch here while you browse.", color = SportsLook.Dim, size = 11.sp)
             }
             return@Column
         }
@@ -129,6 +129,8 @@ internal fun HubIdlePanel(
             when {
                 !hasChannels -> "No playlist yet: add one in Settings › Live TV › Playlists & Guides to watch games here"
                 ms.isEmpty() && ev.state == GameState.POST -> "Finished  ·  OK: results, highlights and replays"
+                ev.state == GameState.LIVE && settings.gameAutoplay != SportsAutoplayMode.OFF ->
+                    "OK to watch full screen  ·  Hold OK for game info"
                 ms.isEmpty() -> "Not found on your channels yet  ·  OK: game page"
                 ms.size == 1 -> "On ${ms[0].channel.name}  ·  Hold OK to watch it here"
                 else -> "On ${ms.size} of your channels  ·  Hold OK to watch it here"
