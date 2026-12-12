@@ -161,6 +161,26 @@ class LiveTvEndedRecoveryTest {
         assertEquals(List(2) { SourceRequest(channel.url, channel.headers, live = true) }, requests)
     }
 
+    @Test fun `a Dispatcharr tune without a first frame can use a backup on an existing surface`() {
+        val channel = channel("dispatcharr-unstarted", extension = "m3u8")
+        seedLiveStall(channel, alreadyStarted = false)
+        controller.dispatcharrSources = { setOf(channel.sourceId) }
+        val backupRequests = mutableListOf<String>()
+        controller.onLiveFailure = { key, _ ->
+            backupRequests += key
+            true
+        }
+
+        mockkStatic(SystemClock::class) {
+            checkStallAt(16_000L)
+            assertTrue(backupRequests.isEmpty())
+            checkStallAt(32_000L)
+        }
+
+        assertEquals(listOf(channel.key), backupRequests)
+        assertEquals(listOf(SourceRequest(channel.url, channel.headers, live = true)), requests)
+    }
+
     @Test fun `turning off automatic reconnect leaves clean EOF stopped`() = runTest {
         seed(channel("disabled"))
         controller.autoReconnect = false
@@ -302,8 +322,11 @@ class LiveTvEndedRecoveryTest {
 
     private fun ended() = (field(controller, "listener") as Player.Listener).onPlaybackStateChanged(Player.STATE_ENDED)
 
-    private fun seedLiveStall(channel: LiveChannel) {
+    private fun seedLiveStall(channel: LiveChannel, alreadyStarted: Boolean = true) {
         seed(channel)
+        @Suppress("UNCHECKED_CAST")
+        val state = field(controller, "_state") as MutableStateFlow<LivePlaybackState>
+        state.value = state.value.copy(hasRenderedVideoFrame = alreadyStarted)
         set(controller, "awaitingFrame", false)
         every { player.playWhenReady } returns true
         every { player.playbackState } returns Player.STATE_BUFFERING

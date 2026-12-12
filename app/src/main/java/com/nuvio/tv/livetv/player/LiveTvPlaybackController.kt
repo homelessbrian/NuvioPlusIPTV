@@ -1724,22 +1724,23 @@ class LiveTvPlaybackController @Inject constructor(
             if (onCatchupStalled?.invoke() == true) return
         }
         Log.w(TAG, "Stream stalled on ${ch.name}; reloading")
-        if (!archive && awaitingFrame) neverStartedCount++
+        val tuneStarted = _state.value.hasRenderedVideoFrame || videoTrackAbsent(p)
+        if (!archive && !tuneStarted) neverStartedCount++
         // After two stalls, try another feed. Sports can look for the same game first.
         // Dispatcharr gets to handle post-start stalls within its own stream pool.
-        if (!archive && !awaitingFrame) {
+        if (!archive && tuneStarted) {
             recentStalls.addLast(now)
             while (recentStalls.isNotEmpty() && now - recentStalls.first() > FREEZE_WINDOW_MS) recentStalls.removeFirst()
         }
-        if (!archive && ((awaitingFrame && neverStartedCount >= 2) || (!awaitingFrame && recentStalls.size >= 2)) &&
+        if (!archive && ((!tuneStarted && neverStartedCount >= 2) || (tuneStarted && recentStalls.size >= 2)) &&
             tryChannelBackup(
                 ch,
-                if (awaitingFrame) "never started" else "kept freezing",
-                allowStationBackup = awaitingFrame || (!slowStarter() && !playingClip()),
+                if (!tuneStarted) "never started" else "kept freezing",
+                allowStationBackup = !tuneStarted || (!slowStarter() && !playingClip()),
             )
         ) return
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-            "Channel ${ch.name} " + (if (awaitingFrame) "never started (nothing came in for ${STALL_MS / 1000}s)" else "stalled") +
+            "Channel ${ch.name} " + (if (!tuneStarted) "never started (nothing came in for ${STALL_MS / 1000}s)" else "stalled") +
                 "; reloading · ${redact(currentUrl ?: ch.url)}"
         )
         val url = currentUrl ?: ch.url
@@ -2944,6 +2945,9 @@ class LiveTvPlaybackController @Inject constructor(
      * The channel playing comes from Dispatcharr, which buffers before sending and moves to a
      * channel's next stream when a viewer reconnects: given longer to start before a reconnect.
      */
+    private fun videoTrackAbsent(p: ExoPlayer): Boolean =
+        p.currentTracks.isTypeSelected(C.TRACK_TYPE_AUDIO) && !p.currentTracks.isTypeSupported(C.TRACK_TYPE_VIDEO)
+
     private fun slowStarter(): Boolean {
         val ch = currentChannel ?: return false
         return ch.sourceId in dispatcharrSources() ||
