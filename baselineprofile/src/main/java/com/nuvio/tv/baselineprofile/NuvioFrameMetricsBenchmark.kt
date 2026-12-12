@@ -60,6 +60,12 @@ class NuvioFrameMetricsBenchmark {
     @Test
     fun settingsLibraryWithoutCompilation() = measure(Journey.SETTINGS_LIBRARY, WITHOUT_COMPILATION)
 
+    @Test
+    fun sportsWithBaselineProfile() = measure(Journey.SPORTS, WITH_PROFILE)
+
+    @Test
+    fun sportsWithoutCompilation() = measure(Journey.SPORTS, WITHOUT_COMPILATION)
+
     private fun measure(journey: Journey, compilationMode: CompilationMode) {
         val device = uiDevice()
         val packageName = resolveTargetPackage(device, BENCHMARK_TARGET_PACKAGE)

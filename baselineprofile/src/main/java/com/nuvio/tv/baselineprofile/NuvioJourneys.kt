@@ -21,7 +21,8 @@ internal enum class Journey(val key: String) {
     PLAYER("player"),
 
     /** Drawer walk over the library and the settings screens. */
-    SETTINGS_LIBRARY("settings-library")
+    SETTINGS_LIBRARY("settings-library"),
+    SPORTS("sports")
 }
 
 /** Outcome of a journey, used to report how much of the journey was actually reachable. */
@@ -68,6 +69,7 @@ internal fun UiDevice.performJourney(journey: Journey): JourneyResult {
         Journey.NAVIGATION -> navigationJourney()
         Journey.PLAYER -> playerJourney()
         Journey.SETTINGS_LIBRARY -> settingsLibraryJourney()
+        Journey.SPORTS -> sportsJourney()
     }
 }
 
@@ -223,8 +225,25 @@ private fun UiDevice.toggleOverlay() {
 }
 
 /**
- * Settings and library walk over the drawer entries.
+ * Exercise the Sports game list on a TV with Sports enabled and current events.
  */
+private fun UiDevice.sportsJourney(): JourneyResult {
+    if (!openDrawerItem("Sports") || !awaitText("All Events")) {
+        return JourneyResult(Journey.SPORTS, degraded = true, note = "Sports hub unavailable")
+    }
+    val tab = findObject(By.text("All Events")) ?: findObject(By.desc("All Events"))
+    tab?.click()
+    if (tab == null || !awaitText("Today")) {
+        return JourneyResult(Journey.SPORTS, degraded = true, note = "All Events unavailable")
+    }
+    if (!awaitAnyText("LIVE NOW", "COMING UP", "FINISHED", "THIS WEEK")) {
+        return JourneyResult(Journey.SPORTS, degraded = true, note = "No game sections visible")
+    }
+    dpad("down", steps = 10, delayMs = 90L)
+    dpad("up", steps = 10, delayMs = 90L)
+    return JourneyResult(Journey.SPORTS)
+}
+
 private fun UiDevice.settingsLibraryJourney(): JourneyResult {
     val libraryOpened = openDrawerItem(Labels.LIBRARY)
     if (libraryOpened) {

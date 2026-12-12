@@ -11,6 +11,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
+import androidx.compose.ui.platform.LocalContext
+import coil3.request.ImageRequest
 import java.net.URI
 
 /**
@@ -58,9 +60,17 @@ internal fun SportsLogoImage(
 ) {
     val px = with(LocalDensity.current) { size.roundToPx() }
     val small = remember(url, px) { SportsImages.sized(url, px) }
-    var smallFailed by remember(url) { mutableStateOf(false) }
+    var smallFailed by remember(small) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val source = if (smallFailed) url else small ?: url
+    val request = remember(context, source, px) {
+        ImageRequest.Builder(context)
+            .data(source)
+            .size(width = px.coerceAtLeast(1), height = px.coerceAtLeast(1))
+            .build()
+    }
     AsyncImage(
-        model = if (small != null && !smallFailed) small else url,
+        model = request,
         contentDescription = contentDescription,
         contentScale = ContentScale.Fit,
         modifier = modifier,

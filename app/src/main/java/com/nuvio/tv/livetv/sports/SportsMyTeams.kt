@@ -108,7 +108,7 @@ private val ROW_TOP_INSET = 33.dp
 
 /** The top half of My Sports: the big card (or the video window) and the table beside it. */
 private val TOP_HEIGHT = 186.dp
-private const val ROW_PREVIEW_DELAY_MS = 450L
+private const val ROW_PREVIEW_DELAY_MS = 100L
 
 @OptIn(ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -161,9 +161,7 @@ internal fun MyTeamsRows(
     // The top half follows the card you're on: the big card shows the highlighted row game (the
     // next big game again when the highlight goes back up to it), the table beside it its league.
     var previewId by remember { mutableStateOf<String?>(null) }
-    val preview = remember(page, previewId) {
-        previewId?.let { id -> page.rows.firstNotNullOfOrNull { row -> row.events.firstOrNull { it.id == id } } }
-    }
+    val preview = previewId?.let { page.byId[it] }
     val shownEv: SportsEvent? = preview ?: hero
     val showVideo = videoOn && windowInUse
     // No big card while the window is in use: the highlight starts on the first row instead.

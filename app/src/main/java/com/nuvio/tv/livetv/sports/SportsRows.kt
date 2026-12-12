@@ -22,7 +22,12 @@ internal class SportsRow(
 }
 
 /** [heroes]: the big card's games (on now first, then the next ones); left and right go through them. */
-internal class MyTeamsPage(val heroes: List<SportsEvent>, val rows: List<SportsRow>)
+internal class MyTeamsPage(val heroes: List<SportsEvent>, val rows: List<SportsRow>) {
+    // Built with the page off the main thread. Moving focus only needs one lookup.
+    val byId = buildMap<String, SportsEvent> {
+        for (row in rows) for (event in row.events) putIfAbsent(event.id, event)
+    }
+}
 
 internal object SportsRows {
     private const val HOUR = 3_600_000L

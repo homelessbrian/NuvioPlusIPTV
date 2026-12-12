@@ -38,7 +38,7 @@ class LiveTvMenuProfilePreferencesTest {
         }
         activeProfile = MutableStateFlow(1)
         val profileManager = mockk<ProfileManager> {
-            every { activeProfileId } returns activeProfile
+            every { activeProfileId } returns this@LiveTvMenuProfilePreferencesTest.activeProfile
             every { profiles } returns MutableStateFlow(
                 listOf(
                     UserProfile(1, "Primary", "#1E88E5"),

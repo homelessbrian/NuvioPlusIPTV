@@ -244,12 +244,15 @@ fun SportsScreen(
     viewModel: SportsViewModel = hiltViewModel(),
     onOpenMultiview: (String?) -> Unit = {}
 ) {
-    val events by viewModel.events.collectAsStateWithLifecycle()
+    val events = viewModel.events.collectAsStateWithLifecycle()
     val known by viewModel.known.collectAsStateWithLifecycle()
     val matches by viewModel.matches.collectAsStateWithLifecycle()
     val follows by viewModel.follows.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val now by viewModel.now.collectAsStateWithLifecycle()
+    val clock = viewModel.now.collectAsStateWithLifecycle()
+    val now by remember(clock) {
+        derivedStateOf(structuralEqualityPolicy()) { clock.value / 60_000L * 60_000L }
+    }
     val use24h by viewModel.use24h.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val matching by viewModel.matching.collectAsStateWithLifecycle()
@@ -555,7 +558,7 @@ fun SportsScreen(
     var backStartedHere by remember { mutableStateOf(false) }
     fun backToFullscreen() {
         val key = playingKey ?: return
-        SportsLaunch.openedFromSports(playingEventId(key, events, matches, System.currentTimeMillis()))
+        SportsLaunch.openedFromSports(playingEventId(key, events.value, matches, System.currentTimeMillis()))
         onOpenLive()
     }
     val remoteContext = androidx.compose.ui.platform.LocalContext.current
@@ -666,7 +669,7 @@ fun SportsScreen(
                 matches = matches[opened.id].orEmpty(),
                 follows = follows,
                 settings = settings,
-                now = now,
+                now = clock.value,
                 use24h = use24h,
                 matching = matching,
                 hasChannels = hasChannels,
@@ -729,7 +732,6 @@ fun SportsScreen(
                 onBackToTop = { hubToTop(toPage = true) },
                 onTopBarFocus = { topBarFocused = it },
                 events = events,
-                known = known,
                 rowsState = rowsState,
                 rowState = { key, start -> rowStates.getOrPut(key) { androidx.compose.foundation.lazy.LazyListState(start) } },
                 lastRowFocus = rowFocus[0],
@@ -922,9 +924,8 @@ internal suspend fun requestSportsFocus(vararg targets: FocusRequester?): Boolea
 
 @Composable
 private fun SportsHub(
-    preparedPage: androidx.compose.runtime.State<SportsPageData?>,
-    events: List<SportsEvent>,
-    known: List<SportsEvent>,
+    preparedPage: androidx.compose.runtime.State<SportsPageSet?>,
+    events: androidx.compose.runtime.State<List<SportsEvent>>,
     rowsState: androidx.compose.foundation.lazy.LazyListState,
     rowState: (String, Int) -> androidx.compose.foundation.lazy.LazyListState,
     lastRowFocus: String?,
@@ -1044,7 +1045,12 @@ private fun SportsHub(
     // (they used to be worked out here while the screen drew, every 15 seconds and every score).
     val pageQuery = SportsPageQuery(day, effectiveChip, allSportPick, rowsSport, leaguePick)
     androidx.compose.runtime.SideEffect { viewModel.setPageQuery(pageQuery) }
-    val latestPage by preparedPage
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val latestPage by remember(preparedPage, profile, pageQuery) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            preparedPage.value?.takeIf { it.profile == profile }?.let { it.pages[pageQuery] ?: it.current }
+        }
+    }
     val pageData = sportsPageFor(pageQuery, latestPage)
     val pageReady = pageData != null
     val dayEvents = pageData?.dayEvents.orEmpty()
@@ -1074,8 +1080,7 @@ private fun SportsHub(
     }
     LaunchedEffect(leaguesClosed) {
         if (leaguesClosed == 0) return@LaunchedEffect
-        delay(80)
-        runCatching { leaguesBarReq.requestFocus() }
+        requestSportsFocus(leaguesBarReq)
     }
 
     val windowInUse by viewModel.windowInUse.collectAsStateWithLifecycle()
@@ -1268,7 +1273,7 @@ private fun SportsHub(
             settings = settings,
             now = now,
             use24h = use24h,
-            loading = !pageReady || (loading && events.isEmpty()),
+            loading = !pageReady || (loading && events.value.isEmpty()),
             hasChannels = hasChannels,
             playingKey = playingKey,
             listState = listState,
@@ -1394,7 +1399,7 @@ private fun SportsHub(
                     if (windowInUse) {
                         videoSlot(Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                         Spacer(Modifier.height(10.dp))
-                        NowPlayingPanel(events, matches, settings, now, use24h, playingKey, viewModel)
+                        NowPlayingPanel(events.value, matches, settings, now, use24h, playingKey, viewModel)
                     } else {
                         // Nothing in the window: the highlighted game and its league's table.
                         HubIdlePanel(
@@ -2070,16 +2075,15 @@ private fun GamePage(
     // checks have moved it in the list (not on the top row).
     val playingRow = remember(ev.id) { FocusRequester() }
     LaunchedEffect(ev.id, settings.autoCheckChannels) {
-        delay(120)
+        if (fromStrip) return@LaunchedEffect
         if (matches.isNotEmpty() && ev.state != GameState.POST) {
             val playing = latestPlayingRow.value
             if (playing >= 0) {
                 runCatching { channelListState.scrollToItem(playing) }
-                androidx.compose.runtime.withFrameNanos { }
-                if (runCatching { playingRow.requestFocus() }.isSuccess) return@LaunchedEffect
+                if (requestSportsFocus(playingRow)) return@LaunchedEffect
             }
-            runCatching { if (showWatch) watchFocus.requestFocus() else first.requestFocus() }
-        } else runCatching { if (showWatch) watchFocus.requestFocus() else firstAction.requestFocus() }
+            requestSportsFocus(if (showWatch) watchFocus else first)
+        } else requestSportsFocus(if (showWatch) watchFocus else firstAction)
     }
     DisposableEffect(lifecycleOwner, ev.id, settings.autoCheckChannels, ev.state, suspendChecks) {
         val observer = LifecycleEventObserver { _, event ->
@@ -2544,8 +2548,7 @@ private fun GamePage(
     // Back on this page after OK on a game in the top row: the highlight stays on that row.
     LaunchedEffect(ev.id, fromStrip) {
         if (!fromStrip) return@LaunchedEffect
-        delay(160)
-        runCatching { stripReq.requestFocus() }
+        requestSportsFocus(stripReq)
         onStripFocused()
     }
     // Something playing: the two teams' colours wash across the top of the page and fade into it.
