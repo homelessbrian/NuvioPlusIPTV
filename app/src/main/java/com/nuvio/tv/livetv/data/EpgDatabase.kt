@@ -273,6 +273,10 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         buildSet { forEachLinkRow("ch") { add(it.getString(1)) } }
     }
 
+    /** Check saved priority channels without scanning the guide's entire channel map. */
+    fun mappedChannels(channels: List<String>): Set<String> =
+        links(channels).mapTo(HashSet()) { it.ch }
+
     @Volatile private var allGroupsCache: Pair<Long, java.lang.ref.SoftReference<List<Group>>>? = null
 
     /**
