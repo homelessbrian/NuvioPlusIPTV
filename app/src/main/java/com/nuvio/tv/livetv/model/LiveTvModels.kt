@@ -930,7 +930,11 @@ data class EpgChannelEntry(
  * set). Group id -> place; groups it doesn't name keep the order their channels come in.
  */
 object PlaylistGroupOrder {
-    @Volatile var ranks: Map<String, Int> = emptyMap()
+    private val state = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Int>>(emptyMap())
+    val changes: kotlinx.coroutines.flow.StateFlow<Map<String, Int>> = state
+    var ranks: Map<String, Int>
+        get() = state.value
+        set(value) { state.value = value }
 }
 
 data class ChannelGroup(

@@ -24,6 +24,14 @@ class ChannelNameSortTest {
     }
 
     @Test
+    fun `leading zeros tie and sorting continues after equal digit runs`() {
+        assertEquals(
+            listOf("Feed 0", "Feed 000", "Feed 0002 A", "Feed 2 B", "Feed 100000000000000000000"),
+            sorted("Feed 100000000000000000000", "Feed 2 B", "Feed 0", "Feed 0002 A", "Feed 000")
+        )
+    }
+
+    @Test
     fun `fancy letters and accents count as plain ones`() {
         assertEquals(listOf("𝐀𝐌𝐂", "Ｂｏｏｍｅｒａｎｇ", "Écran", "ᴇsᴘɴ", "Zee"), sorted("Zee", "ᴇsᴘɴ", "Écran", "Ｂｏｏｍｅｒａｎｇ", "𝐀𝐌𝐂"))
     }

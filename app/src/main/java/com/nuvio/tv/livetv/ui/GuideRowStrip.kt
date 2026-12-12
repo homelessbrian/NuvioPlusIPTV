@@ -1,6 +1,6 @@
 package com.nuvio.tv.livetv.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -19,16 +20,17 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.VectorPainter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -67,13 +69,12 @@ internal class StripItem(
 @Composable
 internal fun GuideRowStrip(
     items: List<StripItem>,
+    measurer: TextMeasurer,
     titleSize: TextUnit,
     smallSize: TextUnit,
     dotSize: Dp,
     iconSize: Dp
 ) {
-    val measurer = rememberTextMeasurer(cacheSize = 256)
-    val density = LocalDensity.current
     val base = androidx.compose.material3.LocalTextStyle.current
     val corner = liveCorner()
     val bell = rememberVectorPainter(Icons.Default.Notifications)
@@ -88,29 +89,57 @@ internal fun GuideRowStrip(
             tag = base.copy(fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
         )
     }
-    Canvas(Modifier.fillMaxSize()) {
+    Spacer(Modifier.fillMaxSize().drawWithCache {
         val outer = 3.dp.toPx()
         val pad = 10.dp.toPx()
         val gap = 6.dp.toPx()
         val stroke = 2.dp.toPx()
         val r = corner.toPx()
-        val h = size.height
-        for (item in items) {
-            val left = item.x.toPx() + outer
-            val w = item.width.toPx() - outer * 2
-            if (w <= 0f || left > size.width || left + w < 0f) continue
-            drawTile(item, left, w, h, r, stroke)
-            val inner = (w - pad * 2).toInt()
-            if (inner > 8) drawContent(
-                item, left + pad, inner, h, measurer, styles, gap,
-                dotSize.toPx(), iconSize.toPx(), bell, replay, secondary, onSecondary
-            )
-            item.progress?.let { f -> drawProgress(left, w, h, r, stroke, f, secondary) }
+        val height = size.height
+        val rowWidth = size.width
+        val dot = dotSize.toPx()
+        val icon = iconSize.toPx()
+        val tiles = buildList {
+            for (item in items) {
+                val left = item.x.toPx() + outer
+                val width = item.width.toPx() - outer * 2
+                if (width <= 0f || left > rowWidth || left + width < 0f) continue
+                val inner = (width - pad * 2).toInt()
+                val content = if (inner > 8) prepareContent(
+                    item, left + pad, inner, height, measurer, styles, gap,
+                    dot, icon, bell, replay, secondary, onSecondary
+                ) else null
+                val progressClip = item.progress?.let {
+                    Path().apply {
+                        addRoundRect(RoundRect(left, 0f, left + width, height, CornerRadius(r, r)))
+                    }
+                }
+                add(StripTile(item, left, width, content, progressClip))
+            }
         }
-    }
+        onDrawBehind {
+            for (tile in tiles) {
+                drawTile(tile.item, tile.left, tile.width, height, r, stroke)
+                tile.content?.invoke(this)
+                val progress = tile.item.progress
+                val clip = tile.progressClip
+                if (progress != null && clip != null) {
+                    drawProgress(clip, tile.left, tile.width, height, stroke, progress, secondary)
+                }
+            }
+        }
+    })
 }
 
 private class StripStyles(val title: TextStyle, val italic: TextStyle, val small: TextStyle, val tag: TextStyle)
+
+private class StripTile(
+    val item: StripItem,
+    val left: Float,
+    val width: Float,
+    val content: (DrawScope.() -> Unit)?,
+    val progressClip: Path?
+)
 
 private fun DrawScope.drawTile(item: StripItem, left: Float, w: Float, h: Float, r: Float, stroke: Float) {
     drawRoundRect(item.fill, topLeft = Offset(left, 0f), size = Size(w, h), cornerRadius = CornerRadius(r, r))
@@ -125,10 +154,9 @@ private fun DrawScope.drawTile(item: StripItem, left: Float, w: Float, h: Float,
     )
 }
 
-private fun DrawScope.drawProgress(left: Float, w: Float, h: Float, r: Float, stroke: Float, f: Float, color: Color) {
+private fun DrawScope.drawProgress(tile: Path, left: Float, w: Float, h: Float, stroke: Float, f: Float, color: Color) {
     val barH = 3.dp.toPx()
     val inset = stroke
-    val tile = Path().apply { addRoundRect(RoundRect(left, 0f, left + w, h, CornerRadius(r, r))) }
     clipPath(tile) {
         drawRect(
             color.copy(alpha = 0.9f),
@@ -138,21 +166,21 @@ private fun DrawScope.drawProgress(left: Float, w: Float, h: Float, r: Float, st
     }
 }
 
-private fun DrawScope.drawContent(
+private fun Density.prepareContent(
     item: StripItem,
     startX: Float,
     innerW: Int,
     h: Float,
-    measurer: androidx.compose.ui.text.TextMeasurer,
+    measurer: TextMeasurer,
     styles: StripStyles,
     gap: Float,
     dot: Float,
     icon: Float,
-    bell: androidx.compose.ui.graphics.vector.VectorPainter,
-    replay: androidx.compose.ui.graphics.vector.VectorPainter,
+    bell: VectorPainter,
+    replay: VectorPainter,
     secondary: Color,
     onSecondary: Color
-) {
+): DrawScope.() -> Unit {
     val widthDp = item.width // the show's width, as ProgramBlock checks it
     fun measure(text: String, style: TextStyle, maxW: Int): TextLayoutResult =
         measurer.measure(
@@ -187,39 +215,41 @@ private fun DrawScope.drawContent(
     val totalH = lineH + (sub?.size?.height ?: 0)
     val top = (h - totalH) / 2f
     val mid = top + lineH / 2f
-    var x = startX
-
-    if (showDot) {
-        drawCircle(LIVE_RED, radius = dot / 2f, center = Offset(x + dot / 2f, mid))
-        x += dot + gap
+    val bellTint = if (showBell) ColorFilter.tint(item.text) else null
+    val replayTint = if (showReplay) ColorFilter.tint(item.text.copy(alpha = 0.8f)) else null
+    return {
+        var x = startX
+        if (showDot) {
+            drawCircle(LIVE_RED, radius = dot / 2f, center = Offset(x + dot / 2f, mid))
+            x += dot + gap
+        }
+        live?.let { t ->
+            drawTag(t, x, mid, tagPadX, tagPadY, LIVE_RED)
+            x += tagW(t) + gap
+        }
+        drawText(title, topLeft = Offset(x, mid - title.size.height / 2f))
+        x += title.size.width
+        episode?.let { t ->
+            x += gap
+            drawText(t, topLeft = Offset(x, mid - t.size.height / 2f))
+            x += t.size.width
+        }
+        new?.let { t ->
+            x += gap
+            drawTag(t, x, mid, tagPadX, tagPadY, secondary)
+            x += tagW(t)
+        }
+        if (bellTint != null) {
+            x += gap
+            translate(x, mid - icon / 2f) { with(bell) { draw(Size(icon, icon), colorFilter = bellTint) } }
+            x += icon
+        }
+        if (replayTint != null) {
+            x += gap
+            translate(x, mid - icon / 2f) { with(replay) { draw(Size(icon, icon), colorFilter = replayTint) } }
+        }
+        sub?.let { t -> drawText(t, topLeft = Offset(startX, top + lineH)) }
     }
-    live?.let { t ->
-        drawTag(t, x, mid, tagPadX, tagPadY, LIVE_RED)
-        x += tagW(t) + gap
-    }
-    drawText(title, topLeft = Offset(x, mid - title.size.height / 2f))
-    x += title.size.width
-    episode?.let { t ->
-        x += gap
-        drawText(t, topLeft = Offset(x, mid - t.size.height / 2f))
-        x += t.size.width
-    }
-    new?.let { t ->
-        x += gap
-        drawTag(t, x, mid, tagPadX, tagPadY, secondary)
-        x += tagW(t)
-    }
-    if (showBell) {
-        x += gap
-        translate(x, mid - icon / 2f) { with(bell) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(item.text)) } }
-        x += icon
-    }
-    if (showReplay) {
-        x += gap
-        translate(x, mid - icon / 2f) { with(replay) { draw(Size(icon, icon), colorFilter = ColorFilter.tint(item.text.copy(alpha = 0.8f))) } }
-        x += icon
-    }
-    sub?.let { t -> drawText(t, topLeft = Offset(startX, top + lineH)) }
 }
 
 private fun DrawScope.drawTag(t: TextLayoutResult, x: Float, mid: Float, padX: Float, padY: Float, color: Color) {
