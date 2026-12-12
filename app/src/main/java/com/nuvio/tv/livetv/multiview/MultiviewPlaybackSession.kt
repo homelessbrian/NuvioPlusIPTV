@@ -419,6 +419,7 @@ private class AndroidMultiviewPanePlayer(
     /** The link and format this pane is trying (they change when the full-screen player's fallbacks apply). */
     private var streamUrl: String? = null
     private var streamMime: String? = null
+    private var hlsFallback: LiveStreamFormats.HlsFallback? = null
     private var formatGuess = 0
     private var diagnosticUrl: String? = null
     private var diagnosticReader: MultiviewPlaybackDiagnostics.Reader? = null
@@ -433,6 +434,7 @@ private class AndroidMultiviewPanePlayer(
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (released) return
             if (isPlaying) {
+                hlsFallback?.started(streamUrl, streamMime)
                 playingSince = SystemClock.elapsedRealtime()
                 if (reconnecting) { reconnecting = false; onChanged() }
             }
@@ -471,20 +473,14 @@ private class AndroidMultiviewPanePlayer(
         val ch = channel ?: return false
         if (ch.stalkerRef != null || com.nuvio.tv.livetv.data.AddonChannels.isRef(ch.url)) return false
         val url = streamUrl ?: ch.url
-        if (LiveStreamFormats.isUnrecognizedFormat(error) && formatGuess < LiveStreamFormats.FORMAT_GUESSES.size) {
+        val alternate = hlsFallback?.afterFailure(LiveStreamFormats.isMalformedManifest(error), url)
+        if (alternate != null) {
+            streamUrl = alternate.url
+            streamMime = alternate.mimeType
+            LiveTvLoadReport.add("Multiview: ${ch.name}: trying another live format (${error.errorCodeName})")
+        } else if (LiveStreamFormats.isUnrecognizedFormat(error) && formatGuess < LiveStreamFormats.FORMAT_GUESSES.size) {
             streamMime = LiveStreamFormats.FORMAT_GUESSES[formatGuess++]
             LiveTvLoadReport.add("Multiview: ${ch.name} failed (${error.errorCodeName}); trying it as ${streamMime?.substringAfter('/')}")
-        } else if (LiveStreamFormats.isMalformedManifest(error) && ch.key !in LiveStreamFormats.tsInstead &&
-            LiveStreamFormats.tsLinkFor(url)?.takeIf { it != url } != null
-        ) {
-            LiveStreamFormats.tsInstead += ch.key
-            streamUrl = LiveStreamFormats.tsLinkFor(url)
-            streamMime = null
-            LiveTvLoadReport.add("Multiview: ${ch.name}: its HLS playlist couldn't be read (${error.errorCodeName}); playing it as TS instead")
-        } else if (LiveStreamFormats.isMalformedManifest(error) && ch.key !in LiveStreamFormats.plainTs) {
-            LiveStreamFormats.plainTs += ch.key
-            streamMime = MimeTypes.VIDEO_MP2T
-            LiveTvLoadReport.add("Multiview: ${ch.name}: still no readable HLS playlist (${error.errorCodeName}); reading the stream as plain TS")
         } else return false
         connect(ch)
         player.playWhenReady = wantPlaying
@@ -757,9 +753,11 @@ private class AndroidMultiviewPanePlayer(
         reconnecting = false
         isHdr = false
         forgetSmoothness()
-        // What the full-screen player already learned about this channel's link.
-        streamUrl = if (channel.key in LiveStreamFormats.tsInstead) LiveStreamFormats.tsLinkFor(channel.url) ?: channel.url else channel.url
-        streamMime = if (channel.key in LiveStreamFormats.plainTs) MimeTypes.VIDEO_MP2T else null
+        hlsFallback = if (channel.stalkerRef == null && !com.nuvio.tv.livetv.data.AddonChannels.isRef(channel.url)) {
+            LiveStreamFormats.HlsFallback(channel.key, channel.url)
+        } else null
+        streamUrl = hlsFallback?.source?.url ?: channel.url
+        streamMime = hlsFallback?.source?.mimeType
         formatGuess = 0
         // Panes that start together (opening Multiview, a layout, the VPN coming back) open their
         // streams a moment apart instead of all rushing to load at once.

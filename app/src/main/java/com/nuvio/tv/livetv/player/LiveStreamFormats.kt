@@ -8,10 +8,59 @@ import androidx.media3.common.PlaybackException
  * full-screen player and Multiview so a channel fixed in one plays the same way in the other.
  */
 internal object LiveStreamFormats {
-    /** Live channels whose HLS playlist couldn't be read: played as TS instead (until the app restarts). */
-    val tsInstead: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
-    /** Live channels whose link looks like HLS but sends plain TS: read as TS (until the app restarts). */
-    val plainTs: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
+    /** A fallback is shared between players only after it starts playing. */
+    private data class ConfirmedFallback(val originalUrl: String, val source: HlsFallback.Source)
+    private val confirmed = java.util.concurrent.ConcurrentHashMap<String, ConfirmedFallback>()
+
+    internal class HlsFallback(private val key: String, originalUrl: String, useRemembered: Boolean = true) {
+        data class Source(val url: String, val forceTs: Boolean = false) {
+            val mimeType: String? get() = if (forceTs) MimeTypes.VIDEO_MP2T else null
+        }
+
+        private val original = Source(originalUrl)
+        private val remembered = confirmed[key]?.takeIf { useRemembered && it.originalUrl == originalUrl }
+        var source: Source = remembered?.source ?: original
+            private set
+        private var triedTsLink = source.url != originalUrl
+        private var triedPlainTs = source.forceTs
+        private var retriedOriginal = false
+
+        fun matches(key: String, originalUrl: String): Boolean = this.key == key && original.url == originalUrl
+
+        fun started(url: String?, mimeType: String?) {
+            if (source != original && url == source.url && mimeType == source.mimeType) {
+                confirmed[key] = ConfirmedFallback(original.url, source)
+            }
+        }
+
+        fun afterFailure(malformed: Boolean, url: String?): Source? {
+            if (url != source.url) return null
+            if (source != original) confirmed.remove(key, ConfirmedFallback(original.url, source))
+            if (source != original && source == remembered?.source && !retriedOriginal) return retryOriginal()
+
+            if (malformed) {
+                val ts = if (triedTsLink) null else tsLinkFor(source.url)?.takeIf { it != source.url }
+                if (ts != null) {
+                    triedTsLink = true
+                    source = Source(ts)
+                    return source
+                }
+                if (!triedPlainTs) {
+                    triedPlainTs = true
+                    source = source.copy(forceTs = true)
+                    return source
+                }
+            }
+            if (source != original && !retriedOriginal) return retryOriginal()
+            return null
+        }
+
+        private fun retryOriginal(): Source {
+            retriedOriginal = true
+            source = original
+            return original
+        }
+    }
 
     /** Formats tried, in order, for a link that doesn't say what it is ("container unsupported"). */
     val FORMAT_GUESSES = listOf(MimeTypes.APPLICATION_M3U8, MimeTypes.APPLICATION_MPD)

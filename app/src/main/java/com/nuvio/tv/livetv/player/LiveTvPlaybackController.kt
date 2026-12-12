@@ -1251,7 +1251,14 @@ class LiveTvPlaybackController @Inject constructor(
         sourceLater: Boolean = false,
         retainUntrackedGrace: Boolean = false,
     ) {
-        val requestedUrl = overrideUrl ?: channel.url.let { u -> if (channel.key in tsInstead) tsLinkFor(u) ?: u else u }
+        val originalUrl = overrideUrl ?: channel.url
+        val nextHlsFallback = if (catchupTitle == null && !sourceLater) {
+            hlsFallback?.takeIf {
+                it.matches(channel.key, originalUrl) && currentUrl == it.source.url && _state.value.error == null &&
+                    _player?.playbackState?.let { state -> state == Player.STATE_READY || state == Player.STATE_BUFFERING } == true
+            } ?: LiveStreamFormats.HlsFallback(channel.key, originalUrl, useRemembered = overrideUrl == null)
+        } else null
+        val requestedUrl = nextHlsFallback?.source?.url ?: originalUrl
         // Fullscreen can claim the active preview without replacing its decoder or its upstream response.
         if (rewindAlways && timeshiftEnabled && timeshift.session?.liveTs != null && currentChannel?.key == channel.key && currentUrl == requestedUrl &&
             catchupTitle == null && !sourceLater && reconnectAttempt == 0 && _state.value.error == null &&
@@ -1259,7 +1266,7 @@ class LiveTvPlaybackController @Inject constructor(
         ) return
         val sameSource = currentChannel?.key == channel.key && currentUrl == requestedUrl
         val nextMime = when {
-            overrideUrl == null && channel.key in plainTs -> MimeTypes.VIDEO_MP2T
+            nextHlsFallback?.source?.forceTs == true -> MimeTypes.VIDEO_MP2T
             sameSource -> forcedMime ?: stalkerMimeType
             else -> stalkerMimeType
         }
@@ -1321,7 +1328,7 @@ class LiveTvPlaybackController @Inject constructor(
             LiveCaptions.reset()
             captionWatch?.cancel()
         }
-        // A channel whose HLS playlist couldn't be read earlier: its TS link instead.
+        hlsFallback = nextHlsFallback
         val url = requestedUrl
         if (previousChannelKey != channel.key || currentUrl != url) {
             forcedMime = stalkerMimeType
@@ -1329,8 +1336,7 @@ class LiveTvPlaybackController @Inject constructor(
             // A new stream (catch-up, another link): ask for the saved audio language again.
             audioPrefPending = true
         }
-        // A channel whose "HLS" turned out to be plain TS: read it as TS from the start.
-        if (catchupTitle == null && channel.key in plainTs && overrideUrl == null) forcedMime = MimeTypes.VIDEO_MP2T
+        if (nextHlsFallback?.source?.forceTs == true) forcedMime = MimeTypes.VIDEO_MP2T
         fallbackUrls.clear()
         hlsCatchupFailedOn = null
         archiveStarted = false
@@ -2649,6 +2655,9 @@ class LiveTvPlaybackController @Inject constructor(
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlaying && _shiftStartedAt.value == null && _state.value.catchupTitle == null) {
+                hlsFallback?.started(currentUrl, forcedMime)
+            }
             _state.value = _state.value.copy(isPlaying = isPlaying)
         }
 
@@ -2722,6 +2731,22 @@ class LiveTvPlaybackController @Inject constructor(
                 p.playWhenReady = true
                 return
             }
+            if (ch != null && p != null && _state.value.catchupTitle == null &&
+                error.errorCode != PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
+            ) {
+                val alternate = hlsFallback?.afterFailure(LiveStreamFormats.isMalformedManifest(error), currentUrl)
+                if (alternate != null) {
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                        "Channel ${ch.name}: trying another live format (${error.errorCodeName})"
+                    )
+                    currentUrl = alternate.url
+                    forcedMime = alternate.mimeType ?: stalkerMimeType?.takeIf { alternate.url == ch.url }
+                    p.setMediaSource(buildMediaSource(alternate.url, ch.headers, isLive = true))
+                    p.prepare()
+                    p.playWhenReady = true
+                    return
+                }
+            }
             // "Container unsupported": the link didn't say what kind of stream it is and it was
             // read as a plain video file. Try it as HLS, then as DASH, before giving up.
             if (ch != null && p != null && isUnrecognizedFormat(error) && formatGuess < FORMAT_GUESSES.size) {
@@ -2733,39 +2758,6 @@ class LiveTvPlaybackController @Inject constructor(
                 )
                 val url = currentUrl ?: ch.url
                 p.setMediaSource(buildMediaSource(url, ch.headers, isLive = _state.value.catchupTitle == null))
-                p.prepare()
-                p.playWhenReady = true
-                return
-            }
-            // The provider's HLS playlist can't be read ("manifest malformed"): Xtream channels
-            // also come as plain TS, which TiviMate-style players use. Switch once, and keep using
-            // TS for this channel until the app restarts.
-            if (ch != null && p != null && _state.value.catchupTitle == null && ch.key !in tsInstead && isMalformedManifest(error)) {
-                val ts = tsLinkFor(currentUrl ?: ch.url)?.takeIf { it != (currentUrl ?: ch.url) }
-                if (ts != null) {
-                    tsInstead += ch.key
-                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-                        "Channel ${ch.name}: its HLS playlist couldn't be read (${error.errorCodeName}); playing it as TS instead"
-                    )
-                    currentUrl = ts
-                    forcedMime = null
-                    p.setMediaSource(buildMediaSource(ts, ch.headers, isLive = true))
-                    p.prepare()
-                    p.playWhenReady = true
-                    return
-                }
-            }
-            // Still "malformed" (no TS link to switch to, or the TS link said the same): the
-            // provider is often sending plain TS on a link that looks like HLS. Read the same
-            // link as TS once before reconnecting over and over.
-            if (ch != null && p != null && _state.value.catchupTitle == null && ch.key !in plainTs && isMalformedManifest(error)) {
-                plainTs += ch.key
-                com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-                    "Channel ${ch.name}: still no readable HLS playlist (${error.errorCodeName}); reading the stream as plain TS"
-                )
-                forcedMime = MimeTypes.VIDEO_MP2T
-                val url = currentUrl ?: ch.url
-                p.setMediaSource(buildMediaSource(url, ch.headers, isLive = true))
                 p.prepare()
                 p.playWhenReady = true
                 return
@@ -2883,19 +2875,7 @@ class LiveTvPlaybackController @Inject constructor(
     /** Called with the playlist id when that provider's catch-up plays as HLS. */
     var onCatchupHlsWorks: ((String) -> Unit)? = null
 
-    /** Live channels whose HLS playlist couldn't be read: played as TS instead (shared with Multiview). */
-    private val tsInstead: MutableSet<String> = LiveStreamFormats.tsInstead
-    /** Live channels whose link looks like HLS but sends plain TS: read as TS (shared with Multiview). */
-    private val plainTs: MutableSet<String> = LiveStreamFormats.plainTs
-
-    /**
-     * The TS version of an Xtream live link: ".../123.m3u8" -> ".../123.ts", and a link with no
-     * ending at all (".../user/pass/123", which the server answers as HLS) -> ".../123.ts".
-     * Null if it isn't one.
-     */
-    private fun tsLinkFor(url: String): String? = LiveStreamFormats.tsLinkFor(url)
-
-    private fun isMalformedManifest(error: PlaybackException): Boolean = LiveStreamFormats.isMalformedManifest(error)
+    private var hlsFallback: LiveStreamFormats.HlsFallback? = null
 
     // ---- start-up guard: a channel that made the app close while it was starting isn't
     // started by itself again next time (it used to close the app again, over and over).
@@ -3177,6 +3157,7 @@ class LiveTvPlaybackController @Inject constructor(
         _player?.release()
         _player = null
         currentChannel = null
+        hlsFallback = null
         LiveWatching.sourceId = null
         currentUrl = null
         _ownTimeline.value = false
