@@ -875,7 +875,7 @@ private fun LiveTvGuideScreenBody(
             }
         }
         if (viewModel.playbackState.value.channelKey == null) viewModel.autoPlayCandidate()?.let { ch ->
-            viewModel.preview(ch)
+            viewModel.preview(ch, startFullscreen = true)
             goFullscreen()
             return@LaunchedEffect
         }
@@ -1066,12 +1066,13 @@ private fun LiveTvGuideScreenBody(
     fun playChannel(ch: LiveChannel, exactFeed: Boolean = false) {
         val selectedRow = if (exactFeed) ui.rowKey(ch.key) else ch.key
         val alreadyPreviewing = ui.rowKey(playback.channelKey) == selectedRow && playback.catchupTitle == null
+        val startFullscreen = !settings.showPreview || settings.openFullscreenOnSelect || alreadyPreviewing
         if (exactFeed) {
-            if (playback.channelKey != ch.key || playback.catchupTitle != null) viewModel.preview(ch)
+            if (playback.channelKey != ch.key || playback.catchupTitle != null) viewModel.preview(ch, startFullscreen = startFullscreen)
         } else if (!alreadyPreviewing || playback.channelKey == ch.key) {
-            viewModel.previewGuideChannel(ch)
+            viewModel.previewGuideChannel(ch, startFullscreen = startFullscreen)
         }
-        if (!settings.showPreview || settings.openFullscreenOnSelect || alreadyPreviewing) goFullscreen()
+        if (startFullscreen) goFullscreen()
     }
 
     fun activate() {
@@ -2412,7 +2413,7 @@ private fun LiveTvGuideScreenBody(
                 },
                 now = now,
                 onDismiss = { menuTarget = null },
-                onWatch = { menuTarget = null; viewModel.preview(target.channel); goFullscreen() },
+                onWatch = { menuTarget = null; viewModel.preview(target.channel, startFullscreen = true); goFullscreen() },
                 onCatchup = { program ->
                     menuTarget = null
                     if (viewModel.playCatchup(target.channel, program)) goFullscreen()
