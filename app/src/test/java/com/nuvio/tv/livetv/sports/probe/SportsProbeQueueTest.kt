@@ -24,6 +24,35 @@ class SportsProbeQueueTest {
     )
     private fun working(width: Int = 1920) = SportsProbeResult(SportsProbeStatus.WORKING, width, 1080)
 
+    @Test fun `vpn settings and recovery each require a new stream observation`() = runTest {
+        val feed = channel("feed")
+        var mode = 0L
+        var recovery = 0L
+        var opens = 0
+        val cache = SportsProbeCache({ mode }, { recovery })
+        val queue = SportsProbeQueue(
+            backgroundScope, SportsChannelProbe {
+                opens++
+                if (opens == 1) SportsProbeResult(SportsProbeStatus.UNAVAILABLE) else working()
+            }, { true }, { false }, epoch = { mode to recovery }, cache = cache,
+        )
+        queue.open("game", listOf(feed), true)
+        runCurrent()
+        assertEquals(SportsProbeStatus.UNAVAILABLE, queue.results.value.getValue(feed.key).status)
+
+        mode++
+        queue.refresh()
+        runCurrent()
+        assertEquals(2, opens)
+        assertEquals(SportsProbeStatus.WORKING, queue.results.value.getValue(feed.key).status)
+
+        recovery++
+        queue.refresh()
+        runCurrent()
+        assertEquals(3, opens)
+        queue.close()
+    }
+
     @Test fun autoplayTimeoutReleasesTheProbeAndLeavesTheNextStreamAvailable() = runTest {
         val slow = channel("slow")
         val next = channel("next")
