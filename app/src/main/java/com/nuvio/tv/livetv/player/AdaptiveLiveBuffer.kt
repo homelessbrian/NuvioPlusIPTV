@@ -7,6 +7,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -57,6 +58,15 @@ internal class AdaptiveLiveBuffer(
         override fun onPlaybackStateChanged(state: Int) { refresh() }
         override fun onPlayWhenReadyChanged(ready: Boolean, reason: Int) { refresh() }
         override fun onAvailableCommandsChanged(commands: Player.Commands) { refresh() }
+        override fun onTracksChanged(tracks: Tracks) {
+            val p = player ?: return
+            // A live source can start with video and add audio later. Recheck immediately.
+            if (enabled && !supportsRate(p, clock.elapsedRealtime())) {
+                backupWatchdog.reset()
+                loading.liveSource = false
+                apply(session.suspend(p.playbackParameters.rate()))
+            }
+        }
     }
 
     fun attach(value: ExoPlayer) {
@@ -137,7 +147,7 @@ internal class AdaptiveLiveBuffer(
             }
         }
         val source = p.mediaItemCount == 1 && isRemoteLiveSource()
-        val supported = capability?.supportsPitchPreservingRate(now) == true
+        val supported = supportsRate(p, now)
         loading.liveSource = source && supported
         val eligible = enabled && foreground && source && supported && p.isPlaying
         if (!eligible) {
@@ -149,6 +159,14 @@ internal class AdaptiveLiveBuffer(
         val current = p.playbackParameters.rate()
         apply(session.sample(current, true, bufferedMs, now))
         if (backupWatchdog.sample(bufferedMs, now, session.ownsFloor(current))) onExhaustedBuffer()
+    }
+
+    private fun supportsRate(p: ExoPlayer, nowMs: Long): Boolean {
+        if (capability?.supportsPitchPreservingRate(nowMs) == true) return true
+        if (!p.isCommandAvailable(Player.COMMAND_GET_TRACKS)) return false
+        val tracks = p.currentTracks
+        // ExoPlayer can adjust its video clock when no audio renderer is selected.
+        return tracks.isTypeSelected(C.TRACK_TYPE_VIDEO) && !tracks.isTypeSelected(C.TRACK_TYPE_AUDIO)
     }
 
     private fun apply(value: AdaptiveLiveRate?) {

@@ -4,9 +4,14 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackParameters
+import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.TrackGroup
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.Clock
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.audio.AudioSink
@@ -15,6 +20,11 @@ import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,6 +35,56 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [34])
 class AdaptiveLiveBufferMediaTest {
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun `video only can slow once selected and new unsupported audio restores normal speed`() = runTest {
+        val video = selectedTrack(MimeTypes.VIDEO_H264)
+        val audio = selectedTrack(MimeTypes.AUDIO_AC3)
+        var tracks = Tracks.EMPTY
+        var parameters = PlaybackParameters.DEFAULT
+        val listener = slot<Player.Listener>()
+        val player = mockk<ExoPlayer>(relaxed = true) {
+            every { addListener(capture(listener)) } answers { }
+            every { isCommandAvailable(any()) } returns true
+            every { currentTracks } answers { tracks }
+            every { mediaItemCount } returns 1
+            every { currentPosition } returns 0
+            every { totalBufferedDuration } returns 5_000
+            every { playWhenReady } returns true
+            every { playbackState } returns Player.STATE_READY
+            every { isPlaying } returns true
+            every { playbackParameters } answers { parameters }
+            every { playbackParameters = any() } answers {
+                parameters = firstArg()
+                listener.captured.onPlaybackParametersChanged(parameters)
+            }
+        }
+        val clock = mockk<Clock> { every { elapsedRealtime() } answers { testScheduler.currentTime } }
+        val adaptive = AdaptiveLiveBuffer(backgroundScope, { true }, clock) {}
+        try {
+            adaptive.enabled = true
+            adaptive.attach(player)
+            advanceTimeBy(3_000)
+            runCurrent()
+            assertEquals(PlaybackParameters.DEFAULT, parameters)
+
+            tracks = Tracks(listOf(video))
+            listener.captured.onTracksChanged(tracks)
+            advanceTimeBy(5_000)
+            runCurrent()
+            assertEquals(0.90f, parameters.speed, 0.001f)
+            assertEquals(1f, parameters.pitch, 0f)
+
+            tracks = Tracks(listOf(video, audio))
+            listener.captured.onTracksChanged(tracks)
+            assertEquals(PlaybackParameters.DEFAULT, parameters)
+            advanceTimeBy(5_000)
+            runCurrent()
+            assertEquals(PlaybackParameters.DEFAULT, parameters)
+        } finally {
+            adaptive.release()
+        }
+    }
+
     @Test fun `off delegates actual original loader and enabled none buffer refills without delaying start`() {
         val original = control(prepared = false)
         val state = AdaptiveLiveLoadingState()
@@ -125,6 +185,13 @@ class AdaptiveLiveBufferMediaTest {
         platformParams.configure(pcm); platformParams.position(0)
         assertFalse(platformParams.supportsPitchPreservingRate(now))
     }
+
+    private fun selectedTrack(mimeType: String): Tracks.Group = Tracks.Group(
+        TrackGroup(Format.Builder().setSampleMimeType(mimeType).build()),
+        false,
+        intArrayOf(C.FORMAT_HANDLED),
+        booleanArrayOf(true),
+    )
 
     private fun control(prepared: Boolean = true, prioritizeTime: Boolean = false): DefaultLoadControl = DefaultLoadControl.Builder()
         .setAllocator(DefaultAllocator(true, LIMIT))
