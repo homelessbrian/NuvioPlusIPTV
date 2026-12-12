@@ -3035,6 +3035,10 @@ class LiveTvPlaybackController @Inject constructor(
             val url = currentUrl ?: return@launch
             val p = _player ?: return@launch
             val resumeAt = ownReplayResumeAt(p)
+            // The previous error is useful during the backoff. Once the retry starts, its own
+            // buffering must be subject to the same stall timeout as the first attempt.
+            startStallWatch()
+            _state.value = _state.value.copy(error = null, isBuffering = true)
             p.setMediaSource(buildMediaSource(url, ch.headers, isLive = _state.value.catchupTitle == null))
             p.prepare()
             if (resumeAt > 0) p.seekTo(resumeAt)

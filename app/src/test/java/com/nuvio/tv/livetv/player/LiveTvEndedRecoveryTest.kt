@@ -69,6 +69,8 @@ class LiveTvEndedRecoveryTest {
             every { isCurrentMediaItemSeekable } returns true
         }
         set(controller, "_player", player)
+        // Seeded tests already own a player. Drive its watchdog checks explicitly.
+        set(controller, "stallJob", Job())
     }
 
     @After fun closeController() {
@@ -102,6 +104,29 @@ class LiveTvEndedRecoveryTest {
         verify(exactly = 1) { player.playWhenReady = true }
         verify(exactly = 0) { player.seekTo(any<Long>()) }
         assertEquals(channel.key, controller.playingChannel?.key)
+    }
+
+    @Test fun `an automatic retry with no progress is watched for another stall`() = runTest {
+        val channel = channel("stall-after-retry", extension = "m3u8")
+        seed(channel)
+        mockkStatic(SystemClock::class) {
+            every { SystemClock.elapsedRealtime() } returns 2_000L
+            ended()
+            advanceTimeBy(2_000)
+            runCurrent()
+
+            assertNull(controller.state.value.error)
+            assertTrue(controller.state.value.isBuffering)
+            assertEquals(1, controller.state.value.reconnectAttempt)
+            every { player.playWhenReady } returns true
+            every { player.playbackState } returns Player.STATE_BUFFERING
+            every { player.bufferedPosition } returns 0L
+
+            checkStallAt(16_999L)
+            assertEquals(1, requests.size)
+            checkStallAt(17_001L)
+            assertEquals(List(2) { SourceRequest(channel.url, channel.headers, live = true) }, requests)
+        }
     }
 
     @Test fun `live HLS with unknown duration reopens after clean EOF`() = runTest {
