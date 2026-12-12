@@ -487,7 +487,7 @@ private class AndroidMultiviewPanePlayer(
             LiveTvLoadReport.add("Multiview: ${ch.name}: still no readable HLS playlist (${error.errorCodeName}); reading the stream as plain TS")
         } else return false
         connect(ch)
-        player.playWhenReady = wantPlaying
+        player.playWhenReady = wantPlaying && this.error == null
         onChanged()
         return true
     }
@@ -534,7 +534,7 @@ private class AndroidMultiviewPanePlayer(
             delay((attempt * 2_000L).coerceAtMost(10_000L))
             if (released || expected != generation) return@launch
             connect(ch)
-            player.playWhenReady = wantPlaying
+            player.playWhenReady = wantPlaying && error == null
             onChanged()
         }
         return true
@@ -834,7 +834,20 @@ private class AndroidMultiviewPanePlayer(
                     }
                 }
             }
-        } else prepareResolved(channel.copy(url = streamUrl ?: channel.url), mimeType = streamMime)
+        } else {
+            try {
+                prepareResolved(channel.copy(url = streamUrl ?: channel.url), mimeType = streamMime)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                // Staggered starts and reconnects run outside the session's synchronous catch.
+                // Remove any partially installed source before reporting the failure in this pane.
+                resolving = false
+                player.stop()
+                player.clearMediaItems()
+                fail("This TV couldn't start this stream. Try another channel.", failure.javaClass.simpleName)
+            }
+        }
     }
 
     private fun prepareResolved(channel: LiveChannel, policy: com.nuvio.tv.livetv.stalker.StalkerMediaPolicy? = null, mimeType: String? = null) {
