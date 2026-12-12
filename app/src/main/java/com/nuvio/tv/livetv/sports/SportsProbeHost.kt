@@ -103,7 +103,8 @@ class SportsProbeHost @Inject constructor(
         user = preferences.userState.stateIn(owner, SharingStarted.Eagerly, null)
         live = preferences.settings.stateIn(owner, SharingStarted.Eagerly, null)
         sources = preferences.playlists.stateIn(owner, SharingStarted.Eagerly, null)
-        accountChecks = SportsProbeAccounts(owner, liveRepository::readPlaylistConnectionUsage) { queue.refresh() }
+        accountChecks = SportsProbeAccounts(owner, liveRepository::readPlaylistConnectionUsage,
+            isProbeRunning = { queue.isProbeRunning }) { queue.refresh() }
         enabledAddons = addons.getInstalledAddons().map { list ->
             list.enabledAddons().mapTo(HashSet()) { "addon:${Integer.toHexString(it.baseUrl.hashCode())}:" } as Set<String>
         }.distinctUntilChanged().stateIn(owner, SharingStarted.Eagerly, null)
@@ -259,7 +260,9 @@ class SportsProbeHost @Inject constructor(
     internal fun recheck(id: String): Boolean {
         if (guideSource != null || gameId != id) return false
         val state = event(id)?.state
-        return (state == GameState.PRE || state == GameState.LIVE) && queue.recheck(id)
+        if (state != GameState.PRE && state != GameState.LIVE) return false
+        accountChecks.refreshHeld()
+        return queue.recheck(id)
     }
 
     internal fun stop() {
