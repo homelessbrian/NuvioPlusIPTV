@@ -569,8 +569,10 @@ internal class SportsMatcher(
             }
             val keys = slot.flatMap { ev -> ev.broadcasts.flatMap { candidates[networkKey(it)].orEmpty() } }.map { it.key }.distinct()
             if (keys.isEmpty()) return@forEach
-            val onNow: Map<String, EpgProgram?> = showsOnAt(at - input.shiftMs, keys)
-                .mapValues { (_, p) -> p.copy(startMs = p.startMs + input.shiftMs, stopMs = p.stopMs + input.shiftMs) }
+            val shows = showsOnAt(at - input.shiftMs, keys)
+            val onNow = if (input.shiftMs == 0L) shows else shows.mapValues { (_, p) ->
+                p.copy(startMs = p.startMs + input.shiftMs, stopMs = p.stopMs + input.shiftMs)
+            }
             for (ev in slot) {
                 val league = SportsCatalog.league(ev.leagueId) ?: continue
                 val sporty = sportyWords.getOrPut(league.id) { (league.guideWords + SPORT_WORDS).map { norm(it).trim() } }
@@ -644,16 +646,12 @@ internal class SportsMatcher(
 
     /**
      * The show on at [atMs] (guide time) on each of [keys]: the earliest-starting show that's
-     * still on then. Asks the guide for each channel's current show directly (two rows a
-     * channel), instead of reading six hours of listings for every network channel once per
-     * half-hour, which took most of a minute on big playlists. If that can't be read, the old
-     * way is used.
+     * still on then. Read just the active listing with an indexed lookup. Fall back to the
+     * guide's range reader if the query fails.
      */
     private fun showsOnAt(atMs: Long, keys: List<String>): Map<String, EpgProgram> {
         sportsCatching {
-            return db.nowNext(atMs, channels = keys, checkpoint = checkpoint)
-                .mapNotNull { (k, l) -> l.firstOrNull()?.takeIf { it.startMs <= atMs && it.stopMs > atMs }?.let { k to it } }
-                .toMap()
+            return db.currentProgramsAt(atMs, keys, checkpoint)
         }
         return sportsCatching {
             db.range(atMs, atMs + 1, light = true, channels = keys, checkpoint = checkpoint)
