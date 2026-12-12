@@ -238,6 +238,26 @@ class InAppYouTubeExtractor internal constructor(
 
         /** How long the fallback key is used before the watch page is tried again. */
         private const val FALLBACK_CONFIG_TTL_MS = 10 * 60 * 1000L // 10 minutes
+
+        // The picture qualities a YouTube video was published in, keyed by the resolved
+        // video URL that is playing. Static so the player can read it without the extractor
+        // instance. One entry per height, highest first. Capped so browsing many videos
+        // cannot grow this map for the life of the process.
+        private val videoQualitiesByVideoUrl = java.util.Collections.synchronizedMap(
+            object : LinkedHashMap<String, List<YouTubeVideoQuality>>(16, 0.75f, true) {
+                override fun removeEldestEntry(
+                    eldest: MutableMap.MutableEntry<String, List<YouTubeVideoQuality>>
+                ): Boolean = size > 32
+            }
+        )
+
+        /** The picture qualities the playing YouTube video was published in, or empty. */
+        fun videoQualitiesFor(videoUrl: String): List<YouTubeVideoQuality> =
+            videoQualitiesByVideoUrl[videoUrl].orEmpty()
+
+        internal fun rememberVideoQualities(videoUrl: String, qualities: List<YouTubeVideoQuality>) {
+            if (qualities.size > 1) videoQualitiesByVideoUrl[videoUrl] = qualities
+        }
     }
 
     /**
@@ -625,6 +645,17 @@ class InAppYouTubeExtractor internal constructor(
                     val bestAudio = pickBestForClient(streams.adaptiveAudio, PREFERRED_SEPARATE_CLIENT)
                     val resolvedVideo = bestVideo?.url?.let { resolveReachableUrl(it) }
                     val resolvedAudio = if (resolvedVideo != null) bestAudio?.url?.let { resolveReachableUrl(it) } else null
+                    if (resolvedVideo != null) {
+                        // Every height this video was published in, best file per height, so the
+                        // Quality menu can offer a real choice instead of just the best one.
+                        val qualities = capVideoHeight(playableVideo(streams.adaptiveVideo), maxVideoHeight)
+                            .groupBy { it.height }
+                            .mapNotNull { (h, list) ->
+                                if (h <= 0) null else list.maxByOrNull { it.score }?.let { YouTubeVideoQuality(h, it.url) }
+                            }
+                            .sortedByDescending { it.height }
+                        rememberVideoQualities(resolvedVideo, qualities)
+                    }
                     resolvedVideo?.let { TrailerPlaybackSource(videoUrl = it, audioUrl = resolvedAudio) }
                 }
                 // HLS manifest (1080p, always works for COPPA/kids content). The manifests are

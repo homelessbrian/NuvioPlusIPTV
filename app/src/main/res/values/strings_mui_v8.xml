@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui8_day_at">%1$s at %2$s</string>
+    <string name="mui8_ends_at">%1$s – %2$s</string>
+    <string name="mui8_min_left">%1$d min left</string>
+    <string name="mui8_remind_at_start">I\'ll remind you %1$s, when it starts.</string>
+    <string name="mui8_remind_when">I\'ll remind you %1$s, %2$d min before it starts.</string>
+    <string name="mui8_today_at">today at %1$s</string>
+</resources>

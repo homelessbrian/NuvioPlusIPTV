@@ -82,7 +82,9 @@ internal object SportsPageLists {
         )
         val dayStart = repo.dayStart(q.day)
         val dayEnd = repo.dayStart(q.day + 1)
-        val active = repo.activeLeagues(settings, follows).map { it.id }.toSet() + SportsMatcher.OTHER_ID
+        // A league opened from the full leagues list is shown even when your region doesn't switch it on by default.
+        val pickedExtra = q.leaguePick?.let { SportsCatalog.league(it) }
+        val active = repo.activeLeagues(settings, follows).map { it.id }.toSet() + SportsMatcher.OTHER_ID + listOfNotNull(pickedExtra?.id)
         // "Only games on my channels": once channels have been looked for, games on now or coming up
         // that none of them show are left out (results, your teams' games and names you follow stay).
         val filterToChannels = settings.onlyOnMyChannels && hasChannels && matches.isNotEmpty()
@@ -115,12 +117,14 @@ internal object SportsPageLists {
         val order = SportsCatalog.sportsOrder(settings)
         val allSports = dayEvents.mapNotNull { SportsCatalog.league(it.leagueId)?.sport }.distinct()
             .sortedBy { order.indexOf(it).let { i -> if (i < 0) 99 else i } }
-        val allSport = q.allSportPick?.takeIf { p -> allSports.any { it.name == p } }
+        // The sport picked in the top bar stays the picked one on a day it has no games: its page then says so
+        // (it used to fall back to every sport, which showed unrelated football under "UFC").
+        val allSport = q.allSportPick?.takeIf { p -> Sport.values().any { it.name == p } }
         // All Events with a sport picked: that sport's leagues for the league row (ones with games
         // this day first, then the rest, each in your league order), and the one picked.
         val sportLeagues = if (q.chip == CHIP_ALL && leagueView == null && allSport != null) {
             val withGames = dayEvents.mapTo(HashSet()) { it.leagueId }
-            repo.activeLeagues(settings, follows).filter { it.sport.name == allSport && !it.guideOnly }
+            (repo.activeLeagues(settings, follows) + listOfNotNull(pickedExtra)).distinctBy { it.id }.filter { it.sport.name == allSport && !it.guideOnly }
                 .sortedBy { if (it.id in withGames) 0 else 1 }
         } else emptyList()
         val league = q.leaguePick?.takeIf { p -> sportLeagues.any { it.id == p } }

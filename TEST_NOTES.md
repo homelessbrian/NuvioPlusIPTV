@@ -9,6 +9,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 
+- Modern Interface: an optional new look for Live TV and Sports, off by default (Settings > Live TV > Look).
+
 
 ## Rewind Anytime
 

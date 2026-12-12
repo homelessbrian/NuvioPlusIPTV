@@ -211,11 +211,18 @@ class LiveTvPreferences @Inject internal constructor(
         val removedSources = stringSetPreferencesKey("removed_sources")
         val nameRemovals = stringPreferencesKey("name_removals")
         val cleanGroupNames = booleanPreferencesKey("clean_group_names")
+        val cleanChannelNames = booleanPreferencesKey("clean_channel_names")
         val cleanVodGroupNames = booleanPreferencesKey("clean_vod_group_names")
         val developerTools = booleanPreferencesKey("developer_tools")
         val browseByChannelName = booleanPreferencesKey("browse_by_channel_name")
         val showPlaylistInInfo = booleanPreferencesKey("show_playlist_in_info")
         val showNowLine = booleanPreferencesKey("show_now_line")
+        val modernInterface = booleanPreferencesKey("modern_interface")
+        val modernMotion = stringPreferencesKey("modern_motion")
+        val modernCardGradient = booleanPreferencesKey("modern_card_gradient")
+        val modernFullBar = stringPreferencesKey("modern_full_bar")
+        val modernFlags = booleanPreferencesKey("modern_flags")
+        val modernSize = stringPreferencesKey("modern_size")
         val audioPassthrough = booleanPreferencesKey("audio_passthrough")
         val showPosters = booleanPreferencesKey("show_posters")
         val vodMergeDuplicates = booleanPreferencesKey("vod_merge_duplicates")
@@ -858,11 +865,18 @@ class LiveTvPreferences @Inject internal constructor(
             groupPlaylistHeadings = p[Keys.groupPlaylistHeadings] ?: d.groupPlaylistHeadings,
             nameRemovals = p[Keys.nameRemovals] ?: d.nameRemovals,
             cleanGroupNames = p[Keys.cleanGroupNames] ?: d.cleanGroupNames,
+            cleanChannelNames = p[Keys.cleanChannelNames] ?: d.cleanChannelNames,
             cleanVodGroupNames = p[Keys.cleanVodGroupNames] ?: d.cleanVodGroupNames,
             developerTools = p[Keys.developerTools] ?: d.developerTools,
             browseByChannelName = p[Keys.browseByChannelName] ?: d.browseByChannelName,
             showPlaylistInInfo = p[Keys.showPlaylistInInfo] ?: d.showPlaylistInInfo,
             showNowLine = p[Keys.showNowLine] ?: d.showNowLine,
+            modernInterface = p[Keys.modernInterface] ?: d.modernInterface,
+            modernMotion = p[Keys.modernMotion] ?: d.modernMotion,
+            modernCardGradient = p[Keys.modernCardGradient] ?: d.modernCardGradient,
+            modernFullBar = p[Keys.modernFullBar] ?: d.modernFullBar,
+            modernFlags = p[Keys.modernFlags] ?: d.modernFlags,
+            modernSize = p[Keys.modernSize] ?: d.modernSize,
             audioPassthrough = p[Keys.audioPassthrough] ?: d.audioPassthrough,
             showPosters = p[Keys.showPosters] ?: d.showPosters,
             vodMergeDuplicates = p[Keys.vodMergeDuplicates] ?: d.vodMergeDuplicates,
@@ -1279,11 +1293,18 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.groupPlaylistHeadings] = s.groupPlaylistHeadings
         p[Keys.nameRemovals] = s.nameRemovals
         p[Keys.cleanGroupNames] = s.cleanGroupNames
+        p[Keys.cleanChannelNames] = s.cleanChannelNames
         p[Keys.cleanVodGroupNames] = s.cleanVodGroupNames
         p[Keys.developerTools] = s.developerTools
         p[Keys.browseByChannelName] = s.browseByChannelName
         p[Keys.showPlaylistInInfo] = s.showPlaylistInInfo
         p[Keys.showNowLine] = s.showNowLine
+        p[Keys.modernInterface] = s.modernInterface
+        p[Keys.modernMotion] = s.modernMotion
+        p[Keys.modernCardGradient] = s.modernCardGradient
+        p[Keys.modernFullBar] = s.modernFullBar
+        p[Keys.modernFlags] = s.modernFlags
+        p[Keys.modernSize] = s.modernSize
         p[Keys.audioPassthrough] = s.audioPassthrough
         p[Keys.showPosters] = s.showPosters
         p[Keys.vodMergeDuplicates] = s.vodMergeDuplicates
@@ -1413,6 +1434,15 @@ class LiveTvPreferences @Inject internal constructor(
         store.edit { p ->
             val m = decodeStringMap(p[Keys.channelNumbers]).toMutableMap()
             if (number == null) m.remove(key) else m[key] = number.toString()
+            p[Keys.channelNumbers] = encodeStringMap(m)
+        }
+    }
+
+    /** Several channel numbers in one write (a channel moved one place swaps numbers with the one it passes). */
+    suspend fun setChannelNumbers(numbers: Map<String, Int?>) {
+        store.edit { p ->
+            val m = decodeStringMap(p[Keys.channelNumbers]).toMutableMap()
+            for ((key, n) in numbers) if (n == null) m.remove(key) else m[key] = n.toString()
             p[Keys.channelNumbers] = encodeStringMap(m)
         }
     }

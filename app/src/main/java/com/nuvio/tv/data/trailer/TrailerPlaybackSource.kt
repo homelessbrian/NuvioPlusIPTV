@@ -6,6 +6,12 @@ data class TrailerPlaybackSource(
     val youtubeKey: String? = null
 )
 
+/** One picture quality a YouTube video was published in: its height and the file that carries it. */
+data class YouTubeVideoQuality(
+    val height: Int,
+    val url: String
+)
+
 data class TrailerSubtitleTrack(
     val languageCode: String,
     val url: String,

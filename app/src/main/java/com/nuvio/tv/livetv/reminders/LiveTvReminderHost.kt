@@ -93,9 +93,28 @@ fun LiveTvReminderHost(navController: NavController) {
         due = null
         scope.launch { entry.liveTvPreferences().removeReminder(r.channelKey, r.startMs) }
     }
-    val first = remember(r) { FocusRequester() }
     // Goes away by itself after a couple of minutes.
     LaunchedEffect(r) { delay(120_000); if (due == r) finish() }
+    fun watch() {
+        val channel = entry.liveTvRepository().channels.value.firstOrNull { it.key == r.channelKey }
+        finish()
+        if (channel != null) {
+            entry.liveTvPlayback().play(channel)
+            navController.navigate(Screen.LiveTv.route) {
+                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+            navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
+        }
+    }
+    // Modern Interface: the redesigned message. Off: the original dialog below, unchanged.
+    if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+        val logo = entry.liveTvRepository().channels.value.firstOrNull { it.key == r.channelKey }?.logo
+        com.nuvio.tv.livetv.mui.MuiReminderPopup(r, logo, onWatch = { watch() }, onDismiss = { finish() })
+        return
+    }
+    val first = remember(r) { FocusRequester() }
     LiveDialog(onDismiss = { finish() }, width = 460.dp) {
         val now = System.currentTimeMillis()
         LiveText(
@@ -109,19 +128,7 @@ fun LiveTvReminderHost(navController: NavController) {
         )
         Spacer(Modifier.height(14.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            MenuItem("Watch", Modifier.focusRequester(first)) {
-                val channel = entry.liveTvRepository().channels.value.firstOrNull { it.key == r.channelKey }
-                finish()
-                if (channel != null) {
-                    entry.liveTvPlayback().play(channel)
-                    navController.navigate(Screen.LiveTv.route) {
-                        popUpTo(navController.graph.startDestinationId) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                    navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
-                }
-            }
+            MenuItem("Watch", Modifier.focusRequester(first)) { watch() }
             MenuItem("Dismiss") { finish() }
         }
     }
