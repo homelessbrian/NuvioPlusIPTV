@@ -22,4 +22,35 @@
     <string name="mpb_audio">Âm thanh</string>
     <string name="mpb_record">Ghi</string>
     <string name="mpb_recording">Đang ghi</string>
+    <string name="mpb_audio_sync">Đồng bộ âm thanh</string>
+    <string name="mpb_auto">Tự động</string>
+    <string name="mpb_bar_darkness">Độ tối thanh</string>
+    <string name="mpb_clear">Xóa</string>
+    <string name="mpb_earlier">Trước đó</string>
+    <string name="mpb_favorite_saved">Trong mục yêu thích</string>
+    <string name="mpb_find_in_nuvio">Tìm trong Nuvio</string>
+    <string name="mpb_hide_channel">Ẩn kênh</string>
+    <string name="mpb_info_bar_stays">Thanh thông tin hiện trong</string>
+    <string name="mpb_later">Sau đó</string>
+    <string name="mpb_min_left" formatted="true">Còn %1$d phút</string>
+    <string name="mpb_no_channels">Chưa có kênh nào ở đây</string>
+    <string name="mpb_off">Tắt</string>
+    <string name="mpb_on">Bật</string>
+    <string name="mpb_on_now">Đang chiếu</string>
+    <string name="mpb_play_bar">Thanh phát</string>
+    <string name="mpb_play_bar_layout">Bố cục thanh phát</string>
+    <string name="mpb_playing">Đang phát</string>
+    <string name="mpb_previous">Kênh trước</string>
+    <string name="mpb_quality">Chất lượng</string>
+    <string name="mpb_quick_channels">Kênh nhanh</string>
+    <string name="mpb_record_until">Ghi đến</string>
+    <string name="mpb_reload">Tải lại</string>
+    <string name="mpb_screen_size">Kích thước màn hình</string>
+    <string name="mpb_settings">Cài đặt</string>
+    <string name="mpb_sleep_timer">Hẹn giờ tắt</string>
+    <string name="mpb_stop_recording">Dừng ghi</string>
+    <string name="mpb_stream_info">Thông tin luồng</string>
+    <string name="mpb_subtitle_style">Kiểu phụ đề</string>
+    <string name="mpb_subtitles">Phụ đề</string>
+    <string name="mpb_this_channel">Kênh này</string>
 </resources>

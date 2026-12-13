@@ -22,4 +22,35 @@
     <string name="mpb_audio">音频</string>
     <string name="mpb_record">录制</string>
     <string name="mpb_recording">正在录制</string>
+    <string name="mpb_audio_sync">音频同步</string>
+    <string name="mpb_auto">自动</string>
+    <string name="mpb_bar_darkness">播放栏深浅</string>
+    <string name="mpb_clear">清除</string>
+    <string name="mpb_earlier">较早</string>
+    <string name="mpb_favorite_saved">已收藏</string>
+    <string name="mpb_find_in_nuvio">在 Nuvio 中查找</string>
+    <string name="mpb_hide_channel">隐藏频道</string>
+    <string name="mpb_info_bar_stays">信息栏显示时长</string>
+    <string name="mpb_later">稍后</string>
+    <string name="mpb_min_left" formatted="true">剩余 %1$d 分钟</string>
+    <string name="mpb_no_channels">这里还没有频道</string>
+    <string name="mpb_off">关</string>
+    <string name="mpb_on">开</string>
+    <string name="mpb_on_now">正在播出</string>
+    <string name="mpb_play_bar">播放栏</string>
+    <string name="mpb_play_bar_layout">播放栏布局</string>
+    <string name="mpb_playing">正在播放</string>
+    <string name="mpb_previous">上一个</string>
+    <string name="mpb_quality">画质</string>
+    <string name="mpb_quick_channels">快捷频道</string>
+    <string name="mpb_record_until">录制到</string>
+    <string name="mpb_reload">重新加载</string>
+    <string name="mpb_screen_size">画面尺寸</string>
+    <string name="mpb_settings">设置</string>
+    <string name="mpb_sleep_timer">睡眠定时</string>
+    <string name="mpb_stop_recording">停止录制</string>
+    <string name="mpb_stream_info">流信息</string>
+    <string name="mpb_subtitle_style">字幕样式</string>
+    <string name="mpb_subtitles">字幕</string>
+    <string name="mpb_this_channel">此频道</string>
 </resources>

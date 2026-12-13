@@ -22,4 +22,35 @@
     <string name="mpb_audio">Zvuk</string>
     <string name="mpb_record">Snimi</string>
     <string name="mpb_recording">Snima se</string>
+    <string name="mpb_audio_sync">Sinkronizacija zvuka</string>
+    <string name="mpb_auto">Automatski</string>
+    <string name="mpb_bar_darkness">Tamnoća trake</string>
+    <string name="mpb_clear">Očisti</string>
+    <string name="mpb_earlier">Ranije</string>
+    <string name="mpb_favorite_saved">U omiljenima</string>
+    <string name="mpb_find_in_nuvio">Pronađi u Nuviju</string>
+    <string name="mpb_hide_channel">Sakrij kanal</string>
+    <string name="mpb_info_bar_stays">Info traka ostaje</string>
+    <string name="mpb_later">Kasnije</string>
+    <string name="mpb_min_left" formatted="true">Još %1$d min</string>
+    <string name="mpb_no_channels">Ovdje još nema kanala</string>
+    <string name="mpb_off">Isključeno</string>
+    <string name="mpb_on">Uključeno</string>
+    <string name="mpb_on_now">Sada</string>
+    <string name="mpb_play_bar">Traka za reprodukciju</string>
+    <string name="mpb_play_bar_layout">Raspored trake</string>
+    <string name="mpb_playing">Reproducira se</string>
+    <string name="mpb_previous">Prethodni</string>
+    <string name="mpb_quality">Kvaliteta</string>
+    <string name="mpb_quick_channels">Brzi kanali</string>
+    <string name="mpb_record_until">Snimaj do</string>
+    <string name="mpb_reload">Ponovno učitaj</string>
+    <string name="mpb_screen_size">Veličina zaslona</string>
+    <string name="mpb_settings">Postavke</string>
+    <string name="mpb_sleep_timer">Mjerač za spavanje</string>
+    <string name="mpb_stop_recording">Zaustavi snimanje</string>
+    <string name="mpb_stream_info">Informacije o streamu</string>
+    <string name="mpb_subtitle_style">Stil titlova</string>
+    <string name="mpb_subtitles">Titlovi</string>
+    <string name="mpb_this_channel">Ovaj kanal</string>
 </resources>

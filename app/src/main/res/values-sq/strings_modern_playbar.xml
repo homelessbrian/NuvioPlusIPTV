@@ -22,4 +22,35 @@
     <string name="mpb_audio">Audio</string>
     <string name="mpb_record">Regjistro</string>
     <string name="mpb_recording">Po regjistrohet</string>
+    <string name="mpb_audio_sync">Sinkronizimi i zërit</string>
+    <string name="mpb_auto">Automatik</string>
+    <string name="mpb_bar_darkness">Errësira e shiritit</string>
+    <string name="mpb_clear">Pastro</string>
+    <string name="mpb_earlier">Më herët</string>
+    <string name="mpb_favorite_saved">Te të preferuarat</string>
+    <string name="mpb_find_in_nuvio">Kërko në Nuvio</string>
+    <string name="mpb_hide_channel">Fshih kanalin</string>
+    <string name="mpb_info_bar_stays">Shiriti i info qëndron</string>
+    <string name="mpb_later">Më vonë</string>
+    <string name="mpb_min_left" formatted="true">Edhe %1$d min</string>
+    <string name="mpb_no_channels">Ende nuk ka kanale këtu</string>
+    <string name="mpb_off">Joaktiv</string>
+    <string name="mpb_on">Aktiv</string>
+    <string name="mpb_on_now">Tani</string>
+    <string name="mpb_play_bar">Shiriti i luajtjes</string>
+    <string name="mpb_play_bar_layout">Pamja e shiritit</string>
+    <string name="mpb_playing">Po luhet</string>
+    <string name="mpb_previous">I mëparshmi</string>
+    <string name="mpb_quality">Cilësia</string>
+    <string name="mpb_quick_channels">Kanalet e shpejta</string>
+    <string name="mpb_record_until">Regjistro deri</string>
+    <string name="mpb_reload">Ringarko</string>
+    <string name="mpb_screen_size">Madhësia e ekranit</string>
+    <string name="mpb_settings">Cilësimet</string>
+    <string name="mpb_sleep_timer">Kohëmatësi i gjumit</string>
+    <string name="mpb_stop_recording">Ndalo regjistrimin</string>
+    <string name="mpb_stream_info">Info e transmetimit</string>
+    <string name="mpb_subtitle_style">Stili i titrave</string>
+    <string name="mpb_subtitles">Titrat</string>
+    <string name="mpb_this_channel">Ky kanal</string>
 </resources>

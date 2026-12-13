@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -136,12 +137,18 @@ internal fun GearPanel(
     onSettings: () -> Unit,
     onDismiss: () -> Unit,
     /** "Add to Multiview" for the channel on screen (null where it does not apply). */
-    onMultiview: (() -> Unit)? = null
+    onMultiview: (() -> Unit)? = null,
+    /** Modern Interface: the channel's name for the sheet's heading. */
+    channelName: String = "",
+    /** A video's picture qualities (label, picked) and picking one; empty: no Quality page. */
+    qualityOptions: List<Pair<String, Boolean>> = emptyList(),
+    onPickQuality: (Int) -> Unit = {},
 ) {
+    val modern = ModernLook.on
     var customizing by remember { mutableStateOf(false) }
     var sizing by remember { mutableStateOf(startPage == "size") }
     // "audio", "subs", "sleep" or "info" while one of those pages is open.
-    var page by remember { mutableStateOf(startPage.takeIf { it in setOf("audio", "subs", "sleep", "info") } ?: "") }
+    var page by remember { mutableStateOf(startPage.takeIf { it in setOf("audio", "subs", "sleep", "info", "quality") } ?: "") }
     val first = remember { FocusRequester() }
     BackHandler {
         when {
@@ -171,13 +178,27 @@ internal fun GearPanel(
         }
     ) {
         Column(
-            Modifier
+            if (modern) {
+                // Modern Interface (board 16): a full-height sheet on the right, over the picture.
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(24.dp)
+                    .fillMaxHeight()
+                    .width(470.dp)
+                    .background(glassColor(if (background == "standard") "darker" else background), RoundedCornerShape(20.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(20.dp))
+                    .padding(16.dp)
+                    .verticalScroll(rememberScrollState())
+            } else Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 36.dp, bottom = bottom)
                 .width(470.dp)
                 .glass(glassColor(background), RoundedCornerShape(20.dp))
                 .padding(12.dp)
         ) {
+            if (modern && channelName.isNotBlank()) {
+                GearSection(channelName + " · " + stringResource(R.string.mpb_more), top = false)
+            }
             if (page == "quick" || page == "quickAdd") {
                 QuickChannelsPages(
                     adding = page == "quickAdd",
@@ -191,9 +212,14 @@ internal fun GearPanel(
                 BackupOrderPage(quickSettings, backupPlaylists, backupAddons, first, onQuickUpdate)
             } else if (page != "") {
                 // ---- Audio, Subtitles, Sleep timer, Stream info: one page each, like the others
-                val title = when (page) {
+                val title = if (modern) when (page) {
+                    "audio" -> stringResource(R.string.mpb_audio); "subs" -> stringResource(R.string.mpb_subtitles)
+                    "sleep" -> stringResource(R.string.mpb_sleep_timer); "record" -> stringResource(R.string.mpb_record)
+                    "recordTime" -> stringResource(R.string.mpb_record_until); "quality" -> stringResource(R.string.mpb_quality)
+                    else -> stringResource(R.string.mpb_stream_info)
+                } else when (page) {
                     "audio" -> stringResource(R.string.audio_dialog_title); "subs" -> stringResource(R.string.subtitle_dialog_title); "sleep" -> stringResource(R.string.iptv_gear_sleep_timer)
-                    "record" -> stringResource(R.string.iptv_gear_record); "recordTime" -> stringResource(R.string.iptv_gear_record_until); else -> stringResource(R.string.cd_stream_info)
+                    "record" -> stringResource(R.string.iptv_gear_record); "recordTime" -> stringResource(R.string.iptv_gear_record_until); "quality" -> stringResource(R.string.mpb_quality); else -> stringResource(R.string.cd_stream_info)
                 }
                 val hint = when (page) {
                     "sleep" -> stringResource(R.string.iptv_gear_sleep_hint); "audio" -> stringResource(R.string.iptv_gear_audio_hint)
@@ -206,7 +232,7 @@ internal fun GearPanel(
                 }
                 Spacer(Modifier.height(6.dp))
                 Column(
-                    Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
+                    if (modern) Modifier else Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     var firstSet = false
@@ -220,10 +246,12 @@ internal fun GearPanel(
                     }
                     when (page) {
                         "audio" -> {
+                            if (modern && audioOptions.isNotEmpty()) GearSection(stringResource(R.string.mpb_audio))
                             if (audioOptions.isEmpty()) LiveText(stringResource(R.string.iptv_gear_no_tracks), size = 13.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(10.dp))
                             val at = audioOptions.indexOfFirst { it.selected }.coerceAtLeast(0)
                             audioOptions.forEachIndexed { i, o -> choice(o.label, o.selected, i == at) { onPickAudio(o) } }
                             if (onAudioSync != null) {
+                                if (modern) GearSection(stringResource(R.string.mpb_audio_sync))
                                 // Some channels' sound runs ahead of or behind the picture: ◀ ▶ in 50 ms steps, kept for this channel.
                                 SubtitleAdjustmentRow(
                                     label = stringResource(R.string.iptv_audio_sync),
@@ -247,6 +275,7 @@ internal fun GearPanel(
                             choice(stringResource(R.string.playback_afr_off), !anyOn, !anyOn || subtitleOptions.none { it.selected }) { onPickSubtitle(null) }
                             subtitleOptions.forEach { o -> choice(o.label, o.selected, o.selected) { onPickSubtitle(o) } }
                             val appearance = quickSettings.subtitleAppearance
+                            if (modern) GearSection(stringResource(R.string.mpb_subtitle_style))
                             SubtitleAdjustmentRow(
                                 label = stringResource(R.string.live_tv_subtitle_size),
                                 valueLabel = stringResource(R.string.live_tv_subtitle_size_percent, appearance.sizePercent),
@@ -280,6 +309,10 @@ internal fun GearPanel(
                                 }
                                 if (showMore) moreSubtitleOptions.forEach { o -> choice(o.label, o.selected, false, indent = true) { onPickSubtitle(o) } }
                             }
+                        }
+                        "quality" -> {
+                            val at = qualityOptions.indexOfFirst { it.second }.coerceAtLeast(0)
+                            qualityOptions.forEachIndexed { i, (label, on) -> choice(label, on, i == at) { onPickQuality(i) } }
                         }
                         "sleep" -> {
                             choice(stringResource(R.string.playback_afr_off), false, true) { onPickSleep(null) }
@@ -333,10 +366,13 @@ internal fun GearPanel(
                                 LiveText(stringResource(R.string.action_close), size = 13.sp, weight = FontWeight.Bold, color = gearText(focused), modifier = Modifier.weight(1f))
                             }
                             rows.forEach { (k, v) ->
-                                Row(Modifier.padding(horizontal = 10.dp, vertical = 3.dp)) {
-                                    LiveText(k, size = 12.sp, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.width(100.dp))
-                                    LiveText(v, size = 12.sp, maxLines = 2, modifier = Modifier.weight(1f))
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = if (modern) 6.dp else 3.dp)
+                                ) {
+                                    LiveText(k, size = if (modern) 13.sp else 12.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.width(if (modern) 120.dp else 100.dp))
+                                    LiveText(v, size = if (modern) 13.sp else 12.sp, weight = if (modern) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2, modifier = Modifier.weight(1f))
                                 }
+                                if (modern) Box(Modifier.padding(horizontal = 10.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.06f)))
                             }
                         }
                     }
@@ -363,6 +399,19 @@ internal fun GearPanel(
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
+            } else if (!customizing && modern) {
+                ModernGearMain(
+                    first = first,
+                    recording = recording, isFavorite = isFavorite, captionsOn = captionsOn, audioLabel = audioLabel,
+                    sizeLabel = sizeLabel, sleepLabel = sleepLabel, timeAction = timeAction, bell = bell,
+                    hasQuality = qualityOptions.isNotEmpty(),
+                    quickSettings = quickSettings, background = background,
+                    onRecord = onRecord, onStartRecording = onStartRecording,
+                    onPage = { page = it }, onSizing = { sizing = true }, onCustomize = { customizing = true },
+                    onFavorite = onFavorite, onTimeAction = onTimeAction, onPrevious = onPrevious, onSearch = onSearch,
+                    onReload = onReload, onHide = onHide, onSettings = onSettings, onMultiview = onMultiview,
+                    onBackground = onBackground, onQuickUpdate = onQuickUpdate,
+                )
             } else if (!customizing) {
                 // ---- the four everyday ones, as tiles
                 // Down from Record goes straight to the first button below (the panel puts the
@@ -559,12 +608,36 @@ private fun SubtitleAdjustmentRow(
             },
         onClick = null
     ) { focused ->
-        LiveText(label, size = 13.sp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
-        LiveText(
-            if (focused) "◀  $valueLabel  ▶" else valueLabel,
-            size = 13.sp, weight = FontWeight.Bold, color = gearText(focused),
-            modifier = Modifier.clearAndSetSemantics { }
-        )
+        if (ModernLook.on) {
+            // Modern Interface (board 29): the value on a slider under its name.
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LiveText(label, size = 13.sp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
+                    LiveText(
+                        if (focused) "◀  $valueLabel  ▶" else valueLabel,
+                        size = 13.sp, weight = FontWeight.Bold, color = gearText(focused),
+                        modifier = Modifier.clearAndSetSemantics { }
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                val frac = ((value - range.first).toFloat() / (range.last - range.first).coerceAtLeast(1)).coerceIn(0f, 1f)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(12.dp).clearAndSetSemantics { }) {
+                    Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.16f), RoundedCornerShape(2.dp)))
+                    Box(Modifier.align(Alignment.CenterStart).width(maxWidth * frac).height(4.dp).background(NuvioTheme.colors.Secondary, RoundedCornerShape(2.dp)))
+                    Box(
+                        Modifier.align(Alignment.CenterStart).padding(start = (maxWidth - 12.dp) * frac).size(12.dp)
+                            .background(Color.White, CircleShape)
+                    )
+                }
+            }
+        } else {
+            LiveText(label, size = 13.sp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
+            LiveText(
+                if (focused) "◀  $valueLabel  ▶" else valueLabel,
+                size = 13.sp, weight = FontWeight.Bold, color = gearText(focused),
+                modifier = Modifier.clearAndSetSemantics { }
+            )
+        }
     }
 }
 

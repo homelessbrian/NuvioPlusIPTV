@@ -22,4 +22,35 @@
     <string name="mpb_audio">Ses</string>
     <string name="mpb_record">Kaydet</string>
     <string name="mpb_recording">Kaydediliyor</string>
+    <string name="mpb_audio_sync">Ses senkronu</string>
+    <string name="mpb_auto">Otomatik</string>
+    <string name="mpb_bar_darkness">Çubuk koyuluğu</string>
+    <string name="mpb_clear">Temizle</string>
+    <string name="mpb_earlier">Daha önce</string>
+    <string name="mpb_favorite_saved">Favorilerde</string>
+    <string name="mpb_find_in_nuvio">Nuvio\'da bul</string>
+    <string name="mpb_hide_channel">Kanalı gizle</string>
+    <string name="mpb_info_bar_stays">Bilgi çubuğu kalma süresi</string>
+    <string name="mpb_later">Daha sonra</string>
+    <string name="mpb_min_left" formatted="true">%1$d dk kaldı</string>
+    <string name="mpb_no_channels">Burada henüz kanal yok</string>
+    <string name="mpb_off">Kapalı</string>
+    <string name="mpb_on">Açık</string>
+    <string name="mpb_on_now">Şimdi</string>
+    <string name="mpb_play_bar">Oynatma çubuğu</string>
+    <string name="mpb_play_bar_layout">Çubuk düzeni</string>
+    <string name="mpb_playing">Oynatılıyor</string>
+    <string name="mpb_previous">Önceki</string>
+    <string name="mpb_quality">Kalite</string>
+    <string name="mpb_quick_channels">Hızlı Kanallar</string>
+    <string name="mpb_record_until">Şu saate kadar kaydet</string>
+    <string name="mpb_reload">Yeniden yükle</string>
+    <string name="mpb_screen_size">Ekran boyutu</string>
+    <string name="mpb_settings">Ayarlar</string>
+    <string name="mpb_sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="mpb_stop_recording">Kaydı durdur</string>
+    <string name="mpb_stream_info">Yayın bilgisi</string>
+    <string name="mpb_subtitle_style">Altyazı stili</string>
+    <string name="mpb_subtitles">Altyazılar</string>
+    <string name="mpb_this_channel">Bu kanal</string>
 </resources>

@@ -22,4 +22,35 @@
     <string name="mpb_audio">Ήχος</string>
     <string name="mpb_record">Εγγραφή</string>
     <string name="mpb_recording">Γίνεται εγγραφή</string>
+    <string name="mpb_audio_sync">Συγχρονισμός ήχου</string>
+    <string name="mpb_auto">Αυτόματα</string>
+    <string name="mpb_bar_darkness">Σκουρότητα γραμμής</string>
+    <string name="mpb_clear">Εκκαθάριση</string>
+    <string name="mpb_earlier">Νωρίτερα</string>
+    <string name="mpb_favorite_saved">Στα αγαπημένα</string>
+    <string name="mpb_find_in_nuvio">Εύρεση στο Nuvio</string>
+    <string name="mpb_hide_channel">Απόκρυψη καναλιού</string>
+    <string name="mpb_info_bar_stays">Η γραμμή πληροφοριών μένει</string>
+    <string name="mpb_later">Αργότερα</string>
+    <string name="mpb_min_left" formatted="true">Απομένουν %1$d λεπτά</string>
+    <string name="mpb_no_channels">Δεν υπάρχουν ακόμη κανάλια εδώ</string>
+    <string name="mpb_off">Ανενεργό</string>
+    <string name="mpb_on">Ενεργό</string>
+    <string name="mpb_on_now">Τώρα</string>
+    <string name="mpb_play_bar">Γραμμή αναπαραγωγής</string>
+    <string name="mpb_play_bar_layout">Διάταξη γραμμής</string>
+    <string name="mpb_playing">Παίζει</string>
+    <string name="mpb_previous">Προηγούμενο</string>
+    <string name="mpb_quality">Ποιότητα</string>
+    <string name="mpb_quick_channels">Γρήγορα κανάλια</string>
+    <string name="mpb_record_until">Εγγραφή έως</string>
+    <string name="mpb_reload">Επαναφόρτωση</string>
+    <string name="mpb_screen_size">Μέγεθος οθόνης</string>
+    <string name="mpb_settings">Ρυθμίσεις</string>
+    <string name="mpb_sleep_timer">Χρονοδιακόπτης ύπνου</string>
+    <string name="mpb_stop_recording">Διακοπή εγγραφής</string>
+    <string name="mpb_stream_info">Πληροφορίες ροής</string>
+    <string name="mpb_subtitle_style">Στυλ υποτίτλων</string>
+    <string name="mpb_subtitles">Υπότιτλοι</string>
+    <string name="mpb_this_channel">Αυτό το κανάλι</string>
 </resources>

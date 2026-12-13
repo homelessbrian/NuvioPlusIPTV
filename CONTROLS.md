@@ -76,6 +76,8 @@ The same remote keys and menus as the classic full screen, with these difference
 | **▲** (from the buttons) | Seek: **◀ / ▶** move a marker through the show or the pause buffer (hold to go faster); a card above it shows the time and how far behind live that is; **OK** jumps there (with nothing moved, **OK** pauses / plays); **Back** or **▼** leaves the line and keeps what's playing |
 | **▼** (from the buttons) | Opens Quick Channels under the bar (hidden until then) |
 | **▲ / ▼** (bar hidden), **CH+ / CH−** | Next / previous channel, as in the classic full screen |
+| **▲ / ▼** on a highlight or trailer | Shows the bar on its seek line (there are no channels to change to); its buttons are play/pause, audio, **Quality** and **More** |
+| **More** (or hold **OK**) | The More sheet on the right: tiles for subtitles, audio and sync, sleep timer, record, stream info, reload, Multiview, previous channel (and watch from the start / Go live, find in Nuvio, the bell when they apply); then the play bar's settings and this channel's Favorite / Hide / Settings. **Back** goes up one page, then closes it |
 | **Back** | Closes the bar, then back to the channel list |
 
 There are no 30-second skip buttons on the Modern bar; use **▲** to seek, or the remote's **⏪ / ⏩**.

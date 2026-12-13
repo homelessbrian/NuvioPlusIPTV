@@ -82,7 +82,9 @@ internal enum class PanelMode { LIVE, CATCHUP, SHIFT }
  */
 internal enum class PanelControl { TIMELINE, BACK, PLAY, FORWARD, LIVE, CC, AUDIO, SIZE, SLEEP, GAME, PIN, BELL, BACKUPS, SPORTS, MORE,
     /** Modern bar only: the channel list over the video, the TV guide, favorite, record. */
-    CHANNELS, GUIDE, FAVORITE, RECORD }
+    CHANNELS, GUIDE, FAVORITE, RECORD,
+    /** Modern bar, videos (highlights, trailers): the picture quality. */
+    QUALITY }
 
 /** Timeline: everything in wall-clock milliseconds. */
 internal data class PanelTimeline(
@@ -149,9 +151,18 @@ internal object BarPart {
 }
 
 /** Which controls the bar offers: back 30 / forward 30 only where you can skip, and the gear. */
-internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, bell: Boolean = false, pin: Boolean = false, backups: Boolean = false, sports: Boolean = false, game: Boolean = false, recording: Boolean = false): List<PanelControl> = buildList {
+internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, bell: Boolean = false, pin: Boolean = false, backups: Boolean = false, sports: Boolean = false, game: Boolean = false, recording: Boolean = false, video: Boolean = false, quality: Boolean = false): List<PanelControl> = buildList {
     // Modern Interface: Up to seek whenever the buffer can be moved through, a Go live button while behind
     // live, and no 30-second skip buttons; the rest of the bar is the same as the classic one.
+    if (ModernLook.on && video) {
+        // A highlight or trailer: no channel buttons; its language and picture quality.
+        if (canSkip) add(PanelControl.TIMELINE)
+        add(PanelControl.PLAY)
+        add(PanelControl.AUDIO)
+        if (quality) add(PanelControl.QUALITY)
+        add(PanelControl.MORE)
+        return@buildList
+    }
     if (ModernLook.on) {
         // In the mockups' order: Go live, Channels, TV Guide, Game, Backups, Favorite, language, Record,
         // Multiview, More; plus play/pause (remotes without a play key) and the pin and bell when they apply.

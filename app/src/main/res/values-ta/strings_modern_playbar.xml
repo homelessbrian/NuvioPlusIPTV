@@ -22,4 +22,35 @@
     <string name="mpb_audio">ஒலி</string>
     <string name="mpb_record">பதிவு</string>
     <string name="mpb_recording">பதிவாகிறது</string>
+    <string name="mpb_audio_sync">ஒலி ஒத்திசைவு</string>
+    <string name="mpb_auto">தானியங்கு</string>
+    <string name="mpb_bar_darkness">பட்டியின் இருள்</string>
+    <string name="mpb_clear">அழி</string>
+    <string name="mpb_earlier">முன்பு</string>
+    <string name="mpb_favorite_saved">பிடித்தவையில்</string>
+    <string name="mpb_find_in_nuvio">Nuvio-வில் தேடு</string>
+    <string name="mpb_hide_channel">சேனலை மறை</string>
+    <string name="mpb_info_bar_stays">தகவல் பட்டி இருக்கும் நேரம்</string>
+    <string name="mpb_later">பின்னர்</string>
+    <string name="mpb_min_left" formatted="true">%1$d நிமிடம் மீதம்</string>
+    <string name="mpb_no_channels">இங்கு இன்னும் சேனல்கள் இல்லை</string>
+    <string name="mpb_off">அணை</string>
+    <string name="mpb_on">இயக்கு</string>
+    <string name="mpb_on_now">இப்போது</string>
+    <string name="mpb_play_bar">இயக்கப் பட்டி</string>
+    <string name="mpb_play_bar_layout">பட்டியின் அமைப்பு</string>
+    <string name="mpb_playing">இயங்குகிறது</string>
+    <string name="mpb_previous">முந்தையது</string>
+    <string name="mpb_quality">தரம்</string>
+    <string name="mpb_quick_channels">விரைவு சேனல்கள்</string>
+    <string name="mpb_record_until">வரை பதிவு செய்</string>
+    <string name="mpb_reload">மீண்டும் ஏற்று</string>
+    <string name="mpb_screen_size">திரை அளவு</string>
+    <string name="mpb_settings">அமைப்புகள்</string>
+    <string name="mpb_sleep_timer">உறக்க நேரமி</string>
+    <string name="mpb_stop_recording">பதிவை நிறுத்து</string>
+    <string name="mpb_stream_info">ஸ்ட்ரீம் தகவல்</string>
+    <string name="mpb_subtitle_style">வசன நடை</string>
+    <string name="mpb_subtitles">வசனங்கள்</string>
+    <string name="mpb_this_channel">இந்த சேனல்</string>
 </resources>

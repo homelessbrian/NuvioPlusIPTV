@@ -22,4 +22,35 @@
     <string name="mpb_audio">অডিও</string>
     <string name="mpb_record">রেকর্ড</string>
     <string name="mpb_recording">রেকর্ড হচ্ছে</string>
+    <string name="mpb_audio_sync">অডিও সিঙ্ক</string>
+    <string name="mpb_auto">স্বয়ংক্রিয়</string>
+    <string name="mpb_bar_darkness">বারের অন্ধকার</string>
+    <string name="mpb_clear">মুছুন</string>
+    <string name="mpb_earlier">আগে</string>
+    <string name="mpb_favorite_saved">প্রিয়তে আছে</string>
+    <string name="mpb_find_in_nuvio">Nuvio-তে খুঁজুন</string>
+    <string name="mpb_hide_channel">চ্যানেল লুকান</string>
+    <string name="mpb_info_bar_stays">তথ্য বার থাকবে</string>
+    <string name="mpb_later">পরে</string>
+    <string name="mpb_min_left" formatted="true">%1$d মিনিট বাকি</string>
+    <string name="mpb_no_channels">এখানে এখনো কোনো চ্যানেল নেই</string>
+    <string name="mpb_off">বন্ধ</string>
+    <string name="mpb_on">চালু</string>
+    <string name="mpb_on_now">এখন চলছে</string>
+    <string name="mpb_play_bar">প্লে বার</string>
+    <string name="mpb_play_bar_layout">প্লে বারের বিন্যাস</string>
+    <string name="mpb_playing">চলছে</string>
+    <string name="mpb_previous">আগের</string>
+    <string name="mpb_quality">মান</string>
+    <string name="mpb_quick_channels">দ্রুত চ্যানেল</string>
+    <string name="mpb_record_until">রেকর্ড পর্যন্ত</string>
+    <string name="mpb_reload">রিলোড</string>
+    <string name="mpb_screen_size">স্ক্রিনের আকার</string>
+    <string name="mpb_settings">সেটিংস</string>
+    <string name="mpb_sleep_timer">স্লিপ টাইমার</string>
+    <string name="mpb_stop_recording">রেকর্ড বন্ধ করুন</string>
+    <string name="mpb_stream_info">স্ট্রিমের তথ্য</string>
+    <string name="mpb_subtitle_style">সাবটাইটেলের ধরন</string>
+    <string name="mpb_subtitles">সাবটাইটেল</string>
+    <string name="mpb_this_channel">এই চ্যানেল</string>
 </resources>

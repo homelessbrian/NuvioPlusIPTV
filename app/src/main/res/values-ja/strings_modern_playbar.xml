@@ -22,4 +22,35 @@
     <string name="mpb_audio">音声</string>
     <string name="mpb_record">録画</string>
     <string name="mpb_recording">録画中</string>
+    <string name="mpb_audio_sync">音声の同期</string>
+    <string name="mpb_auto">自動</string>
+    <string name="mpb_bar_darkness">バーの暗さ</string>
+    <string name="mpb_clear">消去</string>
+    <string name="mpb_earlier">以前</string>
+    <string name="mpb_favorite_saved">お気に入り登録済み</string>
+    <string name="mpb_find_in_nuvio">Nuvioで探す</string>
+    <string name="mpb_hide_channel">チャンネルを隠す</string>
+    <string name="mpb_info_bar_stays">情報バーの表示時間</string>
+    <string name="mpb_later">あとで</string>
+    <string name="mpb_min_left" formatted="true">残り%1$d分</string>
+    <string name="mpb_no_channels">まだチャンネルがありません</string>
+    <string name="mpb_off">オフ</string>
+    <string name="mpb_on">オン</string>
+    <string name="mpb_on_now">放送中</string>
+    <string name="mpb_play_bar">再生バー</string>
+    <string name="mpb_play_bar_layout">再生バーのレイアウト</string>
+    <string name="mpb_playing">再生中</string>
+    <string name="mpb_previous">前のチャンネル</string>
+    <string name="mpb_quality">画質</string>
+    <string name="mpb_quick_channels">クイックチャンネル</string>
+    <string name="mpb_record_until">録画の終了時刻</string>
+    <string name="mpb_reload">再読み込み</string>
+    <string name="mpb_screen_size">画面サイズ</string>
+    <string name="mpb_settings">設定</string>
+    <string name="mpb_sleep_timer">スリープタイマー</string>
+    <string name="mpb_stop_recording">録画を停止</string>
+    <string name="mpb_stream_info">ストリーム情報</string>
+    <string name="mpb_subtitle_style">字幕のスタイル</string>
+    <string name="mpb_subtitles">字幕</string>
+    <string name="mpb_this_channel">このチャンネル</string>
 </resources>

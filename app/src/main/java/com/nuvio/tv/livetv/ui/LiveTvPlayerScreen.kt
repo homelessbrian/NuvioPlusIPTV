@@ -195,6 +195,11 @@ fun LiveTvPlayerScreen(
     // loading left full screen stuck on "Nothing playing"). Falls back to the player's own
     // channel, so full screen always knows what it's showing.
     val displayList by viewModel.displayChannels.collectAsStateWithLifecycle()
+    // A highlight or trailer (not a channel), and the qualities YouTube published it in (Modern bar's Quality).
+    val isVideoPlaying = playback.channelKey?.startsWith("video:") == true
+    val videoQualities = remember(playback.channelKey, playback.videoHeight) {
+        if (isVideoPlaying) runCatching { viewModel.playback.videoQualityOptions() }.getOrDefault(emptyList()) else emptyList()
+    }
     val current: LiveChannel? = remember(ui.channels, displayList, playback.channelKey) {
         // The current group's list first: its numbers match the guide's (1, 2, 3… per group).
         playback.channelKey?.let { k ->
@@ -1035,7 +1040,7 @@ fun LiveTvPlayerScreen(
                         else if (shiftStartedAt != null || (ownTimeline && viewModel.playback.shiftIsBehind())) PanelMode.SHIFT
                         else PanelMode.LIVE
                     val paused = playback.userPaused
-                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, recording = playingRecording)
+                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, recording = playingRecording, video = isVideoPlaying, quality = videoQualities.isNotEmpty())
                     if (e.type == KeyEventType.KeyUp) return@onPreviewKeyEvent isOk || e.key == Key.Back
                     showBanner()
                     val buttons = list.filter { it != PanelControl.TIMELINE }
@@ -1142,6 +1147,7 @@ fun LiveTvPlayerScreen(
                                 PanelControl.BACKUPS -> dialog = PlayerDialog.BACKUPS
                                 PanelControl.SPORTS -> openMultiview()
                                 PanelControl.MORE -> openGear()
+                                PanelControl.QUALITY -> openGear("quality")
                                 PanelControl.CHANNELS -> { closeFull(); channelOverlay = ChannelOverlay.BROWSER }
                                 PanelControl.GUIDE -> onOpenGuide()
                                 PanelControl.FAVORITE -> current?.let { viewModel.toggleFavorite(it) }
@@ -1182,7 +1188,7 @@ fun LiveTvPlayerScreen(
                             playback.error != null && (playback.reconnectAttempt > 8 || playingRecording) -> viewModel.playback.retry()
                             // Modern Interface: with the bar gone, OK leaves full screen (back in the
                             // guide, on this channel). While the bar is up, OK opens it as before.
-                            ModernLook.on && !archive && current != null && !bannerVisible && !panelFull && !playback.userPaused -> onBack()
+                            ModernLook.on && !archive && !isVideoPlaying && current != null && !bannerVisible && !panelFull && !playback.userPaused -> onBack()
                             RemoteHostDefaults.liveOkAction(settings, recentChannelsAvailable()) == RemoteAction.OPEN_RECENT_CHANNELS ->
                                 openRecentChannels()
                             // OK: the full panel (timeline, buttons, options), on Play/Pause.
@@ -1196,7 +1202,8 @@ fun LiveTvPlayerScreen(
                 val code = e.nativeKeyEvent.keyCode
                 when {
                     // A recording: Up brings up the bar on the seek bar (Up to seek); no channel changes.
-                    playingRecording && (e.key == Key.DirectionUp || e.key == Key.DirectionDown || e.key == Key.ChannelUp || e.key == Key.ChannelDown) -> {
+                    // (A highlight or trailer on the Modern bar too: it has no channels to change to.)
+                    (playingRecording || (ModernLook.on && isVideoPlaying)) && (e.key == Key.DirectionUp || e.key == Key.DirectionDown || e.key == Key.ChannelUp || e.key == Key.ChannelDown) -> {
                         if (e.key == Key.DirectionUp || e.key == Key.DirectionDown) {
                             panelFull = true
                             controlFocus = if (e.key == Key.DirectionUp) PanelControl.TIMELINE else PanelControl.PLAY
@@ -1644,7 +1651,7 @@ fun LiveTvPlayerScreen(
                         else t
                     },
                     paused = paused,
-                    controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, recording = playingRecording),
+                    controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, recording = playingRecording, video = isVideoPlaying, quality = videoQualities.isNotEmpty()),
                     focused = controlFocus,
                     captionsOn = captionsOn,
                     audioLabel = remember(playback.channelKey, bannerVisible) { viewModel.playback.audioLabel() },
@@ -1939,6 +1946,14 @@ fun LiveTvPlayerScreen(
             }
             GearPanel(
                 startPage = gearStart,
+                channelName = if (isVideoPlaying) "" else ch.name,
+                qualityOptions = if (videoQualities.isEmpty()) emptyList() else
+                    listOf(context.getString(com.nuvio.tv.R.string.mpb_auto) to (playback.videoHeight == videoQualities.first().height)) +
+                        videoQualities.map { "${it.height}p" to (playback.videoHeight == it.height) },
+                onPickQuality = { i ->
+                    (if (i == 0) videoQualities.firstOrNull() else videoQualities.getOrNull(i - 1))?.let { viewModel.playback.switchVideoQuality(it) }
+                    dialog = PlayerDialog.NONE
+                },
                 audioOptions = viewModel.playback.audioTracks(),
                 subtitleOptions = viewModel.playback.subtitleTracks(),
                 moreSubtitleOptions = viewModel.playback.moreCaptionTracks(),

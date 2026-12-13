@@ -22,4 +22,35 @@
     <string name="mpb_audio">Ton</string>
     <string name="mpb_record">Aufnehmen</string>
     <string name="mpb_recording">Nimmt auf</string>
+    <string name="mpb_audio_sync">Tonsynchronisation</string>
+    <string name="mpb_auto">Automatisch</string>
+    <string name="mpb_bar_darkness">Leistenhelligkeit</string>
+    <string name="mpb_clear">Leeren</string>
+    <string name="mpb_earlier">Früher</string>
+    <string name="mpb_favorite_saved">In Favoriten</string>
+    <string name="mpb_find_in_nuvio">In Nuvio suchen</string>
+    <string name="mpb_hide_channel">Sender ausblenden</string>
+    <string name="mpb_info_bar_stays">Infoleiste bleibt</string>
+    <string name="mpb_later">Später</string>
+    <string name="mpb_min_left" formatted="true">Noch %1$d Min.</string>
+    <string name="mpb_no_channels">Hier sind noch keine Sender</string>
+    <string name="mpb_off">Aus</string>
+    <string name="mpb_on">An</string>
+    <string name="mpb_on_now">Läuft jetzt</string>
+    <string name="mpb_play_bar">Wiedergabeleiste</string>
+    <string name="mpb_play_bar_layout">Leistenlayout</string>
+    <string name="mpb_playing">Läuft</string>
+    <string name="mpb_previous">Vorheriger</string>
+    <string name="mpb_quality">Qualität</string>
+    <string name="mpb_quick_channels">Schnellkanäle</string>
+    <string name="mpb_record_until">Aufnehmen bis</string>
+    <string name="mpb_reload">Neu laden</string>
+    <string name="mpb_screen_size">Bildgröße</string>
+    <string name="mpb_settings">Einstellungen</string>
+    <string name="mpb_sleep_timer">Sleep-Timer</string>
+    <string name="mpb_stop_recording">Aufnahme beenden</string>
+    <string name="mpb_stream_info">Stream-Infos</string>
+    <string name="mpb_subtitle_style">Untertitelstil</string>
+    <string name="mpb_subtitles">Untertitel</string>
+    <string name="mpb_this_channel">Dieser Sender</string>
 </resources>
