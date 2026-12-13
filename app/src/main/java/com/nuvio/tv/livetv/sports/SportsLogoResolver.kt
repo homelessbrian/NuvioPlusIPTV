@@ -238,7 +238,7 @@ internal object SportsLogoResolver {
      * it could not be reached at all (network error, timeout, 5xx). Never trusts the status code alone.
      */
     private fun check(url: String): Int = try {
-        http.newCall(Request.Builder().url(url).header("User-Agent", UA).build()).execute().use { r ->
+        http.newCall(SportsTsdbApi.auth(Request.Builder().url(url), url).header("User-Agent", UA).build()).execute().use { r ->
             when {
                 r.code >= 500 || r.code == 429 -> -1
                 !r.isSuccessful -> 0
@@ -329,7 +329,7 @@ internal object SportsLogoResolver {
     private fun fromTsdb(team: TeamInfo): Answer {
         TSDB_DIRECT.entries.firstOrNull { nameMatches(team, it.key) }?.let { return Answer.Found(it.value) }
         // The search is for football clubs and national teams of the games the app shows; one request per team.
-        val (status, body) = get("https://www.thesportsdb.com/api/v1/json/${SportsPosters.apiKeyForLogos()}/searchteams.php?t=" +
+        val (status, body) = get(SportsTsdbApi.url("searchteams.php?t=") +
             java.net.URLEncoder.encode(team.fullName.ifBlank { team.name }, "UTF-8"))
         if (body == null) return answerOf(status, null)
         val teams = runCatching { JSONObject(body).optJSONArray("teams") }.getOrNull() ?: return Answer.None
@@ -351,7 +351,7 @@ internal object SportsLogoResolver {
     /** TheSportsDB's soccer league list once (name, alternates, badge), kept for the run. */
     private fun tsdbLeagueList(): List<Triple<List<String>, String, String>>? {
         tsdbLeagues?.let { return it }
-        val (_, body) = get("https://www.thesportsdb.com/api/v1/json/${SportsPosters.apiKeyForLogos()}/search_all_leagues.php?s=Soccer")
+        val (_, body) = get(SportsTsdbApi.url("search_all_leagues.php?s=Soccer"))
         val arr = runCatching { JSONObject(body ?: return null).optJSONArray("countries") ?: JSONObject(body).optJSONArray("leagues") }.getOrNull() ?: return null
         val out = ArrayList<Triple<List<String>, String, String>>()
         for (i in 0 until arr.length()) {

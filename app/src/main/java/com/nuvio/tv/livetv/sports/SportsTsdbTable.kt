@@ -22,7 +22,7 @@ internal object SportsTsdbTable {
     private val ids = HashMap<String, String?>()
 
     private fun get(url: String): String? = try {
-        http.newCall(Request.Builder().url(url).header("User-Agent", "NuvioTV-Sports/1.0").build()).execute().use { r -> if (r.isSuccessful) r.body?.string() else null }
+        http.newCall(SportsTsdbApi.auth(Request.Builder().url(url), url).header("User-Agent", "NuvioTV-Sports/1.0").build()).execute().use { r -> if (r.isSuccessful) r.body?.string() else null }
     } catch (_: java.io.IOException) { null }
 
     private fun norm(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
@@ -31,12 +31,11 @@ internal object SportsTsdbTable {
     /** TheSportsDB's id for [league]: found by name in its league list for the sport (and the league's country when it has one). */
     private fun leagueId(league: League): String? {
         synchronized(ids) { if (ids.containsKey(league.id)) return ids[league.id] }
-        val key = SportsPosters.apiKeyForLogos()
         val sport = when (league.id.substringBefore('/')) { "soccer" -> "Soccer"; "basketball" -> "Basketball"; "rugby" -> "Rugby"; "hockey" -> "Ice_Hockey"; "baseball" -> "Baseball"; else -> "Soccer" }
         val country = league.id.substringAfter('/').substringBefore('.').let { COUNTRY[it] }
         val urls = listOfNotNull(
-            country?.let { "https://www.thesportsdb.com/api/v1/json/$key/search_all_leagues.php?c=${java.net.URLEncoder.encode(it, "UTF-8")}&s=$sport" },
-            "https://www.thesportsdb.com/api/v1/json/$key/search_all_leagues.php?s=$sport",
+            country?.let { SportsTsdbApi.url("search_all_leagues.php?c=${java.net.URLEncoder.encode(it, "UTF-8")}&s=$sport") },
+            SportsTsdbApi.url("search_all_leagues.php?s=$sport"),
         )
         val want = norm(league.name)
         var found: String? = null
@@ -59,13 +58,12 @@ internal object SportsTsdbTable {
     /** The table as the nuvio-data "table" JSON, or null when TheSportsDB has none either. */
     suspend fun fetch(league: League): String? = withContext(Dispatchers.IO) {
         val id = leagueId(league) ?: return@withContext null
-        val key = SportsPosters.apiKeyForLogos()
         val y = Calendar.getInstance().get(Calendar.YEAR)
         val m = Calendar.getInstance().get(Calendar.MONTH)
         val start = if (m >= 6) y else y - 1
         // A season runs "2026-2027" for most football leagues; some leagues use the calendar year.
         for (season in listOf("$start-${start + 1}", "$y", "${y - 1}")) {
-            val body = get("https://www.thesportsdb.com/api/v1/json/$key/lookuptable.php?l=$id&s=$season") ?: continue
+            val body = get(SportsTsdbApi.url("lookuptable.php?l=$id&s=$season")) ?: continue
             val rows = runCatching { JSONObject(body).optJSONArray("table") }.getOrNull() ?: continue
             if (rows.length() == 0) continue
             val out = JSONArray()

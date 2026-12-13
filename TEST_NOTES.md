@@ -25,6 +25,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Multiview: a pane that fails to start late now shows the error in that pane only
 - Modern Interface (test builds only, thanks CiroHoodLove): an optional new look for Live TV and Sports, off by default (Settings > Live TV > Guide Layout > Look). Still in progress: some screens keep the classic look for now
 - Modern Interface: team logos now come only from ESPN and TheSportsDB; no big logo download and no fan logo sites
+- Modern Interface: team logos, event posters (UFC, F1, golf...) and extra league tables now load through our own service with the full TheSportsDB access, instead of the shared demo key that often ran out
 - Modern Interface: animations adjust to the TV automatically (lighter on low-memory boxes); fewer style options: two game card designs and two full screen info bar styles
 
 

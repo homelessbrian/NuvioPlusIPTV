@@ -23,12 +23,11 @@ import java.util.concurrent.TimeUnit
  * is not found, is kept in the app's cache, so a card asks the network at most once a week.
  * Nothing found means the card stays the drawn one.
  *
- * The API key is the one typed in Sports settings, else the build secret THESPORTSDB_API_KEY (written
- * into BuildConfig by Gradle, for a build of one's own). Only without either is the public demo key
- * "123" used. No key is ever part of the source.
+ * Our own builds ask through our livetv-cloud service, which holds the paid key ([SportsTsdbApi]). Only a
+ * build without the app key asks TheSportsDB itself: with a key typed in Sports settings (no longer offered),
+ * else the build secret THESPORTSDB_API_KEY, else the public demo key "123". No key is ever part of the source.
  */
 internal object SportsPosters {
-    private const val BASE = "https://www.thesportsdb.com/api/v1/json/"
     private const val DEMO_KEY = "123"
     private const val UA = "NuvioTV-Sports/1.0"
     private const val MAX_ENTRIES = 800
@@ -47,8 +46,8 @@ internal object SportsPosters {
     private val apiKey: String
         get() = userKey.ifEmpty { BuildConfig.THESPORTSDB_API_KEY.trim().ifEmpty { DEMO_KEY } }
 
-    /** The same key, for the logo lookups (see [SportsLogoResolver]). */
-    fun apiKeyForLogos(): String = apiKey
+    /** The key for builds that ask TheSportsDB itself (see [SportsTsdbApi]). */
+    fun publicKey(): String = apiKey
 
     /** Called when Sports settings change. A different key starts the lookups afresh. */
     fun setUserKey(key: String) {
@@ -145,7 +144,8 @@ internal object SportsPosters {
     private suspend fun request(path: String): List<TsdbEvent>? = withContext(Dispatchers.IO) {
         if (System.currentTimeMillis() < pausedUntil) return@withContext null
         try {
-            val req = Request.Builder().url(BASE + apiKey + "/" + path)
+            val url = SportsTsdbApi.url(path)
+            val req = SportsTsdbApi.auth(Request.Builder().url(url), url)
                 .header("Accept", "application/json")
                 .header("User-Agent", UA)
                 .build()
