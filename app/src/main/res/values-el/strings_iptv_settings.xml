@@ -936,4 +936,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Δεν ήταν δυνατή η φόρτωση της λίστας M3U. Χρησιμοποιείται η αποθηκευμένη, αν υπάρχει.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Κανένα κανάλι M3U δεν αντιστοιχίστηκε. Εμφανίζεται η λίστα του Xtream.</string>
     <string name="iptv_multiview_make_primary">Ορισμός ως κύριο</string>
+    <string name="iptv_settings_detailed_guide_rows">Αναλυτικές γραμμές</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Εμφανίζει τους αγώνες πάνω από τα ονόματα μετάδοσης και τους αριθμούς καναλιών. Επισημάνετε έναν μεγάλο τίτλο για να κυλήσει.</string>
 </resources>

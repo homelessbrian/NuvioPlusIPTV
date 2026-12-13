@@ -1550,4 +1550,7 @@
     <string name="iptv_sports_region_au_short">Australia</string>
     <string name="iptv_stalker_external_unavailable">Gli stream Stalker al momento si riproducono solo dentro Nuvio. La riproduzione esterna non è disponibile.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_sports_hint_autoplay">Partite in diretta: OK per guardare a schermo intero  ·  Tieni premuto OK per le info della partita</string>
+    <string name="iptv_sports_hint_autoplay_rows">Partite in diretta: OK per guardare a schermo intero  ·  Tieni premuto OK per le info della partita  ·  ◀ ▶ nella riga</string>
+    <string name="iptv_sports_hub_live_autoplay">OK per guardare a schermo intero  ·  Tieni premuto OK per le info della partita</string>
 </resources>

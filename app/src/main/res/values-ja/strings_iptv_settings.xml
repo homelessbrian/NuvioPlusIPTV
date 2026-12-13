@@ -938,4 +938,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U ラインナップを読み込めませんでした。保存済みのラインナップがあればそれを使用します。</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: 一致する M3U チャンネルがありません。Xtream のラインナップを表示しています。</string>
     <string name="iptv_multiview_make_primary">メインにする</string>
+    <string name="iptv_settings_detailed_guide_rows">詳細な行</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">フィード名とチャンネル番号の上に対戦カードを表示します。長いタイトルはハイライトするとスクロールします。</string>
 </resources>

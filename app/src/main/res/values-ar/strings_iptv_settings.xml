@@ -943,4 +943,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: تعذر تحميل قائمة M3U. يتم استخدام القائمة المحفوظة إن وجدت.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: لم تتطابق أي قنوات M3U. يتم عرض قائمة Xtream.</string>
     <string name="iptv_multiview_make_primary">اجعلها الرئيسية</string>
+    <string name="iptv_settings_detailed_guide_rows">صفوف مفصّلة</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">اعرض المباريات فوق أسماء البث وأرقام القنوات. حدّد عنوانًا طويلًا لتمريره.</string>
 </resources>

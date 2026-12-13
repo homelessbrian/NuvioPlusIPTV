@@ -936,4 +936,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Az M3U csatornalista nem tölthető be. A mentett lista használatban, ha van.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Egy M3U csatorna sem egyezett. Az Xtream lista látható.</string>
     <string name="iptv_multiview_make_primary">Legyen a fő</string>
+    <string name="iptv_settings_detailed_guide_rows">Részletes sorok</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">A párosítások a műsorfolyam-nevek és csatornaszámok fölött jelennek meg. Jelölj ki egy hosszú címet a görgetéséhez.</string>
 </resources>

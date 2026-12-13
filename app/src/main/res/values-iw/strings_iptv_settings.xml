@@ -940,4 +940,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: לא ניתן לטעון את רשימת M3U. נעשה שימוש ברשימה השמורה אם קיימת.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: אף ערוץ M3U לא הותאם. מוצגת רשימת Xtream.</string>
     <string name="iptv_multiview_make_primary">הפוך לראשי</string>
+    <string name="iptv_settings_detailed_guide_rows">שורות מפורטות</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">הצגת המשחקים מעל שמות השידור ומספרי הערוצים. סמנו כותרת ארוכה כדי לגלול אותה.</string>
 </resources>

@@ -1549,4 +1549,7 @@
     <string name="iptv_sports_region_au_short">ஆஸ்திரேலியா</string>
     <string name="iptv_stalker_external_unavailable">Stalker ஸ்ட்ரீம்கள் தற்போது Nuvio-விற்குள் மட்டுமே இயங்கும். வெளிப்புற இயக்கம் கிடைக்காது.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  ஸ்ட்ரீமிங்</string>
+    <string name="iptv_sports_hint_autoplay">நேரலைப் போட்டிகள்: முழுத் திரையில் பார்க்க OK  ·  போட்டித் தகவலுக்கு OK-ஐ அழுத்திப் பிடிக்கவும்</string>
+    <string name="iptv_sports_hint_autoplay_rows">நேரலைப் போட்டிகள்: முழுத் திரையில் பார்க்க OK  ·  போட்டித் தகவலுக்கு OK-ஐ அழுத்திப் பிடிக்கவும்  ·  ◀ ▶ வரிசையில் செல்லவும்</string>
+    <string name="iptv_sports_hub_live_autoplay">முழுத் திரையில் பார்க்க OK  ·  போட்டித் தகவலுக்கு OK-ஐ அழுத்திப் பிடிக்கவும்</string>
 </resources>

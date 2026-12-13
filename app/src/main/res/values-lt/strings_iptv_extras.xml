@@ -1551,4 +1551,7 @@
     <string name="iptv_sports_region_au_short">Australija</string>
     <string name="iptv_stalker_external_unavailable">Stalker srautai šiuo metu leidžiami tik Nuvio viduje. Išorinis atkūrimas nepasiekiamas.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Transliacija</string>
+    <string name="iptv_sports_hint_autoplay">Tiesioginės rungtynės  ·  OK – žiūrėti per visą ekraną  ·  Palaikykite OK – rungtynių informacija</string>
+    <string name="iptv_sports_hint_autoplay_rows">Tiesioginės rungtynės  ·  OK – žiūrėti per visą ekraną  ·  Palaikykite OK – rungtynių informacija  ·  ◀ ▶ per eilutę</string>
+    <string name="iptv_sports_hub_live_autoplay">OK – žiūrėti per visą ekraną  ·  Palaikykite OK – rungtynių informacija</string>
 </resources>

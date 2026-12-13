@@ -938,4 +938,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Zoznam kanálov M3U sa nepodarilo načítať. Použije sa uložený, ak existuje.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Žiadne kanály M3U sa nezhodujú. Zobrazuje sa zoznam Xtream.</string>
     <string name="iptv_multiview_make_primary">Nastaviť ako hlavný</string>
+    <string name="iptv_settings_detailed_guide_rows">Podrobné riadky</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Zobrazí zápasy nad názvami prenosov a číslami kanálov. Dlhý názov sa po zvýraznení posúva.</string>
 </resources>

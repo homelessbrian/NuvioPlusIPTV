@@ -938,4 +938,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s：无法加载 M3U 频道列表。如有已保存的列表则使用它。</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s：没有匹配的 M3U 频道。正在显示 Xtream 频道列表。</string>
     <string name="iptv_multiview_make_primary">设为主画面</string>
+    <string name="iptv_settings_detailed_guide_rows">详细行</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">在源名称和频道号上方显示对阵。高亮长标题即可滚动显示。</string>
 </resources>

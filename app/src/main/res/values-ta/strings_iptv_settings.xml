@@ -936,4 +936,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U சேனல் பட்டியலை ஏற்ற முடியவில்லை. சேமித்த பட்டியல் இருந்தால் அது பயன்படுத்தப்படுகிறது.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: எந்த M3U சேனலும் பொருந்தவில்லை. Xtream பட்டியல் காட்டப்படுகிறது.</string>
     <string name="iptv_multiview_make_primary">முதன்மையாக்கு</string>
+    <string name="iptv_settings_detailed_guide_rows">விரிவான வரிசைகள்</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">ஊட்டப் பெயர்கள் மற்றும் சேனல் எண்களுக்கு மேலே போட்டிகளைக் காட்டும். நீண்ட தலைப்பை உருட்ட அதை முன்னிலைப்படுத்தவும்.</string>
 </resources>

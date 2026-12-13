@@ -936,4 +936,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Lista M3U nuk u ngarkua dot. Po përdoret lista e ruajtur, nëse ka.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Asnjë kanal M3U nuk u përputh. Po shfaqet lista Xtream.</string>
     <string name="iptv_multiview_make_primary">Bëje kryesor</string>
+    <string name="iptv_settings_detailed_guide_rows">Rreshta të detajuar</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Shfaq ndeshjet mbi emrat e transmetimeve dhe numrat e kanaleve. Theksoni një titull të gjatë që të lëvizë.</string>
 </resources>

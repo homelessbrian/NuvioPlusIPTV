@@ -19,8 +19,10 @@ class SportsAutoplayTest {
         score, MatchReason.Legacy(""), null, null, false,
     )
 
-    @Test fun legacySettingsDefaultToOffAndExplicitChoicesRoundTrip() {
+    @Test fun gamesStayOffUntilAModeIsPickedAndExplicitChoicesRoundTrip() {
         assertEquals(SportsAutoplayMode.OFF, SportsSettings.fromJson("{}").gameAutoplay)
+        val now = SportsSettings(gameAutoplayChoice = SportsAutoplayMode.IMMEDIATE)
+        assertEquals(SportsAutoplayMode.IMMEDIATE, SportsSettings.fromJson(now.toJson()).gameAutoplay)
         // Not picked yet: nothing saved, so sync never carries this TV's default to the phone.
         assertEquals(false, org.json.JSONObject(SportsSettings().toJson()).has("gameAutoplay"))
         assertEquals(3, SportsSettings.fromJson("""{"gameAutoplayChecks":100}""").gameAutoplayChecks)

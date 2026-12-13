@@ -936,4 +936,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Kunde inte läsa in M3U-kanallistan. Använder den sparade om den finns.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Inga M3U-kanaler matchade. Visar Xtream-listan.</string>
     <string name="iptv_multiview_make_primary">Gör till huvud</string>
+    <string name="iptv_settings_detailed_guide_rows">Detaljerade rader</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Visar matcher ovanför flödesnamn och kanalnummer. Markera en lång titel för att rulla den.</string>
 </resources>

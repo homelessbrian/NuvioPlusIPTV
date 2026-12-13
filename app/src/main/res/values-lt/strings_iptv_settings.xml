@@ -938,4 +938,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: nepavyko įkelti M3U sąrašo. Naudojamas išsaugotas, jei yra.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: nesutapo nė vienas M3U kanalas. Rodomas Xtream sąrašas.</string>
     <string name="iptv_multiview_make_primary">Padaryti pagrindiniu</string>
+    <string name="iptv_settings_detailed_guide_rows">Išsamios eilutės</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Rodo rungtynes virš transliacijų pavadinimų ir kanalų numerių. Pažymėkite ilgą pavadinimą, kad jis slinktų.</string>
 </resources>

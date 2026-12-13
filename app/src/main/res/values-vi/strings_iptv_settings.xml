@@ -938,4 +938,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Không tải được danh sách kênh M3U. Đang dùng danh sách đã lưu nếu có.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Không có kênh M3U nào khớp. Đang hiển thị danh sách Xtream.</string>
     <string name="iptv_multiview_make_primary">Đặt làm chính</string>
+    <string name="iptv_settings_detailed_guide_rows">Hàng chi tiết</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Hiện các trận đấu phía trên tên luồng và số kênh. Chọn một tiêu đề dài để cuộn.</string>
 </resources>

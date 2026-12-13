@@ -337,12 +337,15 @@ private fun LiveTvGuideScreenBody(
     // Channels being recorded, and the show being recorded (for the REC dot). Uses the show's own
     // times when known, so extra time after it doesn't also put a dot on the next show.
     val recordingsList by viewModel.recordings.collectAsStateWithLifecycle()
-    val recordingUntil = remember(recordingsList) {
-        recordingsList.filter { it.isRecording }.associate {
-            it.channelKey to if (it.programStopMs > it.programStartMs && it.programStartMs > 0L) {
-                it.programStartMs to it.programStopMs
-            } else {
-                it.startedAtMs to it.stopAtMs
+    // Recording progress changes frequently. Only invalidate the guide when a REC span changes.
+    val recordingUntil by remember(viewModel) {
+        derivedStateOf {
+            recordingsList.asSequence().filter { it.isRecording }.associate {
+                it.channelKey to if (it.programStopMs > it.programStartMs && it.programStartMs > 0L) {
+                    it.programStartMs to it.programStopMs
+                } else {
+                    it.startedAtMs to it.stopAtMs
+                }
             }
         }
     }
@@ -604,7 +607,9 @@ private fun LiveTvGuideScreenBody(
         copyPickMode -> copyPickChannels
         reorderActive -> reorderList
         savedOrder != null -> savedOrder!!
-        epgUnassignedOnly -> ui.channels.filter { programs[it.key].isNullOrEmpty() }
+        epgUnassignedOnly -> remember(ui.channels, programs) {
+            ui.channels.filter { programs[it.key].isNullOrEmpty() }
+        }
         else -> ui.channels
     }
     fun finishChannelVisibility() {
@@ -671,24 +676,23 @@ private fun LiveTvGuideScreenBody(
     // background, so scrolling ahead in it doesn't run out after half a day.
     // Also after a guide update, which keeps only the hours around now in memory.
     val guideGeneration by viewModel.guideGeneration.collectAsStateWithLifecycle()
-    // Read extra hours only for the displayed rows and a small scroll margin. This also
-    // covers rows beyond the group's first 400 without keeping every channel's future days.
-    // In steps of 8 rows (a window of 40 that always covers 8 above and 24 below): asked again
-    // every 8 rows instead of at every press, without copying the whole group each time.
+    // Share the same bounded window for immediate listings and optional days-ahead reads.
+    // A new block starts every eight rows, so moving one row rarely schedules more I/O.
     val rangeStep = row / 8
     val rangeKeys = remember(channels, rangeStep) {
         val from = (rangeStep * 8 - 8).coerceIn(0, channels.size)
         channels.subList(from, minOf(from + 40, channels.size)).map { it.key }
     }
-    LaunchedEffect(windowStart, rangeKeys, guideGeneration, settings.epgOffsetMinutes) {
+    val windowDuration = guideWindowMs(settings)
+    LaunchedEffect(windowStart, windowDuration, rangeKeys, guideGeneration, settings.epgOffsetMinutes) {
         viewModel.ensureGuideRange(windowStart - 2 * 3_600_000L,
-            windowStart + guideWindowMs(settings) + 6 * 3_600_000L, rangeKeys)
+            windowStart + windowDuration + 6 * 3_600_000L, rangeKeys)
     }
-    LaunchedEffect(ui.selectedGroupId, ui.channels.size, guideGeneration, settings.epgOffsetMinutes) {
-        // Android 8.0: only the rows on screen are read (as you scroll), not the whole group ahead.
-        if (legacyGuide) return@LaunchedEffect
-        delay(400) // flicking through groups: only the one you stop on
-        viewModel.ensureGroupFullRange(ui.channels)
+    if (!legacyGuide && !fullscreen && rangeKeys.isNotEmpty()) {
+        LaunchedEffect(rangeKeys, guideGeneration, settings.epgOffsetMinutes, settings.epgFutureDays) {
+            delay(400)
+            viewModel.ensureGroupFullRange(rangeKeys)
+        }
     }
 
     // A different group opens at its top. (It used to jump to the playing channel when that
@@ -710,11 +714,12 @@ private fun LiveTvGuideScreenBody(
             row = 0
             listState.scrollToItem(0)
         } else if (first) {
-            val playingIdx = channels.indexOfFirst { it.key == ui.rowKey(playback.channelKey) }
+            val playingKey = ui.rowKey(playback.channelKey)
+            val playingIdx = if (playingKey == null) -1 else channels.indexOfFirst { it.key == playingKey }
             row = if (playingIdx >= 0) playingIdx else row.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
             listState.scrollToItem((row - 2).coerceAtLeast(0))
         } else {
-            val at = keep?.let { key -> channels.indexOfFirst { it.key == ui.rowKey(key) } } ?: -1
+            val at = ui.rowKey(keep)?.let { key -> channels.indexOfFirst { it.key == key } } ?: -1
             row = if (at >= 0) at else row.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
         }
     }
@@ -951,7 +956,8 @@ private fun LiveTvGuideScreenBody(
     }
     LaunchedEffect(highlightKey, channels) {
         val key = highlightKey ?: return@LaunchedEffect
-        val idx = channels.indexOfFirst { it.key == ui.rowKey(key) }
+        val targetKey = ui.rowKey(key)
+        val idx = channels.indexOfFirst { it.key == targetKey }
         if (idx < 0) return@LaunchedEffect
         row = idx
         column = GuideColumn.CHANNEL
@@ -1036,8 +1042,9 @@ private fun LiveTvGuideScreenBody(
         return GuideBlock(s, e, null)
     }
 
-    val focusedBlock: GuideBlock? = focusedChannel?.let {
-        if (column == GuideColumn.PROGRAM) blockAt(focusedPrograms, cursorMs) else blockAt(focusedPrograms, now)
+    val focusTime = if (column == GuideColumn.PROGRAM) cursorMs else now
+    val focusedBlock = remember(focusedChannel, focusedPrograms, focusTime, now) {
+        focusedChannel?.let { blockAt(focusedPrograms, focusTime) }
     }
 
     // A future portal listing may gain its archive id only after it airs. Refresh the
@@ -1058,7 +1065,8 @@ private fun LiveTvGuideScreenBody(
     // While browsing the group list, the info panel stays on what's playing in the preview;
     // it only follows the highlight when you're moving through the channels themselves.
     val browsingGroups = groupsOpen && !gridFocused
-    val playingChannel = viewModel.shownChannel(playback.channelKey)
+    val playingChannel = if (browsingGroups) viewModel.shownChannel(playback.channelKey) else null
+    val playingRowKey = ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null)
     val headerChannel = if (browsingGroups && playingChannel != null) playingChannel else focusedChannel
     val headerBlock = if (browsingGroups && playingChannel != null) {
         val headerPrograms = if (playingChannel.key == focusedChannel?.key) focusedPrograms
@@ -1112,7 +1120,8 @@ private fun LiveTvGuideScreenBody(
         val moved = savedMovedKey
         savedOrder = null
         savedMovedKey = null
-        val idx = ui.channels.indexOfFirst { it.key == ui.rowKey(moved) }
+        val movedKey = ui.rowKey(moved)
+        val idx = ui.channels.indexOfFirst { it.key == movedKey }
         if (idx >= 0) {
             row = idx
             ensureRowVisible(idx)
@@ -1611,9 +1620,9 @@ private fun LiveTvGuideScreenBody(
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     // ---------------------------------------------------------------- time ruler
                     val dayLabels = rememberGuideDayLabels()
-                    val channelColWidth = channelColumnWidth(settings)
-                    val programAreaWidth: Dp? = if (gridWidthPx <= 0) null
-                        else with(androidx.compose.ui.platform.LocalDensity.current) { gridWidthPx.toDp() } - channelColWidth
+                    val gridWidth = with(androidx.compose.ui.platform.LocalDensity.current) { gridWidthPx.toDp() }
+                    val channelColWidth = channelColumnWidth(settings, gridWidth)
+                    val programAreaWidth: Dp? = if (gridWidthPx <= 0) null else gridWidth - channelColWidth
                     // Tight rows so at least 8 channels fit even with the info panel and preview on.
                     val rowHeight = guideRowHeight(settings)
                     Row(
@@ -2021,7 +2030,7 @@ private fun LiveTvGuideScreenBody(
                                 ) {
                                     itemsIndexed(channels, key = { _, c -> c.key }) { index, ch ->
                                         // Moving the cursor should invalidate the old and new rows only.
-                                        val selected by remember(index) {
+                                        val selectedRow by remember(index) {
                                             derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) { index == row }
                                         }
                                         androidx.compose.runtime.CompositionLocalProvider(LocalGuideScale provides guideScale(settings)) { GuideRow(
@@ -2039,9 +2048,9 @@ private fun LiveTvGuideScreenBody(
                                             now = now,
                                             isFavorite = if (favoritesMode) ch.key in pendingFavorites else ch.key in user.favorites,
                                             // Preview window off: nothing plays behind the guide, so mark the channel last watched.
-                                            isPlaying = ch.key == ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null),
-                                            focusColumn = if (selected && (gridFocused || epgPickerFor != null || logoPickerFor != null) && !nameFocus && !reorderActive) column else null,
-                                            focusedBlock = if (selected) rowFocusedBlock else null,
+                                            isPlaying = ch.key == playingRowKey,
+                                            focusColumn = if (selectedRow && (gridFocused || epgPickerFor != null || logoPickerFor != null) && !nameFocus && !reorderActive) column else null,
+                                            focusedBlock = if (selectedRow) rowFocusedBlock else null,
                                             visible = if (visibilityMode) ch.key !in pendingHidden else null,
                                             picked = if (copyPickMode) ch.key in copyPicked else null,
                                             onToggleVisibility = if (visibilityMode) ({
@@ -2051,8 +2060,8 @@ private fun LiveTvGuideScreenBody(
                                             }) else null,
                                             moving = reorderKey == ch.key,
                                             reorderMode = reorderActive,
-                                            nameFocused = selected && ((gridFocused && nameFocus) ||
-                                                (reorderActive && reorderKey == null)),
+                                            nameFocused = (selectedRow && gridFocused && nameFocus) ||
+                                                (reorderActive && reorderKey == null && selectedRow),
                                             quality = if (settings.showQualityBadges) user.channelQuality[ch.key]
                                                 ?: user.channelQuality[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)] else null,
                                             reminderStarts = (reminderStartsByChannel[ch.key]
@@ -3050,9 +3059,28 @@ private fun LiveTvGuideScreenBody(
     }
 }
 
-private fun channelColumnWidth(s: LiveTvSettings): Dp {
+// Only split numbered feeds. Keep ordinary channel names, times and punctuation intact.
+private val numberedFeed = Regex("""^(.{1,48}?\s#?\d{1,5})\s*(?::(?!\d{2}\b)|[-–]\s+)\s*(.+)$""")
+private val feedSuffix = Regex("""^(.+?)\s+\(([^()]{1,40})\)$""")
+
+internal fun guideFeedLabel(name: String): Pair<String, String?> {
+    val feed = numberedFeed.matchEntire(name.trim()) ?: return name to null
+    val (label, title) = feed.destructured
+    val suffix = feedSuffix.matchEntire(title) ?: return title to label
+    val (game, station) = suffix.destructured
+    return game to "$station  ·  $label"
+}
+
+private val LiveTvSettings.detailedNames get() = showChannelNames && detailedGuideRows
+
+private fun channelColumnWidth(s: LiveTvSettings, gridWidth: Dp): Dp {
     // Wider with a bigger Guide Size, so longer names still fit at the bigger text.
     val k = guideScale(s).coerceAtLeast(1f)
+    if (s.detailedNames) {
+        // The channel number shares the feed line. Reserve room for the program grid.
+        val target = (if (s.showChannelLogos) 370.dp else 318.dp) * k
+        return if (gridWidth > 0.dp) minOf(target, gridWidth * 0.56f) else target
+    }
     var w = 16.dp
     if (s.showChannelNumbers) w += 52.dp * k
     if (s.showChannelLogos) w += 72.dp * k
@@ -3189,7 +3217,7 @@ private fun GuideHeader(
                             append(channelName)
                             playlistName?.let { append("  ·  $it") }
                         }
-                        LiveText(label, color = NuvioTheme.colors.TextSecondary, size = 14.sp, weight = FontWeight.Medium)
+                        LiveText(label, color = NuvioTheme.colors.TextSecondary, size = 14.sp, weight = FontWeight.Medium, marquee = settings.detailedNames)
                         }
                         // On now (red LIVE tag) and catch-up, as tags beside the channel.
                         if (GuideInfoPart.TAGS !in hid && block != null && block.program?.channelNameSchedule == null &&
@@ -3420,42 +3448,59 @@ private fun GuideRow(
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (settings.showChannelNumbers) {
-                LiveText(
-                    channel.number.toString(),
-                    // Wide enough for this list's longest number, right-aligned so every number
-                    // sits the same short distance from the logo regardless of digit count
-                    // (previously left-aligned, which pushed short numbers like "7" away from
-                    // the logo by the width of the group's longest number, e.g. "1205").
-                    modifier = Modifier.width(gdp(9f * numberDigits + 4f)),
-                    align = TextAlign.End,
-                    color = if (channelFocused) cell.text else NuvioTheme.colors.TextSecondary,
-                    size = gsp(14f),
-                    weight = FontWeight.Medium
-                )
-                Spacer(Modifier.width(6.dp))
-            }
-            if (settings.showChannelLogos) {
-                ChannelLogo(channel.logo, backup = channel.logoBackup, size = (rowHeight - 12.dp).coerceAtLeast(18.dp))
-                Spacer(Modifier.width(8.dp))
-            }
-            if (settings.showChannelNames) {
-                val twoLines = settings.twoLineChannelNames
-                LiveText(
-                    channelName,
-                    modifier = Modifier.weight(1f),
-                    color = cell.text,
-                    size = gsp(14f),
-                    weight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
-                    // "Two-line channel names": a long name wraps onto a second line instead of
-                    // being cut off (no scrolling then, both lines already show).
-                    maxLines = if (twoLines) 2 else 1,
-                    lineHeight = if (twoLines) gsp(16f) else androidx.compose.ui.unit.TextUnit.Unspecified,
-                    // The row you're on scrolls a long name (also when the name itself has the highlight).
-                    marquee = !twoLines && (focusColumn != null || nameFocused || moving)
-                )
+            if (settings.detailedNames) {
+                if (settings.showChannelLogos) {
+                    ChannelLogo(channel.logo, backup = channel.logoBackup, size = gdp(26f))
+                    Spacer(Modifier.width(10.dp))
+                }
+                val label = remember(channelName) { guideFeedLabel(channelName) }
+                val subtitle = remember(label, settings.showChannelNumbers, channel.number) {
+                    listOfNotNull(label.second, channel.number.takeIf { settings.showChannelNumbers }?.toString())
+                        .joinToString("  ·  ")
+                }
+                Column(Modifier.weight(1f)) {
+                    LiveText(label.first, color = cell.text, size = gsp(14f), weight = FontWeight.SemiBold,
+                        lineHeight = gsp(17f), marquee = focusColumn != null || nameFocused || moving)
+                    if (subtitle.isNotBlank()) {
+                        LiveText(subtitle, color = cell.text.copy(alpha = 0.78f), size = gsp(12f),
+                            lineHeight = gsp(15f))
+                    }
+                }
             } else {
-                Spacer(Modifier.weight(1f))
+                if (settings.showChannelNumbers) {
+                    LiveText(
+                        channel.number.toString(),
+                        // Wide enough for this list's longest number, right-aligned so every number
+                        // sits the same short distance from the logo regardless of digit count
+                        // (previously left-aligned, which pushed short numbers like "7" away from
+                        // the logo by the width of the group's longest number, e.g. "1205").
+                        modifier = Modifier.width(gdp(9f * numberDigits + 4f)),
+                        align = TextAlign.End,
+                        color = if (channelFocused) cell.text else NuvioTheme.colors.TextSecondary,
+                        size = gsp(14f),
+                        weight = FontWeight.Medium
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                if (settings.showChannelLogos) {
+                    ChannelLogo(channel.logo, backup = channel.logoBackup, size = (rowHeight - 12.dp).coerceAtLeast(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                }
+                if (settings.showChannelNames) {
+                    val lines = if (settings.twoLineChannelNames) 2 else 1
+                    LiveText(
+                        channelName,
+                        modifier = Modifier.weight(1f),
+                        color = cell.text,
+                        size = gsp(14f),
+                        weight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = lines,
+                        lineHeight = if (lines > 1) gsp(16f) else androidx.compose.ui.unit.TextUnit.Unspecified,
+                        marquee = lines == 1 && (focusColumn != null || nameFocused || moving)
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
             }
             if (modern && playingMark) {
                 com.nuvio.tv.livetv.modern.ModernLiveTag()
@@ -5428,6 +5473,7 @@ private fun guideRowHeight(s: LiveTvSettings): Dp {
         "XLARGE" -> if (s.showProgramTimes) 76.dp else 56.dp
         else -> if (s.showProgramTimes) 52.dp else 38.dp
     }
+    if (s.detailedNames) return maxOf(h, 14.dp + 32.dp * guideScale(s))
     // Two-line channel names need room for two lines of the name.
     if (!s.twoLineChannelNames || !s.showChannelNames) return h
     val twoLineMin = when (s.effectiveGuideSize) {

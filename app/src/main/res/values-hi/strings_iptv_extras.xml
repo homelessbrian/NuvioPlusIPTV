@@ -1549,4 +1549,7 @@
     <string name="iptv_sports_region_au_short">ऑस्ट्रेलिया</string>
     <string name="iptv_stalker_external_unavailable">Stalker स्ट्रीम अभी सिर्फ़ Nuvio के अंदर चलती हैं। बाहरी प्लेबैक उपलब्ध नहीं है।</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  स्ट्रीमिंग</string>
+    <string name="iptv_sports_hint_autoplay">लाइव मैच: फ़ुल स्क्रीन में देखने के लिए OK  ·  मैच की जानकारी के लिए OK दबाए रखें</string>
+    <string name="iptv_sports_hint_autoplay_rows">लाइव मैच: फ़ुल स्क्रीन में देखने के लिए OK  ·  मैच की जानकारी के लिए OK दबाए रखें  ·  ◀ ▶ पंक्ति में घूमें</string>
+    <string name="iptv_sports_hub_live_autoplay">फ़ुल स्क्रीन में देखने के लिए OK  ·  मैच की जानकारी के लिए OK दबाए रखें</string>
 </resources>

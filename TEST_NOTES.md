@@ -37,6 +37,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - If a guide download gets cut off partway, the guide you already had is kept instead of losing listings (thanks bArKEr)
 - Guide updates and matching use less memory and finish faster on big guides; scrolling the guide reuses listings it already has (thanks bArKEr)
 - Long show descriptions in the guide preview now show every line, also on TVs with animations turned off (thanks bArKEr)
+- New Detailed Rows option (Settings › Live TV › Guide Layout, next to Two-Line Channel Names): event channels like "ESPN+ 12: Lakers vs Celtics" show the matchup on top with the channel name and number under it (thanks dwk001)
+- Scrolling the guide loads listings only for the rows around you, and the guide fills in nearby listings while you watch (not on low-memory TVs) (thanks dwk001)
 
 
 ## Rewind Anytime
@@ -53,6 +55,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Faster, lighter channel matching for games
 - Finding channels for games uses less memory when game times overlap (thanks bArKEr)
 - No goal pop-ups or scoring alerts for the game you're already watching; alerts from your other games still come through (thanks bArKEr)
+- Sports pages open faster and scores update without redrawing the whole page; Back from a game returns to the card you were on (thanks dwk001)
+- With Game Autoplay on, OK on a live game plays it full screen and hold OK opens game info; a game remembers the channel that worked last time (thanks dwk001)
 
 
 ## Other

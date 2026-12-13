@@ -936,4 +936,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Kunne ikke laste M3U-kanaloversikten. Bruker den lagrede hvis den finnes.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Ingen M3U-kanaler stemte overens. Viser Xtream-oversikten.</string>
     <string name="iptv_multiview_make_primary">Gjør til hoved</string>
+    <string name="iptv_settings_detailed_guide_rows">Detaljerte rader</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Vis kamper over feednavn og kanalnumre. Marker en lang tittel for å rulle den.</string>
 </resources>

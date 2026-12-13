@@ -939,4 +939,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Kan de M3U-zenderlijst niet laden. De opgeslagen lijst wordt gebruikt als die er is.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Geen M3U-zenders gematcht. De Xtream-zenderlijst wordt getoond.</string>
     <string name="iptv_multiview_make_primary">Maak hoofdvenster</string>
+    <string name="iptv_settings_detailed_guide_rows">Gedetailleerde rijen</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Toont wedstrijden boven feednamen en zendernummers. Markeer een lange titel om hem te laten scrollen.</string>
 </resources>

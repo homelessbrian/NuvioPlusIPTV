@@ -937,4 +937,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U raspored nije učitan. Koristi se sačuvani raspored ako postoji.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Nijedan M3U kanal se ne podudara. Prikazuje se Xtream raspored.</string>
     <string name="iptv_multiview_make_primary">Postavi kao glavni</string>
+    <string name="iptv_settings_detailed_guide_rows">Detaljni redovi</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Prikaži mečeve iznad naziva prenosa i brojeva kanala. Označite dug naslov da se pomera.</string>
 </resources>

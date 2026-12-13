@@ -1549,4 +1549,7 @@
     <string name="iptv_sports_region_au_short">Australien</string>
     <string name="iptv_stalker_external_unavailable">Stalker-Streams spielen derzeit nur in Nuvio. Externe Wiedergabe ist nicht verfügbar.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_sports_hint_autoplay">Live-Spiele  ·  OK: im Vollbild ansehen  ·  OK halten: Spielinfo</string>
+    <string name="iptv_sports_hint_autoplay_rows">Live-Spiele  ·  OK: im Vollbild ansehen  ·  OK halten: Spielinfo  ·  ◀ ▶ durch eine Zeile</string>
+    <string name="iptv_sports_hub_live_autoplay">OK: im Vollbild ansehen  ·  OK halten: Spielinfo</string>
 </resources>

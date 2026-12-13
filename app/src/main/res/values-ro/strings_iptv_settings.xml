@@ -937,4 +937,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Lista M3U nu a putut fi încărcată. Se folosește lista salvată, dacă există.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Niciun canal M3U nu s-a potrivit. Se afișează lista Xtream.</string>
     <string name="iptv_multiview_make_primary">Fă-l principal</string>
+    <string name="iptv_settings_detailed_guide_rows">Rânduri detaliate</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Afișează meciurile deasupra numelor fluxurilor și numerelor canalelor. Evidențiază un titlu lung pentru a-l derula.</string>
 </resources>

@@ -939,4 +939,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U kanal listesi yüklenemedi. Varsa kayıtlı liste kullanılıyor.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Hiçbir M3U kanalı eşleşmedi. Xtream listesi gösteriliyor.</string>
     <string name="iptv_multiview_make_primary">Ana yap</string>
+    <string name="iptv_settings_detailed_guide_rows">Ayrıntılı satırlar</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Maçları yayın adlarının ve kanal numaralarının üstünde gösterir. Uzun bir başlığı kaydırmak için vurgulayın.</string>
 </resources>

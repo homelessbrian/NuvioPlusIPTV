@@ -1548,4 +1548,7 @@
     <string name="iptv_sports_region_au_short">澳洲</string>
     <string name="iptv_stalker_external_unavailable">Stalker 訊號源目前只能在 Nuvio 內播放。無法外部播放。</string>
     <string name="iptv_brand_tagline">Live TV · On Demand · Streaming</string>
+    <string name="iptv_sports_hint_autoplay">直播比賽  ·  OK：全螢幕觀看  ·  長按 OK：比賽資訊</string>
+    <string name="iptv_sports_hint_autoplay_rows">直播比賽  ·  OK：全螢幕觀看  ·  長按 OK：比賽資訊  ·  OK：比賽資訊 · 按住 OK：觀看 · ◀ ▶ 瀏覽行</string>
+    <string name="iptv_sports_hub_live_autoplay">OK：全螢幕觀看  ·  長按 OK：比賽資訊</string>
 </resources>

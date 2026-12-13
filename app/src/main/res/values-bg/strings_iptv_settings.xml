@@ -936,4 +936,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U списъкът не можа да се зареди. Използва се запазеният, ако има такъв.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Няма съвпадащи M3U канали. Показва се списъкът на Xtream.</string>
     <string name="iptv_multiview_make_primary">Направи основен</string>
+    <string name="iptv_settings_detailed_guide_rows">Подробни редове</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Показва срещите над имената на излъчванията и номерата на каналите. Маркирайте дълго заглавие, за да се превърти.</string>
 </resources>

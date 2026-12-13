@@ -1549,4 +1549,7 @@
     <string name="iptv_sports_region_au_short">Australia</string>
     <string name="iptv_stalker_external_unavailable">Transmetimet Stalker luhen tani vetëm brenda Nuvio. Luajtja e jashtme nuk është e disponueshme.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_sports_hint_autoplay">Ndeshje live: OK për ta parë në ekran të plotë  ·  Mbani OK për info të ndeshjes</string>
+    <string name="iptv_sports_hint_autoplay_rows">Ndeshje live: OK për ta parë në ekran të plotë  ·  Mbani OK për info të ndeshjes  ·  ◀ ▶ nëpër rresht</string>
+    <string name="iptv_sports_hub_live_autoplay">OK për ta parë në ekran të plotë  ·  Mbani OK për info të ndeshjes</string>
 </resources>

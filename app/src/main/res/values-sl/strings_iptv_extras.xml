@@ -1549,4 +1549,7 @@
     <string name="iptv_sports_region_au_short">Avstralija</string>
     <string name="iptv_stalker_external_unavailable">Toki Stalker se trenutno predvajajo samo znotraj Nuvia. Zunanje predvajanje ni na voljo.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Pretakanje</string>
+    <string name="iptv_sports_hint_autoplay">Tekme v živo: OK za ogled čez cel zaslon  ·  Pridržite OK za podatke o tekmi</string>
+    <string name="iptv_sports_hint_autoplay_rows">Tekme v živo: OK za ogled čez cel zaslon  ·  Pridržite OK za podatke o tekmi  ·  ◀ ▶ po vrstici</string>
+    <string name="iptv_sports_hub_live_autoplay">OK za ogled čez cel zaslon  ·  Pridržite OK za podatke o tekmi</string>
 </resources>

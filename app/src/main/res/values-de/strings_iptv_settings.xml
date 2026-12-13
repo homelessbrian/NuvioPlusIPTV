@@ -939,4 +939,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U-Senderliste konnte nicht geladen werden. Die gespeicherte wird verwendet, falls vorhanden.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Keine M3U-Sender zugeordnet. Die Xtream-Senderliste wird angezeigt.</string>
     <string name="iptv_multiview_make_primary">Zum Hauptfenster machen</string>
+    <string name="iptv_settings_detailed_guide_rows">Detaillierte Zeilen</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Zeigt Begegnungen über Feed-Namen und Sendernummern. Markiere einen langen Titel, um ihn durchlaufen zu lassen.</string>
 </resources>

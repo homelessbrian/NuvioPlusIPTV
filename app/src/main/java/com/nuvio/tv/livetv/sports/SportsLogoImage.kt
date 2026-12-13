@@ -15,6 +15,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
+import androidx.compose.ui.platform.LocalContext
+import coil3.request.ImageRequest
 import java.net.URI
 
 /**
@@ -81,10 +83,11 @@ internal fun SportsLogoImage(
 ) {
     val px = with(LocalDensity.current) { size.roundToPx() }
     val small = remember(url, px) { SportsImages.sized(url, px) }
-    var smallFailed by remember(url) { mutableStateOf(false) }
+    var smallFailed by remember(small) { mutableStateOf(false) }
     val data = if (small != null && !smallFailed) small else SportsImages.secure(url)
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val model: Any = if (exactSize) remember(data, px) { SportsImages.request(ctx, data, px) } else data
+    // Always decoded at about the slot's size, so a big crest never sits in memory at full size.
+    val model = remember(ctx, data, px) { SportsImages.request(ctx, data, px.coerceAtLeast(1)) }
     AsyncImage(
         model = model,
         contentDescription = contentDescription,

@@ -74,7 +74,8 @@ internal object SportsPageLists {
         follows: SportsFollows,
         settings: SportsSettings,
         hasChannels: Boolean,
-        now: Long
+        now: Long,
+        restoredRows: MyTeamsPage? = null
     ): SportsPageData {
         val listings = SportsEventListings.forPage(
             events, known, follows, repo.dayStart(-SportsRepository.DAYS_BACK - 1),
@@ -168,7 +169,7 @@ internal object SportsPageLists {
             .sortedWith(compareByDescending<SportsEvent> { it.startMs }.thenBy { rank(it) })
             .let { if (leagueView != null) it.take(12) else it }
         val liveCount = dayEvents.count { it.state == GameState.LIVE && (it.hasTime || airingNow(it)) }
-        val rows = if (q.rowsPage) SportsRows.build(known, follows, now, q.rowsSport, liveUpcomingTitle = repo.liveUpcomingTitle()) { isMine(it, follows) } else null
+        val rows = if (q.rowsPage) restoredRows ?: SportsRows.build(known, follows, now, q.rowsSport, liveUpcomingTitle = repo.liveUpcomingTitle()) { isMine(it, follows) } else null
         return SportsPageData(q, dayEvents, allSports, allSport, DaySections(weekLong, live, upcoming, finished, liveCount), rows, sportLeagues, league, nextDay)
     }
 }

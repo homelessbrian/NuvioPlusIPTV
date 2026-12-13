@@ -1549,4 +1549,7 @@
     <string name="iptv_sports_region_au_short">Австралія</string>
     <string name="iptv_stalker_external_unavailable">Потоки Stalker зараз відтворюються лише всередині Nuvio. Зовнішнє відтворення недоступне.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Стрімінг</string>
+    <string name="iptv_sports_hint_autoplay">Матчі наживо  ·  OK — дивитися на весь екран  ·  Утримуйте OK — інформація про матч</string>
+    <string name="iptv_sports_hint_autoplay_rows">Матчі наживо  ·  OK — дивитися на весь екран  ·  Утримуйте OK — інформація про матч  ·  ◀ ▶ по рядку</string>
+    <string name="iptv_sports_hub_live_autoplay">OK — дивитися на весь екран  ·  Утримуйте OK — інформація про матч</string>
 </resources>

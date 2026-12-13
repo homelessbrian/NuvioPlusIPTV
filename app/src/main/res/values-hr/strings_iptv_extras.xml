@@ -1550,4 +1550,7 @@
     <string name="iptv_sports_region_au_short">Australija</string>
     <string name="iptv_stalker_external_unavailable">Stalker streamovi trenutačno se reproduciraju samo unutar Nuvija. Vanjska reprodukcija nije dostupna.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_sports_hint_autoplay">Utakmice uživo: OK za gledanje preko cijelog zaslona  ·  Držite OK za informacije o utakmici</string>
+    <string name="iptv_sports_hint_autoplay_rows">Utakmice uživo: OK za gledanje preko cijelog zaslona  ·  Držite OK za informacije o utakmici  ·  ◀ ▶ kroz redak</string>
+    <string name="iptv_sports_hub_live_autoplay">OK za gledanje preko cijelog zaslona  ·  Držite OK za informacije o utakmici</string>
 </resources>

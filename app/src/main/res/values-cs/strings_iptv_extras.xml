@@ -1551,4 +1551,7 @@
     <string name="iptv_sports_region_au_short">Austrálie</string>
     <string name="iptv_stalker_external_unavailable">Streamy Stalker se teď přehrávají jen uvnitř Nuvio. Externí přehrávání není k dispozici.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_sports_hint_autoplay">Živé zápasy: OK pro sledování na celé obrazovce  ·  Podržte OK pro informace o zápase</string>
+    <string name="iptv_sports_hint_autoplay_rows">Živé zápasy: OK pro sledování na celé obrazovce  ·  Podržte OK pro informace o zápase  ·  ◀ ▶ přes řádek</string>
+    <string name="iptv_sports_hub_live_autoplay">OK pro sledování na celé obrazovce  ·  Podržte OK pro informace o zápase</string>
 </resources>

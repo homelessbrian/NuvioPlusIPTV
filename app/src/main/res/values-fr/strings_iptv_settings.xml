@@ -940,4 +940,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s : impossible de charger la liste M3U. La liste enregistrée est utilisée si elle existe.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s : aucune chaîne M3U ne correspond. Affichage de la liste Xtream.</string>
     <string name="iptv_multiview_make_primary">Mettre en principal</string>
+    <string name="iptv_settings_detailed_guide_rows">Lignes détaillées</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Affiche les affiches des matchs au-dessus des noms de flux et des numéros de chaîne. Sélectionnez un titre long pour le faire défiler.</string>
 </resources>

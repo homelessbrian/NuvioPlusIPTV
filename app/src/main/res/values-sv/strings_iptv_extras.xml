@@ -1549,4 +1549,7 @@
     <string name="iptv_sports_region_au_short">Australien</string>
     <string name="iptv_stalker_external_unavailable">Stalker-strömmar spelas för närvarande bara inne i Nuvio. Extern uppspelning är inte tillgänglig.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_sports_hint_autoplay">Livematcher: OK för att titta i helskärm  ·  Håll OK för matchinfo</string>
+    <string name="iptv_sports_hint_autoplay_rows">Livematcher: OK för att titta i helskärm  ·  Håll OK för matchinfo  ·  ◀ ▶ genom en rad</string>
+    <string name="iptv_sports_hub_live_autoplay">OK för att titta i helskärm  ·  Håll OK för matchinfo</string>
 </resources>

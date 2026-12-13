@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -70,7 +71,7 @@ import java.util.Locale
  * My Teams as rows, like a TV app's home: the next big game (with the video window beside it),
  * then "Live & Upcoming", a row per team or country you follow, a row per league on your top bar,
  * and a row per whole league or sport you follow. Up and down between rows, left and right
- * through a row's games. OK opens the game info; hold OK plays it.
+ * through a row's games. The hub routes OK and hold according to Game Autoplay.
  */
 
 /** Days from today to [ms]: 0 today, 1 tomorrow, -1 yesterday. CornerBadge compares this, never the translated word. */
@@ -114,7 +115,7 @@ private val ROW_TOP_INSET = 33.dp
 
 /** The top half of My Sports: the big card (or the video window) and the table beside it. */
 private val TOP_HEIGHT = 186.dp
-private const val ROW_PREVIEW_DELAY_MS = 450L
+private const val ROW_PREVIEW_DELAY_MS = 100L
 
 @OptIn(ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -168,9 +169,7 @@ internal fun MyTeamsRows(
     // The top half follows the card you're on: the big card shows the highlighted row game (the
     // next big game again when the highlight goes back up to it), the table beside it its league.
     var previewId by remember { mutableStateOf<String?>(null) }
-    val preview = remember(page, previewId) {
-        previewId?.let { id -> page.rows.firstNotNullOfOrNull { row -> row.events.firstOrNull { it.id == id } } }
-    }
+    val preview = previewId?.let { page.byId[it] }
     val shownEv: SportsEvent? = preview ?: hero
     val showVideo = videoOn && windowInUse
     // No big card while the window is in use: the highlight starts on the first row instead.
@@ -179,38 +178,30 @@ internal fun MyTeamsRows(
             requesterFor("${r.key}|${r.events[r.startIndex.coerceIn(0, r.events.size - 1)].id}")
         }
     }
-    fun focusTop(back: FocusRequester?) {
-        val first = if (showVideo) firstRowReq() else null
-        runCatching { (back ?: first ?: heroReq).requestFocus() }
-            .onFailure { runCatching { (first ?: heroReq).requestFocus() }.onFailure { runCatching { firstRowReq()?.requestFocus() } } }
+    suspend fun focusTop(back: FocusRequester?): Boolean {
+        val first = if (showVideo) firstRowReq() else heroReq
+        return requestSportsFocus(back, first) || requestSportsFocus(heroReq, firstRowReq())
     }
-    // Holding OK on the big card plays it in the window, which takes the big card's place: the
-    // highlight moves down to the first row instead of being lost.
+    // A video can replace the focused hero. Move down when the first row attaches.
     var heroFocused by remember { mutableStateOf(false) }
     LaunchedEffect(showVideo) {
         if (!showVideo || !heroFocused) return@LaunchedEffect
-        delay(80)
         heroFocused = false
-        runCatching { firstRowReq()?.requestFocus() }
+        requestSportsFocus(firstRowReq())
     }
     var focusedOnce by remember { mutableStateOf(false) }
-    LaunchedEffect(loading, hero != null, page.rows.isNotEmpty()) {
+    var handledJump by remember { mutableIntStateOf(0) }
+    LaunchedEffect(loading, hero != null, page.rows.isNotEmpty(), jumpToHero) {
         if (loading) return@LaunchedEffect
-        delay(140)
-        if (focusedOnce || !autoFocus) return@LaunchedEffect
-        // Still loading your teams' games: wait for them (the highlight would be lost otherwise).
-        if (hero == null && page.rows.isEmpty() && !follows.isEmpty) return@LaunchedEffect
-        focusedOnce = true
-        val back = if (returning) lastFocus?.let { requesterFor(it) } else null
-        onReturned()
-        focusTop(back)
-    }
-
-    LaunchedEffect(jumpToHero, loading) {
-        if (jumpToHero == 0 || loading) return@LaunchedEffect
-        delay(160)
-        focusedOnce = true
-        focusTop(null)
+        val jump = jumpToHero != handledJump
+        if (!jump && (focusedOnce || !autoFocus)) return@LaunchedEffect
+        if (!jump && hero == null && page.rows.isEmpty() && !follows.isEmpty) return@LaunchedEffect
+        val back = if (!jump && returning) lastFocus?.let { requesterFor(it) } else null
+        if (focusTop(back)) {
+            handledJump = jumpToHero
+            focusedOnce = true
+            if (!jump) onReturned()
+        }
     }
 
     // Scrolling like Home's rows: the highlighted row's heading stays near the top (two rows show

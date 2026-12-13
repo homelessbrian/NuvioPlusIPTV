@@ -1549,4 +1549,7 @@
     <string name="iptv_sports_region_au_short">Avustralya</string>
     <string name="iptv_stalker_external_unavailable">Stalker yayınları şu anda yalnızca Nuvio içinde oynatılır. Harici oynatma kullanılamaz.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Yayın</string>
+    <string name="iptv_sports_hint_autoplay">Canlı maçlar: Tam ekran izlemek için OK  ·  Maç bilgisi için OK\'u basılı tutun</string>
+    <string name="iptv_sports_hint_autoplay_rows">Canlı maçlar: Tam ekran izlemek için OK  ·  Maç bilgisi için OK\'u basılı tutun  ·  ◀ ▶ satırda gezin</string>
+    <string name="iptv_sports_hub_live_autoplay">Tam ekran izlemek için OK  ·  Maç bilgisi için OK\'u basılı tutun</string>
 </resources>

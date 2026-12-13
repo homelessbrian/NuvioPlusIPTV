@@ -940,4 +940,6 @@
     <string name="iptv_xtream_backup_hosts">Servidores de respaldo (opcional, separados por comas)</string>
     <string name="iptv_xtream_backup_hosts_error">Introduce hasta cinco direcciones de servidor HTTP o HTTPS sin credenciales ni parámetros de consulta.</string>
     <string name="iptv_multiview_make_primary">Hacer principal</string>
+    <string name="iptv_settings_detailed_guide_rows">Filas detalladas</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Muestra los enfrentamientos encima de los nombres de las señales y los números de canal. Resalta un título largo para desplazarlo.</string>
 </resources>

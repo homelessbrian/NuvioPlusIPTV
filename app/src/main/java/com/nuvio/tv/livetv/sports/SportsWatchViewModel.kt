@@ -168,7 +168,10 @@ class SportsWatchViewModel @Inject constructor(
         val snapshot = permissions.value ?: return null
         val latestRules = (rules.value ?: return null).copy(
             sports = currentSettings, unlockedGroups = ParentalControls.unlocked.value)
-        val match = SportsWatchPolicy.resolveMatch(repo.matches.value[eventId].orEmpty(), channelKey) {
+        val matches = repo.matches.value[eventId].orEmpty()
+        val saved = if (channelKey == null) repo.lastGameChannel(eventId) else null
+        val ordered = if (saved == null) matches else matches.sortedByDescending { it.channel.key == saved }
+        val match = SportsWatchPolicy.resolveMatch(ordered, channelKey) {
             freshSource(it, snapshot, latestRules)
         } ?: return null
         return match.takeIf {

@@ -937,4 +937,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Não foi possível carregar a lista M3U. A usar a lista guardada, se existir.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Nenhum canal M3U correspondeu. A mostrar a lista Xtream.</string>
     <string name="iptv_multiview_make_primary">Tornar principal</string>
+    <string name="iptv_settings_detailed_guide_rows">Linhas detalhadas</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Mostra os jogos por cima dos nomes das emissões e dos números dos canais. Realce um título longo para o deslocar.</string>
 </resources>

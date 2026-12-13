@@ -938,4 +938,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Seznama M3U ni bilo mogoče naložiti. Uporablja se shranjeni, če obstaja.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Noben kanal M3U se ne ujema. Prikazan je seznam Xtream.</string>
     <string name="iptv_multiview_make_primary">Nastavi kot glavno</string>
+    <string name="iptv_settings_detailed_guide_rows">Podrobne vrstice</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Prikaže tekme nad imeni prenosov in številkami kanalov. Označite dolg naslov, da se pomika.</string>
 </resources>

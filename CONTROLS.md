@@ -141,7 +141,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | Button | Action |
 |---|---|
 | **OK** on a game | Game info: channels, score, Remind me, Record · with **Game Autoplay** on (Settings › Sports › Watching), a live game plays full screen instead |
-| **Hold OK** on a game | Watch it in the video window (again: full screen) |
+| **Hold OK** on a game | Watch it in the video window (again: full screen) · with **Game Autoplay** on, hold OK on a live game opens its game info instead |
 | **◀ / ▶** on the big card | Your next games |
 | **◀** on the first game in a row | Stays there (use **Back** to go up to the top) |
 | **▲** from the games | The top bar: My Sports, All Events, Tables, League Networks, your sports, then the round buttons on the right (Hide Scores, Multiview, Follow Teams & Leagues), which show their name while highlighted (and the day tabs on All Events) |

@@ -938,4 +938,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Daftar saluran M3U tidak dapat dimuat. Memakai daftar tersimpan jika ada.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Tidak ada saluran M3U yang cocok. Menampilkan daftar Xtream.</string>
     <string name="iptv_multiview_make_primary">Jadikan utama</string>
+    <string name="iptv_settings_detailed_guide_rows">Baris terperinci</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Tampilkan pertandingan di atas nama feed dan nomor saluran. Sorot judul panjang untuk menggulirnya.</string>
 </resources>

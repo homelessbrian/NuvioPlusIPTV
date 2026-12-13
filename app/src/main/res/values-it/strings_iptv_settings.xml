@@ -940,4 +940,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: impossibile caricare l\'elenco M3U. Viene usato quello salvato, se disponibile.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: nessun canale M3U corrisponde. Viene mostrato l\'elenco Xtream.</string>
     <string name="iptv_multiview_make_primary">Rendi principale</string>
+    <string name="iptv_settings_detailed_guide_rows">Righe dettagliate</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">Mostra le partite sopra i nomi dei feed e i numeri dei canali. Evidenzia un titolo lungo per farlo scorrere.</string>
 </resources>

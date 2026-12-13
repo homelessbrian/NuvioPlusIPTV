@@ -40,6 +40,7 @@ class SportsViewModel @Inject constructor(
     private val watchSelection: SportsWatchSelection,
     private val profiles: com.nuvio.tv.core.profile.ProfileManager,
     probeHost: SportsProbeHost,
+    @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context,
 ) : ViewModel() {
     private val channelProbeHost = probeHost.bind(viewModelScope)
     internal val channelChecks get() = channelProbeHost.results
@@ -143,14 +144,22 @@ class SportsViewModel @Inject constructor(
         watchSelection.select(q)
     }
 
-    /** The page's lists, rebuilt in the background when games, channels, follows or the minute change. */
-    internal val pageData: StateFlow<SportsPageData?> = kotlinx.coroutines.flow.combine(
-        kotlinx.coroutines.flow.combine(pageQuery.filterNotNull(), events, known, matches) { q, ev, kn, m -> PageInputs(q, ev, kn, m) },
-        kotlinx.coroutines.flow.combine(follows, settings, hasChannels, _now.map { it / 60_000L }.distinctUntilChanged()) { f, s, h, _ -> Triple(f, s, h) }
-    ) { a, b -> a to b }
-        .prepareSportsPages { (a, b) -> SportsPageLists.build(repo, a.q, a.events, a.known, a.matches, b.first, b.second, b.third, System.currentTimeMillis()) }
-        // Only while the page is on screen.
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), null)
+    internal val profile = profiles.activeProfileId
+    private val rowSnapshot = SportsRowSnapshot(context.cacheDir) { context.getString(com.nuvio.tv.R.string.iptv_sports_live_upcoming) }
+
+    internal val pageData: StateFlow<SportsPageSet?> = kotlinx.coroutines.flow.combine(
+        kotlinx.coroutines.flow.combine(pageQuery.filterNotNull(), events, known, matches) { q, ev, kn, m ->
+            PageInputs(q, ev, kn, m)
+        },
+        kotlinx.coroutines.flow.combine(follows, settings, hasChannels) { f, s, h -> Triple(f, s, h) },
+        profile,
+        _now.map { it / 60_000L }.distinctUntilChanged()
+    ) { a, b, id, _ ->
+        SportsPageInputs(a.q, a.events, a.known, a.matches, b.first, b.second, b.third, id, System.currentTimeMillis())
+    }.prepareHubPages(rowSnapshot) { input, query, rows ->
+        SportsPageLists.build(repo, query, input.events, input.known, input.matches, input.follows,
+            input.settings, input.hasChannels, input.now, rows)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), null)
 
     private class PageInputs(val q: SportsPageQuery, val events: List<SportsEvent>, val known: List<SportsEvent>, val matches: Map<String, List<ChannelMatch>>)
 
@@ -196,11 +205,26 @@ class SportsViewModel @Inject constructor(
         event: SportsEvent, matches: List<ChannelMatch>, mode: SportsAutoplayMode, limit: Int,
     ): ChannelMatch? {
         val sort = repo.channelOrder.value
-        val candidates = SportsAutoplay.candidates(matches, sort)
+        val ranked = SportsAutoplay.candidates(matches, sort)
+        val saved = repo.lastGameChannel(event.id) ?: repo.savedGameChannel(event.id)
+        // The player's station copies need not appear in the game's ranked matches.
+        // Resolve the saved key against today's playlist, then apply the normal playback guard.
+        val previous = saved?.let { key ->
+            ranked.firstOrNull { it.channel.key == key }
+                ?: if (event.state == GameState.LIVE && repo.isGameBackup(event.id, key)) {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        repo.channelsForPicker().firstOrNull { it.key == key }?.let(::asMatch)
+                    }
+                } else null
+        }?.takeIf { channelProbeHost.playbackGuard(it.channel)() }
+        val candidates = if (previous == null) ranked else listOf(previous) + (ranked - previous)
         if (candidates.isEmpty()) return null
         if (mode != SportsAutoplayMode.CHECK) return candidates.firstOrNull { channelProbeHost.playbackGuard(it.channel)() }
         // Keep the playback guard tied to the current profile, even if the check page has closed.
         val checks = channelProbeHost.checkForAutoplay(event.id, candidates.take(SportsAutoplay.checkCount(limit)).map { it.channel })
+        if (previous != null && SportsAutoplay.pick(listOf(previous), checks, sort) {
+                channelProbeHost.playbackGuard(it.channel)()
+            } != null) return previous
         return SportsAutoplay.pick(candidates, checks, sort) { channelProbeHost.playbackGuard(it.channel)() }
     }
 

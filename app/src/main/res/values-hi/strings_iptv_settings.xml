@@ -936,4 +936,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U चैनल सूची लोड नहीं हो सकी। उपलब्ध होने पर सहेजी गई सूची उपयोग हो रही है।</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: कोई M3U चैनल मेल नहीं खाया। Xtream सूची दिखाई जा रही है।</string>
     <string name="iptv_multiview_make_primary">मुख्य बनाएँ</string>
+    <string name="iptv_settings_detailed_guide_rows">विस्तृत पंक्तियाँ</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">फ़ीड नामों और चैनल नंबरों के ऊपर मुकाबले दिखाएँ। लंबे शीर्षक को स्क्रॉल करने के लिए उसे हाइलाइट करें।</string>
 </resources>

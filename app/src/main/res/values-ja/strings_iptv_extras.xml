@@ -1548,4 +1548,7 @@
     <string name="iptv_sports_region_au_short">オーストラリア</string>
     <string name="iptv_stalker_external_unavailable">Stalkerストリームは現在Nuvio内でのみ再生できます。外部再生は利用できません。</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  ストリーミング</string>
+    <string name="iptv_sports_hint_autoplay">ライブの試合  ·  OK：全画面で観る  ·  OK長押し：試合情報</string>
+    <string name="iptv_sports_hint_autoplay_rows">ライブの試合  ·  OK：全画面で観る  ·  OK長押し：試合情報  ·  ◀ ▶：行内を移動</string>
+    <string name="iptv_sports_hub_live_autoplay">OK：全画面で観る  ·  OK長押し：試合情報</string>
 </resources>

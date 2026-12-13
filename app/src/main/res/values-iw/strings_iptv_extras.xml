@@ -1550,4 +1550,7 @@
     <string name="iptv_sports_region_au_short">אוסטרליה</string>
     <string name="iptv_stalker_external_unavailable">זרמי Stalker מתנגנים כרגע רק בתוך Nuvio. הפעלה חיצונית לא זמינה.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  סטרימינג</string>
+    <string name="iptv_sports_hint_autoplay">משחקים בשידור חי: OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק</string>
+    <string name="iptv_sports_hint_autoplay_rows">משחקים בשידור חי: OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק  ·  ◀ ▶ לאורך שורה</string>
+    <string name="iptv_sports_hub_live_autoplay">OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק</string>
 </resources>

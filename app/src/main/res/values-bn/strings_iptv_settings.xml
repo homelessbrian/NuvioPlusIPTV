@@ -936,4 +936,6 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U চ্যানেল তালিকা লোড করা যায়নি। সংরক্ষিত তালিকা থাকলে সেটি ব্যবহার করা হচ্ছে।</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: কোনো M3U চ্যানেল মেলেনি। Xtream তালিকা দেখানো হচ্ছে।</string>
     <string name="iptv_multiview_make_primary">প্রধান করুন</string>
+    <string name="iptv_settings_detailed_guide_rows">বিস্তারিত সারি</string>
+    <string name="iptv_settings_detailed_guide_rows_desc">ফিডের নাম ও চ্যানেল নম্বরের উপরে ম্যাচ দেখান। লম্বা শিরোনাম স্ক্রল করতে সেটি হাইলাইট করুন।</string>
 </resources>
