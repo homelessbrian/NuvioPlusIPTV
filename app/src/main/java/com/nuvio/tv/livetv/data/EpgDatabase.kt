@@ -104,8 +104,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     // ------------------------------------------------------------ fingerprint, revision
 
     /** Stores the fingerprint, and its parts (or clears stale parts), inside the caller's transaction. */
-    private fun putFingerprint(db: SQLiteDatabase, fingerprint: String, parts: String?) {
-        putRevision(db)
+    private fun putFingerprint(db: SQLiteDatabase, fingerprint: String, parts: String?, listingsChanged: Boolean = true) {
+        if (listingsChanged) putRevision(db)
         db.insertWithOnConflict("meta", null, ContentValues().apply { put("k", "fingerprint"); put("v", fingerprint) },
             SQLiteDatabase.CONFLICT_REPLACE)
         if (parts != null) {
@@ -1147,18 +1147,30 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 gone -= OWN_SOURCE
                 gone.forEach { src -> forgetSource(db, src) }
                 val known = guideChannels(db)
-                db.delete("chan", null, null)
-                db.delete("auto", null, null)
-                val ins = db.compileStatement("INSERT OR REPLACE INTO chan (ch, gid, sh) VALUES (?,?,?)")
-                links.forEach { (ch, link) ->
-                    val gid = known[link.sourceId + "\u0000" + link.xmltvId]?.first ?: return@forEach
-                    ins.clearBindings(); ins.bindString(1, ch); ins.bindLong(2, gid); ins.bindLong(3, link.shiftMs)
-                    ins.executeInsert()
+                val linksChanged = try {
+                    !sameGuideLinks(db, links, known)
+                } catch (e: RuntimeException) {
+                    // CursorWindowAllocationException was hidden from the public SDK before API 33.
+                    if (e !is android.database.sqlite.SQLiteException &&
+                        e.javaClass.name != "android.database.CursorWindowAllocationException") throw e
+                    true
                 }
-                ins.close()
+                if (linksChanged) {
+                    db.delete("chan", null, null)
+                    db.compileStatement("INSERT OR REPLACE INTO chan (ch, gid, sh) VALUES (?,?,?)").use { ins ->
+                        links.forEach { (ch, link) ->
+                            val gid = known[link.sourceId + "\u0000" + link.xmltvId]?.first ?: return@forEach
+                            ins.clearBindings(); ins.bindString(1, ch); ins.bindLong(2, gid); ins.bindLong(3, link.shiftMs)
+                            ins.executeInsert()
+                        }
+                    }
+                }
+                db.delete("auto", null, null)
                 putAuto(db, auto)
                 releaseUnused(db)
-                putFingerprint(db, fingerprint, parts)
+                // SourceWriter has already revised any programmes it published. When the links
+                // also stay the same, metadata alone doesn't invalidate cached Sports matches.
+                putFingerprint(db, fingerprint, parts, listingsChanged = linksChanged || gone.isNotEmpty())
                 db.setTransactionSuccessful()
             } finally {
                 db.endTransaction()
@@ -1168,6 +1180,19 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
         clearUpLater()
     }
+
+    private fun sameGuideLinks(db: SQLiteDatabase, links: Map<String, GuideLink>, known: Map<String, Pair<Long, Boolean>>): Boolean =
+        db.rawQuery("SELECT ch, gid, sh FROM chan ORDER BY rowid", null).use { cursor ->
+            // Row order matters because grouped Sports reads preserve the order of channel aliases.
+            for ((channel, link) in links) {
+                val (gid, live) = known[link.sourceId + "\u0000" + link.xmltvId] ?: continue
+                // An emptied guide can still have rows waiting for background cleanup.
+                if (!live) return@use false
+                if (!cursor.moveToNext() || cursor.getString(0) != channel || cursor.getLong(1) != gid ||
+                    cursor.getLong(2) != link.shiftMs) return@use false
+            }
+            !cursor.moveToNext()
+        }
 
     private fun putAuto(db: SQLiteDatabase, auto: Map<String, EpgAssignment>) {
         if (auto.isEmpty()) return
