@@ -30,7 +30,8 @@ enum class CardStyle(val id: String) {
 
     companion object {
         /** Any saved value that is not a current design (a removed gradient, "blend", "Gradient 2") becomes the default. */
-        fun of(id: String?) = values().firstOrNull { it.id == id } ?: GRADIENT
+        /** Ghost and Studio are no longer offered (Ghost needed a fan logo site): a saved choice of either shows Gradient. */
+        fun of(id: String?) = values().firstOrNull { it.id == id && it != GHOST && it != STUDIO } ?: GRADIENT
     }
 }
 

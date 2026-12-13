@@ -469,8 +469,10 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         super.onCreate(savedInstanceState)
         // Modern Interface: known before the first frame is composed, so nothing draws in the classic look first.
         runCatching {
+            com.nuvio.tv.livetv.ui.ModernLook.detectAvailable(this)
+            com.nuvio.tv.livetv.modern.ModernPrefs.detectLowMemory(this)
             val look = com.nuvio.tv.livetv.startup.StartPage.cachedLook(this, com.nuvio.tv.livetv.model.LiveTvSettings())
-            com.nuvio.tv.livetv.ui.ModernLook.on = look.modernInterface
+            com.nuvio.tv.livetv.ui.ModernLook.applySwitch(look.modernInterface)
             com.nuvio.tv.livetv.modern.ModernPrefs.apply(look)
         }
         // Live TV fork: a fresh open of the app (not a rebuild of the same screen), so "Start in
@@ -1274,7 +1276,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         .collectAsState(initial = remember { com.nuvio.tv.livetv.startup.StartPage.cachedLook(this@MainActivity, com.nuvio.tv.livetv.model.LiveTvSettings()) })
                         .value
                     // Modern Interface (Settings → Live TV → Look): read by the guide and Sports hub.
-                    androidx.compose.runtime.SideEffect { com.nuvio.tv.livetv.ui.ModernLook.on = liveTvSettingsNow.modernInterface }
+                    androidx.compose.runtime.SideEffect { com.nuvio.tv.livetv.ui.ModernLook.applySwitch(liveTvSettingsNow.modernInterface) }
                     androidx.compose.runtime.SideEffect { com.nuvio.tv.livetv.modern.ModernPrefs.apply(liveTvSettingsNow) }
                     val liveTvInSidebar = liveTvSettingsNow.showInSidebar
                     // Live TV fork: On Demand shows in the menu only when a provider's movies or

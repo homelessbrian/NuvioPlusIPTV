@@ -25,12 +25,6 @@ import androidx.compose.material.icons.filled.Check
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -620,8 +614,7 @@ private fun LeagueCircle(text: String, league: League?, selected: Boolean, onLon
 
 /**
  * The logo to show for a team: the crest the feed carries right away (so a card is never empty while it waits), then
- * the best one the logo providers have (see [SportsLogoResolver]: TheSportsDB, football-logos, SportsDataverse, ESPN,
- * the one picked in Sports settings first). When no provider has anything and the feed has none, the letters remain.
+ * the best one the logo providers have (see [SportsLogoResolver]: TheSportsDB, then ESPN). When no provider has anything and the feed has none, the letters remain.
  */
 /** A league's logo: the feed's right away, then the best the provider chain has (see [LeagueLogoResolver]). */
 @Composable
@@ -1028,7 +1021,7 @@ internal fun MuiMatchCard(
                     )
                     // A soft shade at the top keeps the LIVE tag and the league mark readable on any picture.
                     Box(Modifier.fillMaxWidth().height(58.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(Color(0xB3000000), Color.Transparent))))
-                } else if (focused && ModernPrefs.cardGradient && ModernPrefs.scaleOn) MeshGlow(c1, c2)
+                }
                 if (ev.state == GameState.LIVE) MuiLiveTag(Modifier.align(Alignment.TopStart).padding(ch * 0.07f), pill = true)
                 if (reminded) Icon(Icons.Filled.NotificationsActive, null, tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(ch * 0.07f).size(ch * 0.14f))
                 // The league mark: symbol-only match-card PNG, centred 17% down, 19% of the card's height.
@@ -1124,22 +1117,6 @@ private fun EventHero(art: EventArt?) {
             )
         }
     }
-}
-
-/** The optional animated glow behind the focused card: two soft colour spots drifting. Drawn only for the card in focus. */
-@Composable
-private fun MeshGlow(c1: Color, c2: Color) {
-    val t = rememberInfiniteTransition(label = "mesh")
-    val p by t.animateFloat(0f, 1f, infiniteRepeatable(tween(5200, easing = LinearEasing), RepeatMode.Reverse), label = "meshP")
-    Box(
-        Modifier.fillMaxSize().drawBehind {
-            val r = size.width * 0.55f
-            val a = Offset(size.width * (0.15f + 0.3f * p), size.height * (0.25f + 0.2f * p))
-            val b = Offset(size.width * (0.85f - 0.3f * p), size.height * (0.75f - 0.2f * p))
-            drawCircle(Brush.radialGradient(listOf(c1.copy(alpha = 0.38f), Color.Transparent), center = a, radius = r), r, a)
-            drawCircle(Brush.radialGradient(listOf(c2.copy(alpha = 0.38f), Color.Transparent), center = b, radius = r), r, b)
-        }
-    )
 }
 
 // ------------------------------------------------------------------ the game drawer

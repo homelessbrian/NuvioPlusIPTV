@@ -192,9 +192,7 @@ fun SportsSettingsContent(
                     if (com.nuvio.tv.livetv.ui.ModernLook.on) {
                         val designs = listOf(
                             "gradient" to stringResource(R.string.mui_sports_card_gradient),
-                            "split" to stringResource(R.string.mui_sports_card_split),
-                            "ghost" to stringResource(R.string.mui_sports_card_ghost),
-                            "studio" to stringResource(R.string.mui_sports_card_studio)
+                            "split" to stringResource(R.string.mui_sports_card_split)
                         )
                         SettingsActionRow(
                             title = stringResource(R.string.mui_sports_card_design),
@@ -203,26 +201,7 @@ fun SportsSettingsContent(
                             leadingIcon = Icons.Default.Tune,
                             onClick = { update { it.copy(cardDesign = designs[(designs.indexOfFirst { d -> d.first == it.cardDesign } + 1).mod(designs.size)].first) } }
                         )
-                        val providers = listOf("auto" to stringResource(R.string.mui_sports_logo_auto), "tsdb" to "TheSportsDB", "footballlogos" to "football-logos", "sdv" to "SportsDataverse", "espn" to "ESPN")
-                        SettingsActionRow(
-                            title = stringResource(R.string.mui_sports_logo_source),
-                            subtitle = stringResource(R.string.mui_sports_logo_source_hint),
-                            value = providers.firstOrNull { it.first == s.logoProvider }?.second ?: stringResource(R.string.mui_sports_logo_auto),
-                            leadingIcon = Icons.Default.Public,
-                            onClick = { update { it.copy(logoProvider = providers[(providers.indexOfFirst { d -> d.first == it.logoProvider } + 1).mod(providers.size)].first) } }
-                        )
                     }
-                    if (com.nuvio.tv.livetv.ui.ModernLook.on) SettingsActionRow(
-                        title = stringResource(R.string.mui_sports_artwork_key),
-                        subtitle = stringResource(R.string.mui_sports_artwork_key_hint),
-                        value = when {
-                            s.tsdbKey.isBlank() -> stringResource(R.string.mui_sports_key_not_set)
-                            s.tsdbKey.length <= 4 -> stringResource(R.string.mui_sports_key_set)
-                            else -> "••••" + s.tsdbKey.takeLast(3)
-                        },
-                        leadingIcon = Icons.Default.Public,
-                        onClick = { dialog = "tsdbKey" }
-                    )
                     SettingsToggleRow(
                         "Score on the Info Bar",
                         "Shows the live score on Live TV's info bar while you watch a game",

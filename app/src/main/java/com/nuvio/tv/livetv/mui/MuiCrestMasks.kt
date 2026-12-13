@@ -156,8 +156,8 @@ internal object CrestMasks {
     private fun svgUrlOf(app: Context, team: TeamInfo): String? {
         loadIndex(app)
         val known = svgUrls[team.key] ?: run {
-            val slug = SportsLogoResolver.footySlug(app, team)
-            val u = if (slug == null) "" else "https://assets.footylogos.com/logos/$slug-white-logo-footylogos.svg"
+            // No white crest source now that fan logo sites are not used: the card draws without a ghost crest.
+            val u = ""
             svgUrls[team.key] = u
             indexChanged(app)
             u

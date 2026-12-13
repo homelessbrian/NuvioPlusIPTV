@@ -22,6 +22,19 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 internal object ModernLook {
     var on by mutableStateOf(false)
 
+    /**
+     * Whether this build offers the Modern Interface at all: test builds (and debug builds) only,
+     * until every Live TV screen has the new look. Release builds always show the classic look.
+     */
+    var available = false
+
+    /** Turns the look on only where it is offered; set from MainActivity. */
+    fun applySwitch(wanted: Boolean) { on = available && wanted }
+
+    fun detectAvailable(context: android.content.Context) {
+        available = context.packageName.endsWith(".test") || com.nuvio.tv.BuildConfig.DEBUG
+    }
+
     val Background = Color(0xFF000000)   // screen: pure OLED black
     val Panel = Color(0xFF111216)        // raised background, panels, modals
     val Surface = Color(0xFF111216)      // menus

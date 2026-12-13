@@ -877,37 +877,26 @@ internal fun LiveTvSettingsContent(
                     focusFirst = firstFocus(LiveTvPage.GUIDE)
                 ) {
                     SubHeading(context.getString(R.string.iptv_settings_look))
-                    SettingsToggleRow(
+                    // Offered in test builds only, until every Live TV screen has the new look.
+                    if (com.nuvio.tv.livetv.ui.ModernLook.available) SettingsToggleRow(
                         context.getString(R.string.iptv_settings_modern_interface),
                         context.getString(R.string.iptv_settings_modern_interface_summary),
                         s.modernInterface,
                         { update { it.copy(modernInterface = !it.modernInterface) } }
                     )
                     // The Modern Interface's own options: shown only while it is on.
-                    if (s.modernInterface) {
-                        SettingsActionRow(
-                            title = context.getString(R.string.iptv_settings_modern_motion),
-                            subtitle = context.getString(R.string.iptv_settings_modern_motion_summary),
-                            value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, s.modernMotion),
-                            onClick = { update { it.copy(modernMotion = com.nuvio.tv.livetv.modern.modernNext(it.modernMotion, listOf("smooth", "light", "off"))) } }
-                        )
+                    if (com.nuvio.tv.livetv.ui.ModernLook.available && s.modernInterface) {
                         SettingsActionRow(
                             title = context.getString(R.string.iptv_settings_modern_size),
                             subtitle = context.getString(R.string.iptv_settings_modern_size_summary),
                             value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, s.modernSize),
                             onClick = { update { it.copy(modernSize = com.nuvio.tv.livetv.modern.modernNext(it.modernSize, listOf("compact", "default", "large", "xlarge"))) } }
                         )
-                        SettingsToggleRow(
-                            context.getString(R.string.iptv_settings_modern_card_gradient),
-                            context.getString(R.string.iptv_settings_modern_card_gradient_summary),
-                            s.modernCardGradient,
-                            { update { it.copy(modernCardGradient = !it.modernCardGradient) } }
-                        )
                         SettingsActionRow(
                             title = context.getString(R.string.iptv_settings_modern_full_bar),
                             subtitle = context.getString(R.string.iptv_settings_modern_full_bar_summary),
-                            value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, s.modernFullBar),
-                            onClick = { update { it.copy(modernFullBar = com.nuvio.tv.livetv.modern.modernNext(it.modernFullBar, listOf("fade", "panel", "full"))) } }
+                            value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, if (s.modernFullBar == "full") "fade" else s.modernFullBar),
+                            onClick = { update { it.copy(modernFullBar = com.nuvio.tv.livetv.modern.modernNext(if (it.modernFullBar == "full") "fade" else it.modernFullBar, listOf("fade", "panel"))) } }
                         )
                         SettingsToggleRow(
                             context.getString(R.string.iptv_settings_modern_flags),

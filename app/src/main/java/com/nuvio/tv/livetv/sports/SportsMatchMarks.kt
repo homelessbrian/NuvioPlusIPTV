@@ -48,17 +48,13 @@ internal object SportsMatchMarks {
         val mode: MarkMode,
     )
 
+    // Leagues without an entry (the big European leagues among them, until checked ESPN or TheSportsDB marks are
+    // added) show the league's own logo on the card instead.
     val SPECS: Map<String, MarkSpec> = mapOf(
-        "soccer/eng.1" to MarkSpec("https://assets.footylogos.com/logos/premier-league-england-white-logo-footylogos.svg", 0.0f, 1.0f, MarkMode.ALPHA_WHITE),
-        "soccer/esp.1" to MarkSpec("https://assets.footylogos.com/logos/laliga-spain/laliga-spain-logo-footylogos.svg", 0.0f, 0.67f, MarkMode.ALPHA_WHITE),
-        "soccer/fra.1" to MarkSpec("https://assets.footylogos.com/logos/ligue-1-france/ligue-1-france-logo-footylogos.svg", 0.0f, 0.67f, MarkMode.ALPHA_WHITE),
         "soccer/ita.1" to MarkSpec("https://a.espncdn.com/i/leaguelogos/soccer/500/12.png", 0.092f, 0.604f, MarkMode.COLOR_BLEND_WHITE),
-        "soccer/ger.1" to MarkSpec("https://assets.footylogos.com/logos/bundesliga-germany/bundesliga-germany-logo-footylogos.svg", 0.0f, 0.8f, MarkMode.WHITE_ONLY),
         "soccer/uefa.champions" to MarkSpec("https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2.png", 0.0f, 0.72f, MarkMode.ALPHA_WHITE),
         "soccer/uefa.europa" to MarkSpec("https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2310.png", 0.0f, 0.53f, MarkMode.ALPHA_WHITE),
-        "soccer/uefa.europa.conf" to MarkSpec("https://assets.football-logos.cc/logos/tournaments/700x700/uefa-conference-league.4a977457.png", 0.0f, 0.51f, MarkMode.ALPHA_WHITE),
         "soccer/usa.1" to MarkSpec("https://a.espncdn.com/i/leaguelogos/soccer/500-dark/19.png", 0.0f, 1.0f, MarkMode.ORIG),
-        "soccer/fifa.world" to MarkSpec("https://assets.footylogos.com/logos/fifa-club-world-cup-logo-footylogos.svg", 0.0f, 1.0f, MarkMode.ORIG),
         "soccer/uefa.euro" to MarkSpec("https://a.espncdn.com/i/leaguelogos/soccer/500-dark/74.png", 0.0f, 1.0f, MarkMode.ORIG),
         "soccer/eng.fa" to MarkSpec("https://a.espncdn.com/i/leaguelogos/soccer/500-dark/40.png", 0.0f, 1.0f, MarkMode.ORIG),
         "basketball/nba" to MarkSpec("https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/nba.png&w=500&h=500&transparent=true", 0.0f, 1.0f, MarkMode.ORIG),

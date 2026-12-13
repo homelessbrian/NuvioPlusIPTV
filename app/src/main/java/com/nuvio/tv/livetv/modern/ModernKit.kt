@@ -75,8 +75,20 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 
 /** The Modern Interface's extra settings, copied in from LiveTvSettings by MainActivity. */
 internal object ModernPrefs {
-    /** "smooth" (focus scale and fades), "light" (fades only), "off" (no animation at all). */
+    /**
+     * "smooth" (focus scale and fades) or "light" (fades only). Not a setting: chosen by the device,
+     * lighter on low-memory boxes so the redesign stays quick there.
+     */
     var motion by mutableStateOf("smooth")
+
+    /** Low-memory device (same test as seek previews); set once from MainActivity. */
+    var lowMemory = false
+
+    fun detectLowMemory(context: android.content.Context) {
+        val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+        lowMemory = am == null || am.isLowRamDevice || am.memoryClass <= 192
+        motion = if (lowMemory) "light" else "smooth"
+    }
     var cardGradient by mutableStateOf(true)
     /** The full screen info bar style: "fade", "panel" or "full". */
     var fullBar by mutableStateOf("fade")
@@ -90,9 +102,9 @@ internal object ModernPrefs {
     val scaleOn: Boolean get() = motion == "smooth"
 
     fun apply(s: LiveTvSettings) {
-        if (motion != s.modernMotion) motion = s.modernMotion
-        if (cardGradient != s.modernCardGradient) cardGradient = s.modernCardGradient
-        if (fullBar != s.modernFullBar) fullBar = s.modernFullBar
+        // Motion follows the device (see detectLowMemory); team colours on game cards always stay on.
+        val bar = if (s.modernFullBar == "full") "fade" else s.modernFullBar
+        if (fullBar != bar) fullBar = bar
         if (flags != s.modernFlags) flags = s.modernFlags
         if (size != s.modernSize) size = s.modernSize
     }

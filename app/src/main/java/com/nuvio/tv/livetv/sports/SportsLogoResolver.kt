@@ -7,9 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.nuvio.tv.livetv.data.ForkHttp
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -21,19 +19,11 @@ import java.util.concurrent.TimeUnit
 /*
  * One place that answers "which logo for this team?".
  *
- * Five providers, in this order when the choice is Automatic (the first that has a real logo wins):
+ * Two providers, in this order (the first that has a real logo wins):
  *   1. TheSportsDB       its search API gives a badge; a short table of checked badge URLs covers the teams the API
  *                        answers with nothing for (the badge files exist on its CDN regardless).
- *   2. footylogos        no scraping and no guessing: a bundled index (assets/footylogos-index.json, name to slug) gives the
- *                        slug and the 512 px PNG is loaded from footylogos.com, the SVG only if the PNG fails.
- *   3. football-logos    a website, not an API: a club's page embeds its logo URLs, and the file name carries a hash that
- *                        differs per size, so the URL is READ from the page, never built from the name. One club at a
- *                        time, cached; a club whose page can't be read is a miss.
- *   4. SportsDataverse   a CSV manifest on GitHub plus a CDN, keyed by ESPN team id. Downloaded once, boiled down to a
- *                        small index on disk, refreshed once a week.
- *   5. ESPN              the logo the feed already carries: the weakest (limited coverage, some outdated), so last.
- * A provider picked in Sports settings is tried FIRST; the others follow in the order above, so a miss never leaves
- * a black circle while another provider has the crest.
+ *   2. ESPN              the logo the feed already carries.
+ * Fan logo sites are not used: they are small hobby sites, and every TV loading from them could get the app blocked.
  *
  * Nothing is bundled: every logo stays on its own CDN. Every candidate is checked by what it really is (the bytes
  * decode to an image of a sensible size), never by HTTP status alone, because ESPN answers a missing logo with a
@@ -43,21 +33,16 @@ import java.util.concurrent.TimeUnit
 internal object SportsLogoResolver {
     enum class Provider(val id: String, val label: String) {
         TSDB("tsdb", "TheSportsDB"),
-        FOOTYLOGOS("footylogos", "footylogos"),
-        FOOTBALL_LOGOS("footballlogos", "football-logos"),
-        SDV("sdv", "SportsDataverse"),
         ESPN("espn", "ESPN"),
     }
 
     class Hit(val url: String, val provider: Provider)
 
-    private val AUTO_ORDER = listOf(Provider.TSDB, Provider.FOOTYLOGOS, Provider.FOOTBALL_LOGOS, Provider.SDV, Provider.ESPN)
+    private val AUTO_ORDER = listOf(Provider.TSDB, Provider.ESPN)
 
-    /** The order for a stored choice: the picked provider first, the rest in the automatic order. */
-    fun orderFor(choice: String): List<Provider> {
-        val first = AUTO_ORDER.firstOrNull { it.id == choice } ?: return AUTO_ORDER
-        return listOf(first) + AUTO_ORDER.filter { it != first }
-    }
+    /** Always the same order now (there is no Logo Source setting): TheSportsDB, then the ESPN crest the feed carries. */
+    @Suppress("UNUSED_PARAMETER")
+    fun orderFor(choice: String): List<Provider> = AUTO_ORDER
 
     /** Bumped when the provider choice changes: composables that resolved a logo resolve it again. */
     var generation by mutableIntStateOf(0)
@@ -68,8 +53,6 @@ internal object SportsLogoResolver {
     private const val MISS_TTL_MS = 6L * 3_600_000
     /** A network failure or timeout is retried after this, and is never written to disk. */
     private const val FAIL_RETRY_MS = 5L * 60_000
-    private const val MANIFEST_TTL_MS = 7L * 24 * 3_600_000
-    private const val MANIFEST_URL = "https://raw.githubusercontent.com/sportsdataverse/sdv-assets/main/manifest/marks.csv"
     private const val MIN_BYTES = 400
     private const val MAX_BYTES = 1_500_000
 
@@ -87,7 +70,8 @@ internal object SportsLogoResolver {
     @Volatile private var loaded = false
     @Volatile private var dirty = false
 
-    private fun cacheFile(ctx: Context) = File(ctx.cacheDir, "sports_logo_answers.json")
+    // v2: answers saved before the fan logo sites were dropped are not reused.
+    private fun cacheFile(ctx: Context) = File(ctx.cacheDir, "sports_logo_answers_v2.json")
 
     private fun ensureLoaded(ctx: Context) = synchronized(lock) {
         if (loaded) return@synchronized
@@ -125,7 +109,7 @@ internal object SportsLogoResolver {
         generation++
     }
 
-    private fun cacheKey(t: TeamInfo) = "${SportsLookPrefs.logoProvider}|${t.leagueId}|${t.id}|${norm(t.name)}"
+    private fun cacheKey(t: TeamInfo) = "auto|${t.leagueId}|${t.id}|${norm(t.name)}"
 
     // ------------------------------------------------------------------ answers without waiting
 
@@ -157,11 +141,10 @@ internal object SportsLogoResolver {
      * that asked, on the screen thread). Cheap to call again: it returns at once after the first time.
      */
     suspend fun warm(ctx: Context) {
-        if (loaded && topLogos != null) return
+        if (loaded) return
         withContext(Dispatchers.IO) {
             val app = ctx.applicationContext
             runCatching { ensureLoaded(app) }
-            runCatching { instant(app, TeamInfo("", "", "", "", "", null, null, null, null)) }
         }
     }
 
@@ -232,9 +215,6 @@ internal object SportsLogoResolver {
             val answer = runCatching {
                 when (p) {
                     Provider.TSDB -> fromTsdb(team)
-                    Provider.FOOTYLOGOS -> fromFootylogos(ctx, team)
-                    Provider.FOOTBALL_LOGOS -> fromFootballLogos(team)
-                    Provider.SDV -> fromSdv(ctx, team)
                     Provider.ESPN -> if (team.logo.isNullOrBlank()) Answer.None else Answer.Found(team.logo)
                 }
             }.getOrDefault(Answer.Failed)
@@ -364,198 +344,6 @@ internal object SportsLogoResolver {
         return Answer.None
     }
 
-    // ------------------------------------------------------------------ 2. footylogos (a bundled index, no scraping)
-
-    /**
-     * assets/footylogos-index.json: footylogos.com's own slugs, one per club or competition (the {"clubs": {...}} object form
-     * still loads); replaceable by a newer copy in the app's files. The slug is never guessed on the TV: a name that is not
-     * in the index is a miss.
-     */
-    private class FootyIndex(val clubs: Map<String, String>, val competitions: Map<String, String>)
-
-    @Volatile private var footyIndex: FootyIndex? = null
-
-    /**
-     * The bundled index (assets/footylogos-index.json) is a list of footylogos.com's own slugs; a slug is its name in words
-     * ("1-fc-koln" is "1 fc koln"), so the name is read from the slug. The older {"clubs": {...}} object form still loads.
-     * A newer copy in the app's files folder wins over the bundled one.
-     */
-    private fun footy(ctx: Context): FootyIndex = footyIndex ?: synchronized(this) {
-        footyIndex ?: run {
-            val text = runCatching { File(ctx.filesDir, "footylogos-index.json").takeIf { it.exists() }?.readText() }.getOrNull()
-                ?: runCatching { ctx.assets.open("footylogos-index.json").bufferedReader().use { it.readText() } }.getOrNull()
-            val all = HashMap<String, String>()
-            runCatching {
-                val t = (text ?: "[]").trimStart()
-                if (t.startsWith("[")) {
-                    val arr = org.json.JSONArray(t)
-                    for (i in 0 until arr.length()) { val slug = arr.optString(i); if (slug.isNotBlank()) all.putIfAbsent(norm(slug.replace('-', ' ')), slug) }
-                } else {
-                    val root = JSONObject(t)
-                    for (n in listOf("clubs", "competitions")) root.optJSONObject(n)?.let { o -> for (k in o.keys()) all.putIfAbsent(k, o.optString(k)) }
-                }
-            }
-            FootyIndex(all, all).also { footyIndex = it }
-        }
-    }
-
-    /** A competition's footylogos logo: its SVG (the PNG download answers 404 for leagues and competitions). */
-    private fun footyCompetitionUrl(slug: String) = "https://assets.footylogos.com/logos/$slug/$slug-logo-footylogos.svg"
-
-    private fun footyUrl(slug: String) = "https://www.footylogos.com/dls/logo/rgba-v1/$slug.png"
-
-    /**
-     * A team's footylogos slug from its name, or null when the name is not in the bundled index.
-     * The slug is never guessed: a name that is not in the index is a miss. The same three steps as [fromFootylogos].
-     */
-    internal fun footySlug(ctx: Context, team: TeamInfo): String? {
-        val idx = footy(ctx).clubs
-        idx[norm(team.fullName)]?.let { return it }
-        idx[norm(team.name)]?.let { return it }
-        // The third step is [nameMatches] against every key, in the index's own order. Reading and normalising all 5,563 keys
-        // again for every team made a miss cost seconds on a weak TV, so the keys are turned into words once and the team's two
-        // names once; the comparison is the same one, so the same slug comes out.
-        val keys = footyKeyTokens ?: synchronized(this) {
-            footyKeyTokens ?: idx.entries.map { tokens(it.key) to it.value }.also { footyKeyTokens = it }
-        }
-        val own = listOf(tokens(team.name), tokens(team.fullName))
-        return keys.firstOrNull { (k, _) ->
-            k.isNotEmpty() && own.any { t -> t == k || (k.size >= 2 && containsRun(t, k)) || (t.size >= 2 && containsRun(k, t)) }
-        }?.second
-    }
-
-    @Volatile private var footyKeyTokens: List<Pair<List<String>, String>>? = null
-
-    private fun fromFootylogos(ctx: Context, team: TeamInfo): Answer {
-        val idx = footy(ctx).clubs
-        val slugFound = idx[norm(team.fullName)] ?: idx[norm(team.name)]
-            ?: idx.entries.firstOrNull { nameMatches(team, it.key) }?.value
-            ?: return Answer.None
-        val png = footyUrl(slugFound)
-        // The 512 px PNG first; the SVG only if the PNG fails.
-        return when (check(png)) {
-            1 -> Answer.Found(png)
-            -1 -> Answer.Failed
-            else -> Answer.Found("https://www.footylogos.com/dls/logo/svg/$slugFound.svg")
-        }
-    }
-
-    // ------------------------------------------------------------------ 3. football-logos
-
-    /** Clubs whose page address and logo were checked by hand. */
-    private val FL_DIRECT = mapOf(
-        "usm alger" to "https://assets.football-logos.cc/logos/algeria/512x512/usm-alger.8fa7f7e1.png",
-    )
-
-    /** The site groups clubs by country; the league id of the game says which. */
-    private val FL_COUNTRY = mapOf(
-        "eng" to "england", "esp" to "spain", "ita" to "italy", "ger" to "germany", "fra" to "france",
-        "ned" to "netherlands", "por" to "portugal", "bel" to "belgium", "tur" to "turkey", "sco" to "scotland",
-        "gre" to "greece", "aut" to "austria", "den" to "denmark", "swe" to "sweden", "nor" to "norway",
-        "bra" to "brazil", "arg" to "argentina", "mex" to "mexico", "usa" to "united-states", "alg" to "algeria",
-        "mar" to "morocco", "rsa" to "south-africa", "ksa" to "saudi-arabia",
-    )
-
-    private val FL_URL = Regex("""https://assets\.football-logos\.cc/logos/[a-z0-9-]+/(\d+)x\1/[a-z0-9-]+\.[0-9a-f]{8}\.png""")
-
-    private fun fromFootballLogos(team: TeamInfo): Answer {
-        FL_DIRECT.entries.firstOrNull { nameMatches(team, it.key) }?.let { return Answer.Found(it.value) }
-        val code = team.leagueId.substringAfter('/', "").substringBefore('.')
-        val country = FL_COUNTRY[code] ?: return Answer.None
-        val (status, page) = get("https://football-logos.cc/$country/${slug(team.fullName.ifBlank { team.name })}/")
-        if (page == null) return answerOf(status, null)
-        // The page embeds the logo's URLs (a hash per size): read them, take the size nearest 512.
-        val found = FL_URL.findAll(page).map { it.value to it.groupValues[1].toInt() }.toList()
-        return answerOf(status, found.minByOrNull { kotlin.math.abs(it.second - 512) }?.first)
-    }
-
-    // ------------------------------------------------------------------ 3. SportsDataverse
-
-    private var sdvIndex: Map<String, String>? = null
-    private val sdvLock = Mutex()
-
-    private fun sdvFile(ctx: Context) = File(ctx.cacheDir, "sdv_soccer_index.tsv")
-
-    private suspend fun sdv(ctx: Context): Map<String, String> {
-        sdvIndex?.let { return it }
-        return sdvLock.withLock {
-            sdvIndex?.let { return@withLock it }
-            val f = sdvFile(ctx)
-            val fresh = f.exists() && System.currentTimeMillis() - f.lastModified() < MANIFEST_TTL_MS
-            if (!fresh) runCatching { downloadManifest(f) }
-            val map = HashMap<String, String>()
-            if (f.exists()) runCatching {
-                f.forEachLine { line -> val i = line.indexOf('\t'); if (i > 0) map[line.substring(0, i)] = line.substring(i + 1) }
-            }
-            // An empty index (the download failed) is not kept: the next lookup tries the manifest again.
-            if (map.isNotEmpty()) sdvIndex = map
-            map
-        }
-    }
-
-    /**
-     * Streams the manifest (about 20 MB) and keeps only what is needed: one line per soccer team,
-     * "espnId TAB archive_url", the default logo that is still current. Written to a temp file and renamed, so a
-     * half-finished download never replaces a good index. Nothing but this small index stays on the device.
-     */
-    private fun downloadManifest(target: File) {
-        val tmp = File(target.parentFile, target.name + ".tmp")
-        http.newCall(Request.Builder().url(MANIFEST_URL).header("User-Agent", UA).build()).execute().use { r ->
-            if (!r.isSuccessful) return
-            val reader = (r.body ?: return).charStream().buffered()
-            val header = readCsvRow(reader) ?: return
-            fun col(n: String) = header.indexOf(n)
-            val cLevel = col("level"); val cLeague = col("league"); val cId = col("entity_id"); val cType = col("mark_type")
-            val cVar = col("variant"); val cUrl = col("archive_url"); val cTo = col("valid_to"); val cSeen = col("last_seen")
-            if (listOf(cLevel, cLeague, cId, cType, cVar, cUrl).any { it < 0 }) return
-            // espnId -> (url, last_seen, current)
-            val best = HashMap<String, Triple<String, String, Boolean>>()
-            while (true) {
-                val row = readCsvRow(reader) ?: break
-                if (row.size <= cUrl || row[cLevel] != "team" || row[cType] != "logo" || row[cVar] != "default") continue
-                val id = row[cLeague] + ":" + row[cId]; val url = row[cUrl]
-                if (id.isBlank() || url.isBlank()) continue
-                val current = cTo < 0 || row.getOrNull(cTo).isNullOrBlank()
-                val seen = row.getOrNull(cSeen).orEmpty()
-                val old = best[id]
-                if (old == null || (current && !old.third) || (current == old.third && seen > old.second)) best[id] = Triple(url, seen, current)
-            }
-            if (best.isEmpty()) return
-            tmp.bufferedWriter().use { w -> for ((id, v) in best) { w.write(id); w.write("\t"); w.write(v.first); w.write("\n") } }
-            tmp.renameTo(target)
-        }
-    }
-
-    /** One CSV row (quotes and commas inside quotes handled); null at the end of the stream. */
-    private fun readCsvRow(r: java.io.BufferedReader): List<String>? {
-        val out = ArrayList<String>(24)
-        val sb = StringBuilder()
-        var quoted = false
-        var any = false
-        while (true) {
-            val c = r.read()
-            if (c < 0) { if (!any) return null; out.add(sb.toString()); return out }
-            any = true
-            val ch = c.toChar()
-            when {
-                quoted -> if (ch == '"') { r.mark(1); val n = r.read(); if (n == '"'.code) sb.append('"') else { quoted = false; if (n >= 0) r.reset() } } else sb.append(ch)
-                ch == '"' -> quoted = true
-                ch == ',' -> { out.add(sb.toString()); sb.setLength(0) }
-                ch == '\n' -> { out.add(sb.toString()); return out }
-                ch == '\r' -> {}
-                else -> sb.append(ch)
-            }
-        }
-    }
-
-    private suspend fun fromSdv(ctx: Context, team: TeamInfo): Answer {
-        // Every sport the manifest holds, keyed "<league>:<ESPN team id>": soccer teams are under "soccer", the others under
-        // their league name ("nba", "nfl"...).
-        val idx = sdv(ctx)
-        val url = listOf(team.leagueId.substringBefore('/'), team.leagueId.substringAfter('/')).firstNotNullOfOrNull { idx[it + ":" + team.id] }
-        return url?.let { Answer.Found(it) } ?: Answer.None
-    }
-
     // ------------------------------------------------------------------ league logos (LeagueLogoResolver)
 
     private var tsdbLeagues: List<Triple<List<String>, String, String>>? = null // (name tokens, alternate names, badge)
@@ -576,9 +364,8 @@ internal object SportsLogoResolver {
     }
 
     /**
-     * The league logo through the same chain as the teams: 1 hand-checked overrides, 2 the footylogos competition index,
-     * 3 football-logos (it has no league data to read: a miss), 4 TheSportsDB's league badges, 5 SportsDataverse (its index
-     * holds teams only: a miss), 6 ESPN's own league logo. Returns null when nothing has one (the caller keeps what it had).
+     * The league logo: 1 hand-checked overrides, 2 TheSportsDB's league badges, 3 ESPN's own league logo.
+     * Returns null when nothing has one (the caller keeps what it had).
      */
     suspend fun resolveLeague(ctx: Context, leagueId: String, leagueName: String, feedLogo: String?): String? = withContext(Dispatchers.IO) {
         val app = ctx.applicationContext
@@ -593,8 +380,7 @@ internal object SportsLogoResolver {
         var found: String? = null
         val want = tokens(leagueName)
         if (want.isNotEmpty()) {
-            footy(app).competitions[norm(leagueName)]?.let { slug -> val u = footyCompetitionUrl(slug); if (check(u) == 1) found = u }
-            if (found == null) {
+            run {
                 val list = tsdbLeagueList()
                 if (list == null) failed = true
                 else list.firstOrNull { it.first == want || norm(it.second).split(',').any { alt -> tokens(alt) == want } }?.third?.let { u ->
@@ -613,26 +399,7 @@ internal object SportsLogoResolver {
 
     // ------------------------------------------------------------------ instant crests for a cold start
 
-    @Volatile private var topLogos: Map<List<String>, String>? = null
-
-    /**
-     * A crest for the big clubs and national teams straight from the bundled assets/top-logos.json (name to footylogos slug),
-     * with no network wait: the card shows it at once, and the provider chain still replaces it if it finds a better one.
-     */
-    fun instant(ctx: Context, team: TeamInfo): String? {
-        val idx = topLogos ?: synchronized(this) {
-            topLogos ?: run {
-                val m = HashMap<List<String>, String>()
-                runCatching {
-                    val o = JSONObject(ctx.assets.open("top-logos.json").bufferedReader().use { it.readText() })
-                    val base = o.optString("png"); val clubs = o.optJSONObject("clubs")
-                    if (clubs != null) for (k in clubs.keys()) m[tokens(k)] = base + clubs.optString(k) + ".png"
-                }
-                topLogos = m
-                m
-            }
-        }
-        val name = tokens(team.name); val full = tokens(team.fullName)
-        return idx[name] ?: idx[full]
-    }
+    /** Was a bundled list of fan-site crests; ESPN and TheSportsDB answers are used instead, so nothing is instant. */
+    @Suppress("UNUSED_PARAMETER")
+    fun instant(ctx: Context, team: TeamInfo): String? = null
 }

@@ -23,8 +23,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Custom groups no longer disappear from the Home row when they have listings
 - Group menus in the guide no longer get cut off at the bottom
 - Multiview: a pane that fails to start late now shows the error in that pane only
-
-- Modern Interface: an optional new look for Live TV and Sports, off by default (Settings > Live TV > Look).
+- Modern Interface (test builds only, thanks CiroHoodLove): an optional new look for Live TV and Sports, off by default (Settings > Live TV > Guide Layout > Look). Still in progress: some screens keep the classic look for now
+- Modern Interface: team logos now come only from ESPN and TheSportsDB; no big logo download and no fan logo sites
+- Modern Interface: animations adjust to the TV automatically (lighter on low-memory boxes); fewer style options: two game card designs and two full screen info bar styles
 
 
 ## Rewind Anytime
