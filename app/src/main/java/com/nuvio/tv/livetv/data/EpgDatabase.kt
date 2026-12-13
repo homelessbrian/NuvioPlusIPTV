@@ -356,6 +356,54 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         error("Unreachable")
     }
 
+    /** The earliest-starting listing still on at [atMs]. Shared aliases get the same model. */
+    internal fun currentProgramsAt(
+        atMs: Long,
+        channels: List<String>,
+        checkpoint: (() -> Unit)? = null,
+    ): Map<String, EpgProgram> {
+        if (channels.isEmpty()) return emptyMap()
+        val at = atMs.toString()
+        val earliest = (atMs - MAX_SHOW_MS - 3 * HOUR_MS).toString()
+        repeat(3) { attempt ->
+            val revision = changes
+            val out = HashMap<String, EpgProgram>()
+            val identities = ProgrammeIdentityPool()
+            val byShift = HashMap<Long, MutableMap<Long, EpgProgram>>()
+            for (part in channels.chunked(300)) {
+                checkpoint?.invoke()
+                val placeholders = part.joinToString(",") { "?" }
+                val query = """
+                    SELECT $LIGHT_COLUMNS, ch, shift_ms, listing_id FROM (
+                        SELECT p.*, c.ch, c.sh AS shift_ms, p.rowid AS listing_id
+                        FROM chan c JOIN listings p ON p.rowid = (
+                            SELECT l.rowid FROM listings l
+                            WHERE l.gid = c.gid AND l.start >= ? - c.sh
+                            AND l.start <= ? - c.sh AND l.stop > ? - c.sh
+                            ORDER BY l.start LIMIT 1
+                        )
+                        WHERE c.ch IN ($placeholders)
+                    )
+                """.trimIndent()
+                val args = arrayOf(earliest, at, at, *part.toTypedArray())
+                readableDatabase.rawQuery(query, args).use { cursor ->
+                    val channelColumn = cursor.getColumnIndexOrThrow("ch")
+                    val shiftColumn = cursor.getColumnIndexOrThrow("shift_ms")
+                    val listingColumn = cursor.getColumnIndexOrThrow("listing_id")
+                    while (cursor.moveToNext()) {
+                        val shift = cursor.getLong(shiftColumn)
+                        val listings = byShift.getOrPut(shift) { HashMap() }
+                        out[cursor.getString(channelColumn)] = listings.getOrPut(cursor.getLong(listingColumn)) {
+                            lightProgram(cursor, shift, identities)
+                        }
+                    }
+                }
+            }
+            if (changes == revision || attempt == 2) return out
+        }
+        error("Unreachable")
+    }
+
     /**
      * Search keeps its complete six-hour semantics without retaining that window globally.
      * Check titles before constructing programme models; SQLite NOCASE would lose Unicode
