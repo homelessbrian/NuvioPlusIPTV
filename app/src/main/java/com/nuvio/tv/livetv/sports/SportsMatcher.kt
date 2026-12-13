@@ -1660,8 +1660,8 @@ internal class SportsMatcher(
         // (it's deleted when the new one is first saved; see saveLines).
         private const val SLOTS_FILE = "matcher_slots.txt"
         private const val DAYS_FILE = "matcher_days.txt"
-        private const val SLOTS_KIND = "SLOTS2"
-        private const val DAYS_KIND = "DAYS2"
+        private const val SLOTS_KIND = "SLOTS3"
+        private const val DAYS_KIND = "DAYS3"
 
         private val NAME_PREFIX = Regex("""^\s*[A-Za-z]{2,3}\s*[:|\-]\s*""")
         private val NAME_NOISE = Regex(""" (fhd|uhd|hd|sd|4k|hevc|raw|backup|vip) """)

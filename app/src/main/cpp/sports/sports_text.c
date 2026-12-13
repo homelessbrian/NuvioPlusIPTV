@@ -132,12 +132,27 @@ JNIEXPORT void JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_nativeDe
     destroy_dictionary(d);
 }
 
-/* Byte-for-byte UTF16 equivalent of current SportsCatalog.asciiNorm. */
+static int is_letter(jchar c) { return (c>='a'&&c<='z')||(c>='A'&&c<='Z'); }
+static int is_alnum(jchar c) { return is_letter(c)||(c>='0'&&c<='9'); }
+
+/* Byte-for-byte UTF16 equivalent of current SportsCatalog.asciiNorm(SportsCatalog.joinInitials(s)):
+ * dotted single letters ("N.E.C.") are joined ("nec"). */
 static jchar *normalize(const jchar *input,int length,int *output_length) {
     size_t capacity=(size_t)length*4+2;
     jchar *out=(jchar*)malloc(capacity*sizeof(jchar));if(!out)return NULL;
     int n=1,space=1;out[0]=' ';
     for(int i=0;i<length;i++){
+        if(is_letter(input[i])&&(i==0||!is_alnum(input[i-1]))){
+            int j=i,last=i,count=0;
+            while(j<length&&is_letter(input[j])&&(j+1==length||!is_alnum(input[j+1]))){
+                count++;last=j;
+                if(j+2<length&&input[j+1]=='.'&&is_letter(input[j+2]))j+=2;else break;
+            }
+            if(count>=2){
+                for(int k=i;k<=last;k+=2){jchar l=input[k];if(l>='A'&&l<='Z')l=(jchar)(l+32);out[n++]=l;}
+                space=0;i=last;continue;
+            }
+        }
         jchar c=input[i];if(c>='A'&&c<='Z')c=(jchar)(c+32);
         if((c>='a'&&c<='z')||(c>='0'&&c<='9')){out[n++]=c;space=0;}
         else if(c=='&'){if(!space)out[n++]=' ';out[n++]='a';out[n++]='n';out[n++]='d';out[n++]=' ';space=1;}
