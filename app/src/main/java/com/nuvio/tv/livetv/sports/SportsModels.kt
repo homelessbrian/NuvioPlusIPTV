@@ -381,6 +381,8 @@ data class SportsSettings(
     val logoProvider: String = "auto",
     /** Leagues taken off the Sports page. */
     val hiddenLeagues: Set<String> = emptySet(),
+    /** Your own order of the leagues inside each sport (Edit League List, hold OK): league ids, first first. */
+    val leagueOrder: List<String> = emptyList(),
     /** A network as ESPN names it (lowercase) -> the channel you picked for it. */
     val networkChannels: Map<String, String> = emptyMap(),
     /** Event id -> "channelKey|startMs": the channel you picked for that game. */
@@ -433,6 +435,7 @@ data class SportsSettings(
         .put("cardDesign", cardDesign)
         .put("logoProvider", logoProvider)
         .put("hiddenLeagues", JSONArray(hiddenLeagues.toList()))
+        .put("leagueOrder", JSONArray(leagueOrder))
         .put("networkChannels", JSONObject(networkChannels as Map<*, *>))
         .put("eventChannels", JSONObject(eventChannels as Map<*, *>))
         .put("blocked", JSONArray(blocked.toList()))
@@ -476,6 +479,7 @@ data class SportsSettings(
                     cardDesign = o.optString("cardDesign", d.cardDesign).ifBlank { d.cardDesign },
                     logoProvider = o.optString("logoProvider", d.logoProvider).ifBlank { d.logoProvider },
                     hiddenLeagues = o.optJSONArray("hiddenLeagues").strings().toSet(),
+                    leagueOrder = o.optJSONArray("leagueOrder").strings(),
                     networkChannels = o.optJSONObject("networkChannels").stringMap(),
                     eventChannels = o.optJSONObject("eventChannels").stringMap(),
                     blocked = o.optJSONArray("blocked").strings().toSet(),

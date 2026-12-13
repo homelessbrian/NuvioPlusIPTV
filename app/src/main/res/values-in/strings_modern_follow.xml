@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Pilih tim kamu</string>
+    <string name="mfo_follow_hint">Tim dan liga yang kamu ikuti mengisi Olahragaku dan Kalender.</string>
+    <string name="mfo_list_hint">Liga yang aktif muncul di Olahraga. Tahan OK untuk memindahkan satu.</string>
+    <string name="mfo_follow_every_game">Ikuti setiap pertandingan</string>
+    <string name="mfo_following_every_game">Mengikuti setiap pertandingan</string>
+    <string name="mfo_loading_teams">Memuat tim…</string>
+    <string name="mfo_no_teams">Tidak ada tim untuk dipilih di sini. Ikuti setiap pertandingan saja.</string>
+    <string name="mfo_nothing_yet">Kamu belum mengikuti apa pun. Pilih olahraga di kiri, lalu liga dan timnya.</string>
+    <string name="mfo_teams_n" formatted="true">Tim · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Liga · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Nama · %1$d</string>
+    <string name="mfo_ok_unfollows">OK berhenti mengikuti</string>
+    <string name="mfo_suggested">Saran dari liga kamu</string>
+    <string name="mfo_order_in_sports">Urutan di Olahraga</string>
+    <string name="mfo_move_up">Pindah ke atas</string>
+    <string name="mfo_move_down">Pindah ke bawah</string>
+    <string name="mfo_edit_league_list">Edit Daftar Liga</string>
+    <string name="mfo_following">Mengikuti</string>
+    <string name="mfo_on_of" formatted="true">%1$d dari %2$d aktif</string>
+    <string name="mfo_turn_all_on">Aktifkan semua</string>
+    <string name="mfo_turn_all_off">Nonaktifkan semua</string>
+    <string name="mfo_from_your_guide">Dari panduanmu</string>
+</resources>

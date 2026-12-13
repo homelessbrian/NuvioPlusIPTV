@@ -193,6 +193,7 @@ internal fun MuiSportsScreen(
     var tableLeague by rememberSaveable { mutableStateOf<String?>(null) }
     var drawer by remember { mutableStateOf<SportsEvent?>(null) }
     var followOpen by remember { mutableStateOf(false) }
+    var followTab by remember { mutableStateOf(MuiFollowTab.TEAMS) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // Long OK on a sport in the top bar (or a league in My Sports) opens a small "move" menu.
     var sportOrder by remember { mutableStateOf(MuiOrder.load(ctx)) }
@@ -322,7 +323,7 @@ internal fun MuiSportsScreen(
                         if (settings.hideScores) stringResource(R.string.sports_hub_show_scores) else stringResource(R.string.sports_hub_hide_scores),
                         selected = settings.hideScores) { vm.repo.updateSettings { it.copy(hideScores = !it.hideScores) } }
                     MuiTopRound(Icons.Outlined.GridView, stringResource(R.string.mui_multiview)) { onOpenMultiview(vm.prepareMultiview()) }
-                    MuiTopRound(Icons.Filled.StarBorder, stringResource(R.string.mui_follow)) { followOpen = true }
+                    MuiTopRound(Icons.Filled.StarBorder, stringResource(R.string.mui_follow)) { followTab = MuiFollowTab.TEAMS; followOpen = true }
                     MuiTopRound(Icons.Filled.Settings, stringResource(R.string.msp_sports_settings)) { onOpenSettings() }
                     MuiText(formatClock(now, use24h), size = 17, color = Mui.Text, modifier = Modifier.padding(start = 8.dp, end = 4.dp))
                 }
@@ -351,7 +352,7 @@ internal fun MuiSportsScreen(
                     val d = data
                     when {
                         d == null -> Note(if (loading) stringResource(R.string.mui_loading_scores) else (problem ?: stringResource(R.string.mui_loading)))
-                        chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, onOpen = { drawer = it }, onFollow = { followOpen = true },
+                        chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, onOpen = { drawer = it }, onFollow = { followTab = MuiFollowTab.TEAMS; followOpen = true },
                             onLeague = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id },
                             onMoveLeague = { moveLeague = it })
                         else -> Sections(d, matches, now, use24h, settings.hideScores, problem,
@@ -424,7 +425,11 @@ internal fun MuiSportsScreen(
         val title = when (key) { TABLES_PILL -> stringResource(R.string.mui_tables); UFC_PILL -> "UFC"; else -> stringResource(R.string.mui_all_events) }
         MuiMenu(
             title = title, subtitle = "Take it out of the top bar. Bring it back with the Sports button.", onClose = { pillMenu = null },
-            items = listOf(
+            items = listOfNotNull(
+                // All Events: the way into Edit League List (the classic page's bar above the games).
+                if (key == ALL_PILL) MuiItem(stringResource(R.string.mfo_edit_league_list), icon = Icons.Filled.Check) {
+                    pillMenu = null; followTab = MuiFollowTab.LEAGUES; followOpen = true
+                } else null,
                 MuiItem("Remove from the top bar", icon = Icons.Filled.VisibilityOff) {
                     sportHidden = sportHidden + key
                     MuiOrder.saveHidden(ctx, sportHidden)
@@ -463,7 +468,7 @@ internal fun MuiSportsScreen(
             onPlayRecording = { id -> SportsLaunch.openedFromSports(ev.id); onPlayRecording(id) },
             onOpenAddons = onOpenAddons)
     }
-    if (followOpen) MuiFollow(vm, onClose = { followOpen = false })
+    if (followOpen) MuiFollowPage(vm, followTab, reserveNavPill, onClose = { followOpen = false })
 }
 
 // ------------------------------------------------------------------ small pieces
@@ -557,7 +562,7 @@ private fun DayPills(repo: SportsRepository, day: Int, onDay: (Int) -> Unit) {
     }
 }
 
-private fun sportVector(sp: Sport): ImageVector = when (sp) {
+internal fun sportVector(sp: Sport): ImageVector = when (sp) {
     Sport.FOOTBALL -> Icons.Filled.SportsSoccer
     Sport.AMERICAN_FOOTBALL -> Icons.Filled.SportsFootball
     Sport.BASKETBALL -> Icons.Filled.SportsBasketball
@@ -1298,81 +1303,6 @@ private fun MuiLeagues(
     val shown = remember(grouped, sportName) { grouped.filter { sportName == null || it.first.name == sportName } }
     // The restructured list (top leagues, men's and women's apart, by country, a flag on every name): MuiLeagueList.kt.
     MuiLeagueList(shown, single = sportName != null, onMenu = onMenu, onOpen = onOpen)
-}
-
-// ------------------------------------------------------------------ follow
-
-@Composable
-private fun MuiFollow(vm: SportsViewModel, onClose: () -> Unit) {
-    val follows by vm.follows.collectAsStateWithLifecycle()
-    val settings by vm.settings.collectAsStateWithLifecycle()
-    var league by remember { mutableStateOf<League?>(null) }
-    // One country or continent open at a time in the follow list, so the list stays short. It stays open when you
-    // go into a league's teams and come back.
-    var openCountry by remember { mutableStateOf<String?>(null) }
-    val l = league
-    if (l == null) {
-        val order = remember(settings) { SportsCatalog.sportsOrder(settings) }
-        val groups = remember(settings, follows) {
-            // Every league that has data, not only the ones shown for your region (AFCON, the Algerian league...):
-            // following a team of one, or pinning it, switches it on.
-            vm.repo.allEspnLeagues().groupBy { it.sport }.toList()
-                .sortedBy { order.indexOf(it.first).let { i -> if (i < 0) 99 else i } }
-        }
-        fun leagueItem(lg: League) = run {
-            val on = lg.id in follows.pins || follows.teams.any { it.leagueId == lg.id }
-            MuiItem(lg.name, hint = if (lg.id in follows.pins) "Pinned" else null, selected = on, flag = leagueOrigin(lg).flag ?: "") { league = lg }
-        }
-        MuiMenu(
-            title = stringResource(R.string.mui_follow), subtitle = stringResource(R.string.mui_pick_a_league_then_its_teams), onClose = onClose, wide = true,
-            items = buildList {
-                groups.forEach { (sport, leagues) ->
-                    add(MuiItem(androidx.compose.ui.res.stringResource(sport.labelRes), header = true, icon = sportVector(sport)))
-                    // Top leagues first (priority order), men's and women's apart, the rest one row per country.
-                    val men = leagues.filter { !it.women }
-                    val top = if (sport == Sport.FOOTBALL) MuiTopFootball.mapNotNull { id -> men.firstOrNull { it.id == id } } else emptyList()
-                    top.forEach { add(leagueItem(it)) }
-                    // Football: one row per country or continent, tap it to see its competitions. The top leagues above stay put.
-                    fun byCountry(list: List<League>, prefix: String) {
-                        list.groupBy { leagueOrigin(it).key }
-                            .toList().sortedWith(compareBy({ MuiCountryRank(it.first) }, { leagueOrigin(it.second.first()).label }))
-                            .forEach { (key, ls) ->
-                                val o = leagueOrigin(ls.first())
-                                if (sport == Sport.FOOTBALL && o.label.isNotEmpty()) {
-                                    val rowKey = "$prefix:$key"
-                                    val open = openCountry == rowKey
-                                    add(MuiItem(o.label, hint = if (ls.size == 1) "1 competition" else "${ls.size} competitions", flag = o.flag ?: "") { openCountry = if (open) null else rowKey })
-                                    if (open) ls.forEach { add(leagueItem(it)) }
-                                } else {
-                                    ls.forEach { add(leagueItem(it)) }
-                                }
-                            }
-                    }
-                    byCountry(men.filter { it !in top }, "m")
-                    val women = leagues.filter { it.women }
-                    if (women.isNotEmpty()) {
-                        add(MuiItem("Women's competitions", header = true, icon = sportVector(sport)))
-                        byCountry(women, "w")
-                    }
-                }
-            },
-        )
-        return
-    }
-    val teams by produceState<List<TeamInfo>?>(null, l.id) { value = runCatching { vm.teams(l) }.getOrDefault(emptyList()) }
-    MuiMenu(
-        title = l.name, subtitle = stringResource(R.string.mui_tap_a_team_to_follow_it), onClose = { league = null }, wide = true,
-        items = buildList {
-            val pinned = l.id in follows.pins
-            add(MuiItem(if (pinned) "Unpin ${l.short}" else "Pin ${l.short} (follow every game)", selected = pinned) { vm.repo.togglePin(l.id) })
-            val list = teams
-            if (list == null) add(MuiItem(stringResource(R.string.mui_loading_teams), header = true))
-            list?.forEach { t ->
-                val on = follows.followedTeam(t) != null
-                add(MuiItem(t.name, logo = t.logo, selected = on) { vm.repo.toggleTeam(t) })
-            }
-        },
-    )
 }
 
 /** A drop shadow in a logo's own shape, directly behind it (zero degrees, no offset), tinted black. */

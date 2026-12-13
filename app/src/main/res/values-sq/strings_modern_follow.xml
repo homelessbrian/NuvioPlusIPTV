@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Zgjidh ekipet e tua</string>
+    <string name="mfo_follow_hint">Ekipet dhe ligat që ndjek mbushin Sportet e mia dhe Kalendarin.</string>
+    <string name="mfo_list_hint">Ligat e aktivizuara shfaqen te Sporti. Mbaj OK për të zhvendosur një.</string>
+    <string name="mfo_follow_every_game">Ndiq çdo ndeshje</string>
+    <string name="mfo_following_every_game">Po ndjek çdo ndeshje</string>
+    <string name="mfo_loading_teams">Po ngarkohen ekipet…</string>
+    <string name="mfo_no_teams">Këtu nuk ka ekipe për të zgjedhur. Ndiq më mirë çdo ndeshje.</string>
+    <string name="mfo_nothing_yet">Ende nuk ndjek asgjë. Zgjidh një sport majtas, pastaj një ligë dhe ekipet e saj.</string>
+    <string name="mfo_teams_n" formatted="true">Ekipet · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Ligat · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Emrat · %1$d</string>
+    <string name="mfo_ok_unfollows">OK ndalon ndjekjen</string>
+    <string name="mfo_suggested">Sugjerime nga ligat e tua</string>
+    <string name="mfo_order_in_sports">Renditja te Sporti</string>
+    <string name="mfo_move_up">Lëviz lart</string>
+    <string name="mfo_move_down">Lëviz poshtë</string>
+    <string name="mfo_edit_league_list">Modifiko listën e ligave</string>
+    <string name="mfo_following">Në ndjekje</string>
+    <string name="mfo_on_of" formatted="true">%1$d nga %2$d ndezur</string>
+    <string name="mfo_turn_all_on">Ndiz të gjitha</string>
+    <string name="mfo_turn_all_off">Fik të gjitha</string>
+    <string name="mfo_from_your_guide">Nga udhëzuesi juaj</string>
+</resources>

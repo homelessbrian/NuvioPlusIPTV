@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Wybierz swoje drużyny</string>
+    <string name="mfo_follow_hint">Obserwowane drużyny i ligi wypełniają Moje sporty i Kalendarz.</string>
+    <string name="mfo_list_hint">Włączone ligi pojawiają się w Sporcie. Przytrzymaj OK, aby przenieść ligę.</string>
+    <string name="mfo_follow_every_game">Obserwuj każdy mecz</string>
+    <string name="mfo_following_every_game">Obserwujesz każdy mecz</string>
+    <string name="mfo_loading_teams">Wczytywanie drużyn…</string>
+    <string name="mfo_no_teams">Brak drużyn do wyboru. Zamiast tego obserwuj każdy mecz.</string>
+    <string name="mfo_nothing_yet">Jeszcze nic nie obserwujesz. Wybierz sport po lewej, potem ligę i jej drużyny.</string>
+    <string name="mfo_teams_n" formatted="true">Drużyny · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Ligi · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Nazwy · %1$d</string>
+    <string name="mfo_ok_unfollows">OK przestaje obserwować</string>
+    <string name="mfo_suggested">Propozycje z Twoich lig</string>
+    <string name="mfo_order_in_sports">Kolejność w Sporcie</string>
+    <string name="mfo_move_up">Przenieś w górę</string>
+    <string name="mfo_move_down">Przenieś w dół</string>
+    <string name="mfo_edit_league_list">Edytuj listę lig</string>
+    <string name="mfo_following">Obserwowane</string>
+    <string name="mfo_on_of" formatted="true">%1$d z %2$d wł.</string>
+    <string name="mfo_turn_all_on">Włącz wszystkie</string>
+    <string name="mfo_turn_all_off">Wyłącz wszystkie</string>
+    <string name="mfo_from_your_guide">Z Twojego przewodnika</string>
+</resources>

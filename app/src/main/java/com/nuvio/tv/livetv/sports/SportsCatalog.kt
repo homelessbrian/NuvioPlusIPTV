@@ -572,7 +572,26 @@ object SportsCatalog {
             "CA" -> listOf(Sport.HOCKEY, Sport.AMERICAN_FOOTBALL, Sport.BASKETBALL, Sport.BASEBALL)
             else -> listOf(Sport.AMERICAN_FOOTBALL, Sport.BASKETBALL, Sport.BASEBALL, Sport.HOCKEY, Sport.FOOTBALL)
         }
-        return all.sortedBy { l -> first.indexOf(l.sport).let { if (it < 0) 100 + l.sport.ordinal else it } }
+        // Inside each sport, the leagues you moved (Edit League List) come in your order; the rest keep theirs after them.
+        val mine = s.leagueOrder.withIndex().associate { (i, id) -> id to i }
+        return all.sortedWith(compareBy(
+            { l: League -> first.indexOf(l.sport).let { if (it < 0) 100 + l.sport.ordinal else it } },
+            { l: League -> mine[l.id] ?: Int.MAX_VALUE },
+        ))
+    }
+
+    /**
+     * Moves [league] one place up ([by] -1) or down (+1) among [list] (its sport's leagues as shown in Edit League List),
+     * saving that sport's whole order so the move sticks. Leagues of other sports keep their saved places.
+     */
+    fun moveLeague(league: League, by: Int, list: List<League>, s: SportsSettings): SportsSettings {
+        val ids = list.map { it.id }.toMutableList()
+        val i = ids.indexOf(league.id)
+        val j = i + by
+        if (i < 0 || j !in ids.indices) return s
+        ids.add(j, ids.removeAt(i))
+        val sport = list.map { it.id }.toSet()
+        return s.copy(leagueOrder = s.leagueOrder.filter { it !in sport } + ids)
     }
 
     /** The sports in the region's order. */

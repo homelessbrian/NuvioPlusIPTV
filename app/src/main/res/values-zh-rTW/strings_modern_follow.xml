@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">選擇你的球隊</string>
+    <string name="mfo_follow_hint">關注的球隊和聯賽會顯示在我的運動和行事曆中。</string>
+    <string name="mfo_list_hint">開啟的聯賽會顯示在運動中。長按 OK 可移動聯賽。</string>
+    <string name="mfo_follow_every_game">關注每場比賽</string>
+    <string name="mfo_following_every_game">正在關注每場比賽</string>
+    <string name="mfo_loading_teams">正在載入球隊…</string>
+    <string name="mfo_no_teams">這裡沒有可選的球隊。請改為關注每場比賽。</string>
+    <string name="mfo_nothing_yet">你還沒有關注任何內容。在左側選擇一項運動，然後選擇聯賽及其球隊。</string>
+    <string name="mfo_teams_n" formatted="true">球隊 · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">聯賽 · %1$d</string>
+    <string name="mfo_names_n" formatted="true">名稱 · %1$d</string>
+    <string name="mfo_ok_unfollows">按 OK 取消關注</string>
+    <string name="mfo_suggested">來自你關注聯賽的推薦</string>
+    <string name="mfo_order_in_sports">在運動中的順序</string>
+    <string name="mfo_move_up">上移</string>
+    <string name="mfo_move_down">下移</string>
+    <string name="mfo_edit_league_list">編輯聯賽清單</string>
+    <string name="mfo_following">正在關注</string>
+    <string name="mfo_on_of" formatted="true">%2$d 項中已開啟 %1$d 項</string>
+    <string name="mfo_turn_all_on">全部開啟</string>
+    <string name="mfo_turn_all_off">全部關閉</string>
+    <string name="mfo_from_your_guide">來自你的節目單</string>
+</resources>

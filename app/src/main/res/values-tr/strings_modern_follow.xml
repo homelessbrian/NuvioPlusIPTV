@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Takımlarını seç</string>
+    <string name="mfo_follow_hint">Takip ettiğin takımlar ve ligler Sporlarım\'ı ve Takvim\'i doldurur.</string>
+    <string name="mfo_list_hint">Açık olan ligler Spor\'da görünür. Birini taşımak için OK\'a basılı tut.</string>
+    <string name="mfo_follow_every_game">Her maçı takip et</string>
+    <string name="mfo_following_every_game">Her maçı takip ediyorsun</string>
+    <string name="mfo_loading_teams">Takımlar yükleniyor…</string>
+    <string name="mfo_no_teams">Burada seçilecek takım yok. Bunun yerine her maçı takip et.</string>
+    <string name="mfo_nothing_yet">Henüz hiçbir şeyi takip etmiyorsun. Soldan bir spor, sonra bir lig ve takımlarını seç.</string>
+    <string name="mfo_teams_n" formatted="true">Takımlar · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Ligler · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Adlar · %1$d</string>
+    <string name="mfo_ok_unfollows">OK takibi bırakır</string>
+    <string name="mfo_suggested">Liglerinden öneriler</string>
+    <string name="mfo_order_in_sports">Spor\'daki sıra</string>
+    <string name="mfo_move_up">Yukarı taşı</string>
+    <string name="mfo_move_down">Aşağı taşı</string>
+    <string name="mfo_edit_league_list">Lig Listesini Düzenle</string>
+    <string name="mfo_following">Takip edilenler</string>
+    <string name="mfo_on_of" formatted="true">%2$d içinde %1$d açık</string>
+    <string name="mfo_turn_all_on">Tümünü aç</string>
+    <string name="mfo_turn_all_off">Tümünü kapat</string>
+    <string name="mfo_from_your_guide">Rehberinden</string>
+</resources>

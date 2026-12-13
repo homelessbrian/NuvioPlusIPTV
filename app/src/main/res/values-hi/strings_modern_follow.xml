@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">अपनी टीमें चुनें</string>
+    <string name="mfo_follow_hint">फ़ॉलो की गई टीमें और लीग मेरे खेल और कैलेंडर भरती हैं।</string>
+    <string name="mfo_list_hint">चालू लीग खेल में दिखती हैं। किसी को खिसकाने के लिए OK दबाए रखें।</string>
+    <string name="mfo_follow_every_game">हर मैच फ़ॉलो करें</string>
+    <string name="mfo_following_every_game">हर मैच फ़ॉलो कर रहे हैं</string>
+    <string name="mfo_loading_teams">टीमें लोड हो रही हैं…</string>
+    <string name="mfo_no_teams">यहाँ चुनने के लिए कोई टीम नहीं है। इसके बजाय हर मैच फ़ॉलो करें।</string>
+    <string name="mfo_nothing_yet">आप अभी कुछ फ़ॉलो नहीं करते। बाईं ओर कोई खेल चुनें, फिर एक लीग और उसकी टीमें।</string>
+    <string name="mfo_teams_n" formatted="true">टीमें · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">लीग · %1$d</string>
+    <string name="mfo_names_n" formatted="true">नाम · %1$d</string>
+    <string name="mfo_ok_unfollows">OK फ़ॉलो करना बंद करता है</string>
+    <string name="mfo_suggested">आपकी लीग से सुझाव</string>
+    <string name="mfo_order_in_sports">खेल में क्रम</string>
+    <string name="mfo_move_up">ऊपर ले जाएँ</string>
+    <string name="mfo_move_down">नीचे ले जाएँ</string>
+    <string name="mfo_edit_league_list">लीग सूची बदलें</string>
+    <string name="mfo_following">फ़ॉलो कर रहे हैं</string>
+    <string name="mfo_on_of" formatted="true">%2$d में से %1$d चालू</string>
+    <string name="mfo_turn_all_on">सभी चालू करें</string>
+    <string name="mfo_turn_all_off">सभी बंद करें</string>
+    <string name="mfo_from_your_guide">आपके गाइड से</string>
+</resources>

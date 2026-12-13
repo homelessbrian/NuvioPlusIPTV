@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Chọn đội của bạn</string>
+    <string name="mfo_follow_hint">Các đội và giải bạn theo dõi sẽ có trong Thể thao của tôi và Lịch.</string>
+    <string name="mfo_list_hint">Các giải đang bật sẽ hiện trong Thể thao. Giữ OK để di chuyển một giải.</string>
+    <string name="mfo_follow_every_game">Theo dõi mọi trận</string>
+    <string name="mfo_following_every_game">Đang theo dõi mọi trận</string>
+    <string name="mfo_loading_teams">Đang tải các đội…</string>
+    <string name="mfo_no_teams">Không có đội nào để chọn ở đây. Hãy theo dõi mọi trận thay vào đó.</string>
+    <string name="mfo_nothing_yet">Bạn chưa theo dõi gì. Chọn một môn ở bên trái, rồi một giải và các đội của giải.</string>
+    <string name="mfo_teams_n" formatted="true">Đội · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Giải · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Tên · %1$d</string>
+    <string name="mfo_ok_unfollows">OK để bỏ theo dõi</string>
+    <string name="mfo_suggested">Gợi ý từ các giải của bạn</string>
+    <string name="mfo_order_in_sports">Thứ tự trong Thể thao</string>
+    <string name="mfo_move_up">Di chuyển lên</string>
+    <string name="mfo_move_down">Di chuyển xuống</string>
+    <string name="mfo_edit_league_list">Sửa danh sách giải</string>
+    <string name="mfo_following">Đang theo dõi</string>
+    <string name="mfo_on_of" formatted="true">%1$d/%2$d đang bật</string>
+    <string name="mfo_turn_all_on">Bật tất cả</string>
+    <string name="mfo_turn_all_off">Tắt tất cả</string>
+    <string name="mfo_from_your_guide">Từ hướng dẫn của bạn</string>
+</resources>

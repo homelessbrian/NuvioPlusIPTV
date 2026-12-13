@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Pasirinkite komandas</string>
+    <string name="mfo_follow_hint">Sekamos komandos ir lygos užpildo Mano sportą ir Kalendorių.</string>
+    <string name="mfo_list_hint">Įjungtos lygos rodomos Sporte. Laikykite OK, kad perkeltumėte lygą.</string>
+    <string name="mfo_follow_every_game">Sekti kiekvienas rungtynes</string>
+    <string name="mfo_following_every_game">Sekate kiekvienas rungtynes</string>
+    <string name="mfo_loading_teams">Įkeliamos komandos…</string>
+    <string name="mfo_no_teams">Čia nėra komandų pasirinkti. Verčiau sekite kiekvienas rungtynes.</string>
+    <string name="mfo_nothing_yet">Dar nieko nesekate. Kairėje pasirinkite sportą, tada lygą ir jos komandas.</string>
+    <string name="mfo_teams_n" formatted="true">Komandos · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Lygos · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Vardai · %1$d</string>
+    <string name="mfo_ok_unfollows">OK nustoja sekti</string>
+    <string name="mfo_suggested">Pasiūlymai iš jūsų lygų</string>
+    <string name="mfo_order_in_sports">Tvarka Sporte</string>
+    <string name="mfo_move_up">Perkelti aukštyn</string>
+    <string name="mfo_move_down">Perkelti žemyn</string>
+    <string name="mfo_edit_league_list">Redaguoti lygų sąrašą</string>
+    <string name="mfo_following">Stebima</string>
+    <string name="mfo_on_of" formatted="true">%1$d iš %2$d įjungta</string>
+    <string name="mfo_turn_all_on">Įjungti viską</string>
+    <string name="mfo_turn_all_off">Išjungti viską</string>
+    <string name="mfo_from_your_guide">Iš jūsų programos</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Выберите свои команды</string>
+    <string name="mfo_follow_hint">Отслеживаемые команды и лиги наполняют «Мой спорт» и Календарь.</string>
+    <string name="mfo_list_hint">Включённые лиги показываются в Спорте. Удерживайте OK, чтобы переместить лигу.</string>
+    <string name="mfo_follow_every_game">Следить за каждой игрой</string>
+    <string name="mfo_following_every_game">Вы следите за каждой игрой</string>
+    <string name="mfo_loading_teams">Загрузка команд…</string>
+    <string name="mfo_no_teams">Здесь нет команд для выбора. Лучше следите за каждой игрой.</string>
+    <string name="mfo_nothing_yet">Вы пока ни за чем не следите. Выберите спорт слева, затем лигу и её команды.</string>
+    <string name="mfo_teams_n" formatted="true">Команды · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Лиги · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Имена · %1$d</string>
+    <string name="mfo_ok_unfollows">OK — перестать следить</string>
+    <string name="mfo_suggested">Предложения из ваших лиг</string>
+    <string name="mfo_order_in_sports">Порядок в Спорте</string>
+    <string name="mfo_move_up">Переместить вверх</string>
+    <string name="mfo_move_down">Переместить вниз</string>
+    <string name="mfo_edit_league_list">Изменить список лиг</string>
+    <string name="mfo_following">Отслеживаемые</string>
+    <string name="mfo_on_of" formatted="true">Включено: %1$d из %2$d</string>
+    <string name="mfo_turn_all_on">Включить все</string>
+    <string name="mfo_turn_all_off">Выключить все</string>
+    <string name="mfo_from_your_guide">Из вашего гида</string>
+</resources>

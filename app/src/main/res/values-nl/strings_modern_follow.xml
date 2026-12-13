@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Kies je teams</string>
+    <string name="mfo_follow_hint">Gevolgde teams en competities vullen Mijn sport en de Kalender.</string>
+    <string name="mfo_list_hint">Ingeschakelde competities verschijnen in Sport. Houd OK ingedrukt om er een te verplaatsen.</string>
+    <string name="mfo_follow_every_game">Elke wedstrijd volgen</string>
+    <string name="mfo_following_every_game">Je volgt elke wedstrijd</string>
+    <string name="mfo_loading_teams">Teams laden…</string>
+    <string name="mfo_no_teams">Hier zijn geen teams om te kiezen. Volg in plaats daarvan elke wedstrijd.</string>
+    <string name="mfo_nothing_yet">Je volgt nog niets. Kies links een sport, daarna een competitie en haar teams.</string>
+    <string name="mfo_teams_n" formatted="true">Teams · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Competities · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Namen · %1$d</string>
+    <string name="mfo_ok_unfollows">OK stopt met volgen</string>
+    <string name="mfo_suggested">Suggesties uit je competities</string>
+    <string name="mfo_order_in_sports">Volgorde in Sport</string>
+    <string name="mfo_move_up">Omhoog</string>
+    <string name="mfo_move_down">Omlaag</string>
+    <string name="mfo_edit_league_list">Competitielijst bewerken</string>
+    <string name="mfo_following">Gevolgd</string>
+    <string name="mfo_on_of" formatted="true">%1$d van %2$d aan</string>
+    <string name="mfo_turn_all_on">Alles aanzetten</string>
+    <string name="mfo_turn_all_off">Alles uitzetten</string>
+    <string name="mfo_from_your_guide">Uit je gids</string>
+</resources>

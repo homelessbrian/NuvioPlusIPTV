@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Velg lagene dine</string>
+    <string name="mfo_follow_hint">Lag og ligaer du følger, fyller Min sport og Kalenderen.</string>
+    <string name="mfo_list_hint">Ligaer som er på, vises i Sport. Hold OK for å flytte en.</string>
+    <string name="mfo_follow_every_game">Følg alle kamper</string>
+    <string name="mfo_following_every_game">Følger alle kamper</string>
+    <string name="mfo_loading_teams">Laster inn lag…</string>
+    <string name="mfo_no_teams">Ingen lag å velge her. Følg alle kamper i stedet.</string>
+    <string name="mfo_nothing_yet">Du følger ingenting ennå. Velg en sport til venstre, deretter en liga og lagene.</string>
+    <string name="mfo_teams_n" formatted="true">Lag · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Ligaer · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Navn · %1$d</string>
+    <string name="mfo_ok_unfollows">OK slutter å følge</string>
+    <string name="mfo_suggested">Forslag fra ligaene dine</string>
+    <string name="mfo_order_in_sports">Rekkefølge i Sport</string>
+    <string name="mfo_move_up">Flytt opp</string>
+    <string name="mfo_move_down">Flytt ned</string>
+    <string name="mfo_edit_league_list">Rediger ligalisten</string>
+    <string name="mfo_following">Følger</string>
+    <string name="mfo_on_of" formatted="true">%1$d av %2$d på</string>
+    <string name="mfo_turn_all_on">Slå alle på</string>
+    <string name="mfo_turn_all_off">Slå alle av</string>
+    <string name="mfo_from_your_guide">Fra guiden din</string>
+</resources>

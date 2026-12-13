@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">בחרו את הקבוצות שלכם</string>
+    <string name="mfo_follow_hint">קבוצות וליגות שאתם עוקבים אחריהן ממלאות את הספורט שלי ואת לוח השנה.</string>
+    <string name="mfo_list_hint">ליגות מופעלות מופיעות בספורט. החזיקו OK כדי להזיז אחת.</string>
+    <string name="mfo_follow_every_game">עקוב אחר כל משחק</string>
+    <string name="mfo_following_every_game">עוקבים אחר כל משחק</string>
+    <string name="mfo_loading_teams">טוען קבוצות…</string>
+    <string name="mfo_no_teams">אין כאן קבוצות לבחירה. עקבו במקום זאת אחר כל משחק.</string>
+    <string name="mfo_nothing_yet">אינכם עוקבים עדיין אחר דבר. בחרו ענף משמאל, ואז ליגה והקבוצות שלה.</string>
+    <string name="mfo_teams_n" formatted="true">קבוצות · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">ליגות · %1$d</string>
+    <string name="mfo_names_n" formatted="true">שמות · %1$d</string>
+    <string name="mfo_ok_unfollows">OK מפסיק לעקוב</string>
+    <string name="mfo_suggested">הצעות מהליגות שלכם</string>
+    <string name="mfo_order_in_sports">סדר בספורט</string>
+    <string name="mfo_move_up">הזז למעלה</string>
+    <string name="mfo_move_down">הזז למטה</string>
+    <string name="mfo_edit_league_list">עריכת רשימת הליגות</string>
+    <string name="mfo_following">במעקב</string>
+    <string name="mfo_on_of" formatted="true">%1$d מתוך %2$d פעילים</string>
+    <string name="mfo_turn_all_on">הפעלת הכול</string>
+    <string name="mfo_turn_all_off">כיבוי הכול</string>
+    <string name="mfo_from_your_guide">מהמדריך שלכם</string>
+</resources>

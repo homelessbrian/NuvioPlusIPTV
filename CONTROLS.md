@@ -177,6 +177,22 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **Hold OK** on a sport | Move it left or right, or take it out of the bar |
 | **OK** on a league network | Play it in the video window · again for full screen (with the video window off in Sports settings: full screen straight away) · a network not found in your playlists: pick its channel |
 | **Hold OK** on a league network | **Watch full screen**, its **other copies**, **Pick a different channel…**, **Back to automatic** |
+| **Hold OK** on **All Events** | **Edit League List**, or take it out of the bar |
+
+### Pick Your Teams and Edit League List with the Modern Interface
+Opened with the round **Follow** button (Pick Your Teams) or **Hold OK** on **All Events** (Edit League List). The two pills at the top switch between them.
+
+| Button | Action |
+|---|---|
+| **▲ / ▼** on the left | Move through **Following** and the sports; the one highlighted is shown on the right |
+| **►** from the left | Into the shown sport: its leagues across the top (the one highlighted shows its teams), then the teams below |
+| **OK** on a team | Follow it, or stop following it (a star marks the ones you follow) |
+| **OK** on **Follow every game** | Follow (or stop following) the whole league |
+| **OK** in **Following** | Stop following that team, league or name · a suggested team: follow it |
+| **OK** on a league (Edit League List) | Turn it on or off in Sports (leagues you follow stay on) |
+| **Hold OK** on a league (Edit League List) | Move it up or down: its place in Sports |
+| **OK** on **Turn all on / Turn all off** | Every league of the sport at once |
+| **Back** | Close the page |
 
 ### A game's page with the Modern Interface
 The page opens as a sheet on the right; the page behind stays where it was.
