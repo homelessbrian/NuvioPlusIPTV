@@ -8,14 +8,31 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Big playlists open faster and use less memory; on small TVs the guide loads listings as you scroll instead of all at once
+- Guide startup only looks up the channels you've set guide priorities for
+- Changing channels now gets priority over background work, so tuning feels quicker
+- Full screen starts straight from the channel you were last on
+- A stalled reconnect no longer hangs; it keeps retrying properly
+- Backup channel switching waits for the new channel's own picture before deciding it works
+- A channel only remembers a format switch (HLS/TS) once it actually starts playing
+- Reloading an add-on channel list gets a fresh link from the add-on
+- Adaptive Live TV Buffer now works on channels with no sound
+- Custom groups no longer disappear from the Home row when they have listings
+- Group menus in the guide no longer get cut off at the bottom
+- Multiview: a pane that fails to start late now shows the error in that pane only
 
 
 ## Rewind Anytime
+- Works with HLS links that don't end in .m3u8
+- Full screen with Rewind on starts with a single download instead of two
 
 ## Recordings
 
 
 ## Sports
+- Channel checks refresh after the VPN changes how traffic is routed
+- Channel checks pick up again once there's room to preview
+- Faster, lighter channel matching for games
 
 
 ## Other
