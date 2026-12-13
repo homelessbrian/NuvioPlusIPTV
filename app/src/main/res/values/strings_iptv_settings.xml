@@ -758,4 +758,6 @@
     <string name="iptv_settings_open_group_favorites_desc">"Your favorite channels (the default group if you have none)"</string>
     <string name="iptv_settings_open_group_default">"Default group"</string>
     <string name="iptv_settings_open_group_default_desc">"All channels, or your first starred group if All channels is hidden"</string>
+    <string name="iptv_xtream_backup_hosts">Backup servers (optional, comma-separated)</string>
+    <string name="iptv_xtream_backup_hosts_error">Enter up to five HTTP or HTTPS server addresses without logins or query parameters.</string>
 </resources>

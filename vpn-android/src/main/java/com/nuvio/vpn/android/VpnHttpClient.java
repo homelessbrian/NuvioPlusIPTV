@@ -32,19 +32,30 @@ public final class VpnHttpClient implements Call.Factory {
             new Proxy(Proxy.Type.HTTP, new InetSocketAddress("127.0.0.1", 1)));
     private final OkHttpClient baseline;
     private final boolean refresh;
+    private final okhttp3.Interceptor requestRouting;
     private OkHttpClient current;
     private String currentKey;
 
     public VpnHttpClient(OkHttpClient baseline) { this(baseline, false); }
 
     private VpnHttpClient(OkHttpClient baseline, boolean refresh) {
+        this(baseline, refresh, null);
+    }
+
+    private VpnHttpClient(OkHttpClient baseline, boolean refresh, okhttp3.Interceptor requestRouting) {
         this.baseline = baseline;
         this.refresh = refresh;
+        this.requestRouting = requestRouting;
     }
 
     /** Retain this factory with the playlist or guide client. Allows slow plaintext refresh responses. */
     public static VpnHttpClient wrapForRefresh(OkHttpClient baseline) {
         return new VpnHttpClient(baseline, true);
+    }
+
+    /** Route before the VPN guard so every alternate destination is checked independently. */
+    public static VpnHttpClient wrapForRefresh(OkHttpClient baseline, okhttp3.Interceptor requestRouting) {
+        return new VpnHttpClient(baseline, true, requestRouting);
     }
 
     // Small shared cache keeps range/subtitle/probe callers from creating a pool per request.
@@ -127,6 +138,7 @@ public final class VpnHttpClient implements Call.Factory {
                 return baseline.proxyAuthenticator().authenticate(route, response);
             });
         }
+        if (requestRouting != null) builder.interceptors().add(0, requestRouting);
         current = builder.build();
         currentKey = key;
         synchronized (liveClients) {
