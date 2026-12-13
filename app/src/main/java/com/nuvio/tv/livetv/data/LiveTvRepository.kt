@@ -1517,9 +1517,10 @@ class LiveTvRepository @Inject constructor(
     private suspend fun preReadGuide(): GuidePreRead? = runCatching {
         val at = guideClock()
         val fp = guideDb.fingerprint() ?: return@runCatching null
-        val mapped = mappedGuideKeys()
-        val keys = priorityKeys().filter { it in mapped }
         val revision = guideDb.changes
+        val priority = priorityKeys()
+        val mapped = guideDb.mappedChannels(priority)
+        val keys = priority.filter { it in mapped }
         val window = if (keys.isEmpty()) emptyMap() else guideDb.nowNext(at, channels = keys)
         GuidePreRead(fp, at, keys, revision, window)
     }.getOrNull()

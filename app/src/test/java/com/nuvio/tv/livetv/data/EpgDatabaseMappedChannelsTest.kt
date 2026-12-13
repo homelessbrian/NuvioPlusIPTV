@@ -34,6 +34,8 @@ class EpgDatabaseMappedChannelsTest {
             }
 
             assertEquals(keys, guide.mappedChannels())
+            val priority = (1800..2250).map { "channel-$it" }
+            assertEquals(keys.intersect(priority.toSet()), guide.mappedChannels(priority))
             val fullGuideGroups = EpgDatabase::class.java.getDeclaredField("allGroupsCache")
             fullGuideGroups.isAccessible = true
             assertNull("Reading keys must leave the full-guide groups cache empty", fullGuideGroups.get(guide))
