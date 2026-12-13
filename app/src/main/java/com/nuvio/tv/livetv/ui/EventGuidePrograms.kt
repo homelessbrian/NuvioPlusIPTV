@@ -17,6 +17,7 @@ import java.time.MonthDay
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Locale
+import java.util.regex.Matcher
 
 /** Names are display hints for dedicated event slots, never inputs to the provider EPG or Sports matcher. */
 internal object EventGuidePrograms {
@@ -62,13 +63,16 @@ internal object EventGuidePrograms {
     )
 
     fun slots(channels: List<LiveChannel>): Map<String, Slot> = buildMap {
+        val liveMatcher = liveSlotName.toPattern().matcher("")
+        val slotMatcher = slotName.toPattern().matcher("")
         for (channel in channels) {
-            val live = parseLiveSlot(channel)
+            val live = parseLiveSlot(channel, liveMatcher)
             if (live != null) {
                 put(channel.key, live)
                 continue
             }
-            val payload = slotName.matchEntire(channel.name)?.groupValues?.get(1) ?: continue
+            if (!slotMatcher.reset(channel.name).matches()) continue
+            val payload = slotMatcher.group(1) ?: continue
             val machine = stamp.find(payload)
             val date = parseDate(machine?.groupValues?.get(1).orEmpty())
             if (machine != null && date == null) continue
@@ -89,18 +93,19 @@ internal object EventGuidePrograms {
         }
     }
 
-    private fun parseLiveSlot(channel: LiveChannel): Slot? {
-        val match = liveSlotName.matchEntire(channel.name) ?: return null
-        val title = match.groupValues[1].trim()
+    private fun parseLiveSlot(channel: LiveChannel, match: Matcher): Slot? {
+        if (!match.reset(channel.name).matches()) return null
+        val title = match.group(1).orEmpty().trim()
         if (!isEventTitle(title)) return null
-        val day = match.groupValues[3].toInt()
-        val month = monthNumbers.indexOf(match.groupValues[4].lowercase(Locale.ROOT)) + 1
+        val day = match.group(3).orEmpty().toInt()
+        val month = monthNumbers.indexOf(match.group(4).orEmpty().lowercase(Locale.ROOT)) + 1
         val monthDay = runCatching { MonthDay.of(month, day) }.getOrNull() ?: return null
-        val weekday = DayOfWeek.entries.firstOrNull { it.name.take(3).equals(match.groupValues[2], ignoreCase = true) }
+        val dayLabel = match.group(2).orEmpty()
+        val weekday = DayOfWeek.entries.firstOrNull { it.name.take(3).equals(dayLabel, ignoreCase = true) }
             ?: return null
-        val time = parseTime(match.groupValues[5], match.groupValues[6], match.groupValues[7]) ?: return null
+        val time = parseTime(match.group(5).orEmpty(), match.group(6).orEmpty(), match.group(7).orEmpty()) ?: return null
         return Slot(channel, title, statedDate = null, explicitStart = null,
-            calendarClock = CalendarClock(monthDay, weekday, time, zoneFor(match.groupValues[8])))
+            calendarClock = CalendarClock(monthDay, weekday, time, zoneFor(match.group(8).orEmpty())))
     }
 
     private fun isEventTitle(title: String): Boolean =
