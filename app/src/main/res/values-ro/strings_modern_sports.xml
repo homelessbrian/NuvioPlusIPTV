@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">Ține OK: alte copii · alege un canal · automat</string>
     <string name="msp_other_copies">Alte copii</string>
     <string name="msp_back_to_automatic">Înapoi la automat</string>
+    <string name="msp_on_channel" formatted="true">Pe %1$s</string>
+    <string name="msp_league_table" formatted="true">Clasament %1$s</string>
+    <string name="msp_your_teams_live_today">În direct și azi</string>
 </resources>

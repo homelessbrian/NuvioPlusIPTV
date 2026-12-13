@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">Hold OK: andre kopier · vælg kanal · automatisk</string>
     <string name="msp_other_copies">Andre kopier</string>
     <string name="msp_back_to_automatic">Automatisk igen</string>
+    <string name="msp_on_channel" formatted="true">På %1$s</string>
+    <string name="msp_league_table" formatted="true">Tabel %1$s</string>
+    <string name="msp_your_teams_live_today">Live og i dag</string>
 </resources>

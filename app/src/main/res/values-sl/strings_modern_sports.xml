@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">Drži OK: druge kopije · izberi kanal · samodejno</string>
     <string name="msp_other_copies">Druge kopije</string>
     <string name="msp_back_to_automatic">Spet samodejno</string>
+    <string name="msp_on_channel" formatted="true">Na %1$s</string>
+    <string name="msp_league_table" formatted="true">Lestvica: %1$s</string>
+    <string name="msp_your_teams_live_today">V živo in danes</string>
 </resources>

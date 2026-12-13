@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">Удерживайте OK: другие копии · выбрать канал · автоматически</string>
     <string name="msp_other_copies">Другие копии</string>
     <string name="msp_back_to_automatic">Снова автоматически</string>
+    <string name="msp_on_channel" formatted="true">На %1$s</string>
+    <string name="msp_league_table" formatted="true">Таблица: %1$s</string>
+    <string name="msp_your_teams_live_today">В эфире и сегодня</string>
 </resources>

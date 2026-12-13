@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">Tahan OK: salinan lain · pilih saluran · otomatis</string>
     <string name="msp_other_copies">Salinan lain</string>
     <string name="msp_back_to_automatic">Kembali otomatis</string>
+    <string name="msp_on_channel" formatted="true">Di %1$s</string>
+    <string name="msp_league_table" formatted="true">Klasemen %1$s</string>
+    <string name="msp_your_teams_live_today">Langsung dan hari ini</string>
 </resources>

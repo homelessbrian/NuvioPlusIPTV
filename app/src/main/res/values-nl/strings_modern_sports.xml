@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">OK ingedrukt: andere kopieën · zender kiezen · automatisch</string>
     <string name="msp_other_copies">Andere kopieën</string>
     <string name="msp_back_to_automatic">Weer automatisch</string>
+    <string name="msp_on_channel" formatted="true">Op %1$s</string>
+    <string name="msp_league_table" formatted="true">Stand %1$s</string>
+    <string name="msp_your_teams_live_today">Live en vandaag</string>
 </resources>

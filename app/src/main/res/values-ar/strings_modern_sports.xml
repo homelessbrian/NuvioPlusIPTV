@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">اضغط مطولًا OK: نسخ أخرى · اختر قناة · تلقائي</string>
     <string name="msp_other_copies">نسخ أخرى</string>
     <string name="msp_back_to_automatic">العودة إلى التلقائي</string>
+    <string name="msp_on_channel" formatted="true">على %1$s</string>
+    <string name="msp_league_table" formatted="true">ترتيب %1$s</string>
+    <string name="msp_your_teams_live_today">مباشر واليوم</string>
 </resources>

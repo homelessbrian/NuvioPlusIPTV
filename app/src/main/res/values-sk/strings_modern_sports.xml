@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">Podržte OK: ďalšie kópie · vybrať kanál · automaticky</string>
     <string name="msp_other_copies">Ďalšie kópie</string>
     <string name="msp_back_to_automatic">Späť na automatiku</string>
+    <string name="msp_on_channel" formatted="true">Na %1$s</string>
+    <string name="msp_league_table" formatted="true">Tabuľka: %1$s</string>
+    <string name="msp_your_teams_live_today">Naživo a dnes</string>
 </resources>

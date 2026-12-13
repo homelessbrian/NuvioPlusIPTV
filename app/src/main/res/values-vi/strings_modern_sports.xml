@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">Giữ OK: bản khác · chọn kênh · tự động</string>
     <string name="msp_other_copies">Bản khác</string>
     <string name="msp_back_to_automatic">Về tự động</string>
+    <string name="msp_on_channel" formatted="true">Trên %1$s</string>
+    <string name="msp_league_table" formatted="true">BXH %1$s</string>
+    <string name="msp_your_teams_live_today">Trực tiếp và hôm nay</string>
 </resources>

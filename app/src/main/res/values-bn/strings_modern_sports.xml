@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">OK ধরে রাখুন: অন্য কপি · চ্যানেল বাছুন · স্বয়ংক্রিয়</string>
     <string name="msp_other_copies">অন্য কপি</string>
     <string name="msp_back_to_automatic">আবার স্বয়ংক্রিয়</string>
+    <string name="msp_on_channel" formatted="true">%1$s-এ</string>
+    <string name="msp_league_table" formatted="true">%1$s টেবিল</string>
+    <string name="msp_your_teams_live_today">লাইভ ও আজ</string>
 </resources>

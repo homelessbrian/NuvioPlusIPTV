@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">Przytrzymaj OK: inne kopie · wybierz kanał · automatycznie</string>
     <string name="msp_other_copies">Inne kopie</string>
     <string name="msp_back_to_automatic">Znów automatycznie</string>
+    <string name="msp_on_channel" formatted="true">Na %1$s</string>
+    <string name="msp_league_table" formatted="true">Tabela: %1$s</string>
+    <string name="msp_your_teams_live_today">Na żywo i dziś</string>
 </resources>

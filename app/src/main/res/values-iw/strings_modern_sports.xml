@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">החזק OK: עותקים אחרים · בחירת ערוץ · אוטומטי</string>
     <string name="msp_other_copies">עותקים אחרים</string>
     <string name="msp_back_to_automatic">חזרה לאוטומטי</string>
+    <string name="msp_on_channel" formatted="true">ב־%1$s</string>
+    <string name="msp_league_table" formatted="true">טבלת %1$s</string>
+    <string name="msp_your_teams_live_today">בשידור חי והיום</string>
 </resources>

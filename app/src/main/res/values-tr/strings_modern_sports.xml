@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">OK basılı tut: diğer kopyalar · kanal seç · otomatik</string>
     <string name="msp_other_copies">Diğer kopyalar</string>
     <string name="msp_back_to_automatic">Otomatiğe dön</string>
+    <string name="msp_on_channel" formatted="true">%1$s kanalında</string>
+    <string name="msp_league_table" formatted="true">%1$s tablosu</string>
+    <string name="msp_your_teams_live_today">Canlı ve bugün</string>
 </resources>

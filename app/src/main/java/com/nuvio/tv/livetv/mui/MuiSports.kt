@@ -351,7 +351,7 @@ internal fun MuiSportsScreen(
                     val d = data
                     when {
                         d == null -> Note(if (loading) stringResource(R.string.mui_loading_scores) else (problem ?: stringResource(R.string.mui_loading)))
-                        chip == CHIP_MINE -> MyRows(d, follows, matches, now, use24h, settings.hideScores, onOpen = { drawer = it }, onFollow = { followOpen = true },
+                        chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, onOpen = { drawer = it }, onFollow = { followOpen = true },
                             onLeague = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id },
                             onMoveLeague = { moveLeague = it })
                         else -> Sections(d, matches, now, use24h, settings.hideScores, problem,
@@ -918,6 +918,7 @@ private fun isMidnight(ms: Long): Boolean {
 
 @Composable
 private fun MyRows(
+    vm: SportsViewModel,
     d: com.nuvio.tv.livetv.sports.SportsPageData,
     follows: com.nuvio.tv.livetv.sports.SportsFollows,
     matches: Map<String, List<ChannelMatch>>,
@@ -936,14 +937,19 @@ private fun MyRows(
     }
     val reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // Board 19: the game the highlight is on, big, with its table beside it. Starts on the first live or next game.
+    val firstGame = remember(page) { page?.heroes?.firstOrNull() ?: page?.rows?.firstNotNullOfOrNull { r -> r.events.drop(r.startIndex.coerceIn(0, r.events.size)).firstOrNull() ?: r.events.lastOrNull() } }
+    var spotId by remember { mutableStateOf<String?>(null) }
+    val all = remember(page) { (page?.heroes.orEmpty() + page?.rows.orEmpty().flatMap { it.events }) }
+    val spot = spotId?.let { id -> all.firstOrNull { it.id == id } } ?: firstGame
+    fun Modifier.spotOn(ev: SportsEvent): Modifier = this.onFocusChanged { if (it.hasFocus) spotId = ev.id }
+    Column(Modifier.fillMaxSize()) {
+    if (spot != null) {
+        MuiMySpotlight(vm, spot, follows, matches, now, use24h, hideScores, Modifier.padding(start = GLOW_ROOM, end = 48.dp))
+        Spacer(Modifier.height(18.dp))
+    }
     Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize().glowRoom(), state = listState, verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
-        item(key = "followed") {
-            LazyRow(Modifier.glowRoom(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
-                items(followed, key = { it.id }) { l -> LeagueBubble(l, l.name, LEAGUE_D, Modifier.width(136.dp), onLong = { onMoveLeague(l) }) { onLeague(l) } }
-                item { LeagueBubble(null, stringResource(R.string.mui_follow_more), LEAGUE_D, Modifier.width(136.dp), icon = Icons.Filled.Add, onClick = onFollow) }
-            }
-        }
         if (page == null || (page.heroes.isEmpty() && page.rows.isEmpty())) {
             item(key = "empty") {
                 Column(Modifier.padding(top = 10.dp)) {
@@ -951,22 +957,21 @@ private fun MyRows(
                     MuiText(stringResource(R.string.mui_their_games_results_and_tables_show_up), size = 16, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
                 }
             }
-            return@LazyColumn
         }
-        if (page.heroes.isNotEmpty()) {
+        if (page != null && page.heroes.isNotEmpty()) {
             item(key = "hero") {
                 Column {
-                    SectionTitle(stringResource(R.string.mui_live_matches), sports = sportsOf(page.heroes))
+                    SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes))
                     Spacer(Modifier.height(10.dp))
                     LazyRow(Modifier.glowRoom(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                         items(page.heroes, key = { it.id }) { ev ->
-                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W), reminded = ev.id in reminders) { onOpen(ev) }
+                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders) { onOpen(ev) }
                         }
                     }
                 }
             }
         }
-        items(page.rows, key = { it.key }) { row ->
+        if (page != null) items(page.rows, key = { it.key }) { row ->
             Column {
                 SectionTitle(row.title, sports = sportsOf(row.events).let { if (row.kind == com.nuvio.tv.livetv.sports.SportsRow.Kind.UPCOMING) it else it.take(1) })
                 Spacer(Modifier.height(10.dp))
@@ -975,13 +980,21 @@ private fun MyRows(
                 val ahead = remember(row.events, row.startIndex) { row.events.drop(row.startIndex.coerceIn(0, row.events.size)).ifEmpty { row.events.takeLast(1) } }
                 LazyRow(Modifier.glowRoom(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                     items(ahead, key = { it.id }) { ev ->
-                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W), reminded = ev.id in reminders) { onOpen(ev) }
+                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders) { onOpen(ev) }
                     }
                 }
             }
         }
+        // Your leagues (hold OK to move one) and Follow more, under the games.
+        item(key = "followed") {
+            LazyRow(Modifier.glowRoom(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
+                items(followed, key = { it.id }) { l -> LeagueBubble(l, l.name, LEAGUE_D, Modifier.width(136.dp), onLong = { onMoveLeague(l) }) { onLeague(l) } }
+                item { LeagueBubble(null, stringResource(R.string.mui_follow_more), LEAGUE_D, Modifier.width(136.dp), icon = Icons.Filled.Add, onClick = onFollow) }
+            }
+        }
     }
     MoreBelow(listState)
+    }
     }
 }
 

@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">OK ஐ அழுத்திப் பிடி: பிற நகல்கள் · சேனல் தேர்வு · தானாக</string>
     <string name="msp_other_copies">பிற நகல்கள்</string>
     <string name="msp_back_to_automatic">மீண்டும் தானாக</string>
+    <string name="msp_on_channel" formatted="true">%1$s இல்</string>
+    <string name="msp_league_table" formatted="true">%1$s அட்டவணை</string>
+    <string name="msp_your_teams_live_today">நேரலையும் இன்றும்</string>
 </resources>

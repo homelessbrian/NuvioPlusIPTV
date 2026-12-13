@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">Laikykite OK: kitos kopijos · pasirinkti kanalą · automatiškai</string>
     <string name="msp_other_copies">Kitos kopijos</string>
     <string name="msp_back_to_automatic">Vėl automatiškai</string>
+    <string name="msp_on_channel" formatted="true">Per %1$s</string>
+    <string name="msp_league_table" formatted="true">Lentelė: %1$s</string>
+    <string name="msp_your_teams_live_today">Tiesiogiai ir šiandien</string>
 </resources>

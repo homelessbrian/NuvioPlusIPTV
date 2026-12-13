@@ -1,0 +1,162 @@
+package com.nuvio.tv.livetv.mui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.nuvio.tv.R
+import com.nuvio.tv.livetv.sports.ChannelMatch
+import com.nuvio.tv.livetv.sports.GameState
+import com.nuvio.tv.livetv.sports.Sport
+import com.nuvio.tv.livetv.sports.SportsCatalog
+import com.nuvio.tv.livetv.sports.SportsEvent
+import com.nuvio.tv.livetv.sports.SportsFollows
+import com.nuvio.tv.livetv.sports.SportsViewModel
+import com.nuvio.tv.livetv.sports.Standings
+import com.nuvio.tv.livetv.sports.StandingsRow
+import com.nuvio.tv.livetv.sports.cornerStatus
+import com.nuvio.tv.livetv.sports.rememberScoringPlays
+import com.nuvio.tv.livetv.sports.startLabel
+import kotlinx.coroutines.delay
+import java.util.Locale
+
+/*
+ * My Sports' top half (board 19): the game the highlight is on, big — its score, the scorers, and
+ * where it's on — and beside it its league's table around the two teams (your teams shaded). It
+ * follows the highlight across the rows below, and starts on the first live or next game.
+ */
+
+/** Board 19: the spotlight is 292 of 720 px tall. */
+internal val SPOTLIGHT_H: Dp = 262.dp
+
+@Composable
+internal fun MuiMySpotlight(
+    vm: SportsViewModel,
+    ev: SportsEvent,
+    follows: SportsFollows,
+    matches: Map<String, List<ChannelMatch>>,
+    now: Long,
+    use24h: Boolean,
+    hideScores: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    // The highlight moves fast along a row: the scorers and the table follow once it settles.
+    var settled by remember { mutableStateOf(ev) }
+    LaunchedEffect(ev.id) { delay(450); settled = ev }
+    val league = SportsCatalog.league(ev.leagueId)
+    val st by produceState<Standings?>(null, settled.leagueId) {
+        value = null
+        val l = SportsCatalog.league(settled.leagueId)
+        value = l?.takeIf { vm.repo.mayHaveTable(it) }?.let { runCatching { vm.repo.standings(it.id) }.getOrNull() }
+    }
+    Row(modifier.fillMaxWidth().height(SPOTLIGHT_H), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        SpotlightCard(vm, ev, settled, league, matches[ev.id].orEmpty(), now, use24h, hideScores, Modifier.weight(1f).fillMaxHeight())
+        val table = st
+        if (!hideScores && table != null) SpotlightTable(ev, table, follows, Modifier.width(360.dp).fillMaxHeight())
+    }
+}
+
+@Composable
+private fun SpotlightCard(
+    vm: SportsViewModel, ev: SportsEvent, settled: SportsEvent, league: com.nuvio.tv.livetv.sports.League?, channels: List<ChannelMatch>,
+    now: Long, use24h: Boolean, hideScores: Boolean, modifier: Modifier,
+) {
+    val ctx = LocalContext.current
+    val sport = league?.sport ?: Sport.OTHER
+    val sides = ev.ordered(sport)
+    val two = sides.size == 2 && sport != Sport.TENNIS
+    val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
+    val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
+    // Scorers: the scoring plays of the game the highlight settled on.
+    val plays = rememberScoringPlays(settled, hideScores, vm)
+    Column(
+        modifier.clip(RoundedCornerShape(20.dp)).sportsGradient(c1, c2).padding(horizontal = 26.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val status = when (ev.state) {
+                GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), ev.status).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                GameState.PRE -> startLabel(ctx, ev, use24h)
+                else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
+            }
+            if (ev.state == GameState.LIVE) MuiLiveTag(text = status) else Chip(status)
+            league?.let { Chip(it.name) }
+        }
+        if (two) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp), modifier = Modifier.padding(top = 4.dp)) {
+                MuiTeamLogo(sides[0].team, 78.dp)
+                MuiText(if (ev.hasScore && !hideScores) "${sides[0].score} – ${sides[1].score}" else "vs", size = 48, weight = FontWeight.Black)
+                MuiTeamLogo(sides[1].team, 78.dp)
+            }
+        }
+        val title = if (sides.size == 2) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
+        MuiText(title, size = 24, strong = true, maxLines = 2)
+        if (settled.id == ev.id && plays.isNotEmpty()) {
+            val line = plays.asReversed().take(4).joinToString(" · ") { p -> listOfNotNull(p.text.takeIf { it.isNotBlank() }, p.clock.takeIf { it.isNotBlank() }).joinToString(" ") }
+            if (line.isNotBlank()) MuiText(line, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
+        } else if (sides.size != 2 && !ev.subtitle.isNullOrBlank()) MuiText(ev.subtitle, size = 14, color = Color(0xFFCFD5DF))
+        val mine = channels.sortedByDescending { it.score }
+        if (mine.isNotEmpty() && ev.state != GameState.POST) {
+            val first = stringResource(R.string.msp_on_channel, mine[0].channel.name)
+            MuiText(if (mine.size > 1) "$first · " + stringResource(R.string.iptv_sports_network_plus_more, mine.size - 1) else first, size = 14, color = Color(0xFFCFD5DF))
+        } else if (ev.broadcasts.isNotEmpty()) MuiText(ev.broadcasts.joinToString(" · "), size = 14, color = Color(0xFFCFD5DF))
+    }
+}
+
+@Composable
+private fun Chip(text: String) {
+    MuiText(text, size = 13, strong = true, modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x80000000)).padding(horizontal = 10.dp, vertical = 4.dp))
+}
+
+@Composable
+private fun SpotlightTable(ev: SportsEvent, st: Standings, follows: SportsFollows, modifier: Modifier) {
+    val league = SportsCatalog.league(ev.leagueId)
+    val teams = ev.sides.map { it.team }
+    fun isGame(r: StandingsRow) = teams.any { t -> r.id == t.id || r.name.equals(t.name, true) || r.shortName.equals(t.name, true) }
+    fun isMine(r: StandingsRow) = follows.teams.any { it.leagueId == ev.leagueId && (it.teamId == r.id) }
+    val group = st.groups.firstOrNull { g -> g.rows.any { isGame(it) } } ?: st.groups.firstOrNull() ?: return
+    val ptsKey = st.columns.lastOrNull()?.key
+    val idx = group.rows.indices.filter { isGame(group.rows[it]) }
+    val from = if (idx.isEmpty()) 0 else (idx.min() - 1).coerceIn(0, (group.rows.size - 7).coerceAtLeast(0))
+    val rows = group.rows.drop(from).take(7)
+    Column(modifier.clip(RoundedCornerShape(20.dp)).background(Mui.Card).padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        MuiText(stringResource(R.string.msp_league_table, (if (st.groups.size > 1) group.name else league?.name ?: "")).uppercase(Locale.getDefault()),
+            size = 12, strong = true, color = Color(0xFF8F98A8), modifier = Modifier.padding(bottom = 4.dp))
+        rows.forEach { r ->
+            val shade = isGame(r) || isMine(r)
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (shade) Mui.accent.copy(alpha = 0.16f) else Color.Transparent).padding(horizontal = 8.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MuiText("${r.pos}", size = 14, color = if (shade) Mui.Text else Mui.Dim, modifier = Modifier.width(26.dp))
+                MuiText(r.shortName.ifBlank { r.name }, size = 14, strong = shade, modifier = Modifier.weight(1f))
+                ptsKey?.let { k -> MuiText(r.values[k] ?: "", size = 14, strong = true) }
+            }
+        }
+    }
+}

@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">长按 OK：其他副本 · 选择频道 · 自动</string>
     <string name="msp_other_copies">其他副本</string>
     <string name="msp_back_to_automatic">恢复自动</string>
+    <string name="msp_on_channel" formatted="true">在 %1$s</string>
+    <string name="msp_league_table" formatted="true">%1$s 积分榜</string>
+    <string name="msp_your_teams_live_today">直播与今日</string>
 </resources>

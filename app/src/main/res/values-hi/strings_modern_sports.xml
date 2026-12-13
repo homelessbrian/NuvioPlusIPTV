@@ -60,4 +60,7 @@
     <string name="msp_hold_ok_networks">OK दबाए रखें: दूसरी कॉपी · चैनल चुनें · अपने-आप</string>
     <string name="msp_other_copies">दूसरी कॉपी</string>
     <string name="msp_back_to_automatic">फिर अपने-आप</string>
+    <string name="msp_on_channel" formatted="true">%1$s पर</string>
+    <string name="msp_league_table" formatted="true">%1$s तालिका</string>
+    <string name="msp_your_teams_live_today">लाइव और आज</string>
 </resources>
