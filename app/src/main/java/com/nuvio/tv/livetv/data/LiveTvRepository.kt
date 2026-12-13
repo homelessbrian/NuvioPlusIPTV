@@ -5040,8 +5040,28 @@ class LiveTvRepository @Inject constructor(
 
         /** "AT| TV1 HD" (or a group "AT | Sport") -> Austria's area; null when it doesn't say. */
         internal fun channelCountry(c: LiveChannel): String? =
-            tagCountryRx.find(c.name)?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
-                ?: tagCountryRx.find(c.group)?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+            channelCountryTag(c.name) ?: channelCountryTag(c.group)
+
+        private fun channelCountryTag(text: String): String? {
+            // Fast path for ASCII tags. Android's regex also recognizes Unicode whitespace.
+            fun readUnicodeTag() = tagCountryRx.find(text)?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+            val spaces = " \t\n\r\u000B\u000C"
+            var at = 0
+            while (at < text.length && text[at] in spaces) at++
+            if (at < text.length && text[at].code >= 128) return readUnicodeTag()
+            if (at < text.length && text[at] in "[(") at++
+            if (text.length - at < 3) return null
+            val start = at
+            val first = text[at++]
+            val second = text[at++]
+            val firstIsLetter = first in 'A'..'Z' || first in 'a'..'z'
+            val secondIsLetter = second in 'A'..'Z' || second in 'a'..'z'
+            if (!firstIsLetter || !secondIsLetter) return null
+            if (at < text.length && text[at] in "])") at++
+            while (at < text.length && text[at] in spaces) at++
+            if (at < text.length && text[at].code >= 128) return readUnicodeTag()
+            return if (at < text.length && text[at] in "|:-") COUNTRY_AREA[text.substring(start, start + 2).lowercase()] else null
+        }
 
         /** [list] without the channels that clearly belong to another country than [area]. */
         internal fun sameCountry(list: Collection<LiveChannel>, area: String?): Collection<LiveChannel> =
