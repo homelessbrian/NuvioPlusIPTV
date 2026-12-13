@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.multiview
 
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.record.LiveTvNotice
 
 /**
@@ -25,9 +26,10 @@ object MultiviewQueue {
     /** Returns how many are set aside now, or -1 when Multiview is already full. */
     @Synchronized
     fun add(key: String): Int {
-        if (key in keys) return keys.size
+        val original = ChannelPlacement.baseKeyOf(key)
+        if (original in keys) return keys.size
         if (keys.size >= MAX) return -1
-        keys.add(key)
+        keys.add(original)
         return keys.size
     }
 
@@ -36,8 +38,8 @@ object MultiviewQueue {
     fun take(): List<String> = keys.toList().also { keys.clear() }
 
     fun addAndAnnounce(key: String) {
-        val before = synchronized(this) { key in keys }
-        val count = add(key)
+        val original = ChannelPlacement.baseKeyOf(key)
+        val (before, count) = synchronized(this) { (original in keys) to add(original) }
         LiveTvNotice.show(when {
             count < 0 -> "Multiview already has $MAX channels. Open Multiview to change them."
             before -> "Already in Multiview ($count of $MAX)."
