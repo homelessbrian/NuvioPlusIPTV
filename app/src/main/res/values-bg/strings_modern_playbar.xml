@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Следва</string>
+    <string name="mpb_go_live">Към живо</string>
+    <string name="mpb_play">Пусни</string>
+    <string name="mpb_pause">Пауза</string>
+    <string name="mpb_game">Мач</string>
+    <string name="mpb_pin">Закачи резултата</string>
+    <string name="mpb_remind">Напомни ми</string>
+    <string name="mpb_backups">Резервни</string>
+    <string name="mpb_multiview">Мултиизглед</string>
+    <string name="mpb_more">Още</string>
+    <string name="mpb_down_for_quick_channels">Надолу за Бързи канали</string>
+    <string name="mpb_behind_live" formatted="true">%1$s зад живо</string>
+    <string name="mpb_seek_hint">Ляво / Дясно за превъртане · OK за пауза</string>
+    <string name="mpb_live">На живо</string>
+    <string name="mpb_up_to_seek">Нагоре за превъртане</string>
+    <string name="mpb_paused">На пауза</string>
+</resources>

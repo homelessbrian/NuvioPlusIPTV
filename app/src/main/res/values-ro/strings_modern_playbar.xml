@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Urmează</string>
+    <string name="mpb_go_live">Treci la live</string>
+    <string name="mpb_play">Redă</string>
+    <string name="mpb_pause">Pauză</string>
+    <string name="mpb_game">Meci</string>
+    <string name="mpb_pin">Fixează scorul</string>
+    <string name="mpb_remind">Amintește-mi</string>
+    <string name="mpb_backups">Rezerve</string>
+    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_more">Mai mult</string>
+    <string name="mpb_down_for_quick_channels">Jos pentru Canale rapide</string>
+    <string name="mpb_behind_live" formatted="true">%1$s în urma transmisiei live</string>
+    <string name="mpb_seek_hint">Stânga / Dreapta pentru derulare · OK pentru pauză</string>
+    <string name="mpb_live">Live</string>
+    <string name="mpb_up_to_seek">Sus pentru derulare</string>
+    <string name="mpb_paused">În pauză</string>
+</resources>

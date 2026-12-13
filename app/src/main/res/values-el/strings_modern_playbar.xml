@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Ακολουθεί</string>
+    <string name="mpb_go_live">Σε ζωντανό</string>
+    <string name="mpb_play">Αναπαραγωγή</string>
+    <string name="mpb_pause">Παύση</string>
+    <string name="mpb_game">Αγώνας</string>
+    <string name="mpb_pin">Καρφίτσωμα σκορ</string>
+    <string name="mpb_remind">Υπενθύμιση</string>
+    <string name="mpb_backups">Εφεδρικά</string>
+    <string name="mpb_multiview">Πολλαπλή προβολή</string>
+    <string name="mpb_more">Περισσότερα</string>
+    <string name="mpb_down_for_quick_channels">Κάτω για Γρήγορα κανάλια</string>
+    <string name="mpb_behind_live" formatted="true">%1$s πίσω από το ζωντανό</string>
+    <string name="mpb_seek_hint">Αριστερά / Δεξιά για μετακίνηση · OK για παύση</string>
+    <string name="mpb_live">Ζωντανά</string>
+    <string name="mpb_up_to_seek">Πάνω για μετακίνηση</string>
+    <string name="mpb_paused">Σε παύση</string>
+</resources>

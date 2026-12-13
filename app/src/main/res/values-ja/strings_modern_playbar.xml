@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">次の番組</string>
+    <string name="mpb_go_live">ライブに戻る</string>
+    <string name="mpb_play">再生</string>
+    <string name="mpb_pause">一時停止</string>
+    <string name="mpb_game">試合</string>
+    <string name="mpb_pin">スコアを固定</string>
+    <string name="mpb_remind">リマインド</string>
+    <string name="mpb_backups">予備チャンネル</string>
+    <string name="mpb_multiview">マルチビュー</string>
+    <string name="mpb_more">その他</string>
+    <string name="mpb_down_for_quick_channels">下でクイックチャンネル</string>
+    <string name="mpb_behind_live" formatted="true">ライブから%1$s遅れ</string>
+    <string name="mpb_seek_hint">左右でシーク · OKで一時停止</string>
+    <string name="mpb_live">ライブ</string>
+    <string name="mpb_up_to_seek">上でシーク</string>
+    <string name="mpb_paused">一時停止中</string>
+</resources>

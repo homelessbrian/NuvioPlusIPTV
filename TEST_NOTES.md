@@ -27,6 +27,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern Interface: team logos now come only from ESPN and TheSportsDB; no big logo download and no fan logo sites
 - Modern Interface: team logos, event posters (UFC, F1, golf...) and extra league tables now load through our own service with the full TheSportsDB access, instead of the shared demo key that often ran out
 - Modern Interface: animations adjust to the TV automatically (lighter on low-memory boxes); fewer style options: two game card designs and two full screen info bar styles
+- Modern Interface: new full screen play bar with every classic feature (Game, goal pop-ups, Skip commercials, Backups, Record, Multiview, More); show posters are back (play bar, overlay, guide info card, 24/7 channels, recordings) and follow the Poster switch; Quick Channels stay hidden under the bar until Down; Up to seek with a preview card; when behind live it says how far and has a Go live button, with "Paused" in the corner
 
 
 ## Rewind Anytime

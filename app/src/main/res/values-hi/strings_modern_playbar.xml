@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">आगे</string>
+    <string name="mpb_go_live">लाइव पर जाएँ</string>
+    <string name="mpb_play">चलाएँ</string>
+    <string name="mpb_pause">रोकें</string>
+    <string name="mpb_game">मैच</string>
+    <string name="mpb_pin">स्कोर पिन करें</string>
+    <string name="mpb_remind">याद दिलाएँ</string>
+    <string name="mpb_backups">बैकअप</string>
+    <string name="mpb_multiview">मल्टीव्यू</string>
+    <string name="mpb_more">और</string>
+    <string name="mpb_down_for_quick_channels">क्विक चैनल के लिए नीचे</string>
+    <string name="mpb_behind_live" formatted="true">लाइव से %1$s पीछे</string>
+    <string name="mpb_seek_hint">आगे-पीछे के लिए बाएँ / दाएँ · रोकने के लिए OK</string>
+    <string name="mpb_live">लाइव</string>
+    <string name="mpb_up_to_seek">आगे-पीछे के लिए ऊपर</string>
+    <string name="mpb_paused">रुका हुआ</string>
+</resources>

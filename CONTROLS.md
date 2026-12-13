@@ -66,6 +66,20 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 | **Back** | Back to the guide |
 | **Stop** | Stop playback and go back (nothing keeps playing in the guide's preview) |
 
+### Full screen with the Modern Interface
+The same buttons and menus as the classic full screen, with these differences:
+
+| Button | Action |
+|---|---|
+| **OK** (bar hidden) | Back to the channel list, on this channel |
+| **OK** (bar showing) or **◀ / ▶** (bar hidden) | Shows the bar with its buttons (play/pause, **Go live** while behind live, Game, Pin score, Remind me, Backups, Multiview, More); **◀ / ▶** move between them, **OK** runs one |
+| **▲** (from the buttons) | Seek: **◀ / ▶** move through the show or the pause buffer (hold to go faster), a card above the bar shows the time and how far behind live you are; **OK** pauses / plays; **▼** back to the buttons |
+| **▼** (from the buttons) | Opens Quick Channels under the bar (hidden until then) |
+| **▲ / ▼** (bar hidden), **CH+ / CH−** | Next / previous channel, as in the classic full screen |
+| **Back** | Closes the bar, then back to the channel list |
+
+There are no 30-second skip buttons on the Modern bar; use **▲** to seek, or the remote's **⏪ / ⏩**.
+
 ### Simple Live TV
 
 Turn on **Simple Live TV** in **Settings → Live TV → Playback → Opening & Channel Surfing → Moving Around**. While watching live TV in full screen, press **OK** to open **Recent Channels** with **TV Guide** highlighted. Press **OK** again to open the guide, or use the arrows to highlight a recent channel and press **OK** to watch it. **Back** closes Recent Channels. **Hold OK** opens playback options.

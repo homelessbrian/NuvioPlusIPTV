@@ -1687,6 +1687,20 @@ private fun PlaybackNavHost(
                     onOpenMultiview = { navController.navigate(Screen.LiveTvMultiview.route) { launchSingleTop = true } },
                     reserveNavPill = hideBuiltInHeaders,
                     onOpenSports = { navController.navigate(Screen.Sports.route) { launchSingleTop = true } },
+                    onOpenSportsMultiview = { panes, channelKey ->
+                        com.nuvio.tv.livetv.sports.SportsWatchLaunch.request(panes, channelKey)
+                        navController.navigate(Screen.SportsMultiview.route) { launchSingleTop = true }
+                    },
+                    onOpenSportsGame = { id ->
+                        com.nuvio.tv.livetv.sports.SportsLaunch.openEvent(
+                            id, com.nuvio.tv.livetv.sports.SportsLaunch.Origin(com.nuvio.tv.livetv.sports.SportsLaunch.LIVE_FULLSCREEN, "Live TV")
+                        )
+                        navController.navigate(Screen.Sports.route) {
+                            popUpTo(navController.graph.startDestinationId) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     onFindInNuvio = { navController.navigate(Screen.Search.route) { launchSingleTop = true } },
                     onOpenNuvioTitle = { t ->
                         navController.navigate(

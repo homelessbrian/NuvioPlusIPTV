@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">A seguire</string>
+    <string name="mpb_go_live">Vai alla diretta</string>
+    <string name="mpb_play">Riproduci</string>
+    <string name="mpb_pause">Pausa</string>
+    <string name="mpb_game">Partita</string>
+    <string name="mpb_pin">Fissa il punteggio</string>
+    <string name="mpb_remind">Ricordamelo</string>
+    <string name="mpb_backups">Alternative</string>
+    <string name="mpb_multiview">Multivista</string>
+    <string name="mpb_more">Altro</string>
+    <string name="mpb_down_for_quick_channels">Giù per i Canali rapidi</string>
+    <string name="mpb_behind_live" formatted="true">%1$s indietro rispetto alla diretta</string>
+    <string name="mpb_seek_hint">Sinistra / Destra per scorrere · OK per mettere in pausa</string>
+    <string name="mpb_live">Diretta</string>
+    <string name="mpb_up_to_seek">Su per scorrere</string>
+    <string name="mpb_paused">In pausa</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Në vijim</string>
+    <string name="mpb_go_live">Kalo te drejtpërdrejt</string>
+    <string name="mpb_play">Luaj</string>
+    <string name="mpb_pause">Pauzë</string>
+    <string name="mpb_game">Ndeshja</string>
+    <string name="mpb_pin">Fiksoni rezultatin</string>
+    <string name="mpb_remind">Më kujto</string>
+    <string name="mpb_backups">Rezervat</string>
+    <string name="mpb_multiview">Shikim i shumëfishtë</string>
+    <string name="mpb_more">Më shumë</string>
+    <string name="mpb_down_for_quick_channels">Poshtë për Kanalet e shpejta</string>
+    <string name="mpb_behind_live" formatted="true">%1$s pas transmetimit të drejtpërdrejtë</string>
+    <string name="mpb_seek_hint">Majtas / Djathtas për të lëvizur · OK për pauzë</string>
+    <string name="mpb_live">Drejtpërdrejt</string>
+    <string name="mpb_up_to_seek">Lart për të lëvizur</string>
+    <string name="mpb_paused">Në pauzë</string>
+</resources>

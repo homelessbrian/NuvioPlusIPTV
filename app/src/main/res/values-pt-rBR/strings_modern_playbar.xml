@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">A seguir</string>
+    <string name="mpb_go_live">Ir para o ao vivo</string>
+    <string name="mpb_play">Reproduzir</string>
+    <string name="mpb_pause">Pausar</string>
+    <string name="mpb_game">Jogo</string>
+    <string name="mpb_pin">Fixar placar</string>
+    <string name="mpb_remind">Lembrar-me</string>
+    <string name="mpb_backups">Alternativos</string>
+    <string name="mpb_multiview">Multivisão</string>
+    <string name="mpb_more">Mais</string>
+    <string name="mpb_down_for_quick_channels">Para baixo para Canais rápidos</string>
+    <string name="mpb_behind_live" formatted="true">%1$s atrás do ao vivo</string>
+    <string name="mpb_seek_hint">Esquerda / Direita para avançar · OK para pausar</string>
+    <string name="mpb_live">Ao vivo</string>
+    <string name="mpb_up_to_seek">Para cima para avançar</string>
+    <string name="mpb_paused">Pausado</string>
+</resources>

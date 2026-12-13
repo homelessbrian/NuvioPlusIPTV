@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">அடுத்து</string>
+    <string name="mpb_go_live">நேரலைக்குச் செல்</string>
+    <string name="mpb_play">இயக்கு</string>
+    <string name="mpb_pause">இடைநிறுத்து</string>
+    <string name="mpb_game">போட்டி</string>
+    <string name="mpb_pin">ஸ்கோரைப் பொருத்து</string>
+    <string name="mpb_remind">நினைவூட்டு</string>
+    <string name="mpb_backups">மாற்று சேனல்கள்</string>
+    <string name="mpb_multiview">பல்காட்சி</string>
+    <string name="mpb_more">மேலும்</string>
+    <string name="mpb_down_for_quick_channels">விரைவு சேனல்களுக்கு கீழே</string>
+    <string name="mpb_behind_live" formatted="true">நேரலையிலிருந்து %1$s பின்னால்</string>
+    <string name="mpb_seek_hint">நகர்த்த இடம் / வலம் · இடைநிறுத்த OK</string>
+    <string name="mpb_live">நேரலை</string>
+    <string name="mpb_up_to_seek">நகர்த்த மேலே</string>
+    <string name="mpb_paused">இடைநிறுத்தப்பட்டது</string>
+</resources>

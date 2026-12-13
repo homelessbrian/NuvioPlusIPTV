@@ -131,6 +131,10 @@ internal fun MuiLiveTvScreen(
     onOpenNuvioTitle: (com.nuvio.tv.livetv.ui.NuvioTitle) -> Unit = {},
     /** The player bar's Sports button. */
     onOpenSports: () -> Unit = {},
+    /** The play bar's Sports Multiview (a game's streams side by side). */
+    onOpenSportsMultiview: (Int, String?) -> Unit = { _, _ -> onOpenMultiview() },
+    /** Quick Channels' Games list: the game you're watching on its Sports page. */
+    onOpenSportsGame: (String) -> Unit = {},
     /** True while the floating navigation pill sits in the top-left corner: the top bar starts after it. */
     reserveNavPill: Boolean = false,
     viewModel: LiveTvViewModel = hiltViewModel(),
@@ -316,6 +320,8 @@ internal fun MuiLiveTvScreen(
         }
     }
 
+    // The real screen density, before MuiScale changes it (the full-screen play bar uses it).
+    val realDensity = LocalDensity.current
     MuiTheme {
     MuiScale(designWidthDp = if (full) 1280f else 1200f) {
     Box(Modifier.fillMaxSize().muiKeySound().background(if (full) Color.Black else Mui.Bg).onGloballyPositioned { rootPos = it.positionInWindow() }) {
@@ -373,7 +379,53 @@ internal fun MuiLiveTvScreen(
                 aspectMode = if (full) aspectModeOf(settings.aspectMode) else null,
                 pictureShape = com.nuvio.tv.livetv.player.PictureShape.of(pb.channelKey?.let { shapes[it] }),
             )
-            if (full) {
+            // Full screen: a video (a highlight or trailer) keeps this screen's own video player; live
+            // channels, catch-up and recordings get the full play bar (every classic feature) in the
+            // Modern look, drawn at real size times Interface size rather than this screen's scale.
+            val isVideoNow = pb.channelKey?.startsWith("video:") == true
+            if (full && !isVideoNow) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalDensity provides androidx.compose.ui.unit.Density(realDensity.density * ModernPrefs.sizeFactor, realDensity.fontScale),
+                ) {
+                    com.nuvio.tv.livetv.ui.LiveTvPlayerScreen(
+                        onBack = { exitFull(true) },
+                        onStop = { vm.playback.stop(); exitFull(true) },
+                        onBackToGroups = { exitFull(true) },
+                        onOpenGuide = {
+                            com.nuvio.tv.livetv.record.RecordingLaunch.clearReturn()
+                            com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn()
+                            if (vm.catchup.value?.recordingId != null) vm.stopRecordingPlayback()
+                            full = false; tab = 1
+                        },
+                        onFindInNuvio = {
+                            com.nuvio.tv.livetv.record.RecordingLaunch.clearReturn()
+                            com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn()
+                            full = false; onFindInNuvio("")
+                        },
+                        onOpenNuvioTitle = { t ->
+                            com.nuvio.tv.livetv.record.RecordingLaunch.clearReturn()
+                            com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn()
+                            full = false; onOpenNuvioTitle(t)
+                        },
+                        embedded = true,
+                        onOpenSettings = onOpenSettings,
+                        onOpenSportsMultiview = { panes -> onOpenSportsMultiview(panes, pb.channelKey) },
+                        onOpenMultiview = { key ->
+                            com.nuvio.tv.livetv.multiview.MultiviewQueue.preparePrimary(
+                                vm.activeProfileId.value, key?.let(com.nuvio.tv.livetv.model.ChannelPlacement::baseKeyOf)
+                            )
+                            onOpenMultiview()
+                        },
+                        onOpenSportsGame = { id ->
+                            com.nuvio.tv.livetv.record.RecordingLaunch.clearReturn()
+                            com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn()
+                            onOpenSportsGame(id)
+                        },
+                        viewModel = vm,
+                    )
+                }
+            }
+            if (full && isVideoNow) {
                 MuiPlayer(
                     vm = vm, channel = playerChannel, pb = pb, programs = programs, now = now,
                     isFavorite = playing?.key in user.favorites,

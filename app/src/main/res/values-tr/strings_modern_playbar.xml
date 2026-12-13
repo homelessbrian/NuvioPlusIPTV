@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Sıradaki</string>
+    <string name="mpb_go_live">Canlıya dön</string>
+    <string name="mpb_play">Oynat</string>
+    <string name="mpb_pause">Duraklat</string>
+    <string name="mpb_game">Maç</string>
+    <string name="mpb_pin">Skoru sabitle</string>
+    <string name="mpb_remind">Hatırlat</string>
+    <string name="mpb_backups">Yedekler</string>
+    <string name="mpb_multiview">Çoklu görünüm</string>
+    <string name="mpb_more">Daha fazla</string>
+    <string name="mpb_down_for_quick_channels">Hızlı Kanallar için aşağı</string>
+    <string name="mpb_behind_live" formatted="true">Canlının %1$s gerisinde</string>
+    <string name="mpb_seek_hint">Sarmak için Sol / Sağ · Duraklatmak için OK</string>
+    <string name="mpb_live">Canlı</string>
+    <string name="mpb_up_to_seek">Sarmak için yukarı</string>
+    <string name="mpb_paused">Duraklatıldı</string>
+</resources>

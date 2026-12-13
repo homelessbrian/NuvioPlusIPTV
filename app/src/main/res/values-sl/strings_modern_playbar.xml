@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Sledi</string>
+    <string name="mpb_go_live">V živo</string>
+    <string name="mpb_play">Predvajaj</string>
+    <string name="mpb_pause">Premor</string>
+    <string name="mpb_game">Tekma</string>
+    <string name="mpb_pin">Pripni rezultat</string>
+    <string name="mpb_remind">Opomni me</string>
+    <string name="mpb_backups">Rezervni</string>
+    <string name="mpb_multiview">Večkratni pogled</string>
+    <string name="mpb_more">Več</string>
+    <string name="mpb_down_for_quick_channels">Dol za Hitre kanale</string>
+    <string name="mpb_behind_live" formatted="true">%1$s za živim prenosom</string>
+    <string name="mpb_seek_hint">Levo / Desno za previjanje · OK za premor</string>
+    <string name="mpb_live">V živo</string>
+    <string name="mpb_up_to_seek">Gor za previjanje</string>
+    <string name="mpb_paused">Zaustavljeno</string>
+</resources>

@@ -35,8 +35,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Tv
-import coil3.compose.AsyncImage
-import androidx.compose.ui.layout.ContentScale
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -48,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -283,17 +282,32 @@ internal fun MuiGuide(
         ) {
             if (sel != null) {
                 val p = sel.second
-                val hasPicture = !p?.icon.isNullOrBlank()
-                // The show's picture on a tile of its own; with no picture the channel's own tile stands alone
-                // (the logo already is a rounded tile, so it is not put inside a second box).
-                Box(
-                    Modifier.size(width = 173.dp, height = 97.dp)
-                        .then(if (hasPicture) Modifier.clip(RoundedCornerShape(10.dp)).background(Mui.Raised) else Modifier),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (hasPicture) AsyncImage(model = p?.icon, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    else MuiLogo(sel.first.logo, 97.dp, name = sel.first.name)
+                // Show posters on: the show's poster (as the classic guide finds it: your add-ons' catalogs, a 24/7
+                // channel's show by its name, else the guide's own picture). Off, or nothing found: the channel's logo.
+                val showPosters by vm.settings.collectAsState()
+                val poster by androidx.compose.runtime.produceState<String?>(null, sel.first.key, p?.startMs, showPosters.showPosters) {
+                    value = null
+                    if (!showPosters.showPosters) return@produceState
+                    val ch = sel.first
+                    if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {
+                        delay(250); value = vm.channelPoster(ch, p); return@produceState
+                    }
+                    if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
+                    value = p.icon?.takeIf { it.isNotBlank() }
+                    delay(250) // not a lookup for every show while moving quickly
+                    vm.posterFor(p.title, p, ch)?.let { value = it }
                 }
+                val shown = poster
+                if (!shown.isNullOrBlank()) {
+                    Box(
+                        Modifier.size(width = 65.dp, height = 97.dp).clip(RoundedCornerShape(10.dp)).background(Mui.Raised),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        com.nuvio.tv.livetv.ui.LivePosterImage(shown, Modifier.fillMaxSize()) {
+                            MuiLogo(sel.first.logo, 48.dp, name = sel.first.name)
+                        }
+                    }
+                } else MuiLogo(sel.first.logo, 97.dp, name = sel.first.name)
                 Spacer(Modifier.width(22.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

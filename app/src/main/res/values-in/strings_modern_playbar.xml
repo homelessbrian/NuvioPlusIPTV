@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Berikutnya</string>
+    <string name="mpb_go_live">Ke siaran langsung</string>
+    <string name="mpb_play">Putar</string>
+    <string name="mpb_pause">Jeda</string>
+    <string name="mpb_game">Pertandingan</string>
+    <string name="mpb_pin">Sematkan skor</string>
+    <string name="mpb_remind">Ingatkan saya</string>
+    <string name="mpb_backups">Cadangan</string>
+    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_more">Lainnya</string>
+    <string name="mpb_down_for_quick_channels">Bawah untuk Saluran Cepat</string>
+    <string name="mpb_behind_live" formatted="true">%1$s di belakang siaran langsung</string>
+    <string name="mpb_seek_hint">Kiri / Kanan untuk menggeser · OK untuk jeda</string>
+    <string name="mpb_live">Langsung</string>
+    <string name="mpb_up_to_seek">Atas untuk menggeser</string>
+    <string name="mpb_paused">Dijeda</string>
+</resources>

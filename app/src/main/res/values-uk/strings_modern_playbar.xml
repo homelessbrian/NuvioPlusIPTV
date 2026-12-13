@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Далі</string>
+    <string name="mpb_go_live">У прямий ефір</string>
+    <string name="mpb_play">Відтворити</string>
+    <string name="mpb_pause">Пауза</string>
+    <string name="mpb_game">Матч</string>
+    <string name="mpb_pin">Закріпити рахунок</string>
+    <string name="mpb_remind">Нагадати</string>
+    <string name="mpb_backups">Резервні</string>
+    <string name="mpb_multiview">Мультиекран</string>
+    <string name="mpb_more">Ще</string>
+    <string name="mpb_down_for_quick_channels">Вниз — Швидкі канали</string>
+    <string name="mpb_behind_live" formatted="true">%1$s від прямого ефіру</string>
+    <string name="mpb_seek_hint">Вліво / Вправо — перемотування · OK — пауза</string>
+    <string name="mpb_live">Ефір</string>
+    <string name="mpb_up_to_seek">Вгору — перемотування</string>
+    <string name="mpb_paused">Пауза</string>
+</resources>

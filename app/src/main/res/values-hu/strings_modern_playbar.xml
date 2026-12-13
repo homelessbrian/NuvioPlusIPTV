@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Következik</string>
+    <string name="mpb_go_live">Élőre</string>
+    <string name="mpb_play">Lejátszás</string>
+    <string name="mpb_pause">Szünet</string>
+    <string name="mpb_game">Meccs</string>
+    <string name="mpb_pin">Eredmény rögzítése</string>
+    <string name="mpb_remind">Emlékeztess</string>
+    <string name="mpb_backups">Tartalék</string>
+    <string name="mpb_multiview">Többképes nézet</string>
+    <string name="mpb_more">Több</string>
+    <string name="mpb_down_for_quick_channels">Le a Gyors csatornákhoz</string>
+    <string name="mpb_behind_live" formatted="true">%1$s késésben az élőhöz képest</string>
+    <string name="mpb_seek_hint">Balra / Jobbra tekerés · OK szünet</string>
+    <string name="mpb_live">Élő</string>
+    <string name="mpb_up_to_seek">Fel a tekeréshez</string>
+    <string name="mpb_paused">Szüneteltetve</string>
+</resources>
