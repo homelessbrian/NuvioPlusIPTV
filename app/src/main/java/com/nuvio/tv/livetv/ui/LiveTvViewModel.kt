@@ -574,14 +574,14 @@ class LiveTvViewModel @Inject constructor(
         return feed.takeIf { it in uiState.value.alternatives(stationKey) }
     }
 
-    fun previewGuideChannel(channel: LiveChannel) {
+    fun previewGuideChannel(channel: LiveChannel, startFullscreen: Boolean = false) {
         val feeds = uiState.value.alternatives(channel.key)
         val picked = guideProbe?.checkedGuideFeed(channel, feeds) ?: channel
-        preview(if (picked.key == channel.key) channel else picked)
+        preview(if (picked.key == channel.key) channel else picked, startFullscreen = startFullscreen)
     }
 
     /** [watchedIn] is the group used for a selection outside the guide, such as Quick Channels. */
-    fun preview(channel: LiveChannel, watchedIn: String? = null) {
+    fun preview(channel: LiveChannel, watchedIn: String? = null, startFullscreen: Boolean = false) {
         guideProbe?.stop()
         _catchup.value = null
         // Another channel from a provider that's recording: the recording holds a connection.
@@ -596,7 +596,7 @@ class LiveTvViewModel @Inject constructor(
                 )
             }
         }
-        playback.play(channel)
+        playback.play(channel, startFullscreen = startFullscreen)
         // Remember the group you watched in, so Live TV reopens there (Favorites and your own
         // groups included). Only a group you were really looking at is saved: starting straight
         // in full screen, or playing from Sports / the Calendar / a launcher row, no longer

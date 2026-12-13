@@ -230,10 +230,10 @@ class LiveTvPlaybackController @Inject constructor(
                 else -> false
             }
 
-    private fun shouldBuffer(channel: LiveChannel, catchupTitle: String?, fastTs: Boolean): Boolean =
+    private fun shouldBuffer(channel: LiveChannel, catchupTitle: String?, fastTs: Boolean, startFullscreen: Boolean): Boolean =
         rewindAlways && timeshiftEnabled && catchupTitle == null && channel.drm == null &&
             stalkerMimeType != StalkerMimeProbe.DASH &&
-            (fastTs || com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.value) &&
+            (fastTs || startFullscreen || com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.value) &&
             channel.key != bufferFailedKey && (fastTs || timeshift.minutesThatFit(timeshiftMinutes) >= 1)
 
     /**
@@ -315,7 +315,10 @@ class LiveTvPlaybackController @Inject constructor(
             com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.collect { full ->
                 val ch = currentChannel ?: return@collect
                 if (!full || !rewindAlways || fastLive != null || _shiftStartedAt.value != null || _recordingPlayback.value != null) return@collect
-                if (_state.value.catchupTitle != null || _player == null) return@collect
+                // The in-flight tune will see the fullscreen intent when it opens the source.
+                // Retiring the previous stream can leave its channel and URL here until then.
+                if (_state.value.catchupTitle != null || _player == null || currentUrl == null ||
+                    pendingProviderTune?.isActive == true) return@collect
                 goLiveFresh()
             }
         }
@@ -1120,6 +1123,7 @@ class LiveTvPlaybackController @Inject constructor(
         reconnectAttempt: Int = 0,
         /** The caller sets the player's source itself right after (a recording from Recordings). */
         sourceLater: Boolean = false,
+        startFullscreen: Boolean = false,
     ) {
         pendingProviderTune?.cancel()
         pendingProviderTune = null
@@ -1150,7 +1154,7 @@ class LiveTvPlaybackController @Inject constructor(
                 if (stalkerResolveJob?.isActive != true && _player?.isPlaying == false) _player?.play()
                 return
             }
-            playAddon(channel, fallback, fallbacks, reconnectAttempt, sourceLater)
+            playAddon(channel, fallback, fallbacks, reconnectAttempt, sourceLater, startFullscreen)
             return
         }
         activeAddonChannel = null
@@ -1168,7 +1172,8 @@ class LiveTvPlaybackController @Inject constructor(
         stalkerMimeType = null
         if (ref == null) {
             playResolved(channel, overrideUrl, catchupTitle, fallback, fallbacks, catchupStartMs,
-                catchupLeadMs, catchupPrimaryUrl, catchupExpectWallMs, sourceLater = sourceLater)
+                catchupLeadMs, catchupPrimaryUrl, catchupExpectWallMs, sourceLater = sourceLater,
+                startFullscreen = startFullscreen)
             return
         }
         // Let go of the previous provider connection while the new temporary link is obtained.
@@ -1190,7 +1195,8 @@ class LiveTvPlaybackController @Inject constructor(
                     fallback = fallback, fallbacks = fallbacks,
                     catchupStartMs = catchupStartMs, catchupLeadMs = catchupLeadMs,
                     catchupPrimaryUrl = catchupPrimaryUrl, catchupExpectWallMs = catchupExpectWallMs,
-                    previousChannelKey = previousChannelKey, reconnectAttempt = reconnectAttempt)
+                    previousChannelKey = previousChannelKey, reconnectAttempt = reconnectAttempt,
+                    startFullscreen = startFullscreen)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -1200,7 +1206,14 @@ class LiveTvPlaybackController @Inject constructor(
         }
     }
 
-    private fun playAddon(channel: LiveChannel, fallback: String?, fallbacks: List<String>, reconnectAttempt: Int, sourceLater: Boolean) {
+    private fun playAddon(
+        channel: LiveChannel,
+        fallback: String?,
+        fallbacks: List<String>,
+        reconnectAttempt: Int,
+        sourceLater: Boolean,
+        startFullscreen: Boolean = false,
+    ) {
         val previousChannelKey = currentChannel?.key
         stalkerResolveJob?.cancel()
         val generation = ++stalkerGeneration
@@ -1223,7 +1236,8 @@ class LiveTvPlaybackController @Inject constructor(
                 val link = com.nuvio.tv.livetv.data.AddonChannels.pick(channel, reconnectAttempt)
                 if (generation != stalkerGeneration) return@launch
                 playResolved(channel.copy(url = link.url, headers = link.headers), fallback = fallback, fallbacks = fallbacks,
-                    previousChannelKey = previousChannelKey, reconnectAttempt = reconnectAttempt, sourceLater = sourceLater)
+                    previousChannelKey = previousChannelKey, reconnectAttempt = reconnectAttempt,
+                    sourceLater = sourceLater, startFullscreen = startFullscreen)
                 // playResolved keeps the channel it was given (with the real link); this one stays the add-on's.
                 activeAddonChannel = channel
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -1253,6 +1267,7 @@ class LiveTvPlaybackController @Inject constructor(
         reconnectAttempt: Int = 0,
         sourceLater: Boolean = false,
         retainUntrackedGrace: Boolean = false,
+        startFullscreen: Boolean = false,
     ) {
         val originalUrl = overrideUrl ?: channel.url
         val nextHlsFallback = if (catchupTitle == null && !sourceLater) {
@@ -1299,7 +1314,8 @@ class LiveTvPlaybackController @Inject constructor(
                 if (generation != stalkerGeneration || appInBackground) return@launch
                 pendingProviderTune = null
                 playResolved(channel, overrideUrl, catchupTitle, fallback, fallbacks, catchupStartMs,
-                    catchupLeadMs, catchupPrimaryUrl, catchupExpectWallMs, previousChannelKey, reconnectAttempt, sourceLater, directHandoff)
+                    catchupLeadMs, catchupPrimaryUrl, catchupExpectWallMs, previousChannelKey,
+                    reconnectAttempt, sourceLater, directHandoff, startFullscreen)
             }
             return
         }
@@ -1390,7 +1406,7 @@ class LiveTvPlaybackController @Inject constructor(
         if (catchupTitle == null) markStarting(channel.key)
         if (bufferFailedKey != null && bufferFailedKey != channel.key) bufferFailedKey = null
         // Rewind anytime (full screen): play through the rolling buffer instead.
-        val buffer = shouldBuffer(channel, catchupTitle, fastTs)
+        val buffer = shouldBuffer(channel, catchupTitle, fastTs, startFullscreen)
         tuneReport.clear()
         tuneMediaId = if (fastTs) tuneReport.start(if (buffer) "shared" else "direct") else null
         if (buffer) {
