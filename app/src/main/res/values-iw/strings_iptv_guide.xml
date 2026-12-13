@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  למעלה כדי לחזור</string>
     <string name="iptv_guide_read_up_down">▲ ▼  למעלה / למטה כדי לקרוא</string>
     <string name="iptv_guide_no_program_guide">אין מדריך תוכניות זמין</string>
+    <string name="iptv_guide_sort_a_z">"מיון לפי שם (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">ההקלטה עדיין מתחילה — נסה שוב בעוד כמה שניות</string>
 </resources>

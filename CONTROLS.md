@@ -17,18 +17,15 @@ with no button, and then lets you give that feature another button.
 that have that action, but never takes another screen's only button for a feature.
 
 **Find a button**: press any button on your remote to jump to it. Nothing changes.
-**Add another button**: press a button the list doesn't show (colour, number or app buttons) to add it.
+**Add another button**: press a button the list doesn't show (colour or number buttons) to add it.
 **Back** cancels either one. At the bottom: **Check buttons and shortcuts** and **Put all buttons back to normal**.
 
 Actions you can give any button include **Add to / remove from Favorites** (Watching Live TV: the channel
 playing; TV Guide: the highlighted channel) and **Stop playback** (Live TV, TV Guide, movies and recordings).
 
-App buttons like Netflix, YouTube or music are used by your TV before apps see them. If one opens
-another app while Nuvio is listening for it, Nuvio offers to set up the **Nuvio button helper**
-(Android's Accessibility settings), then listens for it again. With it on, those buttons do what you
-set **only while you're in Nuvio**; everywhere else they open their apps as normal. It's also under
-**More → App buttons**. Home, Power and volume can't be changed. Some TVs (including some Fire TVs)
-don't let apps use their app buttons at all.
+App buttons like Netflix, YouTube or music are used by your TV before apps see them, so they can't be
+changed here: if one opens another app while Nuvio is listening for it, Nuvio says the TV keeps that
+button. Home, Power and volume can't be changed either.
 
 A change applies to the selected screen (or every screen where it works, with that switch on). Navigation in settings, menus and pickers stays
 unchanged. This TV keeps its own layout across app profiles; automatic setup sync does not replace
@@ -68,6 +65,20 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 | **Long-press OK** or **Menu** | Audio, subtitles, screen size, picture shape, stream info, sleep timer, record, **Add to Multiview**, watch from the beginning, find & stream |
 | **Back** | Back to the guide |
 | **Stop** | Stop playback and go back (nothing keeps playing in the guide's preview) |
+
+### Full screen with the Modern Interface
+The same remote keys and menus as the classic full screen, with these differences:
+
+| Button | Action |
+|---|---|
+| **OK** (bar hidden) | Back to the channel list, on this channel |
+| **OK** (bar showing) or **◀ / ▶** (bar hidden) | Shows the bar's buttons: play/pause, **Go live** (while behind live), **Channels** (channel list over the video), **TV Guide**, **Game**, **Backups**, **Favorite**, the audio language, **Record**, **Multiview**, **Pin score** / **Remind me** (when they apply), **More**. **◀ / ▶** move between them (the row slides along), **OK** runs one |
+| **▲** (from the buttons) | Seek: **◀ / ▶** move a marker through the show or the pause buffer (hold to go faster); a card above it shows the time and how far behind live that is; **OK** jumps there (with nothing moved, **OK** pauses / plays); **Back** or **▼** leaves the line and keeps what's playing |
+| **▼** (from the buttons) | Opens Quick Channels under the bar (hidden until then) |
+| **▲ / ▼** (bar hidden), **CH+ / CH−** | Next / previous channel, as in the classic full screen |
+| **Back** | Closes the bar, then back to the channel list |
+
+There are no 30-second skip buttons on the Modern bar; use **▲** to seek, or the remote's **⏪ / ⏩**.
 
 ### Simple Live TV
 
@@ -171,6 +182,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **Long-press OK** | Everything for it: Live TV options, its page, the bell, take it off the Calendar |
 | **OK** on a day (Month) | Goes to that day's list on the right |
 | **◀** in the day's list (Month) | Back to the day in the month |
+| **▼** from the buttons above the month | Onto the day you were on (or today) — never switches the month |
 | **Back** | Back to the first card (or today) · again opens the menu |
 
 ### Recordings
@@ -195,6 +207,8 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **Long-press OK** on a pane | That pane full screen |
 | **◀ / ▶** in a full-screen pane | The next pane · **▲** top bar · **▼** the picker |
 | **◀** at the left edge of the picker | Up to the top first · again opens the menu |
-| **Back** | Close the picker → back to all the panes (still playing) → hide the bar → leave Multiview |
+| **Make primary** in a small pane's picker | Swap that pane into the big pane (P1) · it keeps playing (three-screen layouts and 1 wide on top, 3 below) |
+| **Back** | Close the picker → back to all the panes (still playing) → hide the bar → leave Multiview, with the big pane (P1) playing full screen |
+| **Exit** in the top bar | Leave Multiview, with the big pane (P1) playing full screen |
 
 With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game puts it in the pane and the picker stays open; **OK** on what's already in the pane or **Back** closes it.

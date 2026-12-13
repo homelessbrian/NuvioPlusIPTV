@@ -106,6 +106,8 @@ data class PlaylistSource(
      * in its settings), so finding them in the playlist later doesn't switch them back on.
      */
     val vodSwitchSet: Boolean = false,
+    /** Optional curated live lineup. Null comes from older setups, while "" explicitly clears it. */
+    val lineupM3uUrl: String? = null,
     /**
      * Add-on channel lists ([sourceType] "addon"): the list's type and id in the add-on (whose
      * address is [url]). The channels' links are asked from the add-on when one is tuned.
@@ -116,7 +118,9 @@ data class PlaylistSource(
      * Add-on channel lists: their channels get listings from your guides by channel name (they
      * have no guide ids of their own). Switched off when the matches are wrong.
      */
-    val guideNameMatch: Boolean = true
+    val guideNameMatch: Boolean = true,
+    /** Ordered alternate addresses for this same Xtream login. */
+    val xtreamBackupHosts: List<String> = emptyList()
 ) {
     /** The user agent requests for this playlist go out with ("" = the app default). */
     val effectiveUserAgent: String get() = userAgent.ifBlank { fallbackUserAgent }
@@ -279,8 +283,24 @@ data class PlaylistSource(
                 val u = java.net.URI(s)
                 val host = u.host ?: return@runCatching s.trimEnd('/')
                 val port = if (u.port > 0) ":${u.port}" else ""
-                "${u.scheme.lowercase()}://$host$port"
+                "${u.scheme.lowercase()}://$host$port${serverPath(u.rawPath.orEmpty())}"
             }.getOrDefault(s.trimEnd('/'))
+        }
+
+        /** Ends of a pasted link that aren't part of the server: an Xtream file (get.php, player_api.php…) or channel link, a portal's /c. */
+        private val NOT_SERVER_PATH = Regex("""(/(live|movie|series|timeshift)/.*|/[^/]*\.php|/c)$""", RegexOption.IGNORE_CASE)
+
+        /**
+         * The folder part of a server address, kept like TiviMate does for providers whose
+         * Xtream server sits under a path (http://host/iptv), without a pasted link's ending.
+         */
+        private fun serverPath(raw: String): String {
+            var path = raw.trimEnd('/')
+            while (true) {
+                val m = NOT_SERVER_PATH.find(path) ?: break
+                path = path.substring(0, m.range.first).trimEnd('/')
+            }
+            return path
         }
 
         /** Username / password from a pasted link like ".../get.php?username=a&password=b". */
@@ -679,6 +699,8 @@ data class LiveTvSettings(
     val nameRemovals: String = "",
     /** Also take those prefixes/suffixes off group names (off by default). */
     val cleanGroupNames: Boolean = false,
+    /** Take the country identifier ("NL", "US", "UK") off individual channel names automatically. */
+    val cleanChannelNames: Boolean = false,
     /** Apply the same cleanup words to provider movie and series group labels. */
     val cleanVodGroupNames: Boolean = false,
     /** Hidden developer tools (Test poster lookup). Turned on with a secret word. */
@@ -689,6 +711,18 @@ data class LiveTvSettings(
     val showPlaylistInInfo: Boolean = true,
     /** The vertical line marking the current time in the guide. */
     val showNowLine: Boolean = true,
+    /** Modern Interface: the flat charcoal look (neutral grays, rounder cards) in the guide and the Sports hub. */
+    val modernInterface: Boolean = false,
+    /** Modern Interface motion: "smooth" (focus scale and fades), "light" (fades only) or "off". */
+    val modernMotion: String = "smooth",
+    /** Modern Interface: the glow from each team's colour on the match cards. */
+    val modernCardGradient: Boolean = true,
+    /** Modern Interface full screen info bar: "fade", "panel" or "full". */
+    val modernFullBar: String = "fade",
+    /** Modern Interface: a country flag before each channel category that names a country. */
+    val modernFlags: Boolean = true,
+    /** Modern Interface size for Live TV and Sports: "compact", "default", "large" or "xlarge". */
+    val modernSize: String = "default",
     /** Send Dolby / DTS audio untouched to the TV or speaker (off: the app decodes it). */
     val audioPassthrough: Boolean = true,
     /** Show posters for what's on; off: just the channel logo (no poster lookups at all). */
@@ -831,6 +865,8 @@ data class LiveUserState(
     val lockedGroups: Set<String> = emptySet(),
     /** Groups you starred ("Add to favorite groups"): listed first, above every playlist. */
     val favoriteGroups: Set<String> = emptySet(),
+    /** Favorites / your own groups arranged by hand: they keep that order even with Name or Number sort. */
+    val ownOrderLists: Set<String> = emptySet(),
     /** Shows you asked to be reminded about. */
     val reminders: List<Reminder> = emptyList(),
     /** Channel key -> picture quality seen when it last played ("4K", "FHD", "HD", "SD"). */
@@ -852,6 +888,8 @@ data class LiveUserState(
     val vodTidy: Boolean = false,
     /** On Demand Tidy View: parts switched off ("part:trend", "part:genres"…) and hidden genres / directors (folder ids). */
     val vodTidyHidden: Set<String> = emptySet(),
+    /** On Demand titles taken off Home's On Demand rows (their uids); Continue Watching keeps its own list. */
+    val vodHiddenHome: Set<String> = emptySet(),
     /** Playlists this profile doesn't show (their ids): no channels, On Demand or Sports from them. */
     val hiddenPlaylists: Set<String> = emptySet()
 ) {
@@ -910,7 +948,11 @@ data class EpgChannelEntry(
  * set). Group id -> place; groups it doesn't name keep the order their channels come in.
  */
 object PlaylistGroupOrder {
-    @Volatile var ranks: Map<String, Int> = emptyMap()
+    private val state = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Int>>(emptyMap())
+    val changes: kotlinx.coroutines.flow.StateFlow<Map<String, Int>> = state
+    var ranks: Map<String, Int>
+        get() = state.value
+        set(value) { state.value = value }
 }
 
 data class ChannelGroup(
@@ -1109,6 +1151,16 @@ object ChannelNameEditor {
         return out
     }
 
+
+    // ---------------------------------------------------------------- automatic cleanup
+
+    /**
+     * Automatic channel name cleanup: takes the country or language label a provider puts at the start
+     * or the end of a name off ("NL: Ziggo Sport", "|UK| Sky Sports", "ESPN (US)", "ESPN US HD") and
+     * leaves everything else alone. See [ChannelNameCleaner] for the rules and what it never touches.
+     */
+    fun autoClean(name: String): String = ChannelNameCleaner.clean(name)
+
     /** Common ones, for "Add common prefixes and suffixes". */
     const val COMMON = "USA, US, UK, CA, AU, 24/7, FHD, HD, SD, UHD, 4K, HEVC, RAW, VIP, ᴴᴰ, ᵁᴴᴰ, ᶠᴴᴰ"
 }
@@ -1130,7 +1182,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-06 16:02"
+    const val KIT_STAMP = "2026-12-13 17:30"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

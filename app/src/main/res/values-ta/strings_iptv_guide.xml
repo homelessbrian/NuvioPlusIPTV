@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  திரும்பச் செல்ல மேலே</string>
     <string name="iptv_guide_read_up_down">▲ ▼  படிக்க மேல் / கீழ்</string>
     <string name="iptv_guide_no_program_guide">நிகழ்ச்சி வழிகாட்டி எதுவும் இல்லை</string>
+    <string name="iptv_guide_sort_a_z">"பெயர்படி வரிசைப்படுத்து (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">அந்தப் பதிவு இன்னும் தொடங்குகிறது — சில விநாடிகளில் மீண்டும் முயற்சிக்கவும்</string>
 </resources>

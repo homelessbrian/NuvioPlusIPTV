@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Вверх, чтобы вернуться</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Вверх/Вниз, чтобы читать</string>
     <string name="iptv_guide_no_program_guide">Нет доступной программы передач</string>
+    <string name="iptv_guide_sort_a_z">"Сортировать по названию (А–Я)"</string>
+    <string name="iptv_guide_recording_still_starting">Запись ещё запускается — попробуй снова через несколько секунд</string>
 </resources>

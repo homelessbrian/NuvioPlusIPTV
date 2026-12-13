@@ -68,6 +68,8 @@ class LiveTvRecorder @Inject constructor(
     private val jobs = ConcurrentHashMap<String, Job>()
     private val recordingIds = AtomicLong()
     private val stopRequested = ConcurrentHashMap.newKeySet<String>()
+    /** Deleted by hand: when their job ends, their folder isn't written again (saving would make it again). */
+    private val deletedIds = ConcurrentHashMap.newKeySet<String>()
     /** Ended here because the job didn't stop in time: when the job does end, it just goes quietly. */
     private val forced = ConcurrentHashMap.newKeySet<String>()
     /** Why a recording was stopped by the app (storage ran out, network folder full…), kept for its end. */
@@ -426,6 +428,7 @@ class LiveTvRecorder @Inject constructor(
             LiveTvNotice.show(context.getString(R.string.iptv_rec_other_tv_delete_when_done))
             return
         }
+        if (jobs.containsKey(id)) deletedIds += id
         if (target?.fromOtherTv != true) stop(id)
         RecordingResume.clear(context, id)
         val rec = _recordings.value.firstOrNull { it.id == id }
@@ -1077,7 +1080,16 @@ class LiveTvRecorder @Inject constructor(
                     problem = finalProblem,
                     problemCode = finalCode
                 )
-                if (_recordings.value.any { it.id == done.id }) { save(done); update(done); optimizationWorker.request(done) }
+                // Its final state is written whenever its folder is still there, even if the list
+                // lost it while it recorded: skipping that left info.json saying "recording", and the
+                // next start treated it as cut off by a crash. A recording deleted by hand stays gone.
+                val listed = _recordings.value.any { it.id == done.id }
+                val keep = done.id !in deletedIds && File(done.dir).isDirectory
+                if (keep) {
+                    save(done); update(done); optimizationWorker.request(done)
+                    if (!listed) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" had dropped out of the list while it recorded: its final state is saved and it's listed again")
+                }
+                deletedIds.remove(done.id)
                 jobs.remove(rec.id)
                 optimizationWorker.changed()
                 stopRequested.remove(rec.id)
@@ -1191,12 +1203,23 @@ class LiveTvRecorder @Inject constructor(
         var am = audio?.fetch()
         if (vm.encrypted || am?.encrypted == true) return context.getString(R.string.iptv_rec_problem_encrypted) to null
         var masterWritten = false
+        var masterHasAudio = false
         fun writePlaylists(ended: Boolean) {
             if (audio == null) { video.write(playlist, ended); return }
-            if (video.saved.isEmpty() || audio.saved.isEmpty()) return
-            audio.write(audioFile, ended)
+            // The picture plays on its own: a channel whose sound track is late or broken still
+            // gets a playable recording (before, nothing was written until both had a piece, and
+            // Watch said it couldn't be played for the whole recording). The sound is added to
+            // the master as soon as it has a piece.
+            if (video.saved.isEmpty()) return
+            val hasAudio = audio.saved.isNotEmpty()
+            if (hasAudio) audio.write(audioFile, ended)
             video.write(videoFile, ended)
-            if (!masterWritten) { hls.writeMaster(playlist, choice!!, videoFile.name, audioFile.name); masterWritten = true }
+            if (!masterWritten || masterHasAudio != hasAudio) {
+                if (hasAudio) hls.writeMaster(playlist, choice!!, videoFile.name, audioFile.name)
+                else hls.writeVideoMaster(playlist, choice!!, videoFile.name)
+                masterWritten = true
+                masterHasAudio = hasAudio
+            }
         }
         // Catch-up to the network folder: before each piece, wait while too much is still to go
         // across (the pieces saved so far are listed first, so they can be sent meanwhile).

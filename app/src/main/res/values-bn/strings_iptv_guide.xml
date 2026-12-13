@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  ফিরতে উপরে যান</string>
     <string name="iptv_guide_read_up_down">▲ ▼  পড়তে উপরে / নিচে</string>
     <string name="iptv_guide_no_program_guide">কোনো অনুষ্ঠান গাইড নেই</string>
+    <string name="iptv_guide_sort_a_z">"নাম অনুযায়ী সাজান (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">রেকর্ডিংটি এখনও শুরু হচ্ছে — কয়েক সেকেন্ড পরে আবার চেষ্টা করো</string>
 </resources>

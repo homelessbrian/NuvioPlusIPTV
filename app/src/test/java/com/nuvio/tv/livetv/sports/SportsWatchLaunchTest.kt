@@ -42,6 +42,15 @@ class SportsWatchLaunchTest {
         assertFalse(SportsWatchLaunch.openSingleStrip.value)
     }
 
+    @Test fun `plain playlist handoff completes without opening the Sports strip`() {
+        SportsWatchLaunch.returnToSingle(3, "primary", null, sportsSource = false, reopenSportsStrip = false)
+        val handoff = SportsWatchLaunch.singleHandoff.value!!
+        assertFalse(handoff.sportsSource)
+        assertTrue(SportsWatchLaunch.finishSingleHandoff(handoff, 3))
+        assertFalse(SportsWatchLaunch.openSingleStrip.value)
+        assertNull(SportsWatchLaunch.peekSingleSelection())
+    }
+
     @Test fun `late completion or cancellation cannot consume a replacement return`() {
         SportsWatchLaunch.returnToSingle(3, "channel-a", "game-a")
         val old = SportsWatchLaunch.singleHandoff.value!!

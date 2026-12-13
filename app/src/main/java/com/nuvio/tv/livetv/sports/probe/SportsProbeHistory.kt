@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.sports.probe
 
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.vpn.android.VpnPlaybackProtection
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -10,14 +11,20 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Shared by Sports pages for this app process. Nothing from a check is written to disk. */
 @Singleton
 class SportsProbeHistory @Inject constructor() {
-    internal val cache = SportsProbeCache()
+    internal val cache = SportsProbeCache(
+        VpnPlaybackProtection::settingsRevision,
+        VpnPlaybackProtection::networkRecoveryRevision,
+    )
 
     internal fun recordBackup(profileId: Int, channel: LiveChannel) {
         cache.recordBackup(SportsProbeCache.key(profileId, channel), System.currentTimeMillis())
     }
 }
 
-internal class SportsProbeCache {
+internal class SportsProbeCache(
+    private val settingsRevision: () -> Long = { 0L },
+    private val networkRevision: () -> Long = { 0L },
+) {
     private data class Entry(val result: SportsProbeResult, val savedAt: Long)
 
     private val entries = object : LinkedHashMap<String, Entry>(16, 0.75f, true) {
@@ -25,9 +32,20 @@ internal class SportsProbeCache {
     }
     private val _backupSwitches = MutableStateFlow(0L)
     val backupSwitches = _backupSwitches.asStateFlow()
+    private var cachedSettingsRevision = settingsRevision()
+    private var cachedNetworkRevision = networkRevision()
 
     @Synchronized
     fun find(key: String, now: Long): SportsProbeResult? {
+        val settings = settingsRevision()
+        val network = networkRevision()
+        // A check over one route says nothing about whether the same feed will work after
+        // changing VPN mode/profile or after a failed tunnel recovers.
+        if (settings != cachedSettingsRevision || network != cachedNetworkRevision) {
+            entries.clear()
+            cachedSettingsRevision = settings
+            cachedNetworkRevision = network
+        }
         val entry = entries[key] ?: return null
         if (now - entry.savedAt in 0 until RETENTION_MS) return entry.result
         entries.remove(key)

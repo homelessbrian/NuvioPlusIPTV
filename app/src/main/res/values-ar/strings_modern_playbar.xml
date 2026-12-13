@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">التالي</string>
+    <string name="mpb_go_live">العودة للبث المباشر</string>
+    <string name="mpb_play">تشغيل</string>
+    <string name="mpb_pause">إيقاف مؤقت</string>
+    <string name="mpb_game">المباراة</string>
+    <string name="mpb_pin">تثبيت النتيجة</string>
+    <string name="mpb_remind">ذكّرني</string>
+    <string name="mpb_backups">البدائل</string>
+    <string name="mpb_multiview">عرض متعدد</string>
+    <string name="mpb_more">المزيد</string>
+    <string name="mpb_down_for_quick_channels">للأسفل للقنوات السريعة</string>
+    <string name="mpb_behind_live" formatted="true">متأخر %1$s عن البث المباشر</string>
+    <string name="mpb_seek_hint">يسار / يمين للتحريك · موافق للانتقال · رجوع للبقاء</string>
+    <string name="mpb_live">مباشر</string>
+    <string name="mpb_up_to_seek">للأعلى للتنقل</string>
+    <string name="mpb_paused">متوقف مؤقتًا</string>
+    <string name="mpb_channels">القنوات</string>
+    <string name="mpb_tv_guide">دليل التلفزيون</string>
+    <string name="mpb_favorite">المفضلة</string>
+    <string name="mpb_audio">الصوت</string>
+    <string name="mpb_record">تسجيل</string>
+    <string name="mpb_recording">جارٍ التسجيل</string>
+</resources>

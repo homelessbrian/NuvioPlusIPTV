@@ -14,12 +14,17 @@ import kotlin.concurrent.thread
 /**
  * Hands recordings to Nuvio's player as ordinary web links (http://127.0.0.1:…/rec…/index.m3u8),
  * so they play with its full controls (seek bar, pause, audio and subtitle choice). Only this
- * device can reach it, and it only serves files inside the recordings folder.
+ * device can reach it, it only serves files inside the recordings folder, and every link carries a
+ * random key made when the app starts, so other apps on the device can't read recordings from it.
  */
 object LiveTvRecordingServer {
     private const val TAG = "LiveTvRecordingServer"
 
     @Volatile private var server: ServerSocket? = null
+    /** Random per-run key at the start of every link; requests without it are refused. */
+    private val key: String = java.security.SecureRandom().let { r ->
+        ByteArray(16).also { r.nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    }
     /** Recording id -> its folder (recordings can be on different drives). */
     private val dirs = java.util.concurrent.ConcurrentHashMap<String, File>()
     /** Recording id -> when it was last played from here (so it isn't cleared away while watched). */
@@ -35,7 +40,7 @@ object LiveTvRecordingServer {
         // Reserve the recording before a player starts fetching its playlist.
         lastServed[id] = System.currentTimeMillis()
         val port = ensure()
-        return "http://127.0.0.1:$port/$id/index.m3u8"
+        return "http://127.0.0.1:$port/$key/$id/index.m3u8"
     }
 
     @Synchronized
@@ -70,7 +75,12 @@ object LiveTvRecordingServer {
         }
         val parts = requestLine.split(' ')
         val method = parts.getOrNull(0) ?: "GET"
-        val path = URLDecoder.decode(parts.getOrNull(1)?.substringBefore('?') ?: "/", "UTF-8").trimStart('/')
+        val keyed = URLDecoder.decode(parts.getOrNull(1)?.substringBefore('?') ?: "/", "UTF-8").trimStart('/')
+        if (!keyed.startsWith("$key/")) {
+            sock.getOutputStream().write("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+            return@use
+        }
+        val path = keyed.removePrefix("$key/")
         val base = dirs[path.substringBefore('/')] ?: return@use
         lastServed[path.substringBefore('/')] = System.currentTimeMillis()
         val file = File(base, path.substringAfter('/', ""))

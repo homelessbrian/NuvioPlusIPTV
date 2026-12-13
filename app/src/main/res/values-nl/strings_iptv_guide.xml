@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Omhoog om terug te gaan</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Omhoog/Omlaag om te lezen</string>
     <string name="iptv_guide_no_program_guide">Geen programmagids beschikbaar</string>
+    <string name="iptv_guide_sort_a_z">"Sorteren op naam (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">Die opname start nog — probeer het over een paar seconden opnieuw</string>
 </resources>

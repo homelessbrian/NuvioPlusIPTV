@@ -925,4 +925,15 @@
     <string name="iptv_icon_show_iptv">ஐகானில் \"+ IPTV\" எனக் காட்டவும்</string>
     <string name="iptv_icon_on">இயக்கம்: உங்கள் தேர்ந்தெடுத்த நிறத்தில் Nuvio + IPTV ஐகான் மற்றும் பேனர்</string>
     <string name="iptv_icon_off">முடக்கம்: உங்கள் தேர்ந்தெடுத்த நிறத்தில் Nuvio-வின் அசல் ஐகான்கள்</string>
+    <string name="iptv_xtream_backup_hosts">காப்பு சேவையகங்கள் (விருப்பத்தேர்வு, காற்புள்ளியால் பிரிக்கப்பட்டது)</string>
+    <string name="iptv_xtream_backup_hosts_error">உள்நுழைவு அல்லது வினவல் அளவுருக்கள் இல்லாமல் ஐந்து HTTP அல்லது HTTPS சேவையக முகவரிகள் வரை உள்ளிடவும்.</string>
+    <string name="iptv_settings_xtream_lineup_title">சேனல் பட்டியல்</string>
+    <string name="iptv_settings_xtream_lineup_provider">சேனல் பட்டியல் · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">சேனல் பட்டியல் · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U பிளேலிஸ்ட் URL (விருப்பத்தேர்வு)</string>
+    <string name="iptv_settings_xtream_lineup_description">இந்த Xtream உள்நுழைவு வழியாக இயக்கும்போது M3U-இன் சேனல் பெயர்கள், குழுக்கள் மற்றும் வரிசையைப் பயன்படுத்தவும். பொருந்தாத உள்ளீடுகள் தவிர்க்கப்படும். Xtream பட்டியலைப் பயன்படுத்த காலியாக விடவும். XMLTV இணைப்பை வழிகாட்டிகள் பகுதியில் தனியாகச் சேர்க்கவும்.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">சரியான HTTP அல்லது HTTPS பிளேலிஸ்ட் URL-ஐ உள்ளிடவும்.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U சேனல் பட்டியலை ஏற்ற முடியவில்லை. சேமித்த பட்டியல் இருந்தால் அது பயன்படுத்தப்படுகிறது.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: எந்த M3U சேனலும் பொருந்தவில்லை. Xtream பட்டியல் காட்டப்படுகிறது.</string>
+    <string name="iptv_multiview_make_primary">முதன்மையாக்கு</string>
 </resources>

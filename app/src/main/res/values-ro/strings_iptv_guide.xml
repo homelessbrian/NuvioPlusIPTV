@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Sus pentru a reveni</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Sus / Jos pentru a citi</string>
     <string name="iptv_guide_no_program_guide">Niciun ghid de programe disponibil</string>
+    <string name="iptv_guide_sort_a_z">"Sortează după nume (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">Înregistrarea încă pornește — încearcă din nou în câteva secunde</string>
 </resources>

@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Lart për t\'u kthyer</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Lart / Poshtë për të lexuar</string>
     <string name="iptv_guide_no_program_guide">Nuk ka udhëzues programi të disponueshëm</string>
+    <string name="iptv_guide_sort_a_z">"Rendit sipas emrit (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">Ky regjistrim ende po nis — provo sërish pas disa sekondash</string>
 </resources>

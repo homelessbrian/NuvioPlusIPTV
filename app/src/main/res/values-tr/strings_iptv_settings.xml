@@ -928,4 +928,15 @@
     <string name="iptv_icon_show_iptv">Simge üzerinde \"+ IPTV\" göster</string>
     <string name="iptv_icon_on">Açık: seçtiğin renkte Nuvio + IPTV simgesi ve başlığı</string>
     <string name="iptv_icon_off">Kapalı: seçtiğin renkte Nuvio\'nun orijinal simgeleri</string>
+    <string name="iptv_xtream_backup_hosts">Yedek sunucular (isteğe bağlı, virgülle ayrılmış)</string>
+    <string name="iptv_xtream_backup_hosts_error">Giriş bilgisi veya sorgu parametresi olmadan en fazla beş HTTP ya da HTTPS sunucu adresi girin.</string>
+    <string name="iptv_settings_xtream_lineup_title">Kanal listesi</string>
+    <string name="iptv_settings_xtream_lineup_provider">Kanal listesi · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Kanal listesi · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U oynatma listesi URL\'si (isteğe bağlı)</string>
+    <string name="iptv_settings_xtream_lineup_description">Oynatma bu Xtream girişi üzerinden yapılırken M3U\'daki kanal adlarını, grupları ve sırayı kullanır. Eşleşmeyen girişler atlanır. Xtream listesini kullanmak için boş bırakın. XMLTV bağlantısını Rehberler altında ayrıca ekleyin.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Geçerli bir HTTP veya HTTPS oynatma listesi URL\'si girin.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U kanal listesi yüklenemedi. Varsa kayıtlı liste kullanılıyor.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Hiçbir M3U kanalı eşleşmedi. Xtream listesi gösteriliyor.</string>
+    <string name="iptv_multiview_make_primary">Ana yap</string>
 </resources>

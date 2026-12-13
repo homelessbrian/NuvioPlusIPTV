@@ -925,4 +925,15 @@
     <string name="iptv_icon_show_iptv">आइकन पर \"+ IPTV\" दिखाएँ</string>
     <string name="iptv_icon_on">चालू: आपके चुने रंग में Nuvio + IPTV आइकन और बैनर</string>
     <string name="iptv_icon_off">बंद: आपके चुने रंग में Nuvio के मूल आइकन</string>
+    <string name="iptv_xtream_backup_hosts">बैकअप सर्वर (वैकल्पिक, कॉमा से अलग)</string>
+    <string name="iptv_xtream_backup_hosts_error">लॉगिन या क्वेरी पैरामीटर के बिना अधिकतम पाँच HTTP या HTTPS सर्वर पते दर्ज करें।</string>
+    <string name="iptv_settings_xtream_lineup_title">चैनल सूची</string>
+    <string name="iptv_settings_xtream_lineup_provider">चैनल सूची · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">चैनल सूची · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U प्लेलिस्ट URL (वैकल्पिक)</string>
+    <string name="iptv_settings_xtream_lineup_description">इस Xtream लॉगिन से चलाते समय M3U के चैनल नाम, समूह और क्रम का उपयोग करें। बिना मिलान वाली प्रविष्टियाँ छोड़ दी जाती हैं। Xtream सूची के लिए खाली छोड़ें। XMLTV लिंक को गाइड में अलग से जोड़ें।</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">मान्य HTTP या HTTPS प्लेलिस्ट URL दर्ज करें।</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U चैनल सूची लोड नहीं हो सकी। उपलब्ध होने पर सहेजी गई सूची उपयोग हो रही है।</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: कोई M3U चैनल मेल नहीं खाया। Xtream सूची दिखाई जा रही है।</string>
+    <string name="iptv_multiview_make_primary">मुख्य बनाएँ</string>
 </resources>

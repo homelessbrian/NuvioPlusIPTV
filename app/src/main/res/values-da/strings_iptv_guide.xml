@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Op for at gå tilbage</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Op / Ned for at læse</string>
     <string name="iptv_guide_no_program_guide">Ingen programguide tilgængelig</string>
+    <string name="iptv_guide_sort_a_z">"Sortér efter navn (A–Å)"</string>
+    <string name="iptv_guide_recording_still_starting">Optagelsen er stadig ved at starte — prøv igen om et par sekunder</string>
 </resources>

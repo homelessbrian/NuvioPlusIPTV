@@ -77,15 +77,18 @@ internal object ChannelNameSort {
             val ca = a[i]
             val cb = b[j]
             if (ca.isDigit() && cb.isDigit()) {
-                val si = i
-                val sj = j
+                var si = i
+                var sj = j
                 while (i < a.length && a[i].isDigit()) i++
                 while (j < b.length && b[j].isDigit()) j++
-                val na = a.substring(si, i).trimStart('0')
-                val nb = b.substring(sj, j).trimStart('0')
-                if (na.length != nb.length) return na.length - nb.length
-                val c = na.compareTo(nb)
-                if (c != 0) return c
+                while (si < i && a[si] == '0') si++
+                while (sj < j && b[sj] == '0') sj++
+                val digits = (i - si) - (j - sj)
+                if (digits != 0) return digits
+                while (si < i) {
+                    val c = a[si++].compareTo(b[sj++])
+                    if (c != 0) return c
+                }
             } else {
                 // Spaces and punctuation sort before letters and digits ("sky one" before "skyone").
                 val ra = rank(ca)

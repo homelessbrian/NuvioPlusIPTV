@@ -927,4 +927,15 @@
     <string name="iptv_icon_show_iptv">在圖示上顯示“+ IPTV”</string>
     <string name="iptv_icon_on">開啟：以你選擇的顏色顯示 Nuvio + IPTV 圖示和橫幅</string>
     <string name="iptv_icon_off">關閉：以你選擇的顏色顯示 Nuvio 的原始圖示</string>
+    <string name="iptv_xtream_backup_hosts">備用伺服器（選填，以逗號分隔）</string>
+    <string name="iptv_xtream_backup_hosts_error">最多輸入五個 HTTP 或 HTTPS 伺服器位址，請勿包含登入資訊或查詢參數。</string>
+    <string name="iptv_settings_xtream_lineup_title">頻道列表</string>
+    <string name="iptv_settings_xtream_lineup_provider">頻道列表 · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">頻道列表 · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U 播放清單網址（選填）</string>
+    <string name="iptv_settings_xtream_lineup_description">透過此 Xtream 登入播放時，使用 M3U 中的頻道名稱、群組與順序。未符合的項目會被略過。留空則使用 Xtream 頻道列表。請在「節目表」中另外加入 XMLTV 連結。</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">請輸入有效的 HTTP 或 HTTPS 播放清單網址。</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s：無法載入 M3U 頻道列表。若有已儲存的列表則使用它。</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s：沒有符合的 M3U 頻道。正在顯示 Xtream 頻道列表。</string>
+    <string name="iptv_multiview_make_primary">設為主畫面</string>
 </resources>

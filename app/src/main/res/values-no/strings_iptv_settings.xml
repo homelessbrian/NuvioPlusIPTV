@@ -925,4 +925,15 @@
     <string name="iptv_icon_show_iptv">Vis «+ IPTV» på ikonet</string>
     <string name="iptv_icon_on">På: Nuvio + IPTV-ikonet og banneret i den fargen du velger</string>
     <string name="iptv_icon_off">Av: Nuvios opprinnelige ikoner, i den fargen du velger</string>
+    <string name="iptv_xtream_backup_hosts">Reserveservere (valgfritt, kommaseparert)</string>
+    <string name="iptv_xtream_backup_hosts_error">Skriv inn opptil fem HTTP- eller HTTPS-serveradresser uten pålogging eller spørringsparametere.</string>
+    <string name="iptv_settings_xtream_lineup_title">Kanaloversikt</string>
+    <string name="iptv_settings_xtream_lineup_provider">Kanaloversikt · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Kanaloversikt · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U-spilleliste-URL (valgfritt)</string>
+    <string name="iptv_settings_xtream_lineup_description">Bruk kanalnavn, grupper og rekkefølge fra M3U mens avspilling skjer via denne Xtream-påloggingen. Oppføringer uten treff hoppes over. La stå tomt for å bruke Xtream-oversikten. Legg til XMLTV-lenken separat under Guider.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Skriv inn en gyldig HTTP- eller HTTPS-spilleliste-URL.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Kunne ikke laste M3U-kanaloversikten. Bruker den lagrede hvis den finnes.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Ingen M3U-kanaler stemte overens. Viser Xtream-oversikten.</string>
+    <string name="iptv_multiview_make_primary">Gjør til hoved</string>
 </resources>

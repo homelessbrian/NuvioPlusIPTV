@@ -1,10 +1,13 @@
 package com.nuvio.tv.livetv.home
 
+import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.ChannelGroup
+import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.parental.ParentalControls
+import com.nuvio.tv.livetv.ui.LiveTvViewModel.HomeRowEntry
 import com.nuvio.tv.livetv.ui.buildUi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +26,37 @@ internal fun homeRowGroup(s: LiveTvSettings): String = when (s.homeRowSource) {
     "favorites", "" -> ChannelGroup.FAVORITES
     "recent" -> ChannelGroup.RECENT
     else -> s.homeRowSource
+}
+
+/** Keep the copy on the card while reading from the same guide key used to load its listings. */
+internal fun homeRowEntries(
+    channels: List<LiveChannel>,
+    programs: Map<String, List<EpgProgram>>,
+    nowMs: Long,
+    offsetMinutes: Int,
+    hidePlaceholders: Boolean,
+    sort: String,
+    guideKeyFor: (String) -> String,
+): List<HomeRowEntry> {
+    val shift = offsetMinutes * 60_000L
+    val at = nowMs - shift
+    fun shifted(program: EpgProgram?) = if (program == null || shift == 0L) program
+        else program.copy(startMs = program.startMs + shift, stopMs = program.stopMs + shift)
+
+    val entries = channels.mapNotNull { channel ->
+        val listings = programs[guideKeyFor(channel.key)].orEmpty()
+        val current = listings.firstOrNull { at >= it.startMs && at < it.stopMs }
+        if (hidePlaceholders && (current == null || LiveTvRepository.isPlaceholderTitle(current.title))) {
+            return@mapNotNull null
+        }
+        val next = listings.firstOrNull { it.startMs >= (current?.stopMs ?: at) }
+        HomeRowEntry(channel, shifted(current), shifted(next))
+    }
+    return when (sort) {
+        "number" -> entries.sortedBy { it.channel.number }
+        "ending" -> entries.sortedBy { it.now?.stopMs ?: Long.MAX_VALUE }
+        else -> entries
+    }
 }
 
 private class HomeRowInputs(
@@ -60,7 +94,7 @@ internal fun homeRowChannelSelections(
 internal fun rowUser(u: LiveUserState): LiveUserState = LiveUserState(
     hiddenChannels = u.hiddenChannels, hiddenGroups = u.hiddenGroups, hiddenPlaylists = u.hiddenPlaylists,
     favorites = u.favorites, recent = u.recent, lockedGroups = u.lockedGroups,
-    customGroups = u.customGroups, channelOrder = u.channelOrder,
+    customGroups = u.customGroups, channelOrder = u.channelOrder, ownOrderLists = u.ownOrderLists,
     channelCopies = u.channelCopies, groupOrder = u.groupOrder,
     // A copy spot's own rename/number/logo, applied when its row is built.
     channelNames = u.channelNames, channelNumbers = u.channelNumbers, channelLogos = u.channelLogos

@@ -173,7 +173,7 @@ private fun settingsSectionSpec(category: SettingsCategory): SettingsSectionSpec
     SettingsCategory.SEARCH -> SettingsSectionSpec(category, stringResource(R.string.main_settings_search_title), Icons.Default.Search, destination = SettingsSectionDestination.Inline)
     SettingsCategory.ACCOUNT -> SettingsSectionSpec(category, stringResource(R.string.settings_account), Icons.Default.Person, destination = SettingsSectionDestination.Inline)
     SettingsCategory.PROFILES -> SettingsSectionSpec(category, stringResource(R.string.settings_profiles), Icons.Default.People, destination = SettingsSectionDestination.Inline)
-    SettingsCategory.SHARING -> SettingsSectionSpec(category, stringResource(R.string.settings_sharing_title), Icons.Default.Sync, destination = SettingsSectionDestination.Inline)
+    SettingsCategory.SHARING -> SettingsSectionSpec(category, stringResource(R.string.settings_sharing_title), Icons.Default.People, destination = SettingsSectionDestination.Inline)
     SettingsCategory.WATCH_PARTY -> SettingsSectionSpec(category, stringResource(R.string.party_title), Icons.Rounded.Groups, destination = SettingsSectionDestination.Inline)
     SettingsCategory.APPEARANCE -> SettingsSectionSpec(category, stringResource(R.string.appearance_title), Icons.Default.Palette, destination = SettingsSectionDestination.Inline)
     SettingsCategory.LAYOUT -> SettingsSectionSpec(category, stringResource(R.string.settings_layout), Icons.Default.GridView, destination = SettingsSectionDestination.Inline)
@@ -447,6 +447,19 @@ fun SettingsScreen(
             allowDetailAutofocus = true
             selectedCategory = SettingsCategory.SHARING
             pendingContentFocusCategory = SettingsCategory.SHARING
+            pendingContentFocusRequestId += 1L
+        }
+    }
+
+    // A VPN file opened from a file manager: show the VPN page, which imports it.
+    val openedVpnFile by VpnOpenedFile.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(openedVpnFile) {
+        if (openedVpnFile != null && visibleSections.any { it.category == SettingsCategory.VPN }) {
+            searchJump = null
+            returnToSearch = false
+            allowDetailAutofocus = true
+            selectedCategory = SettingsCategory.VPN
+            pendingContentFocusCategory = SettingsCategory.VPN
             pendingContentFocusRequestId += 1L
         }
     }
@@ -1003,6 +1016,7 @@ private fun SettingsDetailPane(
         )
         SettingsCategory.SHARING -> SharingSettingsContent(
             onBack=onSharingBack,
+            onManageProfiles=onNavigateToManageProfiles,
             initialFocusRequester=contentFocusRequesters[SettingsCategory.SHARING],
             allowDetailAutofocus=allowDetailAutofocus
         )

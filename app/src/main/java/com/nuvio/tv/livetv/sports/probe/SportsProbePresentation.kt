@@ -109,7 +109,11 @@ internal fun checkSummary(results: List<SportsProbeResult?>, now: Long): Pair<St
         seconds < 3_600 -> stringResource(R.string.iptv_sports_probe_checked_m_ago, seconds / 60)
         else -> stringResource(R.string.iptv_sports_probe_checked_h_ago, seconds / 3_600)
     }
-    val color = if (broken == 0) Color(0xFF5FD38D) else Color(0xFFF0C36A)
+    val color = when {
+        broken > 0 -> Color(0xFFF0C36A)
+        working == total -> Color(0xFF5FD38D)
+        else -> SportsLook.Dim
+    }
     val parts = listOfNotNull(count, unchecked, age)
     return if (count == null && unchecked == null) null else parts.joinToString(" · ") to color
 }

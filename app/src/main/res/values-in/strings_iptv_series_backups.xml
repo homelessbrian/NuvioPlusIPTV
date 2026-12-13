@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Saluran cadangan: %1$s</string>
+    <string name="iptv_series_backup_title">Saluran cadangan</string>
+    <string name="iptv_series_backup_automatic">Otomatis</string>
+    <string name="iptv_series_backup_automatic_count">Otomatis (%1$d)</string>
+    <string name="iptv_series_backup_off">Mati</string>
+    <string name="iptv_series_backup_none">Tidak ditemukan</string>
+    <string name="iptv_series_backup_help">%1$s: jika catch-up gagal di %2$s setelah semua percobaan, episode disimpan dari salinan pertama di bawah yang berfungsi. Salinan ditemukan otomatis, sesuai Urutan saluran Anda. Hapus centang untuk melewati salah satunya.</string>
+    <string name="iptv_series_backup_detail">Jika catch-up gagal, episode disimpan dari %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Saluran cadangan mati untuk serial ini.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · tanpa catch-up, tidak bisa dipakai</string>
+    <string name="iptv_series_backup_none_found">Tidak ada salinan saluran ini di playlist Anda yang lain</string>
+    <string name="iptv_series_backup_switching">Catch-up untuk \"%1$s\" gagal di %2$s. Menyimpannya dari %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Salinan ini tidak punya catch-up, jadi tidak bisa dipakai.</string>
+    <string name="iptv_series_backup_close">Tutup</string>
+</resources>

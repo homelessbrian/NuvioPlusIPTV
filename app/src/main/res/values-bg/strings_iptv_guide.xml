@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Нагоре, за да се върнете</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Нагоре / Надолу, за да четете</string>
     <string name="iptv_guide_no_program_guide">Няма налична програма</string>
+    <string name="iptv_guide_sort_a_z">"Подреди по име (А–Я)"</string>
+    <string name="iptv_guide_recording_still_starting">Този запис още се стартира — опитай отново след няколко секунди</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">Ukloni iz Nastavi gledanje</string>
+    <string name="livetv_home_remove_home">Ukloni sa početne</string>
+    <string name="sharing_f_live_vod_hidden_home">Uklonjeno sa početne</string>
+</resources>

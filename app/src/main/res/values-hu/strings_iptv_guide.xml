@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Fel: vissza</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Fel / Le: olvasás</string>
     <string name="iptv_guide_no_program_guide">Nincs elérhető műsorújság</string>
+    <string name="iptv_guide_sort_a_z">"Rendezés név szerint (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">A felvétel még indul — próbáld újra néhány másodperc múlva</string>
 </resources>

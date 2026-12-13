@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Kanale rezervë: %1$s</string>
+    <string name="iptv_series_backup_title">Kanale rezervë</string>
+    <string name="iptv_series_backup_automatic">Automatike</string>
+    <string name="iptv_series_backup_automatic_count">Automatike (%1$d)</string>
+    <string name="iptv_series_backup_off">Joaktive</string>
+    <string name="iptv_series_backup_none">Nuk u gjet asnjë</string>
+    <string name="iptv_series_backup_help">%1$s: nëse catch-up dështon në %2$s pas të gjitha provave, episodi ruhet nga kopja e parë më poshtë që funksionon. Kopjet gjenden automatikisht, sipas rendit tuaj të kanaleve. Hiqni shenjën për ta kapërcyer një.</string>
+    <string name="iptv_series_backup_detail">Nëse catch-up dështon, episodet ruhen nga %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Kanalet rezervë janë joaktive për këtë serial.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · pa catch-up, nuk mund të përdoret</string>
+    <string name="iptv_series_backup_none_found">Nuk ka kopje të këtij kanali në listat tuaja të tjera</string>
+    <string name="iptv_series_backup_switching">Catch-up për \"%1$s\" dështoi në %2$s. Po ruhet nga %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Kjo kopje nuk ka catch-up, prandaj nuk mund të përdoret.</string>
+    <string name="iptv_series_backup_close">Mbyll</string>
+</resources>

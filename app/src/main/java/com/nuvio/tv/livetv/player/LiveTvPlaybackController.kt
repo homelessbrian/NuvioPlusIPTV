@@ -221,8 +221,7 @@ class LiveTvPlaybackController @Inject constructor(
             channel.sourceId != com.nuvio.tv.livetv.sports.SportsVideos.SOURCE_ID &&
             channel.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID &&
             (url.startsWith("http://", true) || url.startsWith("https://", true)) &&
-            !url.contains("m3u8", true) && !url.substringBefore('?').contains("/hls/", true) &&
-            !com.nuvio.tv.livetv.model.PlaylistSource.asksForHls(url) &&
+            !LiveStreamFormats.isHls(url) &&
             !url.substringBefore('?').endsWith(".mpd", true) &&
             when (mime) {
                 MimeTypes.VIDEO_MP2T -> true
@@ -231,10 +230,10 @@ class LiveTvPlaybackController @Inject constructor(
                 else -> false
             }
 
-    private fun shouldBuffer(channel: LiveChannel, catchupTitle: String?, fastTs: Boolean): Boolean =
+    private fun shouldBuffer(channel: LiveChannel, catchupTitle: String?, fastTs: Boolean, startFullscreen: Boolean): Boolean =
         rewindAlways && timeshiftEnabled && catchupTitle == null && channel.drm == null &&
             stalkerMimeType != StalkerMimeProbe.DASH &&
-            (fastTs || com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.value) &&
+            (fastTs || startFullscreen || com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.value) &&
             channel.key != bufferFailedKey && (fastTs || timeshift.minutesThatFit(timeshiftMinutes) >= 1)
 
     /**
@@ -248,7 +247,7 @@ class LiveTvPlaybackController @Inject constructor(
         val minutes = if (fastTs) timeshiftMinutes else timeshift.minutesThatFit(timeshiftMinutes).coerceAtLeast(1)
         if (minutes < timeshiftMinutes) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Rewind buffer: room for $minutes of $timeshiftMinutes min; using $minutes")
         val session = timeshift.start(url, channel.headers, minutes, refreshStream = bufferResolver(channel),
-            policy = stalkerMediaPolicy, mimeType = stalkerMimeType, fastTs = fastTs, fastTsHandoff = handoff) ?: return false
+            policy = stalkerMediaPolicy, mimeType = forcedMime ?: stalkerMimeType, fastTs = fastTs, fastTsHandoff = handoff) ?: return false
         alwaysBuffer = true
         bufferStartedAt = System.currentTimeMillis()
         shiftPrepared = false
@@ -316,7 +315,10 @@ class LiveTvPlaybackController @Inject constructor(
             com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.collect { full ->
                 val ch = currentChannel ?: return@collect
                 if (!full || !rewindAlways || fastLive != null || _shiftStartedAt.value != null || _recordingPlayback.value != null) return@collect
-                if (_state.value.catchupTitle != null || _player == null) return@collect
+                // The in-flight tune will see the fullscreen intent when it opens the source.
+                // Retiring the previous stream can leave its channel and URL here until then.
+                if (_state.value.catchupTitle != null || _player == null || currentUrl == null ||
+                    pendingProviderTune?.isActive == true) return@collect
                 goLiveFresh()
             }
         }
@@ -568,8 +570,10 @@ class LiveTvPlaybackController @Inject constructor(
             _state.value.catchupTitle == null && _shiftStartedAt.value == null && _recordingPlayback.value == null &&
             p.isCurrentMediaItemSeekable && p.duration != C.TIME_UNSET &&
             // Live: only with a real rewind window (a short one would run out while paused, so
-            // those keep the pause buffer). A replay: any real length.
-            p.duration >= (if (p.isCurrentMediaItemDynamic) OWN_LIVE_WINDOW_MS else OWN_MIN_MS)
+            // those keep the pause buffer). A replay: a minute or more. Modern Interface: a highlight of any
+            // real length, so a Short (under a minute) gets its own timeline too, with a working scrubber and pause.
+            p.duration >= (if (p.isCurrentMediaItemDynamic) OWN_LIVE_WINDOW_MS
+                else if (com.nuvio.tv.livetv.ui.ModernLook.on) OWN_SHORT_MIN_MS else OWN_MIN_MS)
     }
 
     private fun currentWindowIsPlaceholder(p: ExoPlayer): Boolean {
@@ -1121,9 +1125,14 @@ class LiveTvPlaybackController @Inject constructor(
         reconnectAttempt: Int = 0,
         /** The caller sets the player's source itself right after (a recording from Recordings). */
         sourceLater: Boolean = false,
+        startFullscreen: Boolean = false,
     ) {
         pendingProviderTune?.cancel()
         pendingProviderTune = null
+        if (catchupTitle == null && !sourceLater && (currentChannel?.key != channel.key ||
+                currentUrl != (overrideUrl ?: channel.url))) {
+            com.nuvio.tv.livetv.data.BackgroundWork.protectLiveTune()
+        }
         if (currentChannel?.key != channel.key) {
             if (!switchingToBackup) {
                 triedBackups.clear()
@@ -1147,7 +1156,7 @@ class LiveTvPlaybackController @Inject constructor(
                 if (stalkerResolveJob?.isActive != true && _player?.isPlaying == false) _player?.play()
                 return
             }
-            playAddon(channel, fallback, fallbacks, reconnectAttempt, sourceLater)
+            playAddon(channel, fallback, fallbacks, reconnectAttempt, sourceLater, startFullscreen)
             return
         }
         activeAddonChannel = null
@@ -1165,7 +1174,8 @@ class LiveTvPlaybackController @Inject constructor(
         stalkerMimeType = null
         if (ref == null) {
             playResolved(channel, overrideUrl, catchupTitle, fallback, fallbacks, catchupStartMs,
-                catchupLeadMs, catchupPrimaryUrl, catchupExpectWallMs, sourceLater = sourceLater)
+                catchupLeadMs, catchupPrimaryUrl, catchupExpectWallMs, sourceLater = sourceLater,
+                startFullscreen = startFullscreen)
             return
         }
         // Let go of the previous provider connection while the new temporary link is obtained.
@@ -1187,7 +1197,8 @@ class LiveTvPlaybackController @Inject constructor(
                     fallback = fallback, fallbacks = fallbacks,
                     catchupStartMs = catchupStartMs, catchupLeadMs = catchupLeadMs,
                     catchupPrimaryUrl = catchupPrimaryUrl, catchupExpectWallMs = catchupExpectWallMs,
-                    previousChannelKey = previousChannelKey, reconnectAttempt = reconnectAttempt)
+                    previousChannelKey = previousChannelKey, reconnectAttempt = reconnectAttempt,
+                    startFullscreen = startFullscreen)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -1197,7 +1208,14 @@ class LiveTvPlaybackController @Inject constructor(
         }
     }
 
-    private fun playAddon(channel: LiveChannel, fallback: String?, fallbacks: List<String>, reconnectAttempt: Int, sourceLater: Boolean) {
+    private fun playAddon(
+        channel: LiveChannel,
+        fallback: String?,
+        fallbacks: List<String>,
+        reconnectAttempt: Int,
+        sourceLater: Boolean,
+        startFullscreen: Boolean = false,
+    ) {
         val previousChannelKey = currentChannel?.key
         stalkerResolveJob?.cancel()
         val generation = ++stalkerGeneration
@@ -1220,7 +1238,8 @@ class LiveTvPlaybackController @Inject constructor(
                 val link = com.nuvio.tv.livetv.data.AddonChannels.pick(channel, reconnectAttempt)
                 if (generation != stalkerGeneration) return@launch
                 playResolved(channel.copy(url = link.url, headers = link.headers), fallback = fallback, fallbacks = fallbacks,
-                    previousChannelKey = previousChannelKey, reconnectAttempt = reconnectAttempt, sourceLater = sourceLater)
+                    previousChannelKey = previousChannelKey, reconnectAttempt = reconnectAttempt,
+                    sourceLater = sourceLater, startFullscreen = startFullscreen)
                 // playResolved keeps the channel it was given (with the real link); this one stays the add-on's.
                 activeAddonChannel = channel
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -1250,8 +1269,16 @@ class LiveTvPlaybackController @Inject constructor(
         reconnectAttempt: Int = 0,
         sourceLater: Boolean = false,
         retainUntrackedGrace: Boolean = false,
+        startFullscreen: Boolean = false,
     ) {
-        val requestedUrl = overrideUrl ?: channel.url.let { u -> if (channel.key in tsInstead) tsLinkFor(u) ?: u else u }
+        val originalUrl = overrideUrl ?: channel.url
+        val nextHlsFallback = if (catchupTitle == null && !sourceLater) {
+            hlsFallback?.takeIf {
+                it.matches(channel.key, originalUrl) && currentUrl == it.source.url && _state.value.error == null &&
+                    _player?.playbackState?.let { state -> state == Player.STATE_READY || state == Player.STATE_BUFFERING } == true
+            } ?: LiveStreamFormats.HlsFallback(channel.key, originalUrl, useRemembered = overrideUrl == null)
+        } else null
+        val requestedUrl = nextHlsFallback?.source?.url ?: originalUrl
         // Fullscreen can claim the active preview without replacing its decoder or its upstream response.
         if (rewindAlways && timeshiftEnabled && timeshift.session?.liveTs != null && currentChannel?.key == channel.key && currentUrl == requestedUrl &&
             catchupTitle == null && !sourceLater && reconnectAttempt == 0 && _state.value.error == null &&
@@ -1259,7 +1286,7 @@ class LiveTvPlaybackController @Inject constructor(
         ) return
         val sameSource = currentChannel?.key == channel.key && currentUrl == requestedUrl
         val nextMime = when {
-            overrideUrl == null && channel.key in plainTs -> MimeTypes.VIDEO_MP2T
+            nextHlsFallback?.source?.forceTs == true -> MimeTypes.VIDEO_MP2T
             sameSource -> forcedMime ?: stalkerMimeType
             else -> stalkerMimeType
         }
@@ -1289,7 +1316,8 @@ class LiveTvPlaybackController @Inject constructor(
                 if (generation != stalkerGeneration || appInBackground) return@launch
                 pendingProviderTune = null
                 playResolved(channel, overrideUrl, catchupTitle, fallback, fallbacks, catchupStartMs,
-                    catchupLeadMs, catchupPrimaryUrl, catchupExpectWallMs, previousChannelKey, reconnectAttempt, sourceLater, directHandoff)
+                    catchupLeadMs, catchupPrimaryUrl, catchupExpectWallMs, previousChannelKey,
+                    reconnectAttempt, sourceLater, directHandoff, startFullscreen)
             }
             return
         }
@@ -1321,7 +1349,7 @@ class LiveTvPlaybackController @Inject constructor(
             LiveCaptions.reset()
             captionWatch?.cancel()
         }
-        // A channel whose HLS playlist couldn't be read earlier: its TS link instead.
+        hlsFallback = nextHlsFallback
         val url = requestedUrl
         if (previousChannelKey != channel.key || currentUrl != url) {
             forcedMime = stalkerMimeType
@@ -1329,8 +1357,7 @@ class LiveTvPlaybackController @Inject constructor(
             // A new stream (catch-up, another link): ask for the saved audio language again.
             audioPrefPending = true
         }
-        // A channel whose "HLS" turned out to be plain TS: read it as TS from the start.
-        if (catchupTitle == null && channel.key in plainTs && overrideUrl == null) forcedMime = MimeTypes.VIDEO_MP2T
+        if (nextHlsFallback?.source?.forceTs == true) forcedMime = MimeTypes.VIDEO_MP2T
         fallbackUrls.clear()
         hlsCatchupFailedOn = null
         archiveStarted = false
@@ -1381,7 +1408,7 @@ class LiveTvPlaybackController @Inject constructor(
         if (catchupTitle == null) markStarting(channel.key)
         if (bufferFailedKey != null && bufferFailedKey != channel.key) bufferFailedKey = null
         // Rewind anytime (full screen): play through the rolling buffer instead.
-        val buffer = shouldBuffer(channel, catchupTitle, fastTs)
+        val buffer = shouldBuffer(channel, catchupTitle, fastTs, startFullscreen)
         tuneReport.clear()
         tuneMediaId = if (fastTs) tuneReport.start(if (buffer) "shared" else "direct") else null
         if (buffer) {
@@ -1724,22 +1751,23 @@ class LiveTvPlaybackController @Inject constructor(
             if (onCatchupStalled?.invoke() == true) return
         }
         Log.w(TAG, "Stream stalled on ${ch.name}; reloading")
-        if (!archive && awaitingFrame) neverStartedCount++
+        val tuneStarted = _state.value.hasRenderedVideoFrame || videoTrackAbsent(p)
+        if (!archive && !tuneStarted) neverStartedCount++
         // After two stalls, try another feed. Sports can look for the same game first.
         // Dispatcharr gets to handle post-start stalls within its own stream pool.
-        if (!archive && !awaitingFrame) {
+        if (!archive && tuneStarted) {
             recentStalls.addLast(now)
             while (recentStalls.isNotEmpty() && now - recentStalls.first() > FREEZE_WINDOW_MS) recentStalls.removeFirst()
         }
-        if (!archive && ((awaitingFrame && neverStartedCount >= 2) || (!awaitingFrame && recentStalls.size >= 2)) &&
+        if (!archive && ((!tuneStarted && neverStartedCount >= 2) || (tuneStarted && recentStalls.size >= 2)) &&
             tryChannelBackup(
                 ch,
-                if (awaitingFrame) "never started" else "kept freezing",
-                allowStationBackup = awaitingFrame || (!slowStarter() && !playingClip()),
+                if (!tuneStarted) "never started" else "kept freezing",
+                allowStationBackup = !tuneStarted || (!slowStarter() && !playingClip()),
             )
         ) return
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-            "Channel ${ch.name} " + (if (awaitingFrame) "never started (nothing came in for ${STALL_MS / 1000}s)" else "stalled") +
+            "Channel ${ch.name} " + (if (!tuneStarted) "never started (nothing came in for ${STALL_MS / 1000}s)" else "stalled") +
                 "; reloading · ${redact(currentUrl ?: ch.url)}"
         )
         val url = currentUrl ?: ch.url
@@ -1780,6 +1808,12 @@ class LiveTvPlaybackController @Inject constructor(
         }
         val ch = currentChannel ?: return
         if (activeStalkerRef != null) { restartStalker(); return }
+        val addon = activeAddonChannel?.takeIf { it.key == ch.key && _state.value.catchupTitle == null }
+        if (addon != null) {
+            com.nuvio.tv.livetv.data.AddonChannels.forget(addon)
+            playAddon(addon, fallback = null, fallbacks = emptyList(), reconnectAttempt = 0, sourceLater = false)
+            return
+        }
         val url = currentUrl
         currentUrl = null
         play(ch, url, _state.value.catchupTitle)
@@ -1914,6 +1948,13 @@ class LiveTvPlaybackController @Inject constructor(
     fun seekBy(ms: Long) {
         val p = _player ?: return
         p.seekTo((p.currentPosition + ms).coerceAtLeast(0))
+    }
+
+    /** Jump to an absolute spot in a video / own-timeline stream (the scrub bar). */
+    fun seekToMs(positionMs: Long) {
+        val p = _player ?: return
+        val d = p.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: Long.MAX_VALUE
+        p.seekTo(positionMs.coerceIn(0L, d))
     }
 
     /** Captions are showing (a text track is selected and text isn't switched off). */
@@ -2102,6 +2143,75 @@ class LiveTvPlaybackController @Inject constructor(
 
     fun audioTracks(): List<LiveTrackOption> = tracksOf(C.TRACK_TYPE_AUDIO)
 
+    /** The video's available resolutions (one entry per height, highest first), for the Quality menu. */
+    fun videoTracks(): List<LiveTrackOption> {
+        val p = _player ?: return emptyList()
+        val byHeight = linkedMapOf<Int, LiveTrackOption>()
+        p.currentTracks.groups.forEachIndexed { gi, group ->
+            if (group.type != C.TRACK_TYPE_VIDEO) return@forEachIndexed
+            for (ti in 0 until group.length) {
+                if (!group.isTrackSupported(ti)) continue
+                val h = group.getTrackFormat(ti).height
+                if (h <= 0) continue
+                val existing = byHeight[h]
+                if (existing == null || group.isTrackSelected(ti)) {
+                    byHeight[h] = LiveTrackOption(gi, ti, "${h}p", group.isTrackSelected(ti))
+                }
+            }
+        }
+        return byHeight.entries.sortedByDescending { it.key }.map { it.value }
+    }
+
+    /** True when no video resolution is pinned: the player adapts on its own (the Quality menu's Auto). */
+    fun isVideoQualityAuto(): Boolean {
+        val p = _player ?: return true
+        val overrides = p.trackSelectionParameters.overrides
+        return p.currentTracks.groups.none { group ->
+            group.type == C.TRACK_TYPE_VIDEO && overrides.containsKey(group.mediaTrackGroup)
+        }
+    }
+
+    /** Picked in the Quality menu: that resolution stays; null is Auto (the player adapts on its own). */
+    fun pickVideoQuality(option: LiveTrackOption?) {
+        val p = _player ?: return
+        val builder = p.trackSelectionParameters.buildUpon()
+        if (option == null) {
+            builder.clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+        } else {
+            val group = p.currentTracks.groups.getOrNull(option.groupIndex) ?: return
+            builder.setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex))
+        }
+        p.trackSelectionParameters = builder.build()
+    }
+
+    /** The picture qualities the playing YouTube video was published in (one per height), or empty. */
+    fun videoQualityOptions(): List<com.nuvio.tv.data.trailer.YouTubeVideoQuality> {
+        val url = currentUrl ?: return emptyList()
+        if (currentChannel?.sourceId != com.nuvio.tv.livetv.sports.SportsVideos.SOURCE_ID) return emptyList()
+        return com.nuvio.tv.livetv.sports.SportsVideos.videoQualities(url)
+    }
+
+    /**
+     * Switch the playing YouTube video to another published height, keeping the same
+     * sound file and picking up where it left off.
+     */
+    fun switchVideoQuality(quality: com.nuvio.tv.data.trailer.YouTubeVideoQuality) {
+        val p = _player ?: return
+        val ch = currentChannel ?: return
+        val oldUrl = currentUrl ?: return
+        if (quality.url == oldUrl) return
+        // The sound file goes with the new picture file, or the switch plays silent.
+        com.nuvio.tv.livetv.sports.SportsVideos.soundFor(oldUrl)?.let { sound ->
+            com.nuvio.tv.livetv.sports.SportsVideos.setSound(quality.url, sound)
+        }
+        val position = p.currentPosition.coerceAtLeast(0L)
+        currentUrl = quality.url
+        p.setMediaSource(buildMediaSource(quality.url, ch.headers, isLive = _state.value.catchupTitle == null))
+        p.prepare()
+        p.seekTo(position)
+        p.playWhenReady = true
+    }
+
     /** Saved audio choices: channel key -> "language|label|channels" (kept up to date by Live TV). */
     var channelAudio: Map<String, String> = emptyMap()
     /** Called when you pick an audio track, to remember it for that channel. */
@@ -2233,6 +2343,36 @@ class LiveTvPlaybackController @Inject constructor(
     private fun buildPlayer(): ExoPlayer {
         val passthrough = audioPassthrough
         val renderers = object : DefaultRenderersFactory(context) {
+            override fun buildVideoRenderers(
+                context: android.content.Context,
+                extensionRendererMode: Int,
+                mediaCodecSelector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector,
+                enableDecoderFallback: Boolean,
+                eventHandler: android.os.Handler,
+                eventListener: androidx.media3.exoplayer.video.VideoRendererEventListener,
+                allowedVideoJoiningTimeMs: Long,
+                out: ArrayList<androidx.media3.exoplayer.Renderer>
+            ) {
+                val first = out.size
+                super.buildVideoRenderers(context, extensionRendererMode, mediaCodecSelector,
+                    enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs, out)
+                // Preserve extension ordering and replace only the standard video renderer.
+                val index = (first until out.size).firstOrNull {
+                    out[it].javaClass == androidx.media3.exoplayer.video.MediaCodecVideoRenderer::class.java
+                } ?: return
+                // Keep this builder in sync with the Live TV factory defaults.
+                out[index] = LiveCadenceVideoRenderer(
+                    androidx.media3.exoplayer.video.MediaCodecVideoRenderer.Builder(context)
+                        .setCodecAdapterFactory(codecAdapterFactory)
+                        .setMediaCodecSelector(mediaCodecSelector)
+                        .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
+                        .setEnableDecoderFallback(enableDecoderFallback)
+                        .setEventHandler(eventHandler)
+                        .setEventListener(eventListener)
+                        .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY)
+                )
+            }
+
             override fun buildAudioSink(
                 context: android.content.Context,
                 enableFloatOutput: Boolean,
@@ -2580,6 +2720,10 @@ class LiveTvPlaybackController @Inject constructor(
                 error = if (playbackState == Player.STATE_READY) null else _state.value.error,
                 reconnectAttempt = if (playbackState == Player.STATE_READY) 0 else _state.value.reconnectAttempt
             )
+            // The scrubber needs the video's own timeline (position and length). The timeline
+            // change that carries the length can arrive before the player knows it, so a video
+            // stayed without a scrubber. Once the player is ready the length is known: check again.
+            if (playbackState == Player.STATE_READY && com.nuvio.tv.livetv.ui.ModernLook.on) updateOwnTimeline()
             if (playbackState == Player.STATE_ENDED && fastLive != null) {
                 // The analytics callback identifies the exact session that ended.
                 return
@@ -2619,6 +2763,9 @@ class LiveTvPlaybackController @Inject constructor(
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlaying && _shiftStartedAt.value == null && _state.value.catchupTitle == null) {
+                hlsFallback?.started(currentUrl, forcedMime)
+            }
             _state.value = _state.value.copy(isPlaying = isPlaying)
         }
 
@@ -2692,6 +2839,22 @@ class LiveTvPlaybackController @Inject constructor(
                 p.playWhenReady = true
                 return
             }
+            if (ch != null && p != null && _state.value.catchupTitle == null &&
+                error.errorCode != PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
+            ) {
+                val alternate = hlsFallback?.afterFailure(LiveStreamFormats.isMalformedManifest(error), currentUrl)
+                if (alternate != null) {
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                        "Channel ${ch.name}: trying another live format (${error.errorCodeName})"
+                    )
+                    currentUrl = alternate.url
+                    forcedMime = alternate.mimeType ?: stalkerMimeType?.takeIf { alternate.url == ch.url }
+                    p.setMediaSource(buildMediaSource(alternate.url, ch.headers, isLive = true))
+                    p.prepare()
+                    p.playWhenReady = true
+                    return
+                }
+            }
             // "Container unsupported": the link didn't say what kind of stream it is and it was
             // read as a plain video file. Try it as HLS, then as DASH, before giving up.
             if (ch != null && p != null && isUnrecognizedFormat(error) && formatGuess < FORMAT_GUESSES.size) {
@@ -2703,39 +2866,6 @@ class LiveTvPlaybackController @Inject constructor(
                 )
                 val url = currentUrl ?: ch.url
                 p.setMediaSource(buildMediaSource(url, ch.headers, isLive = _state.value.catchupTitle == null))
-                p.prepare()
-                p.playWhenReady = true
-                return
-            }
-            // The provider's HLS playlist can't be read ("manifest malformed"): Xtream channels
-            // also come as plain TS, which TiviMate-style players use. Switch once, and keep using
-            // TS for this channel until the app restarts.
-            if (ch != null && p != null && _state.value.catchupTitle == null && ch.key !in tsInstead && isMalformedManifest(error)) {
-                val ts = tsLinkFor(currentUrl ?: ch.url)?.takeIf { it != (currentUrl ?: ch.url) }
-                if (ts != null) {
-                    tsInstead += ch.key
-                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-                        "Channel ${ch.name}: its HLS playlist couldn't be read (${error.errorCodeName}); playing it as TS instead"
-                    )
-                    currentUrl = ts
-                    forcedMime = null
-                    p.setMediaSource(buildMediaSource(ts, ch.headers, isLive = true))
-                    p.prepare()
-                    p.playWhenReady = true
-                    return
-                }
-            }
-            // Still "malformed" (no TS link to switch to, or the TS link said the same): the
-            // provider is often sending plain TS on a link that looks like HLS. Read the same
-            // link as TS once before reconnecting over and over.
-            if (ch != null && p != null && _state.value.catchupTitle == null && ch.key !in plainTs && isMalformedManifest(error)) {
-                plainTs += ch.key
-                com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-                    "Channel ${ch.name}: still no readable HLS playlist (${error.errorCodeName}); reading the stream as plain TS"
-                )
-                forcedMime = MimeTypes.VIDEO_MP2T
-                val url = currentUrl ?: ch.url
-                p.setMediaSource(buildMediaSource(url, ch.headers, isLive = true))
                 p.prepare()
                 p.playWhenReady = true
                 return
@@ -2853,19 +2983,7 @@ class LiveTvPlaybackController @Inject constructor(
     /** Called with the playlist id when that provider's catch-up plays as HLS. */
     var onCatchupHlsWorks: ((String) -> Unit)? = null
 
-    /** Live channels whose HLS playlist couldn't be read: played as TS instead (shared with Multiview). */
-    private val tsInstead: MutableSet<String> = LiveStreamFormats.tsInstead
-    /** Live channels whose link looks like HLS but sends plain TS: read as TS (shared with Multiview). */
-    private val plainTs: MutableSet<String> = LiveStreamFormats.plainTs
-
-    /**
-     * The TS version of an Xtream live link: ".../123.m3u8" -> ".../123.ts", and a link with no
-     * ending at all (".../user/pass/123", which the server answers as HLS) -> ".../123.ts".
-     * Null if it isn't one.
-     */
-    private fun tsLinkFor(url: String): String? = LiveStreamFormats.tsLinkFor(url)
-
-    private fun isMalformedManifest(error: PlaybackException): Boolean = LiveStreamFormats.isMalformedManifest(error)
+    private var hlsFallback: LiveStreamFormats.HlsFallback? = null
 
     // ---- start-up guard: a channel that made the app close while it was starting isn't
     // started by itself again next time (it used to close the app again, over and over).
@@ -2914,6 +3032,9 @@ class LiveTvPlaybackController @Inject constructor(
      * The channel playing comes from Dispatcharr, which buffers before sending and moves to a
      * channel's next stream when a viewer reconnects: given longer to start before a reconnect.
      */
+    private fun videoTrackAbsent(p: ExoPlayer): Boolean =
+        p.currentTracks.isTypeSelected(C.TRACK_TYPE_AUDIO) && !p.currentTracks.isTypeSupported(C.TRACK_TYPE_VIDEO)
+
     private fun slowStarter(): Boolean {
         val ch = currentChannel ?: return false
         return ch.sourceId in dispatcharrSources() ||
@@ -3005,6 +3126,10 @@ class LiveTvPlaybackController @Inject constructor(
             val url = currentUrl ?: return@launch
             val p = _player ?: return@launch
             val resumeAt = ownReplayResumeAt(p)
+            // The previous error is useful during the backoff. Once the retry starts, its own
+            // buffering must be subject to the same stall timeout as the first attempt.
+            startStallWatch()
+            _state.value = _state.value.copy(error = null, isBuffering = true)
             p.setMediaSource(buildMediaSource(url, ch.headers, isLive = _state.value.catchupTitle == null))
             p.prepare()
             if (resumeAt > 0) p.seekTo(resumeAt)
@@ -3147,6 +3272,7 @@ class LiveTvPlaybackController @Inject constructor(
         _player?.release()
         _player = null
         currentChannel = null
+        hlsFallback = null
         LiveWatching.sourceId = null
         currentUrl = null
         _ownTimeline.value = false
@@ -3194,6 +3320,8 @@ class LiveTvPlaybackController @Inject constructor(
         private const val HISTORY_RESUME_LEAD_MS = 3_000L
         /** A sports addon stream needs at least this much timeline to pause and skip in it by itself. */
         private const val OWN_MIN_MS = 60_000L
+        /** Modern Interface only: the shortest highlight (a YouTube Short) that gets its own timeline. */
+        private const val OWN_SHORT_MIN_MS = 1_000L
         /** A live sports addon stream with at least this much rewind window is paused and skipped in by itself. */
         private const val OWN_LIVE_WINDOW_MS = 5 * 60_000L
         /** This much further behind live than it normally plays counts as "behind live" in a sports addon game. */

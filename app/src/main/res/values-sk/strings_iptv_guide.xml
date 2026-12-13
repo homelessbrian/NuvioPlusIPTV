@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Hore pre návrat</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Hore / Dole pre čítanie</string>
     <string name="iptv_guide_no_program_guide">Nie je k dispozícii žiadny programový sprievodca</string>
+    <string name="iptv_guide_sort_a_z">"Zoradiť podľa názvu (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">Nahrávanie sa ešte spúšťa — skús to znova o pár sekúnd</string>
 </resources>

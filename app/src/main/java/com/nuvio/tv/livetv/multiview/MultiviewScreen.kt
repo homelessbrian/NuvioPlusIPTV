@@ -49,6 +49,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -76,6 +77,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.sports.ChannelMatch
 import com.nuvio.tv.livetv.sports.SportsBadge
 import com.nuvio.tv.livetv.sports.SportsLaunch
@@ -93,13 +95,12 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * One Multiview for everything. The channel picker (with Groups) and the Sports games are two
- * tabs of the same screen; [startOnSports] opens it on the games. Back returns to the single
- * screen via [onSingle] when [returnToSingle] (opened from Live TV), otherwise [onBack] (e.g. the
- * Sports hub it was opened from).
+ * The channel picker and Sports games share one session. Leaving it hands P1 to the
+ * fullscreen player through [onSingle], or uses [onBack] when there is nothing to resume.
  * Selections live only for this screen visit. Navigation and saved state contain no stream links.
  */
 @Composable
@@ -107,7 +108,7 @@ fun MultiviewScreen(
     onBack: () -> Unit,
     startOnSports: Boolean = false,
     onSingle: () -> Unit = onBack,
-    returnToSingle: Boolean = startOnSports,
+    reopenSportsStrip: Boolean = false,
     /** Opens a game's page in the Sports hub; Back there returns here (see [MultiviewReturn]). */
     onOpenGame: (String) -> Unit = {},
     viewModel: MultiviewViewModel = hiltViewModel()
@@ -119,9 +120,31 @@ fun MultiviewScreen(
     val restore = remember { MultiviewReturn.take(startOnSports, openingProfile) }
     val profileExitRequested = remember { booleanArrayOf(false) }
     val latestOnBack by rememberUpdatedState(onBack)
+    // Channels set aside with "Add to Multiview" (or the play bar's Multiview button).
+    val queued = remember { MultiviewQueue.take() }
+    val openingChannel = remember { MultiviewQueue.takePrimary(openingProfile) }
+    val request = remember { if (startOnSports) SportsWatchLaunch.take() else null }
+    val originalKey = remember {
+        val playing = viewModel.playback.state.value
+        val liveKey = playing.takeIf {
+            it.catchupTitle == null && viewModel.playback.recordingPlayback.value == null
+        }?.channelKey
+        (restore?.originalKey ?: request?.channelKey ?: openingChannel ?: liveKey)?.let(ChannelPlacement::baseKeyOf)
+    }
+    val originalEvent = remember {
+        restore?.originalEvent ?: request?.eventId ?: SportsLaunch.pickedGame(originalKey)
+    }
+    val initialChannels = remember {
+        if (restore == null) MultiviewInitialChannels(originalKey, queued)
+        else MultiviewInitialChannels(null, emptyList())
+    }
     // The Sports games come from the Sports watch model, created only once the Sports tab is used
-    // (so plain Live TV Multiview doesn't pay for it).
-    var sportsUsed by remember { mutableStateOf(startOnSports || restore?.sportsMode == true || restore?.events?.isNotEmpty() == true) }
+    // (so plain Live TV Multiview doesn't pay for it). A game's add-on stream set aside is only
+    // known to Sports, so it is loaded right away then (still opening on the Channels tab).
+    var sportsUsed by remember {
+        mutableStateOf(startOnSports || restore?.sportsMode == true || restore?.events?.isNotEmpty() == true ||
+            initialChannels.keys.any { it.startsWith(ADDON_KEY) })
+    }
     val sports: SportsWatchViewModel? = if (sportsUsed) hiltViewModel<SportsWatchViewModel>() else null
     val sportsRef = remember { arrayOfNulls<SportsWatchViewModel>(1) }
     SideEffect { sportsRef[0] = sports }
@@ -144,19 +167,21 @@ fun MultiviewScreen(
     val loadingGames = sportsUsed && !sportsWaited && sportsRows.none { it.games.isNotEmpty() } && (sportsBusy || !sportsSawBusy)
     val keepListOpen by viewModel.keepListOpen.collectAsStateWithLifecycle()
     val hideScores = sports?.settings?.collectAsStateWithLifecycle()?.value?.hideScores ?: false
-    val request = remember { if (startOnSports) SportsWatchLaunch.take() else null }
     // Kept current every composition: the session asks it when a pane's channel won't play.
     val backupRef = remember { arrayOfNulls<(Int, LiveChannel, Set<String>) -> LiveChannel?>(1) }
     val session = remember {
         // The guide and Sports share one player. Multiview owns independent players and audio.
         viewModel.playback.stop()
         viewModel.playback.releaseNow()
+        val preferredLayout = request?.let { r -> MultiviewLayout.entries.first { it.paneCount == r.panes.coerceIn(1, 4) } }
+            ?: restore?.layout
+            ?: MultiviewLayoutMemory.load(context.applicationContext)
+            ?: MultiviewLayout.TWO
         MultiviewPlaybackSession(
             context.applicationContext,
-            initialLayout = request?.let { r -> MultiviewLayout.entries.first { it.paneCount == r.panes.coerceIn(1, 4) } }
-                ?: restore?.layout
-                ?: MultiviewLayoutMemory.load(context.applicationContext)
-                ?: MultiviewLayout.TWO,
+            initialLayout = initialChannels.layout(
+                preferredLayout, minimumPanes = if (request != null || queued.isEmpty()) preferredLayout.paneCount else 2,
+            ),
             mayPlayChannel = { channel ->
                 viewModel.activeProfileId.value == openingProfile &&
                     (viewModel.allowedChannels.value.any { it == channel } || sportsRef[0]?.mayPlay(channel) == true)
@@ -181,7 +206,6 @@ fun MultiviewScreen(
     var sportsMode by remember { mutableStateOf(startOnSports || restore?.sportsMode == true) }
     val paneEvents = remember {
         mutableStateMapOf<Int, String>().apply {
-            request?.eventId?.let { put(0, it) }
             restore?.events?.let { putAll(it) }
         }
     }
@@ -190,15 +214,13 @@ fun MultiviewScreen(
         restore?.channels?.withIndex()?.filter { it.value != null }?.associate { it.index to it.value!! }?.toMutableMap()
     }
     var returnGame by remember { mutableStateOf(restore?.gameId) }
-    var sportsSeeded by remember { mutableStateOf(request?.channelKey == null) }
-    val queued = remember { MultiviewQueue.take() }
-    var seeded by remember { mutableStateOf(queued.isEmpty()) }
     val lifecycleOwner = LocalLifecycleOwner.current
     var editorOpen by remember { mutableStateOf(true) }
     var layoutOpen by remember { mutableStateOf(false) }
     var editedPane by remember { mutableIntStateOf(restore?.editedPane ?: if (request?.channelKey != null && request.panes > 1) 1 else 0) }
     val paneFocus = remember { List(4) { FocusRequester() } }
     val editFocus = remember { FocusRequester() }
+    val focusScope = rememberCoroutineScope()
     val panelBackground by viewModel.panelBackground.collectAsStateWithLifecycle()
     val backdrop by viewModel.backdrop.collectAsStateWithLifecycle()
     val use24h by viewModel.use24HourClock.collectAsStateWithLifecycle()
@@ -221,7 +243,7 @@ fun MultiviewScreen(
 
     fun playGame(eventId: String, channelKey: String? = null): Boolean {
         val match = sports?.resolve(eventId, channelKey) ?: return false
-        sportsSeeded = true
+        initialChannels.cancel(editedPane)
         paneEvents[editedPane] = eventId
         SportsLaunch.openedFromSports(eventId)
         session.assignChannel(editedPane, match.channel)
@@ -259,26 +281,23 @@ fun MultiviewScreen(
         return candidates.any { playGame(eventId, it.channel.key) }
     }
 
-    /** Back from a Multiview opened from Sports: the focused channel on the single screen. */
-    fun single() {
-        val sv = sports
-        if (sv == null) {
-            onBack()
-            return
-        }
+    fun exitMultiview() {
+        if (profileExitRequested[0]) return
         if (viewModel.activeProfileId.value != openingProfile) {
             leaveChangedProfile()
             return
         }
-        val channelKey = state.panes.getOrNull(state.focusedPane)?.channelKey
-        val channel = sv.allowedChannels.value.firstOrNull { it.key == channelKey }?.takeIf { sv.mayPlay(it) }
+        val primaryKey = session.state.value.panes.firstOrNull()?.channelKey
+        val channelKey = primaryKey ?: originalKey
+        val eventId = (if (primaryKey != null) paneEvents[0] else originalEvent)
+            ?: games.firstOrNull { game -> game.channels.any { it.channel.key == channelKey } }?.event?.id
+        val sportsSource = channelKey != null &&
+            viewModel.allowedChannels.value.none { it.key == channelKey } &&
+            (startOnSports || eventId != null || channelKey.startsWith(ADDON_KEY))
         profileExitRequested[0] = true
         session.release()
-        if (channel != null) {
-            val eventId = paneEvents[state.focusedPane] ?: games.firstOrNull { game ->
-                game.channels.any { it.channel.key == channel.key }
-            }?.event?.id
-            SportsWatchLaunch.returnToSingle(openingProfile, channel.key, eventId)
+        if (channelKey != null) {
+            SportsWatchLaunch.returnToSingle(openingProfile, channelKey, eventId, sportsSource, reopenSportsStrip)
             onSingle()
         } else onBack()
     }
@@ -322,7 +341,8 @@ fun MultiviewScreen(
             leaveChangedProfile()
         }
     }
-    LaunchedEffect(validChannels) {
+    LaunchedEffect(allowedChannels, sportsAllowed) {
+        if (profileExitRequested[0] || viewModel.activeProfileId.value != openingProfile) return@LaunchedEffect
         // Includes parental and visibility filtering; refreshes changed source details by key.
         session.validateAllowedChannels(validChannels)
         if (restoreChannels != null && restoreChannels.isNotEmpty() && validChannels.isNotEmpty()) {
@@ -334,30 +354,18 @@ fun MultiviewScreen(
             }
             restore?.focusedPane?.let { session.focusPane(it.coerceIn(0, session.state.value.layout.paneCount - 1)) }
         }
-        if (!sportsSeeded && request?.channelKey != null) {
-            // Opened from Sports on a channel: it starts in the first pane.
-            validChannels.firstOrNull { it.key == request.channelKey }?.takeIf { sports?.mayPlay(it) == true }?.let {
-                session.assignChannel(0, it)
-                sportsSeeded = true
-            }
+        val assigned = initialChannels.assignReady { pane, key ->
+            val channel = allowedChannels.firstOrNull { it.key == key }
+                ?: sportsAllowed.firstOrNull { it.key == key }?.takeIf { sports?.mayPlay(it) == true }
+                ?: return@assignReady false
+            session.assignChannel(pane, channel)
+            val accepted = session.state.value.panes.getOrNull(pane)?.channelKey == key
+            if (accepted && pane == 0 && key == originalKey) originalEvent?.let { paneEvents[0] = it }
+            accepted
         }
-        // A game's add-on stream set aside (from the player's Games list or backups) waits for Sports' list.
-        val waitsForSports = queued.any { it.startsWith(ADDON_KEY) } && sportsAllowed.isEmpty() &&
-            sports?.settings?.value?.showInSidebar == true
-        if (!seeded && allowedChannels.isNotEmpty() && !waitsForSports) {
-            // Channels set aside with "Add to Multiview" start in the first panes.
-            seeded = true
-            val chosen = queued.mapNotNull { key ->
-                allowedChannels.firstOrNull { it.key == key }
-                    ?: validChannels.firstOrNull { it.key == key }?.takeIf { sports?.mayPlay(it) == true }
-            }
-            if (chosen.isNotEmpty()) {
-                val count = chosen.size.coerceIn(2, 4)
-                session.setLayout(MultiviewLayout.entries.first { it.paneCount == count })
-                chosen.forEachIndexed { pane, channel -> session.assignChannel(pane, channel) }
-                editedPane = chosen.size.coerceAtMost(count - 1)
-                editorOpen = chosen.size < count
-            }
+        if (editorOpen && editedPane in assigned) {
+            val nextEmpty = session.state.value.panes.indexOfFirst { it.channelKey == null }
+            if (nextEmpty >= 0) editedPane = nextEmpty else editorOpen = false
         }
     }
     LaunchedEffect(editorOpen, layoutOpen, state.layout) {
@@ -367,6 +375,22 @@ fun MultiviewScreen(
     // back to all panes is instant. Never saved: it is a temporary zoom, not a layout.
     var zoomedPane by remember { mutableStateOf<Int?>(null) }
     val fullPane = zoomedPane?.takeIf { it < state.layout.paneCount }
+    fun makePrimary(pane: Int) {
+        val primaryEvent = paneEvents[0]
+        val selectedEvent = paneEvents[pane]
+        if (!session.makePrimary(pane)) return
+        initialChannels.cancel(0)
+        initialChannels.cancel(pane)
+        if (primaryEvent == null) paneEvents.remove(pane) else paneEvents[pane] = primaryEvent
+        if (selectedEvent == null) paneEvents.remove(0) else paneEvents[0] = selectedEvent
+        editedPane = 0
+        zoomedPane = null
+        editorOpen = false
+        focusScope.launch {
+            withFrameNanos { }
+            if (!profileExitRequested[0] && !editorOpen && !layoutOpen) paneFocus[0].requestFocus()
+        }
+    }
     val trackViewing by viewModel.watchStats.trackingEnabled.collectAsStateWithLifecycle()
     if (trackViewing) {
         val statsScope = rememberCoroutineScope()
@@ -385,6 +409,7 @@ fun MultiviewScreen(
     fun paneHasVideo(id: Int) = state.panes.getOrNull(id)?.let { it.channelKey != null || it.error != null } == true
     fun applyLayout(layout: MultiviewLayout) {
         zoomedPane = null
+        initialChannels.cancelFrom(layout.paneCount)
         session.setLayout(layout)
         MultiviewLayoutMemory.save(context.applicationContext, layout)
         editedPane = editedPane.coerceIn(0, layout.paneCount - 1)
@@ -477,12 +502,7 @@ fun MultiviewScreen(
                 if (barFocused) paneFocus[state.focusedPane].requestFocus()
                 overlaysDismissed = true
             }
-            MultiviewBack.LEAVE -> if (startOnSports && returnToSingle) single() else {
-                // Release pane connections before the returning Sports page resumes its preview.
-                profileExitRequested[0] = true
-                session.release()
-                onBack()
-            }
+            MultiviewBack.LEAVE -> exitMultiview()
         }
     }
 
@@ -530,7 +550,8 @@ fun MultiviewScreen(
             val availableHeight = maxHeight
             val bounds = multiviewPaneBounds(state.layout)
             state.panes.forEach { pane ->
-                key(pane.id) {
+                // Keep the video view with its player when the pane changes position.
+                key(pane.player ?: pane.id) {
                     val isFull = fullPane == pane.id
                     val rect = if (isFull) MultiviewPaneBounds(pane.id, 0f, 0f, 1f, 1f) else bounds.first { it.id == pane.id }
                     // Hold OK: full screen (and back). A short OK still does what it always did.
@@ -656,7 +677,7 @@ fun MultiviewScreen(
                 enabled = fullPane != null || paneHasVideo(state.focusedPane)) {
                 showFullScreen(if (fullPane != null) null else state.focusedPane)
             }
-            MultiviewChip(stringResource(R.string.iptv_multiview_exit), onClick = onBack)
+            MultiviewChip(stringResource(R.string.iptv_multiview_exit), onClick = ::exitMultiview)
             MultiviewBarDivider()
             LiveText(if (soundPaused) stringResource(R.string.iptv_multiview_paused) else stringResource(R.string.iptv_multiview_sound_pane, state.focusedPane + 1),
                 size = 11.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.padding(end = 6.dp))
@@ -705,7 +726,8 @@ fun MultiviewScreen(
                         sports = startOnSports, profile = openingProfile, layout = state.layout,
                         channels = state.panes.map { it.channelKey }, events = paneEvents.toMap(),
                         focusedPane = state.focusedPane, editedPane = editedPane, sportsMode = sportsMode,
-                        group = pickerGroup, gameId = game.event.id
+                        group = pickerGroup, gameId = game.event.id,
+                        originalKey = originalKey, originalEvent = originalEvent
                     )
                 )
                 onOpenGame(game.event.id)
@@ -722,14 +744,23 @@ fun MultiviewScreen(
                 else {
                     viewModel.allowedChannels.value.firstOrNull { it.key == option.key }
                         ?.let {
+                            initialChannels.cancel(editedPane)
                             paneEvents.remove(editedPane)
                             session.assignChannel(editedPane, it)
                         }
                     if (!stay) editorOpen = false
                 }
             },
-            onClear = { paneEvents.remove(editedPane); session.clearPane(editedPane) },
+            onClear = {
+                initialChannels.cancel(editedPane)
+                paneEvents.remove(editedPane)
+                session.clearPane(editedPane)
+            },
             onRetry = { session.retryPane(editedPane) },
+            onMakePrimary = if (state.layout.hasLargePrimary && pane != 0 &&
+                state.panes.getOrNull(pane)?.channelKey != null) {
+                { makePrimary(pane) }
+            } else null,
             onClose = { editorOpen = false },
             keepOpen = keepListOpen
         )
@@ -766,6 +797,8 @@ internal object MultiviewReturn {
         val sportsMode: Boolean,
         val group: String?,
         val gameId: String,
+        val originalKey: String?,
+        val originalEvent: String?,
     )
 
     @Volatile private var saved: Snapshot? = null

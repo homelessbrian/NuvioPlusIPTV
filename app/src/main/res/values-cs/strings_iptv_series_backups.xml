@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Záložní kanály: %1$s</string>
+    <string name="iptv_series_backup_title">Záložní kanály</string>
+    <string name="iptv_series_backup_automatic">Automaticky</string>
+    <string name="iptv_series_backup_automatic_count">Automaticky (%1$d)</string>
+    <string name="iptv_series_backup_off">Vypnuto</string>
+    <string name="iptv_series_backup_none">Nic nenalezeno</string>
+    <string name="iptv_series_backup_help">%1$s: pokud se záznam z archivu na %2$s nepodaří ani po všech pokusech, díl se uloží z první funkční kopie níže. Kopie se hledají automaticky, podle vašeho pořadí kanálů. Zrušením zaškrtnutí kopii přeskočíte.</string>
+    <string name="iptv_series_backup_detail">Pokud archiv selže, díly se uloží z %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Záložní kanály jsou pro tento seriál vypnuté.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · bez archivu, nelze použít</string>
+    <string name="iptv_series_backup_none_found">Ve vašich dalších playlistech nejsou žádné kopie tohoto kanálu</string>
+    <string name="iptv_series_backup_switching">Archiv pro „%1$s“ na %2$s selhal. Ukládá se z %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Tato kopie nemá archiv, takže ji nelze použít.</string>
+    <string name="iptv_series_backup_close">Zavřít</string>
+</resources>

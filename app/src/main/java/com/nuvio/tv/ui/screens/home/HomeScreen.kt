@@ -570,7 +570,9 @@ fun HomeScreen(
                     viewModel.togglePosterMovieWatched(item)
                 }
                 posterOptionsTarget = null
-            }
+            },
+            onRemoveFromHome = playlist?.let { p -> { posterOptionsTarget = null; p.removeFromHome() } },
+            removeLabel = if (playlist?.removeIsContinue == true) R.string.livetv_home_remove_continue else R.string.livetv_home_remove_home
         )
     }
 
@@ -821,7 +823,10 @@ private fun HomePosterOptionsDialog(
     downloadLabel: Int,
     onDownload: (() -> Unit)?,
     onToggleLibrary: () -> Unit,
-    onToggleWatched: () -> Unit
+    onToggleWatched: () -> Unit,
+    /** Live TV fork: On Demand cards can be taken off Home (or off Continue Watching). */
+    onRemoveFromHome: (() -> Unit)? = null,
+    removeLabel: Int = R.string.livetv_home_remove_home
 ) {
     val primaryFocusRequester = remember { FocusRequester() }
 
@@ -845,6 +850,19 @@ private fun HomePosterOptionsDialog(
             )
         ) {
             Text(stringResource(R.string.cw_action_go_to_details))
+        }
+
+        onRemoveFromHome?.let { remove ->
+            Button(
+                onClick = remove,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.colors(
+                    containerColor = NuvioTheme.colors.BackgroundCard,
+                    contentColor = NuvioTheme.colors.TextPrimary
+                )
+            ) {
+                Text(stringResource(removeLabel))
+            }
         }
 
         onDownload?.let { action ->

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">Прибрати з «Продовжити перегляд»</string>
+    <string name="livetv_home_remove_home">Прибрати з головної</string>
+    <string name="sharing_f_live_vod_hidden_home">Прибрані з головної</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Následuje</string>
+    <string name="mpb_go_live">Na živé vysílání</string>
+    <string name="mpb_play">Přehrát</string>
+    <string name="mpb_pause">Pozastavit</string>
+    <string name="mpb_game">Zápas</string>
+    <string name="mpb_pin">Připnout skóre</string>
+    <string name="mpb_remind">Připomenout</string>
+    <string name="mpb_backups">Záložní</string>
+    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_more">Více</string>
+    <string name="mpb_down_for_quick_channels">Dolů pro Rychlé kanály</string>
+    <string name="mpb_behind_live" formatted="true">%1$s za živým vysíláním</string>
+    <string name="mpb_seek_hint">Vlevo / Vpravo posun · OK skok · Zpět zůstat</string>
+    <string name="mpb_live">Živě</string>
+    <string name="mpb_up_to_seek">Nahoru pro posun</string>
+    <string name="mpb_paused">Pozastaveno</string>
+    <string name="mpb_channels">Kanály</string>
+    <string name="mpb_tv_guide">TV průvodce</string>
+    <string name="mpb_favorite">Oblíbené</string>
+    <string name="mpb_audio">Zvuk</string>
+    <string name="mpb_record">Nahrát</string>
+    <string name="mpb_recording">Nahrává se</string>
+</resources>

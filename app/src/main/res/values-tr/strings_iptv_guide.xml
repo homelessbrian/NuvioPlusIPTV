@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Geri dönmek için Yukarı</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Okumak için Yukarı / Aşağı</string>
     <string name="iptv_guide_no_program_guide">Program Rehberi Yok</string>
+    <string name="iptv_guide_sort_a_z">"Ada göre sırala (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">Bu kayıt hâlâ başlıyor — birkaç saniye sonra tekrar dene</string>
 </resources>

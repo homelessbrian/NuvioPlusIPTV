@@ -927,4 +927,15 @@
     <string name="iptv_icon_show_iptv">Tampilkan \"+ IPTV\" di ikon</string>
     <string name="iptv_icon_on">Aktif: ikon dan banner Nuvio + IPTV dalam warna pilihanmu</string>
     <string name="iptv_icon_off">Mati: ikon asli Nuvio, dalam warna pilihanmu</string>
+    <string name="iptv_xtream_backup_hosts">Server cadangan (opsional, dipisahkan koma)</string>
+    <string name="iptv_xtream_backup_hosts_error">Masukkan hingga lima alamat server HTTP atau HTTPS tanpa login atau parameter kueri.</string>
+    <string name="iptv_settings_xtream_lineup_title">Daftar saluran</string>
+    <string name="iptv_settings_xtream_lineup_provider">Daftar saluran · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Daftar saluran · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL playlist M3U (opsional)</string>
+    <string name="iptv_settings_xtream_lineup_description">Gunakan nama saluran, grup, dan urutan dari M3U saat memutar melalui login Xtream ini. Entri yang tidak cocok dilewati. Kosongkan untuk memakai daftar Xtream. Tambahkan tautan XMLTV secara terpisah di Panduan.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Masukkan URL playlist HTTP atau HTTPS yang valid.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Daftar saluran M3U tidak dapat dimuat. Memakai daftar tersimpan jika ada.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Tidak ada saluran M3U yang cocok. Menampilkan daftar Xtream.</string>
+    <string name="iptv_multiview_make_primary">Jadikan utama</string>
 </resources>

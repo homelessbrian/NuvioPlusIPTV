@@ -132,6 +132,14 @@ class LiveTvSettingsViewModel @Inject constructor(
         viewModelScope.launch { prefs.updateSettings(transform) }
     }
 
+    /** Picking a channel sort: Favorites and your own groups follow it again, even if you'd arranged them by hand. */
+    fun setChannelSort(sort: com.nuvio.tv.livetv.model.ChannelSort) {
+        viewModelScope.launch {
+            prefs.updateSettings { it.copy(channelSort = sort) }
+            prefs.clearOwnOrder()
+        }
+    }
+
     /** "Hide Stray Entries": the channel list is made again once the switch is saved. */
     fun toggleHideStrayEntries() {
         viewModelScope.launch {
@@ -148,12 +156,16 @@ class LiveTvSettingsViewModel @Inject constructor(
         }
     }
 
+    fun setXtreamLineup(id: String, url: String) {
+        viewModelScope.launch { repository.setXtreamLineup(id, url) }
+    }
+
     fun addPlaylist(name: String, url: String, userAgent: String, epgUrl: String = "", importVod: Boolean = true) =
         viewModelScope.launch { repository.addPlaylist(name, url, userAgent, epgUrl, importVod) }
 
-    fun addXtream(name: String, server: String, user: String, pass: String, importVod: Boolean = true, importLive: Boolean = true, epgUrl: String = "") =
+    fun addXtream(name: String, server: String, user: String, pass: String, importVod: Boolean = true, importLive: Boolean = true, epgUrl: String = "", backupHosts: List<String> = emptyList()) =
         viewModelScope.launch {
-            repository.addXtream(name, server, user, pass, importVod, importLive, epgUrl)
+            repository.addXtream(name, server, user, pass, importVod, importLive, epgUrl, backupHosts)
             onDemand.refreshSoon()
         }
 

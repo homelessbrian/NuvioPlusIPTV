@@ -104,8 +104,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     // ------------------------------------------------------------ fingerprint, revision
 
     /** Stores the fingerprint, and its parts (or clears stale parts), inside the caller's transaction. */
-    private fun putFingerprint(db: SQLiteDatabase, fingerprint: String, parts: String?) {
-        putRevision(db)
+    private fun putFingerprint(db: SQLiteDatabase, fingerprint: String, parts: String?, listingsChanged: Boolean = true) {
+        if (listingsChanged) putRevision(db)
         db.insertWithOnConflict("meta", null, ContentValues().apply { put("k", "fingerprint"); put("v", fingerprint) },
             SQLiteDatabase.CONFLICT_REPLACE)
         if (parts != null) {
@@ -175,11 +175,14 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      * the next piece fail ("Couldn't read row … from CursorWindow"), closing the app. If the list
      * changed while it was being read (or a read still failed), it's read again.
      */
-    private fun links(keys: Collection<String>?): List<Link> {
+    private fun links(keys: Collection<String>?): List<Link> =
+        readStableLinks(emptyList()) { readLinks(keys) }
+
+    private inline fun <T : Any> readStableLinks(fallback: T, read: () -> T): T {
         repeat(LINK_READ_TRIES) { attempt ->
             val at = changes
             val got = try {
-                readLinks(keys)
+                read()
             } catch (e: IllegalStateException) {
                 null
             } catch (e: android.database.sqlite.SQLiteException) {
@@ -189,28 +192,34 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             if (attempt < LINK_READ_TRIES - 1) Thread.sleep(LINK_READ_RETRY_MS)
         }
         // Still changing: the last complete read (or nothing this time) rather than closing the app.
-        return runCatching { readLinks(keys) }.getOrDefault(emptyList())
+        return runCatching { read() }.getOrDefault(fallback)
+    }
+
+    private inline fun forEachLinkRow(columns: String, consume: (Cursor) -> Unit) {
+        val db = readableDatabase
+        var after = 0L
+        while (true) {
+            var read = 0
+            db.rawQuery(
+                "SELECT rowid, $columns FROM chan WHERE rowid > ? ORDER BY rowid LIMIT $LINK_PAGE",
+                arrayOf(after.toString())
+            ).use { c ->
+                while (c.moveToNext()) {
+                    after = c.getLong(0)
+                    consume(c)
+                    read++
+                }
+            }
+            if (read < LINK_PAGE) break
+        }
     }
 
     private fun readLinks(keys: Collection<String>?): List<Link> {
-        val db = readableDatabase
         val out = ArrayList<Link>()
         if (keys == null) {
-            var after = 0L
-            while (true) {
-                var read = 0
-                db.rawQuery(
-                    "SELECT rowid, ch, gid, sh FROM chan WHERE rowid > $after ORDER BY rowid LIMIT $LINK_PAGE", null
-                ).use { c ->
-                    while (c.moveToNext()) {
-                        after = c.getLong(0)
-                        out += Link(c.getString(1), c.getLong(2), c.getLong(3))
-                        read++
-                    }
-                }
-                if (read < LINK_PAGE) break
-            }
+            forEachLinkRow("ch, gid, sh") { c -> out += Link(c.getString(1), c.getLong(2), c.getLong(3)) }
         } else {
+            val db = readableDatabase
             keys.distinct().chunked(400).forEach { part ->
                 db.rawQuery("SELECT ch, gid, sh FROM chan WHERE ch IN (" + part.joinToString(",") { "?" } + ")", part.toTypedArray()).use { c ->
                     while (c.moveToNext()) out += Link(c.getString(0), c.getLong(1), c.getLong(2))
@@ -241,14 +250,32 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     private fun allGroups(): List<Group> {
         val at = changes
         allGroupsCache?.let { (stamp, ref) -> if (stamp == at) ref.get()?.let { return it } }
-        val built = groups(links(null))
+        val built = readStableLinks(emptyList()) { readAllGroups() }
         if (changes == at) allGroupsCache = at to java.lang.ref.SoftReference(built)
         return built
     }
 
-    fun mappedChannels(): Set<String> = buildSet {
-        allGroups().forEach { group -> group.byGid.values.forEach { addAll(it) } }
+    /**
+     * Every channel's guide channel, grouped as it's read a page at a time: no list of every
+     * link is built first (on huge playlists that list and the groups made from it were both in
+     * memory at once, right after a guide update).
+     */
+    private fun readAllGroups(): List<Group> {
+        val byShift = LinkedHashMap<Long, HashMap<Long, MutableList<String>>>()
+        forEachLinkRow("ch, gid, sh") { c ->
+            byShift.getOrPut(c.getLong(3)) { HashMap() }.getOrPut(c.getLong(2)) { ArrayList(1) } += c.getString(1)
+        }
+        return byShift.map { (sh, byGid) -> Group(sh, byGid) }
     }
+
+    /** Read just the mapped playlist keys so startup does not build the guide search groups. */
+    fun mappedChannels(): Set<String> = readStableLinks(emptySet()) {
+        buildSet { forEachLinkRow("ch") { add(it.getString(1)) } }
+    }
+
+    /** Check saved priority channels without scanning the guide's entire channel map. */
+    fun mappedChannels(channels: List<String>): Set<String> =
+        links(channels).mapTo(HashSet()) { it.ch }
 
     @Volatile private var allGroupsCache: Pair<Long, java.lang.ref.SoftReference<List<Group>>>? = null
 
@@ -325,6 +352,54 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                             listOfNotNull(first[0], next)
                         } else first
                         if (rows.isNotEmpty()) group.byGid.getValue(gid).forEach { out[it] = rows }
+                    }
+                }
+            }
+            if (changes == revision || attempt == 2) return out
+        }
+        error("Unreachable")
+    }
+
+    /** The earliest-starting listing still on at [atMs]. Shared aliases get the same model. */
+    internal fun currentProgramsAt(
+        atMs: Long,
+        channels: List<String>,
+        checkpoint: (() -> Unit)? = null,
+    ): Map<String, EpgProgram> {
+        if (channels.isEmpty()) return emptyMap()
+        val at = atMs.toString()
+        val earliest = (atMs - MAX_SHOW_MS - 3 * HOUR_MS).toString()
+        repeat(3) { attempt ->
+            val revision = changes
+            val out = HashMap<String, EpgProgram>()
+            val identities = ProgrammeIdentityPool()
+            val byShift = HashMap<Long, MutableMap<Long, EpgProgram>>()
+            for (part in channels.chunked(300)) {
+                checkpoint?.invoke()
+                val placeholders = part.joinToString(",") { "?" }
+                val query = """
+                    SELECT $LIGHT_COLUMNS, ch, shift_ms, listing_id FROM (
+                        SELECT p.*, c.ch, c.sh AS shift_ms, p.rowid AS listing_id
+                        FROM chan c JOIN listings p ON p.rowid = (
+                            SELECT l.rowid FROM listings l
+                            WHERE l.gid = c.gid AND l.start >= ? - c.sh
+                            AND l.start <= ? - c.sh AND l.stop > ? - c.sh
+                            ORDER BY l.start LIMIT 1
+                        )
+                        WHERE c.ch IN ($placeholders)
+                    )
+                """.trimIndent()
+                val args = arrayOf(earliest, at, at, *part.toTypedArray())
+                readableDatabase.rawQuery(query, args).use { cursor ->
+                    val channelColumn = cursor.getColumnIndexOrThrow("ch")
+                    val shiftColumn = cursor.getColumnIndexOrThrow("shift_ms")
+                    val listingColumn = cursor.getColumnIndexOrThrow("listing_id")
+                    while (cursor.moveToNext()) {
+                        val shift = cursor.getLong(shiftColumn)
+                        val listings = byShift.getOrPut(shift) { HashMap() }
+                        out[cursor.getString(channelColumn)] = listings.getOrPut(cursor.getLong(listingColumn)) {
+                            lightProgram(cursor, shift, identities)
+                        }
                     }
                 }
             }
@@ -1072,18 +1147,30 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 gone -= OWN_SOURCE
                 gone.forEach { src -> forgetSource(db, src) }
                 val known = guideChannels(db)
-                db.delete("chan", null, null)
-                db.delete("auto", null, null)
-                val ins = db.compileStatement("INSERT OR REPLACE INTO chan (ch, gid, sh) VALUES (?,?,?)")
-                links.forEach { (ch, link) ->
-                    val gid = known[link.sourceId + "\u0000" + link.xmltvId]?.first ?: return@forEach
-                    ins.clearBindings(); ins.bindString(1, ch); ins.bindLong(2, gid); ins.bindLong(3, link.shiftMs)
-                    ins.executeInsert()
+                val linksChanged = try {
+                    !sameGuideLinks(db, links, known)
+                } catch (e: RuntimeException) {
+                    // CursorWindowAllocationException was hidden from the public SDK before API 33.
+                    if (e !is android.database.sqlite.SQLiteException &&
+                        e.javaClass.name != "android.database.CursorWindowAllocationException") throw e
+                    true
                 }
-                ins.close()
+                if (linksChanged) {
+                    db.delete("chan", null, null)
+                    db.compileStatement("INSERT OR REPLACE INTO chan (ch, gid, sh) VALUES (?,?,?)").use { ins ->
+                        links.forEach { (ch, link) ->
+                            val gid = known[link.sourceId + "\u0000" + link.xmltvId]?.first ?: return@forEach
+                            ins.clearBindings(); ins.bindString(1, ch); ins.bindLong(2, gid); ins.bindLong(3, link.shiftMs)
+                            ins.executeInsert()
+                        }
+                    }
+                }
+                db.delete("auto", null, null)
                 putAuto(db, auto)
                 releaseUnused(db)
-                putFingerprint(db, fingerprint, parts)
+                // SourceWriter has already revised any programmes it published. When the links
+                // also stay the same, metadata alone doesn't invalidate cached Sports matches.
+                putFingerprint(db, fingerprint, parts, listingsChanged = linksChanged || gone.isNotEmpty())
                 db.setTransactionSuccessful()
             } finally {
                 db.endTransaction()
@@ -1093,6 +1180,19 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
         clearUpLater()
     }
+
+    private fun sameGuideLinks(db: SQLiteDatabase, links: Map<String, GuideLink>, known: Map<String, Pair<Long, Boolean>>): Boolean =
+        db.rawQuery("SELECT ch, gid, sh FROM chan ORDER BY rowid", null).use { cursor ->
+            // Row order matters because grouped Sports reads preserve the order of channel aliases.
+            for ((channel, link) in links) {
+                val (gid, live) = known[link.sourceId + "\u0000" + link.xmltvId] ?: continue
+                // An emptied guide can still have rows waiting for background cleanup.
+                if (!live) return@use false
+                if (!cursor.moveToNext() || cursor.getString(0) != channel || cursor.getLong(1) != gid ||
+                    cursor.getLong(2) != link.shiftMs) return@use false
+            }
+            !cursor.moveToNext()
+        }
 
     private fun putAuto(db: SQLiteDatabase, auto: Map<String, EpgAssignment>) {
         if (auto.isEmpty()) return
@@ -1656,7 +1756,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             p.description.isNullOrBlank() && p.title.length < 40 && EMPTY_TITLES.matches(p.title.trim().lowercase())
 
         /** Published sports index includes measured capacity metadata; legacy tables rebuild lazily. */
-        internal const val SPORTS_ROWS_FORMAT = 1
+        internal const val SPORTS_ROWS_FORMAT = 2
         /** A guide channel made for one playlist channel's own listings (Xtream archive, no guide file). */
         const val OWN_SOURCE = "__own__"
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Tartalékcsatornák: %1$s</string>
+    <string name="iptv_series_backup_title">Tartalékcsatornák</string>
+    <string name="iptv_series_backup_automatic">Automatikus</string>
+    <string name="iptv_series_backup_automatic_count">Automatikus (%1$d)</string>
+    <string name="iptv_series_backup_off">Ki</string>
+    <string name="iptv_series_backup_none">Nincs találat</string>
+    <string name="iptv_series_backup_help">%1$s: ha a visszanézés minden próbálkozás után is sikertelen a(z) %2$s listán, az epizód az alábbi első működő másolatból mentődik. A másolatokat az app automatikusan megtalálja, a csatornasorrend szerint. Vedd ki a pipát, ha egyet ki akarsz hagyni.</string>
+    <string name="iptv_series_backup_detail">Ha a visszanézés sikertelen, az epizódok innen mentődnek: %1$s.</string>
+    <string name="iptv_series_backup_detail_off">A tartalékcsatornák ki vannak kapcsolva ennél a sorozatnál.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · nincs visszanézés, nem használható</string>
+    <string name="iptv_series_backup_none_found">Ennek a csatornának nincs másolata a többi lejátszási listádban</string>
+    <string name="iptv_series_backup_switching">A(z) „%1$s” visszanézése sikertelen volt itt: %2$s. Mentés innen: %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Ennél a másolatnál nincs visszanézés, ezért nem használható.</string>
+    <string name="iptv_series_backup_close">Bezárás</string>
+</resources>

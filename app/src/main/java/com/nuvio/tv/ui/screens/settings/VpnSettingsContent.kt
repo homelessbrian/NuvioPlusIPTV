@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.account.InputField
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.vpn.android.DocumentPicker
 import com.nuvio.vpn.android.VpnSettingsController
 import kotlinx.coroutines.delay
 import com.nuvio.vpn.android.R as VpnR
@@ -77,8 +79,21 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     val profileRequesters = remember { mutableMapOf<String, FocusRequester>() }
     // The row that opened the dialog now showing; focus goes back to it when the dialog closes.
     var returnFocus by remember { mutableStateOf<FocusRequester?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) controller.importProfile(uri, pickingOpenVpn)
+    // Android's picker first, then any file manager; never the TV's "no app" placeholder.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uri = result.data?.data
+        if (result.resultCode == Activity.RESULT_OK && uri != null) controller.importProfile(uri, pickingOpenVpn)
+    }
+    // A file opened with the app from a file manager ("Open with") lands here to be imported.
+    val opened by VpnOpenedFile.pending.collectAsState()
+    LaunchedEffect(opened, state?.loaded, state?.busy) {
+        val request = opened ?: return@LaunchedEffect
+        val ready = state ?: return@LaunchedEffect
+        if (!ready.loaded || ready.busy) return@LaunchedEffect
+        VpnOpenedFile.pending.value = null
+        pickingOpenVpn = request.openVpn
+        pickerMissing = false
+        controller.importProfile(request.uri, request.openVpn)
     }
 
     DisposableEffect(controller) {
@@ -116,9 +131,16 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
         if (state?.busy == true) return
         pickingOpenVpn = openVpn
         pickerMissing = false
+        val intent = DocumentPicker.intent(context)
+        if (intent == null) {
+            pickerMissing = true
+            return
+        }
         try {
-            picker.launch(arrayOf("*/*"))
+            picker.launch(intent)
         } catch (_: ActivityNotFoundException) {
+            pickerMissing = true
+        } catch (_: SecurityException) {
             pickerMissing = true
         }
     }

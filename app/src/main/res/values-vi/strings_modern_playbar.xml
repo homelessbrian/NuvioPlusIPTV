@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Tiếp theo</string>
+    <string name="mpb_go_live">Về trực tiếp</string>
+    <string name="mpb_play">Phát</string>
+    <string name="mpb_pause">Tạm dừng</string>
+    <string name="mpb_game">Trận đấu</string>
+    <string name="mpb_pin">Ghim tỉ số</string>
+    <string name="mpb_remind">Nhắc tôi</string>
+    <string name="mpb_backups">Dự phòng</string>
+    <string name="mpb_multiview">Đa màn hình</string>
+    <string name="mpb_more">Thêm</string>
+    <string name="mpb_down_for_quick_channels">Xuống để mở Kênh nhanh</string>
+    <string name="mpb_behind_live" formatted="true">Chậm %1$s so với trực tiếp</string>
+    <string name="mpb_seek_hint">Trái / Phải để di chuyển · OK để nhảy tới · Quay lại để giữ nguyên</string>
+    <string name="mpb_live">Trực tiếp</string>
+    <string name="mpb_up_to_seek">Lên để tua</string>
+    <string name="mpb_paused">Đã tạm dừng</string>
+    <string name="mpb_channels">Kênh</string>
+    <string name="mpb_tv_guide">Hướng dẫn TV</string>
+    <string name="mpb_favorite">Yêu thích</string>
+    <string name="mpb_audio">Âm thanh</string>
+    <string name="mpb_record">Ghi</string>
+    <string name="mpb_recording">Đang ghi</string>
+</resources>

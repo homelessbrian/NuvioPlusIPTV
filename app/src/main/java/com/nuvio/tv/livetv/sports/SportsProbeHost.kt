@@ -104,7 +104,8 @@ class SportsProbeHost @Inject constructor(
         user = preferences.userState.stateIn(owner, SharingStarted.Eagerly, null)
         live = preferences.settings.stateIn(owner, SharingStarted.Eagerly, null)
         sources = preferences.playlists.stateIn(owner, SharingStarted.Eagerly, null)
-        accountChecks = SportsProbeAccounts(owner, liveRepository::readPlaylistConnectionUsage) { queue.refresh() }
+        accountChecks = SportsProbeAccounts(owner, liveRepository::readPlaylistConnectionUsage,
+            isProbeRunning = { queue.isProbeRunning }) { queue.refresh() }
         enabledAddons = addons.getInstalledAddons().map { list ->
             list.enabledAddons().mapTo(HashSet()) { "addon:${Integer.toHexString(it.baseUrl.hashCode())}:" } as Set<String>
         }.distinctUntilChanged().stateIn(owner, SharingStarted.Eagerly, null)
@@ -175,7 +176,12 @@ class SportsProbeHost @Inject constructor(
                 invalidate()
             }
         }
-        val networkLease = VpnPlaybackProtection.observeNetworkRecovery { owner.launch { invalidate() } }
+        val networkLease = VpnPlaybackProtection.observeNetworkRecovery {
+            owner.launch {
+                accountChecks.reset()
+                invalidate()
+            }
+        }
         val manager = context.getSystemService(ConnectivityManager::class.java)
         val callback = object : ConnectivityManager.NetworkCallback() {
             private var lastLink: Pair<Network, List<String>>? = null
@@ -260,7 +266,9 @@ class SportsProbeHost @Inject constructor(
     internal fun recheck(id: String): Boolean {
         if (guideSource != null || gameId != id) return false
         val state = event(id)?.state
-        return (state == GameState.PRE || state == GameState.LIVE) && queue.recheck(id)
+        if (state != GameState.PRE && state != GameState.LIVE) return false
+        accountChecks.refreshHeld()
+        return queue.recheck(id)
     }
 
     internal fun stop() {
@@ -372,7 +380,10 @@ class SportsProbeHost @Inject constructor(
     private fun replayAllowed(candidate: LiveChannel): Boolean {
         val sports = repository.settings.value
         if (!sports.showInSidebar) return false
-        val published = (repository.vodMatches.value.keys + repository.videoMatches.value.keys).any { id ->
+        // A Highlights & Recaps clip (and a UFC trailer) is the app's own video channel, built fresh from the league's
+        // official feeds: it is never in a game's published video list, so that list cannot be the test for it. The
+        // rules below (hidden leagues, hidden channels, parental locks) still apply.
+        val published = candidate.sourceId == SportsVideos.SOURCE_ID || (repository.vodMatches.value.keys + repository.videoMatches.value.keys).any { id ->
             val matches = SportsVideos.merge(
                 repository.vodMatches.value[id].orEmpty(), repository.videoMatches.value[id].orEmpty(),
                 sports.showHighlights, sports.showCondensed,

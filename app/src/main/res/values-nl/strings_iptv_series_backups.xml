@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Reservekanalen: %1$s</string>
+    <string name="iptv_series_backup_title">Reservekanalen</string>
+    <string name="iptv_series_backup_automatic">Automatisch</string>
+    <string name="iptv_series_backup_automatic_count">Automatisch (%1$d)</string>
+    <string name="iptv_series_backup_off">Uit</string>
+    <string name="iptv_series_backup_none">Geen gevonden</string>
+    <string name="iptv_series_backup_help">%1$s: als terugkijken op %2$s na alle pogingen mislukt, wordt de aflevering opgeslagen vanaf de eerste werkende kopie hieronder. Kopieën worden automatisch gevonden, in je kanaalvolgorde. Haal het vinkje weg om er een over te slaan.</string>
+    <string name="iptv_series_backup_detail">Als terugkijken mislukt, worden afleveringen opgeslagen vanaf %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Reservekanalen staan uit voor deze serie.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · geen terugkijken, niet bruikbaar</string>
+    <string name="iptv_series_backup_none_found">Geen kopieën van dit kanaal in je andere playlists</string>
+    <string name="iptv_series_backup_switching">Terugkijken voor \"%1$s\" is mislukt op %2$s. Wordt opgeslagen vanaf %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Deze kopie heeft geen terugkijken en kan dus niet worden gebruikt.</string>
+    <string name="iptv_series_backup_close">Sluiten</string>
+</resources>

@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  上へ戻る</string>
     <string name="iptv_guide_read_up_down">▲ ▼  上／下で読む</string>
     <string name="iptv_guide_no_program_guide">番組表がありません</string>
+    <string name="iptv_guide_sort_a_z">"名前順に並べ替え（A–Z）"</string>
+    <string name="iptv_guide_recording_still_starting">その録画はまだ開始中です。数秒後にもう一度お試しください</string>
 </resources>

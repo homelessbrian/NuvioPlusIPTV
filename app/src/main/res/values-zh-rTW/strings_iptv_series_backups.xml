@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">備用頻道：%1$s</string>
+    <string name="iptv_series_backup_title">備用頻道</string>
+    <string name="iptv_series_backup_automatic">自動</string>
+    <string name="iptv_series_backup_automatic_count">自動（%1$d）</string>
+    <string name="iptv_series_backup_off">關閉</string>
+    <string name="iptv_series_backup_none">找不到</string>
+    <string name="iptv_series_backup_help">%1$s：如果 %2$s 的回看在所有嘗試後仍失敗，會從下方第一個可用的副本儲存這一集。副本會依你的頻道順序自動找到。取消勾選即可略過某個副本。</string>
+    <string name="iptv_series_backup_detail">如果回看失敗，會改從 %1$s 儲存劇集。</string>
+    <string name="iptv_series_backup_detail_off">此影集的備用頻道已關閉。</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · 無回看，無法使用</string>
+    <string name="iptv_series_backup_none_found">你的其他播放清單中沒有此頻道的副本</string>
+    <string name="iptv_series_backup_switching">「%1$s」的回看在 %2$s 上失敗。改從 %3$s 儲存。</string>
+    <string name="iptv_series_backup_no_catchup_notice">此副本沒有回看，因此無法使用。</string>
+    <string name="iptv_series_backup_close">關閉</string>
+</resources>

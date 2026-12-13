@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Lên để quay lại</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Lên / Xuống để đọc</string>
     <string name="iptv_guide_no_program_guide">Không có hướng dẫn chương trình</string>
+    <string name="iptv_guide_sort_a_z">"Sắp xếp theo tên (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">Bản ghi đó vẫn đang bắt đầu — hãy thử lại sau vài giây</string>
 </resources>

@@ -249,7 +249,8 @@ internal fun LayoutSidebarSection(
             onToggle = { onEvent(LayoutSettingsEvent.SetSidebarCollapsed(!uiState.sidebarCollapsedByDefault)) }
         )
     }
-    // Live TV fork: where Discover goes is set in Settings → Menu & Features (with the rest of the menu).
+    // Live TV fork: where Discover goes, and whether the Calendar is in the menu, are set in
+    // Settings → Menu & Features (with the rest of the menu).
 }
 
 @Composable

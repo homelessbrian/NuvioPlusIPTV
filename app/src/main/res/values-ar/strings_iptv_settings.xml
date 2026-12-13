@@ -932,4 +932,15 @@
     <string name="iptv_icon_show_iptv">إظهار «+ IPTV» على الأيقونة</string>
     <string name="iptv_icon_on">مفعّل: أيقونة ولافتة Nuvio + IPTV بلونك المختار</string>
     <string name="iptv_icon_off">متوقف: أيقونات Nuvio الأصلية، بلونك المختار</string>
+    <string name="iptv_xtream_backup_hosts">خوادم احتياطية (اختياري، مفصولة بفواصل)</string>
+    <string name="iptv_xtream_backup_hosts_error">أدخل حتى خمسة عناوين خوادم HTTP أو HTTPS بدون بيانات دخول أو معلمات استعلام.</string>
+    <string name="iptv_settings_xtream_lineup_title">قائمة القنوات</string>
+    <string name="iptv_settings_xtream_lineup_provider">قائمة القنوات · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">قائمة القنوات · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">رابط قائمة M3U (اختياري)</string>
+    <string name="iptv_settings_xtream_lineup_description">استخدم أسماء قنوات M3U ومجموعاتها وترتيبها أثناء التشغيل عبر تسجيل دخول Xtream هذا. يتم تخطي الإدخالات غير المطابقة. اتركه فارغًا لاستخدام قائمة Xtream. أضف رابط XMLTV بشكل منفصل ضمن الأدلة.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">أدخل رابط قائمة HTTP أو HTTPS صالحًا.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: تعذر تحميل قائمة M3U. يتم استخدام القائمة المحفوظة إن وجدت.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: لم تتطابق أي قنوات M3U. يتم عرض قائمة Xtream.</string>
+    <string name="iptv_multiview_make_primary">اجعلها الرئيسية</string>
 </resources>

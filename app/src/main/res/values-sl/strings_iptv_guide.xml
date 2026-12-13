@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Gor za vrnitev</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Gor / Dol za branje</string>
     <string name="iptv_guide_no_program_guide">Ni razpoložljivega programskega vodnika</string>
+    <string name="iptv_guide_sort_a_z">"Razvrsti po imenu (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">Snemanje se še zaganja — poskusi znova čez nekaj sekund</string>
 </resources>

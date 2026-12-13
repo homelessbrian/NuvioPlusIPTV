@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Chaînes de secours : %1$s</string>
+    <string name="iptv_series_backup_title">Chaînes de secours</string>
+    <string name="iptv_series_backup_automatic">Automatique</string>
+    <string name="iptv_series_backup_automatic_count">Automatique (%1$d)</string>
+    <string name="iptv_series_backup_off">Désactivé</string>
+    <string name="iptv_series_backup_none">Aucune trouvée</string>
+    <string name="iptv_series_backup_help">%1$s : si le replay échoue sur %2$s après tous les essais, l\'épisode est enregistré depuis la première copie ci-dessous qui fonctionne. Les copies sont trouvées automatiquement, dans votre ordre des chaînes. Décochez-en une pour l\'ignorer.</string>
+    <string name="iptv_series_backup_detail">Si le replay échoue, les épisodes sont enregistrés depuis %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Les chaînes de secours sont désactivées pour cette série.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · pas de replay, inutilisable</string>
+    <string name="iptv_series_backup_none_found">Aucune copie de cette chaîne dans vos autres playlists</string>
+    <string name="iptv_series_backup_switching">Le replay de « %1$s » a échoué sur %2$s. Enregistrement depuis %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Cette copie n\'a pas de replay, elle ne peut donc pas être utilisée.</string>
+    <string name="iptv_series_backup_close">Fermer</string>
+</resources>

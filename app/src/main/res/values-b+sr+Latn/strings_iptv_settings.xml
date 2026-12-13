@@ -926,4 +926,15 @@
     <string name="iptv_icon_show_iptv">Prikaži „+ IPTV“ na ikoni</string>
     <string name="iptv_icon_on">Uključeno: Nuvio + IPTV ikona i baner u vašoj izabranoj boji</string>
     <string name="iptv_icon_off">Isključeno: originalne Nuvio ikone, u vašoj izabranoj boji</string>
+    <string name="iptv_xtream_backup_hosts">Rezervni serveri (opciono, odvojeni zarezom)</string>
+    <string name="iptv_xtream_backup_hosts_error">Unesite do pet HTTP ili HTTPS adresa servera bez prijave i parametara upita.</string>
+    <string name="iptv_settings_xtream_lineup_title">Raspored kanala</string>
+    <string name="iptv_settings_xtream_lineup_provider">Raspored kanala · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Raspored kanala · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL M3U plejliste (opciono)</string>
+    <string name="iptv_settings_xtream_lineup_description">Koristi nazive kanala, grupe i redosled iz M3U dok se reprodukcija odvija preko ove Xtream prijave. Neusklađeni unosi se preskaču. Ostavite prazno za Xtream raspored. XMLTV link dodajte zasebno pod Vodiči.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Unesite ispravan HTTP ili HTTPS URL plejliste.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U raspored nije učitan. Koristi se sačuvani raspored ako postoji.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Nijedan M3U kanal se ne podudara. Prikazuje se Xtream raspored.</string>
+    <string name="iptv_multiview_make_primary">Postavi kao glavni</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">Eltávolítás a Nézés folytatásából</string>
+    <string name="livetv_home_remove_home">Eltávolítás a kezdőlapról</string>
+    <string name="sharing_f_live_vod_hidden_home">Kezdőlapról eltávolítva</string>
+</resources>

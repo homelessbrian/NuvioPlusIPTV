@@ -930,4 +930,15 @@
     <string name="iptv_icon_show_iptv">Zobrazit „+ IPTV“ na ikoně</string>
     <string name="iptv_icon_on">Zapnuto: ikona a banner Nuvio + IPTV ve vámi zvolené barvě</string>
     <string name="iptv_icon_off">Vypnuto: původní ikony Nuvio, ve vámi zvolené barvě</string>
+    <string name="iptv_xtream_backup_hosts">Záložní servery (volitelné, oddělené čárkou)</string>
+    <string name="iptv_xtream_backup_hosts_error">Zadejte až pět adres serverů HTTP nebo HTTPS bez přihlašovacích údajů a parametrů dotazu.</string>
+    <string name="iptv_settings_xtream_lineup_title">Seznam kanálů</string>
+    <string name="iptv_settings_xtream_lineup_provider">Seznam kanálů · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Seznam kanálů · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL playlistu M3U (volitelné)</string>
+    <string name="iptv_settings_xtream_lineup_description">Použije názvy kanálů, skupiny a pořadí z M3U, zatímco přehrávání probíhá přes toto přihlášení Xtream. Neshodné položky se přeskočí. Ponechte prázdné pro seznam Xtream. Odkaz XMLTV přidejte zvlášť v Průvodcích.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Zadejte platnou URL playlistu HTTP nebo HTTPS.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Seznam kanálů M3U se nepodařilo načíst. Použije se uložený, pokud existuje.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Žádné kanály M3U se neshodují. Zobrazuje se seznam Xtream.</string>
+    <string name="iptv_multiview_make_primary">Nastavit jako hlavní</string>
 </resources>

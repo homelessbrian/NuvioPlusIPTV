@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Następnie</string>
+    <string name="mpb_go_live">Na żywo</string>
+    <string name="mpb_play">Odtwórz</string>
+    <string name="mpb_pause">Pauza</string>
+    <string name="mpb_game">Mecz</string>
+    <string name="mpb_pin">Przypnij wynik</string>
+    <string name="mpb_remind">Przypomnij</string>
+    <string name="mpb_backups">Zapasowe</string>
+    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_more">Więcej</string>
+    <string name="mpb_down_for_quick_channels">W dół – Szybkie kanały</string>
+    <string name="mpb_behind_live" formatted="true">%1$s za transmisją na żywo</string>
+    <string name="mpb_seek_hint">Lewo / Prawo – przesuń · OK – przeskocz · Wstecz – zostań</string>
+    <string name="mpb_live">Na żywo</string>
+    <string name="mpb_up_to_seek">W górę – przewijanie</string>
+    <string name="mpb_paused">Wstrzymano</string>
+    <string name="mpb_channels">Kanały</string>
+    <string name="mpb_tv_guide">Przewodnik TV</string>
+    <string name="mpb_favorite">Ulubiony</string>
+    <string name="mpb_audio">Dźwięk</string>
+    <string name="mpb_record">Nagraj</string>
+    <string name="mpb_recording">Nagrywanie</string>
+</resources>

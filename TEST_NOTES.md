@@ -8,11 +8,47 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Xtream logins can have backup servers: if the main address is down, the next one is used automatically
+- Xtream playlists can use a tidier channel list from an M3U link (playlist menu › Channel lineup), while still playing through Xtream
+- Leaving Multiview now plays the big pane full screen instead of dropping you at the guide with nothing playing; Make primary swaps a small pane into the big one
+- Big playlists open faster and use less memory; on small TVs the guide loads listings as you scroll instead of all at once
+- Guide startup only looks up the channels you've set guide priorities for
+- Changing channels now gets priority over background work, so tuning feels quicker
+- Full screen starts straight from the channel you were last on
+- A stalled reconnect no longer hangs; it keeps retrying properly
+- Backup channel switching waits for the new channel's own picture before deciding it works
+- A channel only remembers a format switch (HLS/TS) once it actually starts playing
+- Reloading an add-on channel list gets a fresh link from the add-on
+- Adaptive Live TV Buffer now works on channels with no sound
+- Custom groups no longer disappear from the Home row when they have listings
+- Group menus in the guide no longer get cut off at the bottom
+- Multiview: a pane that fails to start late now shows the error in that pane only
+- Modern Interface (test builds only, thanks CiroHoodLove): an optional new look for Live TV and Sports, off by default (Settings > Live TV > Guide Layout > Look). Still in progress: some screens keep the classic look for now
+- Modern Interface: team logos now come only from ESPN and TheSportsDB; no big logo download and no fan logo sites
+- Modern Interface: team logos, event posters (UFC, F1, golf...) and extra league tables now load through our own service with the full TheSportsDB access, instead of the shared demo key that often ran out
+- Modern Interface: animations adjust to the TV automatically (lighter on low-memory boxes); fewer style options: two game card designs and two full screen info bar styles
+- Modern Interface: new full screen play bar with every classic feature plus one-press Channels, TV Guide, Favorite, audio language and Record buttons; show posters are back (play bar, overlay, guide info card, 24/7 channels, recordings) and follow the Poster switch; Quick Channels stay hidden under the bar until Down; Up to seek: move a marker with a preview card, OK jumps there, Back stays; when behind live it says how far and has a Go live button, with "Paused" in the corner
+- Multiview opened with channels already picked no longer starts with empty panes on some TVs (thanks bArKEr)
+- Going back to Multiview finds your channels again reliably (thanks bArKEr)
+- If a guide download gets cut off partway, the guide you already had is kept instead of losing listings (thanks bArKEr)
+- Guide updates and matching use less memory and finish faster on big guides; scrolling the guide reuses listings it already has (thanks bArKEr)
+
 
 ## Rewind Anytime
+- Works with HLS links that don't end in .m3u8
+- Full screen with Rewind on starts with a single download instead of two
 
 ## Recordings
 
+
 ## Sports
+- Team names written with dots, like "N.E.C." or "A.C. Milan", now match their usual spelling, so those games find their channels and show up when you search by name
+- Channel checks refresh after the VPN changes how traffic is routed
+- Channel checks pick up again once there's room to preview
+- Faster, lighter channel matching for games
+- Finding channels for games uses less memory when game times overlap (thanks bArKEr)
+
 
 ## Other
+- Profiles & Sync › Choices for each setting: groups follow the Settings menu order, settings are listed A–Z under clearer headings, and a new "All settings in this group" row changes a whole group at once
+

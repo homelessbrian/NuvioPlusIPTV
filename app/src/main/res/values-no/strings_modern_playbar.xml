@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Neste</string>
+    <string name="mpb_go_live">Gå til direkte</string>
+    <string name="mpb_play">Spill av</string>
+    <string name="mpb_pause">Pause</string>
+    <string name="mpb_game">Kamp</string>
+    <string name="mpb_pin">Fest resultat</string>
+    <string name="mpb_remind">Påminn meg</string>
+    <string name="mpb_backups">Reserver</string>
+    <string name="mpb_multiview">Multivisning</string>
+    <string name="mpb_more">Mer</string>
+    <string name="mpb_down_for_quick_channels">Ned for Hurtigkanaler</string>
+    <string name="mpb_behind_live" formatted="true">%1$s bak direkte</string>
+    <string name="mpb_seek_hint">Venstre / Høyre for å flytte · OK for å hoppe · Tilbake for å bli</string>
+    <string name="mpb_live">Direkte</string>
+    <string name="mpb_up_to_seek">Opp for å spole</string>
+    <string name="mpb_paused">Pauset</string>
+    <string name="mpb_channels">Kanaler</string>
+    <string name="mpb_tv_guide">TV-guide</string>
+    <string name="mpb_favorite">Favoritt</string>
+    <string name="mpb_audio">Lyd</string>
+    <string name="mpb_record">Ta opp</string>
+    <string name="mpb_recording">Tar opp</string>
+</resources>

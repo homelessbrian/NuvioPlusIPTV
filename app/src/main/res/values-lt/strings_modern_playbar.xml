@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Toliau</string>
+    <string name="mpb_go_live">Į tiesioginę</string>
+    <string name="mpb_play">Leisti</string>
+    <string name="mpb_pause">Pristabdyti</string>
+    <string name="mpb_game">Rungtynės</string>
+    <string name="mpb_pin">Prisegti rezultatą</string>
+    <string name="mpb_remind">Priminti</string>
+    <string name="mpb_backups">Atsarginiai</string>
+    <string name="mpb_multiview">Kelių vaizdų režimas</string>
+    <string name="mpb_more">Daugiau</string>
+    <string name="mpb_down_for_quick_channels">Žemyn – Greitieji kanalai</string>
+    <string name="mpb_behind_live" formatted="true">%1$s atsilieka nuo tiesioginės</string>
+    <string name="mpb_seek_hint">Kairėn / Dešinėn – perkelti · OK – peršokti · Atgal – likti</string>
+    <string name="mpb_live">Tiesiogiai</string>
+    <string name="mpb_up_to_seek">Aukštyn – prasukti</string>
+    <string name="mpb_paused">Pristabdyta</string>
+    <string name="mpb_channels">Kanalai</string>
+    <string name="mpb_tv_guide">TV programa</string>
+    <string name="mpb_favorite">Mėgstamas</string>
+    <string name="mpb_audio">Garsas</string>
+    <string name="mpb_record">Įrašyti</string>
+    <string name="mpb_recording">Įrašoma</string>
+</resources>

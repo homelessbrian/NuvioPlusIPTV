@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">बैकअप चैनल: %1$s</string>
+    <string name="iptv_series_backup_title">बैकअप चैनल</string>
+    <string name="iptv_series_backup_automatic">स्वचालित</string>
+    <string name="iptv_series_backup_automatic_count">स्वचालित (%1$d)</string>
+    <string name="iptv_series_backup_off">बंद</string>
+    <string name="iptv_series_backup_none">कोई नहीं मिला</string>
+    <string name="iptv_series_backup_help">%1$s: अगर सभी कोशिशों के बाद भी %2$s पर कैच-अप विफल हो जाए, तो एपिसोड नीचे दी गई पहली काम करने वाली कॉपी से सेव किया जाता है। कॉपियाँ आपके चैनल क्रम में अपने-आप मिलती हैं। किसी कॉपी को छोड़ने के लिए उसका टिक हटाएँ।</string>
+    <string name="iptv_series_backup_detail">अगर कैच-अप विफल हो, तो एपिसोड %1$s से सेव किए जाते हैं।</string>
+    <string name="iptv_series_backup_detail_off">इस सीरीज़ के लिए बैकअप चैनल बंद हैं।</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · कैच-अप नहीं, इस्तेमाल नहीं हो सकता</string>
+    <string name="iptv_series_backup_none_found">आपकी दूसरी प्लेलिस्ट में इस चैनल की कोई कॉपी नहीं है</string>
+    <string name="iptv_series_backup_switching">\"%1$s\" का कैच-अप %2$s पर विफल हुआ। इसे %3$s से सेव किया जा रहा है।</string>
+    <string name="iptv_series_backup_no_catchup_notice">इस कॉपी में कैच-अप नहीं है, इसलिए इसका इस्तेमाल नहीं हो सकता।</string>
+    <string name="iptv_series_backup_close">बंद करें</string>
+</resources>

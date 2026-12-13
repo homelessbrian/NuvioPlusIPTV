@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Yedek kanallar: %1$s</string>
+    <string name="iptv_series_backup_title">Yedek kanallar</string>
+    <string name="iptv_series_backup_automatic">Otomatik</string>
+    <string name="iptv_series_backup_automatic_count">Otomatik (%1$d)</string>
+    <string name="iptv_series_backup_off">Kapalı</string>
+    <string name="iptv_series_backup_none">Bulunamadı</string>
+    <string name="iptv_series_backup_help">%1$s: %2$s üzerinde tüm denemelerden sonra catch-up başarısız olursa, bölüm aşağıdaki ilk çalışan kopyadan kaydedilir. Kopyalar kanal sıranıza göre otomatik bulunur. Birini atlamak için işaretini kaldırın.</string>
+    <string name="iptv_series_backup_detail">Catch-up başarısız olursa bölümler %1$s üzerinden kaydedilir.</string>
+    <string name="iptv_series_backup_detail_off">Bu dizi için yedek kanallar kapalı.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · catch-up yok, kullanılamaz</string>
+    <string name="iptv_series_backup_none_found">Diğer oynatma listelerinizde bu kanalın kopyası yok</string>
+    <string name="iptv_series_backup_switching">\"%1$s\" için catch-up %2$s üzerinde başarısız oldu. %3$s üzerinden kaydediliyor.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Bu kopyada catch-up yok, bu yüzden kullanılamaz.</string>
+    <string name="iptv_series_backup_close">Kapat</string>
+</resources>

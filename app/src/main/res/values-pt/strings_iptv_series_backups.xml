@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Canais de reserva: %1$s</string>
+    <string name="iptv_series_backup_title">Canais de reserva</string>
+    <string name="iptv_series_backup_automatic">Automático</string>
+    <string name="iptv_series_backup_automatic_count">Automático (%1$d)</string>
+    <string name="iptv_series_backup_off">Desligado</string>
+    <string name="iptv_series_backup_none">Nenhum encontrado</string>
+    <string name="iptv_series_backup_help">%1$s: se o catch-up falhar em %2$s depois de todas as tentativas, o episódio é guardado a partir da primeira cópia abaixo que funcione. As cópias são encontradas automaticamente, pela sua Ordem dos canais. Desmarque uma para a ignorar.</string>
+    <string name="iptv_series_backup_detail">Se o catch-up falhar, os episódios são guardados a partir de %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Os canais de reserva estão desligados para esta série.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · sem catch-up, não pode ser usado</string>
+    <string name="iptv_series_backup_none_found">Não há cópias deste canal nas suas outras playlists</string>
+    <string name="iptv_series_backup_switching">O catch-up de \"%1$s\" falhou em %2$s. A guardar a partir de %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Esta cópia não tem catch-up, por isso não pode ser usada.</string>
+    <string name="iptv_series_backup_close">Fechar</string>
+</resources>

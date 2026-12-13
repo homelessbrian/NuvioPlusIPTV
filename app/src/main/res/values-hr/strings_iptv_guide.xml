@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Gore za povratak</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Gore / Dolje za čitanje</string>
     <string name="iptv_guide_no_program_guide">Nema dostupnog programskog vodiča</string>
+    <string name="iptv_guide_sort_a_z">"Poredaj po nazivu (A–Ž)"</string>
+    <string name="iptv_guide_recording_still_starting">Ova snimka se još pokreće — pokušaj ponovno za nekoliko sekundi</string>
 </resources>

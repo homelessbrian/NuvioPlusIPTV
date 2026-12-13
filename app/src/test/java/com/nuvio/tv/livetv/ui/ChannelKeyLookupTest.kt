@@ -27,6 +27,7 @@ class ChannelKeyLookupTest {
         val lookup = ChannelKeyLookup<Channel> { it.key }
         for (key in listOf("one", "two", "missing")) {
             assertSame(channels.firstOrNull { it.key == key }, lookup.find(channels, key))
+            assertSame(channels.lastOrNull { it.key == key }, lookup.find(channels, key, last = true))
         }
     }
 
@@ -36,6 +37,7 @@ class ChannelKeyLookupTest {
         val lookup = ChannelKeyLookup<Channel> { it.key }
         lookup.update(channels)
         assertSame(channels[0], lookup.find(channels, "one"))
+        assertSame(channels[2], lookup.find(channels, "one", last = true))
         assertSame(channels[1], lookup.find(channels, "two"))
         assertNull(lookup.find(channels, "missing"))
     }

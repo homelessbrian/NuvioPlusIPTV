@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Backup Channels: %1$s</string>
+    <string name="iptv_series_backup_title">Backup Channels</string>
+    <string name="iptv_series_backup_automatic">Automatic</string>
+    <string name="iptv_series_backup_automatic_count">Automatic (%1$d)</string>
+    <string name="iptv_series_backup_off">Off</string>
+    <string name="iptv_series_backup_none">None found</string>
+    <string name="iptv_series_backup_help">%1$s: if catch-up fails on %2$s after its tries, the episode is saved from the first copy below that works. Copies are found automatically, in your Channel Order. Untick one to skip it.</string>
+    <string name="iptv_series_backup_detail">If catch-up fails, episodes are saved from %1$s instead.</string>
+    <string name="iptv_series_backup_detail_off">Backup channels are off for this series.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · no catch-up, can\'t be used</string>
+    <string name="iptv_series_backup_none_found">No copies of this channel in your other playlists</string>
+    <string name="iptv_series_backup_switching">Catch-up for \"%1$s\" failed on %2$s. Saving it from %3$s instead.</string>
+    <string name="iptv_series_backup_no_catchup_notice">This copy has no catch-up, so it can\'t be used.</string>
+    <string name="iptv_series_backup_close">Close</string>
+</resources>

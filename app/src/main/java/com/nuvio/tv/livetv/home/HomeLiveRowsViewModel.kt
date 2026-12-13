@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
-import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -13,7 +12,7 @@ import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.ui.LiveTvSession
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
-import com.nuvio.tv.livetv.ui.buildUi
+import com.nuvio.tv.livetv.ui.prepareGuideLists
 import com.nuvio.tv.livetv.ui.channelInGroup
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -244,8 +243,9 @@ class HomeLiveRowsViewModel @Inject constructor(
         }
         .map { input ->
             if (input.rows.isEmpty() || input.channels.isEmpty()) return@map emptyMap()
+            val guideLists = prepareGuideLists(input.channels, input.user, input.settings)
             input.rows.associate { row ->
-                val list = buildUi(input.channels, input.user, input.settings, row.source, "", true, exactGroup = true).channels
+                val list = guideLists.select(row.source, "", hasSources = true, exactGroup = true).channels
                 // Room for channels left out for having no listing.
                 row.id to (if (row.limit == HomeLiveRow.ALL) list else list.take(row.limit * 3))
             }
@@ -258,24 +258,10 @@ class HomeLiveRowsViewModel @Inject constructor(
         selections, rows, repository.programs, now, settings.map { it.epgOffsetMinutes }.distinctUntilChanged()
     ) { picked, rowList, progs, nowMs, offsetMinutes ->
         if (picked.isEmpty()) return@combine emptyMap()
-        val shift = offsetMinutes * 60_000L
-        fun moved(p: EpgProgram?) = if (p == null || shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift)
-        val at = nowMs - shift
         rowList.filter { it.kind == HomeLiveRow.KIND_CHANNELS }.associate { row ->
-            var entries = picked[row.id].orEmpty().map { ch ->
-                val l = progs[ch.key].orEmpty()
-                val cur = l.firstOrNull { at >= it.startMs && at < it.stopMs }
-                val nxt = l.firstOrNull { it.startMs >= (cur?.stopMs ?: at) }
-                LiveTvViewModel.HomeRowEntry(ch, moved(cur), moved(nxt))
-            }
-            if (row.hidePlaceholders) {
-                entries = entries.filter { e -> e.now != null && !LiveTvRepository.isPlaceholderTitle(e.now.title) }
-            }
-            entries = when (row.sort) {
-                "number" -> entries.sortedBy { it.channel.number }
-                "ending" -> entries.sortedBy { it.now?.stopMs ?: Long.MAX_VALUE }
-                else -> entries
-            }
+            val entries = homeRowEntries(
+                picked[row.id].orEmpty(), progs, nowMs, offsetMinutes, row.hidePlaceholders, row.sort, repository::guideKeyFor
+            )
             row.id to row.capped(entries)
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
@@ -309,6 +295,11 @@ class HomeLiveRowsViewModel @Inject constructor(
                     }
                 }.mapTo(HashSet()) { it.id } as Set<String>
             }.distinctUntilChanged().collect { homeRows.setEmptyLiveRows(it) }
+        }
+        viewModelScope.launch {
+            // A Sports row lists games from every league: their saved scores are wanted now.
+            rows.first { list -> list.any { it.kind == HomeLiveRow.KIND_SPORTS } }
+            sportsRepo.wantAllSavedScores()
         }
         viewModelScope.launch {
             // Nothing to do until a row is added.

@@ -926,4 +926,15 @@
     <string name="iptv_icon_show_iptv">Afișează „+ IPTV” pe pictogramă</string>
     <string name="iptv_icon_on">Activat: pictograma și bannerul Nuvio + IPTV în culoarea aleasă de tine</string>
     <string name="iptv_icon_off">Dezactivat: pictogramele originale Nuvio, în culoarea aleasă de tine</string>
+    <string name="iptv_xtream_backup_hosts">Servere de rezervă (opțional, separate prin virgulă)</string>
+    <string name="iptv_xtream_backup_hosts_error">Introdu până la cinci adrese de server HTTP sau HTTPS fără date de autentificare sau parametri de interogare.</string>
+    <string name="iptv_settings_xtream_lineup_title">Listă de canale</string>
+    <string name="iptv_settings_xtream_lineup_provider">Listă de canale · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Listă de canale · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL playlist M3U (opțional)</string>
+    <string name="iptv_settings_xtream_lineup_description">Folosește numele, grupurile și ordinea canalelor din M3U în timp ce redarea trece prin această autentificare Xtream. Intrările fără corespondență sunt omise. Lasă gol pentru lista Xtream. Adaugă linkul XMLTV separat la Ghiduri.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Introdu un URL valid de playlist HTTP sau HTTPS.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Lista M3U nu a putut fi încărcată. Se folosește lista salvată, dacă există.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Niciun canal M3U nu s-a potrivit. Se afișează lista Xtream.</string>
+    <string name="iptv_multiview_make_primary">Fă-l principal</string>
 </resources>

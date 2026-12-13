@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">தொடர்ந்து பார்க்க என்பதிலிருந்து நீக்கு</string>
+    <string name="livetv_home_remove_home">முகப்பிலிருந்து நீக்கு</string>
+    <string name="sharing_f_live_vod_hidden_home">முகப்பிலிருந்து நீக்கப்பட்டவை</string>
+</resources>

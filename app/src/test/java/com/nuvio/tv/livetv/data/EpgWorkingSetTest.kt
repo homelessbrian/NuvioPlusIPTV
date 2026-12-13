@@ -132,6 +132,19 @@ class EpgWorkingSetTest {
         db.execSQL("INSERT INTO listings (gid, start, stop, title) VALUES (2, ?, ?, 'Actual next')", arrayOf<Any>(hour, 2 * hour))
         val rows = database.nowNext(500, channels = listOf("long")).getValue("long")
         assertEquals(listOf("Long event", "Actual next"), rows.map { it.title })
+        assertEquals(rows.first(), database.currentProgramsAt(500, listOf("long")).getValue("long"))
+    }
+
+    @Test fun `active listings keep their metadata and share aliases across query batches`() {
+        val keys = listOf("a") + List(300) { "unknown-$it" } + listOf("alias", "shifted")
+        val current = database.currentProgramsAt(1_500, keys)
+        assertEquals(setOf("a", "alias"), current.keys)
+        assertSame(current["a"], current["alias"])
+        assertEquals(database.nowNext(1_500, channels = listOf("a")).getValue("a").first(), current["a"])
+        assertEquals(database.nowNext(1_001_500, channels = listOf("shifted")).getValue("shifted").first(),
+            database.currentProgramsAt(1_001_500, listOf("shifted")).getValue("shifted"))
+        assertTrue(database.currentProgramsAt(600_000, listOf("a")).isEmpty())
+        assertTrue(database.currentProgramsAt(1_500, emptyList()).isEmpty())
     }
 
     @Test fun `programme title search retains literal Unicode order and exact time cutoffs beyond baseline`() {

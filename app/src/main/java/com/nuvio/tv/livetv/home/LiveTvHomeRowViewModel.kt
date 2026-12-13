@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
-import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -68,26 +67,9 @@ class LiveTvHomeRowViewModel @Inject constructor(
         repository.programs,
         now
     ) { (list, s), progs, nowMs ->
-        if (list.isEmpty()) return@combine emptyList()
-        // Guide Time Offset: the row's own shows moved, not the whole guide.
-        val shift = s.epgOffsetMinutes * 60_000L
-        fun moved(p: EpgProgram?) = if (p == null || shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift)
-        val at = nowMs - shift
-        var entries = list.map { ch ->
-            val l = progs[ch.key].orEmpty()
-            val cur = l.firstOrNull { at >= it.startMs && at < it.stopMs }
-            val nxt = l.firstOrNull { it.startMs >= (cur?.stopMs ?: at) }
-            LiveTvViewModel.HomeRowEntry(ch, moved(cur), moved(nxt))
-        }
-        if (s.homeRowHidePlaceholders) {
-            entries = entries.filter { e -> e.now != null && !LiveTvRepository.isPlaceholderTitle(e.now.title) }
-        }
-        entries = when (s.homeRowSort) {
-            "number" -> entries.sortedBy { it.channel.number }
-            "ending" -> entries.sortedBy { it.now?.stopMs ?: Long.MAX_VALUE }
-            else -> entries
-        }
-        entries
+        homeRowEntries(
+            list, progs, nowMs, s.epgOffsetMinutes, s.homeRowHidePlaceholders, s.homeRowSort, repository::guideKeyFor
+        )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {

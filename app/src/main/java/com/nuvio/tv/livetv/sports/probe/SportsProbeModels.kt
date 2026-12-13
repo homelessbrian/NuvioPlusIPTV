@@ -26,7 +26,6 @@ data class SportsProbeResult(
 )
 
 internal fun SportsProbeResult?.needsRecheck(): Boolean {
-    if (this?.waitingForAccount == true) return false
     return when (this?.status) {
         null, SportsProbeStatus.UNAVAILABLE, SportsProbeStatus.UNVERIFIED, SportsProbeStatus.QUEUED, SportsProbeStatus.DEFERRED -> true
         SportsProbeStatus.WORKING, SportsProbeStatus.PROTECTED, SportsProbeStatus.CHECKING -> false

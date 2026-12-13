@@ -193,6 +193,19 @@ fun SportsSettingsContent(
                             onClick = { dialog = "scoreDelay" }
                         )
                     }
+                    if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+                        val designs = listOf(
+                            "gradient" to stringResource(R.string.mui_sports_card_gradient),
+                            "split" to stringResource(R.string.mui_sports_card_split)
+                        )
+                        SettingsActionRow(
+                            title = stringResource(R.string.mui_sports_card_design),
+                            subtitle = stringResource(R.string.mui_sports_card_design_hint),
+                            value = designs.firstOrNull { it.first == s.cardDesign }?.second ?: stringResource(R.string.mui_sports_card_gradient),
+                            leadingIcon = Icons.Default.Tune,
+                            onClick = { update { it.copy(cardDesign = designs[(designs.indexOfFirst { d -> d.first == it.cardDesign } + 1).mod(designs.size)].first) } }
+                        )
+                    }
                     SettingsToggleRow(
                         stringResource(R.string.iptv_sports_score_info_bar),
                         stringResource(R.string.iptv_sports_score_info_bar_hint),
@@ -415,6 +428,14 @@ fun SportsSettingsContent(
             selectedValue = s.scoreDelaySeconds,
             onOptionSelected = { v -> update { it.copy(scoreDelaySeconds = v) }; close() },
             onDismiss = close
+        )
+        "tsdbKey" -> com.nuvio.tv.livetv.ui.TextInputDialog(
+            title = stringResource(R.string.mui_sports_artwork_key_title),
+            initial = s.tsdbKey,
+            hint = stringResource(R.string.mui_sports_artwork_key_hint_input),
+            confirmLabel = stringResource(R.string.mui_save),
+            onDismiss = close,
+            onConfirm = { v -> update { it.copy(tsdbKey = v.trim()) }; close() }
         )
         "remind" -> SettingsSingleChoiceDialog(
             title = stringResource(R.string.iptv_guide_remind_me),

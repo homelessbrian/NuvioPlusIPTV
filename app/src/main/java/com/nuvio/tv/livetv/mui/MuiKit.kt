@@ -1,0 +1,841 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+
+package com.nuvio.tv.livetv.mui
+
+import android.graphics.BitmapFactory
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.runtime.mutableIntStateOf
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import coil3.imageLoader
+import kotlinx.coroutines.flow.collectLatest
+import com.nuvio.tv.livetv.modern.ModernPrefs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/*
+ * The Modern Interface's own building blocks (Live TV and Sports, written from scratch).
+ * They read colours from the Nuvio theme and nothing from the classic Live TV or Sports screens.
+ *
+ * Motion rules (Settings > Live TV > Look > Motion):
+ *   smooth = focus grows a little + short fades;  light = fades only;  off = nothing moves.
+ * Every animated value here is read inside graphicsLayer / drawBehind, so a focus change redraws
+ * one small layer instead of recomposing the list.
+ */
+
+internal object Mui {
+    // Values sampled from the design. They follow the app's AMOLED / Super AMOLED / accent
+    // settings (MuiTheme sets them), so every colour is read through a getter.
+    private var amoled by mutableStateOf(false)
+    private var deep by mutableStateOf(false)
+    private var accentColor by mutableStateOf(Color.White)
+    private var onAccentColor by mutableStateOf(Color.Black)
+
+    fun sync(amoled: Boolean, deep: Boolean, accent: Color, onAccent: Color) {
+        this.amoled = amoled
+        this.deep = deep
+        this.accentColor = accent
+        this.onAccentColor = onAccent
+    }
+
+    val Bg: Color get() = if (amoled) Color.Black else Color(0xFF0D0D0D)
+    val Card: Color get() = if (deep) Color(0xFF0B0B0B) else Color(0xFF242424)
+    val Panel: Color get() = Card
+    val Raised: Color get() = if (deep) Color(0xFF1A1A1A) else Color(0xFF2D2D2D)
+    /**
+     * The highlight of the row the cursor is on: clearly lighter than the card (so it reads from the
+     * couch) but nowhere near white, and nudged towards the Appearance accent.
+     */
+    val Focus: Color get() = lerp(if (deep) Color(0xFF262626) else Color(0xFF3C3C3C), accentColor, 0.10f)
+    val Line: Color get() = if (deep) Color(0xFF2B2B2B) else Color(0xFF2E2E2E)
+    val Track: Color get() = if (deep) Color(0xFF2F2F2F) else Color(0xFF444444)
+    /** The grey tile behind a channel logo. */
+    val LogoBg: Color get() = if (deep) Color(0xFF262626) else Color(0xFF3A3A3A)
+    /** Super AMOLED: the cards are nearly black, so they get a thin outline to stay visible. */
+    val deepMode: Boolean get() = deep
+    val Text = Color(0xFFFFFFFF)
+    val Dim = Color(0xFF808080)
+    val Live = Color(0xFFFF5A5F)
+    val LiveBg = Color(0xFF3F2427)
+    val Star = Color(0xFFF5B041)
+    val Scrim = Color(0xCC000000)
+    /** The satin veil over a page while a drawer is in front of it: dims it, never hides it. */
+    val Veil = Color(0x8C000000)
+
+    /** The Appearance accent (white on the white theme). */
+    val accent: Color get() = accentColor
+    /** Text and icons on top of an accent-coloured surface. */
+    val onAccent: Color get() = onAccentColor
+
+    /** OK held this long is a long press (also for remotes that send no key repeats). */
+    const val LONG_PRESS_MS = 500L
+}
+
+/**
+ * Lays everything inside out as if the screen were [designWidthDp] wide (the width the design was
+ * drawn at), so sizes, text and spacing keep the design's proportions on a small TV.
+ */
+@Composable
+internal fun MuiScale(designWidthDp: Float = 1200f, content: @Composable () -> Unit) {
+    // A menu opened on top of an already scaled screen uses that screen's scale.
+    if (LocalMuiScaled.current) { content(); return }
+    val d = LocalDensity.current
+    // Settings > Live TV > Look > Interface size: a bigger level lays the design out as if the screen
+    // were narrower (so everything grows together and nothing is cut off); smaller shows more.
+    val level = ModernPrefs.sizeFactor
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wDp = constraints.maxWidth / d.density
+        val hDp = constraints.maxHeight / d.density
+        // Fit both ways: a 16:10 monitor, a 4:3 or an ultrawide screen keeps the design's
+        // proportions (nothing is cut at the bottom) and the spare width just shows more content.
+        val designHeightDp = designWidthDp * 9f / 16f
+        val k = (minOf(wDp / designWidthDp, hDp / designHeightDp) * level).coerceIn(0.5f, 2.4f)
+        CompositionLocalProvider(
+            LocalDensity provides Density(d.density * k, d.fontScale),
+            LocalMuiK provides k,
+            LocalMuiScaled provides true,
+        ) { content() }
+    }
+}
+
+/** How much [MuiScale] enlarged (or shrank) the design; real dp = design dp * k. */
+internal val LocalMuiK = androidx.compose.runtime.compositionLocalOf { 1f }
+internal val LocalMuiScaled = androidx.compose.runtime.compositionLocalOf { false }
+
+/** A rounded card surface; on Super AMOLED (near-black cards on black) it also gets a thin outline. */
+internal fun Modifier.muiCard(radius: Dp = 26.dp): Modifier {
+    val shape = RoundedCornerShape(radius)
+    return this.clip(shape).background(Mui.Card).then(
+        if (Mui.deepMode) Modifier.border(1.dp, Mui.Line, shape) else Modifier,
+    )
+}
+
+/**
+ * Keeps a row clear of the floating navigation pill. It reads the pill's measured edge (see
+ * [NavChrome]) in the layout phase, so it follows the pill as it grows or shrinks without
+ * recomposing, and works at any TV size, monitor size or interface size. [startEdge] is where the
+ * row would start without the pill (the screen's start margin).
+ */
+/** The same space at the left, right and bottom edge of every redesigned screen. */
+internal val MuiMargin = 28.dp
+
+internal fun Modifier.muiNavPillInset(enabled: Boolean, startEdge: Dp, gap: Dp = 14.dp): Modifier =
+    if (!enabled) this else this.layout { measurable, constraints ->
+        val inset = (NavChrome.pillEndPx.intValue + gap.roundToPx() - startEdge.roundToPx()).coerceAtLeast(0)
+        val placeable = measurable.measure(
+            constraints.copy(
+                minWidth = (constraints.minWidth - inset).coerceAtLeast(0),
+                maxWidth = (constraints.maxWidth - inset).coerceAtLeast(0),
+            ),
+        )
+        layout(placeable.width + inset, placeable.height) { placeable.placeRelative(inset, 0) }
+    }
+
+/**
+ * Sets how far down a screen's top bar starts. Without the floating pill it is [fallbackTop]; with it,
+ * the bar's centre line is the pill's centre line, so Channels / Guide / My Sports stay level with the
+ * pill at every interface size. (The screens scale their dp with the Interface size; the pill is
+ * outside that scale, so a fixed dp top drifts away from it.) Read in the layout phase: no recomposition.
+ * Apply it before any padding, on the screen's full-size container.
+ */
+@Composable
+internal fun Modifier.muiTopBarInset(enabled: Boolean, fallbackTop: Dp, rowHeight: Dp): Modifier {
+    var originY by remember { mutableIntStateOf(0) }
+    return this
+        .onGloballyPositioned { originY = it.positionInRoot().y.roundToInt() }
+        .layout { measurable, constraints ->
+            val centre = NavChrome.pillCenterYPx.intValue
+            val top = if (enabled && centre > 0) {
+                (centre - originY - rowHeight.roundToPx() / 2).coerceAtLeast(0)
+            } else {
+                fallbackTop.roundToPx()
+            }
+            val placeable = measurable.measure(
+                constraints.copy(
+                    minHeight = (constraints.minHeight - top).coerceAtLeast(0),
+                    maxHeight = (constraints.maxHeight - top).coerceAtLeast(0),
+                ),
+            )
+            layout(placeable.width, placeable.height + top) { placeable.placeRelative(0, top) }
+        }
+}
+
+/**
+ * A menu or dialog owns the remote while it is open: Left and Right that nothing inside used would
+ * otherwise reach the app's navigation menu and open it (leaving the menu behind it unusable).
+ */
+/**
+ * Like [muiTrapSideKeys], but Left and Right still move the focus between the things inside (two buttons side
+ * by side). They go nowhere outside: the owner of the remote keeps it. A plain trap swallows the key before
+ * the focus search sees it, which left side-by-side buttons unreachable.
+ */
+@Composable
+internal fun Modifier.muiSideKeysInside(): Modifier {
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    return this.onKeyEvent { e ->
+        val left = e.key == Key.DirectionLeft
+        if (!left && e.key != Key.DirectionRight) return@onKeyEvent false
+        if (e.type == KeyEventType.KeyDown) {
+            focus.moveFocus(if (left) androidx.compose.ui.focus.FocusDirection.Left else androidx.compose.ui.focus.FocusDirection.Right)
+        }
+        true
+    }
+}
+
+internal fun Modifier.muiTrapSideKeys(): Modifier = this.onKeyEvent { e ->
+    e.key == Key.DirectionLeft || e.key == Key.DirectionRight
+}
+
+/**
+ * Tells a fresh key press from the repeats of a key that is being held, using only what Compose's
+ * KeyEvent offers (the key and its type). A KeyDown for the key that is already down, arriving
+ * within [WINDOW_MS] of the previous one, is a repeat; a KeyUp clears it. The time window keeps a
+ * KeyUp that went to another view from turning the next real press into a "repeat".
+ */
+internal class MuiKeyRepeat {
+    private var downKey: Key? = null
+    private var lastDownAt = 0L
+
+    /** Call for every KeyDown. True when this one is a repeat of the held key. */
+    fun isRepeat(key: Key): Boolean {
+        val now = android.os.SystemClock.uptimeMillis()
+        val repeat = downKey == key && now - lastDownAt < WINDOW_MS
+        downKey = key
+        lastDownAt = now
+        return repeat
+    }
+
+    /** Call for every KeyUp. */
+    fun up(key: Key) {
+        if (downKey == key) downKey = null
+    }
+
+    private companion object {
+        // Android waits about 500 ms before the first repeat, then repeats every ~50 ms.
+        const val WINDOW_MS = 700L
+    }
+}
+
+/**
+ * Left/Right that would run past the edge of a screen. A press opens the navigation menu (as it
+ * always did), but a key that is merely held down no longer does: the repeat that arrives after the
+ * focus has reached the first card is swallowed, so holding Left never flings you into the menu.
+ */
+@Composable
+internal fun Modifier.muiHoldLeftStopsAtEdge(): Modifier {
+    val fm = androidx.compose.ui.platform.LocalFocusManager.current
+    val rep = remember { MuiKeyRepeat() }
+    return this.onKeyEvent { e ->
+        val left = e.key == Key.DirectionLeft
+        val right = e.key == Key.DirectionRight
+        if (!left && !right) return@onKeyEvent false
+        when (e.type) {
+            KeyEventType.KeyUp -> { rep.up(e.key); false }
+            KeyEventType.KeyDown -> if (rep.isRepeat(e.key)) {
+                fm.moveFocus(if (left) androidx.compose.ui.focus.FocusDirection.Left else androidx.compose.ui.focus.FocusDirection.Right)
+                true
+            } else false
+            else -> false
+        }
+    }
+}
+
+@Composable
+internal fun MuiText(
+    text: String,
+    modifier: Modifier = Modifier,
+    size: Int = 14,
+    color: Color = Mui.Text,
+    weight: FontWeight = FontWeight.Normal,
+    maxLines: Int = 1,
+    align: androidx.compose.ui.text.style.TextAlign? = null,
+    /** Real bold. Off for everything except the selected pill, section headings and match titles. [weight] is kept for callers and does not change the look. */
+    strong: Boolean = false,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontSize = size.sp,
+        fontFamily = if (strong) com.nuvio.tv.ui.theme.MuiStrongFamily else null,
+        fontWeight = if (strong) FontWeight.Bold else FontWeight.Normal,
+        maxLines = maxLines,
+        textAlign = align,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/**
+ * A long press opens a menu while OK is still held. The held key keeps repeating into the menu and
+ * its release arrives there too, which used to click the menu's first button. After a long press
+ * fires, every OK down that is a repeat of that same hold, and the release, are swallowed; the
+ * next fresh press (a gap longer than a key-repeat interval) works normally.
+ */
+internal object MuiOkGuard {
+    private var awaitingRelease = false
+    private var lastDownAt = 0L
+
+    fun longFired() { awaitingRelease = true; lastDownAt = android.os.SystemClock.uptimeMillis() }
+
+    /** True when this OK key-down belongs to the hold that opened a menu and must be ignored. */
+    fun swallowDown(): Boolean {
+        val now = android.os.SystemClock.uptimeMillis()
+        val gap = now - lastDownAt
+        lastDownAt = now
+        if (!awaitingRelease) return false
+        if (gap > 700L) { awaitingRelease = false; return false }
+        return true
+    }
+
+    /** True when this OK release ends that hold and must not click anything. */
+    fun swallowUp(): Boolean {
+        if (!awaitingRelease) return false
+        awaitingRelease = false
+        return true
+    }
+}
+
+private class PressState {
+    var down = false
+    var fired = false
+    var job: Job? = null
+}
+
+private fun growRound(r: androidx.compose.ui.geometry.RoundRect, by: Float): androidx.compose.ui.geometry.RoundRect {
+    fun g(c: androidx.compose.ui.geometry.CornerRadius) = androidx.compose.ui.geometry.CornerRadius(c.x + by, c.y + by)
+    return androidx.compose.ui.geometry.RoundRect(r.left - by, r.top - by, r.right + by, r.bottom + by, g(r.topLeftCornerRadius), g(r.topRightCornerRadius), g(r.bottomRightCornerRadius), g(r.bottomLeftCornerRadius))
+}
+
+/** The box's own outline pushed outwards by [by] px, corner radii growing with it so the curves stay concentric. */
+private fun outsideOutline(shape: Shape, size: Size, dir: androidx.compose.ui.unit.LayoutDirection, d: androidx.compose.ui.unit.Density, by: Float): androidx.compose.ui.graphics.Outline =
+    when (val o = shape.createOutline(size, dir, d)) {
+        is androidx.compose.ui.graphics.Outline.Rounded -> androidx.compose.ui.graphics.Outline.Rounded(growRound(o.roundRect, by))
+        is androidx.compose.ui.graphics.Outline.Rectangle -> androidx.compose.ui.graphics.Outline.Rounded(androidx.compose.ui.geometry.RoundRect(o.rect.inflate(by), androidx.compose.ui.geometry.CornerRadius(by)))
+        else -> o
+    }
+
+/**
+ * One focusable thing: draws a focus ring, grows a little when focused (Motion "smooth"), and
+ * gives OK a short press ([onClick]) and a long press ([onLong]). The click fires when OK is
+ * released, so the key-up never reaches whatever opened under it.
+ */
+@Composable
+internal fun MuiFocusBox(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(14.dp),
+    scale: Float = 1.04f,
+    ring: Boolean = true,
+    requester: FocusRequester? = null,
+    onFocusChange: (Boolean) -> Unit = {},
+    onLong: (() -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+    fill: Color? = null,
+    /** A soft glow in the accent colour around the box while it is focused (cards). */
+    glow: Boolean = false,
+    /**
+     * A dark gap between the box's edge and its focus ring, so a ring in the same colour as the box (a team card in the
+     * accent colour, the selected pill) never blends into it. Cards: 1 dp. The selected pill passes 2 dp. Null: 1 dp on
+     * a glow card, none otherwise.
+     */
+    ringGap: Dp? = null,
+    content: @Composable BoxScope.(focused: Boolean) -> Unit,
+) {
+    val gap = ringGap ?: if (glow) 1.dp else 0.dp
+    var focused by remember { mutableStateOf(false) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    // The fill and the cursor bar are drawn from the same state in the same frame, so they can never disagree.
+    val fillAlpha = if (focused) 1f else 0f
+    // The focus ring, stroke and glow follow the accent colour of Settings > Appearance (read through Mui, like the pills).
+    val ringColor = Mui.accent
+    val grow = ModernPrefs.scaleOn && scale != 1f
+    val s by animateFloatAsState(if (focused && grow) scale else 1f, tween(80, easing = androidx.compose.animation.core.LinearOutSlowInEasing), label = "muiFocus")
+    val scope = rememberCoroutineScope()
+    val press = remember { PressState() }
+    val rep = remember { MuiKeyRepeat() }
+    val click by rememberUpdatedState(onClick)
+    val long by rememberUpdatedState(onLong)
+    val focusChange by rememberUpdatedState(onFocusChange)
+    Box(
+        modifier = modifier
+            // The focused item is raised above its neighbours, so a neighbour never paints over its ring.
+            .zIndex(if (focused) 1f else 0f)
+            .graphicsLayer { scaleX = s; scaleY = s }
+            .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
+            .onFocusChanged {
+                if (focused != it.isFocused) {
+                    focused = it.isFocused
+                    if (it.isFocused) MuiSound.take()?.let { fx -> view.playSoundEffect(fx) }
+                    focusChange(it.isFocused)
+                }
+            }
+            .drawBehind {
+                if (fill != null && fillAlpha > 0f) {
+                    drawOutline(shape.createOutline(size, layoutDirection, this), fill, alpha = fillAlpha)
+                }
+                if (focused && glow) {
+                    // A soft white glow just outside the crisp stroke: concentric rings (same corner radius, growing),
+                    // fading outwards. Only on the focused card.
+                    val w = 3.dp.toPx() + gap.toPx()
+                    for (i in 1..6) {
+                        drawOutline(outsideOutline(shape, size, layoutDirection, this, w + i * 2.6.dp.toPx()), ringColor.copy(alpha = 0.115f * (1f - (i - 1) / 6f)), style = Stroke(2.8.dp.toPx()))
+                    }
+                }
+            }
+            .drawWithContent {
+                drawContent()
+                // The ring sits ON the outside edge of the box: its inner edge is the box edge and its corners are
+                // concentric with the box's own (never inset into the pill, never a different radius). In the accent colour. Raised above neighbours by the zIndex above.
+                if (focused && ring) {
+                    val w = if (glow) 2.5.dp.toPx() else 2.5.dp.toPx()
+                    val g = gap.toPx()
+                    // The dark gap first (#0D0D0D, the page colour), then the accent ring outside it.
+                    if (g > 0f) drawOutline(outsideOutline(shape, size, layoutDirection, this, g / 2f), Color(0xFF0D0D0D), style = Stroke(g))
+                    drawOutline(outsideOutline(shape, size, layoutDirection, this, g + w / 2f), ringColor, style = Stroke(w))
+                }
+            }
+            .onKeyEvent { e ->
+                val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+                if (!ok || (click == null && long == null)) return@onKeyEvent false
+                when (e.type) {
+                    KeyEventType.KeyDown -> {
+                        if (MuiOkGuard.swallowDown()) return@onKeyEvent true
+                        if (!rep.isRepeat(e.key)) {
+                            press.down = true
+                            press.fired = false
+                            press.job?.cancel()
+                            if (long != null) {
+                                press.job = scope.launch {
+                                    delay(Mui.LONG_PRESS_MS)
+                                    if (press.down && !press.fired) {
+                                        press.fired = true
+                                        MuiOkGuard.longFired()
+                                        long?.invoke()
+                                    }
+                                }
+                            }
+                        }
+                        true
+                    }
+                    KeyEventType.KeyUp -> {
+                        rep.up(e.key)
+                        val was = press.down
+                        press.down = false
+                        press.job?.cancel()
+                        if (MuiOkGuard.swallowUp()) return@onKeyEvent true
+                        if (was && !press.fired) click?.invoke()
+                        was
+                    }
+                    else -> false
+                }
+            }
+            .focusable(),
+    ) { content(focused) }
+}
+
+/** A rounded button / tab: white when selected (like the design), a dark pill otherwise, with an optional icon. */
+@Composable
+internal fun MuiPill(
+    text: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    requester: FocusRequester? = null,
+    icon: String? = null,
+    vector: ImageVector? = null,
+    onFocusChange: (Boolean) -> Unit = {},
+    onLong: (() -> Unit)? = null,
+    onClick: () -> Unit,
+    height: Dp = 50.dp,
+    off: Color = Mui.Card,
+    /** The text and icon colour while the pill is off (not selected). Null: the normal text colour. */
+    offFg: Color? = null,
+    /** The fill while the pill is focused (not selected). Null: the off fill, with only the focus ring. */
+    focusBg: Color? = null,
+) {
+    MuiFocusBox(
+        modifier = modifier,
+        shape = RoundedCornerShape(50),
+        scale = 1.04f,
+        requester = requester,
+        onFocusChange = onFocusChange,
+        onLong = onLong,
+        onClick = onClick,
+        // On the selected (accent) pill a 2 dp dark gap keeps the accent focus ring from disappearing into the fill.
+        ringGap = if (selected) 2.dp else 0.dp,
+    ) { focused ->
+        val bg = when {
+            selected -> Mui.accent
+            focused && focusBg != null -> focusBg
+            else -> off
+        }
+        val fg = when {
+            selected -> Mui.onAccent
+            focused && focusBg != null -> Mui.onAccent
+            offFg != null -> offFg
+            else -> Mui.Text
+        }
+        Row(
+            Modifier.height(height).clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (vector != null) {
+                Icon(vector, null, tint = fg, modifier = Modifier.size(17.dp))
+                Spacer(Modifier.size(10.dp))
+            } else if (icon != null) {
+                MuiText(icon, size = 15)
+                Spacer(Modifier.size(10.dp))
+            }
+            MuiText(text, size = 17, strong = selected, color = fg)
+        }
+    }
+}
+
+/** A round icon-only button (the design's back / replay buttons). */
+@Composable
+internal fun MuiRoundButton(
+    vector: ImageVector,
+    modifier: Modifier = Modifier,
+    size: Dp = 50.dp,
+    onClick: () -> Unit,
+) {
+    MuiFocusBox(modifier = modifier, shape = CircleShape, scale = 1f, onClick = onClick) { _ ->
+        Box(Modifier.size(size).clip(CircleShape).background(Mui.Card), contentAlignment = Alignment.Center) {
+            Icon(vector, null, tint = Mui.Text, modifier = Modifier.size(size * 0.42f))
+        }
+    }
+}
+
+/**
+ * A channel logo on a square grey tile (so any logo reads on black). With no logo, or one that
+ * will not load, the tile shows the channel's initials (or a TV when there is no name either).
+ */
+@Composable
+@Suppress("UNUSED_PARAMETER")
+internal fun MuiLogo(url: String?, height: Dp, modifier: Modifier = Modifier, wide: Float = 1f, name: String? = null) {
+    var failed by remember(url) { mutableStateOf(false) }
+    val ok = !url.isNullOrBlank() && !failed && !com.nuvio.tv.livetv.ui.DeadLogos.isDead(url)
+    Box(
+        modifier.size(height).clip(RoundedCornerShape(height * 0.2f)).background(Mui.LogoBg),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (ok) {
+            val ctx = LocalContext.current
+            // One fixed small size, so the same decoded bitmap is shared by the list, the guide, the bars
+            // and the prefetch below (cheap on memory, and a cache hit instead of a second download).
+            val request = remember(url) { logoRequest(ctx, url!!) }
+            AsyncImage(
+                model = request,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(height * 0.1f),
+                onError = {
+                    failed = true
+                    com.nuvio.tv.livetv.ui.DeadLogos.failed(url!!, it.result.throwable)
+                },
+            )
+        } else {
+            val letters = name?.let { logoInitials(it) }.orEmpty()
+            if (letters.isNotEmpty()) {
+                Text(letters, color = Mui.Dim, fontWeight = FontWeight.Bold, fontSize = (height.value * 0.34f).sp, maxLines = 1)
+            } else {
+                Icon(Icons.Filled.Tv, null, tint = Mui.Dim, modifier = Modifier.size(height * 0.5f))
+            }
+        }
+    }
+}
+
+private fun logoRequest(ctx: android.content.Context, url: String) =
+    coil3.request.ImageRequest.Builder(ctx).data(url).size(width = 128, height = 128).build()
+
+/**
+ * Loads the logos just below the visible rows ahead of time: a few at a time, only after the list
+ * has stopped moving for a moment, and never more than [limit], so a weak TV is not flooded.
+ */
+@Composable
+internal fun PrefetchLogos(state: androidx.compose.foundation.lazy.LazyListState, urls: List<String?>, ahead: Int = 40, limit: Int = 40) {
+    val ctx = LocalContext.current
+    val list by rememberUpdatedState(urls)
+    androidx.compose.runtime.LaunchedEffect(state) {
+        // Starts again when the list scrolls OR when another category's channels arrive (the position can stay at 0).
+        androidx.compose.runtime.snapshotFlow { Triple(state.firstVisibleItemIndex, list.size, list.firstOrNull()) }.collectLatest { (first, _, _) ->
+            delay(60)
+            val all = list
+            // Rows just above too (going back up), and a screenful and more below.
+            val from = (first - 4).coerceAtLeast(0)
+            val to = (first + ahead).coerceAtMost(all.size)
+            var n = 0
+            for (i in from until to) {
+                val u = all[i]
+                if (u.isNullOrBlank() || com.nuvio.tv.livetv.ui.DeadLogos.isDead(u)) continue
+                ctx.imageLoader.enqueue(logoRequest(ctx, u))
+                if (++n >= limit) break
+            }
+        }
+    }
+}
+
+/** "USA Paramount TV" -> "PT": up to two letters from the words that are not country or quality tags. */
+private fun logoInitials(name: String): String {
+    val skip = setOf("USA", "US", "UK", "FR", "HD", "FHD", "UHD", "SD", "4K", "TV", "EAST", "WEST", "LHD")
+    val words = name.replace(Regex("^[\\[|(]?[A-Za-z]{2,3}[\\]|)]\\s*"), "").split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotBlank() }
+    val real = words.filter { it.uppercase() !in skip && !it.all { c -> c.isDigit() } }.ifEmpty { words }
+    return real.take(2).joinToString("") { it.take(1) }.uppercase()
+}
+
+@Composable
+internal fun MuiLiveTag(modifier: Modifier = Modifier, text: String = "LIVE", dot: Boolean = false, solid: Boolean = false, pill: Boolean = false) {
+    if (pill) {
+        // The match card's tag (the design spec): a small pill, black at 68%, red text, top left.
+        Box(modifier.clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 9.dp, vertical = 2.dp)) {
+            MuiText(text, size = 12, weight = FontWeight.Black, color = Color(0xFFE0262D))
+        }
+        return
+    }
+    Row(
+        modifier.clip(RoundedCornerShape(6.dp)).background(if (solid) Color(0xCC000000) else Mui.LiveBg).padding(horizontal = 9.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (dot) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(Mui.Live))
+            Spacer(Modifier.size(6.dp))
+        }
+        MuiText(text, size = 14, weight = FontWeight.Bold, color = Mui.Live)
+    }
+}
+
+/** The small grey NEXT chip. */
+@Composable
+internal fun MuiNextTag(modifier: Modifier = Modifier) {
+    Box(modifier.clip(RoundedCornerShape(6.dp)).background(Mui.Raised).padding(horizontal = 9.dp, vertical = 3.dp)) {
+        MuiText("NEXT", size = 13, weight = FontWeight.Bold, color = Mui.Dim)
+    }
+}
+
+/** A thin progress bar. */
+@Composable
+internal fun MuiProgress(fraction: Float, modifier: Modifier = Modifier, height: Dp = 4.dp, color: Color = Mui.accent) {
+    Canvas(modifier.fillMaxWidth().height(height)) {
+        val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2f, size.height / 2f)
+        drawRoundRect(Mui.Track, size = size, cornerRadius = r)
+        val w = size.width * fraction.coerceIn(0f, 1f)
+        if (w > 0f) drawRoundRect(color, size = Size(w, size.height), cornerRadius = r)
+    }
+}
+
+// ------------------------------------------------------------------ flags
+
+private val flagBitmaps = android.util.LruCache<String, ImageBitmap>(300)
+
+/** A round country flag (the bundled 56 px circle flag, decoded once and kept). */
+@Composable
+internal fun MuiFlag(code: String, size: Dp, modifier: Modifier = Modifier) {
+    val context = LocalContext.current.applicationContext
+    val bitmap by produceState<ImageBitmap?>(flagBitmaps.get(code), code) {
+        if (value == null) {
+            val loaded = withContext(Dispatchers.IO) {
+                runCatching { context.assets.open("flags/$code.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+            }
+            if (loaded != null) {
+                flagBitmaps.put(code, loaded)
+                value = loaded
+            }
+        }
+    }
+    val shown = bitmap
+    if (shown != null) Image(shown, null, modifier.size(size).clip(CircleShape)) else Spacer(modifier.size(size))
+}
+
+/** A small globe for International / World / 4K / Sports categories that name no country. */
+@Composable
+internal fun MuiGlobe(size: Dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
+        val c = Offset(this.size.width / 2f, this.size.height / 2f)
+        val r = this.size.minDimension / 2f
+        val w = r * 0.12f
+        drawCircle(Mui.Raised, r)
+        drawCircle(Mui.Dim, r - w / 2f, style = Stroke(w))
+        drawLine(Mui.Dim, Offset(c.x - r, c.y), Offset(c.x + r, c.y), w * 0.7f)
+        drawOval(Mui.Dim, Offset(c.x - r * 0.45f, c.y - r), Size(r * 0.9f, r * 2f), style = Stroke(w * 0.7f))
+    }
+}
+
+/** The flag (or globe) for a category or channel title, or nothing when it names no country. */
+@Composable
+internal fun MuiFlagFor(title: String, size: Dp, modifier: Modifier = Modifier) {
+    if (!ModernPrefs.flags) return
+    when (val f = MuiFlags.detect(title)) {
+        null -> Unit
+        MuiFlags.GLOBE -> MuiGlobe(size, modifier)
+        else -> MuiFlag(f, size, modifier)
+    }
+}
+
+// ------------------------------------------------------------------ scrolling
+
+/**
+ * Moving the focus scrolls lists with a short glide (Motion smooth / light) or a jump (Motion
+ * off), and leaves a peek of what is next: after scrolling down the next row still shows at the
+ * bottom, and a row of cards shows the start of the next card at the right edge, so you can tell
+ * there is more to scroll to. Used by the Sports page.
+ */
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+@Composable
+internal fun MuiScrollSpec(content: @Composable () -> Unit) {
+    val peek = with(LocalDensity.current) { 64.dp.toPx() }
+    val spec = remember(peek) {
+        object : BringIntoViewSpec {
+            override val scrollAnimationSpec: AnimationSpec<Float>
+                get() = muiScrollSpec()
+
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+                val end = offset + size
+                val margin = minOf(peek, (containerSize - size).coerceAtLeast(0f) / 2f)
+                return when {
+                    offset >= margin && end <= containerSize - margin -> 0f
+                    offset < margin && end > containerSize - margin -> 0f
+                    offset < margin -> offset - margin
+                    else -> end - (containerSize - margin)
+                }
+            }
+        }
+    }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
+}
+
+/**
+ * The glide used whenever the cursor moves a list. A short LINEAR tween: when a key is held, every
+ * repeat starts a new glide, and ease-in/ease-out curves (or the default spring) stop and start again
+ * at every row, which is what made scrolling stutter. Linear glides join up into one steady motion.
+ * With Motion "Off" there is no glide at all.
+ */
+internal fun muiScrollSpec(): AnimationSpec<Float> =
+    if (ModernPrefs.animationsOn) tween(durationMillis = 110, easing = androidx.compose.animation.core.LinearEasing) else snap()
+
+/**
+ * Lists that keep the row you are on in the middle of the viewing area (channels and categories):
+ * the cursor moves, the list glides the other way by exactly the same distance. Near the ends of a
+ * list, where the row cannot be centred, the list simply stops.
+ */
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+@Composable
+internal fun MuiCenterScroll(content: @Composable () -> Unit) {
+    val spec = remember {
+        object : BringIntoViewSpec {
+            override val scrollAnimationSpec: AnimationSpec<Float>
+                get() = muiScrollSpec()
+
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+                val target = (containerSize - size) / 2f
+                val d = offset - target
+                // Ignore sub-pixel differences so a row that is already centred never starts a glide.
+                return if (kotlin.math.abs(d) < 1f) 0f else d
+            }
+        }
+    }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
+}
+
+
+/**
+ * Fades the content to transparent over the first [start] and the last [end] of its width, so a row that
+ * runs past an edge dissolves instead of being cut off. A length of 0 means no fade on that side.
+ * (One small off-screen layer, used on short rows only.)
+ */
+internal fun Modifier.muiEdgeFade(start: androidx.compose.ui.unit.Dp, end: androidx.compose.ui.unit.Dp): Modifier =
+    if (start <= 0.dp && end <= 0.dp) this
+    else this
+        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val w = size.width
+            if (w <= 0f) return@drawWithContent
+            val s = start.toPx().coerceAtMost(w / 2f)
+            val e = end.toPx().coerceAtMost(w / 2f)
+            if (s > 0f) {
+                drawRect(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = s),
+                    size = androidx.compose.ui.geometry.Size(s, size.height), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+            }
+            if (e > 0f) {
+                drawRect(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = w - e, endX = w),
+                    topLeft = androidx.compose.ui.geometry.Offset(w - e, 0f), size = androidx.compose.ui.geometry.Size(e, size.height),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+            }
+        }

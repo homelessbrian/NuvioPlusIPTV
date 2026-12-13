@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Naik untuk kembali</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Atas / Bawah untuk membaca</string>
     <string name="iptv_guide_no_program_guide">Tidak Ada Panduan Acara</string>
+    <string name="iptv_guide_sort_a_z">"Urutkan menurut nama (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">Rekaman itu masih dimulai — coba lagi dalam beberapa detik</string>
 </resources>

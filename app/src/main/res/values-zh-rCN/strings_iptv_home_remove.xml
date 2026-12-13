@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">从继续观看中移除</string>
+    <string name="livetv_home_remove_home">从首页移除</string>
+    <string name="sharing_f_live_vod_hidden_home">已从首页移除</string>
+</resources>

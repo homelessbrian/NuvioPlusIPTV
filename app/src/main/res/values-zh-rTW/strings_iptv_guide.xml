@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  向上返回</string>
     <string name="iptv_guide_read_up_down">▲ ▼  上 / 下閱讀</string>
     <string name="iptv_guide_no_program_guide">沒有可用的節目單</string>
+    <string name="iptv_guide_sort_a_z">"依名稱排序（A–Z）"</string>
+    <string name="iptv_guide_recording_still_starting">該錄影仍在啟動中 — 請幾秒後再試</string>
 </resources>

@@ -128,7 +128,7 @@ class OnDemandRepository @Inject constructor(
         .callTimeout(40, TimeUnit.MINUTES)
         .dns(com.nuvio.tv.livetv.data.ForkDns.provider)
         .build()
-    private val refreshHttp = com.nuvio.vpn.android.VpnHttpClient.wrapForRefresh(http)
+    private val refreshHttp = com.nuvio.vpn.android.VpnHttpClient.wrapForRefresh(http, com.nuvio.tv.livetv.data.XtreamHostRouting.interceptor)
 
     /**
      * One title's details (a movie's file info, a series' episode list): small answers, so a

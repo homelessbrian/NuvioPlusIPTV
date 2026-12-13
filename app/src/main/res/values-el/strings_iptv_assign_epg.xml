@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Assign EPG: tag on the guide channel this channel uses (picked by you / found automatically). -->
+    <string name="iptv_assign_epg_tag_in_use">"ΣΕ ΧΡΗΣΗ"</string>
+    <string name="iptv_assign_epg_tag_auto">"ΑΥΤΟΜ."</string>
+</resources>

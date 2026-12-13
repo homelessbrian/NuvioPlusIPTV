@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">İzlemeye Devam Et\'ten kaldır</string>
+    <string name="livetv_home_remove_home">Ana Menü\'den kaldır</string>
+    <string name="sharing_f_live_vod_hidden_home">Ana Menü\'den kaldırılanlar</string>
+</resources>

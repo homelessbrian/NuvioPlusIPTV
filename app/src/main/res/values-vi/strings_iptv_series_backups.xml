@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Kênh dự phòng: %1$s</string>
+    <string name="iptv_series_backup_title">Kênh dự phòng</string>
+    <string name="iptv_series_backup_automatic">Tự động</string>
+    <string name="iptv_series_backup_automatic_count">Tự động (%1$d)</string>
+    <string name="iptv_series_backup_off">Tắt</string>
+    <string name="iptv_series_backup_none">Không tìm thấy</string>
+    <string name="iptv_series_backup_help">%1$s: nếu xem lại thất bại trên %2$s sau mọi lần thử, tập sẽ được lưu từ bản sao đầu tiên bên dưới còn hoạt động. Bản sao được tìm tự động, theo Thứ tự kênh của bạn. Bỏ chọn để bỏ qua một bản.</string>
+    <string name="iptv_series_backup_detail">Nếu xem lại thất bại, các tập sẽ được lưu từ %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Kênh dự phòng đang tắt cho bộ phim này.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · không có xem lại, không dùng được</string>
+    <string name="iptv_series_backup_none_found">Không có bản sao nào của kênh này trong các danh sách phát khác</string>
+    <string name="iptv_series_backup_switching">Xem lại cho \"%1$s\" thất bại trên %2$s. Đang lưu từ %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Bản sao này không có xem lại nên không dùng được.</string>
+    <string name="iptv_series_backup_close">Đóng</string>
+</resources>

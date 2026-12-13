@@ -136,11 +136,10 @@ class MultiviewViewModel @Inject constructor(
      */
     fun backupFor(failed: LiveChannel, tried: Set<String>): LiveChannel? {
         if (!autoBackup.value) return null
-        val index = hooks.backupIndex ?: return null
-        val name = com.nuvio.tv.livetv.ui.backupName(failed.name)
-        if (name.length < 2) return null
+        val candidates = hooks.backupCandidates(failed.name)
+        if (candidates.isEmpty()) return null
         val note = com.nuvio.tv.livetv.ui.stationNote(failed.name)
-        return index[name].orEmpty().asSequence()
+        return candidates.asSequence()
             .filter { it.key != failed.key && it.key !in tried }
             .filter { c -> val b = com.nuvio.tv.livetv.ui.stationNote(c.name); note == null || b == null || note == b }
             .sortedBy { if (it.sourceId != failed.sourceId) 0 else 1 }

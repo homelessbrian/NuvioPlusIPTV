@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Up next</string>
+    <string name="mpb_go_live">Go live</string>
+    <string name="mpb_play">Play</string>
+    <string name="mpb_pause">Pause</string>
+    <string name="mpb_game">Game</string>
+    <string name="mpb_pin">Pin score</string>
+    <string name="mpb_remind">Remind me</string>
+    <string name="mpb_backups">Backups</string>
+    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_more">More</string>
+    <string name="mpb_down_for_quick_channels">Down for Quick Channels</string>
+    <string name="mpb_behind_live" formatted="true">%1$s behind live</string>
+    <string name="mpb_seek_hint">Left / Right to move · OK to jump there · Back to stay</string>
+    <string name="mpb_live">Live</string>
+    <string name="mpb_up_to_seek">Up to seek</string>
+    <string name="mpb_paused">Paused</string>
+    <string name="mpb_channels">Channels</string>
+    <string name="mpb_tv_guide">TV Guide</string>
+    <string name="mpb_favorite">Favorite</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Record</string>
+    <string name="mpb_recording">Recording</string>
+</resources>

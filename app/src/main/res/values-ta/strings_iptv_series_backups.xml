@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">காப்பு சேனல்கள்: %1$s</string>
+    <string name="iptv_series_backup_title">காப்பு சேனல்கள்</string>
+    <string name="iptv_series_backup_automatic">தானியங்கி</string>
+    <string name="iptv_series_backup_automatic_count">தானியங்கி (%1$d)</string>
+    <string name="iptv_series_backup_off">முடக்கம்</string>
+    <string name="iptv_series_backup_none">எதுவும் இல்லை</string>
+    <string name="iptv_series_backup_help">%1$s: எல்லா முயற்சிகளுக்குப் பிறகும் %2$s இல் கேட்ச்-அப் தோல்வியடைந்தால், கீழே உள்ள முதல் வேலை செய்யும் நகலிலிருந்து எபிசோட் சேமிக்கப்படும். நகல்கள் உங்கள் சேனல் வரிசைப்படி தானாகக் கண்டறியப்படும். ஒன்றைத் தவிர்க்க டிக்கை நீக்கவும்.</string>
+    <string name="iptv_series_backup_detail">கேட்ச்-அப் தோல்வியடைந்தால், எபிசோடுகள் %1$s இலிருந்து சேமிக்கப்படும்.</string>
+    <string name="iptv_series_backup_detail_off">இந்தத் தொடருக்கு காப்பு சேனல்கள் முடக்கப்பட்டுள்ளன.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · கேட்ச்-அப் இல்லை, பயன்படுத்த முடியாது</string>
+    <string name="iptv_series_backup_none_found">உங்கள் மற்ற பிளேலிஸ்ட்களில் இந்தச் சேனலின் நகல்கள் இல்லை</string>
+    <string name="iptv_series_backup_switching">\"%1$s\" க்கான கேட்ச்-அப் %2$s இல் தோல்வியடைந்தது. %3$s இலிருந்து சேமிக்கப்படுகிறது.</string>
+    <string name="iptv_series_backup_no_catchup_notice">இந்த நகலில் கேட்ச்-அப் இல்லை, எனவே பயன்படுத்த முடியாது.</string>
+    <string name="iptv_series_backup_close">மூடு</string>
+</resources>

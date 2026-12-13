@@ -925,4 +925,15 @@
     <string name="iptv_icon_show_iptv">Показвай \"+ IPTV\" на иконата</string>
     <string name="iptv_icon_on">Вкл.: иконата и банерът на Nuvio + IPTV в избрания от вас цвят</string>
     <string name="iptv_icon_off">Изкл.: оригиналните икони на Nuvio, в избрания от вас цвят</string>
+    <string name="iptv_xtream_backup_hosts">Резервни сървъри (по избор, разделени със запетая)</string>
+    <string name="iptv_xtream_backup_hosts_error">Въведете до пет HTTP или HTTPS адреса на сървъри без данни за вход и параметри на заявка.</string>
+    <string name="iptv_settings_xtream_lineup_title">Списък с канали</string>
+    <string name="iptv_settings_xtream_lineup_provider">Списък с канали · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Списък с канали · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL на M3U плейлист (по избор)</string>
+    <string name="iptv_settings_xtream_lineup_description">Използва имената, групите и реда на каналите от M3U, докато възпроизвеждането минава през този Xtream вход. Несъвпадащите записи се пропускат. Оставете празно, за да използвате списъка на Xtream. Добавете XMLTV връзката отделно в Справочници.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Въведете валиден HTTP или HTTPS URL на плейлист.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U списъкът не можа да се зареди. Използва се запазеният, ако има такъв.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Няма съвпадащи M3U канали. Показва се списъкът на Xtream.</string>
+    <string name="iptv_multiview_make_primary">Направи основен</string>
 </resources>

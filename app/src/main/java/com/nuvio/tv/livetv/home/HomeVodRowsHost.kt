@@ -42,6 +42,10 @@ internal data class HomeVodPosterActions(
     val canDownload: Boolean,
     val openDetails: () -> Unit,
     val openDownloadEpisodes: (() -> Unit)?,
+    /** Takes the card off Home (on a Continue Watching card: clears its saved place). */
+    val removeFromHome: () -> Unit = {},
+    /** The card is in Continue Watching On Demand (the remove button says so). */
+    val removeIsContinue: Boolean = false,
 )
 
 internal val LocalHomeVodActions = compositionLocalOf { HomeVodActions() }
@@ -131,6 +135,8 @@ fun HomeVodRowsHost(
     val latestOpenDetail by rememberUpdatedState(onOpenDetail)
     val latestOpenDownloadEpisodes by rememberUpdatedState(onOpenDownloadEpisodes)
     var providerItem by remember { mutableStateOf<VodItem?>(null) }
+    /** The Home card a hold-OK opened [providerItem] from (it gets the remove button); null otherwise. */
+    var providerCard by remember { mutableStateOf<String?>(null) }
     var opening by remember { mutableStateOf(false) }
     val actions = remember(vod, saved) {
         HomeVodActions(
@@ -154,6 +160,7 @@ fun HomeVodRowsHost(
                                     )
                                 } else {
                                     // Gone from the provider, or its link couldn't be made: its details instead.
+                                    providerCard = null
                                     providerItem = current
                                 }
                             } finally { opening = false }
@@ -167,7 +174,7 @@ fun HomeVodRowsHost(
                         try {
                             when (val t = vod.homeTarget(metaId) ?: return@launch) {
                                 is OnDemandTarget.Details -> latestOpenDetail(t.itemId, t.itemType, t.addonBaseUrl, t.uid)
-                                is OnDemandTarget.Provider -> providerItem = t.item
+                                is OnDemandTarget.Provider -> { providerCard = null; providerItem = t.item }
                             }
                         } finally { opening = false }
                     }
@@ -187,6 +194,7 @@ fun HomeVodRowsHost(
                             val stamp = vod.homeReadStamp()
                             val options = vod.homeOptions(card.id) ?: return@launch
                             val (meta, base) = options.details ?: run {
+                                providerCard = card.id
                                 providerItem = options.item
                                 return@launch
                             }
@@ -207,6 +215,8 @@ fun HomeVodRowsHost(
                                 canDownload = canDownload,
                                 openDetails = { latestOpenDetail(meta.id, meta.apiType, base, uid) },
                                 openDownloadEpisodes = openEpisodes,
+                                removeFromHome = { vod.removeFromHome(card.id) },
+                                removeIsContinue = VodHomeIds.isContinue(card.id),
                             ))
                         } finally { opening = false }
                     }
@@ -225,6 +235,11 @@ fun HomeVodRowsHost(
             viewModel = vod,
             onDismiss = { providerItem = null },
             onFixMatch = { providerItem = null; fixMatchItem = item },
+            onRemoveFromHome = providerCard?.let { cardId -> { providerItem = null; providerCard = null; vod.removeFromHome(cardId) } },
+            removeLabel = androidx.compose.ui.res.stringResource(
+                if (providerCard?.let(VodHomeIds::isContinue) == true) com.nuvio.tv.R.string.livetv_home_remove_continue
+                else com.nuvio.tv.R.string.livetv_home_remove_home
+            ),
             onPlay = { url, title, poster, season, episode, episodeName, adult ->
                 providerItem = null
                 // Played with the title's id, so Nuvio tracks progress (resume, Continue watching).

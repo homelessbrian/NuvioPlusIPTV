@@ -67,7 +67,9 @@ internal class SportsMatcher(
         val onlyGame: String? = null,
         val exclusions: SportsGuideTitleExclusions = SportsGuideTitleExclusions.Empty,
         /** Your channel order (Backups & Game Channels): which channels a game keeps when it has too many. */
-        val channelSort: SportsChannelSort = SportsChannelSort()
+        val channelSort: SportsChannelSort = SportsChannelSort(),
+        /** [channels] by key, when the caller already has it (saves building another one each search). */
+        val byKey: Map<String, LiveChannel>? = null
     )
 
     /** One guide find from step 1, kept to be used again while the guide and the half-hour's games stay the same. */
@@ -161,8 +163,12 @@ internal class SportsMatcher(
      */
     fun match(input: Input, onUrgent: ((Map<String, List<ChannelMatch>>) -> Unit)? = null): Result {
         checkpoint()
-        val byKey = input.channels.associateBy { it.key }
-        val rank = preferenceRank(input.settings)
+        val byKey = input.byKey ?: input.channels.associateBy { it.key }
+        val preference = preferenceRank(input.settings)
+        // Sorting calls the same rank repeatedly across networks and games. Use object
+        // identity so two copies of a key with different display metadata stay distinct.
+        val ranks = java.util.IdentityHashMap<LiveChannel, Int>()
+        fun rank(ch: LiveChannel): Int = ranks.getOrPut(ch) { preference(ch) }
         // A provider's channel can match many games. Parse its label once for this pass,
         // including channels whose names contain no quality information.
         val qualities = HashMap<String, SportsReportedQuality>()
@@ -365,7 +371,7 @@ internal class SportsMatcher(
             // Every channel the guide has for it (FHD/HD/SD copies are folded into one row on the
             // game page, other regions under "+ N from other regions"), so nothing the guide shows
             // is left out. 40 is only a guard against a runaway list; it costs no extra searching.
-            val ranked = orderedMatches(list, input.settings.bestChannelFirst, rank) { quality(it.channel) }
+            val ranked = orderedMatches(list, input.settings.bestChannelFirst, ::rank) { quality(it.channel) }
             return capMatches(ranked, input.channelSort) { quality(it.channel).height }
         }
         fun urgent(ev: SportsEvent) = ev.state == GameState.LIVE ||
@@ -567,8 +573,10 @@ internal class SportsMatcher(
             }
             val keys = slot.flatMap { ev -> ev.broadcasts.flatMap { candidates[networkKey(it)].orEmpty() } }.map { it.key }.distinct()
             if (keys.isEmpty()) return@forEach
-            val onNow: Map<String, EpgProgram?> = showsOnAt(at - input.shiftMs, keys)
-                .mapValues { (_, p) -> p.copy(startMs = p.startMs + input.shiftMs, stopMs = p.stopMs + input.shiftMs) }
+            val shows = showsOnAt(at - input.shiftMs, keys)
+            val onNow = if (input.shiftMs == 0L) shows else shows.mapValues { (_, p) ->
+                p.copy(startMs = p.startMs + input.shiftMs, stopMs = p.stopMs + input.shiftMs)
+            }
             for (ev in slot) {
                 val league = SportsCatalog.league(ev.leagueId) ?: continue
                 val sporty = sportyWords.getOrPut(league.id) { (league.guideWords + SPORT_WORDS).map { norm(it).trim() } }
@@ -642,16 +650,12 @@ internal class SportsMatcher(
 
     /**
      * The show on at [atMs] (guide time) on each of [keys]: the earliest-starting show that's
-     * still on then. Asks the guide for each channel's current show directly (two rows a
-     * channel), instead of reading six hours of listings for every network channel once per
-     * half-hour, which took most of a minute on big playlists. If that can't be read, the old
-     * way is used.
+     * still on then. Read just the active listing with an indexed lookup. Fall back to the
+     * guide's range reader if the query fails.
      */
     private fun showsOnAt(atMs: Long, keys: List<String>): Map<String, EpgProgram> {
         sportsCatching {
-            return db.nowNext(atMs, channels = keys, checkpoint = checkpoint)
-                .mapNotNull { (k, l) -> l.firstOrNull()?.takeIf { it.startMs <= atMs && it.stopMs > atMs }?.let { k to it } }
-                .toMap()
+            return db.currentProgramsAt(atMs, keys, checkpoint)
         }
         return sportsCatching {
             db.range(atMs, atMs + 1, light = true, channels = keys, checkpoint = checkpoint)
@@ -1060,16 +1064,34 @@ internal class SportsMatcher(
         // Every word looked for, by its first word, so a show only needs checking against the few that start like one of its own words.
         val wordIndex = SportsGuideWords(words)
         val seen = List(slots.size) { HashSet<String>() }
+        val matchingSlots = IntArray(slots.size)
         // The part that has to run in the guide's order (who gets which show); the text matching before it doesn't.
         fun place(channels: List<String>, start: Long, stop: Long, title: String, descr: String?, cat: String?, m: Set<String>) {
+            var matchingCount = 0
             for (i in slots.indices) {
                 val s = slots[i]
                 if (start < s.fromMs || start >= s.toMs || stop <= s.minStopMs) continue
                 if (s.words.none { it in m }) continue
-                val program = EpgProgram(startMs = start, stopMs = stop, title = title, description = descr, category = cat)
-                for (ch in channels) {
-                    if (!seen[i].add("$ch|$start")) continue
-                    out[i] += ch to program
+                matchingSlots[matchingCount++] = i
+            }
+            if (matchingCount == 0) return
+
+            // Overlapping windows keep independent duplicate checks, but share the listing and
+            // each alias hit. Appending one listing at a time preserves the order in every slot.
+            var program: EpgProgram? = null
+            for (ch in channels) {
+                val key = "$ch|$start"
+                var hit: Pair<String, EpgProgram>? = null
+                for (index in 0 until matchingCount) {
+                    val slot = matchingSlots[index]
+                    if (!seen[slot].add(key)) continue
+                    if (hit == null) {
+                        val listing = program ?: EpgProgram(
+                            startMs = start, stopMs = stop, title = title, description = descr, category = cat
+                        ).also { program = it }
+                        hit = ch to listing
+                    }
+                    out[slot] += hit
                 }
             }
         }
@@ -1656,8 +1678,8 @@ internal class SportsMatcher(
         // (it's deleted when the new one is first saved; see saveLines).
         private const val SLOTS_FILE = "matcher_slots.txt"
         private const val DAYS_FILE = "matcher_days.txt"
-        private const val SLOTS_KIND = "SLOTS2"
-        private const val DAYS_KIND = "DAYS2"
+        private const val SLOTS_KIND = "SLOTS3"
+        private const val DAYS_KIND = "DAYS3"
 
         private val NAME_PREFIX = Regex("""^\s*[A-Za-z]{2,3}\s*[:|\-]\s*""")
         private val NAME_NOISE = Regex(""" (fhd|uhd|hd|sd|4k|hevc|raw|backup|vip) """)

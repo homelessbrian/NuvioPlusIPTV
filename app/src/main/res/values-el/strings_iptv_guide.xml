@@ -220,4 +220,6 @@
     <string name="iptv_guide_read_back_up">▲  Πάνω για επιστροφή</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Πάνω / Κάτω για ανάγνωση</string>
     <string name="iptv_guide_no_program_guide">Δεν υπάρχει διαθέσιμος οδηγός προγράμματος</string>
+    <string name="iptv_guide_sort_a_z">"Ταξινόμηση κατά όνομα (A–Z)"</string>
+    <string name="iptv_guide_recording_still_starting">Η εγγραφή ξεκινά ακόμα — δοκίμασε ξανά σε λίγα δευτερόλεπτα</string>
 </resources>

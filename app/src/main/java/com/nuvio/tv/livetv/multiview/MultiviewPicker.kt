@@ -180,6 +180,7 @@ internal fun MultiviewChannelPicker(
     onSelect: (MultiviewChannelOption) -> Unit,
     onClear: () -> Unit,
     onRetry: () -> Unit,
+    onMakePrimary: (() -> Unit)?,
     onClose: () -> Unit,
     /** "Keep list open when changing channel": picking something new fills the pane and the panel stays. */
     keepOpen: Boolean = false,
@@ -560,6 +561,7 @@ internal fun MultiviewChannelPicker(
                                 )
                             }
                             if (failed) MultiviewChip(stringResource(R.string.action_retry), icon = Icons.Default.Refresh, onClick = onRetry)
+                            if (onMakePrimary != null) MultiviewChip(stringResource(R.string.iptv_multiview_make_primary), onClick = onMakePrimary)
                         }
                     }
                     if (filtersShown) {

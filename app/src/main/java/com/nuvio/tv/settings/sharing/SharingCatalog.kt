@@ -281,6 +281,7 @@ internal object SharingCatalog {
         SharingField("live","vod_sorts","On Demand sorting",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),false,null,"str",false),
         SharingField("live","vod_tidy","Tidy View",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),false,null,"str",false),
         SharingField("live","vod_tidy_hidden","Hidden in Tidy View",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),false,null,"s",false),
+        SharingField("live","vod_hidden_home","Removed from Home",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),false,null,"s",false),
         SharingField("profile:player_settings","ass_subtitle_background_color","ASS subtitle background color",SharingCategory.PLAYBACK,"Audio & subtitles",true,false,null,emptyList(),false,"player_settings","i",false),
         SharingField("profile:player_settings","ass_subtitle_background_radius","ASS subtitle background radius",SharingCategory.PLAYBACK,"Audio & subtitles",true,false,null,emptyList(),false,"player_settings","i",false),
         SharingField("profile:player_settings","ass_subtitle_bold","ASS subtitle bold",SharingCategory.PLAYBACK,"Audio & subtitles",true,false,null,emptyList(),false,"player_settings","b",false),

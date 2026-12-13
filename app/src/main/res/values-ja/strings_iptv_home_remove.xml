@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">視聴を続けるから削除</string>
+    <string name="livetv_home_remove_home">ホームから削除</string>
+    <string name="sharing_f_live_vod_hidden_home">ホームから削除済み</string>
+</resources>

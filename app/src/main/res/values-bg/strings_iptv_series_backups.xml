@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Recordings: a series' backup channels (catch-up from another playlist) -->
+    <string name="iptv_series_backup_row">Резервни канали: %1$s</string>
+    <string name="iptv_series_backup_title">Резервни канали</string>
+    <string name="iptv_series_backup_automatic">Автоматично</string>
+    <string name="iptv_series_backup_automatic_count">Автоматично (%1$d)</string>
+    <string name="iptv_series_backup_off">Изключено</string>
+    <string name="iptv_series_backup_none">Няма намерени</string>
+    <string name="iptv_series_backup_help">%1$s: ако записът от архива се провали в %2$s след всички опити, епизодът се записва от първото работещо копие по-долу. Копията се намират автоматично, според реда на каналите ви. Махнете отметката, за да пропуснете копие.</string>
+    <string name="iptv_series_backup_detail">Ако архивът се провали, епизодите се записват от %1$s.</string>
+    <string name="iptv_series_backup_detail_off">Резервните канали са изключени за този сериал.</string>
+    <string name="iptv_series_backup_no_catchup">%1$s · няма архив, не може да се използва</string>
+    <string name="iptv_series_backup_none_found">Няма копия на този канал в другите ви плейлисти</string>
+    <string name="iptv_series_backup_switching">Архивът за \"%1$s\" се провали в %2$s. Записва се от %3$s.</string>
+    <string name="iptv_series_backup_no_catchup_notice">Това копие няма архив, затова не може да се използва.</string>
+    <string name="iptv_series_backup_close">Затвори</string>
+</resources>

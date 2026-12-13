@@ -926,4 +926,15 @@
     <string name="iptv_icon_show_iptv">Mostrar \"+ IPTV\" no ícone</string>
     <string name="iptv_icon_on">Ligado: o ícone e o banner do Nuvio + IPTV na sua cor escolhida</string>
     <string name="iptv_icon_off">Desligado: os ícones originais do Nuvio, na sua cor escolhida</string>
+    <string name="iptv_xtream_backup_hosts">Servidores de reserva (opcional, separados por vírgulas)</string>
+    <string name="iptv_xtream_backup_hosts_error">Introduza até cinco endereços de servidor HTTP ou HTTPS sem credenciais nem parâmetros de consulta.</string>
+    <string name="iptv_settings_xtream_lineup_title">Lista de canais</string>
+    <string name="iptv_settings_xtream_lineup_provider">Lista de canais · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Lista de canais · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL da playlist M3U (opcional)</string>
+    <string name="iptv_settings_xtream_lineup_description">Usa os nomes, grupos e ordem dos canais da M3U enquanto a reprodução passa por este início de sessão Xtream. Entradas sem correspondência são ignoradas. Deixe em branco para usar a lista Xtream. Adicione o link XMLTV separadamente em Guias.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Introduza um URL de playlist HTTP ou HTTPS válido.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Não foi possível carregar a lista M3U. A usar a lista guardada, se existir.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Nenhum canal M3U correspondeu. A mostrar a lista Xtream.</string>
+    <string name="iptv_multiview_make_primary">Tornar principal</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_home_remove_continue">Odebrat z Pokračovat ve sledování</string>
+    <string name="livetv_home_remove_home">Odebrat z domovské obrazovky</string>
+    <string name="sharing_f_live_vod_hidden_home">Odebráno z domovské obrazovky</string>
+</resources>
