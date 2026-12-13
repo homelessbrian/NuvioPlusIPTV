@@ -1257,8 +1257,9 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     }
 
                     val liveTvSettingsFlow = remember { liveTvPreferences.settings }
+                    val initialLiveSettings = remember { com.nuvio.tv.livetv.model.LiveTvSettings() }
                     val liveTvSettingsNow = liveTvSettingsFlow
-                        .collectAsState(initial = com.nuvio.tv.livetv.model.LiveTvSettings())
+                        .collectAsState(initial = initialLiveSettings)
                         .value
                     val liveTvInSidebar = liveTvSettingsNow.showInSidebar
                     // Live TV fork: On Demand shows in the menu only when a provider's movies or
@@ -1269,39 +1270,49 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     // Live TV fork: Recordings, in the menu once anything is recorded or set to record
                     // (switched off in Settings → Menu & Features it only leaves the menu: recording
                     // still works, and it's always in Live TV by the guide's ⚙).
-                    val allRecordings = liveTvRecorder.recordings.collectAsState().value
-                    val recordingNow = allRecordings.any {
-                        it.status == com.nuvio.tv.livetv.record.RecordingStatus.RECORDING
+                    // Keep subscriptions stable. Progress, filenames and schedule edits don't
+                    // change the navigation tree unless presence or the live badge changes.
+                    val allRecordings by liveTvRecorder.recordings.collectAsState()
+                    val schedules by liveTvRecordingScheduler.schedules.collectAsState()
+                    val seriesRules by liveTvRecordingScheduler.series.collectAsState()
+                    val recordingNow by remember {
+                        derivedStateOf {
+                            allRecordings.any { it.status == com.nuvio.tv.livetv.record.RecordingStatus.RECORDING }
+                        }
                     }
-                    // Always read both lists: reading them only when the switches above are on made
-                    // the screen under the menu rebuild (Settings lost its place) when one changed.
-                    val hasSchedules = liveTvRecordingScheduler.schedules.collectAsState().value.isNotEmpty()
-                    val hasSeries = liveTvRecordingScheduler.series.collectAsState().value.isNotEmpty()
-                    val recordingsInSidebar = liveTvSettingsNow.recordingsInSidebar && liveTvInSidebar &&
-                        (allRecordings.isNotEmpty() || hasSchedules || hasSeries)
+                    val showRecordings by remember {
+                        derivedStateOf { allRecordings.isNotEmpty() || schedules.isNotEmpty() || seriesRules.isNotEmpty() }
+                    }
+                    val recordingsInSidebar = liveTvSettingsNow.recordingsInSidebar && liveTvInSidebar && showRecordings
+                    val sideMenuHidden = liveTvSettingsNow.sideMenuHidden
+                    val hiddenPages = remember(sideMenuHidden) {
+                        com.nuvio.tv.livetv.calendar.SideMenuPages.hidden(sideMenuHidden)
+                    }
                     // Live TV fork: Downloads, in the menu once this profile has anything downloaded
                     // (or downloading), unless taken off it in Settings → Menu & Features.
                     val hasDownloads = com.nuvio.tv.livetv.ondemand.rememberHasDownloads()
                     val downloadsInSidebar = hasDownloads && com.nuvio.tv.livetv.calendar.SideMenuPages.DOWNLOADS !in
-                        com.nuvio.tv.livetv.calendar.SideMenuPages.hidden(liveTvSettingsNow.sideMenuHidden)
+                        hiddenPages
                     // Opened from the guide's ● button, Back goes back to the guide; from the menu it's a menu page.
                     val recordingsFromGuide = currentRoute == Screen.Recordings.route &&
                         navController.previousBackStackEntry?.destination?.route == Screen.LiveTv.route
                     // Live TV fork: the Sports page (on unless switched off in Settings → Menu & Features).
-                    val sportsInSidebar = sportsRepository.settings.collectAsState().value.showInSidebar
+                    val sportsSettings by sportsRepository.settings.collectAsState()
+                    val sportsInSidebar by remember { derivedStateOf { sportsSettings.showInSidebar } }
                     // Live TV fork: the Calendar shows in the menu once a show's bell is rung (or
                     // when switched on in Settings → Menu & Features).
-                    val calendarFollowCount = calendarRepository.follows.collectAsState().value.size
+                    val calendarFollows by calendarRepository.follows.collectAsState()
+                    val hasCalendarFollows by remember { derivedStateOf { calendarFollows.isNotEmpty() } }
                     val calendarOff = com.nuvio.tv.livetv.calendar.SideMenuPages.CALENDAR in
-                        com.nuvio.tv.livetv.calendar.SideMenuPages.hidden(liveTvSettingsNow.sideMenuHidden)
+                        hiddenPages
                     // ...or once your shows (watch history, Library) have episodes on it.
                     val calendarHasShows = calendarRepository.hasShows.collectAsState().value
-                    val calendarInSidebar = !calendarOff && (calendarFollowCount > 0 || calendarHasShows || liveTvSettingsNow.calendarInMenu)
+                    val calendarInSidebar = !calendarOff && (hasCalendarFollows || calendarHasShows || liveTvSettingsNow.calendarInMenu)
                     // Live TV fork: Home can be taken off the menu once the app opens on another page.
                     // Anything that would go back to Home then goes to that page instead.
                     val startRouteNow = com.nuvio.tv.livetv.startup.StartPage.routeFor(liveTvSettingsNow, sportsInSidebar)
                     val homeHidden = startRouteNow != null && com.nuvio.tv.livetv.calendar.SideMenuPages.HOME in
-                        com.nuvio.tv.livetv.calendar.SideMenuPages.hidden(liveTvSettingsNow.sideMenuHidden)
+                        hiddenPages
                     androidx.compose.runtime.DisposableEffect(navController, homeHidden, startRouteNow) {
                         val main = android.os.Handler(android.os.Looper.getMainLooper())
                         val listener = androidx.navigation.NavController.OnDestinationChangedListener { controller, destination, _ ->
@@ -1322,7 +1333,6 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     }
                     // Live TV fork: the menu's order and the pages taken off it (Settings → Menu & Features).
                     val sideMenuOrder = liveTvSettingsNow.sideMenuOrder
-                    val sideMenuHidden = liveTvSettingsNow.sideMenuHidden
                     val sideMenuLine = liveTvSettingsNow.sideMenuLine
                     // (The Live TV sub-list is gone: every page is in the one menu again. These stay
                     // so the menus' wiring is unchanged; nothing opens a sub-list any more.)
@@ -1380,7 +1390,6 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         sideMenuLine
                     ) {
                         val pages = com.nuvio.tv.livetv.calendar.SideMenuPages
-                        val hiddenPages = pages.hidden(sideMenuHidden)
                         fun page(id: String): DrawerItem? = when (id) {
                             pages.HOME -> if (!homeHidden) DrawerItem(route = Screen.Home.route, label = strNavHome, icon = Icons.Default.Home) else null
                             pages.DISCOVER -> if (discoverLocation == DiscoverLocation.IN_SIDEBAR) {

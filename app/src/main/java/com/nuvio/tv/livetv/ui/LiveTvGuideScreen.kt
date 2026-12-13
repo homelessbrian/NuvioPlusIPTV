@@ -293,12 +293,15 @@ private fun LiveTvGuideScreenBody(
     // Channels being recorded, and the show being recorded (for the REC dot). Uses the show's own
     // times when known, so extra time after it doesn't also put a dot on the next show.
     val recordingsList by viewModel.recordings.collectAsStateWithLifecycle()
-    val recordingUntil = remember(recordingsList) {
-        recordingsList.filter { it.isRecording }.associate {
-            it.channelKey to if (it.programStopMs > it.programStartMs && it.programStartMs > 0L) {
-                it.programStartMs to it.programStopMs
-            } else {
-                it.startedAtMs to it.stopAtMs
+    // Recording progress changes frequently. Only invalidate the guide when a REC span changes.
+    val recordingUntil by remember(viewModel) {
+        derivedStateOf {
+            recordingsList.asSequence().filter { it.isRecording }.associate {
+                it.channelKey to if (it.programStopMs > it.programStartMs && it.programStartMs > 0L) {
+                    it.programStartMs to it.programStopMs
+                } else {
+                    it.startedAtMs to it.stopAtMs
+                }
             }
         }
     }
@@ -552,7 +555,9 @@ private fun LiveTvGuideScreenBody(
         copyPickMode -> copyPickChannels
         reorderActive -> reorderList
         savedOrder != null -> savedOrder!!
-        epgUnassignedOnly -> ui.channels.filter { programs[it.key].isNullOrEmpty() }
+        epgUnassignedOnly -> remember(ui.channels, programs) {
+            ui.channels.filter { programs[it.key].isNullOrEmpty() }
+        }
         else -> ui.channels
     }
     fun finishChannelVisibility() {
@@ -613,29 +618,27 @@ private fun LiveTvGuideScreenBody(
             }
         }
     }
-    val selectedGroupTitle = ui.groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "All channels"
-    // The group on screen gets its listings for every day ahead (Guide Days Ahead), in the
-    // background, so scrolling ahead in it doesn't run out after half a day.
-    // Also after a guide update, which keeps only the hours around now in memory.
+    val selectedGroupTitle = remember(ui.groups, ui.selectedGroupId) {
+        ui.groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "All channels"
+    }
     val guideGeneration by viewModel.guideGeneration.collectAsStateWithLifecycle()
-    // Read extra hours only for the displayed rows and a small scroll margin. This also
-    // covers rows beyond the group's first 400 without keeping every channel's future days.
-    // In steps of 8 rows (a window of 40 that always covers 8 above and 24 below): asked again
-    // every 8 rows instead of at every press, without copying the whole group each time.
+    // Share the same bounded window for immediate listings and optional days-ahead reads.
+    // A new block starts every eight rows, so moving one row rarely schedules more I/O.
     val rangeStep = row / 8
     val rangeKeys = remember(channels, rangeStep) {
         val from = (rangeStep * 8 - 8).coerceIn(0, channels.size)
         channels.subList(from, minOf(from + 40, channels.size)).map { it.key }
     }
-    LaunchedEffect(windowStart, rangeKeys, guideGeneration, settings.epgOffsetMinutes) {
+    val windowDuration = guideWindowMs(settings)
+    LaunchedEffect(windowStart, windowDuration, rangeKeys, guideGeneration, settings.epgOffsetMinutes) {
         viewModel.ensureGuideRange(windowStart - 2 * 3_600_000L,
-            windowStart + guideWindowMs(settings) + 6 * 3_600_000L, rangeKeys)
+            windowStart + windowDuration + 6 * 3_600_000L, rangeKeys)
     }
-    LaunchedEffect(ui.selectedGroupId, ui.channels.size, guideGeneration, settings.epgOffsetMinutes) {
-        // Android 8.0: only the rows on screen are read (as you scroll), not the whole group ahead.
-        if (legacyGuide) return@LaunchedEffect
-        delay(400) // flicking through groups: only the one you stop on
-        viewModel.ensureGroupFullRange(ui.channels.map { it.key })
+    if (!legacyGuide && !fullscreen && rangeKeys.isNotEmpty()) {
+        LaunchedEffect(rangeKeys, guideGeneration, settings.epgOffsetMinutes, settings.epgFutureDays) {
+            delay(400)
+            viewModel.ensureGroupFullRange(rangeKeys)
+        }
     }
 
     // A different group opens at its top. (It used to jump to the playing channel when that
@@ -657,11 +660,12 @@ private fun LiveTvGuideScreenBody(
             row = 0
             listState.scrollToItem(0)
         } else if (first) {
-            val playingIdx = channels.indexOfFirst { it.key == ui.rowKey(playback.channelKey) }
+            val playingKey = ui.rowKey(playback.channelKey)
+            val playingIdx = if (playingKey == null) -1 else channels.indexOfFirst { it.key == playingKey }
             row = if (playingIdx >= 0) playingIdx else row.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
             listState.scrollToItem((row - 2).coerceAtLeast(0))
         } else {
-            val at = keep?.let { key -> channels.indexOfFirst { it.key == ui.rowKey(key) } } ?: -1
+            val at = ui.rowKey(keep)?.let { key -> channels.indexOfFirst { it.key == key } } ?: -1
             row = if (at >= 0) at else row.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
         }
     }
@@ -896,7 +900,8 @@ private fun LiveTvGuideScreenBody(
     }
     LaunchedEffect(highlightKey, channels) {
         val key = highlightKey ?: return@LaunchedEffect
-        val idx = channels.indexOfFirst { it.key == ui.rowKey(key) }
+        val targetKey = ui.rowKey(key)
+        val idx = channels.indexOfFirst { it.key == targetKey }
         if (idx < 0) return@LaunchedEffect
         row = idx
         column = GuideColumn.CHANNEL
@@ -981,8 +986,9 @@ private fun LiveTvGuideScreenBody(
         return GuideBlock(s, e, null)
     }
 
-    val focusedBlock: GuideBlock? = focusedChannel?.let {
-        if (column == GuideColumn.PROGRAM) blockAt(focusedPrograms, cursorMs) else blockAt(focusedPrograms, now)
+    val focusTime = if (column == GuideColumn.PROGRAM) cursorMs else now
+    val focusedBlock = remember(focusedChannel, focusedPrograms, focusTime, now) {
+        focusedChannel?.let { blockAt(focusedPrograms, focusTime) }
     }
 
     // A future portal listing may gain its archive id only after it airs. Refresh the
@@ -1003,7 +1009,8 @@ private fun LiveTvGuideScreenBody(
     // While browsing the group list, the info panel stays on what's playing in the preview;
     // it only follows the highlight when you're moving through the channels themselves.
     val browsingGroups = groupsOpen && !gridFocused
-    val playingChannel = viewModel.shownChannel(playback.channelKey)
+    val playingChannel = if (browsingGroups) viewModel.shownChannel(playback.channelKey) else null
+    val playingRowKey = ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null)
     val headerChannel = if (browsingGroups && playingChannel != null) playingChannel else focusedChannel
     val headerBlock = if (browsingGroups && playingChannel != null) {
         val headerPrograms = if (playingChannel.key == focusedChannel?.key) focusedPrograms
@@ -1056,7 +1063,8 @@ private fun LiveTvGuideScreenBody(
         val moved = savedMovedKey
         savedOrder = null
         savedMovedKey = null
-        val idx = ui.channels.indexOfFirst { it.key == ui.rowKey(moved) }
+        val movedKey = ui.rowKey(moved)
+        val idx = ui.channels.indexOfFirst { it.key == movedKey }
         if (idx >= 0) {
             row = idx
             ensureRowVisible(idx)
@@ -1947,6 +1955,7 @@ private fun LiveTvGuideScreenBody(
                                     userScrollEnabled = false
                                 ) {
                                     itemsIndexed(channels, key = { _, c -> c.key }) { index, ch ->
+                                        val selectedRow by remember(index) { derivedStateOf { index == row } }
                                         androidx.compose.runtime.CompositionLocalProvider(LocalGuideScale provides guideScale(settings)) { GuideRow(
                                             channel = ch,
                                             channelName = guideChannelName(ch),
@@ -1961,9 +1970,9 @@ private fun LiveTvGuideScreenBody(
                                             now = now,
                                             isFavorite = if (favoritesMode) ch.key in pendingFavorites else ch.key in user.favorites,
                                             // Preview window off: nothing plays behind the guide, so mark the channel last watched.
-                                            isPlaying = ch.key == ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null),
-                                            focusColumn = if (index == row && (gridFocused || epgPickerFor != null || logoPickerFor != null) && !nameFocus && !reorderActive) column else null,
-                                            focusedBlock = if (index == row) focusedBlock else null,
+                                            isPlaying = ch.key == playingRowKey,
+                                            focusColumn = if (selectedRow && (gridFocused || epgPickerFor != null || logoPickerFor != null) && !nameFocus && !reorderActive) column else null,
+                                            focusedBlock = if (selectedRow) focusedBlock else null,
                                             visible = if (visibilityMode) ch.key !in pendingHidden else null,
                                             picked = if (copyPickMode) ch.key in copyPicked else null,
                                             onToggleVisibility = if (visibilityMode) ({
@@ -1973,8 +1982,8 @@ private fun LiveTvGuideScreenBody(
                                             }) else null,
                                             moving = reorderKey == ch.key,
                                             reorderMode = reorderActive,
-                                            nameFocused = (index == row && gridFocused && nameFocus) ||
-                                                (reorderActive && reorderKey == null && index == row),
+                                            nameFocused = (selectedRow && gridFocused && nameFocus) ||
+                                                (reorderActive && reorderKey == null && selectedRow),
                                             quality = if (settings.showQualityBadges) user.channelQuality[ch.key]
                                                 ?: user.channelQuality[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)] else null,
                                             reminderStarts = (reminderStartsByChannel[ch.key]
