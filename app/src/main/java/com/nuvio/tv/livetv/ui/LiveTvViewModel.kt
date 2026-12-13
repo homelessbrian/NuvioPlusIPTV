@@ -1235,8 +1235,8 @@ class LiveTvViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             combine(
-                // Only the first 400 are used: don't list every channel of a huge playlist.
-                uiState.map { it.channels.take(400).map { c -> c.key } }.distinctUntilChanged(),
+                // Only the first 40 are used: don't list every channel of a huge playlist.
+                uiState.map { it.channels.take(40).map { c -> c.key } }.distinctUntilChanged(),
                 userState.map { it.favorites }.distinctUntilChanged(),
                 homeRowKeys
             ) { a, b, c -> c + b + a }
@@ -1249,7 +1249,7 @@ class LiveTvViewModel @Inject constructor(
         }
         // The group you open: its listings straight away, if they aren't loaded yet.
         viewModelScope.launch {
-            uiState.map { it.channels.take(400).map { c -> c.key } }.distinctUntilChanged()
+            uiState.map { it.channels.take(40).map { c -> c.key } }.distinctUntilChanged()
                 .flowOn(Dispatchers.Default).collect { keys ->
                 repository.loadChannelsNow(keys)
             }
@@ -1307,8 +1307,12 @@ class LiveTvViewModel @Inject constructor(
         val found = repository.searchListings(query, channelKeys, nowMs - shift, nowMs + windowMs - shift)
         return if (shift == 0L) found else found.mapValues { (_, p) -> p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift) }
     }
-    /** The group on screen: its listings for every day the guide keeps (see the repository). */
-    fun ensureGroupFullRange(channelKeys: List<String>) = repository.ensureFullRange(channelKeys)
+    suspend fun ensureGroupFullRange(channelKeys: List<String>) = repository.ensureFullRange(channelKeys)
+
+    internal suspend fun warmGuideWhileWatching(key: String) {
+        val ui = uiState.value
+        repository.warmGuideWhileWatching(key, ui.channels, ui.allVisibleChannels)
+    }
     /** Changes when the guide's days ahead need asking for again (see the repository). */
     val guideGeneration: StateFlow<Int> = repository.guideGeneration
 
