@@ -76,6 +76,32 @@ internal class SharingViewModel @Inject constructor(
         val before=SharingPolicy.current
         SharingPolicy.save(before.withSync(field,id,on).manage(field,id),before.revision)
     }
+    /** "All settings in this group": one save for the whole group; settings that can't change are skipped. */
+    suspend fun setScopeAll(fields: List<SharingField>, scope: SharingScope) {
+        val id=profileManager.activeProfileId.value
+        val primary=profileManager.isPrimaryProfileActive
+        val prior=SharingPolicy.current
+        val todo=fields.filter { it.canCopy && prior.scope(it,id)!=scope && (scope==SharingScope.THIS_PROFILE || primary || it.id in prior.allProfiles) }
+        if(todo.isEmpty()) return
+        val account=accountIdentity()
+        if(scope==SharingScope.ALL_PROFILES && !primary) {
+            SharingPolicy.save(todo.fold(prior) { r,f -> r.join(f,id) },prior.revision)
+            return
+        }
+        val values=read(id,todo)
+        val guard={check(accountIdentity()==account && profileManager.activeProfileId.value==id) { "The profile changed. Try again." }}
+        val all=scope==SharingScope.ALL_PROFILES
+        todo.filter { it.owner=="live" }.takeIf { it.isNotEmpty() }?.let { live.sharingWrite(id,it,values,guard,all) }
+        todo.filter { it.owner!="live" }.takeIf { it.isNotEmpty() }?.let { native.write(id,it,values,guard,all) }
+        SharingPolicy.save(todo.fold(prior) { r,f -> r.withScope(f,id,scope).manage(f,id) },prior.revision)
+    }
+    suspend fun setSyncAll(fields: List<SharingField>,on: Boolean) {
+        val id=profileManager.activeProfileId.value
+        val before=SharingPolicy.current
+        val todo=fields.filter { !it.ownerManaged && it.deviceOnly==null }
+        if(todo.isEmpty()) return
+        SharingPolicy.save(todo.fold(before) { r,f -> r.withSync(f,id,on).manage(f,id) },before.revision)
+    }
     suspend fun apply(preview: SharingCopyPreview) {
         check(profileManager.isPrimaryProfileActive) {"Open the main profile to copy settings."}
         var expected=SharingPolicy.current.revision

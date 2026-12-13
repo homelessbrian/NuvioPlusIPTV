@@ -679,4 +679,33 @@
         <item quantity="one">%dটি সেটিংস</item>
         <item quantity="other">%dটি সেটিংস</item>
     </plurals>
+    <string name="sharing_group_all">এই গ্রুপের সব সেটিং</string>
+    <string name="sharing_group_all_note">এই গ্রুপের সব সেটিং একসাথে বদলায়। এই টিভিতে রাখা সেটিং বদলায় না।</string>
+    <string name="sharing_value_mixed">মিশ্র</string>
+    <string name="sharing_sec_playlists">প্লেলিস্ট</string>
+    <string name="sharing_sec_backup_channels">ব্যাকআপ চ্যানেল</string>
+    <string name="sharing_sec_channel_list_look">চ্যানেল তালিকার চেহারা</string>
+    <string name="sharing_sec_play_bar">প্লে বার ও \"কুইক চ্যানেল\</string>
+    <string name="sharing_sec_search">অনুসন্ধান</string>
+    <string name="sharing_sec_start_up">চালু হওয়া ও চ্যানেল বদল</string>
+    <string name="sharing_sec_tv_home_screen">টিভির হোম স্ক্রিন</string>
+    <string name="sharing_sec_audio_output">অডিও আউটপুট</string>
+    <string name="sharing_sec_video_hdr">ভিডিও ও HDR</string>
+    <string name="sharing_sec_sources_autoplay">সোর্স, অটোপ্লে ও পরের পর্ব</string>
+    <string name="sharing_sec_subtitle_look">সাবটাইটেলের চেহারা</string>
+    <string name="live_sync_shortcut_off">সিঙ্ক বন্ধ</string>
+    <string name="live_sync_shortcut_on">সিঙ্ক চালু</string>
+    <string name="live_sync_shortcut_opens">সেটিংস › প্রোফাইল ও সিঙ্ক খোলে</string>
+    <string name="live_sync_shortcut_title">সিঙ্ক ও ব্যাকআপ</string>
+    <string name="sharing_copy_choose_label">কপি করার সেটিং</string>
+    <string name="sharing_drive_disconnect">Google Drive ব্যবহার বন্ধ করুন</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">প্রোফাইল যোগ, সম্পাদনা, মুছুন ও লক করুন।</string>
+    <string name="sharing_more">আরও</string>
+    <string name="sharing_page_subtitle">এই টিভির প্রোফাইল, আপনার অন্য ডিভাইসে সিঙ্ক এবং ব্যাকআপ, সব এক জায়গায়।</string>
+    <string name="sharing_section_backups">ব্যাকআপ</string>
+    <string name="sharing_section_choices">প্রতিটি সেটিংয়ের পছন্দ</string>
+    <string name="sharing_section_choices_summary">প্রোফাইলগুলো কোন সেটিং শেয়ার করে আর কোনগুলো সিঙ্ক হয়</string>
+    <string name="sharing_section_profiles">প্রোফাইল</string>
+    <string name="sharing_section_profiles_summary">প্রোফাইল পরিচালনা করুন ও তাদের মধ্যে সেটিং কপি করুন</string>
 </resources>

@@ -679,4 +679,33 @@
         <item quantity="one">%d настройка</item>
         <item quantity="other">%d настройки</item>
     </plurals>
+    <string name="sharing_group_all">Всички настройки в тази група</string>
+    <string name="sharing_group_all_note">Променя всички настройки в групата наведнъж. Настройките, които остават на този телевизор, не се променят.</string>
+    <string name="sharing_value_mixed">Смесено</string>
+    <string name="sharing_sec_playlists">Плейлисти</string>
+    <string name="sharing_sec_backup_channels">Резервни канали</string>
+    <string name="sharing_sec_channel_list_look">Изглед на списъка с канали</string>
+    <string name="sharing_sec_play_bar">Лента за възпроизвеждане и \"Бързи канали\</string>
+    <string name="sharing_sec_search">Търсене</string>
+    <string name="sharing_sec_start_up">Стартиране и смяна на канали</string>
+    <string name="sharing_sec_tv_home_screen">Начален екран на телевизора</string>
+    <string name="sharing_sec_audio_output">Аудиоизход</string>
+    <string name="sharing_sec_video_hdr">Видео и HDR</string>
+    <string name="sharing_sec_sources_autoplay">Източници, автоматично пускане и следващ епизод</string>
+    <string name="sharing_sec_subtitle_look">Изглед на субтитрите</string>
+    <string name="live_sync_shortcut_off">Синхронизирането е изключено</string>
+    <string name="live_sync_shortcut_on">Синхронизирането е включено</string>
+    <string name="live_sync_shortcut_opens">Отваря Настройки › Профили и синхронизация</string>
+    <string name="live_sync_shortcut_title">Синхронизиране и резервни копия</string>
+    <string name="sharing_copy_choose_label">Настройки за копиране</string>
+    <string name="sharing_drive_disconnect">Спри да използваш Google Диск</string>
+    <string name="sharing_google_drive">Google Диск</string>
+    <string name="sharing_manage_profiles_summary">Добавяйте, редактирайте, изтривайте и заключвайте профили.</string>
+    <string name="sharing_more">Още</string>
+    <string name="sharing_page_subtitle">Профилите на този телевизор, синхронизирането с другите ви устройства и резервните копия на едно място.</string>
+    <string name="sharing_section_backups">Резервни копия</string>
+    <string name="sharing_section_choices">Избор за всяка настройка</string>
+    <string name="sharing_section_choices_summary">Кои настройки профилите споделят и кои се синхронизират</string>
+    <string name="sharing_section_profiles">Профили</string>
+    <string name="sharing_section_profiles_summary">Управлявайте профили и копирайте настройки между тях</string>
 </resources>

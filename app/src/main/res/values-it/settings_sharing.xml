@@ -680,4 +680,33 @@
         <item quantity="many">%d impostazioni</item>
         <item quantity="other">%d impostazioni</item>
     </plurals>
+    <string name="sharing_group_all">Tutte le impostazioni di questo gruppo</string>
+    <string name="sharing_group_all_note">Cambia tutte le impostazioni di questo gruppo in una volta. Le impostazioni tenute su questa TV non cambiano.</string>
+    <string name="sharing_value_mixed">Misto</string>
+    <string name="sharing_sec_playlists">Playlist</string>
+    <string name="sharing_sec_backup_channels">Canali di riserva</string>
+    <string name="sharing_sec_channel_list_look">Aspetto dell\'elenco canali</string>
+    <string name="sharing_sec_play_bar">Barra di riproduzione e Canali rapidi</string>
+    <string name="sharing_sec_search">Ricerca</string>
+    <string name="sharing_sec_start_up">Avvio e cambio canale</string>
+    <string name="sharing_sec_tv_home_screen">Schermata Home della TV</string>
+    <string name="sharing_sec_audio_output">Uscita audio</string>
+    <string name="sharing_sec_video_hdr">Video e HDR</string>
+    <string name="sharing_sec_sources_autoplay">Fonti, riproduzione automatica ed episodio successivo</string>
+    <string name="sharing_sec_subtitle_look">Aspetto dei sottotitoli</string>
+    <string name="live_sync_shortcut_off">La sincronizzazione è disattivata</string>
+    <string name="live_sync_shortcut_on">La sincronizzazione è attiva</string>
+    <string name="live_sync_shortcut_opens">Apre Impostazioni › Profili e sincronizzazione</string>
+    <string name="live_sync_shortcut_title">Sincronizzazione e backup</string>
+    <string name="sharing_copy_choose_label">Impostazioni da copiare</string>
+    <string name="sharing_drive_disconnect">Smetti di usare Google Drive</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">Aggiungi, modifica, elimina e blocca i profili.</string>
+    <string name="sharing_more">Altro</string>
+    <string name="sharing_page_subtitle">I profili di questa TV, la sincronizzazione con gli altri dispositivi e i backup, tutto in un unico posto.</string>
+    <string name="sharing_section_backups">Backup</string>
+    <string name="sharing_section_choices">Scelte per ogni impostazione</string>
+    <string name="sharing_section_choices_summary">Quali impostazioni condividono i profili e quali si sincronizzano</string>
+    <string name="sharing_section_profiles">Profili</string>
+    <string name="sharing_section_profiles_summary">Gestisci i profili e copia le impostazioni tra di loro</string>
 </resources>

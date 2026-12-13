@@ -680,4 +680,33 @@
         <item quantity="few">%d postavke</item>
         <item quantity="other">%d postavki</item>
     </plurals>
+    <string name="sharing_group_all">Sve postavke u ovoj grupi</string>
+    <string name="sharing_group_all_note">Mijenja sve postavke u ovoj grupi odjednom. Postavke koje ostaju na ovom televizoru se ne mijenjaju.</string>
+    <string name="sharing_value_mixed">Miješano</string>
+    <string name="sharing_sec_playlists">Liste za reprodukciju</string>
+    <string name="sharing_sec_backup_channels">Rezervni kanali</string>
+    <string name="sharing_sec_channel_list_look">Izgled liste kanala</string>
+    <string name="sharing_sec_play_bar">Traka reprodukcije i \"Brzi kanali\</string>
+    <string name="sharing_sec_search">Pretraga</string>
+    <string name="sharing_sec_start_up">Pokretanje i promjena kanala</string>
+    <string name="sharing_sec_tv_home_screen">Početni ekran televizora</string>
+    <string name="sharing_sec_audio_output">Audio izlaz</string>
+    <string name="sharing_sec_video_hdr">Video i HDR</string>
+    <string name="sharing_sec_sources_autoplay">Izvori, automatska reprodukcija i sljedeća epizoda</string>
+    <string name="sharing_sec_subtitle_look">Izgled titlova</string>
+    <string name="live_sync_shortcut_off">Sinhronizacija je isključena</string>
+    <string name="live_sync_shortcut_on">Sinhronizacija je uključena</string>
+    <string name="live_sync_shortcut_opens">Otvara Postavke › Profili i sinhronizacija</string>
+    <string name="live_sync_shortcut_title">Sinhronizacija i rezervne kopije</string>
+    <string name="sharing_copy_choose_label">Postavke za kopiranje</string>
+    <string name="sharing_drive_disconnect">Prestani koristiti Google Drive</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">Dodajte, uredite, izbrišite i zaključajte profile.</string>
+    <string name="sharing_more">Više</string>
+    <string name="sharing_page_subtitle">Profili na ovom televizoru, sinhronizacija s drugim uređajima i rezervne kopije na jednom mjestu.</string>
+    <string name="sharing_section_backups">Rezervne kopije</string>
+    <string name="sharing_section_choices">Izbori za svaku postavku</string>
+    <string name="sharing_section_choices_summary">Koje postavke profili dijele, a koje se sinhronizuju</string>
+    <string name="sharing_section_profiles">Profili</string>
+    <string name="sharing_section_profiles_summary">Upravljajte profilima i kopirajte postavke među njima</string>
 </resources>

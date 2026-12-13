@@ -679,4 +679,33 @@
         <item quantity="one">%d Einstellung</item>
         <item quantity="other">%d Einstellungen</item>
     </plurals>
+    <string name="sharing_group_all">Alle Einstellungen dieser Gruppe</string>
+    <string name="sharing_group_all_note">Ändert alle Einstellungen dieser Gruppe auf einmal. Einstellungen, die auf diesem Fernseher bleiben, werden nicht geändert.</string>
+    <string name="sharing_value_mixed">Gemischt</string>
+    <string name="sharing_sec_playlists">Playlists</string>
+    <string name="sharing_sec_backup_channels">Ersatzsender</string>
+    <string name="sharing_sec_channel_list_look">Aussehen der Senderliste</string>
+    <string name="sharing_sec_play_bar">Wiedergabeleiste &amp; Schnellsender</string>
+    <string name="sharing_sec_search">Suche</string>
+    <string name="sharing_sec_start_up">Start &amp; Senderwechsel</string>
+    <string name="sharing_sec_tv_home_screen">TV-Startbildschirm</string>
+    <string name="sharing_sec_audio_output">Audioausgabe</string>
+    <string name="sharing_sec_video_hdr">Video &amp; HDR</string>
+    <string name="sharing_sec_sources_autoplay">Quellen, Autoplay &amp; nächste Folge</string>
+    <string name="sharing_sec_subtitle_look">Untertitel-Aussehen</string>
+    <string name="live_sync_shortcut_off">Sync ist aus</string>
+    <string name="live_sync_shortcut_on">Sync ist an</string>
+    <string name="live_sync_shortcut_opens">Öffnet Einstellungen › Profile &amp; Sync</string>
+    <string name="live_sync_shortcut_title">Sync &amp; Sicherungen</string>
+    <string name="sharing_copy_choose_label">Zu kopierende Einstellungen</string>
+    <string name="sharing_drive_disconnect">Google Drive nicht mehr verwenden</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">Profile hinzufügen, bearbeiten, löschen und sperren.</string>
+    <string name="sharing_more">Mehr</string>
+    <string name="sharing_page_subtitle">Profile auf diesem Fernseher, Sync mit deinen anderen Geräten und Sicherungen – alles an einem Ort.</string>
+    <string name="sharing_section_backups">Sicherungen</string>
+    <string name="sharing_section_choices">Auswahl für jede Einstellung</string>
+    <string name="sharing_section_choices_summary">Welche Einstellungen Profile teilen und welche synchronisiert werden</string>
+    <string name="sharing_section_profiles">Profile</string>
+    <string name="sharing_section_profiles_summary">Profile verwalten und Einstellungen zwischen ihnen kopieren</string>
 </resources>

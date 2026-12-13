@@ -678,4 +678,33 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d pengaturan</item>
     </plurals>
+    <string name="sharing_group_all">Semua setelan di grup ini</string>
+    <string name="sharing_group_all_note">Mengubah semua setelan di grup ini sekaligus. Setelan yang tetap di TV ini tidak berubah.</string>
+    <string name="sharing_value_mixed">Campuran</string>
+    <string name="sharing_sec_playlists">Playlist</string>
+    <string name="sharing_sec_backup_channels">Saluran cadangan</string>
+    <string name="sharing_sec_channel_list_look">Tampilan daftar saluran</string>
+    <string name="sharing_sec_play_bar">Bilah putar &amp; Saluran Cepat</string>
+    <string name="sharing_sec_search">Pencarian</string>
+    <string name="sharing_sec_start_up">Mulai &amp; ganti saluran</string>
+    <string name="sharing_sec_tv_home_screen">Layar utama TV</string>
+    <string name="sharing_sec_audio_output">Output audio</string>
+    <string name="sharing_sec_video_hdr">Video &amp; HDR</string>
+    <string name="sharing_sec_sources_autoplay">Sumber, putar otomatis &amp; episode berikutnya</string>
+    <string name="sharing_sec_subtitle_look">Tampilan subtitel</string>
+    <string name="live_sync_shortcut_off">Sinkronisasi nonaktif</string>
+    <string name="live_sync_shortcut_on">Sinkronisasi aktif</string>
+    <string name="live_sync_shortcut_opens">Membuka Setelan › Profil &amp; Sinkronisasi</string>
+    <string name="live_sync_shortcut_title">Sinkronisasi &amp; cadangan</string>
+    <string name="sharing_copy_choose_label">Setelan yang disalin</string>
+    <string name="sharing_drive_disconnect">Berhenti menggunakan Google Drive</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">Tambah, edit, hapus, dan kunci profil.</string>
+    <string name="sharing_more">Lainnya</string>
+    <string name="sharing_page_subtitle">Profil di TV ini, sinkronisasi ke perangkat lain, dan cadangan, semua di satu tempat.</string>
+    <string name="sharing_section_backups">Cadangan</string>
+    <string name="sharing_section_choices">Pilihan untuk setiap setelan</string>
+    <string name="sharing_section_choices_summary">Setelan mana yang dibagi profil dan mana yang disinkronkan</string>
+    <string name="sharing_section_profiles">Profil</string>
+    <string name="sharing_section_profiles_summary">Kelola profil dan salin setelan di antaranya</string>
 </resources>

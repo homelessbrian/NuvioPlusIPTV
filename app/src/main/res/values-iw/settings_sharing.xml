@@ -680,4 +680,33 @@
         <item quantity="two">%d הגדרות</item>
         <item quantity="other">%d הגדרות</item>
     </plurals>
+    <string name="sharing_group_all">כל ההגדרות בקבוצה הזו</string>
+    <string name="sharing_group_all_note">משנה את כל ההגדרות בקבוצה בבת אחת. הגדרות שנשארות בטלוויזיה הזו לא משתנות.</string>
+    <string name="sharing_value_mixed">מעורב</string>
+    <string name="sharing_sec_playlists">פלייליסטים</string>
+    <string name="sharing_sec_backup_channels">ערוצי גיבוי</string>
+    <string name="sharing_sec_channel_list_look">מראה רשימת הערוצים</string>
+    <string name="sharing_sec_play_bar">סרגל ההפעלה וערוצים מהירים</string>
+    <string name="sharing_sec_search">חיפוש</string>
+    <string name="sharing_sec_start_up">הפעלה והחלפת ערוצים</string>
+    <string name="sharing_sec_tv_home_screen">מסך הבית של הטלוויזיה</string>
+    <string name="sharing_sec_audio_output">יציאת שמע</string>
+    <string name="sharing_sec_video_hdr">וידאו ו-HDR</string>
+    <string name="sharing_sec_sources_autoplay">מקורות, הפעלה אוטומטית ופרק הבא</string>
+    <string name="sharing_sec_subtitle_look">מראה הכתוביות</string>
+    <string name="live_sync_shortcut_off">הסנכרון כבוי</string>
+    <string name="live_sync_shortcut_on">הסנכרון פועל</string>
+    <string name="live_sync_shortcut_opens">פותח את הגדרות › פרופילים וסנכרון</string>
+    <string name="live_sync_shortcut_title">סנכרון וגיבויים</string>
+    <string name="sharing_copy_choose_label">הגדרות להעתקה</string>
+    <string name="sharing_drive_disconnect">הפסקת השימוש ב-Google Drive</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">הוספה, עריכה, מחיקה ונעילה של פרופילים.</string>
+    <string name="sharing_more">עוד</string>
+    <string name="sharing_page_subtitle">הפרופילים בטלוויזיה הזו, סנכרון למכשירים האחרים שלך וגיבויים, הכול במקום אחד.</string>
+    <string name="sharing_section_backups">גיבויים</string>
+    <string name="sharing_section_choices">בחירות לכל הגדרה</string>
+    <string name="sharing_section_choices_summary">אילו הגדרות הפרופילים משתפים ואילו מסתנכרנות</string>
+    <string name="sharing_section_profiles">פרופילים</string>
+    <string name="sharing_section_profiles_summary">ניהול פרופילים והעתקת הגדרות ביניהם</string>
 </resources>

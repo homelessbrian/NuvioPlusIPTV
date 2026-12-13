@@ -79,6 +79,7 @@ internal fun SharingSettingsContent(
     var openCategories by remember { mutableStateOf(setOf<SharingCategory>()) }
     var copyCategories by remember { mutableStateOf(setOf<SharingCategory>()) }
     var field by remember { mutableStateOf<SharingField?>(null) }
+    var group by remember { mutableStateOf<SharingCategory?>(null) }
     var source by remember { mutableIntStateOf(active) }
     var targets by remember { mutableStateOf(setOf<Int>()) }; var selected by remember { mutableStateOf(setOf<String>()) }
     var preview by remember { mutableStateOf<SharingCopyPreview?>(null) }; var picker by remember { mutableStateOf<String?>(null) }
@@ -125,7 +126,14 @@ internal fun SharingSettingsContent(
     }
 
     fun label(f: SharingField) = context.getString(SharingStrings.label(f))
-    fun section(f: SharingField) = context.getString(SharingStrings.section(f.section))
+    fun section(f: SharingField) = context.getString(SharingStrings.section(SharingOrder.section(f)))
+    // A–Z by heading, then by name, in the language the app is shown in.
+    fun ordered(fields: List<SharingField>): List<SharingField> {
+        val collator = java.text.Collator.getInstance(context.settingsLocale)
+        return fields.filter(SharingOrder::shown).map { Triple(it, section(it), label(it)) }
+            .sortedWith(compareBy<Triple<SharingField, String, String>, String>(collator) { it.second }.thenBy(collator) { it.third })
+            .map { it.first }
+    }
     fun categoryTitle(c: SharingCategory) = context.getString(SharingStrings.category(c))
     fun partTitle(p: SyncPart) = syncPartLabels(context, p).first
     fun count(n: Int) = context.resources.getQuantityString(R.plurals.sharing_settings_count, n, n)
@@ -137,6 +145,18 @@ internal fun SharingSettingsContent(
     }
     fun toggle(key: String) { open = if (key in open) open - key else open + key }
     fun lastSynced(ms: Long) = context.getString(R.string.iptv_settings_last_synced_at, DateFormat.getTimeInstance(DateFormat.SHORT, context.settingsLocale).format(Date(ms)))
+    fun mixedOr(values: Set<String>, empty: String) = when (values.size) {
+        0 -> empty
+        1 -> values.first()
+        else -> context.getString(R.string.sharing_value_mixed)
+    }
+    fun groupScope(fs: List<SharingField>) = mixedOr(fs.filter { it.canCopy }.map { scopeValue(it) }.toSet(), context.getString(R.string.sharing_all_profiles))
+    fun groupSyncs(fs: List<SharingField>) = fs.filter { !it.ownerManaged && it.deviceOnly == null }.map { rules.canSync(it, active) }.toSet()
+    fun groupValue(fs: List<SharingField>): String {
+        val syncs = groupSyncs(fs)
+        val sync = mixedOr(syncs.map { context.getString(if (it) R.string.sharing_syncs else R.string.sharing_no_sync) }.toSet(), context.getString(R.string.sharing_device_only))
+        return context.getString(R.string.sharing_value_pair, groupScope(fs), sync)
+    }
     val syncStatus = when {
         cloud.available -> when {
             !cloud.signedIn -> context.getString(R.string.iptv_settings_sign_in_to_nuvio_to_use_it)
@@ -191,14 +211,14 @@ internal fun SharingSettingsContent(
                             onClick = { picker = "targets" }, enabled = !busy)
                     }
                     item(key = "copy_label") { SettingsSectionLabel(context.getString(R.string.sharing_copy_choose_label)) }
-                    SharingCategory.entries.filter { c -> SharingCatalog.fields.any { it.category == c && it.canCopy } }.forEach { c ->
+                    SharingOrder.categories.filter { c -> SharingCatalog.fields.any { it.category == c && it.canCopy && SharingOrder.shown(it) } }.forEach { c ->
                         val isOpen = c in copyCategories
                         val chosen = SharingCatalog.fields.count { it.category == c && it.id in selected }
                         item(key = "copy_cat_" + c.name) {
                             ExpandRow(categoryTitle(c), context.getString(R.string.sharing_selected_count, chosen), isOpen, null,
                                 onClick = { copyCategories = if (isOpen) copyCategories - c else copyCategories + c })
                         }
-                        if (isOpen) items(SharingCatalog.fields.filter { it.category == c && it.canCopy }, key = { "copy_" + it.id }) { f ->
+                        if (isOpen) items(ordered(SharingOrder.fields(c).filter { it.canCopy }), key = { "copy_" + it.id }) { f ->
                             SettingsToggleRow(label(f), section(f), f.id in selected, { selected = if (f.id in selected) selected - f.id else selected + f.id }, modifier = indent, enabled = !busy)
                         }
                     }
@@ -337,15 +357,21 @@ internal fun SharingSettingsContent(
                     sectionHeader(SharingSections.CHOICES, context.getString(R.string.sharing_section_choices), context.getString(R.string.sharing_section_choices_summary),
                         Icons.Default.Tune, open, sectionRequester(SharingSections.CHOICES), ::toggle)
                     if (SharingSections.CHOICES in open) {
-                        SharingCategory.entries.filter { c -> SharingCatalog.fields.any { it.category == c } }.forEach { c ->
+                        SharingOrder.categories.forEach { c ->
+                            val all = SharingOrder.fields(c)
+                            if (all.isEmpty()) return@forEach
                             val isOpen = c in openCategories
-                            val fields = SharingCatalog.fields.filter { it.category == c }
                             item(key = "cat_" + c.name) {
-                                ExpandRow(categoryTitle(c), count(fields.size), isOpen, indent,
+                                ExpandRow(categoryTitle(c), count(all.count(SharingOrder::shown)), isOpen, indent,
                                     onClick = { openCategories = if (isOpen) openCategories - c else openCategories + c })
                             }
-                            if (isOpen) fields.forEachIndexed { i, f ->
-                                if (i == 0 || fields[i - 1].section != f.section) item(key = "sec_" + c.name + "_" + i) { SettingsSectionLabel(section(f), deeper) }
+                            if (!isOpen) return@forEach
+                            item(key = "all_" + c.name) {
+                                SettingsActionRow(context.getString(R.string.sharing_group_all), null, value = groupValue(all), onClick = { group = c }, modifier = deeper)
+                            }
+                            val fields = ordered(all)
+                            fields.forEachIndexed { i, f ->
+                                if (i == 0 || section(fields[i - 1]) != section(f)) item(key = "sec_" + c.name + "_" + i) { SettingsSectionLabel(section(f), deeper) }
                                 item(key = "f_" + f.id) {
                                     val value = when {
                                         f.ownerManaged -> context.getString(R.string.sharing_managed_separately)
@@ -372,7 +398,27 @@ internal fun SharingSettingsContent(
         onDismiss = { field = null }
     ) }
 
+    group?.let { c ->
+        val all = SharingOrder.fields(c)
+        val syncs = groupSyncs(all)
+        GroupChoicesDialog(
+            title = context.getString(R.string.sharing_group_all), where = categoryTitle(c), busy = busy,
+            scopeValue = groupScope(all), canScope = all.any { it.canCopy }, onScope = { picker = "group_scope" },
+            canSync = syncs.isNotEmpty(), syncOn = syncs == setOf(true),
+            onSync = { vm.run { setSyncAll(all, syncs != setOf(true)) } },
+            onDismiss = { group = null }
+        )
+    }
+
     when (picker) {
+        "group_scope" -> group?.let { c ->
+            val all = SharingOrder.fields(c).filter { it.canCopy }
+            val current = all.map { rules.scope(it, active) }.toSet().singleOrNull()
+            SettingsSingleChoiceDialog<SharingScope?>(context.getString(R.string.sharing_use_for),
+                options = SharingScope.entries.filter { it == SharingScope.THIS_PROFILE || primary }
+                    .map { SettingsPickerOption<SharingScope?>(it, context.getString(if (it == SharingScope.THIS_PROFILE) R.string.sharing_this_profile else R.string.sharing_all_profiles)) },
+                selectedValue = current, onOptionSelected = { value -> picker = null; if (value != null) vm.run { setScopeAll(all, value) } }, onDismiss = { picker = null })
+        }
         "scope" -> field?.let { f -> SettingsSingleChoiceDialog(context.getString(R.string.sharing_use_for),
             options = SharingScope.entries.filter { it == SharingScope.THIS_PROFILE || primary || f.id in rules.allProfiles }
                 .map { SettingsPickerOption(it, context.getString(if (it == SharingScope.THIS_PROFILE) R.string.sharing_this_profile else R.string.sharing_all_profiles)) },
@@ -451,6 +497,27 @@ private fun ExpandRow(
 private fun DriveDisconnectRow(modifier: Modifier, onClick: () -> Unit) {
     val context = LocalContext.current
     SettingsActionRow(context.getString(R.string.sharing_drive_disconnect), context.getString(R.string.iptv_settings_stop_syncing_on_this_tv_your_backup_stays), onClick = onClick, modifier = modifier)
+}
+
+/** "All settings in this group": the same two choices as one setting, applied to the whole group. */
+@Composable
+private fun GroupChoicesDialog(
+    title: String, where: String, busy: Boolean, scopeValue: String, canScope: Boolean, onScope: () -> Unit,
+    canSync: Boolean, syncOn: Boolean, onSync: () -> Unit, onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
+    NuvioDialog(onDismiss = onDismiss, title = title, subtitle = where, width = 600.dp) {
+        SettingsActionRow(context.getString(R.string.sharing_use_for),
+            context.getString(if (canScope) R.string.sharing_use_for_note else R.string.sharing_use_for_device_wide),
+            value = scopeValue, onClick = onScope, enabled = canScope && !busy, modifier = Modifier.focusRequester(first))
+        if (canSync) SettingsToggleRow(context.getString(R.string.sharing_sync_devices), context.getString(R.string.sharing_sync_note), syncOn, onSync, enabled = !busy)
+        SettingsNote(context.getString(R.string.sharing_group_all_note), Modifier)
+        SettingsDialogActionRow {
+            SettingsDialogActionButton(text = context.getString(R.string.action_close), onClick = onDismiss, primary = true)
+        }
+    }
 }
 
 /** One setting's choices: which profiles use it and whether it goes to your other devices. */

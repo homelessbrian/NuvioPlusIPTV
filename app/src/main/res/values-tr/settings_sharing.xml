@@ -679,4 +679,33 @@
         <item quantity="one">%d ayar</item>
         <item quantity="other">%d ayar</item>
     </plurals>
+    <string name="sharing_group_all">Bu gruptaki tüm ayarlar</string>
+    <string name="sharing_group_all_note">Bu gruptaki tüm ayarları tek seferde değiştirir. Bu TV\'de kalan ayarlar değişmez.</string>
+    <string name="sharing_value_mixed">Karışık</string>
+    <string name="sharing_sec_playlists">Oynatma listeleri</string>
+    <string name="sharing_sec_backup_channels">Yedek kanallar</string>
+    <string name="sharing_sec_channel_list_look">Kanal listesi görünümü</string>
+    <string name="sharing_sec_play_bar">Oynatma çubuğu ve Hızlı kanallar</string>
+    <string name="sharing_sec_search">Arama</string>
+    <string name="sharing_sec_start_up">Başlangıç ve kanal değiştirme</string>
+    <string name="sharing_sec_tv_home_screen">TV ana ekranı</string>
+    <string name="sharing_sec_audio_output">Ses çıkışı</string>
+    <string name="sharing_sec_video_hdr">Video ve HDR</string>
+    <string name="sharing_sec_sources_autoplay">Kaynaklar, otomatik oynatma ve sonraki bölüm</string>
+    <string name="sharing_sec_subtitle_look">Altyazı görünümü</string>
+    <string name="live_sync_shortcut_off">Senkronizasyon kapalı</string>
+    <string name="live_sync_shortcut_on">Senkronizasyon açık</string>
+    <string name="live_sync_shortcut_opens">Ayarlar › Profiller ve Senkronizasyon açılır</string>
+    <string name="live_sync_shortcut_title">Senkronizasyon ve yedekler</string>
+    <string name="sharing_copy_choose_label">Kopyalanacak ayarlar</string>
+    <string name="sharing_drive_disconnect">Google Drive kullanmayı bırak</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">Profil ekleyin, düzenleyin, silin ve kilitleyin.</string>
+    <string name="sharing_more">Daha fazla</string>
+    <string name="sharing_page_subtitle">Bu TV\'deki profiller, diğer cihazlarınızla senkronizasyon ve yedekler tek bir yerde.</string>
+    <string name="sharing_section_backups">Yedekler</string>
+    <string name="sharing_section_choices">Her ayar için seçimler</string>
+    <string name="sharing_section_choices_summary">Profillerin hangi ayarları paylaştığı ve hangilerinin senkronize edildiği</string>
+    <string name="sharing_section_profiles">Profiller</string>
+    <string name="sharing_section_profiles_summary">Profilleri yönetin ve aralarında ayar kopyalayın</string>
 </resources>

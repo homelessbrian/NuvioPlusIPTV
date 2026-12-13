@@ -699,4 +699,18 @@
         <item quantity="one">%d setting</item>
         <item quantity="other">%d settings</item>
     </plurals>
+    <string name="sharing_group_all">All settings in this group</string>
+    <string name="sharing_group_all_note">Changes every setting in this group at once. Settings kept on this TV aren\'t changed.</string>
+    <string name="sharing_value_mixed">Mixed</string>
+    <string name="sharing_sec_playlists">Playlists</string>
+    <string name="sharing_sec_backup_channels">Backup channels</string>
+    <string name="sharing_sec_channel_list_look">Channel list look</string>
+    <string name="sharing_sec_play_bar">Play bar &amp; Quick Channels</string>
+    <string name="sharing_sec_search">Search</string>
+    <string name="sharing_sec_start_up">Start-up &amp; switching channels</string>
+    <string name="sharing_sec_tv_home_screen">TV home screen</string>
+    <string name="sharing_sec_audio_output">Audio output</string>
+    <string name="sharing_sec_video_hdr">Video &amp; HDR</string>
+    <string name="sharing_sec_sources_autoplay">Sources, autoplay &amp; next episode</string>
+    <string name="sharing_sec_subtitle_look">Subtitle look</string>
 </resources>
