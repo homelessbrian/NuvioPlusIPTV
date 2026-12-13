@@ -208,6 +208,11 @@ object SportsLaunch {
     fun takeCatchup(): Catchup? = catchup.also { catchup = null }
 }
 
+private val gameSelectKeys = setOf(
+    android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER,
+    android.view.KeyEvent.KEYCODE_NUMPAD_ENTER, android.view.KeyEvent.KEYCODE_BUTTON_A,
+)
+
 internal const val CHIP_MINE = "mine"
 internal const val CHIP_LIVE = "live"
 internal const val CHIP_ALL = "all"
@@ -555,6 +560,9 @@ fun SportsScreen(
     // Hold Back: full screen on what's playing in the window (like Live TV's guide). Nothing
     // playing: Back works as usual.
     val hostActivity = androidx.compose.ui.platform.LocalContext.current as? com.nuvio.tv.MainActivity
+    // The Watch button gains focus while OK is still down. Drain that gesture
+    // across the page change, but always allow the next fresh press.
+    var drainGameHold by remember { mutableStateOf(false) }
     var backStartedHere by remember { mutableStateOf(false) }
     fun backToFullscreen() {
         val key = playingKey ?: return
@@ -611,6 +619,11 @@ fun SportsScreen(
             .guideBackdrop(backdrop)
             .onGloballyPositioned { root = it.boundsInRoot() }
             .onPreviewKeyEvent { e ->
+                if (drainGameHold && e.nativeKeyEvent.keyCode in gameSelectKeys) {
+                    val fresh = e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 && !e.nativeKeyEvent.isLongPress
+                    if (fresh || e.type == KeyEventType.KeyUp) drainGameHold = false
+                    if (!fresh) return@onPreviewKeyEvent true
+                }
                 if (e.key != Key.Back) return@onPreviewKeyEvent false
                 val native = e.nativeKeyEvent
                 val canGo = videoOn && playingKey != null && playingNow
@@ -770,6 +783,7 @@ fun SportsScreen(
                 onQuickWatch = ::quickWatch,
                 onGameHold = { ev ->
                     if (ev.state == GameState.LIVE && settings.gameAutoplay != SportsAutoplayMode.OFF) {
+                        drainGameHold = true
                         fromRoute = null
                         fromLabel = null
                         showDetails(ev)
