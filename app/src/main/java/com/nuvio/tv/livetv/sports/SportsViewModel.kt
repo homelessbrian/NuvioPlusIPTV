@@ -200,11 +200,17 @@ class SportsViewModel @Inject constructor(
         event: SportsEvent, matches: List<ChannelMatch>, mode: SportsAutoplayMode, limit: Int,
     ): ChannelMatch? {
         val sort = repo.channelOrder.value
-        val candidates = SportsAutoplay.candidates(matches, sort)
+        val ranked = SportsAutoplay.candidates(matches, sort)
+        val saved = repo.lastGameChannel(event.id) ?: repo.savedGameChannel(event.id)
+        val previous = ranked.firstOrNull { it.channel.key == saved && channelProbeHost.playbackGuard(it.channel)() }
+        val candidates = if (previous == null) ranked else listOf(previous) + (ranked - previous)
         if (candidates.isEmpty()) return null
         if (mode != SportsAutoplayMode.CHECK) return candidates.firstOrNull { channelProbeHost.playbackGuard(it.channel)() }
         // Keep the playback guard tied to the current profile, even if the check page has closed.
         val checks = channelProbeHost.checkForAutoplay(event.id, candidates.take(SportsAutoplay.checkCount(limit)).map { it.channel })
+        if (previous != null && SportsAutoplay.pick(listOf(previous), checks, sort) {
+                channelProbeHost.playbackGuard(it.channel)()
+            } != null) return previous
         return SportsAutoplay.pick(candidates, checks, sort) { channelProbeHost.playbackGuard(it.channel)() }
     }
 
