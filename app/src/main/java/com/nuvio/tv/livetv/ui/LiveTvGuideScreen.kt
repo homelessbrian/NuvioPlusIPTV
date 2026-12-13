@@ -1542,9 +1542,9 @@ private fun LiveTvGuideScreenBody(
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     // ---------------------------------------------------------------- time ruler
                     val dayLabels = rememberGuideDayLabels()
-                    val channelColWidth = channelColumnWidth(settings)
-                    val programAreaWidth: Dp? = if (gridWidthPx <= 0) null
-                        else with(androidx.compose.ui.platform.LocalDensity.current) { gridWidthPx.toDp() } - channelColWidth
+                    val gridWidth = with(androidx.compose.ui.platform.LocalDensity.current) { gridWidthPx.toDp() }
+                    val channelColWidth = channelColumnWidth(settings, gridWidth)
+                    val programAreaWidth: Dp? = if (gridWidthPx <= 0) null else gridWidth - channelColWidth
                     // Tight rows so at least 8 channels fit even with the info panel and preview on.
                     val rowHeight = guideRowHeight(settings)
                     Row(
@@ -2931,9 +2931,16 @@ private fun LiveTvGuideScreenBody(
     }
 }
 
-private fun channelColumnWidth(s: LiveTvSettings): Dp {
+private val LiveTvSettings.detailedNames get() = showChannelNames && detailedGuideRows
+
+private fun channelColumnWidth(s: LiveTvSettings, gridWidth: Dp): Dp {
     // Wider with a bigger Guide Size, so longer names still fit at the bigger text.
     val k = guideScale(s).coerceAtLeast(1f)
+    if (s.detailedNames) {
+        // The number and logo share one column. Reserve room for the program grid.
+        val target = (if (s.showChannelNumbers || s.showChannelLogos) 370.dp else 306.dp) * k
+        return if (gridWidth > 0.dp) minOf(target, gridWidth * 0.56f) else target
+    }
     var w = 16.dp
     if (s.showChannelNumbers) w += 52.dp * k
     if (s.showChannelLogos) w += 72.dp * k
@@ -3070,7 +3077,7 @@ private fun GuideHeader(
                             append(channelName)
                             playlistName?.let { append("  ·  $it") }
                         }
-                        LiveText(label, color = NuvioTheme.colors.TextSecondary, size = 14.sp, weight = FontWeight.Medium)
+                        LiveText(label, color = NuvioTheme.colors.TextSecondary, size = 14.sp, weight = FontWeight.Medium, marquee = settings.detailedNames)
                         }
                         // On now (red LIVE tag) and catch-up, as tags beside the channel.
                         if (GuideInfoPart.TAGS !in hid && block != null && block.program?.channelNameSchedule == null &&
@@ -3294,39 +3301,57 @@ private fun GuideRow(
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (settings.showChannelNumbers) {
-                LiveText(
-                    channel.number.toString(),
-                    // Wide enough for this list's longest number, right-aligned so every number
-                    // sits the same short distance from the logo regardless of digit count
-                    // (previously left-aligned, which pushed short numbers like "7" away from
-                    // the logo by the width of the group's longest number, e.g. "1205").
-                    modifier = Modifier.width(gdp(9f * numberDigits + 4f)),
-                    align = TextAlign.End,
-                    color = if (channelFocused) cell.text else NuvioTheme.colors.TextSecondary,
-                    size = gsp(14f),
-                    weight = FontWeight.Medium
-                )
-                Spacer(Modifier.width(6.dp))
-            }
-            if (settings.showChannelLogos) {
-                ChannelLogo(channel.logo, backup = channel.logoBackup, size = (rowHeight - 12.dp).coerceAtLeast(18.dp))
-                Spacer(Modifier.width(8.dp))
+            if (settings.detailedNames) {
+                if (settings.showChannelNumbers || settings.showChannelLogos) {
+                    Column(
+                        modifier = Modifier.width(gdp(maxOf(56f, 8f * numberDigits + 4f))),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (settings.showChannelLogos) {
+                            ChannelLogo(channel.logo, backup = channel.logoBackup, size = gdp(30f))
+                        }
+                        if (settings.showChannelNumbers) {
+                            LiveText(channel.number.toString(), color = cell.text, size = gsp(12f))
+                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+            } else {
+                if (settings.showChannelNumbers) {
+                    LiveText(
+                        channel.number.toString(),
+                        // Wide enough for this list's longest number, right-aligned so every number
+                        // sits the same short distance from the logo regardless of digit count
+                        // (previously left-aligned, which pushed short numbers like "7" away from
+                        // the logo by the width of the group's longest number, e.g. "1205").
+                        modifier = Modifier.width(gdp(9f * numberDigits + 4f)),
+                        align = TextAlign.End,
+                        color = if (channelFocused) cell.text else NuvioTheme.colors.TextSecondary,
+                        size = gsp(14f),
+                        weight = FontWeight.Medium
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                if (settings.showChannelLogos) {
+                    ChannelLogo(channel.logo, backup = channel.logoBackup, size = (rowHeight - 12.dp).coerceAtLeast(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                }
             }
             if (settings.showChannelNames) {
-                val twoLines = settings.twoLineChannelNames
+                val lines = when {
+                    settings.detailedNames -> 4
+                    settings.twoLineChannelNames -> 2
+                    else -> 1
+                }
                 LiveText(
                     channelName,
                     modifier = Modifier.weight(1f),
                     color = cell.text,
                     size = gsp(14f),
                     weight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
-                    // "Two-line channel names": a long name wraps onto a second line instead of
-                    // being cut off (no scrolling then, both lines already show).
-                    maxLines = if (twoLines) 2 else 1,
-                    lineHeight = if (twoLines) gsp(16f) else androidx.compose.ui.unit.TextUnit.Unspecified,
-                    // The row you're on scrolls a long name (also when the name itself has the highlight).
-                    marquee = !twoLines && (focusColumn != null || nameFocused || moving)
+                    maxLines = lines,
+                    lineHeight = if (lines > 1) gsp(16f) else androidx.compose.ui.unit.TextUnit.Unspecified,
+                    marquee = lines == 1 && (focusColumn != null || nameFocused || moving)
                 )
             } else {
                 Spacer(Modifier.weight(1f))
@@ -5266,6 +5291,7 @@ private fun guideRowHeight(s: LiveTvSettings): Dp {
         "XLARGE" -> if (s.showProgramTimes) 76.dp else 56.dp
         else -> if (s.showProgramTimes) 52.dp else 38.dp
     }
+    if (s.detailedNames) return 12.dp + 64.dp * guideScale(s)
     // Two-line channel names need room for two lines of the name.
     if (!s.twoLineChannelNames || !s.showChannelNames) return h
     val twoLineMin = when (s.effectiveGuideSize) {

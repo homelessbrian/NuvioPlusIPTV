@@ -102,6 +102,7 @@ class LiveTvPreferences @Inject internal constructor(
         val showImportProgress = booleanPreferencesKey("show_import_progress")
         val showNames = booleanPreferencesKey("show_channel_names")
         val twoLineNames = booleanPreferencesKey("two_line_channel_names")
+        val detailedRows = booleanPreferencesKey("detailed_guide_rows")
         val showNumbers = booleanPreferencesKey("show_channel_numbers")
         val markPlaying = booleanPreferencesKey("mark_playing_channel")
         val showLogos = booleanPreferencesKey("show_channel_logos")
@@ -763,6 +764,7 @@ class LiveTvPreferences @Inject internal constructor(
             showInSidebar = p[Keys.showInSidebar] ?: d.showInSidebar,
             showChannelNames = p[Keys.showNames] ?: d.showChannelNames,
             twoLineChannelNames = p[Keys.twoLineNames] ?: d.twoLineChannelNames,
+            detailedGuideRows = p[Keys.detailedRows] ?: d.detailedGuideRows,
             showChannelNumbers = p[Keys.showNumbers] ?: d.showChannelNumbers,
             markPlayingChannel = p[Keys.markPlaying] ?: d.markPlayingChannel,
             showChannelLogos = p[Keys.showLogos] ?: d.showChannelLogos,
@@ -1187,6 +1189,7 @@ class LiveTvPreferences @Inject internal constructor(
         putMenuBool(Keys.showInSidebar, s.showInSidebar, seenMenu.showInSidebar)
         p[Keys.showNames] = s.showChannelNames
         p[Keys.twoLineNames] = s.twoLineChannelNames
+        p[Keys.detailedRows] = s.detailedGuideRows
         p[Keys.showNumbers] = s.showChannelNumbers
         p[Keys.markPlaying] = s.markPlayingChannel
         p[Keys.showLogos] = s.showChannelLogos

@@ -1014,11 +1014,19 @@ internal fun LiveTvSettingsContent(
                     )
                     if (s.showChannelNames) {
                         SettingsToggleRow(
-                            context.getString(R.string.iptv_settings_two_line_channel_names),
-                            context.getString(R.string.iptv_settings_two_line_channel_names_desc),
-                            s.twoLineChannelNames,
-                            { update { it.copy(twoLineChannelNames = !it.twoLineChannelNames) } }
+                            context.getString(R.string.iptv_settings_detailed_guide_rows),
+                            context.getString(R.string.iptv_settings_detailed_guide_rows_desc),
+                            s.detailedGuideRows,
+                            { update { it.copy(detailedGuideRows = !it.detailedGuideRows) } }
                         )
+                        if (!s.detailedGuideRows) {
+                            SettingsToggleRow(
+                                context.getString(R.string.iptv_settings_two_line_channel_names),
+                                context.getString(R.string.iptv_settings_two_line_channel_names_desc),
+                                s.twoLineChannelNames,
+                                { update { it.copy(twoLineChannelNames = !it.twoLineChannelNames) } }
+                            )
+                        }
                     }
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_show_channel_numbers),
