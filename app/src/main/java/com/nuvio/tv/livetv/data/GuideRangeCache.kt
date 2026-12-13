@@ -46,18 +46,24 @@ internal class GuideRangeCache(
         basePrograms: Map<String, List<EpgProgram>>? = null,
         pinnedWindows: Map<String, List<Window>> = emptyMap()
     ): Retained {
-        val merged = HashMap(read)
+        var merged: HashMap<String, List<EpgProgram>>? = null
         val shared = IdentityHashMap<List<EpgProgram>, IdentityHashMap<List<EpgProgram>, List<EpgProgram>>>()
         // A complete now/next read already contains everything an off-screen, uncached
         // channel will retain. Only merge old lists that can contribute browsed hours.
         val candidates = if (basePrograms === read) windows.keys + visible + pinnedWindows.keys else keep.keys
         for (channel in candidates) {
             val list = keep[channel] ?: continue
-            val current = merged[channel]
-            merged[channel] = if (current.isNullOrEmpty() || current === list) list else shared.getOrPut(current) { IdentityHashMap() }
+            val current = read[channel]
+            val combined = if (current.isNullOrEmpty() || current === list) list else shared.getOrPut(current) { IdentityHashMap() }
                 .getOrPut(list) { mergeGuideShows(current, list) }
+            if (combined !== current) {
+                val next = merged ?: HashMap(read).also { merged = it }
+                next[channel] = combined
+            }
         }
-        return retain(merged, base, visible, viewport, trimBase = true, baseProgramsFor = basePrograms?.let { it::get }, pinnedWindows = pinnedWindows)
+        // With an explicit baseline, every unchanged list is already retained as-is.
+        return retain(merged ?: read, base, visible, viewport, trimBase = true, baseProgramsFor = basePrograms?.let { it::get },
+            pinnedWindows = pinnedWindows, trimKeys = candidates.takeIf { basePrograms === read })
     }
 
     /**
@@ -76,7 +82,8 @@ internal class GuideRangeCache(
         pinnedWindows: Map<String, List<Window>> = emptyMap(),
         // Lower limits for one call: 0 and 0 let go of every browsed channel that isn't on screen.
         maxChannels: Int = this.maxChannels,
-        maxPrograms: Int = this.maxPrograms
+        maxPrograms: Int = this.maxPrograms,
+        trimKeys: Collection<String>? = null
     ): Retained {
         var next: HashMap<String, List<EpgProgram>>? = null
         val incomplete = HashSet<String>()
@@ -105,7 +112,7 @@ internal class GuideRangeCache(
 
         if (trimBase) {
             val known = windows.toMap()
-            programs.keys.forEach { keep(it, known[it]) }
+            (trimKeys ?: programs.keys).forEach { keep(it, known[it]) }
         }
         val costs = HashMap<String, Int>()
         windows.keys.forEach { channel ->
