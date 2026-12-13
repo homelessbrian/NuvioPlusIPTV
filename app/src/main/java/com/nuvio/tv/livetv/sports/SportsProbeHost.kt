@@ -175,7 +175,12 @@ class SportsProbeHost @Inject constructor(
                 invalidate()
             }
         }
-        val networkLease = VpnPlaybackProtection.observeNetworkRecovery { owner.launch { invalidate() } }
+        val networkLease = VpnPlaybackProtection.observeNetworkRecovery {
+            owner.launch {
+                accountChecks.reset()
+                invalidate()
+            }
+        }
         val manager = context.getSystemService(ConnectivityManager::class.java)
         val callback = object : ConnectivityManager.NetworkCallback() {
             private var lastLink: Pair<Network, List<String>>? = null
