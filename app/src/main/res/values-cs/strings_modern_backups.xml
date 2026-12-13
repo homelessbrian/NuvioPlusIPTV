@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">Seskupeno podle vašeho nastavení v %1$s</string>
+    <string name="mbk_edit_order">Upravit pořadí</string>
+    <string name="mbk_playing_now">Právě hraje</string>
+</resources>

@@ -717,7 +717,7 @@ private val PanelMid get() = if (ModernLook.on) ModernLook.PanelMid else Color(0
  * a time, another group) lands it with a few rows above it.
  */
 @Composable
-private fun keepVisible(state: LazyListState, index: Int, instant: Boolean = false) {
+internal fun keepVisible(state: LazyListState, index: Int, instant: Boolean = false) {
     // When the last move was a moment ago (holding the button, quick presses), the list moves
     // at once instead of sliding: a slide that's cut short by the next press never finished, so
     // the highlight could run off the bottom of the panel faster than the list followed.
@@ -1155,7 +1155,9 @@ internal fun LiveTvBackupFlyout(
     gameTitle: String = "",
     gameChannels: List<LiveChannel> = emptyList(),
     /** What a game channel's guide says about the game ([EpgProgram]: what's on it now), for its row. */
-    gameGuide: (LiveChannel, EpgProgram?) -> com.nuvio.tv.livetv.sports.GuideLine? = { _, _ -> null }
+    gameGuide: (LiveChannel, EpgProgram?) -> com.nuvio.tv.livetv.sports.GuideLine? = { _, _ -> null },
+    /** The Modern look's "Edit order" pill opens Channel Order; null leaves the pill out. */
+    onEditOrder: (() -> Unit)? = null
 ) {
     val sizeSettings by viewModel.settings.collectAsStateWithLifecycle()
     val (textScale, rowScale) = when (sizeSettings.effectiveGuideSize) {
@@ -1168,7 +1170,7 @@ internal fun LiveTvBackupFlyout(
         LocalOverlayScale provides textScale,
         LocalOverlayRowScale provides rowScale
     ) {
-        BackupFlyoutContent(viewModel, channels, gameTitle, gameChannels, playingKey, onPick, onClose, modifier, onLongPress, menuOpen, gameGuide)
+        BackupFlyoutContent(viewModel, channels, gameTitle, gameChannels, playingKey, onPick, onClose, modifier, onLongPress, menuOpen, gameGuide, onEditOrder)
     }
 }
 
@@ -1184,8 +1186,11 @@ private fun BackupFlyoutContent(
     modifier: Modifier,
     onLongPress: (LiveChannel) -> Unit,
     menuOpen: Boolean,
-    gameGuide: (LiveChannel, EpgProgram?) -> com.nuvio.tv.livetv.sports.GuideLine?
+    gameGuide: (LiveChannel, EpgProgram?) -> com.nuvio.tv.livetv.sports.GuideLine?,
+    onEditOrder: (() -> Unit)?
 ) {
+    val modern = ModernLook.on
+    val editable = modern && onEditOrder != null
     val programs by viewModel.programs.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -1245,11 +1250,7 @@ private fun BackupFlyoutContent(
         delay(900)
         restingIndex = index
     }
-    Column(
-        modifier = modifier
-            .width(340.dp)
-            .fillMaxHeight()
-            .background(PanelDark)
+    val keys = Modifier
             .focusRequester(focus)
             .onPreviewKeyEvent { e ->
                 val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
@@ -1261,6 +1262,7 @@ private fun BackupFlyoutContent(
                     when {
                         longPressFired -> longPressFired = false
                         heldMs >= LONG_PRESS_MS -> { openMenu(); longPressFired = false }
+                        index < 0 -> onEditOrder?.invoke()
                         else -> channels.getOrNull(index)?.let(onPick)
                     }
                     return@onPreviewKeyEvent true
@@ -1268,7 +1270,9 @@ private fun BackupFlyoutContent(
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent isOk || e.key == Key.Back
                 activity++
                 when {
-                    e.key == Key.DirectionUp -> index = (index - 1).let { if (it < 0) channels.lastIndex else it }.coerceAtLeast(0)
+                    e.key == Key.DirectionUp -> index = (index - 1).let {
+                        if (it < 0) (if (it == -1 && editable) -1 else channels.lastIndex) else it
+                    }.coerceAtLeast(if (editable) -1 else 0)
                     e.key == Key.DirectionDown -> index = (index + 1).let { if (it > channels.lastIndex) 0 else it }
                     isOk -> if (e.nativeKeyEvent.repeatCount == 0) {
                         // A new press: OK is acted on when it's let go, so a hold never switches first.
@@ -1288,6 +1292,37 @@ private fun BackupFlyoutContent(
                 true
             }
             .focusable()
+    if (modern) {
+        val channelName = remember(playingKey, copies) { copies.firstOrNull { it.key == playingKey }?.name ?: viewModel.channelByKey(playingKey)?.name.orEmpty() }
+        Box(modifier.fillMaxSize()) {
+            com.nuvio.tv.livetv.mui.MuiBackupFlyout(
+                keys = keys, channelName = channelName, count = channels.size,
+                gameTitle = if (gameChannels.isNotEmpty()) gameTitle else "",
+                showEdit = editable, editFocused = index < 0, state = state,
+                list = {
+                    var start = 0
+                    sections.forEach { sec ->
+                        val base = start
+                        start += sec.channels.size
+                        if (headed) item(key = "head:" + sec.key) { com.nuvio.tv.livetv.mui.MuiBackupHeading(sec.title, sec.addon, sec.channels.size) }
+                        itemsIndexed(sec.channels, key = { _, c -> c.key }) { j, ch ->
+                            val i = base + j
+                            val p = programs[ch.key]?.firstOrNull { now >= it.startMs && now < it.stopMs } ?: viewModel.currentProgram(ch.key)
+                            com.nuvio.tv.livetv.mui.MuiBackupRow(
+                                ch = ch, focused = i == index, playing = ch.key == playingKey, showLogo = settings.showChannelLogos,
+                                from = playlistNames[ch.sourceId] ?: ch.sourceName, program = p, now = now,
+                                guide = if (ch.key in gameKeys) gameGuide(ch, p) else null,
+                                check = checks[ch.key], sameChannel = ch.key in sameKeys
+                            )
+                        }
+                    }
+                }
+            )
+        }
+        return
+    }
+    Column(
+        modifier = modifier.width(340.dp).fillMaxHeight().background(PanelDark).then(keys)
     ) {
         PanelHeader {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

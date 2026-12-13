@@ -180,6 +180,8 @@ fun LiveTvPlayerScreen(
     // The backup copy whose long-press menu is open, the copy the bar's list reopens on, and a
     // tick that rebuilds the backups list after that menu (a rename, a new number).
     var backupMenuFor by remember { mutableStateOf<LiveChannel?>(null) }
+    // The Modern Backups list's Edit order pill: Channel Order, over the list.
+    var backupOrderOpen by remember { mutableStateOf(false) }
     var backupMenuLastKey by remember { mutableStateOf<String?>(null) }
     var backupsTick by remember { mutableIntStateOf(0) }
     // Where the backup button sits, so the backup list can open as a flyout right above it.
@@ -1736,7 +1738,8 @@ fun LiveTvPlayerScreen(
                 modifier = Modifier.align(Alignment.CenterEnd),
                 // An add-on stream has no channel options (record, favorites, rename…).
                 onLongPress = { ch -> if (ch.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID) backupMenuFor = ch },
-                menuOpen = backupMenuFor != null,
+                menuOpen = backupMenuFor != null || backupOrderOpen,
+                onEditOrder = { backupOrderOpen = true },
                 onPick = { ch ->
                     if (keepBackupsOpen(ch)) return@LiveTvBackupFlyout
                     dialog = PlayerDialog.NONE
@@ -2161,6 +2164,7 @@ fun LiveTvPlayerScreen(
         PlayerDialog.BACKUP_FLYOUT -> if (!anyBackups) dialog = PlayerDialog.NONE
         PlayerDialog.NONE -> Unit
     }
+    if (backupOrderOpen) BackupOrderFromPlayer(onDismiss = { backupOrderOpen = false; backupsTick++ })
     // Holding OK on a copy in either backups list: its options (record, favorites, rename…).
     backupMenuFor?.let { ch ->
         val closeAll = {
@@ -2190,6 +2194,21 @@ fun LiveTvPlayerScreen(
     }
     }
     }
+}
+
+/** Channel Order over the player (the Modern Backups list's Edit order pill). */
+@Composable
+private fun BackupOrderFromPlayer(onDismiss: () -> Unit) {
+    val vm: LiveTvSettingsViewModel = hiltViewModel()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val playlists by vm.playlists.collectAsStateWithLifecycle()
+    com.nuvio.tv.ui.screens.settings.BackupOrderDialog(
+        settings = settings, playlists = playlists,
+        addonNames = { vm.liveStreamAddonNames() },
+        groupNames = vm::groupNames,
+        onUpdate = vm::update,
+        onDismiss = onDismiss
+    )
 }
 
 @Composable

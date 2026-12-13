@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">%1$s içinde ayarladığınız şekilde gruplandı</string>
+    <string name="mbk_edit_order">Sırayı düzenle</string>
+    <string name="mbk_playing_now">Şimdi oynuyor</string>
+</resources>

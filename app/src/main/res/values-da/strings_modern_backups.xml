@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">Grupperet, som du har sat det op i %1$s</string>
+    <string name="mbk_edit_order">Rediger rækkefølge</string>
+    <string name="mbk_playing_now">Afspilles nu</string>
+</resources>

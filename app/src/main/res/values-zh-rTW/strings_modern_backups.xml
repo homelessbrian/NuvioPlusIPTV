@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">依你在「%1$s」中的設定分組</string>
+    <string name="mbk_edit_order">編輯順序</string>
+    <string name="mbk_playing_now">正在播放</string>
+</resources>

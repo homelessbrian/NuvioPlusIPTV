@@ -100,6 +100,8 @@ Turn on **Simple Live TV** in **Settings → Live TV → Playback → Opening & 
 
 With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Opening & Channel Surfing), **OK** on another channel switches to it and the list stays open; **OK** on the playing channel or **Back** closes it. The same goes for the **Backups** lists (the play bar's Backups button and **▶** twice in full screen).
 
+With the **Modern Interface**, the Backups list (**▶** twice in full screen) is a card on the right edge: **▲ / ▼** move through the copies (**▲** from the first copy reaches the **Edit order** pill, which opens Channel Order; **OK** on it opens it, **Back** returns to the list), **OK** switches to the highlighted copy, hold **OK** for its options, **◀** or **Back** closes it.
+
 ### On Demand
 | Button | Action |
 |---|---|

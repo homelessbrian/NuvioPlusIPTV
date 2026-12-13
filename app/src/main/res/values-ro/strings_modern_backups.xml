@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">Grupate așa cum ai setat în %1$s</string>
+    <string name="mbk_edit_order">Editează ordinea</string>
+    <string name="mbk_playing_now">Se redă acum</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">Gegroepeerd zoals je hebt ingesteld in %1$s</string>
+    <string name="mbk_edit_order">Volgorde aanpassen</string>
+    <string name="mbk_playing_now">Speelt nu</string>
+</resources>

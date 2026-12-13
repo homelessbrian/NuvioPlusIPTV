@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">%1$s で設定したとおりにグループ化</string>
+    <string name="mbk_edit_order">順序を編集</string>
+    <string name="mbk_playing_now">再生中</string>
+</resources>

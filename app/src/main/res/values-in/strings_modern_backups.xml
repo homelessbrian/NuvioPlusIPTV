@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">Dikelompokkan sesuai pengaturan Anda di %1$s</string>
+    <string name="mbk_edit_order">Ubah urutan</string>
+    <string name="mbk_playing_now">Sedang diputar</string>
+</resources>

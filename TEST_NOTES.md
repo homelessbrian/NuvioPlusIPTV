@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern Interface: the Backups list (Right twice in full screen) has the new card look, with a PLAYING NOW tag, quality badges, and an Edit order pill that opens Channel Order
 - Xtream logins can have backup servers: if the main address is down, the next one is used automatically
 - Xtream playlists can use a tidier channel list from an M3U link (playlist menu › Channel lineup), while still playing through Xtream
 - Leaving Multiview now plays the big pane full screen instead of dropping you at the guide with nothing playing; Make primary swaps a small pane into the big one
