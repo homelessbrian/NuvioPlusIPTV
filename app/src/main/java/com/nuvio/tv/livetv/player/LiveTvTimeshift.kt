@@ -135,7 +135,7 @@ class LiveTvTimeshift(private val context: Context) {
         if (mimeType == StalkerMimeProbe.DASH) return null
         stop()
         val previousProvider = pendingLiveRelease()
-        val isHls = mimeType == StalkerMimeProbe.HLS || url.lowercase().substringBefore('?').endsWith(".m3u8") || url.contains("m3u8", ignoreCase = true)
+        val isHls = LiveStreamFormats.isHls(url, mimeType)
         val shared = fastTs && reconnect && !isHls
         // For a shared tune, even probing a slow drive must not delay the first live bytes.
         val dir = if (shared) File(baseDir, java.util.UUID.randomUUID().toString())

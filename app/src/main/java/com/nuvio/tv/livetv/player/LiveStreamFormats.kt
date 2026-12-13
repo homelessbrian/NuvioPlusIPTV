@@ -62,6 +62,13 @@ internal object LiveStreamFormats {
         }
     }
 
+    /** MIME supplied by a resolver wins over clues in the URL. */
+    fun isHls(url: String, mimeType: String? = null): Boolean =
+        if (mimeType != null) mimeType == MimeTypes.APPLICATION_M3U8
+        else url.contains("m3u8", ignoreCase = true) ||
+            url.substringBefore('?').contains("/hls/", ignoreCase = true) ||
+            com.nuvio.tv.livetv.model.PlaylistSource.asksForHls(url)
+
     /** Formats tried, in order, for a link that doesn't say what it is ("container unsupported"). */
     val FORMAT_GUESSES = listOf(MimeTypes.APPLICATION_M3U8, MimeTypes.APPLICATION_MPD)
 
