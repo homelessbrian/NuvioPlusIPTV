@@ -164,7 +164,11 @@ internal class SportsMatcher(
     fun match(input: Input, onUrgent: ((Map<String, List<ChannelMatch>>) -> Unit)? = null): Result {
         checkpoint()
         val byKey = input.byKey ?: input.channels.associateBy { it.key }
-        val rank = preferenceRank(input.settings)
+        val preference = preferenceRank(input.settings)
+        // Sorting calls the same rank repeatedly across networks and games. Use object
+        // identity so two copies of a key with different display metadata stay distinct.
+        val ranks = java.util.IdentityHashMap<LiveChannel, Int>()
+        fun rank(ch: LiveChannel): Int = ranks.getOrPut(ch) { preference(ch) }
         // A provider's channel can match many games. Parse its label once for this pass,
         // including channels whose names contain no quality information.
         val qualities = HashMap<String, SportsReportedQuality>()
@@ -367,7 +371,7 @@ internal class SportsMatcher(
             // Every channel the guide has for it (FHD/HD/SD copies are folded into one row on the
             // game page, other regions under "+ N from other regions"), so nothing the guide shows
             // is left out. 40 is only a guard against a runaway list; it costs no extra searching.
-            val ranked = orderedMatches(list, input.settings.bestChannelFirst, rank) { quality(it.channel) }
+            val ranked = orderedMatches(list, input.settings.bestChannelFirst, ::rank) { quality(it.channel) }
             return capMatches(ranked, input.channelSort) { quality(it.channel).height }
         }
         fun urgent(ev: SportsEvent) = ev.state == GameState.LIVE ||
