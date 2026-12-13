@@ -24,12 +24,14 @@ import com.nuvio.tv.livetv.sports.probe.SportsProbeHistory
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
 import com.nuvio.tv.livetv.sports.probe.SportsProbeStatus
 import com.nuvio.tv.livetv.sports.probe.SPORTS_PROBE_ACCOUNT_BUSY
+import com.nuvio.tv.livetv.sports.probe.SPORTS_PROBE_ACCOUNT_UNKNOWN
 import com.nuvio.vpn.android.VpnPlaybackProtection
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -266,9 +268,99 @@ class SportsProbeHostTest {
         assertEquals(0, fixture.opens)
 
         remoteActive = 0
-        advanceTimeBy(45_001)
+        advanceTimeBy(5_001)
         runCurrent()
         assertEquals(listOf(spare), fixture.checkedChannels)
+    }
+
+    @Test fun `recheck refreshes a busy preview account without opening a stream while full`() = runTest {
+        val other = secondFeed()
+        val fixture = Fixture(backgroundScope, otherChannels = listOf(other))
+        var active = 2
+        var reads = 0
+        fixture.connectionUsage = { reads++; usage(active, limit = 2) }
+        fixture.settings.value = fixture.settings.value.copy(checkChannelsDuringPlayback = true)
+        fixture.played()
+        fixture.open()
+        runCurrent()
+        assertEquals(SPORTS_PROBE_ACCOUNT_BUSY, fixture.host.results.value.getValue(other.key).detail)
+        val initiallyRead = reads
+
+        assertTrue(fixture.host.recheck("game"))
+        runCurrent()
+        assertEquals(initiallyRead, reads)
+        assertEquals(0, fixture.opens)
+        assertTrue(fixture.host.results.value.getValue(fixture.channel.key).playbackVerified)
+
+        active = 1
+        advanceTimeBy(2_001)
+        assertTrue(fixture.host.recheck("game"))
+        runCurrent()
+        assertEquals(initiallyRead + 1, reads)
+        assertEquals(listOf(other), fixture.checkedChannels)
+        assertEquals(SportsProbeStatus.WORKING, fixture.host.results.value.getValue(other.key).status)
+    }
+
+    @Test fun `off skips automatic checks and recheck works without preview or account lookup`() = runTest {
+        val other = secondFeed()
+        val fixture = Fixture(backgroundScope, otherChannels = listOf(other))
+        var reads = 0
+        fixture.settings.value = fixture.settings.value.copy(autoCheckChannels = false)
+        fixture.connectionUsage = { reads++; null }
+        fixture.open()
+        runCurrent()
+        assertTrue(fixture.host.results.value.isEmpty())
+        assertEquals(0, fixture.opens)
+        assertTrue(fixture.host.recheck("game"))
+        runCurrent()
+        assertEquals(listOf(fixture.channel, other), fixture.checkedChannels)
+        assertEquals(0, reads)
+    }
+
+    @Test fun `missing capacity stays unverified and can recover on recheck`() = runTest {
+        val other = secondFeed()
+        val fixture = Fixture(backgroundScope, otherChannels = listOf(other))
+        fixture.connectionUsage = { null }
+        fixture.settings.value = fixture.settings.value.copy(checkChannelsDuringPlayback = true)
+        fixture.played()
+        fixture.open()
+        runCurrent()
+        assertEquals(SPORTS_PROBE_ACCOUNT_UNKNOWN, fixture.host.results.value.getValue(other.key).detail)
+        assertEquals(0, fixture.opens)
+
+        fixture.connectionUsage = { usage(active = 1, limit = 2) }
+        advanceTimeBy(2_001)
+        assertTrue(fixture.host.recheck("game"))
+        runCurrent()
+        assertEquals(listOf(other), fixture.checkedChannels)
+    }
+
+    @Test fun `account expiry waits for a running probe and preserves its result`() = runTest {
+        val other = secondFeed()
+        val next = other.copy(key = "next-feed")
+        val fixture = Fixture(backgroundScope, otherChannels = listOf(other, next))
+        val finished = CompletableDeferred<Unit>()
+        var reads = 0
+        fixture.connectionUsage = { reads++; usage(active = 1, limit = 2) }
+        fixture.waitForProbe = { if (it == other) finished.await() }
+        fixture.settings.value = fixture.settings.value.copy(checkChannelsDuringPlayback = true)
+        fixture.played()
+        fixture.open()
+        runCurrent()
+        assertEquals(SportsProbeStatus.CHECKING, fixture.host.results.value.getValue(other.key).status)
+
+        advanceTimeBy(45_001)
+        runCurrent()
+        assertEquals(1, reads)
+        assertEquals(listOf(other), fixture.checkedChannels)
+        assertEquals(SportsProbeStatus.CHECKING, fixture.host.results.value.getValue(other.key).status)
+
+        finished.complete(Unit)
+        runCurrent()
+        assertEquals(2, reads)
+        assertEquals(listOf(other, next), fixture.checkedChannels)
+        assertEquals(SportsProbeStatus.WORKING, fixture.host.results.value.getValue(other.key).status)
+        assertEquals(SportsProbeStatus.WORKING, fixture.host.results.value.getValue(next.key).status)
     }
 
     @Test fun `profile changes revoke an already captured playback guard and cached health`() = runTest {
@@ -486,6 +578,7 @@ class SportsProbeHostTest {
         val checkedChannels = mutableListOf<LiveChannel>()
         val opens: Int get() = checkedChannels.size
         var connectionUsage: (PlaylistSource) -> PlaylistConnectionUsage? = { usage(active = 1, limit = 2) }
+        var waitForProbe: suspend (LiveChannel) -> Unit = {}
         private var playing: LiveChannel? = null
         val host: SportsProbeHost
 
@@ -493,8 +586,9 @@ class SportsProbeHostTest {
             if (publishUser) user.tryEmit(LiveUserState())
             val context = mockk<Context> { every { getSystemService(ConnectivityManager::class.java) } returns null }
             val engine = mockk<AndroidSportsChannelProbe> {
-                coEvery { check(any()) } answers {
+                coEvery { check(any()) } coAnswers {
                     checkedChannels.add(firstArg())
+                    waitForProbe(firstArg())
                     SportsProbeResult(SportsProbeStatus.WORKING, 1920, 1080, frameRate = 59.94f)
                 }
             }
