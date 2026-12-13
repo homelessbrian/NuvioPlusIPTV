@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">रीप्ले</string>
+    <string name="msp_tab_info">जानकारी</string>
+    <string name="msp_in_the_table" formatted="true">तालिका में %1$s · %2$s</string>
+    <string name="msp_auto_switch">अपने-आप बदलें</string>
+    <string name="msp_auto_switch_on">अपने-आप बदलना चालू</string>
+    <string name="msp_recording_set">रिकॉर्डिंग तय</string>
+    <string name="msp_score_alerts">स्कोर अलर्ट</string>
+    <string name="msp_score_alerts_on">स्कोर अलर्ट चालू</string>
+    <string name="msp_pinned">पिन किया</string>
+    <string name="msp_follow_team" formatted="true">%1$s को फ़ॉलो करें</string>
+    <string name="msp_following_team" formatted="true">%1$s को फ़ॉलो कर रहे हैं</string>
+    <string name="msp_sort_title">इस मैच के चैनल</string>
+    <string name="msp_sort_hint">अपने क्रम में रखें या फिर से जाँचें</string>
+    <string name="msp_channel_order">चैनल क्रम</string>
+    <string name="msp_channel_order_hint">कौन-सी प्लेलिस्ट, ऐड-ऑन और क्वालिटी पहले आएँ</string>
+    <string name="msp_recheck_hint">हर चैनल चल रहा है यह फिर से जाँचता है</string>
+    <string name="msp_best_first">सबसे अच्छे पहले</string>
+    <string name="msp_your_order">आपका क्रम</string>
+    <string name="msp_sort_recheck">क्रम · फिर से जाँचें</string>
+    <string name="msp_watch_it_again">फिर से देखें</string>
+    <string name="msp_full_replay">पूरा मैच</string>
+    <string name="msp_catchup_from" formatted="true">%1$s कैच-अप</string>
+    <string name="msp_condensed">छोटा मैच</string>
+    <string name="msp_recap">सारांश</string>
+    <string name="msp_highlights">हाइलाइट्स</string>
+    <string name="msp_your_recording">आपकी रिकॉर्डिंग</string>
+    <string name="msp_recorded_on" formatted="true">रिकॉर्ड %1$s</string>
+    <string name="msp_tag_full">पूरा</string>
+    <string name="msp_tag_condensed">छोटा</string>
+    <string name="msp_tag_recap">सारांश</string>
+    <string name="msp_tag_highlights">हाइलाइट्स</string>
+    <string name="msp_tag_play">क्लिप</string>
+    <string name="msp_tag_recorded">रिकॉर्डेड</string>
+    <string name="msp_no_replays">आपकी प्लेलिस्ट में फिर से देखने को कुछ नहीं है। Nuvio Live Sports ऐड-ऑन में कई मैचों के रीप्ले हैं।</string>
+    <string name="msp_get_nuvio_sports">Nuvio Live Sports पाएँ</string>
+    <string name="msp_whats_happened">क्या हुआ</string>
+    <string name="msp_goal">गोल</string>
+    <string name="msp_stats">आँकड़े</string>
+    <string name="msp_last_meeting" formatted="true">पिछला मुकाबला: %1$s</string>
+    <string name="msp_full_table">पूरी तालिका</string>
+    <string name="msp_table_shaded">इस मैच की दोनों टीमें हाइलाइट हैं</string>
+    <string name="msp_table_hint">पूरी तालिका के लिए नीचे · दोनों टीमें हाइलाइट हैं</string>
+    <string name="msp_kickoff">किक-ऑफ़</string>
+    <string name="msp_starts">शुरू</string>
+    <string name="msp_stadium">स्टेडियम</string>
+    <string name="msp_referee">रेफ़री</string>
+    <string name="msp_attendance">दर्शक</string>
+    <string name="msp_weather">मौसम</string>
+    <string name="msp_on_tv">टीवी पर</string>
+    <string name="msp_round">राउंड</string>
+</resources>

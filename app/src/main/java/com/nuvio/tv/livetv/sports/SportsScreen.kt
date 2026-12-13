@@ -2742,14 +2742,14 @@ private fun periodLine(sides: List<Side>, sport: Sport): String {
  * Whether each side's scores by period add up to its score. ESPN's live rugby leaves them at 0
  * all game, which showed 0-0 halves beside a 32-12 score: for rugby such a table is left out.
  */
-private fun periodsAddUp(sides: List<Side>): Boolean = sides.all { s ->
+internal fun periodsAddUp(sides: List<Side>): Boolean = sides.all { s ->
     val total = s.score?.toDoubleOrNull() ?: return@all true
     val parts = s.periods.map { it.toDoubleOrNull() ?: return@all true }
     parts.isEmpty() || kotlin.math.abs(parts.sum() - total) < 0.01
 }
 
 @androidx.annotation.StringRes
-private fun periodHeading(sport: Sport): Int = when (sport) {
+internal fun periodHeading(sport: Sport): Int = when (sport) {
     Sport.BASEBALL -> R.string.iptv_sports_by_inning
     Sport.HOCKEY -> R.string.iptv_sports_by_period
     Sport.FOOTBALL, Sport.RUGBY, Sport.HANDBALL -> R.string.iptv_sports_by_half
@@ -2872,7 +2872,7 @@ private fun PlayRow(p: ScoringPlay, sport: Sport, sides: List<Side> = emptyList(
 // ------------------------------------------------------------------ fixing the channel
 
 @Composable
-private fun FixChannelDialog(ev: SportsEvent, matches: List<ChannelMatch>, hideScores: Boolean, viewModel: SportsViewModel, onDismiss: () -> Unit) {
+internal fun FixChannelDialog(ev: SportsEvent, matches: List<ChannelMatch>, hideScores: Boolean, viewModel: SportsViewModel, onDismiss: () -> Unit) {
     val noticeContext = androidx.compose.ui.platform.LocalContext.current
     var picking by remember(ev.id) { mutableStateOf(false) }
     var chosen by remember { mutableStateOf<LiveChannel?>(null) }
@@ -3147,7 +3147,7 @@ internal fun clock(ms: Long, use24h: Boolean): String = formatClock(ms, use24h)
  * when the score changed could leave the newest goal out until the next one.)
  */
 @Composable
-private fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean, viewModel: SportsViewModel): List<ScoringPlay> {
+internal fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean, viewModel: SportsViewModel): List<ScoringPlay> {
     var plays by remember(ev.id) { mutableStateOf<List<ScoringPlay>>(emptyList()) }
     val latest = androidx.compose.runtime.rememberUpdatedState(ev)
     LaunchedEffect(ev.id, ev.state, ev.away?.score, ev.home?.score, hideScores) {

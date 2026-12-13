@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Reluări</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s în clasament</string>
+    <string name="msp_auto_switch">Comutare automată</string>
+    <string name="msp_auto_switch_on">Comutare automată activă</string>
+    <string name="msp_recording_set">Înregistrare programată</string>
+    <string name="msp_score_alerts">Alerte de scor</string>
+    <string name="msp_score_alerts_on">Alerte de scor active</string>
+    <string name="msp_pinned">Fixat</string>
+    <string name="msp_follow_team" formatted="true">Urmărește %1$s</string>
+    <string name="msp_following_team" formatted="true">Urmărești %1$s</string>
+    <string name="msp_sort_title">Canale pentru acest meci</string>
+    <string name="msp_sort_hint">Pune-le în ordinea ta sau verifică-le din nou</string>
+    <string name="msp_channel_order">Ordinea canalelor</string>
+    <string name="msp_channel_order_hint">Ce liste, suplimente și calități vin primele</string>
+    <string name="msp_recheck_hint">Verifică din nou că fiecare canal funcționează</string>
+    <string name="msp_best_first">cele mai bune primele</string>
+    <string name="msp_your_order">ordinea ta</string>
+    <string name="msp_sort_recheck">Sortează · Verifică din nou</string>
+    <string name="msp_watch_it_again">Revezi</string>
+    <string name="msp_full_replay">Meci întreg</string>
+    <string name="msp_catchup_from" formatted="true">Reluare de pe %1$s</string>
+    <string name="msp_condensed">Meci condensat</string>
+    <string name="msp_recap">Rezumat</string>
+    <string name="msp_highlights">Faze importante</string>
+    <string name="msp_your_recording">Înregistrarea ta</string>
+    <string name="msp_recorded_on" formatted="true">Înregistrat %1$s</string>
+    <string name="msp_tag_full">ÎNTREG</string>
+    <string name="msp_tag_condensed">CONDENSAT</string>
+    <string name="msp_tag_recap">REZUMAT</string>
+    <string name="msp_tag_highlights">FAZE</string>
+    <string name="msp_tag_play">CLIP</string>
+    <string name="msp_tag_recorded">ÎNREGISTRAT</string>
+    <string name="msp_no_replays">Nimic de revăzut în listele tale. Suplimentul Nuvio Live Sports are reluări pentru multe meciuri.</string>
+    <string name="msp_get_nuvio_sports">Obține Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Ce s-a întâmplat</string>
+    <string name="msp_goal">Gol</string>
+    <string name="msp_stats">Statistici</string>
+    <string name="msp_last_meeting" formatted="true">Ultima întâlnire: %1$s</string>
+    <string name="msp_full_table">Clasament complet</string>
+    <string name="msp_table_shaded">Ambele echipe ale meciului sunt evidențiate</string>
+    <string name="msp_table_hint">Jos pentru clasamentul complet · ambele echipe sunt evidențiate</string>
+    <string name="msp_kickoff">Lovitura de început</string>
+    <string name="msp_starts">Începe</string>
+    <string name="msp_stadium">Stadion</string>
+    <string name="msp_referee">Arbitru</string>
+    <string name="msp_attendance">Spectatori</string>
+    <string name="msp_weather">Vreme</string>
+    <string name="msp_on_tv">La TV</string>
+    <string name="msp_round">Etapa</string>
+</resources>

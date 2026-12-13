@@ -499,7 +499,7 @@ private fun MomentRow(m: GameMoment, team: TeamInfo?) {
  * Football and rugby: ESPN's key events, plus the injuries and tactical changes only the wider
  * match feed reports, each put in at its minute.
  */
-private fun withExtraMoments(moments: List<GameMoment>, incidents: List<MatchIncident>, homeId: String?): List<GameMoment> {
+internal fun withExtraMoments(moments: List<GameMoment>, incidents: List<MatchIncident>, homeId: String?): List<GameMoment> {
     val extra = incidents.mapNotNull { i ->
         val kind = when (i.kind) {
             MatchIncidentKind.INJURY -> MomentKind.INJURY

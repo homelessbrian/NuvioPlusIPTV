@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Snimci</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s na tabeli</string>
+    <string name="msp_auto_switch">Automatska promena</string>
+    <string name="msp_auto_switch_on">Automatska promena uklj.</string>
+    <string name="msp_recording_set">Snimanje zakazano</string>
+    <string name="msp_score_alerts">Obaveštenja o rezultatu</string>
+    <string name="msp_score_alerts_on">Obaveštenja o rezultatu uklj.</string>
+    <string name="msp_pinned">Zakačeno</string>
+    <string name="msp_follow_team" formatted="true">Prati %1$s</string>
+    <string name="msp_following_team" formatted="true">Pratiš %1$s</string>
+    <string name="msp_sort_title">Kanali za ovu utakmicu</string>
+    <string name="msp_sort_hint">Poređaj ih po svom ili ih ponovo proveri</string>
+    <string name="msp_channel_order">Redosled kanala</string>
+    <string name="msp_channel_order_hint">Koje liste, dodaci i kvaliteti idu prvi</string>
+    <string name="msp_recheck_hint">Ponovo proverava da li svaki kanal radi</string>
+    <string name="msp_best_first">najbolji prvi</string>
+    <string name="msp_your_order">tvoj redosled</string>
+    <string name="msp_sort_recheck">Poređaj · Proveri ponovo</string>
+    <string name="msp_watch_it_again">Pogledaj ponovo</string>
+    <string name="msp_full_replay">Cela utakmica</string>
+    <string name="msp_catchup_from" formatted="true">%1$s unazad</string>
+    <string name="msp_condensed">Skraćena utakmica</string>
+    <string name="msp_recap">Sažetak</string>
+    <string name="msp_highlights">Najbolji trenuci</string>
+    <string name="msp_your_recording">Tvoj snimak</string>
+    <string name="msp_recorded_on" formatted="true">Snimljeno %1$s</string>
+    <string name="msp_tag_full">CELA</string>
+    <string name="msp_tag_condensed">SKRAĆENA</string>
+    <string name="msp_tag_recap">SAŽETAK</string>
+    <string name="msp_tag_highlights">TRENUCI</string>
+    <string name="msp_tag_play">ISEČAK</string>
+    <string name="msp_tag_recorded">SNIMLJENO</string>
+    <string name="msp_no_replays">U tvojim listama nema ničega za ponovno gledanje. Dodatak Nuvio Live Sports ima snimke mnogih utakmica.</string>
+    <string name="msp_get_nuvio_sports">Nabavi Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Šta se desilo</string>
+    <string name="msp_goal">Gol</string>
+    <string name="msp_stats">Statistika</string>
+    <string name="msp_last_meeting" formatted="true">Poslednji susret: %1$s</string>
+    <string name="msp_full_table">Cela tabela</string>
+    <string name="msp_table_shaded">Oba tima ove utakmice su istaknuta</string>
+    <string name="msp_table_hint">Dole za celu tabelu · oba tima su istaknuta</string>
+    <string name="msp_kickoff">Početni udarac</string>
+    <string name="msp_starts">Početak</string>
+    <string name="msp_stadium">Stadion</string>
+    <string name="msp_referee">Sudija</string>
+    <string name="msp_attendance">Gledaoci</string>
+    <string name="msp_weather">Vreme</string>
+    <string name="msp_on_tv">Na TV-u</string>
+    <string name="msp_round">Kolo</string>
+</resources>

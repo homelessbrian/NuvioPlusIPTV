@@ -169,6 +169,21 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **OK** on **Overview** (or **▼** from the tabs) | Into the overview when it holds more than fits (a fight card, a leaderboard); **▲ / ▼** scroll it, **▲** at the top goes back to the tabs |
 | **Back** | Back to the list |
 
+### A game's page with the Modern Interface
+The page opens as a sheet on the right; the page behind stays where it was.
+
+| Button | Action |
+|---|---|
+| **OK** on a channel | Watch it full screen |
+| **▲** from the tabs | The game's buttons: **Remind me** and **Auto-switch** (upcoming), **Record**, **From the start**, **Score alerts**, **Pin score**, **Follow** each team, **Fix channel** · **◀ / ▶** move along them |
+| **◀ / ▶** on the tabs | Moving onto a tab shows it: **Channels** (**Replays** once the game is over), **Overview**, **Form**, **Table**, **Info**, and **Players** / **Win Chance** when the game has them |
+| **▼** from the tabs | Into the tab · **▲ / ▼** go through it |
+| **OK** on **Sort · Recheck** | **Channel order**, **Recheck** the channels, and other regions' channels when a region is set |
+| **OK** on **Line-ups** (Overview) | Shows or hides the line-ups |
+| **OK** on **Full table** (Table) | The whole table, with both teams shaded |
+| **OK** on a replay, highlight or your recording | Plays it full screen |
+| **Back** | Closes the page |
+
 ### Tables
 | Button | Action |
 |---|---|

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">重播</string>
+    <string name="msp_tab_info">資訊</string>
+    <string name="msp_in_the_table" formatted="true">積分榜 %1$s · %2$s</string>
+    <string name="msp_auto_switch">自動切換</string>
+    <string name="msp_auto_switch_on">自動切換已開</string>
+    <string name="msp_recording_set">已預約錄影</string>
+    <string name="msp_score_alerts">比分提醒</string>
+    <string name="msp_score_alerts_on">比分提醒已開</string>
+    <string name="msp_pinned">已釘選</string>
+    <string name="msp_follow_team" formatted="true">追蹤%1$s</string>
+    <string name="msp_following_team" formatted="true">已追蹤%1$s</string>
+    <string name="msp_sort_title">本場比賽的頻道</string>
+    <string name="msp_sort_hint">依你的順序排列，或重新檢查</string>
+    <string name="msp_channel_order">頻道順序</string>
+    <string name="msp_channel_order_hint">哪些播放清單、外掛和畫質排在前面</string>
+    <string name="msp_recheck_hint">重新檢查每個頻道能否播放</string>
+    <string name="msp_best_first">最佳優先</string>
+    <string name="msp_your_order">你的順序</string>
+    <string name="msp_sort_recheck">排序 · 重新檢查</string>
+    <string name="msp_watch_it_again">再看一次</string>
+    <string name="msp_full_replay">全場比賽</string>
+    <string name="msp_catchup_from" formatted="true">%1$s 回看</string>
+    <string name="msp_condensed">濃縮版</string>
+    <string name="msp_recap">回顧</string>
+    <string name="msp_highlights">精華</string>
+    <string name="msp_your_recording">你的錄影</string>
+    <string name="msp_recorded_on" formatted="true">錄於%1$s</string>
+    <string name="msp_tag_full">全場</string>
+    <string name="msp_tag_condensed">濃縮</string>
+    <string name="msp_tag_recap">回顧</string>
+    <string name="msp_tag_highlights">精華</string>
+    <string name="msp_tag_play">片段</string>
+    <string name="msp_tag_recorded">已錄影</string>
+    <string name="msp_no_replays">你的播放清單中沒有可再看的內容。Nuvio Live Sports 外掛有許多比賽的重播。</string>
+    <string name="msp_get_nuvio_sports">取得 Nuvio Live Sports</string>
+    <string name="msp_whats_happened">比賽動態</string>
+    <string name="msp_goal">進球</string>
+    <string name="msp_stats">數據</string>
+    <string name="msp_last_meeting" formatted="true">上次交手：%1$s</string>
+    <string name="msp_full_table">完整積分榜</string>
+    <string name="msp_table_shaded">本場兩隊已標示</string>
+    <string name="msp_table_hint">向下看完整積分榜 · 兩隊已標示</string>
+    <string name="msp_kickoff">開球</string>
+    <string name="msp_starts">開始</string>
+    <string name="msp_stadium">球場</string>
+    <string name="msp_referee">裁判</string>
+    <string name="msp_attendance">觀眾</string>
+    <string name="msp_weather">天氣</string>
+    <string name="msp_on_tv">電視轉播</string>
+    <string name="msp_round">輪次</string>
+</resources>

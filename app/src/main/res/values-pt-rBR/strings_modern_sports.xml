@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Reprises</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s na tabela</string>
+    <string name="msp_auto_switch">Troca automática</string>
+    <string name="msp_auto_switch_on">Troca automática ligada</string>
+    <string name="msp_recording_set">Gravação agendada</string>
+    <string name="msp_score_alerts">Alertas de placar</string>
+    <string name="msp_score_alerts_on">Alertas de placar ligados</string>
+    <string name="msp_pinned">Fixado</string>
+    <string name="msp_follow_team" formatted="true">Seguir %1$s</string>
+    <string name="msp_following_team" formatted="true">Seguindo %1$s</string>
+    <string name="msp_sort_title">Canais deste jogo</string>
+    <string name="msp_sort_hint">Coloque na sua ordem ou verifique de novo</string>
+    <string name="msp_channel_order">Ordem dos canais</string>
+    <string name="msp_channel_order_hint">Quais listas, complementos e qualidades vêm primeiro</string>
+    <string name="msp_recheck_hint">Verifica de novo se cada canal funciona</string>
+    <string name="msp_best_first">melhores primeiro</string>
+    <string name="msp_your_order">sua ordem</string>
+    <string name="msp_sort_recheck">Ordenar · Verificar de novo</string>
+    <string name="msp_watch_it_again">Assistir de novo</string>
+    <string name="msp_full_replay">Jogo completo</string>
+    <string name="msp_catchup_from" formatted="true">Catch-up de %1$s</string>
+    <string name="msp_condensed">Jogo resumido</string>
+    <string name="msp_recap">Resumo</string>
+    <string name="msp_highlights">Melhores momentos</string>
+    <string name="msp_your_recording">Sua gravação</string>
+    <string name="msp_recorded_on" formatted="true">Gravado %1$s</string>
+    <string name="msp_tag_full">COMPLETO</string>
+    <string name="msp_tag_condensed">RESUMIDO</string>
+    <string name="msp_tag_recap">RESUMO</string>
+    <string name="msp_tag_highlights">MELHORES</string>
+    <string name="msp_tag_play">CLIPE</string>
+    <string name="msp_tag_recorded">GRAVADO</string>
+    <string name="msp_no_replays">Nada para assistir de novo nas suas listas. O complemento Nuvio Live Sports tem reprises de muitos jogos.</string>
+    <string name="msp_get_nuvio_sports">Obter Nuvio Live Sports</string>
+    <string name="msp_whats_happened">O que aconteceu</string>
+    <string name="msp_goal">Gol</string>
+    <string name="msp_stats">Estatísticas</string>
+    <string name="msp_last_meeting" formatted="true">Último confronto: %1$s</string>
+    <string name="msp_full_table">Tabela completa</string>
+    <string name="msp_table_shaded">Os dois times deste jogo estão destacados</string>
+    <string name="msp_table_hint">Para baixo para a tabela completa · os dois times estão destacados</string>
+    <string name="msp_kickoff">Pontapé inicial</string>
+    <string name="msp_starts">Início</string>
+    <string name="msp_stadium">Estádio</string>
+    <string name="msp_referee">Árbitro</string>
+    <string name="msp_attendance">Público</string>
+    <string name="msp_weather">Clima</string>
+    <string name="msp_on_tv">Na TV</string>
+    <string name="msp_round">Rodada</string>
+</resources>

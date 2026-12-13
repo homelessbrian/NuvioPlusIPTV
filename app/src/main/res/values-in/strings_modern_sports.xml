@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Tayangan ulang</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s di klasemen</string>
+    <string name="msp_auto_switch">Pindah otomatis</string>
+    <string name="msp_auto_switch_on">Pindah otomatis aktif</string>
+    <string name="msp_recording_set">Rekaman diatur</string>
+    <string name="msp_score_alerts">Peringatan skor</string>
+    <string name="msp_score_alerts_on">Peringatan skor aktif</string>
+    <string name="msp_pinned">Disematkan</string>
+    <string name="msp_follow_team" formatted="true">Ikuti %1$s</string>
+    <string name="msp_following_team" formatted="true">Mengikuti %1$s</string>
+    <string name="msp_sort_title">Saluran untuk laga ini</string>
+    <string name="msp_sort_hint">Urutkan sesukamu atau periksa lagi</string>
+    <string name="msp_channel_order">Urutan saluran</string>
+    <string name="msp_channel_order_hint">Daftar putar, add-on, dan kualitas mana yang lebih dulu</string>
+    <string name="msp_recheck_hint">Memeriksa lagi bahwa tiap saluran berfungsi</string>
+    <string name="msp_best_first">terbaik dulu</string>
+    <string name="msp_your_order">urutanmu</string>
+    <string name="msp_sort_recheck">Urutkan · Periksa lagi</string>
+    <string name="msp_watch_it_again">Tonton lagi</string>
+    <string name="msp_full_replay">Laga penuh</string>
+    <string name="msp_catchup_from" formatted="true">Tayangan ulang %1$s</string>
+    <string name="msp_condensed">Laga ringkas</string>
+    <string name="msp_recap">Rekap</string>
+    <string name="msp_highlights">Sorotan</string>
+    <string name="msp_your_recording">Rekamanmu</string>
+    <string name="msp_recorded_on" formatted="true">Direkam %1$s</string>
+    <string name="msp_tag_full">PENUH</string>
+    <string name="msp_tag_condensed">RINGKAS</string>
+    <string name="msp_tag_recap">REKAP</string>
+    <string name="msp_tag_highlights">SOROTAN</string>
+    <string name="msp_tag_play">KLIP</string>
+    <string name="msp_tag_recorded">DIREKAM</string>
+    <string name="msp_no_replays">Tidak ada yang bisa ditonton lagi di daftar putarmu. Add-on Nuvio Live Sports punya tayangan ulang banyak laga.</string>
+    <string name="msp_get_nuvio_sports">Dapatkan Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Yang sudah terjadi</string>
+    <string name="msp_goal">Gol</string>
+    <string name="msp_stats">Statistik</string>
+    <string name="msp_last_meeting" formatted="true">Pertemuan terakhir: %1$s</string>
+    <string name="msp_full_table">Klasemen lengkap</string>
+    <string name="msp_table_shaded">Kedua tim di laga ini diberi warna</string>
+    <string name="msp_table_hint">Turun untuk klasemen lengkap · kedua tim diberi warna</string>
+    <string name="msp_kickoff">Sepak mula</string>
+    <string name="msp_starts">Mulai</string>
+    <string name="msp_stadium">Stadion</string>
+    <string name="msp_referee">Wasit</string>
+    <string name="msp_attendance">Penonton</string>
+    <string name="msp_weather">Cuaca</string>
+    <string name="msp_on_tv">Di TV</string>
+    <string name="msp_round">Pekan</string>
+</resources>

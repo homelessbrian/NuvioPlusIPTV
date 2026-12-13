@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Genudsendelser</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s i tabellen</string>
+    <string name="msp_auto_switch">Skift automatisk</string>
+    <string name="msp_auto_switch_on">Skift automatisk til</string>
+    <string name="msp_recording_set">Optagelse planlagt</string>
+    <string name="msp_score_alerts">Resultatalarmer</string>
+    <string name="msp_score_alerts_on">Resultatalarmer til</string>
+    <string name="msp_pinned">Fastgjort</string>
+    <string name="msp_follow_team" formatted="true">Følg %1$s</string>
+    <string name="msp_following_team" formatted="true">Du følger %1$s</string>
+    <string name="msp_sort_title">Kanaler til kampen</string>
+    <string name="msp_sort_hint">Sæt dem i din rækkefølge, eller tjek igen</string>
+    <string name="msp_channel_order">Kanalrækkefølge</string>
+    <string name="msp_channel_order_hint">Hvilke playlister, tilføjelser og kvaliteter kommer først</string>
+    <string name="msp_recheck_hint">Tjekker igen, at hver kanal virker</string>
+    <string name="msp_best_first">bedste først</string>
+    <string name="msp_your_order">din rækkefølge</string>
+    <string name="msp_sort_recheck">Sortér · Tjek igen</string>
+    <string name="msp_watch_it_again">Se igen</string>
+    <string name="msp_full_replay">Hele kampen</string>
+    <string name="msp_catchup_from" formatted="true">%1$s bagudsyn</string>
+    <string name="msp_condensed">Komprimeret kamp</string>
+    <string name="msp_recap">Opsummering</string>
+    <string name="msp_highlights">Højdepunkter</string>
+    <string name="msp_your_recording">Din optagelse</string>
+    <string name="msp_recorded_on" formatted="true">Optaget %1$s</string>
+    <string name="msp_tag_full">HEL</string>
+    <string name="msp_tag_condensed">KORT</string>
+    <string name="msp_tag_recap">OPSUMMERING</string>
+    <string name="msp_tag_highlights">HØJDEPUNKTER</string>
+    <string name="msp_tag_play">KLIP</string>
+    <string name="msp_tag_recorded">OPTAGET</string>
+    <string name="msp_no_replays">Intet at se igen i dine playlister. Tilføjelsen Nuvio Live Sports har genudsendelser af mange kampe.</string>
+    <string name="msp_get_nuvio_sports">Hent Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Hvad der er sket</string>
+    <string name="msp_goal">Mål</string>
+    <string name="msp_stats">Statistik</string>
+    <string name="msp_last_meeting" formatted="true">Seneste opgør: %1$s</string>
+    <string name="msp_full_table">Hele tabellen</string>
+    <string name="msp_table_shaded">Kampens to hold er markeret</string>
+    <string name="msp_table_hint">Ned for hele tabellen · begge hold er markeret</string>
+    <string name="msp_kickoff">Kickoff</string>
+    <string name="msp_starts">Starter</string>
+    <string name="msp_stadium">Stadion</string>
+    <string name="msp_referee">Dommer</string>
+    <string name="msp_attendance">Tilskuere</string>
+    <string name="msp_weather">Vejr</string>
+    <string name="msp_on_tv">På tv</string>
+    <string name="msp_round">Runde</string>
+</resources>

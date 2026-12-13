@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Repriser</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s i tabellen</string>
+    <string name="msp_auto_switch">Byt automatiskt</string>
+    <string name="msp_auto_switch_on">Byt automatiskt på</string>
+    <string name="msp_recording_set">Inspelning bokad</string>
+    <string name="msp_score_alerts">Resultatlarm</string>
+    <string name="msp_score_alerts_on">Resultatlarm på</string>
+    <string name="msp_pinned">Fäst</string>
+    <string name="msp_follow_team" formatted="true">Följ %1$s</string>
+    <string name="msp_following_team" formatted="true">Du följer %1$s</string>
+    <string name="msp_sort_title">Kanaler för matchen</string>
+    <string name="msp_sort_hint">Sätt dem i din ordning eller kontrollera igen</string>
+    <string name="msp_channel_order">Kanalordning</string>
+    <string name="msp_channel_order_hint">Vilka spellistor, tillägg och kvaliteter som kommer först</string>
+    <string name="msp_recheck_hint">Kontrollerar igen att varje kanal fungerar</string>
+    <string name="msp_best_first">bäst först</string>
+    <string name="msp_your_order">din ordning</string>
+    <string name="msp_sort_recheck">Sortera · Kontrollera igen</string>
+    <string name="msp_watch_it_again">Se igen</string>
+    <string name="msp_full_replay">Hela matchen</string>
+    <string name="msp_catchup_from" formatted="true">%1$s i efterhand</string>
+    <string name="msp_condensed">Komprimerad match</string>
+    <string name="msp_recap">Sammandrag</string>
+    <string name="msp_highlights">Höjdpunkter</string>
+    <string name="msp_your_recording">Din inspelning</string>
+    <string name="msp_recorded_on" formatted="true">Inspelad %1$s</string>
+    <string name="msp_tag_full">HEL</string>
+    <string name="msp_tag_condensed">KORT</string>
+    <string name="msp_tag_recap">SAMMANDRAG</string>
+    <string name="msp_tag_highlights">HÖJDPUNKTER</string>
+    <string name="msp_tag_play">KLIPP</string>
+    <string name="msp_tag_recorded">INSPELAD</string>
+    <string name="msp_no_replays">Inget att se igen i dina spellistor. Tillägget Nuvio Live Sports har repriser av många matcher.</string>
+    <string name="msp_get_nuvio_sports">Skaffa Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Vad som hänt</string>
+    <string name="msp_goal">Mål</string>
+    <string name="msp_stats">Statistik</string>
+    <string name="msp_last_meeting" formatted="true">Senaste mötet: %1$s</string>
+    <string name="msp_full_table">Hela tabellen</string>
+    <string name="msp_table_shaded">Matchens båda lag är markerade</string>
+    <string name="msp_table_hint">Ned för hela tabellen · båda lagen är markerade</string>
+    <string name="msp_kickoff">Avspark</string>
+    <string name="msp_starts">Börjar</string>
+    <string name="msp_stadium">Arena</string>
+    <string name="msp_referee">Domare</string>
+    <string name="msp_attendance">Publik</string>
+    <string name="msp_weather">Väder</string>
+    <string name="msp_on_tv">På tv</string>
+    <string name="msp_round">Omgång</string>
+</resources>

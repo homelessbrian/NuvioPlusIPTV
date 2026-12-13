@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">மறுஒளிபரப்புகள்</string>
+    <string name="msp_tab_info">தகவல்</string>
+    <string name="msp_in_the_table" formatted="true">அட்டவணையில் %1$s · %2$s</string>
+    <string name="msp_auto_switch">தானாக மாறு</string>
+    <string name="msp_auto_switch_on">தானாக மாறுதல் இயக்கம்</string>
+    <string name="msp_recording_set">பதிவு அமைக்கப்பட்டது</string>
+    <string name="msp_score_alerts">ஸ்கோர் அறிவிப்புகள்</string>
+    <string name="msp_score_alerts_on">ஸ்கோர் அறிவிப்புகள் இயக்கம்</string>
+    <string name="msp_pinned">பின் செய்யப்பட்டது</string>
+    <string name="msp_follow_team" formatted="true">%1$s ஐப் பின்தொடர்</string>
+    <string name="msp_following_team" formatted="true">%1$s ஐப் பின்தொடர்கிறீர்கள்</string>
+    <string name="msp_sort_title">இந்த ஆட்டத்தின் சேனல்கள்</string>
+    <string name="msp_sort_hint">உங்கள் வரிசையில் வையுங்கள் அல்லது மீண்டும் சரிபாருங்கள்</string>
+    <string name="msp_channel_order">சேனல் வரிசை</string>
+    <string name="msp_channel_order_hint">எந்த பட்டியல்கள், ஆட்-ஆன்கள், தரங்கள் முதலில் வரும்</string>
+    <string name="msp_recheck_hint">ஒவ்வொரு சேனலும் இயங்குகிறதா என மீண்டும் சரிபார்க்கும்</string>
+    <string name="msp_best_first">சிறந்தவை முதலில்</string>
+    <string name="msp_your_order">உங்கள் வரிசை</string>
+    <string name="msp_sort_recheck">வரிசைப்படுத்து · மீண்டும் சரிபார்</string>
+    <string name="msp_watch_it_again">மீண்டும் பார்</string>
+    <string name="msp_full_replay">முழு ஆட்டம்</string>
+    <string name="msp_catchup_from" formatted="true">%1$s கேட்ச்-அப்</string>
+    <string name="msp_condensed">சுருக்கமான ஆட்டம்</string>
+    <string name="msp_recap">சுருக்கம்</string>
+    <string name="msp_highlights">சிறப்பம்சங்கள்</string>
+    <string name="msp_your_recording">உங்கள் பதிவு</string>
+    <string name="msp_recorded_on" formatted="true">பதிவு %1$s</string>
+    <string name="msp_tag_full">முழு</string>
+    <string name="msp_tag_condensed">சுருக்கம்</string>
+    <string name="msp_tag_recap">சுருக்கம்</string>
+    <string name="msp_tag_highlights">சிறப்பம்சம்</string>
+    <string name="msp_tag_play">கிளிப்</string>
+    <string name="msp_tag_recorded">பதிவு</string>
+    <string name="msp_no_replays">உங்கள் பட்டியல்களில் மீண்டும் பார்க்க எதுவும் இல்லை. Nuvio Live Sports ஆட்-ஆனில் பல ஆட்டங்களின் மறுஒளிபரப்புகள் உள்ளன.</string>
+    <string name="msp_get_nuvio_sports">Nuvio Live Sports பெறுக</string>
+    <string name="msp_whats_happened">என்ன நடந்தது</string>
+    <string name="msp_goal">கோல்</string>
+    <string name="msp_stats">புள்ளிவிவரம்</string>
+    <string name="msp_last_meeting" formatted="true">கடைசி சந்திப்பு: %1$s</string>
+    <string name="msp_full_table">முழு அட்டவணை</string>
+    <string name="msp_table_shaded">இந்த ஆட்டத்தின் இரு அணிகளும் நிழலிடப்பட்டுள்ளன</string>
+    <string name="msp_table_hint">முழு அட்டவணைக்கு கீழே · இரு அணிகளும் நிழலிடப்பட்டுள்ளன</string>
+    <string name="msp_kickoff">கிக்-ஆஃப்</string>
+    <string name="msp_starts">தொடக்கம்</string>
+    <string name="msp_stadium">மைதானம்</string>
+    <string name="msp_referee">நடுவர்</string>
+    <string name="msp_attendance">பார்வையாளர்கள்</string>
+    <string name="msp_weather">வானிலை</string>
+    <string name="msp_on_tv">டிவியில்</string>
+    <string name="msp_round">சுற்று</string>
+</resources>

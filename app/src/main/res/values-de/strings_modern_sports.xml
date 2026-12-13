@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Wiederholungen</string>
+    <string name="msp_tab_info">Infos</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s in der Tabelle</string>
+    <string name="msp_auto_switch">Auto-Wechsel</string>
+    <string name="msp_auto_switch_on">Auto-Wechsel an</string>
+    <string name="msp_recording_set">Aufnahme geplant</string>
+    <string name="msp_score_alerts">Tor-Alarme</string>
+    <string name="msp_score_alerts_on">Tor-Alarme an</string>
+    <string name="msp_pinned">Angeheftet</string>
+    <string name="msp_follow_team" formatted="true">%1$s folgen</string>
+    <string name="msp_following_team" formatted="true">Du folgst %1$s</string>
+    <string name="msp_sort_title">Sender für dieses Spiel</string>
+    <string name="msp_sort_hint">In deine Reihenfolge bringen oder neu prüfen</string>
+    <string name="msp_channel_order">Senderreihenfolge</string>
+    <string name="msp_channel_order_hint">Welche Playlists, Add-ons und Qualitäten zuerst kommen</string>
+    <string name="msp_recheck_hint">Prüft erneut, ob jeder Sender funktioniert</string>
+    <string name="msp_best_first">beste zuerst</string>
+    <string name="msp_your_order">deine Reihenfolge</string>
+    <string name="msp_sort_recheck">Sortieren · Neu prüfen</string>
+    <string name="msp_watch_it_again">Nochmal ansehen</string>
+    <string name="msp_full_replay">Ganzes Spiel</string>
+    <string name="msp_catchup_from" formatted="true">%1$s Catch-up</string>
+    <string name="msp_condensed">Zusammenfassung</string>
+    <string name="msp_recap">Rückblick</string>
+    <string name="msp_highlights">Highlights</string>
+    <string name="msp_your_recording">Deine Aufnahme</string>
+    <string name="msp_recorded_on" formatted="true">Aufgenommen %1$s</string>
+    <string name="msp_tag_full">GANZ</string>
+    <string name="msp_tag_condensed">KURZ</string>
+    <string name="msp_tag_recap">RÜCKBLICK</string>
+    <string name="msp_tag_highlights">HIGHLIGHTS</string>
+    <string name="msp_tag_play">CLIP</string>
+    <string name="msp_tag_recorded">AUFNAHME</string>
+    <string name="msp_no_replays">In deinen Playlists gibt es nichts zum Nochmal-Ansehen. Das Add-on Nuvio Live Sports hat Wiederholungen vieler Spiele.</string>
+    <string name="msp_get_nuvio_sports">Nuvio Live Sports holen</string>
+    <string name="msp_whats_happened">Was passiert ist</string>
+    <string name="msp_goal">Tor</string>
+    <string name="msp_stats">Statistik</string>
+    <string name="msp_last_meeting" formatted="true">Letztes Duell: %1$s</string>
+    <string name="msp_full_table">Ganze Tabelle</string>
+    <string name="msp_table_shaded">Beide Teams dieses Spiels sind markiert</string>
+    <string name="msp_table_hint">Nach unten für die ganze Tabelle · beide Teams sind markiert</string>
+    <string name="msp_kickoff">Anstoß</string>
+    <string name="msp_starts">Beginn</string>
+    <string name="msp_stadium">Stadion</string>
+    <string name="msp_referee">Schiedsrichter</string>
+    <string name="msp_attendance">Zuschauer</string>
+    <string name="msp_weather">Wetter</string>
+    <string name="msp_on_tv">Im TV</string>
+    <string name="msp_round">Runde</string>
+</resources>

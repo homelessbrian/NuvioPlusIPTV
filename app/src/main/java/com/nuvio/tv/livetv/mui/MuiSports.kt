@@ -157,6 +157,10 @@ internal fun MuiSportsScreen(
     onReturnTo: (String) -> Unit,
     /** Opens a game's channel in Multiview (same as the classic Sports page). */
     onOpenMultiview: (String?) -> Unit = {},
+    /** A finished game's recording, full screen in Live TV's player (Back comes back here). */
+    onPlayRecording: (String) -> Unit = {},
+    /** Add-ons (from a finished game's Nuvio Live Sports suggestion). */
+    onOpenAddons: () -> Unit = {},
     /** True while the floating navigation pill sits in the top-left corner: the top bar starts after it. */
     reserveNavPill: Boolean = false,
     viewModel: SportsViewModel = hiltViewModel(),
@@ -436,10 +440,12 @@ internal fun MuiSportsScreen(
     }
 
     drawer?.let { ev ->
-        MuiMatchDrawer(vm, ev, now, use24h, settings.hideScores,
+        MuiGamePage(vm, ev, now, use24h, settings.hideScores,
             onClose = { drawer = null },
             onWatch = { m -> watch(ev, m) },
-            onWatchHighlight = { m -> SportsLaunch.openedFromSports(ev.id); vm.playReplay(m) { onOpenLive() } })
+            onWatchHighlight = { m -> SportsLaunch.openedFromSports(ev.id); SportsLaunch.watchedReplay(m.channel.key); vm.playReplay(m) { onOpenLive() } },
+            onPlayRecording = { id -> SportsLaunch.openedFromSports(ev.id); onPlayRecording(id) },
+            onOpenAddons = onOpenAddons)
     }
     if (followOpen) MuiFollow(vm, onClose = { followOpen = false })
 }
@@ -1083,7 +1089,7 @@ internal fun rememberEventArt(ev: SportsEvent, league: League?): EventArt? {
 
 /** The drawer's picture for an event with no crests: the fanart across the top, the poster as an inset when both exist. */
 @Composable
-private fun EventHero(art: EventArt?) {
+internal fun EventHero(art: EventArt?) {
     val back = art?.backdrop
     val poster = art?.poster
     var backOk by remember(back) { mutableStateOf(true) }
@@ -1156,222 +1162,6 @@ internal fun ChannelPlayRow(m: ChannelMatch, tag: String?, tagColor: Color, requ
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Filled.PlayArrow, null, tint = if (focused) Mui.onAccent else Mui.Text, modifier = Modifier.size(24.dp)) }
         }
-    }
-}
-
-@Composable
-private fun MuiMatchDrawer(
-    vm: SportsViewModel,
-    ev: SportsEvent,
-    now: Long,
-    use24h: Boolean,
-    hideScores: Boolean,
-    onClose: () -> Unit,
-    onWatch: (ChannelMatch) -> Unit,
-    onWatchHighlight: (ChannelMatch) -> Unit,
-) {
-    val matches by vm.matches.collectAsStateWithLifecycle()
-    val vod by vm.repo.vodMatches.collectAsStateWithLifecycle()
-    val vids by vm.repo.videoMatches.collectAsStateWithLifecycle()
-    val follows by vm.follows.collectAsStateWithLifecycle()
-    val sportsSettings by vm.settings.collectAsStateWithLifecycle()
-    DisposableEffect(ev.id) {
-        vm.repo.openGame(ev)
-        onDispose { vm.repo.closeGame(ev.id) }
-    }
-    val league = SportsCatalog.league(ev.leagueId)
-    val sport = league?.sport ?: Sport.OTHER
-    val sides = ev.ordered(sport)
-    val two = sides.size == 2
-    val live = matches[ev.id].orEmpty().sortedByDescending { it.score }
-    val replays = (vod[ev.id].orEmpty() + vids[ev.id].orEmpty())
-    val best = live.firstOrNull()
-    val reminded = follows.reminders.any { it.eventId == ev.id }
-    val art = rememberEventArt(ev, league)
-    val st by produceState<Standings?>(null, league?.id) { value = league?.let { runCatching { vm.repo.standings(it.id) }.getOrNull() } }
-    val tableLine = remember(st, ev.id) {
-        val t = st
-        if (t == null || !two) null else {
-            val rows = t.groups.flatMap { it.rows }
-            val key = t.columns.lastOrNull()?.key
-            sides.mapNotNull { sd -> rows.firstOrNull { it.name == sd.team.name || it.shortName == sd.team.name }?.let { r -> "${r.pos} ${r.shortName.ifBlank { r.name }}" + (key?.let { k -> r.values[k]?.let { v -> " $v" } } ?: "") } }
-                .takeIf { it.size == 2 }?.joinToString(" · ")
-        }
-    }
-
-    BackHandler(onBack = onClose)
-    // Focus always lands inside the drawer: on its first button (Remind me for an upcoming game, even when none of
-    // your channels carry it), else on the first channel row, else on a Follow button. Tried again for a moment because
-    // the list items are composed a frame or two after the drawer opens, and again when the channel rows arrive.
-    val first = remember { FocusRequester() }
-    val followReq = remember { FocusRequester() }
-    val panelReq = remember { FocusRequester() }
-    var panelFocused by remember { mutableStateOf(false) }
-    val upcomingFirst = ev.state == GameState.PRE
-    val hasRows = if (ev.state == GameState.POST) replays.isNotEmpty() else live.isNotEmpty()
-    // Until focus really is inside the panel (watched through onFocusChanged, never guessed from a return value, because
-    // requestFocus on a button that is not composed yet fails quietly), keep asking the first button that can take it:
-    // Remind me (upcoming), the first channel row, then the first Follow button (a live game nobody broadcasts for you).
-    // After a short while the panel itself takes focus, so the Sports menu behind can never be driven.
-    // The watch never stops while the drawer is open: focus is lost again whenever the button that had it leaves the screen
-    // (the channel list loads or re-sorts under the cursor, a row is replaced, a reminder toggles), and Compose then hands it
-    // to the first thing on the page behind, the Sports menu. Each time that happens the loop below runs again.
-    LaunchedEffect(ev.id, upcomingFirst, hasRows, two) {
-        androidx.compose.runtime.snapshotFlow { panelFocused }.collectLatest { inside ->
-            if (inside) return@collectLatest
-            var tries = 0
-            while (tries < 80) {
-                delay(if (tries == 0) 40L else 50L)
-                val target = if (upcomingFirst || hasRows) first else if (two) followReq else panelReq
-                runCatching { target.requestFocus() }
-                if (tries >= 6) runCatching { panelReq.requestFocus() }
-                tries++
-            }
-        }
-    }
-    // The drawer simply appears: no slide to wait for.
-    val slide = remember { Animatable(0f) }
-
-    // "Follow <team>" buttons at the bottom: Left from the last channel row goes to them (followReq, above).
-    var recordOpen by remember { mutableStateOf(false) }
-    MuiScale {
-    Box(Modifier.fillMaxSize().background(Mui.Veil).muiSideKeysInside()) {
-        LazyColumn(
-            Modifier.align(Alignment.CenterEnd).graphicsLayer { translationX = slide.value * size.width }
-                .fillMaxHeight().width(610.dp)
-                .clip(RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp)).background(Mui.Card)
-                .onFocusChanged { panelFocused = it.hasFocus }
-                .focusRequester(panelReq)
-                .focusProperties { exit = { FocusRequester.Cancel } }
-                .focusGroup(),
-            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            item {
-                if (two) {
-                    val c1 = rememberTeamPaint(sides[0].team)
-                    val c2 = rememberTeamPaint(sides[1].team)
-                    val logo = rememberLeagueLogo(league)
-                    Box(Modifier.fillMaxWidth().height(128.dp).clip(RoundedCornerShape(22.dp)).sportsGradient(c1, c2)) {
-                        Row(Modifier.fillMaxSize().padding(horizontal = 30.dp), verticalAlignment = Alignment.CenterVertically) {
-                            MuiTeamLogo(sides[0].team, 84.dp)
-                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                if (ev.state == GameState.LIVE) MuiLiveTag(text = listOf("LIVE", ev.status).filter { !it.isNullOrBlank() }.joinToString(" · "))
-                                else if (ev.state == GameState.PRE) MuiText(startLabel(LocalContext.current, ev, use24h), size = 17, weight = FontWeight.SemiBold, color = Color(0xFFE6E8EC))
-                                if (ev.hasScore && !hideScores) MuiText("${sides[0].score} – ${sides[1].score}", size = 46, weight = FontWeight.Black)
-                                else MuiText("vs", size = 30, weight = FontWeight.Black)
-                                Row(
-                                    Modifier.clip(RoundedCornerShape(50)).background(Color(0xCC000000)).padding(horizontal = 14.dp, vertical = 5.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    if (league != null && SportsMatchMarks.hasSpec(league.id)) {
-                                        MatchCardLeagueMark(league, logo, 22.dp)
-                                        Spacer(Modifier.width(8.dp))
-                                    } else if (logo != null) {
-                                        MuiLeagueMark(logo, 20.dp)
-                                        Spacer(Modifier.width(8.dp))
-                                    }
-                                    MuiText(league?.name ?: "", size = 17, weight = FontWeight.SemiBold)
-                                }
-                            }
-                            MuiTeamLogo(sides[1].team, 84.dp)
-                        }
-                    }
-                } else EventHero(art)
-            }
-            item {
-                Column(Modifier.padding(top = 6.dp)) {
-                    MuiText(if (two) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title, size = 26, strong = true, maxLines = 2)
-                    // The league is already on the picture for a two-sided game; one line of detail, no repeats.
-                    val detail = listOfNotNull(league?.name.takeIf { !two }, ev.subtitle, cornerStatus(LocalContext.current, ev, use24h, hideScores).takeIf { !two }).joinToString(" · ")
-                    if (detail.isNotEmpty()) MuiText(detail, size = 17, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp))
-                    if (!two) {
-                        if (!ev.about.isNullOrBlank()) MuiText(ev.about, size = 16, color = Mui.Dim, maxLines = 4, modifier = Modifier.padding(top = 6.dp))
-                        ev.sessions.take(6).forEach { se ->
-                            MuiText("${se.label} · ${formatClock(se.startMs, use24h)}", size = 16, color = if (se.race) Mui.Live else Mui.Dim, modifier = Modifier.padding(top = 2.dp))
-                        }
-                    }
-                }
-            }
-            item {
-              Column {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (ev.state == GameState.PRE) {
-                        MuiPill(
-                            if (reminded) stringResource(R.string.mui7_reminder_on) else stringResource(R.string.mui7_reminder_set), reminded, off = Mui.Raised, height = 46.dp,
-                            vector = if (reminded) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsNone,
-                            requester = first,
-                            onClick = { vm.repo.toggleReminder(ev) },
-                        )
-                    }
-                    if (best != null && ev.state != GameState.POST) {
-                        MuiPill(stringResource(R.string.mui_record), false, off = Mui.Raised, height = 46.dp, vector = Icons.Filled.FiberManualRecord, onClick = { recordOpen = true })
-                    }
-                    if (best != null && best.catchup && ev.state == GameState.LIVE) {
-                        MuiPill(stringResource(R.string.mui_from_the_start), false, off = Mui.Raised, height = 46.dp, onClick = {
-                            if (vm.watchFromStart(ev, best)) { SportsLaunch.openedFromSports(ev.id); onWatch(best) }
-                        })
-                    }
-                }
-                // What "Reminder on" means, in one quiet line: exactly when it will remind you.
-                if (reminded && ev.state == GameState.PRE) {
-                    val lead = sportsSettings.remindMinutes.coerceAtLeast(0)
-                    val at = ev.startMs - lead * 60_000L
-                    val sameDay = remember(at) {
-                        val c = java.util.Calendar.getInstance().apply { timeInMillis = at }
-                        val n = java.util.Calendar.getInstance()
-                        c.get(java.util.Calendar.YEAR) == n.get(java.util.Calendar.YEAR) && c.get(java.util.Calendar.DAY_OF_YEAR) == n.get(java.util.Calendar.DAY_OF_YEAR)
-                    }
-                    val clock = formatClock(at, use24h)
-                    val whenText = if (sameDay) stringResource(R.string.mui8_today_at, clock)
-                        else stringResource(R.string.mui8_day_at, remember(at) { SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(at)) }, clock)
-                    MuiText(
-                        if (lead > 0) stringResource(R.string.mui8_remind_when, whenText, lead) else stringResource(R.string.mui8_remind_at_start, whenText),
-                        size = 15, color = Mui.Dim, modifier = Modifier.padding(top = 8.dp, start = 6.dp),
-                    )
-                }
-              }
-            }
-            if (ev.state != GameState.POST) {
-                item { MuiText(stringResource(R.string.mui_watch_on_your_channels), size = 20, strong = true, modifier = Modifier.padding(top = 8.dp)) }
-                if (live.isEmpty()) item { MuiText(stringResource(R.string.mui_none_of_your_channels_show_this_yet), size = 17, color = Mui.Dim) }
-                itemsIndexed(live.take(12)) { i, m ->
-                    val sure = ev.state == GameState.LIVE && (m.sure || m.score >= (best?.score ?: 0) - 10)
-                    ChannelPlayRow(
-                        m, if (ev.state == GameState.LIVE) (if (sure) "BROADCASTING" else "MAYBE") else null,
-                        if (sure) Color(0xFF3DDC84) else Color(0xFFF5B041),
-                        if (i == 0 && !upcomingFirst) first else null,
-                        modifier = if (two && i == live.take(12).lastIndex) Modifier.jumpLeftTo(followReq) else Modifier,
-                    ) { onWatch(m) }
-                }
-            } else {
-                item { MuiText(stringResource(R.string.mui_replays_and_highlights), size = 22, strong = true, modifier = Modifier.padding(top = 8.dp)) }
-                if (replays.isEmpty()) item { MuiText(stringResource(R.string.mui_looking_for_videos), size = 17, color = Mui.Dim) }
-                itemsIndexed(replays.take(14)) { i, m ->
-                    ChannelPlayRow(m, null, Mui.Dim, if (i == 0) first else null,
-                        modifier = if (two && i == replays.take(14).lastIndex) Modifier.jumpLeftTo(followReq) else Modifier) { onWatchHighlight(m) }
-                }
-            }
-            if (tableLine != null) item {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp)) {
-                    MuiText(stringResource(R.string.mui_table), size = 16, color = Mui.Dim, modifier = Modifier.weight(1f))
-                    MuiText(tableLine, size = 16, weight = FontWeight.Bold)
-                }
-            }
-            if (two) item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    sides.forEachIndexed { k, sd ->
-                        val on = follows.followedTeam(sd.team) != null
-                        MuiPill(if (on) "Following ${sd.team.name}" else "Follow ${sd.team.name}", on, requester = if (k == 0) followReq else null,
-                            off = Mui.Raised, height = 42.dp, onClick = { vm.repo.toggleTeam(sd.team) })
-                    }
-                }
-            }
-        }
-        if (recordOpen && live.isNotEmpty()) {
-            MuiRecordGameDialog(vm, ev, live, league?.minutes ?: 180, onClose = { recordOpen = false }, onRecorded = onClose)
-        }
-    }
     }
 }
 
@@ -1542,7 +1332,7 @@ private fun MuiFollow(vm: SportsViewModel, onClose: () -> Unit) {
 
 /** A drop shadow in a logo's own shape, directly behind it (zero degrees, no offset), tinted black. */
 @Composable
-private fun MatchCardLeagueMark(
+internal fun MatchCardLeagueMark(
     league: League,
     fallbackLogoUrl: String?,
     size: Dp,

@@ -36,6 +36,7 @@ class SportsViewModel @Inject constructor(
     private val livePrefs: LiveTvPreferences,
     liveRepo: LiveTvRepository,
     private val recordings: com.nuvio.tv.livetv.record.LiveTvRecordingScheduler,
+    private val recorder: com.nuvio.tv.livetv.record.LiveTvRecorder,
     private val watchSelection: SportsWatchSelection,
     private val profiles: com.nuvio.tv.core.profile.ProfileManager,
     probeHost: SportsProbeHost,
@@ -352,6 +353,20 @@ class SportsViewModel @Inject constructor(
             description = listOfNotNull(league?.name, displaySubtitle(context, ev)).joinToString(" · ").ifBlank { null }
         )
         return recordings.add(m.channel, program)
+    }
+
+    /** Your recordings (the game page lists a finished game's own recording). */
+    internal val recorded get() = recorder.recordings
+
+    /** The recording made of [ev] (same title, started around its kick-off), that can be played. */
+    internal fun recordingFor(ev: SportsEvent, list: List<com.nuvio.tv.livetv.record.LiveTvRecording>): com.nuvio.tv.livetv.record.LiveTvRecording? {
+        val key = SportsRecordings.titleKey(ev.title)
+        return list.filter { rec ->
+            rec.status != com.nuvio.tv.livetv.record.RecordingStatus.FAILED &&
+                SportsRecordings.titleKey(rec.title) == key &&
+                (if (rec.programStartMs > 0) rec.programStartMs else rec.startedAtMs) in (ev.startMs - 30 * 60_000L)..(ev.startMs + 90 * 60_000L) &&
+                recorder.playlistFile(rec).isFile
+        }.maxByOrNull { it.durationSec }
     }
 
     fun cancelRecording(ev: SportsEvent) {

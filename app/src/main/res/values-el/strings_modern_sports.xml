@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Επαναλήψεις</string>
+    <string name="msp_tab_info">Πληροφορίες</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s στη βαθμολογία</string>
+    <string name="msp_auto_switch">Αυτόματη αλλαγή</string>
+    <string name="msp_auto_switch_on">Αυτόματη αλλαγή ενεργή</string>
+    <string name="msp_recording_set">Η εγγραφή ορίστηκε</string>
+    <string name="msp_score_alerts">Ειδοποιήσεις σκορ</string>
+    <string name="msp_score_alerts_on">Ειδοποιήσεις σκορ ενεργές</string>
+    <string name="msp_pinned">Καρφιτσωμένο</string>
+    <string name="msp_follow_team" formatted="true">Ακολούθησε %1$s</string>
+    <string name="msp_following_team" formatted="true">Ακολουθείς %1$s</string>
+    <string name="msp_sort_title">Κανάλια για τον αγώνα</string>
+    <string name="msp_sort_hint">Βάλε τα στη σειρά σου ή έλεγξέ τα ξανά</string>
+    <string name="msp_channel_order">Σειρά καναλιών</string>
+    <string name="msp_channel_order_hint">Ποιες λίστες, πρόσθετα και ποιότητες έρχονται πρώτα</string>
+    <string name="msp_recheck_hint">Ελέγχει ξανά ότι κάθε κανάλι δουλεύει</string>
+    <string name="msp_best_first">τα καλύτερα πρώτα</string>
+    <string name="msp_your_order">η σειρά σου</string>
+    <string name="msp_sort_recheck">Ταξινόμηση · Νέος έλεγχος</string>
+    <string name="msp_watch_it_again">Δες ξανά</string>
+    <string name="msp_full_replay">Ολόκληρος αγώνας</string>
+    <string name="msp_catchup_from" formatted="true">Catch-up από %1$s</string>
+    <string name="msp_condensed">Συμπυκνωμένος αγώνας</string>
+    <string name="msp_recap">Ανασκόπηση</string>
+    <string name="msp_highlights">Highlights</string>
+    <string name="msp_your_recording">Η εγγραφή σου</string>
+    <string name="msp_recorded_on" formatted="true">Εγγράφηκε %1$s</string>
+    <string name="msp_tag_full">ΟΛΟΚΛΗΡΟΣ</string>
+    <string name="msp_tag_condensed">ΣΥΜΠΥΚΝΩΜΕΝΟΣ</string>
+    <string name="msp_tag_recap">ΑΝΑΣΚΟΠΗΣΗ</string>
+    <string name="msp_tag_highlights">HIGHLIGHTS</string>
+    <string name="msp_tag_play">ΚΛΙΠ</string>
+    <string name="msp_tag_recorded">ΕΓΓΡΑΦΗ</string>
+    <string name="msp_no_replays">Τίποτα για να δεις ξανά στις λίστες σου. Το πρόσθετο Nuvio Live Sports έχει επαναλήψεις πολλών αγώνων.</string>
+    <string name="msp_get_nuvio_sports">Απόκτησε το Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Τι έχει γίνει</string>
+    <string name="msp_goal">Γκολ</string>
+    <string name="msp_stats">Στατιστικά</string>
+    <string name="msp_last_meeting" formatted="true">Τελευταία συνάντηση: %1$s</string>
+    <string name="msp_full_table">Όλη η βαθμολογία</string>
+    <string name="msp_table_shaded">Οι δύο ομάδες του αγώνα είναι επισημασμένες</string>
+    <string name="msp_table_hint">Κάτω για όλη τη βαθμολογία · οι δύο ομάδες είναι επισημασμένες</string>
+    <string name="msp_kickoff">Σέντρα</string>
+    <string name="msp_starts">Έναρξη</string>
+    <string name="msp_stadium">Γήπεδο</string>
+    <string name="msp_referee">Διαιτητής</string>
+    <string name="msp_attendance">Θεατές</string>
+    <string name="msp_weather">Καιρός</string>
+    <string name="msp_on_tv">Στην TV</string>
+    <string name="msp_round">Αγωνιστική</string>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Replays</string>
+    <string name="msp_tab_info">Infos</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s au classement</string>
+    <string name="msp_auto_switch">Changement auto</string>
+    <string name="msp_auto_switch_on">Changement auto activé</string>
+    <string name="msp_recording_set">Enregistrement prévu</string>
+    <string name="msp_score_alerts">Alertes de score</string>
+    <string name="msp_score_alerts_on">Alertes de score activées</string>
+    <string name="msp_pinned">Épinglé</string>
+    <string name="msp_follow_team" formatted="true">Suivre %1$s</string>
+    <string name="msp_following_team" formatted="true">Vous suivez %1$s</string>
+    <string name="msp_sort_title">Chaînes pour ce match</string>
+    <string name="msp_sort_hint">Les mettre dans votre ordre, ou les revérifier</string>
+    <string name="msp_channel_order">Ordre des chaînes</string>
+    <string name="msp_channel_order_hint">Quelles playlists, extensions et qualités passent en premier</string>
+    <string name="msp_recheck_hint">Revérifie que chaque chaîne fonctionne</string>
+    <string name="msp_best_first">meilleures d’abord</string>
+    <string name="msp_your_order">votre ordre</string>
+    <string name="msp_sort_recheck">Trier · Revérifier</string>
+    <string name="msp_watch_it_again">Revoir</string>
+    <string name="msp_full_replay">Match complet</string>
+    <string name="msp_catchup_from" formatted="true">Replay de %1$s</string>
+    <string name="msp_condensed">Match résumé</string>
+    <string name="msp_recap">Récap</string>
+    <string name="msp_highlights">Temps forts</string>
+    <string name="msp_your_recording">Votre enregistrement</string>
+    <string name="msp_recorded_on" formatted="true">Enregistré %1$s</string>
+    <string name="msp_tag_full">COMPLET</string>
+    <string name="msp_tag_condensed">RÉSUMÉ</string>
+    <string name="msp_tag_recap">RÉCAP</string>
+    <string name="msp_tag_highlights">TEMPS FORTS</string>
+    <string name="msp_tag_play">EXTRAIT</string>
+    <string name="msp_tag_recorded">ENREGISTRÉ</string>
+    <string name="msp_no_replays">Rien à revoir dans vos playlists. L’extension Nuvio Live Sports propose les replays de nombreux matchs.</string>
+    <string name="msp_get_nuvio_sports">Obtenir Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Ce qui s’est passé</string>
+    <string name="msp_goal">But</string>
+    <string name="msp_stats">Stats</string>
+    <string name="msp_last_meeting" formatted="true">Dernière rencontre : %1$s</string>
+    <string name="msp_full_table">Classement complet</string>
+    <string name="msp_table_shaded">Les deux équipes du match sont surlignées</string>
+    <string name="msp_table_hint">Bas pour le classement complet · les deux équipes sont surlignées</string>
+    <string name="msp_kickoff">Coup d’envoi</string>
+    <string name="msp_starts">Début</string>
+    <string name="msp_stadium">Stade</string>
+    <string name="msp_referee">Arbitre</string>
+    <string name="msp_attendance">Affluence</string>
+    <string name="msp_weather">Météo</string>
+    <string name="msp_on_tv">À la télé</string>
+    <string name="msp_round">Journée</string>
+</resources>

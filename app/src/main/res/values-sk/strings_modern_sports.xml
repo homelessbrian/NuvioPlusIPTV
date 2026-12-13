@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Záznamy</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s v tabuľke</string>
+    <string name="msp_auto_switch">Automatické prepnutie</string>
+    <string name="msp_auto_switch_on">Automatické prepnutie zap.</string>
+    <string name="msp_recording_set">Nahrávanie nastavené</string>
+    <string name="msp_score_alerts">Upozornenia na skóre</string>
+    <string name="msp_score_alerts_on">Upozornenia na skóre zap.</string>
+    <string name="msp_pinned">Pripnuté</string>
+    <string name="msp_follow_team" formatted="true">Sledovať %1$s</string>
+    <string name="msp_following_team" formatted="true">Sledujete %1$s</string>
+    <string name="msp_sort_title">Kanály pre tento zápas</string>
+    <string name="msp_sort_hint">Zoraďte ich po svojom alebo ich znova skontrolujte</string>
+    <string name="msp_channel_order">Poradie kanálov</string>
+    <string name="msp_channel_order_hint">Ktoré playlisty, doplnky a kvality sú prvé</string>
+    <string name="msp_recheck_hint">Znova overí, že každý kanál funguje</string>
+    <string name="msp_best_first">najlepšie prvé</string>
+    <string name="msp_your_order">vaše poradie</string>
+    <string name="msp_sort_recheck">Zoradiť · Znova skontrolovať</string>
+    <string name="msp_watch_it_again">Pozrieť znova</string>
+    <string name="msp_full_replay">Celý zápas</string>
+    <string name="msp_catchup_from" formatted="true">Záznam z %1$s</string>
+    <string name="msp_condensed">Skrátený zápas</string>
+    <string name="msp_recap">Zhrnutie</string>
+    <string name="msp_highlights">Zostrih</string>
+    <string name="msp_your_recording">Vaša nahrávka</string>
+    <string name="msp_recorded_on" formatted="true">Nahrané %1$s</string>
+    <string name="msp_tag_full">CELÝ</string>
+    <string name="msp_tag_condensed">SKRÁTENÝ</string>
+    <string name="msp_tag_recap">ZHRNUTIE</string>
+    <string name="msp_tag_highlights">ZOSTRIH</string>
+    <string name="msp_tag_play">KLIP</string>
+    <string name="msp_tag_recorded">NAHRANÉ</string>
+    <string name="msp_no_replays">Vo vašich playlistoch nie je nič na pozretie. Doplnok Nuvio Live Sports má záznamy mnohých zápasov.</string>
+    <string name="msp_get_nuvio_sports">Získať Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Čo sa stalo</string>
+    <string name="msp_goal">Gól</string>
+    <string name="msp_stats">Štatistiky</string>
+    <string name="msp_last_meeting" formatted="true">Posledný zápas: %1$s</string>
+    <string name="msp_full_table">Celá tabuľka</string>
+    <string name="msp_table_shaded">Oba tímy tohto zápasu sú zvýraznené</string>
+    <string name="msp_table_hint">Nadol pre celú tabuľku · oba tímy sú zvýraznené</string>
+    <string name="msp_kickoff">Výkop</string>
+    <string name="msp_starts">Začiatok</string>
+    <string name="msp_stadium">Štadión</string>
+    <string name="msp_referee">Rozhodca</string>
+    <string name="msp_attendance">Návšteva</string>
+    <string name="msp_weather">Počasie</string>
+    <string name="msp_on_tv">V TV</string>
+    <string name="msp_round">Kolo</string>
+</resources>
