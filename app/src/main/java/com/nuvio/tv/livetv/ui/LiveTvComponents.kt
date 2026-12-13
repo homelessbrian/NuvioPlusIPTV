@@ -7,6 +7,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
@@ -37,6 +38,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.focus.onFocusChanged
@@ -74,6 +76,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** "Guide darkness" setting ("standard" = Light, "darker" = Standard, "solid" = Dark): the guide bars follow it. */
 internal val LocalGuideDarkness = staticCompositionLocalOf { "darker" }
@@ -127,7 +130,8 @@ internal fun LiveText(
 /**
  * A description that fits [maxLines] lines, or, when it's longer than that, scrolls up slowly
  * so the whole thing can be read: it waits on the first lines, scrolls at a slow reading pace,
- * waits on the last lines, then starts again from the top.
+ * waits on the last lines, then starts again from the top. With animations off, advance
+ * one rendered line at a time with the same reading delay.
  */
 @Composable
 internal fun ScrollingDescription(
@@ -141,20 +145,34 @@ internal fun ScrollingDescription(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val lineHeight = size * 1.3f
     val boxHeight = with(density) { lineHeight.toDp() } * maxLines.coerceAtLeast(1)
-    val scroll = androidx.compose.foundation.rememberScrollState()
+    val scroll = remember(text) { ScrollState(0) }
+    var lineTops by remember(text) { mutableStateOf(emptyList<Int>()) }
     val max = scroll.maxValue
-    LaunchedEffect(text, max, maxLines) {
-        if (max <= 0) return@LaunchedEffect
+    LaunchedEffect(text, max, maxLines, lineTops) {
+        if (max <= 0 || max == Int.MAX_VALUE) return@LaunchedEffect
         // About one line every 2.5 seconds (a slow reading pace), whatever the text size. It sits
         // on the first lines for a while first, and on the last lines for a while at the end.
-        val pxPerSecond = with(density) { lineHeight.toPx() } / 2.5f
+        val lineReadMillis = 2_500L
+        val lineHeightPx = with(density) { lineHeight.toPx() }
         while (true) {
             scroll.scrollTo(0)
             kotlinx.coroutines.delay(6_000)
-            scroll.animateScrollTo(
-                max,
-                androidx.compose.animation.core.tween((max / pxPerSecond * 1000).toInt().coerceAtLeast(1_500), easing = androidx.compose.animation.core.LinearEasing)
-            )
+            if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) {
+                // Compose would finish the tween immediately, skipping every intermediate line.
+                for (line in 1 until lineTops.size) {
+                    val top = lineTops[line]
+                    if (top >= max) break
+                    scroll.scrollTo(top)
+                    kotlinx.coroutines.delay(lineReadMillis)
+                }
+                scroll.scrollTo(max)
+            } else {
+                val duration = (max / lineHeightPx * lineReadMillis).toInt().coerceAtLeast(1_500)
+                scroll.animateScrollTo(
+                    max,
+                    androidx.compose.animation.core.tween(duration, easing = androidx.compose.animation.core.LinearEasing)
+                )
+            }
             kotlinx.coroutines.delay(6_000)
         }
     }
@@ -165,6 +183,7 @@ internal fun ScrollingDescription(
             fontSize = size,
             fontWeight = weight,
             lineHeight = lineHeight,
+            onTextLayout = { layout -> lineTops = List(layout.lineCount) { layout.getLineTop(it).roundToInt() } },
             modifier = Modifier.verticalScroll(scroll, enabled = false)
         )
     }
