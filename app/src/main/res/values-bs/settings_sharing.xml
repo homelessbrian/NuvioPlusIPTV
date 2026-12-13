@@ -680,6 +680,10 @@
         <item quantity="few">%d postavke</item>
         <item quantity="other">%d postavki</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Odredišni profil je uklonjen. Ponovo odaberite odredišta.</string>
+    <string name="sharing_err_profile_changed_review">Profil je promijenjen. Ponovo pregledajte kopiju.</string>
+    <string name="sharing_err_dest_profile_removed">Odredišni profil je uklonjen.</string>
+    <string name="sharing_err_playback_backup_restore">Rezervna kopija postavki reprodukcije nije se mogla vratiti. Provjerite njene postavke.</string>
     <string name="sharing_group_all">Sve postavke u ovoj grupi</string>
     <string name="sharing_group_all_note">Mijenja sve postavke u ovoj grupi odjednom. Postavke koje ostaju na ovom televizoru se ne mijenjaju.</string>
     <string name="sharing_value_mixed">Miješano</string>

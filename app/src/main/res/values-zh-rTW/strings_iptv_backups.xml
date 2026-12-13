@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"%1$s 的其他來源"</string>
     <string name="livetv_backups_also_showing">"也在播放 %1$s"</string>
+    <string name="livetv_backups_rename_channel">重新命名頻道</string>
+    <string name="livetv_backups_rename_hint">留空則使用播放清單名稱</string>
+    <string name="livetv_backups_number_hint">留空則使用播放清單編號</string>
+    <string name="livetv_backups_new_group">新建分組</string>
+    <string name="livetv_backups_group_name_hint">分組名稱</string>
+    <string name="livetv_backups_copy_to_title">將“%1$s”複製到…</string>
+    <string name="livetv_backups_stop_recording">停止錄製</string>
+    <string name="livetv_backups_cancel_recording">取消錄製</string>
+    <string name="livetv_backups_record">錄製</string>
+    <string name="livetv_backups_stop_recording_series">停止錄製劇集</string>
+    <string name="livetv_backups_record_series">錄製劇集</string>
+    <string name="livetv_backups_watching">觀看中</string>
+    <string name="livetv_backups_now">正在播：%1$s</string>
+    <string name="livetv_backups_channel_title">%1$d  %2$s</string>
+    <string name="livetv_backups_switch_to_copy">切換到此副本</string>
+    <string name="livetv_backups_this_show">本節目</string>
+    <string name="livetv_backups_record_new_episodes">僅錄製新劇集</string>
+    <string name="livetv_backups_schedule_recording">安排錄製…</string>
+    <string name="livetv_backups_favorites_groups">收藏與分組</string>
+    <string name="livetv_backups_remove_favorite">從收藏中移除</string>
+    <string name="livetv_backups_add_favorite">新增到收藏</string>
+    <string name="livetv_backups_copy_to_group">複製到分組…</string>
+    <string name="livetv_backups_edit_channel">編輯頻道</string>
+    <string name="livetv_backups_rename_channel_menu">重新命名頻道…</string>
+    <string name="livetv_backups_change_number">更改頻道號…</string>
+    <string name="livetv_backups_hide_channel">隱藏頻道</string>
+    <string name="livetv_backups_hidden_notice">%1$s 已隱藏。它仍會顯示在“備份”中。</string>
 </resources>

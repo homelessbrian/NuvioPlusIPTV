@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Tilføjet"</string>
     <string name="iptv_addon_guide_matching_on">"Guidematchning: Til"</string>
     <string name="iptv_addon_guide_matching_off">"Guidematchning: Fra"</string>
+    <string name="iptv_addon_link_damaged">Denne kanals tilføjelsesoplysninger er beskadiget. Opdater playlisten.</string>
+    <string name="iptv_addon_link_no_link">%1$s har ikke noget link lige nu. Prøv igen senere, eller vælg en anden kanal.</string>
+    <string name="iptv_addon_link_no_longer_offers">Tilføjelsen tilbyder ikke længere \"%1$s\". Den er muligvis blevet ændret eller fjernet.</string>
+    <string name="iptv_addon_link_unreachable_local">Kunne ikke få kontakt til tilføjelsen for %1$s. Hvis det er en app på dette tv (som CNCVerse Bridge), så åbn den og prøv igen.</string>
+    <string name="iptv_addon_link_unreachable_remote">Tilføjelsen for %1$s svarede ikke. Hvis det er en app på dette tv (som CNCVerse Bridge), så sørg for, at den kører, og prøv igen.</string>
 </resources>

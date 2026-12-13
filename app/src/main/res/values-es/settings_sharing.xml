@@ -680,6 +680,10 @@
         <item quantity="many">%d ajustes</item>
         <item quantity="other">%d ajustes</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Se eliminó un perfil de destino. Vuelve a elegir los destinos.</string>
+    <string name="sharing_err_profile_changed_review">Un perfil cambió. Revisa la copia de nuevo.</string>
+    <string name="sharing_err_dest_profile_removed">Se eliminó un perfil de destino.</string>
+    <string name="sharing_err_playback_backup_restore">No se pudo restaurar la copia de seguridad de los ajustes de reproducción. Revisa sus ajustes.</string>
     <string name="sharing_group_all">Todos los ajustes de este grupo</string>
     <string name="sharing_group_all_note">Cambia todos los ajustes de este grupo a la vez. Los ajustes que se quedan en este televisor no cambian.</string>
     <string name="sharing_value_mixed">Mixto</string>

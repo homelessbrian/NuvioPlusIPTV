@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Perjunkite to paties bendrinamo aplanko adresus.</string>
     <string name="iptv_network_location_home">Pagrindinis</string>
     <string name="iptv_network_location_away">Ne namuose</string>
+    <string name="iptv_network_auth_failed">Neteisingas vartotojo vardas ar slaptažodis: %1$s</string>
+    <string name="iptv_network_account_disabled">Ta paskyra išjungta %1$s</string>
+    <string name="iptv_network_password_expired">Tos paskyros slaptažodis pasibaigė %1$s</string>
+    <string name="iptv_network_no_share">%2$s nėra bendro aplanko pavadinimu „%1$s“</string>
+    <string name="iptv_network_access_denied">Į tą aplanką negalima išsaugoti. Bendrinkite jį su skaitymo / rašymo teisėmis šiam vartotojui</string>
+    <string name="iptv_network_folder_not_found">To aplanko nėra ir jo nepavyko sukurti</string>
+    <string name="iptv_network_disk_full">Tinklo aplankas pilnas</string>
+    <string name="iptv_network_smb_unsupported">%1$s to neleidžia. Įsitikinkite, kad įjungtas SMB 2 arba 3 failų bendrinimas</string>
+    <string name="iptv_network_said_no">%1$s atsakė ne (%2$s)</string>
+    <string name="iptv_network_host_not_found">Nepavyko rasti „%1$s“. Bandykite kompiuterio IP adresą (pvz., 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Nepavyko pasiekti %1$s. Patikrinkite, ar įjungta, ar tame pačiame tinkle ir ar įjungtas failų bendrinimas</string>
+    <string name="iptv_network_timeout">%1$s neatsakė laiku. Patikrinkite, ar veikia ir ar tame pačiame tinkle</string>
+    <string name="iptv_network_smb1_only">%1$s siūlo tik seną failų bendrinimą (SMB 1). Įjunkite SMB 2 arba 3</string>
+    <string name="iptv_network_failed">Tinklo aplankas neveikė (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Tinklo aplankas neveikė</string>
+    <string name="iptv_network_share_not_found">„%1$s“ %2$s nėra bendras aplankas</string>
+    <string name="iptv_network_test_save_failed">Bandomojo failo nepavyko ten visiškai išsaugoti</string>
 </resources>

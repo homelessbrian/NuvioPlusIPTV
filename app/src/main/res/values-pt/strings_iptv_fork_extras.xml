@@ -39,4 +39,12 @@
     <string name="main_settings_search_hint">Digite o nome de uma configuração ou palavra-chave</string>
     <string name="main_settings_search_submit">Pesquisar</string>
     <string name="main_settings_search_empty">Nenhuma definição encontrada.</string>
+    <string name="search_placeholder_live">Buscar canais e programas</string>
+    <string name="search_placeholder_on_demand">Buscar On Demand</string>
+    <string name="search_placeholder_live_on_demand">Buscar canais, programas e On Demand</string>
+    <string name="search_start_subtitle_live">Digite o nome de um canal, número ou programa</string>
+    <string name="search_start_subtitle_on_demand">Digite o nome de um filme ou série</string>
+    <string name="search_no_results_live">Nenhum canal ou programa encontrado</string>
+    <string name="search_no_results_on_demand">Nada encontrado em On Demand</string>
+    <string name="search_no_results_live_on_demand">Nenhum canal, programa ou On Demand encontrado</string>
 </resources>

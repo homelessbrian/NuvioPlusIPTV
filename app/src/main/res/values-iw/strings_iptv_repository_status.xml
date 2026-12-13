@@ -45,4 +45,27 @@
         <item quantity="other">"התוקף של \"%1$s\" פג בעוד %2$d ימים"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"אין מספיק שטח אחסון במכשיר הזה. המדריך הקודם נשמר."</string>
+    <string name="iptv_repository_default_guide_name">המדריך של %1$s</string>
+    <string name="iptv_repository_default_addon_name">ערוצי תוספים</string>
+    <string name="iptv_repository_default_stalker_name">פורטל Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (מובנה)</string>
+    <string name="iptv_repository_uncategorized">לא מסווג</string>
+    <string name="iptv_repository_unnamed_channel">ערוץ %1$s</string>
+    <string name="iptv_repository_not_a_playlist">הקישור שלח %1$s במקום רשימת ערוצים. אם הספק מבקש סוכן משתמש מסוים, הזינו אותו בהגדרות רשימת ההשמעה הזו.</string>
+    <string name="iptv_repository_not_a_playlist_video">סרטון או קובץ אחר</string>
+    <string name="iptv_repository_not_a_playlist_web_page">דף אינטרנט</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: הספק סירב לבקשה (התחברות שגויה, או שהוא חוסם את האפליקציה; נסו להגדיר סוכן משתמש)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: שום דבר בכתובת הזו (בדקו את השרת, הפורט והקישור)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: יותר מדי בקשות, נסו שוב בעוד כמה דקות</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: הספק סירב להתחברות הזו בינתיים (יותר מדי חיבורים, פג תוקף, או חסום). סגרו אפליקציות אחרות שמשתמשות בה ונסו שוב מאוחר יותר.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: השרת של הספק לא ענה, נסו שוב מאוחר יותר</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: הספק חסם את האפליקציה הזו (נסו להגדיר סוכן משתמש)</string>
+    <string name="iptv_repository_guide_user_agent_hint">אם הספק של המדריך הזה מבקש סוכן משתמש מסוים, הזינו אותו בהגדרות המדריך.</string>
+    <string name="iptv_repository_empty_response">תגובה ריקה</string>
+    <string name="iptv_repository_addon_list_removed">רשימת התוספים הזו הוסרה.</string>
+    <string name="iptv_repository_xtream_login_failed">ההתחברות נכשלה: בדקו את שם המשתמש והסיסמה</string>
+    <string name="iptv_repository_xtream_account_status">חשבון %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">החשבון פג ב-%1$s</string>
+    <string name="iptv_repository_not_xtream_response">לא תגובת Xtream API</string>
+    <string name="iptv_repository_no_live_channels">הספק לא החזיר ערוצים חיים</string>
 </resources>

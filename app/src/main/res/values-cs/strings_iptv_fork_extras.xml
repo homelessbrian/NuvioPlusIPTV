@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Zadejte název nastavení nebo klíčové slovo</string>
     <string name="main_settings_search_submit">Hledat</string>
     <string name="main_settings_search_empty">Nebylo nalezeno žádné nastavení.</string>
+    <string name="search_placeholder_live">Hledat kanály a pořady</string>
+    <string name="search_placeholder_on_demand">Hledat On Demand</string>
+    <string name="search_placeholder_live_on_demand">Hledat kanály, pořady a On Demand</string>
+    <string name="search_start_subtitle_live">Napište název kanálu, číslo nebo pořad</string>
+    <string name="search_start_subtitle_on_demand">Napište název filmu nebo seriálu</string>
+    <string name="search_no_results_live">Žádné kanály ani pořady nenalezeny</string>
+    <string name="search_no_results_on_demand">V On Demand nic nenalezeno</string>
+    <string name="search_no_results_live_on_demand">Žádné kanály, pořady ani On Demand nenalezeny</string>
 </resources>

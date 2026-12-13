@@ -683,6 +683,10 @@
         <item quantity="many">%d إعدادًا</item>
         <item quantity="other">%d إعداد</item>
     </plurals>
+    <string name="sharing_err_dest_removed">أُزيل ملف وجهة. اختر الوجهات مجددًا.</string>
+    <string name="sharing_err_profile_changed_review">تغيّر ملف تعريف. راجع النسخة مجددًا.</string>
+    <string name="sharing_err_dest_profile_removed">أُزيل ملف وجهة.</string>
+    <string name="sharing_err_playback_backup_restore">تعذّرت استعادة نسخة إعدادات التشغيل الاحتياطية. تحقّق من إعداداتها.</string>
     <string name="sharing_group_all">كل الإعدادات في هذه المجموعة</string>
     <string name="sharing_group_all_note">يغيّر كل إعدادات هذه المجموعة دفعة واحدة. الإعدادات المحفوظة على هذا التلفاز لا تتغير.</string>
     <string name="sharing_value_mixed">مختلط</string>

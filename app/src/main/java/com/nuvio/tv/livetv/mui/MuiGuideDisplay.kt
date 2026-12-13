@@ -101,7 +101,7 @@ internal fun MuiGuideDisplayPanel(vm: LiveTvViewModel, onClose: () -> Unit) {
             { m -> SwitchTile("Guide darkness", dark, settings.guideInfoBackground != "standard", m) {
                 vm.updateSettings { it.copy(guideInfoBackground = when (it.guideInfoBackground) { "standard" -> "darker"; "darker" -> "solid"; else -> "standard" }) }
             } })
-        SwitchTile("Background color", GuideBackdrops.label(settings.guideBackdrop), settings.guideBackdrop != "auto", Modifier.fillMaxWidth()) {
+        SwitchTile("Background color", androidx.compose.ui.res.stringResource(GuideBackdrops.label(settings.guideBackdrop)), settings.guideBackdrop != "auto", Modifier.fillMaxWidth()) {
             vm.updateSettings { it.copy(guideBackdrop = GuideBackdrops.next(it.guideBackdrop)) }
         }
     }

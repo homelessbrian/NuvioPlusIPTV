@@ -3,4 +3,5 @@
     <string name="iptv_pause_buffer_channel_stopped">توقفت القناة عن إرسال الفيديو، لذا تمت العودة إلى البث المباشر.</string>
     <string name="iptv_pause_buffer_no_room">لا توجد مساحة كافية على هذا التلفاز لحفظ القناة أثناء الإيقاف المؤقت، لذا هو إيقاف مؤقت عادي.</string>
     <string name="iptv_pause_spot_gone">هذه القناة تحتفظ بآخر دقيقة تقريبًا فقط، والموضع الذي أوقفته لم يعد متاحًا، لذا عدت إلى البث المباشر.</string>
+    <string name="iptv_pause_couldnt_record">تعذّر تسجيل هذه القناة لإيقافها مؤقتًا، لذا عادت إلى المباشر</string>
 </resources>

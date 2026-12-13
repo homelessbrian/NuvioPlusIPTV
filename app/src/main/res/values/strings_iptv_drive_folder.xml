@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Remove Network Folder</string>
     <string name="iptv_place_network_remove_note">Back to how it was before it was set up</string>
     <string name="iptv_place_network_remove_message">This TV stops using %1$s. Recordings already saved there stay on it and aren\'t deleted.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Save downloads here</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Choose a drive and folder for downloads.</string>
 </resources>

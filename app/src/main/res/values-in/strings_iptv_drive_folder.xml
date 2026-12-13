@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Hapus Folder Jaringan</string>
     <string name="iptv_place_network_remove_note">Kembali seperti sebelum diatur</string>
     <string name="iptv_place_network_remove_message">TV ini berhenti menggunakan %1$s. Rekaman yang sudah disimpan di sana tetap ada dan tidak dihapus.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Unduhan Nuvio</string>
+    <string name="iptv_drive_folder_save_downloads_here">Simpan unduhan di sini</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Pilih drive dan folder untuk unduhan.</string>
 </resources>

@@ -129,10 +129,10 @@ class HomeLiveRowsViewModel @Inject constructor(
             val tag = when {
                 live -> null
                 pre && ev.hasTime -> dayAndTime(ev.startMs, now, clock24)
-                else -> com.nuvio.tv.livetv.sports.cornerStatus(ev, clock24, hideScores)
+                else -> com.nuvio.tv.livetv.sports.cornerStatus(appContext, ev, clock24, hideScores)
             }
             val status = when {
-                live -> listOf(com.nuvio.tv.livetv.sports.cornerStatus(ev, clock24, hideScores))
+                live -> listOf(com.nuvio.tv.livetv.sports.cornerStatus(appContext, ev, clock24, hideScores))
                 pre && ev.hasTime -> {
                     val m = ((ev.startMs - now) / 60_000L).toInt()
                     listOfNotNull(when {
@@ -146,11 +146,11 @@ class HomeLiveRowsViewModel @Inject constructor(
             }
             val overline = listOfNotNull(
                 league?.name?.takeIf { it.isNotBlank() } ?: league?.short,
-                ev.note?.takeIf { it.isNotBlank() }
+                com.nuvio.tv.livetv.sports.displayNote(appContext, ev)?.takeIf { it.isNotBlank() }
             ).distinct().joinToString(" · ").takeIf { it.isNotBlank() }
             val watchOn = game.channels.map { it.channel.name }.distinct().take(3)
                 .ifEmpty { ev.broadcasts.distinct().take(3) }
-            val description = listOfNotNull(ev.subtitle, ev.about).firstOrNull { it.isNotBlank() }
+            val description = listOfNotNull(com.nuvio.tv.livetv.sports.displaySubtitle(appContext, ev), ev.about).firstOrNull { it.isNotBlank() }
             val away = ev.away
             val home = ev.home
             val art = if (away != null && home != null) {
@@ -332,7 +332,7 @@ class HomeLiveRowsViewModel @Inject constructor(
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",
-                    "Recording \"${rec.title}\" is using a connection to this provider. If this channel doesn't play, your account may allow only one at a time."
+                    appContext.getString(com.nuvio.tv.R.string.iptv_rec_connection_in_use, rec.title)
                 )
             }
         }

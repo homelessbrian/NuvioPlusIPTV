@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"Aktifkan saluran TV atau film &amp; serial."</string>
     <string name="iptv_phone_epg_missing">"Tempel tautan EPG."</string>
     <string name="iptv_phone_kind_missing">"Pilih yang ingin ditambahkan."</string>
+    <string name="iptv_phone_sent">Terkirim. Lihat TV-mu.</string>
 </resources>

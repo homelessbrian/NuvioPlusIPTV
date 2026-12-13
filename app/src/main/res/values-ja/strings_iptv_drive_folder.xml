@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">ネットワークフォルダーを削除</string>
     <string name="iptv_place_network_remove_note">設定前の状態に戻します</string>
     <string name="iptv_place_network_remove_message">このテレビは %1$s の使用をやめます。既に保存された録画はそのまま残り、削除されません。</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">ダウンロードはここに保存</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">ダウンロード用のドライブとフォルダーを選んでください。</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.profile.ProfileManager
@@ -10,6 +11,7 @@ import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.parental.ParentalControls
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.stateIn
 /** A small Sports source/permission adapter shared by the single-player strip and pane screen. */
 @HiltViewModel
 class SportsWatchViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val repo: SportsRepository,
     private val channels: LiveTvChannelStore,
     preferences: LiveTvPreferences,
@@ -130,13 +133,13 @@ class SportsWatchViewModel @Inject constructor(
             val query = SportsWatchPolicy.pageQuery(input.selection, profile, input.follows)
             val page = SportsPageLists.build(repo, query, input.events, input.known, snapshot.matches,
                 input.follows, input.settings, snapshot.playlist.isNotEmpty(), now)
-            SportsWatchPolicy.rows(page, input.events, snapshot.matches, snapshot.allowed, input.settings, now)
+            SportsWatchPolicy.rows(page, input.events, snapshot.matches, snapshot.allowed, input.settings, now, context)
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Multiview's filter chips, from the games that are on now or about to start. */
     internal val filters: StateFlow<List<SportsWatchFilter>> = combine(games, repo.follows, settings) { list, follows, sports ->
-        SportsWatchPolicy.filters(list, follows, sports)
+        SportsWatchPolicy.filters(list, follows, sports, context)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** The chip that matches what the list shows now (the Sports page's filter, or the last chip picked). */

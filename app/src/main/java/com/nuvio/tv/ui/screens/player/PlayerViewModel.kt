@@ -362,7 +362,7 @@ class PlayerViewModel @Inject constructor(
         val url = controller.getCurrentStreamUrl()
         if (com.nuvio.tv.core.player.isStalkerPlaybackAddress(url)) {
             android.widget.Toast.makeText(activityContext,
-                com.nuvio.tv.core.player.STALKER_EXTERNAL_PLAYBACK_UNAVAILABLE,
+                activityContext.getString(com.nuvio.tv.R.string.iptv_stalker_external_unavailable),
                 android.widget.Toast.LENGTH_LONG).show()
             onResult(false)
             return

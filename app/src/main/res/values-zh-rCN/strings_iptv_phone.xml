@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"请开启电视频道或电影和剧集。"</string>
     <string name="iptv_phone_epg_missing">"粘贴 EPG 链接。"</string>
     <string name="iptv_phone_kind_missing">"选择要添加的内容。"</string>
+    <string name="iptv_phone_sent">已发送。请看电视。</string>
 </resources>

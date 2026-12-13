@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">5分間の画面パフォーマンスを記録</string>
     <string name="iptv_settings_support_capture_stop">パフォーマンス記録を停止</string>
     <string name="iptv_settings_support_capture_hint">このレポートを閉じて、番組表、スポーツ、マルチビューを使ってください。再度開くとフレームと停止の測定結果が見られます。アプリがバックグラウンドの間は記録が止まります。</string>
+    <string name="iptv_poster_diag_no_addons">アドオンがインストール・有効化されていないため、検索するものがありません。</string>
+    <string name="iptv_poster_diag_no_searchable">%1$d件のアドオンのうち、検索可能な映画またはシリーズカタログを持つものはありません。ポスターはアドオン検索（Cinemeta、TMDB、AIOMetadataなど）から取得します。</string>
+    <string name="iptv_poster_diag_searching">「%1$s」を%2$d件のカタログで検索中（種類ごとに最大%3$d件まで表示）：</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s／%2$s（%3$s）：%4$s</string>
+    <string name="iptv_poster_diag_timed_out">タイムアウトしました</string>
+    <string name="iptv_poster_diag_error">エラー：%1$s</string>
+    <string name="iptv_poster_diag_no_answer">応答なし</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d件の結果、タイトルが正確に一致しませんでした</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d件の結果、「%2$s」に一致しましたがポスターがありません</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d件の結果、「%2$s」に一致し、ポスターがあります ✓</string>
 </resources>

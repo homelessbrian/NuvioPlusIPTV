@@ -1,5 +1,8 @@
 package com.nuvio.tv.livetv.sports
 
+import android.content.Context
+import android.icu.text.RuleBasedNumberFormat
+import com.nuvio.tv.R
 import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
@@ -47,9 +50,14 @@ internal object SportsMatchIncidents {
         val descriptionKey: String,
     )
 
-    fun parse(root: JSONObject, event: SportsEvent, sport: Sport): List<MatchIncident> {
+    fun parse(root: JSONObject, event: SportsEvent, sport: Sport, context: Context? = null): List<MatchIncident> {
         val source = MatchIncidentSource.entries.firstOrNull { it.name == root.field(SOURCE_FIELD) }
             ?: MatchIncidentSource.ESPN
+        // Period ordinals ("1st", "2nd"…) in the language on screen; English when no Context
+        // is passed (tests, or callers that have none).
+        val ordinalFormat = context?.let {
+            RuleBasedNumberFormat(it.resources.configuration.locales.get(0, Locale.getDefault()), RuleBasedNumberFormat.ORDINAL)
+        }
         val competition = root.optJSONObject("header")?.optJSONArray("competitions")?.optJSONObject(0)
         val abbreviations = buildMap {
             for (side in event.sides) put(side.team.id, side.team.abbr.ifBlank { side.team.name })
@@ -62,7 +70,7 @@ internal object SportsMatchIncidents {
         }
         val candidates = if (source == MatchIncidentSource.THE_SPORTS_DB) {
             root.optJSONArray(MOMENTS_FIELD).objects().mapIndexedNotNull { index, moment ->
-                tsdbMoment(moment, event, sport, index)
+                tsdbMoment(moment, event, sport, index, context)
             }
         } else buildList {
             for ((path, rows) in listOf(
@@ -73,7 +81,7 @@ internal object SportsMatchIncidents {
                 "commentary" to root.optJSONArray("commentary"),
             )) {
                 rows.objects().forEachIndexed { index, row ->
-                    summaryIncident(row, source, sport, path, index, abbreviations)?.let(::add)
+                    summaryIncident(row, source, sport, path, index, abbreviations, ordinalFormat)?.let(::add)
                 }
             }
         }
@@ -88,6 +96,7 @@ internal object SportsMatchIncidents {
         path: String,
         index: Int,
         abbreviations: Map<String, String>,
+        ordinalFormat: RuleBasedNumberFormat?,
     ): Candidate? {
         // Commentary entries may carry their structured event under "play".
         val play = row.optJSONObject("play") ?: row
@@ -109,7 +118,7 @@ internal object SportsMatchIncidents {
         val rawClock = clockObject?.field("displayValue") ?: play.field("clock") ?: row.field("time").orEmpty()
         val period = play.optJSONObject("period")
         val periodNumber = period?.optInt("number")?.takeIf { it > 0 }
-        val periodLabel = period?.field("displayValue") ?: periodNumber?.let(::ordinal)
+        val periodLabel = period?.field("displayValue") ?: periodNumber?.let { ordinal(it, ordinalFormat) }
         val clock = if (sport.homeFirst || sport == Sport.BASEBALL && inningClock.matches(rawClock)) rawClock
             else listOfNotNull(periodLabel, rawClock.takeIf { it.isNotEmpty() }).joinToString(" · ")
         val people = play.optJSONArray("participants") ?: play.optJSONArray("athletesInvolved")
@@ -141,7 +150,7 @@ internal object SportsMatchIncidents {
         )
     }
 
-    private fun tsdbMoment(row: JSONObject, event: SportsEvent, sport: Sport, index: Int): Candidate? {
+    private fun tsdbMoment(row: JSONObject, event: SportsEvent, sport: Sport, index: Int, context: Context?): Candidate? {
         val label = row.field("kind") ?: return null
         val detail = row.field("detail")
         val kind = classify(listOfNotNull(detail, label)) ?: return null
@@ -151,7 +160,7 @@ internal object SportsMatchIncidents {
         val player = row.field("player")
         val description = listOfNotNull(
             player,
-            row.field("assist")?.takeIf { kind == MatchIncidentKind.SCORE }?.let { "(assist: $it)" },
+            row.field("assist")?.takeIf { kind == MatchIncidentKind.SCORE }?.let { context?.getString(R.string.iptv_sports_moment_assist, it) ?: "(assist: $it)" },
             detail?.takeUnless { it.equals("Normal Goal", ignoreCase = true) },
         ).joinToString(" ").ifEmpty { label }
         return Candidate(
@@ -256,12 +265,14 @@ internal object SportsMatchIncidents {
         return result
     }
 
-    private fun ordinal(number: Int) = when (number) {
-        1 -> "1st"
-        2 -> "2nd"
-        3 -> "3rd"
-        else -> "${number}th"
-    }
+    /** A period ordinal in the language on screen (ICU knows "1er", "1.", "第1"…); English when no format is passed. */
+    private fun ordinal(number: Int, format: RuleBasedNumberFormat?): String =
+        format?.format(number.toLong()) ?: when (number) {
+            1 -> "1st"
+            2 -> "2nd"
+            3 -> "3rd"
+            else -> "${number}th"
+        }
 
     private fun JSONObject.field(key: String): String? = when (val value = opt(key)) {
         is String -> value.trim().takeIf { it.isNotEmpty() && it != "null" }

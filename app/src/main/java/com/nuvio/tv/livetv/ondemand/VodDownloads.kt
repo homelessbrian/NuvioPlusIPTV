@@ -602,8 +602,8 @@ class VodDownloads @Inject constructor(
         val total = movable.sumOf { sizes.getValue(it.view.id) }
         dst.freeBytes()?.let { free ->
             if (total + MOVE_SPARE_BYTES > free) return@withContext text(R.string.iptv_od_move_no_space,
-                com.nuvio.tv.livetv.record.RecordingStorage.sizeLabel(total), target.label,
-                com.nuvio.tv.livetv.record.RecordingStorage.sizeLabel(free))
+                com.nuvio.tv.livetv.record.RecordingStorage.sizeLabel(context, total), target.label,
+                com.nuvio.tv.livetv.record.RecordingStorage.sizeLabel(context, free))
         }
         if (dst.fileSizeLimited()) {
             val big = movable.filter { sizes.getValue(it.view.id) >= FAT32_MAX_FILE }

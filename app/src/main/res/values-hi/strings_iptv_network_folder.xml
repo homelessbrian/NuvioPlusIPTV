@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">एक ही साझा फ़ोल्डर के पते बदलें।</string>
     <string name="iptv_network_location_home">होम</string>
     <string name="iptv_network_location_away">दूर</string>
+    <string name="iptv_network_auth_failed">%1$s के लिए गलत यूज़रनेम या पासवर्ड</string>
+    <string name="iptv_network_account_disabled">वह खाता %1$s पर बंद है</string>
+    <string name="iptv_network_password_expired">उस खाते का पासवर्ड %1$s पर समाप्त हो गया है</string>
+    <string name="iptv_network_no_share">%2$s पर \"%1$s\" नाम का कोई साझा फ़ोल्डर नहीं है</string>
+    <string name="iptv_network_access_denied">उस फ़ोल्डर में सहेजा नहीं जा सकता। इसे इस यूज़र के लिए पढ़ने/लिखने के साथ साझा करें</string>
+    <string name="iptv_network_folder_not_found">वह फ़ोल्डर वहाँ नहीं है और बनाया नहीं जा सका</string>
+    <string name="iptv_network_disk_full">नेटवर्क फ़ोल्डर भर गया है</string>
+    <string name="iptv_network_smb_unsupported">%1$s इसकी अनुमति नहीं देता। पक्का करें कि SMB 2 या 3 फ़ाइल शेयरिंग चालू है</string>
+    <string name="iptv_network_said_no">%1$s ने मना कर दिया (%2$s)</string>
+    <string name="iptv_network_host_not_found">\"%1$s\" नहीं मिला। इसके बजाय कंप्यूटर का IP पता आज़माएँ (जैसे 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">%1$s तक नहीं पहुँच सके। देखें कि वह चालू है, उसी नेटवर्क पर है, और फ़ाइल शेयरिंग चालू है</string>
+    <string name="iptv_network_timeout">%1$s ने समय पर जवाब नहीं दिया। देखें कि वह जाग रहा है और उसी नेटवर्क पर है</string>
+    <string name="iptv_network_smb1_only">%1$s सिर्फ़ पुरानी फ़ाइल शेयरिंग (SMB 1) देता है। उस पर SMB 2 या 3 चालू करें</string>
+    <string name="iptv_network_failed">नेटवर्क फ़ोल्डर काम नहीं कर रहा (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">नेटवर्क फ़ोल्डर काम नहीं कर रहा</string>
+    <string name="iptv_network_share_not_found">%2$s पर \"%1$s\" साझा फ़ोल्डर नहीं है</string>
+    <string name="iptv_network_test_save_failed">वहाँ टेस्ट फ़ाइल पूरी तरह सहेजी नहीं जा सकी</string>
 </resources>

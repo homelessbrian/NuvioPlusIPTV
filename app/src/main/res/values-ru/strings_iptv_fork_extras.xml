@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Введите название настройки или ключевое слово</string>
     <string name="main_settings_search_submit">Поиск</string>
     <string name="main_settings_search_empty">Настройки не найдены.</string>
+    <string name="search_placeholder_live">Поиск каналов и шоу</string>
+    <string name="search_placeholder_on_demand">Поиск On Demand</string>
+    <string name="search_placeholder_live_on_demand">Поиск каналов, шоу и On Demand</string>
+    <string name="search_start_subtitle_live">Введите название канала, номер или шоу</string>
+    <string name="search_start_subtitle_on_demand">Введите название фильма или сериала</string>
+    <string name="search_no_results_live">Каналы или шоу не найдены</string>
+    <string name="search_no_results_on_demand">В On Demand ничего не найдено</string>
+    <string name="search_no_results_live_on_demand">Каналы, шоу или On Demand не найдены</string>
 </resources>

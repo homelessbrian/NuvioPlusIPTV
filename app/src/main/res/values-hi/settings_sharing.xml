@@ -679,6 +679,10 @@
         <item quantity="one">%d सेटिंग</item>
         <item quantity="other">%d सेटिंग</item>
     </plurals>
+    <string name="sharing_err_dest_removed">एक गंतव्य प्रोफ़ाइल हटा दी गई। गंतव्य फिर से चुनें।</string>
+    <string name="sharing_err_profile_changed_review">एक प्रोफ़ाइल बदल गई। कॉपी फिर से देखें।</string>
+    <string name="sharing_err_dest_profile_removed">एक गंतव्य प्रोफ़ाइल हटा दी गई।</string>
+    <string name="sharing_err_playback_backup_restore">प्लेबैक सेटिंग्स का बैकअप वापस नहीं लाया जा सका। उसकी सेटिंग्स देखें।</string>
     <string name="sharing_group_all">इस समूह की सभी सेटिंग्स</string>
     <string name="sharing_group_all_note">इस समूह की सभी सेटिंग्स एक साथ बदलता है। इस टीवी पर रहने वाली सेटिंग्स नहीं बदलतीं।</string>
     <string name="sharing_value_mixed">मिश्रित</string>

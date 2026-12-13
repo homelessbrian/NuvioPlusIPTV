@@ -98,7 +98,7 @@ internal fun MuiProgramInfoDialog(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             if (!past) MuiPill("Watch", selected = true, requester = if (!upcoming) first else null, vector = Icons.Filled.PlayArrow, height = 46.dp, onClick = { onCloseAll(); onWatch() })
             if (live && vm.canWatchFromStart(channel)) {
-                MuiPill(vm.restartLabel(channel), selected = false, off = Mui.Raised, vector = Icons.Filled.Replay, height = 46.dp, onClick = {
+                MuiPill(androidx.compose.ui.res.stringResource(vm.restartLabel(channel)), selected = false, off = Mui.Raised, vector = Icons.Filled.Replay, height = 46.dp, onClick = {
                     if (vm.watchFromStart(channel)) { onCloseAll(); onWatchFull() } else LiveTvNotice.show("This channel can't replay that")
                 })
             }

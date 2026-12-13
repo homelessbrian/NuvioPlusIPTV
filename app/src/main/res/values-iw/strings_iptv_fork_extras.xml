@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">הזנת שם הגדרה או מילת מפתח</string>
     <string name="main_settings_search_submit">חיפוש</string>
     <string name="main_settings_search_empty">לא נמצאו הגדרות.</string>
+    <string name="search_placeholder_live">חיפוש ערוצים ותוכניות</string>
+    <string name="search_placeholder_on_demand">חיפוש On Demand</string>
+    <string name="search_placeholder_live_on_demand">חיפוש ערוצים, תוכניות ו-On Demand</string>
+    <string name="search_start_subtitle_live">הקלידו שם ערוץ, מספר או תוכנית</string>
+    <string name="search_start_subtitle_on_demand">הקלידו שם סרט או סדרה</string>
+    <string name="search_no_results_live">לא נמצאו ערוצים או תוכניות</string>
+    <string name="search_no_results_on_demand">לא נמצא כלום ב-On Demand</string>
+    <string name="search_no_results_live_on_demand">לא נמצאו ערוצים, תוכניות או On Demand</string>
 </resources>

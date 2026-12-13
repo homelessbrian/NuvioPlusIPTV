@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.record
 
 import android.content.Context
+import com.nuvio.tv.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -118,7 +119,7 @@ internal class RecordingFiles(
                 more = true
                 if (net) {
                     val folder = NetworkFolderStore.folder(context)
-                    val p = if (folder != null) SmbFolder.describe(e, folder.config) else (e.message ?: e.javaClass.simpleName)
+                    val p = if (folder != null) SmbFolder.describe(context, e, folder.config) else (e.message ?: e.javaClass.simpleName)
                     if (p != problem) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Network folder: couldn't copy a recording across ($p)")
                     problem = p
                     netFailed = true
@@ -369,7 +370,7 @@ internal class RecordingFiles(
                 if (isBusy(dir) || NetworkMarker.folder(dir) != config.label) continue
                 val local = File(dir, "info.json")
                 val before = runCatching { local.readText() }.getOrNull() ?: continue
-                val rec = LiveTvRecording.fromJson(runCatching { JSONObject(before) }.getOrNull() ?: continue, dir.absolutePath) ?: continue
+                val rec = LiveTvRecording.fromJson(runCatching { JSONObject(before) }.getOrNull() ?: continue, dir.absolutePath, context.getString(R.string.iptv_gear_recording)) ?: continue
                 if (rec.isRecording || rec.id != dir.name) continue
                 val remote = JSONObject(readRemoteInfo(folder, rec.id))
                 if (remote.optString("id") != rec.id || remote.optLong("startedAtMs") != rec.startedAtMs ||
@@ -485,8 +486,8 @@ internal class RecordingFiles(
         val lastOk = NetworkFolderStore.folder(context)?.lastOkAtMs ?: 0L
         val stuck = System.currentTimeMillis() - maxOf(lastOk, startedAtMs) > 60_000L
         if (!stuck && waiting <= limit * 2) return null
-        val why = problem ?: "copying to it couldn't keep up"
-        return "Stopped early: the network folder couldn't take it ($why). What was recorded is kept"
+        val why = problem ?: context.getString(R.string.iptv_rec_stop_early_copy_lag)
+        return context.getString(R.string.iptv_rec_stop_early_network, why)
     }
 
     /**
@@ -509,8 +510,8 @@ internal class RecordingFiles(
     fun heldStopReason(): String? {
         val lastOk = NetworkFolderStore.folder(context)?.lastOkAtMs ?: 0L
         if (System.currentTimeMillis() - maxOf(lastOk, startedAtMs) <= 60_000L) return null
-        val why = problem ?: "copying to it couldn't keep up"
-        return "Stopped early: the network folder couldn't take it ($why). What was recorded is kept"
+        val why = problem ?: context.getString(R.string.iptv_rec_stop_early_copy_lag)
+        return context.getString(R.string.iptv_rec_stop_early_network, why)
     }
 
     /** Bytes of a network recording still on this device waiting to go across. */
@@ -573,7 +574,7 @@ internal class RecordingFiles(
                 val edl = File(src, RecordingCommercials.sidecarName(f.path))
                 if (edl.isFile) {
                     check(folder.upload(edl, RecordingCommercials.sidecarName(name)) == edl.length()) {
-                        "The commercial markers could not be copied to the network folder"
+                        context.getString(R.string.iptv_rec_markers_copy_to_failed)
                     }
                 }
                 copied += got; bytes += got
@@ -638,7 +639,7 @@ internal class RecordingFiles(
                     val edlPath = RecordingCommercials.sidecarName(f.path)
                     folder.size(edlPath)?.let { size ->
                         check(folder.download(edlPath, File(tmp, RecordingCommercials.sidecarName(name))) == size) {
-                            "The commercial markers could not be copied from the network folder"
+                            context.getString(R.string.iptv_rec_markers_copy_from_failed)
                         }
                     }
                     copied += got; onCopied(copied)
@@ -788,7 +789,7 @@ internal class RecordingFiles(
     }.getOrDefault(0L)
 
     private fun info(dir: File): LiveTvRecording? =
-        runCatching { LiveTvRecording.fromJson(JSONObject(File(dir, "info.json").readText()), dir.absolutePath) }.getOrNull()
+        runCatching { LiveTvRecording.fromJson(JSONObject(File(dir, "info.json").readText()), dir.absolutePath, context.getString(R.string.iptv_gear_recording)) }.getOrNull()
 
     companion object {
         private const val MAX_INFO_BYTES = 1024 * 1024

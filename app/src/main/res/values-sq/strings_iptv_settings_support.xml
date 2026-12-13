@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Dërgo gjithë raportin</string>
     <string name="iptv_settings_support_report_no_network">Lidhe këtë televizor me Wi-Fi për të dërguar raportin nga telefoni yt.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Vendose telefonin në të njëjtin Wi-Fi si ky televizor.\\n2. Skanoje këtë kod me kamerën e telefonit tënd, ose shkruaj adresën më poshtë.\\n3. Trokit Kopjo raportin e shkurtër (futet në një mesazh Discord), pastaj ngjite në mesazhin tënd.</string>
+    <string name="iptv_poster_diag_no_addons">Nuk ka shtesa të instaluara dhe të aktivizuara, ndaj nuk ka asgjë për të kërkuar.</string>
+    <string name="iptv_poster_diag_no_searchable">Asnjë nga %1$d shtesat tuaja nuk ka një katalog filmash ose serialesh të kërkueshëm. Posterat vijnë nga kërkimi i shtesave (Cinemeta, TMDB, AIOMetadata dhe të ngjashme).</string>
+    <string name="iptv_poster_diag_searching">Po kërkohet \"%1$s\" në %2$d kataloge (po shfaqen deri në %3$d për lloj):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">koha mbaroi</string>
+    <string name="iptv_poster_diag_error">gabim: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">nuk ka përgjigje</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d rezultate, nuk ka përputhje të saktë titulli</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d rezultate, përputhet me \"%2$s\" por nuk ka poster</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d rezultate, përputhet me \"%2$s\" me një poster ✓</string>
 </resources>

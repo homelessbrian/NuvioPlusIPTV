@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Uklonite mrežnu fasciklu</string>
     <string name="iptv_place_network_remove_note">Nazad na stanje pre podešavanja</string>
     <string name="iptv_place_network_remove_message">Ovaj TV prestaje da koristi %1$s. Snimci koji su već tamo sačuvani ostaju na njemu i ne brišu se.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Sačuvaj preuzimanja ovde</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Izaberite disk i fasciklu za preuzimanja.</string>
 </resources>

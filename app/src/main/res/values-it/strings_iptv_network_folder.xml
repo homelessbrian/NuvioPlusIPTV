@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Cambia indirizzo per la stessa cartella condivisa.</string>
     <string name="iptv_network_location_home">Home</string>
     <string name="iptv_network_location_away">Fuori casa</string>
+    <string name="iptv_network_auth_failed">Nome utente o password errati per %1$s</string>
+    <string name="iptv_network_account_disabled">Quell\'account è disattivato su %1$s</string>
+    <string name="iptv_network_password_expired">La password di quell\'account è scaduta su %1$s</string>
+    <string name="iptv_network_no_share">Non c\'è nessuna cartella condivisa chiamata \"%1$s\" su %2$s</string>
+    <string name="iptv_network_access_denied">In quella cartella non si può salvare. Condividila con Lettura/Scrittura per questo utente</string>
+    <string name="iptv_network_folder_not_found">Quella cartella non c\'è e non ha potuto essere creata</string>
+    <string name="iptv_network_disk_full">La cartella di rete è piena</string>
+    <string name="iptv_network_smb_unsupported">%1$s non lo consente. Assicurati che la condivisione file SMB 2 o 3 sia attiva</string>
+    <string name="iptv_network_said_no">%1$s ha detto di no (%2$s)</string>
+    <string name="iptv_network_host_not_found">Non è stato possibile trovare \"%1$s\". Prova invece l\'indirizzo IP del computer (come 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Non riesco a raggiungere %1$s. Controlla che sia acceso, sulla stessa rete, e che la condivisione file sia attiva</string>
+    <string name="iptv_network_timeout">%1$s non ha risposto in tempo. Controlla che sia attivo e sulla stessa rete</string>
+    <string name="iptv_network_smb1_only">%1$s offre solo la vecchia condivisione file (SMB 1). Attiva SMB 2 o 3 su di esso</string>
+    <string name="iptv_network_failed">La cartella di rete non ha funzionato (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">La cartella di rete non ha funzionato</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" su %2$s non è una cartella condivisa</string>
+    <string name="iptv_network_test_save_failed">Non è stato possibile salvare lì per intero un file di prova</string>
 </resources>

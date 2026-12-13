@@ -680,6 +680,10 @@
         <item quantity="two">%d הגדרות</item>
         <item quantity="other">%d הגדרות</item>
     </plurals>
+    <string name="sharing_err_dest_removed">פרופיל יעד הוסר. בחרו שוב את היעדים.</string>
+    <string name="sharing_err_profile_changed_review">פרופיל השתנה. בדקו שוב את העותק.</string>
+    <string name="sharing_err_dest_profile_removed">פרופיל יעד הוסר.</string>
+    <string name="sharing_err_playback_backup_restore">לא ניתן היה לשחזר את גיבוי הגדרות ההפעלה. בדקו את ההגדרות.</string>
     <string name="sharing_group_all">כל ההגדרות בקבוצה הזו</string>
     <string name="sharing_group_all_note">משנה את כל ההגדרות בקבוצה בבת אחת. הגדרות שנשארות בטלוויזיה הזו לא משתנות.</string>
     <string name="sharing_value_mixed">מעורב</string>

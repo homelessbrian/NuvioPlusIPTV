@@ -680,6 +680,10 @@
         <item quantity="many">%d configurações</item>
         <item quantity="other">%d configurações</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Um perfil de destino foi removido. Escolha os destinos novamente.</string>
+    <string name="sharing_err_profile_changed_review">Um perfil mudou. Revise a cópia novamente.</string>
+    <string name="sharing_err_dest_profile_removed">Um perfil de destino foi removido.</string>
+    <string name="sharing_err_playback_backup_restore">Não foi possível restaurar o backup das configurações de reprodução. Verifique as configurações.</string>
     <string name="sharing_group_all">Todas as configurações deste grupo</string>
     <string name="sharing_group_all_note">Muda todas as configurações deste grupo de uma vez. Configurações mantidas nesta TV não mudam.</string>
     <string name="sharing_value_mixed">Misto</string>

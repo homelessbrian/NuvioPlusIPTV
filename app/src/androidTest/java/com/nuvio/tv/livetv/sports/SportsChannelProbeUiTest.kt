@@ -253,7 +253,7 @@ class SportsChannelProbeUiTest {
 
     private fun match(key: String, name: String, provider: String, quality: String) = ChannelMatch(
         LiveChannel(key, key, provider, name, null, null, null, key, "Sports", 1, "https://fixture.invalid/$key.ts"),
-        score = 100, how = "Guide", program = null, quality = quality, catchup = false,
+        score = 100, how = MatchReason.Legacy("Guide"), program = null, quality = quality, catchup = false,
     )
 
     private companion object { const val NOW = 1_000_000L }

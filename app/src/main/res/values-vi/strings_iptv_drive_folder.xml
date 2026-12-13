@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Xóa Thư mục mạng</string>
     <string name="iptv_place_network_remove_note">Quay lại trạng thái trước khi thiết lập</string>
     <string name="iptv_place_network_remove_message">TV này ngừng dùng %1$s. Các bản ghi đã lưu ở đó vẫn còn và không bị xóa.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Lưu nội dung tải xuống tại đây</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Chọn ổ đĩa và thư mục để tải xuống.</string>
 </resources>

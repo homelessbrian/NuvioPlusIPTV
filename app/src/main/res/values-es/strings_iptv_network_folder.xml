@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Cambia entre direcciones para la misma carpeta compartida.</string>
     <string name="iptv_network_location_home">Inicio</string>
     <string name="iptv_network_location_away">Fuera de casa</string>
+    <string name="iptv_network_auth_failed">Nombre de usuario o contraseña incorrectos para %1$s</string>
+    <string name="iptv_network_account_disabled">Esa cuenta está desactivada en %1$s</string>
+    <string name="iptv_network_password_expired">La contraseña de esa cuenta caducó en %1$s</string>
+    <string name="iptv_network_no_share">No hay ninguna carpeta compartida llamada \"%1$s\" en %2$s</string>
+    <string name="iptv_network_access_denied">No se puede guardar en esa carpeta. Compártela con Lectura/Escritura para este usuario</string>
+    <string name="iptv_network_folder_not_found">Esa carpeta no está y no se pudo crear</string>
+    <string name="iptv_network_disk_full">La carpeta de red está llena</string>
+    <string name="iptv_network_smb_unsupported">%1$s no permite esto. Asegúrate de que el uso compartido de archivos SMB 2 o 3 esté activado</string>
+    <string name="iptv_network_said_no">%1$s dijo que no (%2$s)</string>
+    <string name="iptv_network_host_not_found">No se encontró \"%1$s\". Prueba la dirección IP del ordenador (como 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">No se pudo acceder a %1$s. Comprueba que esté encendido, en la misma red y que el uso compartido de archivos esté activado</string>
+    <string name="iptv_network_timeout">%1$s no respondió a tiempo. Comprueba que esté despierto y en la misma red</string>
+    <string name="iptv_network_smb1_only">%1$s solo ofrece uso compartido antiguo (SMB 1). Activa SMB 2 o 3 en él</string>
+    <string name="iptv_network_failed">La carpeta de red no funcionó (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">La carpeta de red no funcionó</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" en %2$s no es una carpeta compartida</string>
+    <string name="iptv_network_test_save_failed">No se pudo guardar allí un archivo de prueba completo</string>
 </resources>

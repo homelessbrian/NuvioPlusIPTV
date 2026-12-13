@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Adj meg beállításnevet vagy kulcsszót</string>
     <string name="main_settings_search_submit">Keresés</string>
     <string name="main_settings_search_empty">Nem találhatók beállítások.</string>
+    <string name="search_placeholder_live">Csatornák és műsorok keresése</string>
+    <string name="search_placeholder_on_demand">Keresés az On Demandban</string>
+    <string name="search_placeholder_live_on_demand">Csatornák, műsorok és On Demand keresése</string>
+    <string name="search_start_subtitle_live">Írj be egy csatornanevet, számot vagy műsort</string>
+    <string name="search_start_subtitle_on_demand">Írj be egy film- vagy sorozatnevet</string>
+    <string name="search_no_results_live">Nem található csatorna vagy műsor</string>
+    <string name="search_no_results_on_demand">Semmi nem található az On Demandban</string>
+    <string name="search_no_results_live_on_demand">Nem található csatorna, műsor vagy On Demand</string>
 </resources>

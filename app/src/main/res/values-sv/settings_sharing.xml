@@ -679,6 +679,10 @@
         <item quantity="one">%d inställning</item>
         <item quantity="other">%d inställningar</item>
     </plurals>
+    <string name="sharing_err_dest_removed">En målprofil togs bort. Välj målen igen.</string>
+    <string name="sharing_err_profile_changed_review">En profil ändrades. Granska kopian igen.</string>
+    <string name="sharing_err_dest_profile_removed">En målprofil togs bort.</string>
+    <string name="sharing_err_playback_backup_restore">Säkerhetskopian av uppspelningsinställningarna kunde inte återställas. Kontrollera inställningarna.</string>
     <string name="sharing_group_all">Alla inställningar i den här gruppen</string>
     <string name="sharing_group_all_note">Ändrar alla inställningar i gruppen på en gång. Inställningar som stannar på den här tv:n ändras inte.</string>
     <string name="sharing_value_mixed">Blandat</string>

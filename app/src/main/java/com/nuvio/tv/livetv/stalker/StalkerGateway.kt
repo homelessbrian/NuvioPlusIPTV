@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.stalker
 
+import android.content.Context
+import androidx.annotation.StringRes
 import com.nuvio.stalker.StalkerClient
 import com.nuvio.stalker.StalkerConfig
 import com.nuvio.stalker.StalkerContentKind
@@ -12,6 +14,7 @@ import com.nuvio.stalker.StalkerGuideRow
 import com.nuvio.stalker.StalkerStreamingGuideTransport
 import com.nuvio.stalker.StalkerResolvedStream
 import com.nuvio.stalker.StalkerStreamRef
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.PlaylistSource
@@ -381,6 +384,88 @@ class StalkerGateway @Inject constructor(
             failure is IOException && failure.message == StalkerMimeProbe.DASH_RECORDING_UNAVAILABLE -> StalkerMimeProbe.DASH_RECORDING_UNAVAILABLE
             failure is IOException && failure.message == "VPN user profile is not ready. Reopen the app before using a Stalker portal." -> failure.message.orEmpty()
             else -> "The Stalker stream could not be opened. Check VPN protection and retry."
+        }
+
+        /**
+         * Display wording for a Stalker failure, resolved to the user's language at the call site.
+         * The English [failureMessage]/[safeUpdateError] text stays the stored value (recorded
+         * problems, reports); this carries only which sentence to show.
+         */
+        data class StalkerErrorText(@StringRes val res: Int, val args: List<Any> = emptyList()) {
+            fun resolve(context: Context): String =
+                if (args.isEmpty()) context.getString(res) else context.getString(res, *args.toTypedArray())
+        }
+
+        /** Same classification as [failureMessage], but as a resource to resolve where shown. */
+        fun failureMessageRes(failure: Throwable): StalkerErrorText = when {
+            failure is StalkerException -> errorRes(failure.error, failure.httpCode)
+            failure is IOException && failure.message == "Stalker portals require HTTP + HTTPS or Full app VPN protection. Change the VPN protection mode and retry." -> StalkerErrorText(R.string.iptv_stalker_err_vpn_protection)
+            failure is IOException && failure.message == ROUTE_MISMATCH_MESSAGE -> StalkerErrorText(R.string.iptv_stalker_err_route_mismatch)
+            failure is IOException && failure.message == StalkerMimeProbe.DASH_RECORDING_UNAVAILABLE -> StalkerErrorText(R.string.iptv_stalker_err_dash_recording)
+            failure is IOException && failure.message == "VPN user profile is not ready. Reopen the app before using a Stalker portal." -> StalkerErrorText(R.string.iptv_stalker_err_vpn_profile)
+            else -> StalkerErrorText(R.string.iptv_stalker_err_stream_open)
+        }
+
+        /** Same classification as [safeUpdateError], but as a resource to resolve where shown. */
+        fun safeUpdateErrorRes(failure: Throwable): StalkerErrorText = when (failure) {
+            is StalkerException -> errorRes(failure.error, failure.httpCode)
+            is java.net.UnknownHostException, is java.net.ConnectException -> StalkerErrorText(R.string.iptv_stalker_err_network)
+            is java.net.SocketTimeoutException -> StalkerErrorText(R.string.iptv_stalker_err_timed_out)
+            is java.io.FileNotFoundException -> StalkerErrorText(R.string.iptv_stalker_err_save_failed)
+            is IOException -> when (failure.message) {
+                "Stalker portals require HTTP + HTTPS or Full app VPN protection. Change the VPN protection mode and retry." -> StalkerErrorText(R.string.iptv_stalker_err_vpn_protection)
+                ROUTE_MISMATCH_MESSAGE -> StalkerErrorText(R.string.iptv_stalker_err_route_mismatch)
+                "VPN user profile is not ready. Reopen the app before using a Stalker portal." -> StalkerErrorText(R.string.iptv_stalker_err_vpn_profile)
+                "Could not save the Stalker channel cache." -> StalkerErrorText(R.string.iptv_stalker_err_channel_cache)
+                else -> StalkerErrorText(R.string.iptv_stalker_err_connection_failed_generic)
+            }
+            else -> StalkerErrorText(R.string.iptv_stalker_err_update_failed, listOf(failure.javaClass.simpleName))
+        }
+
+        /**
+         * The resource for a Stalker error message that was stored in English (a source's
+         * lastError), so Settings can show it in the user's language. Null when the text is not
+         * a known Stalker sentence; the caller then shows it as-is.
+         */
+        fun errorTextForMessage(message: String): StalkerErrorText? {
+            StalkerError.entries.firstOrNull { StalkerException(it).message == message }?.let {
+                return errorRes(it, null)
+            }
+            // The server-error sentence carries its code; pull it back out for the template.
+            Regex("""^The Stalker portal answered with an error \(code (\d+)\)\.$""").find(message)?.let {
+                return StalkerErrorText(R.string.iptv_stalker_err_server_error, listOf(it.groupValues[1].toInt()))
+            }
+            return when (message) {
+                "Stalker portals require HTTP + HTTPS or Full app VPN protection. Change the VPN protection mode and retry." -> StalkerErrorText(R.string.iptv_stalker_err_vpn_protection)
+                ROUTE_MISMATCH_MESSAGE -> StalkerErrorText(R.string.iptv_stalker_err_route_mismatch)
+                StalkerMimeProbe.DASH_RECORDING_UNAVAILABLE -> StalkerErrorText(R.string.iptv_stalker_err_dash_recording)
+                "VPN user profile is not ready. Reopen the app before using a Stalker portal." -> StalkerErrorText(R.string.iptv_stalker_err_vpn_profile)
+                "Could not save the Stalker channel cache." -> StalkerErrorText(R.string.iptv_stalker_err_channel_cache)
+                else -> null
+            }
+        }
+
+        private fun errorRes(error: StalkerError, httpCode: Int?): StalkerErrorText = when (error) {
+            StalkerError.INVALID_CONFIG -> StalkerErrorText(R.string.iptv_stalker_err_invalid_config)
+            StalkerError.NETWORK -> StalkerErrorText(R.string.iptv_stalker_err_network)
+            StalkerError.INVALID_RESPONSE -> StalkerErrorText(R.string.iptv_stalker_err_invalid_response)
+            StalkerError.AUTHENTICATION_REQUIRED -> StalkerErrorText(R.string.iptv_stalker_err_auth_required)
+            StalkerError.ACCOUNT_BLOCKED -> StalkerErrorText(R.string.iptv_stalker_err_account_blocked)
+            StalkerError.DEVICE_AUTH_REQUIRED -> StalkerErrorText(R.string.iptv_stalker_err_device_auth)
+            StalkerError.AUTHENTICATION_FAILED -> StalkerErrorText(R.string.iptv_stalker_err_auth_failed)
+            StalkerError.UNSUPPORTED -> StalkerErrorText(R.string.iptv_stalker_err_unsupported)
+            StalkerError.AMBIGUOUS_MEDIA_FILES -> StalkerErrorText(R.string.iptv_stalker_err_ambiguous_files)
+            StalkerError.PAGINATION_FAILED -> StalkerErrorText(R.string.iptv_stalker_err_pagination)
+            StalkerError.TOO_LARGE -> StalkerErrorText(R.string.iptv_stalker_err_too_large)
+            StalkerError.STALE_SESSION -> StalkerErrorText(R.string.iptv_stalker_err_stale_session)
+            StalkerError.LINK_UNAVAILABLE -> StalkerErrorText(R.string.iptv_stalker_err_link_unavailable)
+            StalkerError.GUIDE_TIMEZONE_UNSUPPORTED -> StalkerErrorText(R.string.iptv_stalker_err_guide_timezone)
+            StalkerError.PORTAL_NOT_FOUND -> StalkerErrorText(R.string.iptv_stalker_err_portal_not_found)
+            StalkerError.CONNECTION_FAILED -> StalkerErrorText(R.string.iptv_stalker_err_connection_failed)
+            StalkerError.TIMED_OUT -> StalkerErrorText(R.string.iptv_stalker_err_timed_out)
+            StalkerError.SECURE_CONNECTION_FAILED -> StalkerErrorText(R.string.iptv_stalker_err_secure_connection)
+            StalkerError.SERVER_ERROR -> if (httpCode != null) StalkerErrorText(R.string.iptv_stalker_err_server_error, listOf(httpCode)) else StalkerErrorText(R.string.iptv_stalker_err_server_error_nocode)
+            StalkerError.TOO_MANY_REDIRECTS -> StalkerErrorText(R.string.iptv_stalker_err_too_many_redirects)
         }
 
         /**

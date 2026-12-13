@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.ondemand.OnDemandRepository
 import com.nuvio.tv.ui.navigation.Screen
@@ -132,8 +134,8 @@ fun LiveTvLoadingHost(navController: NavController) {
         LiveTvFullscreen.active.collect { hold.value = it }
     }
     val message = when {
-        live.loading && !live.quiet && !live.silent -> live.message ?: "Updating Live TV…"
-        vod.loading && !vod.silent -> vod.message ?: "Importing movies and series…"
+        live.loading && !live.quiet && !live.silent -> live.message ?: stringResource(com.nuvio.tv.R.string.iptv_loading_updating_live_tv)
+        vod.loading && !vod.silent -> vod.message ?: stringResource(com.nuvio.tv.R.string.iptv_settings_importing_movies_and_series)
         else -> null
     }
     // How long it's been working, so a long first load reads as busy rather than stuck.

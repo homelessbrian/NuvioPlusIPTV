@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Prebacujte adrese za isti dijeljeni folder.</string>
     <string name="iptv_network_location_home">Početna</string>
     <string name="iptv_network_location_away">Van kuće</string>
+    <string name="iptv_network_auth_failed">Pogrešno korisničko ime ili lozinka za %1$s</string>
+    <string name="iptv_network_account_disabled">Taj nalog je isključen na %1$s</string>
+    <string name="iptv_network_password_expired">Lozinka tog naloga je istekla na %1$s</string>
+    <string name="iptv_network_no_share">Nema zajedničke mape pod nazivom \"%1$s\" na %2$s</string>
+    <string name="iptv_network_access_denied">U tu mapu se ne može spremati. Podijelite je s Čitanje/Pisanje za ovog korisnika</string>
+    <string name="iptv_network_folder_not_found">Ta mapa ne postoji i nije se mogla napraviti</string>
+    <string name="iptv_network_disk_full">Mrežna mapa je puna</string>
+    <string name="iptv_network_smb_unsupported">%1$s ovo ne dozvoljava. Provjerite da je dijeljenje datoteka SMB 2 ili 3 uključeno</string>
+    <string name="iptv_network_said_no">%1$s je rekao ne (%2$s)</string>
+    <string name="iptv_network_host_not_found">Nije se moglo pronaći \"%1$s\". Probajte IP adresu računara umjesto toga (poput 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Nije se moglo doći do %1$s. Provjerite da je uključen, na istoj mreži i da je dijeljenje datoteka uključeno</string>
+    <string name="iptv_network_timeout">%1$s nije odgovorio na vrijeme. Provjerite da je budan i na istoj mreži</string>
+    <string name="iptv_network_smb1_only">%1$s nudi samo staro dijeljenje datoteka (SMB 1). Uključite SMB 2 ili 3 na njemu</string>
+    <string name="iptv_network_failed">Mrežna mapa nije radila (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Mrežna mapa nije radila</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" na %2$s nije zajednička mapa</string>
+    <string name="iptv_network_test_save_failed">Testna datoteka se tamo nije mogla u potpunosti spremiti</string>
 </resources>

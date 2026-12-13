@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">পুরো রিপোর্ট পাঠান</string>
     <string name="iptv_settings_support_report_no_network">ফোন থেকে রিপোর্ট পাঠাতে এই টিভিকে Wi-Fi-তে সংযুক্ত করুন।</string>
     <string name="iptv_settings_support_report_phone_instructions">১. আপনার ফোনকে এই টিভির একই Wi-Fi-তে রাখুন।\\n২. ফোনের ক্যামেরা দিয়ে এই কোড স্ক্যান করুন, বা নিচের ঠিকানা লিখুন।\\n৩. Copy short report-এ ট্যাপ করুন (এটি এক Discord মেসেজে ধরে), তারপর আপনার মেসেজে পেস্ট করুন।</string>
+    <string name="iptv_poster_diag_no_addons">কোনো অ্যাডন ইনস্টল ও চালু করা নেই, তাই খোঁজার কিছু নেই।</string>
+    <string name="iptv_poster_diag_no_searchable">আপনার %1$dটি অ্যাডনের কোনোটিতেই খোঁজা যায় এমন মুভি বা সিরিজ ক্যাটালগ নেই। পোস্টার আসে অ্যাডন সার্চ থেকে (Cinemeta, TMDB, AIOMetadata ও অনুরূপ)।</string>
+    <string name="iptv_poster_diag_searching">%2$dটি ক্যাটালগে \"%1$s\" খোঁজা হচ্ছে (প্রতি ধরনে সর্বোচ্চ %3$dটি দেখানো হচ্ছে):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">সময় শেষ হয়েছে</string>
+    <string name="iptv_poster_diag_error">ত্রুটি: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">কোনো উত্তর নেই</string>
+    <string name="iptv_poster_diag_results_no_match">%1$dটি ফল, সঠিক টাইটেল মেলেনি</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$dটি ফল, \"%2$s\"-এর সঙ্গে মিলেছে কিন্তু পোস্টার নেই</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$dটি ফল, \"%2$s\"-এর সঙ্গে মিলেছে, পোস্টারসহ ✓</string>
 </resources>

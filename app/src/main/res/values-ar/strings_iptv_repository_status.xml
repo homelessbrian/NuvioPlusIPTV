@@ -51,4 +51,27 @@
         <item quantity="other">"تنتهي صلاحية \"%1$s\" خلال %2$d يوم"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"لا توجد مساحة تخزين كافية على هذا الجهاز. تم الاحتفاظ بالدليل السابق."</string>
+    <string name="iptv_repository_default_guide_name">دليل %1$s</string>
+    <string name="iptv_repository_default_addon_name">قنوات الإضافات</string>
+    <string name="iptv_repository_default_stalker_name">بوابة Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (مضمّن)</string>
+    <string name="iptv_repository_uncategorized">غير مصنّف</string>
+    <string name="iptv_repository_unnamed_channel">القناة %1$s</string>
+    <string name="iptv_repository_not_a_playlist">أرسل الرابط %1$s بدلًا من قائمة قنوات. إذا طلب المزوّد وكيل مستخدم محددًا، أدخله في إعدادات قائمة التشغيل هذه.</string>
+    <string name="iptv_repository_not_a_playlist_video">فيديو أو ملف آخر</string>
+    <string name="iptv_repository_not_a_playlist_web_page">صفحة ويب</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: رفض المزوّد الطلب (تسجيل دخول خاطئ، أو أنه يحظر هذا التطبيق؛ جرّب تعيين وكيل مستخدم)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: لا شيء في ذلك العنوان (تحقّق من الخادم والمنفذ والرابط)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: طلبات كثيرة جدًا، حاول مجددًا بعد بضع دقائق</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: رفض المزوّد تسجيل الدخول هذا مؤقتًا (اتصالات كثيرة جدًا، أو منتهي، أو محظور). أغلق التطبيقات الأخرى التي تستخدمه وحاول لاحقًا.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: لم يجب خادم المزوّد، حاول لاحقًا</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: حظر المزوّد هذا التطبيق (جرّب تعيين وكيل مستخدم)</string>
+    <string name="iptv_repository_guide_user_agent_hint">إذا طلب مزوّد هذا الدليل وكيل مستخدم محددًا، أدخله في إعدادات الدليل.</string>
+    <string name="iptv_repository_empty_response">رد فارغ</string>
+    <string name="iptv_repository_addon_list_removed">تمت إزالة قائمة الإضافات هذه.</string>
+    <string name="iptv_repository_xtream_login_failed">فشل تسجيل الدخول: تحقّق من اسم المستخدم وكلمة المرور</string>
+    <string name="iptv_repository_xtream_account_status">الحساب %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">انتهت صلاحية الحساب في %1$s</string>
+    <string name="iptv_repository_not_xtream_response">ليس رد Xtream API</string>
+    <string name="iptv_repository_no_live_channels">لم يُعِد المزوّد أي قنوات مباشرة</string>
 </resources>

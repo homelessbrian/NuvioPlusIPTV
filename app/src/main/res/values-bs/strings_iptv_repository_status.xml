@@ -45,4 +45,27 @@
         <item quantity="other">\\\"%1$s\\\" ističe za %2$d dana</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"Nema dovoljno prostora za pohranu na ovom uređaju. Zadržan je prethodni vodič.\"</string>
+    <string name="iptv_repository_default_guide_name">%1$s vodič</string>
+    <string name="iptv_repository_default_addon_name">Kanali iz dodataka</string>
+    <string name="iptv_repository_default_stalker_name">Stalker portal</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (ugrađeno)</string>
+    <string name="iptv_repository_uncategorized">Nekategorizirano</string>
+    <string name="iptv_repository_unnamed_channel">Kanal %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Link je poslao %1$s umjesto liste kanala. Ako provajder traži specifičan user agent, unesite ga u postavkama ove liste.</string>
+    <string name="iptv_repository_not_a_playlist_video">video ili druga datoteka</string>
+    <string name="iptv_repository_not_a_playlist_web_page">web stranica</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: provajder je odbio zahtjev (pogrešna prijava, ili blokira ovu aplikaciju; probajte postaviti user agent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: ništa na toj adresi (provjerite server, port i link)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: previše zahtjeva, pokušajte ponovo za nekoliko minuta</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: provajder je odbio ovu prijavu za sada (previše veza, isteklo ili blokirano). Zatvorite druge aplikacije koje je koriste i pokušajte kasnije.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: server provajdera nije odgovorio, pokušajte kasnije</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: provajder je blokirao ovu aplikaciju (probajte postaviti user agent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Ako provajder ovog vodiča traži specifičan user agent, unesite ga u postavkama vodiča.</string>
+    <string name="iptv_repository_empty_response">Prazan odgovor</string>
+    <string name="iptv_repository_addon_list_removed">Ova lista dodataka je uklonjena.</string>
+    <string name="iptv_repository_xtream_login_failed">Prijava nije uspjela: provjerite korisničko ime i lozinku</string>
+    <string name="iptv_repository_xtream_account_status">Nalog %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Nalog istekao %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Nije Xtream API odgovor</string>
+    <string name="iptv_repository_no_live_channels">Provajder nije vratio kanale uživo</string>
 </resources>

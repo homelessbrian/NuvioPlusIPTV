@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"已新增"</string>
     <string name="iptv_addon_guide_matching_on">"節目表比對：開"</string>
     <string name="iptv_addon_guide_matching_off">"節目表比對：關"</string>
+    <string name="iptv_addon_link_damaged">該頻道的外掛資訊已損壞。請更新播放清單。</string>
+    <string name="iptv_addon_link_no_link">%1$s 目前沒有連結。請稍後再試，或選擇其他頻道。</string>
+    <string name="iptv_addon_link_no_longer_offers">外掛不再提供“%1$s”。可能已被更改或刪除。</string>
+    <string name="iptv_addon_link_unreachable_local">無法連線 %1$s 的外掛。如果它是這台電視上的應用程式（如 CNCVerse Bridge），請開啟它再試一次。</string>
+    <string name="iptv_addon_link_unreachable_remote">%1$s 的外掛沒有回應。如果它是這台電視上的應用程式（如 CNCVerse Bridge），請確認它正在執行，然後再試一次。</string>
 </resources>

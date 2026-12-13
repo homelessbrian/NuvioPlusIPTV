@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Ghi hiệu năng màn hình trong 5 phút</string>
     <string name="iptv_settings_support_capture_stop">Dừng ghi hiệu năng</string>
     <string name="iptv_settings_support_capture_hint">Đóng báo cáo này và dùng Lịch phát sóng, Thể thao hoặc Multiview. Mở lại để xem số đo khung hình và độ khựng. Việc ghi số liệu dừng khi ứng dụng ở nền.</string>
+    <string name="iptv_poster_diag_no_addons">Không có tiện ích bổ sung nào được cài đặt và bật, nên không có gì để tìm kiếm.</string>
+    <string name="iptv_poster_diag_no_searchable">Không tiện ích bổ sung nào trong %1$d tiện ích của bạn có danh mục phim hoặc loạt chương trình tìm kiếm được. Áp phích đến từ tìm kiếm của tiện ích bổ sung (Cinemeta, TMDB, AIOMetadata và tương tự).</string>
+    <string name="iptv_poster_diag_searching">Đang tìm \"%1$s\" trong %2$d danh mục (hiển thị tối đa %3$d mỗi loại):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">hết thời gian chờ</string>
+    <string name="iptv_poster_diag_error">lỗi: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">không có phản hồi</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d kết quả, không khớp chính xác tiêu đề</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d kết quả, khớp \"%2$s\" nhưng không có áp phích</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d kết quả, khớp \"%2$s\" và có áp phích ✓</string>
 </resources>

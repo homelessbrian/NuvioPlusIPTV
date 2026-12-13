@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Netwerkmap verwijderen</string>
     <string name="iptv_place_network_remove_note">Terug naar hoe het was vóór het instellen</string>
     <string name="iptv_place_network_remove_message">Deze tv stopt met het gebruiken van %1$s. Opnames die daar al zijn opgeslagen blijven erop staan en worden niet verwijderd.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Downloads hier opslaan</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Kies een schijf en map voor downloads.</string>
 </resources>

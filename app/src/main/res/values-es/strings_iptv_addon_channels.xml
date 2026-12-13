@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Añadida"</string>
     <string name="iptv_addon_guide_matching_on">"Emparejar con la guía: Activado"</string>
     <string name="iptv_addon_guide_matching_off">"Emparejar con la guía: Desactivado"</string>
+    <string name="iptv_addon_link_damaged">Los datos del addon de este canal están dañados. Actualiza la lista.</string>
+    <string name="iptv_addon_link_no_link">%1$s no tiene enlace por ahora. Inténtalo más tarde o elige otro canal.</string>
+    <string name="iptv_addon_link_no_longer_offers">El addon ya no ofrece \"%1$s\". Puede que haya cambiado o se haya eliminado.</string>
+    <string name="iptv_addon_link_unreachable_local">No se pudo contactar con el addon de %1$s. Si es una app de este televisor (como CNCVerse Bridge), ábrela e inténtalo de nuevo.</string>
+    <string name="iptv_addon_link_unreachable_remote">El addon de %1$s no respondió. Si es una app de este televisor (como CNCVerse Bridge), asegúrate de que esté en marcha e inténtalo de nuevo.</string>
 </resources>

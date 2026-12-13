@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">עצירת ההעברה</string>
     <string name="iptv_od_moving_keep">המשך</string>
     <string name="iptv_od_not_connected">לא מחובר · יש לחבר את %1$s</string>
+    <string name="iptv_ondemand_adding_genres">מוסיף ז׳אנרים… נותרו %1$,d</string>
+    <string name="iptv_ondemand_other_category">אחר</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">רגיל</string>
+    <string name="iptv_ondemand_episode_number">פרק %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d דק\'</string>
+    <string name="iptv_od_provider_more_than_once">לספק שלכם יש את הכותרת הזו יותר מפעם אחת.</string>
+    <string name="iptv_od_on_demand">\"On Demand\"</string>
+    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">לא ניתן היה לפתוח את תיקיית ההורדות.</string>
 </resources>

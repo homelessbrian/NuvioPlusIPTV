@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">同じ共有フォルダーのアドレスを切り替えます。</string>
     <string name="iptv_network_location_home">ホーム</string>
     <string name="iptv_network_location_away">外出先</string>
+    <string name="iptv_network_auth_failed">%1$sのユーザー名またはパスワードが間違っています</string>
+    <string name="iptv_network_account_disabled">そのアカウントは%1$sでオフになっています</string>
+    <string name="iptv_network_password_expired">そのアカウントのパスワードは%1$sで期限切れです</string>
+    <string name="iptv_network_no_share">%2$sに「%1$s」という共有フォルダーがありません</string>
+    <string name="iptv_network_access_denied">そのフォルダーには保存できません。このユーザーに読み取り／書き込みで共有してください</string>
+    <string name="iptv_network_folder_not_found">そのフォルダーがなく、作成もできませんでした</string>
+    <string name="iptv_network_disk_full">ネットワークフォルダーがいっぱいです</string>
+    <string name="iptv_network_smb_unsupported">%1$sではこれが許可されていません。SMB 2または3のファイル共有がオンになっていることを確認してください</string>
+    <string name="iptv_network_said_no">%1$sが拒否しました（%2$s）</string>
+    <string name="iptv_network_host_not_found">「%1$s」が見つかりませんでした。代わりにコンピューターのIPアドレスを使ってみてください（例：192.168.1.20）</string>
+    <string name="iptv_network_unreachable">%1$sに接続できませんでした。電源が入っていて、同じネットワーク上にあり、ファイル共有がオンになっているか確認してください</string>
+    <string name="iptv_network_timeout">%1$sが時間内に応答しませんでした。起動していて、同じネットワーク上にあるか確認してください</string>
+    <string name="iptv_network_smb1_only">%1$sは古いファイル共有（SMB 1）のみ提供しています。そのデバイスでSMB 2または3をオンにしてください</string>
+    <string name="iptv_network_failed">ネットワークフォルダーが機能しませんでした（%1$s）</string>
+    <string name="iptv_network_failed_no_detail">ネットワークフォルダーが機能しませんでした</string>
+    <string name="iptv_network_share_not_found">%2$sの「%1$s」は共有フォルダーではありません</string>
+    <string name="iptv_network_test_save_failed">テストファイルをそこに完全には保存できませんでした</string>
 </resources>

@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">為同一共享資料夾切換地址。</string>
     <string name="iptv_network_location_home">首頁</string>
     <string name="iptv_network_location_away">外出</string>
+    <string name="iptv_network_auth_failed">%1$s 的使用者名稱或密碼錯誤</string>
+    <string name="iptv_network_account_disabled">該賬號在 %1$s 上已關閉</string>
+    <string name="iptv_network_password_expired">該賬號的密碼在 %1$s 上已過期</string>
+    <string name="iptv_network_no_share">%2$s 上沒有名為“%1$s”的共享資料夾</string>
+    <string name="iptv_network_access_denied">無法儲存到該資料夾。請為此使用者以“讀取 / 寫入”共享它</string>
+    <string name="iptv_network_folder_not_found">該資料夾不存在，也無法建立</string>
+    <string name="iptv_network_disk_full">網路資料夾已滿</string>
+    <string name="iptv_network_smb_unsupported">%1$s 不允許此操作。請確保已開啟 SMB 2 或 3 檔案共享</string>
+    <string name="iptv_network_said_no">%1$s 拒絕了（%2$s）</string>
+    <string name="iptv_network_host_not_found">找不到“%1$s”。請改用電腦的 IP 地址（例如 192.168.1.20）</string>
+    <string name="iptv_network_unreachable">無法連線 %1$s。請檢查它是否已開機、是否在同一網路上，以及檔案共享是否已開啟</string>
+    <string name="iptv_network_timeout">%1$s 沒有及時回應。請檢查它是否已喚醒並在同一網路上</string>
+    <string name="iptv_network_smb1_only">%1$s 只提供舊版檔案共享（SMB 1）。請在它上面開啟 SMB 2 或 3</string>
+    <string name="iptv_network_failed">網路資料夾無法使用（%1$s）</string>
+    <string name="iptv_network_failed_no_detail">網路資料夾無法使用</string>
+    <string name="iptv_network_share_not_found">%2$s 上的“%1$s”不是共享資料夾</string>
+    <string name="iptv_network_test_save_failed">無法在那裡完整儲存測試檔案</string>
 </resources>

@@ -169,9 +169,9 @@ object VodHomeIds {
         )
     }
 
-    fun row(uid: String, name: String, kind: VodKind, items: List<MetaPreview>, hasMore: Boolean, page: Int) = CatalogRow(
+    fun row(uid: String, name: String, kind: VodKind, items: List<MetaPreview>, hasMore: Boolean, page: Int, addonName: String = "On Demand") = CatalogRow(
         addonId = ADDON_ID,
-        addonName = "On Demand",
+        addonName = addonName,
         addonBaseUrl = ADDON_ID,
         catalogId = uid,
         catalogName = name,

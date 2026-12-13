@@ -680,6 +680,10 @@
         <item quantity="many">%d impostazioni</item>
         <item quantity="other">%d impostazioni</item>
     </plurals>
+    <string name="sharing_err_dest_removed">È stato rimosso un profilo di destinazione. Scegli di nuovo le destinazioni.</string>
+    <string name="sharing_err_profile_changed_review">Un profilo è cambiato. Rivedi di nuovo la copia.</string>
+    <string name="sharing_err_dest_profile_removed">È stato rimosso un profilo di destinazione.</string>
+    <string name="sharing_err_playback_backup_restore">Non è stato possibile ripristinare il backup delle impostazioni di riproduzione. Controlla le sue impostazioni.</string>
     <string name="sharing_group_all">Tutte le impostazioni di questo gruppo</string>
     <string name="sharing_group_all_note">Cambia tutte le impostazioni di questo gruppo in una volta. Le impostazioni tenute su questa TV non cambiano.</string>
     <string name="sharing_value_mixed">Misto</string>

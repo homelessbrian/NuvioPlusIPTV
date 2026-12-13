@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Зупинити переміщення</string>
     <string name="iptv_od_moving_keep">Продовжити</string>
     <string name="iptv_od_not_connected">Не підключено · підключіть %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Додавання жанрів… лишилося %1$,d</string>
+    <string name="iptv_ondemand_other_category">Інше</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Стандартний</string>
+    <string name="iptv_ondemand_episode_number">Серія %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d хв</string>
+    <string name="iptv_od_provider_more_than_once">У вашого провайдера ця назва є більше ніж один раз.</string>
+    <string name="iptv_od_on_demand">\"On Demand\"</string>
+    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Не вдалося відкрити папку завантажень.</string>
 </resources>

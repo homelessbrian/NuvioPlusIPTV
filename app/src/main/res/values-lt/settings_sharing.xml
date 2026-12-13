@@ -681,6 +681,10 @@
         <item quantity="many">%d nustatymai</item>
         <item quantity="other">%d nustatymų</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Paskirties profilis buvo pašalintas. Pasirinkite paskirties vietas dar kartą.</string>
+    <string name="sharing_err_profile_changed_review">Profilis pasikeitė. Dar kartą peržiūrėkite kopiją.</string>
+    <string name="sharing_err_dest_profile_removed">Paskirties profilis buvo pašalintas.</string>
+    <string name="sharing_err_playback_backup_restore">Nepavyko atkurti atkūrimo nustatymų atsarginės kopijos. Patikrinkite nustatymus.</string>
     <string name="sharing_group_all">Visi šios grupės nustatymai</string>
     <string name="sharing_group_all_note">Pakeičia visus šios grupės nustatymus iš karto. Šiame televizoriuje liekantys nustatymai nekeičiami.</string>
     <string name="sharing_value_mixed">Mišrūs</string>

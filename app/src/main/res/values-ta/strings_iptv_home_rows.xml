@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">பதிவுகள்</string>
     <string name="home_rows_pick_recordings_hint">Live TV இலிருந்து நீங்கள் பதிவு செய்த நிகழ்ச்சிகள், புதியவை முதலில்</string>
     <string name="home_rows_options_saved_subtitle">சேமித்த வரிசை</string>
+    <string name="home_rows_sports_live_title">விளையாட்டில் இப்போது நேரலை</string>
+    <string name="home_rows_started_at">%1$s-இல் தொடங்கியது</string>
 </resources>

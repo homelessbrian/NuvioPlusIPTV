@@ -23,7 +23,7 @@ object ExternalPlayerLauncher {
         skipSegmentsJson: String? = null
     ): Boolean {
         if (isStalkerPlaybackAddress(url)) {
-            Toast.makeText(context, STALKER_EXTERNAL_PLAYBACK_UNAVAILABLE, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.iptv_stalker_external_unavailable), Toast.LENGTH_LONG).show()
             return false
         }
         return try {

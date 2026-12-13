@@ -42,7 +42,11 @@ class LiveTv247Matcher @Inject constructor(
         val backdrop: String?,
         val overview: String?,
         val year: String?,
-        val rating: Float?
+        val rating: Float?,
+        /** A person match only: what they're known for, for the overview wording. */
+        val knownFor: List<String> = emptyList(),
+        /** A person match only: true when they're a director ("Films directed by …"). */
+        val directing: Boolean = false
     )
 
     private val memory = ConcurrentHashMap<String, Match>()
@@ -187,7 +191,9 @@ class LiveTv247Matcher @Inject constructor(
                                     (if (dept == "Directing") "Films directed by " else "Films with ") + r.optString("name") +
                                         ". Known for " + knownFor.take(3).joinToString(", ") + ".",
                                 year = null,
-                                rating = null
+                                rating = null,
+                                knownFor = knownFor.take(3),
+                                directing = dept == "Directing"
                             ),
                             base + (when {
                                 lean.people -> 420.0
@@ -283,6 +289,7 @@ class LiveTv247Matcher @Inject constructor(
         .put("k", m.kind).put("t", m.title).put("p", m.poster)
         .put("b", m.backdrop ?: "").put("o", m.overview ?: "").put("y", m.year ?: "")
         .put("r", m.rating?.toDouble() ?: 0.0)
+        .put("kf", org.json.JSONArray(m.knownFor)).put("d", m.directing)
         .toString()
 
     private fun decode(s: String): Match? = runCatching {
@@ -294,7 +301,11 @@ class LiveTv247Matcher @Inject constructor(
             backdrop = o.optString("b").ifBlank { null },
             overview = o.optString("o").ifBlank { null },
             year = o.optString("y").ifBlank { null },
-            rating = o.optDouble("r", 0.0).toFloat().takeIf { it > 0f }
+            rating = o.optDouble("r", 0.0).toFloat().takeIf { it > 0f },
+            knownFor = o.optJSONArray("kf")?.let { a ->
+                (0 until a.length()).mapNotNull { a.optString(it).takeIf { v -> v.isNotBlank() } }
+            }.orEmpty(),
+            directing = o.optBoolean("d", false)
         )
     }.getOrNull()
 

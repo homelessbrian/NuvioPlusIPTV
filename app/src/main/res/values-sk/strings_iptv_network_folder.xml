@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Prepínanie adries pre ten istý zdieľaný priečinok.</string>
     <string name="iptv_network_location_home">Domov</string>
     <string name="iptv_network_location_away">Mimo domova</string>
+    <string name="iptv_network_auth_failed">Nesprávne používateľské meno alebo heslo pre %1$s</string>
+    <string name="iptv_network_account_disabled">Tento účet je vypnutý na %1$s</string>
+    <string name="iptv_network_password_expired">Heslo tohto účtu vypršalo na %1$s</string>
+    <string name="iptv_network_no_share">Na %2$s nie je žiadny zdieľaný priečinok s názvom „%1$s“</string>
+    <string name="iptv_network_access_denied">Do tohto priečinka sa nedá ukladať. Zdieľajte ho s právami na čítanie/zápis pre tohto používateľa</string>
+    <string name="iptv_network_folder_not_found">Tento priečinok tam nie je a nepodarilo sa ho vytvoriť</string>
+    <string name="iptv_network_disk_full">Sieťový priečinok je plný</string>
+    <string name="iptv_network_smb_unsupported">%1$s toto nepovoľuje. Uistite sa, že je zapnuté zdieľanie súborov SMB 2 alebo 3</string>
+    <string name="iptv_network_said_no">%1$s povedalo nie (%2$s)</string>
+    <string name="iptv_network_host_not_found">Nepodarilo sa nájsť „%1$s“. Skúste namiesto toho IP adresu počítača (napríklad 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Nepodarilo sa dostať k %1$s. Skontrolujte, či je zapnuté, v rovnakej sieti a či je zapnuté zdieľanie súborov</string>
+    <string name="iptv_network_timeout">%1$s neodpovedalo včas. Skontrolujte, či je prebudené a v rovnakej sieti</string>
+    <string name="iptv_network_smb1_only">%1$s ponúka iba staré zdieľanie súborov (SMB 1). Zapnite na ňom SMB 2 alebo 3</string>
+    <string name="iptv_network_failed">Sieťový priečinok nefungoval (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Sieťový priečinok nefungoval</string>
+    <string name="iptv_network_share_not_found">„%1$s“ na %2$s nie je zdieľaný priečinok</string>
+    <string name="iptv_network_test_save_failed">Testovací súbor sa tam nepodarilo uložiť celý</string>
 </resources>

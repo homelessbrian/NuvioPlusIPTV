@@ -41,4 +41,27 @@
         <item quantity="other">"\"%1$s\" hết hạn sau %2$d ngày"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"Thiết bị này không đủ dung lượng lưu trữ. Lịch phát sóng trước đó vẫn được giữ."</string>
+    <string name="iptv_repository_default_guide_name">Hướng dẫn %1$s</string>
+    <string name="iptv_repository_default_addon_name">Kênh tiện ích bổ sung</string>
+    <string name="iptv_repository_default_stalker_name">Cổng Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (tích hợp sẵn)</string>
+    <string name="iptv_repository_uncategorized">Chưa phân loại</string>
+    <string name="iptv_repository_unnamed_channel">Kênh %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Liên kết đã gửi %1$s thay vì danh sách kênh. Nếu nhà cung cấp yêu cầu một user agent cụ thể, hãy nhập nó trong cài đặt của danh sách phát này.</string>
+    <string name="iptv_repository_not_a_playlist_video">một video hoặc tệp khác</string>
+    <string name="iptv_repository_not_a_playlist_web_page">một trang web</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: nhà cung cấp từ chối yêu cầu (sai thông tin đăng nhập, hoặc nhà cung cấp chặn ứng dụng này; hãy thử đặt user agent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: không có gì tại địa chỉ đó (hãy kiểm tra máy chủ, cổng và liên kết)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: quá nhiều yêu cầu, hãy thử lại sau vài phút</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: nhà cung cấp tạm thời từ chối tài khoản này (quá nhiều kết nối, hết hạn, hoặc bị chặn). Hãy đóng các ứng dụng khác đang dùng tài khoản rồi thử lại sau.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: máy chủ của nhà cung cấp không phản hồi, hãy thử lại sau</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: nhà cung cấp đã chặn ứng dụng này (hãy thử đặt user agent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Nếu nhà cung cấp của hướng dẫn này yêu cầu một user agent cụ thể, hãy nhập nó trong cài đặt của hướng dẫn.</string>
+    <string name="iptv_repository_empty_response">Phản hồi trống</string>
+    <string name="iptv_repository_addon_list_removed">Danh sách tiện ích bổ sung này đã bị xóa.</string>
+    <string name="iptv_repository_xtream_login_failed">Đăng nhập thất bại: hãy kiểm tra tên người dùng và mật khẩu</string>
+    <string name="iptv_repository_xtream_account_status">Tài khoản %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Tài khoản hết hạn vào %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Không phải phản hồi Xtream API</string>
+    <string name="iptv_repository_no_live_channels">Nhà cung cấp không trả về kênh trực tiếp nào</string>
 </resources>

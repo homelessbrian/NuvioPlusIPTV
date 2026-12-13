@@ -109,11 +109,11 @@ internal fun MuiPlayerSheet(
                         add { m -> MuiGearButton(Icons.Filled.Bedtime, stringResource(R.string.mui7_sleep), m, hint = sleepHint) { open(PlayerSheet.SLEEP) } }
                         add { m -> MuiGearButton(Icons.Filled.Refresh, "Reload video", m) { vm.playback.retry(); close() } }
                     } else {
-                        if (vm.canWatchFromStart(channel)) add { m -> MuiGearButton(Icons.Filled.Replay, vm.restartLabel(channel), m) {
+                        if (vm.canWatchFromStart(channel)) add { m -> MuiGearButton(Icons.Filled.Replay, stringResource(vm.restartLabel(channel)), m) {
                             if (vm.watchFromStart(channel)) close() else LiveTvNotice.show("This channel can't replay that")
                         } }
-                        add { m -> MuiGearButton(Icons.Filled.GridView, stringResource(R.string.mui_add_to_multiview), m) {
-                            com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(channel.key); close()
+                        add { m -> val gearContext = androidx.compose.ui.platform.LocalContext.current; MuiGearButton(Icons.Filled.GridView, stringResource(R.string.mui_add_to_multiview), m) {
+                            com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(gearContext, channel.key); close()
                         } }
                         if (!recording) add { m -> MuiGearButton(Icons.Filled.Timer, stringResource(R.string.mui7_record_until), m) { open(PlayerSheet.RECORD_UNTIL) } }
                         add { m -> MuiGearButton(Icons.Filled.Bedtime, stringResource(R.string.mui7_sleep), m, hint = sleepHint) { open(PlayerSheet.SLEEP) } }

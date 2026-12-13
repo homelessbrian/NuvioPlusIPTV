@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Bir ayar adı veya anahtar kelime gir</string>
     <string name="main_settings_search_submit">Arama</string>
     <string name="main_settings_search_empty">Ayar bulunamadı.</string>
+    <string name="search_placeholder_live">Kanal ve program ara</string>
+    <string name="search_placeholder_on_demand">On Demand ara</string>
+    <string name="search_placeholder_live_on_demand">Kanal, program ve On Demand ara</string>
+    <string name="search_start_subtitle_live">Bir kanal adı, numarası veya program yaz</string>
+    <string name="search_start_subtitle_on_demand">Bir film veya dizi adı yaz</string>
+    <string name="search_no_results_live">Kanal veya program bulunamadı</string>
+    <string name="search_no_results_on_demand">On Demand\'da bir şey bulunamadı</string>
+    <string name="search_no_results_live_on_demand">Kanal, program veya On Demand bulunamadı</string>
 </resources>

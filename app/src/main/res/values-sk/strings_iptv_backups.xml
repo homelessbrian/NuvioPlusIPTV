@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Ďalšie kópie %1$s"</string>
     <string name="livetv_backups_also_showing">"Vysielajú aj %1$s"</string>
+    <string name="livetv_backups_rename_channel">Premenovať kanál</string>
+    <string name="livetv_backups_rename_hint">Nechajte prázdne, použije sa názov zoznamu skladieb</string>
+    <string name="livetv_backups_number_hint">Nechajte prázdne, použije sa číslo zoznamu skladieb</string>
+    <string name="livetv_backups_new_group">Nová skupina</string>
+    <string name="livetv_backups_group_name_hint">Názov skupiny</string>
+    <string name="livetv_backups_copy_to_title">Kopírovať „%1$s“ do…</string>
+    <string name="livetv_backups_stop_recording">Zastaviť nahrávanie</string>
+    <string name="livetv_backups_cancel_recording">Zrušiť nahrávanie</string>
+    <string name="livetv_backups_record">Nahrávať</string>
+    <string name="livetv_backups_stop_recording_series">Zastaviť nahrávanie seriálu</string>
+    <string name="livetv_backups_record_series">Nahrávať seriál</string>
+    <string name="livetv_backups_watching">Sledujem</string>
+    <string name="livetv_backups_now">Teraz: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Prepnúť na túto kópiu</string>
+    <string name="livetv_backups_this_show">Tento program</string>
+    <string name="livetv_backups_record_new_episodes">Nahrávať iba nové epizódy</string>
+    <string name="livetv_backups_schedule_recording">Naplánovať nahrávanie…</string>
+    <string name="livetv_backups_favorites_groups">Obľúbené a skupiny</string>
+    <string name="livetv_backups_remove_favorite">Odstrániť z obľúbených</string>
+    <string name="livetv_backups_add_favorite">Pridať do obľúbených</string>
+    <string name="livetv_backups_copy_to_group">Kopírovať do skupiny…</string>
+    <string name="livetv_backups_edit_channel">Upraviť kanál</string>
+    <string name="livetv_backups_rename_channel_menu">Premenovať kanál…</string>
+    <string name="livetv_backups_change_number">Zmeniť číslo kanála…</string>
+    <string name="livetv_backups_hide_channel">Skryť kanál</string>
+    <string name="livetv_backups_hidden_notice">%1$s skryté. Stále sa zobrazuje v časti Zálohy.</string>
 </resources>

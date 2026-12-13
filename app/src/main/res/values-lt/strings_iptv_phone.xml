@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">Įjunkite TV kanalus arba filmus ir serialus.</string>
     <string name="iptv_phone_epg_missing">Įklijuokite EPG nuorodą.</string>
     <string name="iptv_phone_kind_missing">Pasirinkite, ką pridėti.</string>
+    <string name="iptv_phone_sent">Išsiųsta. Žiūrėkite į televizorių.</string>
 </resources>

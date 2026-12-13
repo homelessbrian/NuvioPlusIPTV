@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">Ndiz kanalet televizive ose filmat dhe serialet.</string>
     <string name="iptv_phone_epg_missing">Ngjit lidhjen EPG.</string>
     <string name="iptv_phone_kind_missing">Zgjidh çfarë të shtosh.</string>
+    <string name="iptv_phone_sent">U dërgua. Shikoni TV-në tuaj.</string>
 </resources>

@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Alterne entre endereços para a mesma pasta partilhada.</string>
     <string name="iptv_network_location_home">Início</string>
     <string name="iptv_network_location_away">Fora de casa</string>
+    <string name="iptv_network_auth_failed">Nome de utilizador ou palavra-passe errados para %1$s</string>
+    <string name="iptv_network_account_disabled">Essa conta está desligada em %1$s</string>
+    <string name="iptv_network_password_expired">A palavra-passe dessa conta expirou em %1$s</string>
+    <string name="iptv_network_no_share">Não há nenhuma pasta partilhada chamada \"%1$s\" em %2$s</string>
+    <string name="iptv_network_access_denied">Não é possível guardar nessa pasta. Partilhe-a com Leitura/Escrita para este utilizador</string>
+    <string name="iptv_network_folder_not_found">Essa pasta não existe e não foi possível criá-la</string>
+    <string name="iptv_network_disk_full">A pasta de rede está cheia</string>
+    <string name="iptv_network_smb_unsupported">%1$s não permite isto. Confirme que a partilha de ficheiros SMB 2 ou 3 está ligada</string>
+    <string name="iptv_network_said_no">%1$s disse que não (%2$s)</string>
+    <string name="iptv_network_host_not_found">Não foi possível encontrar \"%1$s\". Tente o endereço IP do computador (por exemplo, 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Não foi possível contactar %1$s. Verifique se está ligado, na mesma rede e se a partilha de ficheiros está ligada</string>
+    <string name="iptv_network_timeout">%1$s não respondeu a tempo. Verifique se está acordado e na mesma rede</string>
+    <string name="iptv_network_smb1_only">%1$s só oferece partilha de ficheiros antiga (SMB 1). Ligue o SMB 2 ou 3</string>
+    <string name="iptv_network_failed">A pasta de rede não funcionou (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">A pasta de rede não funcionou</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" em %2$s não é uma pasta partilhada</string>
+    <string name="iptv_network_test_save_failed">Não foi possível guardar um ficheiro de teste completo lá</string>
 </resources>

@@ -1,11 +1,13 @@
 package com.nuvio.tv.livetv.record
 
 import android.content.Context
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.player.LiveWatching
 import com.nuvio.tv.livetv.record.optimize.AndroidHevcOptimizer
 import com.nuvio.tv.livetv.record.optimize.HevcConversionResult
+import com.nuvio.tv.livetv.record.optimize.HevcSkipReason
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -64,14 +66,14 @@ internal class RecordingHevcQueue(
         if (!enabled() || recording.status != RecordingStatus.DONE) return
         val dir = File(recording.dir)
         if (NetworkFolderStore.isNetworkDir(dir) || recording.fromOtherTv) {
-            _state.value = State(recording.id, recording.title, "Kept original: shared-folder recordings are not converted on this TV")
+            _state.value = State(recording.id, recording.title, context.getString(R.string.iptv_rec_hevc_kept_shared_folder))
             return
         }
         runCatching {
             if (!dir.isDirectory) throw IOException("The recording folder is unavailable")
             File(dir, PENDING).writeText(recording.startedAtMs.toString())
         }.onFailure { e ->
-            _state.value = State(recording.id, recording.title, "Couldn't queue HEVC conversion: ${e.message ?: "storage unavailable"}")
+            _state.value = State(recording.id, recording.title, context.getString(R.string.iptv_rec_hevc_couldnt_queue, e.message ?: context.getString(R.string.iptv_rec_start_failure_storage)))
             LiveTvLoadReport.add("Recording optimization: couldn't save pending work (${e.javaClass.simpleName})")
         }
         changed()
@@ -82,7 +84,7 @@ internal class RecordingHevcQueue(
         recordings.value.firstOrNull { it.id == id }?.let { rec ->
             val hadWork = File(rec.dir, PENDING).delete() || _state.value?.let { it.id == id && it.cancellable } == true
             skipped += id
-            if (hadWork) _state.value = State(id, rec.title, "Conversion cancelled; original kept")
+            if (hadWork) _state.value = State(id, rec.title, context.getString(R.string.iptv_rec_hevc_cancelled))
         }
         changed()
     }
@@ -115,13 +117,13 @@ internal class RecordingHevcQueue(
             // Off must not scan every recording folder on navigation or playback events.
             if (!enabled()) {
                 _state.value?.takeIf { it.cancellable }?.let {
-                    _state.value = it.copy(message = "Paused: recording optimization is Off", progress = null)
+                    _state.value = it.copy(message = context.getString(R.string.iptv_rec_hevc_paused_off), progress = null)
                 }
                 return
             }
             val rec = next() ?: return
             if (blocked(rec)) {
-                _state.value = State(rec.id, rec.title, if (!enabled()) "Paused: recording optimization is Off" else "Waiting until playback and recording stop", cancellable = true)
+                _state.value = State(rec.id, rec.title, if (!enabled()) context.getString(R.string.iptv_rec_hevc_paused_off) else context.getString(R.string.iptv_rec_hevc_waiting), cancellable = true)
                 // A recently closed recording reader has no flow event when its grace period expires.
                 if (enabled() && resumed.value && !BackgroundWork.nuvioPlaying.value && !BackgroundWork.liveHold.value &&
                     LiveWatching.active.value == null && recordings.value.none { it.isRecording }) {
@@ -137,9 +139,9 @@ internal class RecordingHevcQueue(
             val work = File(dir, WORK)
             try {
                 val why = withContext(Dispatchers.Default) { engine.unavailableReason() }
-                if (why != null) { finish(rec, "Kept original: $why"); continue }
+                if (why != null) { finish(rec, context.getString(R.string.iptv_rec_hevc_kept_original, HevcSkipReason.resolve(context, why))); continue }
                 BackgroundWork.recordingConversionActive.value = true
-                _state.value = State(rec.id, rec.title, "Preparing HEVC conversion", cancellable = true)
+                _state.value = State(rec.id, rec.title, context.getString(R.string.iptv_rec_hevc_preparing), cancellable = true)
                 val jobContext = currentCoroutineContext()
                 val source = withContext(Dispatchers.IO) {
                     RecordingHevcBundle.prepare(dir, rec.id, rec.startedAtMs, work) { jobContext.ensureActive() }
@@ -147,11 +149,11 @@ internal class RecordingHevcQueue(
                 if (blocked(rec)) return
                 val output = File(work, "output.mp4")
                 val result = engine.convert(source.input, output) { progress ->
-                    if (rec.id !in skipped) _state.value = State(rec.id, rec.title, "Converting to HEVC", progress.coerceIn(0, 100), true)
+                    if (rec.id !in skipped) _state.value = State(rec.id, rec.title, context.getString(R.string.iptv_rec_hevc_converting), progress.coerceIn(0, 100), true)
                 }
                 currentCoroutineContext().ensureActive()
                 when (result) {
-                    is HevcConversionResult.Skipped -> finish(rec, "Kept original: ${result.reason}")
+                    is HevcConversionResult.Skipped -> finish(rec, context.getString(R.string.iptv_rec_hevc_kept_original, HevcSkipReason.resolve(context, result.reason)))
                     is HevcConversionResult.Ready -> {
                         if (blocked(rec)) return
                         withContext(Dispatchers.IO) {
@@ -159,24 +161,32 @@ internal class RecordingHevcQueue(
                             if (blocked(rec)) throw CancellationException("Playback or recording started")
                             commit(rec, source, output, result.durationMs)
                         }
-                        finish(rec, "Saved ${RecordingStorage.sizeLabel((source.bytes - result.bytes).coerceAtLeast(0))} with HEVC")
+                        finish(rec, context.getString(R.string.iptv_rec_hevc_saved, RecordingStorage.sizeLabel((source.bytes - result.bytes).coerceAtLeast(0))))
                     }
                 }
             } catch (e: CancellationException) {
                 // Leave the durable request: no output is published until the final guarded commit.
                 throw e
             } catch (e: Exception) {
-                finish(rec, "Couldn't finish HEVC conversion: ${e.message ?: "conversion failed"}")
+                finish(rec, context.getString(R.string.iptv_rec_hevc_failed, failureDetail(e)))
             } finally {
                 BackgroundWork.recordingConversionActive.value = false
                 withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
                     runCatching { RecordingHevcBundle.cleanupWork(dir, work) }.onFailure { failure ->
-                        _state.value = State(rec.id, rec.title, "Temporary conversion files could not be removed; original kept")
+                        _state.value = State(rec.id, rec.title, context.getString(R.string.iptv_rec_hevc_cleanup_failed))
                         LiveTvLoadReport.add("Recording optimization: temporary cleanup failed (${failure.javaClass.simpleName})")
                     }
                 }
             }
         }
+    }
+
+    /** Resolve a stored failure code to display text; unknown failures show their raw detail. */
+    private fun failureDetail(e: Throwable): String {
+        val code = e.message
+        val reason = code?.let { HevcSkipReason.fromCode(it) ?: HevcBundleReason.fromCode(it) }
+        return reason?.let { context.getString(it.messageRes) }
+            ?: code ?: context.getString(R.string.iptv_rec_hevc_failed_unknown)
     }
 
     private fun finish(rec: LiveTvRecording, message: String) {

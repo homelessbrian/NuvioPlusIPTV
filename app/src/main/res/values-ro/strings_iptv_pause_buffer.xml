@@ -3,4 +3,5 @@
     <string name="iptv_pause_buffer_channel_stopped">Canalul a încetat să trimită video, așa că s-a revenit la transmisia live.</string>
     <string name="iptv_pause_buffer_no_room">Nu este suficient spațiu liber pe acest televizor pentru a salva canalul în pauză, așa că este o pauză simplă.</string>
     <string name="iptv_pause_spot_gone">Acest canal păstrează doar aproximativ ultimul minut, iar locul unde ai pus pauză nu mai există, așa că revine la live.</string>
+    <string name="iptv_pause_couldnt_record">Acest canal nu a putut fi înregistrat pentru pauză, așa că a revenit la direct</string>
 </resources>

@@ -717,7 +717,7 @@ private fun LeagueHeader(league: League, onTable: ((String) -> Unit)?) {
         Spacer(Modifier.width(22.dp))
         Column(Modifier.weight(1f)) {
             MuiText(league.name, size = 38, strong = true)
-            MuiText(league.sport.label, size = 20, color = Mui.Dim)
+            MuiText(androidx.compose.ui.res.stringResource(league.sport.labelRes), size = 20, color = Mui.Dim)
         }
         // Only for a league that has a table (see SportsRepository.tableSupport): no button that waits forever.
         if (onTable != null) MuiPill(stringResource(R.string.mui_table), false, vector = Icons.Filled.EmojiEvents, onClick = { onTable(league.id) })
@@ -983,10 +983,10 @@ internal fun MuiMatchCard(
         ev.startMs >= c.timeInMillis && ev.startMs < c.timeInMillis + 24 * 3_600_000L
     }
     val time = dateLabel ?: when {
-        ev.state == GameState.LIVE -> startLabel(ev, use24h)
+        ev.state == GameState.LIVE -> startLabel(LocalContext.current, ev, use24h)
         ev.hasTime && isMidnight(ev.startMs) && sport == Sport.FIGHTING -> dayFmt.format(Date(ev.startMs))
-        !sameDay -> dayFmt.format(Date(ev.startMs)) + (if (ev.hasTime) " · " + startLabel(ev, use24h) else "")
-        else -> startLabel(ev, use24h)
+        !sameDay -> dayFmt.format(Date(ev.startMs)) + (if (ev.hasTime) " · " + startLabel(LocalContext.current, ev, use24h) else "")
+        else -> startLabel(LocalContext.current, ev, use24h)
     }
     val sub = listOfNotNull(time, channelName).joinToString(" · ")
     // A real poster or fanart from TheSportsDB for events that have no crests to draw; until it is known (or when there is none) the drawn card stays.
@@ -1257,7 +1257,7 @@ private fun MuiMatchDrawer(
                             MuiTeamLogo(sides[0].team, 84.dp)
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 if (ev.state == GameState.LIVE) MuiLiveTag(text = listOf("LIVE", ev.status).filter { !it.isNullOrBlank() }.joinToString(" · "))
-                                else if (ev.state == GameState.PRE) MuiText(startLabel(ev, use24h), size = 17, weight = FontWeight.SemiBold, color = Color(0xFFE6E8EC))
+                                else if (ev.state == GameState.PRE) MuiText(startLabel(LocalContext.current, ev, use24h), size = 17, weight = FontWeight.SemiBold, color = Color(0xFFE6E8EC))
                                 if (ev.hasScore && !hideScores) MuiText("${sides[0].score} – ${sides[1].score}", size = 46, weight = FontWeight.Black)
                                 else MuiText("vs", size = 30, weight = FontWeight.Black)
                                 Row(
@@ -1283,7 +1283,7 @@ private fun MuiMatchDrawer(
                 Column(Modifier.padding(top = 6.dp)) {
                     MuiText(if (two) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title, size = 26, strong = true, maxLines = 2)
                     // The league is already on the picture for a two-sided game; one line of detail, no repeats.
-                    val detail = listOfNotNull(league?.name.takeIf { !two }, ev.subtitle, cornerStatus(ev, use24h, hideScores).takeIf { !two }).joinToString(" · ")
+                    val detail = listOfNotNull(league?.name.takeIf { !two }, ev.subtitle, cornerStatus(LocalContext.current, ev, use24h, hideScores).takeIf { !two }).joinToString(" · ")
                     if (detail.isNotEmpty()) MuiText(detail, size = 17, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp))
                     if (!two) {
                         if (!ev.about.isNullOrBlank()) MuiText(ev.about, size = 16, color = Mui.Dim, maxLines = 4, modifier = Modifier.padding(top = 6.dp))
@@ -1492,7 +1492,7 @@ private fun MuiFollow(vm: SportsViewModel, onClose: () -> Unit) {
             title = stringResource(R.string.mui_follow), subtitle = stringResource(R.string.mui_pick_a_league_then_its_teams), onClose = onClose, wide = true,
             items = buildList {
                 groups.forEach { (sport, leagues) ->
-                    add(MuiItem(sport.label, header = true, icon = sportVector(sport)))
+                    add(MuiItem(androidx.compose.ui.res.stringResource(sport.labelRes), header = true, icon = sportVector(sport)))
                     // Top leagues first (priority order), men's and women's apart, the rest one row per country.
                     val men = leagues.filter { !it.women }
                     val top = if (sport == Sport.FOOTBALL) MuiTopFootball.mapNotNull { id -> men.firstOrNull { it.id == id } } else emptyList()

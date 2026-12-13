@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">Εγγραφές</string>
     <string name="home_rows_pick_recordings_hint">Σειρές που εγγράψατε από Live TV, οι νεότερες πρώτες</string>
     <string name="home_rows_options_saved_subtitle">Αποθηκευμένη σειρά</string>
+    <string name="home_rows_sports_live_title">Ζωντανά τώρα στα Αθλήματα</string>
+    <string name="home_rows_started_at">Ξεκίνησε %1$s</string>
 </resources>

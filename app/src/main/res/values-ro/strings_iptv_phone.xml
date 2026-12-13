@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">Activează canalele TV sau filmele și serialele.</string>
     <string name="iptv_phone_epg_missing">Lipește linkul EPG.</string>
     <string name="iptv_phone_kind_missing">Alege ce adaugi.</string>
+    <string name="iptv_phone_sent">Trimis. Uită-te la televizor.</string>
 </resources>

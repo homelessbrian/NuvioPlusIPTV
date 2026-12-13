@@ -33,11 +33,13 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.guideSurface
 import com.nuvio.tv.livetv.ui.guideSurfaceVariant
@@ -93,7 +95,7 @@ fun OnDemandSearchRow(
     val scope = rememberCoroutineScope()
     var providerItem by remember { mutableStateOf<VodItem?>(null) }
     var opening by remember { mutableStateOf(false) }
-    com.nuvio.tv.livetv.ui.SearchResultsRow(title = "On Demand", modifier = modifier) {
+    com.nuvio.tv.livetv.ui.SearchResultsRow(title = stringResource(R.string.iptv_od_on_demand), modifier = modifier) {
         itemsIndexed(results.items, key = { _, it -> it.uid }) { index, item ->
             OnDemandSearchCard(
                 item = item,
@@ -155,7 +157,7 @@ private fun OnDemandSearchCard(
     com.nuvio.tv.livetv.ui.SearchResultCard(
         title = OnDemandDatabase.displayTitle(item.name),
         lines = listOf(
-            listOfNotNull(if (item.kind == VodKind.SERIES) "Series" else "Movie", item.year?.toString()).joinToString(" · ")
+            listOfNotNull(stringResource(if (item.kind == VodKind.SERIES) R.string.iptv_od_series else R.string.iptv_od_movie), item.year?.toString()).joinToString(" · ")
         ),
         poster = poster,
         logo = null,

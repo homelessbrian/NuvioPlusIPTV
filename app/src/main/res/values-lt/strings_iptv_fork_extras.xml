@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Įveskite nustatymo pavadinimą arba raktažodį</string>
     <string name="main_settings_search_submit">Paieška</string>
     <string name="main_settings_search_empty">Nustatymų nerasta.</string>
+    <string name="search_placeholder_live">Ieškoti kanalų ir laidų</string>
+    <string name="search_placeholder_on_demand">Ieškoti On Demand</string>
+    <string name="search_placeholder_live_on_demand">Ieškoti kanalų, laidų ir On Demand</string>
+    <string name="search_start_subtitle_live">Įveskite kanalo pavadinimą, numerį ar laidą</string>
+    <string name="search_start_subtitle_on_demand">Įveskite filmo ar serialo pavadinimą</string>
+    <string name="search_no_results_live">Kanalų ar laidų nerasta</string>
+    <string name="search_no_results_on_demand">On Demand nieko nerasta</string>
+    <string name="search_no_results_live_on_demand">Kanalų, laidų ar On Demand nerasta</string>
 </resources>

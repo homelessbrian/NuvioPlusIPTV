@@ -364,7 +364,8 @@ private fun openOnLabel(context: Context, page: String): String = when (page) {
 private fun sourceStatus(context: Context, enabled: Boolean, updated: Long, error: String?, count: String): String {
     if (!enabled) return context.getString(R.string.iptv_settings_disabled)
     val parts = mutableListOf<String>()
-    if (error != null) parts += context.getString(R.string.iptv_settings_error_1_s, error)
+    // A stored Stalker error is English; show it in the user's language when it is a known sentence.
+    if (error != null) parts += context.getString(R.string.iptv_settings_error_1_s, com.nuvio.tv.livetv.stalker.StalkerGateway.errorTextForMessage(error)?.resolve(context) ?: error)
     if (updated > 0) {
         parts += count
         parts += context.getString(R.string.iptv_settings_updated_at, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, context.settingsLocale).format(Date(updated)))
@@ -3149,6 +3150,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
             R.string.iptv_settings_playlist_1_s,
             R.string.iptv_settings_tv_guide_1_s,
             R.string.iptv_settings_xtream_login_1_s,
+            R.string.iptv_settings_stalker_portal,
             R.string.iptv_settings_stalker_portal_1_s,
             R.string.iptv_settings_1_s_and_its_guide
         ).associateWith { context.getString(it) }
@@ -3171,7 +3173,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                     }
                 }
                 "stalker" -> {
-                    val name = e.name.ifBlank { "Stalker portal" }
+                    val name = e.name.ifBlank { receipt(R.string.iptv_settings_stalker_portal) }
                     val config = e.stalker ?: error("no portal")
                     viewModel.addStalker(name, config, importVod = e.includeVod, importLive = e.includeLive, epgUrl = e.epgUrl)
                     receipt(R.string.iptv_settings_stalker_portal_1_s, name).let {

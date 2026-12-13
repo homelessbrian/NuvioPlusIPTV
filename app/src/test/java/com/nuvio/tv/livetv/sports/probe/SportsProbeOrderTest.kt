@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.sports.probe
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.sports.ChannelMatch
+import com.nuvio.tv.livetv.sports.MatchReason
 import com.nuvio.tv.livetv.sports.SportsChannelSort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -135,6 +136,6 @@ class SportsProbeOrderTest {
 
     private fun match(key: String) = ChannelMatch(
         LiveChannel(key, key, key, key, null, null, null, key, "Sports", 1, "https://fixture.invalid/$key.ts"),
-        score = 100, how = "Guide", program = null, quality = null, catchup = false,
+        score = 100, how = MatchReason.Legacy("Guide"), program = null, quality = null, catchup = false,
     )
 }

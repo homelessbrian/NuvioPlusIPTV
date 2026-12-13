@@ -184,8 +184,9 @@ internal fun MuiLeagueList(
     var showAll by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = PaddingValues(bottom = 60.dp)) {
         bySport.forEachIndexed { si, (sport, all) ->
-            val title = if (single) "All ${sport.label.lowercase()} leagues" else sport.label
             item(key = "s:${sport.name}") {
+                val sportName = androidx.compose.ui.res.stringResource(sport.labelRes)
+                val title = if (single) "All ${sportName.lowercase()} leagues" else sportName
                 Row(Modifier.fillMaxWidth().padding(top = if (si == 0) 2.dp else 22.dp, bottom = 2.dp, end = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     MuiText(title, size = 28, strong = true, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.weight(1f))

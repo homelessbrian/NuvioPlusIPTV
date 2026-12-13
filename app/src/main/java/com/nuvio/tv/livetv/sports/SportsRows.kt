@@ -55,10 +55,10 @@ internal object SportsRows {
      * The rows; with [sport], only that sport's: its teams, its leagues and its games ("Football"
      * from the top bar shows Arsenal, England and the Premier League, not the NFL).
      */
-    fun build(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport? = null, isMine: (SportsEvent) -> Boolean): MyTeamsPage =
-        buildVisible(SportsEventListings.visibleKnown(known, follows, now), follows, now, sport, isMine)
+    fun build(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport? = null, liveUpcomingTitle: String = "Live & Upcoming", isMine: (SportsEvent) -> Boolean): MyTeamsPage =
+        buildVisible(SportsEventListings.visibleKnown(known, follows, now), follows, now, sport, liveUpcomingTitle, isMine)
 
-    private fun buildVisible(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport?, isMine: (SportsEvent) -> Boolean): MyTeamsPage {
+    private fun buildVisible(known: List<SportsEvent>, follows: SportsFollows, now: Long, sport: Sport?, liveUpcomingTitle: String, isMine: (SportsEvent) -> Boolean): MyTeamsPage {
         if (sport != null) {
             fun of(id: String) = SportsCatalog.league(id)?.sport == sport
             val f = follows.copy(
@@ -67,7 +67,7 @@ internal object SportsRows {
                 pins = follows.pins.filter { of(it) },
                 words = emptyList()
             )
-            return buildVisible(known.filter { of(it.leagueId) }, f, now, null, isMine)
+            return buildVisible(known.filter { of(it.leagueId) }, f, now, null, liveUpcomingTitle, isMine)
         }
         val rows = ArrayList<SportsRow>()
 
@@ -78,7 +78,7 @@ internal object SportsRows {
                 (ev.state == GameState.PRE && ev.startMs in (now - 3 * HOUR)..(now + 8 * DAY)))
         }.sortedWith(compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }.thenBy { it.startMs })
             .take(24)
-        if (soon.isNotEmpty()) rows += SportsRow("up", "Live & Upcoming", SportsRow.Kind.UPCOMING, events = soon)
+        if (soon.isNotEmpty()) rows += SportsRow("up", liveUpcomingTitle, SportsRow.Kind.UPCOMING, events = soon)
 
         // Only the followed rows, for this build. The same team id in unrelated sports stays separate.
         val teamGames = if (follows.teams.isEmpty()) emptyMap()

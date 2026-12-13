@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Remover Pasta de Rede</string>
     <string name="iptv_place_network_remove_note">Volta ao estado anterior à configuração</string>
     <string name="iptv_place_network_remove_message">Esta TV para de usar %1$s. As gravações já salvas lá continuam lá e não são apagadas.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Salvar downloads aqui</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Escolha uma unidade e uma pasta para os downloads.</string>
 </resources>

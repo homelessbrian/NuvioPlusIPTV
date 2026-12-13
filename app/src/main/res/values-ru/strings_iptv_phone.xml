@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"Включите ТВ-каналы или фильмы и сериалы."</string>
     <string name="iptv_phone_epg_missing">"Вставьте ссылку на EPG."</string>
     <string name="iptv_phone_kind_missing">"Выберите, что добавить."</string>
+    <string name="iptv_phone_sent">Отправлено. Посмотрите на ТВ.</string>
 </resources>

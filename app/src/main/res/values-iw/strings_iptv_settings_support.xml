@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">לכידת ביצועי מסך למשך 5 דקות</string>
     <string name="iptv_settings_support_capture_stop">עצירת לכידת הביצועים</string>
     <string name="iptv_settings_support_capture_hint">יש לסגור דוח זה ולהשתמש במדריך, בספורט או ב־Multiview. פתיחה מחדש תציג מדידות פריימים ותקיעות. הלכידה נעצרת כשהאפליקציה ברקע.</string>
+    <string name="iptv_poster_diag_no_addons">אין תוספים מותקנים ומופעלים, אז אין מה לחפש.</string>
+    <string name="iptv_poster_diag_no_searchable">לאף אחד מ-%1$d התוספים שלכם אין קטלוג סרטים או סדרות שניתן לחפש בו. פוסטרים מגיעים מחיפוש תוספים (Cinemeta,‏ TMDB,‏ AIOMetadata וכדומה).</string>
+    <string name="iptv_poster_diag_searching">מחפש את \"%1$s\" ב-%2$d קטלוגים (מציג עד %3$d לכל סוג):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">פג הזמן</string>
+    <string name="iptv_poster_diag_error">שגיאה: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">אין תשובה</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d תוצאות, בלי התאמה מדויקת לכותרת</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d תוצאות, התאמה ל-\"%2$s\" אבל בלי פוסטר</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d תוצאות, התאמה ל-\"%2$s\" עם פוסטר ✓</string>
 </resources>

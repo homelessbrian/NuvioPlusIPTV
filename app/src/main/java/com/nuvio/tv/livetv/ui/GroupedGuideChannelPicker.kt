@@ -28,6 +28,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.sports.ChannelMatch
+import com.nuvio.tv.livetv.sports.MatchReason
 import com.nuvio.tv.livetv.sports.SportsChannelRow
 import com.nuvio.tv.livetv.sports.probe.checkSummary
 import com.nuvio.tv.livetv.sports.probe.sportsGameChannelRows
@@ -61,7 +62,7 @@ internal fun GroupedGuideChannelPicker(
     val matches = remember(feeds, programs, now) {
         feeds.map { feed ->
             val program = programs[feed.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }
-            listOf(ChannelMatch(feed, 100, "", program, null, false))
+            listOf(ChannelMatch(feed, 100, MatchReason.Legacy(""), program, null, false))
         }
     }
     val rows = remember(matches, automatic, checks) {

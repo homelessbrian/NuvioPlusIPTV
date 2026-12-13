@@ -4,6 +4,7 @@ import com.nuvio.tv.livetv.model.BackupOrder
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.sports.ChannelMatch
+import com.nuvio.tv.livetv.sports.MatchReason
 import com.nuvio.tv.livetv.sports.SportsAddonSource
 import com.nuvio.tv.livetv.sports.SportsChannelSort
 import com.nuvio.tv.livetv.sports.SportsMatcher
@@ -15,7 +16,7 @@ class SportsGameSourceOrderTest {
     private fun feed(key: String, source: String, name: String, addon: Boolean = false): ChannelMatch =
         ChannelMatch(LiveChannel(key, if (addon) SportsAddonSource.SOURCE_ID else source, source, name,
             null, null, null, "sport", "Sports", 1, "https://example.test/$key"),
-            100, "Guide", null, null, false)
+            100, MatchReason.Legacy("Guide"), null, null, false)
 
     private val low = feed("main-low", "main", "TNT 4 (720p25)")
     private val high = feed("main-high", "main", "TNT 4 (1080p50)")

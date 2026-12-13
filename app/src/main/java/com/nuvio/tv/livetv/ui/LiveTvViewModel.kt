@@ -1,7 +1,11 @@
 package com.nuvio.tv.livetv.ui
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.livetv.data.CatchupUrlBuilder
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
@@ -142,6 +146,10 @@ class LiveTvViewModel @Inject constructor(
         // Google Drive sync (if connected): pick up a newer setup from another TV.
         driveSync.start()
     }
+
+    /** A user-facing text in the app's language (notices and recording messages). */
+    private fun string(resId: Int, vararg args: Any): String =
+        recorder.appContext.withAppLocale().getString(resId, *args)
 
 
     /** Nuvio's side-menu appearance (Layout settings), so Live TV panels can match it. */
@@ -352,7 +360,7 @@ class LiveTvViewModel @Inject constructor(
         com.nuvio.tv.livetv.parental.ParentalControls.unlocked,
         stationIndex,
     ) { channels, user, s, _, stations ->
-        prepareGuideLists(channels, user, s, stations.takeIf { s.groupDuplicateChannels })
+        prepareGuideLists(channels, user, s, stations.takeIf { s.groupDuplicateChannels }, context = recorder.appContext)
     }
 
     private val builtUiState = combine(
@@ -591,7 +599,7 @@ class LiveTvViewModel @Inject constructor(
             ?: channelByKey(failedKey) ?: return false
         val pick = backupsFor(failed).firstOrNull { it.key != failedKey && canTry(it) } ?: return false
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${failed.name} won't play: switched to ${pick.name} (${pick.group})")
-        com.nuvio.tv.livetv.record.LiveTvNotice.show("${failed.name} isn't working right now. Switched to ${pick.name} from ${pick.group}.")
+        com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_backup_switched, failed.name, pick.name, pick.group))
         preview(pick)
         return true
     }
@@ -684,7 +692,7 @@ class LiveTvViewModel @Inject constructor(
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",
-                    "Recording \"${rec.title}\" is using a connection to this provider. If this channel doesn't play, your account may allow only one at a time."
+                    string(R.string.iptv_guide_recording_connection, rec.title)
                 )
             }
         }
@@ -770,7 +778,7 @@ class LiveTvViewModel @Inject constructor(
                 }
                 .take(ROW_LIST_MAX)
                 .toList()
-            else -> buildUi(displayChannels.value, user, s, listId, "", true, exactGroup = true)
+            else -> buildUi(displayChannels.value, user, s, listId, "", true, exactGroup = true, context = recorder.appContext)
                 .channels.distinctBy { it.key }.take(ROW_LIST_MAX)
         }
     }
@@ -780,14 +788,15 @@ class LiveTvViewModel @Inject constructor(
         val user = userState.value.copy(hiddenChannels = emptySet())
         return buildUi(
             displayChannels.value, user, settings.value,
-            session.currentGroupId.value ?: uiState.value.selectedGroupId, "", true
+            session.currentGroupId.value ?: uiState.value.selectedGroupId, "", true,
+            context = recorder.appContext
         ).channels
     }
 
     /** Every group you can hide (not Favorites, Recently watched or All), hidden ones included. */
     fun groupsWithHidden(): List<ChannelGroup> {
         val user = userState.value.copy(hiddenGroups = emptySet())
-        return buildUi(displayChannels.value, user, settings.value, uiState.value.selectedGroupId, "", true)
+        return buildUi(displayChannels.value, user, settings.value, uiState.value.selectedGroupId, "", true, context = recorder.appContext)
             .groups.filter { !it.special && !it.id.startsWith(ChannelGroup.CUSTOM_PREFIX) }
     }
 
@@ -812,7 +821,8 @@ class LiveTvViewModel @Inject constructor(
 
     /** Every group that can go in Quick Channels (the same list Settings shows). */
     fun rowGroupOptions(): List<RowGroupOption> =
-        buildRowGroupOptions(userState.value, playlistList.value, repository.channels.value)
+        buildRowGroupOptions(userState.value, playlistList.value, repository.channels.value,
+            string(R.string.iptv_settings_support_playlist_fallback))
 
     fun requestGroupsOnReturn() {
         session.openGroupsOnReturn = true
@@ -943,7 +953,7 @@ class LiveTvViewModel @Inject constructor(
         val i = show.episodes.indexOfFirst { it.id == recordingId }
         val next = show.episodes.getOrNull(i + 1) ?: return null
         if (!recorder.playlistFile(next).isFile) return null
-        return RecordingUpNext(next.id, next.title, com.nuvio.tv.livetv.record.episodeLabel(next))
+        return RecordingUpNext(next.id, next.title, com.nuvio.tv.livetv.record.episodeLabel(recorder.appContext, next))
     }
 
     /** Plays the episode offered at the end. False if it can't be played. */
@@ -1080,9 +1090,7 @@ class LiveTvViewModel @Inject constructor(
         if (!zoneWarned.add(sourceId)) return
         viewModelScope.launch {
             val name = prefs.currentPlaylists().firstOrNull { it.id == sourceId }?.name ?: return@launch
-            com.nuvio.tv.livetv.record.LiveTvNotice.show(
-                "\"$name\" didn't say its time zone, so replays may start at the wrong time. Pick it under Catch-up time zone in the playlist's menu in Settings"
-            )
+            com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_zone_unknown, name))
         }
     }
 
@@ -1186,8 +1194,9 @@ class LiveTvViewModel @Inject constructor(
         catchupStartPossible(channel) || recorder.activeFor(channel.key) != null
 
     /** What "from the beginning" means here: the whole show (catch-up), or from where the recording began. */
-    fun restartLabel(channel: LiveChannel): String =
-        if (catchupStartPossible(channel)) "Watch from the beginning" else "Watch from the start of the recording"
+    @StringRes
+    fun restartLabel(channel: LiveChannel): Int =
+        if (catchupStartPossible(channel)) R.string.iptv_guide_watch_from_beginning else R.string.iptv_guide_watch_from_recording_start
 
     /** Restarts the show that's on now, from its beginning (catch-up), or from the start of the running recording. */
     fun watchFromStart(channel: LiveChannel): Boolean {
@@ -1269,14 +1278,14 @@ class LiveTvViewModel @Inject constructor(
     fun moveFavorite(channel: LiveChannel, delta: Int) = viewModelScope.launch {
         keepShownOrder(ChannelGroup.FAVORITES)
         when (prefs.moveFavorite(channel.key, delta)) {
-            -1 -> com.nuvio.tv.livetv.record.LiveTvNotice.show("That channel isn't in your Favorites list anymore, so it can't be moved.")
-            0 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(if (delta < 0) "Already at the top of Favorites." else "Already at the bottom of Favorites.")
+            -1 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_not_in_favorites))
+            0 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(string(if (delta < 0) R.string.iptv_guide_already_top_favorites else R.string.iptv_guide_already_bottom_favorites))
         }
     }
 
     /** A group's channels as the guide shows them (for Pick favorites from the group menu). */
     fun channelsInGroup(groupId: String): List<LiveChannel> =
-        buildUi(displayChannels.value, userState.value, settings.value, groupId, "", true, exactGroup = true).channels
+        buildUi(displayChannels.value, userState.value, settings.value, groupId, "", true, exactGroup = true, context = recorder.appContext).channels
 
     /** Saves Pick favorites: of [inList], exactly [chosen] are favorites. */
     fun saveFavorites(inList: List<LiveChannel>, chosen: Set<String>) = viewModelScope.launch {
@@ -1326,7 +1335,7 @@ class LiveTvViewModel @Inject constructor(
                 }
                 // Every channel in the group (no limit setting any more), up to a sane maximum.
                 val limit = 200
-                buildUi(channels, user, s, groupId, "", true, exactGroup = true).channels.take(limit).map { it.key }
+                buildUi(channels, user, s, groupId, "", true, exactGroup = true, context = recorder.appContext).channels.take(limit).map { it.key }
             }
         }.flowOn(Dispatchers.Default).distinctUntilChanged()
 
@@ -1587,7 +1596,18 @@ class LiveTvViewModel @Inject constructor(
         if (!com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(channel)) return null
         val names = showNames247(channel, programTitle)
         // TMDB first: it knows shows, film series, actors and films by name.
-        matcher247.match(channel, names)?.let { return it.toMeta() }
+        matcher247.match(channel, names)?.let { match ->
+            val meta = match.toMeta()
+            // A person match's overview is built from a template ("Films directed by ….
+            // Known for …"): say it in the user's language when the pieces are known
+            // (older saved matches only carry the English wording, and keep it).
+            return if (match.kind == "person" && match.knownFor.isNotEmpty()) {
+                meta.copy(description = string(
+                    if (match.directing) R.string.iptv_247_person_directed else R.string.iptv_247_person_with,
+                    match.title, match.knownFor.joinToString(", ")
+                ))
+            } else meta
+        }
         for (name in names) posterResolver.aboutTitle(name, urgent)?.let { return it }
         return null
     }
@@ -1635,7 +1655,7 @@ class LiveTvViewModel @Inject constructor(
             com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(channel, program)) { onSearch(searchTitle); return }
         viewModelScope.launch {
             val hint = com.nuvio.tv.livetv.data.LiveTvPosterResolver.typeHint(program, channel)
-            com.nuvio.tv.livetv.record.LiveTvNotice.show("Finding \"${titleMarks(program.title).title}\" in Nuvio…")
+            com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_finding_in_nuvio, titleMarks(program.title).title))
             val looking = com.nuvio.tv.livetv.record.LiveTvNotice.current.value
             val hit = try {
                 withTimeoutOrNull(6_000) {
@@ -1854,8 +1874,8 @@ class LiveTvViewModel @Inject constructor(
     fun moveInGroup(groupId: String, channel: LiveChannel, delta: Int) = viewModelScope.launch {
         keepShownOrder(groupId)
         when (prefs.moveInCustomGroup(groupId, channel.key, delta)) {
-            -1 -> com.nuvio.tv.livetv.record.LiveTvNotice.show("That channel isn't in this group anymore, so it can't be moved.")
-            0 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(if (delta < 0) "Already at the top of this group." else "Already at the bottom of this group.")
+            -1 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_not_in_group))
+            0 -> com.nuvio.tv.livetv.record.LiveTvNotice.show(string(if (delta < 0) R.string.iptv_guide_already_top_group else R.string.iptv_guide_already_bottom_group))
         }
     }
 
@@ -1891,7 +1911,7 @@ class LiveTvViewModel @Inject constructor(
     fun toggleScheduled(channel: LiveChannel, program: EpgProgram, onResult: (String) -> Unit = com.nuvio.tv.livetv.record.LiveTvNotice::show) {
         if (scheduler.isScheduled(channel.key, program)) {
             scheduler.cancel(channel.key, program.startMs)
-            onResult("Recording cancelled")
+            onResult(string(R.string.iptv_sports_recording_cancelled))
             return
         }
         // On now, on a channel without catch-up: record it now (sharing the connection if you're
@@ -1909,7 +1929,7 @@ class LiveTvViewModel @Inject constructor(
     fun toggleSeries(channel: LiveChannel, program: EpgProgram, newOnly: Boolean = false): String {
         scheduler.seriesFor(channel.key, titleMarks(program.title).title)?.let {
             scheduler.removeSeries(it.id)
-            return "Stopped recording \"${it.title}\""
+            return string(R.string.iptv_guide_stopped_recording_series, it.title)
         }
         return scheduler.addSeries(channel, program, newOnly)
     }
@@ -1929,7 +1949,7 @@ class LiveTvViewModel @Inject constructor(
     fun toggleRecording(channel: LiveChannel, onResult: (String) -> Unit = com.nuvio.tv.livetv.record.LiveTvNotice::show) {
         recorder.activeFor(channel.key)?.let { running ->
             recorder.stop(running.id)
-            onResult("Recording stopped. It's in Recordings.")
+            onResult(string(R.string.iptv_guide_recording_stopped))
             return
         }
         startRecording(channel, showEndStopMs(channel) ?: (System.currentTimeMillis() + 60 * 60_000L), onResult)
@@ -1956,8 +1976,8 @@ class LiveTvViewModel @Inject constructor(
     }
 
     private fun startRecording(channel: LiveChannel, stopAtMs: Long?, show: EpgProgram?, onResult: (String) -> Unit) {
-        recorder.activeFor(channel.key)?.let { onResult("This channel is already recording"); return }
-        if (!startingRecordings.add(channel.key)) { onResult("This recording is starting"); return }
+        recorder.activeFor(channel.key)?.let { onResult(string(R.string.iptv_guide_already_recording)); return }
+        if (!startingRecordings.add(channel.key)) { onResult(string(R.string.iptv_guide_recording_starting)); return }
         val now = System.currentTimeMillis()
         val guideOffsetMs = settings.value.epgOffsetMinutes * 60_000L
         val untilStopped = stopAtMs == null
@@ -1965,7 +1985,7 @@ class LiveTvViewModel @Inject constructor(
         val title = show?.title?.let { titleMarks(it).title } ?: channel.name
         // Roughly 2 GB an hour in HD: say so if it may not fit (an hour's worth when it has no end).
         val needed = ((if (untilStopped) 60 * 60_000L else stopAt - now) / 3_600_000.0) * 2.0 * 1024 * 1024 * 1024
-        onResult("Starting recording \"$title\"")
+        onResult(string(R.string.iptv_guide_starting_recording_title, title))
         viewModelScope.launch {
             val request = coroutineContext.job
             var prepared: com.nuvio.tv.livetv.record.LiveTvRecorder.PreparedStorage? = null
@@ -2000,11 +2020,12 @@ class LiveTvViewModel @Inject constructor(
                         if (rec.isRecording) playback.playFromRecording(recorder.playlistFile(rec))
                         else playback.resumeAfterRecordingFailure()
                     }
-                    val until = if (untilStopped) "you stop it" else formatClock(stopAt, settings.value.use24HourClock)
                     if (request.isActive) onResult(when {
-                        !rec.isRecording -> rec.problem ?: "The recording could not start"
-                        freeBytes < needed -> "Recording \"$title\" until $until. Storage is low, so it may stop early."
-                        else -> "Recording \"$title\" until $until"
+                        !rec.isRecording -> rec.problem ?: string(R.string.iptv_guide_recording_could_not_start)
+                        freeBytes < needed -> if (untilStopped) string(R.string.iptv_guide_recording_until_stop_low, title)
+                            else string(R.string.iptv_guide_recording_until_time_low, title, formatClock(stopAt, settings.value.use24HourClock))
+                        else -> if (untilStopped) string(R.string.iptv_guide_recording_until_stop, title)
+                            else string(R.string.iptv_guide_recording_until_time, title, formatClock(stopAt, settings.value.use24HourClock))
                     })
                 }
             } catch (cancelled: CancellationException) {
@@ -2012,7 +2033,7 @@ class LiveTvViewModel @Inject constructor(
             } catch (failure: Exception) {
                 if (request.isActive) {
                     if (handedOver && recorder.activeFor(channel.key) == null && playback.playingChannel?.key == channel.key) playback.resumeAfterRecordingFailure()
-                    onResult("Couldn't start recording \"$title\": ${failure.message ?: "storage unavailable"}")
+                    onResult(string(R.string.iptv_guide_recording_start_failed, title, failure.message ?: string(R.string.iptv_guide_storage_unavailable)))
                 }
             } finally {
                 startingRecordings.remove(channel.key)
@@ -2159,8 +2180,8 @@ class LiveTvViewModel @Inject constructor(
         if (playback.crashedWhileStarting != key) return false
         if (session.crashNoticeShown) return true
         session.crashNoticeShown = true
-        val name = displayChannels.value.firstOrNull { it.key == key }?.name ?: "the last channel"
-        com.nuvio.tv.livetv.record.LiveTvNotice.show("Live TV closed while $name was starting last time, so it wasn't started again. Pick it to try again.")
+        val name = displayChannels.value.firstOrNull { it.key == key }?.name ?: string(R.string.iptv_guide_last_channel)
+        com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_closed_while_starting, name))
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Start-up: the app closed while $name was starting last time; not starting it by itself")
         return true
     }
@@ -2317,8 +2338,10 @@ internal fun buildUi(
      * of falling back to All channels (thousands of cards on the home screen).
      */
     exactGroup: Boolean = false,
-    stations: GuideStations? = null
-): LiveTvUiState = prepareGuideLists(channels, user, s, stations).select(groupIdRaw, query, hasSrc, exactGroup)
+    stations: GuideStations? = null,
+    /** For the special groups' names in the app's language; null keeps the English names. */
+    context: Context? = null
+): LiveTvUiState = prepareGuideLists(channels, user, s, stations, context).select(groupIdRaw, query, hasSrc, exactGroup)
 
 internal fun interface GuideLists {
     fun select(groupId: String?, query: String, hasSources: Boolean, exactGroup: Boolean): LiveTvUiState
@@ -2330,6 +2353,8 @@ internal fun prepareGuideLists(
     user: LiveUserState,
     s: LiveTvSettings,
     stations: GuideStations? = null,
+    /** For the special groups' names in the app's language; null keeps the English names. */
+    context: Context? = null,
 ): GuideLists {
     val visibility = liveTvChannelVisibility(channels, user, s)
     val notHidden = visibility.notHidden
@@ -2418,11 +2443,14 @@ internal fun prepareGuideLists(
 
     fun countRows(list: List<LiveChannel>): Int =
         stations?.let { index -> list.distinctBy { index.station(it.key) }.size } ?: list.size
+    // The special groups' names, in the app's language when a context was given.
+    val localized = context?.withAppLocale()
+    fun groupTitle(resId: Int, fallback: String): String = localized?.getString(resId) ?: fallback
     val groups = mutableListOf<ChannelGroup>()
-    groups += ChannelGroup(ChannelGroup.SEARCH, "Search", 0, special = true)
-    if (s.showFavoritesGroup) groups += ChannelGroup(ChannelGroup.FAVORITES, "Favorites", countRows(favorites), special = true)
-    if (s.showRecentGroup) groups += ChannelGroup(ChannelGroup.RECENT, "Recently watched", countRows(recent), special = true)
-    if (s.showAllChannelsGroup) groups += ChannelGroup(ChannelGroup.ALL, "All channels", countRows(visible), special = true)
+    groups += ChannelGroup(ChannelGroup.SEARCH, groupTitle(R.string.nav_search, "Search"), 0, special = true)
+    if (s.showFavoritesGroup) groups += ChannelGroup(ChannelGroup.FAVORITES, groupTitle(R.string.home_rows_pick_favorites, "Favorites"), countRows(favorites), special = true)
+    if (s.showRecentGroup) groups += ChannelGroup(ChannelGroup.RECENT, groupTitle(R.string.home_rows_pick_recent, "Recently watched"), countRows(recent), special = true)
+    if (s.showAllChannelsGroup) groups += ChannelGroup(ChannelGroup.ALL, groupTitle(R.string.iptv_settings_all_channels, "All channels"), countRows(visible), special = true)
 
     // Your own groups first, then the playlist's groups, then the saved order on top.
     val regular = mutableListOf<ChannelGroup>()

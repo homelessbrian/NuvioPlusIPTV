@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Gib einen Einstellungsnamen oder ein Schlüsselwort ein</string>
     <string name="main_settings_search_submit">Suchen</string>
     <string name="main_settings_search_empty">Keine Einstellungen gefunden.</string>
+    <string name="search_placeholder_live">Sender &amp; Sendungen suchen</string>
+    <string name="search_placeholder_on_demand">On Demand suchen</string>
+    <string name="search_placeholder_live_on_demand">Sender, Sendungen &amp; On Demand suchen</string>
+    <string name="search_start_subtitle_live">Tippe einen Sendernamen, eine Nummer oder eine Sendung</string>
+    <string name="search_start_subtitle_on_demand">Tippe einen Film- oder Seriennamen</string>
+    <string name="search_no_results_live">Keine Sender oder Sendungen gefunden</string>
+    <string name="search_no_results_on_demand">In On Demand nichts gefunden</string>
+    <string name="search_no_results_live_on_demand">Keine Sender, Sendungen oder On Demand gefunden</string>
 </resources>

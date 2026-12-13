@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Записати продуктивність екрана протягом 5 хвилин</string>
     <string name="iptv_settings_support_capture_stop">Зупинити запис продуктивності</string>
     <string name="iptv_settings_support_capture_hint">Закрийте цей звіт і користуйтеся телегідом, спортом або Multiview. Відкрийте його знову, щоб побачити вимірювання кадрів і зависань. Запис зупиняється, поки застосунок у фоні.</string>
+    <string name="iptv_poster_diag_no_addons">Жодне доповнення не встановлено та не ввімкнено, тож шукати нічого.</string>
+    <string name="iptv_poster_diag_no_searchable">Жодне з ваших доповнень (%1$d) не має каталогу фільмів чи серіалів, який можна шукати. Постери надходять із пошуку доповнень (Cinemeta, TMDB, AIOMetadata тощо).</string>
+    <string name="iptv_poster_diag_searching">Пошук «%1$s» у каталогах (%2$d) (показано до %3$d на тип):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">час очікування вичерпано</string>
+    <string name="iptv_poster_diag_error">помилка: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">немає відповіді</string>
+    <string name="iptv_poster_diag_results_no_match">Результатів: %1$d, точного збігу назви немає</string>
+    <string name="iptv_poster_diag_results_no_poster">Результатів: %1$d, збіг «%2$s», але без постера</string>
+    <string name="iptv_poster_diag_results_with_poster">Результатів: %1$d, збіг «%2$s» із постером ✓</string>
 </resources>

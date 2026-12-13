@@ -660,7 +660,7 @@ private fun ModernGamesRow(games: List<PanelGame>, focus: Int?, hideScores: Bool
                             com.nuvio.tv.livetv.sports.TeamLogo(sides[1].team, 14.dp)
                         } else LiveText(ev.title, size = 12.sp, weight = FontWeight.Bold, color = colors.TextPrimary, marquee = f)
                     }
-                    val status = com.nuvio.tv.livetv.sports.cornerStatus(ev, use24h, hideScores)
+                    val status = com.nuvio.tv.livetv.sports.cornerStatus(androidx.compose.ui.platform.LocalContext.current, ev, use24h, hideScores)
                     LiveText(
                         if (g.watching) stringResource(R.string.mpb_playing) + " · " + status else status,
                         size = 10.sp, color = if (live && !g.watching) LIVE_RED else colors.TextSecondary

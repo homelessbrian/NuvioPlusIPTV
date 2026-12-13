@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Capturar rendimiento de pantalla durante 5 minutos</string>
     <string name="iptv_settings_support_capture_stop">Detener captura de rendimiento</string>
     <string name="iptv_settings_support_capture_hint">Cierra este informe y usa Guía, Deportes o Multiview. Vuelve a abrirlo para ver las mediciones de fotogramas y pausas. La captura se detiene mientras la app está en segundo plano.</string>
+    <string name="iptv_poster_diag_no_addons">No hay addons instalados y activados, así que no hay nada que buscar.</string>
+    <string name="iptv_poster_diag_no_searchable">Ninguno de tus %1$d addons tiene un catálogo de películas o series que se pueda buscar. Los pósteres vienen de la búsqueda de addons (Cinemeta, TMDB, AIOMetadata y similares).</string>
+    <string name="iptv_poster_diag_searching">Buscando \"%1$s\" en %2$d catálogos (mostrando hasta %3$d por tipo):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">se agotó el tiempo</string>
+    <string name="iptv_poster_diag_error">error: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">sin respuesta</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d resultados, sin coincidencia exacta de título</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d resultados, coincide con \"%2$s\" pero no tiene póster</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d resultados, coincide con \"%2$s\" con póster ✓</string>
 </resources>

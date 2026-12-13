@@ -679,6 +679,10 @@
         <item quantity="one">%d настройка</item>
         <item quantity="other">%d настройки</item>
     </plurals>
+    <string name="sharing_err_dest_removed">Профил за дестинация беше премахнат. Изберете отново дестинациите.</string>
+    <string name="sharing_err_profile_changed_review">Профил беше променен. Прегледайте отново копието.</string>
+    <string name="sharing_err_dest_profile_removed">Профил за дестинация беше премахнат.</string>
+    <string name="sharing_err_playback_backup_restore">Архивът с настройки за възпроизвеждане не можа да се възстанови. Проверете настройките му.</string>
     <string name="sharing_group_all">Всички настройки в тази група</string>
     <string name="sharing_group_all_note">Променя всички настройки в групата наведнъж. Настройките, които остават на този телевизор, не се променят.</string>
     <string name="sharing_value_mixed">Смесено</string>

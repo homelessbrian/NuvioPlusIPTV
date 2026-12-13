@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">التقاط أداء الشاشة لمدة 5 دقائق</string>
     <string name="iptv_settings_support_capture_stop">إيقاف التقاط الأداء</string>
     <string name="iptv_settings_support_capture_hint">أغلق هذا التقرير واستخدم الدليل أو الرياضة أو العرض المتعدد. أعد فتحه لرؤية قياسات الإطارات والتوقفات. يتوقف الالتقاط أثناء وجود التطبيق في الخلفية.</string>
+    <string name="iptv_poster_diag_no_addons">لا توجد إضافات مثبّتة ومفعّلة، لذا لا يوجد ما تبحث عنه.</string>
+    <string name="iptv_poster_diag_no_searchable">لا تحتوي أي من إضافاتك البالغ عددها %1$d على كتالوج أفلام أو مسلسلات قابل للبحث. تأتي الملصقات من بحث الإضافات (Cinemeta وTMDB وAIOMetadata وما شابهها).</string>
+    <string name="iptv_poster_diag_searching">جارٍ البحث عن \"%1$s\" في %2$d كتالوجات (عرض حتى %3$d لكل نوع):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">انتهت المهلة</string>
+    <string name="iptv_poster_diag_error">خطأ: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">لا رد</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d نتائج، لا تطابق دقيق للعنوان</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d نتائج، تطابق \"%2$s\" لكن بلا ملصق</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d نتائج، تطابق \"%2$s\" مع ملصق ✓</string>
 </resources>

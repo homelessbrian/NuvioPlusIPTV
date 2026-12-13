@@ -361,6 +361,7 @@ internal fun MuiChannelOptions(
                 logoName = channel.name,
                 onClose = onClose,
                 items = buildList {
+                    val menuContext = androidx.compose.ui.platform.LocalContext.current
                     add(MuiItem(if (isFavorite) "Remove from favorites" else "Add to favorites", icon = Icons.Filled.Star) { vm.toggleFavorite(channel); onClose() })
                     if (upcoming != null) {
                         add(MuiItem(if (reminded) "Cancel reminder" else "Remind me", hint = upcoming.title,
@@ -369,12 +370,12 @@ internal fun MuiChannelOptions(
                         })
                     }
                     add(MuiItem(stringResource(R.string.mui_add_to_multiview), icon = Icons.Filled.GridView) {
-                        com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(channel.key); onClose()
+                        com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(menuContext, channel.key); onClose()
                     })
                     add(MuiItem(stringResource(R.string.mui_record), icon = Icons.Filled.FiberManualRecord) { vm.toggleRecording(channel) { LiveTvNotice.show(it) }; onClose() })
                     add(MuiItem("Schedule a recording…", hint = "Pick a time, once or on repeat", icon = Icons.Filled.Schedule) { sheet = ChannelSheet.SCHEDULE })
                     if (vm.canWatchFromStart(channel)) {
-                        add(MuiItem(vm.restartLabel(channel), icon = Icons.Filled.Replay) {
+                        add(MuiItem(stringResource(vm.restartLabel(channel)), icon = Icons.Filled.Replay) {
                             if (vm.watchFromStart(channel)) { onClose(); onWatchFull() } else LiveTvNotice.show("This channel can't replay that")
                         })
                     }

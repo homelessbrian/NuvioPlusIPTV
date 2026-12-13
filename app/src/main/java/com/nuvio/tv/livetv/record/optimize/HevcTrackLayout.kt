@@ -185,5 +185,5 @@ internal object HevcTrackLayout {
         value
     }
     private fun ByteArray.u(index: Int): Int = this[index].toInt() and 255
-    private fun unsupported(): Nothing = throw HevcMediaInspection.Unsupported("The recording contains unsupported, changing or unverifiable tracks and is kept in its original format.")
+    private fun unsupported(): Nothing = throw HevcMediaInspection.Unsupported(HevcSkipReason.TRACK_LAYOUT.name)
 }

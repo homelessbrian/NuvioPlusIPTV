@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Pridėta"</string>
     <string name="iptv_addon_guide_matching_on">"Programos derinimas: Įjungta"</string>
     <string name="iptv_addon_guide_matching_off">"Programos derinimas: Išjungta"</string>
+    <string name="iptv_addon_link_damaged">Šio kanalo priedo duomenys pažeisti. Atnaujinkite grojaraštį.</string>
+    <string name="iptv_addon_link_no_link">%1$s šiuo metu neturi nuorodos. Bandykite vėliau arba pasirinkite kitą kanalą.</string>
+    <string name="iptv_addon_link_no_longer_offers">Priedas daugiau nesiūlo „%1$s“. Gali būti, kad jis buvo pakeistas arba pašalintas.</string>
+    <string name="iptv_addon_link_unreachable_local">Nepavyko pasiekti %1$s priedo. Jei tai programa šiame televizoriuje (pvz., CNCVerse Bridge), atidarykite ją ir bandykite dar kartą.</string>
+    <string name="iptv_addon_link_unreachable_remote">%1$s priedas neatsakė. Jei tai programa šiame televizoriuje (pvz., CNCVerse Bridge), įsitikinkite, kad ji veikia, ir bandykite dar kartą.</string>
 </resources>

@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Skicka hela rapporten</string>
     <string name="iptv_settings_support_report_no_network">Anslut den här TV:n till Wi-Fi för att skicka rapporten från din telefon.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Sätt din telefon på samma Wi-Fi som den här TV:n.\\n2. Skanna den här koden med din telefons kamera, eller skriv adressen nedan.\\n3. Tryck på Kopiera kort rapport (den får plats i ett Discord-meddelande) och klistra sedan in den i ditt meddelande.</string>
+    <string name="iptv_poster_diag_no_addons">Inga tillägg är installerade och aktiverade, så det finns inget att söka i.</string>
+    <string name="iptv_poster_diag_no_searchable">Inget av dina %1$d tillägg har en sökbar film- eller seriekatalog. Affischer kommer från tilläggssökning (Cinemeta, TMDB, AIOMetadata och liknande).</string>
+    <string name="iptv_poster_diag_searching">Söker efter \"%1$s\" i %2$d kataloger (visar upp till %3$d per typ):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">tidsgränsen nåddes</string>
+    <string name="iptv_poster_diag_error">fel: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">inget svar</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d träffar, ingen exakt titelmatchning</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d träffar, matchar \"%2$s\" men den har ingen affisch</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d träffar, matchar \"%2$s\" med en affisch ✓</string>
 </resources>

@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">"Cette vidéo n’a pas pu être ouverte pour les miniatures"</string>
     <string name="iptv_thumbs_msg_catchup_stream">"Pas de miniatures pour ce flux de replay"</string>
     <string name="iptv_thumbs_msg_one_decoder">"Pas de miniatures : ce téléviseur a besoin de son seul décodeur vidéo pour la vidéo"</string>
+    <string name="iptv_thumbs_msg_4k_off">Miniatures 4K désactivées dans les réglages</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Miniatures de recherche en pause pour garder une lecture fluide (mémoire faible)</string>
+    <string name="iptv_thumbs_msg_youtube">Pas de miniatures pour les vidéos YouTube</string>
 </resources>

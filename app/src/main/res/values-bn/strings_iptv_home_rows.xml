@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">রেকর্ডিং</string>
     <string name="home_rows_pick_recordings_hint">আপনার Live TV থেকে রেকর্ড করা শোগুলো, নতুনগুলো আগে</string>
     <string name="home_rows_options_saved_subtitle">সংরক্ষিত সারি</string>
+    <string name="home_rows_sports_live_title">স্পোর্টসে এখন লাইভ</string>
+    <string name="home_rows_started_at">শুরু হয়েছে %1$s</string>
 </resources>

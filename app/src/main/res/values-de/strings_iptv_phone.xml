@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"Schalte TV-Sender oder Filme &amp; Serien ein."</string>
     <string name="iptv_phone_epg_missing">"Füge den EPG-Link ein."</string>
     <string name="iptv_phone_kind_missing">"Wähle aus, was hinzugefügt werden soll."</string>
+    <string name="iptv_phone_sent">Gesendet. Schau auf deinen TV.</string>
 </resources>

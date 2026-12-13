@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"Увімкніть телеканали або фільми й серіали."</string>
     <string name="iptv_phone_epg_missing">"Вставте посилання EPG."</string>
     <string name="iptv_phone_kind_missing">"Виберіть, що додати."</string>
+    <string name="iptv_phone_sent">Надіслано. Подивіться на телевізор.</string>
 </resources>

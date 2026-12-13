@@ -47,4 +47,27 @@
         <item quantity="other">\\\"%1$s\\\" baigiasi po %2$d dienų</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"Šiame įrenginyje nepakanka vietos. Išsaugomas ankstesnis gidas.\"</string>
+    <string name="iptv_repository_default_guide_name">%1$s programa</string>
+    <string name="iptv_repository_default_addon_name">Priedų kanalai</string>
+    <string name="iptv_repository_default_stalker_name">Stalker portalas</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (įtaisytas)</string>
+    <string name="iptv_repository_uncategorized">Nekategorizuota</string>
+    <string name="iptv_repository_unnamed_channel">Kanalas %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Nuoroda atsiuntė %1$s vietoj kanalų sąrašo. Jei teikėjas prašo konkretaus vartotojo agento, įveskite jį šio grojaraščio nustatymuose.</string>
+    <string name="iptv_repository_not_a_playlist_video">vaizdo įrašas ar kitas failas</string>
+    <string name="iptv_repository_not_a_playlist_web_page">žiniatinklio puslapis</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: teikėjas atmetė užklausą (neteisingas prisijungimas arba blokuoja šią programą; bandykite nustatyti vartotojo agentą)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: tuo adresu nieko nėra (patikrinkite serverį, prievadą ir nuorodą)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: per daug užklausų, bandykite dar kartą po kelių minučių</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: teikėjas kol kas atmetė šį prisijungimą (per daug jungčių, pasibaigęs galiojimas arba užblokuota). Uždarykite kitas programas, kurios jį naudoja, ir bandykite vėliau.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: teikėjo serveris neatsakė, bandykite vėliau</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: teikėjas užblokavo šią programą (bandykite nustatyti vartotojo agentą)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Jei šios programos teikėjas prašo konkretaus vartotojo agento, įveskite jį programos nustatymuose.</string>
+    <string name="iptv_repository_empty_response">Tuščias atsakymas</string>
+    <string name="iptv_repository_addon_list_removed">Šis priedų sąrašas buvo pašalintas.</string>
+    <string name="iptv_repository_xtream_login_failed">Prisijungimas nepavyko: patikrinkite vartotojo vardą ir slaptažodį</string>
+    <string name="iptv_repository_xtream_account_status">Paskyra %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Paskyros galiojimas baigėsi %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Ne Xtream API atsakymas</string>
+    <string name="iptv_repository_no_live_channels">Teikėjas negrąžino tiesioginių kanalų</string>
 </resources>

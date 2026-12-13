@@ -155,7 +155,7 @@ internal fun MuiScheduleRecording(vm: LiveTvViewModel, channel: LiveChannel, onC
     MuiDialogFrame(title = "Schedule a recording", subtitle = "Left / Right change a value", onClose = onClose, width = 620.dp) {
         Column3(Modifier) {
             StepRow("Channel", channel.name, requester = first) { }
-            StepRow("Repeat", if (REPEAT_NAMES[repeat] == "Custom" && customDays.isNotEmpty()) RepeatRule.daysLabel(customDays) else REPEAT_NAMES[repeat]) { d ->
+            StepRow("Repeat", if (REPEAT_NAMES[repeat] == "Custom" && customDays.isNotEmpty()) RepeatRule.daysLabel(androidx.compose.ui.platform.LocalContext.current, customDays) else REPEAT_NAMES[repeat]) { d ->
                 repeat = (repeat + d + REPEAT_NAMES.size) % REPEAT_NAMES.size; problem = null
             }
             if (REPEAT_NAMES[repeat] == "Custom") {

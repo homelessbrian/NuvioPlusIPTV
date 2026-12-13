@@ -123,4 +123,6 @@
     <string name="home_rows_recordings_title">"הקלטות"</string>
     <string name="home_rows_pick_recordings_hint">"תוכניות שהקלטת מ-Live TV, החדשות קודם"</string>
     <string name="home_rows_options_saved_subtitle">"שורת שמורים"</string>
+    <string name="home_rows_sports_live_title">חי עכשיו בספורט</string>
+    <string name="home_rows_started_at">התחיל %1$s</string>
 </resources>

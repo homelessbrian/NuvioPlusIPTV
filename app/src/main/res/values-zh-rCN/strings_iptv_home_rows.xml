@@ -121,4 +121,6 @@
     <string name="home_rows_recordings_title">"录像"</string>
     <string name="home_rows_pick_recordings_hint">"你从 Live TV 录制的节目，最新的在前"</string>
     <string name="home_rows_options_saved_subtitle">"已保存行"</string>
+    <string name="home_rows_sports_live_title">体育中的直播</string>
+    <string name="home_rows_started_at">已于 %1$s 开始</string>
 </resources>
