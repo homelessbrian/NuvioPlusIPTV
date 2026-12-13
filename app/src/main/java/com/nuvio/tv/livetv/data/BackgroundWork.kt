@@ -7,6 +7,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * Keeps Live TV and On Demand's heavy background jobs (playlist, guide and catalog downloads,
@@ -16,6 +21,21 @@ import kotlinx.coroutines.sync.withLock
  * player closes. Updates you start yourself (Update now) aren't held back.
  */
 object BackgroundWork {
+    @Volatile private var liveTuneUntil: TimeMark? = null
+
+    /** Short foreground priority for opening a channel, including provider link resolution. */
+    fun protectLiveTune() {
+        liveTuneUntil = TimeSource.Monotonic.markNow() + 1_500.milliseconds
+    }
+
+    /** A bounded wait between optional stages. An explicit update can wake a waiting worker. */
+    suspend fun awaitLiveTune(manual: kotlinx.coroutines.flow.StateFlow<Boolean>? = null) {
+        val remainingMs = liveTuneUntil?.elapsedNow()?.inWholeMilliseconds ?: return
+        if (remainingMs >= 0) return
+        if (manual == null) delay(-remainingMs)
+        else withTimeoutOrNull(-remainingMs) { manual.first { it } }
+    }
+
     /** Published by the current UI lifecycle, including when the recorder is created after Resume. */
     val appResumed = MutableStateFlow(false)
     /** A visible idle conversion keeps the display awake until its work has stopped. */

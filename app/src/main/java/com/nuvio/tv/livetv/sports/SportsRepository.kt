@@ -2690,6 +2690,7 @@ class SportsRepository @Inject constructor(
     @Volatile private var matchMissed = false
 
     private suspend fun matchOrDefer(quickOnly: Boolean = false): Boolean = try {
+        if (viewers.value == 0) com.nuvio.tv.livetv.data.BackgroundWork.awaitLiveTune()
         if (quickOnly) runMatch(quickOnly = true)
         else com.nuvio.tv.livetv.data.BackgroundWork.heavy { runMatch() }
         true
