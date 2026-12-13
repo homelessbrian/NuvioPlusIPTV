@@ -24,6 +24,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Group menus in the guide no longer get cut off at the bottom
 - Multiview: a pane that fails to start late now shows the error in that pane only
 
+- Modern Interface: an optional new look for Live TV and Sports, off by default (Settings > Live TV > Look).
+
 
 ## Rewind Anytime
 - Works with HLS links that don't end in .m3u8

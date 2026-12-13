@@ -124,6 +124,44 @@ object StartPage {
         }
     }
 
+    /**
+     * The Modern Interface switch and its look settings, kept where the very first frame can read
+     * them before the settings file has loaded (otherwise the classic layout shows for a moment).
+     */
+    fun cachedLook(context: Context, base: com.nuvio.tv.livetv.model.LiveTvSettings): com.nuvio.tv.livetv.model.LiveTvSettings = runCatching {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!p.contains(LOOK_ON)) base else base.copy(
+            modernInterface = p.getBoolean(LOOK_ON, base.modernInterface),
+            modernMotion = p.getString(LOOK_MOTION, null) ?: base.modernMotion,
+            modernCardGradient = p.getBoolean(LOOK_GRADIENT, base.modernCardGradient),
+            modernFullBar = p.getString(LOOK_BAR, null) ?: base.modernFullBar,
+            modernFlags = p.getBoolean(LOOK_FLAGS, base.modernFlags),
+            modernSize = p.getString(LOOK_SIZE, null) ?: base.modernSize,
+        )
+    }.getOrDefault(base)
+
+    fun saveLook(context: Context, s: com.nuvio.tv.livetv.model.LiveTvSettings) {
+        runCatching {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val same = prefs.contains(LOOK_ON) && prefs.getBoolean(LOOK_ON, false) == s.modernInterface &&
+                prefs.getString(LOOK_MOTION, null) == s.modernMotion && prefs.getBoolean(LOOK_GRADIENT, true) == s.modernCardGradient &&
+                prefs.getString(LOOK_BAR, null) == s.modernFullBar && prefs.getBoolean(LOOK_FLAGS, true) == s.modernFlags &&
+                prefs.getString(LOOK_SIZE, null) == s.modernSize
+            if (same) return
+            prefs.edit()
+                .putBoolean(LOOK_ON, s.modernInterface).putString(LOOK_MOTION, s.modernMotion)
+                .putBoolean(LOOK_GRADIENT, s.modernCardGradient).putString(LOOK_BAR, s.modernFullBar)
+                .putBoolean(LOOK_FLAGS, s.modernFlags).putString(LOOK_SIZE, s.modernSize).apply()
+        }
+    }
+
+    private const val LOOK_ON = "look_modern"
+    private const val LOOK_MOTION = "look_motion"
+    private const val LOOK_GRADIENT = "look_gradient"
+    private const val LOOK_BAR = "look_bar"
+    private const val LOOK_FLAGS = "look_flags"
+    private const val LOOK_SIZE = "look_size"
+
     fun save(context: Context, route: String?, profileId: Int = 1) {
         runCatching {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

@@ -86,6 +86,8 @@ internal fun Modifier.multiviewBackdrop(backdrop: String): Modifier {
     if (style == GuideColors.BLACK_BACKDROP) return this
     val accent = NuvioTheme.colors.Secondary
     val top = NuvioTheme.colors.BackgroundElevated
+    // Modern Interface: flat background, no theme glow.
+    if (com.nuvio.tv.livetv.ui.ModernLook.on) return this
     return this.drawBehind { drawThemeGlow(accent, top, size.width, 220.dp.toPx(), style) }
 }
 

@@ -156,6 +156,8 @@ object SportsLaunch {
     /** Open a game. [from]: the page it was opened from; Back on the game goes back there. */
     fun openEvent(id: String, from: Origin? = null) { openEvent = id; openFrom = from }
     fun takeOpenEvent(): String? = openEvent.also { openEvent = null }
+    /** The pending game to open, without clearing it: the Sports page only takes it once the game is loaded. */
+    fun peekOpenEvent(): String? = openEvent
     fun takeOpenFrom(): Origin? = openFrom.also { openFrom = null }
 
     /** A replay from the start, for Live TV to start when it opens. */
@@ -863,7 +865,7 @@ private fun VideoLayer(
                 val dy = slot.top - root.top
                 translate(-dx, -dy) {
                     drawGuideBackdrop(backdropResolved, root.width, root.height)
-                    drawThemeGlow(accent, glowTop, root.width, SPORTS_GLOW_HEIGHT.toPx(), backdropResolved)
+                    if (!com.nuvio.tv.livetv.ui.ModernLook.on) drawThemeGlow(accent, glowTop, root.width, SPORTS_GLOW_HEIGHT.toPx(), backdropResolved)
                 }
                 drawRoundRect(
                     color = Color.Black,
@@ -960,7 +962,7 @@ private fun SportsHub(
     val tabsScope = androidx.compose.runtime.rememberCoroutineScope()
     fun showPickedDay() {
         val i = (day + SportsRepository.DAYS_BACK - 1).coerceAtLeast(0)
-        tabsScope.launch { runCatching { tabsState.animateScrollToItem(i) } }
+        tabsScope.launch { runCatching { if (com.nuvio.tv.livetv.ui.ModernLook.on) tabsState.scrollToItem(i) else tabsState.animateScrollToItem(i) } }
     }
     LaunchedEffect(day) { showPickedDay() }
     fun dayTabReq(offset: Int) = dayTabReqs.getOrPut(offset) { FocusRequester() }
@@ -1011,6 +1013,14 @@ private fun SportsHub(
     val latestPage by viewModel.pageData.collectAsStateWithLifecycle()
     val pageData = sportsPageFor(pageQuery, latestPage)
     val pageReady = pageData != null
+    // A league page: its league is asked for straight away, and until its games have been read the page shows that it is
+    // loading, not that there are no games (20 seconds at most).
+    val readyLeagues by viewModel.repo.readyLeagues.collectAsStateWithLifecycle()
+    LaunchedEffect(leaguePick) { viewModel.repo.focusLeague(leaguePick) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { viewModel.repo.focusLeague(null) } }
+    var leagueWaitOver by remember(leaguePick) { mutableStateOf(false) }
+    LaunchedEffect(leaguePick) { kotlinx.coroutines.delay(20_000); leagueWaitOver = true }
+    val leaguePending = !leagueWaitOver && pageData?.league?.let { !viewModel.repo.leagueSettled(it, readyLeagues) } == true
     val dayEvents = pageData?.dayEvents.orEmpty()
     // Keep the sport buttons attached while picking one of them; only the games wait. Their
     // choices don't depend on allSportPick, and a different day's choices must not carry over.
@@ -1236,7 +1246,7 @@ private fun SportsHub(
             settings = settings,
             now = now,
             use24h = use24h,
-            loading = !pageReady || (loading && events.isEmpty()),
+            loading = !pageReady || ((loading || leaguePending) && events.isEmpty()),
             hasChannels = hasChannels,
             playingKey = playingKey,
             listState = listState,

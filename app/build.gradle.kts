@@ -162,6 +162,16 @@ android {
         buildConfigField("String", "SIMKL_APP_NAME", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_APP_NAME", "nuvio")))
         buildConfigField("String", "MDBLIST_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "MDBLIST_CLIENT_ID")))
         buildConfigField("String", "TMDB_API_KEY", "\"${localProperties.getProperty("TMDB_API_KEY", "")}\"")
+        // TheSportsDB (Sports event posters and fanart). A build secret (CI writes it to local.properties) or the
+        // THESPORTSDB_API_KEY environment variable; blank means the public demo key "123". Never put the key in the source.
+        buildConfigField(
+            "String", "THESPORTSDB_API_KEY",
+            buildConfigString(
+                resolveProperty(devProperties, localProperties, "THESPORTSDB_API_KEY")
+                    .ifBlank { System.getenv("THESPORTSDB_API_KEY")?.trim().orEmpty() }
+                    .ifBlank { "123" }
+            )
+        )
         buildConfigField("String", "TV_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("TV_LOGIN_WEB_BASE_URL", "https://nuvio.tv/tv-login")}\"")
         buildConfigField("String", "DEVICE_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("DEVICE_LOGIN_WEB_BASE_URL", "https://nuvio.tv/link")}\"")
         buildConfigField("boolean", "DOVI_NATIVE_ENABLED", enableDoviNative.toString())

@@ -1,0 +1,2302 @@
+{
+  "football/nfl": {
+    "name": "NFL",
+    "sport": "AMERICAN_FOOTBALL",
+    "url": "https://a.espncdn.com/i/teamlogos/leagues/500-dark/nfl.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#013975",
+    "bgHex2": "#012347",
+    "gradientMode": "grad225"
+  },
+  "football/college-football": {
+    "name": "College Football",
+    "sport": "AMERICAN_FOOTBALL",
+    "url": "https://a.espncdn.com/redesign/assets/img/icons/NCAASports_Football.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "basketball/nba": {
+    "name": "NBA",
+    "sport": "BASKETBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/nba.png&w=500&h=500&transparent=true",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#05428c",
+    "bgHex2": "#001167",
+    "gradientMode": "grad225"
+  },
+  "basketball/wnba": {
+    "name": "WNBA",
+    "sport": "BASKETBALL",
+    "url": "https://a.espncdn.com/i/teamlogos/leagues/500-dark/wnba.png",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#ff5b00",
+    "bgHex2": "#a73700",
+    "gradientMode": "grad225"
+  },
+  "basketball/mens-college-basketball": {
+    "name": "Men's College Basketball",
+    "sport": "BASKETBALL",
+    "url": "https://a.espncdn.com/redesign/assets/img/icons/NCAASports_MensBasketball.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "basketball/womens-college-basketball": {
+    "name": "Women's College Basketball",
+    "sport": "BASKETBALL",
+    "url": "https://a.espncdn.com/redesign/assets/img/icons/NCAASports_WomensBasketball.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "hockey/nhl": {
+    "name": "NHL",
+    "sport": "HOCKEY",
+    "url": "https://a.espncdn.com/i/teamlogos/leagues/500-dark/nhl.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#1a1f28",
+    "bgHex2": "#101318",
+    "gradientMode": "grad225"
+  },
+  "baseball/mlb": {
+    "name": "MLB",
+    "sport": "BASEBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/mlb.png&w=500&h=500&transparent=true",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0c2961",
+    "bgHex2": "#07193b",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.1": {
+    "name": "Premier League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/premier-league-england-white-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#490050",
+    "bgHex2": "#2d0031",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.2": {
+    "name": "Championship",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/efl-championship-england/efl-championship-england-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.3": {
+    "name": "League One",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/25.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.4": {
+    "name": "League Two",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/26.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#d90d1c",
+    "bgHex2": "#840811",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.fa": {
+    "name": "FA Cup",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/40.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#d10a11",
+    "bgHex2": "#032551",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.league_cup": {
+    "name": "Carabao Cup",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/41.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#006f39",
+    "bgHex2": "#004423",
+    "gradientMode": "grad225"
+  },
+  "soccer/sco.1": {
+    "name": "Scottish Premiership",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/scottish-premiership/scottish-premiership-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.w.1": {
+    "name": "Women's Super League",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2314.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0A1E5E",
+    "bgHex2": "#B80B18",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.champions": {
+    "name": "Champions League",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#001ca9",
+    "bgHex2": "#001167",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.europa": {
+    "name": "Europa League",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2310.png",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#ff6500",
+    "bgHex2": "#a13e00",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.europa.conf": {
+    "name": "Conference League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/uefa-conference-league/uefa-conference-league-logo-footylogos.svg",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#00a94e",
+    "bgHex2": "#006730",
+    "gradientMode": "grad225"
+  },
+  "soccer/esp.1": {
+    "name": "LaLiga",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/laliga-spain/laliga-spain-logo-footylogos.svg",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#ff4841",
+    "bgHex2": "#ad2c28",
+    "gradientMode": "grad225"
+  },
+  "soccer/ita.1": {
+    "name": "Serie A",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/serie-a-italy/serie-a-italy-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ger.1": {
+    "name": "Bundesliga",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/bundesliga-germany/bundesliga-germany-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fra.1": {
+    "name": "Ligue 1",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/ligue-1-france/ligue-1-france-logo-footylogos.svg",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#004aff",
+    "bgHex2": "#002da1",
+    "gradientMode": "grad225"
+  },
+  "soccer/usa.1": {
+    "name": "MLS",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/mls-white-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#151515",
+    "bgHex2": "#0d0d0d",
+    "gradientMode": "grad225"
+  },
+  "soccer/usa.nwsl": {
+    "name": "NWSL",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/nwsl-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#a80000",
+    "bgHex2": "#001167",
+    "gradientMode": "grad225"
+  },
+  "soccer/mex.1": {
+    "name": "Liga MX",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/liga-mx/liga-mx-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#1C2230",
+    "bgHex2": "#0B0D14",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.world": {
+    "name": "World Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/fifa-club-world-cup-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#1C2230",
+    "bgHex2": "#020203",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.euro": {
+    "name": "European Championship",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/74.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.nations": {
+    "name": "Nations League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.football-logos.cc/logos/tournaments/700x700/uefa-nations-league.178b1e72.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.worldq.uefa": {
+    "name": "World Cup Qualifying (Europe)",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/67.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.euroq": {
+    "name": "Euro Qualifying",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/56.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.friendly": {
+    "name": "International Friendlies",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/53.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.worldq.concacaf": {
+    "name": "World Cup Qualifying (CONCACAF)",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/64.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/concacaf.nations.league": {
+    "name": "CONCACAF Nations League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/concacaf-nations-league-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/concacaf.gold": {
+    "name": "Gold Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/mexico-national-team-logo-2026-away-kit-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#a97e16",
+    "bgHex2": "#674d0e",
+    "gradientMode": "grad225"
+  },
+  "soccer/conmebol.america": {
+    "name": "Copa Am\u00e9rica",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/83.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/180659": {
+    "name": "Six Nations",
+    "sport": "RUGBY",
+    "url": "https://a.espncdn.com/guid/3c68c9b2-7e7c-3a78-9f96-cb954d22809d/logos/default-dark.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "rugby/289234": {
+    "name": "Rugby Test Matches",
+    "sport": "RUGBY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/244293": {
+    "name": "The Rugby Championship",
+    "sport": "RUGBY",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/The-Rugby-Championship-logo.jpg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/164205": {
+    "name": "Rugby World Cup",
+    "sport": "RUGBY",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Rugby_World_Cup_Logo.png/500px-Rugby_World_Cup_Logo.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/17567": {
+    "name": "Nations Championship",
+    "sport": "RUGBY",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/2026%20Nations%20Championship%20Text%20Logo.svg?width=500",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby-league/3": {
+    "name": "NRL",
+    "sport": "RUGBY",
+    "url": "https://a.espncdn.com/i/teamlogos/leagues/500/nrl.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "cricket/8048": {
+    "name": "Indian Premier League",
+    "sport": "CRICKET",
+    "url": "https://a.espncdn.com/i/leaguelogos/cricket/500/8048.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "cricket/8044": {
+    "name": "Big Bash League",
+    "sport": "CRICKET",
+    "url": "https://a.espncdn.com/i/leaguelogos/cricket/500/8044.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "cricket/21275": {
+    "name": "SA20",
+    "sport": "CRICKET",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/SA20-logo.svg/500px-SA20-logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "cricket/21266": {
+    "name": "Major League Cricket",
+    "sport": "CRICKET",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Major_League_Cricket_logo.svg/500px-Major_League_Cricket_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "cricket/panel": {
+    "name": "International Cricket",
+    "sport": "CRICKET",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "australian-football/afl": {
+    "name": "AFL",
+    "sport": "AUSSIE_RULES",
+    "url": "https://a.espncdn.com/i/teamlogos/leagues/500/afl.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/usa.ncaa.m.1": {
+    "name": "Men's College Soccer",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/redesign/assets/img/icons/ESPN-icon-soccer.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/usa.ncaa.w.1": {
+    "name": "Women's College Soccer",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/redesign/assets/img/icons/ESPN-icon-soccer.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "basketball/nba-development": {
+    "name": "NBA G League",
+    "sport": "BASKETBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/nba_gleague.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#181c27",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "basketball/nbl": {
+    "name": "NBL (Australia)",
+    "sport": "BASKETBALL",
+    "url": "https://a.espncdn.com/i/teamlogos/leagues/500-dark/nbl.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockey/mens-college-hockey": {
+    "name": "Men's College Hockey",
+    "sport": "HOCKEY",
+    "url": "https://a.espncdn.com/redesign/assets/img/icons/ESPN-icon-hockey.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "football/cfl": {
+    "name": "CFL",
+    "sport": "AMERICAN_FOOTBALL",
+    "url": "https://r2.thesportsdb.com/images/media/league/badge/ffypv51488739128.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "football/ufl": {
+    "name": "UFL",
+    "sport": "AMERICAN_FOOTBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/ufl.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "baseball/college-baseball": {
+    "name": "College Baseball",
+    "sport": "BASEBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-baseball.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "volleyball/womens-college-volleyball": {
+    "name": "Women's College Volleyball",
+    "sport": "VOLLEYBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/sports-volleyball-solid.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "lacrosse/pll": {
+    "name": "Premier Lacrosse League",
+    "sport": "LACROSSE",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/pll.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "lacrosse/nll": {
+    "name": "National Lacrosse League",
+    "sport": "LACROSSE",
+    "url": "https://a.espncdn.com/guid/5f77fe12-e54f-41a1-904e-77135452f348/logos/default-dark.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockey/womens-college-hockey": {
+    "name": "Women's College Hockey",
+    "sport": "HOCKEY",
+    "url": "https://a.espncdn.com/redesign/assets/img/icons/ESPN-icon-hockey.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "baseball/college-softball": {
+    "name": "College Softball",
+    "sport": "BASEBALL",
+    "url": "https://a.espncdn.com/i/espn/misc_logos/500/ncaa_womens_softball.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "volleyball/mens-college-volleyball": {
+    "name": "Men's College Volleyball",
+    "sport": "VOLLEYBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/sports-volleyball-solid.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "lacrosse/mens-college-lacrosse": {
+    "name": "Men's College Lacrosse",
+    "sport": "LACROSSE",
+    "url": "https://a.espncdn.com/redesign/assets/img/icons/ESPN-icon-lacrosse.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "lacrosse/womens-college-lacrosse": {
+    "name": "Women's College Lacrosse",
+    "sport": "LACROSSE",
+    "url": "https://a.espncdn.com/redesign/assets/img/icons/ESPN-icon-lacrosse.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockey/olympics-mens-ice-hockey": {
+    "name": "Olympic Hockey",
+    "sport": "HOCKEY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockey/olympics-womens-ice-hockey": {
+    "name": "Olympic Women's Hockey",
+    "sport": "HOCKEY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "baseball/world-baseball-classic": {
+    "name": "World Baseball Classic",
+    "sport": "BASEBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-baseball.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "baseball/dominican-winter-league": {
+    "name": "Dominican Winter League",
+    "sport": "BASEBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "baseball/puerto-rican-winter-league": {
+    "name": "Puerto Rican Winter League",
+    "sport": "BASEBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "baseball/venezuelan-winter-league": {
+    "name": "Venezuelan Winter League",
+    "sport": "BASEBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "baseball/mexican-winter-league": {
+    "name": "Mexican Pacific League",
+    "sport": "BASEBALL",
+    "url": "https://a.espncdn.com/guid/32976dd0-93ce-30e1-b67d-748202218cbd/logos/default-dark.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "baseball/caribbean-series": {
+    "name": "Caribbean Series",
+    "sport": "BASEBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-baseball.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "field-hockey/womens-college-field-hockey": {
+    "name": "College Field Hockey",
+    "sport": "OTHER",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-field-hockey.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "golf/ntw": {
+    "name": "Korn Ferry Tour",
+    "sport": "GOLF",
+    "url": "http://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-golf.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "baseball/llb": {
+    "name": "Little League World Series",
+    "sport": "BASEBALL",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-baseball.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockeytech/ahl": {
+    "name": "AHL",
+    "sport": "HOCKEY",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/American_Hockey_League_Logo.svg/500px-American_Hockey_League_Logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "hockeytech/pwhl": {
+    "name": "PWHL",
+    "sport": "HOCKEY",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Logo_of_the_Professional_Women%E2%80%99s_Hockey_League.svg/500px-Logo_of_the_Professional_Women%E2%80%99s_Hockey_League.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockeytech/echl": {
+    "name": "ECHL",
+    "sport": "HOCKEY",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/CowPalaceLogo.png/500px-CowPalaceLogo.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockeytech/ohl": {
+    "name": "OHL",
+    "sport": "HOCKEY",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Toronto_St._Michael%27s_Majors_logo.png/500px-Toronto_St._Michael%27s_Majors_logo.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockeytech/whl": {
+    "name": "WHL",
+    "sport": "HOCKEY",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/15October2007.pdf/page1-500px-15October2007.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockeytech/lhjmq": {
+    "name": "QMJHL",
+    "sport": "HOCKEY",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Drummondville_Rangers_Logo.svg/500px-Drummondville_Rangers_Logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "hockeytech/ushl": {
+    "name": "USHL",
+    "sport": "HOCKEY",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/USHL_Logo.svg/500px-USHL_Logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "milb/11": {
+    "name": "Triple-A",
+    "sport": "BASEBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "milb/12": {
+    "name": "Double-A",
+    "sport": "BASEBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "milb/13": {
+    "name": "High-A",
+    "sport": "BASEBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "milb/14": {
+    "name": "Single-A",
+    "sport": "BASEBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "mma/pfl": {
+    "name": "PFL",
+    "sport": "FIGHTING",
+    "url": "https://a.espncdn.com/i/teamlogos/leagues/500/pfl.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "racing/nascar-secondary": {
+    "name": "NASCAR O'Reilly Series",
+    "sport": "RACING",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-NASCAR.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "racing/nascar-truck": {
+    "name": "NASCAR Truck Series",
+    "sport": "RACING",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-NASCAR.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "golf/liv": {
+    "name": "LIV Golf",
+    "sport": "GOLF",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/livgolf.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#181c27",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "golf/champions-tour": {
+    "name": "PGA Tour Champions",
+    "sport": "GOLF",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/espn/teamlogos/500/pga_champions_tour.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#181c27",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "mma/ufc": {
+    "name": "UFC",
+    "sport": "FIGHTING",
+    "url": "https://a.espncdn.com/i/teamlogos/leagues/500/ufc.png",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#ec0c13",
+    "bgHex2": "#90070c",
+    "gradientMode": "grad225"
+  },
+  "guide/boxing": {
+    "name": "Boxing",
+    "sport": "FIGHTING",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "guide/wwe": {
+    "name": "WWE",
+    "sport": "WRESTLING",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/WWE_Logo.svg/500px-WWE_Logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#000000",
+    "bgHex2": "#000000",
+    "gradientMode": "grad225"
+  },
+  "guide/aew": {
+    "name": "AEW",
+    "sport": "WRESTLING",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/All_Elite_Wrestling_logo_2022.svg/500px-All_Elite_Wrestling_logo_2022.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#181c27",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "guide/wrestling": {
+    "name": "Wrestling",
+    "sport": "WRESTLING",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "racing/f1": {
+    "name": "Formula 1",
+    "sport": "RACING",
+    "url": "http://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500/f1.png",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#fa0700",
+    "bgHex2": "#990400",
+    "gradientMode": "grad225"
+  },
+  "racing/nascar-premier": {
+    "name": "NASCAR Cup",
+    "sport": "RACING",
+    "url": "https://a.espncdn.com/combiner/i?img=/redesign/assets/img/icons/ESPN-icon-NASCAR.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "racing/irl": {
+    "name": "IndyCar",
+    "sport": "RACING",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/espn/teamlogos/500/indycar_series.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "guide/motogp": {
+    "name": "MotoGP",
+    "sport": "RACING",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/MotoGP_logo_%282007-2024%29.svg/500px-MotoGP_logo_%282007-2024%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "golf/pga": {
+    "name": "PGA Tour",
+    "sport": "GOLF",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/pgatour.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "golf/eur": {
+    "name": "DP World Tour",
+    "sport": "GOLF",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/espn/teamlogos/500/european_tour.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#004aff",
+    "bgHex2": "#002da1",
+    "gradientMode": "grad225"
+  },
+  "golf/lpga": {
+    "name": "LPGA Tour",
+    "sport": "GOLF",
+    "url": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/lpga.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "tennis/atp": {
+    "name": "ATP Tour",
+    "sport": "TENNIS",
+    "url": "https://r2.thesportsdb.com/images/media/league/badge/q7aej51769857150.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#003da5",
+    "bgHex2": "#002565",
+    "gradientMode": "grad225"
+  },
+  "tennis/wta": {
+    "name": "WTA Tour",
+    "sport": "TENNIS",
+    "url": "https://r2.thesportsdb.com/images/media/league/logo/zo0s0r1783855031.png",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#57157b",
+    "bgHex2": "#350d4b",
+    "gradientMode": "grad225"
+  },
+  "guide/rugby-union": {
+    "name": "Rugby Union",
+    "sport": "RUGBY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "guide/rugby-league": {
+    "name": "Rugby League",
+    "sport": "RUGBY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "guide/cricket": {
+    "name": "Cricket",
+    "sport": "CRICKET",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "guide/darts": {
+    "name": "Darts",
+    "sport": "DARTS",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Professional_Darts_Corporation_logo.png/500px-Professional_Darts_Corporation_logo.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#310f0c",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "guide/snooker": {
+    "name": "Snooker",
+    "sport": "SNOOKER",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/German_Masters_2021_Logo.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "guide/horse-racing": {
+    "name": "Horse Racing",
+    "sport": "OTHER",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "guide/cycling": {
+    "name": "Cycling",
+    "sport": "OTHER",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.5": {
+    "name": "National League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/national-league-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.trophy": {
+    "name": "EFL Trophy",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/42.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#d90d1c",
+    "bgHex2": "#840811",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.w.fa": {
+    "name": "Women's FA Cup",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.w.league_cup": {
+    "name": "Women's League Cup",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/sco.2": {
+    "name": "Scottish Championship",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/scottish-championship-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/sco.tennents": {
+    "name": "Scottish Cup",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/sco.cis": {
+    "name": "Scottish League Cup",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.wchampions": {
+    "name": "Women's Champions League",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2408.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/esp.2": {
+    "name": "LaLiga 2",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/laliga-2-spain/laliga-2-spain-logo-footylogos.svg",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#00fafd",
+    "bgHex2": "#00999a",
+    "gradientMode": "grad225"
+  },
+  "soccer/ita.2": {
+    "name": "Serie B",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/serie-b-italy/serie-b-italy-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ger.2": {
+    "name": "2. Bundesliga",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/bundesliga-2-germany/bundesliga-2-germany-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fra.2": {
+    "name": "Ligue 2",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/ligue-2-france/ligue-2-france-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ned.1": {
+    "name": "Eredivisie",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/eredivisie-netherlands/eredivisie-netherlands-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/por.1": {
+    "name": "Primeira Liga",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/primeira-liga-portugal/primeira-liga-portugal-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/bel.1": {
+    "name": "Belgian Pro League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/belgian-pro-league/belgian-pro-league-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/tur.1": {
+    "name": "S\u00fcper Lig",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/super-lig-turkey/super-lig-turkey-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/gre.1": {
+    "name": "Greek Super League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/super-league-greece/super-league-greece-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/aut.1": {
+    "name": "Austrian Bundesliga",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/austrian-bundesliga/austrian-bundesliga-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/den.1": {
+    "name": "Danish Superliga",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/superliga-denmark/superliga-denmark-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/swe.1": {
+    "name": "Allsvenskan",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/allsvenskan/allsvenskan-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/nor.1": {
+    "name": "Eliteserien",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/eliteserien-norway/eliteserien-norway-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/rus.1": {
+    "name": "Russian Premier League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/russian-premier-league/russian-premier-league-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ksa.1": {
+    "name": "Saudi Pro League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/saudi-pro-league/saudi-pro-league-logo-footylogos.svg",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#008442",
+    "bgHex2": "#005128",
+    "gradientMode": "grad225"
+  },
+  "soccer/esp.copa_del_rey": {
+    "name": "Copa del Rey",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/copa-del-rey-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ger.dfb_pokal": {
+    "name": "DFB-Pokal",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2061.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#181c27",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "soccer/ita.coppa_italia": {
+    "name": "Coppa Italia",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500/2192.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#d90d1c",
+    "bgHex2": "#840811",
+    "gradientMode": "grad225"
+  },
+  "soccer/fra.coupe_de_france": {
+    "name": "Coupe de France",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/coupe-de-france-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#0f2861",
+    "bgHex2": "#09183b",
+    "gradientMode": "grad225"
+  },
+  "soccer/ned.cup": {
+    "name": "KNVB Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/knvb-cup-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#181c27",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "soccer/por.taca.portugal": {
+    "name": "Ta\u00e7a de Portugal",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/taca-de-portugal-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.super_cup": {
+    "name": "UEFA Super Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/uefa-super-cup-logo-footylogos.svg",
+    "makeWhite": true,
+    "isWhiteDisc": false,
+    "bgHex": "#001ca9",
+    "bgHex2": "#001167",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.charity": {
+    "name": "Community Shield",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.cwc": {
+    "name": "Club World Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/fifa-club-world-cup-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#181c27",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "soccer/bra.1": {
+    "name": "Brasileir\u00e3o",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/85.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/arg.1": {
+    "name": "Liga Profesional (Argentina)",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/liga-profesional-argentina/liga-profesional-argentina-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/col.1": {
+    "name": "Colombian Primera A",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/categora-primera-a-colombia/categora-primera-a-colombia-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/chi.1": {
+    "name": "Chilean Primera",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/86.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/conmebol.libertadores": {
+    "name": "Copa Libertadores",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/copa-libertadores/copa-libertadores-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/conmebol.sudamericana": {
+    "name": "Copa Sudamericana",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/1208.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/usa.usl.1": {
+    "name": "USL Championship",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/usl-championship/usl-championship-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/usa.usl.l1": {
+    "name": "USL League One",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/usl-league-one-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/usa.w.usl.1": {
+    "name": "USL Super League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/usl-super-league-logo-footylogos-tournament-2026.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/usa.open": {
+    "name": "U.S. Open Cup",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500/69.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/concacaf.champions": {
+    "name": "CONCACAF Champions Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/concacaf-champions-cup-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/concacaf.leagues.cup": {
+    "name": "Leagues Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/leagues-cup-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/mex.w.1": {
+    "name": "Liga MX Femenil",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/jpn.1": {
+    "name": "J1 League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/j1-league-japan/j1-league-japan-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/chn.1": {
+    "name": "Chinese Super League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/chinese-super-league/chinese-super-league-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ind.1": {
+    "name": "Indian Super League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/indian-super-league/indian-super-league-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/aus.1": {
+    "name": "A-League Men",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/a-league-men-australia/a-league-men-australia-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/aus.w.1": {
+    "name": "A-League Women",
+    "sport": "FOOTBALL",
+    "url": "http://a.espncdn.com/i/leaguelogos/soccer/500-dark/2402.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#181c27",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "soccer/afc.champions": {
+    "name": "AFC Champions League Elite",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/afc-champions-league-elite-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#ffffff",
+    "bgHex2": "#aeaeae",
+    "gradientMode": "grad225"
+  },
+  "soccer/caf.champions": {
+    "name": "CAF Champions League",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/caf-champions-league-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#3f3423",
+    "bgHex2": "#262016",
+    "gradientMode": "grad225"
+  },
+  "soccer/alg.1": {
+    "name": "Algerian Ligue 1",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/algerian-ligue-1/algerian-ligue-1-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/rsa.1": {
+    "name": "South African Premiership",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.wwc": {
+    "name": "Women's World Cup",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/60.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.weuro": {
+    "name": "Women's Euro",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2381.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.w.nations": {
+    "name": "Women's Nations League",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.friendly.w": {
+    "name": "Women's International Friendlies",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/70.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/bra.camp.paulista": {
+    "name": "Campeonato Paulista",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2322.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/bra.camp.carioca": {
+    "name": "Campeonato Carioca",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2265.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/bra.camp.mineiro": {
+    "name": "Campeonato Mineiro",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2360.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/bra.camp.gaucho": {
+    "name": "Campeonato Ga\u00facho",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2272.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.worldq.conmebol": {
+    "name": "World Cup Qualifying (South America)",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/65.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.worldq.afc": {
+    "name": "World Cup Qualifying (Asia)",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/62.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.worldq.caf": {
+    "name": "World Cup Qualifying (Africa)",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/63.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.worldq.ofc": {
+    "name": "World Cup Qualifying (Oceania)",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/66.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/caf.nations": {
+    "name": "Africa Cup of Nations",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/africa-cup-of-nations-2025-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#006f39",
+    "bgHex2": "#004423",
+    "gradientMode": "grad225"
+  },
+  "soccer/caf.nations_qual": {
+    "name": "AFCON Qualifying",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/afc.asian.cup": {
+    "name": "AFC Asian Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/afc-asian-cup-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.olympics": {
+    "name": "Olympic Football",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/71.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/club.friendly": {
+    "name": "Club Friendlies",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/eng.fa_qual": {
+    "name": "FA Cup Qualifying",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/sco.challenge": {
+    "name": "Scottish Challenge Cup",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ned.2": {
+    "name": "Eerste Divisie",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/eerste-divisie/eerste-divisie-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/esp.w.1": {
+    "name": "Liga F",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fra.w.1": {
+    "name": "Premi\u00e8re Ligue (Women)",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ned.w.1": {
+    "name": "Vrouwen Eredivisie",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2453.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/esp.copa_de_la_reina": {
+    "name": "Copa de la Reina",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.w.europa": {
+    "name": "Women's Europa Cup",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/can.w.nsl": {
+    "name": "Northern Super League",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/bra.2": {
+    "name": "Brasileir\u00e3o S\u00e9rie B",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/brasileirao-serie-b/brasileirao-serie-b-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/bra.copa_do_brazil": {
+    "name": "Copa do Brasil",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/528.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/arg.2": {
+    "name": "Primera Nacional (Argentina)",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/primera-nacional-argentina/primera-nacional-argentina-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/arg.3": {
+    "name": "Primera B (Argentina)",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/primera-b-metropolitana-argentina-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/arg.copa": {
+    "name": "Copa Argentina",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2320.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/col.copa": {
+    "name": "Copa Colombia",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2332.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#1C2230",
+    "bgHex2": "#0B0D14",
+    "gradientMode": "grad225"
+  },
+  "soccer/chi.copa_chi": {
+    "name": "Copa Chile",
+    "sport": "FOOTBALL",
+    "url": "http://a.espncdn.com/i/leaguelogos/soccer/500-dark/2331.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#1C2230",
+    "bgHex2": "#0B0D14",
+    "gradientMode": "grad225"
+  },
+  "soccer/per.1": {
+    "name": "Liga 1 (Peru)",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/liga-1-peru/liga-1-peru-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/par.1": {
+    "name": "Paraguayan Primera",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/1892.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/par.1.supercopa": {
+    "name": "Supercopa Paraguay",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/uru.1": {
+    "name": "Liga AUF (Uruguay)",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/1592.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ecu.1": {
+    "name": "LigaPro (Ecuador)",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/ligapro-serie-a-ecuador/ligapro-serie-a-ecuador-previous-crest-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/bol.1": {
+    "name": "Bolivian Primera",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/1949.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ven.1": {
+    "name": "Venezuelan Primera",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/1947.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/mex.2": {
+    "name": "Liga de Expansi\u00f3n MX",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/liga-de-expansion-mx-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/gua.1": {
+    "name": "Liga Nacional (Guatemala)",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/liga-nacional-guatemala-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/hon.1": {
+    "name": "Liga Nacional (Honduras)",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2247.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/crc.1": {
+    "name": "Primera Divisi\u00f3n (Costa Rica)",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/primera-division-costa-rica/primera-division-costa-rica-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/slv.1": {
+    "name": "Primera Divisi\u00f3n (El Salvador)",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2244.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/concacaf.central.american.cup": {
+    "name": "Concacaf Central American Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/concacaf-central-american-cup-logo-footylogos-tournament-2026.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ksa.kings.cup": {
+    "name": "King's Cup (Saudi)",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/ind.2": {
+    "name": "I-League",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/afc.cup": {
+    "name": "AFC Champions League Two",
+    "sport": "FOOTBALL",
+    "url": "https://assets.footylogos.com/logos/afc-champions-league-two-logo-footylogos.svg",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/caf.confed": {
+    "name": "CAF Confederation Cup",
+    "sport": "FOOTBALL",
+    "url": "https://assets.football-logos.cc/logos/tournaments/700x700/caf-confederation-cup.cf4c2bc3.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#26292f",
+    "bgHex2": "#17191d",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.world.u17": {
+    "name": "U-17 World Cup",
+    "sport": "FOOTBALL",
+    "url": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2288.png",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.wworld.u17": {
+    "name": "Women's U-17 World Cup",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/uefa.euro_u21_qual": {
+    "name": "U-21 Euro Qualifying",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "soccer/fifa.wworldq.uefa": {
+    "name": "Women's World Cup Qualifying (Europe)",
+    "sport": "FOOTBALL",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/289237": {
+    "name": "Women's Rugby World Cup",
+    "sport": "RUGBY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/267979": {
+    "name": "Premiership Rugby",
+    "sport": "RUGBY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/270557": {
+    "name": "United Rugby Championship",
+    "sport": "RUGBY",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/United%20Rugby%20Championship%20logo.png?width=500",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/271937": {
+    "name": "Champions Cup",
+    "sport": "RUGBY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/272073": {
+    "name": "Challenge Cup",
+    "sport": "RUGBY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/270559": {
+    "name": "Top 14",
+    "sport": "RUGBY",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Top%2014%20Logo.svg?width=500",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#d90d1c",
+    "bgHex2": "#840811",
+    "gradientMode": "grad225"
+  },
+  "rugby/242041": {
+    "name": "Super Rugby Pacific",
+    "sport": "RUGBY",
+    "url": "https://r2.thesportsdb.com/images/media/league/badge/alpxhe1675871443.png",
+    "makeWhite": false,
+    "isWhiteDisc": false,
+    "bgHex": "#181c27",
+    "bgHex2": "#0e1118",
+    "gradientMode": "grad225"
+  },
+  "rugby/270563": {
+    "name": "NPC (New Zealand)",
+    "sport": "RUGBY",
+    "url": "",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/270555": {
+    "name": "Currie Cup",
+    "sport": "RUGBY",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/CurrieCuplogo.png?width=500",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  },
+  "rugby/289262": {
+    "name": "Major League Rugby",
+    "sport": "RUGBY",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Major%20League%20Rugby%20wordmark.svg?width=900",
+    "makeWhite": false,
+    "isWhiteDisc": true,
+    "bgHex": "#FFFFFF",
+    "bgHex2": "#CDD6E4",
+    "gradientMode": "grad225"
+  }
+}

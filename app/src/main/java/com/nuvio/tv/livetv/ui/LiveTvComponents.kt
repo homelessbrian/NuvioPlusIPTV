@@ -328,6 +328,8 @@ internal fun resolveBackdrop(style: String): String {
 /** Paints the backdrop; scales with the screen (fixed-pixel sizes looked tiny on 4K, huge at 720p). */
 @Composable
 internal fun Modifier.guideBackdrop(styleKey: String): Modifier {
+    // Modern Interface: one flat charcoal, no colored glow.
+    if (ModernLook.on) return this.background(ModernLook.Background)
     val style = resolveBackdrop(styleKey)
     if (style == GuideColors.BLACK_BACKDROP) return this.background(Color.Black)
     // One modifier per style, kept across redraws. Built fresh on every pass, its picture was
@@ -383,6 +385,7 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGuideBackdrop(
  */
 @Composable
 internal fun guideSurface(): Color {
+    if (ModernLook.on) return ModernLook.Card
     // The same dark, see-through glass as the info panel at the top (glassColor): the theme's
     // background, not its lighter "elevated" grey, which read as a different, flatter material
     // next to it. The tiles also get a soft white edge (see ProgramBlock/channel cell) — the
@@ -393,6 +396,7 @@ internal fun guideSurface(): Color {
 /** Shows on now, and the group on screen: raised glass unless pure-black surfaces are enabled. */
 @Composable
 internal fun guideSurfaceVariant(): Color {
+    if (ModernLook.on) return ModernLook.CardRaised
     return GuideColors.surfaceVariant(NuvioTheme.colors, LocalGuideDarkness.current)
 }
 
@@ -469,8 +473,11 @@ internal fun ChannelLogo(url: String?, size: Dp, modifier: Modifier = Modifier, 
         !backup.isNullOrBlank() && backup != url && !DeadLogos.isDead(backup) -> backup
         else -> null
     }
+    // Modern Interface: the logo sits on a small white rounded tile (so any logo reads on black).
+    val tile = ModernLook.on && shown != null
     Box(
-        modifier = modifier.size(width = size * 1.6f, height = size),
+        modifier = modifier.size(width = size * 1.6f, height = size)
+            .then(if (tile) Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White) else Modifier),
         contentAlignment = Alignment.Center
     ) {
         if (shown != null) {
@@ -478,7 +485,7 @@ internal fun ChannelLogo(url: String?, size: Dp, modifier: Modifier = Modifier, 
                 model = shown,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().padding(2.dp),
+                modifier = Modifier.fillMaxSize().padding(if (tile) 4.dp else 2.dp),
                 onError = {
                     DeadLogos.failed(shown, it.result.throwable)
                     if (shown == url) failed = true
@@ -524,6 +531,7 @@ internal object DeadLogos {
  */
 @Composable
 internal fun ThemeGlow(backdrop: String, modifier: Modifier = Modifier) {
+    if (ModernLook.on) return // Modern Interface: flat background, no glow
     val style = resolveBackdrop(backdrop)
     if (style == GuideColors.BLACK_BACKDROP) return
     val accent = NuvioTheme.colors.Secondary
@@ -703,7 +711,9 @@ internal fun LivePlayerSurface(
     /** Called when this view takes over the picture (the player's watchdog checks it starts). */
     onAttached: () -> Unit = {},
     /** How to treat the stream's pixel-shape flag (fixes 24/7 movies that come out tall). */
-    pictureShape: com.nuvio.tv.livetv.player.PictureShape = com.nuvio.tv.livetv.player.PictureShape.AUTO
+    pictureShape: com.nuvio.tv.livetv.player.PictureShape = com.nuvio.tv.livetv.player.PictureShape.AUTO,
+    /** Rounded corners for the picture (the redesigned mini player); 0 keeps square corners. */
+    cornerRadiusPx: Float = 0f
 ) {
     val layout = if (useSurfaceView) R.layout.live_tv_surface_player_view else R.layout.live_tv_texture_player_view
     var viewRef by remember { mutableStateOf<PlayerView?>(null) }
@@ -728,6 +738,22 @@ internal fun LivePlayerSurface(
             }
             view.resizeMode = if (aspectMode != null) AspectRatioFrameLayout.RESIZE_MODE_FIT else resizeMode
             view.setSubtitleAppearance(subtitleAppearance)
+            if (cornerRadiusPx > 0f) {
+                // Clips the video itself (a SurfaceView ignores Compose's clip).
+                if (view.tag != cornerRadiusPx) {
+                    view.tag = cornerRadiusPx
+                    view.outlineProvider = object : android.view.ViewOutlineProvider() {
+                        override fun getOutline(v: android.view.View, outline: android.graphics.Outline) {
+                            outline.setRoundRect(0, 0, v.width, v.height, cornerRadiusPx)
+                        }
+                    }
+                    view.clipToOutline = true
+                }
+            } else if (view.clipToOutline) {
+                view.clipToOutline = false
+                view.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+                view.tag = null
+            }
             reshape(view)
         }
     )
@@ -930,6 +956,8 @@ internal object LiveCorners {
 /** The corner rounding for Live TV's cards and tiles (the same as Nuvio's posters). */
 @Composable
 internal fun liveCorner(): androidx.compose.ui.unit.Dp {
+    // Modern Interface: every guide tile gets the design's soft corners.
+    if (ModernLook.on) return 14.dp
     val context = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.remember { LiveCorners.start(context) }
     return LiveCorners.radius.collectAsState().value.dp
