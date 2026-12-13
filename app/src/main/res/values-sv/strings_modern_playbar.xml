@@ -12,8 +12,14 @@
     <string name="mpb_more">Mer</string>
     <string name="mpb_down_for_quick_channels">Ned för Snabbkanaler</string>
     <string name="mpb_behind_live" formatted="true">%1$s efter live</string>
-    <string name="mpb_seek_hint">Vänster / Höger för att spola · OK för paus</string>
+    <string name="mpb_seek_hint">Vänster / Höger för att flytta · OK för att hoppa · Tillbaka för att stanna</string>
     <string name="mpb_live">Live</string>
     <string name="mpb_up_to_seek">Upp för att spola</string>
     <string name="mpb_paused">Pausad</string>
+    <string name="mpb_channels">Kanaler</string>
+    <string name="mpb_tv_guide">TV-guide</string>
+    <string name="mpb_favorite">Favorit</string>
+    <string name="mpb_audio">Ljud</string>
+    <string name="mpb_record">Spela in</string>
+    <string name="mpb_recording">Spelar in</string>
 </resources>

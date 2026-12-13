@@ -12,8 +12,14 @@
     <string name="mpb_more">மேலும்</string>
     <string name="mpb_down_for_quick_channels">விரைவு சேனல்களுக்கு கீழே</string>
     <string name="mpb_behind_live" formatted="true">நேரலையிலிருந்து %1$s பின்னால்</string>
-    <string name="mpb_seek_hint">நகர்த்த இடம் / வலம் · இடைநிறுத்த OK</string>
+    <string name="mpb_seek_hint">நகர்த்த இடம் / வலம் · செல்ல OK · இருக்க பின்</string>
     <string name="mpb_live">நேரலை</string>
     <string name="mpb_up_to_seek">நகர்த்த மேலே</string>
     <string name="mpb_paused">இடைநிறுத்தப்பட்டது</string>
+    <string name="mpb_channels">சேனல்கள்</string>
+    <string name="mpb_tv_guide">டிவி வழிகாட்டி</string>
+    <string name="mpb_favorite">பிடித்தவை</string>
+    <string name="mpb_audio">ஒலி</string>
+    <string name="mpb_record">பதிவு</string>
+    <string name="mpb_recording">பதிவாகிறது</string>
 </resources>

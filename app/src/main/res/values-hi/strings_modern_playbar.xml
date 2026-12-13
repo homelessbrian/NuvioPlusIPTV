@@ -12,8 +12,14 @@
     <string name="mpb_more">और</string>
     <string name="mpb_down_for_quick_channels">क्विक चैनल के लिए नीचे</string>
     <string name="mpb_behind_live" formatted="true">लाइव से %1$s पीछे</string>
-    <string name="mpb_seek_hint">आगे-पीछे के लिए बाएँ / दाएँ · रोकने के लिए OK</string>
+    <string name="mpb_seek_hint">खिसकाने के लिए बाएँ / दाएँ · जाने के लिए OK · रुकने के लिए वापस</string>
     <string name="mpb_live">लाइव</string>
     <string name="mpb_up_to_seek">आगे-पीछे के लिए ऊपर</string>
     <string name="mpb_paused">रुका हुआ</string>
+    <string name="mpb_channels">चैनल</string>
+    <string name="mpb_tv_guide">टीवी गाइड</string>
+    <string name="mpb_favorite">पसंदीदा</string>
+    <string name="mpb_audio">ऑडियो</string>
+    <string name="mpb_record">रिकॉर्ड</string>
+    <string name="mpb_recording">रिकॉर्ड हो रहा है</string>
 </resources>

@@ -12,8 +12,14 @@
     <string name="mpb_more">更多</string>
     <string name="mpb_down_for_quick_channels">按下键打开快捷频道</string>
     <string name="mpb_behind_live" formatted="true">落后直播 %1$s</string>
-    <string name="mpb_seek_hint">左 / 右键快进快退 · OK 暂停</string>
+    <string name="mpb_seek_hint">左 / 右键移动 · OK 跳转 · 返回保持不变</string>
     <string name="mpb_live">直播</string>
     <string name="mpb_up_to_seek">按上键快进快退</string>
     <string name="mpb_paused">已暂停</string>
+    <string name="mpb_channels">频道</string>
+    <string name="mpb_tv_guide">电视指南</string>
+    <string name="mpb_favorite">收藏</string>
+    <string name="mpb_audio">音频</string>
+    <string name="mpb_record">录制</string>
+    <string name="mpb_recording">正在录制</string>
 </resources>

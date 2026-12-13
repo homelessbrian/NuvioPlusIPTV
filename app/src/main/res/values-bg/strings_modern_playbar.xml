@@ -12,8 +12,14 @@
     <string name="mpb_more">Още</string>
     <string name="mpb_down_for_quick_channels">Надолу за Бързи канали</string>
     <string name="mpb_behind_live" formatted="true">%1$s зад живо</string>
-    <string name="mpb_seek_hint">Ляво / Дясно за превъртане · OK за пауза</string>
+    <string name="mpb_seek_hint">Ляво / Дясно за местене · OK за прескачане · Назад за оставане</string>
     <string name="mpb_live">На живо</string>
     <string name="mpb_up_to_seek">Нагоре за превъртане</string>
     <string name="mpb_paused">На пауза</string>
+    <string name="mpb_channels">Канали</string>
+    <string name="mpb_tv_guide">ТВ програма</string>
+    <string name="mpb_favorite">Любим</string>
+    <string name="mpb_audio">Звук</string>
+    <string name="mpb_record">Запис</string>
+    <string name="mpb_recording">Записва се</string>
 </resources>

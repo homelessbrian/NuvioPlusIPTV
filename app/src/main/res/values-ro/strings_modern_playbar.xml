@@ -12,8 +12,14 @@
     <string name="mpb_more">Mai mult</string>
     <string name="mpb_down_for_quick_channels">Jos pentru Canale rapide</string>
     <string name="mpb_behind_live" formatted="true">%1$s în urma transmisiei live</string>
-    <string name="mpb_seek_hint">Stânga / Dreapta pentru derulare · OK pentru pauză</string>
+    <string name="mpb_seek_hint">Stânga / Dreapta pentru mutare · OK pentru salt · Înapoi pentru a rămâne</string>
     <string name="mpb_live">Live</string>
     <string name="mpb_up_to_seek">Sus pentru derulare</string>
     <string name="mpb_paused">În pauză</string>
+    <string name="mpb_channels">Canale</string>
+    <string name="mpb_tv_guide">Ghid TV</string>
+    <string name="mpb_favorite">Favorit</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Înregistrează</string>
+    <string name="mpb_recording">Se înregistrează</string>
 </resources>

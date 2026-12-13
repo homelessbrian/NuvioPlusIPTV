@@ -12,8 +12,14 @@
     <string name="mpb_more">আরও</string>
     <string name="mpb_down_for_quick_channels">দ্রুত চ্যানেলের জন্য নিচে</string>
     <string name="mpb_behind_live" formatted="true">লাইভ থেকে %1$s পিছিয়ে</string>
-    <string name="mpb_seek_hint">সরাতে বাম / ডান · বিরতির জন্য OK</string>
+    <string name="mpb_seek_hint">সরাতে বাম / ডান · যেতে OK · থাকতে পিছনে</string>
     <string name="mpb_live">লাইভ</string>
     <string name="mpb_up_to_seek">সরাতে উপরে</string>
     <string name="mpb_paused">বিরতিতে</string>
+    <string name="mpb_channels">চ্যানেল</string>
+    <string name="mpb_tv_guide">টিভি গাইড</string>
+    <string name="mpb_favorite">প্রিয়</string>
+    <string name="mpb_audio">অডিও</string>
+    <string name="mpb_record">রেকর্ড</string>
+    <string name="mpb_recording">রেকর্ড হচ্ছে</string>
 </resources>

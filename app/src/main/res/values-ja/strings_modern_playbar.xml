@@ -12,8 +12,14 @@
     <string name="mpb_more">その他</string>
     <string name="mpb_down_for_quick_channels">下でクイックチャンネル</string>
     <string name="mpb_behind_live" formatted="true">ライブから%1$s遅れ</string>
-    <string name="mpb_seek_hint">左右でシーク · OKで一時停止</string>
+    <string name="mpb_seek_hint">左右で移動 · OKでジャンプ · 戻るでそのまま</string>
     <string name="mpb_live">ライブ</string>
     <string name="mpb_up_to_seek">上でシーク</string>
     <string name="mpb_paused">一時停止中</string>
+    <string name="mpb_channels">チャンネル</string>
+    <string name="mpb_tv_guide">番組表</string>
+    <string name="mpb_favorite">お気に入り</string>
+    <string name="mpb_audio">音声</string>
+    <string name="mpb_record">録画</string>
+    <string name="mpb_recording">録画中</string>
 </resources>

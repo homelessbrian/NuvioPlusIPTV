@@ -21,7 +21,13 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.FilterNone
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Leaderboard
@@ -103,6 +109,9 @@ internal fun ModernPlayBar(
     pinOn: Boolean,
     onBackupsBounds: (androidx.compose.ui.geometry.Rect) -> Unit,
     programAt: (Long) -> String?,
+    audioLabel: String,
+    favoriteOn: Boolean,
+    recordingOn: Boolean,
 ) {
     val colors = NuvioTheme.colors
     fun on(part: String) = part !in hidden
@@ -208,8 +217,26 @@ internal fun ModernPlayBar(
                 }
                 // ---- the buttons (OK, Left / Right, or paused)
                 if (full) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                        controls.filter { it != PanelControl.TIMELINE }.forEach { c ->
+                    val buttons = controls.filter { it != PanelControl.TIMELINE }
+                    val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+                    // The row slides to keep the highlighted button on screen (it can be wider than the bar).
+                    val focusIndex = buttons.indexOf(focused)
+                    androidx.compose.runtime.LaunchedEffect(focusIndex) {
+                        if (focusIndex < 0) return@LaunchedEffect
+                        val info = rowState.layoutInfo
+                        val item = info.visibleItemsInfo.firstOrNull { it.index == focusIndex }
+                        if (item == null || item.offset < info.viewportStartOffset || item.offset + item.size > info.viewportEndOffset) {
+                            rowState.animateScrollToItem((focusIndex - 1).coerceAtLeast(0))
+                        }
+                    }
+                    androidx.compose.foundation.lazy.LazyRow(
+                        state = rowState,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        userScrollEnabled = false,
+                    ) {
+                        items(buttons.size) { idx ->
+                            val c = buttons[idx]
                             val f = focused == c && !inRow
                             when (c) {
                                 PanelControl.LIVE -> ModernPill(null, stringResource(R.string.mpb_go_live), f, dot = true)
@@ -217,13 +244,22 @@ internal fun ModernPlayBar(
                                     if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
                                     stringResource(if (paused) R.string.mpb_play else R.string.mpb_pause), f, iconOnly = true
                                 )
+                                PanelControl.CHANNELS -> ModernPill(Icons.Default.Tv, stringResource(R.string.mpb_channels), f)
+                                PanelControl.GUIDE -> ModernPill(Icons.Default.Layers, stringResource(R.string.mpb_tv_guide), f)
                                 PanelControl.GAME -> ModernPill(Icons.Default.Leaderboard, stringResource(R.string.mpb_game), f)
-                                PanelControl.PIN -> ModernPill(if (pinOn) Icons.Default.PushPin else Icons.Outlined.PushPin, stringResource(R.string.mpb_pin), f, on = pinOn)
-                                PanelControl.BELL -> ModernPill(if (bellOn) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone, stringResource(R.string.mpb_remind), f, on = bellOn)
                                 PanelControl.BACKUPS -> Box(Modifier.onGloballyPositioned { onBackupsBounds(it.boundsInWindow()) }) {
                                     ModernPill(Icons.Default.FilterNone, stringResource(R.string.mpb_backups), f)
                                 }
+                                PanelControl.FAVORITE -> ModernPill(if (favoriteOn) Icons.Default.Star else Icons.Default.StarBorder, stringResource(R.string.mpb_favorite), f, on = favoriteOn)
+                                PanelControl.AUDIO -> ModernPill(Icons.Default.Headphones, audioLabel.takeIf { it.isNotBlank() }?.take(14) ?: stringResource(R.string.mpb_audio), f)
+                                PanelControl.RECORD -> ModernPill(
+                                    Icons.Default.FiberManualRecord,
+                                    stringResource(if (recordingOn) R.string.mpb_recording else R.string.mpb_record), f,
+                                    tint = if (recordingOn) LIVE_RED else null
+                                )
                                 PanelControl.SPORTS -> ModernPill(Icons.Default.GridView, stringResource(R.string.mpb_multiview), f)
+                                PanelControl.PIN -> ModernPill(if (pinOn) Icons.Default.PushPin else Icons.Outlined.PushPin, stringResource(R.string.mpb_pin), f, on = pinOn)
+                                PanelControl.BELL -> ModernPill(if (bellOn) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone, stringResource(R.string.mpb_remind), f, on = bellOn)
                                 PanelControl.MORE -> ModernPill(Icons.Default.MoreHoriz, stringResource(R.string.mpb_more), f, iconOnly = true)
                                 else -> Unit
                             }
@@ -299,7 +335,7 @@ private fun ModernChip(text: String) {
  * focus ring around it; switched on (pinned, reminder set): the theme's accent on the icon.
  */
 @Composable
-private fun ModernPill(icon: ImageVector?, label: String, focused: Boolean, on: Boolean = false, iconOnly: Boolean = false, dot: Boolean = false) {
+private fun ModernPill(icon: ImageVector?, label: String, focused: Boolean, on: Boolean = false, iconOnly: Boolean = false, dot: Boolean = false, tint: Color? = null) {
     val colors = NuvioTheme.colors
     val shape = RoundedCornerShape(16.dp)
     val bg = if (focused) colors.FocusBackground else Color.White.copy(alpha = 0.08f)
@@ -313,7 +349,7 @@ private fun ModernPill(icon: ImageVector?, label: String, focused: Boolean, on: 
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         if (dot) Box(Modifier.size(7.dp).background(LIVE_RED, CircleShape))
-        if (icon != null) Icon(icon, contentDescription = if (iconOnly) label else null, tint = if (on) colors.Secondary else fg, modifier = Modifier.size(15.dp))
+        if (icon != null) Icon(icon, contentDescription = if (iconOnly) label else null, tint = tint ?: if (on) colors.Secondary else fg, modifier = Modifier.size(15.dp))
         if (!iconOnly) LiveText(label, size = 11.sp, weight = if (focused) FontWeight.Bold else FontWeight.SemiBold, color = fg)
     }
 }

@@ -230,7 +230,11 @@ fun LiveTvPlayerScreen(
         gearStart = start
         dialog = PlayerDialog.OPTIONS
     }
+    // Modern bar seeking (mockup 4c): Left / Right move a marker this far from what's playing; OK jumps
+    // there, Back stays put. (Catch-up keeps its own target, scrubTargetMs.)
+    var modernSeekDelta by remember { mutableStateOf(0L) }
     fun closeFull() {
+        modernSeekDelta = 0L
         panelFull = false; controlFocus = null; recentFocus = null; rowPills = false
         // "Opens on the first list": start from the top again next time.
         if (settings.panelRowOpens == "first") rowListId = null
@@ -464,7 +468,19 @@ fun LiveTvPlayerScreen(
         if (skipPopup == null || controlFocus == PanelControl.TIMELINE || scrubTargetMs != null) return@LaunchedEffect
         if (controlFocus != null || panelFull) { closeFull(); bannerVisible = false }
     }
+    /** How far the Modern bar's seek marker may move from what's playing: back to the buffer's start, up to live. */
+    fun modernSeekBounds(): LongRange? {
+        if (ownTimeline) {
+            val o = viewModel.playback.ownTimelineNow() ?: return null
+            return -o.positionMs..(o.durationMs - o.positionMs - if (o.live) 0L else 3_000L).coerceAtLeast(0L)
+        }
+        val pos = viewModel.playback.shiftPositionWallMs() ?: return null
+        val earliest = viewModel.playback.shiftEarliestWallMs() ?: return null
+        return (earliest - pos).coerceAtMost(0L)..(System.currentTimeMillis() - pos).coerceAtLeast(0L)
+    }
     LaunchedEffect(scrubToken) {
+        // Modern bar on the seek line: the jump waits for OK (Back keeps what's playing).
+        if (ModernLook.on && controlFocus == PanelControl.TIMELINE) return@LaunchedEffect
         val target = scrubTargetMs ?: return@LaunchedEffect
         delay(700)
         viewModel.seekCatchupTo(target)
@@ -1038,14 +1054,37 @@ fun LiveTvPlayerScreen(
                                     r > 2 -> 30_000L
                                     else -> 10_000L
                                 }
-                                viewModel.playback.shiftSeekBy(if (forward) step else -step)
+                                if (ModernLook.on) {
+                                    // Move the marker only; OK jumps there.
+                                    val next = modernSeekDelta + if (forward) step else -step
+                                    modernSeekDelta = modernSeekBounds()?.let { next.coerceIn(it.first, it.last) } ?: next
+                                } else viewModel.playback.shiftSeekBy(if (forward) step else -step)
                             }
+                            return@onPreviewKeyEvent true
+                        }
+                        // Modern bar: Back (or Down) leaves the seek line without moving: what's playing stays.
+                        ModernLook.on && onTimeline && (e.key == Key.Back || e.key == Key.DirectionDown) -> {
+                            modernSeekDelta = 0L
+                            if (archive) scrubTargetMs = null
+                            controlFocus = PanelControl.PLAY
                             return@onPreviewKeyEvent true
                         }
                         onTimeline && e.key == Key.DirectionDown -> { controlFocus = PanelControl.PLAY; return@onPreviewKeyEvent true }
                         onTimeline && e.key == Key.DirectionUp -> return@onPreviewKeyEvent true
                         onTimeline && isOk -> {
-                            if (e.nativeKeyEvent.repeatCount == 0) viewModel.playback.togglePause()
+                            if (e.nativeKeyEvent.repeatCount == 0) {
+                                val target = scrubTargetMs
+                                when {
+                                    // Modern bar: OK jumps to the marker; with nothing moved, pause / play.
+                                    ModernLook.on && archive && target != null -> {
+                                        viewModel.seekCatchupTo(target); positionMs = target; scrubTargetMs = null
+                                    }
+                                    ModernLook.on && !archive && modernSeekDelta != 0L -> {
+                                        viewModel.playback.shiftSeekBy(modernSeekDelta); modernSeekDelta = 0L
+                                    }
+                                    else -> viewModel.playback.togglePause()
+                                }
+                            }
                             return@onPreviewKeyEvent true
                         }
                         e.key == Key.DirectionLeft -> { controlFocus = buttons[(i - 1).coerceAtLeast(0)]; return@onPreviewKeyEvent true }
@@ -1094,6 +1133,10 @@ fun LiveTvPlayerScreen(
                                 PanelControl.BACKUPS -> dialog = PlayerDialog.BACKUPS
                                 PanelControl.SPORTS -> openMultiview()
                                 PanelControl.MORE -> openGear()
+                                PanelControl.CHANNELS -> { closeFull(); channelOverlay = ChannelOverlay.BROWSER }
+                                PanelControl.GUIDE -> onOpenGuide()
+                                PanelControl.FAVORITE -> current?.let { viewModel.toggleFavorite(it) }
+                                PanelControl.RECORD -> current?.let { ch -> viewModel.toggleRecording(ch) { toast = it } }
                                 PanelControl.TIMELINE, null -> Unit
                             }
                             return@onPreviewKeyEvent true
@@ -1560,6 +1603,8 @@ fun LiveTvPlayerScreen(
                 LiveTvPlayerPanel(
                     onBackupsBounds = { backupsAnchor = it },
                     onMultiview = { openMultiview() },
+                    favoriteOn = ch.key in user.favorites,
+                    recordingOn = recordings.any { it.channelKey == ch.key && it.isRecording },
                     // The Modern bar's seek card: what was on at the spot you're seeking to.
                     programAt = { ms ->
                         if (archive) cs?.program?.title?.let { titleMarks(it).title }
@@ -1582,7 +1627,12 @@ fun LiveTvPlayerScreen(
                     description = descParts.text,
                     poster = poster,
                     showPosters = settings.showPosters,
-                    timeline = timeline,
+                    // Modern bar: the marker shows where OK would jump to.
+                    timeline = timeline?.let { t ->
+                        if (ModernLook.on && !archive && modernSeekDelta != 0L)
+                            t.copy(positionMs = (t.positionMs + modernSeekDelta).coerceIn(t.startMs, t.liveMs ?: t.endMs))
+                        else t
+                    },
                     paused = paused,
                     controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, recording = playingRecording),
                     focused = controlFocus,

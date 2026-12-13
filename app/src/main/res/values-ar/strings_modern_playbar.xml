@@ -12,8 +12,14 @@
     <string name="mpb_more">المزيد</string>
     <string name="mpb_down_for_quick_channels">للأسفل للقنوات السريعة</string>
     <string name="mpb_behind_live" formatted="true">متأخر %1$s عن البث المباشر</string>
-    <string name="mpb_seek_hint">يسار / يمين للتنقل · موافق للإيقاف المؤقت</string>
+    <string name="mpb_seek_hint">يسار / يمين للتحريك · موافق للانتقال · رجوع للبقاء</string>
     <string name="mpb_live">مباشر</string>
     <string name="mpb_up_to_seek">للأعلى للتنقل</string>
     <string name="mpb_paused">متوقف مؤقتًا</string>
+    <string name="mpb_channels">القنوات</string>
+    <string name="mpb_tv_guide">دليل التلفزيون</string>
+    <string name="mpb_favorite">المفضلة</string>
+    <string name="mpb_audio">الصوت</string>
+    <string name="mpb_record">تسجيل</string>
+    <string name="mpb_recording">جارٍ التسجيل</string>
 </resources>

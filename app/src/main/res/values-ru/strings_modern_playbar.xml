@@ -12,8 +12,14 @@
     <string name="mpb_more">Ещё</string>
     <string name="mpb_down_for_quick_channels">Вниз — Быстрые каналы</string>
     <string name="mpb_behind_live" formatted="true">%1$s от прямого эфира</string>
-    <string name="mpb_seek_hint">Влево / Вправо — перемотка · OK — пауза</string>
+    <string name="mpb_seek_hint">Влево / Вправо — сдвинуть · OK — перейти · Назад — остаться</string>
     <string name="mpb_live">Эфир</string>
     <string name="mpb_up_to_seek">Вверх — перемотка</string>
     <string name="mpb_paused">Пауза</string>
+    <string name="mpb_channels">Каналы</string>
+    <string name="mpb_tv_guide">Телегид</string>
+    <string name="mpb_favorite">Избранное</string>
+    <string name="mpb_audio">Звук</string>
+    <string name="mpb_record">Записать</string>
+    <string name="mpb_recording">Идёт запись</string>
 </resources>

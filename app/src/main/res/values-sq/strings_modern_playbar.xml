@@ -12,8 +12,14 @@
     <string name="mpb_more">Më shumë</string>
     <string name="mpb_down_for_quick_channels">Poshtë për Kanalet e shpejta</string>
     <string name="mpb_behind_live" formatted="true">%1$s pas transmetimit të drejtpërdrejtë</string>
-    <string name="mpb_seek_hint">Majtas / Djathtas për të lëvizur · OK për pauzë</string>
+    <string name="mpb_seek_hint">Majtas / Djathtas për të lëvizur · OK për të kaluar · Mbrapa për të qëndruar</string>
     <string name="mpb_live">Drejtpërdrejt</string>
     <string name="mpb_up_to_seek">Lart për të lëvizur</string>
     <string name="mpb_paused">Në pauzë</string>
+    <string name="mpb_channels">Kanalet</string>
+    <string name="mpb_tv_guide">Udhëzuesi TV</string>
+    <string name="mpb_favorite">E preferuar</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Regjistro</string>
+    <string name="mpb_recording">Po regjistrohet</string>
 </resources>

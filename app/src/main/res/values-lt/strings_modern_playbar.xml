@@ -12,8 +12,14 @@
     <string name="mpb_more">Daugiau</string>
     <string name="mpb_down_for_quick_channels">Žemyn – Greitieji kanalai</string>
     <string name="mpb_behind_live" formatted="true">%1$s atsilieka nuo tiesioginės</string>
-    <string name="mpb_seek_hint">Kairėn / Dešinėn – prasukti · OK – pristabdyti</string>
+    <string name="mpb_seek_hint">Kairėn / Dešinėn – perkelti · OK – peršokti · Atgal – likti</string>
     <string name="mpb_live">Tiesiogiai</string>
     <string name="mpb_up_to_seek">Aukštyn – prasukti</string>
     <string name="mpb_paused">Pristabdyta</string>
+    <string name="mpb_channels">Kanalai</string>
+    <string name="mpb_tv_guide">TV programa</string>
+    <string name="mpb_favorite">Mėgstamas</string>
+    <string name="mpb_audio">Garsas</string>
+    <string name="mpb_record">Įrašyti</string>
+    <string name="mpb_recording">Įrašoma</string>
 </resources>

@@ -12,8 +12,14 @@
     <string name="mpb_more">Meer</string>
     <string name="mpb_down_for_quick_channels">Omlaag voor Snelle kanalen</string>
     <string name="mpb_behind_live" formatted="true">%1$s achter op live</string>
-    <string name="mpb_seek_hint">Links / Rechts om te spoelen · OK om te pauzeren</string>
+    <string name="mpb_seek_hint">Links / Rechts om te verplaatsen · OK om te springen · Terug om te blijven</string>
     <string name="mpb_live">Live</string>
     <string name="mpb_up_to_seek">Omhoog om te spoelen</string>
     <string name="mpb_paused">Gepauzeerd</string>
+    <string name="mpb_channels">Zenders</string>
+    <string name="mpb_tv_guide">Tv-gids</string>
+    <string name="mpb_favorite">Favoriet</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Opnemen</string>
+    <string name="mpb_recording">Neemt op</string>
 </resources>

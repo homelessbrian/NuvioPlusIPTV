@@ -12,8 +12,14 @@
     <string name="mpb_more">Lainnya</string>
     <string name="mpb_down_for_quick_channels">Bawah untuk Saluran Cepat</string>
     <string name="mpb_behind_live" formatted="true">%1$s di belakang siaran langsung</string>
-    <string name="mpb_seek_hint">Kiri / Kanan untuk menggeser · OK untuk jeda</string>
+    <string name="mpb_seek_hint">Kiri / Kanan untuk menggeser · OK untuk melompat · Kembali untuk tetap</string>
     <string name="mpb_live">Langsung</string>
     <string name="mpb_up_to_seek">Atas untuk menggeser</string>
     <string name="mpb_paused">Dijeda</string>
+    <string name="mpb_channels">Saluran</string>
+    <string name="mpb_tv_guide">Panduan TV</string>
+    <string name="mpb_favorite">Favorit</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Rekam</string>
+    <string name="mpb_recording">Merekam</string>
 </resources>

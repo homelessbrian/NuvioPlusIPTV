@@ -76,7 +76,9 @@ internal enum class PanelMode { LIVE, CATCHUP, SHIFT }
  * the timeline, back 30, play/pause, forward 30 and the gear; the rest are kept for the keys
  * that still name them, and live in the gear panel.
  */
-internal enum class PanelControl { TIMELINE, BACK, PLAY, FORWARD, LIVE, CC, AUDIO, SIZE, SLEEP, GAME, PIN, BELL, BACKUPS, SPORTS, MORE }
+internal enum class PanelControl { TIMELINE, BACK, PLAY, FORWARD, LIVE, CC, AUDIO, SIZE, SLEEP, GAME, PIN, BELL, BACKUPS, SPORTS, MORE,
+    /** Modern bar only: the channel list over the video, the TV guide, favorite, record. */
+    CHANNELS, GUIDE, FAVORITE, RECORD }
 
 /** Timeline: everything in wall-clock milliseconds. */
 internal data class PanelTimeline(
@@ -147,14 +149,21 @@ internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, b
     // Modern Interface: Up to seek whenever the buffer can be moved through, a Go live button while behind
     // live, and no 30-second skip buttons; the rest of the bar is the same as the classic one.
     if (ModernLook.on) {
+        // In the mockups' order: Go live, Channels, TV Guide, Game, Backups, Favorite, language, Record,
+        // Multiview, More; plus play/pause (remotes without a play key) and the pin and bell when they apply.
         if (canSkip) add(PanelControl.TIMELINE)
         if (mode != PanelMode.LIVE && !recording) add(PanelControl.LIVE)
         add(PanelControl.PLAY)
+        if (!recording) add(PanelControl.CHANNELS)
+        add(PanelControl.GUIDE)
         if (game) add(PanelControl.GAME)
+        if (backups) add(PanelControl.BACKUPS)
+        if (!recording) add(PanelControl.FAVORITE)
+        add(PanelControl.AUDIO)
+        if (mode != PanelMode.CATCHUP) add(PanelControl.RECORD)
+        if (sports) add(PanelControl.SPORTS)
         if (pin) add(PanelControl.PIN)
         if (bell) add(PanelControl.BELL)
-        if (backups) add(PanelControl.BACKUPS)
-        if (sports) add(PanelControl.SPORTS)
         add(PanelControl.MORE)
         return@buildList
     }
@@ -273,6 +282,9 @@ internal fun LiveTvPlayerPanel(
     onMultiview: () -> Unit = {},
     /** What was on at a moment of the timeline (the Modern bar's seek preview card). */
     programAt: (Long) -> String? = { null },
+    /** Modern bar: the channel is a favorite / being recorded (its buttons show filled). */
+    favoriteOn: Boolean = false,
+    recordingOn: Boolean = false,
 ) {
     if (ModernLook.on) {
         ModernPlayBar(
@@ -285,6 +297,7 @@ internal fun LiveTvPlayerPanel(
             playingKey = playingKey, browsing = browsing, modifier = modifier, audioBadge = audioBadge,
             background = background, hidden = hidden, bellOn = bellOn, pinOn = pinOn,
             onBackupsBounds = onBackupsBounds, programAt = programAt,
+            audioLabel = audioLabel, favoriteOn = favoriteOn, recordingOn = recordingOn,
         )
         return
     }

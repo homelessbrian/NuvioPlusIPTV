@@ -12,8 +12,14 @@
     <string name="mpb_more">Mais</string>
     <string name="mpb_down_for_quick_channels">Baixo para Canais rápidos</string>
     <string name="mpb_behind_live" formatted="true">%1$s atrás do direto</string>
-    <string name="mpb_seek_hint">Esquerda / Direita para avançar · OK para pausar</string>
+    <string name="mpb_seek_hint">Esquerda / Direita para mover · OK para saltar · Voltar para ficar</string>
     <string name="mpb_live">Direto</string>
     <string name="mpb_up_to_seek">Cima para avançar</string>
     <string name="mpb_paused">Em pausa</string>
+    <string name="mpb_channels">Canais</string>
+    <string name="mpb_tv_guide">Guia TV</string>
+    <string name="mpb_favorite">Favorito</string>
+    <string name="mpb_audio">Áudio</string>
+    <string name="mpb_record">Gravar</string>
+    <string name="mpb_recording">A gravar</string>
 </resources>

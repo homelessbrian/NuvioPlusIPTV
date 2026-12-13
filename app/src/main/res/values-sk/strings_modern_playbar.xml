@@ -12,8 +12,14 @@
     <string name="mpb_more">Viac</string>
     <string name="mpb_down_for_quick_channels">Nadol pre Rýchle kanály</string>
     <string name="mpb_behind_live" formatted="true">%1$s za živým vysielaním</string>
-    <string name="mpb_seek_hint">Vľavo / Vpravo posun · OK pozastaví</string>
+    <string name="mpb_seek_hint">Vľavo / Vpravo posun · OK skok · Späť zostať</string>
     <string name="mpb_live">Naživo</string>
     <string name="mpb_up_to_seek">Nahor pre posun</string>
     <string name="mpb_paused">Pozastavené</string>
+    <string name="mpb_channels">Kanály</string>
+    <string name="mpb_tv_guide">TV program</string>
+    <string name="mpb_favorite">Obľúbené</string>
+    <string name="mpb_audio">Zvuk</string>
+    <string name="mpb_record">Nahrať</string>
+    <string name="mpb_recording">Nahráva sa</string>
 </resources>
