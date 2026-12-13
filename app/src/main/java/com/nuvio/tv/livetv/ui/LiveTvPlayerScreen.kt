@@ -1923,7 +1923,8 @@ fun LiveTvPlayerScreen(
                 background = glassColor(settings.panelBackground),
                 onOpenGamePage = { gamePanelOpen = false; onOpenSportsGame(panelGame.id) },
                 onClose = { gamePanelOpen = false },
-                modifier = Modifier.align(Alignment.CenterEnd)
+                modifier = Modifier.align(Alignment.CenterEnd),
+                channelName = current?.name.orEmpty()
             )
         }
         goalNote?.let { n ->

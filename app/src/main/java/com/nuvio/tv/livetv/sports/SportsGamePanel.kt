@@ -91,7 +91,9 @@ internal fun LiveGamePanel(
     background: Color,
     onOpenGamePage: () -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The channel playing, for the Modern look's "video keeps playing" line. */
+    channelName: String = ""
 ) {
     val settings by vm.settings.collectAsState()
     val events by vm.events.collectAsState()
@@ -189,13 +191,7 @@ internal fun LiveGamePanel(
         if (next != tabIndex) { tabIndex = next; scope.launch { list.scrollToItem(0) } }
     }
 
-    Box(
-        modifier
-            .width(560.dp)
-            .fillMaxHeight()
-            .padding(vertical = 24.dp)
-            .padding(end = 24.dp)
-            .glass(background)
+    val keys = Modifier
             .focusRequester(focus)
             .focusable()
             .onPreviewKeyEvent { e ->
@@ -224,6 +220,41 @@ internal fun LiveGamePanel(
                 }
                 true
             }
+
+    if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+        com.nuvio.tv.livetv.mui.MuiTheme {
+            com.nuvio.tv.livetv.mui.MuiScale(designWidthDp = 1280f) {
+                Box(Modifier.fillMaxSize()) {
+                    com.nuvio.tv.livetv.mui.MuiGamePanelCard(
+                        game = game, sport = sport, hideScores = settings.hideScores,
+                        tabLabels = tabs.map { it.label }, tabIndex = tabIndex, zone = zone, keys = keys,
+                        channelName = channelName,
+                        body = {
+                            val rows = shown?.rows
+                            LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(4.dp)) {
+                                when {
+                                    rows != null -> rows()
+                                    shown != null -> item(key = "tab:" + shown.key) { Column(Modifier.fillMaxWidth()) { shown.content() } }
+                                    extras == null && tabs.isEmpty() -> item(key = "loading") { LiveText(stringResource(R.string.iptv_sports_loading_game_details), color = SportsLook.Dim, size = 13.sp) }
+                                    else -> item(key = "nothing") { LiveText(stringResource(R.string.iptv_sports_nothing_more_game), color = SportsLook.Dim, size = 13.sp) }
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        return
+    }
+
+    Box(
+        modifier
+            .width(560.dp)
+            .fillMaxHeight()
+            .padding(vertical = 24.dp)
+            .padding(end = 24.dp)
+            .glass(background)
+            .then(keys)
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 18.dp)) {
             PanelHeader(game, sport, hideScores = settings.hideScores)
@@ -460,14 +491,16 @@ private fun MomentRow(m: GameMoment, team: TeamInfo?) {
     }
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-            .background(if (m.kind == MomentKind.GOAL) Color(0xFF7FD99A).copy(alpha = 0.10f) else Color.Transparent)
+            .background(if (m.kind == MomentKind.GOAL) (if (com.nuvio.tv.livetv.ui.ModernLook.on) Color.White.copy(alpha = 0.05f) else Color(0xFF7FD99A).copy(alpha = 0.10f)) else Color.Transparent)
             .padding(horizontal = 6.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val modern = com.nuvio.tv.livetv.ui.ModernLook.on
         LiveText(m.clock, color = Color(0xFFC9CCD6), size = 12.sp, weight = FontWeight.Bold, modifier = Modifier.width(52.dp))
         Box(Modifier.width(46.dp), contentAlignment = Alignment.CenterStart) {
             when (m.kind) {
-                MomentKind.GOAL -> SportsBadge(stringResource(R.string.iptv_sports_badge_goal), Color(0xFF7FD99A), SportsLook.Ink)
+                MomentKind.GOAL -> if (modern) SportsBadge(stringResource(R.string.iptv_sports_badge_goal), Color(0xFFE8EEFC), Color(0xFF16243F))
+                    else SportsBadge(stringResource(R.string.iptv_sports_badge_goal), Color(0xFF7FD99A), SportsLook.Ink)
                 MomentKind.SUB -> SportsBadge(stringResource(R.string.iptv_sports_badge_sub), Color(0xFF2A3448), Color(0xFFC9D0DC))
                 MomentKind.YELLOW -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF2C230)))
                 MomentKind.RED -> Box(Modifier.padding(start = 12.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFE5483C)))
