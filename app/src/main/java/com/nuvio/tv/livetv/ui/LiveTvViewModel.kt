@@ -2014,12 +2014,14 @@ class LiveTvViewModel @Inject constructor(
     suspend fun resumeCandidate(): LiveChannel? {
         val s = prefs.currentSettings()
         if (!s.resumeLastInPreview || !s.showPreview) return null
+        val profile = prefs.currentProfile
         val key = prefs.userState.first().lastChannelKey ?: return null
         val channels = withTimeoutOrNull(15_000) {
             displayChannels.first { list -> list.any { it.key == key } }
         } ?: return null
-        if (skipCrashed(key)) return null
-        return channels.firstOrNull { it.key == key }
+        val channel = channels.firstOrNull { it.key == key } ?: return null
+        if (!lastChannelAllowed(channel, profile) || skipCrashed(key)) return null
+        return channel
     }
 
     /**
@@ -2027,7 +2029,8 @@ class LiveTvViewModel @Inject constructor(
      * channel that freezes the app would otherwise close it every time Live TV opens).
      */
     private fun skipCrashed(key: String): Boolean {
-        if (playback.crashedWhileStarting != key || session.crashNoticeShown) return false
+        if (playback.crashedWhileStarting != key) return false
+        if (session.crashNoticeShown) return true
         session.crashNoticeShown = true
         val name = displayChannels.value.firstOrNull { it.key == key }?.name ?: "the last channel"
         com.nuvio.tv.livetv.record.LiveTvNotice.show("Live TV closed while $name was starting last time, so it wasn't started again. Pick it to try again.")
@@ -2036,18 +2039,32 @@ class LiveTvViewModel @Inject constructor(
     }
 
     /** The last watched channel, once each time the app is opened, when "Start in Full Screen" is on. */
-    suspend fun autoPlayCandidate(): LiveChannel? {
+    internal suspend fun autoPlayCandidate(waitForChannelsMs: Long = 15_000L, consumeOnMiss: Boolean = true): LiveChannel? {
         val open = LiveTvAppOpens.count
         if (session.autoPlayedForOpen == open) return null
-        session.autoPlayedForOpen = open
+        if (consumeOnMiss) session.autoPlayedForOpen = open
+        val profile = prefs.currentProfile
         if (!prefs.currentSettings().autoPlayLastChannel) return null
         val key = prefs.userState.first().lastChannelKey ?: return null
-        val channels = withTimeoutOrNull(15_000) {
+        val channels = withTimeoutOrNull(waitForChannelsMs) {
             repository.channels.first { it.isNotEmpty() }
         } ?: return null
+        val source = channels.firstOrNull { it.key == key } ?: return null
+        if (!consumeOnMiss && !repository.startupChannelIsCurrent(source)) return null
+        val channel = displayChannels.value.firstOrNull { it.key == key } ?: source
+        if (!lastChannelAllowed(channel, profile, fullscreen = true)) return null
+        session.autoPlayedForOpen = open
         if (skipCrashed(key)) return null
-        return channels.firstOrNull { it.key == key }
-            ?.let { c -> displayChannels.value.firstOrNull { it.key == c.key } ?: c }
+        return channel
+    }
+
+    private suspend fun lastChannelAllowed(channel: LiveChannel, profile: Int, fullscreen: Boolean = false): Boolean {
+        val settings = prefs.currentSettings()
+        val user = prefs.userState.first()
+        val configured = if (fullscreen) settings.autoPlayLastChannel else settings.resumeLastInPreview && settings.showPreview
+        return configured && prefs.currentPlaylists().any { it.id == channel.sourceId && it.liveEnabled } &&
+            prefs.currentProfile == profile && user.lastChannelKey == channel.key &&
+            liveTvChannelVisibility(listOf(channel), user, settings).visible.isNotEmpty()
     }
 }
 

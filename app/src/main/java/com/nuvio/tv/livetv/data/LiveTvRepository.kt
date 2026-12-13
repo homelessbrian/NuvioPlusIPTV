@@ -1183,6 +1183,14 @@ class LiveTvRepository @Inject constructor(
     /** Each playlist's part of the fingerprint the current channel list was read with. */
     @Volatile private var builtSegments: Map<String, String> = emptyMap()
 
+    /** Startup playback may use the published channels before the guide, but only if the
+     * playlist has already been read from its current inputs. */
+    internal suspend fun startupChannelIsCurrent(channel: LiveChannel): Boolean = withContext(Dispatchers.IO) {
+        val source = prefs.currentPlaylists().firstOrNull { it.id == channel.sourceId && it.liveEnabled }
+            ?: return@withContext false
+        builtSegments[source.id] == playlistSegment(source) && _channels.value.any { it === channel }
+    }
+
     /** Splits a fingerprint into each playlist's part, by playlist id. */
     private fun segmentsOf(fingerprint: String): Map<String, String> =
         fingerprint.substringAfter('|').split(',').filter { it.isNotBlank() }.associateBy { it.substringBefore(':') }
