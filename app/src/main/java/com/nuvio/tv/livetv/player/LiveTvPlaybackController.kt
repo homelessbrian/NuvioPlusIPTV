@@ -1780,6 +1780,12 @@ class LiveTvPlaybackController @Inject constructor(
         }
         val ch = currentChannel ?: return
         if (activeStalkerRef != null) { restartStalker(); return }
+        val addon = activeAddonChannel?.takeIf { it.key == ch.key && _state.value.catchupTitle == null }
+        if (addon != null) {
+            com.nuvio.tv.livetv.data.AddonChannels.forget(addon)
+            playAddon(addon, fallback = null, fallbacks = emptyList(), reconnectAttempt = 0, sourceLater = false)
+            return
+        }
         val url = currentUrl
         currentUrl = null
         play(ch, url, _state.value.catchupTitle)
