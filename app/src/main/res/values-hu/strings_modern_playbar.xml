@@ -22,4 +22,35 @@
     <string name="mpb_audio">Hang</string>
     <string name="mpb_record">Felvétel</string>
     <string name="mpb_recording">Felvétel folyamatban</string>
+    <string name="mpb_audio_sync">Hangszinkron</string>
+    <string name="mpb_auto">Automatikus</string>
+    <string name="mpb_bar_darkness">Sáv sötétsége</string>
+    <string name="mpb_clear">Törlés</string>
+    <string name="mpb_earlier">Korábban</string>
+    <string name="mpb_favorite_saved">Kedvencek között</string>
+    <string name="mpb_find_in_nuvio">Keresés a Nuvióban</string>
+    <string name="mpb_hide_channel">Csatorna elrejtése</string>
+    <string name="mpb_info_bar_stays">Infósáv kint marad</string>
+    <string name="mpb_later">Később</string>
+    <string name="mpb_min_left" formatted="true">Még %1$d perc</string>
+    <string name="mpb_no_channels">Itt még nincsenek csatornák</string>
+    <string name="mpb_off">Ki</string>
+    <string name="mpb_on">Be</string>
+    <string name="mpb_on_now">Most</string>
+    <string name="mpb_play_bar">Lejátszósáv</string>
+    <string name="mpb_play_bar_layout">Lejátszósáv elrendezése</string>
+    <string name="mpb_playing">Lejátszás</string>
+    <string name="mpb_previous">Előző</string>
+    <string name="mpb_quality">Minőség</string>
+    <string name="mpb_quick_channels">Gyors csatornák</string>
+    <string name="mpb_record_until">Felvétel eddig</string>
+    <string name="mpb_reload">Újratöltés</string>
+    <string name="mpb_screen_size">Képméret</string>
+    <string name="mpb_settings">Beállítások</string>
+    <string name="mpb_sleep_timer">Elalvási időzítő</string>
+    <string name="mpb_stop_recording">Felvétel leállítása</string>
+    <string name="mpb_stream_info">Stream adatai</string>
+    <string name="mpb_subtitle_style">Feliratstílus</string>
+    <string name="mpb_subtitles">Feliratok</string>
+    <string name="mpb_this_channel">Ez a csatorna</string>
 </resources>

@@ -22,4 +22,35 @@
     <string name="mpb_audio">Звук</string>
     <string name="mpb_record">Записати</string>
     <string name="mpb_recording">Іде запис</string>
+    <string name="mpb_audio_sync">Синхронізація звуку</string>
+    <string name="mpb_auto">Авто</string>
+    <string name="mpb_bar_darkness">Затемнення панелі</string>
+    <string name="mpb_clear">Очистити</string>
+    <string name="mpb_earlier">Раніше</string>
+    <string name="mpb_favorite_saved">В обраному</string>
+    <string name="mpb_find_in_nuvio">Знайти в Nuvio</string>
+    <string name="mpb_hide_channel">Сховати канал</string>
+    <string name="mpb_info_bar_stays">Панель інформації видно</string>
+    <string name="mpb_later">Пізніше</string>
+    <string name="mpb_min_left" formatted="true">Залишилось %1$d хв</string>
+    <string name="mpb_no_channels">Тут поки немає каналів</string>
+    <string name="mpb_off">Вимк.</string>
+    <string name="mpb_on">Увімк.</string>
+    <string name="mpb_on_now">Зараз в ефірі</string>
+    <string name="mpb_play_bar">Панель плеєра</string>
+    <string name="mpb_play_bar_layout">Вигляд панелі</string>
+    <string name="mpb_playing">Грає</string>
+    <string name="mpb_previous">Попередній</string>
+    <string name="mpb_quality">Якість</string>
+    <string name="mpb_quick_channels">Швидкі канали</string>
+    <string name="mpb_record_until">Записувати до</string>
+    <string name="mpb_reload">Перезавантажити</string>
+    <string name="mpb_screen_size">Розмір екрана</string>
+    <string name="mpb_settings">Налаштування</string>
+    <string name="mpb_sleep_timer">Таймер сну</string>
+    <string name="mpb_stop_recording">Зупинити запис</string>
+    <string name="mpb_stream_info">Відомості про потік</string>
+    <string name="mpb_subtitle_style">Стиль субтитрів</string>
+    <string name="mpb_subtitles">Субтитри</string>
+    <string name="mpb_this_channel">Цей канал</string>
 </resources>

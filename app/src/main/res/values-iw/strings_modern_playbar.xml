@@ -22,4 +22,35 @@
     <string name="mpb_audio">שמע</string>
     <string name="mpb_record">הקלטה</string>
     <string name="mpb_recording">מקליט</string>
+    <string name="mpb_audio_sync">סנכרון שמע</string>
+    <string name="mpb_auto">אוטומטי</string>
+    <string name="mpb_bar_darkness">כהות הסרגל</string>
+    <string name="mpb_clear">ניקוי</string>
+    <string name="mpb_earlier">מוקדם יותר</string>
+    <string name="mpb_favorite_saved">במועדפים</string>
+    <string name="mpb_find_in_nuvio">חיפוש ב-Nuvio</string>
+    <string name="mpb_hide_channel">הסתרת ערוץ</string>
+    <string name="mpb_info_bar_stays">סרגל המידע נשאר</string>
+    <string name="mpb_later">מאוחר יותר</string>
+    <string name="mpb_min_left" formatted="true">נותרו %1$d דק׳</string>
+    <string name="mpb_no_channels">אין כאן ערוצים עדיין</string>
+    <string name="mpb_off">כבוי</string>
+    <string name="mpb_on">פועל</string>
+    <string name="mpb_on_now">משודר עכשיו</string>
+    <string name="mpb_play_bar">סרגל הנגינה</string>
+    <string name="mpb_play_bar_layout">פריסת הסרגל</string>
+    <string name="mpb_playing">מתנגן</string>
+    <string name="mpb_previous">הקודם</string>
+    <string name="mpb_quality">איכות</string>
+    <string name="mpb_quick_channels">ערוצים מהירים</string>
+    <string name="mpb_record_until">הקלטה עד</string>
+    <string name="mpb_reload">טעינה מחדש</string>
+    <string name="mpb_screen_size">גודל מסך</string>
+    <string name="mpb_settings">הגדרות</string>
+    <string name="mpb_sleep_timer">טיימר שינה</string>
+    <string name="mpb_stop_recording">עצירת הקלטה</string>
+    <string name="mpb_stream_info">מידע על הזרם</string>
+    <string name="mpb_subtitle_style">סגנון כתוביות</string>
+    <string name="mpb_subtitles">כתוביות</string>
+    <string name="mpb_this_channel">הערוץ הזה</string>
 </resources>

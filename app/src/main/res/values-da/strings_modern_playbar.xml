@@ -22,4 +22,35 @@
     <string name="mpb_audio">Lyd</string>
     <string name="mpb_record">Optag</string>
     <string name="mpb_recording">Optager</string>
+    <string name="mpb_audio_sync">Lydsynkronisering</string>
+    <string name="mpb_auto">Automatisk</string>
+    <string name="mpb_bar_darkness">Bjælkens mørkhed</string>
+    <string name="mpb_clear">Ryd</string>
+    <string name="mpb_earlier">Tidligere</string>
+    <string name="mpb_favorite_saved">I favoritter</string>
+    <string name="mpb_find_in_nuvio">Find i Nuvio</string>
+    <string name="mpb_hide_channel">Skjul kanal</string>
+    <string name="mpb_info_bar_stays">Infobjælken bliver i</string>
+    <string name="mpb_later">Senere</string>
+    <string name="mpb_min_left" formatted="true">%1$d min tilbage</string>
+    <string name="mpb_no_channels">Ingen kanaler her endnu</string>
+    <string name="mpb_off">Fra</string>
+    <string name="mpb_on">Til</string>
+    <string name="mpb_on_now">Nu</string>
+    <string name="mpb_play_bar">Afspilningsbjælke</string>
+    <string name="mpb_play_bar_layout">Bjælkens layout</string>
+    <string name="mpb_playing">Afspiller</string>
+    <string name="mpb_previous">Forrige</string>
+    <string name="mpb_quality">Kvalitet</string>
+    <string name="mpb_quick_channels">Hurtige kanaler</string>
+    <string name="mpb_record_until">Optag indtil</string>
+    <string name="mpb_reload">Genindlæs</string>
+    <string name="mpb_screen_size">Skærmstørrelse</string>
+    <string name="mpb_settings">Indstillinger</string>
+    <string name="mpb_sleep_timer">Sleep-timer</string>
+    <string name="mpb_stop_recording">Stop optagelse</string>
+    <string name="mpb_stream_info">Streaminfo</string>
+    <string name="mpb_subtitle_style">Undertekststil</string>
+    <string name="mpb_subtitles">Undertekster</string>
+    <string name="mpb_this_channel">Denne kanal</string>
 </resources>

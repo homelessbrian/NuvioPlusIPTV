@@ -117,7 +117,7 @@ private val SIDE = 40.dp
  * Remote:
  *   OK on a category: shows it and jumps to its first channel     Long OK on a category: category options
  *   OK on a channel: plays it in the preview; OK again: full screen   Long OK on a channel: channel options
- *   Full screen: see [MuiPlayer].
+ *   Full screen: see LiveTvPlayerScreen (Modern play bar: ModernPlayBar).
  */
 @Composable
 internal fun MuiLiveTvScreen(
@@ -201,6 +201,8 @@ internal fun MuiLiveTvScreen(
     // (a highlight, which is not in the list). The list itself keeps `playing` (null for a video).
     val playerChannel = playing ?: vm.playback.playingChannel
     var previewRect by remember { mutableStateOf<Rect?>(null) }
+    // Each tab reports its own video box (Channels: the preview; Guide: the info panel's box).
+    LaunchedEffect(tab) { previewRect = null }
     var rootPos by remember { mutableStateOf(Offset.Zero) }
 
     fun goFull() {
@@ -362,7 +364,7 @@ internal fun MuiLiveTvScreen(
             val sd = LocalDensity.current
             val videoModifier = when {
                 full -> Modifier.fillMaxSize()
-                tab == 0 && r != null -> Modifier
+                (tab == 0 || tab == 1) && r != null -> Modifier
                     .offset { IntOffset((r.left - rootPos.x).roundToInt(), (r.top - rootPos.y).roundToInt()) }
                     .size(with(sd) { r.width.toDp() }, with(sd) { r.height.toDp() })
                     .clip(RoundedCornerShape(14.dp))
@@ -374,16 +376,15 @@ internal fun MuiLiveTvScreen(
                 useSurfaceView = true,
                 modifier = videoModifier,
                 // The mini player has rounded corners like the panel around it; full screen is square.
-                cornerRadiusPx = if (!full && tab == 0 && r != null) with(sd) { 14.dp.toPx() } else 0f,
+                cornerRadiusPx = if (!full && (tab == 0 || tab == 1) && r != null) with(sd) { 14.dp.toPx() } else 0f,
                 onAttached = { vm.playback.onSurfaceAttached() },
                 aspectMode = if (full) aspectModeOf(settings.aspectMode) else null,
                 pictureShape = com.nuvio.tv.livetv.player.PictureShape.of(pb.channelKey?.let { shapes[it] }),
             )
-            // Full screen: a video (a highlight or trailer) keeps this screen's own video player; live
-            // channels, catch-up and recordings get the full play bar (every classic feature) in the
-            // Modern look, drawn at real size times Interface size rather than this screen's scale.
-            val isVideoNow = pb.channelKey?.startsWith("video:") == true
-            if (full && !isVideoNow) {
+            // Full screen: channels, catch-up, recordings, highlights and trailers all get the Modern play bar
+            // (with every feature of the full player), drawn at real size times Interface size rather than
+            // this screen's own scale.
+            if (full) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalDensity provides androidx.compose.ui.unit.Density(realDensity.density * ModernPrefs.sizeFactor, realDensity.fontScale),
                 ) {
@@ -424,18 +425,6 @@ internal fun MuiLiveTvScreen(
                         viewModel = vm,
                     )
                 }
-            }
-            if (full && isVideoNow) {
-                MuiPlayer(
-                    vm = vm, channel = playerChannel, pb = pb, programs = programs, now = now,
-                    isFavorite = playing?.key in user.favorites,
-                    menuOpen = channelMenu != null,
-                    barStyle = settings.modernFullBar, use24h = settings.use24HourClock,
-                    onExit = { viaBack -> exitFull(viaBack) },
-                    onGuide = { full = false; tab = 1 },
-                    onOptions = { channelMenu = it },
-                    onOpenSports = onOpenSports,
-                )
             }
         }
 
@@ -728,6 +717,7 @@ private fun MuiBrowse(
                 playingKey = playing?.key,
                 groupTitle = groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "",
                 onWatch = onWatch, onChannelMenu = onChannelMenu,
+                onPreviewRect = onPreviewRect, playing = playing,
             )
             return@Column
         }

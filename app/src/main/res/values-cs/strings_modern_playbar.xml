@@ -22,4 +22,35 @@
     <string name="mpb_audio">Zvuk</string>
     <string name="mpb_record">Nahrát</string>
     <string name="mpb_recording">Nahrává se</string>
+    <string name="mpb_audio_sync">Synchronizace zvuku</string>
+    <string name="mpb_auto">Automaticky</string>
+    <string name="mpb_bar_darkness">Tmavost lišty</string>
+    <string name="mpb_clear">Vymazat</string>
+    <string name="mpb_earlier">Dříve</string>
+    <string name="mpb_favorite_saved">V oblíbených</string>
+    <string name="mpb_find_in_nuvio">Najít v Nuvio</string>
+    <string name="mpb_hide_channel">Skrýt kanál</string>
+    <string name="mpb_info_bar_stays">Info lišta zůstane</string>
+    <string name="mpb_later">Později</string>
+    <string name="mpb_min_left" formatted="true">Zbývá %1$d min</string>
+    <string name="mpb_no_channels">Zatím tu nejsou žádné kanály</string>
+    <string name="mpb_off">Vyp.</string>
+    <string name="mpb_on">Zap.</string>
+    <string name="mpb_on_now">Právě běží</string>
+    <string name="mpb_play_bar">Lišta přehrávání</string>
+    <string name="mpb_play_bar_layout">Rozvržení lišty</string>
+    <string name="mpb_playing">Přehrává se</string>
+    <string name="mpb_previous">Předchozí</string>
+    <string name="mpb_quality">Kvalita</string>
+    <string name="mpb_quick_channels">Rychlé kanály</string>
+    <string name="mpb_record_until">Nahrávat do</string>
+    <string name="mpb_reload">Znovu načíst</string>
+    <string name="mpb_screen_size">Velikost obrazu</string>
+    <string name="mpb_settings">Nastavení</string>
+    <string name="mpb_sleep_timer">Časovač vypnutí</string>
+    <string name="mpb_stop_recording">Zastavit nahrávání</string>
+    <string name="mpb_stream_info">Info o streamu</string>
+    <string name="mpb_subtitle_style">Styl titulků</string>
+    <string name="mpb_subtitles">Titulky</string>
+    <string name="mpb_this_channel">Tento kanál</string>
 </resources>

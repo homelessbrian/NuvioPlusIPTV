@@ -21,9 +21,11 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.FilterNone
 import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -42,6 +44,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -257,6 +263,7 @@ internal fun ModernPlayBar(
                                     stringResource(if (recordingOn) R.string.mpb_recording else R.string.mpb_record), f,
                                     tint = if (recordingOn) LIVE_RED else null
                                 )
+                                PanelControl.QUALITY -> ModernPill(Icons.Default.HighQuality, stringResource(R.string.mpb_quality), f)
                                 PanelControl.SPORTS -> ModernPill(Icons.Default.GridView, stringResource(R.string.mpb_multiview), f)
                                 PanelControl.PIN -> ModernPill(if (pinOn) Icons.Default.PushPin else Icons.Outlined.PushPin, stringResource(R.string.mpb_pin), f, on = pinOn)
                                 PanelControl.BELL -> ModernPill(if (bellOn) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone, stringResource(R.string.mpb_remind), f, on = bellOn)
@@ -291,10 +298,10 @@ internal fun ModernPlayBar(
                 Modifier.fillMaxWidth().padding(horizontal = if (fade) 40.dp else 18.dp).padding(top = 8.dp, bottom = 10.dp)
                     .background(glass, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
-                RowHeader(rowLists, selectedTab, rowPillsFocused)
-                Spacer(Modifier.height(6.dp))
-                if (games != null && selectedTab.kind == PanelRowTab.Kind.GAMES) GamesRow(games, recentFocus, hideScores, use24h)
-                else RecentRow(recent.orEmpty(), recentFocus, recentClear, playingKey, showNumber)
+                ModernRowHeader(rowLists, selectedTab, rowPillsFocused)
+                Spacer(Modifier.height(8.dp))
+                if (games != null && selectedTab.kind == PanelRowTab.Kind.GAMES) ModernGamesRow(games, recentFocus, hideScores, use24h)
+                else ModernRecentRow(recent.orEmpty(), recentFocus, recentClear, playingKey, showNumber)
             }
         } else if (withRow) {
             Row(
@@ -394,14 +401,22 @@ private fun ModernSeekLine(t: PanelTimeline, grabbed: Boolean, canSeek: Boolean,
                         .border(if (grabbed) 3.dp else 0.dp, if (grabbed) colors.FocusRing else Color.Transparent, CircleShape)
                 )
             }
-            // Seek pictures (recordings, replays, the pause buffer), above the preview card.
-            com.nuvio.tv.livetv.thumbs.LiveTvTimelineThumb(
-                startMs = t.startMs, endMs = t.endMs, positionMs = t.positionMs, grabbed = grabbed,
-                modifier = Modifier.align(Alignment.TopStart).offset(y = (-50).dp)
-            )
             if (grabbed) {
-                // The seek preview card: the time you're at and where that is.
-                val cardW = 190.dp
+                // The seek preview card (board 4c): the picture at that spot when seek pictures have one, then the
+                // time you're at and where that is; a thin line points down to the marker.
+                val thumbSettings by com.nuvio.tv.livetv.thumbs.SeekThumbSettings.values.collectAsState()
+                val version by com.nuvio.tv.livetv.thumbs.SeekThumbs.version.collectAsState()
+                val owner = com.nuvio.tv.livetv.thumbs.SeekThumbs.Owner.LIVE
+                val origin = com.nuvio.tv.livetv.thumbs.SeekThumbs.origin(owner)
+                val thumbAt = if (origin != null) (t.positionMs - origin).coerceAtLeast(0L) else (t.positionMs - t.startMs).coerceAtLeast(0L)
+                // Asked for once the marker rests (moving quickly through, only the last spot is decoded).
+                androidx.compose.runtime.LaunchedEffect(thumbAt, thumbSettings.enabled) {
+                    if (!thumbSettings.enabled) return@LaunchedEffect
+                    kotlinx.coroutines.delay(120)
+                    com.nuvio.tv.livetv.thumbs.SeekThumbs.want(owner, thumbAt)
+                }
+                val picture = if (thumbSettings.enabled) androidx.compose.runtime.remember(thumbAt, version) { com.nuvio.tv.livetv.thumbs.SeekThumbs.frame(owner, thumbAt) } else null
+                val cardW = 204.dp
                 val x = (w * frac(t.positionMs) - cardW / 2).coerceIn(0.dp, (w - cardW).coerceAtLeast(0.dp))
                 val at = if (wallClock) formatClock(t.positionMs, use24h) else shortDuration(t.positionMs - t.startMs)
                 val where = listOfNotNull(
@@ -409,14 +424,32 @@ private fun ModernSeekLine(t: PanelTimeline, grabbed: Boolean, canSeek: Boolean,
                     if (wallClock) programAt(t.positionMs) else null,
                 ).joinToString(" · ").ifEmpty { t.status }
                 Column(
-                    Modifier.align(Alignment.TopStart).offset(x = x, y = (-46).dp).width(cardW)
-                        .wrapContentSize(unbounded = true, align = Alignment.TopStart)
-                        .background(colors.BackgroundCard.copy(alpha = 0.96f), RoundedCornerShape(10.dp))
-                        .border(1.dp, colors.FocusRing.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
-                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                    Modifier.align(Alignment.BottomStart).offset(x = x, y = (-9).dp).width(cardW)
+                        .wrapContentSize(unbounded = true, align = Alignment.BottomStart),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    LiveText(at, size = 13.sp, weight = FontWeight.Bold, color = colors.TextPrimary)
-                    LiveText(where, size = 10.sp, color = colors.TextSecondary, maxLines = 1)
+                    Column(
+                        Modifier.width(cardW)
+                            .background(colors.BackgroundCard.copy(alpha = 0.96f), RoundedCornerShape(12.dp))
+                            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
+                            .padding(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        if (picture != null) {
+                            androidx.compose.foundation.Image(
+                                bitmap = androidx.compose.runtime.remember(picture) { picture.asImageBitmap() },
+                                contentDescription = null,
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 3.dp)) {
+                            LiveText(at, size = 13.sp, weight = FontWeight.ExtraBold, color = colors.TextPrimary)
+                            Spacer(Modifier.width(7.dp))
+                            LiveText(where, size = 10.sp, color = colors.TextSecondary, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                        }
+                    }
+                    Box(Modifier.width(2.dp).height(10.dp).background(colors.TextPrimary))
                 }
             }
         }
@@ -457,5 +490,183 @@ internal fun ModernPausedChip(modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Default.Pause, contentDescription = null, tint = colors.TextPrimary, modifier = Modifier.size(14.dp))
         LiveText(stringResource(R.string.mpb_paused), size = 13.sp, weight = FontWeight.Bold, color = colors.TextPrimary)
+    }
+}
+
+
+// ------------------------------------------------------------------ Quick Channels (board 4b)
+
+/** "QUICK CHANNELS" and a pill per list: the list showing filled with the theme's accent, the remote's ring when on the pills. */
+@Composable
+private fun ModernRowHeader(lists: List<PanelRowTab>, selected: PanelRowTab, pillsFocused: Boolean) {
+    val colors = NuvioTheme.colors
+    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    val sel = lists.indexOf(selected).coerceAtLeast(0)
+    androidx.compose.runtime.LaunchedEffect(sel) {
+        val info = state.layoutInfo
+        if (info.visibleItemsInfo.none { it.index == sel && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset }) {
+            state.animateScrollToItem(sel)
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        LiveText(stringResource(R.string.mpb_quick_channels).uppercase(), size = 10.sp, weight = FontWeight.Bold, color = colors.TextTertiary)
+        Spacer(Modifier.width(10.dp))
+        androidx.compose.foundation.lazy.LazyRow(
+            state = state, modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp), userScrollEnabled = false,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 2.dp, horizontal = 2.dp),
+        ) {
+            items(lists.size) { i ->
+                val t = lists[i]
+                val isSel = t.id == selected.id
+                val focused = isSel && pillsFocused
+                val shape = RoundedCornerShape(12.dp)
+                LiveText(
+                    t.title, size = 11.sp, weight = FontWeight.SemiBold,
+                    color = if (isSel) colors.OnSecondary else colors.TextSecondary, marquee = focused,
+                    modifier = Modifier.height(24.dp)
+                        .background(if (isSel) colors.Secondary else Color.White.copy(alpha = 0.08f), shape)
+                        .border(2.dp, if (focused) colors.FocusRing else Color.Transparent, shape)
+                        .padding(horizontal = 11.dp, vertical = 4.dp)
+                        .widthIn(max = 170.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickTile(focused: Boolean, playing: Boolean, width: Dp, content: @Composable () -> Unit) {
+    val colors = NuvioTheme.colors
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier.width(width).height(50.dp)
+            .background(
+                when {
+                    focused -> colors.FocusBackground
+                    playing -> colors.Secondary.copy(alpha = 0.22f)
+                    else -> Color.White.copy(alpha = 0.08f)
+                }, shape
+            )
+            .border(2.dp, if (focused) colors.FocusRing else Color.Transparent, shape)
+            .padding(horizontal = 11.dp),
+        verticalArrangement = Arrangement.Center
+    ) { content() }
+}
+
+@Composable
+private fun quickRowState(focus: Int?, size: Int): androidx.compose.foundation.lazy.LazyListState {
+    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    androidx.compose.runtime.LaunchedEffect(focus, size) {
+        val f = focus ?: return@LaunchedEffect
+        val info = state.layoutInfo
+        val fully = info.visibleItemsInfo.filter { it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset }
+        when {
+            fully.isEmpty() -> state.scrollToItem(f)
+            f < fully.first().index -> state.animateScrollToItem(f)
+            f > fully.last().index -> state.animateScrollToItem((f - (fully.size - 1)).coerceAtLeast(0))
+        }
+    }
+    return state
+}
+
+/** TV Guide, the list's channels (the one playing marked), and Clear: the same order as the classic row. */
+@Composable
+private fun ModernRecentRow(recent: List<PanelRecent>, focus: Int?, showClear: Boolean, playingKey: String?, showNumber: Boolean) {
+    val colors = NuvioTheme.colors
+    val state = quickRowState(focus, recent.size)
+    androidx.compose.foundation.lazy.LazyRow(
+        state = state, horizontalArrangement = Arrangement.spacedBy(9.dp), userScrollEnabled = false,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 2.dp, horizontal = 2.dp),
+    ) {
+        item(key = "guide") {
+            QuickTile(focus == 0, false, 96.dp) {
+                Icon(Icons.Default.Layers, contentDescription = null, tint = colors.TextPrimary, modifier = Modifier.size(15.dp))
+                LiveText(stringResource(R.string.mpb_tv_guide), size = 11.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary)
+            }
+        }
+        if (recent.isEmpty()) item(key = "empty") {
+            Box(Modifier.height(50.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                LiveText(stringResource(R.string.mpb_no_channels), size = 11.sp, color = colors.TextTertiary)
+            }
+        }
+        recent.forEachIndexed { i, r ->
+            item(key = "ch:" + r.channel.key) {
+                val f = focus == i + 1
+                val watching = r.channel.key == playingKey
+                QuickTile(f, watching, 168.dp) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!r.channel.logo.isNullOrBlank()) {
+                            ChannelLogo(r.channel.logo, backup = r.channel.logoBackup, size = 16.dp)
+                            Spacer(Modifier.width(6.dp))
+                        }
+                        LiveText(
+                            (if (showNumber) "${r.channel.number}  " else "") + r.channel.name,
+                            size = 12.sp, weight = FontWeight.Bold, color = colors.TextPrimary, marquee = f, modifier = Modifier.weight(1f, fill = false)
+                        )
+                    }
+                    LiveText(
+                        if (watching) stringResource(R.string.mpb_playing) + (r.title?.let { " · " + titleMarks(it).title } ?: "")
+                        else r.title?.let { titleMarks(it).title } ?: " ",
+                        size = 10.sp, color = colors.TextSecondary, marquee = f
+                    )
+                }
+            }
+        }
+        if (showClear) item(key = "clear") {
+            QuickTile(focus == recent.size + 1, false, 96.dp) {
+                Icon(Icons.Default.DeleteSweep, contentDescription = null, tint = colors.TextSecondary, modifier = Modifier.size(15.dp))
+                LiveText(stringResource(R.string.mpb_clear), size = 11.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary)
+            }
+        }
+    }
+}
+
+/** TV Guide, then the games: "ARS 2 – 1 CHE" and its clock ("Playing · 67'" for the one you're on). */
+@Composable
+private fun ModernGamesRow(games: List<PanelGame>, focus: Int?, hideScores: Boolean, use24h: Boolean) {
+    val colors = NuvioTheme.colors
+    val state = quickRowState(focus, games.size)
+    androidx.compose.foundation.lazy.LazyRow(
+        state = state, horizontalArrangement = Arrangement.spacedBy(9.dp), userScrollEnabled = false,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 2.dp, horizontal = 2.dp),
+    ) {
+        item(key = "guide") {
+            QuickTile(focus == 0, false, 96.dp) {
+                Icon(Icons.Default.Layers, contentDescription = null, tint = colors.TextPrimary, modifier = Modifier.size(15.dp))
+                LiveText(stringResource(R.string.mpb_tv_guide), size = 11.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary)
+            }
+        }
+        games.forEachIndexed { i, g ->
+            item(key = "game:" + g.event.id) {
+                val f = focus == i + 1
+                val ev = g.event
+                val league = com.nuvio.tv.livetv.sports.SportsCatalog.league(ev.leagueId)
+                val sides = ev.ordered(league?.sport ?: com.nuvio.tv.livetv.sports.Sport.OTHER)
+                val live = ev.state == com.nuvio.tv.livetv.sports.GameState.LIVE
+                val showScore = ev.hasScore && !hideScores && ev.state != com.nuvio.tv.livetv.sports.GameState.PRE
+                QuickTile(f, g.watching, 168.dp) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (sides.size == 2) {
+                            com.nuvio.tv.livetv.sports.TeamLogo(sides[0].team, 14.dp)
+                            Spacer(Modifier.width(5.dp))
+                            LiveText(
+                                sides[0].team.abbr.ifBlank { sides[0].team.name } +
+                                    (if (showScore) "  ${sides[0].score.orEmpty()} – ${sides[1].score.orEmpty()}  " else "  –  ") +
+                                    sides[1].team.abbr.ifBlank { sides[1].team.name },
+                                size = 12.sp, weight = FontWeight.Bold, color = colors.TextPrimary
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            com.nuvio.tv.livetv.sports.TeamLogo(sides[1].team, 14.dp)
+                        } else LiveText(ev.title, size = 12.sp, weight = FontWeight.Bold, color = colors.TextPrimary, marquee = f)
+                    }
+                    val status = com.nuvio.tv.livetv.sports.cornerStatus(ev, use24h, hideScores)
+                    LiveText(
+                        if (g.watching) stringResource(R.string.mpb_playing) + " · " + status else status,
+                        size = 10.sp, color = if (live && !g.watching) LIVE_RED else colors.TextSecondary
+                    )
+                }
+            }
+        }
     }
 }
