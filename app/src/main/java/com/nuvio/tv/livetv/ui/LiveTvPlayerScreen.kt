@@ -659,13 +659,6 @@ fun LiveTvPlayerScreen(
     var backupListBase by remember { mutableStateOf<LiveChannel?>(null) }
     LaunchedEffect(dialog) { if (dialog != PlayerDialog.BACKUPS && dialog != PlayerDialog.BACKUP_FLYOUT) backupListBase = null }
     val backupBase = backupListBase ?: current
-    /** OK on another channel in a backups list: switch and keep the list open (the setting is on). */
-    fun keepBackupsOpen(ch: LiveChannel): Boolean {
-        if (!settings.overlayKeepOpen || ch.key == playback.channelKey) return false
-        if (backupListBase == null) backupListBase = current
-        viewModel.preview(ch)
-        return true
-    }
     // Other copies of this channel for the bar's backup button (live only; hidden channels included).
     val backups = remember(backupBase?.key, panelFull, playback.catchupTitle, backupsTick) {
         backupBase?.takeIf { playback.catchupTitle == null }?.let { viewModel.backupsFor(it) }.orEmpty()
@@ -692,6 +685,28 @@ fun LiveTvPlayerScreen(
                 val back = if (backupListBase != null && backups.none { it.key == ch.key }) listOf(ch) else emptyList()
                 g.copy(channels = back + g.channels.filter(::offerAsBackup))
             }?.takeIf { it.channels.isNotEmpty() }
+    }
+    // Both backup menus used to tune the player without moving the game's selection.
+    // Anchor to the currently tuned station, even when the list stays on its original base.
+    fun playBackup(ch: LiveChannel) {
+        val launch = com.nuvio.tv.livetv.sports.SportsLaunch
+        val currentKey = viewModel.playbackState.value.channelKey
+        val eventId = launch.pickedGame(currentKey)
+            ?: selectedSportsSelection?.takeIf { it.channelKey == currentKey }?.eventId
+            ?: gameBackups?.takeIf { group -> group.channels.any { it.key == ch.key } }?.event?.id
+        if (eventId != null && playback.catchupTitle == null) {
+            launch.pickGame(eventId, ch.key)
+            selectedSportsSelection = com.nuvio.tv.livetv.sports.SportsWatchLaunch.SingleSelection(ch.key, eventId)
+            sportsRepo?.rememberBackup(eventId, ch.key)
+        }
+        viewModel.preview(ch)
+    }
+    /** OK on another channel in a backups list: switch and keep the list open (the setting is on). */
+    fun keepBackupsOpen(ch: LiveChannel): Boolean {
+        if (!settings.overlayKeepOpen || ch.key == playback.channelKey) return false
+        if (backupListBase == null) backupListBase = current
+        playBackup(ch)
+        return true
     }
     // Watching a live game: its streams from your sports add-ons are looked for (again every few
     // minutes while it's on), for the backup lists, the Games list and Multiview.
@@ -1628,7 +1643,7 @@ fun LiveTvPlayerScreen(
                     if (keepBackupsOpen(ch)) return@LiveTvBackupFlyout
                     dialog = PlayerDialog.NONE
                     if (ch.key != playback.channelKey) {
-                        viewModel.preview(ch)
+                        playBackup(ch)
                         showBanner()
                     }
                     scope.launch { delay(60); runCatching { rootFocus.requestFocus() } }
@@ -2018,7 +2033,7 @@ fun LiveTvPlayerScreen(
                 backupMenuLastKey = null
                 if (ch.key != playback.channelKey) {
                     closeFull()
-                    viewModel.preview(ch)
+                    playBackup(ch)
                     showBanner()
                 }
                 scope.launch { delay(60); runCatching { rootFocus.requestFocus() } }

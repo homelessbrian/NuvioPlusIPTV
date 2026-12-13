@@ -865,23 +865,49 @@ class SportsRepository @Inject constructor(
 
     // Load off the UI thread and keep lookups in memory. Bound each profile's history.
     private val gameHistory by lazy { context.getSharedPreferences("sports_game_history", Context.MODE_PRIVATE) }
-    private val recentGames = java.util.concurrent.ConcurrentHashMap<Int, Map<String, String>>()
+    private data class SavedStation(val key: String, val backup: Boolean)
+    private val recentGames = java.util.concurrent.ConcurrentHashMap<Int, Map<String, SavedStation>>()
 
-    private fun loadGames(profile: Int): Map<String, String> = recentGames.computeIfAbsent(profile) {
+    private fun loadGames(profile: Int): Map<String, SavedStation> = recentGames.computeIfAbsent(profile) {
         runCatching {
             val rows = org.json.JSONArray(gameHistory.getString(profile.toString(), "[]") ?: "[]")
-            buildMap<String, String> {
+            buildMap<String, SavedStation> {
                 for (i in 0 until rows.length()) {
                     val row = rows.getJSONArray(i)
-                    put(row.getString(0), row.getString(1))
+                    put(row.getString(0), SavedStation(row.getString(1), row.optBoolean(2)))
                 }
             }
         }.getOrDefault(emptyMap())
     }
 
-    internal suspend fun savedGameChannel(id: String): String? = withContext(Dispatchers.IO) { loadGames(prefs.currentProfile)[id] }
+    // Explicit picks are available immediately, even when Back beats the first video frame.
+    // A single writer orders rapid switches and keeps persistence off the player thread.
+    private data class GamePick(val profile: Int, val event: String, val channel: String, val backup: Boolean = false)
+    private val pendingPicks = java.util.concurrent.ConcurrentHashMap<Pair<Int, String>, GamePick>()
+    private val gameWrites = kotlinx.coroutines.channels.Channel<GamePick>(kotlinx.coroutines.channels.Channel.UNLIMITED)
 
-    internal fun lastGameChannel(id: String): String? = recentGames[prefs.currentProfile]?.get(id)
+    internal fun rememberBackup(event: String, channel: String) {
+        val pick = GamePick(prefs.currentProfile, event, channel, backup = true)
+        pendingPicks[pick.profile to event] = pick
+        gameWrites.trySend(pick)
+    }
+
+    internal suspend fun savedGameChannel(id: String): String? {
+        val profile = prefs.currentProfile
+        val games = recentGames[profile] ?: withContext(Dispatchers.IO) { loadGames(profile) }
+        return pendingPicks[profile to id]?.channel ?: games[id]?.key
+    }
+
+    internal fun isGameBackup(id: String, key: String): Boolean {
+        val profile = prefs.currentProfile
+        pendingPicks[profile to id]?.let { return it.channel == key }
+        return recentGames[profile]?.get(id)?.let { it.backup && it.key == key } == true
+    }
+
+    internal fun lastGameChannel(id: String): String? {
+        val profile = prefs.currentProfile
+        return pendingPicks[profile to id]?.channel ?: recentGames[profile]?.get(id)?.key
+    }
 
     init {
         scope.launch {
@@ -892,14 +918,23 @@ class SportsRepository @Inject constructor(
                 pick?.takeIf { it.first == playing }
             }.distinctUntilChanged().collect { selection ->
                 val (channel, event) = selection ?: return@collect
-                val profile = prefs.currentProfile
+                // Ignore a delayed playing callback from the station just switched away from.
+                if (SportsLive.picked.value == selection && lastGameChannel(event) != channel) {
+                    gameWrites.trySend(GamePick(prefs.currentProfile, event, channel))
+                }
+            }
+        }
+        scope.launch {
+            for (pick in gameWrites) {
+                val (profile, event, channel, backup) = pick
                 val games = LinkedHashMap(loadGames(profile))
                 games.remove(event)
-                games[event] = channel
+                games[event] = SavedStation(channel, backup)
                 while (games.size > 64) games.remove(games.keys.first())
                 recentGames[profile] = games
+                pendingPicks.remove(profile to event, pick)
                 val rows = org.json.JSONArray()
-                games.forEach { (id, key) -> rows.put(org.json.JSONArray().put(id).put(key)) }
+                games.forEach { (id, station) -> rows.put(org.json.JSONArray().put(id).put(station.key).put(station.backup)) }
                 gameHistory.edit().putString(profile.toString(), rows.toString()).apply()
             }
         }

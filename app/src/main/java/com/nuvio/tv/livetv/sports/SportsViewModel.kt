@@ -202,7 +202,16 @@ class SportsViewModel @Inject constructor(
         val sort = repo.channelOrder.value
         val ranked = SportsAutoplay.candidates(matches, sort)
         val saved = repo.lastGameChannel(event.id) ?: repo.savedGameChannel(event.id)
-        val previous = ranked.firstOrNull { it.channel.key == saved && channelProbeHost.playbackGuard(it.channel)() }
+        // The player's station copies need not appear in the game's ranked matches.
+        // Resolve the saved key against today's playlist, then apply the normal playback guard.
+        val previous = saved?.let { key ->
+            ranked.firstOrNull { it.channel.key == key }
+                ?: if (event.state == GameState.LIVE && repo.isGameBackup(event.id, key)) {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        repo.channelsForPicker().firstOrNull { it.key == key }?.let(::asMatch)
+                    }
+                } else null
+        }?.takeIf { channelProbeHost.playbackGuard(it.channel)() }
         val candidates = if (previous == null) ranked else listOf(previous) + (ranked - previous)
         if (candidates.isEmpty()) return null
         if (mode != SportsAutoplayMode.CHECK) return candidates.firstOrNull { channelProbeHost.playbackGuard(it.channel)() }

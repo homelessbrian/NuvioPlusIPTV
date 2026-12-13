@@ -2940,14 +2940,26 @@ private fun LiveTvGuideScreenBody(
     }
 }
 
+// Only split numbered feeds. Keep ordinary channel names, times and punctuation intact.
+private val numberedFeed = Regex("""^(.{1,48}?\s#?\d{1,5})\s*(?::(?!\d{2}\b)|[-–]\s+)\s*(.+)$""")
+private val feedSuffix = Regex("""^(.+?)\s+\(([^()]{1,40})\)$""")
+
+internal fun guideFeedLabel(name: String): Pair<String, String?> {
+    val feed = numberedFeed.matchEntire(name.trim()) ?: return name to null
+    val (label, title) = feed.destructured
+    val suffix = feedSuffix.matchEntire(title) ?: return title to label
+    val (game, station) = suffix.destructured
+    return game to "$station  ·  $label"
+}
+
 private val LiveTvSettings.detailedNames get() = showChannelNames && detailedGuideRows
 
 private fun channelColumnWidth(s: LiveTvSettings, gridWidth: Dp): Dp {
     // Wider with a bigger Guide Size, so longer names still fit at the bigger text.
     val k = guideScale(s).coerceAtLeast(1f)
     if (s.detailedNames) {
-        // The number and logo share one column. Reserve room for the program grid.
-        val target = (if (s.showChannelNumbers || s.showChannelLogos) 370.dp else 306.dp) * k
+        // The channel number shares the feed line. Reserve room for the program grid.
+        val target = (if (s.showChannelLogos) 370.dp else 318.dp) * k
         return if (gridWidth > 0.dp) minOf(target, gridWidth * 0.56f) else target
     }
     var w = 16.dp
@@ -3311,19 +3323,22 @@ private fun GuideRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (settings.detailedNames) {
-                if (settings.showChannelNumbers || settings.showChannelLogos) {
-                    Column(
-                        modifier = Modifier.width(gdp(maxOf(56f, 8f * numberDigits + 4f))),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        if (settings.showChannelLogos) {
-                            ChannelLogo(channel.logo, backup = channel.logoBackup, size = gdp(30f))
-                        }
-                        if (settings.showChannelNumbers) {
-                            LiveText(channel.number.toString(), color = cell.text, size = gsp(12f))
-                        }
+                if (settings.showChannelLogos) {
+                    ChannelLogo(channel.logo, backup = channel.logoBackup, size = gdp(26f))
+                    Spacer(Modifier.width(10.dp))
+                }
+                val label = remember(channelName) { guideFeedLabel(channelName) }
+                val subtitle = remember(label, settings.showChannelNumbers, channel.number) {
+                    listOfNotNull(label.second, channel.number.takeIf { settings.showChannelNumbers }?.toString())
+                        .joinToString("  ·  ")
+                }
+                Column(Modifier.weight(1f)) {
+                    LiveText(label.first, color = cell.text, size = gsp(14f), weight = FontWeight.SemiBold,
+                        lineHeight = gsp(17f), marquee = focusColumn != null || nameFocused || moving)
+                    if (subtitle.isNotBlank()) {
+                        LiveText(subtitle, color = cell.text.copy(alpha = 0.78f), size = gsp(12f),
+                            lineHeight = gsp(15f))
                     }
-                    Spacer(Modifier.width(8.dp))
                 }
             } else {
                 if (settings.showChannelNumbers) {
@@ -3345,25 +3360,21 @@ private fun GuideRow(
                     ChannelLogo(channel.logo, backup = channel.logoBackup, size = (rowHeight - 12.dp).coerceAtLeast(18.dp))
                     Spacer(Modifier.width(8.dp))
                 }
-            }
-            if (settings.showChannelNames) {
-                val lines = when {
-                    settings.detailedNames -> 4
-                    settings.twoLineChannelNames -> 2
-                    else -> 1
+                if (settings.showChannelNames) {
+                    val lines = if (settings.twoLineChannelNames) 2 else 1
+                    LiveText(
+                        channelName,
+                        modifier = Modifier.weight(1f),
+                        color = cell.text,
+                        size = gsp(14f),
+                        weight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = lines,
+                        lineHeight = if (lines > 1) gsp(16f) else androidx.compose.ui.unit.TextUnit.Unspecified,
+                        marquee = lines == 1 && (focusColumn != null || nameFocused || moving)
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
                 }
-                LiveText(
-                    channelName,
-                    modifier = Modifier.weight(1f),
-                    color = cell.text,
-                    size = gsp(14f),
-                    weight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
-                    maxLines = lines,
-                    lineHeight = if (lines > 1) gsp(16f) else androidx.compose.ui.unit.TextUnit.Unspecified,
-                    marquee = lines == 1 && (focusColumn != null || nameFocused || moving)
-                )
-            } else {
-                Spacer(Modifier.weight(1f))
             }
             // Quality badge, from the last time this channel played. (Not while managing
             // visibility, so the eye at the end always has room.)
@@ -5300,7 +5311,7 @@ private fun guideRowHeight(s: LiveTvSettings): Dp {
         "XLARGE" -> if (s.showProgramTimes) 76.dp else 56.dp
         else -> if (s.showProgramTimes) 52.dp else 38.dp
     }
-    if (s.detailedNames) return 12.dp + 64.dp * guideScale(s)
+    if (s.detailedNames) return maxOf(h, 14.dp + 32.dp * guideScale(s))
     // Two-line channel names need room for two lines of the name.
     if (!s.twoLineChannelNames || !s.showChannelNames) return h
     val twoLineMin = when (s.effectiveGuideSize) {
