@@ -4866,17 +4866,18 @@ class LiveTvRepository @Inject constructor(
     private fun scanPlaylistLinks(file: File): Pair<Triple<String, String, String>?, Boolean>? = runCatching {
         var login: Triple<String, String, String>? = null
         var vod = false
+        val loginMatcher = XTREAM_CHANNEL_LINK.toPattern().matcher("")
         openMaybeGzip(file).reader(Charsets.UTF_8).buffered(64 * 1024).useLines { lines ->
             for (raw in lines) {
                 val line = raw.trim()
                 if (line.isEmpty() || line[0] == '#') continue
                 val link = line.substringBefore('|')
                 if (!vod && isVodEntry(link)) vod = true
-                if (login == null) XTREAM_CHANNEL_LINK.matchEntire(link)?.let { m ->
+                if (login == null && loginMatcher.reset(link).matches()) {
                     fun dec(v: String) = runCatching { java.net.URLDecoder.decode(v.replace("+", "%2B"), "UTF-8") }.getOrDefault(v)
-                    val server = PlaylistSource.cleanXtreamServer(m.groupValues[1])
-                    val user = dec(m.groupValues[2])
-                    val pass = dec(m.groupValues[3])
+                    val server = PlaylistSource.cleanXtreamServer(loginMatcher.group(1).orEmpty())
+                    val user = dec(loginMatcher.group(2).orEmpty())
+                    val pass = dec(loginMatcher.group(3).orEmpty())
                     if (server.isNotBlank() && user.isNotBlank() && pass.isNotBlank()) login = Triple(server, user, pass)
                 }
                 if (vod && login != null) break
