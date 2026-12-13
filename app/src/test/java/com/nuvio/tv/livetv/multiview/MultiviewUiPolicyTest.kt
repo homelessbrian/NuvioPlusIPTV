@@ -59,7 +59,7 @@ class MultiviewUiPolicyTest {
     fun `dual is side by side and triple has a full width bottom pane`() {
         assertEquals(MultiviewPaneBounds(0, 0f, 0f, .5f, 1f), multiviewPaneBounds(MultiviewLayout.TWO)[0])
         assertEquals(MultiviewPaneBounds(1, .5f, 0f, 1f, 1f), multiviewPaneBounds(MultiviewLayout.TWO)[1])
-        assertEquals(MultiviewPaneBounds(2, 0f, .5f, 1f, 1f), multiviewPaneBounds(MultiviewLayout.THREE)[2])
+        assertEquals(MultiviewPaneBounds(0, 0f, .5f, 1f, 1f), multiviewPaneBounds(MultiviewLayout.THREE)[0])
     }
 
     @Test
@@ -78,10 +78,10 @@ class MultiviewUiPolicyTest {
         assertEquals(1, multiviewNextPane(MultiviewLayout.TWO, 0, MultiviewDirection.RIGHT))
         assertEquals(0, multiviewNextPane(MultiviewLayout.TWO, 0, MultiviewDirection.LEFT))
         assertEquals(1, multiviewNextPane(MultiviewLayout.TWO, 1, MultiviewDirection.DOWN))
-        assertEquals(2, multiviewNextPane(MultiviewLayout.THREE, 0, MultiviewDirection.DOWN))
-        assertEquals(2, multiviewNextPane(MultiviewLayout.THREE, 1, MultiviewDirection.DOWN))
-        assertEquals(2, multiviewNextPane(MultiviewLayout.THREE, 2, MultiviewDirection.RIGHT))
-        assertEquals(0, multiviewNextPane(MultiviewLayout.THREE, 2, MultiviewDirection.UP))
+        assertEquals(0, multiviewNextPane(MultiviewLayout.THREE, 1, MultiviewDirection.DOWN))
+        assertEquals(0, multiviewNextPane(MultiviewLayout.THREE, 2, MultiviewDirection.DOWN))
+        assertEquals(0, multiviewNextPane(MultiviewLayout.THREE, 0, MultiviewDirection.RIGHT))
+        assertEquals(1, multiviewNextPane(MultiviewLayout.THREE, 0, MultiviewDirection.UP))
         assertEquals(3, multiviewNextPane(MultiviewLayout.FOUR, 1, MultiviewDirection.DOWN))
         assertEquals(2, multiviewNextPane(MultiviewLayout.FOUR, 3, MultiviewDirection.LEFT))
         assertEquals(1, multiviewNextPane(MultiviewLayout.FOUR, 3, MultiviewDirection.UP))

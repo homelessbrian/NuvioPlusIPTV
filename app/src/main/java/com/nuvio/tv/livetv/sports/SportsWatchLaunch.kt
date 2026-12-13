@@ -7,7 +7,14 @@ import kotlinx.coroutines.flow.asStateFlow
 internal object SportsWatchLaunch {
     data class Request(val panes: Int, val channelKey: String?, val eventId: String? = null)
     data class SingleSelection(val channelKey: String, val eventId: String?)
-    data class SingleHandoff(val id: Long, val profileId: Int, val channelKey: String, val eventId: String?)
+    data class SingleHandoff(
+        val id: Long,
+        val profileId: Int,
+        val channelKey: String,
+        val eventId: String?,
+        val sportsSource: Boolean,
+        val reopenSportsStrip: Boolean,
+    )
 
     private var pending: Request? = null
     private var singleSelection: SingleSelection? = null
@@ -30,16 +37,24 @@ internal object SportsWatchLaunch {
     fun take(): Request = (pending ?: Request(2, null)).also { pending = null }
     fun prepareEvent(channelKey: String?, eventId: String?) { preparedEvent = channelKey to eventId }
     /** Called only after releasing the outgoing pane session. The arrived guide owns playback. */
-    fun returnToSingle(profileId: Int, channelKey: String, eventId: String?) {
+    fun returnToSingle(
+        profileId: Int,
+        channelKey: String,
+        eventId: String?,
+        sportsSource: Boolean = true,
+        reopenSportsStrip: Boolean = true,
+    ) {
         singleStripOpened()
-        _singleHandoff.value = SingleHandoff(++nextHandoffId, profileId, channelKey, eventId)
+        _singleHandoff.value = SingleHandoff(++nextHandoffId, profileId, channelKey, eventId, sportsSource, reopenSportsStrip)
     }
     fun finishSingleHandoff(handoff: SingleHandoff, currentProfile: Int): Boolean {
         if (_singleHandoff.value != handoff) return false
         _singleHandoff.value = null
         if (handoff.profileId != currentProfile) return false
-        singleSelection = SingleSelection(handoff.channelKey, handoff.eventId)
-        _openSingleStrip.value = true
+        if (handoff.reopenSportsStrip) {
+            singleSelection = SingleSelection(handoff.channelKey, handoff.eventId)
+            _openSingleStrip.value = true
+        }
         return true
     }
     fun cancelSingleHandoff(handoff: SingleHandoff) {

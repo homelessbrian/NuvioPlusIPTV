@@ -47,6 +47,45 @@ class MultiviewSessionCoreTest {
     }
 
     @Test
+    fun `making a stream primary moves both players without reopening either connection`() {
+        for (layout in MultiviewLayout.entries.filter { it.hasLargePrimary }) {
+            val h = Harness()
+            h.core.setLayout(layout)
+            h.core.onForeground()
+            for (id in 0 until layout.paneCount) h.core.assignChannel(id, channel(id.toString()))
+            val oldPrimary = h.core.playerAt(0)
+            val target = layout.paneCount - 1
+            val promoted = h.core.playerAt(target)
+            h.events.clear()
+
+            assertTrue(h.core.makePrimary(target))
+            assertEquals(0, h.core.focusedPane)
+            assertEquals(target.toString(), h.core.channelAt(0)?.key)
+            assertEquals("0", h.core.channelAt(target)?.key)
+            assertSame(promoted, h.core.playerAt(0))
+            assertSame(oldPrimary, h.core.playerAt(target))
+            assertTrue(h.active.all { it.playingValue })
+            assertEquals(listOf(promoted), h.active.filter { it.audibleValue })
+            assertFalse(h.events.any { it.startsWith("prepare:") || it.startsWith("release:") || it.startsWith("create:") })
+            assertEquals(1, h.focus.requests)
+        }
+    }
+
+    @Test
+    fun `only an allowed occupied secondary pane can be promoted in an asymmetric layout`() {
+        val h = Harness()
+        h.core.onForeground()
+        h.core.assignChannel(0, channel("first"))
+        h.core.assignChannel(1, channel("second"))
+        assertFalse(h.core.makePrimary(1)) // Equal panes.
+        h.core.setLayout(MultiviewLayout.THREE_BIG_LEFT)
+        assertFalse(h.core.makePrimary(2)) // Empty.
+        h.mayPlayChannel = { it.key != "second" }
+        assertFalse(h.core.makePrimary(1))
+        assertEquals("first", h.core.channelAt(0)?.key)
+    }
+
+    @Test
     fun `reducing layout releases hidden decoders and clears their stream selections`() {
         val h = Harness()
         h.openFour()

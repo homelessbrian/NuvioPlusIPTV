@@ -341,6 +341,8 @@ class LiveTvPreferences @Inject internal constructor(
     // names with "_p<id>" on the end, the same way Nuvio names its own per-profile files.
 
     internal val currentProfile: Int get() = profileManager.activeProfileId.value
+    internal val activeProfileId get() = profileManager.activeProfileId
+    internal val activeProfileReady get() = profileManager.activeProfileReady
 
     private val personalStringKeys: List<Preferences.Key<String>> = listOf(
         Keys.favorites, Keys.recent, Keys.recentGroups, Keys.lastChannel, Keys.previousChannel, Keys.lastGroup,
