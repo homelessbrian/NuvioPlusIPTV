@@ -1,7 +1,7 @@
 package com.nuvio.tv.livetv.sports
 
 import android.content.Context
-import android.icu.text.RuleBasedNumberFormat
+import android.icu.text.MessageFormat
 import com.nuvio.tv.R
 import java.util.Locale
 import org.json.JSONArray
@@ -55,9 +55,7 @@ internal object SportsMatchIncidents {
             ?: MatchIncidentSource.ESPN
         // Period ordinals ("1st", "2nd"…) in the language on screen; English when no Context
         // is passed (tests, or callers that have none).
-        val ordinalFormat = context?.let {
-            RuleBasedNumberFormat(it.resources.configuration.locales.get(0, Locale.getDefault()), RuleBasedNumberFormat.ORDINAL)
-        }
+        val ordinalFormat = Standings.ordinalFormat(context)
         val competition = root.optJSONObject("header")?.optJSONArray("competitions")?.optJSONObject(0)
         val abbreviations = buildMap {
             for (side in event.sides) put(side.team.id, side.team.abbr.ifBlank { side.team.name })
@@ -96,7 +94,7 @@ internal object SportsMatchIncidents {
         path: String,
         index: Int,
         abbreviations: Map<String, String>,
-        ordinalFormat: RuleBasedNumberFormat?,
+        ordinalFormat: MessageFormat?,
     ): Candidate? {
         // Commentary entries may carry their structured event under "play".
         val play = row.optJSONObject("play") ?: row
@@ -266,8 +264,8 @@ internal object SportsMatchIncidents {
     }
 
     /** A period ordinal in the language on screen (ICU knows "1er", "1.", "第1"…); English when no format is passed. */
-    private fun ordinal(number: Int, format: RuleBasedNumberFormat?): String =
-        format?.format(number.toLong()) ?: when (number) {
+    private fun ordinal(number: Int, format: MessageFormat?): String =
+        format?.format(arrayOf(number)) ?: when (number) {
             1 -> "1st"
             2 -> "2nd"
             3 -> "3rd"

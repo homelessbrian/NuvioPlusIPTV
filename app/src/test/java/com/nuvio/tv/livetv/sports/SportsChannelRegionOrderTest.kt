@@ -120,9 +120,9 @@ class SportsChannelRegionOrderTest {
         calls.clear()
         val twoGroupsOfOne = listOf(match("auto", 149), match("manual", 150))
         assertEquals(listOf("manual", "auto"), ChannelRegions.regionFirst(twoGroupsOfOne) {
-            calls += it.how
+            calls += it.how.englishText()
             true
-        }.map { it.how })
+        }.map { it.how.englishText() })
         assertTrue(calls.isEmpty())
     }
 

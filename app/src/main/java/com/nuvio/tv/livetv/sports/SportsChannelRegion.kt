@@ -212,7 +212,7 @@ internal fun RegionDialog(
 ) {
     val choices = remember(codes, current) { ChannelRegions.choicesFor(codes, current) }
     val selected = remember { FocusRequester() }
-    fun count(n: Int) = pluralStringResource(R.plurals.iptv_quick_channels_count, n, n)
+    @Composable fun count(n: Int) = pluralStringResource(R.plurals.iptv_quick_channels_count, n, n)
     SportsDialog(onDismiss = onDismiss, width = 520.dp) {
         LiveText(stringResource(R.string.iptv_sports_channels_from), color = Color.White, size = 20.sp, weight = FontWeight.Bold)
         LiveText(

@@ -1046,9 +1046,10 @@ class CalendarRepository @Inject constructor(
         fun name(key: String) = chans.firstOrNull { it.key == key }?.let { c -> c.name + (c.group.takeIf { g -> g.isNotBlank() }?.let { g -> " · $g" } ?: "") }
             ?: text(R.string.iptv_calendar_channel_gone)
         showChannel(e.contentId)?.let { return text(R.string.iptv_calendar_using_channel_for, name(it), e.title) to showPickKey(e.contentId) }
-        val k = pickKey(e.network) ?: return null
+        val network = e.network ?: return null
+        val k = pickKey(network) ?: return null
         val v = channelPicks.value[k] ?: return null
-        return text(R.string.iptv_calendar_always_using_channel_for, name(v), e.network) to k
+        return text(R.string.iptv_calendar_always_using_channel_for, name(v), network) to k
     }
 
     /** A channel you told the Calendar to use: for a network ("Comedy Central"), or for one show. */

@@ -184,8 +184,8 @@ internal class RecordingHevcQueue(
     /** Resolve a stored failure code to display text; unknown failures show their raw detail. */
     private fun failureDetail(e: Throwable): String {
         val code = e.message
-        val reason = code?.let { HevcSkipReason.fromCode(it) ?: HevcBundleReason.fromCode(it) }
-        return reason?.let { context.getString(it.messageRes) }
+        val messageRes = code?.let { HevcSkipReason.fromCode(it)?.messageRes ?: HevcBundleReason.fromCode(it)?.messageRes }
+        return messageRes?.let { context.getString(it) }
             ?: code ?: context.getString(R.string.iptv_rec_hevc_failed_unknown)
     }
 

@@ -268,7 +268,8 @@ internal object GuideBackdrops {
         else -> "auto"
     }
 
-    fun label(key: String): @StringRes Int = all.firstOrNull { it.first == normalize(key) }?.second ?: R.string.iptv_settings_backdrop_match_theme
+    @StringRes
+    fun label(key: String): Int = all.firstOrNull { it.first == normalize(key) }?.second ?: R.string.iptv_settings_backdrop_match_theme
 
     fun next(key: String): String {
         val i = all.indexOfFirst { it.first == normalize(key) }.coerceAtLeast(0)

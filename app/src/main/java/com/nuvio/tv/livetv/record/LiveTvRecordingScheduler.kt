@@ -254,6 +254,9 @@ data class RepeatRule(
     /** Airings cancelled by hand (their start times), so they aren't set again. */
     val skipped: List<Long> = emptyList()
 ) {
+    /** A repeat uses a named set of days or a custom list. */
+    enum class DaysKind { EVERY_DAY, WEEKDAYS, WEEKENDS, LIST }
+
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id); put("channel", channel.toJson()); put("title", title)
         put("minuteOfDay", minuteOfDay); put("lengthMin", lengthMin)
@@ -267,9 +270,6 @@ data class RepeatRule(
             o.optJSONArray("days")?.let { a -> (0 until a.length()).map { a.optInt(it) }.filter { it in 1..7 }.toSet() }.orEmpty(),
             o.optJSONArray("skipped")?.let { a -> (0 until a.length()).map { a.optLong(it) } }.orEmpty()
         )
-
-        /** Which shape a repeat's days take: one of the three named sets, or a custom list. */
-        enum class DaysKind { EVERY_DAY, WEEKDAYS, WEEKENDS, LIST }
 
         /** The shape of [days], compared by day set — never by the translated label. */
         fun daysKind(days: Set<Int>): DaysKind {

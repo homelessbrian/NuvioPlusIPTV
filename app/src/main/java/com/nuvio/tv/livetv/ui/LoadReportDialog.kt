@@ -66,9 +66,10 @@ fun LoadReportDialog(onDismiss: () -> Unit) {
     var noNetwork by remember { mutableStateOf(false) }
     val reportContext = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.DisposableEffect(reportTitle) {
-        val h = com.nuvio.tv.livetv.crash.ReportServer.start(reportTitle, short = { LiveTvLoadReport.shortText() }, context = reportContext) {
-            LiveTvLoadReport.fullText()
-        }
+        val h = com.nuvio.tv.livetv.crash.ReportServer.start(
+            reportTitle, short = { LiveTvLoadReport.shortText() },
+            text = { LiveTvLoadReport.fullText() }, context = reportContext
+        )
         handle = h
         noNetwork = h == null
         onDispose { h?.stop() }

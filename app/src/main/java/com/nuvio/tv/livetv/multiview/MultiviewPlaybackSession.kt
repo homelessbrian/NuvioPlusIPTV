@@ -11,7 +11,6 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.MainThread
 import androidx.annotation.OptIn
-import androidx.annotation.StringRes
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
@@ -1033,7 +1032,7 @@ internal object MultiviewPlaybackErrors {
     }
 
     /** Maps a failure to its string resource and its English wording. */
-    private fun describeText(error: PlaybackException): Pair<@StringRes Int, String> {
+    private fun describeText(error: PlaybackException): Pair<Int, String> {
         var cause: Throwable? = error
         repeat(12) {
             val current = cause ?: return@repeat

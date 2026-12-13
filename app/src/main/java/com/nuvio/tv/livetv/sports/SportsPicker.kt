@@ -289,7 +289,8 @@ fun SportsPicker(viewModel: SportsViewModel, onClose: () -> Unit) {
                             // (then step into one and unfollow it, say the CFL, to take it back off).
                             val inSport = leagues
                             if (inSport.size > 1) {
-                                val name = runCatching { stringResource(Sport.valueOf(sport).labelRes) }.getOrDefault(stringResource(R.string.iptv_sports_this_sport))
+                                val labelRes = Sport.entries.firstOrNull { it.name == sport }?.labelRes ?: R.string.iptv_sports_this_sport
+                                val name = stringResource(labelRes)
                                 val k = inSport.count { it.id in follows.pins }
                                 SportsPill(
                                     when {

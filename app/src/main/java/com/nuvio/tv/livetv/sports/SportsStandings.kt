@@ -1,7 +1,7 @@
 package com.nuvio.tv.livetv.sports
 
 import android.content.Context
-import android.icu.text.RuleBasedNumberFormat
+import android.icu.text.MessageFormat
 import androidx.annotation.StringRes
 import com.nuvio.tv.R
 import java.util.Locale
@@ -186,17 +186,17 @@ data class Standings(
         /** US college leagues (their tables come one per conference). */
         fun isCollegeLeague(leagueId: String): Boolean = "college" in leagueId || ".ncaa." in leagueId
 
-        fun ordinal(n: Int, format: RuleBasedNumberFormat? = null): String {
+        fun ordinal(n: Int, format: MessageFormat? = null): String {
             // ICU knows "1er", "1.", "第1"…; English when no format is passed.
-            format?.let { return it.format(n.toLong()) }
+            format?.let { return it.format(arrayOf(n)) }
             val suffix = if (n % 100 in 11..13) "th" else when (n % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
             return "$n$suffix"
         }
 
         /** The ICU ordinal format for the language on screen; null when no Context is passed. */
-        fun ordinalFormat(context: Context?): RuleBasedNumberFormat? = context?.let {
-            val locale = it.resources.configuration.locales.get(0, Locale.getDefault())
-            RuleBasedNumberFormat(locale, RuleBasedNumberFormat.ORDINAL)
+        fun ordinalFormat(context: Context?): MessageFormat? = context?.let {
+            val locale = it.resources.configuration.locales[0] ?: Locale.getDefault()
+            MessageFormat("{0,ordinal}", locale)
         }
 
         /** "American Football Conference" -> "AFC"; "AFC West" stays. */
