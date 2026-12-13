@@ -1831,10 +1831,18 @@ class LiveTvRepository @Inject constructor(
             rangeMutex.withLock {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 if (token != guideShowing.get()) return@withLock
-                val merged = HashMap(_programs.value)
-                got.forEach { (key, list) -> merged[key] = addShows(merged[key], list) }
+                val current = _programs.value
+                var merged: HashMap<String, List<EpgProgram>>? = null
+                got.forEach { (key, list) ->
+                    val previous = current[key]
+                    val combined = addShows(previous, list)
+                    if (combined !== previous) {
+                        val next = merged ?: HashMap(current).also { merged = it }
+                        next[key] = combined
+                    }
+                }
                 guideRangeCache.record(todo, fromMs, toMs)
-                _programs.value = retainGuideRanges(merged)
+                _programs.value = retainGuideRanges(merged ?: current)
             }
         }
     }

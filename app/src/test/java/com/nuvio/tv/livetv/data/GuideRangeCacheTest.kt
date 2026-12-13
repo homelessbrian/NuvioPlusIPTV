@@ -155,6 +155,18 @@ class GuideRangeCacheTest {
         assertSame(kept.programs["channel"], kept.programs["alias"])
     }
 
+    @Test fun `an unchanged now next projection is published without copying the channel map`() {
+        val cache = GuideRangeCache()
+        val near = shows(10, 11)
+        val read = mapOf("channel" to near, "alias" to near)
+        cache.record(listOf("channel"), 10, 20)
+
+        val retained = cache.mergeBase(read, read, base, setOf("channel"), base, read)
+
+        assertSame(read, retained.programs)
+        assertTrue(retained.incomplete.isEmpty())
+    }
+
     @Test fun `adding a baseline to a shared browsed list does not create one list per alias`() {
         val cache = GuideRangeCache()
         val now = shows(10, 20)
