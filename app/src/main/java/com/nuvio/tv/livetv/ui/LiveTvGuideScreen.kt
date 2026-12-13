@@ -4943,8 +4943,8 @@ private fun ActionMenuDialog(title: String, actions: List<Pair<String, () -> Uni
     LiveDialog(onDismiss = onDismiss, width = 420.dp) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            actions.forEachIndexed { i, (label, action) ->
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            itemsIndexed(actions) { i, (label, action) ->
                 MenuItem(label, if (i == 0) Modifier.focusRequester(first) else Modifier, action)
             }
         }
