@@ -50,4 +50,14 @@
     <string name="msp_weather">Vreme</string>
     <string name="msp_on_tv">Na TV</string>
     <string name="msp_round">Krog</string>
+    <string name="msp_sports_settings">Nastavitve športa</string>
+    <string name="msp_now" formatted="true">Zdaj %1$s</string>
+    <string name="msp_next_at" formatted="true">Nato: %1$s ob %2$s</string>
+    <string name="msp_not_in_playlists">Ni na tvojih seznamih · OK za izbiro kanala</string>
+    <string name="msp_no_guide">Ni vodiča za ta kanal</string>
+    <string name="msp_ok_play_here">OK predvaja tukaj · znova OK za celoten zaslon</string>
+    <string name="msp_ok_full_screen">OK celoten zaslon</string>
+    <string name="msp_hold_ok_networks">Drži OK: druge kopije · izberi kanal · samodejno</string>
+    <string name="msp_other_copies">Druge kopije</string>
+    <string name="msp_back_to_automatic">Spet samodejno</string>
 </resources>

@@ -50,4 +50,14 @@
     <string name="msp_weather">Hava</string>
     <string name="msp_on_tv">TV\'de</string>
     <string name="msp_round">Hafta</string>
+    <string name="msp_sports_settings">Spor ayarları</string>
+    <string name="msp_now" formatted="true">Şimdi %1$s</string>
+    <string name="msp_next_at" formatted="true">Sonra: %2$s – %1$s</string>
+    <string name="msp_not_in_playlists">Listelerinizde yok · kanal seçmek için OK</string>
+    <string name="msp_no_guide">Bu kanal için rehber yok</string>
+    <string name="msp_ok_play_here">OK burada oynatır · tekrar OK tam ekran</string>
+    <string name="msp_ok_full_screen">OK tam ekran</string>
+    <string name="msp_hold_ok_networks">OK basılı tut: diğer kopyalar · kanal seç · otomatik</string>
+    <string name="msp_other_copies">Diğer kopyalar</string>
+    <string name="msp_back_to_automatic">Otomatiğe dön</string>
 </resources>

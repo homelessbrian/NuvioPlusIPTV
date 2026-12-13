@@ -50,4 +50,14 @@
     <string name="msp_weather">Vær</string>
     <string name="msp_on_tv">På TV</string>
     <string name="msp_round">Runde</string>
+    <string name="msp_sports_settings">Sportinnstillinger</string>
+    <string name="msp_now" formatted="true">Nå %1$s</string>
+    <string name="msp_next_at" formatted="true">Deretter: %1$s kl. %2$s</string>
+    <string name="msp_not_in_playlists">Ikke i spillelistene dine · OK for å velge kanal</string>
+    <string name="msp_no_guide">Ingen guide for kanalen</string>
+    <string name="msp_ok_play_here">OK spiller her · OK igjen for fullskjerm</string>
+    <string name="msp_ok_full_screen">OK fullskjerm</string>
+    <string name="msp_hold_ok_networks">Hold OK: andre kopier · velg kanal · automatisk</string>
+    <string name="msp_other_copies">Andre kopier</string>
+    <string name="msp_back_to_automatic">Automatisk igjen</string>
 </resources>

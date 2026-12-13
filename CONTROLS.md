@@ -169,6 +169,15 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **OK** on **Overview** (or **▼** from the tabs) | Into the overview when it holds more than fits (a fight card, a leaderboard); **▲ / ▼** scroll it, **▲** at the top goes back to the tabs |
 | **Back** | Back to the list |
 
+### Sports with the Modern Interface
+| Button | Action |
+|---|---|
+| **▲** from the games | The top bar: My Sports, All Events, your sports, UFC, **League Networks**, then the round buttons on the right (**Tables**, **Hide / Show Scores**, **Multiview**, **Follow**, **Sports settings**), which show their name while highlighted |
+| **Hold OK** on **My Sports** | Choose which buttons the top bar shows |
+| **Hold OK** on a sport | Move it left or right, or take it out of the bar |
+| **OK** on a league network | Play it in the video window · again for full screen (with the video window off in Sports settings: full screen straight away) · a network not found in your playlists: pick its channel |
+| **Hold OK** on a league network | **Watch full screen**, its **other copies**, **Pick a different channel…**, **Back to automatic** |
+
 ### A game's page with the Modern Interface
 The page opens as a sheet on the right; the page behind stays where it was.
 

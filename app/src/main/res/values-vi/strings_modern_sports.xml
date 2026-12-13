@@ -50,4 +50,14 @@
     <string name="msp_weather">Thời tiết</string>
     <string name="msp_on_tv">Trên TV</string>
     <string name="msp_round">Vòng</string>
+    <string name="msp_sports_settings">Cài đặt thể thao</string>
+    <string name="msp_now" formatted="true">Đang chiếu %1$s</string>
+    <string name="msp_next_at" formatted="true">Tiếp theo: %1$s lúc %2$s</string>
+    <string name="msp_not_in_playlists">Không có trong danh sách của bạn · OK để chọn kênh</string>
+    <string name="msp_no_guide">Kênh này không có lịch phát sóng</string>
+    <string name="msp_ok_play_here">OK phát tại đây · OK lần nữa để toàn màn hình</string>
+    <string name="msp_ok_full_screen">OK toàn màn hình</string>
+    <string name="msp_hold_ok_networks">Giữ OK: bản khác · chọn kênh · tự động</string>
+    <string name="msp_other_copies">Bản khác</string>
+    <string name="msp_back_to_automatic">Về tự động</string>
 </resources>

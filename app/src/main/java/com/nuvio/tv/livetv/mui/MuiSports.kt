@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -55,6 +56,10 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.SettingsInputAntenna
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.Schedule
@@ -161,6 +166,8 @@ internal fun MuiSportsScreen(
     onPlayRecording: (String) -> Unit = {},
     /** Add-ons (from a finished game's Nuvio Live Sports suggestion). */
     onOpenAddons: () -> Unit = {},
+    /** Settings › Sports (the round gear in the top bar). */
+    onOpenSettings: () -> Unit = {},
     /** True while the floating navigation pill sits in the top-left corner: the top bar starts after it. */
     reserveNavPill: Boolean = false,
     viewModel: SportsViewModel = hiltViewModel(),
@@ -260,7 +267,6 @@ internal fun MuiSportsScreen(
     val showUfc = UFC_PILL !in sportHidden
     // A pill taken out of the bar while it is the page on screen: back to My Sports.
     LaunchedEffect(showTables, showAll, showUfc) {
-        if (!showTables && view == "tables") view = "home"
         if (!showUfc && view == "ufc") { view = "home"; ufcEvent = null }
         if (!showAll && chipSaved == CHIP_ALL && sportPick == null) { chipSaved = CHIP_MINE; leaguePick = null }
     }
@@ -289,15 +295,15 @@ internal fun MuiSportsScreen(
                     state = barState, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
                     contentPadding = PaddingValues(start = 8.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
                 ) {
-                    item { MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star, onClick = { chipSaved = CHIP_MINE; view = "home"; sportPick = null; leaguePick = null }) }
+                    // Hold OK on My Sports: which buttons the top bar shows.
+                    item { MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star,
+                        onLong = { manageOpen = true },
+                        onClick = { chipSaved = CHIP_MINE; view = "home"; sportPick = null; leaguePick = null }) }
                     if (showAll) item { MuiPill(stringResource(R.string.mui_all_events), view == "home" && chip == CHIP_ALL && sportPick == null, vector = Icons.Filled.Schedule,
                         onLong = { pillMenu = ALL_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = null; leaguePick = null }) }
-                    if (showTables) item { MuiPill(stringResource(R.string.mui_tables), view == "tables", vector = Icons.Filled.EmojiEvents,
-                        onLong = { pillMenu = TABLES_PILL },
-                        onClick = { view = "tables" }) }
                     items(sportsInBar, key = { it.name }) { sp ->
-                        MuiPill(stringResource(sp.labelRes), view != "tables" && chip == CHIP_ALL && sportPick == sp.name, vector = sportVector(sp),
+                        MuiPill(sp.label, view == "home" && chip == CHIP_ALL && sportPick == sp.name, vector = sportVector(sp),
                             onLong = { moveSport = sp },
                             onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = sp.name; leaguePick = null })
                     }
@@ -305,10 +311,20 @@ internal fun MuiSportsScreen(
                     if (showUfc) item { MuiPill("UFC", view == "ufc", vector = Icons.Filled.SportsMma,
                         onLong = { pillMenu = UFC_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "ufc"; ufcEvent = null; sportPick = null; leaguePick = null }) }
-                    // Adds sports (and the Tables and All Events buttons) to the bar, or takes them out: plain OK.
-                    item { MuiPill("Sports", false, vector = Icons.Filled.Add, onClick = { manageOpen = true }) }
-                    item { MuiPill(stringResource(R.string.mui_follow), false, vector = Icons.Filled.Edit, onClick = { followOpen = true }) }
-                    item { MuiPill(stringResource(R.string.mui_multiview), false, vector = Icons.Outlined.GridView, onClick = { onOpenMultiview(vm.prepareMultiview()) }) }
+                    // Each league's own channel (board 5).
+                    item { MuiPill(stringResource(R.string.iptv_sports_league_networks), view == "networks", vector = Icons.Outlined.SettingsInputAntenna,
+                        onClick = { view = "networks"; sportPick = null; leaguePick = null }) }
+                }
+                // Round buttons on the right (boards 5 and 19): each shows its name while highlighted.
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MuiTopRound(Icons.Filled.EmojiEvents, stringResource(R.string.mui_tables), selected = view == "tables") { view = "tables" }
+                    MuiTopRound(if (settings.hideScores) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                        if (settings.hideScores) stringResource(R.string.sports_hub_show_scores) else stringResource(R.string.sports_hub_hide_scores),
+                        selected = settings.hideScores) { vm.repo.updateSettings { it.copy(hideScores = !it.hideScores) } }
+                    MuiTopRound(Icons.Outlined.GridView, stringResource(R.string.mui_multiview)) { onOpenMultiview(vm.prepareMultiview()) }
+                    MuiTopRound(Icons.Filled.StarBorder, stringResource(R.string.mui_follow)) { followOpen = true }
+                    MuiTopRound(Icons.Filled.Settings, stringResource(R.string.msp_sports_settings)) { onOpenSettings() }
+                    MuiText(formatClock(now, use24h), size = 17, color = Mui.Text, modifier = Modifier.padding(start = 8.dp, end = 4.dp))
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -317,6 +333,7 @@ internal fun MuiSportsScreen(
             val effView = if (view == "home" && chip != CHIP_MINE && leaguePick == UFC_LEAGUE_ID) "ufc" else view
             when (effView) {
                 "tables" -> MuiTables(vm, tableLeague, follows, onMenu = { moveLeague = it }) { tableLeague = it }
+                "networks" -> MuiLeagueNetworks(vm, settings, now, use24h, onWatchFull = { ch -> SportsLaunch.openedFromSports(null); vm.watchChannel(ch); onOpenLive() })
                 "ufc" -> {
                     val ufcEvents = remember(events, known) { (known + events).distinctBy { it.id } }
                     val open = ufcEvent
@@ -394,7 +411,6 @@ internal fun MuiSportsScreen(
             title = "Top bar", subtitle = "OK puts a button in the bar or takes it out. Hold OK on a sport in the bar to move it.", onClose = { manageOpen = false },
             items = buildList {
                 add(MuiItem(stringResource(R.string.mui_all_events), hint = if (showAll) "In the bar" else "Not in the bar", selected = showAll, icon = Icons.Filled.Schedule) { toggle(ALL_PILL) })
-                add(MuiItem(stringResource(R.string.mui_tables), hint = if (showTables) "In the bar" else "Not in the bar", selected = showTables, icon = Icons.Filled.EmojiEvents) { toggle(TABLES_PILL) })
                 add(MuiItem("UFC", hint = if (showUfc) "In the bar" else "Not in the bar", selected = showUfc, icon = Icons.Filled.SportsMma) { toggle(UFC_PILL) })
                 sportsActive.forEach { sp ->
                     val inBar = sp.name !in sportHidden
@@ -451,6 +467,22 @@ internal fun MuiSportsScreen(
 }
 
 // ------------------------------------------------------------------ small pieces
+
+/** A round button in the Sports top bar: just its icon, with its name beside it while highlighted. */
+@Composable
+private fun MuiTopRound(vector: ImageVector, label: String, selected: Boolean = false, onClick: () -> Unit) {
+    MuiFocusBox(shape = RoundedCornerShape(50), scale = 1f, onClick = onClick, ringGap = if (selected) 2.dp else 0.dp) { focused ->
+        val fg = if (selected) Mui.onAccent else Mui.Text
+        Row(
+            Modifier.height(44.dp).widthIn(min = 44.dp).clip(RoundedCornerShape(50)).background(if (selected) Mui.accent else Mui.Card)
+                .padding(horizontal = if (focused) 14.dp else 0.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(vector, null, tint = fg, modifier = Modifier.size(20.dp))
+            if (focused) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 16, color = fg) }
+        }
+    }
+}
 
 /** The order you gave the sports in the top bar (kept on this device). */
 /** Keys in the hidden set for the two fixed pills (sports are kept by their enum name). */

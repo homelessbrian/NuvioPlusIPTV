@@ -50,4 +50,14 @@
     <string name="msp_weather">天氣</string>
     <string name="msp_on_tv">電視轉播</string>
     <string name="msp_round">輪次</string>
+    <string name="msp_sports_settings">體育設定</string>
+    <string name="msp_now" formatted="true">正在播出 %1$s</string>
+    <string name="msp_next_at" formatted="true">接下來：%2$s %1$s</string>
+    <string name="msp_not_in_playlists">不在你的播放清單中 · 按 OK 選擇頻道</string>
+    <string name="msp_no_guide">此頻道沒有節目表</string>
+    <string name="msp_ok_play_here">按 OK 在此播放 · 再按 OK 全螢幕</string>
+    <string name="msp_ok_full_screen">按 OK 全螢幕</string>
+    <string name="msp_hold_ok_networks">長按 OK：其他副本 · 選擇頻道 · 自動</string>
+    <string name="msp_other_copies">其他副本</string>
+    <string name="msp_back_to_automatic">恢復自動</string>
 </resources>

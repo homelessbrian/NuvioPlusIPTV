@@ -50,4 +50,14 @@
     <string name="msp_weather">Погода</string>
     <string name="msp_on_tv">По ТВ</string>
     <string name="msp_round">Тур</string>
+    <string name="msp_sports_settings">Настройки спорта</string>
+    <string name="msp_now" formatted="true">Сейчас %1$s</string>
+    <string name="msp_next_at" formatted="true">Далее: %1$s в %2$s</string>
+    <string name="msp_not_in_playlists">Нет в ваших плейлистах · OK, чтобы выбрать канал</string>
+    <string name="msp_no_guide">Нет телегида для этого канала</string>
+    <string name="msp_ok_play_here">OK — смотреть здесь · ещё раз OK — на весь экран</string>
+    <string name="msp_ok_full_screen">OK — на весь экран</string>
+    <string name="msp_hold_ok_networks">Удерживайте OK: другие копии · выбрать канал · автоматически</string>
+    <string name="msp_other_copies">Другие копии</string>
+    <string name="msp_back_to_automatic">Снова автоматически</string>
 </resources>

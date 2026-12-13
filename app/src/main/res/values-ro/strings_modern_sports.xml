@@ -50,4 +50,14 @@
     <string name="msp_weather">Vreme</string>
     <string name="msp_on_tv">La TV</string>
     <string name="msp_round">Etapa</string>
+    <string name="msp_sports_settings">Setări Sport</string>
+    <string name="msp_now" formatted="true">Acum %1$s</string>
+    <string name="msp_next_at" formatted="true">Urmează: %1$s la %2$s</string>
+    <string name="msp_not_in_playlists">Nu e în listele tale · OK ca să alegi un canal</string>
+    <string name="msp_no_guide">Niciun ghid pentru acest canal</string>
+    <string name="msp_ok_play_here">OK redă aici · din nou OK pe tot ecranul</string>
+    <string name="msp_ok_full_screen">OK ecran complet</string>
+    <string name="msp_hold_ok_networks">Ține OK: alte copii · alege un canal · automat</string>
+    <string name="msp_other_copies">Alte copii</string>
+    <string name="msp_back_to_automatic">Înapoi la automat</string>
 </resources>

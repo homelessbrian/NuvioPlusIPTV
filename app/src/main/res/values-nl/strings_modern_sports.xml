@@ -50,4 +50,14 @@
     <string name="msp_weather">Weer</string>
     <string name="msp_on_tv">Op tv</string>
     <string name="msp_round">Speelronde</string>
+    <string name="msp_sports_settings">Sportinstellingen</string>
+    <string name="msp_now" formatted="true">Nu %1$s</string>
+    <string name="msp_next_at" formatted="true">Hierna: %1$s om %2$s</string>
+    <string name="msp_not_in_playlists">Niet in je playlists · OK om een zender te kiezen</string>
+    <string name="msp_no_guide">Geen gids voor deze zender</string>
+    <string name="msp_ok_play_here">OK speelt hier · nogmaals OK voor volledig scherm</string>
+    <string name="msp_ok_full_screen">OK volledig scherm</string>
+    <string name="msp_hold_ok_networks">OK ingedrukt: andere kopieën · zender kiezen · automatisch</string>
+    <string name="msp_other_copies">Andere kopieën</string>
+    <string name="msp_back_to_automatic">Weer automatisch</string>
 </resources>

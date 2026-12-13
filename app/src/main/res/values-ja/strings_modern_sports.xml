@@ -50,4 +50,14 @@
     <string name="msp_weather">天気</string>
     <string name="msp_on_tv">テレビ</string>
     <string name="msp_round">節</string>
+    <string name="msp_sports_settings">スポーツ設定</string>
+    <string name="msp_now" formatted="true">放送中 %1$s</string>
+    <string name="msp_next_at" formatted="true">次: %2$s %1$s</string>
+    <string name="msp_not_in_playlists">プレイリストにありません · OKでチャンネルを選択</string>
+    <string name="msp_no_guide">このチャンネルの番組表はありません</string>
+    <string name="msp_ok_play_here">OKでここで再生 · もう一度OKで全画面</string>
+    <string name="msp_ok_full_screen">OKで全画面</string>
+    <string name="msp_hold_ok_networks">OK長押し: 他のコピー · チャンネルを選ぶ · 自動</string>
+    <string name="msp_other_copies">他のコピー</string>
+    <string name="msp_back_to_automatic">自動に戻す</string>
 </resources>

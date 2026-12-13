@@ -50,4 +50,14 @@
     <string name="msp_weather">मौसम</string>
     <string name="msp_on_tv">टीवी पर</string>
     <string name="msp_round">राउंड</string>
+    <string name="msp_sports_settings">खेल सेटिंग</string>
+    <string name="msp_now" formatted="true">अभी %1$s</string>
+    <string name="msp_next_at" formatted="true">अगला: %1$s, %2$s बजे</string>
+    <string name="msp_not_in_playlists">आपकी प्लेलिस्ट में नहीं · चैनल चुनने के लिए OK</string>
+    <string name="msp_no_guide">इस चैनल की गाइड नहीं</string>
+    <string name="msp_ok_play_here">OK यहीं चलाएँ · फिर OK पूरी स्क्रीन</string>
+    <string name="msp_ok_full_screen">OK पूरी स्क्रीन</string>
+    <string name="msp_hold_ok_networks">OK दबाए रखें: दूसरी कॉपी · चैनल चुनें · अपने-आप</string>
+    <string name="msp_other_copies">दूसरी कॉपी</string>
+    <string name="msp_back_to_automatic">फिर अपने-आप</string>
 </resources>

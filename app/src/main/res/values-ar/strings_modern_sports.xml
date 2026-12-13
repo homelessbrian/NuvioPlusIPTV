@@ -50,4 +50,14 @@
     <string name="msp_weather">الطقس</string>
     <string name="msp_on_tv">على التلفاز</string>
     <string name="msp_round">الجولة</string>
+    <string name="msp_sports_settings">إعدادات الرياضة</string>
+    <string name="msp_now" formatted="true">الآن %1$s</string>
+    <string name="msp_next_at" formatted="true">التالي: %1$s الساعة %2$s</string>
+    <string name="msp_not_in_playlists">غير موجودة في قوائمك · اضغط OK لاختيار قناة</string>
+    <string name="msp_no_guide">لا يوجد دليل لهذه القناة</string>
+    <string name="msp_ok_play_here">OK للتشغيل هنا · OK مرة أخرى لملء الشاشة</string>
+    <string name="msp_ok_full_screen">OK ملء الشاشة</string>
+    <string name="msp_hold_ok_networks">اضغط مطولًا OK: نسخ أخرى · اختر قناة · تلقائي</string>
+    <string name="msp_other_copies">نسخ أخرى</string>
+    <string name="msp_back_to_automatic">العودة إلى التلقائي</string>
 </resources>

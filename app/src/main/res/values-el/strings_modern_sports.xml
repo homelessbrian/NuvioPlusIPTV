@@ -50,4 +50,14 @@
     <string name="msp_weather">Καιρός</string>
     <string name="msp_on_tv">Στην TV</string>
     <string name="msp_round">Αγωνιστική</string>
+    <string name="msp_sports_settings">Ρυθμίσεις αθλημάτων</string>
+    <string name="msp_now" formatted="true">Τώρα %1$s</string>
+    <string name="msp_next_at" formatted="true">Μετά: %1$s στις %2$s</string>
+    <string name="msp_not_in_playlists">Δεν βρέθηκε στις λίστες σου · OK για να διαλέξεις κανάλι</string>
+    <string name="msp_no_guide">Δεν υπάρχει πρόγραμμα για αυτό το κανάλι</string>
+    <string name="msp_ok_play_here">OK παίζει εδώ · ξανά OK για πλήρη οθόνη</string>
+    <string name="msp_ok_full_screen">OK πλήρης οθόνη</string>
+    <string name="msp_hold_ok_networks">Κράτα OK: άλλα αντίγραφα · επιλογή καναλιού · αυτόματα</string>
+    <string name="msp_other_copies">Άλλα αντίγραφα</string>
+    <string name="msp_back_to_automatic">Ξανά αυτόματα</string>
 </resources>

@@ -451,6 +451,21 @@ fun SettingsScreen(
         }
     }
 
+    // Opened at a page from elsewhere (the Sports top bar's gear opens Sports).
+    val openAt by SettingsOpenAt.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(openAt) {
+        val at = openAt ?: return@LaunchedEffect
+        if (visibleSections.any { it.category == at }) {
+            searchJump = null
+            returnToSearch = false
+            allowDetailAutofocus = true
+            selectedCategory = at
+            pendingContentFocusCategory = at
+            pendingContentFocusRequestId += 1L
+        }
+        SettingsOpenAt.pending.value = null
+    }
+
     // A VPN file opened from a file manager: show the VPN page, which imports it.
     val openedVpnFile by VpnOpenedFile.pending.collectAsStateWithLifecycle()
     LaunchedEffect(openedVpnFile) {
@@ -1442,3 +1457,8 @@ private fun Key.isDirection(): Boolean =
         this == Key.DirectionDown ||
         this == Key.DirectionLeft ||
         this == Key.DirectionRight
+
+/** A Settings page to open on arrival (set just before navigating to Settings). */
+internal object SettingsOpenAt {
+    val pending = kotlinx.coroutines.flow.MutableStateFlow<SettingsCategory?>(null)
+}

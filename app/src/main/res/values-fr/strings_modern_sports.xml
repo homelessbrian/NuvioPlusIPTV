@@ -50,4 +50,14 @@
     <string name="msp_weather">Météo</string>
     <string name="msp_on_tv">À la télé</string>
     <string name="msp_round">Journée</string>
+    <string name="msp_sports_settings">Réglages Sports</string>
+    <string name="msp_now" formatted="true">En ce moment %1$s</string>
+    <string name="msp_next_at" formatted="true">Ensuite : %1$s à %2$s</string>
+    <string name="msp_not_in_playlists">Introuvable dans vos playlists · OK pour choisir une chaîne</string>
+    <string name="msp_no_guide">Pas de guide pour cette chaîne</string>
+    <string name="msp_ok_play_here">OK lance ici · OK à nouveau pour le plein écran</string>
+    <string name="msp_ok_full_screen">OK plein écran</string>
+    <string name="msp_hold_ok_networks">Maintenir OK : autres copies · choisir une chaîne · automatique</string>
+    <string name="msp_other_copies">Autres copies</string>
+    <string name="msp_back_to_automatic">Revenir en automatique</string>
 </resources>

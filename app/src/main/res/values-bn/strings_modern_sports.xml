@@ -50,4 +50,14 @@
     <string name="msp_weather">আবহাওয়া</string>
     <string name="msp_on_tv">টিভিতে</string>
     <string name="msp_round">রাউন্ড</string>
+    <string name="msp_sports_settings">খেলার সেটিংস</string>
+    <string name="msp_now" formatted="true">এখন %1$s</string>
+    <string name="msp_next_at" formatted="true">পরে: %1$s, %2$s-এ</string>
+    <string name="msp_not_in_playlists">আপনার প্লেলিস্টে নেই · চ্যানেল বেছে নিতে OK</string>
+    <string name="msp_no_guide">এই চ্যানেলের গাইড নেই</string>
+    <string name="msp_ok_play_here">OK এখানে চালায় · আবার OK পুরো স্ক্রিন</string>
+    <string name="msp_ok_full_screen">OK পুরো স্ক্রিন</string>
+    <string name="msp_hold_ok_networks">OK ধরে রাখুন: অন্য কপি · চ্যানেল বাছুন · স্বয়ংক্রিয়</string>
+    <string name="msp_other_copies">অন্য কপি</string>
+    <string name="msp_back_to_automatic">আবার স্বয়ংক্রিয়</string>
 </resources>

@@ -50,4 +50,14 @@
     <string name="msp_weather">Počasí</string>
     <string name="msp_on_tv">V TV</string>
     <string name="msp_round">Kolo</string>
+    <string name="msp_sports_settings">Nastavení sportu</string>
+    <string name="msp_now" formatted="true">Nyní %1$s</string>
+    <string name="msp_next_at" formatted="true">Potom: %1$s v %2$s</string>
+    <string name="msp_not_in_playlists">Není ve vašich playlistech · OK pro výběr kanálu</string>
+    <string name="msp_no_guide">Pro tento kanál není program</string>
+    <string name="msp_ok_play_here">OK přehraje zde · znovu OK na celou obrazovku</string>
+    <string name="msp_ok_full_screen">OK celá obrazovka</string>
+    <string name="msp_hold_ok_networks">Podržte OK: další kopie · vybrat kanál · automaticky</string>
+    <string name="msp_other_copies">Další kopie</string>
+    <string name="msp_back_to_automatic">Zpět na automatiku</string>
 </resources>

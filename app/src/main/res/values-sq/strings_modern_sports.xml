@@ -50,4 +50,14 @@
     <string name="msp_weather">Moti</string>
     <string name="msp_on_tv">Në TV</string>
     <string name="msp_round">Java</string>
+    <string name="msp_sports_settings">Cilësimet e sportit</string>
+    <string name="msp_now" formatted="true">Tani %1$s</string>
+    <string name="msp_next_at" formatted="true">Më pas: %1$s në %2$s</string>
+    <string name="msp_not_in_playlists">Nuk gjendet në listat e tua · OK për të zgjedhur kanal</string>
+    <string name="msp_no_guide">Nuk ka guidë për këtë kanal</string>
+    <string name="msp_ok_play_here">OK e luan këtu · OK sërish për ekran të plotë</string>
+    <string name="msp_ok_full_screen">OK ekran i plotë</string>
+    <string name="msp_hold_ok_networks">Mbaj OK: kopje të tjera · zgjidh kanal · automatik</string>
+    <string name="msp_other_copies">Kopje të tjera</string>
+    <string name="msp_back_to_automatic">Kthehu në automatik</string>
 </resources>

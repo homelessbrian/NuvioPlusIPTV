@@ -50,4 +50,14 @@
     <string name="msp_weather">Време</string>
     <string name="msp_on_tv">По ТВ</string>
     <string name="msp_round">Кръг</string>
+    <string name="msp_sports_settings">Настройки за спорт</string>
+    <string name="msp_now" formatted="true">Сега %1$s</string>
+    <string name="msp_next_at" formatted="true">След това: %1$s в %2$s</string>
+    <string name="msp_not_in_playlists">Няма го в плейлистите ти · OK за избор на канал</string>
+    <string name="msp_no_guide">Няма програма за този канал</string>
+    <string name="msp_ok_play_here">OK пуска тук · OK отново за цял екран</string>
+    <string name="msp_ok_full_screen">OK цял екран</string>
+    <string name="msp_hold_ok_networks">Задръж OK: други копия · избор на канал · автоматично</string>
+    <string name="msp_other_copies">Други копия</string>
+    <string name="msp_back_to_automatic">Пак автоматично</string>
 </resources>

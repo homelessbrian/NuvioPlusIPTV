@@ -50,4 +50,14 @@
     <string name="msp_weather">Orai</string>
     <string name="msp_on_tv">Per TV</string>
     <string name="msp_round">Turas</string>
+    <string name="msp_sports_settings">Sporto nustatymai</string>
+    <string name="msp_now" formatted="true">Dabar %1$s</string>
+    <string name="msp_next_at" formatted="true">Toliau: %1$s %2$s</string>
+    <string name="msp_not_in_playlists">Nėra jūsų sąrašuose · OK – pasirinkti kanalą</string>
+    <string name="msp_no_guide">Šis kanalas neturi programos</string>
+    <string name="msp_ok_play_here">OK paleidžia čia · dar kartą OK – visas ekranas</string>
+    <string name="msp_ok_full_screen">OK – visas ekranas</string>
+    <string name="msp_hold_ok_networks">Laikykite OK: kitos kopijos · pasirinkti kanalą · automatiškai</string>
+    <string name="msp_other_copies">Kitos kopijos</string>
+    <string name="msp_back_to_automatic">Vėl automatiškai</string>
 </resources>

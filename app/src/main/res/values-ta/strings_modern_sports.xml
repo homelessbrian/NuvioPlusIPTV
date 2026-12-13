@@ -50,4 +50,14 @@
     <string name="msp_weather">வானிலை</string>
     <string name="msp_on_tv">டிவியில்</string>
     <string name="msp_round">சுற்று</string>
+    <string name="msp_sports_settings">விளையாட்டு அமைப்புகள்</string>
+    <string name="msp_now" formatted="true">இப்போது %1$s</string>
+    <string name="msp_next_at" formatted="true">அடுத்து: %1$s, %2$s மணிக்கு</string>
+    <string name="msp_not_in_playlists">உங்கள் பட்டியல்களில் இல்லை · சேனல் தேர்வு செய்ய OK</string>
+    <string name="msp_no_guide">இந்த சேனலுக்கு வழிகாட்டி இல்லை</string>
+    <string name="msp_ok_play_here">OK இங்கே இயக்கும் · மீண்டும் OK முழுத் திரை</string>
+    <string name="msp_ok_full_screen">OK முழுத் திரை</string>
+    <string name="msp_hold_ok_networks">OK ஐ அழுத்திப் பிடி: பிற நகல்கள் · சேனல் தேர்வு · தானாக</string>
+    <string name="msp_other_copies">பிற நகல்கள்</string>
+    <string name="msp_back_to_automatic">மீண்டும் தானாக</string>
 </resources>

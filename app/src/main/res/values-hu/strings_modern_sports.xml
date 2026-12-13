@@ -50,4 +50,14 @@
     <string name="msp_weather">Időjárás</string>
     <string name="msp_on_tv">A tévében</string>
     <string name="msp_round">Forduló</string>
+    <string name="msp_sports_settings">Sport beállításai</string>
+    <string name="msp_now" formatted="true">Most: %1$s</string>
+    <string name="msp_next_at" formatted="true">Utána: %1$s, %2$s</string>
+    <string name="msp_not_in_playlists">Nincs a listáidban · OK a csatorna kiválasztásához</string>
+    <string name="msp_no_guide">Nincs műsor ehhez a csatornához</string>
+    <string name="msp_ok_play_here">OK itt játssza · újra OK a teljes képernyőhöz</string>
+    <string name="msp_ok_full_screen">OK teljes képernyő</string>
+    <string name="msp_hold_ok_networks">OK nyomva tartva: más példányok · csatorna választása · automatikus</string>
+    <string name="msp_other_copies">Más példányok</string>
+    <string name="msp_back_to_automatic">Vissza automatikusra</string>
 </resources>

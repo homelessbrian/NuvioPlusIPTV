@@ -1888,6 +1888,10 @@ private fun PlaybackNavHost(
                         navController.navigate(Screen.LiveTvPlayer.route) { launchSingleTop = true }
                     },
                     onOpenAddons = { navController.navigate(Screen.AddonManager.route) { launchSingleTop = true } },
+                    onOpenSettings = {
+                        com.nuvio.tv.ui.screens.settings.SettingsOpenAt.pending.value = com.nuvio.tv.ui.screens.settings.SettingsCategory.SPORTS
+                        navController.navigate(Screen.Settings.route) { launchSingleTop = true }
+                    },
                     onOpenMultiview = { channelKey ->
                         com.nuvio.tv.livetv.sports.SportsWatchLaunch.request(2, channelKey)
                         navController.navigate(Screen.SportsMultiview.route) { launchSingleTop = true }

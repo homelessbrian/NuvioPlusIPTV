@@ -50,4 +50,14 @@
     <string name="msp_weather">Cuaca</string>
     <string name="msp_on_tv">Di TV</string>
     <string name="msp_round">Pekan</string>
+    <string name="msp_sports_settings">Setelan olahraga</string>
+    <string name="msp_now" formatted="true">Sekarang %1$s</string>
+    <string name="msp_next_at" formatted="true">Berikutnya: %1$s pukul %2$s</string>
+    <string name="msp_not_in_playlists">Tidak ada di daftar putarmu · OK untuk memilih saluran</string>
+    <string name="msp_no_guide">Tidak ada panduan untuk saluran ini</string>
+    <string name="msp_ok_play_here">OK putar di sini · OK lagi untuk layar penuh</string>
+    <string name="msp_ok_full_screen">OK layar penuh</string>
+    <string name="msp_hold_ok_networks">Tahan OK: salinan lain · pilih saluran · otomatis</string>
+    <string name="msp_other_copies">Salinan lain</string>
+    <string name="msp_back_to_automatic">Kembali otomatis</string>
 </resources>
