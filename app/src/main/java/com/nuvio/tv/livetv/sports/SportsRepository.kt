@@ -863,7 +863,46 @@ class SportsRepository @Inject constructor(
     private val backupOn: StateFlow<Boolean> = prefs.settings.map { it.autoBackupChannel }.distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, true)
 
+    // Load off the UI thread and keep lookups in memory. Bound each profile's history.
+    private val gameHistory by lazy { context.getSharedPreferences("sports_game_history", Context.MODE_PRIVATE) }
+    private val recentGames = java.util.concurrent.ConcurrentHashMap<Int, Map<String, String>>()
+
+    private fun loadGames(profile: Int): Map<String, String> = recentGames.computeIfAbsent(profile) {
+        runCatching {
+            val rows = org.json.JSONArray(gameHistory.getString(profile.toString(), "[]") ?: "[]")
+            buildMap<String, String> {
+                for (i in 0 until rows.length()) {
+                    val row = rows.getJSONArray(i)
+                    put(row.getString(0), row.getString(1))
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    internal suspend fun savedGameChannel(id: String): String? = withContext(Dispatchers.IO) { loadGames(prefs.currentProfile)[id] }
+
+    internal fun lastGameChannel(id: String): String? = recentGames[prefs.currentProfile]?.get(id)
+
     init {
+        scope.launch {
+            loadGames(prefs.currentProfile)
+            combine(SportsLive.picked, playback.state.map { state ->
+                state.channelKey.takeIf { state.isPlaying && state.catchupTitle == null }
+            }.distinctUntilChanged()) { pick, playing ->
+                pick?.takeIf { it.first == playing }
+            }.distinctUntilChanged().collect { selection ->
+                val (channel, event) = selection ?: return@collect
+                val profile = prefs.currentProfile
+                val games = LinkedHashMap(loadGames(profile))
+                games.remove(event)
+                games[event] = channel
+                while (games.size > 64) games.remove(games.keys.first())
+                recentGames[profile] = games
+                val rows = org.json.JSONArray()
+                games.forEach { (id, key) -> rows.put(org.json.JSONArray().put(id).put(key)) }
+                gameHistory.edit().putString(profile.toString(), rows.toString()).apply()
+            }
+        }
         // A channel showing a live game won't play or keeps freezing: the player asks here for
         // the next one showing it (wherever the game was started from: here, the Calendar, a
         // reminder, the guide).
