@@ -2646,7 +2646,13 @@ class LiveTvPreferences @Inject internal constructor(
                                     if (l.url != r.url || l.xtreamServer != r.xtreamServer || l.xtreamUsername != r.xtreamUsername ||
                                         l.xtreamPassword != r.xtreamPassword || l.sourceType != r.sourceType || l.stalkerConfig != r.stalkerConfig || l.userAgent != r.userAgent || l.streamFormat != r.streamFormat
                                     ) changed += r.id
+                                    val lineupUrl = r.lineupM3uUrl ?: l.lineupM3uUrl.takeIf {
+                                        l.isXtream && r.isXtream && l.xtreamServer == r.xtreamServer &&
+                                            l.xtreamUsername == r.xtreamUsername && l.xtreamPassword == r.xtreamPassword
+                                    }
+                                    if (l.lineupM3uUrl != lineupUrl) changed += r.id
                                     r.copy(
+                                        lineupM3uUrl = lineupUrl,
                                         lastUpdatedMs = l.lastUpdatedMs, lastError = l.lastError, channelCount = l.channelCount,
                                         serverTimezone = l.serverTimezone, catchupNoHlsSince = l.catchupNoHlsSince,
                                         dispatcharr = l.dispatcharr || r.dispatcharr,
@@ -2728,7 +2734,8 @@ class LiveTvPreferences @Inject internal constructor(
                     addonType = o.optString("addonType"),
                     addonCatalog = o.optString("addonCatalog"),
                     guideNameMatch = o.optBoolean("guideNameMatch", true),
-                    dispatcharr = o.optBoolean("dispatcharr", false)
+                    dispatcharr = o.optBoolean("dispatcharr", false),
+                    lineupM3uUrl = if (o.has("lineupM3uUrl")) o.optString("lineupM3uUrl") else null
                 )
             }
         }.getOrDefault(emptyList())
@@ -2761,6 +2768,7 @@ class LiveTvPreferences @Inject internal constructor(
                     .put("catchupShiftMinutes", s.catchupShiftMinutes)
                     .apply {
                         if (s.dispatcharr) put("dispatcharr", true)
+                        if (s.isXtream) s.lineupM3uUrl?.let { put("lineupM3uUrl", it) }
                         if (s.addonCatalog.isNotBlank()) put("addonType", s.addonType).put("addonCatalog", s.addonCatalog)
                         if (!s.guideNameMatch) put("guideNameMatch", false)
                         if (s.guidesOff.isNotEmpty()) put("guidesOff", JSONArray(s.guidesOff.sorted()))

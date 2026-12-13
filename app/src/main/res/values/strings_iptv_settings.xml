@@ -490,6 +490,14 @@
     <string name="iptv_settings_catch_up_time_zone_2">"Catch-up time zone"</string>
     <string name="iptv_settings_found_1_s">"Found: %1$s"</string>
     <string name="iptv_settings_not_found_yet">"Not found yet"</string>
+    <string name="iptv_settings_xtream_lineup_title">Channel lineup</string>
+    <string name="iptv_settings_xtream_lineup_provider">Channel lineup · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Channel lineup · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U playlist URL (optional)</string>
+    <string name="iptv_settings_xtream_lineup_description">Use the M3U channel names, groups, and order while playing through this Xtream login. Unmatched entries are skipped. Leave blank to use the Xtream lineup. Add the XMLTV link separately under Guides.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Enter a valid HTTP or HTTPS playlist URL.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Could not load the M3U lineup. Using the saved lineup if available.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: No M3U channels matched. Showing the Xtream lineup.</string>
     <string name="iptv_settings_edit_xtream_login">"Edit Xtream login"</string>
     <string name="iptv_settings_load_built_in_guide">"Load built-in guide"</string>
     <string name="iptv_settings_edit_playlist">"Edit playlist"</string>

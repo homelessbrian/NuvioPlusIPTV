@@ -493,6 +493,14 @@
     <string name="iptv_settings_catch_up_time_zone_2">"Zona horaria de la reproducción en diferido"</string>
     <string name="iptv_settings_found_1_s">"Encontrada: %1$s"</string>
     <string name="iptv_settings_not_found_yet">"Aún no se ha encontrado"</string>
+    <string name="iptv_settings_xtream_lineup_title">Lista de canales</string>
+    <string name="iptv_settings_xtream_lineup_provider">Lista de canales · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Lista de canales · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL de la lista M3U (opcional)</string>
+    <string name="iptv_settings_xtream_lineup_description">Usa los nombres, los grupos y el orden de los canales de la lista M3U y reprodúcelos con esta cuenta Xtream. Se omiten los canales sin coincidencia. Déjalo en blanco para usar la lista de Xtream. Añade el enlace XMLTV por separado en Guías.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Introduce una URL HTTP o HTTPS válida para la lista.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: No se pudo cargar la lista M3U. Se usará la copia guardada si está disponible.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Ningún canal de la lista M3U coincide. Se muestra la lista de Xtream.</string>
     <string name="iptv_settings_edit_xtream_login">"Editar acceso Xtream"</string>
     <string name="iptv_settings_load_built_in_guide">"Cargar guía integrada"</string>
     <string name="iptv_settings_edit_playlist">"Editar lista de reproducción"</string>
