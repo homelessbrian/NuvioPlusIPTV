@@ -98,8 +98,10 @@ internal fun displayNote(context: Context, ev: SportsEvent): String? = when (ev.
  */
 internal fun displaySubtitle(context: Context, ev: SportsEvent): String? {
     var out = ev.subtitle ?: return null
-    if (ev.round != null) out = Regex("""^Round \d+""").replaceFirst(out) { context.getString(R.string.iptv_sports_round, ev.round) }
-    if (ev.week != null) out = Regex("""Week \d+""").replaceFirst(out) { context.getString(R.string.iptv_sports_week, ev.week) }
+    if (ev.round != null) out = Regex("""^Round \d+""").replaceFirst(out,
+        Regex.escapeReplacement(context.getString(R.string.iptv_sports_round, ev.round)))
+    if (ev.week != null) out = Regex("""Week \d+""").replaceFirst(out,
+        Regex.escapeReplacement(context.getString(R.string.iptv_sports_week, ev.week)))
     return out
 }
 

@@ -138,8 +138,6 @@ data class SportsEvent(
     val subtitle: String?,
     /** "3rd · 4:12", "72'", "Final", "Halftime"… (the start time is worked out on screen). */
     val status: String?,
-    /** What [status] means, so it can be shown in the language on screen ("final" | "ft" | "live" | "postponed" | "halftime" | "half1" | "half2" | "ended"). Null: show [status] as stored. */
-    val statusCode: String? = null,
     val away: Side?,
     val home: Side?,
     val broadcasts: List<String> = emptyList(),
@@ -154,14 +152,6 @@ data class SportsEvent(
     val espnId: String? = null,
     /** Short note on event cards ("Day 4 of 7", "Main card"). */
     val note: String? = null,
-    /** What [note] means, so it can be shown in the language on screen ("tbc" | "starts_today" | "until" | "race" | "race_live" | "race_session_live" | "race_next"). Null: show [note] as stored. */
-    val noteCode: String? = null,
-    /** The session label for [noteCode] "race_session_live" / "race_next". */
-    val noteArg: String? = null,
-    /** The round number when the subtitle starts "Round N" (TheSportsDB games). */
-    val round: Int? = null,
-    /** The week number when the subtitle contains "Week N" (ESPN games). */
-    val week: Int? = null,
     /** When it ends, when known (shows found in the guide). */
     val endMs: Long? = null,
     /** A name you follow that this show mentions ("Luke Littler"). */
@@ -171,7 +161,17 @@ data class SportsEvent(
     /** A few lines about the event (wrestling shows, from TheSportsDB). */
     val about: String? = null,
     /** A race weekend's sessions, in time order (the event itself is the next or live one). */
-    val sessions: List<EventSession> = emptyList()
+    val sessions: List<EventSession> = emptyList(),
+    /** A status code for translation at display time. Null displays [status] as stored. */
+    val statusCode: String? = null,
+    /** A note code for translation at display time. Null displays [note] as stored. */
+    val noteCode: String? = null,
+    /** The session label for [noteCode] "race_session_live" / "race_next". */
+    val noteArg: String? = null,
+    /** The round number when the subtitle starts "Round N" (TheSportsDB games). */
+    val round: Int? = null,
+    /** The week number when the subtitle contains "Week N" (ESPN games). */
+    val week: Int? = null,
 ) {
     val sides: List<Side> get() = listOfNotNull(away, home)
     val hasScore: Boolean get() = (state == GameState.LIVE || state == GameState.POST) && sides.size == 2 && sides.all { !it.score.isNullOrBlank() }

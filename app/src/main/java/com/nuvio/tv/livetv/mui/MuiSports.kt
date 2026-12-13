@@ -293,7 +293,7 @@ internal fun MuiSportsScreen(
                         onLong = { pillMenu = TABLES_PILL },
                         onClick = { view = "tables" }) }
                     items(sportsInBar, key = { it.name }) { sp ->
-                        MuiPill(sp.label, view != "tables" && chip == CHIP_ALL && sportPick == sp.name, vector = sportVector(sp),
+                        MuiPill(stringResource(sp.labelRes), view != "tables" && chip == CHIP_ALL && sportPick == sp.name, vector = sportVector(sp),
                             onLong = { moveSport = sp },
                             onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = sp.name; leaguePick = null })
                     }
@@ -357,7 +357,7 @@ internal fun MuiSportsScreen(
         val list = sportsInBar.map { it.name }
         val i = list.indexOf(sp.name)
         MuiReorderMenu(
-            title = sp.label, subtitle = stringResource(R.string.mui_order_in_the_top_bar), backLabel = stringResource(R.string.mui_move_left), forwardLabel = stringResource(R.string.mui_move_right),
+            title = stringResource(sp.labelRes), subtitle = stringResource(R.string.mui_order_in_the_top_bar), backLabel = stringResource(R.string.mui_move_left), forwardLabel = stringResource(R.string.mui_move_right),
             canBack = i > 0, canForward = i in 0 until list.lastIndex,
             onMove = { delta ->
                 val to = i + delta
@@ -394,7 +394,7 @@ internal fun MuiSportsScreen(
                 add(MuiItem("UFC", hint = if (showUfc) "In the bar" else "Not in the bar", selected = showUfc, icon = Icons.Filled.SportsMma) { toggle(UFC_PILL) })
                 sportsActive.forEach { sp ->
                     val inBar = sp.name !in sportHidden
-                    add(MuiItem(sp.label, hint = if (inBar) "In the bar" else "Not in the bar", selected = inBar, icon = sportVector(sp)) { toggle(sp.name) })
+                    add(MuiItem(stringResource(sp.labelRes), hint = if (inBar) "In the bar" else "Not in the bar", selected = inBar, icon = sportVector(sp)) { toggle(sp.name) })
                 }
                 add(MuiItem(stringResource(R.string.mui_done), icon = Icons.Filled.Check) { manageOpen = false })
             },
@@ -831,7 +831,7 @@ private fun Sections(
             // listed under the message (a card for a later date under "No matches" reads as a contradiction).
             item(key = "no-fights") {
                 Column(Modifier.padding(top = 8.dp)) {
-                    MuiText("No ${leagueObj?.name ?: pickedSport.label} matches", size = 22, strong = true)
+                    MuiText("No ${leagueObj?.name ?: stringResource(pickedSport.labelRes)} matches", size = 22, strong = true)
                     MuiText(dateFmt.format(Date(dayRange.first + 12 * 3_600_000L)), size = 16, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp))
                 }
             }

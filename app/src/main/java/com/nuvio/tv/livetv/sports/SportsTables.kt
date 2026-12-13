@@ -823,7 +823,7 @@ internal fun TeamCard(
 }
 
 /** The card's quick numbers, by sport. */
-private fun cardStats(t: Standings, r: StandingsRow, ordinalFormat: android.icu.text.RuleBasedNumberFormat? = null): List<Pair<Int, String>> {
+private fun cardStats(t: Standings, r: StandingsRow, ordinalFormat: android.icu.text.MessageFormat? = null): List<Pair<Int, String>> {
     val v = r.values
     return when (t.kind) {
         StandingsKind.TABLE -> listOfNotNull(

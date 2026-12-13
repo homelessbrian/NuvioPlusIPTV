@@ -142,8 +142,8 @@ function copyIt(id){
   if(id=='r'&&box)box.style.display='block';
   t.focus();t.select();t.setSelectionRange(0,t.value.length);
   var ok=false;try{ok=document.execCommand('copy')}catch(e){}
-  if(navigator.clipboard&&!ok){navigator.clipboard.writeText(t.value).then(function(){document.getElementById('msg').textContent=copiedTemplate.replace('%1\$d',t.value.length)});return}
-  document.getElementById('msg').textContent=ok?copiedTemplate.replace('%1\$d',t.value.length):copyManually;
+  if(navigator.clipboard&&!ok){navigator.clipboard.writeText(t.value).then(function(){document.getElementById('msg').textContent=copiedTemplate.replace('%1${'$'}d',t.value.length)});return}
+  document.getElementById('msg').textContent=ok?copiedTemplate.replace('%1${'$'}d',t.value.length):copyManually;
 }
 </script></body></html>"""
     }

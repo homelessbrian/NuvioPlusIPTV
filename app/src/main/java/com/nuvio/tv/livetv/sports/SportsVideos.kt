@@ -37,17 +37,12 @@ internal class SportsVideos(
     private val dataGet: (String) -> String,
     private val youTube: InAppYouTubeExtractor
 ) {
-    enum class Kind(val label: String) {
-        REPLAY("Replay"), CONDENSED("Condensed game"), RECAP("Recap"), HIGHLIGHTS("Highlights"), PLAY("Play")
-    }
-
-    /** Kind as a match reason, so its wording can be translated where shown. */
-    internal fun Kind.toVideoKind(): VideoKind = when (this) {
-        Kind.REPLAY -> VideoKind.REPLAY
-        Kind.CONDENSED -> VideoKind.CONDENSED_GAME
-        Kind.RECAP -> VideoKind.RECAP
-        Kind.HIGHLIGHTS -> VideoKind.HIGHLIGHTS
-        Kind.PLAY -> VideoKind.PLAY
+    enum class Kind(val label: String, val videoKind: VideoKind) {
+        REPLAY("Replay", VideoKind.REPLAY),
+        CONDENSED("Condensed game", VideoKind.CONDENSED_GAME),
+        RECAP("Recap", VideoKind.RECAP),
+        HIGHLIGHTS("Highlights", VideoKind.HIGHLIGHTS),
+        PLAY("Play", VideoKind.PLAY)
     }
 
     class Video(
@@ -441,7 +436,7 @@ internal class SportsVideos(
                 url = v.url
             ),
             score = SportsAddonSource.ADDON_SCORE,
-            how = MatchReason.Video(v.kind.toVideoKind(), v.from, v.seconds?.let(::clock)),
+            how = MatchReason.Video(v.kind.videoKind, v.from, v.seconds?.let(::clock)),
             program = null,
             quality = null,
             catchup = false
