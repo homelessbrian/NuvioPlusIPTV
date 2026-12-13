@@ -678,4 +678,33 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d cài đặt</item>
     </plurals>
+    <string name="sharing_group_all">Tất cả cài đặt trong nhóm này</string>
+    <string name="sharing_group_all_note">Đổi cùng lúc mọi cài đặt trong nhóm này. Cài đặt giữ trên TV này không thay đổi.</string>
+    <string name="sharing_value_mixed">Hỗn hợp</string>
+    <string name="sharing_sec_playlists">Danh sách phát</string>
+    <string name="sharing_sec_backup_channels">Kênh dự phòng</string>
+    <string name="sharing_sec_channel_list_look">Giao diện danh sách kênh</string>
+    <string name="sharing_sec_play_bar">Thanh phát và Kênh nhanh</string>
+    <string name="sharing_sec_search">Tìm kiếm</string>
+    <string name="sharing_sec_start_up">Khởi động và chuyển kênh</string>
+    <string name="sharing_sec_tv_home_screen">Màn hình chính TV</string>
+    <string name="sharing_sec_audio_output">Đầu ra âm thanh</string>
+    <string name="sharing_sec_video_hdr">Video và HDR</string>
+    <string name="sharing_sec_sources_autoplay">Nguồn, tự phát và tập tiếp theo</string>
+    <string name="sharing_sec_subtitle_look">Giao diện phụ đề</string>
+    <string name="live_sync_shortcut_off">Đồng bộ đang tắt</string>
+    <string name="live_sync_shortcut_on">Đồng bộ đang bật</string>
+    <string name="live_sync_shortcut_opens">Mở Cài đặt › Hồ sơ &amp; Đồng bộ</string>
+    <string name="live_sync_shortcut_title">Đồng bộ và bản sao lưu</string>
+    <string name="sharing_copy_choose_label">Cài đặt cần sao chép</string>
+    <string name="sharing_drive_disconnect">Ngừng dùng Google Drive</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">Thêm, sửa, xóa và khóa hồ sơ.</string>
+    <string name="sharing_more">Thêm nữa</string>
+    <string name="sharing_page_subtitle">Hồ sơ trên TV này, đồng bộ với thiết bị khác và bản sao lưu, tất cả ở một nơi.</string>
+    <string name="sharing_section_backups">Bản sao lưu</string>
+    <string name="sharing_section_choices">Lựa chọn cho từng cài đặt</string>
+    <string name="sharing_section_choices_summary">Cài đặt nào các hồ sơ dùng chung và cài đặt nào được đồng bộ</string>
+    <string name="sharing_section_profiles">Hồ sơ</string>
+    <string name="sharing_section_profiles_summary">Quản lý hồ sơ và sao chép cài đặt giữa chúng</string>
 </resources>

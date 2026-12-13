@@ -678,4 +678,33 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d 件の設定</item>
     </plurals>
+    <string name="sharing_group_all">このグループのすべての設定</string>
+    <string name="sharing_group_all_note">このグループの設定をまとめて変更します。このテレビにだけ保存される設定は変わりません。</string>
+    <string name="sharing_value_mixed">混在</string>
+    <string name="sharing_sec_playlists">プレイリスト</string>
+    <string name="sharing_sec_backup_channels">予備チャンネル</string>
+    <string name="sharing_sec_channel_list_look">チャンネル一覧の表示</string>
+    <string name="sharing_sec_play_bar">再生バーとクイックチャンネル</string>
+    <string name="sharing_sec_search">検索</string>
+    <string name="sharing_sec_start_up">起動とチャンネル切り替え</string>
+    <string name="sharing_sec_tv_home_screen">テレビのホーム画面</string>
+    <string name="sharing_sec_audio_output">音声出力</string>
+    <string name="sharing_sec_video_hdr">映像とHDR</string>
+    <string name="sharing_sec_sources_autoplay">ソース・自動再生・次のエピソード</string>
+    <string name="sharing_sec_subtitle_look">字幕の表示</string>
+    <string name="live_sync_shortcut_off">同期はオフです</string>
+    <string name="live_sync_shortcut_on">同期はオンです</string>
+    <string name="live_sync_shortcut_opens">設定 › プロフィールと同期 を開きます</string>
+    <string name="live_sync_shortcut_title">同期とバックアップ</string>
+    <string name="sharing_copy_choose_label">コピーする設定</string>
+    <string name="sharing_drive_disconnect">Google ドライブの使用をやめる</string>
+    <string name="sharing_google_drive">Google ドライブ</string>
+    <string name="sharing_manage_profiles_summary">プロフィールの追加、編集、削除、ロック。</string>
+    <string name="sharing_more">その他</string>
+    <string name="sharing_page_subtitle">このテレビのプロフィール、他のデバイスとの同期、バックアップをひとつの場所で。</string>
+    <string name="sharing_section_backups">バックアップ</string>
+    <string name="sharing_section_choices">各設定の選択</string>
+    <string name="sharing_section_choices_summary">プロフィール間で共有する設定と同期する設定</string>
+    <string name="sharing_section_profiles">プロフィール</string>
+    <string name="sharing_section_profiles_summary">プロフィールを管理し、設定をコピーします</string>
 </resources>

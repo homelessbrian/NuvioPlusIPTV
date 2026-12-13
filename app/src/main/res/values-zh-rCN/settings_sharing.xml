@@ -678,4 +678,33 @@
     <plurals name="sharing_settings_count">
         <item quantity="other">%d 项设置</item>
     </plurals>
+    <string name="sharing_group_all">此组中的所有设置</string>
+    <string name="sharing_group_all_note">一次更改此组中的所有设置。只保存在这台电视上的设置不会更改。</string>
+    <string name="sharing_value_mixed">不一致</string>
+    <string name="sharing_sec_playlists">播放列表</string>
+    <string name="sharing_sec_backup_channels">备用频道</string>
+    <string name="sharing_sec_channel_list_look">频道列表外观</string>
+    <string name="sharing_sec_play_bar">播放栏和快捷频道</string>
+    <string name="sharing_sec_search">搜索</string>
+    <string name="sharing_sec_start_up">启动和换台</string>
+    <string name="sharing_sec_tv_home_screen">电视主屏幕</string>
+    <string name="sharing_sec_audio_output">音频输出</string>
+    <string name="sharing_sec_video_hdr">视频和 HDR</string>
+    <string name="sharing_sec_sources_autoplay">来源、自动播放和下一集</string>
+    <string name="sharing_sec_subtitle_look">字幕外观</string>
+    <string name="live_sync_shortcut_off">同步已关闭</string>
+    <string name="live_sync_shortcut_on">同步已开启</string>
+    <string name="live_sync_shortcut_opens">打开 设置 › 个人资料与同步</string>
+    <string name="live_sync_shortcut_title">同步和备份</string>
+    <string name="sharing_copy_choose_label">要复制的设置</string>
+    <string name="sharing_drive_disconnect">停止使用 Google 云端硬盘</string>
+    <string name="sharing_google_drive">Google 云端硬盘</string>
+    <string name="sharing_manage_profiles_summary">添加、编辑、删除和锁定个人资料。</string>
+    <string name="sharing_more">更多</string>
+    <string name="sharing_page_subtitle">这台电视上的个人资料、与其他设备的同步以及备份，都在一处。</string>
+    <string name="sharing_section_backups">备份</string>
+    <string name="sharing_section_choices">每项设置的选择</string>
+    <string name="sharing_section_choices_summary">哪些设置在个人资料间共享，哪些会同步</string>
+    <string name="sharing_section_profiles">个人资料</string>
+    <string name="sharing_section_profiles_summary">管理个人资料并在它们之间复制设置</string>
 </resources>

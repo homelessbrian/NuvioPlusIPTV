@@ -679,4 +679,33 @@
         <item quantity="one">%d cilësim</item>
         <item quantity="other">%d cilësime</item>
     </plurals>
+    <string name="sharing_group_all">Të gjitha cilësimet në këtë grup</string>
+    <string name="sharing_group_all_note">Ndryshon njëherësh të gjitha cilësimet e këtij grupi. Cilësimet që mbeten në këtë televizor nuk ndryshojnë.</string>
+    <string name="sharing_value_mixed">Të përziera</string>
+    <string name="sharing_sec_playlists">Listat e luajtjes</string>
+    <string name="sharing_sec_backup_channels">Kanalet rezervë</string>
+    <string name="sharing_sec_channel_list_look">Pamja e listës së kanaleve</string>
+    <string name="sharing_sec_play_bar">Shiriti i luajtjes dhe \"Kanale të shpejta\</string>
+    <string name="sharing_sec_search">Kërkimi</string>
+    <string name="sharing_sec_start_up">Nisja dhe ndërrimi i kanaleve</string>
+    <string name="sharing_sec_tv_home_screen">Ekrani bazë i televizorit</string>
+    <string name="sharing_sec_audio_output">Dalja e audios</string>
+    <string name="sharing_sec_video_hdr">Video dhe HDR</string>
+    <string name="sharing_sec_sources_autoplay">Burimet, luajtja automatike dhe episodi tjetër</string>
+    <string name="sharing_sec_subtitle_look">Pamja e titrave</string>
+    <string name="live_sync_shortcut_off">Sinkronizimi është joaktiv</string>
+    <string name="live_sync_shortcut_on">Sinkronizimi është aktiv</string>
+    <string name="live_sync_shortcut_opens">Hap Cilësimet › Profilet &amp; Sinkronizimi</string>
+    <string name="live_sync_shortcut_title">Sinkronizimi dhe kopjet rezervë</string>
+    <string name="sharing_copy_choose_label">Cilësimet për t\'u kopjuar</string>
+    <string name="sharing_drive_disconnect">Ndalo përdorimin e Google Drive</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">Shto, modifiko, fshi dhe kyç profile.</string>
+    <string name="sharing_more">Më shumë</string>
+    <string name="sharing_page_subtitle">Profilet në këtë televizor, sinkronizimi me pajisjet e tjera dhe kopjet rezervë, të gjitha në një vend.</string>
+    <string name="sharing_section_backups">Kopjet rezervë</string>
+    <string name="sharing_section_choices">Zgjedhjet për çdo cilësim</string>
+    <string name="sharing_section_choices_summary">Cilat cilësime ndajnë profilet dhe cilat sinkronizohen</string>
+    <string name="sharing_section_profiles">Profilet</string>
+    <string name="sharing_section_profiles_summary">Menaxho profilet dhe kopjo cilësime mes tyre</string>
 </resources>

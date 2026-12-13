@@ -680,4 +680,33 @@
         <item quantity="many">%d paramètres</item>
         <item quantity="other">%d paramètres</item>
     </plurals>
+    <string name="sharing_group_all">Tous les réglages de ce groupe</string>
+    <string name="sharing_group_all_note">Modifie tous les réglages de ce groupe en une fois. Les réglages gardés sur ce téléviseur ne changent pas.</string>
+    <string name="sharing_value_mixed">Mixte</string>
+    <string name="sharing_sec_playlists">Playlists</string>
+    <string name="sharing_sec_backup_channels">Chaînes de secours</string>
+    <string name="sharing_sec_channel_list_look">Apparence de la liste des chaînes</string>
+    <string name="sharing_sec_play_bar">Barre de lecture et Chaînes rapides</string>
+    <string name="sharing_sec_search">Recherche</string>
+    <string name="sharing_sec_start_up">Démarrage et changement de chaîne</string>
+    <string name="sharing_sec_tv_home_screen">Écran d\'accueil du téléviseur</string>
+    <string name="sharing_sec_audio_output">Sortie audio</string>
+    <string name="sharing_sec_video_hdr">Vidéo et HDR</string>
+    <string name="sharing_sec_sources_autoplay">Sources, lecture auto et épisode suivant</string>
+    <string name="sharing_sec_subtitle_look">Apparence des sous-titres</string>
+    <string name="live_sync_shortcut_off">La synchronisation est désactivée</string>
+    <string name="live_sync_shortcut_on">La synchronisation est activée</string>
+    <string name="live_sync_shortcut_opens">Ouvre Paramètres › Profils et synchronisation</string>
+    <string name="live_sync_shortcut_title">Synchronisation et sauvegardes</string>
+    <string name="sharing_copy_choose_label">Réglages à copier</string>
+    <string name="sharing_drive_disconnect">Ne plus utiliser Google Drive</string>
+    <string name="sharing_google_drive">Google Drive</string>
+    <string name="sharing_manage_profiles_summary">Ajoutez, modifiez, supprimez et verrouillez des profils.</string>
+    <string name="sharing_more">Plus</string>
+    <string name="sharing_page_subtitle">Les profils de ce téléviseur, la synchronisation avec vos autres appareils et les sauvegardes, au même endroit.</string>
+    <string name="sharing_section_backups">Sauvegardes</string>
+    <string name="sharing_section_choices">Choix pour chaque réglage</string>
+    <string name="sharing_section_choices_summary">Quels réglages les profils partagent, et lesquels se synchronisent</string>
+    <string name="sharing_section_profiles">Profils</string>
+    <string name="sharing_section_profiles_summary">Gérez les profils et copiez des réglages entre eux</string>
 </resources>

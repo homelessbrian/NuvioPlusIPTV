@@ -40,4 +40,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- Profiles & Sync › Choices for each setting: groups follow the Settings menu order, settings are listed A–Z under clearer headings, and a new "All settings in this group" row changes a whole group at once
 

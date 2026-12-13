@@ -681,4 +681,33 @@
         <item quantity="many">%d настроек</item>
         <item quantity="other">%d настройки</item>
     </plurals>
+    <string name="sharing_group_all">Все настройки этой группы</string>
+    <string name="sharing_group_all_note">Меняет сразу все настройки этой группы. Настройки, которые остаются на этом телевизоре, не меняются.</string>
+    <string name="sharing_value_mixed">По-разному</string>
+    <string name="sharing_sec_playlists">Плейлисты</string>
+    <string name="sharing_sec_backup_channels">Резервные каналы</string>
+    <string name="sharing_sec_channel_list_look">Вид списка каналов</string>
+    <string name="sharing_sec_play_bar">Панель воспроизведения и Быстрые каналы</string>
+    <string name="sharing_sec_search">Поиск</string>
+    <string name="sharing_sec_start_up">Запуск и переключение каналов</string>
+    <string name="sharing_sec_tv_home_screen">Главный экран телевизора</string>
+    <string name="sharing_sec_audio_output">Аудиовыход</string>
+    <string name="sharing_sec_video_hdr">Видео и HDR</string>
+    <string name="sharing_sec_sources_autoplay">Источники, автовоспроизведение и следующая серия</string>
+    <string name="sharing_sec_subtitle_look">Вид субтитров</string>
+    <string name="live_sync_shortcut_off">Синхронизация выключена</string>
+    <string name="live_sync_shortcut_on">Синхронизация включена</string>
+    <string name="live_sync_shortcut_opens">Открывает Настройки › Профили и синхронизация</string>
+    <string name="live_sync_shortcut_title">Синхронизация и резервные копии</string>
+    <string name="sharing_copy_choose_label">Настройки для копирования</string>
+    <string name="sharing_drive_disconnect">Перестать использовать Google Диск</string>
+    <string name="sharing_google_drive">Google Диск</string>
+    <string name="sharing_manage_profiles_summary">Добавляйте, изменяйте, удаляйте и блокируйте профили.</string>
+    <string name="sharing_more">Ещё</string>
+    <string name="sharing_page_subtitle">Профили на этом телевизоре, синхронизация с другими устройствами и резервные копии — всё в одном месте.</string>
+    <string name="sharing_section_backups">Резервные копии</string>
+    <string name="sharing_section_choices">Выбор для каждой настройки</string>
+    <string name="sharing_section_choices_summary">Какие настройки общие для профилей и какие синхронизируются</string>
+    <string name="sharing_section_profiles">Профили</string>
+    <string name="sharing_section_profiles_summary">Управляйте профилями и копируйте настройки между ними</string>
 </resources>
