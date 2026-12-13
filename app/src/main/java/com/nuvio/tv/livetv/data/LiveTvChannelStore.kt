@@ -62,7 +62,10 @@ class LiveTvChannelStore @Inject constructor(
     }
 
     internal fun displayedChannel(key: String, last: Boolean = false): LiveChannel? =
-        channelKeys.find(displayChannels.value, key, last)
+        displayedChannel(key, displayChannels.value, last)
+
+    internal fun displayedChannel(key: String, channels: List<LiveChannel>, last: Boolean = false): LiveChannel? =
+        channelKeys.find(channels, key, last)
 
     /**
      * Each playlist's logo choice: "Prefer logos from playlist" keeps the playlist's own (the

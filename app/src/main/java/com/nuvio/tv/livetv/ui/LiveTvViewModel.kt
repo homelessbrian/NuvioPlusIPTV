@@ -286,7 +286,7 @@ class LiveTvViewModel @Inject constructor(
         combine(activeProfileId, prefs.activeProfileReady, displayChannels, prefs.userState, prefs.settings) {
                 profile, ready, channels, user, settings ->
             profile to if (ready && profile == profileId) {
-                channelKeyLookup.find(channels, channelKey)?.takeIf {
+                channelStore.displayedChannel(channelKey, channels)?.takeIf {
                     liveTvChannelVisibility(listOf(it), user, settings).visible.isNotEmpty()
                 }
             } else null
@@ -294,7 +294,7 @@ class LiveTvViewModel @Inject constructor(
 
     internal fun mayResumeMultiviewPlaylistChannel(profileId: Int, channel: LiveChannel): Boolean =
         prefs.activeProfileReady.value && activeProfileId.value == profileId &&
-            channelKeyLookup.find(displayChannels.value, channel.key) == channel &&
+            channelStore.displayedChannel(channel.key) == channel &&
             liveTvChannelVisibility(listOf(channel), userState.value, settings.value).visible.isNotEmpty()
 
     internal val guideFilterSession = session.guideFilters
