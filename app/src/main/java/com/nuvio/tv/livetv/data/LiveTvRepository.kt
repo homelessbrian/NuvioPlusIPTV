@@ -381,6 +381,22 @@ class LiveTvRepository @Inject constructor(
         return id
     }
 
+    suspend fun setXtreamLineup(id: String, url: String) {
+        val clean = PlaylistSource.tidyLink(url)
+        var changed = false
+        prefs.updatePlaylists { list ->
+            list.map {
+                if (it.id == id && it.isXtream && it.lineupM3uUrl.orEmpty() != clean) {
+                    changed = true
+                    it.copy(lineupM3uUrl = clean)
+                } else it
+            }
+        }
+        if (changed) scope.launch {
+            refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOf(id), rebuildChannels = true)
+        }
+    }
+
     suspend fun updatePlaylist(input: PlaylistSource) {
         val source = if (input.isXtream) {
             val fromLink = PlaylistSource.credentialsFromLink(input.xtreamServer)
@@ -440,6 +456,7 @@ class LiveTvRepository @Inject constructor(
         prefs.updatePlaylists { list -> list.filterNot { it.id == id } }
         stalker.invalidate(id)
         File(playlistDir, "$id.m3u").delete()
+        playlistDir.listFiles()?.filter { it.name.startsWith("$id-lineup-") }?.forEach { it.delete() }
         groupOrderFile(id).delete()
         addonGuideFile(id).delete()
         embeddedEpgUrls.remove(id)
@@ -782,7 +799,11 @@ class LiveTvRepository @Inject constructor(
         val oldEnough = now - 14L * 24 * HOUR
         val guideIds = collectEpgTargets().mapTo(HashSet()) { it.fileId }
         prefs.currentEpgSources().forEach { guideIds += it.id }
-        val playlistIds = prefs.currentPlaylists().mapTo(HashSet()) { it.id }
+        val playlistIds = HashSet<String>()
+        for (playlist in prefs.currentPlaylists()) {
+            playlistIds += playlist.id
+            xtreamLineupFile(playlist)?.let { playlistIds += it.nameWithoutExtension }
+        }
         var freed = 0L
         var count = 0
         fun sweep(dir: File, idOf: (String) -> String, keep: Set<String>) {
@@ -882,6 +903,26 @@ class LiveTvRepository @Inject constructor(
                 // Playlists saved before movies, series and logins were read from their links:
                 // looked at once per start, so On Demand doesn't wait for the next playlist update.
                 refreshM3uAccount(pl)
+            }
+
+            val lineup = xtreamLineupFile(pl) ?: continue
+            val forceLineup = forcePlaylists || pl.id in forceIds
+            val lineupStale = !lineup.exists() ||
+                now - lineup.lastModified() > settings.playlistRefreshHours.coerceAtLeast(1) * HOUR
+            if (forceLineup || lineupStale) {
+                try {
+                    val updated = download(
+                        pl.lineupM3uUrl.orEmpty(), lineup, DEFAULT_UA,
+                        full = forceLineup, checkPlaylist = true
+                    )
+                    changed = changed || updated
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    val message = statusText(R.string.iptv_repository_xtream_lineup_failed, pl.name)
+                    LIVE_REPORT.add(message)
+                    if (forceLineup || !lineup.exists()) LiveTvNotice.show(message)
+                }
             }
         }
 
@@ -1070,6 +1111,10 @@ class LiveTvRepository @Inject constructor(
         // M3U links: the chosen stream format changes the channel links (Auto adds nothing,
         // so lists saved before this setting existed stay valid).
         if (!pl.hasCatalog && pl.streamFormat != "auto") sb.append(":fmt=").append(pl.streamFormat)
+        xtreamLineupFile(pl)?.let { lineup ->
+            sb.append(":lineup=").append(lineup.nameWithoutExtension)
+                .append(':').append(lineup.length()).append(':').append(contentStamp(lineup))
+        }
         if (pl.isStalker) sb.append(":stalker=").append(pl.stalkerConfig?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.configIdentity(it) } ?: "invalid")
         // Stray entries are left out unless that's switched off. Only "off" is added, so lists
         // saved before this setting existed stay valid (they're cleaned at the next update).
@@ -2728,13 +2773,13 @@ class LiveTvRepository @Inject constructor(
             read++
             if (fixedMessage == null) setStatus(loading = true, message = readingChannelsMessage(pl.name, read, toRead))
             val firstNumber = counter
+            val firstChannel = out.size
             val tail = PlaylistChannelTail(out, usedKeys, firstNumber)
             // Classify each link once, before its entry is built. The whole-playlist ratio is
             // known only at EOF; a bit per unmarked channel lets us remove strays afterward.
             var vodLinks = 0
             var liveLinks = 0
             var unmarkedLinks = 0
-            var parsedEntries = 0
             var linkKind = PlaylistLinks.Kind.UNMARKED
             val skipVod: ((String) -> Boolean)? = if (pl.isStalker || pl.isAddon) null else { url ->
                 linkKind = PlaylistLinks.classify(url)
@@ -2747,7 +2792,6 @@ class LiveTvRepository @Inject constructor(
                 openMaybeGzip(file).reader(Charsets.UTF_8).buffered(64 * 1024).use { reader ->
                     M3uParser.read(reader, skipVod) { e ->
                         try {
-                            parsedEntries++
                             if (!pl.isStalker && !pl.isAddon) {
                                 if (linkKind == PlaylistLinks.Kind.LIVE) liveLinks++ else {
                                     unmarkedLinks++
@@ -2812,7 +2856,34 @@ class LiveTvRepository @Inject constructor(
             if (hideStrays) counter = tail.removeStrays(counter) { EPISODE_NAME.containsMatchIn(it) }
             val strays = tail.removed
             if (strays > 0) LIVE_REPORT.add("${pl.name}: left out $strays stray entr${if (strays == 1) "y" else "ies"} (episode-named, no live/movie/series link)")
-            prefs.updatePlaylists { list -> list.map { if (it.id == pl.id) it.copy(channelCount = parsedEntries - strays) else it } }
+            val lineup = xtreamLineupFile(pl)
+            if (lineup != null && lineup.exists()) {
+                val curated = try {
+                    openMaybeGzip(lineup).reader(Charsets.UTF_8).buffered(64 * 1024).use { reader ->
+                        XtreamLineup.apply(reader, out.subList(firstChannel, out.size), pl, multi, firstNumber)
+                    }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    LIVE_REPORT.add(statusText(R.string.iptv_repository_xtream_lineup_failed, pl.name))
+                    null
+                }
+                if (curated != null) {
+                    if (curated.channels.isEmpty()) {
+                        val message = statusText(R.string.iptv_repository_xtream_lineup_no_matches, pl.name)
+                        LIVE_REPORT.add(message)
+                        LiveTvNotice.show(message)
+                    } else {
+                        tail.rollback()
+                        out.addAll(curated.channels)
+                        for (channel in curated.channels) usedKeys += channel.key
+                        counter = curated.nextNumber
+                        LIVE_REPORT.add("M3U lineup for \"${pl.name}\": ${curated.channels.size} matched, ${curated.unmatched} unmatched")
+                    }
+                }
+            }
+            val channelCount = out.size - firstChannel
+            prefs.updatePlaylists { list -> list.map { if (it.id == pl.id) it.copy(channelCount = channelCount) else it } }
         }
         loadGroupOrder()
         builtSegments = segments
@@ -3773,6 +3844,11 @@ class LiveTvRepository @Inject constructor(
     // ---------------------------------------------------------------- IO helpers
 
     private fun playlistFile(id: String) = File(playlistDir, "$id.m3u")
+
+    // A changed URL must never resolve through the previous URL's cached file or HTTP validators.
+    private fun xtreamLineupFile(source: PlaylistSource): File? = source.lineupM3uUrl
+        ?.takeIf { source.isXtream && it.isNotBlank() }
+        ?.let { File(playlistDir, "${source.id}-lineup-${sha1(it)}.m3u") }
     /** An Xtream login's group names in the provider's order (see [PlaylistGroupOrder]). */
     private fun groupOrderFile(id: String) = File(playlistDir, "$id.groups")
     /** Present for an add-on list that brings its own guide (found when the list is read). */
@@ -3785,6 +3861,8 @@ class LiveTvRepository @Inject constructor(
             val multi = playlists.size > 1
             val ranks = HashMap<String, Int>()
             for (pl in playlists) {
+                // Curated groups follow the order of the channels in their M3U.
+                if (xtreamLineupFile(pl)?.isFile == true) continue
                 val f = groupOrderFile(pl.id)
                 if (!f.exists()) continue
                 f.readLines().filter { it.isNotBlank() }.forEachIndexed { i, name ->

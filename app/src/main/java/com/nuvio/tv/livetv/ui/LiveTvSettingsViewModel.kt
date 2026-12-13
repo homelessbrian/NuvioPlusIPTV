@@ -156,6 +156,10 @@ class LiveTvSettingsViewModel @Inject constructor(
         }
     }
 
+    fun setXtreamLineup(id: String, url: String) {
+        viewModelScope.launch { repository.setXtreamLineup(id, url) }
+    }
+
     fun addPlaylist(name: String, url: String, userAgent: String, epgUrl: String = "", importVod: Boolean = true) =
         viewModelScope.launch { repository.addPlaylist(name, url, userAgent, epgUrl, importVod) }
 

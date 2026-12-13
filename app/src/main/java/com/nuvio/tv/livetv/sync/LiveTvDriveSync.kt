@@ -553,7 +553,9 @@ class LiveTvDriveSync @Inject constructor(
             }
             val l = local.opt(k)?.toString()
             val b = base.opt(k)?.toString()
-            if (l != b) {
+            // A legacy peer can omit the lineup even when this device made no edits.
+            val reconcileLineup = k == "playlists" && local.has(k) && remote.has(k) && l != remote.opt(k)?.toString()
+            if (l != b || reconcileLineup) {
                 // Playlists and guides are lists: combine them source by source, setting by
                 // setting. Taking this TV's whole list whenever anything in it had changed (a
                 // playlist switched off, the server's time zone learned) threw away the other
@@ -586,6 +588,16 @@ class LiveTvDriveSync @Inject constructor(
         return DeviceSettingsBackup.withoutRecordingOptimization(out)
     }
 
+    /** An older client omits the setting. An explicit empty string still clears it. */
+    private fun keepLegacyLineup(incoming: JSONObject, local: JSONObject): JSONObject {
+        if (incoming.has("lineupM3uUrl") || !local.has("lineupM3uUrl")) return incoming
+        if (local.optString("xtreamServer").isBlank() || local.optString("xtreamServer") != incoming.optString("xtreamServer") ||
+            local.optString("xtreamUsername") != incoming.optString("xtreamUsername") ||
+            local.optString("xtreamPassword") != incoming.optString("xtreamPassword")
+        ) return incoming
+        return JSONObject(incoming.toString()).put("lineupM3uUrl", local.get("lineupM3uUrl"))
+    }
+
     /**
      * Three-way merge of two source lists (JSON arrays of objects with an "id"): sources added
      * or removed on either TV are added or removed, and within a source each setting changed on
@@ -607,7 +619,7 @@ class LiveTvDriveSync @Inject constructor(
                 // Missing here but never removed here (this TV didn't get it yet, or lost it):
                 // kept. Only a removal someone actually made takes a source off the other TVs.
                 l == null -> merged[id] = r
-                b == null -> merged[id] = r // On both TVs but new to the last sync: the other TV's.
+                b == null -> merged[id] = keepLegacyLineup(r, l)
                 else -> {
                     val m = JSONObject(r.toString())
                     l.keys().forEach { f ->
@@ -616,8 +628,8 @@ class LiveTvDriveSync @Inject constructor(
                     // A setting cleared on this TV since the last sync. Some are only saved while
                     // they're set (a playlist's switched-off guides: turning the last one back on
                     // leaves nothing saved), so the other TV's old value kept coming back.
-                    b.keys().forEach { f -> if (!l.has(f)) m.remove(f) }
-                    merged[id] = m
+                    b.keys().forEach { f -> if (!l.has(f) && f != "lineupM3uUrl") m.remove(f) }
+                    merged[id] = keepLegacyLineup(m, l)
                 }
             }
         }
@@ -753,12 +765,17 @@ class LiveTvDriveSync @Inject constructor(
      */
     private fun unionSources(firstRaw: String, secondRaw: String, removedHere: Set<String>, localRaw: String?): String {
         val first = readSources(firstRaw)
+        val second = readSources(secondRaw)
         val presentHere = readSources(localRaw).keys
         val result = org.json.JSONArray()
         // A missing baseline must not resurrect an explicit removal when the remote side
         // wins settings. A source already re-added locally still wins its stale tombstone.
-        first.forEach { (id, o) -> if (id !in removedHere || id in presentHere) result.put(o) }
-        for ((id, o) in readSources(secondRaw)) {
+        first.forEach { (id, source) ->
+            if (id !in removedHere || id in presentHere) {
+                result.put(second[id]?.let { keepLegacyLineup(source, it) } ?: source)
+            }
+        }
+        for ((id, o) in second) {
             if (id !in first && (id !in removedHere || id in presentHere)) result.put(o)
         }
         return result.toString()
