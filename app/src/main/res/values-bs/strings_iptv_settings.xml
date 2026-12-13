@@ -759,4 +759,15 @@
         <item quantity="other">%d streamova</item>
     </plurals>
     <string name="iptv_choose_stream">Odaberite stream</string>
+    <string name="iptv_xtream_backup_hosts">Rezervni serveri (opcionalno, odvojeni zarezom)</string>
+    <string name="iptv_xtream_backup_hosts_error">Unesite do pet HTTP ili HTTPS adresa servera bez prijave i parametara upita.</string>
+    <string name="iptv_settings_xtream_lineup_title">Raspored kanala</string>
+    <string name="iptv_settings_xtream_lineup_provider">Raspored kanala · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Raspored kanala · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL M3U playliste (opcionalno)</string>
+    <string name="iptv_settings_xtream_lineup_description">Koristi nazive kanala, grupe i redoslijed iz M3U dok se reprodukcija odvija preko ove Xtream prijave. Neusklađeni unosi se preskaču. Ostavite prazno za Xtream raspored. XMLTV link dodajte zasebno pod Vodiči.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Unesite ispravan HTTP ili HTTPS URL playliste.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U raspored nije učitan. Koristi se sačuvani raspored ako postoji.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Nijedan M3U kanal se ne podudara. Prikazuje se Xtream raspored.</string>
+    <string name="iptv_multiview_make_primary">Postavi kao glavni</string>
 </resources>

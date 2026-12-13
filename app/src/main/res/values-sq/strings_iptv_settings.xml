@@ -758,4 +758,15 @@
         <item quantity="other">%d transmetime</item>
     </plurals>
     <string name="iptv_choose_stream">Zgjidh transmetimin</string>
+    <string name="iptv_xtream_backup_hosts">Serverë rezervë (opsionale, të ndarë me presje)</string>
+    <string name="iptv_xtream_backup_hosts_error">Fut deri në pesë adresa serverësh HTTP ose HTTPS pa kredenciale ose parametra kërkimi.</string>
+    <string name="iptv_settings_xtream_lineup_title">Lista e kanaleve</string>
+    <string name="iptv_settings_xtream_lineup_provider">Lista e kanaleve · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Lista e kanaleve · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL e listës M3U (opsionale)</string>
+    <string name="iptv_settings_xtream_lineup_description">Përdor emrat, grupet dhe renditjen e kanaleve nga M3U ndërsa luajtja kalon përmes këtij hyrjeje Xtream. Hyrjet pa përputhje anashkalohen. Lëre bosh për të përdorur listën Xtream. Shto lidhjen XMLTV veçmas te Udhëzuesit.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Fut një URL të vlefshme liste HTTP ose HTTPS.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Lista M3U nuk u ngarkua dot. Po përdoret lista e ruajtur, nëse ka.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Asnjë kanal M3U nuk u përputh. Po shfaqet lista Xtream.</string>
+    <string name="iptv_multiview_make_primary">Bëje kryesor</string>
 </resources>

@@ -762,4 +762,15 @@
         <item quantity="other">%d זרמים</item>
     </plurals>
     <string name="iptv_choose_stream">בחירת זרם</string>
+    <string name="iptv_xtream_backup_hosts">שרתי גיבוי (אופציונלי, מופרדים בפסיקים)</string>
+    <string name="iptv_xtream_backup_hosts_error">הזן עד חמש כתובות שרת HTTP או HTTPS ללא פרטי התחברות או פרמטרי שאילתה.</string>
+    <string name="iptv_settings_xtream_lineup_title">רשימת ערוצים</string>
+    <string name="iptv_settings_xtream_lineup_provider">רשימת ערוצים · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">רשימת ערוצים · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">כתובת רשימת M3U (אופציונלי)</string>
+    <string name="iptv_settings_xtream_lineup_description">שימוש בשמות הערוצים, הקבוצות והסדר מה-M3U בזמן ניגון דרך התחברות Xtream זו. רשומות ללא התאמה מדולגות. השאר ריק כדי להשתמש ברשימת Xtream. הוסף את קישור XMLTV בנפרד תחת מדריכים.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">הזן כתובת רשימה תקינה מסוג HTTP או HTTPS.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: לא ניתן לטעון את רשימת M3U. נעשה שימוש ברשימה השמורה אם קיימת.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: אף ערוץ M3U לא הותאם. מוצגת רשימת Xtream.</string>
+    <string name="iptv_multiview_make_primary">הפוך לראשי</string>
 </resources>

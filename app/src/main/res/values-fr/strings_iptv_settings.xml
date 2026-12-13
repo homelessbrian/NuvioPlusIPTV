@@ -762,4 +762,15 @@
         <item quantity="other">%d flux</item>
     </plurals>
     <string name="iptv_choose_stream">Choisir un flux</string>
+    <string name="iptv_xtream_backup_hosts">Serveurs de secours (facultatif, séparés par des virgules)</string>
+    <string name="iptv_xtream_backup_hosts_error">Saisissez jusqu\'à cinq adresses de serveur HTTP ou HTTPS, sans identifiants ni paramètres de requête.</string>
+    <string name="iptv_settings_xtream_lineup_title">Liste des chaînes</string>
+    <string name="iptv_settings_xtream_lineup_provider">Liste des chaînes · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Liste des chaînes · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL de la playlist M3U (facultatif)</string>
+    <string name="iptv_settings_xtream_lineup_description">Utilise les noms, groupes et l\'ordre des chaînes de la M3U pendant la lecture via cette connexion Xtream. Les entrées sans correspondance sont ignorées. Laissez vide pour utiliser la liste Xtream. Ajoutez le lien XMLTV séparément dans Guides.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Saisissez une URL de playlist HTTP ou HTTPS valide.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s : impossible de charger la liste M3U. La liste enregistrée est utilisée si elle existe.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s : aucune chaîne M3U ne correspond. Affichage de la liste Xtream.</string>
+    <string name="iptv_multiview_make_primary">Mettre en principal</string>
 </resources>

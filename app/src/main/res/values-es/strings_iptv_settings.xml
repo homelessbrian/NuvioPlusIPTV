@@ -770,4 +770,7 @@
         <item quantity="other">%d streams</item>
     </plurals>
     <string name="iptv_choose_stream">Elegir stream</string>
+    <string name="iptv_xtream_backup_hosts">Servidores de respaldo (opcional, separados por comas)</string>
+    <string name="iptv_xtream_backup_hosts_error">Introduce hasta cinco direcciones de servidor HTTP o HTTPS sin credenciales ni parámetros de consulta.</string>
+    <string name="iptv_multiview_make_primary">Hacer principal</string>
 </resources>

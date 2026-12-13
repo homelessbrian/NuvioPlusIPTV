@@ -761,4 +761,15 @@
         <item quantity="other">%d streams</item>
     </plurals>
     <string name="iptv_choose_stream">Stream kiezen</string>
+    <string name="iptv_xtream_backup_hosts">Reserveservers (optioneel, gescheiden door komma\'s)</string>
+    <string name="iptv_xtream_backup_hosts_error">Voer maximaal vijf HTTP- of HTTPS-serveradressen in, zonder inloggegevens of queryparameters.</string>
+    <string name="iptv_settings_xtream_lineup_title">Zenderlijst</string>
+    <string name="iptv_settings_xtream_lineup_provider">Zenderlijst · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Zenderlijst · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U-afspeellijst-URL (optioneel)</string>
+    <string name="iptv_settings_xtream_lineup_description">Gebruik de zendernamen, groepen en volgorde uit de M3U terwijl het afspelen via deze Xtream-login loopt. Items zonder match worden overgeslagen. Laat leeg om de Xtream-zenderlijst te gebruiken. Voeg de XMLTV-link apart toe onder Gidsen.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Voer een geldige HTTP- of HTTPS-afspeellijst-URL in.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Kan de M3U-zenderlijst niet laden. De opgeslagen lijst wordt gebruikt als die er is.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Geen M3U-zenders gematcht. De Xtream-zenderlijst wordt getoond.</string>
+    <string name="iptv_multiview_make_primary">Maak hoofdvenster</string>
 </resources>

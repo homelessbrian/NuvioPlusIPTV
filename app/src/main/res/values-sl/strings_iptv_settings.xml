@@ -760,4 +760,15 @@
         <item quantity="other">%d pretokov</item>
     </plurals>
     <string name="iptv_choose_stream">Izberite pretok</string>
+    <string name="iptv_xtream_backup_hosts">Rezervni strežniki (neobvezno, ločeni z vejico)</string>
+    <string name="iptv_xtream_backup_hosts_error">Vnesite do pet naslovov strežnikov HTTP ali HTTPS brez prijave in parametrov poizvedbe.</string>
+    <string name="iptv_settings_xtream_lineup_title">Seznam kanalov</string>
+    <string name="iptv_settings_xtream_lineup_provider">Seznam kanalov · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Seznam kanalov · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL seznama predvajanja M3U (neobvezno)</string>
+    <string name="iptv_settings_xtream_lineup_description">Uporabi imena kanalov, skupine in vrstni red iz M3U, medtem ko predvajanje poteka prek te prijave Xtream. Neujemajoči se vnosi se preskočijo. Pustite prazno za seznam Xtream. Povezavo XMLTV dodajte ločeno pod Vodniki.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Vnesite veljaven URL seznama predvajanja HTTP ali HTTPS.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Seznama M3U ni bilo mogoče naložiti. Uporablja se shranjeni, če obstaja.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Noben kanal M3U se ne ujema. Prikazan je seznam Xtream.</string>
+    <string name="iptv_multiview_make_primary">Nastavi kot glavno</string>
 </resources>

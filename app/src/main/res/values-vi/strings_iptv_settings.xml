@@ -760,4 +760,15 @@
         <item quantity="other">%d luồng</item>
     </plurals>
     <string name="iptv_choose_stream">Chọn luồng</string>
+    <string name="iptv_xtream_backup_hosts">Máy chủ dự phòng (tùy chọn, phân cách bằng dấu phẩy)</string>
+    <string name="iptv_xtream_backup_hosts_error">Nhập tối đa năm địa chỉ máy chủ HTTP hoặc HTTPS, không kèm thông tin đăng nhập hay tham số truy vấn.</string>
+    <string name="iptv_settings_xtream_lineup_title">Danh sách kênh</string>
+    <string name="iptv_settings_xtream_lineup_provider">Danh sách kênh · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Danh sách kênh · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL danh sách phát M3U (tùy chọn)</string>
+    <string name="iptv_settings_xtream_lineup_description">Dùng tên kênh, nhóm và thứ tự từ M3U trong khi phát qua đăng nhập Xtream này. Các mục không khớp sẽ bị bỏ qua. Để trống để dùng danh sách Xtream. Thêm liên kết XMLTV riêng trong Hướng dẫn.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Nhập URL danh sách phát HTTP hoặc HTTPS hợp lệ.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Không tải được danh sách kênh M3U. Đang dùng danh sách đã lưu nếu có.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Không có kênh M3U nào khớp. Đang hiển thị danh sách Xtream.</string>
+    <string name="iptv_multiview_make_primary">Đặt làm chính</string>
 </resources>

@@ -760,4 +760,15 @@
         <item quantity="other">%d streamov</item>
     </plurals>
     <string name="iptv_choose_stream">Vybrať stream</string>
+    <string name="iptv_xtream_backup_hosts">Záložné servery (voliteľné, oddelené čiarkou)</string>
+    <string name="iptv_xtream_backup_hosts_error">Zadajte až päť adries serverov HTTP alebo HTTPS bez prihlasovacích údajov a parametrov dopytu.</string>
+    <string name="iptv_settings_xtream_lineup_title">Zoznam kanálov</string>
+    <string name="iptv_settings_xtream_lineup_provider">Zoznam kanálov · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Zoznam kanálov · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL playlistu M3U (voliteľné)</string>
+    <string name="iptv_settings_xtream_lineup_description">Použije názvy kanálov, skupiny a poradie z M3U, kým prehrávanie prebieha cez toto prihlásenie Xtream. Nezhodné položky sa preskočia. Nechajte prázdne pre zoznam Xtream. Odkaz XMLTV pridajte zvlášť v Sprievodcoch.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Zadajte platnú URL playlistu HTTP alebo HTTPS.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Zoznam kanálov M3U sa nepodarilo načítať. Použije sa uložený, ak existuje.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Žiadne kanály M3U sa nezhodujú. Zobrazuje sa zoznam Xtream.</string>
+    <string name="iptv_multiview_make_primary">Nastaviť ako hlavný</string>
 </resources>

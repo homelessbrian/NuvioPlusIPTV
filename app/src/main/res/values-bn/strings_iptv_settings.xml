@@ -758,4 +758,15 @@
         <item quantity="other">%dটি স্ট্রিম</item>
     </plurals>
     <string name="iptv_choose_stream">স্ট্রিম বেছে নিন</string>
+    <string name="iptv_xtream_backup_hosts">ব্যাকআপ সার্ভার (ঐচ্ছিক, কমা দিয়ে আলাদা)</string>
+    <string name="iptv_xtream_backup_hosts_error">লগইন বা কোয়েরি প্যারামিটার ছাড়া সর্বোচ্চ পাঁচটি HTTP বা HTTPS সার্ভার ঠিকানা লিখুন।</string>
+    <string name="iptv_settings_xtream_lineup_title">চ্যানেল তালিকা</string>
+    <string name="iptv_settings_xtream_lineup_provider">চ্যানেল তালিকা · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">চ্যানেল তালিকা · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U প্লেলিস্ট URL (ঐচ্ছিক)</string>
+    <string name="iptv_settings_xtream_lineup_description">এই Xtream লগইন দিয়ে চালানোর সময় M3U-এর চ্যানেলের নাম, গ্রুপ ও ক্রম ব্যবহার করুন। না মেলা এন্ট্রি বাদ দেওয়া হয়। Xtream তালিকা ব্যবহার করতে ফাঁকা রাখুন। XMLTV লিঙ্কটি গাইড-এ আলাদাভাবে যোগ করুন।</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">একটি বৈধ HTTP বা HTTPS প্লেলিস্ট URL লিখুন।</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U চ্যানেল তালিকা লোড করা যায়নি। সংরক্ষিত তালিকা থাকলে সেটি ব্যবহার করা হচ্ছে।</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: কোনো M3U চ্যানেল মেলেনি। Xtream তালিকা দেখানো হচ্ছে।</string>
+    <string name="iptv_multiview_make_primary">প্রধান করুন</string>
 </resources>

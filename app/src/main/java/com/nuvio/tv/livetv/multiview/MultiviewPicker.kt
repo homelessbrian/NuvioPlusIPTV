@@ -558,7 +558,7 @@ internal fun MultiviewChannelPicker(
                                 )
                             }
                             if (failed) MultiviewChip("Retry", icon = Icons.Default.Refresh, onClick = onRetry)
-                            if (onMakePrimary != null) MultiviewChip("Make primary", onClick = onMakePrimary)
+                            if (onMakePrimary != null) MultiviewChip(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_multiview_make_primary), onClick = onMakePrimary)
                         }
                     }
                     if (filtersShown) {

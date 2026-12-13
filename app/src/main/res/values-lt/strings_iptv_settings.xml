@@ -760,4 +760,15 @@
         <item quantity="other">%d srautų</item>
     </plurals>
     <string name="iptv_choose_stream">Pasirinkite srautą</string>
+    <string name="iptv_xtream_backup_hosts">Atsarginiai serveriai (neprivaloma, atskirti kableliais)</string>
+    <string name="iptv_xtream_backup_hosts_error">Įveskite iki penkių HTTP arba HTTPS serverių adresų be prisijungimo duomenų ar užklausos parametrų.</string>
+    <string name="iptv_settings_xtream_lineup_title">Kanalų sąrašas</string>
+    <string name="iptv_settings_xtream_lineup_provider">Kanalų sąrašas · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Kanalų sąrašas · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U grojaraščio URL (neprivaloma)</string>
+    <string name="iptv_settings_xtream_lineup_description">Naudoti M3U kanalų pavadinimus, grupes ir tvarką, kol atkuriama per šį Xtream prisijungimą. Nesutampantys įrašai praleidžiami. Palikite tuščią, kad būtų naudojamas Xtream sąrašas. XMLTV nuorodą pridėkite atskirai skiltyje Gidai.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Įveskite galiojantį HTTP arba HTTPS grojaraščio URL.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: nepavyko įkelti M3U sąrašo. Naudojamas išsaugotas, jei yra.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: nesutapo nė vienas M3U kanalas. Rodomas Xtream sąrašas.</string>
+    <string name="iptv_multiview_make_primary">Padaryti pagrindiniu</string>
 </resources>

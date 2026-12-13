@@ -758,4 +758,15 @@
         <item quantity="other">%d strömmar</item>
     </plurals>
     <string name="iptv_choose_stream">Välj ström</string>
+    <string name="iptv_xtream_backup_hosts">Reservservrar (valfritt, kommaseparerade)</string>
+    <string name="iptv_xtream_backup_hosts_error">Ange upp till fem HTTP- eller HTTPS-serveradresser utan inloggning eller frågeparametrar.</string>
+    <string name="iptv_settings_xtream_lineup_title">Kanallista</string>
+    <string name="iptv_settings_xtream_lineup_provider">Kanallista · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Kanallista · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U-spellistans URL (valfritt)</string>
+    <string name="iptv_settings_xtream_lineup_description">Använd M3U:ns kanalnamn, grupper och ordning medan uppspelning sker via denna Xtream-inloggning. Poster utan matchning hoppas över. Lämna tomt för att använda Xtream-listan. Lägg till XMLTV-länken separat under Guider.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Ange en giltig HTTP- eller HTTPS-spellista-URL.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Kunde inte läsa in M3U-kanallistan. Använder den sparade om den finns.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Inga M3U-kanaler matchade. Visar Xtream-listan.</string>
+    <string name="iptv_multiview_make_primary">Gör till huvud</string>
 </resources>

@@ -8,6 +8,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Xtream logins can have backup servers: if the main address is down, the next one is used automatically
+- Xtream playlists can use a tidier channel list from an M3U link (playlist menu › Channel lineup), while still playing through Xtream
+- Leaving Multiview now plays the big pane full screen instead of dropping you at the guide with nothing playing; Make primary swaps a small pane into the big one
 - Big playlists open faster and use less memory; on small TVs the guide loads listings as you scroll instead of all at once
 - Guide startup only looks up the channels you've set guide priorities for
 - Changing channels now gets priority over background work, so tuning feels quicker

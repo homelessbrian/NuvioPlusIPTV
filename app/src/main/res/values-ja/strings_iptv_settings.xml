@@ -760,4 +760,15 @@
         <item quantity="other">%d ストリーム</item>
     </plurals>
     <string name="iptv_choose_stream">ストリームを選択</string>
+    <string name="iptv_xtream_backup_hosts">バックアップサーバー（任意、カンマ区切り）</string>
+    <string name="iptv_xtream_backup_hosts_error">ログイン情報やクエリパラメータを含まない HTTP または HTTPS のサーバーアドレスを最大5つまで入力してください。</string>
+    <string name="iptv_settings_xtream_lineup_title">チャンネルラインナップ</string>
+    <string name="iptv_settings_xtream_lineup_provider">チャンネルラインナップ · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">チャンネルラインナップ · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U プレイリスト URL（任意）</string>
+    <string name="iptv_settings_xtream_lineup_description">この Xtream ログインで再生しながら、M3U のチャンネル名・グループ・並び順を使用します。一致しない項目はスキップされます。Xtream のラインナップを使う場合は空欄にしてください。XMLTV リンクはガイドで別途追加してください。</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">有効な HTTP または HTTPS のプレイリスト URL を入力してください。</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: M3U ラインナップを読み込めませんでした。保存済みのラインナップがあればそれを使用します。</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: 一致する M3U チャンネルがありません。Xtream のラインナップを表示しています。</string>
+    <string name="iptv_multiview_make_primary">メインにする</string>
 </resources>

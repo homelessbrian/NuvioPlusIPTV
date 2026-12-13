@@ -758,4 +758,15 @@
         <item quantity="other">%d stream</item>
     </plurals>
     <string name="iptv_choose_stream">Stream kiválasztása</string>
+    <string name="iptv_xtream_backup_hosts">Tartalék szerverek (nem kötelező, vesszővel elválasztva)</string>
+    <string name="iptv_xtream_backup_hosts_error">Adj meg legfeljebb öt HTTP vagy HTTPS szervercímet bejelentkezési adatok és lekérdezési paraméterek nélkül.</string>
+    <string name="iptv_settings_xtream_lineup_title">Csatornalista</string>
+    <string name="iptv_settings_xtream_lineup_provider">Csatornalista · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Csatornalista · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U lejátszási lista URL (nem kötelező)</string>
+    <string name="iptv_settings_xtream_lineup_description">Az M3U csatornaneveit, csoportjait és sorrendjét használja, miközben a lejátszás ezen az Xtream bejelentkezésen keresztül történik. A nem egyező elemek kimaradnak. Hagyd üresen az Xtream lista használatához. Az XMLTV linket külön add hozzá a Műsorújságoknál.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Adj meg érvényes HTTP vagy HTTPS lejátszási lista URL-t.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Az M3U csatornalista nem tölthető be. A mentett lista használatban, ha van.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Egy M3U csatorna sem egyezett. Az Xtream lista látható.</string>
+    <string name="iptv_multiview_make_primary">Legyen a fő</string>
 </resources>

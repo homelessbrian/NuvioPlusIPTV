@@ -29,4 +29,15 @@
     <string name="iptv_settings_open_group_favorites_desc">"Seus canais favoritos (o grupo padrão se você não tiver nenhum)"</string>
     <string name="iptv_settings_open_group_default">"Grupo padrão"</string>
     <string name="iptv_settings_open_group_default_desc">"Todos os canais, ou seu primeiro grupo com estrela se Todos os canais estiver oculto"</string>
+    <string name="iptv_xtream_backup_hosts">Servidores de backup (opcional, separados por vírgulas)</string>
+    <string name="iptv_xtream_backup_hosts_error">Digite até cinco endereços de servidor HTTP ou HTTPS sem login nem parâmetros de consulta.</string>
+    <string name="iptv_settings_xtream_lineup_title">Lista de canais</string>
+    <string name="iptv_settings_xtream_lineup_provider">Lista de canais · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Lista de canais · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL da playlist M3U (opcional)</string>
+    <string name="iptv_settings_xtream_lineup_description">Usa os nomes, grupos e ordem dos canais da M3U enquanto a reprodução passa por este login Xtream. Entradas sem correspondência são ignoradas. Deixe em branco para usar a lista do Xtream. Adicione o link XMLTV separadamente em Guias.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Digite uma URL de playlist HTTP ou HTTPS válida.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Não foi possível carregar a lista M3U. Usando a lista salva, se houver.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Nenhum canal M3U correspondeu. Mostrando a lista do Xtream.</string>
+    <string name="iptv_multiview_make_primary">Tornar principal</string>
 </resources>

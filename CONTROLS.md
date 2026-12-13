@@ -193,6 +193,8 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **Long-press OK** on a pane | That pane full screen |
 | **◀ / ▶** in a full-screen pane | The next pane · **▲** top bar · **▼** the picker |
 | **◀** at the left edge of the picker | Up to the top first · again opens the menu |
-| **Back** | Close the picker → back to all the panes (still playing) → hide the bar → leave Multiview |
+| **Make primary** in a small pane's picker | Swap that pane into the big pane (P1) · it keeps playing (three-screen layouts and 1 wide on top, 3 below) |
+| **Back** | Close the picker → back to all the panes (still playing) → hide the bar → leave Multiview, with the big pane (P1) playing full screen |
+| **Exit** in the top bar | Leave Multiview, with the big pane (P1) playing full screen |
 
 With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game puts it in the pane and the picker stays open; **OK** on what's already in the pane or **Back** closes it.

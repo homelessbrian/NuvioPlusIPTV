@@ -758,4 +758,15 @@
         <item quantity="other">%d streams</item>
     </plurals>
     <string name="iptv_choose_stream">Vælg stream</string>
+    <string name="iptv_xtream_backup_hosts">Backupservere (valgfrit, kommasepareret)</string>
+    <string name="iptv_xtream_backup_hosts_error">Angiv op til fem HTTP- eller HTTPS-serveradresser uden login eller forespørgselsparametre.</string>
+    <string name="iptv_settings_xtream_lineup_title">Kanaloversigt</string>
+    <string name="iptv_settings_xtream_lineup_provider">Kanaloversigt · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Kanaloversigt · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U-playliste-URL (valgfrit)</string>
+    <string name="iptv_settings_xtream_lineup_description">Brug M3U-kanalnavne, grupper og rækkefølge, mens afspilning sker via dette Xtream-login. Poster uden match springes over. Lad feltet være tomt for at bruge Xtream-oversigten. Tilføj XMLTV-linket separat under Guider.</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Angiv en gyldig HTTP- eller HTTPS-playliste-URL.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: Kunne ikke indlæse M3U-kanaloversigten. Bruger den gemte, hvis den findes.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Ingen M3U-kanaler matchede. Viser Xtream-oversigten.</string>
+    <string name="iptv_multiview_make_primary">Gør til primær</string>
 </resources>

@@ -763,4 +763,15 @@
         <item quantity="other">%d стріма</item>
     </plurals>
     <string name="iptv_choose_stream">Виберіть стрім</string>
+    <string name="iptv_xtream_backup_hosts">Резервні сервери (необов\'язково, через кому)</string>
+    <string name="iptv_xtream_backup_hosts_error">Введіть до п\'яти адрес серверів HTTP або HTTPS без логіна та параметрів запиту.</string>
+    <string name="iptv_settings_xtream_lineup_title">Список каналів</string>
+    <string name="iptv_settings_xtream_lineup_provider">Список каналів · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">Список каналів · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">URL плейлиста M3U (необов\'язково)</string>
+    <string name="iptv_settings_xtream_lineup_description">Використовувати назви каналів, групи та порядок з M3U, поки відтворення йде через цей вхід Xtream. Записи без збігу пропускаються. Залиште порожнім, щоб використовувати список Xtream. Посилання XMLTV додайте окремо в розділі «Телегіди».</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">Введіть дійсний URL плейлиста HTTP або HTTPS.</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s: не вдалося завантажити список M3U. Використовується збережений, якщо він є.</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s: жоден канал M3U не збігся. Показано список Xtream.</string>
+    <string name="iptv_multiview_make_primary">Зробити основним</string>
 </resources>

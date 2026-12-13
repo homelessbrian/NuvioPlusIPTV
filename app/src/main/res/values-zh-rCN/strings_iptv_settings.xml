@@ -760,4 +760,15 @@
         <item quantity="other">%d 个流</item>
     </plurals>
     <string name="iptv_choose_stream">选择流</string>
+    <string name="iptv_xtream_backup_hosts">备用服务器（可选，用逗号分隔）</string>
+    <string name="iptv_xtream_backup_hosts_error">最多输入五个 HTTP 或 HTTPS 服务器地址，不要包含登录信息或查询参数。</string>
+    <string name="iptv_settings_xtream_lineup_title">频道列表</string>
+    <string name="iptv_settings_xtream_lineup_provider">频道列表 · Xtream</string>
+    <string name="iptv_settings_xtream_lineup_m3u">频道列表 · M3U</string>
+    <string name="iptv_settings_xtream_lineup_url">M3U 播放列表 URL（可选）</string>
+    <string name="iptv_settings_xtream_lineup_description">通过此 Xtream 登录播放时，使用 M3U 中的频道名称、分组和顺序。未匹配的条目将被跳过。留空则使用 Xtream 频道列表。请在“节目指南”中另行添加 XMLTV 链接。</string>
+    <string name="iptv_settings_xtream_lineup_invalid_url">请输入有效的 HTTP 或 HTTPS 播放列表 URL。</string>
+    <string name="iptv_repository_xtream_lineup_failed">%1$s：无法加载 M3U 频道列表。如有已保存的列表则使用它。</string>
+    <string name="iptv_repository_xtream_lineup_no_matches">%1$s：没有匹配的 M3U 频道。正在显示 Xtream 频道列表。</string>
+    <string name="iptv_multiview_make_primary">设为主画面</string>
 </resources>
