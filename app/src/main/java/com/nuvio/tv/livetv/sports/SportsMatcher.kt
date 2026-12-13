@@ -1064,16 +1064,34 @@ internal class SportsMatcher(
         // Every word looked for, by its first word, so a show only needs checking against the few that start like one of its own words.
         val wordIndex = SportsGuideWords(words)
         val seen = List(slots.size) { HashSet<String>() }
+        val matchingSlots = IntArray(slots.size)
         // The part that has to run in the guide's order (who gets which show); the text matching before it doesn't.
         fun place(channels: List<String>, start: Long, stop: Long, title: String, descr: String?, cat: String?, m: Set<String>) {
+            var matchingCount = 0
             for (i in slots.indices) {
                 val s = slots[i]
                 if (start < s.fromMs || start >= s.toMs || stop <= s.minStopMs) continue
                 if (s.words.none { it in m }) continue
-                val program = EpgProgram(startMs = start, stopMs = stop, title = title, description = descr, category = cat)
-                for (ch in channels) {
-                    if (!seen[i].add("$ch|$start")) continue
-                    out[i] += ch to program
+                matchingSlots[matchingCount++] = i
+            }
+            if (matchingCount == 0) return
+
+            // Overlapping windows keep independent duplicate checks, but share the listing and
+            // each alias hit. Appending one listing at a time preserves the order in every slot.
+            var program: EpgProgram? = null
+            for (ch in channels) {
+                val key = "$ch|$start"
+                var hit: Pair<String, EpgProgram>? = null
+                for (index in 0 until matchingCount) {
+                    val slot = matchingSlots[index]
+                    if (!seen[slot].add(key)) continue
+                    if (hit == null) {
+                        val listing = program ?: EpgProgram(
+                            startMs = start, stopMs = stop, title = title, description = descr, category = cat
+                        ).also { program = it }
+                        hit = ch to listing
+                    }
+                    out[slot] += hit
                 }
             }
         }
