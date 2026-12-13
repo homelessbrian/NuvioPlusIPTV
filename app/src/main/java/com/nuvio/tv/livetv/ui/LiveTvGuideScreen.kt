@@ -661,7 +661,7 @@ private fun LiveTvGuideScreenBody(
         // Android 8.0: only the rows on screen are read (as you scroll), not the whole group ahead.
         if (legacyGuide) return@LaunchedEffect
         delay(400) // flicking through groups: only the one you stop on
-        viewModel.ensureGroupFullRange(ui.channels.map { it.key })
+        viewModel.ensureGroupFullRange(ui.channels)
     }
 
     // A different group opens at its top. (It used to jump to the playing channel when that
@@ -1036,6 +1036,7 @@ private fun LiveTvGuideScreenBody(
         else rememberGuidePrograms(playingChannel, (displayPrograms[playingChannel.key] ?: programs[playingChannel.key]).orEmpty(), now, settings.epgPastHours)
         blockAt(headerPrograms, now)
     } else focusedBlock
+    val rowFocusedBlock by androidx.compose.runtime.rememberUpdatedState(focusedBlock)
     val headerProgramKey = headerChannel?.key to headerBlock?.program?.startMs
     val headerPoster by androidx.compose.runtime.produceState<String?>(initialValue = null, headerProgramKey, headerBlock?.program?.channelNameSchedule) {
         value = null
@@ -1433,18 +1434,24 @@ private fun LiveTvGuideScreenBody(
                 val groupsFullWidth = 190.dp * guideScale(settings).coerceAtLeast(1f)
                 val groupsTextMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
                 val groupsDensity = androidx.compose.ui.platform.LocalDensity.current
-                val groupsFitWidth = remember(ui.groups, groupsFullWidth, settings.showGroupCounts, playlistNames) {
-                    val fontSize = (14f * guideScale(settings)).sp
-                    val longest = ui.groups.map { it.title }.plus("Search").maxOfOrNull { t ->
-                        groupsTextMeasurer.measure(
-                            text = t,
-                            style = androidx.compose.ui.text.TextStyle(fontSize = fontSize, fontWeight = FontWeight.SemiBold),
-                            maxLines = 1
-                        ).size.width
-                    } ?: 0
+                val groupsFontSize = (14f * guideScale(settings)).sp
+                val groupsFitWidth = remember(ui.groups, groupsFullWidth, groupsFontSize, groupsTextMeasurer, groupsDensity) {
                     // Left gap 12 + right gap 10 + the list's own right gap 8, room for a count or
                     // icon (about 40), and a little slack.
                     val extra = 12.dp + 10.dp + 8.dp + 40.dp + 8.dp
+                    val maxTextWidth = with(groupsDensity) { (groupsFullWidth - extra).toPx() }
+                    val style = androidx.compose.ui.text.TextStyle(
+                        fontSize = groupsFontSize,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    fun widthOf(title: String) =
+                        groupsTextMeasurer.measure(title, style, maxLines = 1).size.width
+
+                    var longest = widthOf("Search")
+                    for (group in ui.groups) {
+                        if (longest >= maxTextWidth) break
+                        longest = maxOf(longest, widthOf(group.title))
+                    }
                     with(groupsDensity) { longest.toDp() } + extra
                 }.coerceIn(minOf(130.dp, groupsFullWidth), groupsFullWidth)
                 val groupsWidth by androidx.compose.animation.core.animateDpAsState(
@@ -1953,6 +1960,7 @@ private fun LiveTvGuideScreenBody(
                             )
                             else -> {
                                 val numberDigits = remember(channels) { channels.maxOfOrNull { it.number.toString().length }?.coerceAtLeast(1) ?: 1 }
+                                val programTextMeasurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 128)
                                 // The channel list can only ever rest on a whole row, like the group list:
                                 // the part of the screen that is left over after the last whole row
                                 // is added as empty space at the end, so at the bottom of a group the
@@ -1974,12 +1982,17 @@ private fun LiveTvGuideScreenBody(
                                     userScrollEnabled = false
                                 ) {
                                     itemsIndexed(channels, key = { _, c -> c.key }) { index, ch ->
+                                        // Moving the cursor should invalidate the old and new rows only.
+                                        val selected by remember(index) {
+                                            derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) { index == row }
+                                        }
                                         androidx.compose.runtime.CompositionLocalProvider(LocalGuideScale provides guideScale(settings)) { GuideRow(
                                             channel = ch,
                                             channelName = guideChannelName(ch),
                                             englishEvent = ch.key in presentation.eventLabels ||
                                                 com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in presentation.eventLabels,
                                             programs = rememberGuidePrograms(ch, (displayPrograms[ch.key] ?: programs[ch.key]).orEmpty(), now, settings.epgPastHours),
+                                            programTextMeasurer = programTextMeasurer,
                                             settings = settings,
                                             rowHeight = rowHeight,
                                             channelColWidth = channelColWidth,
@@ -1989,8 +2002,8 @@ private fun LiveTvGuideScreenBody(
                                             isFavorite = if (favoritesMode) ch.key in pendingFavorites else ch.key in user.favorites,
                                             // Preview window off: nothing plays behind the guide, so mark the channel last watched.
                                             isPlaying = ch.key == ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null),
-                                            focusColumn = if (index == row && (gridFocused || epgPickerFor != null || logoPickerFor != null) && !nameFocus && !reorderActive) column else null,
-                                            focusedBlock = if (index == row) focusedBlock else null,
+                                            focusColumn = if (selected && (gridFocused || epgPickerFor != null || logoPickerFor != null) && !nameFocus && !reorderActive) column else null,
+                                            focusedBlock = if (selected) rowFocusedBlock else null,
                                             visible = if (visibilityMode) ch.key !in pendingHidden else null,
                                             picked = if (copyPickMode) ch.key in copyPicked else null,
                                             onToggleVisibility = if (visibilityMode) ({
@@ -2000,8 +2013,8 @@ private fun LiveTvGuideScreenBody(
                                             }) else null,
                                             moving = reorderKey == ch.key,
                                             reorderMode = reorderActive,
-                                            nameFocused = (index == row && gridFocused && nameFocus) ||
-                                                (reorderActive && reorderKey == null && index == row),
+                                            nameFocused = selected && ((gridFocused && nameFocus) ||
+                                                (reorderActive && reorderKey == null)),
                                             quality = if (settings.showQualityBadges) user.channelQuality[ch.key]
                                                 ?: user.channelQuality[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)] else null,
                                             reminderStarts = (reminderStartsByChannel[ch.key]
@@ -3252,6 +3265,7 @@ private fun GuideRow(
     channelName: String,
     englishEvent: Boolean,
     programs: List<EpgProgram>,
+    programTextMeasurer: androidx.compose.ui.text.TextMeasurer,
     settings: LiveTvSettings,
     rowHeight: Dp,
     channelColWidth: Dp,
@@ -3547,7 +3561,10 @@ private fun GuideRow(
                     )
                 }
             }
-            if (strip.isNotEmpty()) GuideRowStrip(strip, titleSize = gsp(14f), smallSize = gsp(12f), dotSize = gdp(9f), iconSize = gdp(13f))
+            if (strip.isNotEmpty()) GuideRowStrip(
+                strip, programTextMeasurer, titleSize = gsp(14f), smallSize = gsp(12f),
+                dotSize = gdp(9f), iconSize = gdp(13f)
+            )
             focusedShow?.invoke()
             // Highlight for an empty slot under the cursor.
             if (focusColumn != null && focusedBlock != null && focusedBlock.program == null && !emptyRowFocused) {

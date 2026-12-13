@@ -1,12 +1,14 @@
 package com.nuvio.tv.livetv.data
 
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.ui.ChannelKeyLookup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -52,6 +54,15 @@ class LiveTvChannelStore @Inject constructor(
     ) { channels, user, s, epgLogos, preferEpg ->
         withPickedLogos(withLogos(named(channels, user, s), epgLogos, preferEpg), user.channelLogos)
     }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    private val channelKeys = ChannelKeyLookup<LiveChannel> { it.key }
+
+    init {
+        scope.launch { displayChannels.collectLatest { channelKeys.update(it) } }
+    }
+
+    internal fun displayedChannel(key: String, last: Boolean = false): LiveChannel? =
+        channelKeys.find(displayChannels.value, key, last)
 
     /**
      * Each playlist's logo choice: "Prefer logos from playlist" keeps the playlist's own (the

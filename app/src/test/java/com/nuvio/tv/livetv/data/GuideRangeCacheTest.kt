@@ -141,7 +141,7 @@ class GuideRangeCacheTest {
         val cache = GuideRangeCache()
         val rows = shows(0, 10, 1_000, 2_000)
         val baseline = mapOf("channel" to listOf(rows[1], rows[2]))
-        val kept = cache.retain(mapOf("channel" to rows), base, trimBase = true, basePrograms = baseline)
+        val kept = cache.retain(mapOf("channel" to rows), base, trimBase = true, baseProgramsFor = baseline::get)
         assertEquals(listOf(10L, 1_000L), kept.programs.getValue("channel").map { it.startMs })
     }
 
@@ -166,12 +166,27 @@ class GuideRangeCacheTest {
         assertSame(kept.programs["channel"], kept.programs["alias"])
     }
 
+    @Test fun `now and next replaces untracked hours but keeps visible and pinned listings`() {
+        val cache = GuideRangeCache()
+        val now = shows(10, 20)
+        val next = mapOf("offscreen" to now, "visible" to now, "pinned" to now)
+        val browsed = shows(0, 10, 40)
+        val previous = next.keys.associateWith { browsed } + ("expired" to browsed)
+        val result = cache.mergeBase(next, previous, base, visible = setOf("visible"),
+            viewport = GuideRangeCache.Window(39, 42), basePrograms = next,
+            pinnedWindows = mapOf("pinned" to listOf(GuideRangeCache.Window(0, 2))))
+        assertSame(now, result.programs["offscreen"])
+        assertEquals(setOf("offscreen", "visible", "pinned"), result.programs.keys)
+        assertEquals(listOf(10L, 20L, 40L), result.programs.getValue("visible").map { it.startMs })
+        assertEquals(listOf(0L, 10L, 20L), result.programs.getValue("pinned").map { it.startMs })
+    }
+
     @Test fun `overlay schedule keeps its own visible hours while unrelated full guides are evicted`() {
         val cache = GuideRangeCache(maxPrograms = 1)
         val baseline = mapOf("old" to shows(10, 20), "overlay" to shows(10, 20))
         cache.record(listOf("old", "overlay"), 0, 1_000)
         val rows = mapOf("old" to shows(10, 20, 400), "overlay" to shows(10, 20, 300, 301, 500))
-        val kept = cache.retain(rows, base, basePrograms = baseline,
+        val kept = cache.retain(rows, base, baseProgramsFor = baseline::get,
             pinnedWindows = mapOf("overlay" to listOf(GuideRangeCache.Window(300, 302))))
         assertEquals(listOf(10L, 20L), kept.programs.getValue("old").map { it.startMs })
         assertEquals(listOf(10L, 20L, 300L, 301L), kept.programs.getValue("overlay").map { it.startMs })
@@ -185,7 +200,7 @@ class GuideRangeCacheTest {
         cache.record(listOf("replay"), 0, 4)
         cache.record(listOf("other"), 300, 400)
         val rows = mapOf("replay" to shows(0, 1, 2, 3, 100, 101), "other" to shows(100, 101, 300, 301))
-        val kept = cache.retain(rows, base, basePrograms = baseline,
+        val kept = cache.retain(rows, base, baseProgramsFor = baseline::get,
             pinnedWindows = mapOf("replay" to listOf(GuideRangeCache.Window(0, 4))))
         val replay = kept.programs.getValue("replay")
         val current = replay.first { 1L >= it.startMs && 1L < it.stopMs }
@@ -199,7 +214,7 @@ class GuideRangeCacheTest {
         val baseline = mapOf("channel" to shows(100, 101))
         cache.record(listOf("channel"), 0, 1_000)
         val kept = cache.retain(mapOf("channel" to shows(0, 1, 100, 101, 400, 500, 501, 900)), base,
-            visible = setOf("channel"), viewport = GuideRangeCache.Window(500, 502), basePrograms = baseline,
+            visible = setOf("channel"), viewport = GuideRangeCache.Window(500, 502), baseProgramsFor = baseline::get,
             pinnedWindows = mapOf("channel" to listOf(GuideRangeCache.Window(0, 2))))
         assertEquals(listOf(0L, 1L, 100L, 101L, 500L, 501L), kept.programs.getValue("channel").map { it.startMs })
         assertTrue(cache.covers("channel", 500, 502))

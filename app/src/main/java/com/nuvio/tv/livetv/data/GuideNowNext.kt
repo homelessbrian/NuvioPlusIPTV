@@ -45,5 +45,7 @@ internal class GuideNowNext {
         reads.forEach { (key, read) -> if (read.programs.isNotEmpty()) put(key, read.programs) }
     }
 
+    fun programsFor(key: String): List<EpgProgram>? = reads[key]?.programs
+
     companion object { private const val EMPTY_RETRY_MS = 5 * 60_000L }
 }

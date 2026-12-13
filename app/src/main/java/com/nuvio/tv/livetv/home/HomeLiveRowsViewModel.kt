@@ -13,7 +13,7 @@ import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.ui.LiveTvSession
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
-import com.nuvio.tv.livetv.ui.buildUi
+import com.nuvio.tv.livetv.ui.prepareGuideLists
 import com.nuvio.tv.livetv.ui.channelInGroup
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -244,8 +244,9 @@ class HomeLiveRowsViewModel @Inject constructor(
         }
         .map { input ->
             if (input.rows.isEmpty() || input.channels.isEmpty()) return@map emptyMap()
+            val guideLists = prepareGuideLists(input.channels, input.user, input.settings)
             input.rows.associate { row ->
-                val list = buildUi(input.channels, input.user, input.settings, row.source, "", true, exactGroup = true).channels
+                val list = guideLists.select(row.source, "", hasSources = true, exactGroup = true).channels
                 // Room for channels left out for having no listing.
                 row.id to (if (row.limit == HomeLiveRow.ALL) list else list.take(row.limit * 3))
             }

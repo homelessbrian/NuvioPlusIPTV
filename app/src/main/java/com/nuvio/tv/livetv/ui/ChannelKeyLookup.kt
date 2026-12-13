@@ -20,6 +20,8 @@ internal class ChannelKeyLookup<T>(
         private val mask: Int,
         private val pages: Array<Array<Any?>>,
     ) {
+        private var lastDuplicates: MutableMap<String, T>? = null
+
         private fun bucket(key: String): Int {
             val hash = key.hashCode()
             return (hash xor (hash ushr 16)) and mask
@@ -36,14 +38,18 @@ internal class ChannelKeyLookup<T>(
                     page[offset + 1] = channel
                     return
                 }
-                // Preserve firstOrNull's first-duplicate behavior.
-                if (existing == key) return
+                if (existing == key) {
+                    val duplicates = lastDuplicates ?: HashMap<String, T>().also { lastDuplicates = it }
+                    duplicates[key] = channel
+                    return
+                }
                 bucket = (bucket + 1) and mask
             }
         }
 
         @Suppress("UNCHECKED_CAST")
-        fun find(key: String): T? {
+        fun find(key: String, last: Boolean): T? {
+            if (last) lastDuplicates?.get(key)?.let { return it }
             var bucket = bucket(key)
             while (true) {
                 val page = pages[bucket ushr PAGE_BITS]
@@ -91,10 +97,11 @@ internal class ChannelKeyLookup<T>(
         }
     }
 
-    fun find(channels: List<T>, key: String): T? {
+    fun find(channels: List<T>, key: String, last: Boolean = false): T? {
         val indexed = snapshot
-        return if (indexed?.channels === channels) indexed.find(key)
+        return if (indexed?.channels === channels) indexed.find(key, last)
         // The current list wins immediately, even before its background index is ready.
+        else if (last) channels.lastOrNull { keyOf(it) == key }
         else channels.firstOrNull { keyOf(it) == key }
     }
 

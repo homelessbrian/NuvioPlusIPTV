@@ -8,9 +8,12 @@ import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.ui.LiveTvFullscreen
 import com.nuvio.tv.livetv.ui.backupName
+import com.nuvio.tv.livetv.ui.backupNameNormalizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -48,9 +51,17 @@ class LiveTvPlayerHooks @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val owners = ArrayList<Owner>()
 
-    /** Channels by backup name (see [backupName]), worked out once for every screen; null until first worked out. */
-    @Volatile var backupIndex: Map<String, List<LiveChannel>>? = null
-        private set
+    private class BackupIndex(val source: List<LiveChannel>, val byName: Map<String, List<LiveChannel>>)
+
+    @Volatile private var backupIndex: BackupIndex? = null
+
+    internal fun backupCandidates(channelName: String): List<LiveChannel> {
+        val index = backupIndex?.takeIf { it.source === repository.channels.value } ?: return emptyList()
+        val name = backupName(channelName)
+        if (name.length < 2) return emptyList()
+        // Match the last entry for duplicate keys, as the old display map did.
+        return index.byName[name].orEmpty().map { channelStore.displayedChannel(it.key, last = true) ?: it }
+    }
 
     /** Playlist id -> the kind of catch-up link that last worked there (this session only). */
     val catchupForms = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -160,19 +171,21 @@ class LiveTvPlayerHooks @Inject constructor(
                 prefs.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = 0L) else it } }
             }
         }
-        // Channels by their "backup name", worked out away from the screen whenever the list
-        // changes: looking through every channel when one failed ran on the main thread and,
-        // with a big playlist, froze the app until Android closed it.
+        // Index provider names once per playlist snapshot. A rename, number or logo change
+        // only changes how the handful of matching channels are shown.
         scope.launch(Dispatchers.Default) {
-            // Matched by the provider's own names (so the same copies are found as before), then
-            // each shown as it is everywhere else: the logo setting (playlist or EPG), picked
-            // logos and your names.
-            kotlinx.coroutines.flow.combine(repository.channels, channelStore.displayChannels) { raw, shown -> raw to shown }
-                .collectLatest { (raw, shown) ->
-                    val byKey = shown.associateBy { it.key }
-                    backupIndex = raw.groupBy { backupName(it.name) }
-                        .mapValues { (_, list) -> list.map { byKey[it.key] ?: it } }
+            repository.channels.collectLatest { channels ->
+                val context = currentCoroutineContext()
+                val normalize = backupNameNormalizer()
+                val byName = HashMap<String, MutableList<LiveChannel>>()
+                for ((position, channel) in channels.withIndex()) {
+                    if (position % 64 == 0) context.ensureActive()
+                    val name = normalize(channel.name)
+                    if (name.length >= 2) byName.getOrPut(name) { ArrayList(1) }.add(channel)
                 }
+                context.ensureActive()
+                backupIndex = BackupIndex(channels, byName)
+            }
         }
         scope.launch { prefs.userState.collect { playback.channelAudio = it.channelAudio; playback.channelCaptions = it.channelCaptions } }
         scope.launch {
