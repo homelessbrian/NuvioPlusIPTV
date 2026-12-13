@@ -3042,8 +3042,19 @@ class LiveTvRepository @Inject constructor(
             }
         }
 
-        val byTvgId = HashMap<String, MutableList<LiveChannel>>()
-        val byName = HashMap<String, MutableList<LiveChannel>>()
+        val byTvgId = HashMap<String, List<LiveChannel>>()
+        val byName = HashMap<String, List<LiveChannel>>()
+        fun addToIndex(index: MutableMap<String, List<LiveChannel>>, key: String, channel: LiveChannel) {
+            // Most IDs and names belong to one channel. Only allocate a growable array for aliases.
+            when (val matches = index[key]) {
+                null -> index[key] = listOf(channel)
+                is ArrayList -> matches.add(channel)
+                else -> index[key] = ArrayList<LiveChannel>(matches.size + 1).apply {
+                    addAll(matches)
+                    add(channel)
+                }
+            }
+        }
         // No guide can use these indexes when this setup has no EPG sources.
         // Add-on lists with guide matching switched off: their channels only get listings that
         // were picked by hand (they have no guide ids, so name matching is all they'd get).
@@ -3053,25 +3064,31 @@ class LiveTvRepository @Inject constructor(
             // An add-on channel's own id: its list's own guide (when it has one) lists it under that.
             val addonId = if (c.tvgId.isNullOrBlank()) AddonChannels.channelId(c.url) else null
             if (addonId != null) {
-                byTvgId.getOrPut(addonId.lowercase()) { ArrayList() }.add(c)
+                addToIndex(byTvgId, addonId.lowercase(), c)
                 // Guide matching off: only the add-on's own guide (by id), no matching by name.
                 if (c.sourceId in noNameMatch) return@forEach
                 val tvgKey = normalize(c.tvgName ?: "")
-                if (tvgKey.isNotEmpty()) byName.getOrPut(tvgKey) { ArrayList() }.add(c)
-                normalize(c.name).takeIf { it.isNotEmpty() && it != tvgKey }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
+                if (tvgKey.isNotEmpty()) addToIndex(byName, tvgKey, c)
+                if (c.name != c.tvgName) normalize(c.name).takeIf { it.isNotEmpty() && it != tvgKey }
+                    ?.let { addToIndex(byName, it, c) }
                 return@forEach
             }
             if (c.sourceId in noNameMatch) return@forEach
-            c.tvgId?.lowercase()?.let { byTvgId.getOrPut(it) { ArrayList() }.add(c) }
+            c.tvgId?.lowercase()?.let { addToIndex(byTvgId, it, c) }
             // Each channel goes into a name's list once, even when its names read the same.
             val tvgKey = normalize(c.tvgName ?: "")
-            if (tvgKey.isNotEmpty()) byName.getOrPut(tvgKey) { ArrayList() }.add(c)
-            val nameKey = normalize(c.name)
-            if (nameKey.isNotEmpty() && nameKey != tvgKey) byName.getOrPut(nameKey) { ArrayList() }.add(c)
+            if (tvgKey.isNotEmpty()) addToIndex(byName, tvgKey, c)
+            val nameKey = if (c.name == c.tvgName) tvgKey else normalize(c.name)
+            if (nameKey.isNotEmpty() && nameKey != tvgKey) addToIndex(byName, nameKey, c)
             // The tvg-id read as a name ("GloboSP.br" ~ a guide channel called "Globo SP").
             c.tvgId?.let { idName(it) }?.takeIf { it.length >= 3 && it != tvgKey && it != nameKey }?.let { k ->
-                byName.getOrPut(k) { ArrayList() }.add(c)
+                addToIndex(byName, k, c)
             }
+        }
+        if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) {
+            val rt = Runtime.getRuntime()
+            LIVE_REPORT.add("Guide matching: indexed ${byTvgId.size} ids and ${byName.size} names; " +
+                "Java heap ${(rt.totalMemory() - rt.freeMemory()) / 1048576} MB")
         }
 
         // What an earlier run left when it was interrupted (the app closed mid-update) is marked for
@@ -3128,18 +3145,21 @@ class LiveTvRepository @Inject constructor(
             // only a guide channel matched through more than one list gets a merged set.
             val idHits = HashMap<String, Collection<LiveChannel>>()
             val nameHits = HashMap<String, Collection<LiveChannel>>()
-            fun matchList(xmlChannels: Collection<Pair<String, List<String>>>) {
-                xmlChannels.forEach { (id, names) ->
-                    byTvgId[id.lowercase()]?.let { addHit(idHits, id, it) }
-                    // Names match only within the same country: "AT| TV1" isn't Bulgaria's "TV1.bg".
-                    val theirs = guideCountry(id)
-                    (names.map { normalize(it) } + normalize(id) + idName(id)).distinct().forEach { k ->
-                        byName[k]?.let { l ->
-                            val ok = sameCountry(l, theirs)
-                            if (ok.isNotEmpty()) addHit(nameHits, id, ok)
-                        }
-                    }
+            val matchedNames = HashSet<String>()
+            fun matchEntry(id: String, names: List<String>) {
+                byTvgId[id.lowercase()]?.let { addHit(idHits, id, it) }
+                // Names match only within the same country: "AT| TV1" isn't Bulgaria's "TV1.bg".
+                val theirs = guideCountry(id)
+                matchedNames.clear()
+                fun matchName(key: String) {
+                    val candidates = byName[key] ?: return
+                    if (!matchedNames.add(key)) return
+                    val ok = sameCountry(candidates, theirs)
+                    if (ok.isNotEmpty()) addHit(nameHits, id, ok)
                 }
+                names.forEach { matchName(normalize(it)) }
+                matchName(normalize(id))
+                matchName(idName(id))
             }
             // A guide with no channel list: a guide channel is wanted when a playlist channel could
             // use it (the same id / name test the matching uses) or it's picked by hand.
@@ -3173,7 +3193,10 @@ class LiveTvRepository @Inject constructor(
                 val entries = list.map { (id, names, icon) -> EpgChannelEntry(id, names, icon) }
                 idHits.clear(); nameHits.clear()
                 val wanted = if (state.listed > 0) {
-                    matchList(entries.take(state.listed).map { it.id to it.names })
+                    for (i in 0 until minOf(entries.size, state.listed)) {
+                        val entry = entries[i]
+                        matchEntry(entry.id, entry.names)
+                    }
                     idHits.keys + nameHits.keys + pinnedIds
                 } else {
                     val extra = runCatching { guideDb.sourceExtraIds(src) }.getOrNull() ?: return null
@@ -3245,6 +3268,9 @@ class LiveTvRepository @Inject constructor(
             }
             setStatus(loading = true, message = readingGuideMessage(target.name, order + 1, targets.size))
             val readStart = System.currentTimeMillis()
+            if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) {
+                LIVE_REPORT.add("Guide \"${target.name}\": starting XMLTV staging")
+            }
             val writer = runCatching { guideDb.startSource(src) }
                 .onFailure { Log.w(TAG, "Couldn't start storing ${target.name}", it) }.getOrNull()
             if (writer == null) { LIVE_REPORT.add("Guide \"${target.name}\": couldn't be stored"); return fallBack() }
@@ -3269,7 +3295,7 @@ class LiveTvRepository @Inject constructor(
                             writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }, keepRows = xid !in countOnly)
                         },
                         selectChannels = { xmlChannels ->
-                            matchList(xmlChannels.values.map { it.id to it.displayNames })
+                            xmlChannels.values.forEach { matchEntry(it.id, it.displayNames) }
                             if (xmlChannels.isEmpty()) null
                             else (idHits.keys + nameHits.keys + pinnedIds).also { selected = it; listed = xmlChannels.size }
                         }
@@ -5066,6 +5092,11 @@ class LiveTvRepository @Inject constructor(
             if (area == null) list else list.filter { c -> channelCountry(c).let { it == null || it == area } }
 
         internal fun normalize(name: String): String {
+            if (name.isEmpty()) return name
+            // Common guide names have no prefix punctuation, brackets or stylized characters.
+            if (name.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == ' ' }) {
+                return name.lowercase().replace(qualityTokens, "").replace(" ", "")
+            }
             // Fancy letters read as plain ones ("ᴿᴬᵂ ⁶⁰ᶠᵖˢ" is "RAW 60fps", so it's dropped like the
             // plain words are), and emoji or symbols in front ("📺 TV: A&E") don't hide the tag.
             val plain = if (name.all { it.code < 0x80 }) name else com.nuvio.tv.livetv.ui.ChannelNameSort.foldFancy(name)
