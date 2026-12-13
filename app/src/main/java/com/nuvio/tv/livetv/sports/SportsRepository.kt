@@ -3955,11 +3955,25 @@ object SportsLive {
     val picked = MutableStateFlow<Pair<String, String>?>(null)
     /** The alert on screen now; others wait their turn (several games can score or finish in one update). */
     val alerts = MutableStateFlow<SportsAlert?>(null)
-    /** The game being watched full screen: no Scoring Alerts for it (you're already seeing it). */
-    val watching = MutableStateFlow<String?>(null)
+    private class Watching(val eventId: String)
+    private var watching: Watching? = null
     private val waiting = ArrayDeque<SportsAlert>()
+
+    /** Suppress alerts for the game on screen, including any already in the queue. */
+    internal fun watchGame(eventId: String): AutoCloseable = synchronized(waiting) {
+        val watch = Watching(eventId)
+        watching = watch
+        waiting.removeAll { it.event.id == eventId }
+        if (alerts.value?.event?.id == eventId) alerts.value = waiting.removeFirstOrNull()
+        AutoCloseable {
+            synchronized(waiting) {
+                if (watching === watch) watching = null
+            }
+        }
+    }
+
     fun alert(a: SportsAlert) = synchronized(waiting) {
-        if (a.event.id == watching.value) return@synchronized
+        if (a.event.id == watching?.eventId) return@synchronized
         if (alerts.value == null) alerts.value = a else if (waiting.size < 8) waiting.addLast(a)
     }
     /** [a] has been on screen long enough: the next one, if any. */

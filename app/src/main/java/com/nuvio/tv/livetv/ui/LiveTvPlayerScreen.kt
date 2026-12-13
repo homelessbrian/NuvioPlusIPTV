@@ -639,19 +639,21 @@ fun LiveTvPlayerScreen(
         }
     }
 
-    // ---- goal pop-up: the game being watched scores (its score went up since we last saw it).
-    var goalNote by remember { mutableStateOf<GoalNote?>(null) }
+    // A followed game's updates don't need a second view over the match you're watching.
+    val follows by sports.follows.collectAsStateWithLifecycle()
+    val showGoalPopup = com.nuvio.tv.livetv.sports.SportsPlaybackPolicy.showGoalPopup(sportsSettings, follows, liveGameHere)
+    var goalNote by remember(liveGameHere?.id, showGoalPopup) { mutableStateOf<GoalNote?>(null) }
     var lastScores by remember { mutableStateOf<Pair<String, Map<String, Double>>?>(null) }
-    LaunchedEffect(liveGameHere?.id, liveGameHere?.away?.score, liveGameHere?.home?.score) {
-        val g = liveGameHere
-        if (g == null) { goalNote = null; return@LaunchedEffect }
+    LaunchedEffect(liveGameHere?.id, liveGameHere?.away?.score, liveGameHere?.home?.score, showGoalPopup) {
+        goalNote = null
+        val g = liveGameHere ?: return@LaunchedEffect
         val scores = g.sides.mapNotNull { s -> s.score?.toDoubleOrNull()?.let { s.team.id to it } }.toMap()
         val before = lastScores
         lastScores = g.id to scores
         // The first look at a game (just tuned in) is no goal.
         if (before == null || before.first != g.id || scores.size != 2) return@LaunchedEffect
+        if (!showGoalPopup) return@LaunchedEffect
         val scorer = g.sides.firstOrNull { (scores[it.team.id] ?: 0.0) > (before.second[it.team.id] ?: Double.MAX_VALUE) } ?: return@LaunchedEffect
-        if (!sportsSettings.goalPopups || sportsSettings.hideScores || g.state != com.nuvio.tv.livetv.sports.GameState.LIVE) return@LaunchedEffect
         // Only sports where a score is an event: in basketball it would pop up every few seconds.
         if (com.nuvio.tv.livetv.sports.SportsCatalog.league(g.leagueId)?.sport?.fewScores != true) return@LaunchedEffect
         if (dialog != PlayerDialog.NONE || overlayOpen || sportsGamesOpen || gamePanelOpen || upNext != null) return@LaunchedEffect
@@ -666,16 +668,8 @@ fun LiveTvPlayerScreen(
     }
     // No Scoring Alerts for the game on screen (alerts for other games still come).
     DisposableEffect(liveGameHere?.id) {
-        val id = liveGameHere?.id
-        com.nuvio.tv.livetv.sports.SportsLive.watching.value = id
-        com.nuvio.tv.livetv.sports.SportsLive.alerts.value?.let { if (id != null && it.event.id == id) com.nuvio.tv.livetv.sports.SportsLive.done(it) }
-        onDispose { if (com.nuvio.tv.livetv.sports.SportsLive.watching.value == id) com.nuvio.tv.livetv.sports.SportsLive.watching.value = null }
-    }
-    // A Scoring Alert for the same goal would be a second card in the same corner: this one is enough.
-    val scoringAlert by com.nuvio.tv.livetv.sports.SportsLive.alerts.collectAsStateWithLifecycle()
-    LaunchedEffect(goalNote, scoringAlert) {
-        val a = scoringAlert ?: return@LaunchedEffect
-        if (goalNote != null && a.event.id == goalNote?.event?.id && !a.final) com.nuvio.tv.livetv.sports.SportsLive.done(a)
+        val watch = liveGameHere?.id?.let(com.nuvio.tv.livetv.sports.SportsLive::watchGame)
+        onDispose { watch?.close() }
     }
 
     val pinList = com.nuvio.tv.livetv.sports.SportsLive.pins.collectAsState().value

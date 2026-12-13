@@ -2,8 +2,13 @@ package com.nuvio.tv.livetv.sports
 
 import java.util.concurrent.CancellationException
 
-/** Work a movie can defer, without turning off requested sports notifications or scoreboards. */
+/** Sports updates and score overlays during playback. */
 internal object SportsPlaybackPolicy {
+    fun showGoalPopup(settings: SportsSettings, follows: SportsFollows, game: SportsEvent?): Boolean =
+        settings.goalPopups && !settings.hideScores && game?.let { event ->
+            event.state == GameState.LIVE && event.sides.none { follows.followsTeam(event.leagueId, it.team.id) }
+        } == true
+
     fun requiredLeagues(
         settings: SportsSettings,
         follows: SportsFollows,

@@ -39,6 +39,7 @@ class SportsWatchViewModel @Inject constructor(
     private val selection: SportsWatchSelection,
 ) : ViewModel() {
     val settings = repo.settings
+    val follows = repo.follows
 
     /** Today's games with their latest scores (the game panel's live table counts the live ones in). */
     val events: StateFlow<List<SportsEvent>> = repo.events
