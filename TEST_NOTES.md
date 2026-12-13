@@ -33,6 +33,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Going back to Multiview finds your channels again reliably (thanks bArKEr)
 - If a guide download gets cut off partway, the guide you already had is kept instead of losing listings (thanks bArKEr)
 - Guide updates and matching use less memory and finish faster on big guides; scrolling the guide reuses listings it already has (thanks bArKEr)
+- Long show descriptions in the guide preview now show every line, also on TVs with animations turned off (thanks bArKEr)
 
 
 ## Rewind Anytime
@@ -48,6 +49,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Channel checks pick up again once there's room to preview
 - Faster, lighter channel matching for games
 - Finding channels for games uses less memory when game times overlap (thanks bArKEr)
+- No goal pop-ups or scoring alerts for the game you're already watching; alerts from your other games still come through (thanks bArKEr)
 
 
 ## Other
