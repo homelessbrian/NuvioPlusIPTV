@@ -26,3 +26,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- Modern look with a Background colour picked (Live TV display › Background): the page is now nearly black with a soft glow of that colour in the top-left and bottom-right corners, and the boxes are darker with a slight tint of the colour instead of plain grey. Onyx stays black; Match theme is unchanged.

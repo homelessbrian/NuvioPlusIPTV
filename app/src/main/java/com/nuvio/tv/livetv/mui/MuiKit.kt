@@ -8,7 +8,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onClick as accessibilityClick
 import androidx.compose.ui.semantics.onLongClick as accessibilityLongClick
 
-import com.nuvio.tv.livetv.ui.guideBackdrop
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
@@ -126,8 +127,10 @@ internal object Mui {
     /** Live TV's 24-hour clock setting, for screens that show the time without reading Live TV settings. */
     var use24h by mutableStateOf(false)
     val backdropOn: Boolean get() = com.nuvio.tv.livetv.ui.GuideBackdrops.normalize(backdrop) != "auto"
-    /** The big screen panels and guide cells: see-through enough to show a picked background colour. */
-    val Sheer: Color get() = if (backdropOn) Card.copy(alpha = 0.62f) else Card
+    /** The picked background's colour (null for Match theme and Onyx): the corner glows and the cards' slight tint. */
+    val tint: Color? get() = com.nuvio.tv.livetv.ui.modernBackdropTint(backdrop)
+    /** The big screen panels and guide cells: solid cards with the background colour's slight tint. */
+    val Sheer: Color get() = Card
 
     fun sync(amoled: Boolean, deep: Boolean, accent: Color, onAccent: Color) {
         this.amoled = amoled
@@ -137,9 +140,18 @@ internal object Mui {
     }
 
     val Bg: Color get() = if (amoled) Color.Black else Color(0xFF0D0D0D)
-    val Card: Color get() = if (deep) Color(0xFF0B0B0B) else Color(0xFF242424)
+    /**
+     * With a background colour picked, the cards are darker and take a slight solid tint of that colour (no more plain
+     * grey boxes on a coloured page); otherwise the flat Modern greys.
+     */
+    val Card: Color get() = tinted(if (deep) Color(0xFF0B0B0B) else Color(0xFF242424), Color(0xFF16161A), 0.13f)
     val Panel: Color get() = Card
-    val Raised: Color get() = if (deep) Color(0xFF1A1A1A) else Color(0xFF2D2D2D)
+    val Raised: Color get() = tinted(if (deep) Color(0xFF1A1A1A) else Color(0xFF2D2D2D), Color(0xFF1E1E23), 0.13f)
+
+    private fun tinted(plain: Color, dark: Color, k: Float): Color {
+        val t = tint ?: return plain
+        return lerp(if (deep) plain else dark, t, if (deep) k * 0.6f else k)
+    }
     /**
      * The highlight of the row the cursor is on: clearly lighter than the card (so it reads from the
      * couch) but nowhere near white, and nudged towards the Appearance accent.
@@ -214,10 +226,36 @@ internal fun MuiTopClock(modifier: Modifier = Modifier) {
     MuiText(com.nuvio.tv.livetv.ui.formatClock(now, Mui.use24h), size = 17, color = Mui.Text, modifier = modifier.padding(start = 8.dp, end = 4.dp))
 }
 
-/** A Modern screen's background: the picked background colour (Live TV display › Background), or the flat Modern grey. */
+/**
+ * A Modern screen's background. With a background colour picked (Live TV display › Background): near-black with a soft
+ * glow of that colour in the top-left and bottom-right corners; Onyx is plain black. Otherwise the flat Modern grey.
+ */
 @Composable
-internal fun Modifier.muiScreenBackground(): Modifier =
-    if (Mui.backdropOn) this.guideBackdrop(Mui.backdrop, modern = false) else this.background(Mui.Bg)
+internal fun Modifier.muiScreenBackground(): Modifier {
+    if (!Mui.backdropOn) return this.background(Mui.Bg)
+    val t = Mui.tint ?: return this.background(Color.Black)
+    // One modifier per colour, kept across redraws (the gradients are built once per size, not on every change).
+    val painter = remember(t) {
+        Modifier.drawWithCache {
+            val big = maxOf(size.width, size.height)
+            val base = lerp(t, Color.Black, 0.95f)
+            val topLeft = Brush.radialGradient(
+                listOf(t.copy(alpha = 0.30f), t.copy(alpha = 0.12f), Color.Transparent),
+                center = Offset.Zero, radius = (big * 0.62f).coerceAtLeast(1f),
+            )
+            val bottomRight = Brush.radialGradient(
+                listOf(t.copy(alpha = 0.24f), t.copy(alpha = 0.09f), Color.Transparent),
+                center = Offset(size.width, size.height), radius = (big * 0.56f).coerceAtLeast(1f),
+            )
+            onDrawBehind {
+                drawRect(base)
+                drawRect(topLeft)
+                drawRect(bottomRight)
+            }
+        }
+    }
+    return this.then(painter)
+}
 
 internal fun Modifier.muiCard(radius: Dp = 26.dp): Modifier {
     val shape = RoundedCornerShape(radius)

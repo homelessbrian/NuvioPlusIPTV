@@ -323,6 +323,15 @@ private fun accentOfKey(style: String): Pair<Color, Color> = when (style) {
     else -> Color(0xFF59606E) to Color(0xFF3E5566) // "graphite"
 }
 
+/**
+ * The Modern Interface's colour for a picked background (Live TV display › Background): the two corner glows and the
+ * slight tint of the cards. Null for Match theme and Onyx, which stay neutral.
+ */
+internal fun modernBackdropTint(styleKey: String): Color? {
+    val s = GuideBackdrops.normalize(styleKey)
+    return if (s == "auto" || s == "onyx" || s == GuideColors.BLACK_BACKDROP) null else accentOf(s).first
+}
+
 private fun backdropBase(style: String): Color = if (style.startsWith("auto:")) {
     androidx.compose.ui.graphics.lerp(accentOf(style).first, Color.Black, 0.94f)
 } else when (GuideBackdrops.normalize(style)) {
