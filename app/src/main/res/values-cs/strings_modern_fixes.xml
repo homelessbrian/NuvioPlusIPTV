@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Poháry nemají tabulku, proto se tu ukazují kanály.</string>
     <string name="msp_panel_empty">Přejděte na zápas a uvidíte ho zde.</string>
     <string name="msp_sections_hint">OK: info o zápase  ·  Podržet OK: sledovat v okně  ·  ◀ ▶ po řadě</string>
+    <string name="mui_past_pill">Minulé pořady · %1$d dní</string>
+    <string name="mui_past_catchup_days">catch-up %1$d dní</string>
+    <string name="mui_past_loading">Načítání minulých pořadů…</string>
+    <string name="mui_past_hint">OK: přehrát od začátku · Podržte OK: nahrát nebo najít · ▲ / ▼ po dnech</string>
 </resources>

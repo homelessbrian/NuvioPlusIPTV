@@ -174,6 +174,7 @@ internal fun MuiLiveTvScreen(
     LaunchedEffect(tab) { tabStore.edit().putInt("last_tab", tab).apply() }
     var guideGroupsOpen by remember { mutableStateOf(false) }
     var guideShowMenu by remember { mutableStateOf<Pair<LiveChannel, EpgProgram?>?>(null) }
+    var pastShowsFor by remember { mutableStateOf<LiveChannel?>(null) }
     var channelMenu by remember { mutableStateOf<LiveChannel?>(null) }
     var groupMenu by remember { mutableStateOf<ChannelGroup?>(null) }
     var pinFor by remember { mutableStateOf<ChannelGroup?>(null) }
@@ -344,7 +345,8 @@ internal fun MuiLiveTvScreen(
     MuiTheme {
     MuiScale(designWidthDp = if (full) 1280f else 1200f) {
     // Guide display > Background color: "Auto" keeps the new look's flat background; any other choice paints that backdrop.
-    val backdrop = if (!full && settings.guideBackdrop != "auto") Modifier.guideBackdrop(settings.guideBackdrop, modern = false) else Modifier.background(if (full) Color.Black else Mui.Bg)
+    androidx.compose.runtime.SideEffect { Mui.backdrop = settings.guideBackdrop }
+    val backdrop = if (full) Modifier.background(Color.Black) else Modifier.muiScreenBackground()
     Box(Modifier.fillMaxSize().muiKeySound().then(backdrop).onGloballyPositioned { rootPos = it.positionInWindow() }) {
         Box(Modifier.fillMaxSize()) {
             if (!full) {
@@ -371,6 +373,7 @@ internal fun MuiLiveTvScreen(
                     },
                     onOpenGroups = { guideGroupsOpen = true },
                     onShowMenu = { ch, p -> guideShowMenu = ch to p },
+                    onPastShows = { pastShowsFor = it },
                     settings = settings,
                     onTools = { toolsOpen = true },
                     onFocusRestored = { focusKey = null },
@@ -484,6 +487,14 @@ internal fun MuiLiveTvScreen(
                 onClose = { searchOpen = false },
             )
         }
+        pastShowsFor?.let { ch ->
+            MuiArchiveSheet(
+                vm, ch, onBack = { pastShowsFor = null },
+                onPlay = { pastShowsFor = null; goFull() },
+                onFindTitle = { t -> pastShowsFor = null; onOpenNuvioTitle(t) },
+                onFindSearch = { q -> pastShowsFor = null; onFindInNuvio(q) },
+            )
+        }
         guideShowMenu?.let { (ch, p) ->
             MuiGuideShowMenu(
                 vm, ch, p, now, settings.use24HourClock,
@@ -567,6 +578,8 @@ private fun MuiBrowse(
     /** The guide's group list (side panel). */
     onOpenGroups: () -> Unit = {},
     /** A show's menu in the guide (the screen draws it, over everything). */
+    /** Opens the Past shows panel of a channel with catch-up (board 43). */
+    onPastShows: (LiveChannel) -> Unit = {},
     onShowMenu: (LiveChannel, EpgProgram?) -> Unit = { _, _ -> },
     settings: com.nuvio.tv.livetv.model.LiveTvSettings = com.nuvio.tv.livetv.model.LiveTvSettings(),
     onTools: () -> Unit,
@@ -931,6 +944,7 @@ private fun MuiBrowse(
                     playing = playing, programs = programs, now = now, use24h = use24h,
                     quality = qualityLabel(videoHeight),
                     onOptions = { playing?.let(onChannelMenu) }, onRect = onPreviewRect,
+                    onPastShows = { playing?.let(onPastShows) },
                 )
             }
         }
@@ -1087,7 +1101,11 @@ private fun ChannelRow(
             }
             Column(Modifier.weight(1f)) {
                 // Names off: the show on now takes the first line (numbers and logos say which channel it is).
-                if (settings.showChannelNames) MuiText(ch.name, size = 17, weight = FontWeight.SemiBold, maxLines = if (settings.twoLineChannelNames && cur == null) 2 else 1)
+                if (settings.showChannelNames) Row(verticalAlignment = Alignment.CenterVertically) {
+                    MuiText(ch.name, size = 17, weight = FontWeight.SemiBold, maxLines = if (settings.twoLineChannelNames && cur == null) 2 else 1, modifier = Modifier.weight(1f, fill = false))
+                    // Catch-up channels: a small replay mark after the name (board 42).
+                    if (ch.catchup != null) Icon(Icons.Filled.History, null, tint = Mui.Dim, modifier = Modifier.padding(start = 6.dp).size(15.dp))
+                }
                 if (cur != null) MuiText(cur.title, size = if (settings.showChannelNames) 15 else 17, color = if (settings.showChannelNames) Mui.Dim else Mui.Text)
                 else if (!settings.showChannelNames && !settings.showChannelLogos) MuiText(ch.name, size = 17, weight = FontWeight.SemiBold)
             }
@@ -1118,6 +1136,7 @@ private fun PreviewInfo(
     quality: String?,
     onOptions: () -> Unit,
     onRect: (Rect) -> Unit,
+    onPastShows: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         // The video sits here (the screen draws it into this box).
@@ -1178,6 +1197,12 @@ private fun PreviewInfo(
         Spacer(Modifier.weight(1f))
         Row(Modifier.padding(start = 6.dp, end = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             MuiText(stringResource(R.string.mui_hold_ok_for_channel_options), size = 14, color = Mui.Dim, maxLines = 2, modifier = Modifier.weight(1f))
+            // Past shows (board 42): channels with catch-up list what can still be replayed.
+            val pastDays = playing.catchup?.days?.coerceIn(1, 14)
+            if (pastDays != null) {
+                Spacer(Modifier.width(12.dp))
+                MuiPill(stringResource(R.string.mui_past_pill, pastDays), selected = false, vector = Icons.Filled.History, height = 42.dp, off = Mui.Raised, onClick = onPastShows)
+            }
             Spacer(Modifier.width(12.dp))
             MuiPill(stringResource(R.string.mui_options), selected = false, vector = Icons.Filled.MoreHoriz, height = 42.dp, off = Mui.Raised, onClick = onOptions)
         }

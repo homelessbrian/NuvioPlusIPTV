@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Cupmatcher har ingen tabell, så kanalerna visas här i stället.</string>
     <string name="msp_panel_empty">Gå till en match för att se den här.</string>
     <string name="msp_sections_hint">OK: matchinfo  ·  Håll OK: se i fönstret  ·  ◀ ▶ genom raden</string>
+    <string name="mui_past_pill">Tidigare program · %1$d dagar</string>
+    <string name="mui_past_catchup_days">catch-up %1$d dagar</string>
+    <string name="mui_past_loading">Läser in tidigare program…</string>
+    <string name="mui_past_hint">OK: spela från början · Håll OK: spela in eller hitta · ▲ / ▼ genom dagarna</string>
 </resources>

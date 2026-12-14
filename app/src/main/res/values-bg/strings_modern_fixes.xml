@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Купите нямат класиране, затова тук са каналите.</string>
     <string name="msp_panel_empty">Минете върху мач, за да го видите тук.</string>
     <string name="msp_sections_hint">OK: инфо за мача  ·  Задръжте OK: гледайте в прозореца  ·  ◀ ▶ по реда</string>
+    <string name="mui_past_pill">Минали предавания · %1$d дни</string>
+    <string name="mui_past_catchup_days">catch-up %1$d дни</string>
+    <string name="mui_past_loading">Зареждане на минали предавания…</string>
+    <string name="mui_past_hint">OK: пусни от началото · Задръж OK: запис или търсене · ▲ / ▼ през дните</string>
 </resources>

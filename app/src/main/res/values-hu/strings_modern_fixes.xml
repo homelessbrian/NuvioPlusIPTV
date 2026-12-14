@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">A kupameccseknek nincs tabellája, ezért itt a csatornák látszanak.</string>
     <string name="msp_panel_empty">Lépj egy meccsre, hogy itt lásd.</string>
     <string name="msp_sections_hint">OK: meccsinfó  ·  OK nyomva tartva: nézd az ablakban  ·  ◀ ▶ a sorban</string>
+    <string name="mui_past_pill">Korábbi műsorok · %1$d nap</string>
+    <string name="mui_past_catchup_days">visszanézés %1$d nap</string>
+    <string name="mui_past_loading">Korábbi műsorok betöltése…</string>
+    <string name="mui_past_hint">OK: lejátszás az elejéről · OK nyomva tartva: felvétel vagy keresés · ▲ / ▼ a napok között</string>
 </resources>

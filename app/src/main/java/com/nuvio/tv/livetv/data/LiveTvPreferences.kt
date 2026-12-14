@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -773,6 +774,8 @@ class LiveTvPreferences @Inject internal constructor(
     val settings: Flow<LiveTvSettings> = kotlinx.coroutines.flow.combine(store.data, profileManager.activeProfileId) { p0, id ->
         settingsMemo.get(p0, null, id) { buildSettings(withMyMenu(p0, id)) }
     }.distinctUntilChanged()
+        // The Modern screens paint the picked background colour (Live TV display › Background) without each reading settings.
+        .onEach { com.nuvio.tv.livetv.mui.Mui.backdrop = it.guideBackdrop; com.nuvio.tv.livetv.mui.Mui.use24h = it.use24HourClock }
 
     private fun buildSettings(p: Preferences): LiveTvSettings {
         val d = LiveTvSettings()

@@ -103,6 +103,7 @@ internal fun MuiTidyHeader(
         MuiTopRound(Icons.Default.Search, stringResource(R.string.mui_search), onClick = onSearch)
         // A plain round ⚙ like the other round buttons; its name shows beside it while highlighted.
         MuiTopRound(Icons.Default.Settings, stringResource(R.string.mui_od_settings), onClick = onSettings)
+        com.nuvio.tv.livetv.mui.MuiTopClock()
     }
 }
 

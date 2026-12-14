@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Trận cúp không có bảng xếp hạng nên kênh hiển thị ở đây.</string>
     <string name="msp_panel_empty">Di chuyển đến một trận để xem tại đây.</string>
     <string name="msp_sections_hint">OK: thông tin trận  ·  Giữ OK: xem trong cửa sổ  ·  ◀ ▶ dọc hàng</string>
+    <string name="mui_past_pill">Chương trình đã phát · %1$d ngày</string>
+    <string name="mui_past_catchup_days">xem lại %1$d ngày</string>
+    <string name="mui_past_loading">Đang tải chương trình đã phát…</string>
+    <string name="mui_past_hint">OK: phát từ đầu · Giữ OK: ghi hoặc tìm · ▲ / ▼ qua các ngày</string>
 </resources>

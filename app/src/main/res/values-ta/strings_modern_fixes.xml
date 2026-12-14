@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">கோப்பை ஆட்டங்களுக்கு அட்டவணை இல்லை, எனவே சேனல்கள் இங்கே காட்டப்படும்.</string>
     <string name="msp_panel_empty">இங்கே பார்க்க ஒரு போட்டிக்குச் செல்லவும்.</string>
     <string name="msp_sections_hint">OK: போட்டித் தகவல்  ·  OK-ஐப் பிடி: சாளரத்தில் பார்  ·  ◀ ▶ வரிசையில்</string>
+    <string name="mui_past_pill">முந்தைய நிகழ்ச்சிகள் · %1$d நாட்கள்</string>
+    <string name="mui_past_catchup_days">கேட்ச்-அப் %1$d நாட்கள்</string>
+    <string name="mui_past_loading">முந்தைய நிகழ்ச்சிகள் ஏற்றப்படுகின்றன…</string>
+    <string name="mui_past_hint">OK: தொடக்கத்திலிருந்து இயக்கு · OK அழுத்திப் பிடி: பதிவு அல்லது தேடு · ▲ / ▼ நாட்கள் வழியாக</string>
 </resources>

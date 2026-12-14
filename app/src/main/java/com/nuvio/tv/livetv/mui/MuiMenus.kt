@@ -386,7 +386,7 @@ internal fun MuiChannelOptions(
                     // ---- watching
                     add(MuiItem(stringResource(R.string.mui7_watch_full), icon = Icons.Filled.Fullscreen) { onClose(); onWatch(channel) })
                     if (channel.catchup != null) {
-                        add(MuiItem(stringResource(R.string.mui7_archive), hint = stringResource(R.string.mui7_archive_hint), icon = Icons.Filled.History) { sheet = ChannelSheet.ARCHIVE })
+                        add(MuiItem(stringResource(R.string.mui7_archive_title), hint = stringResource(R.string.mui7_archive_hint), icon = Icons.Filled.History) { sheet = ChannelSheet.ARCHIVE })
                     }
                     // ---- the show on now (or the next one)
                     val show = vm.currentProgram(channel.key, nowMs)?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) } ?: upcoming
@@ -457,7 +457,8 @@ internal fun MuiChannelOptions(
             onDone = { vm.setChannelNumber(channel, it.trim().toIntOrNull()); onClose() },
             onClose = { sheet = ChannelSheet.MENU },
         )
-        ChannelSheet.ARCHIVE -> MuiArchiveSheet(vm, channel, onBack = { sheet = ChannelSheet.MENU }, onPlay = { onClose(); onWatchFull() })
+        ChannelSheet.ARCHIVE -> MuiArchiveSheet(vm, channel, onBack = { sheet = ChannelSheet.MENU }, onPlay = { onClose(); onWatchFull() },
+            onFindTitle = { t -> onClose(); onOpenNuvioTitle(t) }, onFindSearch = { q -> onClose(); onFindInNuvio(q) })
         ChannelSheet.INFO -> MuiProgramInfoDialog(
             vm, channel,
             vm.currentProgram(channel.key, vm.now.value)?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }

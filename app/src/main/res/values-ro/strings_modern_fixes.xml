@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Meciurile de cupă nu au clasament, așa că aici apar canalele.</string>
     <string name="msp_panel_empty">Mergi pe un meci ca să-l vezi aici.</string>
     <string name="msp_sections_hint">OK: info meci  ·  Ține OK: vezi în fereastră  ·  ◀ ▶ prin rând</string>
+    <string name="mui_past_pill">Emisiuni trecute · %1$d zile</string>
+    <string name="mui_past_catchup_days">catch-up %1$d zile</string>
+    <string name="mui_past_loading">Se încarcă emisiunile trecute…</string>
+    <string name="mui_past_hint">OK: redă de la început · Ține OK: înregistrează sau caută · ▲ / ▼ prin zile</string>
 </resources>

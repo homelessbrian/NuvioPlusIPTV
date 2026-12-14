@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Le coppe non hanno classifica, quindi qui compaiono i canali.</string>
     <string name="msp_panel_empty">Spostati su una partita per vederla qui.</string>
     <string name="msp_sections_hint">OK: info partita  ·  Tieni OK: guardala nella finestra  ·  ◀ ▶ lungo la riga</string>
+    <string name="mui_past_pill">Programmi passati · %1$d giorni</string>
+    <string name="mui_past_catchup_days">catch-up %1$d giorni</string>
+    <string name="mui_past_loading">Caricamento programmi passati…</string>
+    <string name="mui_past_hint">OK: riproduci dall\'inizio · Tieni premuto OK: registra o cerca · ▲ / ▼ tra i giorni</string>
 </resources>

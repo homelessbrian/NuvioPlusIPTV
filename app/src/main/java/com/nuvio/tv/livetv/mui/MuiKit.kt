@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.mui
 
+import com.nuvio.tv.livetv.ui.guideBackdrop
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
@@ -111,6 +112,17 @@ internal object Mui {
     private var accentColor by mutableStateOf(Color.White)
     private var onAccentColor by mutableStateOf(Color.Black)
 
+    /**
+     * Live TV display › Background colour (the saved key). "auto" (Match theme) keeps the flat Modern background; any
+     * other colour is painted behind every Modern screen ([muiScreenBackground]) and the big panels let it show through.
+     */
+    var backdrop by mutableStateOf("auto")
+    /** Live TV's 24-hour clock setting, for screens that show the time without reading Live TV settings. */
+    var use24h by mutableStateOf(false)
+    val backdropOn: Boolean get() = com.nuvio.tv.livetv.ui.GuideBackdrops.normalize(backdrop) != "auto"
+    /** The big screen panels and guide cells: see-through enough to show a picked background colour. */
+    val Panel: Color get() = if (backdropOn) Card.copy(alpha = 0.62f) else Card
+
     fun sync(amoled: Boolean, deep: Boolean, accent: Color, onAccent: Color) {
         this.amoled = amoled
         this.deep = deep
@@ -184,9 +196,26 @@ internal val LocalMuiK = androidx.compose.runtime.compositionLocalOf { 1f }
 internal val LocalMuiScaled = androidx.compose.runtime.compositionLocalOf { false }
 
 /** A rounded card surface; on Super AMOLED (near-black cards on black) it also gets a thin outline. */
+/** The time at the right end of a Modern top bar (as on Sports), ticking over on the minute. */
+@Composable
+internal fun MuiTopClock(modifier: Modifier = Modifier) {
+    val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
+        while (true) {
+            value = System.currentTimeMillis()
+            kotlinx.coroutines.delay(60_000L - value % 60_000L + 50L)
+        }
+    }
+    MuiText(com.nuvio.tv.livetv.ui.formatClock(now, Mui.use24h), size = 17, color = Mui.Text, modifier = modifier.padding(start = 8.dp, end = 4.dp))
+}
+
+/** A Modern screen's background: the picked background colour (Live TV display › Background), or the flat Modern grey. */
+@Composable
+internal fun Modifier.muiScreenBackground(): Modifier =
+    if (Mui.backdropOn) this.guideBackdrop(Mui.backdrop, modern = false) else this.background(Mui.Bg)
+
 internal fun Modifier.muiCard(radius: Dp = 26.dp): Modifier {
     val shape = RoundedCornerShape(radius)
-    return this.clip(shape).background(Mui.Card).then(
+    return this.clip(shape).background(Mui.Panel).then(
         if (Mui.deepMode) Modifier.border(1.dp, Mui.Line, shape) else Modifier,
     )
 }

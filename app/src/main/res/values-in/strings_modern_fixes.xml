@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Laga piala tidak punya klasemen, jadi saluran tampil di sini.</string>
     <string name="msp_panel_empty">Pilih pertandingan untuk melihatnya di sini.</string>
     <string name="msp_sections_hint">OK: info pertandingan  ·  Tahan OK: tonton di jendela  ·  ◀ ▶ di baris</string>
+    <string name="mui_past_pill">Acara sebelumnya · %1$d hari</string>
+    <string name="mui_past_catchup_days">catch-up %1$d hari</string>
+    <string name="mui_past_loading">Memuat acara sebelumnya…</string>
+    <string name="mui_past_hint">OK: putar dari awal · Tahan OK: rekam atau cari · ▲ / ▼ antar hari</string>
 </resources>

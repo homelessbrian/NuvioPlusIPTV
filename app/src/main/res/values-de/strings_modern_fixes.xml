@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Pokalspiele haben keine Tabelle, daher stehen hier die Sender.</string>
     <string name="msp_panel_empty">Gehe auf ein Spiel, um es hier zu sehen.</string>
     <string name="msp_sections_hint">OK: Spielinfo  ·  OK halten: im Fenster ansehen  ·  ◀ ▶ durch die Reihe</string>
+    <string name="mui_past_pill">Vergangene Sendungen · %1$d Tage</string>
+    <string name="mui_past_catchup_days">Catch-up %1$d Tage</string>
+    <string name="mui_past_loading">Vergangene Sendungen werden geladen…</string>
+    <string name="mui_past_hint">OK: von Anfang an abspielen · OK halten: aufnehmen oder suchen · ▲ / ▼ durch die Tage</string>
 </resources>

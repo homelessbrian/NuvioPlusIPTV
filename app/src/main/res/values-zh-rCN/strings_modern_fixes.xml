@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">杯赛没有积分榜，所以这里显示频道。</string>
     <string name="msp_panel_empty">移到一场比赛即可在此查看。</string>
     <string name="msp_sections_hint">OK：比赛信息  ·  长按 OK：在窗口中观看  ·  ◀ ▶ 在一行中移动</string>
+    <string name="mui_past_pill">往期节目 · %1$d 天</string>
+    <string name="mui_past_catchup_days">回看 %1$d 天</string>
+    <string name="mui_past_loading">正在加载往期节目…</string>
+    <string name="mui_past_hint">OK：从头播放 · 长按 OK：录制或查找 · ▲ / ▼ 切换日期</string>
 </resources>

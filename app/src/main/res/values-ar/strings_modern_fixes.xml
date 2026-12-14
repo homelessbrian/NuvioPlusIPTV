@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">لا يوجد جدول لمباريات الكأس، لذا تظهر القنوات هنا بدلًا منه.</string>
     <string name="msp_panel_empty">انتقل إلى مباراة لتراها هنا.</string>
     <string name="msp_sections_hint">OK: معلومات المباراة  ·  ضغط مطول على OK: شاهدها في النافذة  ·  ◀ ▶ عبر الصف</string>
+    <string name="mui_past_pill">العروض السابقة · %1$d أيام</string>
+    <string name="mui_past_catchup_days">الإعادة %1$d أيام</string>
+    <string name="mui_past_loading">جارٍ تحميل العروض السابقة…</string>
+    <string name="mui_past_hint">OK: تشغيله من البداية · اضغط مطولاً على OK: تسجيله أو البحث عنه · ▲ / ▼ عبر الأيام</string>
 </resources>

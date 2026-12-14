@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -430,7 +431,7 @@ fun OnDemandHomeScreen(
         when {
             modernTidy -> com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiScale(1280f) {
                 Column(
-                    Modifier.fillMaxSize().background(com.nuvio.tv.livetv.mui.Mui.Bg).padding(start = 40.dp, end = 40.dp, top = 26.dp),
+                    Modifier.fillMaxSize().muiScreenBackground().padding(start = 40.dp, end = 40.dp, top = 26.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     val choices by viewModel.playlistChoices.collectAsStateWithLifecycle()
@@ -660,6 +661,7 @@ fun OnDemandHomeScreen(
             KindTab(stringResource(R.string.iptv_od_downloads), selected = false, onClick = onOpenDownloads)
             TopButton(Icons.Default.Search, onClick = onOpenSearch)
             TopButton(Icons.Default.Tune, onClick = { showManage = true })
+            if (com.nuvio.tv.livetv.ui.ModernLook.on) com.nuvio.tv.livetv.mui.MuiTopClock()
         }
     }
 

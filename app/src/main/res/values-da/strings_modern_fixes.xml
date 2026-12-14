@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Pokalkampe har ingen tabel, så kanalerne vises her i stedet.</string>
     <string name="msp_panel_empty">Gå hen over en kamp for at se den her.</string>
     <string name="msp_sections_hint">OK: kampinfo  ·  Hold OK: se i vinduet  ·  ◀ ▶ gennem rækken</string>
+    <string name="mui_past_pill">Tidligere programmer · %1$d dage</string>
+    <string name="mui_past_catchup_days">catch-up %1$d dage</string>
+    <string name="mui_past_loading">Indlæser tidligere programmer…</string>
+    <string name="mui_past_hint">OK: afspil fra start · Hold OK: optag eller find · ▲ / ▼ gennem dagene</string>
 </resources>

@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">কাপের খেলার টেবিল নেই, তাই এখানে চ্যানেলগুলো দেখানো হয়।</string>
     <string name="msp_panel_empty">এখানে দেখতে একটি খেলায় যান।</string>
     <string name="msp_sections_hint">OK: খেলার তথ্য  ·  OK চেপে ধরুন: উইন্ডোতে দেখুন  ·  ◀ ▶ সারিতে</string>
+    <string name="mui_past_pill">আগের অনুষ্ঠান · %1$d দিন</string>
+    <string name="mui_past_catchup_days">ক্যাচ-আপ %1$d দিন</string>
+    <string name="mui_past_loading">আগের অনুষ্ঠান লোড হচ্ছে…</string>
+    <string name="mui_past_hint">OK: শুরু থেকে চালান · OK ধরে রাখুন: রেকর্ড বা খুঁজুন · ▲ / ▼ দিনগুলোর মধ্যে</string>
 </resources>

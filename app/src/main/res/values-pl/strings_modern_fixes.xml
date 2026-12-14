@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Puchary nie mają tabeli, więc tu widać kanały.</string>
     <string name="msp_panel_empty">Przejdź do meczu, by zobaczyć go tutaj.</string>
     <string name="msp_sections_hint">OK: info o meczu  ·  Przytrzymaj OK: oglądaj w oknie  ·  ◀ ▶ po rzędzie</string>
+    <string name="mui_past_pill">Poprzednie programy · %1$d dni</string>
+    <string name="mui_past_catchup_days">catch-up %1$d dni</string>
+    <string name="mui_past_loading">Wczytywanie poprzednich programów…</string>
+    <string name="mui_past_hint">OK: odtwórz od początku · Przytrzymaj OK: nagraj lub znajdź · ▲ / ▼ po dniach</string>
 </resources>

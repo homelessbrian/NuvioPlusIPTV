@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Τα κύπελλα δεν έχουν βαθμολογία, γι\' αυτό εμφανίζονται εδώ τα κανάλια.</string>
     <string name="msp_panel_empty">Μεταβείτε σε έναν αγώνα για να τον δείτε εδώ.</string>
     <string name="msp_sections_hint">OK: πληροφορίες  ·  Κρατήστε OK: δείτε στο παράθυρο  ·  ◀ ▶ στη σειρά</string>
+    <string name="mui_past_pill">Προηγούμενες εκπομπές · %1$d ημέρες</string>
+    <string name="mui_past_catchup_days">catch-up %1$d ημέρες</string>
+    <string name="mui_past_loading">Φόρτωση προηγούμενων εκπομπών…</string>
+    <string name="mui_past_hint">OK: αναπαραγωγή από την αρχή · Κρατήστε OK: εγγραφή ή εύρεση · ▲ / ▼ στις ημέρες</string>
 </resources>

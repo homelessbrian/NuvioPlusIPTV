@@ -82,6 +82,16 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 
 With more than one playlist (and Group by playlist on), the group lists of both tabs have a heading per playlist: **OK** on a heading folds or unfolds that playlist's groups, and it stays folded until you open it again.
 
+**Past shows** (Channels tab): channels with catch-up have a ↺ after their name. On the playing channel, **▶** to the panel and **▼** to **Past shows · N days** opens the list of shows that can be replayed (also hold **OK** on a channel › **Past shows**).
+
+| Button | Past shows |
+|---|---|
+| **OK** on a day at the top | Jumps to that day |
+| **▲ / ▼** | Through the shows and the days |
+| **OK** on a show | Plays it from the start, full screen |
+| Hold **OK** on a show | Watch from the start, Record, or Find in Nuvio |
+| **Back** | Closes the list |
+
 The **Channels** tab works the same way at the ends of the channel list. The round **Search** button next to ⚙ (and **Search** in the ⚙ menu) opens the full search, as a search from the guide.
 
 **Everywhere in the new look:** coming back into a list, row or grid lands on the item you were last on (the first time: the playing channel, the tab you are on or the option picked). Coming into a row of tabs from above or below lands on the tab you are on; only **◀ / ▶** inside the row switch tabs. While a side panel or menu is open it keeps every button to itself: **◀** never opens the main menu, and **Back** closes it and puts the highlight back on the button that opened it.
