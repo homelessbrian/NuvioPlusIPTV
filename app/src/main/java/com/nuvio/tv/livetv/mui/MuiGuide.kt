@@ -246,29 +246,38 @@ internal fun MuiGuide(
         }
     }
 
+    val extending = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+
     /**
      * Holding Left on the first show in the window, on a channel with catch-up: three more hours back (no further
      * than its catch-up goes), the earlier hours read from the stored guide, then on to the show before.
      */
     fun goBackEarlier(ch: LiveChannel, from: EpgProgram?) {
         if (day != today) return
+        // One step at a time: the remote repeats Left many times a second while it is held.
+        if (extending.get()) return
         val earliest = earliestFor(ch)
         if (windowStart <= earliest) return
+        extending.set(true)
         val newStart = maxOf(earliest, windowStart - 3 * 3_600_000L)
         val addedPx = with(density) { (ppm * ((windowStart - newStart) / 60_000L).toInt()).toPx() }
         extendBack = baseStart - newStart
         vm.ensureGuideRange(newStart, windowEnd, listOf(ch.key))
         scope.launch {
-            withFrameNanos { }
-            hScroll.scrollTo((hScroll.value + addedPx).toInt())
-            val before = from?.startMs ?: now
-            repeat(25) {
-                val prev = inWindow(ch, newStart).filter { it.startMs < before }.maxByOrNull { it.startMs }
-                if (prev != null) {
-                    withFrameNanos { }
-                    if (runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) return@launch
+            try {
+                withFrameNanos { }
+                hScroll.scrollTo((hScroll.value + addedPx).toInt())
+                val before = from?.startMs ?: now
+                repeat(25) {
+                    val prev = inWindow(ch, newStart).filter { it.startMs < before }.maxByOrNull { it.startMs }
+                    if (prev != null) {
+                        withFrameNanos { }
+                        if (runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) return@launch
+                    }
+                    delay(80)
                 }
-                delay(80)
+            } finally {
+                extending.set(false)
             }
         }
     }
@@ -281,6 +290,9 @@ internal fun MuiGuide(
     // a tap goes round, a hold (the key repeating) stays and, for Up, goes up to the tabs. Going round on the first key
     // event made a hold impossible: the list had already jumped to the other end.
     var endTap by remember { mutableStateOf<Int?>(null) }
+    // The same for Left on the first show of a row: a tap opens the groups once the key comes back up, a hold goes
+    // back into earlier shows. Opening the groups on the first key event made holding Left impossible.
+    var leftTap by remember { mutableStateOf(false) }
 
     // ---- the group list, as in the classic guide: hidden off the left edge, it slides in and pushes the guide over.
     var rowsFocused by remember { mutableStateOf(false) }
@@ -419,6 +431,12 @@ internal fun MuiGuide(
                 val up = e.key == Key.DirectionUp
                 val down = e.key == Key.DirectionDown
                 val left = e.key == Key.DirectionLeft
+                if (left && e.type == KeyEventType.KeyUp) {
+                    if (!leftTap) return@onPreviewKeyEvent false
+                    leftTap = false
+                    openGroups()
+                    return@onPreviewKeyEvent true
+                }
                 if ((up || down) && e.type == KeyEventType.KeyUp) {
                     heldAtTopSince = 0L
                     val to = endTap ?: return@onPreviewKeyEvent false
@@ -433,11 +451,13 @@ internal fun MuiGuide(
                 if (left) {
                     // Nothing on this row to the left of the show you are on: the group list (or, held on a
                     // channel with catch-up, earlier shows).
-                    if (sel == null) { if (!held) openGroups(); return@onPreviewKeyEvent true }
+                    if (sel == null) { leftTap = !held; return@onPreviewKeyEvent true }
                     val (ch, p) = sel
                     val earlier = p != null && inWindow(ch).any { it.startMs < p.startMs }
-                    if (earlier) return@onPreviewKeyEvent false
-                    if (held) goBackEarlier(ch, p) else openGroups()
+                    if (earlier) { leftTap = false; return@onPreviewKeyEvent false }
+                    // First press: wait for the key to come up (a tap). Repeating: held, so earlier shows.
+                    leftTap = !held
+                    if (held) goBackEarlier(ch, p)
                     return@onPreviewKeyEvent true
                 }
                 if (sel == null) return@onPreviewKeyEvent false
