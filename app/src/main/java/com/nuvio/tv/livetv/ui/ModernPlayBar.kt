@@ -47,12 +47,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -142,8 +144,17 @@ internal fun ModernPlayBar(
     val barShape = RoundedCornerShape(20.dp)
     val posterW = 72.dp
     val posterH = 108.dp
-    // How far the poster rises above the bar.
-    val posterRise = 46.dp
+    // The poster's bottom lines up with the bottom of the description line (or the title line when there is none):
+    // it rises above the bar by what is left of its height. The rows report where they end.
+    val barDensity = androidx.compose.ui.platform.LocalDensity.current
+    var headBottomPx by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    var descBottomPx by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val hasDescRow = desc != null || showNext
+    val lineBottom = with(barDensity) {
+        val measured = (if (hasDescRow) descBottomPx else headBottomPx).takeIf { it > 0f }?.toDp()
+        measured ?: ((if (fade) 30.dp else 14.dp) + 33.dp + (if (hasDescRow) 25.dp else 0.dp))
+    }
+    val posterRise = (posterH - lineBottom).coerceAtLeast(0.dp)
 
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -161,7 +172,7 @@ internal fun ModernPlayBar(
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 // ---- channel, what's on, tags, clock
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.onGloballyPositioned { headBottomPx = it.positionInParent().y + it.size.height }, verticalAlignment = Alignment.CenterVertically) {
                     if (posterShown) Spacer(Modifier.width(posterW + 14.dp))
                     if (showChannel && !channel.logo.isNullOrBlank()) {
                         Box(
@@ -203,7 +214,7 @@ internal fun ModernPlayBar(
                     }
                 }
                 if (desc != null || showNext) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.onGloballyPositioned { descBottomPx = it.positionInParent().y + it.size.height }, verticalAlignment = Alignment.CenterVertically) {
                         if (posterShown) Spacer(Modifier.width(posterW + 14.dp))
                         if (desc != null) ScrollingDescription(desc, size = 12.sp, color = colors.TextSecondary, maxLines = 1, modifier = Modifier.weight(1f))
                         else Spacer(Modifier.weight(1f))
