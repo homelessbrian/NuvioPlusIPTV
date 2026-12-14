@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern guide: holding Left through earlier catch-up shows now steps back at a steady pace instead of flying to the oldest show.
 - Modern guide: holding Left on a catch-up channel now keeps going back past the start of the day, also when you're looking at an earlier day, as far as the channel's catch-up goes.
 - Modern guide: favourite channels have their star after the name again.
 - Modern guide: "Browse by channel name" (Settings › Live TV) now works: Up/Down move through channel names, Right goes into the shows, Left or Back comes back to the name.

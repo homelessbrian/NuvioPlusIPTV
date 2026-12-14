@@ -372,7 +372,7 @@ internal fun MuiGamePage(
                 val pins by SportsLive.pins.collectAsStateWithLifecycle()
                 val alertsOn = follows.alertGames.any { it.eventId == ev.id }
                 Column {
-                    LazyRow(Modifier.muiGlowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = muiGlowPadding(vertical = 4.dp)) {
+                    LazyRow(Modifier.muiGlowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = muiGlowPadding(top = 4.dp, bottom = 4.dp)) {
                         if (ev.state == GameState.PRE && ev.hasTime) {
                             item {
                                 MuiPill(if (reminded) stringResource(R.string.mui7_reminder_on) else stringResource(R.string.mui7_reminder_set), reminded, off = Mui.Raised, height = 46.dp,
@@ -441,7 +441,7 @@ internal fun MuiGamePage(
                     // sits under the button you came from, which would open it); Left / Right still switch tabs.
                     LazyRow(
                         Modifier.muiGlowRoom().focusProperties { enter = { firstTab } }.focusGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = muiGlowPadding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = muiGlowPadding(top = 4.dp, bottom = 4.dp),
                     ) {
                         tabs.forEachIndexed { _, (key, label) ->
                             item(key = key) {

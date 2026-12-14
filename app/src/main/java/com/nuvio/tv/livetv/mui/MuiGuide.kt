@@ -274,6 +274,7 @@ internal fun MuiGuide(
     }
 
     val extending = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    var lastLeftStepAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
 
     /**
      * Holding Left on the first show in the window, on a channel with catch-up (today or another day, so it
@@ -533,7 +534,17 @@ internal fun MuiGuide(
                     // Browse by channel name: a tap on the show on now goes to the name (holding still goes back in time).
                     if (settings.browseByChannelName && p != null && p.isLive(now) && !held) { leftTap = true; return@onPreviewKeyEvent true }
                     val earlier = p != null && inWindow(ch).any { it.startMs < p.startMs }
-                    if (earlier) { leftTap = false; return@onPreviewKeyEvent false }
+                    if (earlier) {
+                        leftTap = false
+                        // Held on a catch-up channel: one earlier show at a time at a steady pace, not as fast as the
+                        // remote repeats (which flew to the oldest show).
+                        if (held && ch.catchup != null) {
+                            val t = android.os.SystemClock.uptimeMillis()
+                            if (t - lastLeftStepAt < 220L) return@onPreviewKeyEvent true
+                            lastLeftStepAt = t
+                        }
+                        return@onPreviewKeyEvent false
+                    }
                     // First press: wait for the key to come up (a tap). Repeating: held, so earlier shows.
                     leftTap = !held
                     if (held) goBackEarlier(ch, p)
