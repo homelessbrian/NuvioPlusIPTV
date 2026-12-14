@@ -24,3 +24,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern Sports: Back from a game (or league channel) opened full screen from Sports goes back to Sports, not the guide
 
 ## Other
+- Modern Downloads: a highlighted movie now shows a details card on the right (backdrop, logo, year, length, rating, genres, description, director, cast) with Play / Move To / Remove buttons, instead of one small row in a big empty box

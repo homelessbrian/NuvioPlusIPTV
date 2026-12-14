@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -60,8 +62,8 @@ import java.util.Locale
 
 /*
  * The Downloads page in the Modern look (the approved "Downloads" board): the title with All / Movies /
- * Series, the Downloading strip, and a list of titles on the left with the highlighted one's episodes
- * on the right. What each button does is the classic page's own (PlaylistDownloadsScreen passes it in);
+ * Series, the Downloading strip, and a list of titles on the left with, on the right, the highlighted
+ * show's episodes or the highlighted movie's details card. What each button does is the classic page's own (PlaylistDownloadsScreen passes it in);
  * this only draws. Waiting and failed downloads show in their title with their status instead of on a
  * separate Queue tab.
  */
@@ -248,7 +250,22 @@ internal fun MuiDownloadsTab(
             }
         }
 
-        // ---- The highlighted title's episodes.
+        // ---- A movie: its details card (backdrop, description, Play / Move To / Remove).
+        if (shown is DlMovie) {
+            MuiDownloadMovieCard(
+                d = shown.d,
+                offline = shown.d.id in offline,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                onBackToList = { (rowReqs[shown.key] ?: rowReqs.values.firstOrNull())?.let { runCatching { it.requestFocus() } } },
+                onPlay = { onOk(shown.d) },
+                onOptions = { onOptions(shown.d) },
+                onMove = { onMove(listOf(shown.d.id)) },
+                onRemove = { onRemoveOne(shown.d) },
+            )
+            return@Row
+        }
+
+        // ---- The highlighted show's episodes.
         val episodes = when (shown) {
             is DlShow -> shown.s.episodes
             is DlMovie -> listOf(shown.d)
@@ -361,6 +378,125 @@ private fun MuiDownloadRow(
                     size = 12, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp),
                 )
             }
+        }
+    }
+}
+
+/**
+ * A downloaded movie on the right of the Downloads page: its backdrop with the logo (or name) over it, the year,
+ * length, rating, genres and size, the description, director and cast, and Play (Retry for a failed download),
+ * Move To and Remove. Hold OK (or Menu) on any button: the download's options. Left: back to the list.
+ */
+@Composable
+private fun MuiDownloadMovieCard(
+    d: VodDownload,
+    offline: Boolean,
+    modifier: Modifier,
+    onBackToList: () -> Unit,
+    onPlay: () -> Unit,
+    onOptions: () -> Unit,
+    onMove: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val context = LocalContext.current
+    val downloads = remember(context) { vodDownloads(context) }
+    val info by androidx.compose.runtime.produceState<VodDownloads.DownloadDetails?>(null, d.id) {
+        value = null
+        value = runCatching { downloads.details(d.id) }.getOrNull()
+    }
+    val complete = d.status == VodDownloadStatus.COMPLETE
+    val failed = d.status == VodDownloadStatus.FAILED
+    val active = d.status == VodDownloadStatus.QUEUED || d.status == VodDownloadStatus.DOWNLOADING
+    val firstReq = remember(d.id) { FocusRequester() }
+    Box(
+        modifier.clip(RoundedCornerShape(20.dp)).background(Mui.Card)
+            .focusProperties { enter = { firstReq } }
+            .focusGroup()
+            .onPreviewKeyEvent { e ->
+                if (e.key == Key.Menu && e.type == KeyEventType.KeyDown) { onOptions(); true } else false
+            },
+    ) {
+        // ---- The backdrop across the top, fading into the card.
+        val backdrop = info?.background ?: d.poster
+        if (backdrop != null) {
+            Box(Modifier.fillMaxWidth().fillMaxHeight(0.62f)) {
+                coil3.compose.AsyncImage(
+                    model = backdrop, contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    alignment = Alignment.TopCenter,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Box(
+                    Modifier.fillMaxSize().background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0f to Mui.Card.copy(alpha = 0.15f), 0.55f to Mui.Card.copy(alpha = 0.7f), 1f to Mui.Card,
+                        )
+                    )
+                )
+            }
+        }
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.Bottom,
+        ) {
+            // ---- The title: its logo when there is one, else the name.
+            val logo = info?.logo
+            if (logo != null) {
+                coil3.compose.AsyncImage(
+                    model = logo, contentDescription = d.shown().show,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    alignment = Alignment.CenterStart,
+                    modifier = Modifier.height(86.dp).widthIn(max = 380.dp),
+                )
+            } else MuiText(d.shown().show, size = 30, strong = true, maxLines = 2)
+            Spacer(Modifier.height(10.dp))
+            val facts = listOfNotNull(
+                d.year?.toString() ?: info?.release,
+                info?.runtime,
+                info?.rating?.let { "★ $it" },
+                info?.genres?.take(3)?.takeIf { it.isNotEmpty() }?.joinToString(", "),
+                when {
+                    offline -> stringResource(R.string.iptv_od_not_connected, d.folderLabel)
+                    complete -> RecordingStorage.sizeLabel(context, d.bytes)
+                    else -> d.downloadStatusLabel()
+                },
+            )
+            MuiText(facts.joinToString("  ·  "), size = 15, color = if (failed || offline) Mui.Live else Mui.Text.copy(alpha = 0.85f))
+            if (d.status == VodDownloadStatus.DOWNLOADING) MuiProgress(d.fraction(), Modifier.width(320.dp).padding(top = 8.dp), height = 3.dp)
+            info?.description?.let { MuiText(it, size = 15, color = Mui.Dim, maxLines = 4, modifier = Modifier.padding(top = 12.dp).widthIn(max = 720.dp)) }
+            val people = listOfNotNull(
+                info?.director?.take(2)?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.cast_role_director) + ": " + it.joinToString(", ") },
+                info?.cast?.take(4)?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.pause_cast_label) + ": " + it.joinToString(", ") },
+            )
+            people.forEach { MuiText(it, size = 13, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp)) }
+            Spacer(Modifier.height(18.dp))
+            // ---- The buttons. Left on the first one goes back to the list.
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val toList = Modifier.onPreviewKeyEvent { e ->
+                    if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onBackToList(); true } else false
+                }
+                when {
+                    complete && !offline -> MuiPill(stringResource(R.string.iptv_od_play), selected = false, requester = firstReq, height = 44.dp, modifier = toList, onLong = onOptions, onClick = onPlay)
+                    failed -> MuiPill(stringResource(R.string.iptv_od_retry_download), selected = false, requester = firstReq, height = 44.dp, modifier = toList, onLong = onOptions, onClick = onPlay)
+                    else -> Unit
+                }
+                val noFirst = !(complete && !offline) && !failed
+                if (complete) MuiPill(
+                    stringResource(R.string.iptv_od_move_to), selected = false, height = 44.dp,
+                    requester = if (noFirst) firstReq else null, modifier = if (noFirst) toList else Modifier,
+                    onLong = onOptions, onClick = onMove,
+                )
+                MuiPill(
+                    stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download), selected = false, height = 44.dp,
+                    requester = if (noFirst && !complete) firstReq else null, modifier = if (noFirst && !complete) toList else Modifier,
+                    onLong = onOptions, onClick = onRemove,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            MuiText(
+                listOfNotNull(d.folderLabel.takeIf { it.isNotBlank() }, stringResource(R.string.mui_dl_shared_hint)).joinToString(" · "),
+                size = 12, color = Mui.Dim,
+            )
         }
     }
 }

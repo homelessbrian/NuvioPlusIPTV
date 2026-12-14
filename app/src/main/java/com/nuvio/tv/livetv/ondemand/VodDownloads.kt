@@ -249,6 +249,60 @@ class VodDownloads @Inject constructor(
             }.toMap()
         }
 
+    /**
+     * What the Downloads page shows for a movie (Modern look): its backdrop and logo, the description, genres, how
+     * long it runs, its rating, director and cast. From the matched title (On Demand downloads, plus the playlist's own
+     * plot and length), filled out with the full title from your add-ons when it has a real id. Kept for the session.
+     */
+    data class DownloadDetails(
+        val background: String?,
+        val logo: String?,
+        val description: String?,
+        val genres: List<String>,
+        val runtime: String?,
+        val rating: String?,
+        val release: String?,
+        val director: List<String>,
+        val cast: List<String>,
+    )
+    private val detailCache = ConcurrentHashMap<String, DownloadDetails>()
+
+    suspend fun details(downloadId: String): DownloadDetails? = withContext(Dispatchers.IO) {
+        detailCache[downloadId]?.let { return@withContext it }
+        val row = runCatching { store.read().items }.getOrDefault(emptyList()).firstOrNull { it.view.id == downloadId }
+            ?: return@withContext null
+        loadPosterSources(listOf(row))
+        val src = posterSources[row.uid]
+        val matched = src?.matched
+        val item = src?.item
+        val id = if (row.catalog != null) row.metaId ?: catalogPosterId(row.uid) else item?.let { VodHomeIds.posterId(it, matched) }
+        val full = id?.let { metaId ->
+            val got = withTimeoutOrNull(15_000L) {
+                runCatching {
+                    metaRepository.getMetaFromAllAddons(type = if (row.view.series) "series" else "movie", id = metaId)
+                        .first { it !is com.nuvio.tv.core.network.NetworkResult.Loading }
+                }.getOrNull()
+            }
+            (got as? com.nuvio.tv.core.network.NetworkResult.Success)?.data
+        }
+        fun String?.real() = this?.takeIf { it.isNotBlank() }
+        val minutes = item?.providerDurationSeconds?.takeIf { it > 0 }?.let { "${it / 60} min" }
+        val found = DownloadDetails(
+            background = full?.background.real() ?: matched?.background.real() ?: full?.landscapePoster.real(),
+            logo = full?.logo.real() ?: matched?.logo.real(),
+            description = full?.description.real() ?: matched?.description.real() ?: item?.providerPlot.real(),
+            genres = full?.genres?.takeIf { it.isNotEmpty() } ?: matched?.genres.orEmpty().ifEmpty { listOfNotNull(item?.genre.real()) },
+            runtime = full?.runtime.real() ?: matched?.runtime.real() ?: minutes,
+            rating = (full?.imdbRating ?: matched?.imdbRating)?.takeIf { it > 0f }?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: item?.rating.real(),
+            release = full?.releaseInfo.real() ?: matched?.releaseInfo.real(),
+            director = full?.director.orEmpty().ifEmpty { matched?.director.orEmpty() },
+            cast = full?.cast.orEmpty(),
+        )
+        // A failed add-on look-up (no full title) is tried again next time; what was found is kept.
+        if (full != null || id == null) detailCache[downloadId] = found
+        found
+    }
+
     /** A catalog download's title id ("tt123", "tmdb:456") from its video id ("tt123:1:2"). */
     private fun catalogPosterId(videoId: String): String? = when {
         videoId.startsWith("tt") -> videoId.substringBefore(':')
