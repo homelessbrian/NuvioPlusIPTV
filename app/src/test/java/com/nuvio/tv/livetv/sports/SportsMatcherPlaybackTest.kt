@@ -62,6 +62,7 @@ class SportsMatcherPlaybackTest {
 
         assertExpectedChannels(baseline)
         assertEquals(baseline, checked)
+        assertEquals(baseline, SportsMatcher(database, lowRam = true).match(input()).matches)
         assertTrue("The actual guide and matching batches must exercise the callback", checkpoints > 10)
     }
 
