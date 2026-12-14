@@ -56,6 +56,8 @@ import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.MuiTopBarHeight
+import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiRoundButton
 import com.nuvio.tv.livetv.mui.MuiText
 
@@ -89,14 +91,15 @@ internal fun MuiTidyHeader(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         playlist?.invoke()
         if (showKinds) {
-            MuiPill(stringResource(R.string.iptv_od_movies), selected = moviesSelected, height = 38.dp, onClick = onMovies)
-            MuiPill(stringResource(R.string.iptv_od_series), selected = !moviesSelected, height = 38.dp, onClick = onSeries)
+            MuiPill(stringResource(R.string.iptv_od_movies), selected = moviesSelected, height = MuiTopBarHeight, onClick = onMovies)
+            MuiPill(stringResource(R.string.iptv_od_series), selected = !moviesSelected, height = MuiTopBarHeight, onClick = onSeries)
         }
-        MuiPill(stringResource(R.string.iptv_od_downloads), selected = false, height = 38.dp, onClick = onDownloads)
+        MuiPill(stringResource(R.string.iptv_od_downloads), selected = false, height = MuiTopBarHeight, onClick = onDownloads)
         Spacer(Modifier.weight(1f))
         MuiTidySwitch(tidyOn, onTidy)
-        MuiRoundButton(Icons.Default.Search, size = 38.dp, onClick = onSearch)
-        MuiPill(stringResource(R.string.mui_od_settings), selected = false, vector = Icons.Default.Settings, height = 38.dp, onClick = onSettings)
+        MuiTopRound(Icons.Default.Search, stringResource(R.string.mui_search), onClick = onSearch)
+        // A plain round ⚙ like the other round buttons; its name shows beside it while highlighted.
+        MuiTopRound(Icons.Default.Settings, stringResource(R.string.mui_od_settings), onClick = onSettings)
     }
 }
 
@@ -105,7 +108,7 @@ internal fun MuiTidyHeader(
 private fun MuiTidySwitch(on: Boolean, onClick: () -> Unit) {
     MuiFocusBox(shape = RoundedCornerShape(50), scale = 1f, onClick = onClick) { _ ->
         Row(
-            Modifier.height(38.dp).clip(RoundedCornerShape(50)).background(Mui.Card).padding(horizontal = 14.dp),
+            Modifier.height(MuiTopBarHeight).clip(RoundedCornerShape(50)).background(Mui.Card).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -123,7 +126,7 @@ private fun MuiTidySwitch(on: Boolean, onClick: () -> Unit) {
 internal fun MuiPlaylistButton(label: String, onClick: () -> Unit) {
     MuiFocusBox(shape = RoundedCornerShape(50), scale = 1f, onClick = onClick) { _ ->
         Row(
-            Modifier.height(38.dp).clip(RoundedCornerShape(50)).background(Mui.Card).padding(horizontal = 14.dp),
+            Modifier.height(MuiTopBarHeight).clip(RoundedCornerShape(50)).background(Mui.Card).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

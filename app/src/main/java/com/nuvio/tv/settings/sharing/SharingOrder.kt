@@ -63,13 +63,13 @@ internal object SharingOrder {
         group(PLAYLISTS, "playlists", "playlist_refresh_hours", "hidden_playlists", "show_import_progress", "hide_stray_entries", "logo_sources_off", "collapsed_playlists") +
         group(BACKUPS, "auto_backup_channel", "backup_group_by", "backup_group_order", "backup_quality_order", "backup_source_order") +
         group(LIST_LOOK, "compact_rows", "mark_playing_channel", "panel_background", "picture_shapes", "show_channel_logos", "show_channel_names",
-            "show_channel_numbers", "show_episode_numbers", "show_group_counts", "show_posters", "show_preview", "show_program_details",
+            "show_channel_numbers", "show_episode_numbers", "show_group_counts", "group_icons", "show_posters", "show_preview", "show_program_details",
             "show_program_times", "show_quality_badges", "small_header", "solid_highlight", "two_line_channel_names", "simple_live_tv",
             "overlay_mode", "overlay_keep_open", "overlay_show_details", "phone_channel_logos", "phone_channel_names", "phone_channel_numbers",
             "phone_ondemand_artwork_source") +
         group(PLAY_BAR, "banner_seconds", "bar_hidden", "panel_row", "panel_row_last", "panel_row_lists", "panel_row_opens", "show_playlist_in_info") +
         group(SEARCH, "browse_by_channel_name", "search_order", "search_results_view", "search_start_guide", "search_start_ondemand", "search_everything_catalog", "search_preview", "show_in_search") +
-        group(START, "auto_play_last", "start_on_live_tv", "start_page", "open_group", "zap_mode", "channel_surf", "reverse_zap",
+        group(START, "auto_play_last", "start_on_live_tv", "start_page", "open_group", "open_live_tv_tab", "zap_mode", "channel_surf", "reverse_zap",
             "fullscreen_on_select", "resume_in_preview") +
         group(HOME_SCREEN, "launcher_card_shape", "launcher_rows")
 

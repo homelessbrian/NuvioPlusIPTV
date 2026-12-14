@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Ícones dos grupos</string>
+    <string name="mui_set_group_icons">Ícones dos grupos</string>
+    <string name="mui_set_group_icons_summary">A bandeira ou o ícone antes de cada grupo no novo aspeto.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Separador ao abrir a TV em direto</string>
+    <string name="mui_set_open_tab">Abrir TV em direto no separador</string>
+    <string name="mui_set_open_tab_summary">O separador em que o novo aspeto abre: o Guia, a lista de Canais ou o último que usou.</string>
+    <string name="mui_set_open_tab_last">Último usado</string>
+    <string name="mui_groups">Grupos</string>
+    <string name="mui_search_hint">Canais, programas e A pedido</string>
+</resources>

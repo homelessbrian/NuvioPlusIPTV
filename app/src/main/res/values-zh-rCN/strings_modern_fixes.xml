@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">分组图标</string>
+    <string name="mui_set_group_icons">分组图标</string>
+    <string name="mui_set_group_icons_summary">新界面中每个分组前的国旗或图标。</string>
+    <string name="sharing_f_live_open_live_tv_tab">直播电视打开的标签页</string>
+    <string name="mui_set_open_tab">直播电视打开时的标签页</string>
+    <string name="mui_set_open_tab_summary">新界面打开时的标签页：节目指南、频道列表或上次使用的标签页。</string>
+    <string name="mui_set_open_tab_last">上次使用</string>
+    <string name="mui_groups">分组</string>
+    <string name="mui_search_hint">频道、节目和点播</string>
+</resources>

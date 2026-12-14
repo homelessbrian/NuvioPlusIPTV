@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Grup simgeleri</string>
+    <string name="mui_set_group_icons">Grup simgeleri</string>
+    <string name="mui_set_group_icons_summary">Yeni görünümde her grubun önündeki bayrak veya simge.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Canlı TV\'nin açıldığı sekme</string>
+    <string name="mui_set_open_tab">Canlı TV\'yi şu sekmede aç</string>
+    <string name="mui_set_open_tab_summary">Yeni görünümün açıldığı sekme: Rehber, Kanal listesi veya son kullandığınız.</string>
+    <string name="mui_set_open_tab_last">Son kullanılan</string>
+    <string name="mui_groups">Gruplar</string>
+    <string name="mui_search_hint">Kanallar, programlar ve İsteğe Bağlı</string>
+</resources>

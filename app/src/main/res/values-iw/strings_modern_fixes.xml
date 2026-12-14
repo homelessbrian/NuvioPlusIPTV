@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">סמלי קבוצות</string>
+    <string name="mui_set_group_icons">סמלי קבוצות</string>
+    <string name="mui_set_group_icons_summary">הדגל או הסמל לפני כל קבוצה במראה החדש.</string>
+    <string name="sharing_f_live_open_live_tv_tab">הכרטיסייה שבה נפתחת הטלוויזיה החיה</string>
+    <string name="mui_set_open_tab">פתח טלוויזיה חיה בכרטיסייה</string>
+    <string name="mui_set_open_tab_summary">הכרטיסייה שבה נפתח המראה החדש: המדריך, רשימת הערוצים או האחרונה שבה השתמשת.</string>
+    <string name="mui_set_open_tab_last">האחרונה בשימוש</string>
+    <string name="mui_groups">קבוצות</string>
+    <string name="mui_search_hint">ערוצים, תוכניות ו-VOD</string>
+</resources>

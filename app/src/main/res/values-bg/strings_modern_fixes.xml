@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Икони на групите</string>
+    <string name="mui_set_group_icons">Икони на групите</string>
+    <string name="mui_set_group_icons_summary">Знамето или иконата пред всяка група в новия вид.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Раздел при отваряне на ТВ на живо</string>
+    <string name="mui_set_open_tab">Отваряне на ТВ на живо в раздел</string>
+    <string name="mui_set_open_tab_summary">Разделът, в който се отваря новият вид: Програмата, списъкът с Канали или последно използвания.</string>
+    <string name="mui_set_open_tab_last">Последно използван</string>
+    <string name="mui_groups">Групи</string>
+    <string name="mui_search_hint">Канали, предавания и При поискване</string>
+</resources>

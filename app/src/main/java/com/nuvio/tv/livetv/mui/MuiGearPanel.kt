@@ -49,11 +49,14 @@ internal fun MuiSidePanel(
     onClose: () -> Unit,
     subtitle: String? = null,
     width: Dp = 560.dp,
+    /** False: the body is not scrolled by the panel (it brings its own lazy list, given the room left). */
+    scroll: Boolean = true,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     BackHandler(onBack = onClose)
+    MuiReturnFocusOnClose()
     MuiScale {
-        Box(Modifier.fillMaxSize().background(Mui.Scrim)) {
+        Box(Modifier.fillMaxSize().background(Mui.Scrim).muiOwnsRemote(onClose)) {
             Column(
                 Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(width).background(Mui.Panel)
                     .padding(horizontal = 22.dp, vertical = 28.dp)
@@ -72,11 +75,11 @@ internal fun MuiSidePanel(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                if (scroll) Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                     // Room for the top row's focus ring, which is drawn outside its tile and would be cut by the top of the scroller.
                     Spacer(Modifier.height(6.dp))
                     body()
-                }
+                } else Column(Modifier.fillMaxWidth().weight(1f)) { body() }
             }
         }
     }

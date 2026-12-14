@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Group icons</string>
+    <string name="mui_set_group_icons">Group icons</string>
+    <string name="mui_set_group_icons_summary">The flag or icon in front of each group in the new look.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Live TV opens on tab</string>
+    <string name="mui_set_open_tab">Open Live TV on tab</string>
+    <string name="mui_set_open_tab_summary">The tab the new look opens on: the Guide, the Channels list, or the one you used last.</string>
+    <string name="mui_set_open_tab_last">Last used</string>
+    <string name="mui_groups">Groups</string>
+    <string name="mui_search_hint">Channels, shows and On Demand</string>
+</resources>

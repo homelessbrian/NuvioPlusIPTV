@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Значки груп</string>
+    <string name="mui_set_group_icons">Значки груп</string>
+    <string name="mui_set_group_icons_summary">Прапор або значок перед кожною групою в новому вигляді.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Вкладка під час відкриття ТБ</string>
+    <string name="mui_set_open_tab">Відкривати ТБ на вкладці</string>
+    <string name="mui_set_open_tab_summary">Вкладка, на якій відкривається новий вигляд: Телегід, список Каналів або остання використана.</string>
+    <string name="mui_set_open_tab_last">Остання</string>
+    <string name="mui_groups">Групи</string>
+    <string name="mui_search_hint">Канали, передачі та За запитом</string>
+</resources>

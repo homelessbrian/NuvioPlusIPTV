@@ -72,6 +72,9 @@ import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 import com.nuvio.tv.livetv.ui.formatClock
+import com.nuvio.tv.livetv.ui.BarPart
+import com.nuvio.tv.livetv.ui.GuideInfoPart
+import com.nuvio.tv.livetv.model.descriptionText
 import kotlinx.coroutines.delay
 
 private const val HALF_HOUR = 30 * 60_000L
@@ -82,7 +85,18 @@ private val ROW_H = 64.dp
 /**
  * The Guide tab: a detail card for the show you are on, a time ruler, and one row per channel with
  * its shows laid out by time. All rows scroll sideways together; only the cells that sit in the
- * 12 hour window are drawn. OK on a show opens what you can do with it.
+ * window are drawn. OK on a show on now plays it, OK on a past show with catch-up replays it, OK on any
+ * other show (and hold OK on any) opens what you can do with it.
+ *
+ * The Live TV settings for the guide apply here as in the classic guide: the info panel and its parts,
+ * the preview window, the smaller top, guide darkness and background colour, channel numbers, logos and
+ * names (two-line names, detailed rows).
+ *
+ * Remote (see CONTROLS.md):
+ *   Left on the first show of a row (or with nothing to the left): the group list. Holding Left on a channel
+ *   with catch-up keeps going back into earlier shows, as far as the channel's catch-up goes.
+ *   Up on the first channel: a tap goes round to the last; holding Up stops at the first channel, and held on
+ *   there, it goes up to the tabs. Down on the last channel: a tap goes round to the first; holding stops.
  */
 @Composable
 internal fun MuiGuide(
@@ -93,22 +107,40 @@ internal fun MuiGuide(
     use24h: Boolean,
     playingKey: String?,
     groupTitle: String,
+    /** The group shown; a new one brings the guide back to its first channel. */
+    groupId: String = "",
     onWatch: (LiveChannel) -> Unit,
     onChannelMenu: (LiveChannel) -> Unit,
-    /** Where the info panel's video box is (the screen draws the picture there). */
-    onPreviewRect: (androidx.compose.ui.geometry.Rect) -> Unit = {},
+    /** Where the info panel's video box is (the screen draws the picture there); null while there is none. */
+    onPreviewRect: (androidx.compose.ui.geometry.Rect?) -> Unit = {},
     /** The channel playing (for the "playing" tag on the video box). */
     playing: LiveChannel? = null,
+    /** Opens the group list (side panel). */
+    onOpenGroups: () -> Unit = {},
+    /** Up held on the first channel: up to the tabs (the tab you are on). */
+    onUpToTabs: () -> Unit = {},
 ) {
+    val settings by vm.settings.collectAsState()
     // The guide fits whatever room it gets: the channel column is about a quarter of the width and the
     // timeline shows roughly three hours, on a 32" TV, a 4K screen or a monitor alike, with nothing cut off.
     var wPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val density = LocalDensity.current
     val wDp = with(density) { wPx.toDp() }
-    val nameW = if (wDp > 0.dp) (wDp * 0.26f).coerceIn(190.dp, 330.dp) else NAME_W
+    val detailed = settings.showChannelNames && settings.detailedGuideRows
+    val nameW = when {
+        wDp <= 0.dp -> NAME_W
+        // Numbers and logos only: just room for them.
+        !settings.showChannelNames -> ((if (settings.showChannelNumbers) 64.dp else 0.dp) + (if (settings.showChannelLogos) 62.dp else 0.dp) + 24.dp).coerceAtLeast(90.dp)
+        detailed -> (wDp * 0.34f).coerceIn(230.dp, 420.dp)
+        else -> (wDp * 0.26f).coerceIn(190.dp, 330.dp)
+    }
     val ppm = if (wDp > 0.dp) ((wDp - nameW) / 195f).coerceIn(3.4.dp, 6.5.dp) else PPM
-    val windowStart = remember(now / HALF_HOUR) { (now - 45 * 60_000L) / HALF_HOUR * HALF_HOUR }
-    val windowEnd = windowStart + 12 * 60 * 60_000L
+    // The window starts 45 minutes back when the guide opens and stays put (no jump every half hour). Going back
+    // into catch-up (holding Left) moves its start further back, a few hours at a time.
+    val baseStart = remember { (System.currentTimeMillis() - 45 * 60_000L) / HALF_HOUR * HALF_HOUR }
+    var extendBack by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val windowStart = baseStart - extendBack
+    val windowEnd = maxOf(baseStart + 12 * 60 * 60_000L, now / HALF_HOUR * HALF_HOUR + 6 * 60 * 60_000L)
     val totalW = ppm * ((windowEnd - windowStart) / 60_000L).toInt()
     val hScroll = rememberScrollState()
     val listState = rememberLazyListState()
@@ -125,6 +157,33 @@ internal fun MuiGuide(
     }
     fun cellKey(ch: LiveChannel, p: EpgProgram?) = ch.key + "|" + (p?.startMs ?: -1L)
     val nav = remember { GuideNav(now) }
+    fun inWindow(ch: LiveChannel, from: Long = windowStart) = (vm.programs.value[ch.key] ?: programs[ch.key]).orEmpty()
+        .filter { it.stopMs > from && it.startMs < windowEnd }
+    /** The earliest time this channel's catch-up reaches (or the window's own start without catch-up). */
+    fun earliestFor(ch: LiveChannel): Long {
+        val c = ch.catchup ?: return baseStart
+        val back = minOf(c.days.coerceIn(1, 14) * 24L * 3_600_000L, settings.epgPastHours.coerceAtLeast(1) * 3_600_000L)
+        return minOf(baseStart, (now - back) / HALF_HOUR * HALF_HOUR)
+    }
+    fun replayable(ch: LiveChannel, p: EpgProgram) =
+        p.stopMs <= now && ch.catchup != null && com.nuvio.tv.livetv.data.CatchupUrlBuilder.isAvailable(ch, p, now)
+
+    /** Focuses the show on now (or the first one there is) on row [idx], scrolling it into view first. */
+    suspend fun focusNow(idx: Int, centre: Boolean = true) {
+        val ch = channels.getOrNull(idx) ?: return
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == idx }) {
+            listState.scrollToItem(if (centre) (idx - 2).coerceAtLeast(0) else idx)
+            withFrameNanos { }
+            withFrameNanos { }
+        }
+        val inWin = inWindow(ch)
+        val cell = inWin.firstOrNull { it.isLive(now) } ?: inWin.firstOrNull()
+        nav.anchor = now
+        repeat(3) {
+            if (runCatching { reqFor(cellKey(ch, cell)).requestFocus() }.getOrDefault(false)) return
+            withFrameNanos { }
+        }
+    }
 
     LaunchedEffect(wPx > 0) {
         if (wPx == 0) return@LaunchedEffect
@@ -132,12 +191,17 @@ internal fun MuiGuide(
         val idx = channels.indexOfFirst { it.key == startKey }.coerceAtLeast(0)
         listState.scrollToItem((idx - 2).coerceAtLeast(0))
         delay(120)
-        val ch = channels.getOrNull(idx)
-        if (ch != null) {
-            val inWin = programs[ch.key].orEmpty().filter { it.stopMs > windowStart && it.startMs < windowEnd }
-            val cell = inWin.firstOrNull { it.isLive(now) } ?: inWin.firstOrNull()
-            runCatching { reqFor(cellKey(ch, cell)).requestFocus() }
-        }
+        focusNow(idx)
+    }
+    // Another group picked: back to its first channel, at now.
+    var seenGroup by remember { mutableStateOf(groupId) }
+    LaunchedEffect(groupId, channels.firstOrNull()?.key) {
+        if (groupId == seenGroup || channels.isEmpty()) return@LaunchedEffect
+        seenGroup = groupId
+        listState.scrollToItem(0)
+        hScroll.scrollTo(with(density) { (((now - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+        delay(60)
+        focusNow(0)
     }
     LaunchedEffect(restore) {
         if (restore > 0) {
@@ -147,8 +211,34 @@ internal fun MuiGuide(
         }
     }
     LaunchedEffect(listState, channels) {
-        snapshotFlow { listState.firstVisibleItemIndex }.collect { i ->
-            vm.ensureGuideRange(windowStart, windowEnd, channels.drop(i).take(40).map { it.key })
+        snapshotFlow { listState.firstVisibleItemIndex to windowStart }.collect { (i, from) ->
+            vm.ensureGuideRange(from, windowEnd, channels.drop(i).take(40).map { it.key })
+        }
+    }
+
+    /**
+     * Holding Left on the first show in the window, on a channel with catch-up: three more hours back (no further
+     * than its catch-up goes), the earlier hours read from the stored guide, then on to the show before.
+     */
+    fun goBackEarlier(ch: LiveChannel, from: EpgProgram?) {
+        val earliest = earliestFor(ch)
+        if (windowStart <= earliest) return
+        val newStart = maxOf(earliest, windowStart - 3 * 3_600_000L)
+        val addedPx = with(density) { (ppm * ((windowStart - newStart) / 60_000L).toInt()).toPx() }
+        extendBack = baseStart - newStart
+        vm.ensureGuideRange(newStart, windowEnd, listOf(ch.key))
+        scope.launch {
+            withFrameNanos { }
+            hScroll.scrollTo((hScroll.value + addedPx).toInt())
+            val before = from?.startMs ?: now
+            repeat(25) {
+                val prev = inWindow(ch, newStart).filter { it.startMs < before }.maxByOrNull { it.startMs }
+                if (prev != null) {
+                    withFrameNanos { }
+                    if (runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) return@launch
+                }
+                delay(80)
+            }
         }
     }
 
@@ -157,14 +247,21 @@ internal fun MuiGuide(
     }
     val ppmPx = with(density) { ppm.toPx() }
     val nameWPx = with(density) { nameW.toPx() }
+    // Up and Down at the ends of the list: a tap goes round, a hold stops; held on at the top, up to the tabs.
+    var heldAtTopSince by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
-        GuideInfoPanel(vm, selected, now, use24h, playing, onPreviewRect)
-        Spacer(Modifier.height(10.dp))
+        GuideInfoPanel(vm, settings, selected, now, use24h, playing, onPreviewRect)
         // ---- ruler (the red chip is now); the line below it runs down through every row
         val nowX = ppm * (((now - windowStart) / 60_000f)).toInt()
-        Row(Modifier.fillMaxWidth().height(61.dp)) {
+        Row(Modifier.fillMaxWidth().height(if (settings.smallHeader) 50.dp else 61.dp)) {
             Box(Modifier.width(nameW).fillMaxHeight(), contentAlignment = Alignment.BottomStart) {
-                MuiText(dateLabel, size = 15, color = Mui.Dim, weight = FontWeight.Bold, modifier = Modifier.padding(bottom = 14.dp))
+                // The group and the date: OK here opens the group list too.
+                MuiFocusBox(
+                    Modifier.padding(bottom = 8.dp, end = 10.dp), shape = RoundedCornerShape(10.dp), scale = 1f,
+                    fill = Mui.Focus, onClick = onOpenGroups,
+                ) { _ ->
+                    MuiText(dateLabel, size = 15, color = Mui.Dim, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
+                }
             }
             Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                 Box(Modifier.width(totalW).fillMaxHeight()) {
@@ -193,14 +290,43 @@ internal fun MuiGuide(
         Box(
             Modifier.weight(1f).fillMaxWidth().onPreviewKeyEvent { e ->
                 val up = e.key == Key.DirectionUp
-                if (e.type != KeyEventType.KeyDown || (!up && e.key != Key.DirectionDown)) return@onPreviewKeyEvent false
-                val sel = selected ?: return@onPreviewKeyEvent false
+                val down = e.key == Key.DirectionDown
+                val left = e.key == Key.DirectionLeft
+                if (up && e.type == KeyEventType.KeyUp) heldAtTopSince = 0L
+                if (e.type != KeyEventType.KeyDown || (!up && !down && !left)) return@onPreviewKeyEvent false
+                val held = e.nativeKeyEvent.repeatCount > 0
+                val sel = selected
+                if (left) {
+                    // Nothing on this row to the left of the show you are on: the group list (or, held on a
+                    // channel with catch-up, earlier shows).
+                    if (sel == null) { if (!held) onOpenGroups(); return@onPreviewKeyEvent true }
+                    val (ch, p) = sel
+                    val earlier = p != null && inWindow(ch).any { it.startMs < p.startMs }
+                    if (earlier) return@onPreviewKeyEvent false
+                    if (held) goBackEarlier(ch, p) else onOpenGroups()
+                    return@onPreviewKeyEvent true
+                }
+                if (sel == null) return@onPreviewKeyEvent false
                 val from = channels.indexOfFirst { it.key == sel.first.key }
-                val to = from + if (up) -1 else 1
-                // Past the first or last row the normal focus search takes over (tabs above, detail card below).
-                if (from < 0 || to !in channels.indices) return@onPreviewKeyEvent false
+                if (from < 0) return@onPreviewKeyEvent false
+                var to = from + if (up) -1 else 1
+                if (to !in channels.indices) {
+                    if (!held) {
+                        // A tap at the end goes round to the other end.
+                        to = if (up) channels.lastIndex else 0
+                        if (to == from) return@onPreviewKeyEvent true
+                        scope.launch { focusNow(to, centre = false) }
+                    } else if (up) {
+                        // Holding Up: stop on the first channel; held on there a moment more, up to the tabs.
+                        val t = android.os.SystemClock.uptimeMillis()
+                        if (heldAtTopSince == 0L) heldAtTopSince = t
+                        else if (t - heldAtTopSince > 650L) { heldAtTopSince = 0L; onUpToTabs() }
+                    }
+                    return@onPreviewKeyEvent true
+                }
+                heldAtTopSince = 0L
                 val ch = channels[to]
-                val inWin = programs[ch.key].orEmpty().filter { it.stopMs > windowStart && it.startMs < windowEnd }
+                val inWin = inWindow(ch)
                 val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs }
                     ?: inWin.minByOrNull { kotlin.math.abs(it.startMs - nav.anchor) }
                 nav.vertical = true
@@ -223,21 +349,7 @@ internal fun MuiGuide(
                     val list = programs[ch.key].orEmpty()
                     val rowSel by remember(ch.key) { androidx.compose.runtime.derivedStateOf { selected?.first?.key == ch.key } }
                     Row(Modifier.fillMaxWidth().height(ROW_H)) {
-                        Row(
-                            Modifier.width(nameW).fillMaxHeight().padding(vertical = 4.dp).padding(end = 12.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                // The channel of the show you are on is marked, so the eye can follow the row.
-                                .background(if (rowSel) Mui.Card else Color.Transparent)
-                                .padding(start = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            MuiLogo(ch.logo, 42.dp, name = ch.name)
-                            Spacer(Modifier.width(13.dp))
-                            Column(Modifier.weight(1f)) {
-                                MuiText(ch.name, size = 17, weight = FontWeight.Bold, color = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f))
-                                MuiText("${ch.number}", size = 15, color = Mui.Dim)
-                            }
-                        }
+                        GuideNameCell(ch, settings, rowSel, nameW)
                         GuideEdgeScroll {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
@@ -255,15 +367,24 @@ internal fun MuiGuide(
                                     val x = ppm * ((s - windowStart) / 60_000L).toInt()
                                     val w = (ppm * ((e - s) / 60_000L).toInt() - 4.dp).coerceAtLeast(28.dp)
                                     val live = p.isLive(now)
+                                    val replay = !live && replayable(ch, p)
                                     GuideCell(
                                         x = x, w = w, title = p.title, live = live, past = p.stopMs <= now,
                                         progress = if (live) p.progress(now) else 0f,
+                                        replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
                                         onFocus = {
                                             selected = ch to p
                                             nav.focused(now, p, windowStart + (hScroll.value / ppmPx * 60_000f).toLong())
                                         },
-                                        onOk = { if (live) onWatch(ch) else menu = ch to p },
+                                        onOk = {
+                                            when {
+                                                live -> onWatch(ch)
+                                                // A past show with catch-up: OK plays it (hold OK still opens the menu).
+                                                replay -> if (vm.playCatchup(ch, p)) onWatch(ch) else LiveTvNotice.show("This channel can't replay that")
+                                                else -> menu = ch to p
+                                            }
+                                        },
                                         onLong = { menu = ch to p },
                                     )
                                 }
@@ -275,7 +396,7 @@ internal fun MuiGuide(
             }
             }
             // The red line for now: one line over all rows (and their cells), drawn from the scroll position.
-            Canvas(Modifier.fillMaxSize()) {
+            if (settings.showNowLine) Canvas(Modifier.fillMaxSize()) {
                 val x = nameWPx + (now - windowStart) / 60_000f * ppmPx - hScroll.value
                 if (x >= nameWPx && x <= size.width) {
                     drawRect(Mui.Live, Offset(x - 1.dp.toPx(), 0f), Size(2.dp.toPx(), size.height))
@@ -300,12 +421,59 @@ internal fun MuiGuide(
                         val ok = if (p.isLive(now)) vm.watchFromStart(ch) else vm.playCatchup(ch, p)
                         if (ok) onWatch(ch) else LiveTvNotice.show("This channel can't replay that")
                     })
+                } else if (p != null && p.stopMs <= now && replayable(ch, p)) {
+                    add(MuiItem(stringResource(R.string.mui_watch_from_the_start), icon = Icons.Filled.Replay) {
+                        menu = null
+                        if (vm.playCatchup(ch, p)) onWatch(ch) else LiveTvNotice.show("This channel can't replay that")
+                    })
                 }
                 if (p != null && p.stopMs > now) add(MuiItem(stringResource(R.string.mui_record), icon = Icons.Filled.FiberManualRecord) { menu = null; LiveTvNotice.show(vm.scheduler.add(ch, p)) })
                 if (p != null && p.startMs > now) add(MuiItem(stringResource(R.string.mui_remind_me), icon = Icons.Filled.Notifications) { menu = null; vm.toggleReminder(ch, p) })
                 add(MuiItem(stringResource(R.string.mui_channel_options), icon = Icons.Filled.MoreHoriz) { menu = null; onChannelMenu(ch) })
             },
         )
+    }
+}
+
+/**
+ * The channel at the start of a guide row, following Live TV's settings: number, logo and name each on or off,
+ * long names on two lines, or detailed rows (the matchup above the feed name and number).
+ */
+@Composable
+private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp) {
+    val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
+    Row(
+        Modifier.width(nameW).fillMaxHeight().padding(vertical = 4.dp).padding(end = 12.dp)
+            .clip(RoundedCornerShape(14.dp))
+            // The channel of the show you are on is marked, so the eye can follow the row.
+            .background(if (rowSel) Mui.Card else Color.Transparent)
+            .padding(start = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val numberAside = s.showChannelNumbers && (!s.showChannelNames || (s.twoLineChannelNames && !s.detailedGuideRows))
+        if (numberAside) {
+            MuiText("${ch.number}", size = if (s.showChannelNames) 15 else 17, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.width(if (s.showChannelNames) 46.dp else 56.dp))
+        }
+        if (s.showChannelLogos) {
+            MuiLogo(ch.logo, 42.dp, name = ch.name)
+            if (s.showChannelNames) Spacer(Modifier.width(13.dp))
+        }
+        if (!s.showChannelNames) return@Row
+        Column(Modifier.weight(1f)) {
+            when {
+                s.detailedGuideRows -> {
+                    val label = remember(ch.name) { com.nuvio.tv.livetv.ui.guideFeedLabel(ch.name) }
+                    MuiText(label.first, size = 16, weight = FontWeight.Bold, color = nameColor)
+                    val sub = listOfNotNull(label.second, ch.number.takeIf { s.showChannelNumbers }?.toString()).joinToString(" · ")
+                    if (sub.isNotBlank()) MuiText(sub, size = 13, color = Mui.Dim)
+                }
+                s.twoLineChannelNames -> MuiText(ch.name, size = 16, weight = FontWeight.Bold, color = nameColor, maxLines = 2)
+                else -> {
+                    MuiText(ch.name, size = 17, weight = FontWeight.Bold, color = nameColor)
+                    if (s.showChannelNumbers) MuiText("${ch.number}", size = 15, color = Mui.Dim)
+                }
+            }
+        }
     }
 }
 
@@ -360,6 +528,8 @@ private fun GuideCell(
     live: Boolean,
     past: Boolean,
     progress: Float,
+    /** A past show catch-up can still play: a small replay mark before its title. */
+    replay: Boolean = false,
     requester: FocusRequester?,
     scrollPx: () -> Int,
     onFocus: () -> Unit,
@@ -394,6 +564,13 @@ private fun GuideCell(
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (replay) {
+                androidx.compose.material3.Icon(
+                    Icons.Filled.Replay, null, tint = if (focused) Mui.accent else Mui.Dim,
+                    modifier = Modifier.padding(end = 6.dp).size(16.dp),
+                )
+            }
             MuiText(
                 title, size = 17, weight = FontWeight.SemiBold,
                 color = if (past && !focused) Mui.Dim else Mui.Text,
@@ -409,93 +586,164 @@ private fun GuideCell(
                     layout(placeable.width + shift, placeable.height) { placeable.placeRelative(shift, 0) }
                 },
             )
+            }
         }
     }
 }
 
 /**
+ * Short guide listings have no description in memory: a moment after a show is highlighted (no lookup for every
+ * show passed while moving quickly), its description and cast are read from the stored guide; for a 24/7 channel
+ * with no real listing, what the channel plays (its show's description from TMDB or your add-ons), as the classic
+ * guide does.
+ */
+internal data class MuiShowInfo(val program: EpgProgram?, val description: String?, val about: String?)
+
+@Composable
+internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgProgram?, pauseMs: Long = 250L): MuiShowInfo {
+    val state = androidx.compose.runtime.produceState(MuiShowInfo(p, p?.descriptionText?.takeIf { it.isNotBlank() }, null), ch?.key, p?.startMs, p?.title) {
+        value = MuiShowInfo(p, p?.descriptionText?.takeIf { it.isNotBlank() }, null)
+        if (ch == null) return@produceState
+        if (pauseMs > 0) delay(pauseMs)
+        val full = if (p != null) runCatching { vm.details(ch.key, p) }.getOrDefault(p) else null
+        val filler = com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)
+        val meta = if (filler || full?.descriptionText.isNullOrBlank()) runCatching { if (filler) vm.channelAbout(ch, p?.title) else null }.getOrNull() else null
+        value = MuiShowInfo(
+            full,
+            meta?.description?.takeIf { it.isNotBlank() } ?: full?.descriptionText?.takeIf { it.isNotBlank() },
+            meta?.let { com.nuvio.tv.livetv.ui.aboutLine(it) }?.takeIf { it.isNotBlank() },
+        )
+    }
+    return state.value
+}
+
+/**
  * The guide's info panel across the top (Guide board): the show's poster (Show posters on; the channel's logo
  * when off or none is found), where and when it's on, how far in, its description and tags, and the video
- * box on the right where the channel playing keeps showing.
+ * box on the right where the channel playing keeps showing. Follows the guide display settings: the panel and
+ * each of its parts on or off, the preview window, a smaller one-line top (more rows fit) and guide darkness.
  */
 @Composable
 private fun GuideInfoPanel(
     vm: LiveTvViewModel,
+    settings: com.nuvio.tv.livetv.model.LiveTvSettings,
     selected: Pair<LiveChannel, EpgProgram?>?,
     now: Long,
     use24h: Boolean,
     playing: LiveChannel?,
-    onPreviewRect: (androidx.compose.ui.geometry.Rect) -> Unit,
+    onPreviewRect: (androidx.compose.ui.geometry.Rect?) -> Unit,
 ) {
-    val settings by vm.settings.collectAsState()
-    Row(Modifier.fillMaxWidth().height(172.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+    val details = settings.showProgramDetails
+    val preview = settings.showPreview
+    if (!preview) androidx.compose.runtime.SideEffect { onPreviewRect(null) }
+    if (!details && !preview) { Spacer(Modifier.height(4.dp)); return }
+    val small = settings.smallHeader
+    val hid = remember(settings.guideInfoHidden) { BarPart.parse(settings.guideInfoHidden) }
+    // Guide darkness: the board's open look, a soft card, or a solid one.
+    val panelBg = when (settings.guideInfoBackground) {
+        "darker" -> Mui.Card.copy(alpha = 0.7f)
+        "solid" -> Mui.Card
+        else -> Color.Transparent
+    }
+    val padded = panelBg != Color.Transparent
+    Row(
+        Modifier.fillMaxWidth().height(if (small) 104.dp else 172.dp)
+            .then(if (padded) Modifier.clip(RoundedCornerShape(22.dp)).background(panelBg).padding(10.dp) else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(if (small) 14.dp else 20.dp),
+    ) {
         val ch = selected?.first
         val p = selected?.second
-        val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs, settings.showPosters, vm.matchFixes.collectAsState().value) {
-            value = null
-            if (ch == null || !settings.showPosters) return@produceState
-            if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {
-                delay(250); value = vm.channelPoster(ch, p); return@produceState
-            }
-            if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
-            value = p.icon?.takeIf { it.isNotBlank() }
-            delay(250) // no lookup for every show while moving quickly
-            vm.posterFor(p.title, p, ch)?.let { value = it }
-        }
-        // ---- poster (2:3), or the channel's logo
-        Box(
-            Modifier.width(114.dp).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(Mui.Raised),
-            contentAlignment = Alignment.Center,
-        ) {
-            val shown = poster
-            if (!shown.isNullOrBlank()) {
-                com.nuvio.tv.livetv.ui.LivePosterImage(shown, Modifier.fillMaxSize()) {
-                    if (ch != null) MuiLogo(ch.logo, 54.dp, name = ch.name)
+        if (details) {
+            val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs, settings.showPosters, vm.matchFixes.collectAsState().value) {
+                value = null
+                if (ch == null || !settings.showPosters) return@produceState
+                if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {
+                    delay(250); value = vm.channelPoster(ch, p); return@produceState
                 }
-            } else if (ch != null) MuiLogo(ch.logo, 54.dp, name = ch.name)
-        }
-        // ---- what's on
-        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            if (ch == null) {
-                MuiText(stringResource(R.string.mui_move_over_a_show_to_see_it_here), size = 17, color = Mui.Dim)
-                return@Column
+                if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
+                value = p.icon?.takeIf { it.isNotBlank() }
+                delay(250) // no lookup for every show while moving quickly
+                vm.posterFor(p.title, p, ch)?.let { value = it }
             }
-            val live = p != null && p.isLive(now)
-            val whenText = when {
-                p == null -> null
-                live -> stringResource(R.string.mpb_on_now)
-                p.stopMs <= now -> stringResource(R.string.mpb_earlier)
-                else -> stringResource(R.string.mpb_later)
+            // ---- poster (2:3), or the channel's logo
+            Box(
+                Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(Mui.Raised),
+                contentAlignment = Alignment.Center,
+            ) {
+                val shown = poster
+                if (!shown.isNullOrBlank()) {
+                    com.nuvio.tv.livetv.ui.LivePosterImage(shown, Modifier.fillMaxSize()) {
+                        if (ch != null) MuiLogo(ch.logo, if (small) 40.dp else 54.dp, name = ch.name)
+                    }
+                } else if (ch != null) MuiLogo(ch.logo, if (small) 40.dp else 54.dp, name = ch.name)
             }
-            MuiText(listOfNotNull(ch.name, whenText).joinToString(" · ").uppercase(), size = 13, weight = FontWeight.Bold, color = Mui.Dim)
-            MuiText(p?.title ?: stringResource(R.string.mui_no_guide_for_this_channel), size = 26, weight = FontWeight.Bold, strong = true)
-            if (p != null) {
-                val left = if (live) stringResource(R.string.mpb_min_left, ((p.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()) else null
-                MuiText(
-                    listOfNotNull(p.episode?.takeIf { it.isNotBlank() }, "${formatClock(p.startMs, use24h)} – ${formatClock(p.stopMs, use24h)}", left).joinToString(" · "),
-                    size = 15, color = Mui.Text.copy(alpha = 0.82f),
+            // ---- what's on
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(if (small) 3.dp else 5.dp)) {
+                if (ch == null) {
+                    MuiText(stringResource(R.string.mui_move_over_a_show_to_see_it_here), size = 17, color = Mui.Dim)
+                    return@Column
+                }
+                val info = rememberMuiShowInfo(vm, ch, p)
+                val full = info.program ?: p
+                val live = p != null && p.isLive(now)
+                val whenText = when {
+                    p == null -> null
+                    live -> stringResource(R.string.mpb_on_now)
+                    p.stopMs <= now -> stringResource(R.string.mpb_earlier)
+                    else -> stringResource(R.string.mpb_later)
+                }
+                val playlistNames by vm.playlistNames.collectAsState()
+                val playlist = if (settings.showPlaylistInInfo) playlistNames[ch.sourceId] else null
+                if (!small && GuideInfoPart.CHANNEL !in hid) {
+                    val label = buildList {
+                        if (settings.showChannelNumbers) add("${ch.number}")
+                        add(ch.name)
+                        if (whenText != null) add(whenText)
+                        if (playlist != null) add(playlist)
+                    }.joinToString(" · ")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (settings.showChannelLogos) { MuiLogo(ch.logo, 22.dp, name = ch.name); Spacer(Modifier.width(8.dp)) }
+                        MuiText(label.uppercase(), size = 13, weight = FontWeight.Bold, color = Mui.Dim)
+                    }
+                }
+                if (GuideInfoPart.TITLE !in hid) {
+                    MuiText(p?.title ?: stringResource(R.string.mui_no_guide_for_this_channel), size = if (small) 21 else 26, weight = FontWeight.Bold, strong = true)
+                }
+                if (p != null) {
+                    val left = if (live && GuideInfoPart.LEFT !in hid) stringResource(R.string.mpb_min_left, ((p.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()) else null
+                    val meta = listOfNotNull(
+                        full?.episode?.takeIf { it.isNotBlank() && settings.showEpisodeNumbers },
+                        "${formatClock(p.startMs, use24h)} – ${formatClock(p.stopMs, use24h)}".takeIf { GuideInfoPart.TIME !in hid },
+                        left,
+                        full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid },
+                        // The small top has no channel line: the channel (and playlist) go here.
+                        ch.name.takeIf { small && GuideInfoPart.CHANNEL !in hid },
+                        playlist.takeIf { small && GuideInfoPart.CHANNEL !in hid },
+                        info.about,
+                    ).joinToString(" · ")
+                    if (meta.isNotBlank()) MuiText(meta, size = if (small) 14 else 15, color = Mui.Text.copy(alpha = 0.82f))
+                    if (live && GuideInfoPart.PROGRESS !in hid) MuiProgress(p.progress(now), Modifier.width(300.dp).padding(top = 2.dp), height = 4.dp)
+                    if (!small && GuideInfoPart.DESCRIPTION !in hid) info.description?.let { MuiText(it, size = 14, color = Mui.Dim, maxLines = 2) }
+                }
+                val tags = if (small || GuideInfoPart.TAGS in hid) emptyList() else listOfNotNull(
+                    "CATCH-UP".takeIf { ch.catchup != null },
+                    full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid }?.uppercase(),
                 )
-                if (live) MuiProgress(p.progress(now), Modifier.width(300.dp).padding(top = 2.dp), height = 4.dp)
-                if (!p.description.isNullOrBlank()) MuiText(p.description ?: "", size = 14, color = Mui.Dim, maxLines = 2)
-            }
-            val tags = listOfNotNull(
-                "CATCH-UP".takeIf { ch.catchup != null },
-                p?.category?.takeIf { it.isNotBlank() }?.uppercase(),
-            )
-            if (tags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                tags.forEach { t ->
-                    Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Mui.Raised).padding(horizontal = 7.dp, vertical = 2.dp)) {
-                        MuiText(t, size = 11, weight = FontWeight.Bold)
+                if (tags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    tags.forEach { t ->
+                        Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Mui.Raised).padding(horizontal = 7.dp, vertical = 2.dp)) {
+                            MuiText(t, size = 11, weight = FontWeight.Bold)
+                        }
                     }
                 }
             }
-        }
+        } else Spacer(Modifier.weight(1f))
         // ---- the video box (16:9): the screen draws the playing channel's picture here
-        Box(
+        if (preview) Box(
             Modifier.fillMaxHeight().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
                 .onGloballyPositioned { onPreviewRect(it.boundsInWindow()) }
         ) {
-            if (playing != null) {
+            if (playing != null && !small) {
                 Box(
                     Modifier.align(Alignment.BottomStart).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0x99000000))
                         .padding(horizontal = 9.dp, vertical = 3.dp)
@@ -505,4 +753,5 @@ private fun GuideInfoPanel(
             }
         }
     }
+    Spacer(Modifier.height(10.dp))
 }

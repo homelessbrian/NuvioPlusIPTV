@@ -66,6 +66,24 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 | **Back** | Back to the guide |
 | **Stop** | Stop playback and go back (nothing keeps playing in the guide's preview) |
 
+### Live TV with the Modern Interface
+
+Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **Open Live TV on tab**: Guide, Channels or the one used last).
+
+| Button | Guide tab |
+|---|---|
+| **◀** on the first show of a row | The group list on the right: **OK** on a group shows it from its first channel, **Back** closes it |
+| **OK** on the group name above the times | The group list |
+| Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark) |
+| **OK** | On now: plays it. A past show with ↺: plays it from the archive. Anything else: its menu |
+| Hold **OK** | The show's menu |
+| **▲** on the first channel / **▼** on the last | A tap goes round to the other end of the list; holding stops at the end |
+| Hold **▲** on the first channel | Up to the tabs (onto the tab you are on) |
+
+The **Channels** tab works the same way at the ends of the channel list. The round **Search** button next to ⚙ (and **Search** in the ⚙ menu) opens the full search, as a search from the guide.
+
+**Everywhere in the new look:** coming back into a list, row or grid lands on the item you were last on (the first time: the playing channel, the tab you are on or the option picked). Coming into a row of tabs from above or below lands on the tab you are on; only **◀ / ▶** inside the row switch tabs. While a side panel or menu is open it keeps every button to itself: **◀** never opens the main menu, and **Back** closes it and puts the highlight back on the button that opened it.
+
 ### Update failed card with the Modern Interface
 
 A playlist or guide update that fails shows a card in the top right with a **Retry** button. It takes the highlight while it shows (about 10 seconds, not while a video is full screen); **OK** updates again, otherwise it goes away by itself.

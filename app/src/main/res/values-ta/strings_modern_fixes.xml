@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">குழு ஐகான்கள்</string>
+    <string name="mui_set_group_icons">குழு ஐகான்கள்</string>
+    <string name="mui_set_group_icons_summary">புதிய தோற்றத்தில் ஒவ்வொரு குழுவுக்கும் முன் உள்ள கொடி அல்லது ஐகான்.</string>
+    <string name="sharing_f_live_open_live_tv_tab">நேரலை டிவி திறக்கும் தாவல்</string>
+    <string name="mui_set_open_tab">நேரலை டிவியை இந்தத் தாவலில் திற</string>
+    <string name="mui_set_open_tab_summary">புதிய தோற்றம் திறக்கும் தாவல்: வழிகாட்டி, சேனல்கள் பட்டியல் அல்லது கடைசியாகப் பயன்படுத்தியது.</string>
+    <string name="mui_set_open_tab_last">கடைசியாகப் பயன்படுத்தியது</string>
+    <string name="mui_groups">குழுக்கள்</string>
+    <string name="mui_search_hint">சேனல்கள், நிகழ்ச்சிகள், ஆன் டிமாண்ட்</string>
+</resources>

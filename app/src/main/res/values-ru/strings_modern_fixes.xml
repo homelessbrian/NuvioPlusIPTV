@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Значки групп</string>
+    <string name="mui_set_group_icons">Значки групп</string>
+    <string name="mui_set_group_icons_summary">Флаг или значок перед каждой группой в новом оформлении.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Вкладка при открытии ТВ</string>
+    <string name="mui_set_open_tab">Открывать ТВ на вкладке</string>
+    <string name="mui_set_open_tab_summary">Вкладка, на которой открывается новое оформление: Телегид, список Каналов или последняя использованная.</string>
+    <string name="mui_set_open_tab_last">Последняя</string>
+    <string name="mui_groups">Группы</string>
+    <string name="mui_search_hint">Каналы, передачи и По запросу</string>
+</resources>

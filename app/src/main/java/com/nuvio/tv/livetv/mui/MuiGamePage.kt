@@ -312,7 +312,7 @@ internal fun MuiGamePage(
         }
     }
     MuiScale {
-    Box(Modifier.fillMaxSize().background(Mui.Veil).muiSideKeysInside()) {
+    Box(Modifier.fillMaxSize().background(Mui.Veil).muiOwnsRemote(onClose)) {
         LazyColumn(
             Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(SHEET_W)
                 .clip(RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp)).background(Mui.Card)
@@ -407,11 +407,16 @@ internal fun MuiGamePage(
             // ---- the tabs
             item(key = "tabs") {
                 Column {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-                        tabs.forEachIndexed { i, (key, label) ->
+                    // Coming into the tab row from above or below lands on the tab you are on (not on whichever tab
+                    // sits under the button you came from, which would open it); Left / Right still switch tabs.
+                    LazyRow(
+                        Modifier.focusProperties { enter = { firstTab } }.focusGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp),
+                    ) {
+                        tabs.forEachIndexed { _, (key, label) ->
                             item(key = key) {
                                 MuiPill(label, tabKey == key, height = 42.dp, off = Color.Transparent,
-                                    requester = if (i == 0) firstTab else null,
+                                    requester = if (key == tabKey) firstTab else null,
                                     onFocusChange = { if (it) tab = key },
                                     onClick = { tab = key })
                             }

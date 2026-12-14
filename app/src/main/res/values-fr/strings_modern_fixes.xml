@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Icônes des groupes</string>
+    <string name="mui_set_group_icons">Icônes des groupes</string>
+    <string name="mui_set_group_icons_summary">Le drapeau ou l\'icône devant chaque groupe dans le nouveau look.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Onglet à l\'ouverture de la TV en direct</string>
+    <string name="mui_set_open_tab">Ouvrir la TV en direct sur l\'onglet</string>
+    <string name="mui_set_open_tab_summary">L\'onglet sur lequel s\'ouvre le nouveau look : le Guide, la liste des Chaînes ou le dernier utilisé.</string>
+    <string name="mui_set_open_tab_last">Dernier utilisé</string>
+    <string name="mui_groups">Groupes</string>
+    <string name="mui_search_hint">Chaînes, émissions et À la demande</string>
+</resources>

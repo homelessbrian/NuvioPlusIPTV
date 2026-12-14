@@ -739,6 +739,13 @@ internal fun LiveTvSettingsContent(
                         s.showGroupCounts,
                         { update { it.copy(showGroupCounts = !it.showGroupCounts) } }
                     )
+                    // The new look only: the flag or icon in front of each group.
+                    if (com.nuvio.tv.livetv.ui.ModernLook.available && s.modernInterface) SettingsToggleRow(
+                        context.getString(R.string.mui_set_group_icons),
+                        context.getString(R.string.mui_set_group_icons_summary),
+                        s.groupIcons,
+                        { update { it.copy(groupIcons = !it.groupIcons) } }
+                    )
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_group_order),
                         subtitle = context.getString(R.string.iptv_settings_how_the_group_list_is_sorted_your_order),
@@ -1171,6 +1178,13 @@ internal fun LiveTvSettingsContent(
                         subtitle = context.getString(R.string.iptv_settings_open_live_tv_on_summary),
                         value = openGroupLabel(context, s.openGroup),
                         onClick = { dialog = LiveDialog.OpenGroupChoice }
+                    )
+                    // The new look only: which tab (Guide or Channels) Live TV opens on.
+                    if (com.nuvio.tv.livetv.ui.ModernLook.available && s.modernInterface) SettingsActionRow(
+                        title = context.getString(R.string.mui_set_open_tab),
+                        subtitle = context.getString(R.string.mui_set_open_tab_summary),
+                        value = context.getString(when (s.openLiveTvTab) { "channels" -> R.string.mui_channels; "last" -> R.string.mui_set_open_tab_last; else -> R.string.mui_guide }),
+                        onClick = { update { it.copy(openLiveTvTab = com.nuvio.tv.livetv.modern.modernNext(it.openLiveTvTab, listOf("guide", "channels", "last"))) } }
                     )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_play_last_channel_in_the_preview),

@@ -86,11 +86,15 @@ internal fun MuiProgramInfoDialog(
             program.category, program.episode, program.year?.toString(),
         ).filter { it.isNotBlank() }
         MuiText(facts.joinToString(" · "), size = 16, weight = FontWeight.SemiBold, color = Mui.Dim, maxLines = 2)
-        program.description?.takeIf { it.isNotBlank() }?.let {
+        // The guide keeps only short listings in memory: the description and cast are read from the stored guide
+        // (or, for a 24/7 channel, what the channel plays) a moment after the dialog opens.
+        val info = rememberMuiShowInfo(vm, channel, program, pauseMs = 0L)
+        info.description?.let {
             MuiText(it, size = 16, modifier = Modifier.padding(top = 10.dp), maxLines = 6)
         }
-        if (program.people.isNotEmpty()) {
-            MuiText(program.people.take(8).joinToString(", "), size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 8.dp), maxLines = 2)
+        val people = info.program?.people.orEmpty()
+        if (people.isNotEmpty()) {
+            MuiText(people.take(8).joinToString(", "), size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 8.dp), maxLines = 2)
         }
         Spacer(Modifier.height(18.dp))
         val reminded = upcoming && vm.userState.value.reminders.any { it.channelKey == channel.key && it.startMs == program.startMs }

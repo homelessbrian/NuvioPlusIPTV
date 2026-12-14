@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Pictograme grupuri</string>
+    <string name="mui_set_group_icons">Pictograme grupuri</string>
+    <string name="mui_set_group_icons_summary">Steagul sau pictograma din fața fiecărui grup în noul aspect.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Fila la deschiderea TV live</string>
+    <string name="mui_set_open_tab">Deschide TV live pe fila</string>
+    <string name="mui_set_open_tab_summary">Fila pe care se deschide noul aspect: Ghidul, lista de Canale sau ultima folosită.</string>
+    <string name="mui_set_open_tab_last">Ultima folosită</string>
+    <string name="mui_groups">Grupuri</string>
+    <string name="mui_search_hint">Canale, emisiuni și La cerere</string>
+</resources>

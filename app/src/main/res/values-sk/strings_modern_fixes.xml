@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Ikony skupín</string>
+    <string name="mui_set_group_icons">Ikony skupín</string>
+    <string name="mui_set_group_icons_summary">Vlajka alebo ikona pred každou skupinou v novom vzhľade.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Karta pri otvorení živej TV</string>
+    <string name="mui_set_open_tab">Otvoriť živú TV na karte</string>
+    <string name="mui_set_open_tab_summary">Karta, na ktorej sa otvorí nový vzhľad: Sprievodca, zoznam Kanálov alebo naposledy použitá.</string>
+    <string name="mui_set_open_tab_last">Naposledy použitá</string>
+    <string name="mui_groups">Skupiny</string>
+    <string name="mui_search_hint">Kanály, relácie a Na požiadanie</string>
+</resources>

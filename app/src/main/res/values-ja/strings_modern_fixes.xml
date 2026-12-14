@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">グループのアイコン</string>
+    <string name="mui_set_group_icons">グループのアイコン</string>
+    <string name="mui_set_group_icons_summary">新しいデザインで各グループの前に表示される国旗やアイコン。</string>
+    <string name="sharing_f_live_open_live_tv_tab">ライブTVを開くタブ</string>
+    <string name="mui_set_open_tab">ライブTVを開くタブ</string>
+    <string name="mui_set_open_tab_summary">新しいデザインを開いたときのタブ：番組表、チャンネル一覧、または前回使ったタブ。</string>
+    <string name="mui_set_open_tab_last">前回のタブ</string>
+    <string name="mui_groups">グループ</string>
+    <string name="mui_search_hint">チャンネル、番組、オンデマンド</string>
+</resources>

@@ -299,23 +299,23 @@ internal fun MuiSportsScreen(
                     contentPadding = PaddingValues(start = 8.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
                 ) {
                     // Hold OK on My Sports: which buttons the top bar shows.
-                    item { MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star,
+                    item { MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star, height = MuiTopBarHeight,
                         onLong = { manageOpen = true },
                         onClick = { chipSaved = CHIP_MINE; view = "home"; sportPick = null; leaguePick = null }) }
-                    if (showAll) item { MuiPill(stringResource(R.string.mui_all_events), view == "home" && chip == CHIP_ALL && sportPick == null, vector = Icons.Filled.Schedule,
+                    if (showAll) item { MuiPill(stringResource(R.string.mui_all_events), view == "home" && chip == CHIP_ALL && sportPick == null, vector = Icons.Filled.Schedule, height = MuiTopBarHeight,
                         onLong = { pillMenu = ALL_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = null; leaguePick = null }) }
                     items(sportsInBar, key = { it.name }) { sp ->
-                        MuiPill(stringResource(sp.labelRes), view == "home" && chip == CHIP_ALL && sportPick == sp.name, vector = sportVector(sp),
+                        MuiPill(stringResource(sp.labelRes), view == "home" && chip == CHIP_ALL && sportPick == sp.name, vector = sportVector(sp), height = MuiTopBarHeight,
                             onLong = { moveSport = sp },
                             onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = sp.name; leaguePick = null })
                     }
                     // The UFC page (its own events, trailers and posters), as in the design.
-                    if (showUfc) item { MuiPill("UFC", view == "ufc", vector = Icons.Filled.SportsMma,
+                    if (showUfc) item { MuiPill("UFC", view == "ufc", vector = Icons.Filled.SportsMma, height = MuiTopBarHeight,
                         onLong = { pillMenu = UFC_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "ufc"; ufcEvent = null; sportPick = null; leaguePick = null }) }
                     // Each league's own channel (board 5).
-                    item { MuiPill(stringResource(R.string.iptv_sports_league_networks), view == "networks", vector = Icons.Outlined.SettingsInputAntenna,
+                    item { MuiPill(stringResource(R.string.iptv_sports_league_networks), view == "networks", vector = Icons.Outlined.SettingsInputAntenna, height = MuiTopBarHeight,
                         onClick = { view = "networks"; sportPick = null; leaguePick = null }) }
                 }
                 // Round buttons on the right (boards 5 and 19): each shows its name while highlighted.
@@ -476,21 +476,6 @@ internal fun MuiSportsScreen(
 // ------------------------------------------------------------------ small pieces
 
 /** A round button in the Sports top bar: just its icon, with its name beside it while highlighted. */
-@Composable
-private fun MuiTopRound(vector: ImageVector, label: String, selected: Boolean = false, onClick: () -> Unit) {
-    MuiFocusBox(shape = RoundedCornerShape(50), scale = 1f, onClick = onClick, ringGap = if (selected) 2.dp else 0.dp) { focused ->
-        val fg = if (selected) Mui.onAccent else Mui.Text
-        Row(
-            Modifier.height(44.dp).widthIn(min = 44.dp).clip(RoundedCornerShape(50)).background(if (selected) Mui.accent else Mui.Card)
-                .padding(horizontal = if (focused) 14.dp else 0.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
-        ) {
-            Icon(vector, null, tint = fg, modifier = Modifier.size(20.dp))
-            if (focused) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 16, color = fg) }
-        }
-    }
-}
-
 /** The order you gave the sports in the top bar (kept on this device). */
 /** Keys in the hidden set for the two fixed pills (sports are kept by their enum name). */
 private const val TABLES_PILL = "@tables"

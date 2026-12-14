@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Gruppikoner</string>
+    <string name="mui_set_group_icons">Gruppikoner</string>
+    <string name="mui_set_group_icons_summary">Flaggan eller ikonen framför varje grupp i det nya utseendet.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Flik när Live-TV öppnas</string>
+    <string name="mui_set_open_tab">Öppna Live-TV på fliken</string>
+    <string name="mui_set_open_tab_summary">Fliken det nya utseendet öppnas på: Guiden, Kanallistan eller den du använde senast.</string>
+    <string name="mui_set_open_tab_last">Senast använd</string>
+    <string name="mui_groups">Grupper</string>
+    <string name="mui_search_hint">Kanaler, program och On Demand</string>
+</resources>

@@ -25,6 +25,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -62,6 +65,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -194,6 +199,9 @@ internal fun Modifier.muiCard(radius: Dp = 26.dp): Modifier {
 /** The same space at the left, right and bottom edge of every redesigned screen. */
 internal val MuiMargin = 28.dp
 
+/** The height of everything in a new-look top bar: the tabs and the round buttons are the same height. */
+internal val MuiTopBarHeight = 44.dp
+
 internal fun Modifier.muiNavPillInset(enabled: Boolean, startEdge: Dp, gap: Dp = 14.dp): Modifier =
     if (!enabled) this else this.layout { measurable, constraints ->
         val inset = (NavChrome.pillEndPx.intValue + gap.roundToPx() - startEdge.roundToPx()).coerceAtLeast(0)
@@ -256,6 +264,67 @@ internal fun Modifier.muiSideKeysInside(): Modifier {
         true
     }
 }
+
+/** The last item that had the highlight (any MuiFocusBox). */
+internal object MuiFocusMemory {
+    var last: FocusRequester? = null
+}
+
+/**
+ * Put inside a side panel or menu: remembers the item that opened it, and gives the highlight back to that
+ * item when the panel closes (so Back lands on the ⚙ or the row you opened it from, not somewhere else).
+ */
+@Composable
+internal fun MuiReturnFocusOnClose() {
+    val opener = remember { MuiFocusMemory.last }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            val r = opener ?: return@onDispose
+            val h = android.os.Handler(android.os.Looper.getMainLooper())
+            // Twice: the screen underneath may still be laying out the first time.
+            h.post { runCatching { r.requestFocus() } }
+            h.postDelayed({ if (MuiFocusMemory.last !== r) runCatching { r.requestFocus() } }, 90L)
+        }
+    }
+}
+
+/**
+ * A side panel or menu owns the remote while it is open. Back closes it (caught before the app's own Back
+ * handlers, which could open the main menu instead), and Left / Right only move between the things inside it:
+ * they never reach the navigation menu.
+ */
+@Composable
+internal fun Modifier.muiOwnsRemote(onClose: () -> Unit): Modifier {
+    val close by rememberUpdatedState(onClose)
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val backDown = remember { booleanArrayOf(false) }
+    return this
+        .onPreviewKeyEvent { e ->
+            if (e.key != Key.Back && e.key != Key.Escape) return@onPreviewKeyEvent false
+            when (e.type) {
+                KeyEventType.KeyDown -> backDown[0] = true
+                KeyEventType.KeyUp -> if (backDown[0]) { backDown[0] = false; close() }
+                else -> Unit
+            }
+            true
+        }
+        .onKeyEvent { e ->
+            val left = e.key == Key.DirectionLeft
+            if (!left && e.key != Key.DirectionRight) return@onKeyEvent false
+            if (e.type == KeyEventType.KeyDown) {
+                focus.moveFocus(if (left) androidx.compose.ui.focus.FocusDirection.Left else androidx.compose.ui.focus.FocusDirection.Right)
+            }
+            true
+        }
+}
+
+/**
+ * For every list, row and grid of the new look: coming back into it (from a tab, a button, a panel or another
+ * list) lands on the item you were last on; the first time, on [fallback] (the playing channel, the current tab,
+ * the picked option) when it is given.
+ */
+internal fun Modifier.muiRememberFocus(fallback: FocusRequester? = null): Modifier =
+    this.focusRestorer(fallback ?: FocusRequester.Default)
 
 internal fun Modifier.muiTrapSideKeys(): Modifier = this.onKeyEvent { e ->
     e.key == Key.DirectionLeft || e.key == Key.DirectionRight
@@ -430,15 +499,19 @@ internal fun MuiFocusBox(
     val click by rememberUpdatedState(onClick)
     val long by rememberUpdatedState(onLong)
     val focusChange by rememberUpdatedState(onFocusChange)
+    // Every box can be found again: a side panel or menu that opens from it sends the highlight back here
+    // when it closes (MuiFocusMemory).
+    val own = requester ?: remember { FocusRequester() }
     Box(
         modifier = modifier
             // The focused item is raised above its neighbours, so a neighbour never paints over its ring.
             .zIndex(if (focused) 1f else 0f)
             .graphicsLayer { scaleX = s; scaleY = s }
-            .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
+            .focusRequester(own)
             .onFocusChanged {
                 if (focused != it.isFocused) {
                     focused = it.isFocused
+                    if (it.isFocused) MuiFocusMemory.last = own
                     if (it.isFocused) MuiSound.take()?.let { fx -> view.playSoundEffect(fx) }
                     focusChange(it.isFocused)
                 }
@@ -839,3 +912,20 @@ internal fun Modifier.muiEdgeFade(start: androidx.compose.ui.unit.Dp, end: andro
                 )
             }
         }
+
+/** A round top-bar button (Sports board): an icon, and its name beside it while it is highlighted. Used on every new-look top bar. */
+@Composable
+internal fun MuiTopRound(vector: ImageVector, label: String, selected: Boolean = false, modifier: Modifier = Modifier, requester: FocusRequester? = null, onClick: () -> Unit) {
+    MuiFocusBox(modifier, shape = RoundedCornerShape(50), scale = 1f, requester = requester, onClick = onClick, ringGap = if (selected) 2.dp else 0.dp) { focused ->
+        val fg = if (selected) Mui.onAccent else Mui.Text
+        Row(
+            Modifier.height(MuiTopBarHeight).widthIn(min = MuiTopBarHeight).clip(RoundedCornerShape(50)).background(if (selected) Mui.accent else Mui.Card)
+                .padding(horizontal = if (focused) 14.dp else 0.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(vector, null, tint = fg, modifier = Modifier.size(20.dp))
+            if (focused) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 16, color = fg) }
+        }
+    }
+}
+

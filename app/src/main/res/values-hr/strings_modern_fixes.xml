@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Ikone grupa</string>
+    <string name="mui_set_group_icons">Ikone grupa</string>
+    <string name="mui_set_group_icons_summary">Zastava ili ikona ispred svake grupe u novom izgledu.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Kartica pri otvaranju TV uživo</string>
+    <string name="mui_set_open_tab">Otvori TV uživo na kartici</string>
+    <string name="mui_set_open_tab_summary">Kartica na kojoj se otvara novi izgled: Vodič, popis Kanala ili posljednja koju ste koristili.</string>
+    <string name="mui_set_open_tab_last">Posljednja korištena</string>
+    <string name="mui_groups">Grupe</string>
+    <string name="mui_search_hint">Kanali, emisije i Na zahtjev</string>
+</resources>

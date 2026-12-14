@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Εικονίδια ομάδων</string>
+    <string name="mui_set_group_icons">Εικονίδια ομάδων</string>
+    <string name="mui_set_group_icons_summary">Η σημαία ή το εικονίδιο μπροστά από κάθε ομάδα στη νέα εμφάνιση.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Καρτέλα κατά το άνοιγμα της ζωντανής TV</string>
+    <string name="mui_set_open_tab">Άνοιγμα ζωντανής TV στην καρτέλα</string>
+    <string name="mui_set_open_tab_summary">Η καρτέλα στην οποία ανοίγει η νέα εμφάνιση: ο Οδηγός, η λίστα Καναλιών ή η τελευταία που χρησιμοποιήσατε.</string>
+    <string name="mui_set_open_tab_last">Τελευταία χρήση</string>
+    <string name="mui_groups">Ομάδες</string>
+    <string name="mui_search_hint">Κανάλια, εκπομπές και On Demand</string>
+</resources>

@@ -204,6 +204,8 @@ internal object SharingStrings {
         "live/show_episode_numbers" to R.string.sharing_f_live_show_episode_numbers,
         "live/show_favorites_group" to R.string.sharing_f_live_show_favorites_group,
         "live/show_group_counts" to R.string.sharing_f_live_show_group_counts,
+        "live/group_icons" to R.string.sharing_f_live_group_icons,
+        "live/open_live_tv_tab" to R.string.sharing_f_live_open_live_tv_tab,
         "live/show_import_progress" to R.string.sharing_f_live_show_import_progress,
         "live/show_in_search" to R.string.sharing_f_live_show_in_search,
         "live/show_now_line" to R.string.sharing_f_live_show_now_line,

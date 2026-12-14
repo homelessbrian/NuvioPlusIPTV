@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">群組圖示</string>
+    <string name="mui_set_group_icons">群組圖示</string>
+    <string name="mui_set_group_icons_summary">新介面中每個群組前的國旗或圖示。</string>
+    <string name="sharing_f_live_open_live_tv_tab">直播電視開啟的分頁</string>
+    <string name="mui_set_open_tab">直播電視開啟時的分頁</string>
+    <string name="mui_set_open_tab_summary">新介面開啟時的分頁：節目表、頻道清單或上次使用的分頁。</string>
+    <string name="mui_set_open_tab_last">上次使用</string>
+    <string name="mui_groups">群組</string>
+    <string name="mui_search_hint">頻道、節目和隨選</string>
+</resources>

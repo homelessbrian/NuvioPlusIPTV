@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">গ্রুপের আইকন</string>
+    <string name="mui_set_group_icons">গ্রুপের আইকন</string>
+    <string name="mui_set_group_icons_summary">নতুন চেহারায় প্রতিটি গ্রুপের সামনে পতাকা বা আইকন।</string>
+    <string name="sharing_f_live_open_live_tv_tab">লাইভ টিভি যে ট্যাবে খোলে</string>
+    <string name="mui_set_open_tab">লাইভ টিভি এই ট্যাবে খুলুন</string>
+    <string name="mui_set_open_tab_summary">নতুন চেহারা যে ট্যাবে খোলে: গাইড, চ্যানেল তালিকা, বা শেষবার যেটি ব্যবহার করেছেন।</string>
+    <string name="mui_set_open_tab_last">শেষবার ব্যবহৃত</string>
+    <string name="mui_groups">গ্রুপ</string>
+    <string name="mui_search_hint">চ্যানেল, অনুষ্ঠান ও অন ডিমান্ড</string>
+</resources>

@@ -53,6 +53,8 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.MuiTopBarHeight
+import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiText
 import com.nuvio.tv.livetv.ui.formatClock
 import kotlinx.coroutines.delay
@@ -115,16 +117,17 @@ internal fun MuiCalendarChrome(
                     "MONTH" to stringResource(R.string.calendar_view_month),
                 ).forEach { (v, text) ->
                     MuiPill(
-                        text = text, selected = view == v, height = 36.dp,
+                        text = text, selected = view == v, height = MuiTopBarHeight,
                         requester = if (view == v) viewFocus else null,
                         onClick = { onView(v) },
                     )
                 }
             }
-            MuiPill(stringResource(R.string.mui_cal_settings), selected = false, vector = Icons.Default.Settings, height = 36.dp, onClick = onSettings)
-            filters.forEach { f -> MuiPill(f.label, selected = f.selected, height = 36.dp, onClick = f.onClick) }
+            filters.forEach { f -> MuiPill(f.label, selected = f.selected, height = MuiTopBarHeight, onClick = f.onClick) }
             Spacer(Modifier.weight(1f))
-            MuiText(clock, size = 15, color = Mui.Text.copy(alpha = 0.85f))
+            // A plain round ⚙ beside the clock, like the other round buttons; its name shows while highlighted.
+            MuiTopRound(Icons.Default.Settings, stringResource(R.string.mui_cal_settings), onClick = onSettings)
+            MuiText(clock, size = 15, color = Mui.Text.copy(alpha = 0.85f), modifier = Modifier.padding(start = 8.dp))
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

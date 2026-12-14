@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Iconos de grupos</string>
+    <string name="mui_set_group_icons">Iconos de grupos</string>
+    <string name="mui_set_group_icons_summary">La bandera o el icono delante de cada grupo en el nuevo diseño.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Pestaña al abrir TV en directo</string>
+    <string name="mui_set_open_tab">Abrir TV en directo en la pestaña</string>
+    <string name="mui_set_open_tab_summary">La pestaña en la que se abre el nuevo diseño: la Guía, la lista de Canales o la última que usaste.</string>
+    <string name="mui_set_open_tab_last">La última usada</string>
+    <string name="mui_groups">Grupos</string>
+    <string name="mui_search_hint">Canales, programas y Bajo demanda</string>
+</resources>

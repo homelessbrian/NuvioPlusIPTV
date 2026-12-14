@@ -128,6 +128,7 @@ internal fun MuiMenu(
     top: (@Composable () -> Unit)? = null,
 ) {
     BackHandler(onBack = onClose)
+    MuiReturnFocusOnClose()
     val first = remember { FocusRequester() }
     val startAt = if (focusIndex > 0) focusIndex else items.indexOfFirst { !it.header }.coerceAtLeast(0)
     val listState = androidx.compose.foundation.lazy.rememberLazyListState(
@@ -140,7 +141,7 @@ internal fun MuiMenu(
     val slide = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { if (slide.value > 0f) slide.animateTo(0f, androidx.compose.animation.core.tween(170)) }
     MuiScale {
-    Box(Modifier.fillMaxSize().background(Mui.Scrim).muiTrapSideKeys()) {
+    Box(Modifier.fillMaxSize().background(Mui.Scrim).muiOwnsRemote(onClose)) {
         Column(
             Modifier.align(Alignment.CenterEnd).graphicsLayer { translationX = slide.value * size.width }.fillMaxHeight().width(if (wide) 610.dp else 420.dp)
                 .background(Mui.Panel).padding(horizontal = 22.dp, vertical = 30.dp)
@@ -262,6 +263,7 @@ internal fun MuiTextPrompt(
     secret: Boolean = false,
 ) {
     BackHandler(onBack = onClose)
+    MuiReturnFocusOnClose()
     var text by remember { mutableStateOf(initial) }
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -269,7 +271,7 @@ internal fun MuiTextPrompt(
         runCatching { field.requestFocus() }
     }
     MuiScale {
-    Box(Modifier.fillMaxSize().background(Mui.Scrim).muiTrapSideKeys(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Mui.Scrim).muiOwnsRemote(onClose), contentAlignment = Alignment.Center) {
         Column(
             Modifier.width(520.dp).clip(RoundedCornerShape(22.dp)).background(Mui.Panel).padding(28.dp)
                 .focusProperties { exit = { FocusRequester.Cancel } }

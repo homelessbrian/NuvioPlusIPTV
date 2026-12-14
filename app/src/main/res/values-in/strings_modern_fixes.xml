@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Ikon grup</string>
+    <string name="mui_set_group_icons">Ikon grup</string>
+    <string name="mui_set_group_icons_summary">Bendera atau ikon di depan setiap grup dalam tampilan baru.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Tab saat TV Langsung dibuka</string>
+    <string name="mui_set_open_tab">Buka TV Langsung di tab</string>
+    <string name="mui_set_open_tab_summary">Tab tempat tampilan baru dibuka: Panduan, daftar Saluran, atau yang terakhir Anda gunakan.</string>
+    <string name="mui_set_open_tab_last">Terakhir digunakan</string>
+    <string name="mui_groups">Grup</string>
+    <string name="mui_search_hint">Saluran, acara, dan Sesuai Permintaan</string>
+</resources>

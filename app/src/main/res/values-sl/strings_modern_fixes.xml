@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Ikone skupin</string>
+    <string name="mui_set_group_icons">Ikone skupin</string>
+    <string name="mui_set_group_icons_summary">Zastava ali ikona pred vsako skupino v novem videzu.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Zavihek ob odprtju TV v živo</string>
+    <string name="mui_set_open_tab">Odpri TV v živo na zavihku</string>
+    <string name="mui_set_open_tab_summary">Zavihek, na katerem se odpre novi videz: Vodnik, seznam Kanalov ali nazadnje uporabljeni.</string>
+    <string name="mui_set_open_tab_last">Nazadnje uporabljeni</string>
+    <string name="mui_groups">Skupine</string>
+    <string name="mui_search_hint">Kanali, oddaje in Na zahtevo</string>
+</resources>

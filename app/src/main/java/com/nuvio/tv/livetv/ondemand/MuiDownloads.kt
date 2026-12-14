@@ -47,6 +47,8 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.MuiTopBarHeight
+import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiProgress
 import com.nuvio.tv.livetv.mui.MuiText
 import com.nuvio.tv.livetv.record.MuiTitleRow
@@ -94,7 +96,7 @@ internal fun MuiDownloadsHeader(
                     text = text,
                     selected = tab == index,
                     requester = tabReqs[index],
-                    height = 36.dp,
+                    height = MuiTopBarHeight,
                     onFocusChange = { if (it && tab != index) onTab(index) },
                     onClick = { onTab(index) },
                 )
@@ -102,13 +104,13 @@ internal fun MuiDownloadsHeader(
         }
         Spacer(Modifier.weight(1f))
         if (savingText != null) MuiText(savingText, size = 14, color = Mui.Dim)
-        if (canMoveAll) MuiPill(stringResource(R.string.iptv_od_move_all), selected = false, height = 36.dp, onClick = onMoveAll)
-        MuiPill(
-            text = stringResource(if (folderChosen) R.string.mui_dl_settings else R.string.iptv_od_choose_dl_folder),
+        if (canMoveAll) MuiPill(stringResource(R.string.iptv_od_move_all), selected = false, height = MuiTopBarHeight, onClick = onMoveAll)
+        // A plain round ⚙ (its name shows while highlighted). It opens the folder picker: the only download setting.
+        MuiTopRound(
+            Icons.Default.Settings,
+            stringResource(if (folderChosen) R.string.mui_dl_settings else R.string.iptv_od_choose_dl_folder),
             selected = !folderChosen,
-            vector = Icons.Default.Settings,
             requester = folderRequester,
-            height = 36.dp,
             onClick = onSettings,
         )
     }

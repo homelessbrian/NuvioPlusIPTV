@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">समूह आइकन</string>
+    <string name="mui_set_group_icons">समूह आइकन</string>
+    <string name="mui_set_group_icons_summary">नए रूप में हर समूह के आगे झंडा या आइकन।</string>
+    <string name="sharing_f_live_open_live_tv_tab">लाइव टीवी किस टैब पर खुले</string>
+    <string name="mui_set_open_tab">लाइव टीवी इस टैब पर खोलें</string>
+    <string name="mui_set_open_tab_summary">नया रूप किस टैब पर खुले: गाइड, चैनल सूची, या जो आपने पिछली बार इस्तेमाल किया।</string>
+    <string name="mui_set_open_tab_last">पिछली बार वाला</string>
+    <string name="mui_groups">समूह</string>
+    <string name="mui_search_hint">चैनल, शो और ऑन डिमांड</string>
+</resources>

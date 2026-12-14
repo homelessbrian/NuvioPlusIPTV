@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Csoportikonok</string>
+    <string name="mui_set_group_icons">Csoportikonok</string>
+    <string name="mui_set_group_icons_summary">A zászló vagy ikon minden csoport előtt az új megjelenésben.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Élő TV nyitó lapja</string>
+    <string name="mui_set_open_tab">Élő TV megnyitása ezen a lapon</string>
+    <string name="mui_set_open_tab_summary">Az a lap, amelyen az új megjelenés megnyílik: a Műsorújság, a Csatornalista vagy a legutóbb használt.</string>
+    <string name="mui_set_open_tab_last">Legutóbbi</string>
+    <string name="mui_groups">Csoportok</string>
+    <string name="mui_search_hint">Csatornák, műsorok és Igény szerint</string>
+</resources>

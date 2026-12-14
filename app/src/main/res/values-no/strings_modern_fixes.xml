@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Gruppeikoner</string>
+    <string name="mui_set_group_icons">Gruppeikoner</string>
+    <string name="mui_set_group_icons_summary">Flagget eller ikonet foran hver gruppe i det nye utseendet.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Fane når Direkte-TV åpnes</string>
+    <string name="mui_set_open_tab">Åpne Direkte-TV på fanen</string>
+    <string name="mui_set_open_tab_summary">Fanen det nye utseendet åpner på: Guiden, Kanaler-listen eller den du brukte sist.</string>
+    <string name="mui_set_open_tab_last">Sist brukt</string>
+    <string name="mui_groups">Grupper</string>
+    <string name="mui_search_hint">Kanaler, programmer og On Demand</string>
+</resources>

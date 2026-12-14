@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Groepspictogrammen</string>
+    <string name="mui_set_group_icons">Groepspictogrammen</string>
+    <string name="mui_set_group_icons_summary">De vlag of het pictogram voor elke groep in de nieuwe weergave.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Tabblad bij openen van Live TV</string>
+    <string name="mui_set_open_tab">Live TV openen op tabblad</string>
+    <string name="mui_set_open_tab_summary">Het tabblad waarop de nieuwe weergave opent: de Gids, de Zenderlijst of het laatst gebruikte.</string>
+    <string name="mui_set_open_tab_last">Laatst gebruikt</string>
+    <string name="mui_groups">Groepen</string>
+    <string name="mui_search_hint">Zenders, programma\'s en On Demand</string>
+</resources>

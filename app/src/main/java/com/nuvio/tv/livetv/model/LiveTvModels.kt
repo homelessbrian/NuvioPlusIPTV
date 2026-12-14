@@ -584,6 +584,10 @@ data class LiveTvSettings(
     val resumeLastInPreview: Boolean = true,
     /** Show how many channels each group has in the guide's group list. */
     val showGroupCounts: Boolean = true,
+    /** Modern Interface: the flag or icon in front of each group in the group list. */
+    val groupIcons: Boolean = true,
+    /** Modern Interface: the tab Live TV opens on: "guide", "channels" or "last" (the one used last on this TV). */
+    val openLiveTvTab: String = "guide",
     /** Smaller info panel and preview at the top of the guide, so more channels fit. */
     val smallHeader: Boolean = false,
     /** Full-screen picture size, using Nuvio's own modes (Fit, Crop, Stretch, Cinema Zoom, …). */
@@ -1191,7 +1195,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-14 02:40"
+    const val KIT_STAMP = "2026-12-14 05:13"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

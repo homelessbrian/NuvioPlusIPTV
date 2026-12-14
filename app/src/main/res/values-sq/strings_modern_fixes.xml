@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Ikonat e grupeve</string>
+    <string name="mui_set_group_icons">Ikonat e grupeve</string>
+    <string name="mui_set_group_icons_summary">Flamuri ose ikona para çdo grupi në pamjen e re.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Skeda kur hapet TV live</string>
+    <string name="mui_set_open_tab">Hap TV live në skedën</string>
+    <string name="mui_set_open_tab_summary">Skeda ku hapet pamja e re: Udhëzuesi, lista e Kanaleve ose e fundit që përdorët.</string>
+    <string name="mui_set_open_tab_last">E fundit e përdorur</string>
+    <string name="mui_groups">Grupet</string>
+    <string name="mui_search_hint">Kanale, emisione dhe Sipas kërkesës</string>
+</resources>

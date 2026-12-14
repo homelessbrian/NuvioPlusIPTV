@@ -61,8 +61,9 @@ internal fun MuiDialogFrame(
     body: @Composable ColumnScope.() -> Unit,
 ) {
     BackHandler(onBack = onClose)
+    MuiReturnFocusOnClose()
     MuiScale {
-        Box(Modifier.fillMaxSize().background(Mui.Scrim), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(Mui.Scrim).muiOwnsRemote(onClose), contentAlignment = Alignment.Center) {
             Column(
                 modifier.width(width).clip(RoundedCornerShape(22.dp)).background(Mui.Panel).padding(28.dp)
                     .focusProperties { exit = { FocusRequester.Cancel } }

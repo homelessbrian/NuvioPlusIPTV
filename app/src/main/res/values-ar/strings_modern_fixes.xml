@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">أيقونات المجموعات</string>
+    <string name="mui_set_group_icons">أيقونات المجموعات</string>
+    <string name="mui_set_group_icons_summary">العلم أو الأيقونة أمام كل مجموعة في الشكل الجديد.</string>
+    <string name="sharing_f_live_open_live_tv_tab">علامة التبويب التي يفتح عليها البث المباشر</string>
+    <string name="mui_set_open_tab">فتح البث المباشر على علامة التبويب</string>
+    <string name="mui_set_open_tab_summary">علامة التبويب التي يفتح عليها الشكل الجديد: الدليل أو قائمة القنوات أو آخر ما استخدمته.</string>
+    <string name="mui_set_open_tab_last">آخر ما استُخدم</string>
+    <string name="mui_groups">المجموعات</string>
+    <string name="mui_search_hint">القنوات والبرامج والطلب</string>
+</resources>

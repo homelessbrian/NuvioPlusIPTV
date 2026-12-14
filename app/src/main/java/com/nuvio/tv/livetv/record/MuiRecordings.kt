@@ -54,6 +54,8 @@ import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiLogo
 import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.MuiTopBarHeight
+import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiProgress
 import com.nuvio.tv.livetv.mui.MuiText
 import java.text.SimpleDateFormat
@@ -99,7 +101,7 @@ internal fun MuiRecordingsHeader(
                     text = text,
                     selected = tab == index,
                     requester = tabReqs[index],
-                    height = 36.dp,
+                    height = MuiTopBarHeight,
                     onFocusChange = { if (it && tab != index) onTab(index) },
                     onClick = { onTab(index) },
                 )
@@ -107,18 +109,13 @@ internal fun MuiRecordingsHeader(
         }
         Spacer(Modifier.weight(1f))
         if (freeText != null) MuiText(freeText, size = 14, color = Mui.Dim)
-        MuiPill(
-            text = stringResource(R.string.iptv_rec_settings_cd),
-            selected = false,
-            vector = Icons.Default.Settings,
-            height = 36.dp,
-            onClick = onSettings,
-        )
+        // A plain round ⚙ like the other round buttons; its name shows beside it while highlighted.
+        MuiTopRound(Icons.Default.Settings, stringResource(R.string.iptv_rec_settings_cd), onClick = onSettings)
         MuiPill(
             text = stringResource(R.string.iptv_rec_new_button),
             selected = false,
             requester = newRequester,
-            height = 36.dp,
+            height = MuiTopBarHeight,
             onClick = onNew,
         )
     }

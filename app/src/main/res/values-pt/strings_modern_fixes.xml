@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_f_live_group_icons">Ícones dos grupos</string>
+    <string name="mui_set_group_icons">Ícones dos grupos</string>
+    <string name="mui_set_group_icons_summary">A bandeira ou o ícone antes de cada grupo no novo visual.</string>
+    <string name="sharing_f_live_open_live_tv_tab">Aba ao abrir a TV ao vivo</string>
+    <string name="mui_set_open_tab">Abrir TV ao vivo na aba</string>
+    <string name="mui_set_open_tab_summary">A aba em que o novo visual abre: o Guia, a lista de Canais ou a última que você usou.</string>
+    <string name="mui_set_open_tab_last">Última usada</string>
+    <string name="mui_groups">Grupos</string>
+    <string name="mui_search_hint">Canais, programas e Sob demanda</string>
+</resources>
