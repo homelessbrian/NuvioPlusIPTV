@@ -113,6 +113,24 @@ class AdaptiveLiveBufferPolicyTest {
         assertNull(session.sample(manual, true, 1_000, 60_000))
     }
 
+    @Test fun `heap pressure lets playback recover and then refill when the heap clears`() {
+        val policy = AdaptiveLiveBufferPolicy()
+        for (second in 0L..12L) policy.sample(12_000, second * 1_000)
+        assertEquals(.92f, policy.sample(12_000, 13_000), .000001f)
+        assertEquals(.935f, policy.sample(12_000, 14_000, heapPressure = true), .000001f)
+        for (second in 15L..25L) policy.sample(12_000, second * 1_000, heapPressure = true)
+        assertEquals(1f, policy.sample(12_000, 26_000, heapPressure = true))
+        assertEquals(1f, policy.sample(12_000, 27_000))
+        assertEquals(.975f, policy.sample(12_000, 28_000), .000001f)
+    }
+
+    @Test fun `clearing heap pressure preserves a separate allocator byte cap`() {
+        val policy = AdaptiveLiveBufferPolicy()
+        policy.byteCap(12_000)
+        policy.sample(12_000, 0, heapPressure = true)
+        for (second in 1L..10L) assertEquals(1f, policy.sample(12_000, second * 1_000))
+    }
+
     @Test fun `restore is retried until a supported write and coalesced self callbacks do not opt out`() {
         val session = AdaptiveLiveBufferSession()
         var current = AdaptiveLiveRate()

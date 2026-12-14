@@ -24,7 +24,7 @@ internal class AdaptiveLiveBufferPolicy {
         if (bufferedMs > 0) memoryLimited = bufferedMs < TARGET_BUFFER_MS
     }
 
-    fun sample(bufferedMs: Long, nowMs: Long): Float {
+    fun sample(bufferedMs: Long, nowMs: Long, heapPressure: Boolean = false): Float {
         val previous = lastSampleMs
         if (bufferedMs < 0 || (previous != null && nowMs < previous)) {
             reset()
@@ -35,9 +35,9 @@ internal class AdaptiveLiveBufferPolicy {
         }
         lastSampleMs = nowMs
         if (bufferedMs >= TARGET_BUFFER_MS) memoryLimited = false
-        if (memoryLimited) {
-            // The byte budget cannot hold the ordinary target. Recover instead of drifting
-            // farther behind live forever; only new capacity evidence or a channel re-arms it.
+        if (memoryLimited || heapPressure) {
+            // A byte cap or the heap safeguard can keep the buffer below the ordinary target.
+            // Recover toward normal speed until the limiting condition clears.
             lowSinceMs = null
             filling = false
             recovering = false
@@ -119,7 +119,13 @@ internal class AdaptiveLiveBufferSession {
         policy.reset()
     }
 
-    fun sample(current: AdaptiveLiveRate, eligible: Boolean, bufferedMs: Long, nowMs: Long): AdaptiveLiveRate? {
+    fun sample(
+        current: AdaptiveLiveRate,
+        eligible: Boolean,
+        bufferedMs: Long,
+        nowMs: Long,
+        heapPressure: Boolean = false,
+    ): AdaptiveLiveRate? {
         if (owned != null && current != owned) {
             // The player's value can change before its listener callback is delivered.
             manual = true
@@ -131,7 +137,7 @@ internal class AdaptiveLiveBufferSession {
             manual = true
             return null
         }
-        val next = AdaptiveLiveRate(policy.sample(bufferedMs, nowMs))
+        val next = AdaptiveLiveRate(policy.sample(bufferedMs, nowMs, heapPressure))
         return if (next == current) null else next
     }
 
