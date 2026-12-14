@@ -11,7 +11,10 @@ import coil3.request.Options
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -33,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap
 class StaleWhileRevalidateCacheStrategy(
     private val revalidationClient: () -> OkHttpClient,
     private val imageLoaderProvider: () -> ImageLoader,
+    private val lowRam: Boolean = false,
 ) : CacheStrategy {
 
     companion object {
@@ -44,6 +48,7 @@ class StaleWhileRevalidateCacheStrategy(
     }
 
     private val revalidationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val lowRamRevalidation = if (lowRam) BoundedArtworkRevalidation() else null
     private val delegate = CacheControlCacheStrategy()
     private val revalidationDispatcher = Dispatcher().apply {
         maxRequests = REVALIDATION_MAX_REQUESTS
@@ -61,16 +66,19 @@ class StaleWhileRevalidateCacheStrategy(
         val delegateResult = delegate.read(cacheResponse, networkRequest, options)
         if (delegateResult.response != null) return delegateResult
 
-        if (cachedResponseCanRevalidate(
-                cacheResponse.headers["etag"],
-                cacheResponse.headers["last-modified"],
-            )
-        ) {
+        val etag = cacheResponse.headers["etag"]
+        val lastModified = cacheResponse.headers["last-modified"]
+        if (cachedResponseCanRevalidate(etag, lastModified)) {
             val url = networkRequest.url
-            val lastRevalidated = revalidatedAt[url]
             val now = System.currentTimeMillis()
-            if (lastRevalidated == null || (now - lastRevalidated) > REVALIDATION_COOLDOWN_MS) {
-                scheduleBackgroundRevalidation(url, cacheResponse)
+            val budget = lowRamRevalidation
+            if (budget != null) {
+                if (budget.enqueue(url, now)) scheduleBackgroundRevalidation(url, etag, lastModified)
+            } else {
+                val lastRevalidated = revalidatedAt[url]
+                if ((lastRevalidated == null || now - lastRevalidated > REVALIDATION_COOLDOWN_MS) &&
+                    revalidatingUrls.add(url)
+                ) scheduleBackgroundRevalidation(url, etag, lastModified)
             }
         }
         return CacheStrategy.ReadResult(cacheResponse)
@@ -95,51 +103,65 @@ class StaleWhileRevalidateCacheStrategy(
         }
     }
 
-    private fun scheduleBackgroundRevalidation(url: String, cachedResponse: NetworkResponse) {
-        if (!revalidatingUrls.add(url)) return
-
+    private fun scheduleBackgroundRevalidation(url: String, etag: String?, lastModified: String?) {
         revalidationScope.launch {
+            val budget = lowRamRevalidation
             try {
-                val requestBuilder = Request.Builder().url(url)
-                cachedResponse.headers["etag"]?.let {
-                    requestBuilder.addHeader("If-None-Match", it)
-                }
-                cachedResponse.headers["last-modified"]?.let {
-                    requestBuilder.addHeader("If-Modified-Since", it)
-                }
-
-                val response = quietRevalidationClient().newCall(requestBuilder.build()).execute()
-                try {
-                    when (
-                        classifyRevalidationResponse(
-                            cachedEtag = cachedResponse.headers["etag"],
-                            cachedLastModified = cachedResponse.headers["last-modified"],
-                            responseCode = response.code,
-                            responseEtag = response.header("ETag"),
-                            responseLastModified = response.header("Last-Modified"),
-                        )
-                    ) {
-                        StaleRevalidationResult.Changed -> {
-                            evictFromDiskCache(url)
-                            evictFromMemoryCache(url)
-                            ImageInvalidationBus.notifyInvalidated(url)
-                        }
-                        StaleRevalidationResult.Unchanged -> {
-                            if (response.code != 304 && response.code !in 200..299) {
-                                Log.w(TAG, "Revalidation ${response.code}: ${url.take(80)}")
-                            }
-                        }
-                    }
-                } finally {
-                    response.close()
-                }
-            } catch (e: Exception) {
-                if (e !is kotlinx.coroutines.CancellationException) {
-                    Log.w(TAG, "Revalidation error: ${url.take(80)} - ${e.message}")
+                if (budget == null) revalidate(url, etag, lastModified)
+                else budget.worker.withPermit {
+                    // Let visible cache reads and newly requested art start first.
+                    delay(300)
+                    revalidate(url, etag, lastModified)
                 }
             } finally {
-                revalidatingUrls.remove(url)
-                revalidatedAt[url] = System.currentTimeMillis()
+                val now = System.currentTimeMillis()
+                if (budget != null) budget.complete(url, now)
+                else {
+                    revalidatedAt[url] = now
+                    revalidatingUrls.remove(url)
+                }
+            }
+        }
+    }
+
+    private fun revalidate(url: String, etag: String?, lastModified: String?) {
+        try {
+            val requestBuilder = Request.Builder().url(url)
+            etag?.let {
+                requestBuilder.addHeader("If-None-Match", it)
+            }
+            lastModified?.let {
+                requestBuilder.addHeader("If-Modified-Since", it)
+            }
+
+            val response = quietRevalidationClient().newCall(requestBuilder.build()).execute()
+            try {
+                when (
+                    classifyRevalidationResponse(
+                        cachedEtag = etag,
+                        cachedLastModified = lastModified,
+                        responseCode = response.code,
+                        responseEtag = response.header("ETag"),
+                        responseLastModified = response.header("Last-Modified"),
+                    )
+                ) {
+                    StaleRevalidationResult.Changed -> {
+                        evictFromDiskCache(url)
+                        evictFromMemoryCache(url)
+                        ImageInvalidationBus.notifyInvalidated(url)
+                    }
+                    StaleRevalidationResult.Unchanged -> {
+                        if (response.code != 304 && response.code !in 200..299) {
+                            Log.w(TAG, "Revalidation ${response.code}: ${url.take(80)}")
+                        }
+                    }
+                }
+            } finally {
+                response.close()
+            }
+        } catch (e: Exception) {
+            if (e !is kotlinx.coroutines.CancellationException) {
+                Log.w(TAG, "Revalidation error: ${url.take(80)} - ${e.message}")
             }
         }
     }
@@ -160,6 +182,27 @@ class StaleWhileRevalidateCacheStrategy(
         } catch (_: Exception) { }
     }
 
+}
+
+/** A stale hit can be retried on a later visit when the bounded queue is full. */
+internal class BoundedArtworkRevalidation {
+    val worker = Semaphore(1)
+    private val pending = HashSet<String>()
+    private val recent = LinkedHashMap<String, Long>()
+
+    @Synchronized
+    fun enqueue(url: String, now: Long): Boolean {
+        if (pending.size >= 8 || recent[url]?.let { now - it <= 10 * 60_000 } == true) return false
+        return pending.add(url)
+    }
+
+    @Synchronized
+    fun complete(url: String, now: Long) {
+        pending.remove(url)
+        recent.remove(url)
+        recent[url] = now
+        if (recent.size > 64) recent.remove(recent.keys.first())
+    }
 }
 
 internal fun cachedResponseCanRevalidate(etag: String?, lastModified: String?): Boolean =

@@ -4,6 +4,7 @@ import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,6 +50,7 @@ object MemoryPressure {
             override fun onConfigurationChanged(newConfig: Configuration) = Unit
         })
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            val highShare = if (MemoryBudget.isLowRamTier) 0.72 else HIGH_SHARE
             var highReadings = 0
             while (true) {
                 delay(CHECK_MS)
@@ -56,7 +58,7 @@ object MemoryPressure {
                 val max = rt.maxMemory()
                 val used = rt.totalMemory() - rt.freeMemory()
                 // Two readings in a row, so garbage the app is about to clear doesn't count.
-                highReadings = if (max > 0 && used > max * HIGH_SHARE) highReadings + 1 else 0
+                highReadings = if (max > 0 && used > max * highShare) highReadings + 1 else 0
                 val now = System.currentTimeMillis()
                 if (highReadings >= 2 && now - lastAppLimitAt >= COOL_DOWN_MS) {
                     lastAppLimitAt = now

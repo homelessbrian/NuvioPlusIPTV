@@ -160,10 +160,11 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     override fun newImageLoader(context: android.content.Context): ImageLoader {
+        val lowRam = MemoryBudget.isLowRamTier
         val imageOkHttpClient by lazy {
             val imageDispatcher = okhttp3.Dispatcher().apply {
-                maxRequests = 32
-                maxRequestsPerHost = 16
+                maxRequests = if (lowRam) 2 else 32
+                maxRequestsPerHost = if (lowRam) 2 else 16
             }
             OkHttpClient.Builder()
                 .dispatcher(imageDispatcher)
@@ -199,6 +200,10 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         val imageLoaderRef: () -> ImageLoader = { SingletonImageLoader.get(this) }
 
         return ImageLoader.Builder(this)
+            .apply {
+                // Cache hits still bypass the decoder. Keep only two decodes active on small TVs.
+                if (lowRam) decoderCoroutineContext(kotlinx.coroutines.Dispatchers.Default.limitedParallelism(2))
+            }
             .components {
                 add(HardwareBitmapSettingInterceptor { imagePerformancePreferences.hardwareBitmapsEnabled })
                 add(com.nuvio.tv.core.image.PlaybackDecodeGate())
@@ -216,6 +221,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                             StaleWhileRevalidateCacheStrategy(
                                 revalidationClient = { imageOkHttpClient },
                                 imageLoaderProvider = imageLoaderRef,
+                                lowRam = lowRam,
                             )
                         },
                         connectivityChecker = ::imageConnectivityChecker,
@@ -223,6 +229,10 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 )
             }
             .memoryCache {
+                if (lowRam) {
+                    val bytes = (MemoryBudget.heapMb * 1024L * 1024L / 16).coerceAtMost(18L * 1024 * 1024)
+                    return@memoryCache MemoryCache.Builder().maxSizeBytes(bytes).build().also(PlaybackImageCache::attach)
+                }
                 val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
                 val memoryInfo = ActivityManager.MemoryInfo()
                 activityManager.getMemoryInfo(memoryInfo)
