@@ -39,3 +39,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern On Demand: Movies and Series tabs stay in Tidy View, and Up from the first poster reaches the top bar
 - Modern Downloads and Search: after playing something, the highlight comes back to the title or button you used
 - Settings search finds Modern Interface; new Modern buttons have names for screen readers
+- Modern guide: search, favorites, recents, groups, lock and fold-arrow icons show properly

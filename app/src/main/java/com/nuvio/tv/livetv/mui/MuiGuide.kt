@@ -31,6 +31,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Notifications
@@ -688,7 +695,7 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
         }
         // Catch-up on this channel: the same mark as the classic guide and the Channels tab.
         if (ch.catchup != null) androidx.compose.material3.Icon(
-            androidx.compose.material.icons.Icons.Filled.History,
+            Icons.Filled.History,
             stringResource(R.string.iptv_guide_catch_up),
             tint = if (rowSel) Mui.Text else Mui.Dim,
             modifier = Modifier.padding(start = 6.dp).size(16.dp),
@@ -1069,7 +1076,7 @@ private fun GuideGroupColumn(
                     Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)).background(if (focused) Mui.Focus else Mui.Sheer).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Search, null, tint = if (focused) Mui.Text else Mui.Dim, modifier = Modifier.size(20.dp))
+                    androidx.compose.material3.Icon(Icons.Filled.Search, null, tint = if (focused) Mui.Text else Mui.Dim, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     MuiText(stringResource(R.string.mui_search), size = 16, weight = FontWeight.SemiBold, color = if (focused) Mui.Text else Mui.Dim)
                 }
@@ -1144,11 +1151,11 @@ private fun GuideGroupTile(
                     val tint = if (lit) Mui.Text else Mui.Dim
                     when (g.id) {
                         com.nuvio.tv.livetv.model.ChannelGroup.FAVORITES ->
-                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.size(22.dp))
+                            androidx.compose.material3.Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.size(22.dp))
                         com.nuvio.tv.livetv.model.ChannelGroup.RECENT ->
-                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.History, null, tint = tint, modifier = Modifier.size(22.dp))
+                            androidx.compose.material3.Icon(Icons.Filled.History, null, tint = tint, modifier = Modifier.size(22.dp))
                         com.nuvio.tv.livetv.model.ChannelGroup.ALL ->
-                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.GridView, null, tint = tint, modifier = Modifier.size(20.dp))
+                            androidx.compose.material3.Icon(Icons.Filled.GridView, null, tint = tint, modifier = Modifier.size(20.dp))
                         else -> {
                             val flag = remember(g.title) { com.nuvio.tv.livetv.modern.ModernPrefs.flags && MuiFlags.detect(g.title) != null }
                             if (flag) MuiFlagFor(g.title, 24.dp)
@@ -1163,7 +1170,7 @@ private fun GuideGroupTile(
                 size = 17, weight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                 color = if (lit) Mui.Text else Mui.Dim, modifier = Modifier.weight(1f),
             )
-            if (g.locked) androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Lock, null, tint = Mui.Dim, modifier = Modifier.padding(end = 6.dp).size(15.dp))
+            if (g.locked) androidx.compose.material3.Icon(Icons.Filled.Lock, null, tint = Mui.Dim, modifier = Modifier.padding(end = 6.dp).size(15.dp))
             if (showCount) MuiText("${g.count}", size = 16, weight = FontWeight.SemiBold, color = Mui.Dim)
         }
     }
@@ -1187,7 +1194,7 @@ private fun GuidePlaylistHeading(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             androidx.compose.material3.Icon(
-                if (folded) androidx.compose.material.icons.Icons.Filled.KeyboardArrowRight else androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown, null,
+                if (folded) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown, null,
                 tint = if (focused) Mui.Text else Mui.accent, modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.width(10.dp))
