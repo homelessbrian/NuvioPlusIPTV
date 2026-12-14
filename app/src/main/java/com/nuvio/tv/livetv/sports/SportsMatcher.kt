@@ -74,8 +74,14 @@ internal class SportsMatcher(
 
     /** One guide find from step 1, kept to be used again while the guide and the half-hour's games stay the same. */
     private class SlotFind(val eventId: String, val key: String, val score: Int, val how: MatchReason, val program: EpgProgram)
-    @Volatile private var slotCacheKey = 0L
-    @Volatile private var slotCache: Map<Long, List<SlotFind>> = emptyMap()
+    private class SlotCache(
+        val key: Long,
+        val revision: Long?,
+        val channelFingerprint: Long,
+        val shiftMs: Long,
+        val slots: Map<Long, List<SlotFind>>,
+    )
+    @Volatile private var slotCache: SlotCache? = null
     /** The saved copy has been looked at (once per app start), and which cache it holds. */
     @Volatile private var slotsLoaded = false
     @Volatile private var savedSlotsKey = 0L
@@ -317,8 +323,8 @@ internal class SportsMatcher(
                 words = words
             )
         }
-        // Half-hours whose games haven't changed since the last search, against the same guide
-        // and channels: what the guide gave them then still holds, so only new or changed ones
+        // Half-hours whose games and guide listings haven't changed since the last search:
+        // what the guide gave them then still holds, so only new or changed ones
         // (and race weekends / tournaments, which depend on what else is on) are searched. That
         // also covers games that found nothing: they aren't searched again until something changes.
         val guideAt = db.changes
@@ -328,11 +334,21 @@ internal class SportsMatcher(
         val cacheKey = ((rev ?: guideAt) * 1_000_003L + nd0.fingerprint) * 31 + input.shiftMs
         if (input.readGuide && !slotsLoaded) {
             slotsLoaded = true
-            if (rev != null && slotCacheKey != cacheKey) loadSlots(cacheKey)?.let {
-                slotCache = it; slotCacheKey = cacheKey; savedSlotsKey = cacheKey
+            if (rev != null && slotCache?.key != cacheKey) loadSlots(cacheKey)?.let {
+                slotCache = SlotCache(cacheKey, rev, nd0.fingerprint, input.shiftMs, it)
+                savedSlotsKey = cacheKey
             }
         }
-        val prevCache = if (input.readGuide && cacheKey == slotCacheKey) slotCache else emptyMap()
+        val previous = slotCache?.takeIf {
+            input.readGuide && it.channelFingerprint == nd0.fingerprint && it.shiftMs == input.shiftMs
+        }
+        val changedStarts = when {
+            previous == null -> null
+            previous.key == cacheKey -> emptyList()
+            previous.revision != null && rev != null -> db.changedSourceStarts(previous.revision, rev)
+            else -> null
+        }
+        val prevCache = if (changedStarts == null) emptyMap() else previous?.slots.orEmpty()
         val newCache = HashMap<Long, List<SlotFind>>()
         val toScan = ArrayList<GuideSlot>()
         val toScanSig = ArrayList<Long?>()
@@ -341,7 +357,9 @@ internal class SportsMatcher(
             checkpoint()
             val cacheable = gs.slot.none { it.id in noStart || it.id in input.requestedGames }
             val sig = if (cacheable) slotSignature(gs, discIds) else null
-            val kept = sig?.let { prevCache[it] }
+            val kept = sig?.let { prevCache[it] }?.takeIf {
+                changedStarts.orEmpty().none { range -> range.first < gs.toMs && range.last >= gs.fromMs }
+            }
             if (kept != null) {
                 kept.forEach { f -> add(f.eventId, f.key, f.score, f.how, f.program) }
                 newCache[sig!!] = kept
@@ -494,9 +512,9 @@ internal class SportsMatcher(
             if (rev != null && (savedSlotsKey != cacheKey || newCache.keys != prevCache.keys)) {
                 saveSlots(cacheKey, newCache); savedSlotsKey = cacheKey
             }
-            slotCache = newCache; slotCacheKey = cacheKey
+            slotCache = SlotCache(cacheKey, rev, nd0.fingerprint, input.shiftMs, newCache)
         }
-        else if (input.readGuide) { slotCache = emptyMap(); slotCacheKey = 0L }
+        else if (input.readGuide) { slotCache = null }
         byGuide = found.size
         val tGuide = System.currentTimeMillis()
 

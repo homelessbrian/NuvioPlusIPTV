@@ -145,11 +145,51 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
 
     @Volatile private var revCache: Pair<Long, Long>? = null
 
+    private class SourceRevision(val previous: Long, val starts: List<LongRange>)
+    private val sourceRevisions = LinkedHashMap<Long, SourceRevision>()
+
+    /**
+     * Changed listing start times between two revisions, or null when any step could have
+     * changed the entire guide. A matcher only uses this for caches kept in this process.
+     */
+    internal fun changedSourceStarts(previous: Long, current: Long): List<LongRange>? =
+        synchronized(sourceRevisions) {
+            val starts = ArrayList<LongRange>()
+            var rev = current
+            while (rev != previous) {
+                val update = sourceRevisions[rev] ?: return@synchronized null
+                starts.addAll(update.starts)
+                rev = update.previous
+            }
+            starts
+        }
+
     /** A new [revision], inside the caller's transaction. */
-    private fun putRevision(db: SQLiteDatabase) {
-        db.insertWithOnConflict("meta", null, ContentValues().apply { put("k", "rev"); put("v", newRevision().toString()) },
+    private fun putRevision(db: SQLiteDatabase, sourceStarts: List<LongRange>? = null) {
+        val next = newRevision()
+        if (sourceStarts != null) {
+            val previous = db.rawQuery("SELECT v FROM meta WHERE k = 'rev'", null).use { c ->
+                if (c.moveToFirst()) c.getString(0)?.toLongOrNull() else null
+            }
+            if (previous != null) synchronized(sourceRevisions) {
+                sourceRevisions[next] = SourceRevision(previous, sourceStarts)
+                if (sourceRevisions.size > 8) sourceRevisions.remove(sourceRevisions.keys.first())
+            }
+        }
+        db.insertWithOnConflict("meta", null, ContentValues().apply { put("k", "rev"); put("v", next.toString()) },
             SQLiteDatabase.CONFLICT_REPLACE)
     }
+
+    /** Indexed first/last listing per linked guide channel, including every alias time shift. */
+    private fun linkedSourceStarts(db: SQLiteDatabase, source: String): LongRange? = db.rawQuery(
+        """
+        SELECT MIN((SELECT start FROM listings WHERE gid = g.gid ORDER BY start LIMIT 1) +
+                   (SELECT MIN(sh) FROM chan WHERE gid = g.gid)),
+               MAX((SELECT start FROM listings WHERE gid = g.gid ORDER BY start DESC LIMIT 1) +
+                   (SELECT MAX(sh) FROM chan WHERE gid = g.gid))
+        FROM guide_ch AS g WHERE src = ? AND state IN ($LIVE, $EMPTIED)
+        """.trimIndent(), arrayOf(source)
+    ).use { c -> if (c.moveToFirst() && !c.isNull(0) && !c.isNull(1)) c.getLong(0)..c.getLong(1) else null }
 
     private fun newRevision(): Long = kotlin.random.Random.nextLong().let { if (it == 0L) 1L else it }
 
@@ -917,6 +957,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             changes++
             var ok = false
             try {
+                val previousStarts = linkedSourceStarts(db, src)
                 // The guide channels this file had before: channels pointing at them now point at
                 // the new ones (or at nothing, when the file no longer has that guide channel).
                 val old = ArrayList<Pair<Long, String>>()
@@ -959,7 +1000,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 db.insertWithOnConflict("guide_src", null, ContentValues().apply {
                     put("src", src); put("stamp", stamp); put("made", System.currentTimeMillis()); put("listed", listed)
                 }, SQLiteDatabase.CONFLICT_REPLACE)
-                putRevision(db)
+                putRevision(db, listOfNotNull(previousStarts, linkedSourceStarts(db, src)))
                 db.setTransactionSuccessful()
                 ok = true
             } finally {
