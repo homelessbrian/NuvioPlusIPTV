@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Opciones de la serie</string>
+    <string name="mui_rec_hold_hint">Mantén OK sobre un episodio para ver más opciones</string>
+</resources>

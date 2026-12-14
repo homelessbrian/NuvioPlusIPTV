@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Opțiuni serial</string>
+    <string name="mui_rec_hold_hint">Ține apăsat OK pe un episod pentru mai multe opțiuni</string>
+</resources>

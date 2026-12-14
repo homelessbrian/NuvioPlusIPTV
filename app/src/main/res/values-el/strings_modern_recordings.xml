@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Επιλογές σειράς</string>
+    <string name="mui_rec_hold_hint">Κρατήστε πατημένο το OK σε ένα επεισόδιο για περισσότερες επιλογές</string>
+</resources>

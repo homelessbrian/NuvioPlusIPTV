@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Параметри серіалу</string>
+    <string name="mui_rec_hold_hint">Утримуйте OK на серії, щоб відкрити інші параметри</string>
+</resources>

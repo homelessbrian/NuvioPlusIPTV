@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">தொடர் விருப்பங்கள்</string>
+    <string name="mui_rec_hold_hint">கூடுதல் விருப்பங்களுக்கு ஒரு எபிசோடில் OK ஐ அழுத்திப் பிடிக்கவும்</string>
+</resources>

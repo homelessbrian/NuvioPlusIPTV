@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Serialo parinktys</string>
+    <string name="mui_rec_hold_hint">Paspauskite ir palaikykite OK ant serijos, kad pamatytumėte daugiau parinkčių</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Seriealternativ</string>
+    <string name="mui_rec_hold_hint">Håll in OK på ett avsnitt för fler alternativ</string>
+</resources>

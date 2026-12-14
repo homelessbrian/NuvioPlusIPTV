@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">সিরিজের অপশন</string>
+    <string name="mui_rec_hold_hint">আরও অপশনের জন্য একটি পর্বে OK চেপে ধরে রাখুন</string>
+</resources>

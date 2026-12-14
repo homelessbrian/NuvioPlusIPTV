@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Opsi serial</string>
+    <string name="mui_rec_hold_hint">Tekan lama OK pada episode untuk opsi lainnya</string>
+</resources>

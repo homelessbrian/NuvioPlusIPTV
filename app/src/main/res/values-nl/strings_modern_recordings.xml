@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Serie-opties</string>
+    <string name="mui_rec_hold_hint">Houd OK ingedrukt op een aflevering voor meer opties</string>
+</resources>

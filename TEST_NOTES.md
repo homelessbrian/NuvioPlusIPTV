@@ -51,6 +51,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Full screen with Rewind on starts with a single download instead of two
 
 ## Recordings
+- Modern Interface: Recordings has the new look: tabs and a labelled "Recording settings" button on top, a Recording now strip, and on Recorded a list of shows with the highlighted show's episodes beside it (OK or Right moves across, hold OK on a show opens its full page). Scheduled and Series keep their lists
 
 
 ## Sports

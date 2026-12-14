@@ -629,6 +629,8 @@ fun RecordingsScreen(
     val colors = NuvioTheme.colors
     val look by viewModel.look.collectAsStateWithLifecycle()
     val storage by viewModel.storage.collectAsStateWithLifecycle()
+    // The Modern Interface (Settings > Live TV > Look): the approved Recordings board.
+    val modern = com.nuvio.tv.livetv.ui.ModernLook.on
 
     val now = recordings.filter { it.isRecording }
     val done = recordings.filter { !it.isRecording }
@@ -699,14 +701,15 @@ fun RecordingsScreen(
     androidx.compose.runtime.CompositionLocalProvider(
         com.nuvio.tv.livetv.ui.LocalGuideDarkness provides look.guideInfoBackground
     ) {
+    ModernWrap(modern) {
     Box(
         modifier = Modifier
             .fillMaxSize()
             // The same background as the guide and Sports (Settings → Live TV → Guide & Sports Background).
-            .guideBackdrop(look.guideBackdrop)
+            .then(if (modern) Modifier.background(com.nuvio.tv.livetv.mui.Mui.Bg) else Modifier.guideBackdrop(look.guideBackdrop))
     ) {
         // The guide's background: the theme's glow behind the top of the screen.
-        com.nuvio.tv.livetv.ui.ThemeGlow(look.guideBackdrop, Modifier.fillMaxWidth().height(260.dp))
+        if (!modern) com.nuvio.tv.livetv.ui.ThemeGlow(look.guideBackdrop, Modifier.fillMaxWidth().height(260.dp))
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -722,9 +725,20 @@ fun RecordingsScreen(
                         true
                     }
                 }
-                .padding(start = 56.dp, end = 48.dp, top = 32.dp)
+                .padding(start = if (modern) 40.dp else 56.dp, end = if (modern) 40.dp else 48.dp, top = if (modern) 26.dp else 32.dp)
         ) {
-            Row(verticalAlignment = Alignment.Bottom) {
+            if (modern) com.nuvio.tv.livetv.record.MuiRecordingsHeader(
+                tab = tab,
+                doneCount = done.size,
+                scheduledCount = schedules.size,
+                seriesCount = seriesRules.size + repeatRules.size,
+                freeText = storage.freeBytes.takeIf { it != Long.MAX_VALUE }?.let { androidx.compose.ui.res.stringResource(R.string.iptv_place_free, sizeLabel(it)) },
+                tabReqs = tabReqs,
+                newRequester = newButton,
+                onTab = { pickedTab = it },
+                onSettings = onOpenSettings,
+                onNew = { pickingChannel = true },
+            ) else Row(verticalAlignment = Alignment.Bottom) {
                 // Recordings settings; Up or Left from the page reaches it, the page keeps the first highlight.
                 RecordingsGearButton(onClick = onOpenSettings)
                 Spacer(Modifier.width(14.dp))
@@ -765,7 +779,13 @@ fun RecordingsScreen(
             if (now.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     now.take(2).forEach { rec ->
-                        RecordingNowCard(
+                        if (modern) MuiRecordingNow(
+                            rec = rec,
+                            nowMs = nowMs,
+                            onWatch = { playNow(rec) },
+                            onStop = { viewModel.stop(rec) },
+                            onMenu = { menuFor = rec }
+                        ) else RecordingNowCard(
                             rec = rec,
                             nowMs = nowMs,
                             onWatch = { playNow(rec) },
@@ -781,7 +801,7 @@ fun RecordingsScreen(
             }
 
             // ---- Recorded · Scheduled · Series. Coming in from above or below lands on the tab you're on.
-            Row(
+            if (!modern) Row(
                 modifier = Modifier
                     .focusProperties { enter = { tabReqs[tab] } }
                     .focusGroup(),
@@ -792,12 +812,30 @@ fun RecordingsScreen(
                 RecordingsTab(androidx.compose.ui.res.stringResource(R.string.iptv_rec_tab_scheduled), schedules.size, tab == TAB_SCHEDULED, Modifier.focusRequester(tabReqs[TAB_SCHEDULED])) { pickedTab = TAB_SCHEDULED }
                 RecordingsTab(androidx.compose.ui.res.stringResource(R.string.iptv_rec_tab_series), seriesRules.size + repeatRules.size, tab == TAB_SERIES, Modifier.focusRequester(tabReqs[TAB_SERIES])) { pickedTab = TAB_SERIES }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(if (modern) 12.dp else 18.dp))
 
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 when (tab) {
                     TAB_RECORDED -> {
                         if (done.isEmpty()) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_recorded))
+                        else if (modern) MuiRecordedTab(
+                            entries = entries,
+                            posters = posters,
+                            titlePosters = titlePosters,
+                            episodeNames = episodeNames,
+                            about = about,
+                            resumeTick = resumeTick,
+                            isWatched = { viewModel.isWatched(it) },
+                            resumeOf = { viewModel.resume(it) },
+                            seriesRuleFor = { title -> seriesRules.firstOrNull { !it.matchKeyword && posterKey(it.title) == posterKey(title) } },
+                            firstRequester = first,
+                            onPlay = { rec ->
+                                if (rec.status != RecordingStatus.FAILED) playNow(rec) else menuFor = rec
+                            },
+                            onMenu = { menuFor = it },
+                            onOpenFolder = { openShowKey = it },
+                            onSeriesOptions = { seriesMenu = it },
+                        )
                         else LazyVerticalGrid(
                             columns = GridCells.Fixed(POSTER_COLUMNS),
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -979,6 +1017,7 @@ fun RecordingsScreen(
                 )
             }
         }
+    }
     }
     }
     val anything = recordings.isNotEmpty() || schedules.isNotEmpty() || seriesRules.isNotEmpty() || repeatRules.isNotEmpty()
@@ -1444,14 +1483,7 @@ private fun RecordingNowCard(
     val time = SimpleDateFormat("h:mm a", Locale.getDefault())
     val from = rec.programStartMs.takeIf { it > 0 } ?: rec.startedAtMs
     val to = rec.programStopMs.takeIf { it > 0 } ?: rec.stopAtMs
-    // Catch-up downloads come faster than the show and have a long time limit: go by how much
-    // is saved against the show's length (show plus extra time when known), not the time limit.
-    val catchupLenSec = if (rec.fromCatchup) rec.expectedSec.takeIf { it > 0 } ?: (rec.programStopMs - rec.programStartMs).takeIf { it > 0 }?.div(1000.0) else null
-    val fraction = when {
-        catchupLenSec != null -> (rec.durationSec / catchupLenSec).toFloat().coerceIn(0f, 1f)
-        rec.stopAtMs > rec.startedAtMs -> ((nowMs - rec.startedAtMs).toFloat() / (rec.stopAtMs - rec.startedAtMs))
-        else -> 0f
-    }
+    val fraction = recordingProgress(rec, nowMs)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -2092,3 +2124,8 @@ private fun repeatTime(minuteOfDay: Int, use24h: Boolean): String {
     return java.text.SimpleDateFormat(if (use24h) "HH:mm" else "h:mm a", java.util.Locale.getDefault()).format(c.time)
 }
 
+/** The Modern Interface draws this page at the design's size (like the guide and Sports); the classic look is left alone. */
+@Composable
+private fun ModernWrap(on: Boolean, content: @Composable () -> Unit) {
+    if (on) com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiScale(1280f) { content() } } else content()
+}
