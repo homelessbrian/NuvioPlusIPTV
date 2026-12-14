@@ -82,6 +82,27 @@ class EpgSourceWriterTest {
         assertNotEquals(emptied, database.revision())
     }
 
+    @Test fun `source refresh tracks old and new start windows including alias shifts`() {
+        val old = seedLive()
+        val link = EpgDatabase.GuideLink(source, xid, -100)
+        val alias = EpgDatabase.GuideLink(source, xid, 200)
+        database.applyGuide("first", linkedMapOf(channel to link, "alias" to alias), emptyMap(), null, listOf(source))
+        val before = database.revision()
+        val new = old.map { it.copy(startMs = it.startMs + 1_000_000, stopMs = it.stopMs + 1_000_000) }
+        database.startSource(source).apply {
+            add(xid, new, { false })
+            finish("replacement", channels(), setOf(xid))
+        }
+        val after = database.revision()
+        assertEquals(
+            listOf(old.minOf { it.startMs } - 100..old.maxOf { it.startMs } + 200,
+                new.minOf { it.startMs } - 100..new.maxOf { it.startMs } + 200),
+            database.changedSourceStarts(before, after),
+        )
+        database.deleteChannels(listOf("alias"))
+        assertNull(database.changedSourceStarts(before, database.revision()))
+    }
+
     @Test fun `batch boundaries and changing tails preserve every field including null resets`() {
         for (size in listOf(0, 1, 70, 71, 72, 83, 100, 142, 177, 1)) {
             val expected = List(size) { program(it) }
