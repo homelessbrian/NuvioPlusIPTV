@@ -467,13 +467,16 @@ private fun MuiEpisodeRow(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val label = if (single) null else episodeLabel(context, rec)
-                MuiText(
-                    name ?: label ?: rec.title, size = 16, strong = true,
-                    color = if (watched) Mui.Dim else Mui.Text,
-                    modifier = Modifier.weight(1f, fill = false).alpha(if (watched) 0.8f else 1f),
-                )
-                if (name != null && label != null) MuiText(label, size = 13, color = Mui.Dim)
-                Spacer(Modifier.weight(1f))
+                // The name and its episode number take the room there is; Watched / min left / NEW always sit at the
+                // right edge of the row, in the same place on every row whatever the name's length.
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MuiText(
+                        name ?: label ?: rec.title, size = 16, strong = true,
+                        color = if (watched) Mui.Dim else Mui.Text,
+                        modifier = Modifier.weight(1f, fill = false).alpha(if (watched) 0.8f else 1f),
+                    )
+                    if (name != null && label != null) MuiText(label, size = 13, color = Mui.Dim)
+                }
                 when {
                     failed -> {}
                     watched -> MuiText(stringResource(R.string.iptv_rec_watched_label), size = 12, color = Mui.Dim)

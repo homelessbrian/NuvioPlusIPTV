@@ -16,6 +16,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Modern Recordings: Watched, minutes left and the NEW tag now line up at the right edge of every episode row.
 
 
 ## Sports
