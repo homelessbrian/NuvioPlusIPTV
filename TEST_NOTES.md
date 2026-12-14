@@ -20,6 +20,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Modern Recordings: while something is recording, Up from the list now lands on the Recording now strip's Watch / Stop instead of jumping over it to the tabs.
 
 
 ## Sports

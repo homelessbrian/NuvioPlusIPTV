@@ -688,6 +688,8 @@ fun RecordingsScreen(
         else -> hasSeries
     }
     val tabReqs = remember { List(3) { FocusRequester() } }
+    // Watch on the Recording now strip (Up from the list lands there).
+    val nowWatchReq = remember { FocusRequester() }
     // Posters for the shows set to record (the recordings' own are looked up above).
     val titlePosters by viewModel.titlePosters.collectAsStateWithLifecycle()
     LaunchedEffect(schedules, seriesRules, repeatRules) {
@@ -785,7 +787,10 @@ fun RecordingsScreen(
                             nowMs = nowMs,
                             onWatch = { playNow(rec) },
                             onStop = { viewModel.stop(rec) },
-                            onMenu = { menuFor = rec }
+                            onMenu = { menuFor = rec },
+                            // The last strip takes Up from the list; Up from a strip goes to the tab you're on.
+                            watchRequester = if (rec === now.take(2).last()) nowWatchReq else null,
+                            upTo = if (rec === now.first()) tabReqs[tab] else null,
                         ) else RecordingNowCard(
                             rec = rec,
                             nowMs = nowMs,
@@ -815,7 +820,12 @@ fun RecordingsScreen(
             }
             Spacer(Modifier.height(if (modern) 12.dp else 18.dp))
 
-            Box(Modifier.fillMaxWidth().weight(1f)) {
+            // Up out of the list: the Recording now strip right above it (the tabs and buttons are further up and
+            // nearer the list's left edge, so the highlight used to jump over the strip's Watch / Stop at the right).
+            val leaveUp = if (modern && now.isNotEmpty()) Modifier.focusProperties {
+                exit = { d -> if (d == androidx.compose.ui.focus.FocusDirection.Up) nowWatchReq else FocusRequester.Default }
+            }.focusGroup() else Modifier
+            Box(Modifier.fillMaxWidth().weight(1f).then(leaveUp)) {
                 when (tab) {
                     TAB_RECORDED -> {
                         if (done.isEmpty()) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_recorded))

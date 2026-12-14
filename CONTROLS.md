@@ -314,7 +314,7 @@ The page opens as a sheet on the right; the page behind stays where it was.
 | **Long-press OK** | The menu, without playing first: play from the beginning, stop recording, **Information**, **Fix Match**, delete |
 | **Gear** in the header | Recordings settings · **Back** returns |
 
-With the Modern Interface the Recorded tab is a list of shows on the left and the episodes of the highlighted show on the right: **▶** or **OK** on a show moves across to its episodes, **◀** comes back to the show, **OK** on an episode plays it, and **long-press OK** on a show opens its full page (play next, mark all watched, move, delete all). The header's "Recording settings" button and everything else work as above.
+With the Modern Interface the Recorded tab is a list of shows on the left and the episodes of the highlighted show on the right: **▶** or **OK** on a show moves across to its episodes, **◀** comes back to the show, **OK** on an episode plays it, and **long-press OK** on a show opens its full page (play next, mark all watched, move, delete all). While something is recording, **▲** from the top of the list goes to the Recording now strip's **Watch** / **Stop**, and **▲** from there to the tabs. The header's "Recording settings" button and everything else work as above.
 | **OK** on "Couldn't play this recording" (while watching one) | Try it again from the same spot |
 | **OK** while **Skip commercials** pops up (bottom right, while watching one) | Skip to the end of the commercial break · any other button works as usual |
 
