@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -176,7 +179,7 @@ internal fun MuiMyNowPlaying(
     use24h: Boolean,
     hideScores: Boolean,
     onFullScreen: () -> Unit,
-    onGamePage: (SportsEvent) -> Unit,
+    onGamePage: (SportsEvent, FocusRequester) -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -235,8 +238,12 @@ internal fun MuiMyNowPlaying(
             }
             Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MuiPill(stringResource(R.string.msp_full_screen), selected = true, height = 40.dp, vector = androidx.compose.material.icons.Icons.Filled.Fullscreen, onClick = onFullScreen)
-                if (ev != null) MuiPill(stringResource(R.string.msp_game_page), selected = false, height = 40.dp, off = Color(0x73000000), onClick = { onGamePage(ev) })
+                MuiPill(stringResource(R.string.msp_full_screen), selected = true, height = 40.dp, vector = Icons.Filled.Fullscreen, onClick = onFullScreen)
+                if (ev != null) {
+                    val opener = remember { FocusRequester() }
+                    MuiPill(stringResource(R.string.msp_game_page), selected = false, height = 40.dp, off = Color(0x73000000),
+                        requester = opener, onClick = { onGamePage(ev, opener) })
+                }
                 MuiPill(stringResource(R.string.msp_stop), selected = false, height = 40.dp, off = Color(0x73000000), onClick = onStop)
             }
         }
