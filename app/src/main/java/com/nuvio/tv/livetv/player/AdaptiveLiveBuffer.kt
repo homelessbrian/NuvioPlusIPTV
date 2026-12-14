@@ -100,7 +100,9 @@ internal class AdaptiveLiveBuffer(
     }
 
     fun wrapLoadControl(delegate: LoadControl, byteLimit: Int): LoadControl =
-        AdaptiveLiveLoadControl(delegate, loading, byteLimit)
+        LowMemoryLoadControl(AdaptiveLiveLoadControl(delegate, loading, byteLimit)) {
+            loading.heapPressure = it
+        }
 
     fun wrapAudioSink(delegate: AudioSink, audioTrackPlaybackParameters: Boolean): AudioSink {
         val next = AdaptiveLiveAudioCapability(clock, audioTrackPlaybackParameters)
@@ -157,8 +159,10 @@ internal class AdaptiveLiveBuffer(
         }
         val bufferedMs = if (p.currentPosition >= 0) p.totalBufferedDuration else -1
         val current = p.playbackParameters.rate()
-        apply(session.sample(current, true, bufferedMs, now))
-        if (backupWatchdog.sample(bufferedMs, now, session.ownsFloor(current))) onExhaustedBuffer()
+        val heapPressure = loading.heapPressure
+        apply(session.sample(current, true, bufferedMs, now, heapPressure))
+        if (heapPressure) backupWatchdog.reset()
+        else if (backupWatchdog.sample(bufferedMs, now, session.ownsFloor(current))) onExhaustedBuffer()
     }
 
     private fun supportsRate(p: ExoPlayer, nowMs: Long): Boolean {
@@ -184,6 +188,7 @@ internal class AdaptiveLiveBuffer(
 internal class AdaptiveLiveLoadingState {
     @Volatile var enabled = false
     @Volatile var liveSource = false
+    @Volatile var heapPressure = false
     @Volatile private var generation = 0L
     @Volatile private var cap: AdaptiveLiveByteCap? = null
 
