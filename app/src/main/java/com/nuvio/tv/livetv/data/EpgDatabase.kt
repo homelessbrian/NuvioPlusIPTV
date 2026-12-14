@@ -183,6 +183,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             val at = changes
             val got = try {
                 read()
+            } catch (cancelled: java.util.concurrent.CancellationException) {
+                throw cancelled
             } catch (e: IllegalStateException) {
                 null
             } catch (e: android.database.sqlite.SQLiteException) {
@@ -192,7 +194,15 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             if (attempt < LINK_READ_TRIES - 1) Thread.sleep(LINK_READ_RETRY_MS)
         }
         // Still changing: the last complete read (or nothing this time) rather than closing the app.
-        return runCatching { read() }.getOrDefault(fallback)
+        return try {
+            read()
+        } catch (cancelled: java.util.concurrent.CancellationException) {
+            throw cancelled
+        } catch (_: IllegalStateException) {
+            fallback
+        } catch (_: android.database.sqlite.SQLiteException) {
+            fallback
+        }
     }
 
     private inline fun forEachLinkRow(columns: String, consume: (Cursor) -> Unit) {
@@ -268,6 +278,30 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         return byShift.map { (sh, byGid) -> Group(sh, byGid) }
     }
 
+    /** Read requested links directly into their identity groups in bounded, cancellable pages. */
+    private fun nowNextGroups(keys: Collection<String>, checkpoint: (() -> Unit)?): List<Group> {
+        val byShift = LinkedHashMap<Long, HashMap<Long, MutableList<String>>>()
+        val db = readableDatabase
+        val batch = ArrayList<String>(400)
+        fun readBatch() {
+            checkpoint?.invoke()
+            val marks = batch.joinToString(",") { "?" }
+            db.rawQuery("SELECT ch, gid, sh FROM chan WHERE ch IN ($marks)", batch.toTypedArray()).use { c ->
+                while (c.moveToNext()) {
+                    byShift.getOrPut(c.getLong(2)) { HashMap() }
+                        .getOrPut(c.getLong(1)) { ArrayList(1) }.add(c.getString(0))
+                }
+            }
+            batch.clear()
+        }
+        for (key in keys) {
+            batch.add(key)
+            if (batch.size == 400) readBatch()
+        }
+        if (batch.isNotEmpty()) readBatch()
+        return byShift.map { (shift, byGid) -> Group(shift, byGid) }
+    }
+
     /** Read just the mapped playlist keys so startup does not build the guide search groups. */
     fun mappedChannels(): Set<String> = readStableLinks(emptySet()) {
         buildSet { forEachLinkRow("ch") { add(it.getString(1)) } }
@@ -319,7 +353,9 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             val known = if (revision == reuseRevision) reusableChannels.toHashSet() else emptySet()
             val out = HashMap<String, List<EpgProgram>>()
             val identities = ProgrammeIdentityPool()
-            val wanted = if (channels == null) allGroups() else groups(links(channels))
+            val wanted = if (channels == null) allGroups() else readStableLinks(emptyList()) {
+                nowNextGroups(if (channels is Set<String>) channels else channels.toSet(), checkpoint)
+            }
             wanted.forEach { group ->
                 val unread = ArrayList<Long>()
                 group.byGid.forEach { (gid, aliases) ->
@@ -330,8 +366,9 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 val from = atMs - group.shiftMs
                 // Bounded compound queries avoid one JNI/CursorWindow round-trip per identity.
                 // Nested ordered LIMIT works on API24 SQLite; no window functions are needed.
-                for (part in unread.chunked(60)) {
+                for (firstIndex in unread.indices step 60) {
                     checkpoint?.invoke()
+                    val part = unread.subList(firstIndex, minOf(firstIndex + 60, unread.size))
                     val query = part.joinToString(" UNION ALL ") {
                         "SELECT * FROM (SELECT $LIGHT_COLUMNS FROM listings WHERE gid = ? AND start >= ? AND stop > ? ORDER BY start LIMIT 2)"
                     }

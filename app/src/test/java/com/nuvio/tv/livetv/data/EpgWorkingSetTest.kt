@@ -112,6 +112,20 @@ class EpgWorkingSetTest {
         assertEquals(first["a"], replaced["a"])
     }
 
+    @Test fun `now next can cancel during the channel link read and still shares aliases on retry`() {
+        val keys = listOf("a") + List(800) { "missing-$it" } + "alias"
+        var pages = 0
+        assertThrows(java.util.concurrent.CancellationException::class.java) {
+            database.nowNext(1_500, channels = keys) {
+                if (++pages == 2) throw java.util.concurrent.CancellationException()
+            }
+        }
+        assertEquals(2, pages)
+        val retried = database.nowNext(1_500, channels = keys)
+        assertEquals(setOf("a", "alias"), retried.keys)
+        assertSame(retried["a"], retried["alias"])
+    }
+
     @Test fun `shifted aliases and a changed global guide clock keep current next and search times correct`() {
         val shifted = database.nowNext(1_001_500, channels = listOf("shifted")).getValue("shifted")
         assertEquals(listOf(1_001_000L, 1_002_000L), shifted.map { it.startMs })
