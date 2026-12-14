@@ -68,4 +68,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Other
 - Much more of Live TV, Sports, Recordings, Multiview and their menus now shows in the TV's language instead of English
 - Profiles & Sync › Choices for each setting: groups follow the Settings menu order, settings are listed A–Z under clearer headings, and a new "All settings in this group" row changes a whole group at once
-
+- Modern Interface: Downloads has the new look: All / Movies / Series tabs, a Downloading strip, a labelled Download settings button, and a list of titles with the highlighted one's episodes beside it (OK or Right moves across, hold OK on a show opens its folder). Waiting and failed downloads now show in their title instead of on a Queue tab

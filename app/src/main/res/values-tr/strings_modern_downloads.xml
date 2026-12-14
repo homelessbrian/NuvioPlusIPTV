@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Tümü</string>
+    <string name="mui_dl_settings">İndirme ayarları</string>
+    <string name="mui_dl_shared_hint">Tüm profiller tarafından paylaşılır · gizli veya PIN ile kilitli listeler gizli kalır</string>
+    <string name="mui_dl_downloading">İndiriliyor</string>
+</resources>

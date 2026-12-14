@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Alle</string>
+    <string name="mui_dl_settings">Indstillinger for downloads</string>
+    <string name="mui_dl_shared_hint">Deles af alle profiler · skjulte eller PIN-låste playlister forbliver skjulte</string>
+    <string name="mui_dl_downloading">Downloader</string>
+</resources>

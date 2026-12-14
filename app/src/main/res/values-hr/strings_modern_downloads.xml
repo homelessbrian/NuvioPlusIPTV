@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Sve</string>
+    <string name="mui_dl_settings">Postavke preuzimanja</string>
+    <string name="mui_dl_shared_hint">Zajedničko za sve profile · skrivene ili PIN-om zaključane playliste ostaju skrivene</string>
+    <string name="mui_dl_downloading">Preuzimanje</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">すべて</string>
+    <string name="mui_dl_settings">ダウンロード設定</string>
+    <string name="mui_dl_shared_hint">全プロファイルで共有 · 非表示またはPINロックされたプレイリストは非表示のまま</string>
+    <string name="mui_dl_downloading">ダウンロード中</string>
+</resources>

@@ -240,12 +240,16 @@ internal fun MuiRecordedTab(
                     durationLabel(context, newest.durationSec).takeIf { newest.durationSec > 0 },
                 ).joinToString(" · ")
                 val selected = entry.key == shown.key
-                MuiFocusBox(
-                    modifier = Modifier.fillMaxWidth().then(if (entry.key == entries.first().key) Modifier.focusRequester(firstRequester) else Modifier),
-                    shape = RoundedCornerShape(14.dp),
-                    scale = 1f,
+                MuiTitleRow(
+                    modifier = Modifier.then(if (entry.key == entries.first().key) Modifier.focusRequester(firstRequester) else Modifier),
                     requester = req,
-                    onFocusChange = { if (it) focusedKey = entry.key },
+                    selected = selected,
+                    poster = poster,
+                    logo = newest.channelLogo,
+                    logoName = newest.channelName,
+                    title = title,
+                    sub = sub,
+                    onFocus = { focusedKey = entry.key },
                     onLong = { if (entry is RecordedShow) onOpenFolder(entry.key) else onMenu(newest) },
                     onClick = {
                         if (entry is RecordedShow) {
@@ -253,24 +257,7 @@ internal fun MuiRecordedTab(
                             if (target != null) runCatching { target.requestFocus() }
                         } else onPlay(newest)
                     },
-                ) { focused ->
-                    Row(
-                        Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(14.dp))
-                            .background(if (focused || selected) Mui.Raised else Mui.Card)
-                            .padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Box(Modifier.width(44.dp).height(60.dp).clip(RoundedCornerShape(6.dp)).background(Mui.LogoBg), contentAlignment = Alignment.Center) {
-                            if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                            else MuiLogo(newest.channelLogo, height = 32.dp, name = newest.channelName)
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            MuiText(title, size = 16, strong = true)
-                            MuiText(sub, size = 12, color = Mui.Dim)
-                        }
-                    }
-                }
+                )
             }
         }
 
@@ -395,6 +382,54 @@ private fun MuiEpisodeRow(
                     size = 12, color = if (failed) Mui.Live else Mui.Dim, modifier = Modifier.padding(top = 4.dp),
                 )
                 CommercialStatusLine(rec)
+            }
+        }
+    }
+}
+
+/**
+ * A title in the left list (Recordings and Downloads): a small poster (or the channel's logo), the name
+ * and one line under it. [selected] is the one whose episodes are showing on the right.
+ */
+@Composable
+internal fun MuiTitleRow(
+    modifier: Modifier = Modifier,
+    requester: FocusRequester,
+    selected: Boolean,
+    poster: String?,
+    logo: String?,
+    logoName: String?,
+    title: String,
+    sub: String,
+    onFocus: () -> Unit,
+    onLong: () -> Unit,
+    onClick: () -> Unit,
+) {
+    MuiFocusBox(
+        modifier = modifier.fillMaxWidth().onPreviewKeyEvent { e ->
+            if (e.type == KeyEventType.KeyDown && e.key == Key.Menu) { onLong(); true } else false
+        },
+        shape = RoundedCornerShape(14.dp),
+        scale = 1f,
+        requester = requester,
+        onFocusChange = { if (it) onFocus() },
+        onLong = onLong,
+        onClick = onClick,
+    ) { focused ->
+        Row(
+            Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(14.dp))
+                .background(if (focused || selected) Mui.Raised else Mui.Card)
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.width(44.dp).height(60.dp).clip(RoundedCornerShape(6.dp)).background(Mui.LogoBg), contentAlignment = Alignment.Center) {
+                if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                else MuiLogo(logo, height = 32.dp, name = logoName)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                MuiText(title, size = 16, strong = true)
+                MuiText(sub, size = 12, color = Mui.Dim)
             }
         }
     }

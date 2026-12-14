@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">அனைத்தும்</string>
+    <string name="mui_dl_settings">பதிவிறக்க அமைப்புகள்</string>
+    <string name="mui_dl_shared_hint">அனைத்து சுயவிவரங்களும் பகிர்கின்றன · மறைக்கப்பட்ட அல்லது PIN பூட்டிய பிளேலிஸ்ட்கள் மறைந்தே இருக்கும்</string>
+    <string name="mui_dl_downloading">பதிவிறக்கப்படுகிறது</string>
+</resources>

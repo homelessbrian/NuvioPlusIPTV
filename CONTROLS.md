@@ -135,6 +135,8 @@ With the **Modern Interface**, the Backups list (**▶** twice in full screen) i
 | **Long-press OK** or **Menu** | Play, retry, cancel or remove |
 | **Cancel** on the download strip | Cancel the download going now |
 
+With the Modern Interface the tabs are **All**, **Movies** and **Series** (waiting and failed downloads show in their title with their status instead of on a Queue tab), with the titles on the left and the highlighted one's episodes on the right: **▶** or **OK** on a show moves across to its episodes, **◀** comes back, and **long-press OK** on a show opens its full folder page. **Move All…** and **Download settings** (where downloads are saved) are in the header; everything else works as above.
+
 Downloads is also in the side menu (once anything is downloaded), on the **Downloads** button in Library, and in On Demand's top bar.
 
 ### Downloaded and Recordings rows on Home

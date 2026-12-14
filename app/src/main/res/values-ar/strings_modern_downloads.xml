@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">الكل</string>
+    <string name="mui_dl_settings">إعدادات التنزيل</string>
+    <string name="mui_dl_shared_hint">مشتركة بين كل الملفات الشخصية · تبقى قوائم التشغيل المخفية أو المقفلة برمز PIN مخفية</string>
+    <string name="mui_dl_downloading">جارٍ التنزيل</string>
+</resources>

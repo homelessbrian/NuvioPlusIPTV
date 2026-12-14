@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Vše</string>
+    <string name="mui_dl_settings">Nastavení stahování</string>
+    <string name="mui_dl_shared_hint">Sdíleno všemi profily · skryté nebo PINem zamčené playlisty zůstávají skryté</string>
+    <string name="mui_dl_downloading">Stahování</string>
+</resources>

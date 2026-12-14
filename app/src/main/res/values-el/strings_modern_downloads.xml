@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Όλα</string>
+    <string name="mui_dl_settings">Ρυθμίσεις λήψεων</string>
+    <string name="mui_dl_shared_hint">Κοινόχρηστα σε όλα τα προφίλ · οι κρυφές ή κλειδωμένες με PIN λίστες παραμένουν κρυφές</string>
+    <string name="mui_dl_downloading">Λήψη</string>
+</resources>

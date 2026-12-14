@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Всички</string>
+    <string name="mui_dl_settings">Настройки на изтеглянията</string>
+    <string name="mui_dl_shared_hint">Споделени от всички профили · скритите или заключени с ПИН плейлисти остават скрити</string>
+    <string name="mui_dl_downloading">Изтегляне</string>
+</resources>

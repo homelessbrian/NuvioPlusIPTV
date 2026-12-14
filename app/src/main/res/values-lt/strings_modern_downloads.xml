@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Visi</string>
+    <string name="mui_dl_settings">Atsisiuntimų nustatymai</string>
+    <string name="mui_dl_shared_hint">Bendri visiems profiliams · paslėpti ar PIN užrakinti grojaraščiai lieka paslėpti</string>
+    <string name="mui_dl_downloading">Atsisiunčiama</string>
+</resources>

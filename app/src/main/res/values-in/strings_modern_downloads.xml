@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Semua</string>
+    <string name="mui_dl_settings">Pengaturan unduhan</string>
+    <string name="mui_dl_shared_hint">Dibagikan ke semua profil · playlist tersembunyi atau terkunci PIN tetap tersembunyi</string>
+    <string name="mui_dl_downloading">Mengunduh</string>
+</resources>

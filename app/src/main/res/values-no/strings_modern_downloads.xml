@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Alle</string>
+    <string name="mui_dl_settings">Nedlastingsinnstillinger</string>
+    <string name="mui_dl_shared_hint">Delt av alle profiler · skjulte eller PIN-låste spillelister forblir skjult</string>
+    <string name="mui_dl_downloading">Laster ned</string>
+</resources>

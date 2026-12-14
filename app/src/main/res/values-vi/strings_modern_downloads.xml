@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Tất cả</string>
+    <string name="mui_dl_settings">Cài đặt tải xuống</string>
+    <string name="mui_dl_shared_hint">Dùng chung cho mọi hồ sơ · danh sách phát bị ẩn hoặc khóa PIN vẫn được ẩn</string>
+    <string name="mui_dl_downloading">Đang tải xuống</string>
+</resources>

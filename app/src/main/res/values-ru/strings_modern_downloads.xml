@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Все</string>
+    <string name="mui_dl_settings">Настройки загрузок</string>
+    <string name="mui_dl_shared_hint">Общие для всех профилей · скрытые или защищённые PIN-кодом плейлисты остаются скрытыми</string>
+    <string name="mui_dl_downloading">Загрузка</string>
+</resources>

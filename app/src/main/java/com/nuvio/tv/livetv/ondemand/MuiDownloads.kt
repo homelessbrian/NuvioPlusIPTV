@@ -1,0 +1,361 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+
+package com.nuvio.tv.livetv.ondemand
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.nuvio.tv.R
+import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.MuiFocusBox
+import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.MuiProgress
+import com.nuvio.tv.livetv.mui.MuiText
+import com.nuvio.tv.livetv.record.MuiTitleRow
+import com.nuvio.tv.livetv.record.RecordingStorage
+import java.util.Locale
+
+/*
+ * The Downloads page in the Modern look (the approved "Downloads" board): the title with All / Movies /
+ * Series, the Downloading strip, and a list of titles on the left with the highlighted one's episodes
+ * on the right. What each button does is the classic page's own (PlaylistDownloadsScreen passes it in);
+ * this only draws. Waiting and failed downloads show in their title with their status instead of on a
+ * separate Queue tab.
+ */
+
+internal const val MUI_DL_ALL = 0
+internal const val MUI_DL_MOVIES = 1
+internal const val MUI_DL_SERIES = 2
+
+/** Title, the All / Movies / Series tabs, where downloads are saved, Move All and the settings button. */
+@Composable
+internal fun MuiDownloadsHeader(
+    tab: Int,
+    savingText: String?,
+    folderChosen: Boolean,
+    canMoveAll: Boolean,
+    tabReqs: List<FocusRequester>,
+    folderRequester: FocusRequester,
+    onTab: (Int) -> Unit,
+    onMoveAll: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        MuiText(stringResource(R.string.iptv_od_downloads), size = 24, strong = true, modifier = Modifier.padding(end = 10.dp))
+        Row(
+            Modifier.focusProperties { enter = { tabReqs[tab] } }.focusGroup(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            listOf(
+                stringResource(R.string.mui_dl_all) to MUI_DL_ALL,
+                stringResource(R.string.iptv_od_movies) to MUI_DL_MOVIES,
+                stringResource(R.string.iptv_od_series) to MUI_DL_SERIES,
+            ).forEach { (text, index) ->
+                MuiPill(
+                    text = text,
+                    selected = tab == index,
+                    requester = tabReqs[index],
+                    height = 36.dp,
+                    onFocusChange = { if (it && tab != index) onTab(index) },
+                    onClick = { onTab(index) },
+                )
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        if (savingText != null) MuiText(savingText, size = 14, color = Mui.Dim)
+        if (canMoveAll) MuiPill(stringResource(R.string.iptv_od_move_all), selected = false, height = 36.dp, onClick = onMoveAll)
+        MuiPill(
+            text = stringResource(if (folderChosen) R.string.mui_dl_settings else R.string.iptv_od_choose_dl_folder),
+            selected = !folderChosen,
+            vector = Icons.Default.Settings,
+            requester = folderRequester,
+            height = 36.dp,
+            onClick = onSettings,
+        )
+    }
+}
+
+/** "Downloading": what it is, how far along, and Cancel. */
+@Composable
+internal fun MuiDownloadingNow(entry: VodDownload, onCancel: () -> Unit, onMenu: () -> Unit) {
+    val context = LocalContext.current
+    val sh = entry.shown()
+    val label = if (sh.series) listOfNotNull(sh.show, sh.episodeName.ifBlank { null }, sh.number()).joinToString(" · ") else sh.show
+    val progress = if (entry.total > 0) stringResource(R.string.iptv_od_progress, RecordingStorage.sizeLabel(context, entry.bytes), RecordingStorage.sizeLabel(context, entry.total), entry.percent())
+        else RecordingStorage.sizeLabel(context, entry.bytes)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Mui.Card).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        MuiText(stringResource(R.string.mui_dl_downloading), size = 15, strong = true)
+        MuiText(label, size = 15, color = Mui.Text.copy(alpha = 0.8f), modifier = Modifier.weight(1f))
+        MuiProgress(entry.fraction(), Modifier.width(220.dp))
+        MuiText(progress, size = 14, color = Mui.Dim)
+        MuiPill(stringResource(R.string.iptv_od_cancel), selected = false, height = 32.dp, onLong = onMenu, onClick = onCancel)
+    }
+}
+
+/** A title in the left list: a movie, or a show with its episodes. */
+private sealed interface DlItem {
+    val key: String
+    val recency: Long
+}
+
+private data class DlMovie(val d: VodDownload) : DlItem {
+    override val key: String get() = d.id
+    override val recency: Long get() = d.addedMs
+}
+
+private data class DlShow(val s: DownloadedShow) : DlItem {
+    override val key: String get() = s.key
+    override val recency: Long get() = s.episodes.maxOf { it.addedMs }
+}
+
+/**
+ * The list of titles and the highlighted one's episodes. OK on a show moves across to its episodes,
+ * hold OK on a show opens its full page. OK on an episode plays it (or retries a failed one, or opens
+ * the options of one that's still downloading); hold OK opens its options.
+ */
+@Composable
+internal fun MuiDownloadsTab(
+    entries: List<VodDownload>,
+    tab: Int,
+    offline: Set<String>,
+    firstRequester: FocusRequester,
+    onOk: (VodDownload) -> Unit,
+    onOptions: (VodDownload) -> Unit,
+    onOpenShow: (String) -> Unit,
+    onMove: (List<String>) -> Unit,
+    onRemoveShow: (String) -> Unit,
+    onRemoveOne: (VodDownload) -> Unit,
+) {
+    val context = LocalContext.current
+    val pairs = remember(entries) { entries.map { it to it.shown() } }
+    val titles = remember(pairs, tab) {
+        val movies = if (tab == MUI_DL_SERIES) emptyList() else pairs.filter { !it.second.series }.map { DlMovie(it.first) }
+        val shows = if (tab == MUI_DL_MOVIES) emptyList() else groupShows(pairs).map { DlShow(it) }
+        (movies + shows).sortedByDescending { it.recency }
+    }
+    if (titles.isEmpty()) {
+        MuiText(
+            stringResource(if (tab == MUI_DL_SERIES) R.string.iptv_od_no_episodes_saved else R.string.iptv_od_no_movies),
+            size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp),
+        )
+        return
+    }
+    var focusedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val shown = titles.firstOrNull { it.key == focusedKey } ?: titles.first()
+    val rowReqs = remember { HashMap<String, FocusRequester>() }
+    val episodeReqs = remember(shown.key) { LinkedHashMap<String, FocusRequester>() }
+    var lastEpisodeId by remember(shown.key) { mutableStateOf<String?>(null) }
+
+    Row(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        // ---- The titles.
+        LazyColumn(
+            Modifier.width(360.dp).fillMaxHeight()
+                .focusProperties { enter = { rowReqs[shown.key] ?: FocusRequester.Default } }
+                .focusGroup(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
+            items(titles, key = { it.key }) { item ->
+                val req = remember { FocusRequester() }
+                DisposableEffect(item.key) {
+                    rowReqs[item.key] = req
+                    onDispose { if (rowReqs[item.key] === req) rowReqs.remove(item.key) }
+                }
+                val title: String
+                val sub: String
+                val poster: String?
+                when (item) {
+                    is DlMovie -> {
+                        val d = item.d
+                        title = d.shown().show
+                        poster = d.poster
+                        sub = when {
+                            d.id in offline -> stringResource(R.string.iptv_od_not_connected, d.folderLabel)
+                            d.status == VodDownloadStatus.COMPLETE -> listOfNotNull(d.year?.toString(), RecordingStorage.sizeLabel(context, d.bytes)).joinToString(" · ")
+                            else -> d.downloadStatusLabel()
+                        }
+                    }
+                    is DlShow -> {
+                        title = item.s.name
+                        poster = item.s.poster
+                        sub = item.s.countLabel()
+                    }
+                }
+                MuiTitleRow(
+                    modifier = if (item.key == titles.first().key) Modifier.focusRequester(firstRequester) else Modifier,
+                    requester = req,
+                    selected = item.key == shown.key,
+                    poster = poster,
+                    logo = null,
+                    logoName = title,
+                    title = title,
+                    sub = sub,
+                    onFocus = { focusedKey = item.key },
+                    onLong = { if (item is DlShow) onOpenShow(item.key) else onOptions((item as DlMovie).d) },
+                    onClick = {
+                        if (item is DlShow) episodeReqs.values.firstOrNull()?.let { runCatching { it.requestFocus() } }
+                        else onOk((item as DlMovie).d)
+                    },
+                )
+            }
+        }
+
+        // ---- The highlighted title's episodes.
+        val episodes = when (shown) {
+            is DlShow -> shown.s.episodes
+            is DlMovie -> listOf(shown.d)
+        }
+        val completeIds = episodes.filter { it.status == VodDownloadStatus.COMPLETE }.map { it.id }
+        Column(
+            Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(Mui.Card)
+                .padding(horizontal = 20.dp, vertical = 18.dp)
+                .focusProperties {
+                    enter = { (lastEpisodeId?.let { episodeReqs[it] } ?: episodeReqs.values.firstOrNull()) ?: FocusRequester.Default }
+                }
+                .focusGroup()
+                .onPreviewKeyEvent { e ->
+                    if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
+                        (rowReqs[shown.key] ?: rowReqs.values.firstOrNull())?.let { runCatching { it.requestFocus() } }
+                        true
+                    } else false
+                },
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MuiText(if (shown is DlShow) shown.s.name else (shown as DlMovie).d.shown().show, size = 20, strong = true, modifier = Modifier.weight(1f))
+                if (completeIds.isNotEmpty()) MuiPill(stringResource(R.string.iptv_od_move_to), selected = false, height = 32.dp, onClick = { onMove(completeIds) })
+                if (shown is DlShow) MuiPill(stringResource(R.string.iptv_od_remove_all), selected = false, height = 32.dp, onClick = { onRemoveShow(shown.key) })
+                else {
+                    val d = (shown as DlMovie).d
+                    val active = d.status == VodDownloadStatus.QUEUED || d.status == VodDownloadStatus.DOWNLOADING
+                    MuiPill(
+                        stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download),
+                        selected = false, height = 32.dp, onClick = { onRemoveOne(d) },
+                    )
+                }
+            }
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
+                items(episodes, key = { it.id }) { e ->
+                    val req = remember { FocusRequester() }
+                    DisposableEffect(e.id) {
+                        episodeReqs[e.id] = req
+                        onDispose { if (episodeReqs[e.id] === req) episodeReqs.remove(e.id) }
+                    }
+                    MuiDownloadRow(
+                        entry = e,
+                        single = shown is DlMovie,
+                        offline = e.id in offline,
+                        requester = req,
+                        onFocus = { lastEpisodeId = e.id },
+                        onClick = { onOk(e) },
+                        onMenu = { onOptions(e) },
+                    )
+                }
+            }
+            MuiText(stringResource(R.string.mui_dl_shared_hint), size = 12, color = Mui.Dim)
+        }
+    }
+}
+
+/** One download in the right panel: its name and number, where it is, and when highlighted where it's saved. */
+@Composable
+private fun MuiDownloadRow(
+    entry: VodDownload,
+    single: Boolean,
+    offline: Boolean,
+    requester: FocusRequester,
+    onFocus: () -> Unit,
+    onClick: () -> Unit,
+    onMenu: () -> Unit,
+) {
+    val context = LocalContext.current
+    val sh = entry.shown()
+    val failed = entry.status == VodDownloadStatus.FAILED
+    val complete = entry.status == VodDownloadStatus.COMPLETE
+    val name = if (single) sh.show else sh.episodeName.ifBlank { sh.number() ?: sh.show }
+    val number = if (single) null else sh.number().takeIf { sh.episodeName.isNotBlank() }
+    val status = when {
+        offline -> stringResource(R.string.iptv_od_not_connected, entry.folderLabel)
+        complete -> RecordingStorage.sizeLabel(context, entry.bytes)
+        else -> entry.downloadStatusLabel()
+    }
+    MuiFocusBox(
+        modifier = Modifier.fillMaxWidth().onPreviewKeyEvent { e ->
+            if (e.type == KeyEventType.KeyDown && e.key == Key.Menu) { onMenu(); true } else false
+        },
+        shape = RoundedCornerShape(12.dp),
+        scale = 1f,
+        requester = requester,
+        onFocusChange = { if (it) onFocus() },
+        onLong = onMenu,
+        onClick = onClick,
+    ) { focused ->
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+                .background(if (focused) Mui.Raised else Color.Transparent)
+                .padding(horizontal = 14.dp, vertical = if (focused) 10.dp else 0.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MuiText(name, size = 16, strong = true, modifier = Modifier.weight(1f, fill = false))
+                if (number != null) MuiText(number, size = 13, color = Mui.Dim)
+                Spacer(Modifier.weight(1f))
+                MuiText(status, size = 12, color = if (failed || offline) Mui.Live else Mui.Dim)
+            }
+            if (entry.status == VodDownloadStatus.DOWNLOADING) MuiProgress(entry.fraction(), Modifier.fillMaxWidth().padding(top = 6.dp), height = 3.dp)
+            if (focused) {
+                MuiText(
+                    listOfNotNull(
+                        entry.folderLabel.takeIf { it.isNotBlank() },
+                        stringResource(R.string.iptv_od_ok_retry).takeIf { failed },
+                        stringResource(R.string.iptv_od_waiting).takeIf { entry.status == VodDownloadStatus.QUEUED },
+                    ).joinToString(" · "),
+                    size = 12, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Todo</string>
+    <string name="mui_dl_settings">Ajustes de descargas</string>
+    <string name="mui_dl_shared_hint">Compartidas por todos los perfiles · las listas ocultas o con PIN siguen ocultas</string>
+    <string name="mui_dl_downloading">Descargando</string>
+</resources>

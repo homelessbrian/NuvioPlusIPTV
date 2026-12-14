@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Alla</string>
+    <string name="mui_dl_settings">Nedladdningsinställningar</string>
+    <string name="mui_dl_shared_hint">Delas av alla profiler · dolda eller PIN-låsta spellistor förblir dolda</string>
+    <string name="mui_dl_downloading">Laddar ned</string>
+</resources>

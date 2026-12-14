@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Mind</string>
+    <string name="mui_dl_settings">Letöltési beállítások</string>
+    <string name="mui_dl_shared_hint">Minden profil közösen használja · a rejtett vagy PIN-kóddal zárolt lejátszási listák rejtve maradnak</string>
+    <string name="mui_dl_downloading">Letöltés</string>
+</resources>

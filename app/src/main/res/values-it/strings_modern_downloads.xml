@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Tutti</string>
+    <string name="mui_dl_settings">Impostazioni download</string>
+    <string name="mui_dl_shared_hint">Condivisi da tutti i profili · le playlist nascoste o bloccate con PIN restano nascoste</string>
+    <string name="mui_dl_downloading">Download in corso</string>
+</resources>
