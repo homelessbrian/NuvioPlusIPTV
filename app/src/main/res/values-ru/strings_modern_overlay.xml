@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Влево: группы · Вправо: подробности и программа</string>
+    <string name="mov_hint_hold">Удерживайте OK: ещё</string>
+    <string name="mov_hint_details">Вниз: вся программа · Вверх: каналы</string>
+</resources>

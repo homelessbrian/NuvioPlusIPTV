@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Lijevo: grupe · Desno: detalji i raspored</string>
+    <string name="mov_hint_hold">Držite OK: više</string>
+    <string name="mov_hint_details">Dolje: cijeli raspored · Gore: kanali</string>
+</resources>

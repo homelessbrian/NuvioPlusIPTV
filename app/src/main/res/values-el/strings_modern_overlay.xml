@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Αριστερά: ομάδες · Δεξιά: λεπτομέρειες και πρόγραμμα</string>
+    <string name="mov_hint_hold">Κρατήστε OK: περισσότερα</string>
+    <string name="mov_hint_details">Κάτω: πλήρες πρόγραμμα · Πάνω: κανάλια</string>
+</resources>

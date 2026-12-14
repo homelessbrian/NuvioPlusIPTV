@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Sol: gruplar · Sağ: ayrıntılar ve yayın akışı</string>
+    <string name="mov_hint_hold">OK basılı tut: daha fazla</string>
+    <string name="mov_hint_details">Aşağı: tüm yayın akışı · Yukarı: kanallar</string>
+</resources>

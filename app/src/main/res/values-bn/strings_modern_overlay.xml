@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">বামে: গ্রুপ · ডানে: বিস্তারিত ও সূচি</string>
+    <string name="mov_hint_hold">OK চেপে ধরুন: আরও</string>
+    <string name="mov_hint_details">নিচে: পুরো সূচি · উপরে: চ্যানেল</string>
+</resources>

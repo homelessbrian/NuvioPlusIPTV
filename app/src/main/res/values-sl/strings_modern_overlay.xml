@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Levo: skupine · Desno: podrobnosti in spored</string>
+    <string name="mov_hint_hold">Pridržite OK: več</string>
+    <string name="mov_hint_details">Dol: celoten spored · Gor: kanali</string>
+</resources>

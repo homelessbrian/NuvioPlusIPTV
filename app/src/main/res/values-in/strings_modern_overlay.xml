@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Kiri: grup · Kanan: detail dan jadwal</string>
+    <string name="mov_hint_hold">Tahan OK: lainnya</string>
+    <string name="mov_hint_details">Bawah: jadwal lengkap · Atas: saluran</string>
+</resources>

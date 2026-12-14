@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Venstre: grupper · Høyre: detaljer og program</string>
+    <string name="mov_hint_hold">Hold OK: mer</string>
+    <string name="mov_hint_details">Ned: hele programmet · Opp: kanaler</string>
+</resources>

@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern Interface: overlay mode has the new look (channel and details cards over the video, poster, PLAYING and recording marks), and Right on a channel now goes to Watch now / Record / From the start / Backups / Find in Nuvio buttons, with Down for the full schedule
 - Modern Interface: the live game panel over the video has the new card look (team-colour score band, tab pills, goal/sub/injury chips) and says the video keeps playing
 - Modern Interface: the Backups list (Right twice in full screen) has the new card look, with a PLAYING NOW tag, quality badges, and an Edit order pill that opens Channel Order
 - Xtream logins can have backup servers: if the main address is down, the next one is used automatically

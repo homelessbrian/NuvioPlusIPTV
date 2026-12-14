@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Majtas: grupet · Djathtas: detajet dhe orari</string>
+    <string name="mov_hint_hold">Mbaj OK: më shumë</string>
+    <string name="mov_hint_details">Poshtë: orari i plotë · Lart: kanalet</string>
+</resources>

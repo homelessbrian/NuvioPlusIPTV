@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">बाएँ: समूह · दाएँ: विवरण और शेड्यूल</string>
+    <string name="mov_hint_hold">OK दबाए रखें: और</string>
+    <string name="mov_hint_details">नीचे: पूरा शेड्यूल · ऊपर: चैनल</string>
+</resources>

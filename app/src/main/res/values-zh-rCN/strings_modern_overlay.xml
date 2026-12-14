@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">左：分组 · 右：详情和节目表</string>
+    <string name="mov_hint_hold">长按 OK：更多</string>
+    <string name="mov_hint_details">下：完整节目表 · 上：频道</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Kairėn: grupės · Dešinėn: informacija ir programa</string>
+    <string name="mov_hint_hold">Laikykite OK: daugiau</string>
+    <string name="mov_hint_details">Žemyn: visa programa · Aukštyn: kanalai</string>
+</resources>

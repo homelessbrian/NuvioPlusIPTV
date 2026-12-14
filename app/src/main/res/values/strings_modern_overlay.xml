@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Left: groups · Right: details and schedule</string>
+    <string name="mov_hint_hold">Hold OK: more</string>
+    <string name="mov_hint_details">Down: full schedule · Up: channels</string>
+</resources>

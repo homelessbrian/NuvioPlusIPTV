@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">左: グループ · 右: 詳細と番組表</string>
+    <string name="mov_hint_hold">OK長押し: その他</string>
+    <string name="mov_hint_details">下: 番組表全体 · 上: チャンネル</string>
+</resources>

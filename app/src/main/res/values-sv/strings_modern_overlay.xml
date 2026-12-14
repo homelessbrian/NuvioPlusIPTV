@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Vänster: grupper · Höger: detaljer och tablå</string>
+    <string name="mov_hint_hold">Håll OK: mer</string>
+    <string name="mov_hint_details">Ner: hela tablån · Upp: kanaler</string>
+</resources>

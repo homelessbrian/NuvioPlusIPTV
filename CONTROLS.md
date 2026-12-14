@@ -100,6 +100,17 @@ Turn on **Simple Live TV** in **Settings → Live TV → Playback → Opening & 
 
 With **Keep Lists Open When Changing Channel** on (Settings › Live TV › Opening & Channel Surfing), **OK** on another channel switches to it and the list stays open; **OK** on the playing channel or **Back** closes it. The same goes for the **Backups** lists (the play bar's Backups button and **▶** twice in full screen).
 
+### Overlay mode with the Modern Interface
+The same as overlay mode, with the channels and the show's details as cards over the video, and buttons on the details card:
+
+| Button | Action |
+|---|---|
+| **▶** on a channel | Moves to the details card's buttons: **Watch now**, **Record** (the record menu), **From the start** (when the channel can), **Backups** (the channel's other copies), **Find in Nuvio** |
+| **◀ / ▶** on the buttons | Between the buttons · **◀** on the first goes back to the channels |
+| **OK** on a button | Runs it · **Hold OK**: the record menu, as on a channel |
+| **▼** on the buttons | The channel's full schedule (**▶** there for the date picker; **◀** or **Back** goes back to the buttons) |
+| **▲** or **Back** on the buttons | Back to the channels |
+
 With the **Modern Interface**, the Backups list (**▶** twice in full screen) is a card on the right edge: **▲ / ▼** move through the copies (**▲** from the first copy reaches the **Edit order** pill, which opens Channel Order; **OK** on it opens it, **Back** returns to the list), **OK** switches to the highlighted copy, hold **OK** for its options, **◀** or **Back** closes it.
 
 ### On Demand
