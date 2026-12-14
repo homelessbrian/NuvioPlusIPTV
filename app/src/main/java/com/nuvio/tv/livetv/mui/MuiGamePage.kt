@@ -304,7 +304,9 @@ internal fun MuiGamePage(
     var panelFocused by remember { mutableStateOf(false) }
     val rowsFirst = (!finished && displayRows.isNotEmpty() && ev.state != GameState.PRE) || (finished && replayCount > 0)
     LaunchedEffect(ev.id, rowsFirst) {
-        androidx.compose.runtime.snapshotFlow { panelFocused }.collectLatest { inside ->
+        // Not while one of the page's own menus or dialogs is open (Sort · Recheck, Record, Fix, Channel Order, line-ups,
+        // the full table): pulling the focus back then left the menu open with no highlight in it.
+        androidx.compose.runtime.snapshotFlow { panelFocused || sortMenu || recordOpen || fixOpen || orderOpen || lineups || fullTable }.collectLatest { inside ->
             if (inside) return@collectLatest
             var tries = 0
             while (tries < 80) {

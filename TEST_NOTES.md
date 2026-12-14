@@ -20,6 +20,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Sports
+- New look: on a game's page, Sort · Recheck now takes the highlight (its menu used to open with nothing highlighted).
 - New look: the video window is back. On a game's page OK on a channel plays it beside the score (OK again: full screen); hold OK on any game card plays it in the window. My Sports shows the window with Now playing (Full screen / Game page / Stop) while something plays. All Events, sport and league pages have a panel on the right for the highlighted game (score, how many of your channels have it, the league table; for cup games and fights your channels and what they show). Before kick-off the game page shows place, form, win chance, countdown and last meeting. The day row goes back 7 days again and keeps the day you're on in the middle.
 - New look: My Sports rows keep finished games (Left scrolls back into them), the big header card lines up with the cards, and OK on a team in Tables opens its card.
 
