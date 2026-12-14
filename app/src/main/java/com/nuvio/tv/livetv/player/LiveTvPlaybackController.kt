@@ -3058,7 +3058,7 @@ class LiveTvPlaybackController @Inject constructor(
     private fun tryChannelBackup(ch: LiveChannel, why: String, allowStationBackup: Boolean = true): Boolean {
         if (switchingToBackup) return false
         val failed = sportsProbeChannel?.takeIf { it.key == ch.key }
-        triedBackups += ch.key
+        triedBackups += ChannelPlacement.baseKeyOf(ch.key)
         directBackupUrl(ch)?.let(triedBackupUrls::add)
         // Format fallback can replace an HLS URL with a TS URL while retaining the channel key.
         if (currentChannel?.key == ch.key && ch.stalkerRef == null) currentUrl?.let(triedBackupUrls::add)
@@ -3079,7 +3079,7 @@ class LiveTvPlaybackController @Inject constructor(
     }
 
     private fun canTryBackup(channel: LiveChannel): Boolean =
-        channel.key !in triedBackups && directBackupUrl(channel) !in triedBackupUrls
+        ChannelPlacement.baseKeyOf(channel.key) !in triedBackups && directBackupUrl(channel) !in triedBackupUrls
 
     // Stalker resolves a temporary address at tune time; multiple channels can share its placeholder.
     private fun directBackupUrl(channel: LiveChannel): String? = channel.url.takeIf {
