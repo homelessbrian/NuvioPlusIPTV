@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Opsionet e serialit</string>
     <string name="mui_rec_hold_hint">Mbaj shtypur OK mbi një episod për më shumë opsione</string>
+    <string name="mui_play_next">Luaj tjetrin</string>
+    <string name="mui_rec_recorded_from">Regjistruar nga %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Episode të regjistruara (%1$d)</string>
+    <string name="mui_rec_coming_up">Së shpejti</string>
+    <string name="mui_rec_tile_channel">Kanali</string>
+    <string name="mui_rec_tile_extra">Kohë shtesë</string>
+    <string name="mui_rec_nothing_coming">Ende asgjë e caktuar për regjistrim. Transmetimet e reja shtohen kur i merr udhëzuesi.</string>
 </resources>

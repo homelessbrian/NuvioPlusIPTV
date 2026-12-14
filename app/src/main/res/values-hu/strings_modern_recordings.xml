@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Sorozat beállításai</string>
     <string name="mui_rec_hold_hint">Tartsd nyomva az OK-t egy epizódon további lehetőségekért</string>
+    <string name="mui_play_next">Következő lejátszása</string>
+    <string name="mui_rec_recorded_from">Rögzítve: %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Rögzített epizódok (%1$d)</string>
+    <string name="mui_rec_coming_up">Hamarosan</string>
+    <string name="mui_rec_tile_channel">Csatorna</string>
+    <string name="mui_rec_tile_extra">Ráadás idő</string>
+    <string name="mui_rec_nothing_coming">Még nincs semmi felvételre ütemezve. Az új adások akkor kerülnek ide, amikor a műsorújság megkapja őket.</string>
 </resources>

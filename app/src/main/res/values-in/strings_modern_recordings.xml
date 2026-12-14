@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Opsi serial</string>
     <string name="mui_rec_hold_hint">Tekan lama OK pada episode untuk opsi lainnya</string>
+    <string name="mui_play_next">Putar berikutnya</string>
+    <string name="mui_rec_recorded_from">Direkam dari %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Episode terekam (%1$d)</string>
+    <string name="mui_rec_coming_up">Akan datang</string>
+    <string name="mui_rec_tile_channel">Saluran</string>
+    <string name="mui_rec_tile_extra">Waktu tambahan</string>
+    <string name="mui_rec_nothing_coming">Belum ada yang diatur untuk direkam. Tayangan baru ditambahkan saat panduan mendapatkannya.</string>
 </resources>

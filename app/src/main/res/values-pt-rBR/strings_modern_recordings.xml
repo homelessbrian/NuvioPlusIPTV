@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Opções da série</string>
     <string name="mui_rec_hold_hint">Segure OK em um episódio para ver mais opções</string>
+    <string name="mui_play_next">Reproduzir próximo</string>
+    <string name="mui_rec_recorded_from">Gravado de %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Episódios gravados (%1$d)</string>
+    <string name="mui_rec_coming_up">Em breve</string>
+    <string name="mui_rec_tile_channel">Canal</string>
+    <string name="mui_rec_tile_extra">Tempo extra</string>
+    <string name="mui_rec_nothing_coming">Ainda não há nada programado para gravar. Novas exibições são adicionadas quando o guia as recebe.</string>
 </resources>

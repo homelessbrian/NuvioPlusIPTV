@@ -60,6 +60,7 @@ import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiProgress
 import com.nuvio.tv.livetv.mui.MuiText
+import com.nuvio.tv.livetv.mui.MuiTitleHero
 import com.nuvio.tv.livetv.record.MuiTitleRow
 import com.nuvio.tv.livetv.record.RecordingStorage
 import java.util.Locale
@@ -305,41 +306,73 @@ internal fun MuiDownloadsTab(
             return@Row
         }
 
-        // ---- The highlighted show's episodes.
+        // ---- A show (board 50): its backdrop, name, facts and description like a downloaded movie's card, then
+        // Play / Move To / Remove All, then its episodes.
         val episodes = when (shown) {
             is DlShow -> shown.s.episodes
             is DlMovie -> listOf(shown.d)
         }
         val completeIds = episodes.filter { it.status == VodDownloadStatus.COMPLETE }.map { it.id }
+        val downloads = remember(context) { vodDownloads(context) }
+        val info by androidx.compose.runtime.produceState<VodDownloads.DownloadDetails?>(null, shown.key) {
+            value = null
+            value = runCatching { downloads.details(episodes.first().id) }.getOrNull()
+        }
+        val buttonReq = remember(shown.key) { FocusRequester() }
+        val showName = if (shown is DlShow) shown.s.name else (shown as DlMovie).d.shown().show
         Column(
             Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(Mui.Card)
-                .padding(horizontal = 20.dp, vertical = 18.dp)
                 .focusProperties {
-                    enter = { (lastEpisodeId?.let { episodeReqs[it] } ?: episodeReqs.values.firstOrNull()) ?: FocusRequester.Default }
+                    enter = { (lastEpisodeId?.let { episodeReqs[it] } ?: episodeReqs.values.firstOrNull()) ?: buttonReq }
+                    // Left out of the card: back to the show you were on.
+                    exit = { d ->
+                        if (d == androidx.compose.ui.focus.FocusDirection.Left) rowReqs[shown.key] ?: rowReqs.values.firstOrNull() ?: FocusRequester.Default
+                        else FocusRequester.Default
+                    }
                 }
-                .focusGroup()
-                .onPreviewKeyEvent { e ->
-                    if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
-                        (rowReqs[shown.key] ?: rowReqs.values.firstOrNull())?.let { runCatching { it.requestFocus() } }
-                        true
-                    } else false
-                },
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .focusGroup(),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MuiText(if (shown is DlShow) shown.s.name else (shown as DlMovie).d.shown().show, size = 20, strong = true, modifier = Modifier.weight(1f))
-                if (completeIds.isNotEmpty()) MuiPill(stringResource(R.string.iptv_od_move_to), selected = false, height = 32.dp, onClick = { onMove(completeIds) })
-                if (shown is DlShow) MuiPill(stringResource(R.string.iptv_od_remove_all), selected = false, height = 32.dp, onClick = { onRemoveShow(shown.key) })
-                else {
-                    val d = (shown as DlMovie).d
-                    val active = d.status == VodDownloadStatus.QUEUED || d.status == VodDownloadStatus.DOWNLOADING
-                    MuiPill(
-                        stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download),
-                        selected = false, height = 32.dp, onClick = { onRemoveOne(d) },
-                    )
-                }
+            val totalBytes = episodes.filter { it.status == VodDownloadStatus.COMPLETE }.sumOf { it.bytes }
+            MuiTitleHero(
+                backdrop = info?.background ?: (shown as? DlShow)?.s?.poster,
+                logo = info?.logo,
+                title = showName,
+                facts = listOfNotNull(
+                    info?.release,
+                    info?.genres?.take(3)?.takeIf { it.isNotEmpty() }?.joinToString(", "),
+                    info?.rating?.let { "★ $it" },
+                    (shown as? DlShow)?.s?.countLabel(),
+                    RecordingStorage.sizeLabel(context, totalBytes).takeIf { totalBytes > 0 },
+                ),
+                description = info?.description,
+                height = 210.dp,
+                descriptionLines = 2,
+            )
+            Row(
+                Modifier.padding(horizontal = 26.dp).padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Play: the first episode that's saved (S1 E1 first, as the list is ordered).
+                val first = episodes.firstOrNull { it.status == VodDownloadStatus.COMPLETE && it.id !in offline }
+                if (first != null) MuiPill(
+                    stringResource(R.string.iptv_od_play) + (first.shown().number()?.let { " · $it" } ?: ""),
+                    selected = false, requester = buttonReq, height = 40.dp,
+                    onLong = { onOptions(first) }, onClick = { onOk(first) },
+                )
+                if (completeIds.isNotEmpty()) MuiPill(
+                    stringResource(R.string.iptv_od_move_to), selected = false, height = 40.dp,
+                    requester = if (first == null) buttonReq else null, onClick = { onMove(completeIds) },
+                )
+                if (shown is DlShow) MuiPill(
+                    stringResource(R.string.iptv_od_remove_all), selected = false, height = 40.dp,
+                    requester = if (first == null && completeIds.isEmpty()) buttonReq else null, onClick = { onRemoveShow(shown.key) },
+                )
             }
-            LazyColumn(Modifier.weight(1f).muiGlowRoom().muiRememberFocus(), state = episodeList, verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = muiGlowPadding(bottom = 8.dp)) {
+            LazyColumn(
+                Modifier.weight(1f).padding(horizontal = 12.dp).padding(top = 10.dp).muiGlowRoom().muiRememberFocus(),
+                state = episodeList, verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = muiGlowPadding(bottom = 8.dp),
+            ) {
                 items(episodes, key = { it.id }) { e ->
                     val req = remember { FocusRequester() }
                     DisposableEffect(e.id) {
@@ -357,7 +390,7 @@ internal fun MuiDownloadsTab(
                     )
                 }
             }
-            MuiText(stringResource(R.string.mui_dl_shared_hint), size = 12, color = Mui.Dim)
+            MuiText(stringResource(R.string.mui_dl_shared_hint), size = 12, color = Mui.Dim, modifier = Modifier.padding(horizontal = 26.dp, vertical = 10.dp))
         }
     }
 }

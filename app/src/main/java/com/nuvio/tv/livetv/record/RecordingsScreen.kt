@@ -89,7 +89,39 @@ import javax.inject.Inject
  * A recording's artwork: the show's backdrop, and its title logo to put over it; plus the
  * matched title's id (for Home's details look-ups) and the show's own description.
  */
-data class RecordingArt(val backdrop: String?, val logo: String?, val titleId: String? = null, val about: String? = null)
+data class RecordingArt(
+    val backdrop: String?,
+    val logo: String?,
+    val titleId: String? = null,
+    val about: String? = null,
+    // The matched title's details, for the Modern Recordings page's details card (genres, year, length, rating, people).
+    val genres: List<String> = emptyList(),
+    val release: String? = null,
+    val runtime: String? = null,
+    val rating: String? = null,
+    val director: List<String> = emptyList(),
+    val cast: List<String> = emptyList(),
+    /** False for artwork saved before the details were kept: looked up once more to add them. */
+    val detailed: Boolean = false,
+)
+
+/** [RecordingArt] as one saved line set (backdrop, logo, id, about, then the details). */
+private fun RecordingArt.saveText(): String = listOf(
+    backdrop.orEmpty(), logo.orEmpty(), titleId.orEmpty(), about.orEmpty().replace('\n', '\u2028'),
+    genres.joinToString("|"), release.orEmpty(), runtime.orEmpty(), rating.orEmpty(),
+    director.joinToString("|"), cast.joinToString("|"), "v2",
+).joinToString("\n") { it.replace('\n', ' ') }
+
+private fun readRecordingArt(v: String): RecordingArt {
+    val parts = v.split('\n')
+    fun at(i: Int) = parts.getOrNull(i)?.ifBlank { null }
+    fun list(i: Int) = at(i)?.split('|')?.filter { it.isNotBlank() }.orEmpty()
+    return RecordingArt(
+        at(0), at(1), at(2), at(3)?.replace('\u2028', '\n'),
+        genres = list(4), release = at(5), runtime = at(6), rating = at(7),
+        director = list(8), cast = list(9), detailed = at(10) == "v2",
+    )
+}
 
 @HiltViewModel
 class RecordingsViewModel @Inject constructor(
@@ -291,30 +323,39 @@ class RecordingsViewModel @Inject constructor(
         val saved = HashMap<String, RecordingArt>()
         todo.forEach { r ->
             if (fixed.containsKey(com.nuvio.tv.livetv.data.TitleMatchFixes.recordingKey(r.title))) return@forEach
-            runCatching { artPrefs.getString(r.id, null) }.getOrNull()?.let { v ->
-                val parts = v.split('\n')
-                saved[r.id] = RecordingArt(
-                    parts.getOrNull(0)?.ifBlank { null }, parts.getOrNull(1)?.ifBlank { null },
-                    parts.getOrNull(2)?.ifBlank { null }, parts.getOrNull(3)?.ifBlank { null }?.replace('\u2028', '\n')
-                )
-            }
+            runCatching { artPrefs.getString(r.id, null) }.getOrNull()?.let { v -> saved[r.id] = readRecordingArt(v) }
         }
         if (saved.isNotEmpty()) _art.value = _art.value + saved
         viewModelScope.launch {
             for (r in todo) {
-                // Saved before this kept the title's id: shown now, looked up once more to add it.
-                if (saved[r.id]?.titleId != null) continue
+                // Saved before this kept the title's id and details: shown now, looked up once more to add them.
+                if (saved[r.id]?.let { it.titleId != null && it.detailed } == true) continue
                 // Sports: no guessed artwork (the card shows the channel's logo).
                 if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(r.channelName, r.title)) continue
                 val found = runCatching { findArt(askOf(r)) }.getOrNull() ?: continue
                 if (!currentTitle(r)) continue
                 _art.value = _art.value + (r.id to found)
-                runCatching {
-                    artPrefs.edit().putString(r.id, listOf(
-                        found.backdrop.orEmpty(), found.logo.orEmpty(), found.titleId.orEmpty(),
-                        found.about.orEmpty().replace('\n', '\u2028')
-                    ).joinToString("\n")).apply()
-                }
+                runCatching { artPrefs.edit().putString(r.id, found.saveText()).apply() }
+            }
+        }
+    }
+
+    // ---- The same artwork and details by show name, for series rules that have nothing recorded to look it up from.
+    private val _titleArt = MutableStateFlow<Map<String, RecordingArt>>(emptyMap())
+    /** posterKey(title) -> backdrop, description and details. */
+    val titleArt: StateFlow<Map<String, RecordingArt>> = _titleArt.asStateFlow()
+    private val triedTitleArt = HashSet<String>()
+    private var lastArtTitles: List<TitleAsk> = emptyList()
+
+    fun loadTitleArt(list: List<TitleAsk>) {
+        lastArtTitles = list
+        val todo = list.filter { it.title.isNotBlank() && triedTitleArt.add(posterKey(it.title)) }
+        if (todo.isEmpty()) return
+        viewModelScope.launch {
+            for (ask in todo) {
+                if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(ask.channelName, ask.title)) continue
+                val found = runCatching { findArt(ask) }.getOrNull() ?: continue
+                _titleArt.value = _titleArt.value + (posterKey(ask.title) to found)
             }
         }
     }
@@ -323,7 +364,12 @@ class RecordingsViewModel @Inject constructor(
     private suspend fun findArt(ask: TitleAsk): RecordingArt? {
         pickedHit(ask.title, ask.channelName, ask.series)?.meta?.let { m ->
             val backdrop = m.background ?: m.landscapePoster ?: return null
-            return RecordingArt(backdrop, m.logo, m.id.takeIf { it.isNotBlank() }, m.description?.takeIf { it.isNotBlank() })
+            return RecordingArt(
+                backdrop, m.logo, m.id.takeIf { it.isNotBlank() }, m.description?.takeIf { it.isNotBlank() },
+                genres = m.genres, release = m.releaseInfo?.takeIf { it.isNotBlank() }, runtime = m.runtime?.takeIf { it.isNotBlank() },
+                rating = m.imdbRating?.takeIf { it > 0f }?.let { String.format(java.util.Locale.US, "%.1f", it) },
+                director = m.director, cast = m.cast, detailed = true,
+            )
         }
         val hit = posterResolver.titleFor(ask.title, hintFor(ask.series)) ?: return null
         val movie = hit.type.equals("movie", ignoreCase = true)
@@ -339,7 +385,17 @@ class RecordingsViewModel @Inject constructor(
         val logo = tmdb?.logo ?: hit.meta.logo
         if (backdrop == null) return null
         val about = (tmdb?.description ?: hit.meta.description)?.takeIf { it.isNotBlank() }
-        return RecordingArt(backdrop, logo, hit.meta.id.takeIf { it.isNotBlank() }, about)
+        return RecordingArt(
+            backdrop, logo, hit.meta.id.takeIf { it.isNotBlank() }, about,
+            genres = tmdb?.genres?.takeIf { it.isNotEmpty() } ?: hit.meta.genres,
+            release = (tmdb?.releaseInfo ?: hit.meta.releaseInfo)?.takeIf { it.isNotBlank() },
+            runtime = tmdb?.runtimeMinutes?.takeIf { it > 0 }?.let { "$it min" } ?: hit.meta.runtime?.takeIf { it.isNotBlank() },
+            rating = (tmdb?.rating?.takeIf { it > 0.0 } ?: hit.meta.imdbRating?.takeIf { it > 0f }?.toDouble())
+                ?.let { String.format(java.util.Locale.US, "%.1f", it) },
+            director = tmdb?.director?.takeIf { it.isNotEmpty() } ?: hit.meta.director,
+            cast = tmdb?.castMembers?.map { it.name }?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: hit.meta.cast,
+            detailed = true,
+        )
     }
 
     // ---- Episode names, for recordings whose guide gave none (shown first in a show's folder).
@@ -507,6 +563,12 @@ class RecordingsViewModel @Inject constructor(
         _titlePosters.value = _titlePosters.value - titles.map { posterKey(it.title) }.toSet()
         if (recs.isNotEmpty()) { loadPosters(lastRecordings); loadArt(lastRecordings); loadAbout(lastRecordings); loadEpisodeNames(lastRecordings) }
         if (titles.isNotEmpty()) loadTitlePosters(lastTitles)
+        val artTitles = lastArtTitles.filter { hit(it.title) }
+        if (artTitles.isNotEmpty()) {
+            artTitles.forEach { triedTitleArt.remove(posterKey(it.title)) }
+            _titleArt.value = _titleArt.value - artTitles.map { posterKey(it.title) }.toSet()
+            loadTitleArt(lastArtTitles)
+        }
     }
 
     private fun currentTitle(rec: LiveTvRecording) = lastRecordings.any {
@@ -700,6 +762,14 @@ fun RecordingsScreen(
         )
     }
     fun posterOf(rec: LiveTvRecording): String? = posters[rec.id] ?: titlePosters[posterKey(rec.title)]
+    // Backdrops and descriptions for the Modern Series rules tab's cards (board 49).
+    val titleArt by viewModel.titleArt.collectAsStateWithLifecycle()
+    if (modern) LaunchedEffect(seriesRules, repeatRules) {
+        viewModel.loadTitleArt(
+            seriesRules.filterNot { it.matchKeyword }.map { RecordingsViewModel.TitleAsk(it.title, it.channel.name, series = true) } +
+                repeatRules.map { RecordingsViewModel.TitleAsk(it.title, it.channel.name) }
+        )
+    }
 
     androidx.compose.runtime.CompositionLocalProvider(
         com.nuvio.tv.livetv.ui.LocalGuideDarkness provides look.guideInfoBackground
@@ -846,6 +916,12 @@ fun RecordingsScreen(
                             onMenu = { menuFor = it },
                             onOpenFolder = { openShowKey = it },
                             onSeriesOptions = { seriesMenu = it },
+                            art = art,
+                            onPlayFromStart = { rec -> onPlay(viewModel.playUrl(rec), rec.title, posters[rec.id], rec.id, true) },
+                            onMove = if (storage.choices.size > 1) ({ recs -> movePick = recs }) else null,
+                            onDelete = { confirmDelete = it },
+                            onDeleteAll = { confirmDeleteShow = it },
+                            onSeriesBackups = { seriesBackupMenu = it.id },
                         )
                         else LazyVerticalGrid(
                             columns = GridCells.Fixed(POSTER_COLUMNS),
@@ -920,6 +996,53 @@ fun RecordingsScreen(
                     }
                     else -> {
                         if (!hasSeries) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_series))
+                        else if (modern) MuiSeriesTab(
+                            entries = seriesRules.map { MuiRuleEntry.Series(it) } + repeatRules.map { MuiRuleEntry.Repeat(it) },
+                            titlePosters = titlePosters,
+                            titleArt = titleArt,
+                            schedules = schedules,
+                            use24h = use24h,
+                            firstRequester = first,
+                            lineOf = { e ->
+                                when (e) {
+                                    is MuiRuleEntry.Series -> (when {
+                                        e.rule.matchKeyword -> recContext.getString(R.string.iptv_keyword_recording_rule)
+                                        e.rule.newOnly -> recContext.getString(R.string.iptv_rec_new_episodes)
+                                        else -> recContext.getString(R.string.iptv_rec_all_episodes)
+                                    }) + " · " + (if (e.rule.keepLast > 0) recContext.getString(R.string.iptv_rec_keep_last, e.rule.keepLast) else recContext.getString(R.string.iptv_rec_keep_all))
+                                    is MuiRuleEntry.Repeat -> RepeatRule.daysLabel(recContext, e.rule.days) + " " + repeatTime(e.rule.minuteOfDay, use24h)
+                                }
+                            },
+                            extraOf = { r ->
+                                val pre = if (r.preMin >= 0) r.preMin else liveSettings.recordPreMinutes
+                                val post = if (r.postMin >= 0) r.postMin else liveSettings.recordPostMinutes
+                                listOf(
+                                    if (pre == 0) recContext.getString(R.string.iptv_rec_pad_no_early) else recContext.getString(R.string.iptv_rec_pad_before, pre),
+                                    if (post == 0) recContext.getString(R.string.iptv_rec_pad_no_extra) else recContext.getString(R.string.iptv_rec_pad_after, post),
+                                ).joinToString(" · ")
+                            },
+                            recordedCount = { title -> done.count { posterKey(it.title) == posterKey(title) } },
+                            backupCount = { r -> viewModel.scheduler.backupCopies(r).count { it.usable && !it.skipped } },
+                            onRecorded = { title ->
+                                val show = entries.firstOrNull { it is RecordedShow && posterKey(it.title) == posterKey(title) }
+                                pickedTab = TAB_RECORDED
+                                if (show != null) openShowKey = show.key
+                            },
+                            onOptions = { e ->
+                                when (e) {
+                                    is MuiRuleEntry.Series -> seriesMenu = e.rule
+                                    is MuiRuleEntry.Repeat -> repeatMenu = e.rule
+                                }
+                            },
+                            onStop = { e ->
+                                when (e) {
+                                    is MuiRuleEntry.Series -> viewModel.scheduler.removeSeries(e.rule.id)
+                                    is MuiRuleEntry.Repeat -> viewModel.scheduler.removeRepeat(e.rule.id)
+                                }
+                            },
+                            onBackups = { seriesBackupMenu = it.id },
+                            onSchedule = { scheduleMenu = it },
+                        )
                         else LazyVerticalGrid(
                             columns = GridCells.Fixed(POSTER_COLUMNS),
                             horizontalArrangement = Arrangement.spacedBy(16.dp),

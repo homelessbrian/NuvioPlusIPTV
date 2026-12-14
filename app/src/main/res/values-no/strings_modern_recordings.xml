@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Serievalg</string>
     <string name="mui_rec_hold_hint">Hold inne OK på en episode for flere valg</string>
+    <string name="mui_play_next">Spill av neste</string>
+    <string name="mui_rec_recorded_from">Tatt opp fra %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Innspilte episoder (%1$d)</string>
+    <string name="mui_rec_coming_up">Kommer</string>
+    <string name="mui_rec_tile_channel">Kanal</string>
+    <string name="mui_rec_tile_extra">Ekstra tid</string>
+    <string name="mui_rec_nothing_coming">Ingenting er satt til opptak ennå. Nye sendinger legges til når guiden får dem.</string>
 </resources>

@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Seriealternativ</string>
     <string name="mui_rec_hold_hint">Håll in OK på ett avsnitt för fler alternativ</string>
+    <string name="mui_play_next">Spela nästa</string>
+    <string name="mui_rec_recorded_from">Inspelad från %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Inspelade avsnitt (%1$d)</string>
+    <string name="mui_rec_coming_up">Kommer snart</string>
+    <string name="mui_rec_tile_channel">Kanal</string>
+    <string name="mui_rec_tile_extra">Extra tid</string>
+    <string name="mui_rec_nothing_coming">Inget är inställt för inspelning än. Nya sändningar läggs till när guiden får dem.</string>
 </resources>

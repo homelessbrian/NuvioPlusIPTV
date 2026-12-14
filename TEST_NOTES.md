@@ -20,6 +20,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Modern Recordings: the Recorded tab's right side is now a details card with a big backdrop, logo, year, rating, runtime and description (from TMDB). Series get Play next / Series options / Backup Channels / Move All / Delete All above the episodes; films get Play / Play from beginning / Move To / Delete. Show rows show the channel logo beside the line under the title.
+- Modern Recordings Series tab: the highlighted series or repeat shows a backdrop card with Recorded episodes / Series options / Stop, tiles for what it records, channel, extra time and backup channels, and a Coming up list.
+- Modern Downloads: a downloaded series now has the same backdrop details card as a movie, with Play / Move To / Remove All above its episodes.
 - Modern Recordings: while something is recording, Up from the list now lands on the Recording now strip's Watch / Stop instead of jumping over it to the tabs.
 
 

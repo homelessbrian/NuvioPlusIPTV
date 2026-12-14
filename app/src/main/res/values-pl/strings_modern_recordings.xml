@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Opcje serialu</string>
     <string name="mui_rec_hold_hint">Przytrzymaj OK na odcinku, aby zobaczyć więcej opcji</string>
+    <string name="mui_play_next">Odtwórz następny</string>
+    <string name="mui_rec_recorded_from">Nagrano z %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Nagrane odcinki (%1$d)</string>
+    <string name="mui_rec_coming_up">Wkrótce</string>
+    <string name="mui_rec_tile_channel">Kanał</string>
+    <string name="mui_rec_tile_extra">Dodatkowy czas</string>
+    <string name="mui_rec_nothing_coming">Nic jeszcze nie zaplanowano do nagrania. Nowe emisje pojawią się, gdy przewodnik je otrzyma.</string>
 </resources>

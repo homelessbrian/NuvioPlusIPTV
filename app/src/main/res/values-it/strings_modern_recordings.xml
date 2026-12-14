@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Opzioni della serie</string>
     <string name="mui_rec_hold_hint">Tieni premuto OK su un episodio per altre opzioni</string>
+    <string name="mui_play_next">Riproduci successivo</string>
+    <string name="mui_rec_recorded_from">Registrato da %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Episodi registrati (%1$d)</string>
+    <string name="mui_rec_coming_up">In arrivo</string>
+    <string name="mui_rec_tile_channel">Canale</string>
+    <string name="mui_rec_tile_extra">Tempo extra</string>
+    <string name="mui_rec_nothing_coming">Ancora niente da registrare. Le nuove messe in onda si aggiungono quando la guida le riceve.</string>
 </resources>

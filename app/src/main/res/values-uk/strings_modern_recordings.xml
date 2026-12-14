@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Параметри серіалу</string>
     <string name="mui_rec_hold_hint">Утримуйте OK на серії, щоб відкрити інші параметри</string>
+    <string name="mui_play_next">Дивитися наступну</string>
+    <string name="mui_rec_recorded_from">Записано з %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Записані серії (%1$d)</string>
+    <string name="mui_rec_coming_up">Незабаром</string>
+    <string name="mui_rec_tile_channel">Канал</string>
+    <string name="mui_rec_tile_extra">Додатковий час</string>
+    <string name="mui_rec_nothing_coming">Поки нічого не заплановано. Нові покази додаються, коли вони з\'являються в телегіді.</string>
 </resources>

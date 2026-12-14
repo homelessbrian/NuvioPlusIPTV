@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">सीरीज़ विकल्प</string>
     <string name="mui_rec_hold_hint">अधिक विकल्पों के लिए किसी एपिसोड पर OK दबाए रखें</string>
+    <string name="mui_play_next">अगला चलाएँ</string>
+    <string name="mui_rec_recorded_from">%1$s से रिकॉर्ड किया गया · %2$s</string>
+    <string name="mui_rec_recorded_episodes">रिकॉर्ड किए गए एपिसोड (%1$d)</string>
+    <string name="mui_rec_coming_up">आने वाले</string>
+    <string name="mui_rec_tile_channel">चैनल</string>
+    <string name="mui_rec_tile_extra">अतिरिक्त समय</string>
+    <string name="mui_rec_nothing_coming">अभी रिकॉर्ड करने के लिए कुछ सेट नहीं है। गाइड में आते ही नए प्रसारण जुड़ जाएँगे।</string>
 </resources>

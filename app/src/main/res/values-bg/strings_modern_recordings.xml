@@ -2,4 +2,11 @@
 <resources>
     <string name="mui_rec_series_options">Опции за сериала</string>
     <string name="mui_rec_hold_hint">Задръжте OK върху епизод за още опции</string>
+    <string name="mui_play_next">Пусни следващия</string>
+    <string name="mui_rec_recorded_from">Записано от %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Записани епизоди (%1$d)</string>
+    <string name="mui_rec_coming_up">Предстоящи</string>
+    <string name="mui_rec_tile_channel">Канал</string>
+    <string name="mui_rec_tile_extra">Допълнително време</string>
+    <string name="mui_rec_nothing_coming">Още няма нищо за запис. Новите излъчвания се добавят, когато ги получи програмата.</string>
 </resources>
