@@ -6,6 +6,14 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,24 +35,139 @@ import com.nuvio.tv.livetv.ui.LiveTvViewModel
 import java.text.DateFormat
 import java.util.Date
 
-/** Past shows of a channel with an archive: pick one to replay it. */
+
+/**
+ * Past shows (boards 42–43): every show the channel can still replay, read from the stored guide for its catch-up
+ * days, grouped by day with day pills at the top (OK on a day jumps to it). OK plays a show from the start; hold OK
+ * to record it or find it in Nuvio. Opened from the Channels tab's panel and from hold OK › Past shows.
+ */
 @Composable
-internal fun MuiArchiveSheet(vm: LiveTvViewModel, channel: LiveChannel, onBack: () -> Unit, onPlay: () -> Unit) {
-    val now = vm.now.value
-    val past = remember(channel.key) {
-        vm.programs.value[channel.key].orEmpty().filter { it.stopMs <= now && it.stopMs > now - 7 * 24 * 3_600_000L }.sortedByDescending { it.startMs }.take(60)
+internal fun MuiArchiveSheet(
+    vm: LiveTvViewModel,
+    channel: LiveChannel,
+    onBack: () -> Unit,
+    onPlay: () -> Unit,
+    onFindTitle: (com.nuvio.tv.livetv.ui.NuvioTitle) -> Unit = {},
+    onFindSearch: (String) -> Unit = {},
+) {
+    val use24h = vm.settings.collectAsState().value.use24HourClock
+    val shows by androidx.compose.runtime.produceState<List<com.nuvio.tv.livetv.model.EpgProgram>?>(null, channel.key) {
+        value = runCatching { vm.pastShows(channel) }.getOrDefault(emptyList())
     }
-    val none = stringResource(R.string.mui7_archive_none)
     val cannot = stringResource(R.string.mui7_cannot_replay)
-    val fmt = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-    MuiMenu(
-        title = stringResource(R.string.mui7_archive_title), subtitle = channel.name, onClose = onBack, wide = true,
-        items = if (past.isEmpty()) listOf(MuiItem(none, header = true)) else past.map { p ->
-            MuiItem(p.title, hint = fmt.format(Date(p.startMs)), icon = Icons.Filled.Check.takeIf { false }) {
-                if (vm.playCatchup(channel, p)) onPlay() else LiveTvNotice.show(cannot)
+    val dayKey = remember { java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US) }
+    val dayLong = remember { java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()) }
+    val dayShort = remember { java.text.SimpleDateFormat("EEE d", java.util.Locale.getDefault()) }
+    val todayKey = remember { dayKey.format(java.util.Date()) }
+    val yesterdayKey = remember { dayKey.format(java.util.Date(System.currentTimeMillis() - 24 * 3_600_000L)) }
+    val today = stringResource(R.string.mui_today)
+    val yesterday = stringResource(R.string.mui_yesterday)
+    fun dayName(ms: Long, long: Boolean): String {
+        val k = dayKey.format(java.util.Date(ms))
+        return when (k) {
+            todayKey -> if (long) "$today · ${dayLong.format(java.util.Date(ms))}" else today
+            yesterdayKey -> if (long) "$yesterday · ${dayLong.format(java.util.Date(ms))}" else yesterday
+            else -> if (long) dayLong.format(java.util.Date(ms)) else dayShort.format(java.util.Date(ms))
+        }
+    }
+    val list = shows.orEmpty()
+    val days = remember(list) { list.groupBy { dayKey.format(java.util.Date(it.startMs)) }.toList() }
+    // Rows of the list: a heading per day, then its shows (index of each day's heading, for the day pills).
+    val headingAt = remember(days) {
+        var i = 0
+        days.associate { (k, l) -> (k to i).also { i += 1 + l.size } }
+    }
+    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var pickedDay by remember { mutableStateOf<String?>(null) }
+    var menuFor by remember { mutableStateOf<com.nuvio.tv.livetv.model.EpgProgram?>(null) }
+    val firstReq = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(list.isNotEmpty()) {
+        if (list.isNotEmpty()) repeat(6) { kotlinx.coroutines.delay(50); if (runCatching { firstReq.requestFocus() }.getOrDefault(false)) return@LaunchedEffect }
+    }
+    val days0 = channel.catchup?.days?.coerceIn(1, 14) ?: 0
+    MuiSidePanel(
+        title = stringResource(R.string.mui7_archive_title),
+        subtitle = "${channel.number} ${channel.name} · " + stringResource(R.string.mui_past_catchup_days, days0),
+        onClose = onBack, width = 560.dp, scroll = false,
+    ) {
+        if (shows == null) { MuiText(stringResource(R.string.mui_past_loading), size = 15, color = Mui.Dim); return@MuiSidePanel }
+        if (list.isEmpty()) { MuiText(stringResource(R.string.mui7_archive_none), size = 15, color = Mui.Dim, maxLines = 3); return@MuiSidePanel }
+        // ---- the days
+        androidx.compose.foundation.lazy.LazyRow(
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 6.dp, horizontal = 2.dp),
+        ) {
+            items(days.size) { i ->
+                val (k, l) = days[i]
+                MuiPill(dayName(l.first().startMs, long = false), selected = (pickedDay ?: days.first().first) == k, height = 34.dp, off = Mui.Raised,
+                    onClick = { pickedDay = k; scope.launch { state.scrollToItem(headingAt[k] ?: 0) } })
             }
-        },
-    )
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.height(4.dp))
+        androidx.compose.foundation.lazy.LazyColumn(
+            Modifier.weight(1f).fillMaxWidth().muiGlowRoom(6.dp), state = state,
+            contentPadding = muiGlowPadding(bottom = 20.dp, room = 6.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
+        ) {
+            var firstRow = true
+            days.forEach { (k, l) ->
+                item(key = "d:$k") {
+                    MuiText(dayName(l.first().startMs, long = true).uppercase(java.util.Locale.getDefault()), size = 12, weight = FontWeight.Bold, color = Mui.Dim,
+                        modifier = Modifier.padding(top = 10.dp, bottom = 2.dp, start = 4.dp))
+                }
+                l.forEach { p ->
+                    val req = if (firstRow) firstReq else null
+                    firstRow = false
+                    item(key = "p:${p.startMs}") {
+                        PastShowRow(p, use24h, req,
+                            onFocus = { if (pickedDay != k) pickedDay = k },
+                            onLong = { menuFor = p }) {
+                            if (vm.playCatchup(channel, p)) onPlay() else LiveTvNotice.show(cannot)
+                        }
+                    }
+                }
+            }
+        }
+        MuiText(stringResource(R.string.mui_past_hint), size = 13, color = Mui.Dim, maxLines = 2, modifier = Modifier.padding(top = 8.dp))
+    }
+    menuFor?.let { p ->
+        MuiMenu(
+            title = p.title, subtitle = channel.name, onClose = { menuFor = null },
+            items = listOf(
+                MuiItem(stringResource(R.string.mui_watch_from_the_start), icon = Icons.Filled.Replay) {
+                    menuFor = null
+                    if (vm.playCatchup(channel, p)) onPlay() else LiveTvNotice.show(cannot)
+                },
+                MuiItem(stringResource(R.string.mui_record), icon = Icons.Filled.FiberManualRecord) { menuFor = null; LiveTvNotice.show(vm.scheduler.add(channel, p)) },
+                MuiItem(stringResource(R.string.mpb_find_in_nuvio), icon = Icons.Filled.Search) {
+                    menuFor = null
+                    vm.findInNuvio(p, channel, onTitle = onFindTitle, onSearch = onFindSearch)
+                },
+            ),
+        )
+    }
+}
+
+/** One past show: its start time, title, category and length, and the replay mark. */
+@Composable
+private fun PastShowRow(p: com.nuvio.tv.livetv.model.EpgProgram, use24h: Boolean, requester: androidx.compose.ui.focus.FocusRequester?, onFocus: () -> Unit, onLong: () -> Unit, onClick: () -> Unit) {
+    MuiFocusBox(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), scale = 1f, requester = requester, fill = Mui.Focus,
+        onFocusChange = { if (it) onFocus() }, onLong = onLong, onClick = onClick) { focused ->
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 14.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            MuiText(com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h), size = 14, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.width(80.dp))
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                MuiText(p.title, size = 15, weight = FontWeight.Bold)
+                val mins = ((p.stopMs - p.startMs) / 60_000L).toInt()
+                val len = if (mins >= 60) "${mins / 60} h" + (if (mins % 60 > 0) " ${mins % 60}" else "") else "$mins min"
+                MuiText(listOfNotNull(p.category?.takeIf { it.isNotBlank() }, len).joinToString(" · "), size = 12, color = Mui.Dim)
+            }
+            androidx.compose.material3.Icon(Icons.Filled.Replay, null, tint = if (focused) Mui.accent else Mui.Dim, modifier = Modifier.size(18.dp))
+        }
+    }
 }
 
 /** The small chips of the channels being copied (up to three, then "+N"). */

@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Las copas no tienen tabla, así que aquí se ven los canales.</string>
     <string name="msp_panel_empty">Ve a un partido para verlo aquí.</string>
     <string name="msp_sections_hint">OK: info del partido  ·  Mantén OK: verlo en la ventana  ·  ◀ ▶ por la fila</string>
+    <string name="mui_past_pill">Programas pasados · %1$d días</string>
+    <string name="mui_past_catchup_days">catch-up %1$d días</string>
+    <string name="mui_past_loading">Cargando programas pasados…</string>
+    <string name="mui_past_hint">OK: reproducir desde el inicio · Mantén OK: grabar o buscar · ▲ / ▼ por los días</string>
 </resources>

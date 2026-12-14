@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">У кубковых матчей нет таблицы, поэтому здесь показаны каналы.</string>
     <string name="msp_panel_empty">Выберите матч, чтобы увидеть его здесь.</string>
     <string name="msp_sections_hint">OK: инфо о матче  ·  Удерживайте OK: смотреть в окне  ·  ◀ ▶ по ряду</string>
+    <string name="mui_past_pill">Прошедшие передачи · %1$d дн.</string>
+    <string name="mui_past_catchup_days">архив %1$d дн.</string>
+    <string name="mui_past_loading">Загрузка прошедших передач…</string>
+    <string name="mui_past_hint">OK: смотреть с начала · Удерживайте OK: запись или поиск · ▲ / ▼ по дням</string>
 </resources>

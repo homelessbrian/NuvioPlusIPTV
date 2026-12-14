@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.record
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.border
@@ -706,7 +707,7 @@ fun RecordingsScreen(
         modifier = Modifier
             .fillMaxSize()
             // The same background as the guide and Sports (Settings → Live TV → Guide & Sports Background).
-            .then(if (modern) Modifier.background(com.nuvio.tv.livetv.mui.Mui.Bg) else Modifier.guideBackdrop(look.guideBackdrop))
+            .then(if (modern) Modifier.muiScreenBackground() else Modifier.guideBackdrop(look.guideBackdrop))
     ) {
         // The guide's background: the theme's glow behind the top of the screen.
         if (!modern) com.nuvio.tv.livetv.ui.ThemeGlow(look.guideBackdrop, Modifier.fillMaxWidth().height(260.dp))

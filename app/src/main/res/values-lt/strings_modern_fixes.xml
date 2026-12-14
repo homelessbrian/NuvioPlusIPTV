@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Taurės varžybos neturi lentelės, todėl čia rodomi kanalai.</string>
     <string name="msp_panel_empty">Pereikite prie rungtynių, kad matytumėte čia.</string>
     <string name="msp_sections_hint">OK: rungtynių informacija  ·  Laikykite OK: žiūrėti lange  ·  ◀ ▶ per eilutę</string>
+    <string name="mui_past_pill">Ankstesnės laidos · %1$d d.</string>
+    <string name="mui_past_catchup_days">catch-up %1$d d.</string>
+    <string name="mui_past_loading">Įkeliamos ankstesnės laidos…</string>
+    <string name="mui_past_hint">OK: leisti nuo pradžios · Laikykite OK: įrašyti arba rasti · ▲ / ▼ per dienas</string>
 </resources>

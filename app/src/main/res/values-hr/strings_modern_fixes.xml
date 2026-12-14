@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Kupovi nemaju tablicu, pa se ovdje prikazuju kanali.</string>
     <string name="msp_panel_empty">Prijeđite na utakmicu da je vidite ovdje.</string>
     <string name="msp_sections_hint">OK: info o utakmici  ·  Držite OK: gledajte u prozoru  ·  ◀ ▶ kroz red</string>
+    <string name="mui_past_pill">Prošle emisije · %1$d dana</string>
+    <string name="mui_past_catchup_days">catch-up %1$d dana</string>
+    <string name="mui_past_loading">Učitavanje prošlih emisija…</string>
+    <string name="mui_past_hint">OK: pokreni od početka · Drži OK: snimi ili pronađi · ▲ / ▼ kroz dane</string>
 </resources>

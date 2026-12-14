@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Pas de classement pour les coupes : les chaînes s\'affichent ici.</string>
     <string name="msp_panel_empty">Placez-vous sur un match pour le voir ici.</string>
     <string name="msp_sections_hint">OK : infos du match  ·  Maintenir OK : le regarder dans la fenêtre  ·  ◀ ▶ dans la rangée</string>
+    <string name="mui_past_pill">Émissions passées · %1$d jours</string>
+    <string name="mui_past_catchup_days">replay %1$d jours</string>
+    <string name="mui_past_loading">Chargement des émissions passées…</string>
+    <string name="mui_past_hint">OK : lire depuis le début · Maintenir OK : enregistrer ou rechercher · ▲ / ▼ entre les jours</string>
 </resources>

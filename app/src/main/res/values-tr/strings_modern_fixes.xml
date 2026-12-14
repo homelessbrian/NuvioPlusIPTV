@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Kupa maçlarının tablosu olmadığından burada kanallar gösterilir.</string>
     <string name="msp_panel_empty">Burada görmek için bir maça gelin.</string>
     <string name="msp_sections_hint">OK: maç bilgisi  ·  OK basılı: pencerede izle  ·  ◀ ▶ satırda gez</string>
+    <string name="mui_past_pill">Geçmiş programlar · %1$d gün</string>
+    <string name="mui_past_catchup_days">catch-up %1$d gün</string>
+    <string name="mui_past_loading">Geçmiş programlar yükleniyor…</string>
+    <string name="mui_past_hint">OK: baştan oynat · OK basılı tut: kaydet veya bul · ▲ / ▼ günler arasında</string>
 </resources>

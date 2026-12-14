@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Ndeshjet e kupës nuk kanë tabelë, prandaj këtu shfaqen kanalet.</string>
     <string name="msp_panel_empty">Kaloni te një ndeshje për ta parë këtu.</string>
     <string name="msp_sections_hint">OK: info e ndeshjes  ·  Mbani OK: shikojeni në dritare  ·  ◀ ▶ nëpër rresht</string>
+    <string name="mui_past_pill">Emisionet e kaluara · %1$d ditë</string>
+    <string name="mui_past_catchup_days">catch-up %1$d ditë</string>
+    <string name="mui_past_loading">Po ngarkohen emisionet e kaluara…</string>
+    <string name="mui_past_hint">OK: luaj nga fillimi · Mbaj OK: regjistro ose gjej · ▲ / ▼ nëpër ditë</string>
 </resources>

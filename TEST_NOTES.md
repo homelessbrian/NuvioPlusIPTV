@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern Live TV, Channels tab: channels with catch-up show a ↺ after their name, and the preview panel has a Past shows button for the playing channel. It opens a list of every show you can still replay, by day: OK plays it from the start, hold OK to record it or find it in Nuvio. Hold OK on a channel › Past shows opens the same list (it used to come up empty).
 - New look: Live TV display (⚙ menu, both tabs) replaces Guide display: Groups & channels, Guide, and Look & filters pages with every display setting (Open Live TV on, Open on group, group icons, counts, playlist headings, built-in groups, channel numbers/logos/names, info panel and its parts, preview, darkness, background, channel filters).
 - New look: the group lists (Channels tab and the Guide's group panel) have playlist headings again; OK on a heading folds or unfolds it, and it stays folded.
 - New look: holding OK on a show in the Guide opens its menu (it used to show nothing and lock the remote until Back). OK in full screen brings up the play bar instead of leaving to the guide. Play bar: every button fits (names show on the highlighted one when space is short), the Quick Channels hint and Quick Channels sit inside the bar's fade / card, and the panel style (also the channel-surfing bar) no longer touches the bottom. Overlay mode is drawn at the new look's size (channel card about a third of the screen).
@@ -29,6 +30,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- Modern Interface: On Demand now has the clock at the top right like the other pages (tidy view and normal view).
+- Modern Interface: the background colour picked in Live TV display › Background (or Settings › Live TV) now shows on Live TV (both tabs, the panels let it through), Sports, Calendar, On Demand, Follow and Recordings. Match theme keeps the plain dark grey.
 - New look: On Demand with Tidy View shows its own header and placeholder rows while loading (no flash of the old page). Focus outlines are no longer cut off at the edges of On Demand, Recordings, Downloads and Calendar lists, and rows come back to the card you were on. Calendar: Up from the first entry lands on the tab you are on.
 - New look: top-bar tabs are the same height as the round buttons; Recordings, Downloads, On Demand and Calendar settings are a round ⚙ (name shows when highlighted), and Calendar's ⚙ sits by the clock. Game page: coming down from the buttons lands on the open tab instead of switching tabs.
 - On Demand keeps its Movies and Series tabs in Tidy View and lets you reach the toolbar from the first poster. Search and downloaded playback return focus to the control or title you used.

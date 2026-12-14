@@ -1388,6 +1388,22 @@ class LiveTvViewModel @Inject constructor(
         }
     }
 
+    /**
+     * A channel's past shows that catch-up can still replay, read from the stored guide for its catch-up days (the
+     * guide keeps only now/next and browsed hours in memory), with the guide's time shift; newest first.
+     */
+    suspend fun pastShows(channel: LiveChannel): List<EpgProgram> {
+        val c = channel.catchup ?: return emptyList()
+        val now = System.currentTimeMillis()
+        val shift = settings.value.epgOffsetMinutes * 60_000L
+        val from = now - c.days.coerceIn(1, 14) * 24L * 3_600_000L
+        return repository.listingsBetween(channel.key, from - shift, now - shift)
+            .map { if (shift == 0L) it else it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) }
+            .filter { it.stopMs <= now && CatchupUrlBuilder.isAvailable(channel, it, now) }
+            .distinctBy { it.startMs }
+            .sortedByDescending { it.startMs }
+    }
+
     /** Guide scrolled ahead or back: load those hours from the guide database if needed. */
     fun ensureGuideRange(fromMs: Long, toMs: Long, channelKeys: List<String>) {
         val shift = settings.value.epgOffsetMinutes * 60_000L

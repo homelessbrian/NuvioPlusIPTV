@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Bekerwedstrijden hebben geen stand, dus hier staan de zenders.</string>
     <string name="msp_panel_empty">Ga naar een wedstrijd om hem hier te zien.</string>
     <string name="msp_sections_hint">OK: wedstrijdinfo  ·  Houd OK: kijk in het venster  ·  ◀ ▶ door de rij</string>
+    <string name="mui_past_pill">Eerdere programma\'s · %1$d dagen</string>
+    <string name="mui_past_catchup_days">terugkijken %1$d dagen</string>
+    <string name="mui_past_loading">Eerdere programma\'s laden…</string>
+    <string name="mui_past_hint">OK: vanaf het begin afspelen · Houd OK ingedrukt: opnemen of zoeken · ▲ / ▼ door de dagen</string>
 </resources>

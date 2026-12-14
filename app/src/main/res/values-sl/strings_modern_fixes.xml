@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Pokalne tekme nimajo lestvice, zato so tu prikazani kanali.</string>
     <string name="msp_panel_empty">Pojdite na tekmo, da jo vidite tukaj.</string>
     <string name="msp_sections_hint">OK: podatki o tekmi  ·  Pridržite OK: glejte v oknu  ·  ◀ ▶ po vrsti</string>
+    <string name="mui_past_pill">Pretekle oddaje · %1$d dni</string>
+    <string name="mui_past_catchup_days">catch-up %1$d dni</string>
+    <string name="mui_past_loading">Nalaganje preteklih oddaj…</string>
+    <string name="mui_past_hint">OK: predvajaj od začetka · Držite OK: posnemi ali najdi · ▲ / ▼ po dnevih</string>
 </resources>

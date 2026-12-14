@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">למשחקי גביע אין טבלה, לכן מוצגים כאן הערוצים.</string>
     <string name="msp_panel_empty">עבור למשחק כדי לראות אותו כאן.</string>
     <string name="msp_sections_hint">OK: פרטי המשחק  ·  החזק OK: צפה בחלון  ·  ◀ ▶ לאורך השורה</string>
+    <string name="mui_past_pill">תוכניות קודמות · %1$d ימים</string>
+    <string name="mui_past_catchup_days">צפייה חוזרת %1$d ימים</string>
+    <string name="mui_past_loading">טוען תוכניות קודמות…</string>
+    <string name="mui_past_hint">OK: הפעלה מההתחלה · החזק OK: הקלטה או חיפוש · ▲ / ▼ בין הימים</string>
 </resources>

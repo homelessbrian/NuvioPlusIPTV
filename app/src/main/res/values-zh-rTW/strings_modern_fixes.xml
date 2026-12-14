@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">盃賽沒有積分榜，所以這裡顯示頻道。</string>
     <string name="msp_panel_empty">移到一場比賽即可在此查看。</string>
     <string name="msp_sections_hint">OK：比賽資訊  ·  長按 OK：在視窗中觀看  ·  ◀ ▶ 在一列中移動</string>
+    <string name="mui_past_pill">往期節目 · %1$d 天</string>
+    <string name="mui_past_catchup_days">回看 %1$d 天</string>
+    <string name="mui_past_loading">正在載入往期節目…</string>
+    <string name="mui_past_hint">OK：從頭播放 · 長按 OK：錄製或尋找 · ▲ / ▼ 切換日期</string>
 </resources>

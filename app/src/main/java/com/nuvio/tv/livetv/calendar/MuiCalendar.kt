@@ -109,7 +109,7 @@ internal fun MuiCalendarChrome(
     viewFocus: FocusRequester,
     body: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(Mui.Bg).padding(start = 40.dp, end = 40.dp, top = 26.dp)) {
+    Column(Modifier.fillMaxSize().muiScreenBackground().padding(start = 40.dp, end = 40.dp, top = 26.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MuiText(stringResource(R.string.calendar_title), size = 24, strong = true, modifier = Modifier.padding(end = 10.dp))
             if (viewsShown) {

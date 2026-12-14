@@ -86,4 +86,8 @@
     <string name="msp_no_table_note">Jogos de copa não têm tabela, então os canais aparecem aqui.</string>
     <string name="msp_panel_empty">Vá até um jogo para vê-lo aqui.</string>
     <string name="msp_sections_hint">OK: info do jogo  ·  Segure OK: assista na janela  ·  ◀ ▶ pela fileira</string>
+    <string name="mui_past_pill">Programas anteriores · %1$d dias</string>
+    <string name="mui_past_catchup_days">catch-up %1$d dias</string>
+    <string name="mui_past_loading">Carregando programas anteriores…</string>
+    <string name="mui_past_hint">OK: reproduzir do início · Segure OK: gravar ou buscar · ▲ / ▼ pelos dias</string>
 </resources>
