@@ -713,4 +713,7 @@
     <string name="sharing_section_choices_summary">Quels réglages les profils partagent, et lesquels se synchronisent</string>
     <string name="sharing_section_profiles">Profils</string>
     <string name="sharing_section_profiles_summary">Gérez les profils et copiez des réglages entre eux</string>
+    <string name="sharing_f_live_search_start_guide">Onglet de recherche depuis le guide</string>
+    <string name="sharing_f_live_search_start_ondemand">Onglet de recherche depuis À la demande</string>
+    <string name="sharing_f_live_search_everything_catalog">Tout inclut les films et séries</string>
 </resources>

@@ -712,4 +712,7 @@
     <string name="sharing_section_choices_summary">Кои настройки профилите споделят и кои се синхронизират</string>
     <string name="sharing_section_profiles">Профили</string>
     <string name="sharing_section_profiles_summary">Управлявайте профили и копирайте настройки между тях</string>
+    <string name="sharing_f_live_search_start_guide">Раздел за търсене от справочника</string>
+    <string name="sharing_f_live_search_start_ondemand">Раздел за търсене от По поискване</string>
+    <string name="sharing_f_live_search_everything_catalog">Всичко включва филми и сериали</string>
 </resources>

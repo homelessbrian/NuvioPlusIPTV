@@ -713,4 +713,7 @@
     <string name="sharing_section_choices_summary">Koje postavke profili dijele, a koje se sinhronizuju</string>
     <string name="sharing_section_profiles">Profili</string>
     <string name="sharing_section_profiles_summary">Upravljajte profilima i kopirajte postavke među njima</string>
+    <string name="sharing_f_live_search_start_guide">Kartica pretrage iz vodiča</string>
+    <string name="sharing_f_live_search_start_ondemand">Kartica pretrage iz Na zahtjev</string>
+    <string name="sharing_f_live_search_everything_catalog">Sve uključuje filmove i serije</string>
 </resources>

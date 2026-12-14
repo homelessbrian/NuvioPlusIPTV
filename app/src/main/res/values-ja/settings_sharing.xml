@@ -711,4 +711,7 @@
     <string name="sharing_section_choices_summary">プロフィール間で共有する設定と同期する設定</string>
     <string name="sharing_section_profiles">プロフィール</string>
     <string name="sharing_section_profiles_summary">プロフィールを管理し、設定をコピーします</string>
+    <string name="sharing_f_live_search_start_guide">番組表からの検索タブ</string>
+    <string name="sharing_f_live_search_start_ondemand">オンデマンドからの検索タブ</string>
+    <string name="sharing_f_live_search_everything_catalog">「すべて」に映画とシリーズを含める</string>
 </resources>

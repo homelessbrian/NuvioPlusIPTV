@@ -713,4 +713,7 @@
     <string name="sharing_section_choices_summary">אילו הגדרות הפרופילים משתפים ואילו מסתנכרנות</string>
     <string name="sharing_section_profiles">פרופילים</string>
     <string name="sharing_section_profiles_summary">ניהול פרופילים והעתקת הגדרות ביניהם</string>
+    <string name="sharing_f_live_search_start_guide">לשונית חיפוש מהמדריך</string>
+    <string name="sharing_f_live_search_start_ondemand">לשונית חיפוש מלפי דרישה</string>
+    <string name="sharing_f_live_search_everything_catalog">הכול כולל סרטים וסדרות</string>
 </resources>

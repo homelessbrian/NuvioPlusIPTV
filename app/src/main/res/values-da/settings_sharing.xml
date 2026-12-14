@@ -712,4 +712,7 @@
     <string name="sharing_section_choices_summary">Hvilke indstillinger profiler deler, og hvilke der synkroniseres</string>
     <string name="sharing_section_profiles">Profiler</string>
     <string name="sharing_section_profiles_summary">Administrer profiler, og kopiér indstillinger mellem dem</string>
+    <string name="sharing_f_live_search_start_guide">Søgefane fra guiden</string>
+    <string name="sharing_f_live_search_start_ondemand">Søgefane fra On Demand</string>
+    <string name="sharing_f_live_search_everything_catalog">Alt omfatter film og serier</string>
 </resources>

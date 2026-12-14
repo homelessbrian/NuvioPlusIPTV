@@ -713,4 +713,7 @@
     <string name="sharing_section_choices_summary">Que definições os perfis partilham e quais sincronizam</string>
     <string name="sharing_section_profiles">Perfis</string>
     <string name="sharing_section_profiles_summary">Gerir perfis e copiar definições entre eles</string>
+    <string name="sharing_f_live_search_start_guide">Separador de pesquisa a partir do guia</string>
+    <string name="sharing_f_live_search_start_ondemand">Separador de pesquisa a partir de A pedido</string>
+    <string name="sharing_f_live_search_everything_catalog">Tudo inclui filmes e séries</string>
 </resources>

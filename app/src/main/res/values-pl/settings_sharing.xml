@@ -714,4 +714,7 @@
     <string name="sharing_section_choices_summary">Które ustawienia profile współdzielą, a które się synchronizują</string>
     <string name="sharing_section_profiles">Profile</string>
     <string name="sharing_section_profiles_summary">Zarządzaj profilami i kopiuj ustawienia między nimi</string>
+    <string name="sharing_f_live_search_start_guide">Karta wyszukiwania z przewodnika</string>
+    <string name="sharing_f_live_search_start_ondemand">Karta wyszukiwania z Na żądanie</string>
+    <string name="sharing_f_live_search_everything_catalog">Wszystko obejmuje filmy i seriale</string>
 </resources>

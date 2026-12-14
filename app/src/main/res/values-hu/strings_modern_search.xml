@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Minden</string>
+    <string name="muisearch_settings_title">Keresési beállítások</string>
+    <string name="muisearch_opens_guide">A műsorújságból indított keresés ezen nyílik meg</string>
+    <string name="muisearch_opens_on_demand">Az Igény szerint részből indított keresés ezen nyílik meg</string>
+    <string name="muisearch_include_catalog">Filmek és sorozatok belefoglalása</string>
+    <string name="muisearch_results_look">Élő TV találatok megjelenése</string>
+    <string name="muisearch_results">Találatok</string>
+</resources>

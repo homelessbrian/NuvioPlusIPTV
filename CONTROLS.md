@@ -72,6 +72,10 @@ A playlist or guide update that fails shows a card in the top right with a **Ret
 
 In the Modern guide's **Tools** menu, **Guide display** also holds the Channel filters: **OK** on Language or Provider listings steps to the next choice, **Clear filters** resets them, and **All Live TV settings** opens Live TV settings.
 
+### Search with the Modern Interface
+
+With the Modern Interface on, search has a row of tabs under the search box (**Everything**, **Live TV**, **On Demand**, **Movies & series**) and a round gear button at the end of the row. **Down** from the search box goes to the tabs; **Left / Right** moves along them and **OK** switches tab. **Down** from the tabs goes to the first results, **Up** from the first results comes back to the tabs and **Up** again to the search box. **OK** on the gear opens **Search settings** on the right (Back closes it). A search from the guide or On Demand starts on the tab chosen there.
+
 ### Full screen with the Modern Interface
 The same remote keys and menus as the classic full screen, with these differences:
 

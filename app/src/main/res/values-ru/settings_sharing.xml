@@ -714,4 +714,7 @@
     <string name="sharing_section_choices_summary">Какие настройки общие для профилей и какие синхронизируются</string>
     <string name="sharing_section_profiles">Профили</string>
     <string name="sharing_section_profiles_summary">Управляйте профилями и копируйте настройки между ними</string>
+    <string name="sharing_f_live_search_start_guide">Вкладка поиска из программы передач</string>
+    <string name="sharing_f_live_search_start_ondemand">Вкладка поиска из «По запросу»</string>
+    <string name="sharing_f_live_search_everything_catalog">«Всё» включает фильмы и сериалы</string>
 </resources>

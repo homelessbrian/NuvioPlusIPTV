@@ -712,4 +712,7 @@
     <string name="sharing_section_choices_summary">प्रोफ़ाइलें कौन-सी सेटिंग्स साझा करती हैं और कौन-सी सिंक होती हैं</string>
     <string name="sharing_section_profiles">प्रोफ़ाइलें</string>
     <string name="sharing_section_profiles_summary">प्रोफ़ाइलें प्रबंधित करें और उनके बीच सेटिंग्स कॉपी करें</string>
+    <string name="sharing_f_live_search_start_guide">गाइड से खोज का टैब</string>
+    <string name="sharing_f_live_search_start_ondemand">ऑन डिमांड से खोज का टैब</string>
+    <string name="sharing_f_live_search_everything_catalog">सब कुछ में फ़िल्में और शो शामिल</string>
 </resources>

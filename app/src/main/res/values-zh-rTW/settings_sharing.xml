@@ -711,4 +711,7 @@
     <string name="sharing_section_choices_summary">哪些設定在個人檔案間共用，哪些會同步</string>
     <string name="sharing_section_profiles">個人檔案</string>
     <string name="sharing_section_profiles_summary">管理個人檔案並在它們之間複製設定</string>
+    <string name="sharing_f_live_search_start_guide">從節目指南搜尋的分頁</string>
+    <string name="sharing_f_live_search_start_ondemand">從隨選搜尋的分頁</string>
+    <string name="sharing_f_live_search_everything_catalog">「全部」包含電影和影集</string>
 </resources>

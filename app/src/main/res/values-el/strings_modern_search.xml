@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Όλα</string>
+    <string name="muisearch_settings_title">Ρυθμίσεις αναζήτησης</string>
+    <string name="muisearch_opens_guide">Η αναζήτηση από τον οδηγό ανοίγει στο</string>
+    <string name="muisearch_opens_on_demand">Η αναζήτηση από το Κατά Παραγγελία ανοίγει στο</string>
+    <string name="muisearch_include_catalog">Συμπερίληψη ταινιών και σειρών</string>
+    <string name="muisearch_results_look">Εμφάνιση αποτελεσμάτων ζωντανής τηλεόρασης</string>
+    <string name="muisearch_results">Αποτελέσματα</string>
+</resources>

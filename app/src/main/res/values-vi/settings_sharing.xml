@@ -711,4 +711,7 @@
     <string name="sharing_section_choices_summary">Cài đặt nào các hồ sơ dùng chung và cài đặt nào được đồng bộ</string>
     <string name="sharing_section_profiles">Hồ sơ</string>
     <string name="sharing_section_profiles_summary">Quản lý hồ sơ và sao chép cài đặt giữa chúng</string>
+    <string name="sharing_f_live_search_start_guide">Tab tìm kiếm từ hướng dẫn</string>
+    <string name="sharing_f_live_search_start_ondemand">Tab tìm kiếm từ Theo yêu cầu</string>
+    <string name="sharing_f_live_search_everything_catalog">Tất cả bao gồm phim và chương trình</string>
 </resources>

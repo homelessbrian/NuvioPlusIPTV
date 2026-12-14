@@ -714,4 +714,7 @@
     <string name="sharing_section_choices_summary">Ktoré nastavenia profily zdieľajú a ktoré sa synchronizujú</string>
     <string name="sharing_section_profiles">Profily</string>
     <string name="sharing_section_profiles_summary">Spravujte profily a kopírujte medzi nimi nastavenia</string>
+    <string name="sharing_f_live_search_start_guide">Karta vyhľadávania z programu</string>
+    <string name="sharing_f_live_search_start_ondemand">Karta vyhľadávania z Na požiadanie</string>
+    <string name="sharing_f_live_search_everything_catalog">Všetko zahŕňa filmy a seriály</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Tot</string>
+    <string name="muisearch_settings_title">Setări de căutare</string>
+    <string name="muisearch_opens_guide">Căutarea din ghid se deschide pe</string>
+    <string name="muisearch_opens_on_demand">Căutarea din La cerere se deschide pe</string>
+    <string name="muisearch_include_catalog">Include filme și seriale</string>
+    <string name="muisearch_results_look">Aspectul rezultatelor TV live</string>
+    <string name="muisearch_results">Rezultate</string>
+</resources>

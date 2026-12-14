@@ -712,4 +712,7 @@
     <string name="sharing_section_choices_summary">Welche Einstellungen Profile teilen und welche synchronisiert werden</string>
     <string name="sharing_section_profiles">Profile</string>
     <string name="sharing_section_profiles_summary">Profile verwalten und Einstellungen zwischen ihnen kopieren</string>
+    <string name="sharing_f_live_search_start_guide">Such-Tab aus der Programmübersicht</string>
+    <string name="sharing_f_live_search_start_ondemand">Such-Tab aus On Demand</string>
+    <string name="sharing_f_live_search_everything_catalog">Alles enthält Filme und Serien</string>
 </resources>

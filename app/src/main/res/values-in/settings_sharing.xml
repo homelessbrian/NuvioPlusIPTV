@@ -711,4 +711,7 @@
     <string name="sharing_section_choices_summary">Setelan mana yang dibagi profil dan mana yang disinkronkan</string>
     <string name="sharing_section_profiles">Profil</string>
     <string name="sharing_section_profiles_summary">Kelola profil dan salin setelan di antaranya</string>
+    <string name="sharing_f_live_search_start_guide">Tab pencarian dari panduan</string>
+    <string name="sharing_f_live_search_start_ondemand">Tab pencarian dari On Demand</string>
+    <string name="sharing_f_live_search_everything_catalog">Semua mencakup film &amp; serial</string>
 </resources>

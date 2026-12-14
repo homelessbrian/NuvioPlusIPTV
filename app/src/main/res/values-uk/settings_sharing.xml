@@ -714,4 +714,7 @@
     <string name="sharing_section_choices_summary">Які налаштування спільні для профілів і які синхронізуються</string>
     <string name="sharing_section_profiles">Профілі</string>
     <string name="sharing_section_profiles_summary">Керуйте профілями й копіюйте налаштування між ними</string>
+    <string name="sharing_f_live_search_start_guide">Вкладка пошуку з телепрограми</string>
+    <string name="sharing_f_live_search_start_ondemand">Вкладка пошуку з «На замовлення»</string>
+    <string name="sharing_f_live_search_everything_catalog">«Усе» містить фільми та серіали</string>
 </resources>

@@ -711,4 +711,7 @@
     <string name="sharing_section_choices_summary">哪些设置在个人资料间共享，哪些会同步</string>
     <string name="sharing_section_profiles">个人资料</string>
     <string name="sharing_section_profiles_summary">管理个人资料并在它们之间复制设置</string>
+    <string name="sharing_f_live_search_start_guide">从节目指南搜索的标签页</string>
+    <string name="sharing_f_live_search_start_ondemand">从点播搜索的标签页</string>
+    <string name="sharing_f_live_search_everything_catalog">“全部”包含电影和剧集</string>
 </resources>

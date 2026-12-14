@@ -712,4 +712,7 @@
     <string name="sharing_section_choices_summary">சுயவிவரங்கள் எந்த அமைப்புகளைப் பகிர்கின்றன, எவை ஒத்திசைகின்றன</string>
     <string name="sharing_section_profiles">சுயவிவரங்கள்</string>
     <string name="sharing_section_profiles_summary">சுயவிவரங்களை நிர்வகித்து அவற்றுக்கிடையே அமைப்புகளை நகலெடுக்கவும்</string>
+    <string name="sharing_f_live_search_start_guide">வழிகாட்டியிலிருந்து தேடல் தாவல்</string>
+    <string name="sharing_f_live_search_start_ondemand">ஆன் டிமாண்டிலிருந்து தேடல் தாவல்</string>
+    <string name="sharing_f_live_search_everything_catalog">அனைத்தும் என்பதில் திரைப்படங்கள் மற்றும் நிகழ்ச்சிகள் சேரும்</string>
 </resources>

@@ -692,6 +692,14 @@ data class LiveTvSettings(
     val searchPreview: Boolean = true,
     /** How Live TV results look in search: "posters" (the original row), "cards" (wide cards in a grid) or "list". */
     val searchResultsView: String = "cards",
+    /**
+     * Modern Interface search: the tab it opens on when started from the guide / from On Demand:
+     * "everything", "live", "ondemand" or "catalog". Empty = follow the old per-place switches above.
+     */
+    val searchStartGuide: String = "",
+    val searchStartOnDemand: String = "",
+    /** Modern Interface search: whether "Everything" also includes Nuvio's movies and shows ("on", "off", or "auto" = follow the old switch). */
+    val searchEverythingCatalog: String = "auto",
     /** On Demand posters from your own addons (off = the provider's images only). */
     val onDemandAddonPosters: Boolean = true,
     /** Several playlists: list each playlist's groups under a foldable heading. */
@@ -1183,7 +1191,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-14 01:40"
+    const val KIT_STAMP = "2026-12-14 01:55"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

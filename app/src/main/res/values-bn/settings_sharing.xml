@@ -712,4 +712,7 @@
     <string name="sharing_section_choices_summary">প্রোফাইলগুলো কোন সেটিং শেয়ার করে আর কোনগুলো সিঙ্ক হয়</string>
     <string name="sharing_section_profiles">প্রোফাইল</string>
     <string name="sharing_section_profiles_summary">প্রোফাইল পরিচালনা করুন ও তাদের মধ্যে সেটিং কপি করুন</string>
+    <string name="sharing_f_live_search_start_guide">গাইড থেকে অনুসন্ধানের ট্যাব</string>
+    <string name="sharing_f_live_search_start_ondemand">অন ডিমান্ড থেকে অনুসন্ধানের ট্যাব</string>
+    <string name="sharing_f_live_search_everything_catalog">সবকিছুতে সিনেমা ও শো অন্তর্ভুক্ত</string>
 </resources>

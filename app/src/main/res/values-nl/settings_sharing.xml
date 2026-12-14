@@ -712,4 +712,7 @@
     <string name="sharing_section_choices_summary">Welke instellingen profielen delen en welke synchroniseren</string>
     <string name="sharing_section_profiles">Profielen</string>
     <string name="sharing_section_profiles_summary">Profielen beheren en instellingen tussen profielen kopiëren</string>
+    <string name="sharing_f_live_search_start_guide">Zoektabblad vanuit de gids</string>
+    <string name="sharing_f_live_search_start_ondemand">Zoektabblad vanuit On Demand</string>
+    <string name="sharing_f_live_search_everything_catalog">Alles bevat films en series</string>
 </resources>

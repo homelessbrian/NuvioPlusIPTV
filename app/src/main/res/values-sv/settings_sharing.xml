@@ -712,4 +712,7 @@
     <string name="sharing_section_choices_summary">Vilka inställningar profiler delar och vilka som synkas</string>
     <string name="sharing_section_profiles">Profiler</string>
     <string name="sharing_section_profiles_summary">Hantera profiler och kopiera inställningar mellan dem</string>
+    <string name="sharing_f_live_search_start_guide">Sökflik från guiden</string>
+    <string name="sharing_f_live_search_start_ondemand">Sökflik från On Demand</string>
+    <string name="sharing_f_live_search_everything_catalog">Allt omfattar filmer och serier</string>
 </resources>

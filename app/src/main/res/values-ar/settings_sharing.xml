@@ -716,4 +716,7 @@
     <string name="sharing_section_choices_summary">الإعدادات التي تتشاركها الملفات الشخصية والتي تتم مزامنتها</string>
     <string name="sharing_section_profiles">الملفات الشخصية</string>
     <string name="sharing_section_profiles_summary">أدر الملفات الشخصية وانسخ الإعدادات بينها</string>
+    <string name="sharing_f_live_search_start_guide">تبويب البحث من الدليل</string>
+    <string name="sharing_f_live_search_start_ondemand">تبويب البحث من عند الطلب</string>
+    <string name="sharing_f_live_search_everything_catalog">الكل يشمل الأفلام والمسلسلات</string>
 </resources>

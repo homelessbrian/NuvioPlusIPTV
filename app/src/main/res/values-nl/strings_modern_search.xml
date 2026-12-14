@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Alles</string>
+    <string name="muisearch_settings_title">Zoekinstellingen</string>
+    <string name="muisearch_opens_guide">Zoeken vanuit de gids opent op</string>
+    <string name="muisearch_opens_on_demand">Zoeken vanuit On Demand opent op</string>
+    <string name="muisearch_include_catalog">Films en series opnemen</string>
+    <string name="muisearch_results_look">Weergave van live-tv-resultaten</string>
+    <string name="muisearch_results">Resultaten</string>
+</resources>

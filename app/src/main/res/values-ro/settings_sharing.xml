@@ -713,4 +713,7 @@
     <string name="sharing_section_choices_summary">Ce setări împart profilurile și care se sincronizează</string>
     <string name="sharing_section_profiles">Profiluri</string>
     <string name="sharing_section_profiles_summary">Gestionează profilurile și copiază setări între ele</string>
+    <string name="sharing_f_live_search_start_guide">Fila de căutare din ghid</string>
+    <string name="sharing_f_live_search_start_ondemand">Fila de căutare din La cerere</string>
+    <string name="sharing_f_live_search_everything_catalog">Tot include filme și seriale</string>
 </resources>

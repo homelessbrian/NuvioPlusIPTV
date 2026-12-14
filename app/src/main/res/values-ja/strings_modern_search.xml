@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">すべて</string>
+    <string name="muisearch_settings_title">検索設定</string>
+    <string name="muisearch_opens_guide">番組表からの検索で最初に開くタブ</string>
+    <string name="muisearch_opens_on_demand">オンデマンドからの検索で最初に開くタブ</string>
+    <string name="muisearch_include_catalog">映画とシリーズを含める</string>
+    <string name="muisearch_results_look">ライブTV結果の表示</string>
+    <string name="muisearch_results">結果</string>
+</resources>

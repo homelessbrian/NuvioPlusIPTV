@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">全部</string>
+    <string name="muisearch_settings_title">搜尋設定</string>
+    <string name="muisearch_opens_guide">從節目指南搜尋時開啟的分頁</string>
+    <string name="muisearch_opens_on_demand">從隨選搜尋時開啟的分頁</string>
+    <string name="muisearch_include_catalog">包含電影和影集</string>
+    <string name="muisearch_results_look">直播電視結果外觀</string>
+    <string name="muisearch_results">結果</string>
+</resources>

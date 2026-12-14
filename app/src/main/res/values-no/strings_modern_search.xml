@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Alt</string>
+    <string name="muisearch_settings_title">Søkeinnstillinger</string>
+    <string name="muisearch_opens_guide">Søk fra guiden åpner på</string>
+    <string name="muisearch_opens_on_demand">Søk fra On Demand åpner på</string>
+    <string name="muisearch_include_catalog">Ta med filmer og serier</string>
+    <string name="muisearch_results_look">Utseende på direkte-TV-resultater</string>
+    <string name="muisearch_results">Resultater</string>
+</resources>

@@ -204,6 +204,9 @@ class LiveTvPreferences @Inject internal constructor(
         val searchOrder = stringPreferencesKey("search_order")
         val searchPreview = booleanPreferencesKey("search_preview")
         val searchResultsView = stringPreferencesKey("search_results_view")
+        val searchStartGuide = stringPreferencesKey("search_start_guide")
+        val searchStartOnDemand = stringPreferencesKey("search_start_ondemand")
+        val searchEverythingCatalog = stringPreferencesKey("search_everything_catalog")
         val onDemandAddonPosters = booleanPreferencesKey("on_demand_addon_posters")
         val groupPlaylistHeadings = booleanPreferencesKey("group_playlist_headings")
         /** This TV has had Group by Playlist turned on once (per TV, never synced). */
@@ -867,6 +870,9 @@ class LiveTvPreferences @Inject internal constructor(
             searchOrder = p[Keys.searchOrder] ?: d.searchOrder,
             searchPreview = p[Keys.searchPreview] ?: d.searchPreview,
             searchResultsView = p[Keys.searchResultsView] ?: d.searchResultsView,
+            searchStartGuide = p[Keys.searchStartGuide] ?: d.searchStartGuide,
+            searchStartOnDemand = p[Keys.searchStartOnDemand] ?: d.searchStartOnDemand,
+            searchEverythingCatalog = p[Keys.searchEverythingCatalog] ?: d.searchEverythingCatalog,
             onDemandAddonPosters = p[Keys.onDemandAddonPosters] ?: d.onDemandAddonPosters,
             groupPlaylistHeadings = p[Keys.groupPlaylistHeadings] ?: d.groupPlaylistHeadings,
             nameRemovals = p[Keys.nameRemovals] ?: d.nameRemovals,
@@ -1296,6 +1302,9 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.searchOrder] = s.searchOrder
         p[Keys.searchPreview] = s.searchPreview
         p[Keys.searchResultsView] = s.searchResultsView
+        p[Keys.searchStartGuide] = s.searchStartGuide
+        p[Keys.searchStartOnDemand] = s.searchStartOnDemand
+        p[Keys.searchEverythingCatalog] = s.searchEverythingCatalog
         p[Keys.onDemandAddonPosters] = s.onDemandAddonPosters
         p[Keys.groupPlaylistHeadings] = s.groupPlaylistHeadings
         p[Keys.nameRemovals] = s.nameRemovals
