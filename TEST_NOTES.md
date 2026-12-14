@@ -8,7 +8,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
-
+- Modern guide: holding Up on the first channel now reaches the tabs, Search and ⚙ again (a tap still goes round to the last channel); same on the Channels tab
+- Modern guide: the group list slides in from the left like the classic guide (Right or Back puts it away)
+- Modern guide and play bar: show descriptions are back (the guide's top shows as many lines as fit, the small top too)
 
 ## Rewind Anytime
 
@@ -16,6 +18,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Sports
-
+- Modern Sports: the day row is back to its old width (it stops where the panel on the right starts), with the picked day in the middle
+- Modern Sports: past days can be picked again
+- Modern Sports: no dark band at the bottom when a background colour is picked
+- Modern Sports: Back from a game (or league channel) opened full screen from Sports goes back to Sports, not the guide
 
 ## Other

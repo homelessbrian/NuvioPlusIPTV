@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.record.LiveTvNotice
@@ -250,6 +251,10 @@ internal fun MuiGuide(
     val nameWPx = with(density) { nameW.toPx() }
     // Up and Down at the ends of the list: a tap goes round, a hold stops; held on at the top, up to the tabs.
     var heldAtTopSince by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    // A press of Up on the first channel (or Down on the last) waits for the key to come back up before going round:
+    // a tap goes round, a hold (the key repeating) stays and, for Up, goes up to the tabs. Going round on the first key
+    // event made a hold impossible: the list had already jumped to the other end.
+    var endTap by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
         GuideInfoPanel(vm, settings, selected, now, use24h, playing, onPreviewRect)
         // ---- ruler (the red chip is now); the line below it runs down through every row
@@ -293,7 +298,14 @@ internal fun MuiGuide(
                 val up = e.key == Key.DirectionUp
                 val down = e.key == Key.DirectionDown
                 val left = e.key == Key.DirectionLeft
-                if (up && e.type == KeyEventType.KeyUp) heldAtTopSince = 0L
+                if ((up || down) && e.type == KeyEventType.KeyUp) {
+                    heldAtTopSince = 0L
+                    val to = endTap ?: return@onPreviewKeyEvent false
+                    endTap = null
+                    // A tap at the end goes round to the other end.
+                    scope.launch { focusNow(to, centre = false) }
+                    return@onPreviewKeyEvent true
+                }
                 if (e.type != KeyEventType.KeyDown || (!up && !down && !left)) return@onPreviewKeyEvent false
                 val held = e.nativeKeyEvent.repeatCount > 0
                 val sel = selected
@@ -310,22 +322,24 @@ internal fun MuiGuide(
                 if (sel == null) return@onPreviewKeyEvent false
                 val from = channels.indexOfFirst { it.key == sel.first.key }
                 if (from < 0) return@onPreviewKeyEvent false
-                var to = from + if (up) -1 else 1
+                val to = from + if (up) -1 else 1
                 if (to !in channels.indices) {
                     if (!held) {
-                        // A tap at the end goes round to the other end.
-                        to = if (up) channels.lastIndex else 0
-                        if (to == from) return@onPreviewKeyEvent true
-                        scope.launch { focusNow(to, centre = false) }
+                        // Maybe a tap: go round once the key comes back up (see endTap).
+                        val other = if (up) channels.lastIndex else 0
+                        endTap = other.takeIf { it != from }
                     } else if (up) {
+                        endTap = null
                         // Holding Up: stop on the first channel; held on there a moment more, up to the tabs.
                         val t = android.os.SystemClock.uptimeMillis()
                         if (heldAtTopSince == 0L) heldAtTopSince = t
-                        else if (t - heldAtTopSince > 650L) { heldAtTopSince = 0L; onUpToTabs() }
+                        else if (t - heldAtTopSince > 400L) { heldAtTopSince = 0L; onUpToTabs() }
                     }
+                    if (held) endTap = null
                     return@onPreviewKeyEvent true
                 }
                 heldAtTopSince = 0L
+                endTap = null
                 val ch = channels[to]
                 val inWin = inWindow(ch)
                 val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs }
@@ -739,7 +753,6 @@ private fun GuideInfoPanel(
                     ).joinToString(" · ")
                     if (meta.isNotBlank()) MuiText(meta, size = if (small) 14 else 15, color = Mui.Text.copy(alpha = 0.82f))
                     if (live && GuideInfoPart.PROGRESS !in hid) MuiProgress(p.progress(now), Modifier.width(300.dp).padding(top = 2.dp), height = 4.dp)
-                    if (!small && GuideInfoPart.DESCRIPTION !in hid) info.description?.let { MuiText(it, size = 14, color = Mui.Dim, maxLines = 2) }
                 }
                 val tags = if (small || GuideInfoPart.TAGS in hid) emptyList() else listOfNotNull(
                     "CATCH-UP".takeIf { ch.catchup != null },
@@ -750,6 +763,16 @@ private fun GuideInfoPanel(
                         Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Mui.Raised).padding(horizontal = 7.dp, vertical = 2.dp)) {
                             MuiText(t, size = 11, weight = FontWeight.Bold)
                         }
+                    }
+                }
+                // The description last, in as many lines as the room left holds (the small top included, as in the classic
+                // guide). Measured last, so the lines above it never push it out of sight.
+                if (p != null && GuideInfoPart.DESCRIPTION !in hid) info.description?.let { d ->
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                        val textSize = if (small) 13 else 14
+                        val lineH = with(LocalDensity.current) { (textSize * 1.4f).sp.toDp() }
+                        val lines = (maxHeight / lineH).toInt()
+                        if (lines >= 1) MuiText(d, size = textSize, color = Mui.Dim, maxLines = lines)
                     }
                 }
             }

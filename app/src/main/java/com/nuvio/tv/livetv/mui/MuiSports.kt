@@ -104,6 +104,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -185,8 +186,9 @@ internal fun MuiSportsScreen(
     val problem by vm.problem.collectAsStateWithLifecycle()
     val raw by vm.pageData.collectAsStateWithLifecycle()
 
+    // The past days (back to DAYS_BACK) can be picked too, as in the classic look.
     var day by rememberSaveable { mutableIntStateOf(0) }
-    if (day < 0) day = 0
+    if (day < -SportsRepository.DAYS_BACK) day = 0
     var chipSaved by rememberSaveable { mutableStateOf<String?>(null) }
     var sportPick by rememberSaveable { mutableStateOf<String?>(null) }
     var leaguePick by rememberSaveable { mutableStateOf<String?>(null) }
@@ -369,7 +371,9 @@ internal fun MuiSportsScreen(
                 "leagues" -> MuiLeagues(vm, settings, follows, sportPick, onMenu = { moveLeague = it },
                     onOpen = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id; view = "home" })
                 else -> {
-                    if (chip != CHIP_MINE) DayPills(vm.repo, day) { day = it }
+                    // The day row is only as wide as the games under it (it stops where the panel on the right starts), as it
+                    // was before the past days came back; the day you are on sits in the middle of it.
+                    if (chip != CHIP_MINE) DayPills(vm.repo, day, Modifier.padding(end = SIDE_PANEL_ROOM)) { day = it }
 
                     val d = data
                     when {
@@ -514,6 +518,10 @@ internal fun MuiSportsScreen(
 /** A round button in the Sports top bar: just its icon, with its name beside it while highlighted. */
 /** The order you gave the sports in the top bar (kept on this device). */
 /** Keys in the hidden set for the two fixed pills (sports are kept by their enum name). */
+/** The game panel on the right of All Events / sport / league pages, and the room it takes with the gap before it. */
+private val SIDE_PANEL_W = 370.dp
+private val SIDE_PANEL_ROOM = SIDE_PANEL_W + 20.dp
+
 private const val TABLES_PILL = "@tables"
 private const val ALL_PILL = "@all"
 private const val UFC_PILL = "@ufc"
@@ -547,16 +555,25 @@ private fun moveLeagueRow(vm: SportsViewModel, id: String, delta: Int) {
     }
 }
 
-/** A thin fade at the bottom edge while the list can still scroll: rows run off the screen, not into a wall. */
+/**
+ * A thin fade at the bottom edge while the list can still scroll: rows run off the screen, not into a wall. The rows
+ * themselves fade out (no colour band is painted over them), so whatever background colour is picked shows through.
+ */
 @Composable
-private fun BoxScope.MoreBelow(state: androidx.compose.foundation.lazy.LazyListState) {
+private fun Modifier.moreBelowFade(state: androidx.compose.foundation.lazy.LazyListState): Modifier {
     val more by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollForward } }
-    if (more) {
-        Box(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(44.dp)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Mui.Bg.copy(alpha = 0.92f)))),
-        )
-    }
+    return if (!more) this else this
+        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val h = 44.dp.toPx().coerceAtMost(size.height)
+            if (h <= 0f) return@drawWithContent
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height),
+                topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h), size = androidx.compose.ui.geometry.Size(size.width, h),
+                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+            )
+        }
 }
 
 @Composable
@@ -565,7 +582,7 @@ private fun Note(text: String) {
 }
 
 @Composable
-private fun DayPills(repo: SportsRepository, day: Int, onDay: (Int) -> Unit) {
+private fun DayPills(repo: SportsRepository, day: Int, modifier: Modifier = Modifier, onDay: (Int) -> Unit) {
     val fmt = remember { SimpleDateFormat("EEE d", Locale.getDefault()) }
     // The past days are there too, as in the classic look (Left from Today). The day you are on stays in the middle of
     // the row: when the page opens, when you pick another day, and while you move along the row.
@@ -591,8 +608,8 @@ private fun DayPills(repo: SportsRepository, day: Int, onDay: (Int) -> Unit) {
     MuiCenterScroll {
     LazyRow(
         state = state, horizontalArrangement = Arrangement.spacedBy(9.dp),
-        contentPadding = PaddingValues(start = GLOW_ROOM, end = 48.dp, top = 6.dp, bottom = 6.dp),
-        modifier = Modifier.fillMaxWidth().glowRoom().padding(bottom = 10.dp)
+        contentPadding = PaddingValues(start = GLOW_ROOM, end = GLOW_ROOM, top = 6.dp, bottom = 6.dp),
+        modifier = modifier.fillMaxWidth().glowRoom().padding(bottom = 10.dp)
             .muiEdgeFade(start = if (moreBefore) 40.dp else 0.dp, end = if (moreAfter) 56.dp else 0.dp)
             // Coming into the row lands on the day you are on.
             .focusProperties { enter = { pickedReq } }.focusGroup(),
@@ -911,7 +928,7 @@ private fun Sections(
     Column(Modifier.fillMaxSize()) {
     Row(Modifier.weight(1f).fillMaxWidth()) {
     Box(Modifier.weight(1f).fillMaxHeight()) {
-    LazyColumn(Modifier.fillMaxSize().glowRoom(), state = listState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
+    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState), state = listState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
         if (leagueObj != null) item(key = "league-head") { LeagueHeader(leagueObj, if (hasTable) onTable else null) }
         if (leagueObj == null && circles && d.sportLeagues.isNotEmpty()) item(key = "league-circles") {
             LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
@@ -966,11 +983,10 @@ private fun Sections(
             }
         }
     }
-    MoreBelow(listState)
     }
     if (panel != null) {
         Spacer(Modifier.width(20.dp))
-        panel(highlighted, Modifier.width(370.dp).fillMaxHeight().padding(end = 40.dp, top = 4.dp))
+        panel(highlighted, Modifier.width(SIDE_PANEL_W).fillMaxHeight().padding(end = 40.dp, top = 4.dp))
     }
     }
     if (panel != null) MuiText(stringResource(R.string.msp_sections_hint), size = 13, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
@@ -1029,7 +1045,7 @@ private fun MyRows(
         Spacer(Modifier.height(18.dp))
     }
     Box(Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().glowRoom(), state = listState, verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
+    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState), state = listState, verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
         if (page == null || (page.heroes.isEmpty() && page.rows.isEmpty())) {
             item(key = "empty") {
                 Column(Modifier.padding(top = 10.dp)) {
@@ -1078,7 +1094,6 @@ private fun MyRows(
             }
         }
     }
-    MoreBelow(listState)
     }
     }
 }

@@ -229,15 +229,13 @@ internal fun MuiLiveTvScreen(
         full = true
     }
 
-    // Leaving full screen, by Back or by OK, always lands in Live TV: the channel list opens on the channel that is
-    // playing (its category selected, its row selected), also for a game that was opened from Sports. The way back
-    // to Sports is then the navigation bar. (The same for every sport.)
-    // A video opened from Sports is the exception: it has no channel to land on, so Back goes back to Sports,
-    // where it came from, and the video is stopped.
-    fun exitFull(viaBack: Boolean) {
+    // Leaving full screen lands in Live TV on the channel that is playing (its category selected, its row selected).
+    // Anything opened from Sports (a game, a league channel, a highlight or replay) goes back to Sports instead, as in
+    // the classic look; a video (highlight, replay) is stopped on the way, since it has no channel to keep playing.
+    fun exitFull(viaBack: Boolean, stop: Boolean = false) {
         val isVideo = pb.channelKey?.startsWith("video:") == true
-        if (isVideo && com.nuvio.tv.livetv.sports.SportsLaunch.takeReturnToSports()) {
-            vm.playback.stop()
+        if (com.nuvio.tv.livetv.sports.SportsLaunch.takeReturnToSports()) {
+            if (isVideo || stop) vm.playback.stop()
             // Navigate while still full screen, and do not clear the full flag: the navigation pops Live TV,
             // so the screen is gone before the list could show. Clearing it first flashed the Live TV
             // channel list for a frame before Sports appeared.
@@ -342,6 +340,12 @@ internal fun MuiLiveTvScreen(
 
     // The real screen density, before MuiScale changes it (the full-screen play bar uses it).
     val realDensity = LocalDensity.current
+    // Shows' descriptions and what a 24/7 channel plays, for the play bar, overlay and info panels (the classic guide
+    // gives these too; without them the play bar had no description).
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.nuvio.tv.livetv.ui.LocalShowDetails provides { key, p -> vm.details(key, p) },
+        com.nuvio.tv.livetv.ui.LocalChannelAbout provides { ch, title -> vm.channelAbout(ch, title) },
+    ) {
     MuiTheme {
     MuiScale(designWidthDp = if (full) 1280f else 1200f) {
     // Guide display > Background color: "Auto" keeps the new look's flat background; any other choice paints that backdrop.
@@ -419,8 +423,8 @@ internal fun MuiLiveTvScreen(
                 ) {
                     com.nuvio.tv.livetv.ui.LiveTvPlayerScreen(
                         onBack = { exitFull(true) },
-                        onStop = { vm.playback.stop(); exitFull(true) },
-                        onBackToGroups = { exitFull(true) },
+                        onStop = { vm.playback.stop(); exitFull(true, stop = true) },
+                        onBackToGroups = { com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn(); exitFull(true) },
                         onOpenGuide = {
                             com.nuvio.tv.livetv.record.RecordingLaunch.clearReturn()
                             com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn()
@@ -538,6 +542,7 @@ internal fun MuiLiveTvScreen(
     }
     }
     }
+    }
 }
 
 @Composable
@@ -597,6 +602,8 @@ private fun MuiBrowse(
     var wrapKey by remember { mutableStateOf<String?>(null) }
     var focusedIdx by remember { mutableIntStateOf(-1) }
     var heldAtTopSince by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    /** A tap on Up / Down at an end of the channel list: where it goes round to, once the key comes back up. */
+    var endTap by remember { mutableStateOf<Int?>(null) }
     val groupReq = remember { FocusRequester() }
     val tabReq0 = remember { FocusRequester() }
     val tabReq1 = remember { FocusRequester() }
@@ -869,23 +876,36 @@ private fun MuiBrowse(
                         // Up / Down at the ends of the list: a tap goes round to the other end; holding stops at the
                         // end, and Up held on at the first channel goes up to the tabs (onto the tab you are on).
                         val upKey = e.key == Key.DirectionUp
-                        if (upKey && e.type == KeyEventType.KeyUp) heldAtTopSince = 0L
-                        if ((upKey || e.key == Key.DirectionDown) && e.type == KeyEventType.KeyDown && ui.channels.isNotEmpty()) {
+                        val vertical = upKey || e.key == Key.DirectionDown
+                        // A tap at an end goes round once the key comes back up; a hold (the key repeating) stays
+                        // put, and Up held on there goes up to the tabs. Going round on the first key event made a
+                        // hold impossible: the list had already jumped to the other end.
+                        if (vertical && e.type == KeyEventType.KeyUp) {
+                            heldAtTopSince = 0L
+                            val to = endTap ?: return@onPreviewKeyEvent false
+                            endTap = null
+                            scope.launch {
+                                wrapKey = ui.channels.getOrNull(to)?.key ?: return@launch
+                                channelState.scrollToItem(if (to > 0) (to - 6).coerceAtLeast(0) else 0)
+                                withFrameNanos { }
+                                withFrameNanos { }
+                                runCatching { wrapReq.requestFocus() }
+                            }
+                            return@onPreviewKeyEvent true
+                        }
+                        if (vertical && e.type == KeyEventType.KeyDown && ui.channels.isNotEmpty()) {
                             val atEnd = if (upKey) focusedIdx == 0 else focusedIdx == ui.channels.lastIndex
-                            if (!atEnd || focusedIdx < 0) { heldAtTopSince = 0L; return@onPreviewKeyEvent false }
+                            if (!atEnd || focusedIdx < 0) { heldAtTopSince = 0L; endTap = null; return@onPreviewKeyEvent false }
                             if (e.nativeKeyEvent.repeatCount == 0) {
                                 val to = if (upKey) ui.channels.lastIndex else 0
-                                if (to != focusedIdx) scope.launch {
-                                    wrapKey = ui.channels[to].key
-                                    channelState.scrollToItem(if (upKey) (to - 6).coerceAtLeast(0) else 0)
-                                    withFrameNanos { }
-                                    withFrameNanos { }
-                                    runCatching { wrapReq.requestFocus() }
+                                endTap = to.takeIf { it != focusedIdx }
+                            } else {
+                                endTap = null
+                                if (upKey) {
+                                    val t = android.os.SystemClock.uptimeMillis()
+                                    if (heldAtTopSince == 0L) heldAtTopSince = t
+                                    else if (t - heldAtTopSince > 400L) { heldAtTopSince = 0L; runCatching { tabReq0.requestFocus() } }
                                 }
-                            } else if (upKey) {
-                                val t = android.os.SystemClock.uptimeMillis()
-                                if (heldAtTopSince == 0L) heldAtTopSince = t
-                                else if (t - heldAtTopSince > 650L) { heldAtTopSince = 0L; runCatching { tabReq0.requestFocus() } }
                             }
                             return@onPreviewKeyEvent true
                         }
@@ -1210,8 +1230,10 @@ private fun PreviewInfo(
 }
 
 /**
- * The guide's group list: a side panel (Left from the start of the guide, or OK on the group name above the times).
- * Picking a group shows it in the guide, from its first channel. Same rows as the Channels tab's group list.
+ * The guide's group list, as in the classic guide: hidden off the left edge, it slides in over the channel names
+ * (Left on the first show of a row, or OK on the group name above the times) and slides away again. OK on a group
+ * shows it in the guide from its first channel; Right or Back puts the list away and the highlight goes back to the
+ * show you were on. Same rows as the Channels tab's group list (playlist headings fold with OK).
  */
 @Composable
 private fun MuiGroupPanel(
@@ -1230,36 +1252,78 @@ private fun MuiGroupPanel(
     val at = muiSelectedIndex(rows, selectedId, groups).coerceAtLeast(0)
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (at - 4).coerceAtLeast(0))
     val req = remember { FocusRequester() }
+    // Slides in from the left edge; closing slides it back out before it goes.
+    val shown = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
+    var closing by remember { mutableStateOf(false) }
+    fun close() { if (!closing) { closing = true; shown.targetState = false } }
+    LaunchedEffect(shown.currentState, shown.targetState) {
+        if (closing && !shown.currentState && shown.isIdle) onClose()
+    }
     LaunchedEffect(Unit) {
         repeat(6) { delay(50); if (runCatching { req.requestFocus() }.getOrDefault(false)) return@LaunchedEffect }
     }
-    MuiSidePanel(title = stringResource(R.string.mui_groups), onClose = onClose, width = 460.dp, scroll = false) {
-        MuiCenterScroll {
-            LazyColumn(
-                Modifier.fillMaxSize(), state = state,
-                contentPadding = PaddingValues(top = 6.dp, bottom = 30.dp, start = 4.dp, end = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                itemsIndexed(rows, key = { _, e -> e.key }) { i, e ->
-                    val h = e.heading
-                    if (h != null) {
-                        MuiPlaylistHeading(
-                            e, folded = h in collapsed, holdsSelected = groups.any { it.id == selectedId && it.section == h },
-                            requester = if (i == at) req else null,
-                            onOk = { vm.togglePlaylistCollapsed(h) },
-                        )
-                    } else e.group?.let { g ->
-                        CategoryRow(
-                            g, g.id == selectedId, if (i == at) req else null,
-                            showCount = settings.showGroupCounts, showIcon = settings.groupIcons,
-                            onOk = { onPick(g) }, onLong = {},
-                        )
+    BackHandler { close() }
+    MuiReturnFocusOnClose()
+    MuiScale {
+        Box(
+            Modifier.fillMaxSize()
+                // Back closes on key-up; Left stays in the list (never the side menu), Right puts the list away.
+                .onPreviewKeyEvent { e ->
+                    when (e.key) {
+                        Key.Back, Key.Escape -> { if (e.type == KeyEventType.KeyUp) close(); true }
+                        Key.DirectionRight -> { if (e.type == KeyEventType.KeyDown) close(); true }
+                        Key.DirectionLeft -> true
+                        else -> false
                     }
+                },
+        ) {
+            androidx.compose.animation.AnimatedVisibility(
+                visibleState = shown,
+                enter = androidx.compose.animation.slideInHorizontally(muiPanelMove()) { -it } + androidx.compose.animation.fadeIn(muiPanelMove()),
+                exit = androidx.compose.animation.slideOutHorizontally(muiPanelMove()) { -it } + androidx.compose.animation.fadeOut(muiPanelMove()),
+            ) {
+                Column(
+                    Modifier.fillMaxHeight().width(340.dp)
+                        .clip(RoundedCornerShape(topEnd = 26.dp, bottomEnd = 26.dp))
+                        .background(Mui.Panel)
+                        .padding(start = MuiMargin, end = 14.dp, top = 28.dp, bottom = 12.dp)
+                        .focusProperties { exit = { FocusRequester.Cancel } }
+                        .focusGroup(),
+                ) {
+                    MuiText(stringResource(R.string.mui_groups), size = 22, weight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp, bottom = 12.dp))
+                    Box(Modifier.fillMaxWidth().weight(1f)) { MuiCenterScroll {
+                        LazyColumn(
+                            Modifier.fillMaxSize(), state = state,
+                            contentPadding = PaddingValues(top = 6.dp, bottom = 30.dp, start = 4.dp, end = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            itemsIndexed(rows, key = { _, e -> e.key }) { i, e ->
+                                val h = e.heading
+                                if (h != null) {
+                                    MuiPlaylistHeading(
+                                        e, folded = h in collapsed, holdsSelected = groups.any { it.id == selectedId && it.section == h },
+                                        requester = if (i == at) req else null,
+                                        onOk = { vm.togglePlaylistCollapsed(h) },
+                                    )
+                                } else e.group?.let { g ->
+                                    CategoryRow(
+                                        g, g.id == selectedId, if (i == at) req else null,
+                                        showCount = settings.showGroupCounts, showIcon = settings.groupIcons,
+                                        onOk = { onPick(g) }, onLong = {},
+                                    )
+                                }
+                            }
+                        }
+                    } }
                 }
             }
         }
     }
 }
+
+/** The group list's slide (a quick ease, like the classic guide's group column). */
+private fun <T> muiPanelMove(): androidx.compose.animation.core.FiniteAnimationSpec<T> =
+    androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)
 
 
 /** One row of a group list: a group (null: the Search row), or a playlist's heading ([heading] = its id). */

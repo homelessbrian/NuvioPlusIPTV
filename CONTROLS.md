@@ -72,13 +72,13 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 
 | Button | Guide tab |
 |---|---|
-| **◀** on the first show of a row | The group list on the right: **OK** on a group shows it from its first channel, **Back** closes it |
+| **◀** on the first show of a row | The group list slides in from the left over the channel names: **OK** on a group shows it from its first channel, **▶** or **Back** puts it away (back on the show you were on) |
 | **OK** on the group name above the times | The group list |
 | Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark) |
 | **OK** | On now: plays it. A past show with ↺: plays it from the archive. Anything else: its menu |
 | Hold **OK** | The show's menu |
-| **▲** on the first channel / **▼** on the last | A tap goes round to the other end of the list; holding stops at the end |
-| Hold **▲** on the first channel | Up to the tabs (onto the tab you are on) |
+| **▲** on the first channel / **▼** on the last | A tap goes round to the other end of the list (once the button is let go); holding stops at the end |
+| Hold **▲** on the first channel | Up to the tabs, the round Search and ⚙ buttons (onto the tab you are on); the same on the Channels tab |
 
 With more than one playlist (and Group by playlist on), the group lists of both tabs have a heading per playlist: **OK** on a heading folds or unfolds that playlist's groups, and it stays folded until you open it again.
 
@@ -243,6 +243,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **Hold OK** on a game card | Plays it (its best channel) in the video window: on All Events, a sport's or a league's page the window is at the top of the panel on the right; on My Sports at the top of the page, with **Full screen**, **Game page** and **Stop** (with the video window off in Sports settings: full screen) |
 | **OK** on a channel on a game's page | Plays it in the window beside the score; **OK** again on the same channel: full screen |
 | **◀** on the day row | Back into the past 7 days (the row opens on Today, and the day you are on stays in the middle) |
+| **Back** in full screen (a game, league channel, highlight or replay started from Sports) | Back to Sports, where you started it (Stop also stops it) |
 
 ### Pick Your Teams and Edit League List with the Modern Interface
 Opened with the round **Follow** button (Pick Your Teams) or **Hold OK** on **All Events** (Edit League List). The two pills at the top switch between them.
