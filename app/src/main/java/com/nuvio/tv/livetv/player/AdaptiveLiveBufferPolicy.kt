@@ -8,6 +8,7 @@ internal class AdaptiveLiveBufferPolicy {
     private var lowSinceMs: Long? = null
     private var filling = false
     private var recovering = false
+    private var reachedTarget = false
     private var speed = 1f
     private var memoryLimited = false
 
@@ -16,6 +17,7 @@ internal class AdaptiveLiveBufferPolicy {
         lowSinceMs = null
         filling = false
         recovering = false
+        reachedTarget = false
         speed = 1f
         if (rearm) memoryLimited = false
     }
@@ -34,6 +36,7 @@ internal class AdaptiveLiveBufferPolicy {
             lowSinceMs = null
         }
         lastSampleMs = nowMs
+        if (bufferedMs >= TARGET_BUFFER_MS) reachedTarget = true
         if (bufferedMs >= TARGET_BUFFER_MS) memoryLimited = false
         if (memoryLimited) {
             // The byte budget cannot hold the ordinary target. Recover instead of drifting
@@ -44,13 +47,16 @@ internal class AdaptiveLiveBufferPolicy {
         } else if (!filling) {
             if (bufferedMs < TARGET_BUFFER_MS) {
                 if (lowSinceMs == null) lowSinceMs = nowMs
-                if (nowMs - lowSinceMs!! >= ENTRY_DELAY_MS) filling = true
+                // Once the buffer is established, allow a normal gap between segment arrivals.
+                // A critically low reserve still uses the short startup delay.
+                val entryDelay = if (reachedTarget && bufferedMs > CRITICAL_BUFFER_MS) REENTRY_DELAY_MS else ENTRY_DELAY_MS
+                if (nowMs - lowSinceMs!! >= entryDelay) filling = true
             } else lowSinceMs = null
         }
         if (filling) {
             // A user-configured maximum of exactly 20 seconds can be reached for just one sample.
             if (bufferedMs >= TARGET_BUFFER_MS) recovering = true
-            else if (bufferedMs < RECOVERY_REENTRY_MS) recovering = false
+            else if (bufferedMs <= CRITICAL_BUFFER_MS) recovering = false
         }
         val target = if (filling && !recovering) refillSpeed(bufferedMs) else 1f
         val changePerSecond = if (target < speed) .025f else .015f
@@ -82,8 +88,8 @@ internal class AdaptiveLiveBufferPolicy {
 
     companion object {
         const val TARGET_BUFFER_MS = 20_000L
-        private const val RECOVERY_REENTRY_MS = 19_500L
         private const val ENTRY_DELAY_MS = 1_000L
+        private const val REENTRY_DELAY_MS = 7_000L
         private const val MILD_RESERVE_MS = 19_000L
         private const val LOW_RESERVE_MS = 15_000L
         const val CRITICAL_BUFFER_MS = 10_000L
