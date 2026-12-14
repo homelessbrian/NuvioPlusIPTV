@@ -503,7 +503,10 @@ internal fun MuiLiveTvScreen(
                 onClose = { guideGroupsOpen = false },
             )
         }
-        if (displayOpen) MuiGuideDisplayPanel(vm, onClose = { displayOpen = false }, onSettings = onOpenSettings)
+        if (displayOpen) MuiGuideDisplayPanel(
+            vm, onClose = { displayOpen = false }, onSettings = onOpenSettings,
+            startTab = if (tab == 0) MuiDisplayTab.GROUPS else MuiDisplayTab.GUIDE,
+        )
         if (toolsOpen) {
             MuiMenu(
                 title = stringResource(R.string.mui_live_tv), subtitle = stringResource(R.string.mui_tools), onClose = { toolsOpen = false },
@@ -513,7 +516,7 @@ internal fun MuiLiveTvScreen(
                         com.nuvio.tv.livetv.ui.LiveTvSearchBridge.origin.value = com.nuvio.tv.livetv.ui.LiveTvSearchBridge.GUIDE
                         onFindInNuvio("")
                     },
-                    MuiItem("Guide display", hint = "Info panel and layout of the guide", icon = Icons.Filled.Tune) { toolsOpen = false; displayOpen = true },
+                    MuiItem(stringResource(R.string.mui_disp_title), hint = stringResource(R.string.mui_disp_hint), icon = Icons.Filled.Tune) { toolsOpen = false; displayOpen = true },
                     MuiItem(stringResource(R.string.mui_live_tv_settings)) { toolsOpen = false; onOpenSettings() },
                     MuiItem(stringResource(R.string.mui_recordings)) { toolsOpen = false; onOpenRecordings() },
                     MuiItem(stringResource(R.string.mui_multiview)) { toolsOpen = false; onOpenMultiview() },

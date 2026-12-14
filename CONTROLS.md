@@ -90,7 +90,7 @@ The **Channels** tab works the same way at the ends of the channel list. The rou
 
 A playlist or guide update that fails shows a card in the top right with a **Retry** button. It takes the highlight while it shows (about 10 seconds, not while a video is full screen); **OK** updates again, otherwise it goes away by itself.
 
-In the Modern guide's **Tools** menu, **Guide display** also holds the Channel filters: **OK** on Language or Provider listings steps to the next choice, **Clear filters** resets them, and **All Live TV settings** opens Live TV settings.
+In the Modern Live TV's ⚙ menu (both tabs), **Live TV display** opens a panel on the right with three pages (**Groups & channels**, **Guide**, **Look & filters**; it opens on the page for the tab you are on). **OK** on a switch turns it on or off and on a choice steps to the next one; the change shows behind the panel at once. **Built-in groups** and **Info panel parts** open a page of their own: **Back** returns to the panel, **Back** again closes it. Look & filters holds the Channel filters (**Clear filters** resets them) and **All Live TV settings**.
 
 ### Search with the Modern Interface
 
