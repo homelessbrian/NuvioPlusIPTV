@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">গাইড টুল</string>
+    <string name="mui_guide_previous_day">গাইডের আগের দিন</string>
+    <string name="mui_guide_next_day">গাইডের পরের দিন</string>
+    <string name="mui_guide_replay_unavailable">এই চ্যানেল এটি আবার চালাতে পারে না</string>
+    <string name="mui_shorter_recording">ছোট রেকর্ডিং</string>
+    <string name="mui_longer_recording">বড় রেকর্ডিং</string>
+</resources>

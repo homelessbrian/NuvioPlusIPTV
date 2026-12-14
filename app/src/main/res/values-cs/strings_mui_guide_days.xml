@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Nástroje průvodce</string>
+    <string name="mui_guide_previous_day">Předchozí den průvodce</string>
+    <string name="mui_guide_next_day">Další den průvodce</string>
+    <string name="mui_guide_replay_unavailable">Tento kanál to nemůže přehrát znovu</string>
+    <string name="mui_shorter_recording">Kratší nahrávka</string>
+    <string name="mui_longer_recording">Delší nahrávka</string>
+</resources>

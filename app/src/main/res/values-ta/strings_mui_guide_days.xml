@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">வழிகாட்டி கருவிகள்</string>
+    <string name="mui_guide_previous_day">வழிகாட்டியின் முந்தைய நாள்</string>
+    <string name="mui_guide_next_day">வழிகாட்டியின் அடுத்த நாள்</string>
+    <string name="mui_guide_replay_unavailable">இந்த சேனலால் அதை மீண்டும் இயக்க முடியாது</string>
+    <string name="mui_shorter_recording">குறுகிய பதிவு</string>
+    <string name="mui_longer_recording">நீண்ட பதிவு</string>
+</resources>

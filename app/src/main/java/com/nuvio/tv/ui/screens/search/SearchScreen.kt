@@ -338,6 +338,7 @@ fun SearchScreen(
     val muiSearch = com.nuvio.tv.livetv.mui.rememberMuiSearch()
     val searchScope = muiSearch?.scope ?: baseSearchScope
     val muiTabsFocus = remember { FocusRequester() }
+    val muiSearchGearFocus = remember { FocusRequester() }
     var muiSearchSettingsOpen by remember { mutableStateOf(false) }
     // Live TV fork: matching IPTV channels and programmes.
     val liveTvResults = com.nuvio.tv.livetv.ui.rememberLiveTvSearchResults(
@@ -795,6 +796,7 @@ fun SearchScreen(
                             entry = muiTabsFocus,
                             upTo = lastInputFocusRequester,
                             downTo = if (!isDiscoverMode) presentSections.firstOrNull()?.let { sectionEntry(it) } else null,
+                            gearFocus = muiSearchGearFocus,
                             onGear = { muiSearchSettingsOpen = true },
                         )
                     }
@@ -1127,7 +1129,10 @@ fun SearchScreen(
             com.nuvio.tv.livetv.mui.MuiTheme {
                 com.nuvio.tv.livetv.mui.MuiSearchSettingsPanel(muiSearch, onClose = {
                     muiSearchSettingsOpen = false
-                    runCatching { muiTabsFocus.requestFocus() }
+                    coroutineScope.launch {
+                        withFrameNanos { }
+                        muiSearchGearFocus.requestFocus()
+                    }
                 })
             }
         }

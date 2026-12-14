@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Gido įrankiai</string>
+    <string name="mui_guide_previous_day">Ankstesnė gido diena</string>
+    <string name="mui_guide_next_day">Kita gido diena</string>
+    <string name="mui_guide_replay_unavailable">Šis kanalas negali to atkurti</string>
+    <string name="mui_shorter_recording">Trumpesnis įrašas</string>
+    <string name="mui_longer_recording">Ilgesnis įrašas</string>
+</resources>

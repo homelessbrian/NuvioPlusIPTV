@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.livetv.mui
 
+import androidx.compose.ui.focus.focusRequester
+
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.compose.foundation.background
@@ -23,6 +25,8 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.Explore
@@ -58,6 +62,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -174,6 +181,10 @@ internal fun MuiLiveTvScreen(
     LaunchedEffect(tab) { tabStore.edit().putInt("last_tab", tab).apply() }
     var guideGroupsOpen by remember { mutableStateOf(false) }
     var guideShowMenu by remember { mutableStateOf<Pair<LiveChannel, EpgProgram?>?>(null) }
+    var guideProgramInfo by remember { mutableStateOf<Pair<LiveChannel, EpgProgram>?>(null) }
+    var guideFixMatch by remember { mutableStateOf<Pair<LiveChannel, EpgProgram>?>(null) }
+    var guideCellFocus by remember { mutableStateOf<FocusRequester?>(null) }
+    var guideEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var pastShowsFor by remember { mutableStateOf<LiveChannel?>(null) }
     var channelMenu by remember { mutableStateOf<LiveChannel?>(null) }
     var groupMenu by remember { mutableStateOf<ChannelGroup?>(null) }
@@ -222,11 +233,30 @@ internal fun MuiLiveTvScreen(
     // Each tab reports its own video box (Channels: the preview; Guide: the info panel's box).
     LaunchedEffect(tab) { previewRect = null }
     var rootPos by remember { mutableStateOf(Offset.Zero) }
+    val toolsFocus = remember { FocusRequester() }
+    val focusScope = rememberCoroutineScope()
+    fun restoreFocus(requester: FocusRequester?) {
+        if (requester == null) return
+        focusScope.launch {
+            withFrameNanos { }
+            runCatching { requester.requestFocus() }
+        }
+    }
 
-    fun goFull() {
-        if (playing == null && pb.channelKey == null) return
+    fun enterFullscreen() {
         vm.markFullscreenOpened()
         full = true
+    }
+
+    fun goFull(channel: LiveChannel? = null) {
+        if (channel != null && pb.channelKey != channel.key) vm.preview(channel, startFullscreen = true)
+        if (channel != null || vm.playback.playingChannel != null || pb.channelKey != null) enterFullscreen()
+    }
+
+    LaunchedEffect(settings.showPreview, full) {
+        if (!settings.showPreview && !full && !LiveTvFullscreen.pending && pb.channelKey != null) {
+            vm.playback.stop()
+        }
     }
 
     // Leaving full screen lands in Live TV on the channel that is playing (its category selected, its row selected).
@@ -250,6 +280,9 @@ internal fun MuiLiveTvScreen(
             if (recordingReturn != null) onReturnTo(recordingReturn)
         }
     }
+
+    // Use the fullscreen exit path when Android delivers Back through the dispatcher instead of the player.
+    BackHandler(enabled = full) { exitFull(true) }
 
     // A replay or highlight that played to its end goes back where it was opened (Sports), not Live TV.
     // finishClip already stopped the player, so the channel key is gone and exitFull's video check
@@ -376,18 +409,28 @@ internal fun MuiLiveTvScreen(
                         onFindInNuvio("")
                     },
                     onOpenGroups = { guideGroupsOpen = true },
-                    onShowMenu = { ch, p -> guideShowMenu = ch to p },
+                    onShowMenu = { ch, p ->
+                        guideCellFocus = MuiFocusMemory.last
+                        guideShowMenu = ch to p
+                    },
+                    guideEpochDay = guideEpochDay,
+                    onGuideDay = { guideEpochDay = it },
                     onPastShows = { pastShowsFor = it },
                     settings = settings,
+                    toolsFocus = toolsFocus,
                     onTools = { toolsOpen = true },
                     onFocusRestored = { focusKey = null },
                     onPickGroup = { g ->
                         if (g.locked) pinFor = g else { vm.selectGroup(g.id); jumpGroup = g.id }
                     },
                     onGroupMenu = { groupMenu = it },
-                    onChannelOk = { ch -> if (pb.channelKey == ch.key) goFull() else vm.preview(ch) },
+                    onChannelOk = { ch ->
+                        if (!settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == ch.key) goFull(ch)
+                        else vm.preview(ch)
+                    },
                     onChannelMenu = { channelMenu = it },
-                    onWatch = { ch -> if (pb.channelKey != ch.key) vm.preview(ch); goFull() },
+                    onWatch = { ch -> goFull(ch) },
+                    onWatchArchive = ::enterFullscreen,
                     onMounted = { focusKey = playing?.key; groupFocusTick++ },
                     onPreviewRect = { previewRect = it },
                 )
@@ -397,7 +440,7 @@ internal fun MuiLiveTvScreen(
             val sd = LocalDensity.current
             val videoModifier = when {
                 full -> Modifier.fillMaxSize()
-                (tab == 0 || tab == 1) && r != null -> Modifier
+                settings.showPreview && r != null -> Modifier
                     .offset { IntOffset((r.left - rootPos.x).roundToInt(), (r.top - rootPos.y).roundToInt()) }
                     .size(with(sd) { r.width.toDp() }, with(sd) { r.height.toDp() })
                     .clip(RoundedCornerShape(14.dp))
@@ -409,7 +452,7 @@ internal fun MuiLiveTvScreen(
                 useSurfaceView = true,
                 modifier = videoModifier,
                 // The mini player has rounded corners like the panel around it; full screen is square.
-                cornerRadiusPx = if (!full && (tab == 0 || tab == 1) && r != null) with(sd) { 14.dp.toPx() } else 0f,
+                cornerRadiusPx = if (!full && settings.showPreview && r != null) with(sd) { 14.dp.toPx() } else 0f,
                 onAttached = { vm.playback.onSurfaceAttached() },
                 aspectMode = if (full) aspectModeOf(settings.aspectMode) else null,
                 pictureShape = com.nuvio.tv.livetv.player.PictureShape.of(pb.channelKey?.let { shapes[it] }),
@@ -464,7 +507,7 @@ internal fun MuiLiveTvScreen(
         channelMenu?.let { ch ->
             MuiChannelOptions(vm, ch, isFavorite = ch.key in user.favorites, channels = ui.channels, groupId = ui.selectedGroupId,
                 onWatchFull = { goFull() },
-                onWatch = { c -> if (pb.channelKey != c.key) vm.preview(c); goFull() },
+                onWatch = { c -> goFull(c) },
                 onOpenSettings = onOpenSettings, onFindInNuvio = onFindInNuvio, onOpenNuvioTitle = onOpenNuvioTitle,
                 onClose = { channelMenu = null; focusKey = lastChannel ?: playing?.key; focusTick++ })
         }
@@ -502,10 +545,19 @@ internal fun MuiLiveTvScreen(
         guideShowMenu?.let { (ch, p) ->
             MuiGuideShowMenu(
                 vm, ch, p, now, settings.use24HourClock,
-                onWatch = { c -> if (pb.channelKey != c.key) vm.preview(c); goFull() },
+                onWatch = { c -> goFull(c) },
+                onWatchArchive = ::enterFullscreen,
                 onChannelMenu = { channelMenu = it },
-                onClose = { guideShowMenu = null },
+                onProgramInfo = { guideProgramInfo = ch to it },
+                onFixMatch = { guideFixMatch = ch to it },
+                onClose = { guideShowMenu = null; restoreFocus(guideCellFocus) },
             )
+        }
+        guideProgramInfo?.let { (ch, p) ->
+            GuideProgramDescription(vm, ch, p) { guideProgramInfo = null; restoreFocus(guideCellFocus) }
+        }
+        guideFixMatch?.let { (ch, p) ->
+            com.nuvio.tv.livetv.ui.GuideFixMatch(vm, p, ch) { guideFixMatch = null; restoreFocus(guideCellFocus) }
         }
         if (guideGroupsOpen) {
             MuiGroupPanel(
@@ -519,12 +571,15 @@ internal fun MuiLiveTvScreen(
             )
         }
         if (displayOpen) MuiGuideDisplayPanel(
-            vm, onClose = { displayOpen = false }, onSettings = onOpenSettings,
+            vm, onClose = { displayOpen = false; restoreFocus(toolsFocus) }, onSettings = onOpenSettings,
             startTab = if (tab == 0) MuiDisplayTab.GROUPS else MuiDisplayTab.GUIDE,
         )
         if (toolsOpen) {
             MuiMenu(
-                title = stringResource(R.string.mui_live_tv), subtitle = stringResource(R.string.mui_tools), onClose = { toolsOpen = false },
+                title = stringResource(R.string.mui_live_tv), subtitle = stringResource(R.string.mui_tools), onClose = {
+                    toolsOpen = false
+                    restoreFocus(toolsFocus)
+                },
                 items = listOf(
                     MuiItem(stringResource(R.string.mui_search), hint = stringResource(R.string.mui_search_hint), icon = Icons.Filled.Search) {
                         toolsOpen = false
@@ -586,7 +641,10 @@ private fun MuiBrowse(
     /** Opens the Past shows panel of a channel with catch-up (board 43). */
     onPastShows: (LiveChannel) -> Unit = {},
     onShowMenu: (LiveChannel, EpgProgram?) -> Unit = { _, _ -> },
+    guideEpochDay: Long?,
+    onGuideDay: (Long) -> Unit,
     settings: com.nuvio.tv.livetv.model.LiveTvSettings = com.nuvio.tv.livetv.model.LiveTvSettings(),
+    toolsFocus: FocusRequester,
     onTools: () -> Unit,
     onFocusRestored: () -> Unit,
     onPickGroup: (ChannelGroup) -> Unit,
@@ -594,6 +652,7 @@ private fun MuiBrowse(
     onChannelOk: (LiveChannel) -> Unit,
     onChannelMenu: (LiveChannel) -> Unit,
     onWatch: (LiveChannel) -> Unit,
+    onWatchArchive: () -> Unit,
     onMounted: () -> Unit,
     onPreviewRect: (Rect?) -> Unit,
 ) {
@@ -763,6 +822,11 @@ private fun MuiBrowse(
     val clock = remember(now / 60_000L, use24h) {
         SimpleDateFormat(if (use24h) "EEE d MMM · HH:mm" else "EEE d MMM · h:mm a", Locale.getDefault()).format(Date(now))
     }
+    val zone = ZoneId.systemDefault()
+    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    val firstGuideDate = Instant.ofEpochMilli(now - settings.epgPastHours.coerceAtLeast(1) * 3_600_000L).atZone(zone).toLocalDate()
+    val lastGuideDate = today.plusDays(settings.epgFutureDays.coerceAtLeast(1).toLong())
+    val guideDate = guideEpochDay?.let(LocalDate::ofEpochDay)?.coerceIn(firstGuideDate, lastGuideDate)
     // Design frame: the same margin on both sides (and the bottom), so Channels and Guide line up and
     // nothing touches or passes the screen edge; the pills sit 27 from the top.
     Column(
@@ -790,9 +854,24 @@ private fun MuiBrowse(
                     true
                 } else false
             }
-            MuiPill(stringResource(R.string.mui_channels), selected = tab == 0, requester = tabReq0, vector = Icons.Filled.Tv, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(0) })
+            MuiPill(stringResource(R.string.iptv_settings_channels), selected = tab == 0, requester = tabReq0, vector = Icons.Filled.Tv, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(0) })
             Spacer(Modifier.width(10.dp))
-            MuiPill(stringResource(R.string.mui_guide), selected = tab == 1, requester = tabReq1, vector = Icons.Filled.CalendarMonth, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(1) })
+            MuiPill(stringResource(R.string.iptv_settings_guide), selected = tab == 1, requester = tabReq1, vector = Icons.Filled.CalendarMonth, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(1) })
+            if (tab == 1) {
+                val day = guideDate ?: today
+                val dateLabel = remember(day, zone) {
+                    val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
+                    SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(start))
+                }
+                Spacer(Modifier.width(16.dp))
+                MuiRoundButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.mui_guide_previous_day), size = 34.dp) {
+                    if (day > firstGuideDate) onGuideDay(day.minusDays(1).toEpochDay())
+                }
+                MuiPill(dateLabel, selected = day == today, height = 36.dp, onClick = { onGuideDay(today.toEpochDay()) })
+                MuiRoundButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.mui_guide_next_day), size = 34.dp) {
+                    if (day < lastGuideDate) onGuideDay(day.plusDays(1).toEpochDay())
+                }
+            }
             val guideFilters = vm.guideFilters.collectAsStateWithLifecycle().value
             if (tab == 1 && guideFilters.active) {
                 // The board's small "Filtered · English" tag, so channels a filter hides aren't taken for missing ones.
@@ -804,10 +883,9 @@ private fun MuiBrowse(
                 )
             }
             Spacer(Modifier.weight(1f))
-            // Nuvio's full search (as a search from the guide, so the search start-tab setting applies), then ⚙.
-            MuiRoundButton(Icons.Filled.Search, size = MuiTopBarHeight, onClick = onNuvioSearch)
+            MuiRoundButton(Icons.Filled.Search, stringResource(R.string.nav_search), size = MuiTopBarHeight, onClick = onNuvioSearch)
             Spacer(Modifier.width(10.dp))
-            MuiRoundButton(Icons.Filled.Tune, size = MuiTopBarHeight, onClick = onTools)
+            MuiTopRound(Icons.Filled.Tune, stringResource(R.string.mui_guide_tools), requester = toolsFocus, onClick = onTools)
             Spacer(Modifier.width(18.dp))
             MuiText(clock, size = 15, weight = FontWeight.SemiBold, color = Mui.Dim)
         }
@@ -819,7 +897,8 @@ private fun MuiBrowse(
                 playingKey = playing?.key,
                 groupTitle = groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "",
                 groupId = ui.selectedGroupId,
-                onWatch = onWatch, onChannelMenu = onChannelMenu,
+                onWatch = onWatch, onWatchArchive = onWatchArchive, onChannelMenu = onChannelMenu,
+                pickedDate = guideDate,
                 onPreviewRect = onPreviewRect, playing = playing,
                 onOpenGroups = onOpenGroups,
                 onShowMenu = onShowMenu,

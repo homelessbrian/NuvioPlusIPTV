@@ -118,6 +118,7 @@ internal fun ModernPlayBar(
     audioLabel: String,
     favoriteOn: Boolean,
     recordingOn: Boolean,
+    playingRecording: Boolean,
 ) {
     val colors = NuvioTheme.colors
     fun on(part: String) = part !in hidden
@@ -184,7 +185,10 @@ internal fun ModernPlayBar(
                         Spacer(Modifier.width(10.dp))
                         when (mode) {
                             PanelMode.LIVE -> if (!browsing) LiveTag("● LIVE", LIVE_RED, Color.White)
-                            PanelMode.CATCHUP -> LiveTag("CATCH-UP", colors.Secondary, colors.OnSecondary)
+                            PanelMode.CATCHUP -> LiveTag(
+                                stringResource(if (playingRecording) R.string.mpb_recording else R.string.iptv_guide_catch_up).uppercase(),
+                                colors.Secondary, colors.OnSecondary,
+                            )
                             PanelMode.SHIFT -> Unit // the line says how far behind live
                         }
                         if (mode == PanelMode.LIVE) com.nuvio.tv.livetv.sports.SportsScoreTag(channel.key)
@@ -216,7 +220,8 @@ internal fun ModernPlayBar(
                 if (showProgress && timeline != null) {
                     ModernSeekLine(
                         timeline, grabbed = focused == PanelControl.TIMELINE && !inRow,
-                        canSeek = full && PanelControl.TIMELINE in controls, use24h = use24h, programAt = programAt
+                        canSeek = full && PanelControl.TIMELINE in controls, use24h = use24h, programAt = programAt,
+                        elapsedTime = playingRecording && timeline.liveMs == null,
                     )
                 } else if (timeline != null) {
                     LiveText(timeline.leftLabel + " – " + timeline.rightLabel + "  ·  " + timeline.status, size = 12.sp, color = colors.TextSecondary)
@@ -380,12 +385,15 @@ private fun ModernPill(icon: ImageVector?, label: String, focused: Boolean, on: 
  * handle, and a card above it with the time you're at and where that is (how far behind, what was on).
  */
 @Composable
-private fun ModernSeekLine(t: PanelTimeline, grabbed: Boolean, canSeek: Boolean, use24h: Boolean, programAt: (Long) -> String?) {
+private fun ModernSeekLine(
+    t: PanelTimeline, grabbed: Boolean, canSeek: Boolean, use24h: Boolean,
+    programAt: (Long) -> String?, elapsedTime: Boolean,
+) {
     val colors = NuvioTheme.colors
     val span = (t.endMs - t.startMs).coerceAtLeast(1L).toFloat()
     fun frac(ms: Long) = ((ms - t.startMs) / span).coerceIn(0f, 1f)
     // Wall-clock timelines (live, pause buffer, catch-up) against a replay's own 0…length.
-    val wallClock = t.startMs > 1_000_000_000_000L
+    val wallClock = !elapsedTime && t.startMs > 1_000_000_000_000L
     val behindMs = t.liveMs?.let { (it - t.positionMs).coerceAtLeast(0L) } ?: 0L
     val behind = behindMs > 20_000L
     val behindText = stringResource(R.string.mpb_behind_live, shortDuration(behindMs))

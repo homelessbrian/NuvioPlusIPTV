@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Rehber araçları</string>
+    <string name="mui_guide_previous_day">Rehberde önceki gün</string>
+    <string name="mui_guide_next_day">Rehberde sonraki gün</string>
+    <string name="mui_guide_replay_unavailable">Bu kanal bunu yeniden oynatamıyor</string>
+    <string name="mui_shorter_recording">Daha kısa kayıt</string>
+    <string name="mui_longer_recording">Daha uzun kayıt</string>
+</resources>

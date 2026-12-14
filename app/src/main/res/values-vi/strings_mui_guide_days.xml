@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Công cụ lịch phát sóng</string>
+    <string name="mui_guide_previous_day">Ngày trước trong lịch</string>
+    <string name="mui_guide_next_day">Ngày sau trong lịch</string>
+    <string name="mui_guide_replay_unavailable">Kênh này không thể phát lại chương trình đó</string>
+    <string name="mui_shorter_recording">Ghi ngắn hơn</string>
+    <string name="mui_longer_recording">Ghi dài hơn</string>
+</resources>

@@ -17,6 +17,8 @@ data class VodHomeState(
     val loading: Boolean = true,
     /** A tab with no row yet is still being read; do not temporarily switch to the other tab. */
     val pendingKinds: Set<VodKind> = emptySet(),
+    /** Kinds in the visible provider catalog, even when no curated row has a match. */
+    val availableKinds: Set<VodKind> = emptySet(),
     /** Tidy View is on: Trending rows plus these collections (Genres, Directors). */
     val tidy: Boolean = false,
     /** False until the page has been read once: [tidy] is only the default before that. */

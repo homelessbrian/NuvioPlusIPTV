@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Herramientas de la guía</string>
+    <string name="mui_guide_previous_day">Día anterior de la guía</string>
+    <string name="mui_guide_next_day">Día siguiente de la guía</string>
+    <string name="mui_guide_replay_unavailable">Este canal no puede reproducir este programa</string>
+    <string name="mui_shorter_recording">Grabación más corta</string>
+    <string name="mui_longer_recording">Grabación más larga</string>
+</resources>

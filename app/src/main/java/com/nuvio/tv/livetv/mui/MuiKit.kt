@@ -2,6 +2,12 @@
 
 package com.nuvio.tv.livetv.mui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onClick as accessibilityClick
+import androidx.compose.ui.semantics.onLongClick as accessibilityLongClick
+
 import com.nuvio.tv.livetv.ui.guideBackdrop
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.AnimationSpec
@@ -606,6 +612,11 @@ internal fun MuiFocusBox(
                     else -> false
                 }
             }
+            .semantics(mergeDescendants = onClick != null || onLong != null) {
+                if (onClick != null || onLong != null) role = Role.Button
+                if (onClick != null) accessibilityClick { click?.invoke(); true }
+                if (onLong != null) accessibilityLongClick { long?.invoke(); true }
+            }
             .focusable(),
     ) { content(focused) }
 }
@@ -671,13 +682,14 @@ internal fun MuiPill(
 @Composable
 internal fun MuiRoundButton(
     vector: ImageVector,
+    label: String,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
     onClick: () -> Unit,
 ) {
     MuiFocusBox(modifier = modifier, shape = CircleShape, scale = 1f, onClick = onClick) { _ ->
         Box(Modifier.size(size).clip(CircleShape).background(Mui.Card), contentAlignment = Alignment.Center) {
-            Icon(vector, null, tint = Mui.Text, modifier = Modifier.size(size * 0.42f))
+            Icon(vector, label, tint = Mui.Text, modifier = Modifier.size(size * 0.42f))
         }
     }
 }
@@ -953,7 +965,7 @@ internal fun MuiTopRound(vector: ImageVector, label: String, selected: Boolean =
                 .padding(horizontal = if (focused) 14.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(vector, null, tint = fg, modifier = Modifier.size(20.dp))
+            Icon(vector, label.takeUnless { focused }, tint = fg, modifier = Modifier.size(20.dp))
             if (focused) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 16, color = fg) }
         }
     }

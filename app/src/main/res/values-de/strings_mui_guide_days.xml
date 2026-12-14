@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Guide-Werkzeuge</string>
+    <string name="mui_guide_previous_day">Vorheriger Guide-Tag</string>
+    <string name="mui_guide_next_day">Nächster Guide-Tag</string>
+    <string name="mui_guide_replay_unavailable">Dieser Sender kann das nicht erneut abspielen</string>
+    <string name="mui_shorter_recording">Kürzere Aufnahme</string>
+    <string name="mui_longer_recording">Längere Aufnahme</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Инструменти на програмата</string>
+    <string name="mui_guide_previous_day">Предишен ден от програмата</string>
+    <string name="mui_guide_next_day">Следващ ден от програмата</string>
+    <string name="mui_guide_replay_unavailable">Този канал не може да пусне това отново</string>
+    <string name="mui_shorter_recording">По-кратък запис</string>
+    <string name="mui_longer_recording">По-дълъг запис</string>
+</resources>

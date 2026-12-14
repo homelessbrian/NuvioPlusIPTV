@@ -128,7 +128,7 @@ internal fun MuiFollowPage(vm: SportsViewModel, start: MuiFollowTab, reserveNavP
                         onClick = { tab = MuiFollowTab.TEAMS })
                     MuiPill(stringResource(R.string.mfo_edit_league_list), tab == MuiFollowTab.LEAGUES, height = 44.dp, vector = Icons.Filled.Check,
                         onClick = { tab = MuiFollowTab.LEAGUES })
-                    MuiRoundButton(Icons.Filled.Close, size = 44.dp, onClick = onClose)
+                    MuiRoundButton(Icons.Filled.Close, stringResource(R.string.action_close), size = 44.dp, onClick = onClose)
                 }
             }
             Spacer(Modifier.height(22.dp))

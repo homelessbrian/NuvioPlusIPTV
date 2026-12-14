@@ -300,6 +300,7 @@ internal fun LiveTvPlayerPanel(
     /** Modern bar: the channel is a favorite / being recorded (its buttons show filled). */
     favoriteOn: Boolean = false,
     recordingOn: Boolean = false,
+    playingRecording: Boolean = false,
 ) {
     if (ModernLook.on) {
         ModernPlayBar(
@@ -312,7 +313,7 @@ internal fun LiveTvPlayerPanel(
             playingKey = playingKey, browsing = browsing, modifier = modifier, audioBadge = audioBadge,
             background = background, hidden = hidden, bellOn = bellOn, pinOn = pinOn,
             onBackupsBounds = onBackupsBounds, programAt = programAt,
-            audioLabel = audioLabel, favoriteOn = favoriteOn, recordingOn = recordingOn,
+            audioLabel = audioLabel, favoriteOn = favoriteOn, recordingOn = recordingOn, playingRecording = playingRecording,
         )
         return
     }

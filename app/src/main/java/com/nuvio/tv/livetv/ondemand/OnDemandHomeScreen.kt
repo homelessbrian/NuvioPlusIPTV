@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ondemand
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
 import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.R
 import androidx.compose.ui.res.stringResource
@@ -138,6 +140,23 @@ fun OnDemandHomeScreen(
     // one app-wide "last backdrop", and this page would otherwise leave its own there).
     androidx.compose.runtime.LaunchedEffect(Unit) { OnDemandBackdropGuard.enter() }
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val toolbarFocus = remember { FocusRequester() }
+    val searchFocus = remember { FocusRequester() }
+    val downloadsFocus = remember { FocusRequester() }
+    var returnToToolbar by rememberSaveable { mutableStateOf<String?>(null) }
+    val lifecycleState by lifecycleOwner.lifecycle.currentStateFlow.collectAsStateWithLifecycle()
+    LaunchedEffect(lifecycleState) {
+        if (lifecycleState != androidx.lifecycle.Lifecycle.State.RESUMED) return@LaunchedEffect
+        val target = when (returnToToolbar) {
+            "search" -> searchFocus
+            "downloads" -> downloadsFocus
+            else -> return@LaunchedEffect
+        }
+        androidx.compose.runtime.withFrameNanos { }
+        if (runCatching { target.requestFocus() }.getOrDefault(false)) returnToToolbar = null
+    }
+    val openSearch = { returnToToolbar = "search"; onOpenSearch() }
+    val openDownloads = { returnToToolbar = "downloads"; onOpenDownloads() }
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
@@ -162,8 +181,8 @@ fun OnDemandHomeScreen(
     val base = homeSettings ?: HomeUiState()
     // Movies or Series: one at a time (mixed rows were confusing). Remembered while the app runs.
     var kind by remember { mutableStateOf(OnDemandHomeTab.last) }
-    val hasMovies = VodKind.MOVIE in state.pendingKinds || state.rows.any { it.type == com.nuvio.tv.domain.model.ContentType.MOVIE }
-    val hasSeries = VodKind.SERIES in state.pendingKinds || state.rows.any { it.type == com.nuvio.tv.domain.model.ContentType.SERIES }
+    val hasMovies = VodKind.MOVIE in state.pendingKinds || (state.tidy && VodKind.MOVIE in state.availableKinds) || state.rows.any { it.type == com.nuvio.tv.domain.model.ContentType.MOVIE }
+    val hasSeries = VodKind.SERIES in state.pendingKinds || (state.tidy && VodKind.SERIES in state.availableKinds) || state.rows.any { it.type == com.nuvio.tv.domain.model.ContentType.SERIES }
     // Only one kind available: show that one.
     val shownKind = when {
         kind == VodKind.SERIES && !hasSeries && hasMovies -> VodKind.MOVIE
@@ -178,8 +197,13 @@ fun OnDemandHomeScreen(
     val tidyOn = if (state.tidyKnown) state.tidy else remember { tidyCache.getBoolean("tidy", false) }
     LaunchedEffect(state.tidyKnown, state.tidy) { if (state.tidyKnown) tidyCache.edit().putBoolean("tidy", state.tidy).apply() }
     LaunchedEffect(tidyOn) { if (!tidyOn) folderId = null }
+    val modernTidy = com.nuvio.tv.livetv.ui.ModernLook.on && tidyOn && folderId == null && seeAllUid == null
     val inFolder = tidyOn && folderId != null
-    val folderRowIds = remember(folderId, state.collections) { folderId?.let { viewModel.tidyFolderRows(it) }.orEmpty() }
+    val modern = com.nuvio.tv.livetv.ui.ModernLook.on
+    val folderRowIds = remember(folderId, state.collections, modern, shownKind) {
+        folderId?.let { viewModel.tidyFolderRows(it) }.orEmpty()
+            .filter { !modern || it.startsWith("${shownKind.key}:") }
+    }
     // A folder that went away (another playlist picked, nothing left in it): back to the page.
     LaunchedEffect(folderId, state.collections) {
         val id = folderId ?: return@LaunchedEffect
@@ -219,9 +243,17 @@ fun OnDemandHomeScreen(
         viewModel.homeGridFocusState = gridFocusState
         focusedRowUid = null
     }
-    val collections = if (tidyOn && !inFolder) state.collections else emptyList()
-    // The Modern Interface with Tidy View on: the approved board's own page (not inside a folder or See all).
-    val modernTidy = com.nuvio.tv.livetv.ui.ModernLook.on && tidyOn && !inFolder && seeAllUid == null
+    val collections = remember(tidyOn, inFolder, modernTidy, state.collections, shownKind) {
+        if (!tidyOn || inFolder) emptyList()
+        else if (!modernTidy) state.collections
+        else state.collections.mapNotNull { collection ->
+            val folders = collection.folders.filter { folder ->
+                folder.textCardLocked || folder.id in setOf(TidyIds.SORTING_FOLDER, TidyIds.FINDING_FOLDER) ||
+                    viewModel.tidyFolderRows(folder.id).any { it.startsWith("${shownKind.key}:") }
+            }
+            collection.copy(folders = folders).takeIf { folders.isNotEmpty() }
+        }
+    }
     // A folder's page: its own focus, and Home's hero at the top (its best-trending titles).
     var folderFocusState by remember(folderId) { mutableStateOf(HomeScreenFocusState()) }
     var folderGridFocusState by remember(folderId) { mutableStateOf(HomeScreenFocusState()) }
@@ -442,10 +474,12 @@ fun OnDemandHomeScreen(
                         showKinds = hasMovies && hasSeries,
                         onMovies = { switchTo(VodKind.MOVIE) },
                         onSeries = { switchTo(VodKind.SERIES) },
-                        onDownloads = onOpenDownloads,
+                        onDownloads = openDownloads,
+                        downloadsFocus = downloadsFocus,
                         tidyOn = tidyOn,
                         onTidy = { viewModel.setTidy(!tidyOn) },
-                        onSearch = onOpenSearch,
+                        onSearch = openSearch,
+                        searchFocus = searchFocus,
                         onSettings = { showManage = true },
                     )
                     val stillLoading = (state.loading || !state.tidyKnown || state.pendingKinds.isNotEmpty()) && rows.isEmpty() && collections.isEmpty()
@@ -461,7 +495,9 @@ fun OnDemandHomeScreen(
                         collections = collections.filter { shownKind == VodKind.MOVIE || it.id != TidyIds.DIRECTORS },
                         showLabels = ui.posterLabelsEnabled,
                         isWatched = isWatched,
-                        folderCount = { viewModel.tidyFolderCount(it) },
+                        folderCount = { id ->
+                            viewModel.tidyFolderCount(id).takeIf { viewModel.tidyFolderRows(id).all { it.startsWith("${shownKind.key}:") } }
+                        },
                         contentFocus = topContentFocus,
                         onOpen = { open(it) },
                         onLong = longPress,
@@ -606,6 +642,7 @@ fun OnDemandHomeScreen(
                     onFolderLongPress = folderLongPress,
                     onItemFocus = onItemFocus,
                     onPreloadAdjacentItem = {},
+                    onTopRowUp = if (!inFolder) ({ toolbarFocus.requestFocus() }) else null,
                     onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
                       if (inFolder) {
                         folderFocusState = folderFocusState.copy(
@@ -651,16 +688,16 @@ fun OnDemandHomeScreen(
                 PlaylistPicker(choices, picked, onPick = { viewModel.pickPlaylist(it) })
                 Spacer(Modifier.size(6.dp))
             }
-            TidySwitch(on = tidyOn) { viewModel.setTidy(!tidyOn) }
+            TidySwitch(on = tidyOn, modifier = Modifier.focusRequester(toolbarFocus)) { viewModel.setTidy(!tidyOn) }
             Spacer(Modifier.size(6.dp))
             if (hasMovies && hasSeries && !tidyOn) {
                 KindTab(stringResource(R.string.iptv_od_movies), selected = shownKind == VodKind.MOVIE) { switchTo(VodKind.MOVIE) }
                 KindTab(stringResource(R.string.iptv_od_series), selected = shownKind == VodKind.SERIES) { switchTo(VodKind.SERIES) }
                 Spacer(Modifier.size(6.dp))
             }
-            KindTab(stringResource(R.string.iptv_od_downloads), selected = false, onClick = onOpenDownloads)
-            TopButton(Icons.Default.Search, onClick = onOpenSearch)
-            TopButton(Icons.Default.Tune, onClick = { showManage = true })
+            KindTab(stringResource(R.string.iptv_od_downloads), selected = false, modifier = Modifier.focusRequester(downloadsFocus), onClick = openDownloads)
+            TopButton(Icons.Default.Search, stringResource(R.string.nav_search), Modifier.focusRequester(searchFocus), onClick = openSearch)
+            TopButton(Icons.Default.Tune, stringResource(R.string.mui_od_settings), onClick = { showManage = true })
             if (com.nuvio.tv.livetv.ui.ModernLook.on) com.nuvio.tv.livetv.mui.MuiTopClock()
         }
     }
@@ -765,12 +802,12 @@ internal fun FixMatchFor(item: VodItem, viewModel: OnDemandViewModel, onDone: ()
 }
 
 @Composable
-private fun TopButton(icon: ImageVector, onClick: () -> Unit) {
+private fun TopButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = NuvioTheme.colors
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(48.dp)
             .clip(shape)
             .background(if (focused) colors.FocusBackground else Color.Black.copy(alpha = 0.45f))
@@ -779,7 +816,7 @@ private fun TopButton(icon: ImageVector, onClick: () -> Unit) {
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = colors.TextPrimary, modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = label, tint = colors.TextPrimary, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -911,12 +948,12 @@ object OnDemandHomeTab {
 
 /** "Tidy View" with a small on/off switch: Trending rows and Genres / Directors instead of the groups. */
 @Composable
-private fun TidySwitch(on: Boolean, onClick: () -> Unit) {
+private fun TidySwitch(on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = NuvioTheme.colors
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(24.dp)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .height(40.dp)
             .clip(shape)
             .background(if (focused) colors.FocusBackground else Color.Black.copy(alpha = 0.45f))
@@ -946,12 +983,12 @@ private fun TidySwitch(on: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun KindTab(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun KindTab(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = NuvioTheme.colors
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(24.dp)
     Box(
-        modifier = Modifier
+        modifier = modifier
             .height(40.dp)
             .clip(shape)
             .background(

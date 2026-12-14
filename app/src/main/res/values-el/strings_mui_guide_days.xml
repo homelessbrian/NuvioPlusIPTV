@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Εργαλεία οδηγού</string>
+    <string name="mui_guide_previous_day">Προηγούμενη ημέρα οδηγού</string>
+    <string name="mui_guide_next_day">Επόμενη ημέρα οδηγού</string>
+    <string name="mui_guide_replay_unavailable">Αυτό το κανάλι δεν μπορεί να το αναπαράγει ξανά</string>
+    <string name="mui_shorter_recording">Συντομότερη εγγραφή</string>
+    <string name="mui_longer_recording">Μεγαλύτερη εγγραφή</string>
+</resources>

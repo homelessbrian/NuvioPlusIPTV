@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Инструменты телегида</string>
+    <string name="mui_guide_previous_day">Предыдущий день телегида</string>
+    <string name="mui_guide_next_day">Следующий день телегида</string>
+    <string name="mui_guide_replay_unavailable">Этот канал не может воспроизвести это повторно</string>
+    <string name="mui_shorter_recording">Запись короче</string>
+    <string name="mui_longer_recording">Запись длиннее</string>
+</resources>

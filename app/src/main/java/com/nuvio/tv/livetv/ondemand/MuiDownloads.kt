@@ -20,11 +20,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -169,6 +173,8 @@ internal fun MuiDownloadsTab(
     tab: Int,
     offline: Set<String>,
     firstRequester: FocusRequester,
+    returnDownloadId: String?,
+    onFocusRestored: () -> Unit,
     onOk: (VodDownload) -> Unit,
     onOptions: (VodDownload) -> Unit,
     onOpenShow: (String) -> Unit,
@@ -193,8 +199,41 @@ internal fun MuiDownloadsTab(
     var focusedKey by rememberSaveable { mutableStateOf<String?>(null) }
     val shown = titles.firstOrNull { it.key == focusedKey } ?: titles.first()
     val rowReqs = remember { HashMap<String, FocusRequester>() }
-    val episodeReqs = remember(shown.key) { LinkedHashMap<String, FocusRequester>() }
+    val episodeReqs = remember { LinkedHashMap<String, FocusRequester>() }
     var lastEpisodeId by remember(shown.key) { mutableStateOf<String?>(null) }
+    val titleList = rememberLazyListState()
+    val episodeList = rememberLazyListState()
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
+    LaunchedEffect(lifecycleState, titles) {
+        val id = returnDownloadId ?: return@LaunchedEffect
+        if (lifecycleState != androidx.lifecycle.Lifecycle.State.RESUMED) return@LaunchedEffect
+        val titleIndex = titles.indexOfFirst { item ->
+            when (item) {
+                is DlMovie -> item.d.id == id
+                is DlShow -> item.s.episodes.any { it.id == id }
+            }
+        }
+        if (titleIndex < 0) {
+            onFocusRestored()
+            return@LaunchedEffect
+        }
+        val item = titles[titleIndex]
+        focusedKey = item.key
+        titleList.scrollToItem(titleIndex)
+        withFrameNanos { }
+        val episodeIndex = if (item is DlShow) item.s.episodes.indexOfFirst { it.id == id } else 0
+        episodeList.scrollToItem(episodeIndex)
+        repeat(3) {
+            withFrameNanos { }
+            if (episodeReqs[id]?.requestFocus() == true) {
+                onFocusRestored()
+                return@LaunchedEffect
+            }
+        }
+        rowReqs[item.key]?.requestFocus()
+        onFocusRestored()
+    }
 
     Row(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         // ---- The titles.
@@ -203,6 +242,7 @@ internal fun MuiDownloadsTab(
                 .focusProperties { enter = { rowReqs[shown.key] ?: FocusRequester.Default } }
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
+            state = titleList,
             contentPadding = muiGlowPadding(bottom = 24.dp),
         ) {
             items(titles, key = { it.key }) { item ->
@@ -299,7 +339,7 @@ internal fun MuiDownloadsTab(
                     )
                 }
             }
-            LazyColumn(Modifier.weight(1f).muiGlowRoom().muiRememberFocus(), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = muiGlowPadding(bottom = 8.dp)) {
+            LazyColumn(Modifier.weight(1f).muiGlowRoom().muiRememberFocus(), state = episodeList, verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = muiGlowPadding(bottom = 8.dp)) {
                 items(episodes, key = { it.id }) { e ->
                     val req = remember { FocusRequester() }
                     DisposableEffect(e.id) {

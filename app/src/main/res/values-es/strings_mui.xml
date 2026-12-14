@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_channels">Canales</string>
+    <string name="mui_guide">Guía</string>
+    <string name="mui_search">Buscar…</string>
+    <string name="mui_search_channels">Buscar canales</string>
+    <string name="mui_live_tv">TV en directo</string>
+    <string name="mui_tools">Herramientas</string>
+    <string name="mui_live_tv_settings">Ajustes de TV en directo</string>
+    <string name="mui_recordings">Grabaciones</string>
+    <string name="mui_multiview">Multivista</string>
+    <string name="mui_refresh_playlists_and_guide">Actualizar listas y guía</string>
+    <string name="mui_guide_tools">Herramientas de la guía</string>
+    <string name="mui_guide_previous_day">Día anterior de la guía</string>
+    <string name="mui_guide_next_day">Día siguiente de la guía</string>
+    <string name="mui_guide_replay_unavailable">Este canal no puede reproducir este programa</string>
+    <string name="mui_shorter_recording">Grabación más corta</string>
+    <string name="mui_longer_recording">Grabación más larga</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Narzędzia przewodnika</string>
+    <string name="mui_guide_previous_day">Poprzedni dzień przewodnika</string>
+    <string name="mui_guide_next_day">Następny dzień przewodnika</string>
+    <string name="mui_guide_replay_unavailable">Ten kanał nie może tego odtworzyć ponownie</string>
+    <string name="mui_shorter_recording">Krótsze nagranie</string>
+    <string name="mui_longer_recording">Dłuższe nagranie</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Mjetet e udhëzuesit</string>
+    <string name="mui_guide_previous_day">Dita e mëparshme e udhëzuesit</string>
+    <string name="mui_guide_next_day">Dita tjetër e udhëzuesit</string>
+    <string name="mui_guide_replay_unavailable">Ky kanal nuk mund ta riprodhojë këtë</string>
+    <string name="mui_shorter_recording">Regjistrim më i shkurtër</string>
+    <string name="mui_longer_recording">Regjistrim më i gjatë</string>
+</resources>
