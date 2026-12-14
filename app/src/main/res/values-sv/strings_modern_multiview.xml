@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mmv_playing_in_pane">Spelas i ruta %1$d</string>
+    <string name="mmv_game_playing_in_pane">spelas i ruta %1$d</string>
+    <string name="mmv_best_stream">bäst: %1$s</string>
+    <string name="mmv_best_streams">bäst: %1$s · strömmar: %2$d</string>
+    <string name="mmv_no_channel">Ingen matchande kanal</string>
+</resources>

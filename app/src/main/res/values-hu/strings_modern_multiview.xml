@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mmv_playing_in_pane">Lejátszás a(z) %1$d. ablakban</string>
+    <string name="mmv_game_playing_in_pane">lejátszás a(z) %1$d. ablakban</string>
+    <string name="mmv_best_stream">legjobb: %1$s</string>
+    <string name="mmv_best_streams">legjobb: %1$s · streamek: %2$d</string>
+    <string name="mmv_no_channel">Nincs egyező csatorna</string>
+</resources>

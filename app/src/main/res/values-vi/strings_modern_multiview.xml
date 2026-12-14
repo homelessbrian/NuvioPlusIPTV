@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mmv_playing_in_pane">Đang phát ở ô %1$d</string>
+    <string name="mmv_game_playing_in_pane">đang phát ở ô %1$d</string>
+    <string name="mmv_best_stream">tốt nhất: %1$s</string>
+    <string name="mmv_best_streams">tốt nhất: %1$s · luồng: %2$d</string>
+    <string name="mmv_no_channel">Không có kênh phù hợp</string>
+</resources>

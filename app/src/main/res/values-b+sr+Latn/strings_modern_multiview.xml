@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mmv_playing_in_pane">Reprodukuje se u prozoru %1$d</string>
+    <string name="mmv_game_playing_in_pane">reprodukuje se u prozoru %1$d</string>
+    <string name="mmv_best_stream">najbolji: %1$s</string>
+    <string name="mmv_best_streams">najbolji: %1$s · tokova: %2$d</string>
+    <string name="mmv_no_channel">Nema odgovarajućeg kanala</string>
+</resources>

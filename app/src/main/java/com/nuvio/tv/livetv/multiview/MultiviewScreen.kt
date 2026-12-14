@@ -649,23 +649,15 @@ fun MultiviewScreen(
             }
         }
         // The control bar floating over the video: the play bar's glass, Sports' buttons.
-        Row(
-            Modifier.align(Alignment.TopCenter).padding(top = 10.dp)
-                .graphicsLayer { alpha = barAlpha }
-                .onFocusChanged { barFocused = it.hasFocus }
-                .multiviewPanel(panelBackground, RoundedCornerShape(14.dp))
-                .padding(start = 14.dp, end = 8.dp, top = 5.dp, bottom = 5.dp)
-                .onPreviewKeyEvent { event ->
-                    if (event.key == Key.DirectionDown) {
-                        if (event.type == KeyEventType.KeyDown) paneFocus[state.focusedPane].requestFocus()
-                        true
-                    } else false
-                },
-            horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically
-        ) {
+        val barContent: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
             Column(Modifier.padding(end = 4.dp)) {
-                LiveText(if (startOnSports) stringResource(R.string.iptv_multiview_sports_kicker) else "LIVE TV", size = 9.sp, color = NuvioTheme.colors.TextSecondary)
-                LiveText(stringResource(R.string.sharing_sec_multiview), size = 13.sp, weight = FontWeight.ExtraBold)
+                if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+                    com.nuvio.tv.livetv.mui.MuiText(stringResource(R.string.sharing_sec_multiview).uppercase(), size = 13, strong = true,
+                        color = com.nuvio.tv.livetv.mui.Mui.Dim)
+                } else {
+                    LiveText(if (startOnSports) stringResource(R.string.iptv_multiview_sports_kicker) else "LIVE TV", size = 9.sp, color = NuvioTheme.colors.TextSecondary)
+                    LiveText(stringResource(R.string.sharing_sec_multiview), size = 13.sp, weight = FontWeight.ExtraBold)
+                }
             }
             MultiviewLayoutButton(stringResource(multiviewLayoutTitle(state.layout)), state.layout) { layoutOpen = true }
             MultiviewBarDivider()
@@ -679,9 +671,45 @@ fun MultiviewScreen(
             }
             MultiviewChip(stringResource(R.string.iptv_multiview_exit), onClick = ::exitMultiview)
             MultiviewBarDivider()
-            LiveText(if (soundPaused) stringResource(R.string.iptv_multiview_paused) else stringResource(R.string.iptv_multiview_sound_pane, state.focusedPane + 1),
-                size = 11.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.padding(end = 6.dp))
+            val soundText = if (soundPaused) stringResource(R.string.iptv_multiview_paused) else stringResource(R.string.iptv_multiview_sound_pane, state.focusedPane + 1)
+            if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+                com.nuvio.tv.livetv.mui.MuiText(soundText, size = 13, color = com.nuvio.tv.livetv.mui.Mui.Dim, modifier = Modifier.padding(end = 6.dp))
+            } else {
+                LiveText(soundText, size = 11.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.padding(end = 6.dp))
+            }
         }
+        val barKeys = Modifier.onPreviewKeyEvent { event ->
+            if (event.key == Key.DirectionDown) {
+                if (event.type == KeyEventType.KeyDown) paneFocus[state.focusedPane].requestFocus()
+                true
+            } else false
+        }
+        if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+            // Modern Interface: the same bar at the design's width (its pills, 34 dp tall, match the board).
+            com.nuvio.tv.livetv.mui.MuiPickerHost {
+                Box(Modifier.fillMaxSize()) {
+                    Row(
+                        Modifier.align(Alignment.TopCenter).padding(top = 16.dp)
+                            .graphicsLayer { alpha = barAlpha }
+                            .onFocusChanged { barFocused = it.hasFocus }
+                            .multiviewPanel(panelBackground)
+                            .padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)
+                            .then(barKeys),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+                        content = barContent,
+                    )
+                }
+            }
+        } else Row(
+            Modifier.align(Alignment.TopCenter).padding(top = 10.dp)
+                .graphicsLayer { alpha = barAlpha }
+                .onFocusChanged { barFocused = it.hasFocus }
+                .multiviewPanel(panelBackground, RoundedCornerShape(14.dp))
+                .padding(start = 14.dp, end = 8.dp, top = 5.dp, bottom = 5.dp)
+                .then(barKeys),
+            horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically,
+            content = barContent,
+        )
         if (soundPaused) {
             LiveText(stringResource(R.string.iptv_multiview_playback_paused), size = 12.sp,
                 color = NuvioTheme.colors.TextSecondary,

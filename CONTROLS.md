@@ -266,4 +266,6 @@ The page opens as a sheet on the right; the page behind stays where it was.
 | **Back** | Close the picker → back to all the panes (still playing) → hide the bar → leave Multiview, with the big pane (P1) playing full screen |
 | **Exit** in the top bar | Leave Multiview, with the big pane (P1) playing full screen |
 
+With the Modern Interface the picker and the top bar have the new look (the Live TV and Sports tabs, tinted rows for what's already playing in a pane, and "Playing in pane N" under it); the buttons above work exactly the same.
+
 With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game puts it in the pane and the picker stays open; **OK** on what's already in the pane or **Back** closes it.

@@ -56,6 +56,7 @@ import android.view.LayoutInflater
 import com.nuvio.tv.R
 import androidx.tv.material3.Icon
 import com.nuvio.tv.livetv.model.EpgProgram
+import com.nuvio.tv.livetv.mui.muiPickerPanel
 import com.nuvio.tv.livetv.sports.SportsBadge
 import com.nuvio.tv.livetv.sports.SportsLook
 import com.nuvio.tv.livetv.sports.sportsFrame
@@ -95,7 +96,8 @@ internal fun Modifier.multiviewBackdrop(backdrop: String): Modifier {
 /** The floating glass card the pickers and the top bar sit in: as dark as the play bar ("Bar darkness"). */
 @Composable
 internal fun Modifier.multiviewPanel(level: String, shape: Shape = MultiviewPanelShape): Modifier =
-    glass(glassColor(level), shape)
+    // Modern Interface: the design's flat card (the bar darkness setting is for the classic glass).
+    if (com.nuvio.tv.livetv.ui.ModernLook.on) this.muiPickerPanel() else glass(glassColor(level), shape)
 
 /** A small button in a Multiview header: Sports' card frame, filled with the theme colour when [selected]. */
 @Composable
@@ -107,8 +109,14 @@ internal fun MultiviewChip(
     icon: ImageVector? = null,
     /** Label (and icon) in the middle: for chips that share a row's width, like tabs. */
     center: Boolean = false,
+    /** Modern Interface: a soft tint of the theme colour when picked, instead of the solid fill (filter chips). */
+    subtle: Boolean = false,
     onClick: () -> Unit,
 ) {
+    if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+        com.nuvio.tv.livetv.mui.MuiMiniPill(text, modifier, selected, enabled, icon, subtle, center, onClick)
+        return
+    }
     var focused by remember { mutableStateOf(false) }
     // Picked: filled with the theme colour. Only the remote's highlight is an outline.
     val color = when {
@@ -342,6 +350,12 @@ internal fun MultiviewLayoutIcon(layout: MultiviewLayout, modifier: Modifier = M
 /** The top bar's Layout button: a picture of the current layout and its name. */
 @Composable
 internal fun MultiviewLayoutButton(label: String, layout: MultiviewLayout, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+        com.nuvio.tv.livetv.mui.MuiLayoutPill(label, modifier, icon = {
+            MultiviewLayoutIcon(layout, Modifier.width(26.dp).height(16.dp), color = com.nuvio.tv.livetv.mui.Mui.Dim)
+        }, onClick = onClick)
+        return
+    }
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier.onFocusChanged { focused = it.isFocused }
