@@ -6,4 +6,7 @@
         <item quantity="many">%1$s titres</item>
         <item quantity="other">%1$s titres</item>
     </plurals>
+    <string name="mui_od_playing_from">Lecture depuis</string>
+    <string name="mui_od_copies">Copies : %1$d</string>
+    <string name="mui_od_hold_download">Maintenez OK sur un épisode pour le télécharger</string>
 </resources>

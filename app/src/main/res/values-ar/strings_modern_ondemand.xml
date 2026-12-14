@@ -9,4 +9,7 @@
         <item quantity="many">%1$s عنوانًا</item>
         <item quantity="other">%1$s عنوان</item>
     </plurals>
+    <string name="mui_od_playing_from">التشغيل من</string>
+    <string name="mui_od_copies">النسخ: %1$d</string>
+    <string name="mui_od_hold_download">اضغط مطولًا على OK على حلقة لتنزيلها</string>
 </resources>

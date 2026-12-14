@@ -5,4 +5,7 @@
         <item quantity="one">%1$s टाइटल</item>
         <item quantity="other">%1$s टाइटल</item>
     </plurals>
+    <string name="mui_od_playing_from">यहाँ से चल रहा है</string>
+    <string name="mui_od_copies">प्रतियाँ: %1$d</string>
+    <string name="mui_od_hold_download">डाउनलोड करने के लिए किसी एपिसोड पर OK दबाकर रखें</string>
 </resources>

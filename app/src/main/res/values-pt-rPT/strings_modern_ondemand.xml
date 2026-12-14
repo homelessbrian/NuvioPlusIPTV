@@ -6,4 +6,7 @@
         <item quantity="many">%1$s títulos</item>
         <item quantity="other">%1$s títulos</item>
     </plurals>
+    <string name="mui_od_playing_from">A reproduzir de</string>
+    <string name="mui_od_copies">Cópias: %1$d</string>
+    <string name="mui_od_hold_download">Mantenha OK premido num episódio para o transferir</string>
 </resources>

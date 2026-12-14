@@ -76,6 +76,10 @@ In the Modern guide's **Tools** menu, **Guide display** also holds the Channel f
 
 With the Modern Interface on, search has a row of tabs under the search box (**Everything**, **Live TV**, **On Demand**, **Movies & series**) and a round gear button at the end of the row. **Down** from the search box goes to the tabs; **Left / Right** moves along them and **OK** switches tab. **Down** from the tabs goes to the first results, **Up** from the first results comes back to the tabs and **Up** again to the search box. **OK** on the gear opens **Search settings** on the right (Back closes it). A search from the guide or On Demand starts on the tab chosen there.
 
+### Provider title page with the Modern Interface
+
+A title from your provider that none of your add-ons know opens as a full page. **Left / Right** moves between the buttons, and **Down** goes to the seasons and episode cards (series). **OK** on **Play** or an episode card plays it; **hold OK** on an episode card downloads it. **OK** on the **Playing from** button lists your copies of a movie; pick one and Play uses it. **Back** closes the list, then the page. The copy list that appears when you press Play on a details page uses the same right-hand list.
+
 ### Full screen with the Modern Interface
 The same remote keys and menus as the classic full screen, with these differences:
 

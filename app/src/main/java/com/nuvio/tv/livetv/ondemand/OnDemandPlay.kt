@@ -84,6 +84,20 @@ fun OnDemandVersionPicker(
     onPick: (OnDemandRepository.Version) -> Unit,
     onDismiss: () -> Unit
 ) {
+    // Modern Interface: the copies as a right-hand list (the board's "Choose a copy" menu).
+    if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+        com.nuvio.tv.livetv.mui.MuiTheme {
+            com.nuvio.tv.livetv.mui.MuiMenu(
+                title = stringResource(R.string.iptv_od_choose_version),
+                subtitle = stringResource(R.string.iptv_od_provider_more_than_once),
+                items = versions.map { v ->
+                    com.nuvio.tv.livetv.mui.MuiItem(v.label, hint = v.detail.takeIf { it.isNotBlank() }) { onPick(v) }
+                },
+                onClose = onDismiss,
+            )
+        }
+        return
+    }
     val first = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss, width = 560.dp) {
         LiveText(stringResource(R.string.iptv_od_choose_version), size = 20.sp, weight = FontWeight.Bold)

@@ -7,4 +7,7 @@
         <item quantity="many">%1$s pavadinimo</item>
         <item quantity="other">%1$s pavadinimų</item>
     </plurals>
+    <string name="mui_od_playing_from">Leidžiama iš</string>
+    <string name="mui_od_copies">Kopijos: %1$d</string>
+    <string name="mui_od_hold_download">Laikykite OK ant serijos, kad ją atsisiųstumėte</string>
 </resources>

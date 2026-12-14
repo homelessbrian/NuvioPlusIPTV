@@ -5,4 +5,7 @@
         <item quantity="one">%1$s tittel</item>
         <item quantity="other">%1$s titler</item>
     </plurals>
+    <string name="mui_od_playing_from">Spiller fra</string>
+    <string name="mui_od_copies">Kopier: %1$d</string>
+    <string name="mui_od_hold_download">Hold inne OK på en episode for å laste den ned</string>
 </resources>

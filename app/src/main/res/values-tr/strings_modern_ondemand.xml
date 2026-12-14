@@ -5,4 +5,7 @@
         <item quantity="one">%1$s yapım</item>
         <item quantity="other">%1$s yapım</item>
     </plurals>
+    <string name="mui_od_playing_from">Oynatılan kaynak</string>
+    <string name="mui_od_copies">Kopyalar: %1$d</string>
+    <string name="mui_od_hold_download">İndirmek için bir bölümde OK\'ye basılı tutun</string>
 </resources>

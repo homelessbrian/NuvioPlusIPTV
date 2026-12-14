@@ -7,4 +7,7 @@
         <item quantity="many">%1$s названий</item>
         <item quantity="other">%1$s названия</item>
     </plurals>
+    <string name="mui_od_playing_from">Воспроизведение из</string>
+    <string name="mui_od_copies">Копии: %1$d</string>
+    <string name="mui_od_hold_download">Удерживайте OK на серии, чтобы скачать её</string>
 </resources>

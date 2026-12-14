@@ -7,4 +7,7 @@
         <item quantity="few">%1$s naslovi</item>
         <item quantity="other">%1$s naslovov</item>
     </plurals>
+    <string name="mui_od_playing_from">Predvajanje iz</string>
+    <string name="mui_od_copies">Kopije: %1$d</string>
+    <string name="mui_od_hold_download">Držite OK na epizodi za prenos</string>
 </resources>

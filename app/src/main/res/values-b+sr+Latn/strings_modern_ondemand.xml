@@ -6,4 +6,7 @@
         <item quantity="few">%1$s naslova</item>
         <item quantity="other">%1$s naslova</item>
     </plurals>
+    <string name="mui_od_playing_from">Reprodukcija sa</string>
+    <string name="mui_od_copies">Kopije: %1$d</string>
+    <string name="mui_od_hold_download">Zadržite OK na epizodi da je preuzmete</string>
 </resources>

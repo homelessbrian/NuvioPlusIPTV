@@ -6,4 +6,7 @@
         <item quantity="two">%1$s כותרים</item>
         <item quantity="other">%1$s כותרים</item>
     </plurals>
+    <string name="mui_od_playing_from">מנגן מ</string>
+    <string name="mui_od_copies">עותקים: %1$d</string>
+    <string name="mui_od_hold_download">לחצו והחזיקו OK על פרק כדי להוריד אותו</string>
 </resources>

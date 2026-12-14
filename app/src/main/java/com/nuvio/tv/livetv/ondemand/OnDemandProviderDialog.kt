@@ -96,6 +96,11 @@ internal fun ProviderDetailDialog(
     onRemoveFromHome: (() -> Unit)? = null,
     removeLabel: String = ""
 ) {
+    // Modern Interface: the new title page (same data and actions).
+    if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+        MuiProviderTitle(item, viewModel, onDismiss, onPlay, onFixMatch, onRemoveFromHome, removeLabel)
+        return
+    }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val canDownload by produceState(false, item.uid) {

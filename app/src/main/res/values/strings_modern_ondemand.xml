@@ -5,4 +5,7 @@
         <item quantity="one">%1$s title</item>
         <item quantity="other">%1$s titles</item>
     </plurals>
+    <string name="mui_od_playing_from">Playing from</string>
+    <string name="mui_od_copies">Copies: %1$d</string>
+    <string name="mui_od_hold_download">Hold OK on an episode to download it</string>
 </resources>
