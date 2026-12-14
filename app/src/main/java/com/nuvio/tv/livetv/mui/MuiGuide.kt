@@ -504,8 +504,11 @@ internal fun MuiGuide(
                                     val w = (ppm * ((e - s) / 60_000L).toInt() - 4.dp).coerceAtLeast(28.dp)
                                     val live = p.isLive(now)
                                     val replay = !live && replayable(ch, p)
+                                    // "(New)", "New:", "Live:" and small raised marks in the title become NEW / LIVE tags.
+                                    val marks = com.nuvio.tv.livetv.ui.titleMarks(p.title)
                                     GuideCell(
-                                        x = x, w = w, title = p.title, live = live, past = p.stopMs <= now,
+                                        x = x, w = w, title = marks.title, live = live, past = p.stopMs <= now,
+                                        liveTag = marks.live && p.stopMs > now, newTag = marks.isNew,
                                         progress = if (live) p.progress(now) else 0f,
                                         replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
@@ -648,8 +651,7 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
             MuiLogo(ch.logo, 42.dp, name = ch.name)
             if (s.showChannelNames) Spacer(Modifier.width(13.dp))
         }
-        if (!s.showChannelNames) return@Row
-        Column(Modifier.weight(1f)) {
+        if (s.showChannelNames) Column(Modifier.weight(1f)) {
             when {
                 s.detailedGuideRows -> {
                     val label = remember(ch.name) { com.nuvio.tv.livetv.ui.guideFeedLabel(ch.name) }
@@ -664,6 +666,13 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                 }
             }
         }
+        // Catch-up on this channel: the same mark as the classic guide and the Channels tab.
+        if (ch.catchup != null) androidx.compose.material3.Icon(
+            androidx.compose.material.icons.Icons.Filled.History,
+            stringResource(R.string.iptv_guide_catch_up),
+            tint = if (rowSel) Mui.Text else Mui.Dim,
+            modifier = Modifier.padding(start = 6.dp).size(16.dp),
+        )
     }
 }
 
@@ -710,6 +719,17 @@ private fun GuideEdgeScroll(content: @Composable () -> Unit) {
     )
 }
 
+/** A small LIVE / NEW tag after a show's title. */
+@Composable
+private fun GuideTitleTag(text: String, color: Color) {
+    Box(
+        Modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp)).background(color.copy(alpha = 0.18f))
+            .padding(horizontal = 6.dp, vertical = 1.dp),
+    ) {
+        MuiText(text, size = 11, weight = FontWeight.Black, color = color, maxLines = 1)
+    }
+}
+
 @Composable
 private fun GuideCell(
     x: androidx.compose.ui.unit.Dp,
@@ -720,6 +740,9 @@ private fun GuideCell(
     progress: Float,
     /** A past show catch-up can still play: a small replay mark before its title. */
     replay: Boolean = false,
+    /** The title marks the show as live / new (shown as tags after the title, as in the classic guide). */
+    liveTag: Boolean = false,
+    newTag: Boolean = false,
     requester: FocusRequester?,
     scrollPx: () -> Int,
     onFocus: () -> Unit,
@@ -766,7 +789,8 @@ private fun GuideCell(
                 color = if (past && !focused) Mui.Dim else Mui.Text,
                 // A show that began before the part you are looking at keeps its title in view: the title
                 // slides along with the left edge instead of scrolling away with the cell.
-                modifier = Modifier.layout { measurable, constraints ->
+                // Shrinks first, so the LIVE / NEW tags after it stay in view.
+                modifier = Modifier.weight(1f, fill = false).layout { measurable, constraints ->
                     val cellX = x.roundToPx()
                     val room = (constraints.maxWidth - 72.dp.roundToPx()).coerceAtLeast(0)
                     val shift = (scrollPx() - cellX).coerceIn(0, room)
@@ -776,6 +800,8 @@ private fun GuideCell(
                     layout(placeable.width + shift, placeable.height) { placeable.placeRelative(shift, 0) }
                 },
             )
+            if (liveTag) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
+            if (newTag) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
             }
         }
     }
@@ -897,7 +923,7 @@ private fun GuideInfoPanel(
                     }
                 }
                 if (GuideInfoPart.TITLE !in hid) {
-                    MuiText(p?.title ?: stringResource(R.string.mui_no_guide_for_this_channel), size = if (small) 21 else 26, weight = FontWeight.Bold, strong = true)
+                    MuiText(p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title).title } ?: stringResource(R.string.mui_no_guide_for_this_channel), size = if (small) 21 else 26, weight = FontWeight.Bold, strong = true)
                 }
                 if (p != null) {
                     val left = if (live && GuideInfoPart.LEFT !in hid) stringResource(R.string.mpb_min_left, ((p.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()) else null
@@ -914,14 +940,20 @@ private fun GuideInfoPanel(
                     if (meta.isNotBlank()) MuiText(meta, size = if (small) 14 else 15, color = Mui.Text.copy(alpha = 0.82f))
                     if (live && GuideInfoPart.PROGRESS !in hid) MuiProgress(p.progress(now), Modifier.width(300.dp).padding(top = 2.dp), height = 4.dp)
                 }
+                val marks = p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title) }
+                val liveText = stringResource(R.string.home_hero_live)
+                val newText = stringResource(R.string.iptv_panel_new)
                 val tags = if (small || GuideInfoPart.TAGS in hid) emptyList() else listOfNotNull(
-                    "CATCH-UP".takeIf { ch.catchup != null },
-                    full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid }?.uppercase(),
+                    // The title's own LIVE / NEW marks, as tags (as in the classic guide).
+                    (liveText to Mui.Live).takeIf { marks?.live == true && p != null && p.stopMs > now },
+                    (newText to Mui.accent).takeIf { marks?.isNew == true },
+                    ("CATCH-UP" to Mui.Text).takeIf { ch.catchup != null },
+                    full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid }?.uppercase()?.let { it to Mui.Text },
                 )
                 if (tags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    tags.forEach { t ->
-                        Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Mui.Raised).padding(horizontal = 7.dp, vertical = 2.dp)) {
-                            MuiText(t, size = 11, weight = FontWeight.Bold)
+                    tags.forEach { (t, c) ->
+                        Box(Modifier.clip(RoundedCornerShape(5.dp)).background(if (c == Mui.Text) Mui.Raised else c.copy(alpha = 0.18f)).padding(horizontal = 7.dp, vertical = 2.dp)) {
+                            MuiText(t, size = 11, weight = FontWeight.Bold, color = c)
                         }
                     }
                 }

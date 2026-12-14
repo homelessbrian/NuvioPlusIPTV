@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern guide: shows marked "(New)", "New:" or "Live:" in their title now get NEW / LIVE tags (on the show and at the top of the guide) instead of the raw text, like the classic guide; channels with catch-up have the small catch-up mark next to their name
 - Modern guide: holding Up on the first channel now reaches the tabs, Search and ⚙ again (a tap still goes round to the last channel); same on the Channels tab
 - Modern guide: the groups are back on the left and work like the classic guide: Left on the first show (or Back from the channels) slides them in beside the guide, Up/Down shows each group as you pass it, OK or Right goes back to the channels, Search sits above the groups, hold OK for the group menu. The group tiles are the same shape and height as the guide's rows
 - Modern guide and play bar: show descriptions are back (the guide's top shows as many lines as fit, the small top too)
