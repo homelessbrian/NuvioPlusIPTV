@@ -957,6 +957,7 @@ class OnDemandViewModel @Inject constructor(
     private suspend fun buildTidy(visible: List<VodCategory>): TidyBuild {
         val kinds = VodKind.entries.filter { k -> visible.any { it.kind == k } }
         val folderNames = LinkedHashMap<String, String>()
+        val folderCounts = HashMap<String, Int>()
         val groups = ArrayList<VodCategory>()
         val extra = HashMap<String, String>()
         val trendRows = HashMap<VodKind, TidyViewSource.TrendRow>()
@@ -1041,6 +1042,7 @@ class OnDemandViewModel @Inject constructor(
                 }
             }
             folderNames[TidyIds.genreFolder(g)] = name
+            folderCounts[TidyIds.genreFolder(g)] = kinds.sumOf { counts[it]!![g.bit] }
             genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
                 id = TidyIds.genreFolder(g), title = name, heroBackdropUrl = covers[g.key],
                 tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(g.key)
@@ -1057,6 +1059,7 @@ class OnDemandViewModel @Inject constructor(
             }
             val cover = pictures(-1).firstOrNull { it !in used }
             folderNames[TidyIds.OTHER_FOLDER] = otherName
+            folderCounts[TidyIds.OTHER_FOLDER] = otherKinds.sumOf { counts[it]!![TidyGenres.ALL.size] }
             genreFolders += com.nuvio.tv.domain.model.CollectionFolder(
                 id = TidyIds.OTHER_FOLDER, title = otherName, heroBackdropUrl = cover,
                 tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null)
@@ -1117,6 +1120,7 @@ class OnDemandViewModel @Inject constructor(
             groups += c
             extra[c.uid] = d.films.size.toString()
             folderNames["dir${d.id}"] = d.name
+            folderCounts["dir${d.id}"] = d.films.size
             // The headshot is the card; the page's top shows a wide picture from one of their films
             // (a tall headshot there only showed the top of their head).
             com.nuvio.tv.domain.model.CollectionFolder(
@@ -1132,6 +1136,7 @@ class OnDemandViewModel @Inject constructor(
             if (directorFolders.isNotEmpty()) add(com.nuvio.tv.domain.model.Collection(id = TidyIds.DIRECTORS, title = str(R.string.iptv_od_directors), folders = directorFolders))
         }
         tidyFolderNames = folderNames
+        tidyFolderCounts = folderCounts
         return TidyBuild(groups, collections, extra)
     }
 
@@ -1181,6 +1186,8 @@ class OnDemandViewModel @Inject constructor(
 
     /** Tidy View's folders' names, by folder id (the folder page's title). */
     @Volatile private var tidyFolderNames: Map<String, String> = emptyMap()
+    /** How many titles each Tidy View folder holds (genres, Other, directors), for the Modern Interface's tiles. */
+    @Volatile private var tidyFolderCounts: Map<String, Int> = emptyMap()
 
     /** One page of a row: the provider's group, or a Tidy View row or folder. */
     private suspend fun readHomePage(c: VodCategory, limit: Int, offset: Int, sort: VodSort, seed: Long): List<VodItem> {
@@ -1208,6 +1215,7 @@ class OnDemandViewModel @Inject constructor(
 
     /** A Tidy View folder's name ("Comedy", a director's name). */
     fun tidyFolderName(folderId: String): String? = tidyFolderNames[folderId]
+    fun tidyFolderCount(folderId: String): Int? = tidyFolderCounts[folderId]
 
     /** A Tidy View folder was opened: read the first page of each of its rows now. */
     fun openTidyFolderPage(folderId: String) {

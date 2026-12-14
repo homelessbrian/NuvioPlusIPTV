@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">オンデマンドの設定</string>
+    <plurals name="mui_od_titles">
+        <item quantity="other">%1$s タイトル</item>
+    </plurals>
+</resources>

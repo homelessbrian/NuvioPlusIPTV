@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Postavke sadržaja na zahtjev</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s naslov</item>
+        <item quantity="few">%1$s naslova</item>
+        <item quantity="other">%1$s naslova</item>
+    </plurals>
+</resources>

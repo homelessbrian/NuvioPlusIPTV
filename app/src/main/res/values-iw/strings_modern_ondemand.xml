@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">הגדרות VOD</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">כותר אחד</item>
+        <item quantity="two">%1$s כותרים</item>
+        <item quantity="other">%1$s כותרים</item>
+    </plurals>
+</resources>

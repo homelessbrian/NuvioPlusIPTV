@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">অন ডিমান্ড সেটিংস</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$sটি টাইটেল</item>
+        <item quantity="other">%1$sটি টাইটেল</item>
+    </plurals>
+</resources>

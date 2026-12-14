@@ -126,6 +126,8 @@ With the **Modern Interface**, the Backups list (**▶** twice in full screen) i
 | **Hold OK** on a genre or director (Tidy View) | **Hide** it (or open Manage VOD Groups); Manage VOD Groups' Tidy View part lists what's hidden, **OK** there shows it again |
 | **See all** at the end of a row | Every title in that row, with **Sort** · **Back** returns to the row |
 
+With the Modern Interface and Tidy View on, the page has the new look: the playlist button, **Movies** / **Series** / **Downloads**, the Tidy View switch, search and **On Demand settings** across the top, then the Trending, Popular and Top Rated rows of the kind picked, the Genres tiles (with how many titles; **Adult** shows a lock and asks for the PIN) and the Directors (Movies only). **OK** on a title opens it, everything above works the same, and a genre or director's own page keeps the usual layout. With Tidy View off, On Demand is unchanged.
+
 ### Downloads
 | Button | Action |
 |---|---|

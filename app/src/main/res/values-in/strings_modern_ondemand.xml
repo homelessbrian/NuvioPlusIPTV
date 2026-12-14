@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Pengaturan On Demand</string>
+    <plurals name="mui_od_titles">
+        <item quantity="other">%1$s judul</item>
+    </plurals>
+</resources>

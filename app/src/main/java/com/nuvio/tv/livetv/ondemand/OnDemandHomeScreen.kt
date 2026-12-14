@@ -215,6 +215,8 @@ fun OnDemandHomeScreen(
         focusedRowUid = null
     }
     val collections = if (tidyOn && !inFolder) state.collections else emptyList()
+    // The Modern Interface with Tidy View on: the approved board's own page (not inside a folder or See all).
+    val modernTidy = com.nuvio.tv.livetv.ui.ModernLook.on && tidyOn && !inFolder && seeAllUid == null
     // A folder's page: its own focus, and Home's hero at the top (its best-trending titles).
     var folderFocusState by remember(folderId) { mutableStateOf(HomeScreenFocusState()) }
     var folderGridFocusState by remember(folderId) { mutableStateOf(HomeScreenFocusState()) }
@@ -462,6 +464,43 @@ fun OnDemandHomeScreen(
                     onLongPress = longPress
                 )
             }
+            modernTidy -> com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiScale(1280f) {
+                Column(
+                    Modifier.fillMaxSize().background(com.nuvio.tv.livetv.mui.Mui.Bg).padding(start = 40.dp, end = 40.dp, top = 26.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    val choices by viewModel.playlistChoices.collectAsStateWithLifecycle()
+                    val picked by viewModel.pickedPlaylist.collectAsStateWithLifecycle()
+                    MuiTidyHeader(
+                        playlist = if (choices.count { !it.hidden } > 1) ({ PlaylistPicker(choices, picked, onPick = { viewModel.pickPlaylist(it) }, modern = true) }) else null,
+                        moviesSelected = shownKind == VodKind.MOVIE,
+                        showKinds = hasMovies && hasSeries,
+                        onMovies = { switchTo(VodKind.MOVIE) },
+                        onSeries = { switchTo(VodKind.SERIES) },
+                        onDownloads = onOpenDownloads,
+                        tidyOn = tidyOn,
+                        onTidy = { viewModel.setTidy(!tidyOn) },
+                        onSearch = onOpenSearch,
+                        onSettings = { showManage = true },
+                    )
+                    MuiTidyBody(
+                        rows = rows.filter { it.type == wantedType },
+                        // Directors are movies only: not on the Series tab.
+                        collections = collections.filter { shownKind == VodKind.MOVIE || it.id != TidyIds.DIRECTORS },
+                        showLabels = ui.posterLabelsEnabled,
+                        isWatched = isWatched,
+                        folderCount = { viewModel.tidyFolderCount(it) },
+                        contentFocus = topContentFocus,
+                        onOpen = { open(it) },
+                        onLong = longPress,
+                        onCardFocus = onItemFocus,
+                        onSeeAll = { seeAllUid = it },
+                        onLoadMore = { viewModel.loadMoreHome(it) },
+                        onFolder = openFolder,
+                        onFolderLong = folderLongPress,
+                    )
+                }
+            } }
             else -> androidx.compose.runtime.key(focusEpoch, folderId) { when (ui.homeLayout) {
                 HomeLayout.CLASSIC -> ClassicHomeContent(
                     uiState = ui,
@@ -578,7 +617,7 @@ fun OnDemandHomeScreen(
         }
 
         // Top right: Nuvio's search and Manage VOD Groups (not over See all or a folder's page).
-        if (seeAllUid == null && !inFolder) Row(
+        if (seeAllUid == null && !inFolder && !modernTidy) Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 24.dp, end = 32.dp)
@@ -736,7 +775,9 @@ private fun TopButton(icon: ImageVector, onClick: () -> Unit) {
 private fun PlaylistPicker(
     choices: List<OnDemandViewModel.VodPlaylistChoice>,
     picked: String?,
-    onPick: (String?) -> Unit
+    onPick: (String?) -> Unit,
+    /** The Modern Interface's button ("Playlist  All playlists ▾"); the list it opens is the same. */
+    modern: Boolean = false
 ) {
     val colors = NuvioTheme.colors
     var open by remember { mutableStateOf(false) }
@@ -744,6 +785,9 @@ private fun PlaylistPicker(
     val shape = RoundedCornerShape(24.dp)
     val label = choices.firstOrNull { it.id == picked }?.name ?: stringResource(R.string.iptv_od_all_playlists)
     Box {
+        if (modern) {
+            MuiPlaylistButton(label, onClick = { open = true })
+        } else {
         Row(
             modifier = Modifier
                 .height(40.dp)
@@ -758,6 +802,7 @@ private fun PlaylistPicker(
         ) {
             LiveText(label, size = 15.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 1)
             Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = colors.TextPrimary, modifier = Modifier.size(20.dp))
+        }
         }
         if (open) {
             val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }

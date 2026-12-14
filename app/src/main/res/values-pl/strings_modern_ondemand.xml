@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Ustawienia VOD</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s tytuł</item>
+        <item quantity="few">%1$s tytuły</item>
+        <item quantity="many">%1$s tytułów</item>
+        <item quantity="other">%1$s tytułu</item>
+    </plurals>
+</resources>
