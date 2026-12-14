@@ -310,6 +310,25 @@ internal fun MuiGuide(
         }
     }
 
+    // Going back through earlier shows keeps going on its own (as in the classic guide): once the highlight is within
+    // two hours of the window's left edge on a catch-up channel, three more hours are added, no further than its
+    // catch-up reaches. Holding Left on the first show still does the same.
+    val edgeChannel = selection?.first
+    val edgeShow = selection?.second
+    LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, windowStart) {
+        val ch = edgeChannel ?: return@LaunchedEffect
+        val p = edgeShow ?: return@LaunchedEffect
+        if (ch.catchup == null || p.startMs - windowStart > 2 * 3_600_000L) return@LaunchedEffect
+        val earliest = earliestFor(ch)
+        if (windowStart <= earliest) return@LaunchedEffect
+        val newStart = maxOf(earliest, windowStart - 3 * 3_600_000L)
+        val addedPx = with(density) { (ppm * ((windowStart - newStart) / 60_000L).toInt()).toPx() }
+        extendBack = baseStart - newStart
+        vm.ensureGuideRange(newStart, windowEnd, listOf(ch.key))
+        withFrameNanos { }
+        hScroll.scrollTo((hScroll.value + addedPx).toInt())
+    }
+
     val ppmPx = with(density) { ppm.toPx() }
     val nameWPx = with(density) { nameW.toPx() }
     // Up and Down at the ends of the list: a tap goes round, a hold stops; held on at the top, up to the tabs.

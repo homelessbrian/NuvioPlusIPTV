@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern guide: going back through earlier shows now keeps going as you move left (earlier hours load by themselves, up to the channel's catch-up), instead of stopping after one 3-hour step.
 
 ## Rewind Anytime
 
