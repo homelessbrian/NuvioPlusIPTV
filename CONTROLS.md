@@ -74,9 +74,10 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 |---|---|
 | **◀** on the first show of a row | The group list slides in from the left over the channel names: **OK** on a group shows it from its first channel, **▶** or **Back** puts it away (back on the show you were on) |
 | **OK** on the group name above the times | The group list |
-| Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark) |
+| Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark); today only |
+| **◀ / ▶** buttons and the date in the top bar (next to Guide) | Move the guide a day back or forward (as far as the guide reaches); **OK** on the date goes back to today. Today shows from just before now to midnight, and at least six hours ahead |
 | **OK** | On now: plays it. A past show with ↺: plays it from the archive. Anything else: its menu |
-| Hold **OK** | The show's menu |
+| Hold **OK** | The show's menu: watch from the start, Programme info (the full description), Fix match, Record / Cancel recording, Remind me / Cancel reminder, channel options. Closing it puts the highlight back on the show |
 | **▲** on the first channel / **▼** on the last | A tap goes round to the other end of the list (once the button is let go); holding stops at the end |
 | Hold **▲** on the first channel | Up to the tabs, the round Search and ⚙ buttons (onto the tab you are on); the same on the Channels tab |
 
@@ -91,6 +92,8 @@ With more than one playlist (and Group by playlist on), the group lists of both 
 | **OK** on a show | Plays it from the start, full screen |
 | Hold **OK** on a show | Watch from the start, Record, or Find in Nuvio |
 | **Back** | Closes the list |
+
+With **Show preview** off, **OK** on a channel opens it full screen, and leaving full screen stops it (nothing plays behind the list).
 
 The **Channels** tab works the same way at the ends of the channel list. The round **Search** button next to ⚙ (and **Search** in the ⚙ menu) opens the full search, as a search from the guide.
 
