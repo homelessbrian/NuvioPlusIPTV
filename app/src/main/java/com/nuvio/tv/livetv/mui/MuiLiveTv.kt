@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Search
@@ -492,6 +494,7 @@ internal fun MuiLiveTvScreen(
         }
         if (guideGroupsOpen) {
             MuiGroupPanel(
+                vm = vm,
                 groups = ui.groups.filter { it.id != ChannelGroup.SEARCH }, selectedId = ui.selectedGroupId, settings = settings,
                 onPick = { g ->
                     guideGroupsOpen = false
@@ -625,13 +628,18 @@ private fun MuiBrowse(
         ui.groups.filter { it.id != ChannelGroup.SEARCH || it.id == ui.selectedGroupId }
     }
     // Search is the first row of the category list, above Favorites; null stands for it until a search is on.
-    val rows: List<ChannelGroup?> = remember(groups) {
+    // Playlist headings (Settings › Live TV › Groups › Group by playlist), folded ones staying folded (saved).
+    val collapsed by vm.collapsedPlaylists.collectAsStateWithLifecycle()
+    val playlistNames by vm.playlistNames.collectAsStateWithLifecycle()
+    val rows: List<MuiGroupEntry> = remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
         val search = groups.firstOrNull { it.id == ChannelGroup.SEARCH }
-        listOf(search) + groups.filter { it.id != ChannelGroup.SEARCH }
+        listOf(MuiGroupEntry(search)) + muiGroupEntries(groups, settings.groupPlaylistHeadings, collapsed, playlistNames)
     }
+    /** Where the selected group is in the list (its playlist's heading while that playlist is folded). */
+    fun selIdx(): Int = muiSelectedIndex(rows, ui.selectedGroupId, groups)
 
     // Moving a category from its options: the category list keeps that category in the middle, in view.
-    val followGroupIdx = if (followGroup != null) rows.indexOfFirst { it?.id == followGroup } else -1
+    val followGroupIdx = if (followGroup != null) rows.indexOfFirst { it.heading == null && it.group?.id == followGroup } else -1
     var followGroupSeen by remember { androidx.compose.runtime.mutableIntStateOf(-1) }
     LaunchedEffect(followGroup, followGroupIdx) {
         if (followGroup == null) { followGroupSeen = -1; return@LaunchedEffect }
@@ -657,7 +665,7 @@ private fun MuiBrowse(
     }
     LaunchedEffect(ui.selectedGroupId, rows.size, arrivalKnown) {
         if (groupCentered || !arrivalKnown) return@LaunchedEffect
-        val idx = rows.indexOfFirst { (it?.id ?: "") == ui.selectedGroupId }
+        val idx = selIdx()
         if (idx < 0) return@LaunchedEffect
         if (arrivalGroup != null && ui.selectedGroupId != arrivalGroup) return@LaunchedEffect
         groupState.centerOn(idx, groupRowPx)
@@ -703,7 +711,7 @@ private fun MuiBrowse(
     }
     LaunchedEffect(groupFocusTick) {
         if (groupFocusTick > 0 && playing == null) {
-            val idx = rows.indexOfFirst { (it?.id ?: "") == ui.selectedGroupId }.coerceAtLeast(0)
+            val idx = selIdx().coerceAtLeast(0)
             groupState.centerOn(idx, groupRowPx)
             delay(60)
             grab(groupReq, tabReq0)
@@ -711,7 +719,7 @@ private fun MuiBrowse(
     }
     LaunchedEffect(groupRestoreTick) {
         if (groupRestoreTick > 0) {
-            val idx = rows.indexOfFirst { (it?.id ?: "") == ui.selectedGroupId }
+            val idx = selIdx()
             if (idx >= 0 && groupState.layoutInfo.visibleItemsInfo.none { it.index == idx }) groupState.centerOn(idx, groupRowPx)
             delay(40)
             grab(groupReq, tabReq0)
@@ -721,7 +729,7 @@ private fun MuiBrowse(
     // Back inside the channel list (or the preview) goes to the categories; Back there does what it always did.
     BackHandler(enabled = tab == 0 && cardsHasFocus && !groupsHasFocus) {
         scope.launch {
-            val idx = rows.indexOfFirst { (it?.id ?: "") == ui.selectedGroupId }
+            val idx = selIdx()
             if (idx >= 0 && groupState.layoutInfo.visibleItemsInfo.none { it.index == idx }) groupState.centerOn(idx, groupRowPx)
             withFrameNanos { }
             grab(groupReq, tabReq0)
@@ -751,7 +759,7 @@ private fun MuiBrowse(
             val downToList = Modifier.onPreviewKeyEvent { e ->
                 if (tab == 0 && e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown) {
                     scope.launch {
-                        val idx = rows.indexOfFirst { (it?.id ?: "") == ui.selectedGroupId }
+                        val idx = selIdx()
                         if (idx >= 0 && groupState.layoutInfo.visibleItemsInfo.none { it.index == idx }) groupState.centerOn(idx, groupRowPx)
                         withFrameNanos { }
                         grab(groupReq, channelReq)
@@ -809,7 +817,18 @@ private fun MuiBrowse(
                     contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 7.dp, bottom = 40.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    itemsIndexed(rows, key = { _, g -> g?.id ?: "*search" }) { i, g ->
+                    itemsIndexed(rows, key = { _, e -> e.key }) { i, e ->
+                        if (e.heading != null) {
+                            val holdsSelected = groups.any { it.id == ui.selectedGroupId && it.section == e.heading }
+                            MuiPlaylistHeading(
+                                e, folded = e.heading in collapsed, holdsSelected = holdsSelected,
+                                requester = if (holdsSelected && e.heading in collapsed) groupReq else null,
+                                modifier = if (i == rows.lastIndex) Modifier.focusProperties { down = FocusRequester.Cancel } else Modifier,
+                                onOk = { vm.togglePlaylistCollapsed(e.heading) },
+                            )
+                            return@itemsIndexed
+                        }
+                        val g = e.group
                         val selected = g != null && g.id == ui.selectedGroupId
                         CategoryRow(
                             g, selected, if (selected) groupReq else null,
@@ -857,7 +876,7 @@ private fun MuiBrowse(
                         if (e.key == towardCategories) {
                             if (e.type == KeyEventType.KeyDown) {
                                 scope.launch {
-                                    val idx = rows.indexOfFirst { (it?.id ?: "") == ui.selectedGroupId }
+                                    val idx = selIdx()
                                     if (idx >= 0) groupState.centerOn(idx, groupRowPx)
                                     withFrameNanos { }
                                     grab(groupReq, tabReq0)
@@ -1168,13 +1187,19 @@ private fun PreviewInfo(
  */
 @Composable
 private fun MuiGroupPanel(
+    vm: com.nuvio.tv.livetv.ui.LiveTvViewModel,
     groups: List<ChannelGroup>,
     selectedId: String,
     settings: com.nuvio.tv.livetv.model.LiveTvSettings,
     onPick: (ChannelGroup) -> Unit,
     onClose: () -> Unit,
 ) {
-    val at = groups.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
+    val collapsed by vm.collapsedPlaylists.collectAsStateWithLifecycle()
+    val playlistNames by vm.playlistNames.collectAsStateWithLifecycle()
+    val rows = remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
+        muiGroupEntries(groups, settings.groupPlaylistHeadings, collapsed, playlistNames)
+    }
+    val at = muiSelectedIndex(rows, selectedId, groups).coerceAtLeast(0)
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (at - 4).coerceAtLeast(0))
     val req = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -1187,15 +1212,90 @@ private fun MuiGroupPanel(
                 contentPadding = PaddingValues(top = 6.dp, bottom = 30.dp, start = 4.dp, end = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                itemsIndexed(groups, key = { _, g -> g.id }) { i, g ->
-                    CategoryRow(
-                        g, g.id == selectedId, if (i == at) req else null,
-                        showCount = settings.showGroupCounts, showIcon = settings.groupIcons,
-                        onOk = { onPick(g) }, onLong = {},
-                    )
+                itemsIndexed(rows, key = { _, e -> e.key }) { i, e ->
+                    val h = e.heading
+                    if (h != null) {
+                        MuiPlaylistHeading(
+                            e, folded = h in collapsed, holdsSelected = groups.any { it.id == selectedId && it.section == h },
+                            requester = if (i == at) req else null,
+                            onOk = { vm.togglePlaylistCollapsed(h) },
+                        )
+                    } else e.group?.let { g ->
+                        CategoryRow(
+                            g, g.id == selectedId, if (i == at) req else null,
+                            showCount = settings.showGroupCounts, showIcon = settings.groupIcons,
+                            onOk = { onPick(g) }, onLong = {},
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+
+/** One row of a group list: a group (null: the Search row), or a playlist's heading ([heading] = its id). */
+internal data class MuiGroupEntry(
+    val group: ChannelGroup?,
+    val heading: String? = null,
+    val headingName: String = "",
+    val headingCount: Int = 0,
+) {
+    val key: String get() = heading?.let { "head:$it" } ?: group?.id ?: "*search"
+}
+
+/**
+ * The group list with playlist headings, as in the classic look: favourite and built-in groups first, then each
+ * playlist's heading with its groups under it (none while the playlist is folded). Without headings, or with one
+ * playlist, just the groups.
+ */
+internal fun muiGroupEntries(groups: List<ChannelGroup>, headings: Boolean, collapsed: Set<String>, names: Map<String, String>): List<MuiGroupEntry> {
+    val listed = groups.filter { it.id != ChannelGroup.SEARCH }
+    if (!headings || listed.mapNotNull { it.sourceId }.distinct().size <= 1) return listed.map { MuiGroupEntry(it) }
+    val out = ArrayList<MuiGroupEntry>()
+    listed.filter { it.section == null }.forEach { out += MuiGroupEntry(it) }
+    listed.mapNotNull { it.section }.distinct().forEach { src ->
+        val mine = listed.filter { it.section == src }
+        out += MuiGroupEntry(null, heading = src, headingName = names[src] ?: src, headingCount = mine.size)
+        if (src !in collapsed) mine.forEach { out += MuiGroupEntry(it) }
+    }
+    return out
+}
+
+/** The row of the selected group; while its playlist is folded, that playlist's heading. */
+internal fun muiSelectedIndex(rows: List<MuiGroupEntry>, selectedId: String, groups: List<ChannelGroup>): Int {
+    val i = rows.indexOfFirst { it.heading == null && (it.group?.id ?: "") == selectedId }
+    if (i >= 0) return i
+    val src = groups.firstOrNull { it.id == selectedId }?.section ?: return -1
+    return rows.indexOfFirst { it.heading == src }
+}
+
+/** A playlist's heading in a group list: ▾ / ▸, its name and how many groups it has. OK folds or unfolds it. */
+@Composable
+private fun MuiPlaylistHeading(
+    e: MuiGroupEntry,
+    folded: Boolean,
+    holdsSelected: Boolean,
+    requester: FocusRequester?,
+    modifier: Modifier = Modifier,
+    onOk: () -> Unit,
+) {
+    MuiFocusBox(
+        modifier.fillMaxWidth().padding(top = 6.dp), shape = RoundedCornerShape(12.dp), scale = 1f, ring = false,
+        requester = requester, onClick = onOk, fill = Mui.Focus,
+    ) { focused ->
+        Row(
+            Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                if (folded) Icons.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown, null,
+                tint = if (focused) Mui.Text else Mui.accent, modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            MuiText(e.headingName.uppercase(), size = 14, weight = FontWeight.Bold, color = if (focused) Mui.Text else Mui.accent, modifier = Modifier.weight(1f))
+            // Folded with the group you are in inside it: a dot instead of the count, so you can tell where it went.
+            MuiText(if (folded && holdsSelected) "•" else "${e.headingCount}", size = 14, weight = FontWeight.SemiBold, color = Mui.Dim)
+        }
+    }
+}

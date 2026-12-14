@@ -80,6 +80,8 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **▲** on the first channel / **▼** on the last | A tap goes round to the other end of the list; holding stops at the end |
 | Hold **▲** on the first channel | Up to the tabs (onto the tab you are on) |
 
+With more than one playlist (and Group by playlist on), the group lists of both tabs have a heading per playlist: **OK** on a heading folds or unfolds that playlist's groups, and it stays folded until you open it again.
+
 The **Channels** tab works the same way at the ends of the channel list. The round **Search** button next to ⚙ (and **Search** in the ⚙ menu) opens the full search, as a search from the guide.
 
 **Everywhere in the new look:** coming back into a list, row or grid lands on the item you were last on (the first time: the playing channel, the tab you are on or the option picked). Coming into a row of tabs from above or below lands on the tab you are on; only **◀ / ▶** inside the row switch tabs. While a side panel or menu is open it keeps every button to itself: **◀** never opens the main menu, and **Back** closes it and puts the highlight back on the button that opened it.
