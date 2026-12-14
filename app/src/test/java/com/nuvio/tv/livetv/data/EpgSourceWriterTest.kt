@@ -119,6 +119,16 @@ class EpgSourceWriterTest {
         }
     }
 
+    @Test fun `one insert batch can contain many different guide channels`() {
+        val expected = (0 until 75).associate { "station-$it" to program(it) }
+        database.startSource(source).apply {
+            expected.forEach { (station, listing) -> add(station, listOf(listing), { false }) }
+            finish("many short schedules", emptyList(), expected.keys)
+        }
+        expected.forEach { (station, listing) -> assertEquals(listOf(listing), stored(station)) }
+        assertClean()
+    }
+
     @Test fun `split runs keep the first listing in a repeated slot while count-only channels keep metadata`() {
         val writer = database.startSource(source)
         val first = List(81) { program(it).copy(startMs = 1000, stopMs = 2000) }
