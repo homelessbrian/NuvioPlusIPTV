@@ -354,11 +354,13 @@ internal fun MuiGuide(
         muiGroupEntries(groups, settings.groupPlaylistHeadings, collapsed, playlistNames)
     }
     fun openGroups() {
-        if (groupsOpen) return
-        openedOn = groupId
-        // The group on screen sits in a folded playlist: unfold it so it can take the highlight.
-        groups.firstOrNull { it.id == groupId }?.section?.let { src -> if (src in collapsed) vm.togglePlaylistCollapsed(src) }
-        groupsOpen = true
+        // Already showing (the highlight was taken away by a menu or panel): just bring the highlight back into it.
+        if (!groupsOpen) {
+            openedOn = groupId
+            // The group on screen sits in a folded playlist: unfold it so it can take the highlight.
+            groups.firstOrNull { it.id == groupId }?.section?.let { src -> if (src in collapsed) vm.togglePlaylistCollapsed(src) }
+            groupsOpen = true
+        }
         scope.launch {
             repeat(2) { withFrameNanos { } }
             val at = muiSelectedIndex(groupRows, groupId, groups).coerceAtLeast(0)
@@ -368,7 +370,16 @@ internal fun MuiGuide(
                 if (runCatching { groupReq.requestFocus() }.getOrDefault(false)) return@launch
                 delay(30)
             }
+            // The list never got the highlight: put it away rather than leave it showing with no way into it.
+            groupsOpen = false
         }
+    }
+    // The list showing while the highlight is on the shows (after a menu or panel, or a settings change moved it):
+    // put the list away, so it never stays stuck open beside the guide.
+    LaunchedEffect(groupsOpen, rowsFocused) {
+        if (!groupsOpen || !rowsFocused) return@LaunchedEffect
+        delay(400)
+        groupsOpen = false
     }
     /** Puts the list away; the highlight goes to the first channel of a new group, or back to the show you were on. */
     fun closeGroups() {
