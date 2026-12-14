@@ -3014,6 +3014,12 @@ private fun navigateToDrawerRoute(
         }
         return
     }
+    // Live TV fork: leaving from a search that was opened on top of a page (On Demand, the guide) puts the search
+    // away first. The menu saves the page's whole stack, so the search would otherwise come back with the page
+    // instead of the page itself.
+    if (currentRoute == Screen.Search.route) {
+        navController.popBackStack(Screen.Search.route, inclusive = true)
+    }
     try {
         navController.navigate(targetRoute) {
             popUpTo(navController.graph.startDestinationId) {

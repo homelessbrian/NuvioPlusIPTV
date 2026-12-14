@@ -21,4 +21,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- Going back to On Demand (or the guide) from the side menu after a search now shows the page itself, not the old search.
 - Modern search: the tabs decide what's searched, wherever search is opened. Everything now always includes your add-ons' movies & series (the "Include movies & series" switch is gone), and the old "Search from the guide / On Demand shows" switches are hidden in Settings with the Modern look.
