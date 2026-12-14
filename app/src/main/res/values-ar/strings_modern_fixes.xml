@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">الفئة</string>
     <string name="mui_disp_part_progress">شريط التقدم</string>
     <string name="mui_disp_part_description">الوصف</string>
+    <string name="msp_ok_again_full_screen">اضغط OK مرة أخرى على القناة لملء الشاشة</string>
+    <string name="msp_playing_above">يُعرض بالأعلى</string>
+    <string name="msp_now_playing">يُعرض الآن</string>
+    <string name="msp_full_screen">ملء الشاشة</string>
+    <string name="msp_game_page">صفحة المباراة</string>
+    <string name="msp_stop">إيقاف</string>
+    <string name="msp_watching_on">المشاهدة على</string>
+    <string name="msp_also_on">أيضًا على %1$s</string>
+    <string name="msp_on_n_channels_hold">على %1$d من قنواتك  ·  اضغط مطولًا على OK لمشاهدتها هنا</string>
+    <string name="msp_on_your_channels">على قنواتك</string>
+    <string name="msp_shows_it_at">تعرضها الساعة %1$s</string>
+    <string name="msp_something_else_now">يُعرض شيء آخر الآن: %1$s</string>
+    <string name="msp_no_table_note">لا يوجد جدول لمباريات الكأس، لذا تظهر القنوات هنا بدلًا منه.</string>
+    <string name="msp_panel_empty">انتقل إلى مباراة لتراها هنا.</string>
+    <string name="msp_sections_hint">OK: معلومات المباراة  ·  ضغط مطول على OK: شاهدها في النافذة  ·  ◀ ▶ عبر الصف</string>
 </resources>

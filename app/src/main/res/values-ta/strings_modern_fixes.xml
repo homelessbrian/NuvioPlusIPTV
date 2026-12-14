@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">வகை</string>
     <string name="mui_disp_part_progress">முன்னேற்றப் பட்டை</string>
     <string name="mui_disp_part_description">விளக்கம்</string>
+    <string name="msp_ok_again_full_screen">முழுத் திரைக்குச் சேனலில் மீண்டும் OK</string>
+    <string name="msp_playing_above">மேலே இயங்குகிறது</string>
+    <string name="msp_now_playing">இப்போது இயங்குகிறது</string>
+    <string name="msp_full_screen">முழுத் திரை</string>
+    <string name="msp_game_page">போட்டிப் பக்கம்</string>
+    <string name="msp_stop">நிறுத்து</string>
+    <string name="msp_watching_on">பார்க்கும் சேனல்</string>
+    <string name="msp_also_on">%1$s-லும்</string>
+    <string name="msp_on_n_channels_hold">உங்கள் %1$d சேனல்களில்  ·  இங்கே பார்க்க OK-ஐ அழுத்திப் பிடிக்கவும்</string>
+    <string name="msp_on_your_channels">உங்கள் சேனல்களில்</string>
+    <string name="msp_shows_it_at">%1$s-க்கு ஒளிபரப்பும்</string>
+    <string name="msp_something_else_now">இப்போது வேறு நிகழ்ச்சி: %1$s</string>
+    <string name="msp_no_table_note">கோப்பை ஆட்டங்களுக்கு அட்டவணை இல்லை, எனவே சேனல்கள் இங்கே காட்டப்படும்.</string>
+    <string name="msp_panel_empty">இங்கே பார்க்க ஒரு போட்டிக்குச் செல்லவும்.</string>
+    <string name="msp_sections_hint">OK: போட்டித் தகவல்  ·  OK-ஐப் பிடி: சாளரத்தில் பார்  ·  ◀ ▶ வரிசையில்</string>
 </resources>

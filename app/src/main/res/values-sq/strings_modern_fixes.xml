@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategoria</string>
     <string name="mui_disp_part_progress">Shiriti i përparimit</string>
     <string name="mui_disp_part_description">Përshkrimi</string>
+    <string name="msp_ok_again_full_screen">OK përsëri te kanali për ekran të plotë</string>
+    <string name="msp_playing_above">Po luhet sipër</string>
+    <string name="msp_now_playing">Po luhet tani</string>
+    <string name="msp_full_screen">Ekran i plotë</string>
+    <string name="msp_game_page">Faqja e ndeshjes</string>
+    <string name="msp_stop">Ndalo</string>
+    <string name="msp_watching_on">Po shikoni në</string>
+    <string name="msp_also_on">Edhe në %1$s</string>
+    <string name="msp_on_n_channels_hold">Në %1$d nga kanalet tuaja  ·  Mbani OK për ta parë këtu</string>
+    <string name="msp_on_your_channels">Në kanalet tuaja</string>
+    <string name="msp_shows_it_at">E shfaq në %1$s</string>
+    <string name="msp_something_else_now">Tani po shfaqet diçka tjetër: %1$s</string>
+    <string name="msp_no_table_note">Ndeshjet e kupës nuk kanë tabelë, prandaj këtu shfaqen kanalet.</string>
+    <string name="msp_panel_empty">Kaloni te një ndeshje për ta parë këtu.</string>
+    <string name="msp_sections_hint">OK: info e ndeshjes  ·  Mbani OK: shikojeni në dritare  ·  ◀ ▶ nëpër rresht</string>
 </resources>

@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategorija</string>
     <string name="mui_disp_part_progress">Vrstica napredka</string>
     <string name="mui_disp_part_description">Opis</string>
+    <string name="msp_ok_again_full_screen">Znova OK na kanalu za celozaslonski način</string>
+    <string name="msp_playing_above">Predvaja se zgoraj</string>
+    <string name="msp_now_playing">Zdaj se predvaja</string>
+    <string name="msp_full_screen">Celozaslonsko</string>
+    <string name="msp_game_page">Stran tekme</string>
+    <string name="msp_stop">Ustavi</string>
+    <string name="msp_watching_on">Gledate na</string>
+    <string name="msp_also_on">Tudi na %1$s</string>
+    <string name="msp_on_n_channels_hold">Na %1$d vaših kanalih  ·  Pridržite OK za ogled tukaj</string>
+    <string name="msp_on_your_channels">Na vaših kanalih</string>
+    <string name="msp_shows_it_at">Prikaže ob %1$s</string>
+    <string name="msp_something_else_now">Zdaj je na sporedu drugo: %1$s</string>
+    <string name="msp_no_table_note">Pokalne tekme nimajo lestvice, zato so tu prikazani kanali.</string>
+    <string name="msp_panel_empty">Pojdite na tekmo, da jo vidite tukaj.</string>
+    <string name="msp_sections_hint">OK: podatki o tekmi  ·  Pridržite OK: glejte v oknu  ·  ◀ ▶ po vrsti</string>
 </resources>

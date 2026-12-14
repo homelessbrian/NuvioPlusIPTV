@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Категория</string>
     <string name="mui_disp_part_progress">Полоса прогресса</string>
     <string name="mui_disp_part_description">Описание</string>
+    <string name="msp_ok_again_full_screen">Ещё раз OK на канале — во весь экран</string>
+    <string name="msp_playing_above">Играет выше</string>
+    <string name="msp_now_playing">Сейчас играет</string>
+    <string name="msp_full_screen">Во весь экран</string>
+    <string name="msp_game_page">Страница матча</string>
+    <string name="msp_stop">Стоп</string>
+    <string name="msp_watching_on">Смотрите на</string>
+    <string name="msp_also_on">Также на %1$s</string>
+    <string name="msp_on_n_channels_hold">На %1$d ваших каналах  ·  Удерживайте OK, чтобы смотреть здесь</string>
+    <string name="msp_on_your_channels">На ваших каналах</string>
+    <string name="msp_shows_it_at">Покажет в %1$s</string>
+    <string name="msp_something_else_now">Сейчас идёт другое: %1$s</string>
+    <string name="msp_no_table_note">У кубковых матчей нет таблицы, поэтому здесь показаны каналы.</string>
+    <string name="msp_panel_empty">Выберите матч, чтобы увидеть его здесь.</string>
+    <string name="msp_sections_hint">OK: инфо о матче  ·  Удерживайте OK: смотреть в окне  ·  ◀ ▶ по ряду</string>
 </resources>

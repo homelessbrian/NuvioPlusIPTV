@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategori</string>
     <string name="mui_disp_part_progress">Förloppsindikator</string>
     <string name="mui_disp_part_description">Beskrivning</string>
+    <string name="msp_ok_again_full_screen">OK igen på kanalen för helskärm</string>
+    <string name="msp_playing_above">Spelas ovan</string>
+    <string name="msp_now_playing">Spelas nu</string>
+    <string name="msp_full_screen">Helskärm</string>
+    <string name="msp_game_page">Matchsida</string>
+    <string name="msp_stop">Stoppa</string>
+    <string name="msp_watching_on">Tittar på</string>
+    <string name="msp_also_on">Även på %1$s</string>
+    <string name="msp_on_n_channels_hold">På %1$d av dina kanaler  ·  Håll OK för att se här</string>
+    <string name="msp_on_your_channels">På dina kanaler</string>
+    <string name="msp_shows_it_at">Visar den kl. %1$s</string>
+    <string name="msp_something_else_now">Något annat just nu: %1$s</string>
+    <string name="msp_no_table_note">Cupmatcher har ingen tabell, så kanalerna visas här i stället.</string>
+    <string name="msp_panel_empty">Gå till en match för att se den här.</string>
+    <string name="msp_sections_hint">OK: matchinfo  ·  Håll OK: se i fönstret  ·  ◀ ▶ genom raden</string>
 </resources>

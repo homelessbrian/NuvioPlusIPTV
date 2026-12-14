@@ -230,6 +230,9 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **Hold OK** on **All Events** | **Edit League List**, or take it out of the bar |
 | **◀** in a My Sports row | Back into the games already played (the row opens on the game on now or next) |
 | **OK** on a team in **Tables** | Its card, as in the classic Tables (its games open their game page) |
+| **Hold OK** on a game card | Plays it (its best channel) in the video window: on All Events, a sport's or a league's page the window is at the top of the panel on the right; on My Sports at the top of the page, with **Full screen**, **Game page** and **Stop** (with the video window off in Sports settings: full screen) |
+| **OK** on a channel on a game's page | Plays it in the window beside the score; **OK** again on the same channel: full screen |
+| **◀** on the day row | Back into the past 7 days (the row opens on Today, and the day you are on stays in the middle) |
 
 ### Pick Your Teams and Edit League List with the Modern Interface
 Opened with the round **Follow** button (Pick Your Teams) or **Hold OK** on **All Events** (Edit League List). The two pills at the top switch between them.

@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Categoría</string>
     <string name="mui_disp_part_progress">Barra de progreso</string>
     <string name="mui_disp_part_description">Descripción</string>
+    <string name="msp_ok_again_full_screen">OK otra vez en el canal para pantalla completa</string>
+    <string name="msp_playing_above">Reproduciendo arriba</string>
+    <string name="msp_now_playing">Reproduciendo ahora</string>
+    <string name="msp_full_screen">Pantalla completa</string>
+    <string name="msp_game_page">Página del partido</string>
+    <string name="msp_stop">Detener</string>
+    <string name="msp_watching_on">Viendo en</string>
+    <string name="msp_also_on">También en %1$s</string>
+    <string name="msp_on_n_channels_hold">En %1$d de tus canales  ·  Mantén OK para verlo aquí</string>
+    <string name="msp_on_your_channels">En tus canales</string>
+    <string name="msp_shows_it_at">Lo emite a las %1$s</string>
+    <string name="msp_something_else_now">Ahora emite otra cosa: %1$s</string>
+    <string name="msp_no_table_note">Las copas no tienen clasificación, así que aquí se ven los canales.</string>
+    <string name="msp_panel_empty">Ve a un partido para verlo aquí.</string>
+    <string name="msp_sections_hint">OK: info del partido  ·  Mantén OK: verlo en la ventana  ·  ◀ ▶ por la fila</string>
 </resources>

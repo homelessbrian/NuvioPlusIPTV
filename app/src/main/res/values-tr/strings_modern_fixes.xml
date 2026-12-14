@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategori</string>
     <string name="mui_disp_part_progress">İlerleme çubuğu</string>
     <string name="mui_disp_part_description">Açıklama</string>
+    <string name="msp_ok_again_full_screen">Tam ekran için kanalda tekrar OK</string>
+    <string name="msp_playing_above">Yukarıda oynatılıyor</string>
+    <string name="msp_now_playing">Şimdi oynatılıyor</string>
+    <string name="msp_full_screen">Tam ekran</string>
+    <string name="msp_game_page">Maç sayfası</string>
+    <string name="msp_stop">Durdur</string>
+    <string name="msp_watching_on">İzlenen kanal</string>
+    <string name="msp_also_on">Ayrıca %1$s</string>
+    <string name="msp_on_n_channels_hold">%1$d kanalınızda  ·  Burada izlemek için OK\'a basılı tutun</string>
+    <string name="msp_on_your_channels">Kanallarınızda</string>
+    <string name="msp_shows_it_at">%1$s\'de yayınlar</string>
+    <string name="msp_something_else_now">Şu an başka bir şey var: %1$s</string>
+    <string name="msp_no_table_note">Kupa maçlarının tablosu olmadığından burada kanallar gösterilir.</string>
+    <string name="msp_panel_empty">Burada görmek için bir maça gelin.</string>
+    <string name="msp_sections_hint">OK: maç bilgisi  ·  OK basılı: pencerede izle  ·  ◀ ▶ satırda gez</string>
 </resources>

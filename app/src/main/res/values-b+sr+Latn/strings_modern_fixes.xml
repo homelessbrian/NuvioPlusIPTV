@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategorija</string>
     <string name="mui_disp_part_progress">Traka napretka</string>
     <string name="mui_disp_part_description">Opis</string>
+    <string name="msp_ok_again_full_screen">Ponovo OK na kanalu za ceo ekran</string>
+    <string name="msp_playing_above">Pušta se gore</string>
+    <string name="msp_now_playing">Sada se pušta</string>
+    <string name="msp_full_screen">Ceo ekran</string>
+    <string name="msp_game_page">Stranica utakmice</string>
+    <string name="msp_stop">Zaustavi</string>
+    <string name="msp_watching_on">Gledate na</string>
+    <string name="msp_also_on">Takođe na %1$s</string>
+    <string name="msp_on_n_channels_hold">Na %1$d vaših kanala  ·  Držite OK da gledate ovde</string>
+    <string name="msp_on_your_channels">Na vašim kanalima</string>
+    <string name="msp_shows_it_at">Prikazuje u %1$s</string>
+    <string name="msp_something_else_now">Sada je nešto drugo: %1$s</string>
+    <string name="msp_no_table_note">Kupovi nemaju tabelu, pa se ovde prikazuju kanali.</string>
+    <string name="msp_panel_empty">Pređite na utakmicu da je vidite ovde.</string>
+    <string name="msp_sections_hint">OK: info o utakmici  ·  Držite OK: gledajte u prozoru  ·  ◀ ▶ kroz red</string>
 </resources>

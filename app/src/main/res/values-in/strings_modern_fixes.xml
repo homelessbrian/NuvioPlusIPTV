@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategori</string>
     <string name="mui_disp_part_progress">Bilah kemajuan</string>
     <string name="mui_disp_part_description">Deskripsi</string>
+    <string name="msp_ok_again_full_screen">OK lagi di saluran untuk layar penuh</string>
+    <string name="msp_playing_above">Diputar di atas</string>
+    <string name="msp_now_playing">Sedang diputar</string>
+    <string name="msp_full_screen">Layar penuh</string>
+    <string name="msp_game_page">Halaman pertandingan</string>
+    <string name="msp_stop">Hentikan</string>
+    <string name="msp_watching_on">Ditonton di</string>
+    <string name="msp_also_on">Juga di %1$s</string>
+    <string name="msp_on_n_channels_hold">Di %1$d saluran Anda  ·  Tahan OK untuk menonton di sini</string>
+    <string name="msp_on_your_channels">Di saluran Anda</string>
+    <string name="msp_shows_it_at">Menayangkan pukul %1$s</string>
+    <string name="msp_something_else_now">Sekarang ada acara lain: %1$s</string>
+    <string name="msp_no_table_note">Laga piala tidak punya klasemen, jadi saluran tampil di sini.</string>
+    <string name="msp_panel_empty">Pilih pertandingan untuk melihatnya di sini.</string>
+    <string name="msp_sections_hint">OK: info pertandingan  ·  Tahan OK: tonton di jendela  ·  ◀ ▶ di baris</string>
 </resources>

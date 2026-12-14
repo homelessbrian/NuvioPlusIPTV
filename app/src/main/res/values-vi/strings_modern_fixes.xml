@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Thể loại</string>
     <string name="mui_disp_part_progress">Thanh tiến trình</string>
     <string name="mui_disp_part_description">Mô tả</string>
+    <string name="msp_ok_again_full_screen">Nhấn OK lần nữa trên kênh để xem toàn màn hình</string>
+    <string name="msp_playing_above">Đang phát ở trên</string>
+    <string name="msp_now_playing">Đang phát</string>
+    <string name="msp_full_screen">Toàn màn hình</string>
+    <string name="msp_game_page">Trang trận đấu</string>
+    <string name="msp_stop">Dừng</string>
+    <string name="msp_watching_on">Đang xem trên</string>
+    <string name="msp_also_on">Cũng có trên %1$s</string>
+    <string name="msp_on_n_channels_hold">Trên %1$d kênh của bạn  ·  Giữ OK để xem tại đây</string>
+    <string name="msp_on_your_channels">Trên kênh của bạn</string>
+    <string name="msp_shows_it_at">Phát lúc %1$s</string>
+    <string name="msp_something_else_now">Đang phát nội dung khác: %1$s</string>
+    <string name="msp_no_table_note">Trận cúp không có bảng xếp hạng nên kênh hiển thị ở đây.</string>
+    <string name="msp_panel_empty">Di chuyển đến một trận để xem tại đây.</string>
+    <string name="msp_sections_hint">OK: thông tin trận  ·  Giữ OK: xem trong cửa sổ  ·  ◀ ▶ dọc hàng</string>
 </resources>

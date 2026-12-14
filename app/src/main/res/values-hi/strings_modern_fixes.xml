@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">श्रेणी</string>
     <string name="mui_disp_part_progress">प्रगति पट्टी</string>
     <string name="mui_disp_part_description">विवरण</string>
+    <string name="msp_ok_again_full_screen">फ़ुल स्क्रीन के लिए चैनल पर फिर OK</string>
+    <string name="msp_playing_above">ऊपर चल रहा है</string>
+    <string name="msp_now_playing">अभी चल रहा है</string>
+    <string name="msp_full_screen">फ़ुल स्क्रीन</string>
+    <string name="msp_game_page">मैच पेज</string>
+    <string name="msp_stop">रोकें</string>
+    <string name="msp_watching_on">देख रहे हैं</string>
+    <string name="msp_also_on">%1$s पर भी</string>
+    <string name="msp_on_n_channels_hold">आपके %1$d चैनलों पर  ·  यहीं देखने के लिए OK दबाए रखें</string>
+    <string name="msp_on_your_channels">आपके चैनलों पर</string>
+    <string name="msp_shows_it_at">%1$s बजे दिखाता है</string>
+    <string name="msp_something_else_now">अभी कुछ और चल रहा है: %1$s</string>
+    <string name="msp_no_table_note">कप मैचों की तालिका नहीं होती, इसलिए यहाँ चैनल दिखते हैं।</string>
+    <string name="msp_panel_empty">यहाँ देखने के लिए किसी मैच पर जाएँ।</string>
+    <string name="msp_sections_hint">OK: मैच की जानकारी  ·  OK दबाए रखें: विंडो में देखें  ·  ◀ ▶ पंक्ति में</string>
 </resources>

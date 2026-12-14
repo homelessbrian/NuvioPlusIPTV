@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">বিভাগ</string>
     <string name="mui_disp_part_progress">অগ্রগতি বার</string>
     <string name="mui_disp_part_description">বিবরণ</string>
+    <string name="msp_ok_again_full_screen">পূর্ণ পর্দার জন্য চ্যানেলে আবার OK</string>
+    <string name="msp_playing_above">উপরে চলছে</string>
+    <string name="msp_now_playing">এখন চলছে</string>
+    <string name="msp_full_screen">পূর্ণ পর্দা</string>
+    <string name="msp_game_page">ম্যাচের পাতা</string>
+    <string name="msp_stop">বন্ধ করুন</string>
+    <string name="msp_watching_on">দেখছেন</string>
+    <string name="msp_also_on">এছাড়াও %1$s-এ</string>
+    <string name="msp_on_n_channels_hold">আপনার %1$dটি চ্যানেলে  ·  এখানে দেখতে OK চেপে ধরুন</string>
+    <string name="msp_on_your_channels">আপনার চ্যানেলে</string>
+    <string name="msp_shows_it_at">%1$s-এ দেখায়</string>
+    <string name="msp_something_else_now">এখন অন্য কিছু চলছে: %1$s</string>
+    <string name="msp_no_table_note">কাপের খেলার টেবিল নেই, তাই এখানে চ্যানেলগুলো দেখানো হয়।</string>
+    <string name="msp_panel_empty">এখানে দেখতে একটি খেলায় যান।</string>
+    <string name="msp_sections_hint">OK: খেলার তথ্য  ·  OK চেপে ধরুন: উইন্ডোতে দেখুন  ·  ◀ ▶ সারিতে</string>
 </resources>

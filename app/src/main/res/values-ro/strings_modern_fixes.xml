@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Categorie</string>
     <string name="mui_disp_part_progress">Bară de progres</string>
     <string name="mui_disp_part_description">Descriere</string>
+    <string name="msp_ok_again_full_screen">Din nou OK pe canal pentru ecran complet</string>
+    <string name="msp_playing_above">Rulează mai sus</string>
+    <string name="msp_now_playing">Rulează acum</string>
+    <string name="msp_full_screen">Ecran complet</string>
+    <string name="msp_game_page">Pagina meciului</string>
+    <string name="msp_stop">Oprește</string>
+    <string name="msp_watching_on">Urmăriți pe</string>
+    <string name="msp_also_on">Și pe %1$s</string>
+    <string name="msp_on_n_channels_hold">Pe %1$d dintre canalele tale  ·  Ține apăsat OK pentru a-l vedea aici</string>
+    <string name="msp_on_your_channels">Pe canalele tale</string>
+    <string name="msp_shows_it_at">Îl difuzează la %1$s</string>
+    <string name="msp_something_else_now">Acum rulează altceva: %1$s</string>
+    <string name="msp_no_table_note">Meciurile de cupă nu au clasament, așa că aici apar canalele.</string>
+    <string name="msp_panel_empty">Mergi pe un meci ca să-l vezi aici.</string>
+    <string name="msp_sections_hint">OK: info meci  ·  Ține OK: vezi în fereastră  ·  ◀ ▶ prin rând</string>
 </resources>

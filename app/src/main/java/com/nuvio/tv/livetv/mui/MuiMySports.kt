@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -104,8 +105,8 @@ private fun SpotlightCard(
                 GameState.PRE -> startLabel(ctx, ev, use24h)
                 else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
             }
-            if (ev.state == GameState.LIVE) MuiLiveTag(text = status) else Chip(status)
-            league?.let { Chip(it.name) }
+            if (ev.state == GameState.LIVE) MuiLiveTag(text = status) else SpotlightChip(status)
+            league?.let { SpotlightChip(it.name) }
         }
         if (two) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp), modifier = Modifier.padding(top = 4.dp)) {
@@ -129,12 +130,12 @@ private fun SpotlightCard(
 }
 
 @Composable
-private fun Chip(text: String) {
+internal fun SpotlightChip(text: String) {
     MuiText(text, size = 13, strong = true, modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x80000000)).padding(horizontal = 10.dp, vertical = 4.dp))
 }
 
 @Composable
-private fun SpotlightTable(ev: SportsEvent, st: Standings, follows: SportsFollows, modifier: Modifier) {
+internal fun SpotlightTable(ev: SportsEvent, st: Standings, follows: SportsFollows, modifier: Modifier) {
     val league = SportsCatalog.league(ev.leagueId)
     val teams = ev.sides.map { it.team }
     fun isGame(r: StandingsRow) = teams.any { t -> r.id == t.id || r.name.equals(t.name, true) || r.shortName.equals(t.name, true) }
@@ -156,6 +157,87 @@ private fun SpotlightTable(ev: SportsEvent, st: Standings, follows: SportsFollow
                 MuiText("${r.pos}", size = 14, color = if (shade) Mui.Text else Mui.Dim, modifier = Modifier.width(26.dp))
                 MuiText(r.shortName.ifBlank { r.name }, size = 14, strong = shade, modifier = Modifier.weight(1f))
                 ptsKey?.let { k -> MuiText(r.values[k] ?: "", size = 14, strong = true) }
+            }
+        }
+    }
+}
+
+/**
+ * Board 34: while a channel plays in the Sports video window, the top of My Sports is that window and the game it
+ * shows (NOW PLAYING: its status, score, title and the channel), with Full screen, Game page and Stop.
+ */
+@Composable
+internal fun MuiMyNowPlaying(
+    vm: SportsViewModel,
+    events: List<SportsEvent>,
+    matches: Map<String, List<ChannelMatch>>,
+    playingKey: String?,
+    now: Long,
+    use24h: Boolean,
+    hideScores: Boolean,
+    onFullScreen: () -> Unit,
+    onGamePage: (SportsEvent) -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ctx = LocalContext.current
+    val evId = remember(playingKey, events, matches, now / 60_000L) { com.nuvio.tv.livetv.sports.playingEventId(playingKey, events, matches, now) }
+    val ev = events.firstOrNull { it.id == evId }
+    val match = ev?.let { e -> matches[e.id]?.firstOrNull { it.channel.key == playingKey } }
+    val channelName = match?.channel?.name ?: matches.values.asSequence().flatten().firstOrNull { it.channel.key == playingKey }?.channel?.name
+    val league = ev?.let { SportsCatalog.league(it.leagueId) }
+    val sport = league?.sport ?: Sport.OTHER
+    val sides = ev?.ordered(sport).orEmpty()
+    val two = sides.size == 2 && sport != Sport.TENNIS
+    val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
+    val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
+    Row(modifier.fillMaxWidth().height(292.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Box(Modifier.width(519.dp).fillMaxHeight()) {
+            MuiSportsVideo(vm, Modifier.fillMaxSize())
+            if (channelName != null) Row(
+                Modifier.align(Alignment.TopStart).padding(14.dp).clip(RoundedCornerShape(50)).background(Color(0x9E000000)).padding(horizontal = 12.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(Mui.Live))
+                Spacer(Modifier.width(6.dp))
+                MuiText(channelName, size = 13, weight = FontWeight.Bold)
+            }
+        }
+        Column(
+            Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).sportsGradient(c1, c2).padding(horizontal = 26.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            MuiText(stringResource(R.string.msp_now_playing).uppercase(Locale.getDefault()), size = 12, strong = true, color = Color(0xFFCFD5DF))
+            if (ev != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val status = when (ev.state) {
+                        GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), ev.status).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                        GameState.PRE -> startLabel(ctx, ev, use24h)
+                        else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
+                    }
+                    if (ev.state == GameState.LIVE) MuiLiveTag(text = status) else SpotlightChip(status)
+                    league?.let { SpotlightChip(it.name) }
+                }
+                if (two) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    MuiTeamLogo(sides[0].team, 52.dp)
+                    MuiText(if (ev.hasScore && !hideScores) "${sides[0].score} – ${sides[1].score}" else "vs", size = 42, weight = FontWeight.Black)
+                    MuiTeamLogo(sides[1].team, 52.dp)
+                }
+                val title = if (sides.size == 2) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
+                MuiText(title, size = 22, strong = true, maxLines = 2)
+            } else {
+                // A channel that isn't one of today's games (a league network, a channel picked by hand).
+                MuiText(channelName ?: "", size = 22, strong = true, maxLines = 2)
+            }
+            if (channelName != null) {
+                val q = match?.quality
+                MuiText(stringResource(R.string.msp_on_channel, channelName) + (q?.let { " · $it" } ?: ""), size = 14, color = Color(0xFFCFD5DF))
+            }
+            Spacer(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MuiPill(stringResource(R.string.msp_full_screen), selected = true, height = 40.dp, vector = androidx.compose.material.icons.Icons.Filled.Fullscreen, onClick = onFullScreen)
+                if (ev != null) MuiPill(stringResource(R.string.msp_game_page), selected = false, height = 40.dp, off = Color(0x73000000), onClick = { onGamePage(ev) })
+                MuiPill(stringResource(R.string.msp_stop), selected = false, height = 40.dp, off = Color(0x73000000), onClick = onStop)
             }
         }
     }

@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Catégorie</string>
     <string name="mui_disp_part_progress">Barre de progression</string>
     <string name="mui_disp_part_description">Description</string>
+    <string name="msp_ok_again_full_screen">OK à nouveau sur la chaîne pour le plein écran</string>
+    <string name="msp_playing_above">En lecture au-dessus</string>
+    <string name="msp_now_playing">En cours de lecture</string>
+    <string name="msp_full_screen">Plein écran</string>
+    <string name="msp_game_page">Page du match</string>
+    <string name="msp_stop">Arrêter</string>
+    <string name="msp_watching_on">Regardé sur</string>
+    <string name="msp_also_on">Aussi sur %1$s</string>
+    <string name="msp_on_n_channels_hold">Sur %1$d de vos chaînes  ·  Maintenez OK pour le regarder ici</string>
+    <string name="msp_on_your_channels">Sur vos chaînes</string>
+    <string name="msp_shows_it_at">Le diffuse à %1$s</string>
+    <string name="msp_something_else_now">Autre chose en ce moment : %1$s</string>
+    <string name="msp_no_table_note">Pas de classement pour les coupes : les chaînes s\'affichent ici.</string>
+    <string name="msp_panel_empty">Placez-vous sur un match pour le voir ici.</string>
+    <string name="msp_sections_hint">OK : infos du match  ·  Maintenir OK : le regarder dans la fenêtre  ·  ◀ ▶ dans la rangée</string>
 </resources>

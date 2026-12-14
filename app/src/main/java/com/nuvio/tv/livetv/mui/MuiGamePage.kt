@@ -179,6 +179,10 @@ internal fun MuiGamePage(
     val follows by vm.follows.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val playingKey by vm.playingKey.collectAsStateWithLifecycle()
+    // Board 33: the video window beside the score (Sports settings › video window, as on the classic page). OK on a
+    // channel plays it there; OK again on the channel playing goes full screen.
+    val windowInUse by vm.windowInUse.collectAsStateWithLifecycle()
+    val hasChannels by vm.hasChannels.collectAsStateWithLifecycle()
     val channelChecks by vm.channelChecks.collectAsStateWithLifecycle()
     val checksPaused by vm.probeBlockedByPlayback.collectAsStateWithLifecycle()
     val rechecking by vm.recheckingChannels.collectAsStateWithLifecycle()
@@ -324,7 +328,31 @@ internal fun MuiGamePage(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // ---- the game
-            item(key = "head") { GameHeader(ev, league, sides, two, use24h, hideScores) }
+            item(key = "head") {
+                val videoOn = settings.videoWindow && hasChannels && !finished
+                androidx.compose.runtime.SideEffect { MuiGameWindow.shown = videoOn && windowInUse }
+                if (videoOn && windowInUse) Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().height(186.dp)) {
+                    Box(Modifier.width(330.dp).fillMaxHeight()) {
+                        MuiSportsVideo(vm, Modifier.fillMaxSize())
+                        val name = ownChannels.firstOrNull { it.channel.key == playingKey }?.channel?.name
+                        if (name != null) Row(
+                            Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0x9E000000))
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(Mui.Live))
+                            Spacer(Modifier.width(6.dp))
+                            MuiText(name, size = 12, weight = FontWeight.Bold)
+                        }
+                        Box(
+                            Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xBF000000))))
+                                .padding(start = 12.dp, end = 12.dp, top = 18.dp, bottom = 8.dp)
+                        ) { MuiText(stringResource(R.string.msp_ok_again_full_screen), size = 12, color = Color(0xFFE3E7EE)) }
+                    }
+                    Box(Modifier.weight(1f).fillMaxHeight()) { GameHeader(ev, league, sides, two, use24h, hideScores, x, st, now, compact = true) }
+                } else GameHeader(ev, league, sides, two, use24h, hideScores, x, st, now)
+            }
             item(key = "title") {
                 Column {
                     MuiText(if (two) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title, size = 26, strong = true, maxLines = 2)
@@ -438,7 +466,13 @@ internal fun MuiGamePage(
                     onOtherRegions = { otherRegions = !otherRegions },
                     entry = if (rowsFirst) entry else null,
                     onSort = { sortMenu = true },
-                    onWatch = onWatch,
+                    onWatch = { m ->
+                        if (settings.videoWindow && hasChannels && !finished && playingKey != m.channel.key) {
+                            SportsLaunch.openedFromSports(ev.id)
+                            SportsLaunch.pickGame(ev.id, m.channel.key)
+                            vm.playHere(m)
+                        } else onWatch(m)
+                    },
                 )
                 TAB_REPLAYS -> replaysTab(
                     ev = ev, catchups = catchups, replays = replays, recording = recording, use24h = use24h,
@@ -497,15 +531,48 @@ internal fun MuiGamePage(
 // ------------------------------------------------------------------ the top of the page
 
 @Composable
-private fun GameHeader(ev: SportsEvent, league: com.nuvio.tv.livetv.sports.League?, sides: List<Side>, two: Boolean, use24h: Boolean, hideScores: Boolean) {
+private fun GameHeader(
+    ev: SportsEvent, league: com.nuvio.tv.livetv.sports.League?, sides: List<Side>, two: Boolean, use24h: Boolean, hideScores: Boolean,
+    x: GameExtras? = null, table: Standings? = null, now: Long = System.currentTimeMillis(),
+    /** Beside the video window (board 33): as tall as the window, smaller crests. */
+    compact: Boolean = false,
+) {
     val ctx = LocalContext.current
     if (!two) { EventHero(rememberEventArt(ev, league)); return }
     val c1 = rememberTeamPaint(sides[0].team)
     val c2 = rememberTeamPaint(sides[1].team)
     val logo = rememberLeagueLogo(league)
-    Box(Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(22.dp)).sportsGradient(c1, c2)) {
+    // Board 38: before kick-off, each side's place in the table, chance of winning and last five, with the start
+    // time, how long until it and the last meeting in the middle.
+    if (ev.state == GameState.PRE && !hideScores && !compact) {
+        val pre = remember(ev.id, table, x) { com.nuvio.tv.livetv.sports.preGameTeams(ev, sides, table, x) }
+        if (pre.values.any { !it.isEmpty } || x?.meetings?.isNotEmpty() == true) {
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)).sportsGradient(c1, c2)) {
+                Row(Modifier.fillMaxSize().padding(horizontal = 26.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PreTeam(sides[0], pre[sides[0].team.id], Modifier.weight(1f))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (ev.hasTime) MuiText(com.nuvio.tv.livetv.ui.formatClock(ev.startMs, use24h), size = 26, weight = FontWeight.Black)
+                        else MuiText(startLabel(ctx, ev, use24h), size = 20, weight = FontWeight.Black)
+                        if (ev.hasTime) MuiText(com.nuvio.tv.livetv.sports.countdownLabel(ctx, ev.startMs, now), size = 14, weight = FontWeight.SemiBold, color = Color(0xFFE3E7EE))
+                        Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                            MuiText(league?.name ?: "", size = 12, weight = FontWeight.SemiBold)
+                        }
+                        x?.meetings?.firstOrNull()?.let { m ->
+                            var text = m.text
+                            sides.forEach { sd -> if (sd.team.abbr.isNotBlank()) text = text.replace(sd.team.name, sd.team.abbr) }
+                            val month = m.dateMs?.let { SimpleDateFormat("MMM", Locale.getDefault()).format(Date(it)) }
+                            MuiText(stringResource(R.string.iptv_sports_last_met, text + (month?.let { " · $it" } ?: "")), size = 11, color = Color(0xFFCFD5DF))
+                        }
+                    }
+                    PreTeam(sides[1], pre[sides[1].team.id], Modifier.weight(1f), end = true)
+                }
+            }
+            return
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(if (compact) 186.dp else 130.dp).clip(RoundedCornerShape(22.dp)).sportsGradient(c1, c2)) {
         Row(Modifier.fillMaxSize().padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically) {
-            MuiTeamLogo(sides[0].team, 80.dp)
+            MuiTeamLogo(sides[0].team, if (compact) 64.dp else 80.dp)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (ev.state) {
                     GameState.LIVE -> MuiLiveTag(text = listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), ev.status).filter { !it.isNullOrBlank() }.joinToString(" · "))
@@ -523,10 +590,43 @@ private fun GameHeader(ev: SportsEvent, league: com.nuvio.tv.livetv.sports.Leagu
                     MuiText(league?.name ?: "", size = 16, weight = FontWeight.SemiBold)
                 }
             }
-            MuiTeamLogo(sides[1].team, 80.dp)
+            MuiTeamLogo(sides[1].team, if (compact) 64.dp else 80.dp)
         }
     }
 }
+
+/** One side of the pre-kick-off band: its crest, then TABLE and WIN side by side and FORM (last five) under them. */
+@Composable
+private fun PreTeam(side: Side, t: com.nuvio.tv.livetv.sports.PreGameTeam?, modifier: Modifier, end: Boolean = false) {
+    val ctx = LocalContext.current
+    val ordinal = remember(ctx) { Standings.ordinalFormat(ctx) }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (end) Arrangement.End else Arrangement.Start) {
+        if (!end) { MuiTeamLogo(side.team, 72.dp); Spacer(Modifier.width(14.dp)) }
+        if (t != null && !t.isEmpty) Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                t.place?.let { Column { PreLabel(stringResource(R.string.iptv_sports_table_fallback)); MuiText(Standings.ordinal(it, ordinal), size = 17, weight = FontWeight.Black) } }
+                t.win?.let { Column { PreLabel(stringResource(R.string.iptv_sports_win_label)); MuiText("${Math.round(it)}%", size = 17, weight = FontWeight.Black) } }
+            }
+            t.form?.takeIf { it.isNotEmpty() }?.let { f ->
+                Column {
+                    PreLabel(stringResource(R.string.iptv_sports_stat_form))
+                    Spacer(Modifier.height(3.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        f.forEach { r ->
+                            Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(
+                                when (r) { 'W' -> Color(0xFF2E9E5B); 'L' -> Color(0xFFC0392B); else -> Color(0xFF5A5F6E) }
+                            ))
+                        }
+                    }
+                }
+            }
+        }
+        if (end) { Spacer(Modifier.width(14.dp)); MuiTeamLogo(side.team, 72.dp) }
+    }
+}
+
+@Composable
+private fun PreLabel(text: String) = MuiText(text.uppercase(Locale.getDefault()), size = 10, weight = FontWeight.Bold, color = Color.White.copy(alpha = 0.6f))
 
 @Composable
 private fun ReminderLine(ev: SportsEvent, remindMinutes: Int, use24h: Boolean) {
@@ -760,7 +860,7 @@ private fun ChannelRow(
     }
     PlayRow(name, subLine, subColor, logo = m.channel.logo, logoName = name, dim = down, requester = requester, progress = progress, badges = {
         when {
-            playing -> Tag(stringResource(R.string.iptv_search_tag_playing))
+            playing -> Tag(stringResource(if (MuiGameWindow.shown) R.string.msp_playing_above else R.string.iptv_search_tag_playing))
             !m.sure && ev.state == GameState.LIVE -> Tag(stringResource(R.string.iptv_sports_maybe_badge))
             else -> Unit
         }
@@ -1340,4 +1440,9 @@ private fun LazyListScope.chanceTab(ev: SportsEvent, x: GameExtras, sides: List<
             }
         }
     }
+}
+
+/** The channel playing is shown in the game page's video window (board 33): its row says "Playing above". */
+internal object MuiGameWindow {
+    var shown by androidx.compose.runtime.mutableStateOf(false)
 }

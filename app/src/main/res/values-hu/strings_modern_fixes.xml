@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategória</string>
     <string name="mui_disp_part_progress">Folyamatjelző</string>
     <string name="mui_disp_part_description">Leírás</string>
+    <string name="msp_ok_again_full_screen">Újra OK a csatornán a teljes képernyőhöz</string>
+    <string name="msp_playing_above">Fent megy</string>
+    <string name="msp_now_playing">Most megy</string>
+    <string name="msp_full_screen">Teljes képernyő</string>
+    <string name="msp_game_page">Meccsoldal</string>
+    <string name="msp_stop">Leállítás</string>
+    <string name="msp_watching_on">Itt nézed</string>
+    <string name="msp_also_on">Ezen is: %1$s</string>
+    <string name="msp_on_n_channels_hold">%1$d csatornádon  ·  Tartsd lenyomva az OK-t, hogy itt nézd</string>
+    <string name="msp_on_your_channels">A csatornáidon</string>
+    <string name="msp_shows_it_at">%1$s-kor adja</string>
+    <string name="msp_something_else_now">Most mást ad: %1$s</string>
+    <string name="msp_no_table_note">A kupameccseknek nincs tabellája, ezért itt a csatornák látszanak.</string>
+    <string name="msp_panel_empty">Lépj egy meccsre, hogy itt lásd.</string>
+    <string name="msp_sections_hint">OK: meccsinfó  ·  OK nyomva tartva: nézd az ablakban  ·  ◀ ▶ a sorban</string>
 </resources>

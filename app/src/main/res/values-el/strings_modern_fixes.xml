@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Κατηγορία</string>
     <string name="mui_disp_part_progress">Γραμμή προόδου</string>
     <string name="mui_disp_part_description">Περιγραφή</string>
+    <string name="msp_ok_again_full_screen">Ξανά OK στο κανάλι για πλήρη οθόνη</string>
+    <string name="msp_playing_above">Παίζει πάνω</string>
+    <string name="msp_now_playing">Παίζει τώρα</string>
+    <string name="msp_full_screen">Πλήρης οθόνη</string>
+    <string name="msp_game_page">Σελίδα αγώνα</string>
+    <string name="msp_stop">Διακοπή</string>
+    <string name="msp_watching_on">Παρακολουθείτε στο</string>
+    <string name="msp_also_on">Επίσης στο %1$s</string>
+    <string name="msp_on_n_channels_hold">Σε %1$d από τα κανάλια σας  ·  Κρατήστε OK για να το δείτε εδώ</string>
+    <string name="msp_on_your_channels">Στα κανάλια σας</string>
+    <string name="msp_shows_it_at">Το δείχνει στις %1$s</string>
+    <string name="msp_something_else_now">Τώρα παίζει κάτι άλλο: %1$s</string>
+    <string name="msp_no_table_note">Τα κύπελλα δεν έχουν βαθμολογία, γι\' αυτό εμφανίζονται εδώ τα κανάλια.</string>
+    <string name="msp_panel_empty">Μεταβείτε σε έναν αγώνα για να τον δείτε εδώ.</string>
+    <string name="msp_sections_hint">OK: πληροφορίες  ·  Κρατήστε OK: δείτε στο παράθυρο  ·  ◀ ▶ στη σειρά</string>
 </resources>

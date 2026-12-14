@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategorija</string>
     <string name="mui_disp_part_progress">Eigos juosta</string>
     <string name="mui_disp_part_description">Aprašymas</string>
+    <string name="msp_ok_again_full_screen">Dar kartą OK ant kanalo – visas ekranas</string>
+    <string name="msp_playing_above">Rodoma viršuje</string>
+    <string name="msp_now_playing">Dabar rodoma</string>
+    <string name="msp_full_screen">Visas ekranas</string>
+    <string name="msp_game_page">Rungtynių puslapis</string>
+    <string name="msp_stop">Stabdyti</string>
+    <string name="msp_watching_on">Žiūrima per</string>
+    <string name="msp_also_on">Taip pat per %1$s</string>
+    <string name="msp_on_n_channels_hold">Per %1$d jūsų kanalus  ·  Laikykite OK, kad žiūrėtumėte čia</string>
+    <string name="msp_on_your_channels">Jūsų kanaluose</string>
+    <string name="msp_shows_it_at">Rodo %1$s</string>
+    <string name="msp_something_else_now">Dabar rodo kita: %1$s</string>
+    <string name="msp_no_table_note">Taurės varžybos neturi lentelės, todėl čia rodomi kanalai.</string>
+    <string name="msp_panel_empty">Pereikite prie rungtynių, kad matytumėte čia.</string>
+    <string name="msp_sections_hint">OK: rungtynių informacija  ·  Laikykite OK: žiūrėti lange  ·  ◀ ▶ per eilutę</string>
 </resources>

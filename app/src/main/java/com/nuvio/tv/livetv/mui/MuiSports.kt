@@ -7,6 +7,7 @@ import com.nuvio.tv.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.ui.focus.FocusRequester
@@ -258,6 +259,23 @@ internal fun MuiSportsScreen(
         onOpenLive()
     }
 
+    /**
+     * Hold OK on a game card (boards 35 and 34): its best channel plays in the Sports video window (with the window
+     * off in Sports settings: full screen). A game none of your channels has opens its game page instead.
+     */
+    fun holdPlay(ev: SportsEvent) {
+        val m = matches[ev.id].orEmpty().maxByOrNull { it.score }
+        when {
+            m == null || ev.state == GameState.POST -> drawer = ev
+            !settings.videoWindow -> watch(ev, m)
+            else -> {
+                SportsLaunch.openedFromSports(ev.id)
+                SportsLaunch.pickGame(ev.id, m.channel.key)
+                vm.playHere(m)
+            }
+        }
+    }
+
     val sportsActive = remember(settings, follows) {
         val active = vm.repo.activeLeagues(settings, follows).filter { !it.guideOnly }.map { it.sport }.toSet()
         SportsCatalog.sportsOrder(settings).filter { it in active }
@@ -357,6 +375,10 @@ internal fun MuiSportsScreen(
                     when {
                         d == null -> Note(if (loading) stringResource(R.string.mui_loading_scores) else (problem ?: stringResource(R.string.mui_loading)))
                         chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, onOpen = { drawer = it }, onFollow = { followTab = MuiFollowTab.TEAMS; followOpen = true },
+                            // One video surface at a time: while a game page is open, its own window shows the video.
+                            videoOn = settings.videoWindow && drawer == null, events = remember(known, events) { (known + events).distinctBy { it.id } },
+                            onFullScreen = { com.nuvio.tv.livetv.ui.LiveTvFullscreen.request(); onOpenLive() },
+                            onHold = { ev -> holdPlay(ev) },
                             onLeague = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id },
                             onMoveLeague = { moveLeague = it })
                         else -> Sections(d, matches, now, use24h, settings.hideScores, problem,
@@ -368,7 +390,9 @@ internal fun MuiSportsScreen(
                             onSeeAll = { view = "leagues" },
                             onTable = { id -> tableLeague = id; view = "tables" },
                             pending = leagueLoading && !leagueWaitOver,
-                            hasTable = leagueHasTable)
+                            hasTable = leagueHasTable,
+                            panel = { hl, m -> MuiSportsSidePanel(vm, hl, remember(known, events) { (known + events).distinctBy { it.id } }, matches, follows, now, use24h, settings.hideScores, settings.videoWindow && drawer == null, m) },
+                            onHold = { ev -> holdPlay(ev) })
                     }
                 }
             }
@@ -543,21 +567,41 @@ private fun Note(text: String) {
 @Composable
 private fun DayPills(repo: SportsRepository, day: Int, onDay: (Int) -> Unit) {
     val fmt = remember { SimpleDateFormat("EEE d", Locale.getDefault()) }
-    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    // The past days are there too, as in the classic look (Left from Today). The day you are on stays in the middle of
+    // the row: when the page opens, when you pick another day, and while you move along the row.
+    val days = remember { (-SportsRepository.DAYS_BACK..SportsRepository.DAYS_AHEAD).toList() }
+    val state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = (day + SportsRepository.DAYS_BACK - 2).coerceAtLeast(0))
+    val pickedReq = remember { FocusRequester() }
+    LaunchedEffect(day) {
+        val idx = days.indexOf(day).coerceAtLeast(0)
+        androidx.compose.runtime.withFrameNanos { }
+        val info = state.layoutInfo
+        val item = info.visibleItemsInfo.firstOrNull { it.index == idx }
+        if (item == null) {
+            state.scrollToItem(idx)
+            androidx.compose.runtime.withFrameNanos { }
+        }
+        val now = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx } ?: return@LaunchedEffect
+        val view = state.layoutInfo.viewportEndOffset - state.layoutInfo.viewportStartOffset
+        state.scrollBy((now.offset + now.size / 2f) - (state.layoutInfo.viewportStartOffset + view / 2f))
+    }
     // The dates fade out where they run past either edge (instead of being cut off hard), on the side that has more.
     val moreBefore by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollBackward } }
     val moreAfter by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollForward } }
+    MuiCenterScroll {
     LazyRow(
         state = state, horizontalArrangement = Arrangement.spacedBy(9.dp),
         contentPadding = PaddingValues(start = GLOW_ROOM, end = 48.dp, top = 6.dp, bottom = 6.dp),
         modifier = Modifier.fillMaxWidth().glowRoom().padding(bottom = 10.dp)
-            .muiEdgeFade(start = if (moreBefore) 40.dp else 0.dp, end = if (moreAfter) 56.dp else 0.dp),
+            .muiEdgeFade(start = if (moreBefore) 40.dp else 0.dp, end = if (moreAfter) 56.dp else 0.dp)
+            // Coming into the row lands on the day you are on.
+            .focusProperties { enter = { pickedReq } }.focusGroup(),
     ) {
-        // From today on: no way back into the days that are over.
-        items((0..SportsRepository.DAYS_AHEAD).toList()) { off ->
+        items(days, key = { it }) { off ->
             val label = when (off) { 0 -> stringResource(R.string.mui_today); 1 -> stringResource(R.string.mui_tomorrow); -1 -> stringResource(R.string.mui_yesterday); else -> fmt.format(Date(repo.dayStart(off))) }
-            MuiPill(label, off == day, height = 40.dp, onClick = { onDay(off) })
+            MuiPill(label, off == day, height = 40.dp, requester = if (off == day) pickedReq else null, onClick = { onDay(off) })
         }
+    }
     }
 }
 
@@ -816,8 +860,13 @@ private fun Sections(
     pending: Boolean = false,
     /** The picked league has a table (the header offers it only then). */
     hasTable: Boolean = false,
+    /** The panel on the right (boards 35–37), given the highlighted game. */
+    panel: (@Composable (SportsEvent?, Modifier) -> Unit)? = null,
+    /** Hold OK on a game card: plays it in the video window. */
+    onHold: ((SportsEvent) -> Unit)? = null,
 ) {
     val leagueObj = d.league?.let { SportsCatalog.league(it) }
+    var spotId by remember { mutableStateOf<String?>(null) }
     val pickedSport = leagueObj?.sport ?: Sport.values().firstOrNull { it.name == d.allSport }
     val fighting = pickedSport == Sport.FIGHTING
     val s = d.sections
@@ -857,7 +906,11 @@ private fun Sections(
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val dateFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
     val cardDate = remember { SimpleDateFormat("EEE d MMM", Locale.getDefault()) }
-    Box(Modifier.fillMaxSize()) {
+    // Board 35: the games on the left, the panel for the highlighted game on the right, and the hint line under both.
+    val highlighted = remember(spotId, groups) { groups.flatMap { it.second }.let { all -> all.firstOrNull { it.id == spotId } ?: all.firstOrNull() } }
+    Column(Modifier.fillMaxSize()) {
+    Row(Modifier.weight(1f).fillMaxWidth()) {
+    Box(Modifier.weight(1f).fillMaxHeight()) {
     LazyColumn(Modifier.fillMaxSize().glowRoom(), state = listState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
         if (leagueObj != null) item(key = "league-head") { LeagueHeader(leagueObj, if (hasTable) onTable else null) }
         if (leagueObj == null && circles && d.sportLeagues.isNotEmpty()) item(key = "league-circles") {
@@ -887,7 +940,9 @@ private fun Sections(
                     Spacer(Modifier.height(10.dp))
                     LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                         items(list, key = { it.id }) { ev ->
-                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W), reminded = ev.id in reminders) { onOpen(ev) }
+                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev),
+                                Modifier.width(CARD_W).onFocusChanged { if (it.hasFocus) spotId = ev.id }, reminded = ev.id in reminders,
+                                onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev) }
                         }
                     }
                 }
@@ -913,6 +968,13 @@ private fun Sections(
     }
     MoreBelow(listState)
     }
+    if (panel != null) {
+        Spacer(Modifier.width(20.dp))
+        panel(highlighted, Modifier.width(370.dp).fillMaxHeight().padding(end = 40.dp, top = 4.dp))
+    }
+    }
+    if (panel != null) MuiText(stringResource(R.string.msp_sections_hint), size = 13, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
+    }
 }
 
 private fun isMidnight(ms: Long): Boolean {
@@ -933,8 +995,15 @@ private fun MyRows(
     onFollow: () -> Unit,
     onLeague: (League) -> Unit,
     onMoveLeague: (League) -> Unit,
+    /** Sports settings › video window: while something plays, the top of the page is the window and Now playing. */
+    videoOn: Boolean = true,
+    events: List<SportsEvent> = emptyList(),
+    onFullScreen: () -> Unit = {},
+    onHold: ((SportsEvent) -> Unit)? = null,
 ) {
     val page = d.rows
+    val windowInUse by vm.windowInUse.collectAsStateWithLifecycle()
+    val playingKey by vm.playingKey.collectAsStateWithLifecycle()
     // Followed leagues in the order of My Sports (move one with a long OK).
     val followed = remember(follows) {
         SportsRows.rowKeys(follows).filter { it.startsWith("l:") }.mapNotNull { SportsCatalog.league(it.drop(2)) }
@@ -948,7 +1017,12 @@ private fun MyRows(
     val spot = spotId?.let { id -> all.firstOrNull { it.id == id } } ?: firstGame
     fun Modifier.spotOn(ev: SportsEvent): Modifier = this.onFocusChanged { if (it.hasFocus) spotId = ev.id }
     Column(Modifier.fillMaxSize()) {
-    if (spot != null) {
+    if (videoOn && windowInUse) {
+        // Board 34: the video and what's playing, with Full screen, Game page and Stop.
+        MuiMyNowPlaying(vm, events, matches, playingKey, now, use24h, hideScores, onFullScreen = onFullScreen, onGamePage = onOpen, onStop = { vm.stopWindow() },
+            modifier = Modifier.padding(end = 48.dp))
+        Spacer(Modifier.height(18.dp))
+    } else if (spot != null) {
         // Lined up with the cards under it: the lists are shifted left by their glow room and padded back by the same
         // amount, so the cards start at the page's own edge, and so does this.
         MuiMySpotlight(vm, spot, follows, matches, now, use24h, hideScores, Modifier.padding(end = 48.dp))
@@ -971,7 +1045,8 @@ private fun MyRows(
                     Spacer(Modifier.height(10.dp))
                     LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                         items(page.heroes, key = { it.id }) { ev ->
-                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders) { onOpen(ev) }
+                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
+                                onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev) }
                         }
                     }
                 }
@@ -990,7 +1065,7 @@ private fun MyRows(
                 LazyRow(Modifier.glowRoom().muiRememberFocus(startReq), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
-                            requester = if (i == start) startReq else null) { onOpen(ev) }
+                            requester = if (i == start) startReq else null, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev) }
                     }
                 }
             }

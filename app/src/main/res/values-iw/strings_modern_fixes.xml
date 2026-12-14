@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">קטגוריה</string>
     <string name="mui_disp_part_progress">סרגל התקדמות</string>
     <string name="mui_disp_part_description">תיאור</string>
+    <string name="msp_ok_again_full_screen">OK שוב על הערוץ למסך מלא</string>
+    <string name="msp_playing_above">מתנגן למעלה</string>
+    <string name="msp_now_playing">מתנגן עכשיו</string>
+    <string name="msp_full_screen">מסך מלא</string>
+    <string name="msp_game_page">דף המשחק</string>
+    <string name="msp_stop">עצור</string>
+    <string name="msp_watching_on">צופים ב</string>
+    <string name="msp_also_on">גם ב-%1$s</string>
+    <string name="msp_on_n_channels_hold">ב-%1$d מהערוצים שלך  ·  החזק OK כדי לצפות כאן</string>
+    <string name="msp_on_your_channels">בערוצים שלך</string>
+    <string name="msp_shows_it_at">משדר בשעה %1$s</string>
+    <string name="msp_something_else_now">משודר עכשיו משהו אחר: %1$s</string>
+    <string name="msp_no_table_note">למשחקי גביע אין טבלה, לכן מוצגים כאן הערוצים.</string>
+    <string name="msp_panel_empty">עבור למשחק כדי לראות אותו כאן.</string>
+    <string name="msp_sections_hint">OK: פרטי המשחק  ·  החזק OK: צפה בחלון  ·  ◀ ▶ לאורך השורה</string>
 </resources>

@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategória</string>
     <string name="mui_disp_part_progress">Ukazovateľ priebehu</string>
     <string name="mui_disp_part_description">Popis</string>
+    <string name="msp_ok_again_full_screen">Znova OK na kanáli pre celú obrazovku</string>
+    <string name="msp_playing_above">Hrá hore</string>
+    <string name="msp_now_playing">Práve hrá</string>
+    <string name="msp_full_screen">Celá obrazovka</string>
+    <string name="msp_game_page">Stránka zápasu</string>
+    <string name="msp_stop">Zastaviť</string>
+    <string name="msp_watching_on">Sledujete na</string>
+    <string name="msp_also_on">Aj na %1$s</string>
+    <string name="msp_on_n_channels_hold">Na %1$d vašich kanáloch  ·  Podržaním OK sledujte tu</string>
+    <string name="msp_on_your_channels">Na vašich kanáloch</string>
+    <string name="msp_shows_it_at">Vysiela o %1$s</string>
+    <string name="msp_something_else_now">Teraz beží niečo iné: %1$s</string>
+    <string name="msp_no_table_note">Pohárové zápasy nemajú tabuľku, preto sa tu ukazujú kanály.</string>
+    <string name="msp_panel_empty">Prejdite na zápas a uvidíte ho tu.</string>
+    <string name="msp_sections_hint">OK: info o zápase  ·  Podržte OK: sledovať v okne  ·  ◀ ▶ po rade</string>
 </resources>

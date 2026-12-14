@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategori</string>
     <string name="mui_disp_part_progress">Statuslinje</string>
     <string name="mui_disp_part_description">Beskrivelse</string>
+    <string name="msp_ok_again_full_screen">OK igen på kanalen for fuld skærm</string>
+    <string name="msp_playing_above">Afspilles ovenfor</string>
+    <string name="msp_now_playing">Afspilles nu</string>
+    <string name="msp_full_screen">Fuld skærm</string>
+    <string name="msp_game_page">Kampside</string>
+    <string name="msp_stop">Stop</string>
+    <string name="msp_watching_on">Ser på</string>
+    <string name="msp_also_on">Også på %1$s</string>
+    <string name="msp_on_n_channels_hold">På %1$d af dine kanaler  ·  Hold OK for at se den her</string>
+    <string name="msp_on_your_channels">På dine kanaler</string>
+    <string name="msp_shows_it_at">Viser den kl. %1$s</string>
+    <string name="msp_something_else_now">Noget andet lige nu: %1$s</string>
+    <string name="msp_no_table_note">Pokalkampe har ingen tabel, så kanalerne vises her i stedet.</string>
+    <string name="msp_panel_empty">Gå hen over en kamp for at se den her.</string>
+    <string name="msp_sections_hint">OK: kampinfo  ·  Hold OK: se i vinduet  ·  ◀ ▶ gennem rækken</string>
 </resources>

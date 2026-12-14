@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Категория</string>
     <string name="mui_disp_part_progress">Лента за напредък</string>
     <string name="mui_disp_part_description">Описание</string>
+    <string name="msp_ok_again_full_screen">Отново OK на канала за цял екран</string>
+    <string name="msp_playing_above">Пуска се горе</string>
+    <string name="msp_now_playing">Пуска се сега</string>
+    <string name="msp_full_screen">Цял екран</string>
+    <string name="msp_game_page">Страница на мача</string>
+    <string name="msp_stop">Спиране</string>
+    <string name="msp_watching_on">Гледате по</string>
+    <string name="msp_also_on">Също по %1$s</string>
+    <string name="msp_on_n_channels_hold">По %1$d от вашите канали  ·  Задръжте OK, за да гледате тук</string>
+    <string name="msp_on_your_channels">По вашите канали</string>
+    <string name="msp_shows_it_at">Показва го в %1$s</string>
+    <string name="msp_something_else_now">Сега върви друго: %1$s</string>
+    <string name="msp_no_table_note">Купите нямат класиране, затова тук са каналите.</string>
+    <string name="msp_panel_empty">Минете върху мач, за да го видите тук.</string>
+    <string name="msp_sections_hint">OK: инфо за мача  ·  Задръжте OK: гледайте в прозореца  ·  ◀ ▶ по реда</string>
 </resources>

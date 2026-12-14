@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Categoria</string>
     <string name="mui_disp_part_progress">Barra de progresso</string>
     <string name="mui_disp_part_description">Descrição</string>
+    <string name="msp_ok_again_full_screen">OK novamente no canal para ecrã inteiro</string>
+    <string name="msp_playing_above">A reproduzir acima</string>
+    <string name="msp_now_playing">A reproduzir</string>
+    <string name="msp_full_screen">Ecrã inteiro</string>
+    <string name="msp_game_page">Página do jogo</string>
+    <string name="msp_stop">Parar</string>
+    <string name="msp_watching_on">A ver em</string>
+    <string name="msp_also_on">Também em %1$s</string>
+    <string name="msp_on_n_channels_hold">Em %1$d dos seus canais  ·  Mantenha OK para ver aqui</string>
+    <string name="msp_on_your_channels">Nos seus canais</string>
+    <string name="msp_shows_it_at">Transmite às %1$s</string>
+    <string name="msp_something_else_now">Agora está a dar outra coisa: %1$s</string>
+    <string name="msp_no_table_note">Jogos de taça não têm tabela, por isso os canais aparecem aqui.</string>
+    <string name="msp_panel_empty">Vá até um jogo para o ver aqui.</string>
+    <string name="msp_sections_hint">OK: info do jogo  ·  Mantenha OK: ver na janela  ·  ◀ ▶ pela fila</string>
 </resources>

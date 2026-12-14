@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">カテゴリー</string>
     <string name="mui_disp_part_progress">進行バー</string>
     <string name="mui_disp_part_description">説明</string>
+    <string name="msp_ok_again_full_screen">もう一度チャンネルでOKで全画面</string>
+    <string name="msp_playing_above">上で再生中</string>
+    <string name="msp_now_playing">再生中</string>
+    <string name="msp_full_screen">全画面</string>
+    <string name="msp_game_page">試合ページ</string>
+    <string name="msp_stop">停止</string>
+    <string name="msp_watching_on">視聴中のチャンネル</string>
+    <string name="msp_also_on">%1$s でも放送</string>
+    <string name="msp_on_n_channels_hold">あなたの %1$d チャンネルで放送  ·  OK長押しでここで視聴</string>
+    <string name="msp_on_your_channels">あなたのチャンネルで</string>
+    <string name="msp_shows_it_at">%1$s に放送</string>
+    <string name="msp_something_else_now">今は別の番組: %1$s</string>
+    <string name="msp_no_table_note">カップ戦には順位表がないため、ここにチャンネルを表示します。</string>
+    <string name="msp_panel_empty">試合を選ぶとここに表示されます。</string>
+    <string name="msp_sections_hint">OK：試合情報  ·  OK長押し：ウィンドウで視聴  ·  ◀ ▶ 行を移動</string>
 </resources>

@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategorie</string>
     <string name="mui_disp_part_progress">Fortschrittsbalken</string>
     <string name="mui_disp_part_description">Beschreibung</string>
+    <string name="msp_ok_again_full_screen">Erneut OK auf dem Sender für Vollbild</string>
+    <string name="msp_playing_above">Läuft oben</string>
+    <string name="msp_now_playing">Läuft gerade</string>
+    <string name="msp_full_screen">Vollbild</string>
+    <string name="msp_game_page">Spielseite</string>
+    <string name="msp_stop">Stopp</string>
+    <string name="msp_watching_on">Läuft auf</string>
+    <string name="msp_also_on">Auch auf %1$s</string>
+    <string name="msp_on_n_channels_hold">Auf %1$d deiner Sender  ·  OK halten, um es hier zu sehen</string>
+    <string name="msp_on_your_channels">Auf deinen Sendern</string>
+    <string name="msp_shows_it_at">Zeigt es um %1$s</string>
+    <string name="msp_something_else_now">Gerade läuft etwas anderes: %1$s</string>
+    <string name="msp_no_table_note">Pokalspiele haben keine Tabelle, daher stehen hier die Sender.</string>
+    <string name="msp_panel_empty">Gehe auf ein Spiel, um es hier zu sehen.</string>
+    <string name="msp_sections_hint">OK: Spielinfo  ·  OK halten: im Fenster ansehen  ·  ◀ ▶ durch die Reihe</string>
 </resources>

@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Kategoria</string>
     <string name="mui_disp_part_progress">Pasek postępu</string>
     <string name="mui_disp_part_description">Opis</string>
+    <string name="msp_ok_again_full_screen">Ponownie OK na kanale – pełny ekran</string>
+    <string name="msp_playing_above">Odtwarzane powyżej</string>
+    <string name="msp_now_playing">Teraz odtwarzane</string>
+    <string name="msp_full_screen">Pełny ekran</string>
+    <string name="msp_game_page">Strona meczu</string>
+    <string name="msp_stop">Zatrzymaj</string>
+    <string name="msp_watching_on">Oglądasz na</string>
+    <string name="msp_also_on">Także na %1$s</string>
+    <string name="msp_on_n_channels_hold">Na %1$d Twoich kanałach  ·  Przytrzymaj OK, by oglądać tutaj</string>
+    <string name="msp_on_your_channels">Na Twoich kanałach</string>
+    <string name="msp_shows_it_at">Pokazuje o %1$s</string>
+    <string name="msp_something_else_now">Teraz leci coś innego: %1$s</string>
+    <string name="msp_no_table_note">Puchary nie mają tabeli, więc tu widać kanały.</string>
+    <string name="msp_panel_empty">Przejdź do meczu, by zobaczyć go tutaj.</string>
+    <string name="msp_sections_hint">OK: info o meczu  ·  Przytrzymaj OK: oglądaj w oknie  ·  ◀ ▶ po rzędzie</string>
 </resources>

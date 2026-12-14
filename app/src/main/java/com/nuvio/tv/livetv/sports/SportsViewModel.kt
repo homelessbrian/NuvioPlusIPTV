@@ -310,6 +310,13 @@ class SportsViewModel @Inject constructor(
     /** The page has no spot for the video window (see LiveTvPlaybackController.setPictureHidden). */
     fun setPictureHidden(hidden: Boolean) = playback.setPictureHidden(hidden)
 
+    /** Stops what the Sports video window plays (the new look's Now playing › Stop). */
+    fun stopWindow() {
+        cancelPendingPlayback()
+        channelProbeHost.stop()
+        playback.stop()
+    }
+
     /** Plays the channel in the Sports page's window (no full screen), remembered as last watched. */
     fun playHere(m: ChannelMatch) {
         previewReturn.cancel()

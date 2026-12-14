@@ -71,4 +71,19 @@
     <string name="mui_disp_part_category">Category</string>
     <string name="mui_disp_part_progress">Progress bar</string>
     <string name="mui_disp_part_description">Description</string>
+    <string name="msp_ok_again_full_screen">OK again on the channel for full screen</string>
+    <string name="msp_playing_above">Playing above</string>
+    <string name="msp_now_playing">Now playing</string>
+    <string name="msp_full_screen">Full screen</string>
+    <string name="msp_game_page">Game page</string>
+    <string name="msp_stop">Stop</string>
+    <string name="msp_watching_on">Watching on</string>
+    <string name="msp_also_on">Also on %1$s</string>
+    <string name="msp_on_n_channels_hold">On %1$d of your channels  ·  Hold OK to watch it here</string>
+    <string name="msp_on_your_channels">On your channels</string>
+    <string name="msp_shows_it_at">Shows it at %1$s</string>
+    <string name="msp_something_else_now">Something else on now: %1$s</string>
+    <string name="msp_no_table_note">No table for cup games, so the channels show here instead.</string>
+    <string name="msp_panel_empty">Move over a game to see it here.</string>
+    <string name="msp_sections_hint">OK: game info  ·  Hold OK: watch it in the window  ·  ◀ ▶ through a row</string>
 </resources>
