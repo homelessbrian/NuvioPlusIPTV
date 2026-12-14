@@ -1215,9 +1215,6 @@ fun LiveTvPlayerScreen(
                             openGear()
                         } else when {
                             playback.error != null && (playback.reconnectAttempt > 8 || playingRecording) -> viewModel.playback.retry()
-                            // Modern Interface: with the bar gone, OK leaves full screen (back in the
-                            // guide, on this channel). While the bar is up, OK opens it as before.
-                            ModernLook.on && !archive && !isVideoPlaying && current != null && !bannerVisible && !panelFull && !playback.userPaused -> onBack()
                             RemoteHostDefaults.liveOkAction(settings, recentChannelsAvailable()) == RemoteAction.OPEN_RECENT_CHANNELS ->
                                 openRecentChannels()
                             // OK: the full panel (timeline, buttons, options), on Play/Pause.

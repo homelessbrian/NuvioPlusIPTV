@@ -53,6 +53,8 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.muiGlowPadding
+import com.nuvio.tv.livetv.mui.muiGlowRoom
 import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiText
@@ -130,7 +132,13 @@ internal fun MuiCalendarChrome(
             MuiText(clock, size = 15, color = Mui.Text.copy(alpha = 0.85f), modifier = Modifier.padding(start = 8.dp))
         }
         Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The tabs are one full-width group: Up from the list always comes here (never past it to a filter above), and
+        // lands on the tab you are on.
+        val currentTab = tabs.firstOrNull { it.selected }?.requester
+        Row(
+            Modifier.fillMaxWidth().focusProperties { enter = { currentTab ?: FocusRequester.Default } }.focusGroup(),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             tabs.forEach { t ->
                 MuiPill(
                     text = t.label, selected = t.selected, height = 32.dp, requester = t.requester,
@@ -261,9 +269,9 @@ internal fun MuiCalList(
     }
     var firstSeen = false
     LazyColumn(
-        modifier.fillMaxSize(),
+        modifier.fillMaxSize().muiGlowRoom(),
         state = listState,
-        contentPadding = PaddingValues(bottom = 40.dp),
+        contentPadding = muiGlowPadding(bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         sections.forEach { s ->
@@ -434,9 +442,9 @@ internal fun MuiWeek(
                         MuiText(stringResource(R.string.calendar_day_empty), size = 12, color = Mui.Dim)
                     } else {
                         LazyColumn(
-                            Modifier.fillMaxSize().keepFocusIn(down = true),
+                            Modifier.fillMaxSize().muiGlowRoom(6.dp).keepFocusIn(down = true),
                             state = columnStates[d],
-                            contentPadding = PaddingValues(bottom = 30.dp),
+                            contentPadding = muiGlowPadding(bottom = 30.dp, room = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             itemsIndexed(list, key = { _, e -> e.key }) { i, e ->

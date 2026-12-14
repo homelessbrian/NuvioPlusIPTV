@@ -171,6 +171,7 @@ internal fun MuiLiveTvScreen(
     }
     LaunchedEffect(tab) { tabStore.edit().putInt("last_tab", tab).apply() }
     var guideGroupsOpen by remember { mutableStateOf(false) }
+    var guideShowMenu by remember { mutableStateOf<Pair<LiveChannel, EpgProgram?>?>(null) }
     var channelMenu by remember { mutableStateOf<LiveChannel?>(null) }
     var groupMenu by remember { mutableStateOf<ChannelGroup?>(null) }
     var pinFor by remember { mutableStateOf<ChannelGroup?>(null) }
@@ -367,6 +368,7 @@ internal fun MuiLiveTvScreen(
                         onFindInNuvio("")
                     },
                     onOpenGroups = { guideGroupsOpen = true },
+                    onShowMenu = { ch, p -> guideShowMenu = ch to p },
                     settings = settings,
                     onTools = { toolsOpen = true },
                     onFocusRestored = { focusKey = null },
@@ -480,6 +482,14 @@ internal fun MuiLiveTvScreen(
                 onClose = { searchOpen = false },
             )
         }
+        guideShowMenu?.let { (ch, p) ->
+            MuiGuideShowMenu(
+                vm, ch, p, now, settings.use24HourClock,
+                onWatch = { c -> if (pb.channelKey != c.key) vm.preview(c); goFull() },
+                onChannelMenu = { channelMenu = it },
+                onClose = { guideShowMenu = null },
+            )
+        }
         if (guideGroupsOpen) {
             MuiGroupPanel(
                 groups = ui.groups.filter { it.id != ChannelGroup.SEARCH }, selectedId = ui.selectedGroupId, settings = settings,
@@ -550,6 +560,8 @@ private fun MuiBrowse(
     onNuvioSearch: () -> Unit = {},
     /** The guide's group list (side panel). */
     onOpenGroups: () -> Unit = {},
+    /** A show's menu in the guide (the screen draws it, over everything). */
+    onShowMenu: (LiveChannel, EpgProgram?) -> Unit = { _, _ -> },
     settings: com.nuvio.tv.livetv.model.LiveTvSettings = com.nuvio.tv.livetv.model.LiveTvSettings(),
     onTools: () -> Unit,
     onFocusRestored: () -> Unit,
@@ -779,6 +791,7 @@ private fun MuiBrowse(
                 onWatch = onWatch, onChannelMenu = onChannelMenu,
                 onPreviewRect = onPreviewRect, playing = playing,
                 onOpenGroups = onOpenGroups,
+                onShowMenu = onShowMenu,
                 onUpToTabs = { runCatching { tabReq1.requestFocus() } },
             )
             return@Column

@@ -498,6 +498,9 @@ private fun OverlayModeContent(
             val groupTitle = group?.title ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_channels)
             val playlistTitle = group?.sourceId?.let { playlistNames[it] }
             val recordingKeys = remember(recordingsList) { recordingsList.filter { it.isRecording }.mapTo(HashSet()) { it.channelKey } }
+            // Drawn at the new look's design scale (board 7: the channel card about 37% of the screen's width, the
+            // board's text sizes); Interface size and the overlay text size still scale it from there.
+            com.nuvio.tv.livetv.mui.MuiScale(1280f, force = true) {
             Row(Modifier.fillMaxHeight()) {
                 when (level) {
                     OverlayLevel.GROUPS -> {
@@ -531,6 +534,7 @@ private fun OverlayModeContent(
                         }
                     }
                 }
+            }
             }
         } else {
             Row(modifier = Modifier.fillMaxHeight().onSizeChanged { panelsWidthPx = it.width }) {

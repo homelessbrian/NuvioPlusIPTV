@@ -221,56 +221,59 @@ internal fun ModernPlayBar(
                 } else if (timeline != null) {
                     LiveText(timeline.leftLabel + " – " + timeline.rightLabel + "  ·  " + timeline.status, size = 12.sp, color = colors.TextSecondary)
                 }
-                // ---- the buttons (OK, Left / Right, or paused)
+                // ---- the buttons (OK, Left / Right, or paused). Every button fits on the bar: when the row is
+                // wider than the bar, the buttons that aren't highlighted show just their icon (the highlighted one
+                // keeps its name), and if that is still too wide the row is drawn a little smaller.
                 if (full) {
                     val buttons = controls.filter { it != PanelControl.TIMELINE }
-                    val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
-                    // The row slides to keep the highlighted button on screen (it can be wider than the bar).
-                    val focusIndex = buttons.indexOf(focused)
-                    androidx.compose.runtime.LaunchedEffect(focusIndex) {
-                        if (focusIndex < 0) return@LaunchedEffect
-                        val info = rowState.layoutInfo
-                        val item = info.visibleItemsInfo.firstOrNull { it.index == focusIndex }
-                        if (item == null || item.offset < info.viewportStartOffset || item.offset + item.size > info.viewportEndOffset) {
-                            rowState.animateScrollToItem((focusIndex - 1).coerceAtLeast(0))
-                        }
-                    }
-                    androidx.compose.foundation.lazy.LazyRow(
-                        state = rowState,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        userScrollEnabled = false,
-                    ) {
-                        items(buttons.size) { idx ->
-                            val c = buttons[idx]
+                    FitButtonsRow { compact ->
+                        buttons.forEach { c ->
                             val f = focused == c && !inRow
+                            val io = compact && !f
                             when (c) {
                                 PanelControl.LIVE -> ModernPill(null, stringResource(R.string.mpb_go_live), f, dot = true)
                                 PanelControl.PLAY -> ModernPill(
                                     if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
                                     stringResource(if (paused) R.string.mpb_play else R.string.mpb_pause), f, iconOnly = true
                                 )
-                                PanelControl.CHANNELS -> ModernPill(Icons.Default.Tv, stringResource(R.string.mpb_channels), f)
-                                PanelControl.GUIDE -> ModernPill(Icons.Default.Layers, stringResource(R.string.mpb_tv_guide), f)
-                                PanelControl.GAME -> ModernPill(Icons.Default.Leaderboard, stringResource(R.string.mpb_game), f)
+                                PanelControl.CHANNELS -> ModernPill(Icons.Default.Tv, stringResource(R.string.mpb_channels), f, iconOnly = io)
+                                PanelControl.GUIDE -> ModernPill(Icons.Default.Layers, stringResource(R.string.mpb_tv_guide), f, iconOnly = io)
+                                PanelControl.GAME -> ModernPill(Icons.Default.Leaderboard, stringResource(R.string.mpb_game), f, iconOnly = io)
                                 PanelControl.BACKUPS -> Box(Modifier.onGloballyPositioned { onBackupsBounds(it.boundsInWindow()) }) {
-                                    ModernPill(Icons.Default.FilterNone, stringResource(R.string.mpb_backups), f)
+                                    ModernPill(Icons.Default.FilterNone, stringResource(R.string.mpb_backups), f, iconOnly = io)
                                 }
-                                PanelControl.FAVORITE -> ModernPill(if (favoriteOn) Icons.Default.Star else Icons.Default.StarBorder, stringResource(R.string.mpb_favorite), f, on = favoriteOn)
-                                PanelControl.AUDIO -> ModernPill(Icons.Default.Headphones, audioLabel.takeIf { it.isNotBlank() }?.take(14) ?: stringResource(R.string.mpb_audio), f)
+                                PanelControl.FAVORITE -> ModernPill(if (favoriteOn) Icons.Default.Star else Icons.Default.StarBorder, stringResource(R.string.mpb_favorite), f, on = favoriteOn, iconOnly = io)
+                                PanelControl.AUDIO -> ModernPill(Icons.Default.Headphones, audioLabel.takeIf { it.isNotBlank() }?.take(14) ?: stringResource(R.string.mpb_audio), f, iconOnly = io)
                                 PanelControl.RECORD -> ModernPill(
                                     Icons.Default.FiberManualRecord,
                                     stringResource(if (recordingOn) R.string.mpb_recording else R.string.mpb_record), f,
-                                    tint = if (recordingOn) LIVE_RED else null
+                                    tint = if (recordingOn) LIVE_RED else null, iconOnly = io,
                                 )
-                                PanelControl.QUALITY -> ModernPill(Icons.Default.HighQuality, stringResource(R.string.mpb_quality), f)
-                                PanelControl.SPORTS -> ModernPill(Icons.Default.GridView, stringResource(R.string.mpb_multiview), f)
-                                PanelControl.PIN -> ModernPill(if (pinOn) Icons.Default.PushPin else Icons.Outlined.PushPin, stringResource(R.string.mpb_pin), f, on = pinOn)
-                                PanelControl.BELL -> ModernPill(if (bellOn) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone, stringResource(R.string.mpb_remind), f, on = bellOn)
+                                PanelControl.QUALITY -> ModernPill(Icons.Default.HighQuality, stringResource(R.string.mpb_quality), f, iconOnly = io)
+                                PanelControl.SPORTS -> ModernPill(Icons.Default.GridView, stringResource(R.string.mpb_multiview), f, iconOnly = io)
+                                PanelControl.PIN -> ModernPill(if (pinOn) Icons.Default.PushPin else Icons.Outlined.PushPin, stringResource(R.string.mpb_pin), f, on = pinOn, iconOnly = io)
+                                PanelControl.BELL -> ModernPill(if (bellOn) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone, stringResource(R.string.mpb_remind), f, on = bellOn, iconOnly = io)
                                 PanelControl.MORE -> ModernPill(Icons.Default.MoreHoriz, stringResource(R.string.mpb_more), f, iconOnly = true)
                                 else -> Unit
                             }
                         }
+                    }
+                }
+                // ---- Quick Channels: hidden under the bar until Down. They are part of the bar itself: inside the
+                // same fade (fade style) or the same card, at the bar's width (card / panel style). The hint that they
+                // are there sits under the buttons, inside the fade, which reaches the bottom of the screen.
+                if (rowOpen && selectedTab != null) {
+                    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        ModernRowHeader(rowLists, selectedTab, rowPillsFocused)
+                        Spacer(Modifier.height(8.dp))
+                        if (games != null && selectedTab.kind == PanelRowTab.Kind.GAMES) ModernGamesRow(games, recentFocus, hideScores, use24h)
+                        else ModernRecentRow(recent.orEmpty(), recentFocus, recentClear, playingKey, showNumber)
+                    }
+                } else if (withRow) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = colors.TextTertiary, modifier = Modifier.size(13.dp))
+                        Spacer(Modifier.width(4.dp))
+                        LiveText(stringResource(R.string.mpb_down_for_quick_channels), size = 10.sp, color = colors.TextTertiary)
                     }
                 }
             }
@@ -292,25 +295,36 @@ internal fun ModernPlayBar(
                 }
             }
         }
-        // ---- Quick Channels: hidden under the bar until Down
-        if (rowOpen && selectedTab != null) {
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = if (fade) 40.dp else 18.dp).padding(top = 8.dp, bottom = 10.dp)
-                    .background(glass, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp)
-            ) {
-                ModernRowHeader(rowLists, selectedTab, rowPillsFocused)
-                Spacer(Modifier.height(8.dp))
-                if (games != null && selectedTab.kind == PanelRowTab.Kind.GAMES) ModernGamesRow(games, recentFocus, hideScores, use24h)
-                else ModernRecentRow(recent.orEmpty(), recentFocus, recentClear, playingKey, showNumber)
-            }
-        } else if (withRow) {
-            Row(
-                Modifier.padding(top = 4.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = colors.TextTertiary, modifier = Modifier.size(13.dp))
-                Spacer(Modifier.width(4.dp))
-                LiveText(stringResource(R.string.mpb_down_for_quick_channels), size = 10.sp, color = colors.TextTertiary)
+        // The card / panel style stands off the bottom edge by the same margin as its sides (also the small bar shown
+        // while channel surfing, which used to touch the bottom); the fade runs to the screen's bottom edge.
+        if (!fade) Spacer(Modifier.height(18.dp))
+    }
+}
+
+/**
+ * The play bar's button row, always as wide as the bar at most: measured with every name first; when that is too
+ * wide it is laid out [compact] (icons only, except the highlighted button), and anything still too wide is drawn
+ * smaller to fit.
+ */
+@Composable
+private fun FitButtonsRow(content: @Composable (compact: Boolean) -> Unit) {
+    androidx.compose.ui.layout.SubcomposeLayout(Modifier.fillMaxWidth()) { c ->
+        val gap = 7.dp.roundToPx()
+        fun row(compact: Boolean): @Composable () -> Unit = {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { content(compact) }
+        }
+        val probe = subcompose("probe", row(false)).map { it.measure(androidx.compose.ui.unit.Constraints()) }
+        val compact = probe.sumOf { it.width } + gap * (probe.size - 1).coerceAtLeast(0) > c.maxWidth
+        val real = subcompose("real", row(compact)).map { it.measure(androidx.compose.ui.unit.Constraints()) }
+        val w = real.maxOfOrNull { it.width } ?: 0
+        val h = real.maxOfOrNull { it.height } ?: 0
+        val k = if (w > c.maxWidth && w > 0) c.maxWidth.toFloat() / w else 1f
+        layout(c.maxWidth, (h * k).toInt()) {
+            real.forEach {
+                it.placeWithLayer(0, ((h * k - h) / 2f).toInt()) {
+                    scaleX = k; scaleY = k
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                }
             }
         }
     }

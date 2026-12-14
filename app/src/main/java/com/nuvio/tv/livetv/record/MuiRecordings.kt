@@ -54,6 +54,9 @@ import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiLogo
 import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.muiRememberFocus
+import com.nuvio.tv.livetv.mui.muiGlowPadding
+import com.nuvio.tv.livetv.mui.muiGlowRoom
 import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiProgress
@@ -210,11 +213,11 @@ internal fun MuiRecordedTab(
     Row(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         // ---- The shows.
         LazyColumn(
-            Modifier.width(360.dp).fillMaxHeight()
+            Modifier.width(360.dp).fillMaxHeight().muiGlowRoom()
                 .focusProperties { enter = { rowReqs[shown.key] ?: FocusRequester.Default } }
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(bottom = 24.dp),
+            contentPadding = muiGlowPadding(bottom = 24.dp),
         ) {
             items(entries, key = { it.key }) { entry ->
                 val req = remember { FocusRequester() }
@@ -283,10 +286,10 @@ internal fun MuiRecordedTab(
                 if (rule != null) MuiPill(stringResource(R.string.mui_rec_series_options), selected = false, height = 32.dp, onClick = { onSeriesOptions(rule) })
             }
             LazyColumn(
-                Modifier.weight(1f),
+                Modifier.weight(1f).muiGlowRoom().muiRememberFocus(),
                 state = listState,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-                contentPadding = PaddingValues(bottom = 8.dp),
+                contentPadding = muiGlowPadding(bottom = 8.dp),
             ) {
                 items(eps, key = { it.id }) { rec ->
                     val req = remember { FocusRequester() }

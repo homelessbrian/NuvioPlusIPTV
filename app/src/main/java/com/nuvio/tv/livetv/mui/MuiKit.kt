@@ -156,9 +156,10 @@ internal object Mui {
  * drawn at), so sizes, text and spacing keep the design's proportions on a small TV.
  */
 @Composable
-internal fun MuiScale(designWidthDp: Float = 1200f, content: @Composable () -> Unit) {
-    // A menu opened on top of an already scaled screen uses that screen's scale.
-    if (LocalMuiScaled.current) { content(); return }
+internal fun MuiScale(designWidthDp: Float = 1200f, force: Boolean = false, content: @Composable () -> Unit) {
+    // A menu opened on top of an already scaled screen uses that screen's scale ([force]: scale again, for a
+    // screen drawn inside one that set its own density, like overlay mode over the full-screen player).
+    if (LocalMuiScaled.current && !force) { content(); return }
     val d = LocalDensity.current
     // Settings > Live TV > Look > Interface size: a bigger level lays the design out as if the screen
     // were narrower (so everything grows together and nothing is cut off); smaller shows more.
@@ -929,3 +930,28 @@ internal fun MuiTopRound(vector: ImageVector, label: String, selected: Boolean =
     }
 }
 
+
+/** How much room a list leaves around its items for the focus outline and glow drawn outside them. */
+internal val MuiGlowRoom = 12.dp
+
+/**
+ * For the new look's lists, rows and grids: the list is laid out [room] bigger on every side (and placed back by the
+ * same amount), so the outline and glow drawn outside a focused item are not cut off where the list clips. Use it
+ * with [muiGlowPadding], which pads the items back to where they were.
+ */
+internal fun Modifier.muiGlowRoom(room: Dp = MuiGlowRoom): Modifier = layout { measurable, c ->
+    val r = room.roundToPx()
+    val p = measurable.measure(
+        c.copy(
+            minWidth = if (c.minWidth > 0) c.minWidth + 2 * r else 0,
+            maxWidth = if (c.hasBoundedWidth) c.maxWidth + 2 * r else c.maxWidth,
+            minHeight = if (c.minHeight > 0) c.minHeight + 2 * r else 0,
+            maxHeight = if (c.hasBoundedHeight) c.maxHeight + 2 * r else c.maxHeight,
+        )
+    )
+    layout((p.width - 2 * r).coerceAtLeast(0), (p.height - 2 * r).coerceAtLeast(0)) { p.place(-r, -r) }
+}
+
+/** A list's content padding plus the room [muiGlowRoom] added on every side. */
+internal fun muiGlowPadding(start: Dp = 0.dp, top: Dp = 0.dp, end: Dp = 0.dp, bottom: Dp = 0.dp, room: Dp = MuiGlowRoom) =
+    androidx.compose.foundation.layout.PaddingValues(start = start + room, top = top + room, end = end + room, bottom = bottom + room)

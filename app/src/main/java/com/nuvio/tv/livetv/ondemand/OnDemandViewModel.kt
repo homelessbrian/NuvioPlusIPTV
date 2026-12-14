@@ -883,7 +883,7 @@ class OnDemandViewModel @Inject constructor(
             // look empty ("Nothing to show yet").
             if (generation != homeGeneration) return@launch
             _home.value = withGroupLabels(VodHomeState(rows = rows, groups = entries, loading = rows.isEmpty() && pending.isNotEmpty(), pendingKinds = pending,
-                tidy = tidyOn, collections = collections, emptyFolders = emptyFolders()), labels)
+                tidy = tidyOn, tidyKnown = true, collections = collections, emptyFolders = emptyFolders()), labels)
             if (generation != homeGeneration) return@launch
             // Only a screenful per tab initially. Each completed row is published; more
             // groups follow the focused row instead of loading hundreds before first paint.
@@ -1238,7 +1238,7 @@ class OnDemandViewModel @Inject constructor(
     /** Tidy View on or off (saved for this profile); the page is rebuilt. */
     fun setTidy(on: Boolean) {
         if (on == _home.value.tidy) return
-        _home.value = _home.value.copy(tidy = on, rows = emptyList(), collections = emptyList(), loading = true)
+        _home.value = _home.value.copy(tidy = on, tidyKnown = true, rows = emptyList(), collections = emptyList(), loading = true)
         viewModelScope.launch {
             prefs.setVodTidy(on)
             if (homeActive) loadHome()

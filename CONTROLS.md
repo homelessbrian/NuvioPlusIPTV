@@ -103,8 +103,7 @@ The same remote keys and menus as the classic full screen, with these difference
 
 | Button | Action |
 |---|---|
-| **OK** (bar hidden) | Back to the channel list, on this channel |
-| **OK** (bar showing) or **◀ / ▶** (bar hidden) | Shows the bar's buttons: play/pause, **Go live** (while behind live), **Channels** (channel list over the video), **TV Guide**, **Game**, **Backups**, **Favorite**, the audio language, **Record**, **Multiview**, **Pin score** / **Remind me** (when they apply), **More**. **◀ / ▶** move between them (the row slides along), **OK** runs one |
+| **OK** (bar hidden or showing) or **◀ / ▶** (bar hidden) | Shows the bar's buttons, on play/pause: play/pause, **Go live** (while behind live), **Channels** (channel list over the video), **TV Guide**, **Game**, **Backups**, **Favorite**, the audio language, **Record**, **Multiview**, **Pin score** / **Remind me** (when they apply), **More**. **◀ / ▶** move between them (the row slides along), **OK** runs one |
 | **▲** (from the buttons) | Seek: **◀ / ▶** move a marker through the show or the pause buffer (hold to go faster); a card above it shows the time and how far behind live that is; **OK** jumps there (with nothing moved, **OK** pauses / plays); **Back** or **▼** leaves the line and keeps what's playing |
 | **▼** (from the buttons) | Opens Quick Channels under the bar (hidden until then) |
 | **▲ / ▼** (bar hidden), **CH+ / CH−** | Next / previous channel, as in the classic full screen |
@@ -227,6 +226,8 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **OK** on a league network | Play it in the video window · again for full screen (with the video window off in Sports settings: full screen straight away) · a network not found in your playlists: pick its channel |
 | **Hold OK** on a league network | **Watch full screen**, its **other copies**, **Pick a different channel…**, **Back to automatic** |
 | **Hold OK** on **All Events** | **Edit League List**, or take it out of the bar |
+| **◀** in a My Sports row | Back into the games already played (the row opens on the game on now or next) |
+| **OK** on a team in **Tables** | Its card, as in the classic Tables (its games open their game page) |
 
 ### Pick Your Teams and Edit League List with the Modern Interface
 Opened with the round **Follow** button (Pick Your Teams) or **Hold OK** on **All Events** (Edit League List). The two pills at the top switch between them.
@@ -274,6 +275,7 @@ The page opens as a sheet on the right; the page behind stays where it was.
 | **OK** on a day (Month) | Goes to that day's list on the right |
 | **◀** in the day's list (Month) | Back to the day in the month |
 | **▼** from the buttons above the month | Onto the day you were on (or today) — never switches the month |
+| **▲** from the first entry (Modern Interface) | The tab row (Upcoming, Recently aired, Airing today…), on the tab you are on |
 | **Back** | Back to the first card (or today) · again opens the menu |
 
 ### Recordings

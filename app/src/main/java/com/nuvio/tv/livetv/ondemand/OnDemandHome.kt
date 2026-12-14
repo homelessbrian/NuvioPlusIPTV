@@ -19,6 +19,8 @@ data class VodHomeState(
     val pendingKinds: Set<VodKind> = emptySet(),
     /** Tidy View is on: Trending rows plus these collections (Genres, Directors). */
     val tidy: Boolean = false,
+    /** False until the page has been read once: [tidy] is only the default before that. */
+    val tidyKnown: Boolean = false,
     val collections: List<com.nuvio.tv.domain.model.Collection> = emptyList(),
     /** Tidy View folders that turned out to have nothing in them. */
     val emptyFolders: Set<String> = emptySet()

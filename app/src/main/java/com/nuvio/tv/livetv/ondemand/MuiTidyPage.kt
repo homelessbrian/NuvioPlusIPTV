@@ -56,6 +56,9 @@ import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.muiGlowPadding
+import com.nuvio.tv.livetv.mui.muiGlowRoom
+import com.nuvio.tv.livetv.mui.muiRememberFocus
 import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiRoundButton
@@ -173,12 +176,12 @@ internal fun MuiTidyBody(
         reqs[k]?.let { runCatching { it.requestFocus() } }
     }
     LazyColumn(
-        Modifier.fillMaxSize()
+        Modifier.fillMaxSize().muiGlowRoom()
             .focusRequester(contentFocus)
             .focusProperties { enter = { (MuiTidyFocus.key?.let { reqs[it] } ?: firstKey?.let { reqs[it] }) ?: FocusRequester.Default } }
             .focusGroup(),
         verticalArrangement = Arrangement.spacedBy(22.dp),
-        contentPadding = PaddingValues(top = 4.dp, bottom = 40.dp),
+        contentPadding = muiGlowPadding(top = 4.dp, bottom = 40.dp),
     ) {
         items(rows, key = { "row:" + it.catalogId }) { row ->
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -189,7 +192,7 @@ internal fun MuiTidyBody(
                         if (row.hasMore && last >= row.items.size - 8) onLoadMore(row.catalogId)
                     }
                 }
-                LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
+                LazyRow(Modifier.muiGlowRoom().muiRememberFocus(), state = state, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
                     items(row.items, key = { it.id }) { card ->
                         val key = "c:" + row.catalogId + ":" + card.id
                         MuiPosterCard(
@@ -213,7 +216,7 @@ internal fun MuiTidyBody(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MuiText(col.title, size = 20, strong = true)
                 val directors = col.id == TidyIds.DIRECTORS
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(if (directors) 22.dp else 14.dp), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
+                LazyRow(Modifier.muiGlowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(if (directors) 22.dp else 14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
                     items(col.folders, key = { it.id }) { f ->
                         val key = "f:" + col.id + ":" + f.id
                         val req = reqFor(key)
@@ -308,5 +311,20 @@ private fun MuiDirector(
             }
         }
         MuiText(f.title, size = 13, color = Mui.Text.copy(alpha = 0.85f), maxLines = 2, align = TextAlign.Center)
+    }
+}
+
+/** While Tidy View's rows are read: the page's shape in quiet grey (two rows of posters), not the old page. */
+@Composable
+internal fun MuiTidyPlaceholder() {
+    Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        repeat(2) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.width(220.dp).height(22.dp).clip(RoundedCornerShape(8.dp)).background(Mui.Card))
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    repeat(8) { Box(Modifier.width(132.dp).height(198.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Card)) }
+                }
+            }
+        }
     }
 }

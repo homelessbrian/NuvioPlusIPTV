@@ -171,7 +171,11 @@ fun OnDemandHomeScreen(
     }
     val wantedType = if (shownKind == VodKind.SERIES) com.nuvio.tv.domain.model.ContentType.SERIES else com.nuvio.tv.domain.model.ContentType.MOVIE
     // Tidy View: its Trending, Popular and Top Rated rows (movies, then series), then its collections.
-    val tidyOn = state.tidy
+    // Until the page has been read, the Tidy View choice seen last on this TV: with the Modern Interface and Tidy View
+    // the new header and placeholder rows show from the first frame (the old page used to flash first).
+    val tidyCache = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("mui_on_demand", android.content.Context.MODE_PRIVATE)
+    val tidyOn = if (state.tidyKnown) state.tidy else remember { tidyCache.getBoolean("tidy", false) }
+    LaunchedEffect(state.tidyKnown, state.tidy) { if (state.tidyKnown) tidyCache.edit().putBoolean("tidy", state.tidy).apply() }
     LaunchedEffect(tidyOn) { if (!tidyOn) folderId = null }
     val inFolder = tidyOn && folderId != null
     val folderRowIds = remember(folderId, state.collections) { folderId?.let { viewModel.tidyFolderRows(it) }.orEmpty() }
@@ -424,6 +428,50 @@ fun OnDemandHomeScreen(
             }
     ) {
         when {
+            modernTidy -> com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiScale(1280f) {
+                Column(
+                    Modifier.fillMaxSize().background(com.nuvio.tv.livetv.mui.Mui.Bg).padding(start = 40.dp, end = 40.dp, top = 26.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    val choices by viewModel.playlistChoices.collectAsStateWithLifecycle()
+                    val picked by viewModel.pickedPlaylist.collectAsStateWithLifecycle()
+                    MuiTidyHeader(
+                        playlist = if (choices.count { !it.hidden } > 1) ({ PlaylistPicker(choices, picked, onPick = { viewModel.pickPlaylist(it) }, modern = true) }) else null,
+                        moviesSelected = shownKind == VodKind.MOVIE,
+                        showKinds = hasMovies && hasSeries,
+                        onMovies = { switchTo(VodKind.MOVIE) },
+                        onSeries = { switchTo(VodKind.SERIES) },
+                        onDownloads = onOpenDownloads,
+                        tidyOn = tidyOn,
+                        onTidy = { viewModel.setTidy(!tidyOn) },
+                        onSearch = onOpenSearch,
+                        onSettings = { showManage = true },
+                    )
+                    val stillLoading = (state.loading || !state.tidyKnown || state.pendingKinds.isNotEmpty()) && rows.isEmpty() && collections.isEmpty()
+                    if (stillLoading) MuiTidyPlaceholder()
+                    else if (rows.isEmpty() && collections.isEmpty()) Column(Modifier.fillMaxWidth().padding(top = 80.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        LiveText(stringResource(R.string.iptv_od_nothing_yet), size = 20.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextPrimary)
+                        Spacer(Modifier.height(6.dp))
+                        LiveText(stringResource(R.string.iptv_od_nothing_yet_hint), size = 14.sp, color = NuvioTheme.colors.TextSecondary)
+                    }
+                    else MuiTidyBody(
+                        rows = rows.filter { it.type == wantedType },
+                        // Directors are movies only: not on the Series tab.
+                        collections = collections.filter { shownKind == VodKind.MOVIE || it.id != TidyIds.DIRECTORS },
+                        showLabels = ui.posterLabelsEnabled,
+                        isWatched = isWatched,
+                        folderCount = { viewModel.tidyFolderCount(it) },
+                        contentFocus = topContentFocus,
+                        onOpen = { open(it) },
+                        onLong = longPress,
+                        onCardFocus = onItemFocus,
+                        onSeeAll = { seeAllUid = it },
+                        onLoadMore = { viewModel.loadMoreHome(it) },
+                        onFolder = openFolder,
+                        onFolderLong = folderLongPress,
+                    )
+                }
+            } }
             (state.loading || (!tidyOn && shownKind in state.pendingKinds) || (tidyOn && state.pendingKinds.isNotEmpty())) && rows.isEmpty() && collections.isEmpty() && seeAllUid == null ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
             // A folder's page while its rows are read (or, read and empty, saying so).
@@ -464,43 +512,6 @@ fun OnDemandHomeScreen(
                     onLongPress = longPress
                 )
             }
-            modernTidy -> com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiScale(1280f) {
-                Column(
-                    Modifier.fillMaxSize().background(com.nuvio.tv.livetv.mui.Mui.Bg).padding(start = 40.dp, end = 40.dp, top = 26.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
-                ) {
-                    val choices by viewModel.playlistChoices.collectAsStateWithLifecycle()
-                    val picked by viewModel.pickedPlaylist.collectAsStateWithLifecycle()
-                    MuiTidyHeader(
-                        playlist = if (choices.count { !it.hidden } > 1) ({ PlaylistPicker(choices, picked, onPick = { viewModel.pickPlaylist(it) }, modern = true) }) else null,
-                        moviesSelected = shownKind == VodKind.MOVIE,
-                        showKinds = hasMovies && hasSeries,
-                        onMovies = { switchTo(VodKind.MOVIE) },
-                        onSeries = { switchTo(VodKind.SERIES) },
-                        onDownloads = onOpenDownloads,
-                        tidyOn = tidyOn,
-                        onTidy = { viewModel.setTidy(!tidyOn) },
-                        onSearch = onOpenSearch,
-                        onSettings = { showManage = true },
-                    )
-                    MuiTidyBody(
-                        rows = rows.filter { it.type == wantedType },
-                        // Directors are movies only: not on the Series tab.
-                        collections = collections.filter { shownKind == VodKind.MOVIE || it.id != TidyIds.DIRECTORS },
-                        showLabels = ui.posterLabelsEnabled,
-                        isWatched = isWatched,
-                        folderCount = { viewModel.tidyFolderCount(it) },
-                        contentFocus = topContentFocus,
-                        onOpen = { open(it) },
-                        onLong = longPress,
-                        onCardFocus = onItemFocus,
-                        onSeeAll = { seeAllUid = it },
-                        onLoadMore = { viewModel.loadMoreHome(it) },
-                        onFolder = openFolder,
-                        onFolderLong = folderLongPress,
-                    )
-                }
-            } }
             else -> androidx.compose.runtime.key(focusEpoch, folderId) { when (ui.homeLayout) {
                 HomeLayout.CLASSIC -> ClassicHomeContent(
                     uiState = ui,

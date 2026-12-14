@@ -342,7 +342,7 @@ internal fun MuiGamePage(
                 val pins by SportsLive.pins.collectAsStateWithLifecycle()
                 val alertsOn = follows.alertGames.any { it.eventId == ev.id }
                 Column {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
+                    LazyRow(Modifier.muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
                         if (ev.state == GameState.PRE && ev.hasTime) {
                             item {
                                 MuiPill(if (reminded) stringResource(R.string.mui7_reminder_on) else stringResource(R.string.mui7_reminder_set), reminded, off = Mui.Raised, height = 46.dp,

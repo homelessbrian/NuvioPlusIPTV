@@ -47,6 +47,9 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiPill
+import com.nuvio.tv.livetv.mui.muiRememberFocus
+import com.nuvio.tv.livetv.mui.muiGlowPadding
+import com.nuvio.tv.livetv.mui.muiGlowRoom
 import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiProgress
@@ -194,11 +197,11 @@ internal fun MuiDownloadsTab(
     Row(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         // ---- The titles.
         LazyColumn(
-            Modifier.width(360.dp).fillMaxHeight()
+            Modifier.width(360.dp).fillMaxHeight().muiGlowRoom()
                 .focusProperties { enter = { rowReqs[shown.key] ?: FocusRequester.Default } }
                 .focusGroup(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(bottom = 24.dp),
+            contentPadding = muiGlowPadding(bottom = 24.dp),
         ) {
             items(titles, key = { it.key }) { item ->
                 val req = remember { FocusRequester() }
@@ -279,7 +282,7 @@ internal fun MuiDownloadsTab(
                     )
                 }
             }
-            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
+            LazyColumn(Modifier.weight(1f).muiGlowRoom().muiRememberFocus(), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = muiGlowPadding(bottom = 8.dp)) {
                 items(episodes, key = { it.id }) { e ->
                     val req = remember { FocusRequester() }
                     DisposableEffect(e.id) {

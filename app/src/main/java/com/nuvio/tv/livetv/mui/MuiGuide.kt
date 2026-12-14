@@ -119,6 +119,8 @@ internal fun MuiGuide(
     onOpenGroups: () -> Unit = {},
     /** Up held on the first channel: up to the tabs (the tab you are on). */
     onUpToTabs: () -> Unit = {},
+    /** Opens a show's menu (drawn by the screen, over everything). */
+    onShowMenu: (LiveChannel, EpgProgram?) -> Unit = { _, _ -> },
 ) {
     val settings by vm.settings.collectAsState()
     // The guide fits whatever room it gets: the channel column is about a quarter of the width and the
@@ -145,7 +147,6 @@ internal fun MuiGuide(
     val hScroll = rememberScrollState()
     val listState = rememberLazyListState()
     var selected by remember { mutableStateOf<Pair<LiveChannel, EpgProgram?>?>(null) }
-    var menu by remember { mutableStateOf<Pair<LiveChannel, EpgProgram?>?>(null) }
     var restore by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val startKey = playingKey?.takeIf { k -> channels.any { it.key == k } } ?: channels.firstOrNull()?.key
     val scope = rememberCoroutineScope()
@@ -382,10 +383,10 @@ internal fun MuiGuide(
                                                 live -> onWatch(ch)
                                                 // A past show with catch-up: OK plays it (hold OK still opens the menu).
                                                 replay -> if (vm.playCatchup(ch, p)) onWatch(ch) else LiveTvNotice.show("This channel can't replay that")
-                                                else -> menu = ch to p
+                                                else -> onShowMenu(ch, p)
                                             }
                                         },
-                                        onLong = { menu = ch to p },
+                                        onLong = { onShowMenu(ch, p) },
                                     )
                                 }
                             }
@@ -406,33 +407,48 @@ internal fun MuiGuide(
 
     }
 
-    val m = menu
-    if (m != null) {
-        val (ch, p) = m
-        MuiMenu(
-            title = p?.title ?: ch.name,
-            subtitle = p?.let { "${ch.name} · ${formatClock(it.startMs, use24h)} – ${formatClock(it.stopMs, use24h)}" } ?: ch.name,
-            onClose = { menu = null; restore++ },
-            items = buildList {
-                if (p == null || p.isLive(now)) add(MuiItem(stringResource(R.string.mui_watch_now), icon = Icons.Filled.Tv) { menu = null; onWatch(ch) })
-                if (p != null && vm.canWatchFromStart(ch) && p.startMs < now) {
-                    add(MuiItem(stringResource(R.string.mui_watch_from_the_start), icon = Icons.Filled.Replay) {
-                        menu = null
-                        val ok = if (p.isLive(now)) vm.watchFromStart(ch) else vm.playCatchup(ch, p)
-                        if (ok) onWatch(ch) else LiveTvNotice.show("This channel can't replay that")
-                    })
-                } else if (p != null && p.stopMs <= now && replayable(ch, p)) {
-                    add(MuiItem(stringResource(R.string.mui_watch_from_the_start), icon = Icons.Filled.Replay) {
-                        menu = null
-                        if (vm.playCatchup(ch, p)) onWatch(ch) else LiveTvNotice.show("This channel can't replay that")
-                    })
-                }
-                if (p != null && p.stopMs > now) add(MuiItem(stringResource(R.string.mui_record), icon = Icons.Filled.FiberManualRecord) { menu = null; LiveTvNotice.show(vm.scheduler.add(ch, p)) })
-                if (p != null && p.startMs > now) add(MuiItem(stringResource(R.string.mui_remind_me), icon = Icons.Filled.Notifications) { menu = null; vm.toggleReminder(ch, p) })
-                add(MuiItem(stringResource(R.string.mui_channel_options), icon = Icons.Filled.MoreHoriz) { menu = null; onChannelMenu(ch) })
-            },
-        )
-    }
+}
+
+/**
+ * A show's menu in the guide (hold OK, or OK on a show that isn't on now and can't be replayed). Drawn by the Live TV
+ * screen over everything (drawn inside the guide it had no room and was invisible, while still holding the remote).
+ */
+@Composable
+internal fun MuiGuideShowMenu(
+    vm: LiveTvViewModel,
+    ch: LiveChannel,
+    p: EpgProgram?,
+    now: Long,
+    use24h: Boolean,
+    onWatch: (LiveChannel) -> Unit,
+    onChannelMenu: (LiveChannel) -> Unit,
+    onClose: () -> Unit,
+) {
+    fun replayable(ch: LiveChannel, p: EpgProgram) =
+        p.stopMs <= now && ch.catchup != null && com.nuvio.tv.livetv.data.CatchupUrlBuilder.isAvailable(ch, p, now)
+    MuiMenu(
+        title = p?.title ?: ch.name,
+        subtitle = p?.let { "${ch.name} · ${formatClock(it.startMs, use24h)} – ${formatClock(it.stopMs, use24h)}" } ?: ch.name,
+        onClose = onClose,
+        items = buildList {
+            if (p == null || p.isLive(now)) add(MuiItem(stringResource(R.string.mui_watch_now), icon = Icons.Filled.Tv) { onClose(); onWatch(ch) })
+            if (p != null && vm.canWatchFromStart(ch) && p.startMs < now) {
+                add(MuiItem(stringResource(R.string.mui_watch_from_the_start), icon = Icons.Filled.Replay) {
+                    onClose()
+                    val ok = if (p.isLive(now)) vm.watchFromStart(ch) else vm.playCatchup(ch, p)
+                    if (ok) onWatch(ch) else LiveTvNotice.show("This channel can't replay that")
+                })
+            } else if (p != null && p.stopMs <= now && replayable(ch, p)) {
+                add(MuiItem(stringResource(R.string.mui_watch_from_the_start), icon = Icons.Filled.Replay) {
+                    onClose()
+                    if (vm.playCatchup(ch, p)) onWatch(ch) else LiveTvNotice.show("This channel can't replay that")
+                })
+            }
+            if (p != null && p.stopMs > now) add(MuiItem(stringResource(R.string.mui_record), icon = Icons.Filled.FiberManualRecord) { onClose(); LiveTvNotice.show(vm.scheduler.add(ch, p)) })
+            if (p != null && p.startMs > now) add(MuiItem(stringResource(R.string.mui_remind_me), icon = Icons.Filled.Notifications) { onClose(); vm.toggleReminder(ch, p) })
+            add(MuiItem(stringResource(R.string.mui_channel_options), icon = Icons.Filled.MoreHoriz) { onClose(); onChannelMenu(ch) })
+        },
+    )
 }
 
 /**
