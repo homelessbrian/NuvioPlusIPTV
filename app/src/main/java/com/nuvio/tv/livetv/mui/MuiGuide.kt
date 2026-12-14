@@ -786,7 +786,7 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                     androidx.compose.ui.geometry.CornerRadius(2.dp.toPx(), 2.dp.toPx()),
                 )
             }
-            .padding(start = 8.dp),
+            .padding(start = 8.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val numberAside = s.showChannelNumbers && (!s.showChannelNames || (s.twoLineChannelNames && !s.detailedGuideRows))

@@ -17,6 +17,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern Channels tab and Past shows: "(New)" in show names now shows as a NEW tag, like the full guide.
 - Modern Past shows: holding OK on a show now moves the highlight into its menu (Watch from the start, Record, Find in Nuvio).
 - Modern Live TV page (Guide and Channels) is now drawn at the same size as On Demand, Recordings, Downloads and Calendar, so its top buttons are no longer bigger. The date and the left/right day arrows are gone from the top of the Modern guide. The guide's rows now always show whole, never cut off at the top or bottom while you scroll up and down.
+- Modern guide: the catch-up mark on a channel's name card now sits inside the card instead of touching its right edge.
 
 ## Rewind Anytime
 
