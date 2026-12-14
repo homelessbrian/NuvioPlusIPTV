@@ -945,14 +945,18 @@ internal fun muiScrollSpec(): AnimationSpec<Float> =
  */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 @Composable
-internal fun MuiCenterScroll(content: @Composable () -> Unit) {
-    val spec = remember {
+internal fun MuiCenterScroll(snapRow: androidx.compose.ui.unit.Dp? = null, content: @Composable () -> Unit) {
+    // With [snapRow] (the height of one row, the list's height a whole number of rows) the row you are on is centred
+    // to the nearest whole row, so the rows at the top and bottom are never cut off.
+    val snapPx = snapRow?.let { with(LocalDensity.current) { it.toPx() } }
+    val spec = remember(snapPx) {
         object : BringIntoViewSpec {
             override val scrollAnimationSpec: AnimationSpec<Float>
                 get() = muiScrollSpec()
 
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-                val target = (containerSize - size) / 2f
+                var target = (containerSize - size) / 2f
+                if (snapPx != null && snapPx > 0f) target = kotlin.math.floor(target / snapPx) * snapPx
                 val d = offset - target
                 // Ignore sub-pixel differences so a row that is already centred never starts a glide.
                 return if (kotlin.math.abs(d) < 1f) 0f else d

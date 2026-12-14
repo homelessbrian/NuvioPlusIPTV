@@ -483,7 +483,13 @@ internal fun MuiGuide(
         // cell happens to be nearest), the list keeps the row you are on in the middle, and Left and Right
         // only scroll when the show would otherwise be off the edge.
         Box(
-            Modifier.weight(1f).fillMaxWidth().onFocusChanged { rowsFocused = it.hasFocus }.onPreviewKeyEvent { e ->
+            // A whole number of rows tall, so scrolling never leaves a row cut off at the top or bottom.
+            Modifier.weight(1f).fillMaxWidth().layout { m, c ->
+                val rowPx = ROW_H.roundToPx()
+                val h = if (c.hasBoundedHeight && rowPx > 0) (c.maxHeight / rowPx).coerceAtLeast(1) * rowPx else c.maxHeight
+                val pl = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, h))
+                layout(pl.width, pl.height) { pl.place(0, 0) }
+            }.onFocusChanged { rowsFocused = it.hasFocus }.onPreviewKeyEvent { e ->
                 val up = e.key == Key.DirectionUp
                 val down = e.key == Key.DirectionDown
                 val left = e.key == Key.DirectionLeft
@@ -582,7 +588,7 @@ internal fun MuiGuide(
                 true
             },
         ) {
-            MuiCenterScroll {
+            MuiCenterScroll(snapRow = ROW_H) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                 items(channels, key = { it.key }) { ch ->
                     val list = programs[ch.key].orEmpty()

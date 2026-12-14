@@ -391,7 +391,7 @@ internal fun MuiLiveTvScreen(
         com.nuvio.tv.livetv.ui.LocalChannelAbout provides { ch, title -> vm.channelAbout(ch, title) },
     ) {
     MuiTheme {
-    MuiScale(designWidthDp = if (full) 1280f else 1200f) {
+    MuiScale(designWidthDp = 1280f) {
     // Guide display > Background color: "Auto" keeps the new look's flat background; any other choice paints that backdrop.
     androidx.compose.runtime.SideEffect { Mui.backdrop = settings.guideBackdrop }
     val backdrop = if (full) Modifier.background(Color.Black) else Modifier.muiScreenBackground()
@@ -855,21 +855,6 @@ private fun MuiBrowse(
             MuiPill(stringResource(R.string.iptv_settings_channels), selected = tab == 0, requester = tabReq0, vector = Icons.Filled.Tv, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(0) })
             Spacer(Modifier.width(10.dp))
             MuiPill(stringResource(R.string.iptv_settings_guide), selected = tab == 1, requester = tabReq1, vector = Icons.Filled.CalendarMonth, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(1) })
-            if (tab == 1) {
-                val day = guideDate ?: today
-                val dateLabel = remember(day, zone) {
-                    val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
-                    SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(start))
-                }
-                Spacer(Modifier.width(16.dp))
-                MuiRoundButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.mui_guide_previous_day), size = 34.dp) {
-                    if (day > firstGuideDate) onGuideDay(day.minusDays(1).toEpochDay())
-                }
-                MuiPill(dateLabel, selected = day == today, height = 36.dp, onClick = { onGuideDay(today.toEpochDay()) })
-                MuiRoundButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.mui_guide_next_day), size = 34.dp) {
-                    if (day < lastGuideDate) onGuideDay(day.plusDays(1).toEpochDay())
-                }
-            }
             val guideFilters = vm.guideFilters.collectAsStateWithLifecycle().value
             if (tab == 1 && guideFilters.active) {
                 // The board's small "Filtered · English" tag, so channels a filter hides aren't taken for missing ones.
