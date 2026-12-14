@@ -196,6 +196,9 @@ internal fun MuiGuide(
     }
     fun cellKey(ch: LiveChannel, p: EpgProgram?) = ch.key + "|" + (p?.startMs ?: -1L)
     fun nameKey(ch: LiveChannel) = ch.key + "|name"
+    // Favourite channels get a star after their name (as in the classic guide and the Channels tab).
+    val favoriteList = vm.userState.collectAsState().value.favorites
+    val favoriteKeys = remember(favoriteList) { favoriteList.toHashSet() }
     // Browse by channel name: true while the highlight is on a channel's name (Up / Down move between names).
     var onName by remember { mutableStateOf(false) }
     val nav = remember(day) { GuideNav(focusTime) }
@@ -602,8 +605,8 @@ internal fun MuiGuide(
                                     }
                                 },
                                 onClick = { onWatch(ch) }, onLong = { onChannelMenu(ch) },
-                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused) }
-                        } else GuideNameCell(ch, settings, rowSel, nameW)
+                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys) }
+                        } else GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys)
                         GuideEdgeScroll {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
@@ -762,7 +765,7 @@ internal fun GuideProgramDescription(vm: LiveTvViewModel, channel: LiveChannel, 
  * long names on two lines, or detailed rows (the matchup above the feed name and number).
  */
 @Composable
-private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false) {
+private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false) {
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(
@@ -803,6 +806,7 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                 }
             }
         }
+        if (favorite) androidx.compose.material3.Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.padding(start = 6.dp).size(16.dp))
         // Catch-up on this channel: the same mark as the classic guide and the Channels tab.
         if (ch.catchup != null) androidx.compose.material3.Icon(
             Icons.Filled.History,
