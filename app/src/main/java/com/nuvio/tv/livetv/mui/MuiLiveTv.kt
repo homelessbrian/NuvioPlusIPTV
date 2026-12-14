@@ -458,7 +458,7 @@ internal fun MuiLiveTvScreen(
                 onClose = { searchOpen = false },
             )
         }
-        if (displayOpen) MuiGuideDisplayPanel(vm, onClose = { displayOpen = false })
+        if (displayOpen) MuiGuideDisplayPanel(vm, onClose = { displayOpen = false }, onSettings = onOpenSettings)
         if (toolsOpen) {
             MuiMenu(
                 title = stringResource(R.string.mui_live_tv), subtitle = stringResource(R.string.mui_tools), onClose = { toolsOpen = false },
@@ -704,6 +704,16 @@ private fun MuiBrowse(
             MuiPill(stringResource(R.string.mui_channels), selected = tab == 0, requester = tabReq0, vector = Icons.Filled.Tv, modifier = downToList, onClick = { onTab(0) })
             Spacer(Modifier.width(10.dp))
             MuiPill(stringResource(R.string.mui_guide), selected = tab == 1, requester = tabReq1, vector = Icons.Filled.CalendarMonth, modifier = downToList, onClick = { onTab(1) })
+            val guideFilters = vm.guideFilters.collectAsStateWithLifecycle().value
+            if (tab == 1 && guideFilters.active) {
+                // The board's small "Filtered · English" tag, so channels a filter hides aren't taken for missing ones.
+                Spacer(Modifier.width(14.dp))
+                MuiText(
+                    stringResource(R.string.livetv_guide_filtered) +
+                        if (guideFilters.listings == com.nuvio.tv.livetv.model.GuideListings.ALL) " · " + com.nuvio.tv.livetv.ui.guideLanguageLabel(guideFilters.language) else "",
+                    size = 14, weight = FontWeight.SemiBold, color = Mui.accent
+                )
+            }
             Spacer(Modifier.weight(1f))
             MuiRoundButton(Icons.Filled.Tune, size = 44.dp, onClick = onTools)
             Spacer(Modifier.width(18.dp))

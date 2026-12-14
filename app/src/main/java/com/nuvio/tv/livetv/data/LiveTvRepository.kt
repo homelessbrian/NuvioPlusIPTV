@@ -906,7 +906,7 @@ class LiveTvRepository @Inject constructor(
                 if (err != null) {
                     // Stored lastError stays English (reports); the notice shows the user's language.
                     val noticeErr = if (pl.isStalker) result.exceptionOrNull()?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateErrorRes(it).resolve(context.withAppLocale()) } ?: err else err
-                    LiveTvNotice.show(statusText(R.string.iptv_repository_status_playlist_update_failed, pl.name, if (pl.isStalker || pl.isAddon) noticeErr else result.exceptionOrNull()?.let { playlistNoticeError(it) }.orEmpty()))
+                    LiveTvNotice.show(statusText(R.string.iptv_repository_status_playlist_update_failed, pl.name, if (pl.isStalker || pl.isAddon) noticeErr else result.exceptionOrNull()?.let { playlistNoticeError(it) }.orEmpty()), retry = true)
                     Log.w(TAG, "Playlist ${pl.name} failed: $err")
                     LIVE_REPORT.add("Playlist \"${pl.name}\" failed: $err" + if (pl.isXtream) " (Xtream login: server ${if (pl.xtreamServer.isBlank()) "missing" else "set"}, user ${if (pl.xtreamUsername.isBlank()) "missing" else "set"}, password ${if (pl.xtreamPassword.isBlank()) "missing" else "set"})" else "")
                 }
@@ -993,7 +993,7 @@ class LiveTvRepository @Inject constructor(
                 if (err != null) {
                     // Stored lastError stays English (reports); the notice shows the user's language.
                     val noticeErr = if (isStalkerGuide) result.exceptionOrNull()?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateErrorRes(it).resolve(context.withAppLocale()) } ?: err else err
-                    LiveTvNotice.show(statusText(R.string.iptv_repository_status_guide_update_failed, target.name, if (isStalkerGuide || isAddonGuide) noticeErr else result.exceptionOrNull()?.let { plainDownloadError(it) }.orEmpty()))
+                    LiveTvNotice.show(statusText(R.string.iptv_repository_status_guide_update_failed, target.name, if (isStalkerGuide || isAddonGuide) noticeErr else result.exceptionOrNull()?.let { plainDownloadError(it) }.orEmpty()), retry = true)
                     Log.w(TAG, "EPG ${target.name} failed: $err")
                     LIVE_REPORT.add("Guide \"${target.name}\" failed: $err")
                 }

@@ -66,6 +66,12 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 | **Back** | Back to the guide |
 | **Stop** | Stop playback and go back (nothing keeps playing in the guide's preview) |
 
+### Update failed card with the Modern Interface
+
+A playlist or guide update that fails shows a card in the top right with a **Retry** button. It takes the highlight while it shows (about 10 seconds, not while a video is full screen); **OK** updates again, otherwise it goes away by itself.
+
+In the Modern guide's **Tools** menu, **Guide display** also holds the Channel filters: **OK** on Language or Provider listings steps to the next choice, **Clear filters** resets them, and **All Live TV settings** opens Live TV settings.
+
 ### Full screen with the Modern Interface
 The same remote keys and menus as the classic full screen, with these differences:
 

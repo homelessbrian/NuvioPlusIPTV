@@ -153,17 +153,50 @@ fun LiveTvLoadingHost(navController: NavController) {
     val notice by com.nuvio.tv.livetv.record.LiveTvNotice.current.collectAsState()
     androidx.compose.runtime.LaunchedEffect(notice) {
         val n = notice ?: return@LaunchedEffect
-        kotlinx.coroutines.delay(if (n.text.length > 60) 6_000 else 4_000)
+        kotlinx.coroutines.delay(if (ModernLook.on && n.retry) 10_000 else if (n.text.length > 60) 6_000 else 4_000)
         com.nuvio.tv.livetv.record.LiveTvNotice.clear(n)
     }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
         AnimatedVisibility(
             visible = notice != null,
             enter = fadeIn(), exit = fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier.align(if (ModernLook.on && notice?.retry == true) Alignment.TopEnd else Alignment.BottomCenter)
         ) {
             if (ModernLook.on) com.nuvio.tv.livetv.mui.MuiTheme {
-                com.nuvio.tv.livetv.mui.MuiText(
+                val n = notice
+                if (n != null && n.retry) {
+                    // Notices board: a failed update gets its own card with a Retry button (top right).
+                    val retryFocus = remember(n.id) { androidx.compose.ui.focus.FocusRequester() }
+                    androidx.compose.runtime.LaunchedEffect(n.id, playing) {
+                        if (!playing) runCatching { retryFocus.requestFocus() }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .padding(top = 28.dp, end = 32.dp)
+                            .width(430.dp)
+                            .background(com.nuvio.tv.livetv.mui.Mui.Raised, RoundedCornerShape(16.dp))
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        com.nuvio.tv.livetv.mui.MuiText(
+                            n.text,
+                            modifier = Modifier.weight(1f),
+                            size = 15,
+                            maxLines = 3
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        com.nuvio.tv.livetv.mui.MuiPill(
+                            text = stringResource(R.string.action_retry),
+                            selected = false,
+                            requester = retryFocus,
+                            height = 36.dp,
+                            onClick = {
+                                com.nuvio.tv.livetv.record.LiveTvNotice.clear(n)
+                                entry.liveTvRepository().refreshAll()
+                            }
+                        )
+                    }
+                } else com.nuvio.tv.livetv.mui.MuiText(
                     notice?.text.orEmpty(),
                     modifier = Modifier
                         .padding(bottom = 64.dp, start = 48.dp, end = 48.dp)

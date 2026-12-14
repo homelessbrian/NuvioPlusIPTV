@@ -9,12 +9,13 @@ import kotlinx.coroutines.flow.asStateFlow
  * started, a clash, a recording that failed. Shown by the Live TV loading host.
  */
 object LiveTvNotice {
-    data class Notice(val text: String, val id: Long = System.nanoTime())
+    data class Notice(val text: String, val retry: Boolean = false, val id: Long = System.nanoTime())
 
     private val _current = MutableStateFlow<Notice?>(null)
     val current: StateFlow<Notice?> = _current.asStateFlow()
 
-    fun show(text: String) { _current.value = Notice(text) }
+    /** [retry]: an update failure; the new look adds a Retry button that updates again. */
+    fun show(text: String, retry: Boolean = false) { _current.value = Notice(text, retry) }
 
     private val shownOnce = mutableSetOf<String>()
 

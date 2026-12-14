@@ -26,6 +26,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nuvio.tv.R
+import com.nuvio.tv.livetv.model.GuideChannelFilters
+import com.nuvio.tv.livetv.model.GuideChannelLanguages
+import com.nuvio.tv.livetv.model.GuideListings
+import com.nuvio.tv.livetv.ui.guideLanguageLabel
 import com.nuvio.tv.livetv.ui.BarPart
 import com.nuvio.tv.livetv.ui.GuideBackdrops
 import com.nuvio.tv.livetv.ui.GuideInfoPart
@@ -55,6 +60,20 @@ private fun SwitchTile(label: String, note: String?, on: Boolean, modifier: Modi
     }
 }
 
+/** A tile that shows its current choice as text; OK steps to the next choice. */
+@Composable
+private fun ValueTile(label: String, value: String, modifier: Modifier, onClick: () -> Unit) {
+    MuiFocusBox(modifier, shape = RoundedCornerShape(14.dp), scale = 1f, ring = false, fill = Mui.Focus, onClick = onClick) { _ ->
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Mui.Raised.copy(alpha = 0.7f)).padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MuiText(label, size = 15, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            if (value.isNotEmpty()) MuiText(value, size = 14, color = Mui.Dim)
+        }
+    }
+}
+
 @Composable
 private fun Heading(text: String) {
     MuiText(text.uppercase(), size = 12, weight = FontWeight.Bold, color = Mui.Dim, modifier = Modifier.padding(start = 6.dp, top = 14.dp, bottom = 6.dp))
@@ -65,7 +84,7 @@ private fun Heading(text: String) {
  * writes the same Live TV setting as the classic guide's gear panel, so the two always agree.
  */
 @Composable
-internal fun MuiGuideDisplayPanel(vm: LiveTvViewModel, onClose: () -> Unit) {
+internal fun MuiGuideDisplayPanel(vm: LiveTvViewModel, onClose: () -> Unit, onSettings: () -> Unit = {}) {
     val settings by vm.settings.collectAsState()
     val hidden = BarPart.parse(settings.guideInfoHidden)
     val first = remember { FocusRequester() }
@@ -104,5 +123,35 @@ internal fun MuiGuideDisplayPanel(vm: LiveTvViewModel, onClose: () -> Unit) {
         SwitchTile("Background color", androidx.compose.ui.res.stringResource(GuideBackdrops.label(settings.guideBackdrop)), settings.guideBackdrop != "auto", Modifier.fillMaxWidth()) {
             vm.updateSettings { it.copy(guideBackdrop = GuideBackdrops.next(it.guideBackdrop)) }
         }
+        // Channel filters (the board's second section): same choices and saved settings as the classic ⚙ menu.
+        val session = vm.guideFilterSession
+        val filters by session.selection.collectAsState()
+        val languages by session.languages.collectAsState()
+        val choices = listOf("", GuideChannelLanguages.UNKNOWN) + languages.filter { it.isNotEmpty() && it != GuideChannelLanguages.UNKNOWN }
+            .sortedBy { java.util.Locale.forLanguageTag(it).displayLanguage }
+        Heading(androidx.compose.ui.res.stringResource(R.string.livetv_guide_filters))
+        two({ m -> ValueTile(androidx.compose.ui.res.stringResource(R.string.livetv_guide_filter_language), guideLanguageLabel(filters.language), m) {
+                val at = choices.indexOf(filters.language)
+                session.update(filters.copy(language = choices[(at + 1) % choices.size]))
+            } },
+            { m -> ValueTile(androidx.compose.ui.res.stringResource(R.string.livetv_guide_filter_listings), androidx.compose.ui.res.stringResource(when (filters.listings) {
+                GuideListings.ALL -> R.string.livetv_guide_filter_all
+                GuideListings.AVAILABLE -> R.string.livetv_guide_filter_has_listings
+                GuideListings.MISSING -> R.string.livetv_guide_filter_no_listings
+                GuideListings.PLACEHOLDER -> R.string.livetv_guide_filter_placeholder
+            }), m) {
+                val all = GuideListings.entries
+                session.update(filters.copy(listings = all[(all.indexOf(filters.listings) + 1) % all.size]))
+            } })
+        if (filters.language.isNotEmpty() && filters.language != GuideChannelLanguages.UNKNOWN) {
+            SwitchTile(androidx.compose.ui.res.stringResource(R.string.livetv_guide_filter_include_unknown), null, filters.includeUnknown, Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                session.update(filters.copy(includeUnknown = !filters.includeUnknown))
+            }
+        }
+        if (filters.active) ValueTile(androidx.compose.ui.res.stringResource(R.string.livetv_guide_filter_clear), "", Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+            session.update(GuideChannelFilters())
+        }
+        Spacer(Modifier.height(10.dp))
+        ValueTile(androidx.compose.ui.res.stringResource(R.string.iptv_settings_guide_display_all_live_tv_settings), "›", Modifier.fillMaxWidth()) { onClose(); onSettings() }
     }
 }
