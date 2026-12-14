@@ -3635,9 +3635,9 @@ class LiveTvRepository @Inject constructor(
             lightPrograms = true
             browseRangeJob?.cancel()
             fullRangeJob.getAndSet(null)?.cancel()
-            _guideGeneration.value++
             guideInDb = true
             storedGuideMode.value = true
+            _guideGeneration.value++
             saveSkipped(skipped)
             if (skipped.isNotEmpty()) LIVE_REPORT.add("Guide: ${skipped.size} hidden channels left out")
             scheduleCompact()

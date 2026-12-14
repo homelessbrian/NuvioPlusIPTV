@@ -329,13 +329,15 @@ class LiveTvViewModel @Inject constructor(
     }
 
     private val guideFilteredChannels = combine(
-        displayChannels, repository.channels, guideFilters, guideFilterCoverage, hiddenEventKeys
+        displayChannels, repository.channels, guideFilters,
+        guideFilterCoverage.map { it.result }.distinctUntilChanged(), hiddenEventKeys
     ) { shown, original, filter, coverage, hiddenEvents ->
         if (!filter.active) shown else {
+            val listings = coverage?.forChannels(original)
             val allowed = original.asSequence().filter { channel ->
                 (filter.language != "en" || channel.key !in hiddenEvents) &&
                     filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage) &&
-                    coverage.includes(channel.key, filter.listings)
+                    listings.allowsChannel(channel.key, filter.listings)
             }.mapTo(HashSet()) { it.key }
             shown.filter { it.key in allowed }
         }
