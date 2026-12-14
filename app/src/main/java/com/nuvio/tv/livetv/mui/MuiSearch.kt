@@ -91,12 +91,6 @@ internal fun muiSearchStartTab(origin: String, s: LiveTvSettings): String {
     }
 }
 
-/** Whether Everything also searches Nuvio's movies & shows: the setting, else what the old switch for this place said. */
-internal fun muiSearchEverythingHasCatalog(origin: String, s: LiveTvSettings): Boolean = when (s.searchEverythingCatalog) {
-    "on" -> true
-    "off" -> false
-    else -> oldSwitches(origin, s).third
-}
 
 internal class MuiSearchModel(
     val origin: String,
@@ -131,7 +125,8 @@ internal fun rememberMuiSearch(): MuiSearchModel? {
         MuiSearchTab.LIVE -> SearchScope(live = true, catalog = false, onDemand = false)
         MuiSearchTab.ON_DEMAND -> SearchScope(live = false, catalog = false, onDemand = true)
         MuiSearchTab.CATALOG -> SearchScope(live = false, catalog = true, onDemand = false)
-        else -> SearchScope(live = live, catalog = muiSearchEverythingHasCatalog(origin, s) || (!live && !onDemand), onDemand = onDemand)
+        // Everything is everything, wherever search was opened: Live TV, On Demand and your add-ons' movies & series.
+        else -> SearchScope(live = live, catalog = true, onDemand = onDemand)
     }.copy(order = parseSearchOrder(s.searchOrder))
     return MuiSearchModel(
         origin = origin, settings = s, tab = tab, tabs = tabs, scope = search,
@@ -248,8 +243,7 @@ private val ORDERS = listOf(
 )
 
 /**
- * The search settings, over the search screen: which tab a search from the guide / from On Demand opens on, whether
- * Everything includes Movies & shows, how the Live TV results look, their order and the channel preview. Every row
+ * The search settings, over the search screen: which tab a search from the guide / from On Demand opens on, how the Live TV results look, their order and the channel preview. Every row
  * writes the same Live TV setting as Settings, so the two always agree.
  */
 @Composable
@@ -271,11 +265,6 @@ internal fun MuiSearchSettingsPanel(model: MuiSearchModel, onClose: () -> Unit) 
         Choices(tabOptions, guideStart, first) { k -> model.update { it.copy(searchStartGuide = k) } }
         Heading(stringResource(R.string.muisearch_opens_on_demand))
         Choices(tabOptions, onDemandStart) { k -> model.update { it.copy(searchStartOnDemand = k) } }
-        Heading(stringResource(R.string.muisearch_everything))
-        SwitchTile(
-            stringResource(R.string.muisearch_include_catalog), stringResource(R.string.iptv_settings_titles_from_your_nuvio_addons),
-            muiSearchEverythingHasCatalog(model.origin, s)
-        ) { val now = muiSearchEverythingHasCatalog(model.origin, s); model.update { it.copy(searchEverythingCatalog = if (now) "off" else "on") } }
         Heading(stringResource(R.string.muisearch_results_look))
         Choices(
             listOf(

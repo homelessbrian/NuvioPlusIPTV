@@ -1646,7 +1646,10 @@ internal fun LiveTvSettingsContent(
                         { update { it.copy(searchPreview = !it.searchPreview) } }
                     )
                     // Search from Home and the side menu always shows everything; these set what
-                    // search shows when it's opened from the guide or from On Demand.
+                    // search shows when it's opened from the guide or from On Demand. The Modern
+                    // Interface's search has tabs (Everything / Live TV / On Demand / Movies & series)
+                    // that decide this, so it leaves these out.
+                    if (!com.nuvio.tv.livetv.ui.ModernLook.on) {
                     SubHeading(context.getString(R.string.iptv_settings_search_from_the_guide_shows))
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_live_tv),
@@ -1685,6 +1688,7 @@ internal fun LiveTvSettingsContent(
                         s.onDemandSearchOnDemand,
                         { update { it.copy(onDemandSearchOnDemand = !it.onDemandSearchOnDemand) } }
                     )
+                    }
                     SubHeading(context.getString(R.string.iptv_settings_streams_list))
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_on_demand_in_streams),
