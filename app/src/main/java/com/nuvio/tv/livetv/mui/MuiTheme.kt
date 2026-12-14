@@ -69,6 +69,21 @@ internal fun MuiTheme(content: @Composable () -> Unit) {
     val accent = c.Secondary
     val onAccent = c.OnSecondary
     remember(amoled, deep, accent, onAccent) { Mui.sync(amoled, deep, accent, onAccent) }
+    // Match theme: the Modern background that goes with the app's theme.
+    val appTheme = com.nuvio.tv.ui.theme.LocalAppTheme.current
+    remember(appTheme, c) {
+        Mui.themeBackdrop = when (appTheme) {
+            com.nuvio.tv.domain.model.AppTheme.ARCTIC_BLUE, com.nuvio.tv.domain.model.AppTheme.OCEAN -> "arctic"
+            com.nuvio.tv.domain.model.AppTheme.ROSE_GOLD, com.nuvio.tv.domain.model.AppTheme.ROSE -> "rose"
+            com.nuvio.tv.domain.model.AppTheme.EMERALD, com.nuvio.tv.domain.model.AppTheme.JADE -> "emerald"
+            com.nuvio.tv.domain.model.AppTheme.GRAPHITE -> "graphite"
+            com.nuvio.tv.domain.model.AppTheme.GOLD, com.nuvio.tv.domain.model.AppTheme.AMBER -> "copper"
+            com.nuvio.tv.domain.model.AppTheme.VIOLET -> "original"
+            com.nuvio.tv.domain.model.AppTheme.WHITE -> "auto"
+            // Crimson, Custom: the theme's own colours, as the classic guide's Match theme does.
+            else -> com.nuvio.tv.livetv.ui.GuideColors.backdrop("auto", c)
+        }
+    }
     // The app's own font (Settings > Appearance > Fonts): every Text in the redesigned screens and their
     // menus inherits it, instead of the platform default.
     val family = androidx.tv.material3.MaterialTheme.typography.bodyMedium.fontFamily

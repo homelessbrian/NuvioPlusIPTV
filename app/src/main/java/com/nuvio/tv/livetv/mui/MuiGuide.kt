@@ -510,7 +510,9 @@ internal fun MuiGuide(
                 val rowPx = ROW_H.roundToPx()
                 val h = if (c.hasBoundedHeight && rowPx > 0) (c.maxHeight / rowPx).coerceAtLeast(1) * rowPx else c.maxHeight
                 val pl = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, h))
-                layout(pl.width, pl.height) { pl.place(0, 0) }
+                // Take the whole height given and put the rows at the top: reporting the shorter height made the
+                // layout centre the rows, so they sat up to half a row below the group list beside them.
+                layout(pl.width, if (c.hasBoundedHeight) c.maxHeight else pl.height) { pl.place(0, 0) }
             }.onFocusChanged { rowsFocused = it.hasFocus }.onPreviewKeyEvent { e ->
                 val up = e.key == Key.DirectionUp
                 val down = e.key == Key.DirectionDown
@@ -1042,7 +1044,7 @@ private fun GuideInfoPanel(
     }
     val padded = panelBg != Color.Transparent
     Row(
-        Modifier.fillMaxWidth().height(if (small) 104.dp else 172.dp)
+        Modifier.fillMaxWidth().height(if (small) 104.dp else 156.dp)
             .then(if (padded) Modifier.clip(RoundedCornerShape(22.dp)).background(panelBg).padding(10.dp) else Modifier),
         horizontalArrangement = Arrangement.spacedBy(if (small) 14.dp else 20.dp),
     ) {
@@ -1166,7 +1168,7 @@ private fun GuideInfoPanel(
             }
         }
     }
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.height(6.dp))
 }
 
 /**

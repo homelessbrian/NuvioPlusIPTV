@@ -872,7 +872,7 @@ private fun MuiBrowse(
             Spacer(Modifier.width(18.dp))
             MuiText(clock, size = 15, weight = FontWeight.SemiBold, color = Mui.Dim)
         }
-        Spacer(Modifier.height(if (tab == 1) 16.dp else 29.dp))
+        Spacer(Modifier.height(if (tab == 1) 8.dp else 29.dp))
 
         if (tab == 1) {
             MuiGuide(

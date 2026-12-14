@@ -126,9 +126,17 @@ internal object Mui {
     var backdrop by mutableStateOf("auto")
     /** Live TV's 24-hour clock setting, for screens that show the time without reading Live TV settings. */
     var use24h by mutableStateOf(false)
-    val backdropOn: Boolean get() = com.nuvio.tv.livetv.ui.GuideBackdrops.normalize(backdrop) != "auto"
-    /** The picked background's colour (null for Match theme and Onyx): the corner glows and the cards' slight tint. */
-    val tint: Color? get() = com.nuvio.tv.livetv.ui.modernBackdropTint(backdrop)
+    /**
+     * The background Match theme stands for with the app's current theme (set by [MuiTheme]): the backdrop of the same
+     * name (Arctic Blue -> Arctic Blue), otherwise the theme's own colours; "auto" keeps the flat look (White theme).
+     */
+    var themeBackdrop by mutableStateOf("auto")
+    /** The background actually drawn: the picked one, or for Match theme the one that goes with the app's theme. */
+    private val shownBackdrop: String get() =
+        com.nuvio.tv.livetv.ui.GuideBackdrops.normalize(backdrop).let { if (it == "auto") themeBackdrop else it }
+    val backdropOn: Boolean get() = shownBackdrop != "auto"
+    /** The background's colour (null for the flat look and Onyx): the corner glows and the cards' slight tint. */
+    val tint: Color? get() = com.nuvio.tv.livetv.ui.modernBackdropTint(shownBackdrop)
     /** The big screen panels and guide cells: solid cards with the background colour's slight tint. */
     val Sheer: Color get() = Card
 
