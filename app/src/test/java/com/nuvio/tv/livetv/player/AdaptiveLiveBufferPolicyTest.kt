@@ -22,9 +22,29 @@ class AdaptiveLiveBufferPolicyTest {
         assertEquals(.95f, policy.sample(15_000, 3_000), .000001f)
         assertEquals(.965f, policy.sample(20_000, 4_000), .000001f)
         assertEquals(.98f, policy.sample(19_750, 5_000), .000001f)
-        assertEquals(.97f, policy.sample(19_400, 6_000), .000001f)
+        assertEquals(.995f, policy.sample(19_400, 6_000), .000001f)
         repeat(5) { policy.sample(20_000, 7_000L + it * 1_000) }
         assertEquals(1f, policy.sample(20_000, 12_000))
+    }
+
+    @Test fun `normal six second segment arrivals keep playback at one x after filling`() {
+        val policy = AdaptiveLiveBufferPolicy()
+        val segmentCycle = longArrayOf(21_500, 20_500, 19_500, 18_500, 17_500, 16_500)
+        for (second in 0..60) {
+            assertEquals(1f, policy.sample(segmentCycle[second % segmentCycle.size], second * 1_000L))
+        }
+    }
+
+    @Test fun `sustained deficits and critical reserves still engage refill`() {
+        val policy = AdaptiveLiveBufferPolicy()
+        policy.sample(21_500, 0)
+        for (second in 1L..7L) assertEquals(1f, policy.sample(17_000, second * 1_000))
+        assertEquals(.975f, policy.sample(17_000, 8_000), .000001f)
+
+        val critical = AdaptiveLiveBufferPolicy()
+        critical.sample(21_500, 0)
+        assertEquals(1f, critical.sample(9_000, 1_000))
+        assertEquals(.975f, critical.sample(9_000, 2_000), .000001f)
     }
 
     @Test fun `missing or backwards timestamps reset and a long pause cannot jump to slow rate`() {
