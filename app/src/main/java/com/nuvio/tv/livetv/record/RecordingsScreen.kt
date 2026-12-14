@@ -368,7 +368,7 @@ class RecordingsViewModel @Inject constructor(
                 backdrop, m.logo, m.id.takeIf { it.isNotBlank() }, m.description?.takeIf { it.isNotBlank() },
                 genres = m.genres, release = m.releaseInfo?.takeIf { it.isNotBlank() }, runtime = m.runtime?.takeIf { it.isNotBlank() },
                 rating = m.imdbRating?.takeIf { it > 0f }?.let { String.format(java.util.Locale.US, "%.1f", it) },
-                director = m.director, cast = m.cast, detailed = true,
+                director = m.director, detailed = true,
             )
         }
         val hit = posterResolver.titleFor(ask.title, hintFor(ask.series)) ?: return null
@@ -393,7 +393,7 @@ class RecordingsViewModel @Inject constructor(
             rating = (tmdb?.rating?.takeIf { it > 0.0 } ?: hit.meta.imdbRating?.takeIf { it > 0f }?.toDouble())
                 ?.let { String.format(java.util.Locale.US, "%.1f", it) },
             director = tmdb?.director?.takeIf { it.isNotEmpty() } ?: hit.meta.director,
-            cast = tmdb?.castMembers?.map { it.name }?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: hit.meta.cast,
+            cast = tmdb?.castMembers?.map { it.name }?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: emptyList(),
             detailed = true,
         )
     }

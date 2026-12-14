@@ -41,6 +41,8 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.FiberNew
+import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Tv
@@ -274,11 +276,11 @@ internal fun MuiGuide(
     val extending = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
 
     /**
-     * Holding Left on the first show in the window, on a channel with catch-up: three more hours back (no further
+     * Holding Left on the first show in the window, on a channel with catch-up (today or another day, so it
+     * carries on past midnight): three more hours back (no further
      * than its catch-up goes), the earlier hours read from the stored guide, then on to the show before.
      */
     fun goBackEarlier(ch: LiveChannel, from: EpgProgram?) {
-        if (day != today) return
         // One step at a time: the remote repeats Left many times a second while it is held.
         if (extending.get()) return
         val earliest = earliestFor(ch)
