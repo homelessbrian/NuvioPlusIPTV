@@ -158,6 +158,7 @@ internal fun MuiSearchTabs(
     entry: FocusRequester,
     upTo: FocusRequester?,
     downTo: FocusRequester?,
+    gearFocus: FocusRequester,
     onGear: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -178,7 +179,7 @@ internal fun MuiSearchTabs(
             )
         }
         Spacer(Modifier.weight(1f))
-        MuiFocusBox(keep, shape = CircleShape, scale = 1f, onClick = onGear) { _ ->
+        MuiFocusBox(keep, shape = CircleShape, scale = 1f, requester = gearFocus, onClick = onGear) { _ ->
             Box(Modifier.size(44.dp).clip(CircleShape).background(Mui.Card), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Settings, stringResource(R.string.muisearch_settings_title), tint = Mui.Text, modifier = Modifier.size(20.dp))
             }

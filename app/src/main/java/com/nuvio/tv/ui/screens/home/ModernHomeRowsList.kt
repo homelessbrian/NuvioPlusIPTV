@@ -146,6 +146,7 @@ internal fun ModernHomeRowsList(
     onFocusedHeroMediaNonceChange: (Int) -> Unit,
     onExpansionInteractionNonceChange: (Int) -> Unit,
     blockLeftOnFirstExpandedItem: Boolean = false,
+    onTopRowUp: (() -> Boolean)? = null,
     modifier: Modifier = Modifier
 ) {
     // Live TV fork: where the Live TV row goes (null = hidden).
@@ -296,6 +297,9 @@ internal fun ModernHomeRowsList(
                 .onPreviewKeyEvent { event ->
                     val firstRowKey = carouselRows.list.firstOrNull()?.key
                     val lastRowKey = carouselRows.list.lastOrNull()?.key
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp &&
+                        firstRowKey != null && activeRowKey.value == firstRowKey && onTopRowUp?.invoke() == true
+                    ) return@onPreviewKeyEvent true
                     // Live TV fork: not when the Live TV row is waiting above the top row (with no
                     // Continue watching, the top row is a catalog whose card expands, and this
                     // swallowed Up, so the Live TV row could never be opened).

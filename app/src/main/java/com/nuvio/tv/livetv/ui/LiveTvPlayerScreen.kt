@@ -1553,7 +1553,8 @@ fun LiveTvPlayerScreen(
                         val behind = (tick - watchingAt).coerceAtLeast(0L)
                         // A show still on air (watch from the beginning): the part that has aired
                         // so far in its own colour, with the live point marked.
-                        val stillOn = tick < session.program.stopMs
+                        val savedRecording = session.recordingId != null && recordings.none { it.id == session.recordingId && it.isRecording }
+                        val stillOn = !savedRecording && tick < session.program.stopMs
                         val aired = if (stillOn) tick else session.program.stopMs
                         PanelTimeline(
                             startMs = session.program.startMs,
@@ -1563,10 +1564,10 @@ fun LiveTvPlayerScreen(
                             // The lighter part: how far you can seek without waiting (what's saved
                             // with Faster Catch-Up Skipping, or loaded ahead); else what has aired.
                             recordedUntilMs = readyUntilMs?.let { (session.program.startMs + it).coerceAtMost(aired) } ?: aired,
-                            leftLabel = formatClock(session.program.startMs, use24h),
-                            rightLabel = formatClock(session.program.stopMs, use24h),
+                            leftLabel = if (savedRecording) formatDuration(0) else formatClock(session.program.startMs, use24h),
+                            rightLabel = if (savedRecording) formatDuration(len) else formatClock(session.program.stopMs, use24h),
                             status = formatDuration(pos) + " / " + formatDuration(len) +
-                                (if (behind < 12 * 3_600_000L) "  ·  " + stringResource(R.string.iptv_player_behind_live, formatDuration(behind)) else ""),
+                                (if (!savedRecording && behind < 12 * 3_600_000L) "  ·  " + stringResource(R.string.iptv_player_behind_live, formatDuration(behind)) else ""),
                             statusLive = stillOn,
                             breaks = if (session.recordingId != null && session.recordingId == recordingId)
                                 commercialBreaks.map { (session.program.startMs + it.startMs) to (session.program.startMs + it.endMs) }
@@ -1648,6 +1649,7 @@ fun LiveTvPlayerScreen(
                     onMultiview = { openMultiview() },
                     favoriteOn = ch.key in user.favorites,
                     recordingOn = recordings.any { it.channelKey == ch.key && it.isRecording },
+                    playingRecording = playingRecording,
                     // The Modern bar's seek card: what was on at the spot you're seeking to.
                     programAt = { ms ->
                         if (archive) cs?.program?.title?.let { titleMarks(it).title }

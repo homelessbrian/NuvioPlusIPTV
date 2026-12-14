@@ -186,6 +186,7 @@ internal fun MuiSportsScreen(
     val raw by vm.pageData.collectAsStateWithLifecycle()
 
     var day by rememberSaveable { mutableIntStateOf(0) }
+    var gameOpener by remember { mutableStateOf<FocusRequester?>(null) }
     if (day < 0) day = 0
     var chipSaved by rememberSaveable { mutableStateOf<String?>(null) }
     var sportPick by rememberSaveable { mutableStateOf<String?>(null) }
@@ -374,7 +375,10 @@ internal fun MuiSportsScreen(
                     val d = data
                     when {
                         d == null -> Note(if (loading) stringResource(R.string.mui_loading_scores) else (problem ?: stringResource(R.string.mui_loading)))
-                        chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, onOpen = { drawer = it }, onFollow = { followTab = MuiFollowTab.TEAMS; followOpen = true },
+                        chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, onOpen = { event, opener ->
+                                gameOpener = opener
+                                drawer = event
+                            }, onFollow = { followTab = MuiFollowTab.TEAMS; followOpen = true },
                             // One video surface at a time: while a game page is open, its own window shows the video.
                             videoOn = settings.videoWindow && drawer == null, events = remember(known, events) { (known + events).distinctBy { it.id } },
                             onFullScreen = { com.nuvio.tv.livetv.ui.LiveTvFullscreen.request(); onOpenLive() },
@@ -385,7 +389,10 @@ internal fun MuiSportsScreen(
                             highlights = { l -> HighlightsRow(l) { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo())) { onOpenLive() } } },
                             reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } },
                             allEvents = events, dayRange = dayRange,
-                            onOpen = { drawer = it },
+                            onOpen = { event, opener ->
+                                gameOpener = opener
+                                drawer = event
+                            },
                             onLeague = { leaguePick = it.id },
                             onSeeAll = { view = "leagues" },
                             onTable = { id -> tableLeague = id; view = "tables" },
@@ -401,6 +408,15 @@ internal fun MuiSportsScreen(
         }
         }
     }
+    }
+
+    LaunchedEffect(drawer) {
+        if (drawer == null) {
+            val opener = gameOpener ?: return@LaunchedEffect
+            gameOpener = null
+            androidx.compose.runtime.withFrameNanos { }
+            runCatching { opener.requestFocus() }
+        }
     }
 
     moveSport?.let { sp ->
@@ -850,7 +866,7 @@ private fun Sections(
     reminders: Set<String>,
     allEvents: List<SportsEvent>,
     dayRange: Pair<Long, Long>,
-    onOpen: (SportsEvent) -> Unit,
+    onOpen: (SportsEvent, FocusRequester) -> Unit,
     onLeague: (League) -> Unit,
     onSeeAll: () -> Unit,
     onTable: (String) -> Unit,
@@ -940,9 +956,10 @@ private fun Sections(
                     Spacer(Modifier.height(10.dp))
                     LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                         items(list, key = { it.id }) { ev ->
+                            val opener = remember { FocusRequester() }
                             MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev),
                                 Modifier.width(CARD_W).onFocusChanged { if (it.hasFocus) spotId = ev.id }, reminded = ev.id in reminders,
-                                onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev) }
+                                requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
                     }
                 }
@@ -991,7 +1008,7 @@ private fun MyRows(
     now: Long,
     use24h: Boolean,
     hideScores: Boolean,
-    onOpen: (SportsEvent) -> Unit,
+    onOpen: (SportsEvent, FocusRequester) -> Unit,
     onFollow: () -> Unit,
     onLeague: (League) -> Unit,
     onMoveLeague: (League) -> Unit,
@@ -1045,8 +1062,9 @@ private fun MyRows(
                     Spacer(Modifier.height(10.dp))
                     LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                         items(page.heroes, key = { it.id }) { ev ->
+                            val opener = remember { FocusRequester() }
                             MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
-                                onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev) }
+                                requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
                     }
                 }
@@ -1064,8 +1082,9 @@ private fun MyRows(
                 val startReq = remember(row.key) { androidx.compose.ui.focus.FocusRequester() }
                 LazyRow(Modifier.glowRoom().muiRememberFocus(startReq), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
+                        val opener = if (i == start) startReq else remember { FocusRequester() }
                         MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
-                            requester = if (i == start) startReq else null, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev) }
+                            requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
             }
@@ -1098,7 +1117,7 @@ internal fun MuiMatchCard(
     modifier: Modifier = Modifier,
     reminded: Boolean = false,
     dateLabel: String? = null,
-    requester: androidx.compose.ui.focus.FocusRequester? = null,
+    requester: FocusRequester? = null,
     onLong: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {

@@ -132,6 +132,7 @@ internal fun PlaylistDownloadsScreen(
         val modern = com.nuvio.tv.livetv.ui.ModernLook.on
         val modernFirst = remember { FocusRequester() }
         var modernTab by rememberSaveable { mutableStateOf(if (launch?.showKey != null) MUI_DL_SERIES else MUI_DL_ALL) }
+        var returnDownloadId by rememberSaveable { mutableStateOf<String?>(null) }
         val folderButton = remember { FocusRequester() }
         val tabReqs = remember { List(3) { FocusRequester() } }
         fun notify(message: String) = Toast.makeText(context, message, Toast.LENGTH_LONG).show()
@@ -163,7 +164,13 @@ internal fun PlaylistDownloadsScreen(
         fun play(entry: VodDownload) {
             scope.launch {
                 val play = downloads.playback(profile, entry.id)
-                if (play == null) { unavailable = true; selectedId = entry.id } else onPlay(play)
+                if (play == null) {
+                    unavailable = true
+                    selectedId = entry.id
+                } else {
+                    if (modern && openShow == null) returnDownloadId = entry.id
+                    onPlay(play)
+                }
             }
         }
         // OK: play what's saved, try a failed one again; anything else opens its options.
@@ -265,6 +272,8 @@ internal fun PlaylistDownloadsScreen(
                     tab = modernTab,
                     offline = offline,
                     firstRequester = modernFirst,
+                    returnDownloadId = returnDownloadId,
+                    onFocusRestored = { returnDownloadId = null },
                     onOk = { ok(it) },
                     onOptions = { showOptions(it) },
                     onOpenShow = { openShow = it },

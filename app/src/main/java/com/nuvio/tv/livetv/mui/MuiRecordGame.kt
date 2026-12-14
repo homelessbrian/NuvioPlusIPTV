@@ -2,6 +2,9 @@
 
 package com.nuvio.tv.livetv.mui
 
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -114,9 +117,9 @@ internal fun MuiRecordGameDialog(
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             MuiText("Record for", size = 18, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            MuiRoundButton(Icons.Filled.Remove, size = 44.dp, onClick = { minutes = (minutes - MIN_STEP).coerceAtLeast(MIN_LENGTH) })
+            MuiRoundButton(Icons.Filled.Remove, stringResource(R.string.mui_shorter_recording), size = 44.dp, onClick = { minutes = (minutes - MIN_STEP).coerceAtLeast(MIN_LENGTH) })
             MuiText(muiLengthLabel(minutes), size = 19, weight = FontWeight.Bold, modifier = Modifier.width(120.dp), align = androidx.compose.ui.text.style.TextAlign.Center)
-            MuiRoundButton(Icons.Filled.Add, size = 44.dp, onClick = { minutes = (minutes + MIN_STEP).coerceAtMost(MAX_LENGTH) })
+            MuiRoundButton(Icons.Filled.Add, stringResource(R.string.mui_longer_recording), size = 44.dp, onClick = { minutes = (minutes + MIN_STEP).coerceAtMost(MAX_LENGTH) })
         }
         Spacer(Modifier.height(22.dp))
         MuiDialogButtons {

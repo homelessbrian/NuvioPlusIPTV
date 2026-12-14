@@ -38,8 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -61,7 +61,6 @@ import com.nuvio.tv.livetv.mui.muiGlowRoom
 import com.nuvio.tv.livetv.mui.muiRememberFocus
 import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopRound
-import com.nuvio.tv.livetv.mui.MuiRoundButton
 import com.nuvio.tv.livetv.mui.MuiText
 
 /*
@@ -86,9 +85,11 @@ internal fun MuiTidyHeader(
     onMovies: () -> Unit,
     onSeries: () -> Unit,
     onDownloads: () -> Unit,
+    downloadsFocus: FocusRequester,
     tidyOn: Boolean,
     onTidy: () -> Unit,
     onSearch: () -> Unit,
+    searchFocus: FocusRequester,
     onSettings: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -97,10 +98,10 @@ internal fun MuiTidyHeader(
             MuiPill(stringResource(R.string.iptv_od_movies), selected = moviesSelected, height = MuiTopBarHeight, onClick = onMovies)
             MuiPill(stringResource(R.string.iptv_od_series), selected = !moviesSelected, height = MuiTopBarHeight, onClick = onSeries)
         }
-        MuiPill(stringResource(R.string.iptv_od_downloads), selected = false, height = MuiTopBarHeight, onClick = onDownloads)
+        MuiPill(stringResource(R.string.iptv_od_downloads), selected = false, requester = downloadsFocus, height = MuiTopBarHeight, onClick = onDownloads)
         Spacer(Modifier.weight(1f))
         MuiTidySwitch(tidyOn, onTidy)
-        MuiTopRound(Icons.Default.Search, stringResource(R.string.mui_search), onClick = onSearch)
+        MuiTopRound(Icons.Default.Search, stringResource(R.string.nav_search), requester = searchFocus, onClick = onSearch)
         // A plain round ⚙ like the other round buttons; its name shows beside it while highlighted.
         MuiTopRound(Icons.Default.Settings, stringResource(R.string.mui_od_settings), onClick = onSettings)
     }

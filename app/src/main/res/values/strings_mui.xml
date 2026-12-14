@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="mui_guide_tools">Guide tools</string>
+    <string name="mui_guide_previous_day">Previous guide day</string>
+    <string name="mui_guide_next_day">Next guide day</string>
+    <string name="mui_guide_replay_unavailable">This channel can’t replay that</string>
+    <string name="mui_shorter_recording">Shorter recording</string>
+    <string name="mui_longer_recording">Longer recording</string>
     <string name="iptv_settings_modern_size">Interface size</string>
     <string name="iptv_settings_modern_size_summary">Makes everything in the redesigned Live TV and Sports bigger or smaller together, for any screen or eyesight. Nothing is cut off.</string>
     <string name="iptv_settings_modern_size_compact">Compact</string>

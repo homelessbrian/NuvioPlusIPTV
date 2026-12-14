@@ -883,6 +883,7 @@ class OnDemandViewModel @Inject constructor(
             // look empty ("Nothing to show yet").
             if (generation != homeGeneration) return@launch
             _home.value = withGroupLabels(VodHomeState(rows = rows, groups = entries, loading = rows.isEmpty() && pending.isNotEmpty(), pendingKinds = pending,
+                availableKinds = visible.mapTo(mutableSetOf()) { it.kind },
                 tidy = tidyOn, tidyKnown = true, collections = collections, emptyFolders = emptyFolders()), labels)
             if (generation != homeGeneration) return@launch
             // Only a screenful per tab initially. Each completed row is published; more
