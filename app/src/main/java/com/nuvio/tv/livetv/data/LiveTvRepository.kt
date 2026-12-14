@@ -789,7 +789,10 @@ class LiveTvRepository @Inject constructor(
 
     private suspend fun waitForUpdateWindow(automatic: Boolean) {
         if (!automatic || manualQueued.value) return
-        if (_channels.value.isNotEmpty()) BackgroundWork.awaitLiveTune(manualQueued)
+        if (_channels.value.isNotEmpty()) {
+            BackgroundWork.awaitLiveTune(manualQueued)
+            BackgroundWork.awaitRemoteIdle(manualQueued)
+        }
         if (!(BackgroundWork.nuvioPlaying.value || BackgroundWork.liveHold.value) || manualQueued.value) return
         LIVE_REPORT.add("Update check waiting while a channel is playing full screen or Nuvio's player is open")
         kotlinx.coroutines.flow.combine(BackgroundWork.nuvioPlaying, BackgroundWork.liveHold, manualQueued) { playing, hold, manual -> (!playing && !hold) || manual }
@@ -1675,6 +1678,7 @@ class LiveTvRepository @Inject constructor(
             // start too, without turning the background pass into one read per alias.
             val visible = guideViewport.keys.toList()
             if (!replacing && visible.isNotEmpty()) loadBaseChannels(visible, token)
+            BackgroundWork.awaitRemoteIdle()
             val keys = liveGuideKeys()
             val queryAt = guideClock()
             val request = rangeMutex.withLock {
@@ -1833,8 +1837,10 @@ class LiveTvRepository @Inject constructor(
             val prioritySet = priority.toHashSet()
             val due = keys.toHashSet()
             val ordered = priority.filter { it in due } + keys.filter { it !in prioritySet }
+            val pace = com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier
             var processed = 0
             for (batch in ordered.chunked(60)) {
+                if (pace && processed >= priority.size && BackgroundWork.remoteInputActive()) delay(8)
                 val request = rangeMutex.withLock { guideNowNext.request(batch, at) }
                 val got = browsingNowNext(at, batch) ?: return@launch
                 rangeMutex.withLock {
@@ -3033,6 +3039,8 @@ class LiveTvRepository @Inject constructor(
      * [forceRead]: read every guide file again anyway ("Update now", Full EPG Scan).
      */
     private suspend fun buildProgramsInner(settings: LiveTvSettings, targets: List<EpgTarget>, forceRead: Boolean = false) = withContext(BackgroundWork.cpu()) {
+        val automatic = BackgroundWork.isAutomaticUpdate()
+        val paceParser = automatic && com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier
         val all = _channels.value
         if (all.isEmpty()) {
             rangeMutex.withLock {
@@ -3347,6 +3355,7 @@ class LiveTvRepository @Inject constructor(
             val countOnly: Set<String> =
                 if (force || before == null) emptySet()
                 else before.meta.filterValues { !it.hasRows && it.count > 0 }.keys - pinnedIds
+            var batches = 0
             val parsed = runCatching {
                 openMaybeGzip(file, showProgress).use { input ->
                     XmltvParser.parse(
@@ -3357,6 +3366,11 @@ class LiveTvRepository @Inject constructor(
                         // Each channel's shows go to the database as soon as they're read, with
                         // this guide's own time shift applied as they're stored.
                         onPrograms = { xid, list ->
+                            // The staging writer owns this thread. Yield a short timeslice without
+                            // suspending its transaction or delaying playback/visible guide reads.
+                            if (paceParser && ++batches % 64 == 0 && !manualQueued.value && BackgroundWork.remoteInputActive()) {
+                                Thread.sleep(4)
+                            }
                             writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }, keepRows = xid !in countOnly)
                         },
                         selectChannels = { xmlChannels ->
@@ -3426,6 +3440,7 @@ class LiveTvRepository @Inject constructor(
 
         val reads = LinkedHashMap<String, GuideRead>()
         for ((order, target) in targets.withIndex()) {
+            if (automatic) BackgroundWork.awaitRemoteIdle(manualQueued)
             val read = readGuide(order, target, force = forceRead) ?: continue
             reads[target.fileId] = read
             val meta = read.meta
