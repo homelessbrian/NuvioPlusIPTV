@@ -213,7 +213,9 @@ internal fun MuiGuide(
     }
     LaunchedEffect(listState, channels) {
         snapshotFlow { listState.firstVisibleItemIndex to windowStart }.collect { (i, from) ->
-            vm.ensureGuideRange(from, windowEnd, channels.drop(i).take(40).map { it.key })
+            val first = i.coerceAtMost(channels.size)
+            val last = (first + 40).coerceAtMost(channels.size)
+            vm.ensureGuideRange(from, windowEnd, channels.subList(first, last).map { it.key })
         }
     }
 
