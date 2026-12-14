@@ -9,7 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 - Modern guide: holding Up on the first channel now reaches the tabs, Search and ⚙ again (a tap still goes round to the last channel); same on the Channels tab
-- Modern guide: the group list slides in from the left like the classic guide (Right or Back puts it away)
+- Modern guide: the groups are back on the left and work like the classic guide: Left on the first show (or Back from the channels) slides them in beside the guide, Up/Down shows each group as you pass it, OK or Right goes back to the channels, Search sits above the groups, hold OK for the group menu. The group tiles are the same shape and height as the guide's rows
 - Modern guide and play bar: show descriptions are back (the guide's top shows as many lines as fit, the small top too)
 - Modern guide: arrows and a date at the top (next to Guide) move the guide a day back or forward; the date jumps back to today. Today still shows at least the next six hours late at night
 - Modern guide: hold OK on a show now also has Programme info (full description), Fix match, Cancel recording and Cancel reminder; closing the menu puts the highlight back on the show

@@ -72,7 +72,14 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 
 | Button | Guide tab |
 |---|---|
-| **◀** on the first show of a row | The group list slides in from the left over the channel names: **OK** on a group shows it from its first channel, **▶** or **Back** puts it away (back on the show you were on) |
+| **◀** on the first show of a row, or **Back** from the channels | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in |
+| **▲ / ▼** in the group list | One group at a time; the guide shows each group as you pass it. **▲** from the first group reaches **Search** (above the groups, level with the times) |
+| **OK** on a group | Shows that group from its first channel and puts the list away (a locked group asks for the PIN first) |
+| **▶** in the group list | Puts the list away: back on the show you were on, or on the first channel if you moved to another group |
+| **◀** in the group list | From a group further down: up to **Search**. On **Search**: Nuvio's menu |
+| Hold **OK** on a group | The group's menu (rename, move up/down, sort, copy, manage visibility, lock, hide…) |
+| **OK** on a playlist heading in the group list | Folds or unfolds that playlist's groups |
+| **Back** in the group list | Nuvio's menu |
 | **OK** on the group name above the times | The group list |
 | Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark); today only |
 | **◀ / ▶** buttons and the date in the top bar (next to Guide) | Move the guide a day back or forward (as far as the guide reaches); **OK** on the date goes back to today. Today shows from just before now to midnight, and at least six hours ahead |
