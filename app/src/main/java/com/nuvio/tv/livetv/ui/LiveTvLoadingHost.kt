@@ -162,7 +162,17 @@ fun LiveTvLoadingHost(navController: NavController) {
             enter = fadeIn(), exit = fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
-            LiveText(
+            if (ModernLook.on) com.nuvio.tv.livetv.mui.MuiTheme {
+                com.nuvio.tv.livetv.mui.MuiText(
+                    notice?.text.orEmpty(),
+                    modifier = Modifier
+                        .padding(bottom = 64.dp, start = 48.dp, end = 48.dp)
+                        .background(com.nuvio.tv.livetv.mui.Mui.Raised, RoundedCornerShape(50))
+                        .padding(horizontal = 22.dp, vertical = 12.dp),
+                    size = 16,
+                    maxLines = 3
+                )
+            } else LiveText(
                 notice?.text.orEmpty(),
                 modifier = Modifier
                     .padding(bottom = 64.dp, start = 48.dp, end = 48.dp)
@@ -178,8 +188,8 @@ fun LiveTvLoadingHost(navController: NavController) {
             Row(
                 modifier = Modifier
                     .padding(end = 28.dp, bottom = 22.dp)
-                    .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(50))
-                    .border(1.dp, NuvioTheme.colors.Border, RoundedCornerShape(50))
+                    .background(if (ModernLook.on) Color(0xFF1B2230) else Color.Black.copy(alpha = 0.78f), RoundedCornerShape(50))
+                    .border(if (ModernLook.on) 0.dp else 1.dp, NuvioTheme.colors.Border, RoundedCornerShape(50))
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

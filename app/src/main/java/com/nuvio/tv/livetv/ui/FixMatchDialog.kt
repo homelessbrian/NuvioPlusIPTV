@@ -66,6 +66,12 @@ internal fun FixMatchDialog(
     onReset: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    if (ModernLook.on) {
+        com.nuvio.tv.livetv.mui.MuiTheme {
+            com.nuvio.tv.livetv.mui.MuiFixMatchPanel(title, initialQuery, initialSeries, initialYear, scopeNote, hasFix, current, search, onPick, onReset, onDismiss)
+        }
+        return
+    }
     val colors = NuvioTheme.colors
     var query by remember { mutableStateOf(initialQuery) }
     var yearText by remember { mutableStateOf(initialYear?.toString().orEmpty()) }

@@ -51,7 +51,7 @@ internal fun BackupChannelMenu(
     val playlistNames by viewModel.playlistNames.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
     when (step) {
-        "rename" -> TextInputDialog(
+        "rename" -> if (ModernLook.on) com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiTextPrompt(title = stringResource(R.string.livetv_backups_rename_channel), initial = channel.name, hint = stringResource(R.string.livetv_backups_rename_hint), onDone = { viewModel.renameChannel(channel, it); onDismiss() }, onClose = onDismiss) } else TextInputDialog(
             title = stringResource(R.string.livetv_backups_rename_channel),
             initial = channel.name,
             hint = stringResource(R.string.livetv_backups_rename_hint),
@@ -59,7 +59,7 @@ internal fun BackupChannelMenu(
             onDismiss = onDismiss,
             onConfirm = { viewModel.renameChannel(channel, it); onDismiss() }
         )
-        "number" -> TextInputDialog(
+        "number" -> if (ModernLook.on) com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiTextPrompt(title = stringResource(R.string.home_rows_sort_number), initial = channel.number.toString(), hint = stringResource(R.string.livetv_backups_number_hint), numeric = true, onDone = { viewModel.setChannelNumber(channel, it.trim().toIntOrNull()); onDismiss() }, onClose = onDismiss) } else TextInputDialog(
             title = stringResource(R.string.home_rows_sort_number),
             initial = channel.number.toString(),
             hint = stringResource(R.string.livetv_backups_number_hint),
@@ -68,7 +68,7 @@ internal fun BackupChannelMenu(
             onDismiss = onDismiss,
             onConfirm = { viewModel.setChannelNumber(channel, it.trim().toIntOrNull()); onDismiss() }
         )
-        "newgroup" -> TextInputDialog(
+        "newgroup" -> if (ModernLook.on) com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiTextPrompt(title = stringResource(R.string.livetv_backups_new_group), initial = "", hint = stringResource(R.string.livetv_backups_group_name_hint), onDone = { name -> viewModel.createGroupWith(name, channel); onDismiss() }, onClose = onDismiss) } else TextInputDialog(
             title = stringResource(R.string.livetv_backups_new_group),
             initial = "",
             hint = stringResource(R.string.livetv_backups_group_name_hint),
@@ -115,6 +115,48 @@ internal fun BackupChannelMenu(
             val from = playlistNames[channel.sourceId] ?: channel.sourceName
             val watchingLabel = stringResource(R.string.livetv_backups_watching)
             val hiddenNotice = stringResource(R.string.livetv_backups_hidden_notice, channel.name)
+            if (ModernLook.on) {
+                val items = buildList {
+                    fun head(t: String) = add(com.nuvio.tv.livetv.mui.MuiItem(t, header = true))
+                    fun item(t: String, danger: Boolean = false, f: () -> Unit) = add(com.nuvio.tv.livetv.mui.MuiItem(t, danger = danger, onClick = f))
+                    if (!playing || canRestart) head(stringResource(R.string.iptv_sports_watch_now))
+                    if (!playing) item(stringResource(R.string.livetv_backups_switch_to_copy), f = onSwitch)
+                    if (canRestart) item(stringResource(viewModel.restartLabel(channel))) { if (viewModel.watchFromStart(channel)) onRestarted() else onDismiss() }
+                    if (bell != null) {
+                        head(stringResource(R.string.livetv_backups_this_show))
+                        item(bell.label) { bell.toggle(); onDismiss() }
+                    }
+                    head(stringResource(R.string.livetv_backups_record))
+                    item(recordLabel) {
+                        when {
+                            recordingNow -> viewModel.toggleRecording(channel)
+                            program != null -> viewModel.toggleScheduled(channel, program)
+                            else -> viewModel.toggleRecording(channel)
+                        }
+                        onDismiss()
+                    }
+                    if (program != null && seriesLabel != null) item(seriesLabel) { LiveTvNotice.show(viewModel.toggleSeries(channel, program)); onDismiss() }
+                    if (program != null && seriesLabel == recordSeriesLabel) item(stringResource(R.string.livetv_backups_record_new_episodes)) { LiveTvNotice.show(viewModel.toggleSeries(channel, program, newOnly = true)); onDismiss() }
+                    item(stringResource(R.string.livetv_backups_schedule_recording)) { step = "manual" }
+                    head(stringResource(R.string.livetv_backups_favorites_groups))
+                    item(stringResource(if (isFavorite) R.string.livetv_backups_remove_favorite else R.string.livetv_backups_add_favorite)) { viewModel.toggleFavorite(channel); onDismiss() }
+                    item(stringResource(R.string.livetv_backups_copy_to_group)) { step = "copy" }
+                    head(stringResource(R.string.livetv_backups_edit_channel))
+                    item(stringResource(R.string.livetv_backups_rename_channel_menu)) { step = "rename" }
+                    item(stringResource(R.string.livetv_backups_change_number)) { step = "number" }
+                    item(stringResource(R.string.livetv_backups_hide_channel), danger = true) { viewModel.hideChannel(channel); LiveTvNotice.show(hiddenNotice); onDismiss() }
+                }
+                com.nuvio.tv.livetv.mui.MuiTheme {
+                    com.nuvio.tv.livetv.mui.MuiMenu(
+                        title = stringResource(R.string.livetv_backups_channel_title, channel.number, channel.name),
+                        subtitle = listOfNotNull(from.takeIf { it.isNotBlank() }, channel.group.takeIf { it.isNotBlank() }, if (playing) watchingLabel else null).joinToString(" · "),
+                        items = items,
+                        onClose = onDismiss,
+                        headerLogo = channel.logo,
+                        logoName = channel.name,
+                    )
+                }
+            } else
             LiveDialog(onDismiss = onDismiss, width = 460.dp) {
                 LiveText(stringResource(R.string.livetv_backups_channel_title, channel.number, channel.name), size = 20.sp, weight = FontWeight.Bold)
                 LiveText(
