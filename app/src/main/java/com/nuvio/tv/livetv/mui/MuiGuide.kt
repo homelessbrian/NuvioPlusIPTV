@@ -70,6 +70,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -194,6 +195,9 @@ internal fun MuiGuide(
         return reqs.getOrPut(k) { FocusRequester() }
     }
     fun cellKey(ch: LiveChannel, p: EpgProgram?) = ch.key + "|" + (p?.startMs ?: -1L)
+    fun nameKey(ch: LiveChannel) = ch.key + "|name"
+    // Browse by channel name: true while the highlight is on a channel's name (Up / Down move between names).
+    var onName by remember { mutableStateOf(false) }
     val nav = remember(day) { GuideNav(focusTime) }
     fun inWindow(ch: LiveChannel, from: Long = windowStart) = (vm.programs.value[ch.key] ?: programs[ch.key]).orEmpty()
         .filter { it.stopMs > from && it.startMs < windowEnd }
@@ -213,6 +217,15 @@ internal fun MuiGuide(
             listState.scrollToItem(if (centre) (idx - 2).coerceAtLeast(0) else idx)
             withFrameNanos { }
             withFrameNanos { }
+        }
+        // Browse by channel name (Settings › Live TV): the highlight goes on the channel's name, not a show.
+        if (settings.browseByChannelName) {
+            nav.anchor = focusTime
+            repeat(3) {
+                if (runCatching { reqFor(nameKey(ch)).requestFocus() }.getOrDefault(false)) return
+                withFrameNanos { }
+            }
+            return
         }
         val inWin = inWindow(ch)
         val cell = inWin.firstOrNull { it.isLive(focusTime) } ?: inWin.firstOrNull()
@@ -341,7 +354,7 @@ internal fun MuiGuide(
         scope.launch {
             withFrameNanos { }
             if (changed || back == null || channels.none { it.key == back.first.key }) focusNow(0)
-            else if (!runCatching { reqFor(cellKey(back.first, back.second)).requestFocus() }.getOrDefault(false)) {
+            else if (!runCatching { reqFor(if (onName) nameKey(back.first) else cellKey(back.first, back.second)).requestFocus() }.getOrDefault(false)) {
                 focusNow(channels.indexOfFirst { it.key == back.first.key }.coerceAtLeast(0))
             }
         }
@@ -369,6 +382,15 @@ internal fun MuiGuide(
         val row = channels.indexOfFirst { it.key == ch.key }
         if (row < 0) return false
         if (day != today) { pendingNowRow = row; onBackToToday(); return true }
+        // Browse by channel name: Back on a show goes to its channel's name first (as in the classic guide).
+        if (settings.browseByChannelName && !onName) {
+            scope.launch {
+                hScroll.scrollTo(with(density) { (((now - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+                withFrameNanos { }
+                focusNow(row, centre = false)
+            }
+            return true
+        }
         if (p == null || p.isLive(now)) return false
         scope.launch {
             hScroll.scrollTo(with(density) { (((now - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
@@ -465,7 +487,14 @@ internal fun MuiGuide(
                 if (left && e.type == KeyEventType.KeyUp) {
                     if (!leftTap) return@onPreviewKeyEvent false
                     leftTap = false
-                    openGroups()
+                    // Browse by channel name: a tap of Left from the shows goes to the channel's name; on the name, the groups.
+                    val on = selected?.first
+                    if (settings.browseByChannelName && !onName && on != null) {
+                        scope.launch {
+                            hScroll.scrollTo(with(density) { (((now - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+                            runCatching { reqFor(nameKey(on)).requestFocus() }
+                        }
+                    } else openGroups()
                     return@onPreviewKeyEvent true
                 }
                 if ((up || down) && e.type == KeyEventType.KeyUp) {
@@ -473,7 +502,13 @@ internal fun MuiGuide(
                     val to = endTap ?: return@onPreviewKeyEvent false
                     endTap = null
                     // A tap at the end goes round to the other end.
-                    scope.launch { focusNow(to, centre = false) }
+                    scope.launch {
+                        if (onName) {
+                            listState.scrollToItem(if (to == 0) 0 else (to - 2).coerceAtLeast(0))
+                            withFrameNanos { }
+                            runCatching { reqFor(nameKey(channels[to])).requestFocus() }
+                        } else focusNow(to, centre = false)
+                    }
                     return@onPreviewKeyEvent true
                 }
                 if (e.type != KeyEventType.KeyDown || (!up && !down && !left)) return@onPreviewKeyEvent false
@@ -482,8 +517,10 @@ internal fun MuiGuide(
                 if (left) {
                     // Nothing on this row to the left of the show you are on: the group list (or, held on a
                     // channel with catch-up, earlier shows).
-                    if (sel == null) { leftTap = !held; return@onPreviewKeyEvent true }
+                    if (sel == null || onName) { leftTap = !held; return@onPreviewKeyEvent true }
                     val (ch, p) = sel
+                    // Browse by channel name: a tap on the show on now goes to the name (holding still goes back in time).
+                    if (settings.browseByChannelName && p != null && p.isLive(now) && !held) { leftTap = true; return@onPreviewKeyEvent true }
                     val earlier = p != null && inWindow(ch).any { it.startMs < p.startMs }
                     if (earlier) { leftTap = false; return@onPreviewKeyEvent false }
                     // First press: wait for the key to come up (a tap). Repeating: held, so earlier shows.
@@ -513,6 +550,18 @@ internal fun MuiGuide(
                 heldAtTopSince = 0L
                 endTap = null
                 val ch = channels[to]
+                if (onName) {
+                    scope.launch {
+                        if (listState.layoutInfo.visibleItemsInfo.none { it.index == to }) {
+                            listState.scrollToItem((to - 2).coerceAtLeast(0))
+                            withFrameNanos { }
+                            withFrameNanos { }
+                        }
+                        var ok = runCatching { reqFor(nameKey(ch)).requestFocus() }.getOrDefault(false)
+                        if (!ok) { withFrameNanos { }; runCatching { reqFor(nameKey(ch)).requestFocus() } }
+                    }
+                    return@onPreviewKeyEvent true
+                }
                 val inWin = inWindow(ch)
                 val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs }
                     ?: inWin.minByOrNull { kotlin.math.abs(it.startMs - nav.anchor) }
@@ -536,7 +585,25 @@ internal fun MuiGuide(
                     val list = programs[ch.key].orEmpty()
                     val rowSel by remember(ch.key) { androidx.compose.runtime.derivedStateOf { selected?.first?.key == ch.key } }
                     Row(Modifier.fillMaxWidth().height(ROW_H)) {
-                        GuideNameCell(ch, settings, rowSel, nameW)
+                        if (settings.browseByChannelName) {
+                            // Browse by channel name: the name takes the highlight; OK plays the channel, Right goes to its shows.
+                            MuiFocusBox(
+                                Modifier.width(nameW).fillMaxHeight().focusProperties {
+                                    right = (programs[ch.key].orEmpty().firstOrNull { it.isLive(now) && it.stopMs > windowStart }
+                                        ?.let { reqFor(cellKey(ch, it)) }) ?: FocusRequester.Default
+                                },
+                                shape = RoundedCornerShape(14.dp), scale = 1f, ring = false,
+                                requester = reqFor(nameKey(ch)),
+                                onFocusChange = { f ->
+                                    if (f) {
+                                        onName = true
+                                        selected = ch to programs[ch.key].orEmpty().firstOrNull { it.isLive(now) }
+                                        nav.anchor = now
+                                    }
+                                },
+                                onClick = { onWatch(ch) }, onLong = { onChannelMenu(ch) },
+                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused) }
+                        } else GuideNameCell(ch, settings, rowSel, nameW)
                         GuideEdgeScroll {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
@@ -545,7 +612,7 @@ internal fun MuiGuide(
                                     GuideCell(
                                         x = 0.dp, w = totalW, title = stringResource(R.string.mui_no_information), live = false, past = false, progress = 0f,
                                         requester = reqFor(cellKey(ch, null)), scrollPx = { hScroll.value },
-                                        onFocus = { selected = ch to null; nav.focused(now, null, 0L) },
+                                        onFocus = { onName = false; selected = ch to null; nav.focused(now, null, 0L) },
                                         onOk = { onWatch(ch) }, onLong = { onChannelMenu(ch) },
                                     )
                                 } else inWindow.forEach { p ->
@@ -564,6 +631,7 @@ internal fun MuiGuide(
                                         replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
                                         onFocus = {
+                                            onName = false
                                             selected = ch to p
                                             nav.focused(now, p, windowStart + (hScroll.value / ppmPx * 60_000f).toLong())
                                         },
@@ -694,13 +762,21 @@ internal fun GuideProgramDescription(vm: LiveTvViewModel, channel: LiveChannel, 
  * long names on two lines, or detailed rows (the matchup above the feed name and number).
  */
 @Composable
-private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp) {
+private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false) {
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
+    val accent = Mui.accent
     Row(
         Modifier.width(nameW).fillMaxHeight().padding(vertical = 4.dp).padding(end = 12.dp)
             .clip(RoundedCornerShape(14.dp))
-            // The channel of the show you are on is marked, so the eye can follow the row.
-            .background(if (rowSel) Mui.Card else Color.Transparent)
+            // The channel of the show you are on is marked, so the eye can follow the row. Browsing by channel name,
+            // the name under the highlight gets the same look as a highlighted show (lighter fill, accent bar).
+            .background(if (focused) Mui.Focus else if (rowSel) Mui.Card else Color.Transparent)
+            .drawBehind {
+                if (focused) drawRoundRect(
+                    accent, Offset(0f, size.height * 0.2f), Size(4.dp.toPx(), size.height * 0.6f),
+                    androidx.compose.ui.geometry.CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+                )
+            }
             .padding(start = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -983,9 +1059,29 @@ private fun GuideInfoPanel(
                         MuiText(label.uppercase(), size = 13, weight = FontWeight.Bold, color = Mui.Dim)
                     }
                 }
-                if (GuideInfoPart.TITLE !in hid) {
-                    MuiText(p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title).title } ?: stringResource(R.string.mui_no_guide_for_this_channel), size = if (small) 21 else 26, weight = FontWeight.Bold, strong = true)
+                val marks = p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title) }
+                val liveText = stringResource(R.string.home_hero_live)
+                val newText = stringResource(R.string.iptv_panel_new)
+                val tags = if (small || GuideInfoPart.TAGS in hid) emptyList() else listOfNotNull(
+                    // The title's own LIVE / NEW marks, as tags (as in the classic guide).
+                    (liveText to Mui.Live).takeIf { marks?.live == true && p != null && p.stopMs > now },
+                    (newText to Mui.accent).takeIf { marks?.isNew == true },
+                    ("CATCH-UP" to Mui.Text).takeIf { ch.catchup != null },
+                    full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid }?.uppercase()?.let { it to Mui.Text },
+                )
+                @Composable
+                fun TagChips() {
+                    tags.forEach { (t, c) ->
+                        Box(Modifier.clip(RoundedCornerShape(5.dp)).background(if (c == Mui.Text) Mui.Raised else c.copy(alpha = 0.18f)).padding(horizontal = 7.dp, vertical = 2.dp)) {
+                            MuiText(t, size = 11, weight = FontWeight.Bold, color = c)
+                        }
+                    }
                 }
+                // The tags sit beside the title (not on a line of their own), leaving the description another line.
+                if (GuideInfoPart.TITLE !in hid) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MuiText(p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title).title } ?: stringResource(R.string.mui_no_guide_for_this_channel), size = if (small) 21 else 26, weight = FontWeight.Bold, strong = true, modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp))
+                    TagChips()
+                } else if (tags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { TagChips() }
                 if (p != null) {
                     val left = if (live && GuideInfoPart.LEFT !in hid) stringResource(R.string.mpb_min_left, ((p.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()) else null
                     val meta = listOfNotNull(
@@ -1000,23 +1096,6 @@ private fun GuideInfoPanel(
                     ).joinToString(" · ")
                     if (meta.isNotBlank()) MuiText(meta, size = if (small) 14 else 15, color = Mui.Text.copy(alpha = 0.82f))
                     if (live && GuideInfoPart.PROGRESS !in hid) MuiProgress(p.progress(now), Modifier.width(300.dp).padding(top = 2.dp), height = 4.dp)
-                }
-                val marks = p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title) }
-                val liveText = stringResource(R.string.home_hero_live)
-                val newText = stringResource(R.string.iptv_panel_new)
-                val tags = if (small || GuideInfoPart.TAGS in hid) emptyList() else listOfNotNull(
-                    // The title's own LIVE / NEW marks, as tags (as in the classic guide).
-                    (liveText to Mui.Live).takeIf { marks?.live == true && p != null && p.stopMs > now },
-                    (newText to Mui.accent).takeIf { marks?.isNew == true },
-                    ("CATCH-UP" to Mui.Text).takeIf { ch.catchup != null },
-                    full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid }?.uppercase()?.let { it to Mui.Text },
-                )
-                if (tags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    tags.forEach { (t, c) ->
-                        Box(Modifier.clip(RoundedCornerShape(5.dp)).background(if (c == Mui.Text) Mui.Raised else c.copy(alpha = 0.18f)).padding(horizontal = 7.dp, vertical = 2.dp)) {
-                            MuiText(t, size = 11, weight = FontWeight.Bold, color = c)
-                        }
-                    }
                 }
                 // The description last, in as many lines as the room left holds (the small top included, as in the classic
                 // guide). Measured last, so the lines above it never push it out of sight.

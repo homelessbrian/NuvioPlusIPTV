@@ -8,6 +8,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern guide: "Browse by channel name" (Settings › Live TV) now works: Up/Down move through channel names, Right goes into the shows, Left or Back comes back to the name.
+- Modern guide info panel: the tags sit beside the show name, so descriptions get an extra line.
 - Modern guide: holding OK on a later show now offers Record series and Record new episodes for that show; Channel options opened from a show's menu are about that show, not the one on now.
 - Modern guide: Back while looking at later, earlier or another day's shows goes back to what's on now on that channel; Back again opens the groups.
 - Modern Channels tab: playing a channel from one of your own groups or Favorites no longer blanks the Now / Next and Past shows panel under the video.
