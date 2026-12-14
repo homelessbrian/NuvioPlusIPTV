@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -87,6 +88,9 @@ private val TEXT_OVER_PICTURE = androidx.compose.ui.graphics.Shadow(
     blurRadius = 4f
 )
 
+/** A guide title should go still once the viewer has had a chance to read it. */
+internal val LocalRepeatLiveTextMarquee = staticCompositionLocalOf { true }
+
 /**
  * @param marquee scrolls single-line text that doesn't fit, like TiviMate does for the
  * focused program. Only turn it on for the focused item.
@@ -106,25 +110,30 @@ internal fun LiveText(
     shadow: Boolean = false,
     lineHeight: TextUnit = TextUnit.Unspecified
 ) {
-    Text(
-        style = if (shadow) androidx.compose.material3.LocalTextStyle.current.copy(shadow = TEXT_OVER_PICTURE) else androidx.compose.material3.LocalTextStyle.current,
-        text = text,
-        modifier = if (marquee && maxLines == 1) {
-            modifier.basicMarquee(
-                iterations = Int.MAX_VALUE,
-                initialDelayMillis = 1_200,
-                repeatDelayMillis = 1_500
-            )
-        } else modifier,
-        color = color,
-        fontSize = size,
-        fontWeight = weight,
-        maxLines = maxLines,
-        softWrap = !(marquee && maxLines == 1),
-        overflow = if (marquee && maxLines == 1) TextOverflow.Clip else TextOverflow.Ellipsis,
-        textAlign = align,
-        lineHeight = lineHeight
-    )
+    val scroll = marquee && maxLines == 1
+    val repeat = scroll && LocalRepeatLiveTextMarquee.current
+    // A different title starts a fresh pass even if it measures to the same width.
+    key(if (scroll && !repeat) text else null) {
+        Text(
+            style = if (shadow) androidx.compose.material3.LocalTextStyle.current.copy(shadow = TEXT_OVER_PICTURE) else androidx.compose.material3.LocalTextStyle.current,
+            text = text,
+            modifier = if (scroll) {
+                modifier.basicMarquee(
+                    iterations = if (repeat) Int.MAX_VALUE else 1,
+                    initialDelayMillis = 1_200,
+                    repeatDelayMillis = 1_500
+                )
+            } else modifier,
+            color = color,
+            fontSize = size,
+            fontWeight = weight,
+            maxLines = maxLines,
+            softWrap = !scroll,
+            overflow = if (scroll) TextOverflow.Clip else TextOverflow.Ellipsis,
+            textAlign = align,
+            lineHeight = lineHeight
+        )
+    }
 }
 
 /**
