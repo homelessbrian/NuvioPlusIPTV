@@ -45,6 +45,8 @@ import com.nuvio.tv.data.mediaserver.silo.SiloArtworkRefresher
 import com.nuvio.tv.data.simkl.SimklAnimeIdPreferenceHolder
 import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import dagger.hilt.android.HiltAndroidApp
+import dagger.hilt.android.migration.CustomInject
+import dagger.hilt.android.migration.CustomInjection
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -54,6 +56,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltAndroidApp
+@CustomInject
 class NuvioApplication : Application(), SingletonImageLoader.Factory {
 
     @Inject lateinit var sharingAuth: com.nuvio.tv.core.auth.AuthManager
@@ -109,11 +112,11 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             manager?.runningAppProcesses?.firstOrNull { it.pid == android.os.Process.myPid() }?.processName
         }
         if (process == "$packageName:wireguard_sdk") {
-            // Only the WireGuard service belongs in this process.
+            // Skip app dependency injection in the WireGuard-only process.
             super.onCreate()
             return
         }
-        // Before super.onCreate(): Hilt creates injected services there, and the budget is read once.
+        // Set the sharing policy and device defaults before Hilt creates app services.
         val sharingPrefs=getSharedPreferences("settings_sharing",MODE_PRIVATE)
         com.nuvio.tv.settings.sharing.SharingPolicy.install(sharingPrefs.getString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,null)) {
             sharingPrefs.edit().putString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,it).commit()
@@ -122,6 +125,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         com.nuvio.tv.livetv.sports.SportsLeagueLogos.install(this)
         com.nuvio.tv.core.player.PlaybackDeviceSupport.init(this)
         super.onCreate()
+        CustomInjection.inject(this)
         com.nuvio.tv.settings.sharing.SharingPolicy.bindAccount(
             { sharingAuth.currentUserId.orEmpty() },
             { account -> sharingPrefs.getString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY+"_"+account,null) },
