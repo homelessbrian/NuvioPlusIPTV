@@ -133,6 +133,8 @@ class StreamRepositoryPluginIsolationTest {
         val harness = newHarness(emptyList(), networkGeneration = generation)
         coEvery { harness.api.getStreams(any()) } throws java.io.IOException("Temporary network failure")
         val context = mockk<Context>(relaxed = true)
+        val localizedOnDemandName = "Provider copies"
+        every { context.getString(com.nuvio.tv.R.string.iptv_od_streams_group) } returns localizedOnDemandName
         val entry = mockk<com.nuvio.tv.livetv.ondemand.OnDemandEntryPoint>()
         val provider = mockk<com.nuvio.tv.livetv.ondemand.OnDemandRepository>(relaxed = true)
         val preferences = mockk<com.nuvio.tv.livetv.data.LiveTvPreferences>()
@@ -154,14 +156,13 @@ class StreamRepositoryPluginIsolationTest {
                 context, harness.repository.getStreamsFromAllAddons("movie", "tt1341338"),
                 "movie", "tt1341338", null, null, "Example", null).toList()
             val first = search().last() as NetworkResult.Success
-            assertEquals(listOf(com.nuvio.tv.livetv.ondemand.OnDemandStreams.GROUP_NAME), first.data.map { it.addonName })
+            assertEquals(listOf(localizedOnDemandName), first.data.map { it.addonName })
             generation.value++
             assertTrue(harness.repository.needsSourceRecovery("movie", "tt1341338", null, null, null))
             coEvery { harness.api.getStreams(any()) } returns Response.success(StreamResponseDto(
                 streams = listOf(StreamDto(name = "Recovered", url = "https://addon.example/movie.mp4"))))
             val recovered = search().last() as NetworkResult.Success
-            assertEquals(setOf("Fast Addon", com.nuvio.tv.livetv.ondemand.OnDemandStreams.GROUP_NAME),
-                recovered.data.map { it.addonName }.toSet())
+            assertEquals(setOf("Fast Addon", localizedOnDemandName), recovered.data.map { it.addonName }.toSet())
             coVerify(exactly = 2) { harness.api.getStreams(any()) }
         } finally { io.mockk.unmockkStatic(dagger.hilt.android.EntryPointAccessors::class) }
     }
