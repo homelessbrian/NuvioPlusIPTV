@@ -164,13 +164,13 @@ internal fun panelControls(mode: PanelMode, paused: Boolean, canSkip: Boolean, b
         return@buildList
     }
     if (ModernLook.on) {
-        // In the mockups' order: Go live, Channels, TV Guide, Game, Backups, Favorite, language, Record,
+        // Go live, TV Guide, Channels, Game, Backups, Favorite, language, Record,
         // Multiview, More; plus play/pause (remotes without a play key) and the pin and bell when they apply.
         if (canSkip) add(PanelControl.TIMELINE)
         if (mode != PanelMode.LIVE && !recording) add(PanelControl.LIVE)
         add(PanelControl.PLAY)
-        if (!recording) add(PanelControl.CHANNELS)
         add(PanelControl.GUIDE)
+        if (!recording) add(PanelControl.CHANNELS)
         if (game) add(PanelControl.GAME)
         if (backups) add(PanelControl.BACKUPS)
         if (!recording) add(PanelControl.FAVORITE)

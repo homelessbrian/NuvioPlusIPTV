@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern play bar: the TV Guide button now comes before Channels.
 - Modern play bar: the poster no longer stands so high above the bar; its bottom now lines up with the bottom of the description line.
 - Modern guide: moving Up and Down no longer slides the times around; the times stay put (what's on now stays at the left) and a show that started earlier is just cut off at the left edge.
 - Modern guide: the group list no longer stays stuck open after using the ⚙ menu or Live TV display; Left always brings the highlight back into it.
