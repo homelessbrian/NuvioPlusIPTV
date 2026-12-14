@@ -27,6 +27,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- Build fix for the changes above (no change in how anything works).
 - Modern Interface: On Demand now has the clock at the top right like the other pages (tidy view and normal view).
 - Modern Interface: the background colour picked in Live TV display › Background (or Settings › Live TV) now shows on Live TV (both tabs, the panels let it through), Sports, Calendar, On Demand, Follow and Recordings. Match theme keeps the plain dark grey.
 - New look: On Demand with Tidy View shows its own header and placeholder rows while loading (no flash of the old page). Focus outlines are no longer cut off at the edges of On Demand, Recordings, Downloads and Calendar lists, and rows come back to the card you were on. Calendar: Up from the first entry lands on the tab you are on.

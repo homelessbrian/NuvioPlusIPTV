@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.mui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -234,4 +235,4 @@ private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<Channe
 }
 
 @Composable
-private fun <T> kotlinx.coroutines.flow.StateFlow<T>.collectAsState() = androidx.lifecycle.compose.collectAsStateWithLifecycle(this)
+private fun <T> kotlinx.coroutines.flow.StateFlow<T>.collectAsState() = this.collectAsStateWithLifecycle()
