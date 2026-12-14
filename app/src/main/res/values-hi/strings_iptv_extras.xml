@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">हमेशा रखें</string>
     <string name="iptv_rec_information">जानकारी</string>
     <string name="iptv_rec_fix_match_scope">इस शो की हर रिकॉर्डिंग के लिए, अभी और बाद में भी</string>
+    <string name="iptv_guide_fix_match_scope">जहाँ भी यह शीर्षक प्रसारित हो, हर चैनल पर, और इसकी रिकॉर्डिंग के लिए</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s / %3$s। जो रिकॉर्डिंग पहले ही ले जाई जा चुकी हैं वे वहीं रहती हैं; बाकी जहाँ हैं वहीं रहती हैं।</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d / %3$d) · %4$s / %5$s। जो रिकॉर्डिंग पहले ही ले जाई जा चुकी हैं वे वहीं रहती हैं; बाकी जहाँ हैं वहीं रहती हैं।</string>
     <string name="iptv_rec_moving_detail_network">\" नेटवर्क फ़ोल्डर से या उसमें, यह तब रुकता है जब अभी ले जाई जा रही रिकॉर्डिंग पूरी हो जाती है।\"</string>

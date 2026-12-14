@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Giữ mãi mãi</string>
     <string name="iptv_rec_information">Thông tin</string>
     <string name="iptv_rec_fix_match_scope">Dùng cho mọi bản ghi của chương trình này, bây giờ và sau này</string>
+    <string name="iptv_guide_fix_match_scope">Dùng ở mọi nơi tựa này phát sóng, trên mọi kênh, và cho các bản ghi của nó</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s trên %3$s. Các bản đã chuyển vẫn ở chỗ mới; các bản còn lại ở nguyên chỗ cũ.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d trên %3$d) · %4$s trên %5$s. Các bản đã chuyển vẫn ở chỗ mới; các bản còn lại ở nguyên chỗ cũ.</string>
     <string name="iptv_rec_moving_detail_network">\" Tới hoặc từ thư mục mạng, quá trình dừng khi bản ghi đang chuyển xong.\"</string>

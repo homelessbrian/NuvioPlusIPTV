@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Örökre megtartani</string>
     <string name="iptv_rec_information">Információ</string>
     <string name="iptv_rec_fix_match_scope">Ennek a műsornak minden felvételéhez használva, most és később is</string>
+    <string name="iptv_guide_fix_match_scope">Mindenhol ezt használja, ahol ez a cím megy, minden csatornán, és a felvételeinél is</string>
     <string name="iptv_rec_moving_detail">„%1$s” · %2$s / %3$s. A már átmozgatott felvételek átmozgatva maradnak; a többi ott marad, ahol van.</string>
     <string name="iptv_rec_moving_detail_count">„%1$s” (%2$d / %3$d) · %4$s / %5$s. A már átmozgatott felvételek átmozgatva maradnak; a többi ott marad, ahol van.</string>
     <string name="iptv_rec_moving_detail_network">\" Hálózati mappába vagy onnan mozgatáskor leáll, amint a most mozgatott felvétel kész.\"</string>

@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Behåll för alltid</string>
     <string name="iptv_rec_information">Information</string>
     <string name="iptv_rec_fix_match_scope">Gäller alla inspelningar av det här programmet, nu och senare</string>
+    <string name="iptv_guide_fix_match_scope">Gäller överallt där den här titeln sänds, på alla kanaler, och för dess inspelningar</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s av %3$s. Inspelningar som redan flyttats stannar flyttade; resten stannar där de är.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d av %3$d) · %4$s av %5$s. Inspelningar som redan flyttats stannar flyttade; resten stannar där de är.</string>
     <string name="iptv_rec_moving_detail_network">\" Till eller från nätverksmappen avbryts flytten när inspelningen som flyttas nu är klar.</string>

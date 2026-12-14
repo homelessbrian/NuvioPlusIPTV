@@ -8,6 +8,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Guide posters and Find & stream pick the right movie when two have the same name: the listing's description now counts for more than which one is more famous, and each movie gets its own poster instead of every airing sharing the first one found
+- Guide: hold OK on a show → Fix match to pick the right show or movie yourself; the poster, the info panel and Find & stream then use it on every channel (the same pick as Recordings' Fix match)
 - Modern Interface: Multiview's channel and game picker and its top bar have the new look (Live TV / Sports tabs, "Playing in pane N" rows, game rows with the best stream and score); the remote works as before and the panes are unchanged
 - Modern Interface: overlay mode has the new look (channel and details cards over the video, poster, PLAYING and recording marks), and Right on a channel now goes to Watch now / Record / From the start / Backups / Find in Nuvio buttons, with Down for the full schedule
 - Modern Interface: the live game panel over the video has the new card look (team-colour score band, tab pills, goal/sub/injury chips) and says the video keeps playing

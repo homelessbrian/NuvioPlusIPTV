@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Garder pour toujours</string>
     <string name="iptv_rec_information">Informations</string>
     <string name="iptv_rec_fix_match_scope">Utilisé pour tous les enregistrements de ce programme, maintenant et plus tard</string>
+    <string name="iptv_guide_fix_match_scope">Utilisé partout où ce titre est diffusé, sur toutes les chaînes, et pour ses enregistrements</string>
     <string name="iptv_rec_moving_detail">« %1$s » · %2$s sur %3$s. Les enregistrements déjà déplacés restent déplacés ; les autres restent où ils sont.</string>
     <string name="iptv_rec_moving_detail_count">« %1$s » (%2$d sur %3$d) · %4$s sur %5$s. Les enregistrements déjà déplacés restent déplacés ; les autres restent où ils sont.</string>
     <string name="iptv_rec_moving_detail_network">\" Vers ou depuis le dossier réseau, l\'opération s\'arrête une fois l\'enregistrement en cours de déplacement terminé.\"</string>

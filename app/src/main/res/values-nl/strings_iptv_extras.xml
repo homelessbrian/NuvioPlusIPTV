@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Voor altijd bewaren</string>
     <string name="iptv_rec_information">Informatie</string>
     <string name="iptv_rec_fix_match_scope">Wordt gebruikt voor elke opname van deze serie, nu en later</string>
+    <string name="iptv_guide_fix_match_scope">Wordt overal gebruikt waar deze titel wordt uitgezonden, op elk kanaal, en voor de opnames ervan</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s van %3$s. Opnames die al zijn verplaatst, blijven verplaatst; de rest blijft waar die is.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d van %3$d) · %4$s van %5$s. Opnames die al zijn verplaatst, blijven verplaatst; de rest blijft waar die is.</string>
     <string name="iptv_rec_moving_detail_network">\" Naar of van de netwerkmap stopt het zodra de opname die nu wordt verplaatst klaar is.\"</string>

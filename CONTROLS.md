@@ -42,7 +42,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **◀** (hold) | Scroll back through earlier shows (catch-up channels) |
 | **▲ / ▼** · **CH+ / CH−** | Channels · page up / down |
 | **0–9** | Jump to a channel number |
-| **Long-press OK** | Channel menu: favorites, **Remind me**, **Add to Multiview**, **Choose stream** (a station with several copies, when **Group duplicate channels** is on), **Record**, **Watch from the beginning**, hide, **Manage visibility**, **Reorder**, **Copy**, rename, renumber, **Assign EPG** |
+| **Long-press OK** | Channel menu: favorites, **Remind me**, **Add to Multiview**, **Choose stream** (a station with several copies, when **Group duplicate channels** is on), **Record**, **Watch from the beginning**, find & stream, **Fix match** (wrong poster or title: pick the right show or movie), hide, **Manage visibility**, **Reorder**, **Copy**, rename, renumber, **Assign EPG** |
 | **Hold Back** or **Play/Pause** | Back to full screen on what's playing |
 | **Stop** | Stop the preview |
 | **Long-press OK** on a playlist heading (in the groups) | **Rename playlist…** · add-on lists also **Guide matching** on/off · **Update now** |

@@ -139,7 +139,8 @@ class LiveTvViewModel @Inject constructor(
     val scheduler: com.nuvio.tv.livetv.record.LiveTvRecordingScheduler,
     private val guideProbeProvider: javax.inject.Provider<com.nuvio.tv.livetv.sports.SportsProbeHost>,
     sportsRepository: com.nuvio.tv.livetv.sports.SportsRepository,
-    private val hooks: com.nuvio.tv.livetv.player.LiveTvPlayerHooks
+    private val hooks: com.nuvio.tv.livetv.player.LiveTvPlayerHooks,
+    private val titleFixes: com.nuvio.tv.livetv.data.TitleMatchFixes
 ) : ViewModel(), com.nuvio.tv.livetv.player.LiveTvPlayerHooks.Owner {
 
     init {
@@ -1513,6 +1514,37 @@ class LiveTvViewModel @Inject constructor(
         notePendingEpg(channel.key, next)
     }
 
+    // ------------------------------------------------------------ Fix match (guide)
+
+    /**
+     * Titles picked by hand with Fix match. One pick per show or movie name: the same pick as
+     * Recordings uses, so fixing it in the guide fixes its recordings too, and the other way round.
+     */
+    val matchFixes: kotlinx.coroutines.flow.StateFlow<Map<String, com.nuvio.tv.livetv.data.LiveTvPosterResolver.Hit>> get() = titleFixes.fixes
+
+    /** The pick for this program's name, if one is set. */
+    fun fixFor(title: String): com.nuvio.tv.livetv.data.LiveTvPosterResolver.Hit? =
+        titleFixes.fixes.value[com.nuvio.tv.livetv.data.TitleMatchFixes.recordingKey(title)]
+
+    /** The poster of the title picked with Fix match for this name, if one is set. */
+    private fun fixedPoster(title: String): String? = fixFor(title)?.meta?.let { it.rawPosterUrl ?: it.poster }
+
+    /** Shows and movies for the Fix match search. */
+    suspend fun searchMatches(text: String, series: Boolean?, year: Int?) = titleFixes.search(text, series, year)
+
+    /** Every listing named [title] (and its recordings) uses [picked]; null goes back to automatic. */
+    fun setMatch(title: String, picked: com.nuvio.tv.livetv.data.TitleMatchFixes.Candidate?) {
+        viewModelScope.launch {
+            val hit = picked?.let { titleFixes.toHit(it) }
+            titleFixes.set(com.nuvio.tv.livetv.data.TitleMatchFixes.recordingKey(title), hit, picked?.tmdbId)
+        }
+    }
+
+    /** Whether Fix match is offered for this program (not for games and other sports). */
+    fun canFixMatch(program: EpgProgram?, channel: LiveChannel?): Boolean =
+        program != null && !LiveTvRepository.isPlaceholderTitle(program.title) &&
+            !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(channel, program)
+
     /** The poster Nuvio's catalogs would show for this program, or null if there's no good match. */
     suspend fun posterFor(
         programTitle: String,
@@ -1523,6 +1555,8 @@ class LiveTvViewModel @Inject constructor(
     ): String? = if (!settings.value.showPosters) null // "Show posters" off: logo only, no lookups
     // Sports: the channel's logo (game titles found random films and shows).
     else if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(channel, program)) null
+    // Picked by hand with Fix match: always wins.
+    else if (fixedPoster(programTitle) != null) fixedPoster(programTitle)
     else if (channel != null && com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(channel, program)) {
         // A 24/7 channel whose "listing" is just the channel ("24/7 South Park" all day, or no
         // guide at all): the show's poster, by the channel's name.
@@ -1658,12 +1692,28 @@ class LiveTvViewModel @Inject constructor(
         if (LiveTvRepository.isPlaceholderTitle(program.title) ||
             com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(channel, program)) { onSearch(searchTitle); return }
         viewModelScope.launch {
+            // Picked by hand with Fix match: that title, by its IMDb id with your own addons.
+            fixFor(program.title)?.let { fix ->
+                val type = fix.meta.rawType.ifBlank { fix.type }
+                val series = !type.equals("movie", ignoreCase = true)
+                val id = if (fix.addonBaseUrl == com.nuvio.tv.livetv.ondemand.VodMatchJson.TMDB_SOURCE) fix.meta.imdbId else fix.meta.id
+                if (id.isNullOrBlank()) { onSearch(fix.meta.name); return@launch }
+                val ep = if (series) guideSeasonEpisode(program.episode, program.title) else null
+                onTitle(NuvioTitle(id, type, fix.addonBaseUrl.takeIf { it != com.nuvio.tv.livetv.ondemand.VodMatchJson.TMDB_SOURCE }, ep?.first, ep?.second))
+                return@launch
+            }
             val hint = com.nuvio.tv.livetv.data.LiveTvPosterResolver.typeHint(program, channel)
             com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_finding_in_nuvio, titleMarks(program.title).title))
             val looking = com.nuvio.tv.livetv.record.LiveTvNotice.current.value
             val hit = try {
                 withTimeoutOrNull(6_000) {
-                    runCatching { posterResolver.titleFor(program.title, hint, urgent = true) }
+                    // The guide's year, cast and description pick between same-named titles, the
+                    // same way the poster is picked (it used to search by the name alone).
+                    val full = if (channel != null) runCatching { details(channel.key, program) }.getOrDefault(program) else program
+                    val clues = com.nuvio.tv.livetv.data.LiveTvPosterResolver.Clues(
+                        year = full.year, people = full.people, description = full.description
+                    )
+                    runCatching { posterResolver.titleFor(program.title, hint, clues, urgent = true) }
                         .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
                 }
             } finally {

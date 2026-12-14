@@ -431,7 +431,7 @@ private fun GuideInfoPanel(
     Row(Modifier.fillMaxWidth().height(172.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         val ch = selected?.first
         val p = selected?.second
-        val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs, settings.showPosters) {
+        val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs, settings.showPosters, vm.matchFixes.collectAsState().value) {
             value = null
             if (ch == null || !settings.showPosters) return@produceState
             if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {

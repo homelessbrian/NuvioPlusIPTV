@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Simpan Selamanya</string>
     <string name="iptv_rec_information">Informasi</string>
     <string name="iptv_rec_fix_match_scope">Digunakan untuk setiap rekaman acara ini, sekarang dan nanti</string>
+    <string name="iptv_guide_fix_match_scope">Digunakan di mana pun judul ini tayang, di setiap saluran, dan untuk rekamannya</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s dari %3$s. Rekaman yang sudah dipindah tetap di tempat baru; sisanya tetap di tempat lama.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d dari %3$d) · %4$s dari %5$s. Rekaman yang sudah dipindah tetap di tempat baru; sisanya tetap di tempat lama.</string>
     <string name="iptv_rec_moving_detail_network">\" Ke atau dari folder jaringan, pemindahan berhenti setelah rekaman yang sedang dipindah selesai.\"</string>

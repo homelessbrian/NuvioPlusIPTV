@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">الاحتفاظ للأبد</string>
     <string name="iptv_rec_information">معلومات</string>
     <string name="iptv_rec_fix_match_scope">يُستخدم لكل تسجيل لهذا العرض، الآن ولاحقًا</string>
+    <string name="iptv_guide_fix_match_scope">يُستخدم في كل مكان يُعرض فيه هذا العنوان، على كل القنوات، ولتسجيلاته</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s من %3$s. التسجيلات المنقولة مسبقًا تبقى منقولة؛ والباقي يبقى في مكانه.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d من %3$d) · %4$s من %5$s. التسجيلات المنقولة مسبقًا تبقى منقولة؛ والباقي يبقى في مكانه.</string>
     <string name="iptv_rec_moving_detail_network">\" عند النقل إلى مجلد الشبكة أو منه، يتوقف عند انتهاء التسجيل الجاري نقله الآن.\"</string>

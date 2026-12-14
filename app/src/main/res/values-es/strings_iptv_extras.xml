@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Conservar para siempre</string>
     <string name="iptv_rec_information">Información</string>
     <string name="iptv_rec_fix_match_scope">Se usa para cada grabación de esta serie, ahora y más adelante</string>
+    <string name="iptv_guide_fix_match_scope">Se usa en todos los sitios donde se emite este título, en cada canal, y en sus grabaciones</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s de %3$s. Las grabaciones ya movidas se quedan movidas; las demás se quedan donde están.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d de %3$d) · %4$s de %5$s. Las grabaciones ya movidas se quedan movidas; las demás se quedan donde están.</string>
     <string name="iptv_rec_moving_detail_network">\" Hacia o desde la carpeta de red, se detiene cuando termine la grabación que se está moviendo.\"</string>

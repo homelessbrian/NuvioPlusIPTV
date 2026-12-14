@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Behold for alltid</string>
     <string name="iptv_rec_information">Informasjon</string>
     <string name="iptv_rec_fix_match_scope">Brukes for hvert opptak av dette programmet, nå og senere</string>
+    <string name="iptv_guide_fix_match_scope">Brukes overalt der denne tittelen sendes, på alle kanaler, og for opptakene av den</string>
     <string name="iptv_rec_moving_detail">«%1$s» · %2$s av %3$s. Opptak som allerede er flyttet, blir flyttet; resten blir der de er.</string>
     <string name="iptv_rec_moving_detail_count">«%1$s» (%2$d av %3$d) · %4$s av %5$s. Opptak som allerede er flyttet, blir flyttet; resten blir der de er.</string>
     <string name="iptv_rec_moving_detail_network">\" Til eller fra nettverksmappen stopper det når opptaket som flyttes nå, er ferdig.\"</string>

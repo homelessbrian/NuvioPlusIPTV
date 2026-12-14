@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Κράτηση για πάντα</string>
     <string name="iptv_rec_information">Πληροφορίες</string>
     <string name="iptv_rec_fix_match_scope">Χρησιμοποιείται για κάθε εγγραφή αυτής της εκπομπής, τώρα και αργότερα</string>
+    <string name="iptv_guide_fix_match_scope">Χρησιμοποιείται παντού όπου προβάλλεται αυτός ο τίτλος, σε κάθε κανάλι, και για τις εγγραφές του</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s από %3$s. Οι εγγραφές που έχουν ήδη μετακινηθεί παραμένουν μετακινημένες· οι υπόλοιπες μένουν εκεί που είναι.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d από %3$d) · %4$s από %5$s. Οι εγγραφές που έχουν ήδη μετακινηθεί παραμένουν μετακινημένες· οι υπόλοιπες μένουν εκεί που είναι.</string>
     <string name="iptv_rec_moving_detail_network">\" Προς ή από τον φάκελο δικτύου, σταματά μόλις ολοκληρωθεί η εγγραφή που μετακινείται τώρα.\"</string>

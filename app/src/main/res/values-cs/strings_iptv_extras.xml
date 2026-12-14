@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Ponechat navždy</string>
     <string name="iptv_rec_information">Informace</string>
     <string name="iptv_rec_fix_match_scope">Použije se pro každé nahrávání tohoto pořadu, nyní i později</string>
+    <string name="iptv_guide_fix_match_scope">Použije se všude, kde se tento titul vysílá, na všech kanálech, i pro jeho nahrávky</string>
     <string name="iptv_rec_moving_detail">„%1$s“ · %2$s z %3$s. Nahrávky, které už byly přesunuty, zůstanou přesunuté; ostatní zůstanou, kde jsou.</string>
     <string name="iptv_rec_moving_detail_count">„%1$s“ (%2$d z %3$d) · %4$s z %5$s. Nahrávky, které už byly přesunuty, zůstanou přesunuté; ostatní zůstanou, kde jsou.</string>
     <string name="iptv_rec_moving_detail_network">\" Do síťové složky nebo z ní se přesun zastaví, jakmile skončí nahrávka, která se právě přesouvá.\"</string>

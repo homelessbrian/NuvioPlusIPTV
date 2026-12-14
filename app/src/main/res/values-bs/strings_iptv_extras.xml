@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Zadrži zauvijek</string>
     <string name="iptv_rec_information">Informacije</string>
     <string name="iptv_rec_fix_match_scope">Vrijedi za svaki snimak ove emisije, sada i kasnije</string>
+    <string name="iptv_guide_fix_match_scope">Vrijedi svugdje gdje se ovaj naslov prikazuje, na svim kanalima, i za njegove snimke</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s od %3$s. Snimci koji su već premješteni ostaju premješteni; ostali ostaju gdje jesu.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d od %3$d) · %4$s od %5$s. Snimci koji su već premješteni ostaju premješteni; ostali ostaju gdje jesu.</string>
     <string name="iptv_rec_moving_detail_network">\" Za ili iz mrežne mape, zaustavlja se kad se završi snimak koji se sada premješta.\"</string>

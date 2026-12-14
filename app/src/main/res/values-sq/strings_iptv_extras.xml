@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Mbaje përgjithmonë</string>
     <string name="iptv_rec_information">Informacione</string>
     <string name="iptv_rec_fix_match_scope">Përdoret për çdo regjistrim të këtij emisioni, tani dhe më vonë</string>
+    <string name="iptv_guide_fix_match_scope">Përdoret kudo ku shfaqet ky titull, në çdo kanal, dhe për regjistrimet e tij</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s nga %3$s. Regjistrimet e zhvendosura tashmë qëndrojnë të zhvendosura; të tjerat qëndrojnë ku janë.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d nga %3$d) · %4$s nga %5$s. Regjistrimet e zhvendosura tashmë qëndrojnë të zhvendosura; të tjerat qëndrojnë ku janë.</string>
     <string name="iptv_rec_moving_detail_network">\" Te ose nga dosja e rrjetit, ndalon sapo të mbarojë regjistrimi që po zhvendoset tani.\"</string>

@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Пази завинаги</string>
     <string name="iptv_rec_information">Информация</string>
     <string name="iptv_rec_fix_match_scope">Използва се за всеки запис на това предаване, сега и по-късно</string>
+    <string name="iptv_guide_fix_match_scope">Използва се навсякъде, където се излъчва това заглавие, на всички канали, и за записите му</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s от %3$s. Вече преместените записи остават преместени; останалите стоят, където са.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d от %3$d) · %4$s от %5$s. Вече преместените записи остават преместени; останалите стоят, където са.</string>
     <string name="iptv_rec_moving_detail_network"> Към или от мрежовата папка спира, след като свърши записът, който се мести сега.</string>

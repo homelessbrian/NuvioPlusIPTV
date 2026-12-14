@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Für immer behalten</string>
     <string name="iptv_rec_information">Informationen</string>
     <string name="iptv_rec_fix_match_scope">Wird für jede Aufnahme dieser Sendung verwendet, jetzt und später</string>
+    <string name="iptv_guide_fix_match_scope">Wird überall verwendet, wo dieser Titel läuft, auf jedem Sender, und für seine Aufnahmen</string>
     <string name="iptv_rec_moving_detail">„%1$s“ · %2$s von %3$s. Bereits verschobene Aufnahmen bleiben verschoben; der Rest bleibt, wo er ist.</string>
     <string name="iptv_rec_moving_detail_count">„%1$s“ (%2$d von %3$d) · %4$s von %5$s. Bereits verschobene Aufnahmen bleiben verschoben; der Rest bleibt, wo er ist.</string>
     <string name="iptv_rec_moving_detail_network">\" Zum oder vom Netzwerkordner: Es stoppt, sobald die Aufnahme, die gerade verschoben wird, fertig ist.\"</string>

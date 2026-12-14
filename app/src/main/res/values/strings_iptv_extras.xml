@@ -230,6 +230,7 @@
 <string name="iptv_rec_keep_forever">Keep Forever</string>
 <string name="iptv_rec_information">Information</string>
 <string name="iptv_rec_fix_match_scope">Used for every recording of this show, now and later</string>
+<string name="iptv_guide_fix_match_scope">Used everywhere this title airs, on every channel, and for its recordings</string>
 <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s of %3$s. Recordings already moved stay moved; the rest stay where they are.</string>
 <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d of %3$d) · %4$s of %5$s. Recordings already moved stay moved; the rest stay where they are.</string>
 <string name="iptv_rec_moving_detail_network">" To or from the network folder, it stops once the recording being moved now is done."</string>

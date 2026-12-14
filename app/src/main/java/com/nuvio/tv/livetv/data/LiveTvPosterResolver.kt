@@ -117,14 +117,17 @@ class LiveTvPosterResolver @Inject constructor(
      * Recordings: the title in your addons' catalogs that a recorded show's name matches (movie
      * or series), so its artwork (backdrop and logo) can be shown. Null if there's no good match.
      */
-    suspend fun titleFor(name: String, hint: TypeHint? = null, urgent: Boolean = false): Hit? {
+    suspend fun titleFor(name: String, hint: TypeHint? = null, cluesIn: Clues = Clues(), urgent: Boolean = false): Hit? {
         if (LiveTvRepository.isPlaceholderTitle(name) || isGenericName(name)) return null
         val query = LiveTvSearchBridge.cleanTitle(name).ifBlank { name.trim() }
         if (query.length < 2) return null
+        // What the guide says about it (year, cast, description) picks between same-named titles,
+        // the same way the poster is picked. A year in the title counts when the guide gives none.
+        val clues = if (cluesIn.year == null) LiveTvSearchBridge.yearInTitle(name)?.let { cluesIn.copy(year = it) } ?: cluesIn else cluesIn
         // A recording with an episode number is a show: only shows are looked at (a same-named film can't win).
-        val key = normalize(query) + (hint?.let { "|" + it.kind + it.strong } ?: "")
+        val key = normalize(query) + (hint?.let { "|" + it.kind + it.strong } ?: "") + "|" + (clues.year ?: "") +
+            (if (hint?.kind != Kind.SERIES) descriptionKey(clues.description) else "")
         titleHits[key]?.let { return it }
-        val clues = LiveTvSearchBridge.yearInTitle(name)?.let { Clues(year = it) } ?: Clues()
         // [urgent]: someone is waiting for it (Find & stream in the guide): the fast lane.
         val hit = withContext(Urgency(urgent)) {
             (if (urgent) urgentTitlePermits else permits).withPermit {
@@ -133,7 +136,7 @@ class LiveTvPosterResolver @Inject constructor(
                 var found: Hit? = null
                 for (q in queries) {
                     found = try {
-                        lookup(q, hint, if (q == query) clues else Clues(), attempt)
+                        lookup(q, hint, if (q == query) clues else clues.copy(year = null), attempt)
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -234,6 +237,7 @@ class LiveTvPosterResolver @Inject constructor(
         noMatch.clear()
         aboutCache.clear()
         aboutMisses.clear()
+        tmdbNamedCache.clear()
         inFlight.clear()
         inFlightUrgent.clear()
         scope.launch(kotlinx.coroutines.Dispatchers.IO) { store.clear() }
@@ -248,9 +252,12 @@ class LiveTvPosterResolver @Inject constructor(
         val clues = if (cluesIn.year == null) LiveTvSearchBridge.yearInTitle(programTitle)?.let { cluesIn.copy(year = it) } ?: cluesIn else cluesIn
         val query = LiveTvSearchBridge.cleanTitle(programTitle).ifBlank { programTitle.trim() }
         if (query.length < 2) return null
-        // One lookup per show (not per episode): the key is the title, kind and year.
+        // One lookup per show (not per episode): the key is the title, kind and year. Not a show:
+        // its description too, so two different films with the same name each get their own
+        // poster instead of the first one found being used for both.
         val key = (if (query.contains(": ")) "c2|" else "") +
-            normalize(query) + "|" + (hint?.kind ?: "any") + "|" + (hint?.weight?.toInt() ?: 0) + "|" + (clues.year ?: "")
+            normalize(query) + "|" + (hint?.kind ?: "any") + "|" + (hint?.weight?.toInt() ?: 0) + "|" + (clues.year ?: "") +
+            (if (hint?.kind != Kind.SERIES) descriptionKey(clues.description) else "")
         cache[key]?.let { return it.poster }
         // Remembered from an earlier session: no search needed.
         withContext(kotlinx.coroutines.Dispatchers.IO) { store.get(key) }?.let { saved ->
@@ -334,7 +341,7 @@ class LiveTvPosterResolver @Inject constructor(
         // TMDB's own entry with exactly that name, if there is one.
         if (poster == null) {
             for ((q, isShowName) in attempts + listOfNotNull(colonShow?.let { it to true })) {
-                poster = runCatching { tmdbPoster(q, if (q == colonShow) seriesOnly else hint, if (isShowName) null else clues.year) }
+                poster = runCatching { tmdbPoster(q, if (q == colonShow) seriesOnly else hint, if (isShowName) null else clues.year, if (isShowName) null else clues.description) }
                     .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
                     .getOrNull()
                 if (poster != null) break
@@ -468,9 +475,13 @@ class LiveTvPosterResolver @Inject constructor(
             // Several titles with the same name ("The Office": a 1981 title, the UK series, the US
             // series): TMDB's vote counts say which one people actually know, a real measure of
             // popularity. Strong, but a matching year from the guide still comes first.
-            val favourite = if (exact.size > 1) tmdbFavourite(query) else null
+            // The guide's description, when it clearly tells of one of them, decides over
+            // popularity (two films called "Halloween": the one the listing describes).
+            val described = if (exact.size > 1) tmdbDescribed(query, clues.description) else null
+            val favourite = if (exact.size > 1 && described == null) tmdbFavourite(query) else null
             return exact.entries.maxByOrNull { (id, hit) ->
                 score(hit.meta, clues) + popularity(hit, clues, rankOf[id] ?: 10, preferredType, preferredWeight) +
+                    (described?.let { d -> describedBonus(hit, d) } ?: 0.0) +
                     (favourite?.let { fav -> tmdbBonus(hit, fav) } ?: 0.0)
             }!!.value
         }
@@ -582,7 +593,11 @@ class LiveTvPosterResolver @Inject constructor(
         val a = words(clues.description)
         val b = words(item.description)
         if (a.isNotEmpty() && b.isNotEmpty()) {
-            score += 60.0 * a.intersect(b).size / minOf(a.size, b.size)
+            val shared = a.intersect(b).size
+            val ratio = shared.toDouble() / minOf(a.size, b.size)
+            score += 60.0 * ratio
+            // Clearly the same story (several names and words in common): counts for a lot more.
+            if (shared >= 3 && ratio >= 0.3) score += 100.0
         }
         return score
     }
@@ -590,93 +605,115 @@ class LiveTvPosterResolver @Inject constructor(
     /** TMDB's best-known title with this exact name: its kind and year. */
     private data class TmdbFavourite(val type: String, val year: Int?)
 
-    private val tmdbFavourites = boundedCache<String, TmdbFavourite>(1_000)
-    private val tmdbNoFavourite = boundedSet<String>(1_000)
+    /** One TV show or movie on TMDB with exactly the name searched for. */
+    private data class TmdbEntry(val type: String, val year: Int?, val votes: Int, val overview: String?, val poster: String?)
+
+    /** Name -> TMDB's shows and movies with exactly that name (one search per name, shared). */
+    private val tmdbNamedCache = boundedCache<String, List<TmdbEntry>>(1_000)
 
     /**
-     * Of the TV shows and movies on TMDB named exactly [query], the one with the most votes
-     * (remembered per name). Uses the TMDB key the app is built with; none, no answer.
+     * The TV shows and movies on TMDB named exactly [query] (remembered per name). Uses the TMDB
+     * key the app is built with; none, or no answer, gives an empty list (not remembered).
      */
-    private suspend fun tmdbFavourite(query: String): TmdbFavourite? {
+    private suspend fun tmdbNamed(query: String): List<TmdbEntry> {
         val key = com.nuvio.tv.BuildConfig.TMDB_API_KEY
-        if (key.isBlank()) return null
+        if (key.isBlank()) return emptyList()
         val wanted = normalize(query)
-        tmdbFavourites[wanted]?.let { return it }
-        if (wanted in tmdbNoFavourite) return null
-        val best = withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                var top: Pair<TmdbFavourite, Int>? = null
-                for ((path, type, nameKey, dateKey) in listOf(
-                    listOf("tv", "series", "name", "first_air_date"),
-                    listOf("movie", "movie", "title", "release_date")
-                )) {
+        if (wanted.length < 2) return emptyList()
+        tmdbNamedCache[wanted]?.let { return it }
+        return withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val out = ArrayList<TmdbEntry>()
+            var answered = false
+            for ((path, type, nameKey, dateKey) in listOf(
+                listOf("tv", "series", "name", "first_air_date"),
+                listOf("movie", "movie", "title", "release_date")
+            )) {
+                val results = runCatching {
                     val url = java.net.URL(
-                        "https://api.themoviedb.org/3/search/$path?api_key=$key&query=" +
-                            java.net.URLEncoder.encode(query, "UTF-8")
+                        "https://api.themoviedb.org/3/search/$path?api_key=$key&query=" + java.net.URLEncoder.encode(query, "UTF-8")
                     )
                     val c = (url.openConnection() as java.net.HttpURLConnection).apply { connectTimeout = 6_000; readTimeout = 6_000 }
-                    val body = c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
-                    val results = org.json.JSONObject(body).optJSONArray("results") ?: continue
-                    for (i in 0 until results.length()) {
-                        val r = results.optJSONObject(i) ?: continue
-                        if (normalize(r.optString(nameKey)) != wanted) continue
-                        val votes = r.optInt("vote_count", 0)
-                        if (top == null || votes > top!!.second) {
-                            top = TmdbFavourite(type, r.optString(dateKey).take(4).toIntOrNull()) to votes
-                        }
-                    }
+                    org.json.JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }).optJSONArray("results")
+                }.getOrNull() ?: continue
+                answered = true
+                for (i in 0 until results.length()) {
+                    val r = results.optJSONObject(i) ?: continue
+                    if (normalize(r.optString(nameKey)) != wanted) continue
+                    out += TmdbEntry(
+                        type = type,
+                        year = r.optString(dateKey).take(4).toIntOrNull(),
+                        votes = r.optInt("vote_count", 0),
+                        overview = r.optString("overview").takeIf { it.isNotBlank() },
+                        poster = r.optString("poster_path").takeIf { it.startsWith("/") }?.let { "https://image.tmdb.org/t/p/w342$it" }
+                    )
                 }
-                // Only a clear favourite counts (a handful of votes says nothing).
-                top?.takeIf { it.second >= 50 }?.first
-            }.getOrNull()
+            }
+            if (answered) tmdbNamedCache[wanted] = out
+            out
         }
-        if (best == null) tmdbNoFavourite += wanted else tmdbFavourites[wanted] = best
-        return best
+    }
+
+    /**
+     * Of the TV shows and movies on TMDB named exactly [query], the one with the most votes.
+     * Only a clear favourite counts (a handful of votes says nothing).
+     */
+    private suspend fun tmdbFavourite(query: String): TmdbFavourite? =
+        tmdbNamed(query).maxByOrNull { it.votes }?.takeIf { it.votes >= 50 }?.let { TmdbFavourite(it.type, it.year) }
+
+    /**
+     * Of the same-named shows and movies on TMDB, the one the guide's [description] clearly
+     * describes (its story shares names and words with TMDB's summary, and clearly more than any
+     * other has). Two films called "Halloween" are told apart by what happens in them; null when
+     * the description doesn't clearly point to one.
+     */
+    private suspend fun tmdbDescribed(query: String, description: String?, entries: List<TmdbEntry>? = null): TmdbEntry? {
+        val a = words(description)
+        if (a.size < 4) return null
+        val all = entries ?: tmdbNamed(query)
+        if (all.size < 2) return null
+        val scored = all.mapNotNull { e ->
+            val b = words(e.overview)
+            if (b.isEmpty()) return@mapNotNull null
+            val shared = a.intersect(b).size
+            Triple(e, shared, shared.toDouble() / minOf(a.size, b.size))
+        }.sortedWith(compareByDescending<Triple<TmdbEntry, Int, Double>> { it.second }.thenByDescending { it.third })
+        val best = scored.firstOrNull() ?: return null
+        if (best.second < 3 || best.third < 0.2) return null
+        val next = scored.getOrNull(1)
+        if (next != null && best.second < next.second + 2 && best.third < next.third * 1.5) return null
+        return best.first
     }
 
     /**
      * The poster of the TMDB show or movie named exactly [query], for titles none of your addons
-     * know. The kind the guide suggests comes first, then the best known (most votes). A movie
-     * must be within a year of the guide's year, when it gives one (a show's year in the guide
-     * is the episode's, so it doesn't count for shows).
+     * know. The one the guide's description clearly tells of comes first; otherwise the kind the
+     * guide suggests, then the best known (most votes). A movie must be within a year of the
+     * guide's year, when it gives one (a show's year in the guide is the episode's, so it doesn't
+     * count for shows).
      */
-    private suspend fun tmdbPoster(query: String, hint: TypeHint?, year: Int?): String? {
-        val key = com.nuvio.tv.BuildConfig.TMDB_API_KEY
-        if (key.isBlank()) return null
-        val wanted = normalize(query)
-        if (wanted.length < 2) return null
-        return withContext(kotlinx.coroutines.Dispatchers.IO) {
-            data class Found(val poster: String, val series: Boolean, val votes: Int)
-            val found = ArrayList<Found>()
-            for ((path, nameKey, dateKey) in listOf(
-                Triple("tv", "name", "first_air_date"),
-                Triple("movie", "title", "release_date")
-            )) {
-                val url = java.net.URL(
-                    "https://api.themoviedb.org/3/search/$path?api_key=$key&query=" + java.net.URLEncoder.encode(query, "UTF-8")
-                )
-                val c = (url.openConnection() as java.net.HttpURLConnection).apply { connectTimeout = 6_000; readTimeout = 6_000 }
-                val body = runCatching { c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull() ?: continue
-                val results = org.json.JSONObject(body).optJSONArray("results") ?: continue
-                for (i in 0 until results.length()) {
-                    val r = results.optJSONObject(i) ?: continue
-                    if (normalize(r.optString(nameKey)) != wanted) continue
-                    val posterPath = r.optString("poster_path").takeIf { it.startsWith("/") } ?: continue
-                    val series = path == "tv"
-                    if (!series && year != null) {
-                        val y = r.optString(dateKey).take(4).toIntOrNull()
-                        if (y != null && kotlin.math.abs(y - year) > 1) continue
-                    }
-                    found += Found("https://image.tmdb.org/t/p/w342$posterPath", series, r.optInt("vote_count", 0))
-                }
-            }
-            val wantSeries = hint?.kind?.let { it == Kind.SERIES }
-            // A firm hint (an episode number, or "Movie") allows only that kind.
-            val pool = if (wantSeries != null && hint?.strong == true) found.filter { it.series == wantSeries } else found
-            pool.maxWithOrNull(
-                compareBy<Found>({ if (wantSeries != null && it.series == wantSeries) 1 else 0 }, { it.votes })
-            )?.poster
+    private suspend fun tmdbPoster(query: String, hint: TypeHint?, year: Int?, description: String? = null): String? {
+        val wantSeries = hint?.kind?.let { it == Kind.SERIES }
+        val found = tmdbNamed(query).filter { e ->
+            e.poster != null && !(e.type == "movie" && year != null && e.year != null && kotlin.math.abs(e.year - year) > 1)
         }
+        // A firm hint (an episode number, or "Movie") allows only that kind.
+        val pool = if (wantSeries != null && hint?.strong == true) found.filter { (it.type == "series") == wantSeries } else found
+        tmdbDescribed(query, description, pool)?.let { return it.poster }
+        return pool.maxWithOrNull(
+            compareBy<TmdbEntry>({ if (wantSeries != null && (it.type == "series") == wantSeries) 1 else 0 }, { it.votes })
+        )?.poster
+    }
+
+    /**
+     * How much the title the guide's description points to counts: same kind and (about) the same
+     * year. Worth more than popularity, recency and search order together, so a lesser-known film
+     * the description clearly tells of beats a famous one with the same name.
+     */
+    private fun describedBonus(hit: Hit, d: TmdbEntry): Double {
+        if (hit.type != d.type) return 0.0
+        val y = yearOf(hit.meta) ?: return 60.0
+        val dy = d.year ?: return 60.0
+        return if (kotlin.math.abs(y - dy) <= 1) 300.0 else 0.0
     }
 
     /** How much TMDB's favourite counts for a candidate: same kind and (about) the same year. */
@@ -694,6 +731,12 @@ class LiveTvPosterResolver @Inject constructor(
         "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "his", "her", "their", "is",
         "are", "was", "who", "that", "this", "from", "by", "as", "at", "into", "after", "when", "while"
     )
+
+    /** A short stand-in for a description, for cache keys ("" when it says too little). */
+    private fun descriptionKey(description: String?): String {
+        val w = words(description)
+        return if (w.size < 4) "" else "|d" + Integer.toHexString(w.sorted().joinToString(" ").hashCode())
+    }
 
     private fun words(text: String?): Set<String> =
         text.orEmpty().lowercase().split(NON_WORD_PATTERN)

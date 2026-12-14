@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import com.nuvio.tv.livetv.model.effectiveGuideSize
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -1358,7 +1359,7 @@ private fun ModernDetailsCard(
     val context = androidx.compose.ui.platform.LocalContext.current
     val p = rememberShowDetails(channel.key, listed)
     val about = rememberChannelAbout(channel, listed)
-    val poster by androidx.compose.runtime.produceState<String?>(null, channel.key, listed?.startMs, showPosters) {
+    val poster by androidx.compose.runtime.produceState<String?>(null, channel.key, listed?.startMs, showPosters, viewModel.matchFixes.collectAsState().value) {
         value = null
         if (!showPosters) return@produceState
         if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(channel, listed)) {

@@ -306,7 +306,7 @@ internal fun MuiTextPrompt(
 
 // ------------------------------------------------------------------ channel options
 
-private enum class ChannelSheet { MENU, RENAME, NUMBER, LOGO, EPG, ARCHIVE, INFO, SCHEDULE, COPY, COPY_SEVERAL, VISIBILITY }
+private enum class ChannelSheet { MENU, RENAME, NUMBER, LOGO, EPG, ARCHIVE, INFO, SCHEDULE, COPY, COPY_SEVERAL, VISIBILITY, FIX_MATCH }
 
 /**
  * Channel options (long press OK on a channel, or the Options button): favorite, record, rename,
@@ -329,6 +329,8 @@ internal fun MuiChannelOptions(
     use24h: Boolean = true,
 ) {
     var sheet by remember { mutableStateOf(ChannelSheet.MENU) }
+    /** The show Fix match is open for. */
+    var fixShow by remember { mutableStateOf<com.nuvio.tv.livetv.model.EpgProgram?>(null) }
     when (sheet) {
         ChannelSheet.MENU -> {
             val nowMs = vm.now.value
@@ -391,6 +393,10 @@ internal fun MuiChannelOptions(
                         add(MuiItem(stringResource(R.string.mui7_find_nuvio), hint = show.title, icon = Icons.Filled.Search) {
                             onClose()
                             vm.findInNuvio(show, channel, onTitle = onOpenNuvioTitle, onSearch = onFindInNuvio)
+                        })
+                        // Wrong poster, or Find & stream opens a different title with the same name.
+                        if (vm.canFixMatch(show, channel)) add(MuiItem(stringResource(R.string.iptv_od_fix_match), hint = show.title, icon = Icons.Filled.Image) {
+                            fixShow = show; sheet = ChannelSheet.FIX_MATCH
                         })
                         val series = vm.isSeries(channel, show)
                         add(MuiItem(stringResource(if (series) R.string.mui7_stop_series else R.string.mui7_record_series), hint = show.title, icon = Icons.Filled.Subscriptions) {
@@ -464,6 +470,9 @@ internal fun MuiChannelOptions(
         ChannelSheet.VISIBILITY -> MuiChannelVisibility(vm, onBack = { sheet = ChannelSheet.MENU }, onDone = onClose)
         ChannelSheet.LOGO -> MuiLogoPicker(vm, channel, onBack = { sheet = ChannelSheet.MENU }, onDone = onClose)
         ChannelSheet.EPG -> MuiEpgPicker(vm, channel, onBack = { sheet = ChannelSheet.MENU }, onDone = onClose)
+        ChannelSheet.FIX_MATCH -> fixShow?.let { show ->
+            com.nuvio.tv.livetv.ui.GuideFixMatch(vm, show, channel, onDone = onClose)
+        }
     }
 }
 

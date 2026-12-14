@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">Păstrează pentru totdeauna</string>
     <string name="iptv_rec_information">Informații</string>
     <string name="iptv_rec_fix_match_scope">Folosit pentru fiecare înregistrare a acestei emisiuni, acum și mai târziu</string>
+    <string name="iptv_guide_fix_match_scope">Folosit peste tot unde rulează acest titlu, pe fiecare canal, și pentru înregistrările lui</string>
     <string name="iptv_rec_moving_detail">„%1$s” · %2$s din %3$s. Înregistrările deja mutate rămân mutate; restul rămân unde sunt.</string>
     <string name="iptv_rec_moving_detail_count">„%1$s” (%2$d din %3$d) · %4$s din %5$s. Înregistrările deja mutate rămân mutate; restul rămân unde sunt.</string>
     <string name="iptv_rec_moving_detail_network"> Către sau dinspre dosarul de rețea, se oprește după ce se termină înregistrarea care se mută acum.</string>

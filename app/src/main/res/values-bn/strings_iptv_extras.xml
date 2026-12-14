@@ -230,6 +230,7 @@
     <string name="iptv_rec_keep_forever">চিরকাল রাখুন</string>
     <string name="iptv_rec_information">তথ্য</string>
     <string name="iptv_rec_fix_match_scope">এই অনুষ্ঠানের প্রতিটি রেকর্ডিংয়ে ব্যবহৃত হয়, এখন ও পরে</string>
+    <string name="iptv_guide_fix_match_scope">যেখানেই এই শিরোনাম সম্প্রচারিত হয়, প্রতিটি চ্যানেলে, এবং এর রেকর্ডিংয়ে ব্যবহৃত হয়</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %3$s-এর মধ্যে %2$s। যেসব রেকর্ডিং ইতিমধ্যে সরানো হয়েছে সেগুলো সরানোই থাকবে; বাকিগুলো যেখানে আছে সেখানেই থাকবে।</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%3$d-এর মধ্যে %2$d) · %5$s-এর মধ্যে %4$s। যেসব রেকর্ডিং ইতিমধ্যে সরানো হয়েছে সেগুলো সরানোই থাকবে; বাকিগুলো যেখানে আছে সেখানেই থাকবে।</string>
     <string name="iptv_rec_moving_detail_network">\" নেটওয়ার্ক ফোল্ডারে বা সেখান থেকে সরাতে, এখন যে রেকর্ডিং সরানো হচ্ছে সেটি শেষ হলে থামবে।\"</string>
