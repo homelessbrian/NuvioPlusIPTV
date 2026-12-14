@@ -545,8 +545,11 @@ private fun ReminderLine(ev: SportsEvent, remindMinutes: Int, use24h: Boolean) {
 private fun tablePlaces(st: Standings?, sides: List<Side>): Pair<String, String>? {
     val rows = st?.groups?.flatMap { it.rows } ?: return null
     val places = sides.map { sd -> rows.firstOrNull { sameTeam(it, sd.team) }?.pos ?: return null }
-    val fmt = runCatching { android.icu.text.RuleBasedNumberFormat(Locale.getDefault(), android.icu.text.RuleBasedNumberFormat.ORDINAL) }.getOrNull()
-    fun ord(n: Int) = fmt?.let { runCatching { it.format(n.toLong()) }.getOrNull() } ?: n.toString()
+    // ICU's ordinal format ("2nd", "2.", "2e"...) in the language on screen; plain number if unavailable.
+    val fmt: android.icu.text.MessageFormat? = if (android.os.Build.VERSION.SDK_INT >= 24) {
+        runCatching { android.icu.text.MessageFormat("{0,ordinal}", Locale.getDefault()) }.getOrNull()
+    } else null
+    fun ord(n: Int): String = fmt?.let { f -> runCatching { f.format(arrayOf<Any>(n)) }.getOrNull() } ?: n.toString()
     return ord(places[0]) to ord(places[1])
 }
 

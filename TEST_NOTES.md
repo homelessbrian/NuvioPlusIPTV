@@ -57,6 +57,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Sports
+- Modern Interface: the new Sports pages (game page, My Sports, top bar, live game panel) now work with the latest Sports speed-ups
 - Team names written with dots, like "N.E.C." or "A.C. Milan", now match their usual spelling, so those games find their channels and show up when you search by name
 - Channel checks refresh after the VPN changes how traffic is routed
 - Channel checks pick up again once there's room to preview

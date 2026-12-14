@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.mui.MuiGamePanelCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -225,7 +226,7 @@ internal fun LiveGamePanel(
         com.nuvio.tv.livetv.mui.MuiTheme {
             com.nuvio.tv.livetv.mui.MuiScale(designWidthDp = 1280f) {
                 Box(Modifier.fillMaxSize()) {
-                    com.nuvio.tv.livetv.mui.MuiGamePanelCard(
+                    MuiGamePanelCard(
                         game = game, sport = sport, hideScores = settings.hideScores,
                         tabLabels = tabs.map { it.label }, tabIndex = tabIndex, zone = zone, keys = keys,
                         channelName = channelName,

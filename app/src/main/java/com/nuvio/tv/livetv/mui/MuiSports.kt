@@ -207,7 +207,9 @@ internal fun MuiSportsScreen(
     val chip = chipSaved ?: if (follows.isEmpty) CHIP_ALL else CHIP_MINE
     val query = SportsPageQuery(day, chip, sportPick, null, leaguePick)
     LaunchedEffect(query) { vm.setPageQuery(query) }
-    val data = sportsPageFor(query, raw)
+    val profile by vm.profile.collectAsStateWithLifecycle()
+    // The view model keeps a few prepared pages; use this one, for this profile.
+    val data = sportsPageFor(query, raw?.takeIf { it.profile == profile }?.let { it.pages[query] ?: it.current })
 
     DisposableEffect(Unit) {
         vm.repo.setViewing(true)
@@ -304,7 +306,7 @@ internal fun MuiSportsScreen(
                         onLong = { pillMenu = ALL_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = null; leaguePick = null }) }
                     items(sportsInBar, key = { it.name }) { sp ->
-                        MuiPill(sp.label, view == "home" && chip == CHIP_ALL && sportPick == sp.name, vector = sportVector(sp),
+                        MuiPill(stringResource(sp.labelRes), view == "home" && chip == CHIP_ALL && sportPick == sp.name, vector = sportVector(sp),
                             onLong = { moveSport = sp },
                             onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = sp.name; leaguePick = null })
                     }
