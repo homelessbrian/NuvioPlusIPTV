@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.mui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +31,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.sports.ChannelMatch
@@ -69,8 +69,8 @@ internal fun MuiSportsSidePanel(
     videoOn: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val windowInUse by vm.windowInUse.collectAsStateWithLifecycle()
-    val playingKey by vm.playingKey.collectAsStateWithLifecycle()
+    val windowInUse by vm.windowInUse.collectAsState()
+    val playingKey by vm.playingKey.collectAsState()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (videoOn && windowInUse) {
             // ---- board 37: the window and what plays in it
@@ -233,3 +233,6 @@ private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<Channe
         MuiText(stringResource(R.string.msp_no_table_note), size = 12, color = Mui.Dim, maxLines = 2)
     }
 }
+
+@Composable
+private fun <T> kotlinx.coroutines.flow.StateFlow<T>.collectAsState() = this.collectAsStateWithLifecycle()

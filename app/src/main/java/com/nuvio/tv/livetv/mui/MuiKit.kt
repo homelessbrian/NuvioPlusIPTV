@@ -127,7 +127,7 @@ internal object Mui {
     var use24h by mutableStateOf(false)
     val backdropOn: Boolean get() = com.nuvio.tv.livetv.ui.GuideBackdrops.normalize(backdrop) != "auto"
     /** The big screen panels and guide cells: see-through enough to show a picked background colour. */
-    val Panel: Color get() = if (backdropOn) Card.copy(alpha = 0.62f) else Card
+    val Sheer: Color get() = if (backdropOn) Card.copy(alpha = 0.62f) else Card
 
     fun sync(amoled: Boolean, deep: Boolean, accent: Color, onAccent: Color) {
         this.amoled = amoled
@@ -221,7 +221,7 @@ internal fun Modifier.muiScreenBackground(): Modifier =
 
 internal fun Modifier.muiCard(radius: Dp = 26.dp): Modifier {
     val shape = RoundedCornerShape(radius)
-    return this.clip(shape).background(Mui.Panel).then(
+    return this.clip(shape).background(Mui.Sheer).then(
         if (Mui.deepMode) Modifier.border(1.dp, Mui.Line, shape) else Modifier,
     )
 }

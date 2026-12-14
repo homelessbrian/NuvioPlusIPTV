@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 /** Runs [content] in the Modern look's theme at the design's width (so the 440 dp panel matches the board). */
 @Composable
 internal fun MuiPickerHost(content: @Composable () -> Unit) {
-    MuiTheme { MuiScale(1280f, content = content) }
+    MuiTheme { MuiScale(1280f) { content() } }
 }
 
 /** The floating card the picker and the top bar sit in. */

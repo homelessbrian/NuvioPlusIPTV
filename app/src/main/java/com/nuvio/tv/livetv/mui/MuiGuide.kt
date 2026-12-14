@@ -612,7 +612,7 @@ private fun GuideCell(
         Box(
             Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
                 // Now: tinted with the accent; the show under the cursor: the lighter highlight and an accent bar.
-                .background(if (focused) Mui.Focus else if (live) accent.copy(alpha = 0.14f) else Mui.Panel)
+                .background(if (focused) Mui.Focus else if (live) accent.copy(alpha = 0.14f) else Mui.Sheer)
                 .drawBehind {
                     if (focused) {
                         drawRoundRect(
