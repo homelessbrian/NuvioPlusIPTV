@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_cal_settings">Definições do calendário</string>
+    <string name="mui_cal_tonight">Esta noite</string>
+</resources>
