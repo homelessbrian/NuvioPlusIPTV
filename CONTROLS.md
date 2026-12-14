@@ -72,7 +72,8 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 
 | Button | Guide tab |
 |---|---|
-| **◀** on the first show of a row, or **Back** from the channels | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in |
+| **Back** on a show that isn't on now (later, earlier or another day) | Back to what's on now on the same channel (another day: back to today first) |
+| **◀** on the first show of a row, or **Back** on a show that's on now | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in |
 | **▲ / ▼** in the group list | One group at a time; the guide shows each group as you pass it. **▲** from the first group reaches **Search** (above the groups, level with the times) |
 | **OK** on a group | Shows that group from its first channel and puts the list away (a locked group asks for the PIN first) |
 | **▶** in the group list | Puts the list away: back on the show you were on, or on the first channel if you moved to another group |

@@ -329,6 +329,8 @@ internal fun MuiChannelOptions(
     onFindInNuvio: (String) -> Unit = {},
     onOpenNuvioTitle: (com.nuvio.tv.livetv.ui.NuvioTitle) -> Unit = {},
     use24h: Boolean = true,
+    /** Opened from a show in the guide: Program info, Find, Fix match and the series items are about that show. */
+    pickedShow: com.nuvio.tv.livetv.model.EpgProgram? = null,
 ) {
     var sheet by remember { mutableStateOf(ChannelSheet.MENU) }
     /** The show Fix match is open for. */
@@ -389,7 +391,8 @@ internal fun MuiChannelOptions(
                         add(MuiItem(stringResource(R.string.mui7_archive_title), hint = stringResource(R.string.mui7_archive_hint), icon = Icons.Filled.History) { sheet = ChannelSheet.ARCHIVE })
                     }
                     // ---- the show on now (or the next one)
-                    val show = vm.currentProgram(channel.key, nowMs)?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) } ?: upcoming
+                    val show = pickedShow?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }
+                        ?: vm.currentProgram(channel.key, nowMs)?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) } ?: upcoming
                     add(MuiItem(stringResource(R.string.mui7_program_info), hint = show?.title, icon = Icons.Filled.Info) { sheet = ChannelSheet.INFO })
                     if (show != null) {
                         add(MuiItem(stringResource(R.string.mui7_find_nuvio), hint = show.title, icon = Icons.Filled.Search) {
@@ -461,7 +464,8 @@ internal fun MuiChannelOptions(
             onFindTitle = { t -> onClose(); onOpenNuvioTitle(t) }, onFindSearch = { q -> onClose(); onFindInNuvio(q) })
         ChannelSheet.INFO -> MuiProgramInfoDialog(
             vm, channel,
-            vm.currentProgram(channel.key, vm.now.value)?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }
+            pickedShow?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }
+                ?: vm.currentProgram(channel.key, vm.now.value)?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }
                 ?: vm.programs.value[channel.key]?.firstOrNull { it.startMs > vm.now.value },
             onWatch = { onWatch(channel) }, onWatchFull = onWatchFull,
             onFindInNuvio = { p -> vm.findInNuvio(p, channel, onTitle = onOpenNuvioTitle, onSearch = onFindInNuvio) },

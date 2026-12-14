@@ -186,6 +186,8 @@ internal fun MuiLiveTvScreen(
     var guideEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var pastShowsFor by remember { mutableStateOf<LiveChannel?>(null) }
     var channelMenu by remember { mutableStateOf<LiveChannel?>(null) }
+    // The guide show "Channel options" was opened from (its show items are then about that show).
+    var channelMenuShow by remember { mutableStateOf<EpgProgram?>(null) }
     var groupMenu by remember { mutableStateOf<ChannelGroup?>(null) }
     var pinFor by remember { mutableStateOf<ChannelGroup?>(null) }
     var toolsOpen by remember { mutableStateOf(false) }
@@ -436,7 +438,7 @@ internal fun MuiLiveTvScreen(
                         if (!settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == ch.key) goFull(ch)
                         else vm.preview(ch)
                     },
-                    onChannelMenu = { channelMenu = it },
+                    onChannelMenu = { channelMenuShow = null; channelMenu = it },
                     onWatch = { ch -> goFull(ch) },
                     onWatchArchive = ::enterFullscreen,
                     onMounted = { focusKey = playing?.key; groupFocusTick++ },
@@ -517,7 +519,8 @@ internal fun MuiLiveTvScreen(
                 onWatchFull = { goFull() },
                 onWatch = { c -> goFull(c) },
                 onOpenSettings = onOpenSettings, onFindInNuvio = onFindInNuvio, onOpenNuvioTitle = onOpenNuvioTitle,
-                onClose = { channelMenu = null; focusKey = lastChannel ?: playing?.key; focusTick++ })
+                pickedShow = channelMenuShow,
+                onClose = { channelMenu = null; channelMenuShow = null; focusKey = lastChannel ?: playing?.key; focusTick++ })
         }
         groupMenu?.let { g -> MuiCategoryOptions(vm, g, onClose = { groupMenu = null; groupRestoreTick++ }) }
         pinFor?.let { g ->
@@ -555,7 +558,7 @@ internal fun MuiLiveTvScreen(
                 vm, ch, p, now, settings.use24HourClock,
                 onWatch = { c -> goFull(c) },
                 onWatchArchive = ::enterFullscreen,
-                onChannelMenu = { channelMenu = it },
+                onChannelMenu = { channelMenuShow = p; channelMenu = it },
                 onProgramInfo = { guideProgramInfo = ch to it },
                 onFixMatch = { guideFixMatch = ch to it },
                 onClose = { guideShowMenu = null; restoreFocus(guideCellFocus) },
@@ -900,6 +903,7 @@ private fun MuiBrowse(
                 onGroupMenu = onGroupMenu,
                 onSearch = onNuvioSearch,
                 onShowMenu = onShowMenu,
+                onBackToToday = { onGuideDay(today.toEpochDay()) },
                 onUpToTabs = { runCatching { tabReq1.requestFocus() } },
             )
             return@Column

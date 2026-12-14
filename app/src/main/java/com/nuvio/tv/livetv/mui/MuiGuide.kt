@@ -144,6 +144,8 @@ internal fun MuiGuide(
     onUpToTabs: () -> Unit = {},
     /** Opens a show's menu (drawn by the screen, over everything). */
     onShowMenu: (LiveChannel, EpgProgram?) -> Unit = { _, _ -> },
+    /** Back while looking at another day: the guide goes back to today. */
+    onBackToToday: () -> Unit = {},
 ) {
     val settings by vm.settings.collectAsState()
     val replayUnavailable = stringResource(R.string.mui_guide_replay_unavailable)
@@ -352,8 +354,30 @@ internal fun MuiGuide(
         delay(350)
         if (groupsOpen && !g.locked && g.id != com.nuvio.tv.livetv.model.ChannelGroup.SEARCH && g.id != groupId) vm.selectGroup(g.id)
     }
-    // Back from the channels: the group list (Back in the list goes on to Nuvio's menu, as before).
-    androidx.activity.compose.BackHandler(enabled = rowsFocused && !groupsOpen) { openGroups() }
+    // Back on a show that isn't on now (later today, earlier, or another day): back to what's on now on the same
+    // channel, as in the classic guide. Back on the show on now: the group list (Back there goes on to Nuvio's menu).
+    var pendingNowRow by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(pendingNowRow, day) {
+        val r = pendingNowRow ?: return@LaunchedEffect
+        if (day != today) return@LaunchedEffect
+        pendingNowRow = null
+        delay(150)
+        focusNow(r)
+    }
+    fun backToNow(): Boolean {
+        val (ch, p) = selected ?: return false
+        val row = channels.indexOfFirst { it.key == ch.key }
+        if (row < 0) return false
+        if (day != today) { pendingNowRow = row; onBackToToday(); return true }
+        if (p == null || p.isLive(now)) return false
+        scope.launch {
+            hScroll.scrollTo(with(density) { (((now - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+            withFrameNanos { }
+            focusNow(row, centre = false)
+        }
+        return true
+    }
+    androidx.activity.compose.BackHandler(enabled = rowsFocused && !groupsOpen) { if (!backToNow()) openGroups() }
     // As wide as the longest group name needs (within limits), based on every group so it doesn't move while browsing.
     val groupTextMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
     val groupsFitW = remember(groups, settings.groupIcons, settings.showGroupCounts, density) {
@@ -624,6 +648,16 @@ internal fun MuiGuideShowMenu(
                 if (p.stopMs > now) add(MuiItem(stringResource(record), icon = Icons.Filled.FiberManualRecord) {
                     onClose(); vm.toggleScheduled(ch, p)
                 })
+                // Record this show's series (the show you are on, not the one playing now).
+                if (!com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) {
+                    val series = vm.isSeries(ch, p)
+                    add(MuiItem(stringResource(if (series) R.string.mui7_stop_series else R.string.mui7_record_series), icon = androidx.compose.material.icons.Icons.Filled.Subscriptions) {
+                        onClose(); LiveTvNotice.show(vm.toggleSeries(ch, p))
+                    })
+                    if (!series) add(MuiItem(stringResource(R.string.mui7_record_new_only), icon = androidx.compose.material.icons.Icons.Filled.FiberNew) {
+                        onClose(); LiveTvNotice.show(vm.toggleSeries(ch, p, newOnly = true))
+                    })
+                }
                 val base = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)
                 val reminded = vm.userState.value.reminders.any { it.channelKey == base && it.startMs == p.startMs }
                 val reminder = if (reminded) R.string.iptv_guide_cancel_reminder else R.string.mui_remind_me
