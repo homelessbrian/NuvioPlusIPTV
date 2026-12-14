@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.ui
 
 import com.nuvio.tv.livetv.model.BackupOrder
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 
@@ -12,7 +13,7 @@ class GuideStations private constructor(
 ) {
     fun station(key: String) = stationByFeed[key] ?: key
 
-    internal fun backups(key: String): List<LiveChannel>? = feedsByStation[station(key)]
+    internal fun backups(key: String): List<LiveChannel>? = feedsByStation[station(ChannelPlacement.baseKeyOf(key))]
 
     /** Choose only from this group's eligible feeds. The station stays at its first row position. */
     internal fun rows(channels: List<LiveChannel>): GuideStationRows {

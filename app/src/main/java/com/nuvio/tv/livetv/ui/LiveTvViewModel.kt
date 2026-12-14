@@ -612,9 +612,10 @@ class LiveTvViewModel @Inject constructor(
      * Empty when there are no others.
      */
     fun backupsFor(ch: LiveChannel): List<LiveChannel> {
+        val baseKey = ChannelPlacement.baseKeyOf(ch.key)
         uiState.value.stations?.let { stations ->
             val feeds = stations.backups(ch.key) ?: return emptyList()
-            val others = feeds.filter { it.key != ch.key && guideBackupLanguage(it) }
+            val others = feeds.filter { it.key != baseKey && guideBackupLanguage(it) }
                 .mapNotNull { channelByKey(it.key) }.filter(::canOfferAsBackup)
             return if (others.isEmpty()) emptyList() else listOf(ch) + others
         }
@@ -624,7 +625,7 @@ class LiveTvViewModel @Inject constructor(
         val locked = userState.value.lockedGroups
         val note = stationNote(ch.name)
         val others = candidates.asSequence()
-            .filter { it.key != ch.key }
+            .filter { it.key != baseKey }
             .filter(::guideBackupLanguage)
             .filter { c -> val b = stationNote(c.name); note == null || b == null || note == b }
             .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, s, locked) }

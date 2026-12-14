@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.ui
 
 import com.nuvio.tv.livetv.model.ChannelGroup
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -177,5 +178,58 @@ class GuideStationsTest {
         assertEquals(3200, rows.channels.size)
         assertTrue(rows.channels.all { it.sourceId == sources.last() })
         assertEquals(5, index.backups(rows.channels.last().key)?.size)
+    }
+
+    @Test fun customGroupCopyCanLookUpTheOriginalStationsBackups() {
+        val index = GuideStations.build(espn, options, sources)
+        val favoriteCopy = ChannelPlacement.keyFor(espn.first().key, "custom:pittsburgh")
+        assertEquals(index.backups(espn.first().key), index.backups(favoriteCopy))
+    }
+
+    @Test fun sameAffiliateMatchesAcrossCityNumberAndProviderLabelFormats() {
+        val pittsburgh = listOf(
+            feed(1, "US| NBC 11 PITTSBURGH PA (WPXI)", "WPXI.us").copy(group = "US| NBC NETWORK"),
+            feed(2, "US: NBC (WPXI) PITTSBURGH, PA (D) RAW", "1820387").copy(group = "US| NBC HD/RAW"),
+            feed(3, "US: PITTSBURGH, PA WPXI NBC 11 (A) RAW", "1820328").copy(group = "US| NBC HD/RAW"),
+            feed(4, "|US| NBC 11 (WPXI) Pittsburgh HD", "76569").copy(group = "|US| * LOCAL - NBC"),
+        )
+        val otherFeeds = listOf(
+            feed(2, "US: NBC (KNBC) LOS ANGELES (A) RAW", "KNBC.us").copy(group = "US| NBC HD/RAW"),
+            feed(2, "US: NBC (WPXI) PITTSBURGH HD", "nbc30wvit.us").copy(group = "US| NBC HD/RAW"),
+            feed(2, "US: NBC 11.2 PITTSBURGH (WPXI) HD", "WPXI-DT2.us").copy(group = "US| NBC HD/RAW"),
+            feed(2, "US: NBC (WPXI) PITTSBURGH WEST HD", "WPXI.us").copy(group = "US| NBC HD/RAW"),
+            feed(2, "US: NBC (WPXI) PITTSBURGH WEATHER HD", "WPXI.us").copy(group = "US| NBC HD/RAW"),
+        )
+        val index = GuideStations.build(pittsburgh + otherFeeds, options, sources)
+        assertEquals(pittsburgh.toSet(), index.backups(pittsburgh.first().key)?.toSet())
+        otherFeeds.forEach { assertNull(it.name, index.backups(it.key)) }
+    }
+
+    @Test fun namedNhlTeamFeedsAreMatchedWithinUsLeaguePackages() {
+        val trex = feed(1, "NHL TEAM| PITTSBURGH PENGUINS", "836383").copy(group = "US| NHL PACKAGE")
+        val dino = feed(2, "NHL PITTSBURGH PENGUINS", "1234").copy(group = "|NA| USA NHL")
+        val other = feed(3, "NHL TEAM| PITTSBURGH PENGUINS", "5555").copy(group = "Other")
+        val index = GuideStations.build(listOf(trex, dino, other), options, sources)
+        assertEquals(setOf(trex, dino), index.backups(trex.key)?.toSet())
+        assertNull(index.backups(other.key))
+    }
+
+    @Test fun primeAndRegionalSportsAliasesKeepAlternateFeedsSeparate() {
+        val main = listOf(
+            feed(1, "US| SPORTSNET PITTSBURGH HD", "ATTSportsNetPittsburgh.us"),
+            feed(2, "US: AT&T SPORTSNET PITTSBURGH HD", "ATTSportsNetPittsburgh.us"),
+            feed(3, "|US| AT&T SPORTSNET [PITTSBURGH]", "277499"),
+        )
+        val prime = feed(3, "US-P| FS1 HD", "1847702").copy(group = "|US| * PRIME SPORTS")
+        val regular = feed(1, "US| FOX SPORTS 1 HD", "FoxSports1.us")
+        val separate = listOf(
+            feed(3, "|US| SPORTSNET PITTSBURGH ALTERNATE", "1932409"),
+            feed(3, "|US| AT&T SPORTSNET [SOUTHWEST]", "42"),
+            feed(3, "US-P| FOX SPORTS 1 HD", "43"),
+        )
+        val index = GuideStations.build(main + prime + regular + separate, options, sources)
+        assertEquals(main.toSet(), index.backups(main.first().key)?.toSet())
+        assertEquals(setOf(prime, regular), index.backups(prime.key)?.toSet())
+        separate.forEach { assertNull(it.name, index.backups(it.key)) }
     }
 }
