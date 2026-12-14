@@ -897,7 +897,7 @@ private fun GuideCell(
     onLong: () -> Unit,
 ) {
     MuiFocusBox(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = 4.dp, horizontal = 2.dp),
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = 4.dp, horizontal = 3.dp),
         shape = RoundedCornerShape(14.dp),
         scale = 1f,
         requester = requester,
