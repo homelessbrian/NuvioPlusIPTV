@@ -620,6 +620,7 @@ internal fun MuiGuide(
                 val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs }
                     ?: inWin.minByOrNull { kotlin.math.abs(it.startMs - nav.anchor) }
                 nav.vertical = true
+                nav.holdLeft = true
                 scope.launch {
                     if (listState.layoutInfo.visibleItemsInfo.none { it.index == to }) {
                         listState.scrollToItem((to - 2).coerceAtLeast(0))
@@ -629,6 +630,9 @@ internal fun MuiGuide(
                     var ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false)
                     if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
                     if (!ok) nav.vertical = false
+                    // The sideways scroll for the new row is settled by now.
+                    delay(600)
+                    nav.holdLeft = false
                 }
                 true
             },
@@ -658,7 +662,7 @@ internal fun MuiGuide(
                                 onClick = { onWatch(ch) }, onLong = { onChannelMenu(ch) },
                             ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys) }
                         } else GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys)
-                        GuideEdgeScroll {
+                        GuideEdgeScroll(keepLeft = { nav.holdLeft }) {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
                                 val inWindow = list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
@@ -872,6 +876,8 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
 private class GuideNav(var anchor: Long) {
     /** True while a vertical move we started is landing, so it does not reset [anchor]. */
     var vertical = false
+    /** True while a vertical move is landing: a show that started before the left edge stays cut there (the times don't slide back). */
+    @Volatile var holdLeft = false
 
     /**
      * A cell took the focus. If it came from Left/Right (or an opening), remember the time at its
@@ -889,7 +895,8 @@ private class GuideNav(var anchor: Long) {
 /** Rows scroll sideways only far enough to show the cell you moved to; no centring on this axis. */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 @Composable
-private fun GuideEdgeScroll(content: @Composable () -> Unit) {
+private fun GuideEdgeScroll(keepLeft: () -> Boolean, content: @Composable () -> Unit) {
+    val keep by androidx.compose.runtime.rememberUpdatedState(keepLeft)
     val spec = remember {
         object : androidx.compose.foundation.gestures.BringIntoViewSpec {
             override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
@@ -899,7 +906,8 @@ private fun GuideEdgeScroll(content: @Composable () -> Unit) {
                 val end = offset + size
                 return when {
                     offset >= 0f && end <= containerSize -> 0f
-                    offset < 0f -> offset
+                    // Up / Down onto a show that started before the left edge: leave the times where they are.
+                    offset < 0f -> if (keep() && end > 0f) 0f else offset
                     size > containerSize -> offset
                     else -> end - containerSize
                 }
