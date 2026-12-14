@@ -1441,7 +1441,8 @@ class LiveTvRepository @Inject constructor(
         val chans = _channels.value
         val mapped = mappedGuideKeys()
         liveGuideKeysCache?.let { (c, m, live) -> if (c === chans && m === mapped) return live }
-        val live = mapped.intersect(chans.mapTo(HashSet(chans.size * 2)) { it.key })
+        val live = HashSet<String>(mapped.size)
+        for (channel in chans) if (channel.key in mapped) live += channel.key
         liveGuideKeysCache = Triple(chans, mapped, live)
         return live
     }
@@ -1527,12 +1528,22 @@ class LiveTvRepository @Inject constructor(
         null
     }
 
-    private suspend fun browsingNowNext(at: Long, keys: Collection<String>, pre: GuidePreRead? = null): Map<String, List<EpgProgram>>? = try {
+    private suspend fun browsingNowNext(
+        at: Long,
+        keys: Collection<String>,
+        pre: GuidePreRead? = null,
+        generation: Int? = null,
+    ): Map<String, List<EpgProgram>>? = try {
         val reusable = if (pre == null || at < pre.at || at - pre.at >= 5 * 60_000L) emptyList()
             else pre.keys.filter { key -> pre.window[key]?.firstOrNull()?.let { it.stopMs > at } ?: true }
         BackgroundWork.browsingRead { checkpoint ->
             guideDb.nowNext(at, channels = keys, reusableChannels = reusable,
-                reuse = pre?.window.orEmpty(), reuseRevision = pre?.revision ?: -1, checkpoint = checkpoint)
+                reuse = pre?.window.orEmpty(), reuseRevision = pre?.revision ?: -1) {
+                if (generation != null && generation != guideShowing.get()) {
+                    throw kotlinx.coroutines.CancellationException("Guide was replaced")
+                }
+                checkpoint()
+            }
         }
     } catch (cancelled: kotlinx.coroutines.CancellationException) {
         throw cancelled
@@ -1541,17 +1552,18 @@ class LiveTvRepository @Inject constructor(
         null
     }
 
-    private suspend fun loadBaseChannels(keys: List<String>) {
-        val token = guideShowing.get()
+    private suspend fun loadBaseChannels(keys: List<String>, token: Int = guideShowing.get()) {
+        if (token != guideShowing.get()) return
         val at = guideClock()
         val live = liveGuideKeys()
         val request = rangeMutex.withLock {
+            if (token != guideShowing.get()) return
             guideNowNext.retainKeys(live)
             val missing = guideNowNext.due(keys.filter { it in live }, at)
             if (missing.isEmpty()) null else guideNowNext.request(missing, at)
         }
         if (request == null) return
-        val got = browsingNowNext(at, request.keys) ?: return
+        val got = browsingNowNext(at, request.keys, generation = token) ?: return
         rangeMutex.withLock {
             if (token != guideShowing.get()) return
             guideNowNext.record(request, got)
@@ -1659,12 +1671,19 @@ class LiveTvRepository @Inject constructor(
           try {
             BackgroundWork.awaitLiveTune()
             val t0 = System.currentTimeMillis()
+            // A viewport can arrive just after the saved priority read. Give it the head
+            // start too, without turning the background pass into one read per alias.
+            val visible = guideViewport.keys.toList()
+            if (!replacing && visible.isNotEmpty()) loadBaseChannels(visible, token)
             val keys = liveGuideKeys()
             val queryAt = guideClock()
-            val request = rangeMutex.withLock { guideNowNext.request(keys, queryAt) }
+            val request = rangeMutex.withLock {
+                if (token != guideShowing.get()) return@launch
+                guideNowNext.request(keys, queryAt)
+            }
             // Priority aliases reuse the first read, including an empty result. Every other
             // guide identity is read only once; no overlapping all-channel 5h/21h passes.
-            val near = browsingNowNext(queryAt, keys, pre) ?: return@launch
+            val near = browsingNowNext(queryAt, keys, pre, generation = token) ?: return@launch
             rangeMutex.withLock {
                 // A newer guide went on screen meanwhile (an update finished): this read is old.
                 if (token != guideShowing.get()) return@launch
