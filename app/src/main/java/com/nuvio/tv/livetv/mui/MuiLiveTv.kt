@@ -224,7 +224,17 @@ internal fun MuiLiveTvScreen(
     val keepListPosition = !full && listWasShown && fullEnteredOn != null && fullEnteredOn == pb.channelKey
     DisposableEffect(Unit) { onDispose { LiveTvFullscreen.active.value = false } }
 
-    val playing = remember(pb.channelKey, all) { pb.channelKey?.let { k -> all.firstOrNull { it.key == k } } }
+    // A channel played from one of your own groups (or Favorites) is a copy of the playlist's channel with its own
+    // key, which is not in the plain channel list: find it in the group on screen, else as that copy of the original.
+    val playing = remember(pb.channelKey, all, ui.channels) {
+        pb.channelKey?.let { k ->
+            ui.channels.firstOrNull { it.key == k } ?: all.firstOrNull { it.key == k }
+                ?: if (com.nuvio.tv.livetv.model.ChannelPlacement.isPlacement(k)) {
+                    val base = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(k)
+                    all.firstOrNull { it.key == base }?.let { com.nuvio.tv.livetv.model.placedChannel(it, k, user) }
+                } else null
+        }
+    }
     // The channel the full-screen player shows: a live channel from the list, or the video now playing
     // (a highlight, which is not in the list). The list itself keeps `playing` (null for a video).
     val playerChannel = playing ?: vm.playback.playingChannel
@@ -1193,7 +1203,13 @@ private fun ChannelRow(
                     // Catch-up channels: a small replay mark after the name (board 42).
                     if (ch.catchup != null) Icon(Icons.Filled.History, null, tint = Mui.Dim, modifier = Modifier.padding(start = 6.dp).size(15.dp))
                 }
-                if (cur != null) MuiText(cur.title, size = if (settings.showChannelNames) 15 else 17, color = if (settings.showChannelNames) Mui.Dim else Mui.Text)
+                // "(New)", "New:", "Live:" in the title become NEW / LIVE tags, as in the guide.
+                if (cur != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                    val marks = com.nuvio.tv.livetv.ui.titleMarks(cur.title)
+                    MuiText(marks.title, size = if (settings.showChannelNames) 15 else 17, color = if (settings.showChannelNames) Mui.Dim else Mui.Text, modifier = Modifier.weight(1f, fill = false))
+                    if (marks.live) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
+                    if (marks.isNew) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
+                }
                 else if (!settings.showChannelNames && !settings.showChannelLogos) MuiText(ch.name, size = 17, weight = FontWeight.SemiBold)
             }
             if (favorite) Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.padding(start = 8.dp).size(20.dp))
@@ -1260,7 +1276,11 @@ private fun PreviewInfo(
                 }
             }
             Column(Modifier.weight(1f)) {
-                MuiText(cur?.title ?: "No guide for this channel", size = 17, weight = FontWeight.Bold, maxLines = 2)
+                val curMarks = cur?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MuiText(curMarks?.title ?: stringResource(R.string.mui_no_guide_for_this_channel), size = 17, weight = FontWeight.Bold, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
+                    if (curMarks?.isNew == true) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
+                }
                 MuiText(listOfNotNull(cur?.category, playing.name).joinToString(" · "), size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 2.dp))
                 if (cur != null) {
                     MuiProgress(cur.progress(now), Modifier.padding(top = 10.dp), height = 4.dp)
@@ -1276,7 +1296,12 @@ private fun PreviewInfo(
                     MuiNextTag(Modifier.padding(top = 6.dp))
                 }
                 Column(Modifier.weight(1f)) {
-                    MuiText(next.title, size = 17, weight = FontWeight.Bold, color = Mui.Dim)
+                    val nextMarks = com.nuvio.tv.livetv.ui.titleMarks(next.title)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        MuiText(nextMarks.title, size = 17, weight = FontWeight.Bold, color = Mui.Dim, modifier = Modifier.weight(1f, fill = false))
+                        if (nextMarks.live) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
+                        if (nextMarks.isNew) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
+                    }
                     MuiText(next.category ?: "", size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 2.dp))
                 }
             }

@@ -8,6 +8,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern Channels tab: playing a channel from one of your own groups or Favorites no longer blanks the Now / Next and Past shows panel under the video.
+- Modern Channels tab and Past shows: "(New)" in show names now shows as a NEW tag, like the full guide.
+- Modern Past shows: holding OK on a show now moves the highlight into its menu (Watch from the start, Record, Find in Nuvio).
 
 ## Rewind Anytime
 

@@ -91,6 +91,8 @@ internal fun MuiArchiveSheet(
         title = stringResource(R.string.mui7_archive_title),
         subtitle = "${channel.number} ${channel.name} · " + stringResource(R.string.mui_past_catchup_days, days0),
         onClose = onBack, width = 560.dp, scroll = false,
+        // While a show's menu is open the highlight must be able to move into it.
+        holdFocus = menuFor == null,
     ) {
         if (shows == null) { MuiText(stringResource(R.string.mui_past_loading), size = 15, color = Mui.Dim); return@MuiSidePanel }
         if (list.isEmpty()) { MuiText(stringResource(R.string.mui7_archive_none), size = 15, color = Mui.Dim, maxLines = 3); return@MuiSidePanel }
@@ -134,7 +136,7 @@ internal fun MuiArchiveSheet(
     }
     menuFor?.let { p ->
         MuiMenu(
-            title = p.title, subtitle = channel.name, onClose = { menuFor = null },
+            title = com.nuvio.tv.livetv.ui.titleMarks(p.title).title, subtitle = channel.name, onClose = { menuFor = null },
             items = listOf(
                 MuiItem(stringResource(R.string.mui_watch_from_the_start), icon = Icons.Filled.Replay) {
                     menuFor = null
@@ -161,7 +163,12 @@ private fun PastShowRow(p: com.nuvio.tv.livetv.model.EpgProgram, use24h: Boolean
         ) {
             MuiText(com.nuvio.tv.livetv.ui.formatClock(p.startMs, use24h), size = 14, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.width(80.dp))
             androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                MuiText(p.title, size = 15, weight = FontWeight.Bold)
+                // "(New)" and the like in the title become a NEW tag, as in the guide.
+                val marks = com.nuvio.tv.livetv.ui.titleMarks(p.title)
+                androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    MuiText(marks.title, size = 15, weight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
+                    if (marks.isNew) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
+                }
                 val mins = ((p.stopMs - p.startMs) / 60_000L).toInt()
                 val len = if (mins >= 60) "${mins / 60} h" + (if (mins % 60 > 0) " ${mins % 60}" else "") else "$mins min"
                 MuiText(listOfNotNull(p.category?.takeIf { it.isNotBlank() }, len).joinToString(" · "), size = 12, color = Mui.Dim)

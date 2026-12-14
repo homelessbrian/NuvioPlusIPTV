@@ -51,6 +51,8 @@ internal fun MuiSidePanel(
     width: Dp = 560.dp,
     /** False: the body is not scrolled by the panel (it brings its own lazy list, given the room left). */
     scroll: Boolean = true,
+    /** False while a menu opened from inside the panel is showing, so the highlight can move into that menu. */
+    holdFocus: Boolean = true,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     BackHandler(onBack = onClose)
@@ -60,7 +62,7 @@ internal fun MuiSidePanel(
             Column(
                 Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(width).background(Mui.Panel)
                     .padding(horizontal = 22.dp, vertical = 28.dp)
-                    .focusProperties { exit = { FocusRequester.Cancel } }
+                    .focusProperties { exit = { if (holdFocus) FocusRequester.Cancel else FocusRequester.Default } }
                     .focusGroup()
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp)) {

@@ -598,7 +598,7 @@ internal fun MuiGuideShowMenu(
     fun replayable(ch: LiveChannel, p: EpgProgram) =
         p.stopMs <= now && ch.catchup != null && com.nuvio.tv.livetv.data.CatchupUrlBuilder.isAvailable(ch, p, now)
     MuiMenu(
-        title = p?.title ?: ch.name,
+        title = p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title).title } ?: ch.name,
         subtitle = p?.let { "${ch.name} · ${formatClock(it.startMs, use24h)} – ${formatClock(it.stopMs, use24h)}" } ?: ch.name,
         onClose = onClose,
         items = buildList {
@@ -748,7 +748,7 @@ private fun GuideEdgeScroll(content: @Composable () -> Unit) {
 
 /** A small LIVE / NEW tag after a show's title. */
 @Composable
-private fun GuideTitleTag(text: String, color: Color) {
+internal fun GuideTitleTag(text: String, color: Color) {
     Box(
         Modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp)).background(color.copy(alpha = 0.18f))
             .padding(horizontal = 6.dp, vertical = 1.dp),
