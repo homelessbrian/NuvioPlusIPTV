@@ -593,6 +593,20 @@ private fun Modifier.moreBelowFade(state: androidx.compose.foundation.lazy.LazyL
         }
 }
 
+/** Cards running into the panel on the right fade out over the last stretch instead of being cut off. */
+private fun Modifier.rightEdgeFade(): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val w = 56.dp.toPx().coerceAtMost(size.width)
+        if (w <= 0f) return@drawWithContent
+        drawRect(
+            Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - w, endX = size.width),
+            topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }
+
 @Composable
 private fun Note(text: String) {
     MuiText(text, size = 16, color = Mui.Dim, modifier = Modifier.padding(top = 24.dp))
@@ -951,7 +965,7 @@ private fun Sections(
     Column(Modifier.fillMaxSize()) {
     Row(Modifier.weight(1f).fillMaxWidth()) {
     Box(Modifier.weight(1f).fillMaxHeight()) {
-    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState), state = listState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
+    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState).let { if (panel != null) it.rightEdgeFade() else it }, state = listState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
         if (leagueObj != null) item(key = "league-head") { LeagueHeader(leagueObj, if (hasTable) onTable else null) }
         if (leagueObj == null && circles && d.sportLeagues.isNotEmpty()) item(key = "league-circles") {
             LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
