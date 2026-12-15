@@ -36,8 +36,6 @@ internal fun MuiTitleHero(
     descriptionLines: Int = 3,
     /** Films and one-offs have no episode list under the card, so it takes all the height there is ([height] is the least). */
     fill: Boolean = false,
-    /** Something under the text, inside the hero (a series page: the highlighted episode). */
-    footer: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? = null,
 ) {
     Box(modifier.fillMaxWidth().then(if (fill) Modifier.heightIn(min = height) else Modifier.height(height))) {
         if (backdrop != null) {
@@ -76,7 +74,6 @@ internal fun MuiTitleHero(
                 MuiText(description, size = 14, color = Mui.Text.copy(alpha = 0.75f), maxLines = descriptionLines, modifier = Modifier.widthIn(max = 640.dp))
             }
             people.forEach { MuiText(it, size = 13, color = Mui.Dim) }
-            footer?.invoke(this)
         }
     }
 }
