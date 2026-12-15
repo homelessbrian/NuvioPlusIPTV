@@ -16,6 +16,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Recordings
 - Modern Recordings and Downloads: the buttons on a show or film (Play, Series options, Backup Channels, Move To, Delete…) are now round icon buttons like overlay mode's; the one you're on widens to show its name. Hold OK on them still opens the options.
 - Modern series pages (Recordings and Downloads): the highlighted episode opens up again to show its description (slowly scrolling when it's long) and its channel or folder, right in the episode list. The episode description no longer sits in a box at the bottom of the show's details.
+- Modern Recordings: a show with only one recording now shows whether you've watched it, like episodes in a folder do: NEW, Watched or minutes left next to it in the list, a tick on the poster once watched (a thin progress line while part-watched), and the same tag in the "Recorded from" box on the right.
 
 
 ## Sports

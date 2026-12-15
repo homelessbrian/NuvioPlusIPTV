@@ -273,7 +273,14 @@ internal fun MuiRecordedTab(
                 ).joinToString(" · ")
                 val nextMs = if (entry is RecordedShow) nextOf(entry.title) else null
                 val recordingNow = eps.any { it.isRecording }
+                // A recording on its own (no folder of episodes): show where you are in it, like an episode row does.
+                val oneOff = entry !is RecordedShow && !recordingNow && newest.status != RecordingStatus.FAILED
+                val (oneWatched, oneResume) = states.firstOrNull() ?: (false to null)
+                val oneLeft = oneResume?.let { ms -> ((newest.durationSec * 1000 - ms) / 60_000).toInt().coerceAtLeast(1) }
                 MuiTitleRow(
+                    watched = oneOff && oneWatched,
+                    progress = if (oneOff && oneResume != null && newest.durationSec > 0) (oneResume / 1000.0 / newest.durationSec).toFloat() else null,
+                    state = if (oneOff) ({ MuiRecStateTag(oneWatched, oneLeft) }) else null,
                     extra = listOf(channelLine, detailLine).filter { it.isNotBlank() },
                     tag = when {
                         recordingNow -> stringResource(R.string.iptv_rec_info_recording_now).uppercase()
@@ -450,6 +457,9 @@ internal fun MuiRecordedTab(
                     }
                     if (resumeMs != null && single.durationSec > 0) {
                         MuiProgress((resumeMs / 1000.0 / single.durationSec).toFloat().coerceIn(0f, 1f), Modifier.width(150.dp), height = 4.dp)
+                    } else if (!failed && !single.isRecording) {
+                        // Watched or NEW (minutes left already shows in the line beside it).
+                        MuiRecStateTag(states[single.id]?.first == true, null)
                     }
                 }
             }
@@ -535,13 +545,7 @@ private fun MuiEpisodeRow(
                         if (rec.sizeBytes > 0) MuiText(sizeLabel(rec.sizeBytes), size = 12, color = Mui.Dim)
                     }
                     Box(Modifier.width(92.dp), contentAlignment = Alignment.CenterEnd) {
-                        when {
-                            watched -> MuiText(stringResource(R.string.iptv_rec_watched_label), size = 12, color = Mui.Dim)
-                            minutesLeft != null -> MuiText(stringResource(R.string.iptv_rec_minutes_left, minutesLeft), size = 12, color = Mui.Text)
-                            else -> Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Mui.accent).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                                MuiText(stringResource(R.string.iptv_rec_new_badge), size = 11, color = Mui.onAccent, strong = true)
-                            }
-                        }
+                        MuiRecStateTag(watched, minutesLeft)
                     }
                 }
             }
@@ -557,6 +561,18 @@ private fun MuiEpisodeRow(
                 }
                 CommercialStatusLine(rec)
             }
+        }
+    }
+}
+
+/** Where you are in a recording: Watched, N min left, or a NEW tag when it hasn't been started. */
+@Composable
+private fun MuiRecStateTag(watched: Boolean, minutesLeft: Int?) {
+    when {
+        watched -> MuiText(stringResource(R.string.iptv_rec_watched_label), size = 12, color = Mui.Dim)
+        minutesLeft != null -> MuiText(stringResource(R.string.iptv_rec_minutes_left, minutesLeft), size = 12, color = Mui.Text)
+        else -> Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Mui.accent).padding(horizontal = 6.dp, vertical = 2.dp)) {
+            MuiText(stringResource(R.string.iptv_rec_new_badge), size = 11, color = Mui.onAccent, strong = true)
         }
     }
 }
@@ -583,6 +599,12 @@ internal fun MuiTitleRow(
     /** A small tag after them: Recording now (red) or Next: … */
     tag: String? = null,
     tagLive: Boolean = false,
+    /** Watched to the end: a tick on the poster (as in the classic look). */
+    watched: Boolean = false,
+    /** How far through it you are (0–1): a thin line along the bottom of the poster. */
+    progress: Float? = null,
+    /** Shown before [tag]: e.g. a single recording's NEW / Watched / minutes left. */
+    state: (@Composable () -> Unit)? = null,
 ) {
     MuiFocusBox(
         modifier = modifier.fillMaxWidth().onPreviewKeyEvent { e ->
@@ -605,14 +627,26 @@ internal fun MuiTitleRow(
             Box(Modifier.width(78.dp).height(112.dp).clip(RoundedCornerShape(8.dp)).background(Mui.LogoBg), contentAlignment = Alignment.Center) {
                 if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else MuiLogo(logo, height = 32.dp, name = logoName)
+                if (progress != null && !watched) {
+                    MuiProgress(progress.coerceIn(0f, 1f), Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), height = 3.dp)
+                }
+                if (watched) {
+                    Box(
+                        Modifier.align(Alignment.TopEnd).padding(5.dp).clip(RoundedCornerShape(50))
+                            .background(Mui.accent).padding(horizontal = 6.dp, vertical = 1.dp),
+                    ) { MuiText("✓", size = 11, color = Mui.onAccent, strong = true) }
+                }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 MuiText(title, size = 16, strong = true, maxLines = 2)
                 // The poster stands alone: no channel logo beside the line (it only shows when there is no poster).
                 MuiText(sub, size = 13, color = Mui.Text.copy(alpha = 0.9f), maxLines = 2)
                 extra.forEach { MuiText(it, size = 12, color = Mui.Dim) }
-                if (tag != null) Box(Modifier.clip(RoundedCornerShape(4.dp)).background(if (tagLive) Mui.Live else Mui.accent).padding(horizontal = 6.dp, vertical = 1.dp)) {
-                    MuiText(tag, size = 10, color = if (tagLive) Mui.Text else Mui.onAccent, strong = true)
+                if (state != null || tag != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    state?.invoke()
+                    if (tag != null) Box(Modifier.clip(RoundedCornerShape(4.dp)).background(if (tagLive) Mui.Live else Mui.accent).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                        MuiText(tag, size = 10, color = if (tagLive) Mui.Text else Mui.onAccent, strong = true)
+                    }
                 }
             }
         }
