@@ -17,6 +17,10 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern guide: channel rows now line up with the group list beside them (they sat up to half a row lower), and the top of the guide is a bit tighter so more channels fit.
 - Modern look: Background colour "Match theme" now shows the background that goes with your app theme (Arctic Blue theme gets the Arctic Blue background, and so on) instead of plain grey.
 - Modern guide: going back through earlier shows now keeps going as you move left (earlier hours load by themselves, up to the channel's catch-up), instead of stopping after one 3-hour step.
+- Modern Live TV: the remote's own buttons now work in the guide and channel list like the classic guide: hold Back or press Play/Pause to go back to full screen on what's playing, Stop stops the preview, 0-9 jumps to a channel number, CH+/CH- and Page Up/Down move eight channels, fast-forward/rewind move along the row, Last channel plays the previous one, Menu/Info opens the channel's options, and the remote's Search button opens search.
+- Modern guide: OK on a channel or a show on now now follows "Show preview" and "open full screen on select" (the preview first, then full screen), like the classic guide.
+- Modern guide: Show program times (start and end under each show) and Mark the playing channel now work in the new look.
+- Modern guide and Channels: hold OK on a playlist heading for Rename playlist, guide matching and Update now, and Choose stream is back in the channel options for stations with several copies.
 
 ## Rewind Anytime
 

@@ -149,8 +149,18 @@ internal fun MuiGuide(
     onShowMenu: (LiveChannel, EpgProgram?) -> Unit = { _, _ -> },
     /** Back while looking at another day: the guide goes back to today. */
     onBackToToday: () -> Unit = {},
+    /** OK on a channel or a show on now: honours Show preview / open full screen on select, as the classic guide does. */
+    onChannelOk: ((LiveChannel) -> Unit)? = null,
+    /** The channel the highlight is on (the remote's Menu / Info button opens its menu). */
+    onChannelFocus: (String) -> Unit = {},
+    /** A channel to jump to (a number typed on the remote); [onJumpUsed] once the highlight has gone there. */
+    jumpKey: String? = null,
+    onJumpUsed: () -> Unit = {},
+    /** Hold OK on a playlist heading in the group list: that playlist's menu. */
+    onPlaylistMenu: (String) -> Unit = {},
 ) {
     val settings by vm.settings.collectAsState()
+    val okChannel: (LiveChannel) -> Unit = onChannelOk ?: onWatch
     val replayUnavailable = stringResource(R.string.mui_guide_replay_unavailable)
     // The guide fits whatever room it gets: the channel column is about a quarter of the width and the
     // timeline shows roughly three hours, on a 32" TV, a 4K screen or a monitor alike, with nothing cut off.
@@ -241,6 +251,39 @@ internal fun MuiGuide(
         }
     }
 
+    /** Moves the highlight to row [to], keeping the time you are on (Page Up / Down and CH+ / CH-). */
+    suspend fun jumpRow(to: Int) {
+        val ch = channels.getOrNull(to) ?: return
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == to }) {
+            listState.scrollToItem((to - 2).coerceAtLeast(0))
+            withFrameNanos { }
+            withFrameNanos { }
+        }
+        if (onName) {
+            runCatching { reqFor(nameKey(ch)).requestFocus() }
+            return
+        }
+        val inWin = inWindow(ch)
+        val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs }
+            ?: inWin.minByOrNull { kotlin.math.abs(it.startMs - nav.anchor) }
+        nav.vertical = true
+        nav.holdLeft = true
+        var ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false)
+        if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
+        if (!ok) nav.vertical = false
+        delay(600)
+        nav.holdLeft = false
+    }
+    // A channel number typed on the remote: the highlight goes to that channel (its group is already showing).
+    LaunchedEffect(jumpKey, channels) {
+        val k = jumpKey ?: return@LaunchedEffect
+        val idx = channels.indexOfFirst { it.key == k }
+        if (idx < 0) return@LaunchedEffect
+        delay(80)
+        focusNow(idx)
+        onJumpUsed()
+    }
+
     var guideOpened by remember { mutableStateOf(false) }
     LaunchedEffect(wPx > 0, day) {
         if (wPx == 0) return@LaunchedEffect
@@ -262,6 +305,8 @@ internal fun MuiGuide(
         hScroll.scrollTo(with(density) { (((focusTime - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
         // Browsing the group list: the highlight stays in the list (OK or Right goes to the channels).
         if (groupsOpen) return@LaunchedEffect
+        // A typed channel number picks the row itself.
+        if (jumpKey != null) return@LaunchedEffect
         delay(60)
         focusNow(0)
     }
@@ -475,6 +520,7 @@ internal fun MuiGuide(
             },
             onGroupMenu = onGroupMenu,
             onToggleHeading = { vm.togglePlaylistCollapsed(it) },
+            onPlaylistMenu = onPlaylistMenu,
             onSearch = { groupsOpen = false; onSearch() },
             onRight = { closeGroups() },
         )
@@ -552,6 +598,31 @@ internal fun MuiGuide(
                             withFrameNanos { }
                             runCatching { reqFor(nameKey(channels[to])).requestFocus() }
                         } else focusNow(to, centre = false)
+                    }
+                    return@onPreviewKeyEvent true
+                }
+                // CH+ / CH- and Page Up / Down: eight channels at a time. Fast-forward / rewind: about two hours along the row.
+                val pageUp = e.key == Key.PageUp || e.key == Key.ChannelUp
+                val pageDown = e.key == Key.PageDown || e.key == Key.ChannelDown
+                val forward = e.key == Key.MediaFastForward
+                val rewind = e.key == Key.MediaRewind
+                if (pageUp || pageDown || forward || rewind) {
+                    if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent true
+                    val on = selected ?: return@onPreviewKeyEvent true
+                    if (pageUp || pageDown) {
+                        val at = channels.indexOfFirst { it.key == on.first.key }
+                        if (at < 0) return@onPreviewKeyEvent true
+                        val to = (at + if (pageUp) -8 else 8).coerceIn(0, channels.lastIndex)
+                        if (to != at) { nav.anchor = on.second?.startMs ?: nav.anchor; scope.launch { jumpRow(to) } }
+                    } else if (!onName) {
+                        val ch = on.first
+                        val from = on.second?.startMs ?: now
+                        val target = from + if (forward) 2 * 3_600_000L else -2 * 3_600_000L
+                        val list = inWindow(ch)
+                        val to = list.firstOrNull { target >= it.startMs && target < it.stopMs }
+                            ?: if (forward) list.lastOrNull() else list.firstOrNull()
+                        if (to != null && to.startMs != on.second?.startMs) scope.launch { runCatching { reqFor(cellKey(ch, to)).requestFocus() } }
+                        else if (rewind && ch.catchup != null) goBackEarlier(ch, on.second)
                     }
                     return@onPreviewKeyEvent true
                 }
@@ -655,13 +726,14 @@ internal fun MuiGuide(
                                 onFocusChange = { f ->
                                     if (f) {
                                         onName = true
+                                        onChannelFocus(ch.key)
                                         selected = ch to programs[ch.key].orEmpty().firstOrNull { it.isLive(now) }
                                         nav.anchor = now
                                     }
                                 },
-                                onClick = { onWatch(ch) }, onLong = { onChannelMenu(ch) },
-                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys) }
-                        } else GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys)
+                                onClick = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
+                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey) }
+                        } else GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey)
                         GuideEdgeScroll(keepLeft = { nav.holdLeft }) {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
@@ -670,8 +742,8 @@ internal fun MuiGuide(
                                     GuideCell(
                                         x = 0.dp, w = totalW, title = stringResource(R.string.mui_no_information), live = false, past = false, progress = 0f,
                                         requester = reqFor(cellKey(ch, null)), scrollPx = { hScroll.value },
-                                        onFocus = { onName = false; selected = ch to null; nav.focused(now, null, 0L) },
-                                        onOk = { onWatch(ch) }, onLong = { onChannelMenu(ch) },
+                                        onFocus = { onName = false; onChannelFocus(ch.key); selected = ch to null; nav.focused(now, null, 0L) },
+                                        onOk = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
                                     )
                                 } else inWindow.forEach { p ->
                                     val s = maxOf(p.startMs, windowStart)
@@ -685,17 +757,19 @@ internal fun MuiGuide(
                                     GuideCell(
                                         x = x, w = w, title = marks.title, live = live, past = p.stopMs <= now,
                                         liveTag = marks.live && p.stopMs > now, newTag = marks.isNew,
+                                        times = if (settings.showProgramTimes && w > 64.dp) com.nuvio.tv.livetv.ui.formatRange(p.startMs, p.stopMs, settings.use24HourClock) else null,
                                         progress = if (live) p.progress(now) else 0f,
                                         replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
                                         onFocus = {
                                             onName = false
+                                            onChannelFocus(ch.key)
                                             selected = ch to p
                                             nav.focused(now, p, windowStart + (hScroll.value / ppmPx * 60_000f).toLong())
                                         },
                                         onOk = {
                                             when {
-                                                live -> onWatch(ch)
+                                                live -> okChannel(ch)
                                                 // A past show with catch-up: OK plays it (hold OK still opens the menu).
                                                 replay -> if (vm.playCatchup(ch, p)) onWatchArchive() else LiveTvNotice.show(replayUnavailable)
                                                 else -> onShowMenu(ch, p)
@@ -820,7 +894,7 @@ internal fun GuideProgramDescription(vm: LiveTvViewModel, channel: LiveChannel, 
  * long names on two lines, or detailed rows (the matchup above the feed name and number).
  */
 @Composable
-private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false) {
+private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false, playing: Boolean = false) {
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(
@@ -833,6 +907,11 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                 if (focused) drawRoundRect(
                     accent, Offset(0f, size.height * 0.2f), Size(4.dp.toPx(), size.height * 0.6f),
                     androidx.compose.ui.geometry.CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+                )
+                // Settings › Live TV › Mark the playing channel: an outline around the channel that is playing.
+                if (playing && s.markPlayingChannel && !focused) drawRoundRect(
+                    accent, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx(), 14.dp.toPx()),
                 )
             }
             .padding(start = 8.dp, end = 10.dp),
@@ -943,6 +1022,8 @@ private fun GuideCell(
     /** The title marks the show as live / new (shown as tags after the title, as in the classic guide). */
     liveTag: Boolean = false,
     newTag: Boolean = false,
+    /** The show's start and end under its title (Settings › Live TV › Show program times). */
+    times: String? = null,
     requester: FocusRequester?,
     scrollPx: () -> Int,
     onFocus: () -> Unit,
@@ -977,6 +1058,7 @@ private fun GuideCell(
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
+            Column(verticalArrangement = Arrangement.Center) {
             Row(verticalAlignment = Alignment.CenterVertically) {
             if (replay) {
                 androidx.compose.material3.Icon(
@@ -1002,6 +1084,8 @@ private fun GuideCell(
             )
             if (liveTag) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
             if (newTag) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
+            }
+            if (times != null) MuiText(times, size = 13, color = Mui.Dim, maxLines = 1)
             }
         }
     }
@@ -1214,6 +1298,7 @@ private fun GuideGroupColumn(
     onPick: (com.nuvio.tv.livetv.model.ChannelGroup) -> Unit,
     onGroupMenu: (com.nuvio.tv.livetv.model.ChannelGroup) -> Unit,
     onToggleHeading: (String) -> Unit,
+    onPlaylistMenu: (String) -> Unit = {},
     onSearch: () -> Unit,
     onRight: () -> Unit,
 ) {
@@ -1271,6 +1356,7 @@ private fun GuideGroupColumn(
                                 holdsSelected = groups.any { it.id == selectedId && it.section == h },
                                 requester = if (i == at) selectedReq else null,
                                 onOk = { onToggleHeading(h) },
+                                onLong = { onPlaylistMenu(h) },
                             )
                         } else e.group?.let { g ->
                             GuideGroupTile(
@@ -1360,10 +1446,11 @@ private fun GuidePlaylistHeading(
     holdsSelected: Boolean,
     requester: FocusRequester?,
     onOk: () -> Unit,
+    onLong: () -> Unit = {},
 ) {
     MuiFocusBox(
         Modifier.fillMaxWidth().height(ROW_H).padding(vertical = 4.dp, horizontal = 2.dp),
-        shape = RoundedCornerShape(14.dp), scale = 1f, requester = requester, onClick = onOk,
+        shape = RoundedCornerShape(14.dp), scale = 1f, requester = requester, onClick = onOk, onLong = onLong,
     ) { focused ->
         Row(
             Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)).background(if (focused) Mui.Focus else Color.Transparent).padding(horizontal = 14.dp),

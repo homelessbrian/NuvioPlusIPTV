@@ -85,10 +85,19 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **OK** on the group name above the times | The group list |
 | Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark); today only |
 | **◀ / ▶** buttons and the date in the top bar (next to Guide) | Move the guide a day back or forward (as far as the guide reaches); **OK** on the date goes back to today. Today shows from just before now to midnight, and at least six hours ahead |
-| **OK** | On now: plays it. A past show with ↺: plays it from the archive. Anything else: its menu |
+| **OK** | On now: plays it (in the preview first, then full screen; straight to full screen when **Show preview** is off or **open full screen on select** is on). A past show with ↺: plays it from the archive. Anything else: its menu |
 | Hold **OK** | The show's menu: watch from the start, Programme info (the full description), Fix match, Record / Cancel recording, Remind me / Cancel reminder, channel options. Closing it puts the highlight back on the show |
 | **▲** on the first channel / **▼** on the last | A tap goes round to the other end of the list (once the button is let go); holding stops at the end |
 | Hold **▲** on the first channel | Up to the tabs, the round Search and ⚙ buttons (onto the tab you are on); the same on the Channels tab |
+| **Hold Back** or **Play/Pause** (guide and Channels tab) | Back to full screen on what's playing |
+| **Stop** | Stops the preview |
+| **0–9** | Type a channel number; a moment after the last digit the highlight goes to that channel (its group shows if it is in another) |
+| **CH+ / CH−** · **Page Up / Down** | Eight channels up / down (both tabs) |
+| **⏩ / ⏪** (guide) | About two hours along the row; ⏪ keeps going back into catch-up at the start |
+| **Last channel** | Plays the channel before |
+| **Menu** or **Info** | The options of the channel the highlight is on |
+| **Search** (remote button) | Opens the full search |
+| Hold **OK** on a playlist heading (both group lists) | **Rename playlist…** · add-on lists also **Guide matching** on/off · **Update now** |
 
 With more than one playlist (and Group by playlist on), the group lists of both tabs have a heading per playlist: **OK** on a heading folds or unfolds that playlist's groups, and it stays folded until you open it again.
 

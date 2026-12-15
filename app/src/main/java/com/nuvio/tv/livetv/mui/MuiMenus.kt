@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.LibraryAdd
 import androidx.compose.material.icons.filled.FolderOff
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -331,6 +332,9 @@ internal fun MuiChannelOptions(
     use24h: Boolean = true,
     /** Opened from a show in the guide: Program info, Find, Fix match and the series items are about that show. */
     pickedShow: com.nuvio.tv.livetv.model.EpgProgram? = null,
+    /** A station with several copies (Group duplicate channels): how many, and the picker for them. */
+    streamCount: Int = 0,
+    onChooseStream: () -> Unit = {},
 ) {
     var sheet by remember { mutableStateOf(ChannelSheet.MENU) }
     /** The show Fix match is open for. */
@@ -387,6 +391,13 @@ internal fun MuiChannelOptions(
                     }
                     // ---- watching
                     add(MuiItem(stringResource(R.string.mui7_watch_full), icon = Icons.Filled.Fullscreen) { onClose(); onWatch(channel) })
+                    if (streamCount > 1) {
+                        add(MuiItem(
+                            stringResource(R.string.iptv_choose_stream),
+                            hint = androidx.compose.ui.res.pluralStringResource(R.plurals.iptv_grouped_stream_count, streamCount, streamCount),
+                            icon = Icons.Filled.Tv,
+                        ) { onChooseStream() })
+                    }
                     if (channel.catchup != null) {
                         add(MuiItem(stringResource(R.string.mui7_archive_title), hint = stringResource(R.string.mui7_archive_hint), icon = Icons.Filled.History) { sheet = ChannelSheet.ARCHIVE })
                     }
