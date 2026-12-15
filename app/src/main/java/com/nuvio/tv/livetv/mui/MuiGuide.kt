@@ -98,7 +98,7 @@ import kotlinx.coroutines.delay
 private const val HALF_HOUR = 30 * 60_000L
 private val PPM = 5.5.dp        // width of one minute (design: 165 px per half hour)
 private val NAME_W = 313.dp
-private val ROW_H = 64.dp
+private val ROW_H = 56.dp
 
 /**
  * The Guide tab: a detail card for the show you are on, a time ruler, and one row per channel with
