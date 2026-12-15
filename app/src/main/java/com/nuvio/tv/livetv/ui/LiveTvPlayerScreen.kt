@@ -1454,7 +1454,7 @@ fun LiveTvPlayerScreen(
                 val next = viewModel.nextProgram(b.key, browseProgram?.stopMs ?: tick)
                 val browseParts = remember(shown?.description, shown?.year) { splitDescriptionYear(shown?.description, shown?.year) }
                 LiveTvPlayerPanel(
-                    background = ModernLook.barBackground(settings.panelBackground),
+                    background = settings.panelBackground,
                     channel = b,
                     mode = PanelMode.LIVE,
                     full = false,
@@ -1655,7 +1655,7 @@ fun LiveTvPlayerScreen(
                         if (archive) cs?.program?.title?.let { titleMarks(it).title }
                         else programs[ch.key]?.firstOrNull { ms >= it.startMs && ms < it.stopMs }?.title?.let { titleMarks(it).title }
                     },
-                    background = ModernLook.barBackground(settings.panelBackground),
+                    background = settings.panelBackground,
                     channel = ch,
                     mode = mode,
                     full = panelFull || pausedNow,
@@ -1820,7 +1820,7 @@ fun LiveTvPlayerScreen(
                     .align(Alignment.BottomEnd)
                     .padding(end = 48.dp, bottom = 48.dp)
                     .widthIn(max = 420.dp)
-                    .glass(glassColor(ModernLook.barBackground(settings.panelBackground)), RoundedCornerShape(16.dp))
+                    .glass(glassColor(settings.panelBackground), RoundedCornerShape(16.dp))
                     .padding(horizontal = 22.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -1905,7 +1905,7 @@ fun LiveTvPlayerScreen(
                 onPane = {},
                 onClose = { sportsGamesOpen = false },
                 modifier = Modifier.align(Alignment.BottomCenter),
-                panelBackground = ModernLook.barBackground(settings.panelBackground),
+                panelBackground = settings.panelBackground,
             )
         }
         // The game panel over the video (play bar's Game button, the goal pop-up, the Games list).
@@ -1919,7 +1919,7 @@ fun LiveTvPlayerScreen(
                 game = panelGame,
                 vm = sports,
                 startTab = gamePanelTab,
-                background = glassColor(ModernLook.barBackground(settings.panelBackground)),
+                background = glassColor(settings.panelBackground),
                 onOpenGamePage = { gamePanelOpen = false; onOpenSportsGame(panelGame.id) },
                 onClose = { gamePanelOpen = false },
                 modifier = Modifier.align(Alignment.CenterEnd),
@@ -1961,7 +1961,7 @@ fun LiveTvPlayerScreen(
     }
 
     // Menus over the video are as dark as the play bar (Settings › Play Bar Background).
-    androidx.compose.runtime.CompositionLocalProvider(LocalLiveDialogGlass provides ModernLook.barBackground(settings.panelBackground)) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalLiveDialogGlass provides settings.panelBackground) {
     when (dialog) {
         PlayerDialog.OPTIONS -> current?.let { ch ->
             val archive = playback.catchupTitle != null
@@ -2006,7 +2006,7 @@ fun LiveTvPlayerScreen(
                     streamInfoRows(context, viewModel.playback.player, ch, viewModel.pictureShapeOf(ch.key), viewModel.playback.captionsInfo())
                 },
                 bottom = 168.dp,
-                background = ModernLook.barBackground(settings.panelBackground),
+                background = settings.panelBackground,
                 isFavorite = ch.key in user.favorites,
                 recording = recordings.any { it.channelKey == ch.key && it.isRecording },
                 audioLabel = viewModel.playback.audioLabel(),

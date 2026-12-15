@@ -142,7 +142,15 @@ internal fun ModernGearMain(
     GearSection(stringResource(R.string.mpb_play_bar))
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         SheetRow(stringResource(R.string.mpb_quick_channels), quickChannelsLabel(quickSettings), arrow = true) { onPage("quick") }
-        // No Bar darkness row in the Modern Interface: not needed there (the saved choice is left as it is).
+        SheetRow(
+            stringResource(R.string.mpb_bar_darkness),
+            when (background) {
+                "darker" -> stringResource(R.string.iptv_settings_standard)
+                "solid" -> stringResource(R.string.iptv_settings_darkest)
+                else -> stringResource(R.string.iptv_settings_lightest)
+            },
+            onClick = onBackground
+        )
         SheetRow(stringResource(R.string.mpb_play_bar_layout), null, arrow = true, onClick = onCustomize)
         SheetRow(stringResource(R.string.mpb_screen_size), sizeLabel, arrow = true, onClick = onSizing)
         val secs = quickSettings.infoBannerSeconds

@@ -23,12 +23,6 @@ internal object ModernLook {
     var on by mutableStateOf(false)
 
     /**
-     * The play bar's darkness to draw with: the Modern Interface has no Bar darkness setting, so it always uses the
-     * standard one (a saved Lightest/Darkest from the classic look would otherwise put a heavy block on its screens).
-     */
-    fun barBackground(saved: String): String = if (on) "darker" else saved
-
-    /**
      * Whether this build offers the Modern Interface at all: test builds (and debug builds) only,
      * until every Live TV screen has the new look. Release builds always show the classic look.
      */
