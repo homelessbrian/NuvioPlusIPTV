@@ -482,7 +482,7 @@ internal fun MuiRecordedTab(
 }
 
 /** The height of the four episode rows (and the gaps between them) under a series' hero. */
-internal val MuiEpisodeBlock = 4 * 44.dp + 3 * 4.dp + 8.dp
+internal val MuiEpisodeBlock = 44.dp * 4 + 4.dp * 3 + 8.dp
 
 /**
  * One episode, always one line of the same height: its name and number, then when it aired, how long it is and how big
@@ -786,7 +786,7 @@ internal fun MuiSeriesTab(
             )
             else LazyColumn(
                 // Room for the next two recordings (40 dp rows).
-                Modifier.padding(horizontal = 12.dp).height(2 * 40.dp + 2.dp + 8.dp).muiGlowRoom(),
+                Modifier.padding(horizontal = 12.dp).height(40.dp * 2 + 2.dp + 8.dp).muiGlowRoom(),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 contentPadding = muiGlowPadding(bottom = 8.dp),
             ) {

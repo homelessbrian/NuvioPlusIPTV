@@ -29,6 +29,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - New Sports setting "Include Hidden Groups" (off by default): turn it on and channels in groups you hid from Live TV can also be found for games. Hidden channels and hidden playlists still stay out. It takes effect at the next channel search.
 
 ## Other
+- Fixed the compile errors that stopped the last test build (episode list sizes on the Modern Recordings page and three icons in overlay mode).
 - Modern Sports game page: the Sort · Recheck menu now reliably takes the highlight, even on slower TVs (all new-look menus now keep trying until the highlight is inside).
 - Modern Sports (All Events, sport and league pages): while a game plays in the video window, highlighting another game now shows that game's score above the video.
 - Modern guide: less empty space between the info panel and the times, to make room for another channel row and less empty space under the last row (rows keep their size).
