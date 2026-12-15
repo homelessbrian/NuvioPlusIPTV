@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
@@ -33,8 +34,10 @@ internal fun MuiTitleHero(
     modifier: Modifier = Modifier,
     people: List<String> = emptyList(),
     descriptionLines: Int = 3,
+    /** Films and one-offs have no episode list under the card, so it takes all the height there is ([height] is the least). */
+    fill: Boolean = false,
 ) {
-    Box(modifier.fillMaxWidth().height(height)) {
+    Box(modifier.fillMaxWidth().then(if (fill) Modifier.heightIn(min = height) else Modifier.height(height))) {
         if (backdrop != null) {
             coil3.compose.AsyncImage(
                 model = backdrop, contentDescription = null,

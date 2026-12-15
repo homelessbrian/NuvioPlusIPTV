@@ -214,6 +214,8 @@ internal fun MuiRecordedTab(
     onDelete: (LiveTvRecording) -> Unit = onMenu,
     onDeleteAll: (RecordedShow) -> Unit = {},
     onSeriesBackups: (SeriesRule) -> Unit = onSeriesOptions,
+    /** When a show's series rule records next (ms), by show title; null when nothing is scheduled. */
+    nextOf: (String) -> Long? = { null },
 ) {
     if (entries.isEmpty()) return
     val context = LocalContext.current
@@ -254,7 +256,27 @@ internal fun MuiRecordedTab(
                     durationLabel(context, newest.durationSec).takeIf { newest.durationSec > 0 },
                 ).joinToString(" · ")
                 val selected = entry.key == shown.key
+                val rowArt = eps.firstNotNullOfOrNull { art[it.id] }
+                val rowBytes = eps.sumOf { it.sizeBytes }
+                val channelLine = if (entry is RecordedShow) listOfNotNull(
+                    newest.channelName.takeIf { it.isNotBlank() },
+                    shortDayLabel(context, airedOf(newest)),
+                ).joinToString(" · ") else newest.channelName
+                val detailLine = listOfNotNull(
+                    rowArt?.genres?.take(2)?.takeIf { it.isNotEmpty() }?.joinToString(", "),
+                    rowArt?.rating?.let { "★ $it" },
+                    sizeLabel(rowBytes).takeIf { rowBytes > 0 },
+                ).joinToString(" · ")
+                val nextMs = if (entry is RecordedShow) nextOf(entry.title) else null
+                val recordingNow = eps.any { it.isRecording }
                 MuiTitleRow(
+                    extra = listOf(channelLine, detailLine).filter { it.isNotBlank() },
+                    tag = when {
+                        recordingNow -> stringResource(R.string.iptv_rec_info_recording_now).uppercase()
+                        nextMs != null -> stringResource(R.string.calendar_next_airing, shortDayLabel(context, nextMs) + " " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(Date(nextMs))).uppercase()
+                        else -> null
+                    },
+                    tagLive = recordingNow,
                     modifier = Modifier.then(if (entry.key == entries.first().key) Modifier.focusRequester(firstRequester) else Modifier),
                     requester = req,
                     selected = selected,
@@ -330,7 +352,9 @@ internal fun MuiRecordedTab(
                 description = titleArt?.about ?: if (!series) recordingAbout(single, about) else null,
                 height = 300.dp,
                 people = people,
-                descriptionLines = 3,
+                descriptionLines = if (series) 3 else 5,
+                fill = !series,
+                modifier = if (series) Modifier else Modifier.weight(1f),
             )
             // ---- The buttons. Hold OK (or Menu) on one: the recording's options.
             val failed = single.status == RecordingStatus.FAILED
@@ -521,6 +545,11 @@ internal fun MuiTitleRow(
     onFocus: () -> Unit,
     onLong: () -> Unit,
     onClick: () -> Unit,
+    /** More small lines under [sub] (channel and latest date, genre and size…). */
+    extra: List<String> = emptyList(),
+    /** A small tag after them: Recording now (red) or Next: … */
+    tag: String? = null,
+    tagLive: Boolean = false,
 ) {
     MuiFocusBox(
         modifier = modifier.fillMaxWidth().onPreviewKeyEvent { e ->
@@ -544,10 +573,14 @@ internal fun MuiTitleRow(
                 if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else MuiLogo(logo, height = 32.dp, name = logoName)
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 MuiText(title, size = 16, strong = true, maxLines = 2)
                 // The poster stands alone: no channel logo beside the line (it only shows when there is no poster).
-                MuiText(sub, size = 12, color = Mui.Dim, maxLines = 2)
+                MuiText(sub, size = 13, color = Mui.Text.copy(alpha = 0.9f), maxLines = 2)
+                extra.forEach { MuiText(it, size = 12, color = Mui.Dim) }
+                if (tag != null) Box(Modifier.clip(RoundedCornerShape(4.dp)).background(if (tagLive) Mui.Live else Mui.accent).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                    MuiText(tag, size = 10, color = if (tagLive) Mui.Text else Mui.onAccent, strong = true)
+                }
             }
         }
     }

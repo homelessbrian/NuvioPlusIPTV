@@ -254,6 +254,7 @@ internal fun MuiDownloadsTab(
                 }
                 val title: String
                 val sub: String
+                var extra: List<String> = emptyList()
                 val poster: String?
                 when (item) {
                     is DlMovie -> {
@@ -270,6 +271,8 @@ internal fun MuiDownloadsTab(
                         title = item.s.name
                         poster = item.s.poster
                         sub = item.s.countLabel()
+                        extra = item.s.episodes.filter { it.status == VodDownloadStatus.COMPLETE }.sumOf { it.bytes }
+                            .takeIf { it > 0 }?.let { listOf(RecordingStorage.sizeLabel(context, it)) } ?: emptyList()
                     }
                 }
                 MuiTitleRow(
@@ -281,6 +284,7 @@ internal fun MuiDownloadsTab(
                     logoName = title,
                     title = title,
                     sub = sub,
+                    extra = extra,
                     onFocus = { focusedKey = item.key },
                     onLong = { if (item is DlShow) onOpenShow(item.key) else onOptions((item as DlMovie).d) },
                     onClick = {
@@ -519,7 +523,9 @@ private fun MuiDownloadMovieCard(
                 info?.director?.take(2)?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.cast_role_director) + ": " + it.joinToString(", ") },
                 info?.cast?.take(4)?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.pause_cast_label) + ": " + it.joinToString(", ") },
             ),
-            descriptionLines = 3,
+            descriptionLines = 5,
+            fill = true,
+            modifier = Modifier.weight(1f),
         )
         if (d.status == VodDownloadStatus.DOWNLOADING) MuiProgress(d.fraction(), Modifier.width(320.dp).padding(horizontal = 26.dp).padding(top = 8.dp), height = 3.dp)
         // ---- The buttons. Left on the first one goes back to the list.

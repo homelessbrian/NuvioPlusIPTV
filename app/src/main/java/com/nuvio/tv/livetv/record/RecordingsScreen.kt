@@ -922,6 +922,10 @@ fun RecordingsScreen(
                             onDelete = { confirmDelete = it },
                             onDeleteAll = { confirmDeleteShow = it },
                             onSeriesBackups = { seriesBackupMenu = it.id },
+                            nextOf = { title ->
+                                val ruleId = seriesRules.firstOrNull { !it.matchKeyword && posterKey(it.title) == posterKey(title) }?.id
+                                if (ruleId == null) null else schedules.filter { it.seriesId == ruleId && it.startMs > System.currentTimeMillis() }.minOfOrNull { it.startMs }
+                            },
                         )
                         else LazyVerticalGrid(
                             columns = GridCells.Fixed(POSTER_COLUMNS),
