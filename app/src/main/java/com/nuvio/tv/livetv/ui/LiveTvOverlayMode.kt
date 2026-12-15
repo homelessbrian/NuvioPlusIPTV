@@ -1418,20 +1418,43 @@ private fun ModernDetailsCard(
             }
         }
         if (description != null) ScrollingDescription(description, color = mui.Text.copy(alpha = 0.65f), size = osp(13f), maxLines = 4)
-        if (buttons.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            buttons.forEachIndexed { i, label ->
-                val on = i == focusedButton
-                val shape = RoundedCornerShape(50)
-                LiveText(
-                    label, size = osp(13f), weight = FontWeight.SemiBold,
-                    color = if (on) NuvioTheme.colors.TextPrimary else mui.Text,
-                    modifier = Modifier.clip(shape)
-                        .background(if (on) NuvioTheme.colors.FocusBackground else mui.Card)
-                        .border(2.dp, if (on) NuvioTheme.colors.FocusRing else Color.Transparent, shape)
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                )
+        // The buttons always stay on one line (so Down always means the full schedule): with room, every button shows its
+        // name; without, only the highlighted one keeps it and the others shrink to their icon.
+        if (buttons.isNotEmpty()) {
+            val labelWatch = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mui_watch_now)
+            val labelRecord = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mpb_record)
+            val labelStart = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mui_from_the_start)
+            val labelBackups = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mpb_backups)
+            FitButtonsRow { compact ->
+                buttons.forEachIndexed { i, label ->
+                    val on = i == focusedButton
+                    val iconOnly = compact && !on
+                    val shape = RoundedCornerShape(50)
+                    val icon = when (label) {
+                        labelWatch -> androidx.compose.material.icons.Icons.Filled.PlayArrow
+                        labelRecord -> androidx.compose.material.icons.Icons.Filled.FiberManualRecord
+                        labelStart -> androidx.compose.material.icons.Icons.Filled.History
+                        labelBackups -> androidx.compose.material.icons.Icons.Filled.FilterNone
+                        else -> androidx.compose.material.icons.Icons.Filled.Search
+                    }
+                    Row(
+                        Modifier.clip(shape)
+                            .background(if (on) NuvioTheme.colors.FocusBackground else mui.Card)
+                            .border(2.dp, if (on) NuvioTheme.colors.FocusRing else Color.Transparent, shape)
+                            .padding(horizontal = if (iconOnly) 11.dp else 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Icon(
+                            icon, contentDescription = if (iconOnly) label else null, modifier = Modifier.size(16.dp),
+                            tint = if (label == labelRecord) Color(0xFFFF5A5F) else if (on) NuvioTheme.colors.TextPrimary else mui.Text,
+                        )
+                        if (!iconOnly) LiveText(
+                            label, size = osp(13f), weight = FontWeight.SemiBold,
+                            color = if (on) NuvioTheme.colors.TextPrimary else mui.Text,
+                        )
+                    }
+                }
             }
         }
         if (upcoming.isNotEmpty()) {

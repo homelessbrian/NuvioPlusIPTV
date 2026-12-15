@@ -323,7 +323,7 @@ internal fun ModernPlayBar(
  * smaller to fit.
  */
 @Composable
-private fun FitButtonsRow(content: @Composable (compact: Boolean) -> Unit) {
+internal fun FitButtonsRow(content: @Composable (compact: Boolean) -> Unit) {
     androidx.compose.ui.layout.SubcomposeLayout(Modifier.fillMaxWidth()) { c ->
         val gap = 7.dp.roundToPx()
         fun row(compact: Boolean): @Composable () -> Unit = {

@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern overlay mode: the Watch now / Record / Backups / Find in Nuvio buttons stay on one line. When they don't all fit, only the highlighted one shows its name and the rest show an icon, so Down always opens the full schedule.
 - Modern Live TV: the top buttons now read Guide, then Channels.
 - Modern look: no box behind channel logos any more (guide, overlay, lists), so white logos are easy to see.
 
