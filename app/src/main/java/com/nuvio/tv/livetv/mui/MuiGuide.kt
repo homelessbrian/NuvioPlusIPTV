@@ -1288,10 +1288,11 @@ private fun GuideInfoPanel(
                 if ((p != null || com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch)) && GuideInfoPart.DESCRIPTION !in hid) info.description?.let { d ->
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                         val textSize = if (small) 13 else 14
-                        // A line of this text is about 1.25 times its size tall (it was counted as 1.4, which dropped a line that fit).
-                        val lineH = with(LocalDensity.current) { (textSize * 1.25f).sp.toDp() }
+                        // The classic guide's slow reading scroll: a line is 1.3 times the text size, and the text
+                        // fills the room, then slowly scrolls through the rest.
+                        val lineH = with(LocalDensity.current) { (textSize * 1.3f).sp.toDp() }
                         val lines = (maxHeight / lineH).toInt()
-                        if (lines >= 1) MuiText(d, size = textSize, color = Mui.Dim, maxLines = lines)
+                        if (lines >= 1) com.nuvio.tv.livetv.ui.ScrollingDescription(d, color = Mui.Dim, size = textSize.sp, maxLines = lines)
                     }
                 }
             }
