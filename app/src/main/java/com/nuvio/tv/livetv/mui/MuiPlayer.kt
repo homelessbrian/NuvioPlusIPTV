@@ -655,7 +655,7 @@ private fun BarHeader(
 ) {
     if (isVideo) {
         // A video, not a live channel: just its title. No channel logo, no EPG, no LIVE / NEXT.
-        MuiText(title, size = 26, weight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.fillMaxWidth())
+        MuiText(title, size = 26, weight = FontWeight.SemiBold, maxLines = 1, marquee = true, modifier = Modifier.fillMaxWidth())
         return
     }
     val curTime = cur?.let { formatClock(it.startMs, use24h) } ?: ""
@@ -740,7 +740,7 @@ private fun InlineLine(time: String, live: Boolean, title: String, dim: Boolean,
         }
         Box(Modifier.width(66.dp), contentAlignment = Alignment.Center) { if (showTag) { if (live) MuiLiveTag() else MuiNextTag() } }
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            MuiText(title, size = 19, weight = FontWeight.SemiBold, color = if (dim) Mui.Dim else Mui.Text, modifier = Modifier.weight(1f))
+            MuiText(title, size = 19, weight = FontWeight.SemiBold, color = if (dim) Mui.Dim else Mui.Text, marquee = !dim, modifier = Modifier.weight(1f))
             if (guide != null) {
                 Spacer(Modifier.width(16.dp))
                 MuiText(guide, size = if (live) 17 else 15, weight = if (live) FontWeight.SemiBold else FontWeight.Normal, color = if (live) Mui.Text else Mui.Dim, maxLines = 1)

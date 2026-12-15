@@ -21,6 +21,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -477,18 +478,25 @@ internal fun MuiText(
     align: androidx.compose.ui.text.style.TextAlign? = null,
     /** Real bold. Off for everything except the selected pill, section headings and match titles. [weight] is kept for callers and does not change the look. */
     strong: Boolean = false,
+    /** A single line too long for its room slides along once, as the classic guide does. Only for the focused item. */
+    marquee: Boolean = false,
 ) {
-    Text(
-        text = text,
-        modifier = modifier,
-        color = color,
-        fontSize = size.sp,
-        fontFamily = if (strong) com.nuvio.tv.ui.theme.MuiStrongFamily else null,
-        fontWeight = if (strong) FontWeight.Bold else FontWeight.Normal,
-        maxLines = maxLines,
-        textAlign = align,
-        overflow = TextOverflow.Ellipsis,
-    )
+    val slide = marquee && maxLines == 1
+    // A different text starts a fresh pass even if it measures to the same width.
+    androidx.compose.runtime.key(if (slide) text else null) {
+        Text(
+            text = text,
+            modifier = if (slide) modifier.basicMarquee(iterations = 1, initialDelayMillis = 1_200) else modifier,
+            color = color,
+            fontSize = size.sp,
+            fontFamily = if (strong) com.nuvio.tv.ui.theme.MuiStrongFamily else null,
+            fontWeight = if (strong) FontWeight.Bold else FontWeight.Normal,
+            maxLines = maxLines,
+            textAlign = align,
+            softWrap = !slide,
+            overflow = if (slide) TextOverflow.Clip else TextOverflow.Ellipsis,
+        )
+    }
 }
 
 /**

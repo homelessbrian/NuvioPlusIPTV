@@ -952,13 +952,13 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
             when {
                 s.detailedGuideRows -> {
                     val label = remember(ch.name) { com.nuvio.tv.livetv.ui.guideFeedLabel(ch.name) }
-                    MuiText(label.first, size = 16, weight = FontWeight.Bold, color = nameColor)
+                    MuiText(label.first, size = 16, weight = FontWeight.Bold, color = nameColor, marquee = focused)
                     val sub = listOfNotNull(label.second, ch.number.takeIf { s.showChannelNumbers }?.toString()).joinToString(" · ")
                     if (sub.isNotBlank()) MuiText(sub, size = 13, color = Mui.Dim)
                 }
                 s.twoLineChannelNames -> MuiText(ch.name, size = 16, weight = FontWeight.Bold, color = nameColor, maxLines = 2)
                 else -> {
-                    MuiText(ch.name, size = 17, weight = FontWeight.Bold, color = nameColor)
+                    MuiText(ch.name, size = 17, weight = FontWeight.Bold, color = nameColor, marquee = focused)
                     if (s.showChannelNumbers) MuiText("${ch.number}", size = 15, color = Mui.Dim)
                 }
             }
@@ -1103,7 +1103,7 @@ private fun GuideCell(
                 )
             }
             MuiText(
-                title, size = 17, weight = FontWeight.SemiBold,
+                title, size = 17, weight = FontWeight.SemiBold, marquee = focused,
                 color = if (past && !focused) Mui.Dim else Mui.Text,
                 // A show that began before the part you are looking at keeps its title in view: the title
                 // slides along with the left edge instead of scrolling away with the cell.
@@ -1121,7 +1121,7 @@ private fun GuideCell(
             if (liveTag) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
             if (newTag) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
             }
-            if (times != null) MuiText(times, size = 13, color = Mui.Dim, maxLines = 1)
+            if (times != null) MuiText(times, size = 13, color = Mui.Dim, maxLines = 1, marquee = focused)
             }
         }
     }
