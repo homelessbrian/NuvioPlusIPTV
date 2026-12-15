@@ -6,6 +6,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -26,6 +27,19 @@ object BackgroundWork {
     /** Short foreground priority for opening a channel, including provider link resolution. */
     fun protectLiveTune() {
         liveTuneUntil = TimeSource.Monotonic.markNow() + 1_500.milliseconds
+    }
+
+    private val artworkPrefetchSlot = Semaphore(1)
+
+    /** Drop overlapping speculative requests and leave visible artwork outside this slot. */
+    internal suspend fun prefetchArtworkWhenIdle(load: suspend () -> Unit) {
+        if (nuvioPlaying.value || liveHold.value || liveTuneUntil?.hasNotPassedNow() == true) return
+        if (!artworkPrefetchSlot.tryAcquire()) return
+        try {
+            load()
+        } finally {
+            artworkPrefetchSlot.release()
+        }
     }
 
     /** A bounded wait between optional stages. An explicit update can wake a waiting worker. */
