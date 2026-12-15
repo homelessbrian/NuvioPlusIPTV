@@ -212,7 +212,10 @@ internal fun MuiGuide(
     fun cellKey(ch: LiveChannel, p: EpgProgram?) = ch.key + "|" + (p?.startMs ?: -1L)
     fun nameKey(ch: LiveChannel) = ch.key + "|name"
     // Favourite channels get a star after their name (as in the classic guide and the Channels tab).
-    val favoriteList = vm.userState.collectAsState().value.favorites
+    val userNow = vm.userState.collectAsState().value
+    val favoriteList = userNow.favorites
+    // Quality badges (Settings › Quality badges): what the channel last played at, else what its name announces.
+    val qualityMap = if (settings.showQualityBadges) userNow.channelQuality else emptyMap()
     val favoriteKeys = remember(favoriteList) { favoriteList.toHashSet() }
     // Browse by channel name: true while the highlight is on a channel's name (Up / Down move between names).
     var onName by remember { mutableStateOf(false) }
@@ -732,8 +735,8 @@ internal fun MuiGuide(
                                     }
                                 },
                                 onClick = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
-                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey) }
-                        } else GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey)
+                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges)) }
+                        } else GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges))
                         GuideEdgeScroll(keepLeft = { nav.holdLeft }) {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
@@ -913,7 +916,7 @@ internal fun GuideProgramDescription(vm: LiveTvViewModel, channel: LiveChannel, 
  * long names on two lines, or detailed rows (the matchup above the feed name and number).
  */
 @Composable
-private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false, playing: Boolean = false) {
+private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false, playing: Boolean = false, quality: String? = null) {
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(
@@ -967,7 +970,17 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
             tint = if (rowSel) Mui.Text else Mui.Dim,
             modifier = Modifier.padding(start = 6.dp).size(16.dp),
         )
+        // Quality badge, last so they line up (as in the classic guide and the Channels tab).
+        if (quality != null) MuiQualityBadge(quality, rowSel, Modifier.padding(start = 6.dp))
     }
+}
+
+/** A channel's quality badge in the guide: the quality it last played at, else what its name or group announces. */
+@Composable
+private fun guideQuality(ch: LiveChannel, played: Map<String, String>, on: Boolean): String? {
+    if (!on) return null
+    val guessed = remember(ch.key, ch.name, ch.group) { com.nuvio.tv.livetv.model.QualityGuess.of(ch.name, ch.group) }
+    return played[ch.key] ?: played[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)] ?: guessed
 }
 
 /** What the guide remembers between key presses: the time Up and Down should land on. */
