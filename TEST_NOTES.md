@@ -13,6 +13,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Modern Recordings and Downloads: the buttons on a show or film (Play, Series options, Backup Channels, Move To, Delete…) are now round icon buttons like overlay mode's; the one you're on widens to show its name. Hold OK on them still opens the options.
 - Modern series pages (Recordings and Downloads): the highlighted episode opens up again to show its description (slowly scrolling when it's long) and its channel or folder, right in the episode list. The episode description no longer sits in a box at the bottom of the show's details.
 
 

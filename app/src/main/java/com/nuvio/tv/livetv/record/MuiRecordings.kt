@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.MuiActionRound
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiLogo
 import com.nuvio.tv.livetv.mui.MuiPill
@@ -372,27 +373,25 @@ internal fun MuiRecordedTab(
                     val next = byAired.firstOrNull { states[it.id]?.second != null }
                         ?: byAired.firstOrNull { states[it.id]?.first == false }
                         ?: eps.maxByOrNull { airedOf(it) } ?: single
-                    MuiPill(
-                        stringResource(R.string.mui_play_next) + " · " + episodeLabel(context, next),
-                        selected = false, requester = buttonReq, height = 40.dp,
-                        onLong = { onMenu(next) }, onClick = { onPlay(next) },
+                    MuiActionRound(
+                        androidx.compose.material.icons.Icons.Filled.PlayArrow, stringResource(R.string.mui_play_next) + " · " + episodeLabel(context, next),
+                        requester = buttonReq, onLong = { onMenu(next) }, onClick = { onPlay(next) },
                     )
                     if (rule != null) {
-                        MuiPill(stringResource(R.string.mui_rec_series_options), selected = false, height = 40.dp, onClick = { onSeriesOptions(rule) })
-                        if (!rule.matchKeyword) MuiPill(stringResource(R.string.iptv_series_backup_title), selected = false, height = 40.dp, onClick = { onSeriesBackups(rule) })
+                        MuiActionRound(androidx.compose.material.icons.Icons.Filled.Tune, stringResource(R.string.mui_rec_series_options), onClick = { onSeriesOptions(rule) })
+                        if (!rule.matchKeyword) MuiActionRound(androidx.compose.material.icons.Icons.Filled.FilterNone, stringResource(R.string.iptv_series_backup_title), onClick = { onSeriesBackups(rule) })
                     }
-                    if (onMove != null) MuiPill(stringResource(R.string.iptv_rec_move_all_to), selected = false, height = 40.dp, onClick = { onMove(eps) })
-                    MuiPill(stringResource(R.string.iptv_rec_delete_all), selected = false, height = 40.dp, onClick = { onDeleteAll(shown) })
+                    if (onMove != null) MuiActionRound(androidx.compose.material.icons.Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.iptv_rec_move_all_to), onClick = { onMove(eps) })
+                    MuiActionRound(androidx.compose.material.icons.Icons.Filled.Delete, stringResource(R.string.iptv_rec_delete_all), onClick = { onDeleteAll(shown) })
                 } else {
                     val resumeMs = states[single.id]?.second
-                    MuiPill(
-                        stringResource(if (resumeMs != null) R.string.detail_btn_resume else R.string.iptv_od_play),
-                        selected = false, requester = buttonReq, height = 40.dp,
-                        onLong = { onMenu(single) }, onClick = { onPlay(single) },
+                    MuiActionRound(
+                        androidx.compose.material.icons.Icons.Filled.PlayArrow, stringResource(if (resumeMs != null) R.string.detail_btn_resume else R.string.iptv_od_play),
+                        requester = buttonReq, onLong = { onMenu(single) }, onClick = { onPlay(single) },
                     )
-                    if (resumeMs != null && !failed) MuiPill(stringResource(R.string.iptv_rec_play_from_beginning), selected = false, height = 40.dp, onLong = { onMenu(single) }, onClick = { onPlayFromStart(single) })
-                    if (onMove != null && !single.isRecording && !failed) MuiPill(stringResource(R.string.iptv_rec_move_to), selected = false, height = 40.dp, onLong = { onMenu(single) }, onClick = { onMove(listOf(single)) })
-                    MuiPill(stringResource(R.string.action_delete), selected = false, height = 40.dp, onLong = { onMenu(single) }, onClick = { onDelete(single) })
+                    if (resumeMs != null && !failed) MuiActionRound(androidx.compose.material.icons.Icons.Filled.Replay, stringResource(R.string.iptv_rec_play_from_beginning), onLong = { onMenu(single) }, onClick = { onPlayFromStart(single) })
+                    if (onMove != null && !single.isRecording && !failed) MuiActionRound(androidx.compose.material.icons.Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.iptv_rec_move_to), onLong = { onMenu(single) }, onClick = { onMove(listOf(single)) })
+                    MuiActionRound(androidx.compose.material.icons.Icons.Filled.Delete, stringResource(R.string.action_delete), onLong = { onMenu(single) }, onClick = { onDelete(single) })
                 }
             }
             if (shown is RecordedShow) {
@@ -746,15 +745,16 @@ internal fun MuiSeriesTab(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // The first button takes the highlight from the list; with nothing recorded yet that's Series options.
-                if (recorded > 0) MuiPill(
-                    stringResource(R.string.mui_rec_recorded_episodes, recorded), selected = false, requester = buttonReq, height = 40.dp,
+                if (recorded > 0) MuiActionRound(
+                    androidx.compose.material.icons.Icons.Filled.VideoLibrary, stringResource(R.string.mui_rec_recorded_episodes, recorded), requester = buttonReq,
                     onClick = { onRecorded(shown.title) },
                 )
-                MuiPill(
-                    stringResource(R.string.mui_rec_series_options), selected = false, height = 40.dp,
+                MuiActionRound(
+                    androidx.compose.material.icons.Icons.Filled.Tune, stringResource(R.string.mui_rec_series_options),
                     requester = if (recorded > 0) null else buttonReq, onClick = { onOptions(shown) },
                 )
-                MuiPill(
+                MuiActionRound(
+                    androidx.compose.material.icons.Icons.Filled.Stop,
                     stringResource(
                         when {
                             rule == null -> R.string.iptv_rec_stop_repeating
@@ -762,7 +762,7 @@ internal fun MuiSeriesTab(
                             else -> R.string.iptv_rec_stop_series
                         }
                     ),
-                    selected = false, height = 40.dp, onClick = { onStop(shown) },
+                    onClick = { onStop(shown) },
                 )
             }
             // ---- The rule's settings, as tiles (OK on one: the options where it's changed).

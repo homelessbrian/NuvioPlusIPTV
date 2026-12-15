@@ -1030,6 +1030,33 @@ internal fun MuiTopRound(vector: ImageVector, label: String, selected: Boolean =
 }
 
 
+/**
+ * A round action button like overlay mode's (Watch, Record, From the start…): just its icon until the remote lands on
+ * it, then it widens to show its name too. [tint]: the icon's colour (Record's red); null follows the text colour.
+ */
+@Composable
+internal fun MuiActionRound(
+    vector: ImageVector,
+    label: String,
+    modifier: Modifier = Modifier,
+    requester: FocusRequester? = null,
+    tint: Color? = null,
+    size: Dp = 40.dp,
+    onLong: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    MuiFocusBox(modifier, shape = RoundedCornerShape(50), scale = 1f, requester = requester, onLong = onLong, onClick = onClick) { focused ->
+        Row(
+            Modifier.height(size).widthIn(min = size).clip(RoundedCornerShape(50)).background(if (focused) Mui.Raised else Mui.Card)
+                .padding(horizontal = if (focused) 16.dp else 0.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(vector, label.takeUnless { focused }, tint = tint ?: Mui.Text, modifier = Modifier.size(18.dp))
+            if (focused) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 15, strong = true) }
+        }
+    }
+}
+
 /** How much room a list leaves around its items for the focus outline and glow drawn outside them. */
 internal val MuiGlowRoom = 12.dp
 

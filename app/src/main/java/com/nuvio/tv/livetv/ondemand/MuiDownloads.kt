@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.MuiActionRound
 import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.record.muiEpisodeBlock
 import com.nuvio.tv.livetv.mui.MuiPill
@@ -367,17 +368,16 @@ internal fun MuiDownloadsTab(
             ) {
                 // Play: the first episode that's saved (S1 E1 first, as the list is ordered).
                 val first = episodes.firstOrNull { it.status == VodDownloadStatus.COMPLETE && it.id !in offline }
-                if (first != null) MuiPill(
-                    stringResource(R.string.iptv_od_play) + (first.shown().number()?.let { " · $it" } ?: ""),
-                    selected = false, requester = buttonReq, height = 40.dp,
-                    onLong = { onOptions(first) }, onClick = { onOk(first) },
+                if (first != null) MuiActionRound(
+                    androidx.compose.material.icons.Icons.Filled.PlayArrow, stringResource(R.string.iptv_od_play) + (first.shown().number()?.let { " · $it" } ?: ""),
+                    requester = buttonReq, onLong = { onOptions(first) }, onClick = { onOk(first) },
                 )
-                if (completeIds.isNotEmpty()) MuiPill(
-                    stringResource(R.string.iptv_od_move_to), selected = false, height = 40.dp,
+                if (completeIds.isNotEmpty()) MuiActionRound(
+                    androidx.compose.material.icons.Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.iptv_od_move_to),
                     requester = if (first == null) buttonReq else null, onClick = { onMove(completeIds) },
                 )
-                if (shown is DlShow) MuiPill(
-                    stringResource(R.string.iptv_od_remove_all), selected = false, height = 40.dp,
+                if (shown is DlShow) MuiActionRound(
+                    androidx.compose.material.icons.Icons.Filled.Delete, stringResource(R.string.iptv_od_remove_all),
                     requester = if (first == null && completeIds.isEmpty()) buttonReq else null, onClick = { onRemoveShow(shown.key) },
                 )
             }
@@ -549,18 +549,19 @@ private fun MuiDownloadMovieCard(
                 if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onBackToList(); true } else false
             }
             when {
-                complete && !offline -> MuiPill(stringResource(R.string.iptv_od_play), selected = false, requester = firstReq, height = 40.dp, modifier = toList, onLong = onOptions, onClick = onPlay)
-                failed -> MuiPill(stringResource(R.string.iptv_od_retry_download), selected = false, requester = firstReq, height = 40.dp, modifier = toList, onLong = onOptions, onClick = onPlay)
+                complete && !offline -> MuiActionRound(androidx.compose.material.icons.Icons.Filled.PlayArrow, stringResource(R.string.iptv_od_play), requester = firstReq, modifier = toList, onLong = onOptions, onClick = onPlay)
+                failed -> MuiActionRound(androidx.compose.material.icons.Icons.Filled.Refresh, stringResource(R.string.iptv_od_retry_download), requester = firstReq, modifier = toList, onLong = onOptions, onClick = onPlay)
                 else -> Unit
             }
             val noFirst = !(complete && !offline) && !failed
-            if (complete) MuiPill(
-                stringResource(R.string.iptv_od_move_to), selected = false, height = 40.dp,
+            if (complete) MuiActionRound(
+                androidx.compose.material.icons.Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.iptv_od_move_to),
                 requester = if (noFirst) firstReq else null, modifier = if (noFirst) toList else Modifier,
                 onLong = onOptions, onClick = onMove,
             )
-            MuiPill(
-                stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download), selected = false, height = 40.dp,
+            MuiActionRound(
+                if (active) androidx.compose.material.icons.Icons.Filled.Close else androidx.compose.material.icons.Icons.Filled.Delete,
+                stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download),
                 requester = if (noFirst && !complete) firstReq else null, modifier = if (noFirst && !complete) toList else Modifier,
                 onLong = onOptions, onClick = onRemove,
             )
