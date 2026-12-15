@@ -162,6 +162,23 @@ internal fun HomeViewModel.clearCatalogData() {
     lazyLoadRequestedKeys.clear()
 }
 
+internal fun HomeViewModel.removeCatalogRow(key: String) {
+    synchronized(catalogStateLock) {
+        val previous = catalogsMap.remove(key)
+        reindexCatalogRow(key, previous, null)
+        truncatedRowCache.remove(key)
+    }
+}
+
+internal fun HomeViewModel.discardOpeningCatalogLoad() {
+    openingCatalogJob?.cancel()
+    openingCatalogJob = null
+    openingCatalogWriteJob?.cancel()
+    openingCatalogWriteJob = null
+    openingCatalogLoad?.provisional?.forEach(::removeCatalogRow)
+    openingCatalogLoad = null
+}
+
 internal fun HomeViewModel.snapshotCatalogKeys(): Set<String> = synchronized(catalogStateLock) {
     catalogsMap.keys.toSet()
 }
