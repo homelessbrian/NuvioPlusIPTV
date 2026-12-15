@@ -72,9 +72,7 @@ internal fun GuideFiltersPanel(
                 filterRow(label = stringResource(R.string.livetv_guide_filter_listings), value = listingsName) {
                     page = FilterPage.LISTINGS
                 }
-                if (filters.listings != GuideListings.ALL && coverage.listingByKey == null) {
-                    LiveText(guideFilterMessage(filters, coverage), size = 12.sp)
-                }
+                guideListingFilterStatus(filters, coverage)?.let { LiveText(it, size = 12.sp) }
                 if (filters.active) filterRow(label = stringResource(R.string.livetv_guide_filter_clear)) {
                     state.update(GuideChannelFilters())
                     runCatching { selectedFocus.requestFocus() }
@@ -120,13 +118,16 @@ private fun filterRow(modifier: Modifier = Modifier, label: String, value: Strin
 }
 
 @Composable
-internal fun guideFilterMessage(filters: GuideChannelFilters, coverage: GuideFilterCoverage): String = stringResource(
-    when {
-        filters.listings != GuideListings.ALL && coverage.checking -> R.string.livetv_guide_filter_checking
-        filters.listings != GuideListings.ALL && coverage.listingByKey == null -> R.string.livetv_guide_filter_unavailable
-        else -> R.string.livetv_guide_filter_empty
-    }
-)
+internal fun guideListingFilterStatus(filters: GuideChannelFilters, coverage: GuideFilterCoverage): String? = when {
+    filters.listings == GuideListings.ALL -> null
+    coverage.checking -> stringResource(R.string.livetv_guide_filter_checking)
+    coverage.result == null -> stringResource(R.string.livetv_guide_filter_unavailable)
+    else -> null
+}
+
+@Composable
+internal fun guideFilterMessage(filters: GuideChannelFilters, coverage: GuideFilterCoverage): String =
+    guideListingFilterStatus(filters, coverage) ?: stringResource(R.string.livetv_guide_filter_empty)
 
 @Composable
 internal fun guideLanguageLabel(code: String): String = when (code) {
@@ -149,9 +150,10 @@ private fun guideListingsLabel(value: GuideListings): String = stringResource(wh
  * filter, else just "Filtered". In the theme's highlight colors.
  */
 @Composable
-internal fun GuideFilteredTag(filters: GuideChannelFilters, scale: Float, modifier: Modifier = Modifier) {
+internal fun GuideFilteredTag(filters: GuideChannelFilters, coverage: GuideFilterCoverage, scale: Float, modifier: Modifier = Modifier) {
     if (!filters.active) return
-    val text = if (filters.listings == GuideListings.ALL) guideLanguageLabel(filters.language)
+    val text = guideListingFilterStatus(filters, coverage)
+        ?: if (filters.listings == GuideListings.ALL) guideLanguageLabel(filters.language)
         else stringResource(R.string.livetv_guide_filtered)
     val color = com.nuvio.tv.ui.theme.NuvioTheme.colors.FocusRing
     androidx.compose.foundation.layout.Row(

@@ -1648,7 +1648,7 @@ private fun LiveTvGuideScreenBody(
                             // Channel filters on: a small reminder, so filtered-out channels don't look missing.
                             if (!epgUnassignedOnly && channelFilters.active) {
                                 Spacer(Modifier.width(6.dp))
-                                GuideFilteredTag(channelFilters, guideScale(settings), Modifier.weight(1f, fill = false))
+                                GuideFilteredTag(channelFilters, filterCoverage, guideScale(settings), Modifier.weight(1f, fill = false))
                             }
                         }
                         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -1995,7 +1995,13 @@ private fun LiveTvGuideScreenBody(
                             )
                             channels.isEmpty() && channelFilters.active -> EmptyGuideMessage(
                                 title = guideFilterMessage(channelFilters, filterCoverage),
-                                body = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_guide_filter_empty_help),
+                                body = androidx.compose.ui.res.stringResource(
+                                    if (channelFilters.language.isNotEmpty() &&
+                                        channelFilters.language != com.nuvio.tv.livetv.model.GuideChannelLanguages.UNKNOWN &&
+                                        !channelFilters.includeUnknown
+                                    ) com.nuvio.tv.R.string.livetv_guide_filter_unknown_help
+                                    else com.nuvio.tv.R.string.livetv_guide_filter_empty_help
+                                ),
                                 action = null
                             )
                             channels.isEmpty() && ui.selectedGroupId == ChannelGroup.SEARCH -> EmptyGuideMessage(

@@ -857,11 +857,13 @@ private fun MuiBrowse(
             MuiPill(stringResource(R.string.iptv_settings_guide), selected = tab == 1, requester = tabReq1, vector = Icons.Filled.CalendarMonth, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(1) })
             val guideFilters = vm.guideFilters.collectAsStateWithLifecycle().value
             if (tab == 1 && guideFilters.active) {
-                // The board's small "Filtered · English" tag, so channels a filter hides aren't taken for missing ones.
+                val coverage by vm.guideFilterCoverage.collectAsStateWithLifecycle()
+                val status = com.nuvio.tv.livetv.ui.guideListingFilterStatus(guideFilters, coverage)
+                val language = if (guideFilters.listings == com.nuvio.tv.livetv.model.GuideListings.ALL)
+                    " · " + com.nuvio.tv.livetv.ui.guideLanguageLabel(guideFilters.language) else ""
                 Spacer(Modifier.width(14.dp))
                 MuiText(
-                    stringResource(R.string.livetv_guide_filtered) +
-                        if (guideFilters.listings == com.nuvio.tv.livetv.model.GuideListings.ALL) " · " + com.nuvio.tv.livetv.ui.guideLanguageLabel(guideFilters.language) else "",
+                    status ?: (stringResource(R.string.livetv_guide_filtered) + language),
                     size = 14, weight = FontWeight.SemiBold, color = Mui.accent
                 )
             }

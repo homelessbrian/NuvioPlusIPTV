@@ -3671,6 +3671,7 @@
     <string name="livetv_guide_filter_unavailable">Provider listings are unavailable</string>
     <string name="livetv_guide_filter_empty">No channels match these filters</string>
     <string name="livetv_guide_filter_empty_help">Change or clear Channel filters in the guide\'s ⚙ menu to show more channels.</string>
+    <string name="livetv_guide_filter_unknown_help">Turn on Include unknown languages in Channel filters to show feeds without a language label.</string>
     <string name="livetv_guide_channel_name_schedule">From channel name</string>
     <string name="livetv_guide_channel_name_estimated">From channel name · estimated end</string>
     <string name="iptv_recording_optimization">Recording optimization</string>
