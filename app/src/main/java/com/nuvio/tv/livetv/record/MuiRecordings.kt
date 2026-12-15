@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -350,11 +351,36 @@ internal fun MuiRecordedTab(
                 title = showTitle,
                 facts = facts,
                 description = titleArt?.about ?: if (!series) recordingAbout(single, about) else null,
-                height = 300.dp,
+                height = if (series) 170.dp else 300.dp,
                 people = people,
-                descriptionLines = if (series) 3 else 5,
-                fill = !series,
-                modifier = if (series) Modifier else Modifier.weight(1f),
+                descriptionLines = if (series) 2 else 5,
+                fill = true,
+                modifier = Modifier.weight(1f),
+                // A series: the highlighted episode's description and where it came from sit in the hero, so its
+                // rows underneath can stay one line each.
+                footer = if (!series) null else {
+                    {
+                        val hi = eps.firstOrNull { it.id == lastEpisodeId } ?: eps.first()
+                        val hiFailed = hi.status == RecordingStatus.FAILED
+                        Column(
+                            Modifier.widthIn(max = 760.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Raised.copy(alpha = 0.6f))
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            MuiText(
+                                listOfNotNull(recordingEpisodeName(hi, episodeNames) ?: recordingTitleRest(hi.title), episodeLabel(context, hi)).distinct().joinToString("  ·  "),
+                                size = 13, strong = true,
+                            )
+                            if (!hiFailed) recordingAbout(hi, about)?.let { MuiText(it, size = 13, color = Mui.Text.copy(alpha = 0.75f), maxLines = 2) }
+                            MuiText(
+                                if (hiFailed) hi.problem ?: stringResource(R.string.iptv_rec_couldnt_record)
+                                else listOfNotNull(hi.channelName.takeIf { it.isNotBlank() }, dateLabel(context, airedOf(hi))).joinToString(" · "),
+                                size = 12, color = if (hiFailed) Mui.Live else Mui.Dim,
+                            )
+                            CommercialStatusLine(hi)
+                        }
+                    }
+                },
             )
             // ---- The buttons. Hold OK (or Menu) on one: the recording's options.
             val failed = single.status == RecordingStatus.FAILED
@@ -394,7 +420,8 @@ internal fun MuiRecordedTab(
             }
             if (shown is RecordedShow) {
                 LazyColumn(
-                    Modifier.weight(1f).padding(horizontal = 12.dp).padding(top = 10.dp).muiGlowRoom().muiRememberFocus(),
+                    // Room for four episodes (the rest scroll); everything above is the hero.
+                    Modifier.padding(horizontal = 12.dp).padding(top = 10.dp).height(MuiEpisodeBlock).muiGlowRoom().muiRememberFocus(),
                     state = listState,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     contentPadding = muiGlowPadding(bottom = 8.dp),
@@ -410,7 +437,6 @@ internal fun MuiRecordedTab(
                             rec = rec,
                             single = false,
                             name = recordingEpisodeName(rec, episodeNames) ?: recordingTitleRest(rec.title),
-                            about = recordingAbout(rec, about),
                             watched = watched,
                             resumeMs = resumeMs,
                             requester = req,
@@ -455,13 +481,19 @@ internal fun MuiRecordedTab(
     }
 }
 
-/** One episode: a line, and when it's highlighted its description, where it came from and how big it is. */
+/** The height of the four episode rows (and the gaps between them) under a series' hero. */
+internal val MuiEpisodeBlock = 4 * 44.dp + 3 * 4.dp + 8.dp
+
+/**
+ * One episode, always one line of the same height: its name and number, then when it aired, how long it is and how big
+ * in columns that line up from row to row, and Watched / minutes left / NEW at the right edge. The highlighted
+ * episode's description is in the hero above.
+ */
 @Composable
 private fun MuiEpisodeRow(
     rec: LiveTvRecording,
     single: Boolean,
     name: String?,
-    about: String?,
     watched: Boolean,
     resumeMs: Long?,
     requester: FocusRequester,
@@ -483,46 +515,41 @@ private fun MuiEpisodeRow(
         onLong = onMenu,
         onClick = onPlay,
     ) { focused ->
-        Column(
-            Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+        Row(
+            Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(12.dp))
                 .background(if (focused) Mui.Raised else androidx.compose.ui.graphics.Color.Transparent)
-                .padding(horizontal = 14.dp, vertical = if (focused) 10.dp else 0.dp),
-            verticalArrangement = Arrangement.Center,
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val label = if (single) null else episodeLabel(context, rec)
-                // The name and its episode number take the room there is; Watched / min left / NEW always sit at the
-                // right edge of the row, in the same place on every row whatever the name's length.
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MuiText(
-                        name ?: label ?: rec.title, size = 16, strong = true,
-                        color = if (watched) Mui.Dim else Mui.Text,
-                        modifier = Modifier.weight(1f, fill = false).alpha(if (watched) 0.8f else 1f),
-                    )
-                    if (name != null && label != null) MuiText(label, size = 13, color = Mui.Dim)
+            val label = if (single) null else episodeLabel(context, rec)
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MuiText(
+                    name ?: label ?: rec.title, size = 16, strong = true,
+                    color = if (watched) Mui.Dim else Mui.Text,
+                    modifier = Modifier.weight(1f, fill = false).alpha(if (watched) 0.8f else 1f),
+                )
+                if (name != null && label != null) MuiText(label, size = 13, color = Mui.Dim)
+            }
+            if (failed) {
+                MuiText(rec.problem ?: stringResource(R.string.iptv_rec_couldnt_record), size = 12, color = Mui.Live, modifier = Modifier.widthIn(max = 260.dp))
+            } else {
+                Box(Modifier.width(96.dp), contentAlignment = Alignment.CenterEnd) { MuiText(shortDayLabel(context, airedOf(rec)), size = 12, color = Mui.Dim) }
+                Box(Modifier.width(60.dp), contentAlignment = Alignment.CenterEnd) {
+                    if (rec.durationSec > 0) MuiText(durationLabel(context, rec.durationSec), size = 12, color = Mui.Dim)
                 }
-                when {
-                    failed -> {}
-                    watched -> MuiText(stringResource(R.string.iptv_rec_watched_label), size = 12, color = Mui.Dim)
-                    minutesLeft != null -> MuiText(stringResource(R.string.iptv_rec_minutes_left, minutesLeft), size = 12, color = Mui.Text)
-                    else -> Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Mui.accent).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                        MuiText(stringResource(R.string.iptv_rec_new_badge), size = 11, color = Mui.onAccent, strong = true)
+                Box(Modifier.width(68.dp), contentAlignment = Alignment.CenterEnd) {
+                    if (rec.sizeBytes > 0) MuiText(sizeLabel(rec.sizeBytes), size = 12, color = Mui.Dim)
+                }
+                Box(Modifier.width(92.dp), contentAlignment = Alignment.CenterEnd) {
+                    when {
+                        watched -> MuiText(stringResource(R.string.iptv_rec_watched_label), size = 12, color = Mui.Dim)
+                        minutesLeft != null -> MuiText(stringResource(R.string.iptv_rec_minutes_left, minutesLeft), size = 12, color = Mui.Text)
+                        else -> Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Mui.accent).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                            MuiText(stringResource(R.string.iptv_rec_new_badge), size = 11, color = Mui.onAccent, strong = true)
+                        }
                     }
                 }
-            }
-            if (focused) {
-                if (!failed && about != null) MuiText(about, size = 13, color = Mui.Text.copy(alpha = 0.75f), maxLines = Int.MAX_VALUE, modifier = Modifier.padding(top = 4.dp))
-                MuiText(
-                    if (failed) rec.problem ?: stringResource(R.string.iptv_rec_couldnt_record)
-                    else listOfNotNull(
-                        dateLabel(context, airedOf(rec)),
-                        rec.channelName,
-                        durationLabel(context, rec.durationSec).takeIf { rec.durationSec > 0 },
-                        sizeLabel(rec.sizeBytes).takeIf { rec.sizeBytes > 0 },
-                    ).joinToString(" · "),
-                    size = 12, color = if (failed) Mui.Live else Mui.Dim, modifier = Modifier.padding(top = 4.dp),
-                )
-                CommercialStatusLine(rec)
             }
         }
     }
@@ -700,8 +727,11 @@ internal fun MuiSeriesTab(
                     stringResource(R.string.iptv_rec_episodes_count, recorded).takeIf { recorded > 0 },
                 ),
                 description = art?.about,
-                height = 200.dp,
+                height = 170.dp,
                 descriptionLines = 2,
+                // Everything above the next two recordings is the hero.
+                fill = true,
+                modifier = Modifier.weight(1f),
             )
             Row(
                 Modifier.padding(horizontal = 26.dp).padding(top = 12.dp),
@@ -745,7 +775,7 @@ internal fun MuiSeriesTab(
                 ) { onBackups(rule) }
             }
             // ---- What it will record next.
-            val upcoming = remember(schedules, shown.id) { schedules.filter { it.seriesId == shown.id }.sortedBy { it.startMs }.take(4) }
+            val upcoming = remember(schedules, shown.id) { schedules.filter { it.seriesId == shown.id }.sortedBy { it.startMs }.take(2) }
             MuiText(
                 stringResource(R.string.mui_rec_coming_up).uppercase(Locale.getDefault()), size = 12, strong = true, color = Mui.Dim,
                 modifier = Modifier.padding(start = 26.dp, top = 16.dp, bottom = 4.dp),
@@ -755,7 +785,8 @@ internal fun MuiSeriesTab(
                 modifier = Modifier.padding(horizontal = 26.dp),
             )
             else LazyColumn(
-                Modifier.weight(1f).padding(horizontal = 12.dp).muiGlowRoom(),
+                // Room for the next two recordings (40 dp rows).
+                Modifier.padding(horizontal = 12.dp).height(2 * 40.dp + 2.dp + 8.dp).muiGlowRoom(),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 contentPadding = muiGlowPadding(bottom = 8.dp),
             ) {

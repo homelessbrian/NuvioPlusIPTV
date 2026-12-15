@@ -15,6 +15,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Modern series page (Recordings and Downloads): the top is a big hero with the show's details, and the bottom always shows 4 episodes; scroll for the rest. Each episode is one line (aired, length, size and Watched / NEW line up in columns), and the highlighted episode's description shows in the hero.
+- Modern Series rules: bigger hero, with room at the bottom for the next 2 recordings it will make.
 - Modern Series rules: the logo beside each coming-up episode (and the rule itself) follows your logo choice, same as the guide.
 - Modern Downloads: the size on each episode line up on the right.
 - Recordings no longer shows "Recording names could not be refreshed" just because one recording on the network folder can't be read; it only shows when none can.

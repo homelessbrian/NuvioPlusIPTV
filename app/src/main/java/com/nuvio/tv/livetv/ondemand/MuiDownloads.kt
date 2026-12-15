@@ -349,12 +349,39 @@ internal fun MuiDownloadsTab(
                     RecordingStorage.sizeLabel(context, totalBytes).takeIf { totalBytes > 0 },
                 ),
                 description = info?.description,
-                height = 300.dp,
+                height = 170.dp,
+                fill = true,
+                modifier = Modifier.weight(1f),
+                footer = if (shown !is DlShow) null else {
+                    {
+                        val hi = episodes.firstOrNull { it.id == lastEpisodeId } ?: episodes.first()
+                        val hiAbout = hi.shown().let { sh -> if (sh.season != null && sh.episode != null) info?.episodes?.get("${sh.season}:${sh.episode}") else null }
+                        Column(
+                            Modifier.widthIn(max = 760.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Raised.copy(alpha = 0.6f))
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            MuiText(
+                                listOfNotNull(hi.shown().episodeName.takeIf { it.isNotBlank() }, hi.shown().number()).distinct().joinToString("  ·  "),
+                                size = 13, strong = true,
+                            )
+                            if (hi.status != VodDownloadStatus.FAILED) hiAbout?.let { MuiText(it, size = 13, color = Mui.Text.copy(alpha = 0.75f), maxLines = 2) }
+                            MuiText(
+                                listOfNotNull(
+                                    hi.folderLabel.takeIf { it.isNotBlank() },
+                                    stringResource(R.string.iptv_od_ok_retry).takeIf { hi.status == VodDownloadStatus.FAILED },
+                                    stringResource(R.string.iptv_od_waiting).takeIf { hi.status == VodDownloadStatus.QUEUED },
+                                ).joinToString(" · "),
+                                size = 12, color = Mui.Dim,
+                            )
+                        }
+                    }
+                },
                 people = listOfNotNull(
                     info?.director?.take(2)?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.cast_role_director) + ": " + it.joinToString(", ") },
                     info?.cast?.take(4)?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.pause_cast_label) + ": " + it.joinToString(", ") },
                 ),
-                descriptionLines = 3,
+                descriptionLines = 2,
             )
             Row(
                 Modifier.padding(horizontal = 26.dp).padding(top = 12.dp),
@@ -378,7 +405,8 @@ internal fun MuiDownloadsTab(
                 )
             }
             LazyColumn(
-                Modifier.weight(1f).padding(horizontal = 12.dp).padding(top = 10.dp).muiGlowRoom().muiRememberFocus(),
+                // Room for four episodes (the rest scroll); everything above is the hero.
+                Modifier.padding(horizontal = 12.dp).padding(top = 10.dp).height(com.nuvio.tv.livetv.record.MuiEpisodeBlock).muiGlowRoom().muiRememberFocus(),
                 state = episodeList, verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = muiGlowPadding(bottom = 8.dp),
             ) {
                 items(episodes, key = { it.id }) { e ->
@@ -439,9 +467,9 @@ private fun MuiDownloadRow(
         onClick = onClick,
     ) { focused ->
         Column(
-            Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(12.dp))
                 .background(if (focused) Mui.Raised else Color.Transparent)
-                .padding(horizontal = 14.dp, vertical = if (focused) 10.dp else 0.dp),
+                .padding(horizontal = 14.dp),
             verticalArrangement = Arrangement.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -453,17 +481,6 @@ private fun MuiDownloadRow(
                 MuiText(status, size = 12, color = if (failed || offline) Mui.Live else Mui.Dim)
             }
             if (entry.status == VodDownloadStatus.DOWNLOADING) MuiProgress(entry.fraction(), Modifier.fillMaxWidth().padding(top = 6.dp), height = 3.dp)
-            if (focused) {
-                if (!failed && about != null) MuiText(about, size = 13, color = Mui.Text.copy(alpha = 0.75f), maxLines = Int.MAX_VALUE, modifier = Modifier.padding(top = 4.dp))
-                MuiText(
-                    listOfNotNull(
-                        entry.folderLabel.takeIf { it.isNotBlank() },
-                        stringResource(R.string.iptv_od_ok_retry).takeIf { failed },
-                        stringResource(R.string.iptv_od_waiting).takeIf { entry.status == VodDownloadStatus.QUEUED },
-                    ).joinToString(" · "),
-                    size = 12, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp),
-                )
-            }
         }
     }
 }
