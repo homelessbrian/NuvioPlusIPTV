@@ -1288,7 +1288,8 @@ private fun GuideInfoPanel(
                 if ((p != null || com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch)) && GuideInfoPart.DESCRIPTION !in hid) info.description?.let { d ->
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                         val textSize = if (small) 13 else 14
-                        val lineH = with(LocalDensity.current) { (textSize * 1.4f).sp.toDp() }
+                        // A line of this text is about 1.25 times its size tall (it was counted as 1.4, which dropped a line that fit).
+                        val lineH = with(LocalDensity.current) { (textSize * 1.25f).sp.toDp() }
                         val lines = (maxHeight / lineH).toInt()
                         if (lines >= 1) MuiText(d, size = textSize, color = Mui.Dim, maxLines = lines)
                     }
