@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern guide: the channel list now runs all the way to the bottom of the screen like the group list, instead of stopping early and leaving an empty gap under it.
 
 ## Rewind Anytime
 
