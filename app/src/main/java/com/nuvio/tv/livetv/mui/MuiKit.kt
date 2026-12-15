@@ -1013,18 +1013,22 @@ internal fun Modifier.muiEdgeFade(start: androidx.compose.ui.unit.Dp, end: andro
             }
         }
 
-/** A round top-bar button (Sports board): an icon, and its name beside it while it is highlighted. Used on every new-look top bar. */
+/**
+ * A round top-bar button (Sports board): an icon, and its name beside it while it is highlighted. Used on every new-look top bar.
+ * [showName]: always show the name (Live TV's Guide/Channels: the picked tab keeps its name, the other stays round).
+ */
 @Composable
-internal fun MuiTopRound(vector: ImageVector, label: String, selected: Boolean = false, modifier: Modifier = Modifier, requester: FocusRequester? = null, onClick: () -> Unit) {
+internal fun MuiTopRound(vector: ImageVector, label: String, selected: Boolean = false, modifier: Modifier = Modifier, requester: FocusRequester? = null, showName: Boolean = false, onClick: () -> Unit) {
     MuiFocusBox(modifier, shape = RoundedCornerShape(50), scale = 1f, requester = requester, onClick = onClick, ringGap = if (selected) 2.dp else 0.dp) { focused ->
         val fg = if (selected) Mui.onAccent else Mui.Text
+        val named = focused || showName
         Row(
             Modifier.height(MuiTopBarHeight).widthIn(min = MuiTopBarHeight).clip(RoundedCornerShape(50)).background(if (selected) Mui.accent else Mui.Card)
-                .padding(horizontal = if (focused) 14.dp else 0.dp),
+                .padding(horizontal = if (named) 14.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(vector, label.takeUnless { focused }, tint = fg, modifier = Modifier.size(20.dp))
-            if (focused) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 16, color = fg) }
+            Icon(vector, label.takeUnless { named }, tint = fg, modifier = Modifier.size(20.dp))
+            if (named) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 16, color = fg) }
         }
     }
 }

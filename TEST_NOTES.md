@@ -14,6 +14,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern guide: Quality badges (4K / FHD / HD / SD) now show at the end of each channel's name in the Guide, like the classic guide and the Channels tab: the quality the channel last played at, or what its name says if it hasn't played yet. Only with Quality badges turned on.
 - Modern guide: the channel list now runs all the way to the bottom of the screen like the group list, instead of stopping early and leaving an empty gap under it.
 - Modern guide: shows running off the right side now fade out softly, and the last rows fade out at the bottom (channel list and group list) while there's more to scroll, like on the Sports pages, so nothing looks cut off.
+- Modern Live TV: the Guide and Channels buttons at the top now work like the round buttons. The one you're on shows its name; the other is just its icon until you highlight it.
 
 ## Rewind Anytime
 
