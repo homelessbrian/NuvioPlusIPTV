@@ -527,7 +527,7 @@ internal fun GameCard(
         Box(
             modifier
                 .fillMaxWidth()
-                .onFocusChanged { focused = it.isFocused; if (it.isFocused) GameFocus.onGame?.invoke(ev) }
+                .onFocusChanged { focused = it.isFocused; GameFocus.changed(focusOwner, ev, it.isFocused) }
                 .combinedClickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

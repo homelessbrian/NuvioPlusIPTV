@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.sports
 
+import androidx.collection.IntList
+import androidx.collection.MutableIntList
 import com.nuvio.tv.livetv.data.CatchupUrlBuilder
 import com.nuvio.tv.livetv.data.EpgDatabase
 import com.nuvio.tv.livetv.model.EpgProgram
@@ -111,12 +113,13 @@ internal class SportsMatcher(
 
     /** Runs [block] over the channels (in list order) whose name has one of [tokens] as a word. */
     private inline fun forNamed(
-        index: Map<String, List<Int>>,
+        index: Map<String, IntList>,
         tokens: Set<String>,
         names: List<Pair<LiveChannel, String>>,
+        hits: java.util.BitSet,
         block: (LiveChannel, String) -> Unit
     ) {
-        val hits = java.util.BitSet(names.size)
+        hits.clear()
         for (tok in tokens) index[tok]?.forEach { hits.set(it) }
         var i = hits.nextSetBit(0)
         var visited = 0
@@ -132,7 +135,7 @@ internal class SportsMatcher(
     private class NameData(
         val fingerprint: Long,
         val names: List<Pair<LiveChannel, String>>,
-        val tokenIndex: Map<String, List<Int>>,
+        val tokenIndex: Map<String, IntList>,
         val discNames: Set<String>
     )
     @Volatile private var nameData: NameData? = null
@@ -153,10 +156,15 @@ internal class SportsMatcher(
             else ch to norm(ch.name.replace("+", " plus ").replace("@", " at "))
         }
         // Channel names by word, so a game's channels are found without going through every channel.
-        val tokenIndex = HashMap<String, MutableList<Int>>()
+        val tokenIndex = HashMap<String, MutableIntList>()
         names.forEachIndexed { i, (_, nn) ->
             if (i % 256 == 0) checkpoint()
-            nn.split(' ').filter { it.isNotEmpty() }.distinct().forEach { tok -> tokenIndex.getOrPut(tok) { ArrayList() }.add(i) }
+            for (token in nn.split(' ')) {
+                if (token.isEmpty()) continue
+                val positions = tokenIndex.getOrPut(token) { MutableIntList(1) }
+                // Channels are indexed in order, so a repeated word can only repeat the last position.
+                if (positions.isEmpty() || positions.last() != i) positions.add(i)
+            }
         }
         val discNames = names.filter { (_, nn) -> hasWord(nn, "disc golf") }.mapTo(HashSet()) { it.first.key }
         return NameData(fp, names, tokenIndex, discNames).also { nameData = it }
@@ -526,6 +534,8 @@ internal class SportsMatcher(
         else if (input.readGuide) { slotCache = null }
         byGuide = found.size
         val tGuide = System.currentTimeMillis()
+        // Name and network searches run sequentially within this match.
+        val nameHits = java.util.BitSet(names.size)
 
         // ---- 2. The channel's own name.
         for (ev in teamEvents + guideFights) {
@@ -535,7 +545,7 @@ internal class SportsMatcher(
             val discEvent = ev.id in discIds
             // Only channels whose name has one of the game's words can match: look at those, not
             // all of them (with tens of thousands of channels, every game against every channel took minutes).
-            forNamed(tokenIndex, t.anchorTokens(), names) { ch, nn ->
+            forNamed(tokenIndex, t.anchorTokens(), names, nameHits) { ch, nn ->
                 if (!discEvent && ch.key in discNames) return@forNamed
                 val card = fightCards[ev.id]
                 if (ev.id in fightCards && (FIGHT_STUDIO_WORDS.any { hasWord(nn, it) } ||
@@ -575,7 +585,7 @@ internal class SportsMatcher(
             val not = NETWORK_NOT[n].orEmpty()
             val list = ArrayList<LiveChannel>()
             val anchors = pats.mapNotNull { it.trim().substringBefore(' ').takeIf { w -> w.isNotEmpty() } }.toSet()
-            forNamed(tokenIndex, anchors, names) { ch, nn ->
+            forNamed(tokenIndex, anchors, names, nameHits) { ch, nn ->
                 val isMatch = if (mapped != null) pats.any { hasWord(nn, it) } else pats.all { hasWord(nn, it) }
                 if (isMatch && not.none { hasWord(nn, it) }) list += ch
             }
