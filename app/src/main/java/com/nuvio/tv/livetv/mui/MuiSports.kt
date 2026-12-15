@@ -263,6 +263,18 @@ internal fun MuiSportsScreen(
         onOpenLive()
     }
 
+    // Hold Back: full screen on what plays in the video window, like the guide. Nothing playing: Back works as usual.
+    val hostActivity = ctx as? com.nuvio.tv.MainActivity
+    val windowKey by vm.playingKey.collectAsStateWithLifecycle()
+    val windowOn by vm.windowInUse.collectAsStateWithLifecycle()
+    var backStartedHere by remember { mutableStateOf(false) }
+    fun backToFullscreen() {
+        val key = windowKey ?: return
+        SportsLaunch.openedFromSports(com.nuvio.tv.livetv.sports.playingEventId(key, events, matches, System.currentTimeMillis()))
+        com.nuvio.tv.livetv.ui.LiveTvFullscreen.request()
+        onOpenLive()
+    }
+
     /**
      * Hold OK on a game card (boards 35 and 34): its best channel plays in the Sports video window (with the window
      * off in Sports settings: full screen). A game none of your channels has opens its game page instead.
@@ -304,6 +316,29 @@ internal fun MuiSportsScreen(
         // Design frame: the same start margin as Live TV, pills 27 from the top. Nothing is padded on the right
         // for the card rows: they run to the edge of the screen so you can see there is more to scroll to.
         Column(Modifier.fillMaxSize().muiKeySound().muiScreenBackground().muiTopBarInset(reserveNavPill, 27.dp, 50.dp).padding(start = MuiMargin).muiHoldLeftStopsAtEdge()
+            .onPreviewKeyEvent { e ->
+                if (e.key != Key.Back) return@onPreviewKeyEvent false
+                val native = e.nativeKeyEvent
+                val canGo = windowOn && windowKey != null && drawer == null && !followOpen
+                when {
+                    e.type == KeyEventType.KeyDown && native.repeatCount == 0 && !native.isLongPress -> { backStartedHere = true; false }
+                    // Remotes that repeat a held button: go while it is still held; letting go is not also a Back.
+                    e.type == KeyEventType.KeyDown -> {
+                        if (!backStartedHere || !canGo) return@onPreviewKeyEvent false
+                        backStartedHere = false
+                        hostActivity?.longPressBackHeld?.value = true
+                        backToFullscreen()
+                        true
+                    }
+                    // Remotes that do not repeat: half a second or more counts as a hold, judged on release.
+                    e.type == KeyEventType.KeyUp -> {
+                        val started = backStartedHere
+                        backStartedHere = false
+                        if (started && canGo && native.eventTime - native.downTime >= 500) { backToFullscreen(); true } else false
+                    }
+                    else -> false
+                }
+            }
             // While a drawer (or the follow list) is open nothing on the page behind can take focus, however focus got lost.
             .focusProperties { enter = { if (drawer != null || followOpen) FocusRequester.Cancel else FocusRequester.Default } }
             .focusGroup()) {
