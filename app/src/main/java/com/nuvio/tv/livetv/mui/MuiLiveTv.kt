@@ -215,6 +215,16 @@ internal fun MuiLiveTvScreen(
     var groupFocusTick by remember { mutableIntStateOf(0) }
     var groupRestoreTick by remember { mutableIntStateOf(0) }
     var focusTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(numberBuffer) {
+        if (numberBuffer.isEmpty()) return@LaunchedEffect
+        delay(1_200)
+        val n = numberBuffer.toIntOrNull()
+        numberBuffer = ""
+        if (n == null) return@LaunchedEffect
+        val target = ui.channels.firstOrNull { it.number == n } ?: vm.channelByNumber(n) ?: return@LaunchedEffect
+        if (ui.channels.none { it.key == target.key }) vm.selectGroup(ui.groupFor(target))
+        if (tab == 1) guideJumpKey = target.key else { focusKey = target.key; focusTick++ }
+    }
     var lastChannel by remember { mutableStateOf<String?>(null) }
     // Kept here (not inside the browse page) so coming back from full screen or from a menu keeps the
     // position instead of starting again from the top.
@@ -939,16 +949,6 @@ private fun MuiBrowse(
             grab(groupReq, tabReq0)
         } else return@LaunchedEffect
         onFocusRestored()
-    }
-    LaunchedEffect(numberBuffer) {
-        if (numberBuffer.isEmpty()) return@LaunchedEffect
-        delay(1_200)
-        val n = numberBuffer.toIntOrNull()
-        numberBuffer = ""
-        if (n == null) return@LaunchedEffect
-        val target = ui.channels.firstOrNull { it.number == n } ?: vm.channelByNumber(n) ?: return@LaunchedEffect
-        if (ui.channels.none { it.key == target.key }) vm.selectGroup(ui.groupFor(target))
-        if (tab == 1) guideJumpKey = target.key else { focusKey = target.key; focusTick++ }
     }
     LaunchedEffect(groupFocusTick) {
         if (groupFocusTick > 0 && playing == null) {
