@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern Interface: the play bar's ⚙ panel no longer has a Bar darkness row.
 - Modern guide: Quality badges (4K / FHD / HD / SD) now show at the end of each channel's name in the Guide, like the classic guide and the Channels tab: the quality the channel last played at, or what its name says if it hasn't played yet. Only with Quality badges turned on.
 - Modern guide: the channel list now runs all the way to the bottom of the screen like the group list, instead of stopping early and leaving an empty gap under it.
 - Modern guide: shows running off the right side now fade out softly, and the last rows fade out at the bottom (channel list and group list) while there's more to scroll, like on the Sports pages, so nothing looks cut off.
