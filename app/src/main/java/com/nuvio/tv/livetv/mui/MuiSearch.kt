@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.OndemandVideo
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -136,6 +140,14 @@ internal fun rememberMuiSearch(): MuiSearchModel? {
 }
 
 @Composable
+private fun tabIcon(tab: String): androidx.compose.ui.graphics.vector.ImageVector = when (tab) {
+    MuiSearchTab.LIVE -> Icons.Filled.LiveTv
+    MuiSearchTab.ON_DEMAND -> Icons.Filled.OndemandVideo
+    MuiSearchTab.CATALOG -> Icons.Filled.Explore
+    else -> Icons.Filled.Apps
+}
+
+@Composable
 private fun tabName(tab: String): String = when (tab) {
     MuiSearchTab.LIVE -> stringResource(R.string.iptv_settings_live_tv)
     MuiSearchTab.ON_DEMAND -> stringResource(R.string.iptv_settings_on_demand)
@@ -167,10 +179,11 @@ internal fun MuiSearchTabs(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         model.tabs.forEachIndexed { i, t ->
-            MuiPill(
-                text = tabName(t), selected = model.tab == t,
+            // The tab you're on shows its name; the others are round icons until highlighted.
+            MuiTopRound(
+                tabIcon(t), tabName(t), selected = model.tab == t, showName = model.tab == t,
                 modifier = keep.then(if (i == 0) Modifier.focusRequester(entry) else Modifier),
-                height = 44.dp, onClick = { model.setTab(t) },
+                onClick = { model.setTab(t) },
             )
         }
         Spacer(Modifier.weight(1f))

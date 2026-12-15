@@ -15,6 +15,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern guide: the channel list now runs all the way to the bottom of the screen like the group list, instead of stopping early and leaving an empty gap under it.
 - Modern guide: shows running off the right side now fade out softly, and the last rows fade out at the bottom (channel list and group list) while there's more to scroll, like on the Sports pages, so nothing looks cut off.
 - Modern Live TV: the Guide and Channels buttons at the top now work like the round buttons. The one you're on shows its name; the other is just its icon until you highlight it.
+- Modern Interface top bars: On Demand, Downloads, Recordings, Calendar, Search and Sports now use round icon buttons like Live TV's. The page or tab you're on shows its name; the others are just icons until you highlight them. Recordings shows a small number on Scheduled and Series when they have items. Calendar filters that are on keep their name. On Demand's Downloads, Downloads' Move all and Recordings' New are round buttons too.
 
 ## Rewind Anytime
 

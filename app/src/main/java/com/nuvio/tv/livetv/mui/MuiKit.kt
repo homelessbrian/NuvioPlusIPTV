@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -1015,20 +1016,44 @@ internal fun Modifier.muiEdgeFade(start: androidx.compose.ui.unit.Dp, end: andro
 
 /**
  * A round top-bar button (Sports board): an icon, and its name beside it while it is highlighted. Used on every new-look top bar.
- * [showName]: always show the name (Live TV's Guide/Channels: the picked tab keeps its name, the other stays round).
+ * [showName]: always show the name (top-bar tabs: the picked tab keeps its name, the others stay round).
+ * [badge]: a small count on the round icon while the name is hidden (Recordings' Scheduled / Series).
  */
 @Composable
-internal fun MuiTopRound(vector: ImageVector, label: String, selected: Boolean = false, modifier: Modifier = Modifier, requester: FocusRequester? = null, showName: Boolean = false, onClick: () -> Unit) {
-    MuiFocusBox(modifier, shape = RoundedCornerShape(50), scale = 1f, requester = requester, onClick = onClick, ringGap = if (selected) 2.dp else 0.dp) { focused ->
+internal fun MuiTopRound(
+    vector: ImageVector,
+    label: String,
+    selected: Boolean = false,
+    modifier: Modifier = Modifier,
+    requester: FocusRequester? = null,
+    showName: Boolean = false,
+    badge: String? = null,
+    onFocusChange: (Boolean) -> Unit = {},
+    onLong: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    MuiFocusBox(
+        modifier, shape = RoundedCornerShape(50), scale = 1f, requester = requester, onFocusChange = onFocusChange,
+        onLong = onLong, onClick = onClick, ringGap = if (selected) 2.dp else 0.dp,
+    ) { focused ->
         val fg = if (selected) Mui.onAccent else Mui.Text
         val named = focused || showName
-        Row(
-            Modifier.height(MuiTopBarHeight).widthIn(min = MuiTopBarHeight).clip(RoundedCornerShape(50)).background(if (selected) Mui.accent else Mui.Card)
-                .padding(horizontal = if (named) 14.dp else 0.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
-        ) {
-            Icon(vector, label.takeUnless { named }, tint = fg, modifier = Modifier.size(20.dp))
-            if (named) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 16, color = fg) }
+        Box {
+            Row(
+                Modifier.height(MuiTopBarHeight).widthIn(min = MuiTopBarHeight).clip(RoundedCornerShape(50)).background(if (selected) Mui.accent else Mui.Card)
+                    .padding(horizontal = if (named) 14.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+            ) {
+                Icon(vector, label.takeUnless { named }, tint = fg, modifier = Modifier.size(20.dp))
+                if (named) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 16, color = fg) }
+            }
+            if (!named && badge != null) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).heightIn(min = 16.dp).widthIn(min = 16.dp).clip(RoundedCornerShape(50))
+                        .background(Mui.accent).padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center,
+                ) { MuiText(badge, size = 10, color = Mui.onAccent, strong = true) }
+            }
         }
     }
 }

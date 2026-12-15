@@ -25,6 +25,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -99,19 +103,22 @@ internal fun MuiRecordingsHeader(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // The tab you're on shows its name (and count); the others are round icons with the count as a small badge.
             fun label(base: String, count: Int) = if (count > 0) "$base · $count" else base
+            data class RecTab(val text: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val count: Int, val index: Int)
             listOf(
-                label(stringResource(R.string.iptv_rec_tab_recorded), 0) to TAB_RECORDED,
-                label(stringResource(R.string.iptv_rec_tab_scheduled), scheduledCount) to TAB_SCHEDULED,
-                label(stringResource(R.string.iptv_rec_tab_series), seriesCount) to TAB_SERIES,
-            ).forEach { (text, index) ->
-                MuiPill(
-                    text = text,
-                    selected = tab == index,
-                    requester = tabReqs[index],
-                    height = MuiTopBarHeight,
-                    onFocusChange = { if (it && tab != index) onTab(index) },
-                    onClick = { onTab(index) },
+                RecTab(stringResource(R.string.iptv_rec_tab_recorded), Icons.Filled.FiberManualRecord, 0, TAB_RECORDED),
+                RecTab(stringResource(R.string.iptv_rec_tab_scheduled), Icons.Filled.Schedule, scheduledCount, TAB_SCHEDULED),
+                RecTab(stringResource(R.string.iptv_rec_tab_series), Icons.Filled.VideoLibrary, seriesCount, TAB_SERIES),
+            ).forEach { t ->
+                MuiTopRound(
+                    t.icon, label(t.text, t.count),
+                    selected = tab == t.index,
+                    requester = tabReqs[t.index],
+                    showName = tab == t.index,
+                    badge = if (t.count > 0) (if (t.count > 99) "99+" else t.count.toString()) else null,
+                    onFocusChange = { if (it && tab != t.index) onTab(t.index) },
+                    onClick = { onTab(t.index) },
                 )
             }
         }
@@ -119,13 +126,7 @@ internal fun MuiRecordingsHeader(
         if (freeText != null) MuiText(freeText, size = 14, color = Mui.Dim)
         // A plain round ⚙ like the other round buttons; its name shows beside it while highlighted.
         MuiTopRound(Icons.Default.Settings, stringResource(R.string.iptv_rec_settings_cd), onClick = onSettings)
-        MuiPill(
-            text = stringResource(R.string.iptv_rec_new_button),
-            selected = false,
-            requester = newRequester,
-            height = MuiTopBarHeight,
-            onClick = onNew,
-        )
+        MuiTopRound(Icons.Filled.Add, stringResource(R.string.iptv_rec_new_button), requester = newRequester, onClick = onNew)
     }
 }
 

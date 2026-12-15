@@ -38,6 +38,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Sports
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsNone
@@ -401,15 +408,15 @@ fun CalendarScreen(
             fun toggleKind(k: CalKind) { kind = if (kind == k) CalKind.ALL else k }
             val filters = when (tab) {
                 CalTab.UPCOMING, CalTab.RECENT -> buildList {
-                    add(MuiCalFilter(stringResource(R.string.trakt_stat_shows), kind == CalKind.SHOWS) { toggleKind(CalKind.SHOWS) })
-                    add(MuiCalFilter(stringResource(R.string.type_movies), kind == CalKind.MOVIES) { toggleKind(CalKind.MOVIES) })
-                    add(MuiCalFilter(stringResource(R.string.mui_live_tv), kind == CalKind.ON_TV) { toggleKind(CalKind.ON_TV) })
-                    if (kind == CalKind.SPORTS || all.any { it.kind == CalendarKind.GAME }) add(MuiCalFilter(stringResource(R.string.iptv_player_games), kind == CalKind.SPORTS) { toggleKind(CalKind.SPORTS) })
+                    add(MuiCalFilter(stringResource(R.string.trakt_stat_shows), kind == CalKind.SHOWS, Icons.Filled.VideoLibrary) { toggleKind(CalKind.SHOWS) })
+                    add(MuiCalFilter(stringResource(R.string.type_movies), kind == CalKind.MOVIES, Icons.Filled.Movie) { toggleKind(CalKind.MOVIES) })
+                    add(MuiCalFilter(stringResource(R.string.mui_live_tv), kind == CalKind.ON_TV, Icons.Filled.LiveTv) { toggleKind(CalKind.ON_TV) })
+                    if (kind == CalKind.SPORTS || all.any { it.kind == CalendarKind.GAME }) add(MuiCalFilter(stringResource(R.string.iptv_player_games), kind == CalKind.SPORTS, Icons.Filled.Sports) { toggleKind(CalKind.SPORTS) })
                 }
                 CalTab.AIRING -> listOf(
-                    MuiCalFilter(stringResource(R.string.iptv_calendar_prime_time), airFilter == AirFilter.PRIME) { airFilter = if (airFilter == AirFilter.PRIME) AirFilter.ALL else AirFilter.PRIME },
-                    MuiCalFilter(stringResource(R.string.collections_editor_emoji_category_streaming), airFilter == AirFilter.STREAMING) { airFilter = if (airFilter == AirFilter.STREAMING) AirFilter.ALL else AirFilter.STREAMING },
-                    MuiCalFilter(stringResource(R.string.iptv_calendar_following), airFilter == AirFilter.FOLLOWING) { airFilter = if (airFilter == AirFilter.FOLLOWING) AirFilter.ALL else AirFilter.FOLLOWING },
+                    MuiCalFilter(stringResource(R.string.iptv_calendar_prime_time), airFilter == AirFilter.PRIME, Icons.Filled.NightsStay) { airFilter = if (airFilter == AirFilter.PRIME) AirFilter.ALL else AirFilter.PRIME },
+                    MuiCalFilter(stringResource(R.string.collections_editor_emoji_category_streaming), airFilter == AirFilter.STREAMING, Icons.Filled.PlayCircle) { airFilter = if (airFilter == AirFilter.STREAMING) AirFilter.ALL else AirFilter.STREAMING },
+                    MuiCalFilter(stringResource(R.string.iptv_calendar_following), airFilter == AirFilter.FOLLOWING, Icons.Filled.Star) { airFilter = if (airFilter == AirFilter.FOLLOWING) AirFilter.ALL else AirFilter.FOLLOWING },
                 )
                 else -> emptyList()
             }

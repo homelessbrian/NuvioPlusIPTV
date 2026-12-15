@@ -23,6 +23,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -100,16 +104,17 @@ internal fun MuiDownloadsHeader(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // The tab you're on shows its name; the others are round icons until highlighted.
             listOf(
-                stringResource(R.string.mui_dl_all) to MUI_DL_ALL,
-                stringResource(R.string.iptv_od_movies) to MUI_DL_MOVIES,
-                stringResource(R.string.iptv_od_series) to MUI_DL_SERIES,
-            ).forEach { (text, index) ->
-                MuiPill(
-                    text = text,
+                Triple(stringResource(R.string.mui_dl_all), Icons.Filled.Apps, MUI_DL_ALL),
+                Triple(stringResource(R.string.iptv_od_movies), Icons.Filled.Movie, MUI_DL_MOVIES),
+                Triple(stringResource(R.string.iptv_od_series), Icons.Filled.VideoLibrary, MUI_DL_SERIES),
+            ).forEach { (text, icon, index) ->
+                MuiTopRound(
+                    icon, text,
                     selected = tab == index,
                     requester = tabReqs[index],
-                    height = MuiTopBarHeight,
+                    showName = tab == index,
                     onFocusChange = { if (it && tab != index) onTab(index) },
                     onClick = { onTab(index) },
                 )
@@ -117,7 +122,7 @@ internal fun MuiDownloadsHeader(
         }
         Spacer(Modifier.weight(1f))
         if (savingText != null) MuiText(savingText, size = 14, color = Mui.Dim)
-        if (canMoveAll) MuiPill(stringResource(R.string.iptv_od_move_all), selected = false, height = MuiTopBarHeight, onClick = onMoveAll)
+        if (canMoveAll) MuiTopRound(Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.iptv_od_move_all), onClick = onMoveAll)
         // A plain round ⚙ (its name shows while highlighted). It opens the folder picker: the only download setting.
         MuiTopRound(
             Icons.Default.Settings,

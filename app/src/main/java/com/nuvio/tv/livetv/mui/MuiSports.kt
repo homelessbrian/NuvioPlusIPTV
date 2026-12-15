@@ -357,24 +357,25 @@ internal fun MuiSportsScreen(
                     state = barState, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
                     contentPadding = PaddingValues(start = 8.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
                 ) {
+                    // The page you're on shows its name; the others are round icons until highlighted.
                     // Hold OK on My Sports: which buttons the top bar shows.
-                    item { MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star, height = MuiTopBarHeight,
+                    item { MuiTopRound(Icons.Filled.Star, stringResource(R.string.mui_my_sports), selected = (view == "home" && chip == CHIP_MINE), showName = (view == "home" && chip == CHIP_MINE),
                         onLong = { manageOpen = true },
                         onClick = { chipSaved = CHIP_MINE; view = "home"; sportPick = null; leaguePick = null }) }
-                    if (showAll) item { MuiPill(stringResource(R.string.mui_all_events), view == "home" && chip == CHIP_ALL && sportPick == null, vector = Icons.Filled.Schedule, height = MuiTopBarHeight,
+                    if (showAll) item { MuiTopRound(Icons.Filled.Schedule, stringResource(R.string.mui_all_events), selected = (view == "home" && chip == CHIP_ALL && sportPick == null), showName = (view == "home" && chip == CHIP_ALL && sportPick == null),
                         onLong = { pillMenu = ALL_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = null; leaguePick = null }) }
                     items(sportsInBar, key = { it.name }) { sp ->
-                        MuiPill(stringResource(sp.labelRes), view == "home" && chip == CHIP_ALL && sportPick == sp.name, vector = sportVector(sp), height = MuiTopBarHeight,
+                        MuiTopRound(sportVector(sp), stringResource(sp.labelRes), selected = (view == "home" && chip == CHIP_ALL && sportPick == sp.name), showName = (view == "home" && chip == CHIP_ALL && sportPick == sp.name),
                             onLong = { moveSport = sp },
                             onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = sp.name; leaguePick = null })
                     }
                     // The UFC page (its own events, trailers and posters), as in the design.
-                    if (showUfc) item { MuiPill("UFC", view == "ufc", vector = Icons.Filled.SportsMma, height = MuiTopBarHeight,
+                    if (showUfc) item { MuiTopRound(Icons.Filled.SportsMma, "UFC", selected = (view == "ufc"), showName = (view == "ufc"),
                         onLong = { pillMenu = UFC_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "ufc"; ufcEvent = null; sportPick = null; leaguePick = null }) }
                     // Each league's own channel (board 5).
-                    item { MuiPill(stringResource(R.string.iptv_sports_league_networks), view == "networks", vector = Icons.Outlined.SettingsInputAntenna, height = MuiTopBarHeight,
+                    item { MuiTopRound(Icons.Outlined.SettingsInputAntenna, stringResource(R.string.iptv_sports_league_networks), selected = (view == "networks"), showName = (view == "networks"),
                         onClick = { view = "networks"; sportPick = null; leaguePick = null }) }
                 }
                 // Round buttons on the right (boards 5 and 19): each shows its name while highlighted.

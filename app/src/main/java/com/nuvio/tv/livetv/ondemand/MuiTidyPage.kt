@@ -24,6 +24,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
@@ -95,10 +98,11 @@ internal fun MuiTidyHeader(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         playlist?.invoke()
         if (showKinds) {
-            MuiPill(stringResource(R.string.iptv_od_movies), selected = moviesSelected, height = MuiTopBarHeight, onClick = onMovies)
-            MuiPill(stringResource(R.string.iptv_od_series), selected = !moviesSelected, height = MuiTopBarHeight, onClick = onSeries)
+            // The picked kind shows its name; the other is a round icon until highlighted.
+            MuiTopRound(Icons.Filled.Movie, stringResource(R.string.iptv_od_movies), selected = moviesSelected, showName = moviesSelected, onClick = onMovies)
+            MuiTopRound(Icons.Filled.VideoLibrary, stringResource(R.string.iptv_od_series), selected = !moviesSelected, showName = !moviesSelected, onClick = onSeries)
         }
-        MuiPill(stringResource(R.string.iptv_od_downloads), selected = false, requester = downloadsFocus, height = MuiTopBarHeight, onClick = onDownloads)
+        MuiTopRound(Icons.Filled.Download, stringResource(R.string.iptv_od_downloads), requester = downloadsFocus, onClick = onDownloads)
         Spacer(Modifier.weight(1f))
         MuiTidySwitch(tidyOn, onTidy)
         MuiTopRound(Icons.Default.Search, stringResource(R.string.nav_search), requester = searchFocus, onClick = onSearch)
