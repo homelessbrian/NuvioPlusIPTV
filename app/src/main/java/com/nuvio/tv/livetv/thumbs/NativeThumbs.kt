@@ -17,6 +17,7 @@ internal object NativeThumbs {
     private const val TAG = "NativeThumbs"
     private const val OPEN_TIMEOUT_MS = 20_000
     private const val FRAME_TIMEOUT_MS = 20_000
+    private const val RETRY_TIMEOUT_MS = 4_000
 
     /** Null when it works; otherwise why not (for the start-up report). */
     val problem: String? by lazy {
@@ -37,14 +38,15 @@ internal object NativeThumbs {
         private val buffer: ByteBuffer = ByteBuffer.allocateDirect(MAX_W * MAX_H * 2)
         private val size = IntArray(2)
 
-        /** The keyframe at or before [ms], about [maxW] x [maxH], or null. */
-        fun frameAt(ms: Long, maxW: Int, maxH: Int): Bitmap? {
+        /** Normally only the preceding keyframe. For a black keyframe, [precise] decodes up to [ms]. */
+        fun frameAt(ms: Long, maxW: Int, maxH: Int, precise: Boolean = false): Bitmap? {
             val h = handle
             if (h == 0L) return null
             val w = maxW.coerceAtMost(MAX_W)
             val ht = maxH.coerceAtMost(MAX_H)
             buffer.clear()
-            if (nativeFrame(h, ms.coerceAtLeast(0L), w, ht, buffer, FRAME_TIMEOUT_MS, size) != 0) return null
+            val timeout = if (precise) RETRY_TIMEOUT_MS else FRAME_TIMEOUT_MS
+            if (nativeFrame(h, ms.coerceAtLeast(0L), w, ht, buffer, timeout, size, precise) != 0) return null
             if (size[0] <= 0 || size[1] <= 0) return null
             val bmp = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.RGB_565)
             buffer.position(0)
@@ -84,7 +86,7 @@ internal object NativeThumbs {
 
     @JvmStatic private external fun nativeInit(): String?
     @JvmStatic private external fun nativeOpen(url: String, headers: String, userAgent: String, timeoutMs: Int, info: IntArray): Long
-    @JvmStatic private external fun nativeFrame(handle: Long, ms: Long, maxW: Int, maxH: Int, dst: ByteBuffer, timeoutMs: Int, size: IntArray): Int
+    @JvmStatic private external fun nativeFrame(handle: Long, ms: Long, maxW: Int, maxH: Int, dst: ByteBuffer, timeoutMs: Int, size: IntArray, precise: Boolean): Int
     @JvmStatic private external fun nativeAbort(handle: Long)
     @JvmStatic private external fun nativeClose(handle: Long)
 }
