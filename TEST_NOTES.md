@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Seek bar previews on video files no longer come up solid black; black ones saved by older versions are replaced when you open the video (thanks bArKEr).
 - Modern look: a long show name, time line or channel name that is highlighted in the guide (and the current show's title in the player bar) now slides along to show all of it, like the classic guide, instead of ending in "...".
 - Modern guide: the info panel fills its room with description lines and slowly scrolls through a longer description, like the classic guide.
 - Modern overlay mode: the Watch now / Record / Backups / Find in Nuvio buttons stay on one line. When they don't all fit, only the highlighted one shows its name and the rest show an icon, so Down always opens the full schedule.
