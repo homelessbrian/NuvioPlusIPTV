@@ -472,17 +472,20 @@ internal fun MuiGuide(
         if (row < 0) return false
         if (day != today) { pendingNowRow = row; onBackToToday(); return true }
         // Browse by channel name: Back on a show goes to its channel's name first (as in the classic guide).
+        // Back also drops the earlier hours that holding Left loaded, so one tap of Left reaches the groups again.
+        val wasExtended = extendBack != 0L
+        extendBack = 0L
         if (settings.browseByChannelName && !onName) {
             scope.launch {
-                hScroll.scrollTo(with(density) { (((now - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+                hScroll.scrollTo(with(density) { (((now - baseStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
                 withFrameNanos { }
                 focusNow(row, centre = false)
             }
             return true
         }
-        if (p == null || p.isLive(now)) return false
+        if (!wasExtended && (p == null || p.isLive(now))) return false
         scope.launch {
-            hScroll.scrollTo(with(density) { (((now - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+            hScroll.scrollTo(with(density) { (((now - baseStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
             withFrameNanos { }
             focusNow(row, centre = false)
         }
@@ -536,15 +539,8 @@ internal fun MuiGuide(
         // ---- ruler (the red chip is now); the line below it runs down through every row
         val nowX = ppm * (((now - windowStart) / 60_000f)).toInt()
         Row(Modifier.fillMaxWidth().height(rulerH)) {
-            Box(Modifier.width(nameW).fillMaxHeight(), contentAlignment = Alignment.BottomStart) {
-                // The group name opens the group list.
-                MuiFocusBox(
-                    Modifier.padding(bottom = 8.dp, end = 10.dp), shape = RoundedCornerShape(10.dp), scale = 1f,
-                    fill = Mui.Focus, onClick = { openGroups() },
-                ) { _ ->
-                    MuiText(groupTitle.ifBlank { stringResource(R.string.mui_groups) }, size = 15, color = Mui.Dim, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
-                }
-            }
+            // No group name over the channel list (it was cut short on narrow lists); Left opens the groups.
+            Spacer(Modifier.width(nameW).fillMaxHeight())
             Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                 Box(Modifier.width(totalW).fillMaxHeight()) {
                     var t = windowStart
@@ -1230,8 +1226,8 @@ private fun GuideInfoPanel(
                 val whenText = when {
                     p == null || fromName -> null
                     live -> stringResource(R.string.mpb_on_now)
-                    p.stopMs <= now -> stringResource(R.string.mpb_earlier)
-                    else -> stringResource(R.string.mpb_later)
+                    p.stopMs <= now -> dayOrWord(p.startMs, now, stringResource(R.string.mpb_earlier))
+                    else -> dayOrWord(p.startMs, now, stringResource(R.string.mpb_later))
                 }
                 val playlistNames by vm.playlistNames.collectAsState()
                 val playlist = if (settings.showPlaylistInInfo) playlistNames[ch.sourceId] else null
@@ -1509,4 +1505,12 @@ private fun GuidePlaylistHeading(
             MuiText(if (folded && holdsSelected) "•" else "${e.headingCount}", size = 14, weight = FontWeight.SemiBold, color = Mui.Dim)
         }
     }
+}
+
+/** "Earlier" / "Later" for a show today; the day itself (e.g. "Mon 14 Dec") for a show on another day. */
+private fun dayOrWord(startMs: Long, now: Long, word: String): String {
+    val zone = ZoneId.systemDefault()
+    val d = Instant.ofEpochMilli(startMs).atZone(zone).toLocalDate()
+    if (d == Instant.ofEpochMilli(now).atZone(zone).toLocalDate()) return word
+    return java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(java.util.Date(startMs))
 }

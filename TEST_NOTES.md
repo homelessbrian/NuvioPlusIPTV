@@ -17,3 +17,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- Modern guide: the group name over the channel list is gone (◀ opens the groups). Past shows now say the day (e.g. "Mon 14 Dec") instead of just "Earlier" when they aren't today. Back after going into catch-up returns to what's on now and resets the guide, so one tap of ◀ opens the groups again.
