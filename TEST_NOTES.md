@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 - Modern Interface: a Bar darkness picked earlier in the classic look (Lightest or Darkest) no longer puts a big dark block around the guide's top part or changes the play bar; the new look always uses the standard darkness. The classic look still follows the setting.
+- Modern play bar: the show poster now lines up with the bottom of the description line (it was sitting too high).
 - Modern Interface: the play bar's ⚙ panel no longer has a Bar darkness row.
 - Modern guide: Quality badges (4K / FHD / HD / SD) now show at the end of each channel's name in the Guide, like the classic guide and the Channels tab: the quality the channel last played at, or what its name says if it hasn't played yet. Only with Quality badges turned on.
 - Modern guide: the channel list now runs all the way to the bottom of the screen like the group list, instead of stopping early and leaving an empty gap under it.

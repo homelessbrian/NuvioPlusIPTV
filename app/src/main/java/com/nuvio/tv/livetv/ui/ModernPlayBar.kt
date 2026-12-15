@@ -150,9 +150,11 @@ internal fun ModernPlayBar(
     var headBottomPx by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     var descBottomPx by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val hasDescRow = desc != null || showNext
+    // The rows report where they end inside the bar's padding, so the bar's top padding is added back.
+    val barTopPad = if (fade) 30.dp else 14.dp
     val lineBottom = with(barDensity) {
         val measured = (if (hasDescRow) descBottomPx else headBottomPx).takeIf { it > 0f }?.toDp()
-        measured ?: ((if (fade) 30.dp else 14.dp) + 33.dp + (if (hasDescRow) 25.dp else 0.dp))
+        barTopPad + (measured ?: (33.dp + (if (hasDescRow) 25.dp else 0.dp)))
     }
     val posterRise = (posterH - lineBottom).coerceAtLeast(0.dp)
 
@@ -168,7 +170,7 @@ internal fun ModernPlayBar(
                         if (fade) Modifier.background(Brush.verticalGradient(listOf(glass.copy(alpha = 0f), glass.copy(alpha = (glass.alpha + 0.12f).coerceAtMost(1f)))))
                         else Modifier.background(glass, barShape).border(1.dp, Color.White.copy(alpha = 0.10f), barShape)
                     )
-                    .padding(start = if (fade) 40.dp else 18.dp, end = if (fade) 40.dp else 18.dp, top = if (fade) 30.dp else 14.dp, bottom = 14.dp),
+                    .padding(start = if (fade) 40.dp else 18.dp, end = if (fade) 40.dp else 18.dp, top = barTopPad, bottom = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 // ---- channel, what's on, tags, clock
