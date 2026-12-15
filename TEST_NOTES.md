@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 - Modern guide: the channel list now runs all the way to the bottom of the screen like the group list, instead of stopping early and leaving an empty gap under it.
+- Modern guide: shows running off the right side now fade out softly, and the last rows fade out at the bottom (channel list and group list) while there's more to scroll, like on the Sports pages, so nothing looks cut off.
 
 ## Rewind Anytime
 

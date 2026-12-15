@@ -67,6 +67,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -568,7 +570,7 @@ internal fun MuiGuide(
         Box(
             // The rows run all the way to the bottom of the screen, like the group list beside them (the last row may
             // be partly shown). Stopping at a whole number of rows left an empty gap up to a row tall under the list.
-            Modifier.weight(1f).fillMaxWidth().onFocusChanged { rowsFocused = it.hasFocus }.onPreviewKeyEvent { e ->
+            Modifier.weight(1f).fillMaxWidth().guideEdgeFade(listState, right = true).onFocusChanged { rowsFocused = it.hasFocus }.onPreviewKeyEvent { e ->
                 val up = e.key == Key.DirectionUp
                 val down = e.key == Key.DirectionDown
                 val left = e.key == Key.DirectionLeft
@@ -1379,7 +1381,7 @@ private fun GuideGroupColumn(
             }
         }
         // Rows the same height as the guide's, kept in the middle the same way, so the two lists line up.
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.weight(1f).fillMaxWidth().guideEdgeFade(listState, right = false)) {
             MuiCenterScroll {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     items(rows.size, key = { rows[it].key }) { i ->
@@ -1509,4 +1511,36 @@ private fun dayOrWord(startMs: Long, now: Long, word: String): String {
     val d = Instant.ofEpochMilli(startMs).atZone(zone).toLocalDate()
     if (d == Instant.ofEpochMilli(now).atZone(zone).toLocalDate()) return word
     return java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(java.util.Date(startMs))
+}
+
+/**
+ * The soft edges of the guide (as on the Sports pages): shows running past the right edge fade out, and while the
+ * list can still scroll down the last rows fade out at the bottom, so nothing looks cut off. The rows themselves fade
+ * (no colour band is painted over them), so whatever background is picked shows through. One layer for the whole list.
+ */
+@Composable
+private fun Modifier.guideEdgeFade(state: androidx.compose.foundation.lazy.LazyListState, right: Boolean): Modifier {
+    val more by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollForward } }
+    if (!right && !more) return this
+    return this
+        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            if (right) {
+                val w = 48.dp.toPx().coerceAtMost(size.width / 2f)
+                if (w > 0f) drawRect(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - w, endX = size.width),
+                    topLeft = Offset(size.width - w, 0f), size = Size(w, size.height),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+            }
+            if (more) {
+                val h = 44.dp.toPx().coerceAtMost(size.height / 2f)
+                if (h > 0f) drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height),
+                    topLeft = Offset(0f, size.height - h), size = Size(size.width, h),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+            }
+        }
 }
