@@ -364,6 +364,8 @@ internal class RecordingFiles(
         val config = NetworkFolderStore.config(context) ?: return false
         val root = NetworkFolderStore.root(context)
         var changed = false
+        var readable = 0
+        var unreadable: Exception? = null
         SmbFolder(config).use { folder ->
             for (dir in root.listFiles().orEmpty().filter { it.isDirectory }) {
                 if (!stillVisible()) break
@@ -372,7 +374,18 @@ internal class RecordingFiles(
                 val before = runCatching { local.readText() }.getOrNull() ?: continue
                 val rec = LiveTvRecording.fromJson(runCatching { JSONObject(before) }.getOrNull() ?: continue, dir.absolutePath, context.getString(R.string.iptv_gear_recording)) ?: continue
                 if (rec.isRecording || rec.id != dir.name) continue
-                val remote = JSONObject(readRemoteInfo(folder, rec.id))
+                // One recording whose details can't be read (missing, half-written by another TV) is skipped; only
+                // when none of them can be read does the whole refresh count as failed.
+                var remoteInfo: JSONObject? = null
+                try {
+                    remoteInfo = JSONObject(readRemoteInfo(folder, rec.id))
+                    readable++
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    unreadable = e
+                }
+                val remote = remoteInfo ?: continue
                 if (remote.optString("id") != rec.id || remote.optLong("startedAtMs") != rec.startedAtMs ||
                     remote.optString("status") != rec.status.name) continue
                 val title = runCatching { RecordingTitles.normalized(remote.getString("title")) }.getOrNull() ?: continue
@@ -388,6 +401,7 @@ internal class RecordingFiles(
                 changed = true
             }
         }
+        if (readable == 0) unreadable?.let { throw it }
         return changed
     }
 

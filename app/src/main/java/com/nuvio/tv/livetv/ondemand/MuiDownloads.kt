@@ -445,9 +445,11 @@ private fun MuiDownloadRow(
             verticalArrangement = Arrangement.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MuiText(name, size = 16, strong = true, modifier = Modifier.weight(1f, fill = false))
-                if (number != null) MuiText(number, size = 13, color = Mui.Dim)
-                Spacer(Modifier.weight(1f))
+                // The name and number share the room on the left, so the size always ends at the same right edge.
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MuiText(name, size = 16, strong = true, modifier = Modifier.weight(1f, fill = false))
+                    if (number != null) MuiText(number, size = 13, color = Mui.Dim)
+                }
                 MuiText(status, size = 12, color = if (failed || offline) Mui.Live else Mui.Dim)
             }
             if (entry.status == VodDownloadStatus.DOWNLOADING) MuiProgress(entry.fraction(), Modifier.fillMaxWidth().padding(top = 6.dp), height = 3.dp)

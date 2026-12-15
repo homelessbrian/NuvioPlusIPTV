@@ -614,6 +614,8 @@ internal fun MuiSeriesTab(
     titlePosters: Map<String, String>,
     titleArt: Map<String, RecordingArt>,
     schedules: List<RecordingSchedule>,
+    /** A channel's logo as the guide shows it (the saved copy's own logo is only the fallback). */
+    logoOf: (ChannelSnapshot) -> String?,
     use24h: Boolean,
     firstRequester: FocusRequester,
     /** What the rule records ("All episodes · Keep all"), as the classic cards say it. */
@@ -656,7 +658,7 @@ internal fun MuiSeriesTab(
                     requester = req,
                     selected = e.id == shown.id,
                     poster = if (keyword) null else titlePosters[posterKey(e.title)],
-                    logo = e.channel.logo,
+                    logo = logoOf(e.channel),
                     logoName = e.channel.name,
                     title = e.title,
                     sub = lineOf(e),
@@ -772,7 +774,7 @@ internal fun MuiSeriesTab(
                             if (s.isNew == true) Box(Modifier.clip(RoundedCornerShape(4.dp)).background(Mui.accent).padding(horizontal = 6.dp, vertical = 2.dp)) {
                                 MuiText(stringResource(R.string.iptv_rec_new_badge), size = 11, color = Mui.onAccent, strong = true)
                             }
-                            MuiLogo(s.channel.logo, height = 22.dp, name = s.channel.name)
+                            MuiLogo(logoOf(s.channel), height = 22.dp, name = s.channel.name)
                         }
                     }
                 }

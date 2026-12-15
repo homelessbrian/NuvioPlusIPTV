@@ -132,6 +132,7 @@ class RecordingsViewModel @Inject constructor(
     private val tmdbMetadataService: com.nuvio.tv.core.tmdb.TmdbMetadataService,
     private val liveRepository: com.nuvio.tv.livetv.data.LiveTvRepository,
     private val livePrefs: com.nuvio.tv.livetv.data.LiveTvPreferences,
+    private val channelStore: com.nuvio.tv.livetv.data.LiveTvChannelStore,
     private val matchFixes: com.nuvio.tv.livetv.data.TitleMatchFixes,
     private val tmdbApi: com.nuvio.tv.data.remote.api.TmdbApi
 ) : ViewModel() {
@@ -195,6 +196,9 @@ class RecordingsViewModel @Inject constructor(
             val byKey = all.associateBy { it.key }
             (user.favorites + user.recent).distinct().mapNotNull { byKey[it] }.take(80)
         }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The channels as the guide shows them (the playlist's or the guide's logo, as chosen), for the logos here. */
+    val displayChannels: kotlinx.coroutines.flow.StateFlow<List<com.nuvio.tv.livetv.model.LiveChannel>> = channelStore.displayChannels
 
     /** Playlist id -> its name, to say which playlist a recording is from (and which it uses). */
     val playlistNames: kotlinx.coroutines.flow.StateFlow<Map<String, String>> = livePrefs.playlists
@@ -686,6 +690,8 @@ fun RecordingsScreen(
     var pickingChannel by remember { mutableStateOf(false) }
     var manualFor by remember { mutableStateOf<com.nuvio.tv.livetv.model.LiveChannel?>(null) }
     val pickerChannels by viewModel.pickerChannels.collectAsStateWithLifecycle()
+    val displayChannels by viewModel.displayChannels.collectAsStateWithLifecycle()
+    val logoByKey = remember(displayChannels) { displayChannels.associate { it.key to it.logo } }
     val use24h by viewModel.use24h.collectAsStateWithLifecycle()
     val newButton = remember { FocusRequester() }
     val first = remember { FocusRequester() }
@@ -1005,6 +1011,7 @@ fun RecordingsScreen(
                             titlePosters = titlePosters,
                             titleArt = titleArt,
                             schedules = schedules,
+                            logoOf = { c -> if (logoByKey.containsKey(c.key)) logoByKey[c.key] else c.logo },
                             use24h = use24h,
                             firstRequester = first,
                             lineOf = { e ->

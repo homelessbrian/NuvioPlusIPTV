@@ -1013,9 +1013,9 @@ private fun MuiBrowse(
                     true
                 } else false
             }
-            MuiPill(stringResource(R.string.iptv_settings_channels), selected = tab == 0, requester = tabReq0, vector = Icons.Filled.Tv, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(0) })
-            Spacer(Modifier.width(10.dp))
             MuiPill(stringResource(R.string.iptv_settings_guide), selected = tab == 1, requester = tabReq1, vector = Icons.Filled.CalendarMonth, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(1) })
+            Spacer(Modifier.width(10.dp))
+            MuiPill(stringResource(R.string.iptv_settings_channels), selected = tab == 0, requester = tabReq0, vector = Icons.Filled.Tv, modifier = downToList, height = MuiTopBarHeight, onClick = { onTab(0) })
             val guideFilters = vm.guideFilters.collectAsStateWithLifecycle().value
             if (tab == 1 && guideFilters.active) {
                 val coverage by vm.guideFilterCoverage.collectAsStateWithLifecycle()

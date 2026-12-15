@@ -514,11 +514,10 @@ internal fun ChannelLogo(url: String?, size: Dp, modifier: Modifier = Modifier, 
         !backup.isNullOrBlank() && backup != url && !DeadLogos.isDead(backup) -> backup
         else -> null
     }
-    // Modern Interface: the logo sits on a small white rounded tile (so any logo reads on black).
-    val tile = ModernLook.on && shown != null
+    // No box behind the logo, in either look: white and dark logos both read straight on the panel.
+    val tile = false
     Box(
-        modifier = modifier.size(width = size * 1.6f, height = size)
-            .then(if (tile) Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White) else Modifier),
+        modifier = modifier.size(width = size * 1.6f, height = size),
         contentAlignment = Alignment.Center
     ) {
         if (shown != null) {

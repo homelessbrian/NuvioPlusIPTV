@@ -750,7 +750,7 @@ internal fun MuiLogo(url: String?, height: Dp, modifier: Modifier = Modifier, wi
     var failed by remember(url) { mutableStateOf(false) }
     val ok = !url.isNullOrBlank() && !failed && !com.nuvio.tv.livetv.ui.DeadLogos.isDead(url)
     Box(
-        modifier.size(height).clip(RoundedCornerShape(height * 0.2f)).background(Mui.LogoBg),
+        modifier.size(height), // no box behind it: logos of every colour read straight on the dark panel
         contentAlignment = Alignment.Center,
     ) {
         if (ok) {

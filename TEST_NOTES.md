@@ -8,10 +8,15 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern Live TV: the top buttons now read Guide, then Channels.
+- Modern look: no box behind channel logos any more (guide, overlay, lists), so white logos are easy to see.
 
 ## Rewind Anytime
 
 ## Recordings
+- Modern Series rules: the logo beside each coming-up episode (and the rule itself) follows your logo choice, same as the guide.
+- Modern Downloads: the size on each episode line up on the right.
+- Recordings no longer shows "Recording names could not be refreshed" just because one recording on the network folder can't be read; it only shows when none can.
 
 
 ## Sports
