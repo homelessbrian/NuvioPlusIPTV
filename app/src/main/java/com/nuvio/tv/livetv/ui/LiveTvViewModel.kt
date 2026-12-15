@@ -456,6 +456,12 @@ class LiveTvViewModel @Inject constructor(
         val pos = catchupPositionMs()
         return if (s == null || pos == null) false else {
             val absolute = s.program.startMs + pos
+            // Caught up with what the provider has (a replay is asked for up to just before the
+            // moment it was started): nothing newer to ask for, so carry on live.
+            if (s.recordingId == null && System.currentTimeMillis() - absolute < 60_000L) {
+                backToLive(s.channel)
+                return true
+            }
             val at = programs.value[s.channel.key].orEmpty().firstOrNull { absolute >= it.startMs && absolute < it.stopMs } ?: s.program
             playCatchup(s.channel, at, absolute - at.startMs)
         }

@@ -1735,7 +1735,10 @@ class LiveTvPlaybackController @Inject constructor(
         // A replay played straight from the provider froze (often after a skip inside it, which
         // some providers can't do): reloading the same link just froze again every 16 s. Ask the
         // provider for the replay again from where it stopped; after 3 tries in a row, say so.
-        if (archive && !replayLocal && onCatchupStalled != null) {
+        // The saved copy of a replay counts too: it ends where the provider's replay ended (the
+        // moment it was asked for), and reloading the provider link then restarted the show from
+        // its start. Recordings from Recordings are not replays asked of the provider.
+        if (archive && (!replayLocal || savedRecordingId == null) && onCatchupStalled != null) {
             if (catchupRestarts >= 3) {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up on ${ch.name} kept freezing; stopped after 3 tries")
                 catchupRestarts = 0
