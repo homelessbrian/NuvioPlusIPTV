@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern guide: 24/7 channels with no listings show the channel name in the guide row, and the top panel shows the show's description (as in the old guide).
 - Low-memory TVs: the remote now comes first while the guide refreshes in the background, and the guide keeps smaller working sets so it uses less memory.
 - TV Guide: channels stay visible while provider listings are checked, the guide starts faster from the saved channel list, and updating changes only what actually changed.
 - Modern play bar: the TV Guide button now comes before Channels.
@@ -29,6 +30,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Sports
+- Modern Sports: match cards and the game page show each league's normal coloured logo instead of the white cut-out. Coming back from watching highlights (or a game) puts the highlight on the card you were on.
 - Sports: scrolling the game list stays responsive, and replay lookups only start for the game you rest on.
 
 ## Other

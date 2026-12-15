@@ -587,8 +587,7 @@ private fun GameHeader(
                     Modifier.clip(RoundedCornerShape(50)).background(Color(0xCC000000)).padding(horizontal = 14.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (league != null && SportsMatchMarks.hasSpec(league.id)) { MatchCardLeagueMark(league, logo, 22.dp); Spacer(Modifier.width(8.dp)) }
-                    else if (logo != null) { MuiLeagueMark(logo, 20.dp); Spacer(Modifier.width(8.dp)) }
+                    if (logo != null) { com.nuvio.tv.livetv.sports.SportsLogoImage(logo, 22.dp, null); Spacer(Modifier.width(8.dp)) }
                     MuiText(league?.name ?: "", size = 16, weight = FontWeight.SemiBold)
                 }
             }

@@ -740,7 +740,7 @@ internal fun MuiGuide(
                                 val inWindow = list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
                                 if (inWindow.isEmpty()) {
                                     GuideCell(
-                                        x = 0.dp, w = totalW, title = stringResource(R.string.mui_no_information), live = false, past = false, progress = 0f,
+                                        x = 0.dp, w = totalW, title = if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch)) ch.name else stringResource(R.string.mui_no_information), live = false, past = false, progress = 0f,
                                         requester = reqFor(cellKey(ch, null)), scrollPx = { hScroll.value },
                                         onFocus = { onName = false; onChannelFocus(ch.key); selected = ch to null; nav.focused(now, null, 0L) },
                                         onOk = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
@@ -1226,7 +1226,7 @@ private fun GuideInfoPanel(
                 }
                 // The tags sit beside the title (not on a line of their own), leaving the description another line.
                 if (GuideInfoPart.TITLE !in hid) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MuiText(p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title).title } ?: stringResource(R.string.mui_no_guide_for_this_channel), size = if (small) 21 else 26, weight = FontWeight.Bold, strong = true, modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp))
+                    MuiText(p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title).title } ?: if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch)) ch.name else stringResource(R.string.mui_no_guide_for_this_channel), size = if (small) 21 else 26, weight = FontWeight.Bold, strong = true, modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp))
                     TagChips()
                 } else if (tags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { TagChips() }
                 if (p != null) {
@@ -1246,7 +1246,9 @@ private fun GuideInfoPanel(
                 }
                 // The description last, in as many lines as the room left holds (the small top included, as in the classic
                 // guide). Measured last, so the lines above it never push it out of sight.
-                if (p != null && GuideInfoPart.DESCRIPTION !in hid) info.description?.let { d ->
+                // A 24/7 channel with nothing listed has no show, but its show's description (found by the channel's name) still goes here.
+                if (p == null && GuideInfoPart.DESCRIPTION !in hid) info.about?.takeIf { it.isNotBlank() }?.let { MuiText(it, size = if (small) 14 else 15, color = Mui.Text.copy(alpha = 0.82f)) }
+                if ((p != null || com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch)) && GuideInfoPart.DESCRIPTION !in hid) info.description?.let { d ->
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                         val textSize = if (small) 13 else 14
                         val lineH = with(LocalDensity.current) { (textSize * 1.4f).sp.toDp() }

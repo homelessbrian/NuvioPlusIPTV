@@ -175,6 +175,7 @@ internal fun MuiSportsScreen(
     viewModel: SportsViewModel = hiltViewModel(),
 ) {
     val vm = viewModel
+    remember { SportsLaunch.takeFocusEvent()?.let { ReturnCard.id = it }; 0 }
     val events by vm.events.collectAsStateWithLifecycle()
     val known by vm.known.collectAsStateWithLifecycle()
     val matches by vm.matches.collectAsStateWithLifecycle()
@@ -937,6 +938,12 @@ private fun Sections(
     }
     val circles = d.allSport == Sport.FOOTBALL.name
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // Coming back from a video opened from a card: bring that card's row into view so it can take the highlight.
+    LaunchedEffect(groups.isNotEmpty()) {
+        val id = ReturnCard.id ?: return@LaunchedEffect
+        val gi = groups.indexOfFirst { g -> g.second.any { it.id == id } }
+        if (gi >= 0) listState.scrollToItem(gi + (if (leagueObj != null) 1 else 0) + (if (leagueObj == null && circles && d.sportLeagues.isNotEmpty()) 1 else 0))
+    }
     val dateFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
     val cardDate = remember { SimpleDateFormat("EEE d MMM", Locale.getDefault()) }
     // Board 35: the games on the left, the panel for the highlighted game on the right, and the hint line under both.
@@ -971,9 +978,12 @@ private fun Sections(
                 Column {
                     SectionTitle(title, sports = if (d.allSport == null) sportsOf(list) else listOf(Sport.values().first { it.name == d.allSport }))
                     Spacer(Modifier.height(10.dp))
-                    LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
+                    val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+                    LaunchedEffect(Unit) { val i = list.indexOfFirst { it.id == ReturnCard.id }; if (i >= 0) rowState.scrollToItem(i) }
+                    LazyRow(Modifier.glowRoom().muiRememberFocus(), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                         items(list, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
+                            ReturnFocusTo(ev.id, opener)
                             MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev),
                                 Modifier.width(CARD_W).onFocusChanged { if (it.hasFocus) spotId = ev.id }, reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
@@ -1043,6 +1053,14 @@ private fun MyRows(
     }
     val reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(page) {
+        val id = ReturnCard.id ?: return@LaunchedEffect
+        if (page == null) return@LaunchedEffect
+        val base = if (page.heroes.isNotEmpty()) 1 else 0
+        if (page.heroes.any { it.id == id }) return@LaunchedEffect
+        val ri = page.rows.indexOfFirst { r -> r.events.any { it.id == id } }
+        if (ri >= 0) listState.scrollToItem(base + ri)
+    }
     // Board 19: the game the highlight is on, big, with its table beside it. Starts on the first live or next game.
     val firstGame = remember(page) { page?.heroes?.firstOrNull() ?: page?.rows?.firstNotNullOfOrNull { r -> r.events.drop(r.startIndex.coerceIn(0, r.events.size)).firstOrNull() ?: r.events.lastOrNull() } }
     var spotId by remember { mutableStateOf<String?>(null) }
@@ -1079,6 +1097,7 @@ private fun MyRows(
                     LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                         items(page.heroes, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
+                            ReturnFocusTo(ev.id, opener)
                             MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
@@ -1096,9 +1115,11 @@ private fun MyRows(
                 val start = remember(row.events, row.startIndex) { row.startIndex.coerceIn(0, (row.events.size - 1).coerceAtLeast(0)) }
                 val rowState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = start)
                 val startReq = remember(row.key) { androidx.compose.ui.focus.FocusRequester() }
+                LaunchedEffect(Unit) { val i = row.events.indexOfFirst { it.id == ReturnCard.id }; if (i >= 0) rowState.scrollToItem(i) }
                 LazyRow(Modifier.glowRoom().muiRememberFocus(startReq), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
+                        ReturnFocusTo(ev.id, opener)
                         MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
@@ -1199,10 +1220,9 @@ internal fun MuiMatchCard(
                 // The league mark: symbol-only match-card PNG, centred 17% down, 19% of the card's height.
                 val markSize = ch * 0.19f
                 val markMod = Modifier.align(Alignment.TopCenter).offset(y = ch * 0.17f - markSize / 2f)
-                if (league != null && SportsMatchMarks.hasSpec(league.id)) {
-                    MatchCardLeagueMark(league, logo, markSize, markMod)
-                } else if (logo != null) {
-                    MuiLeagueMark(logo, markSize, markMod, fallbackText = league?.short)
+                // The league's own logo in its real colours (the white cut-out marks turned some logos into shapeless blobs).
+                if (logo != null) {
+                    SportsLogoImage(logo, markSize, null, markMod.size(markSize))
                 } else if (league != null) {
                     MuiText(league.short, size = 13, weight = FontWeight.Black, modifier = Modifier.align(Alignment.TopCenter).offset(y = ch * 0.17f - 9.dp))
                 }
@@ -1479,6 +1499,19 @@ internal fun MatchCardLeagueMark(
         }
     } else {
         MuiText(league.short, size = 13, weight = FontWeight.Black, modifier = modifier)
+    }
+}
+
+/** The game whose card had the highlight when a video was opened from Sports; the card gets it back when Sports returns. */
+private object ReturnCard { @Volatile var id: String? = null }
+
+/** Put inside a game card's slot: if this is the card the person came back from, it takes the highlight again. */
+@Composable
+private fun ReturnFocusTo(id: String, opener: FocusRequester) {
+    LaunchedEffect(id) {
+        if (ReturnCard.id != id) return@LaunchedEffect
+        delay(250)
+        if (ReturnCard.id == id) { ReturnCard.id = null; runCatching { opener.requestFocus() } }
     }
 }
 
