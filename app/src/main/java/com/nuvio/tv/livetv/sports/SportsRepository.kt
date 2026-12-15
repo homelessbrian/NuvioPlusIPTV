@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.sports
 import com.nuvio.tv.livetv.ui.filterOrSame
 import android.content.Context
 import android.util.Log
+import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.data.EpgDatabase
 import com.nuvio.tv.livetv.data.LiveTvChannelStore
 import com.nuvio.tv.livetv.data.LiveTvPreferences
@@ -2841,7 +2842,10 @@ class SportsRepository @Inject constructor(
     @Volatile private var matchMissed = false
 
     private suspend fun matchOrDefer(quickOnly: Boolean = false): Boolean = try {
-        if (viewers.value == 0) com.nuvio.tv.livetv.data.BackgroundWork.awaitLiveTune()
+        if (viewers.value == 0) {
+            BackgroundWork.awaitLiveTune()
+            BackgroundWork.awaitRemoteIdle()
+        }
         if (quickOnly) runMatch(quickOnly = true)
         else com.nuvio.tv.livetv.data.BackgroundWork.heavy { runMatch() }
         true

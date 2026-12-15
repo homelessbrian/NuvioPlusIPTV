@@ -289,7 +289,10 @@ class OnDemandRepository @Inject constructor(
             // Automatic imports wait while a movie or episode is playing in Nuvio's player, and
             // while the guide is being built or Sports is finding channels.
             if (!force) com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
-            if (!force) com.nuvio.tv.livetv.data.BackgroundWork.awaitNoHeavy()
+            if (!force) {
+                com.nuvio.tv.livetv.data.BackgroundWork.awaitNoHeavy()
+                com.nuvio.tv.livetv.data.BackgroundWork.awaitRemoteIdle()
+            }
             // The daily re-import of a catalog that's already there happens without a bubble
             // (people took it for the app reloading everything); a first import still shows it.
             quietImport = !force && last > 0L
@@ -299,7 +302,10 @@ class OnDemandRepository @Inject constructor(
             val movies = runCatching { importKind(pl, VodKind.MOVIE) }
                 .onFailure { if (pl.isStalker) Log.w(TAG, "Movies for ${pl.name} failed: ${problemText(pl, it)}") else Log.w(TAG, "Movies for ${pl.name} failed", it); lastProblem = text(R.string.iptv_status_import_movies_failed, pl.name, problemTextResolved(pl, it)) }
             if (!force) com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
-            if (!force) com.nuvio.tv.livetv.data.BackgroundWork.awaitNoHeavy()
+            if (!force) {
+                com.nuvio.tv.livetv.data.BackgroundWork.awaitNoHeavy()
+                com.nuvio.tv.livetv.data.BackgroundWork.awaitRemoteIdle()
+            }
             val series = runCatching { importKind(pl, VodKind.SERIES) }
                 .onFailure { if (pl.isStalker) Log.w(TAG, "Series for ${pl.name} failed: ${problemText(pl, it)}") else Log.w(TAG, "Series for ${pl.name} failed", it); lastProblem = text(R.string.iptv_status_import_series_failed, pl.name, problemTextResolved(pl, it)) }
             val ok = movies.isSuccess && series.isSuccess && lastProblem == null

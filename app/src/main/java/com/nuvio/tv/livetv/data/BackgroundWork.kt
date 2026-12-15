@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.data
 
+import android.os.SystemClock
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -22,6 +24,29 @@ import kotlin.time.TimeSource
  */
 object BackgroundWork {
     @Volatile private var liveTuneUntil: TimeMark? = null
+    @Volatile private var lastRemoteInputAt = -REMOTE_QUIET_MS
+
+    private const val REMOTE_QUIET_MS = 250L
+    private const val MAX_REMOTE_HOLD_MS = 500L
+
+    fun noteRemoteInput(at: Long) {
+        lastRemoteInputAt = at
+    }
+
+    /** Let focused work run first, with a deadline so held keys cannot starve a refresh. */
+    suspend fun awaitRemoteIdle(manual: kotlinx.coroutines.flow.StateFlow<Boolean>? = null) {
+        if (!MemoryBudget.isLowRamTier || !remoteInputActive()) return
+        val deadline = SystemClock.uptimeMillis() + MAX_REMOTE_HOLD_MS
+        while (manual?.value != true) {
+            val now = SystemClock.uptimeMillis()
+            val remaining = minOf(deadline - now, lastRemoteInputAt + REMOTE_QUIET_MS - now)
+            if (remaining <= 0) return
+            if (manual == null) delay(remaining)
+            else withTimeoutOrNull(remaining) { manual.first { it } }
+        }
+    }
+
+    fun remoteInputActive(): Boolean = SystemClock.uptimeMillis() - lastRemoteInputAt < REMOTE_QUIET_MS
 
     /** Short foreground priority for opening a channel, including provider link resolution. */
     fun protectLiveTune() {
@@ -116,7 +141,9 @@ object BackgroundWork {
      * full priority after all, right alongside the video.
      */
     suspend fun cpu(): kotlinx.coroutines.CoroutineDispatcher =
-        if (kotlinx.coroutines.currentCoroutineContext()[QuietMark] != null) quiet else kotlinx.coroutines.Dispatchers.IO
+        if (isAutomaticUpdate()) quiet else kotlinx.coroutines.Dispatchers.IO
+
+    suspend fun isAutomaticUpdate(): Boolean = currentCoroutineContext()[QuietMark] != null
 
     /**
      * Reading listings out of the guide database for the channels (all of them, once the guide
