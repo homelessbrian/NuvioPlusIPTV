@@ -609,12 +609,18 @@ fun SportsScreen(
     DisposableEffect(viewModel) {
         val warm: (SportsEvent) -> Unit = { hubFocus.value = it.id; viewModel.repo.warmGame(it) }
         val focus: (Any, SportsEvent, Boolean) -> Unit = { owner, event, focused ->
-            focusedGameId = gameCardFocus.update(owner, event.id, focused)
+            val previous = focusedGameId
+            val current = gameCardFocus.update(owner, event.id, focused)
+            focusedGameId = current
+            if (previous != null && previous != current) viewModel.repo.cancelPendingReplayPrefetch(previous)
         }
         GameFocus.onGame = warm
         GameFocus.onFocusChanged = focus
         onDispose {
-            if (GameFocus.onGame === warm) GameFocus.onGame = null
+            if (GameFocus.onGame === warm) {
+                GameFocus.onGame = null
+                viewModel.repo.cancelPendingReplayPrefetch()
+            }
             if (GameFocus.onFocusChanged === focus) GameFocus.onFocusChanged = null
         }
     }

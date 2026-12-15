@@ -699,18 +699,10 @@ class SportsRepository @Inject constructor(
         if (ev.state == GameState.POST) lookForVideos(ev)
         if (ev.state == GameState.POST) {
             // Already being looked for since the card was highlighted: carry on with that.
-            synchronized(warmLock) {
-                val w = warmJob
-                if (warmId == ev.id && w != null && w.isActive) {
-                    warmJob = null
-                    warmId = null
-                    if (warmAsking) {
-                        addonJobs[ev.id] = w
-                        return
-                    }
-                    // Still waiting its moment: ask right away instead.
-                    w.cancel()
-                }
+            val prefetch = replayPrefetch.takeForOpen(ev.id)
+            if (prefetch != null) {
+                addonJobs[ev.id] = prefetch
+                return
             }
             if (vodFresh(ev.id)) return
         }
@@ -777,10 +769,7 @@ class SportsRepository @Inject constructor(
     }
 
     private val vodAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
-    private val warmLock = Any()
-    private var warmJob: kotlinx.coroutines.Job? = null
-    private var warmId: String? = null
-    @Volatile private var warmAsking = false
+    private val replayPrefetch = SportsReplayPrefetch(scope, WARM_DELAY_MS)
 
     /** Replays found for this game a few minutes ago at most: no need to ask again. */
     private fun vodFresh(eventId: String): Boolean =
@@ -793,20 +782,18 @@ class SportsRepository @Inject constructor(
      * card you're on is looked for.
      */
     fun warmGame(ev: SportsEvent) {
-        if (ev.state != GameState.POST) return
-        synchronized(warmLock) {
-            if (warmId == ev.id && warmJob?.isActive == true) return
-            if (addonJobs.containsKey(ev.id) || vodFresh(ev.id)) return
-            warmJob?.cancel()
-            warmId = ev.id
-            warmAsking = false
-            warmJob = scope.launch {
-                delay(WARM_DELAY_MS)
-                warmAsking = true
-                lookForVideos(ev)
-                lookInAddons(ev)
-            }
+        if (ev.state != GameState.POST || addonJobs.containsKey(ev.id) || vodFresh(ev.id)) {
+            replayPrefetch.cancelPending()
+            return
         }
+        replayPrefetch.schedule(ev.id) {
+            lookForVideos(ev)
+            lookInAddons(ev)
+        }
+    }
+
+    internal fun cancelPendingReplayPrefetch(eventId: String? = null) {
+        replayPrefetch.cancelPending(eventId)
     }
 
     // ---- official videos (see SportsVideos)
