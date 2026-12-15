@@ -1438,6 +1438,7 @@ private fun SportsHub(
                         // Nothing in the window: the highlighted game and its league's table.
                         HubIdlePanel(
                             focusedId = hubFocus,
+                            listState = listState,
                             shown = remember(sections) { sections.live + sections.upcoming + sections.weekLong + sections.finished },
                             matches = matches,
                             settings = settings,
