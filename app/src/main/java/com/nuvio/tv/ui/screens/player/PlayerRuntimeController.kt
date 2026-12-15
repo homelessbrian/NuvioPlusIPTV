@@ -59,15 +59,18 @@ import androidx.media3.session.MediaSession
 import com.nuvio.tv.core.player.MovieStartupStep
 import com.nuvio.tv.core.player.MovieStartupTrace
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.data.watchstats.WatchActivity
 import com.nuvio.tv.data.watchstats.WatchStatsRepository
@@ -912,17 +915,21 @@ class PlayerRuntimeController(
 
     private fun observeStreamBadgeSettings() {
         scope.launch {
-            streamBadgeSettingsDataStore.settings.collect { settings ->
+            streamBadgeSettingsDataStore.settings.collectLatest { settings ->
+                // Optional badge rules can be expensive to compile on older TVs.
+                val filters = if (settings.showInPlayer) {
+                    withContext(Dispatchers.Default) {
+                        StreamBadgeMatcher.compile(settings.rules.forPlayer(settings.playerBadgeSource))
+                    }
+                } else {
+                    emptyList()
+                }
                 _uiState.update {
                     it.copy(
                         showFileSizeBadges = settings.showFileSizeBadges,
                         showAddonLogo = settings.showAddonLogo,
                         streamBadgePlacement = settings.badgePlacement,
-                        playerBadgeFilters = if (settings.showInPlayer) {
-                            StreamBadgeMatcher.compile(settings.rules.forPlayer(settings.playerBadgeSource))
-                        } else {
-                            emptyList()
-                        }
+                        playerBadgeFilters = filters
                     )
                 }
             }
