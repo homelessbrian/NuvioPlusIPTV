@@ -264,6 +264,8 @@ class VodDownloads @Inject constructor(
         val release: String?,
         val director: List<String>,
         val cast: List<String>,
+        /** Episode descriptions from your add-ons, by "season:episode" (shows only). */
+        val episodes: Map<String, String> = emptyMap(),
     )
     private val detailCache = ConcurrentHashMap<String, DownloadDetails>()
 
@@ -297,6 +299,10 @@ class VodDownloads @Inject constructor(
             release = full?.releaseInfo.real() ?: matched?.releaseInfo.real(),
             director = full?.director.orEmpty().ifEmpty { matched?.director.orEmpty() },
             cast = full?.cast.orEmpty(),
+            episodes = full?.videos.orEmpty().mapNotNull { v ->
+                val about = v.overview.real()
+                if (about != null && v.season != null && v.episode != null) "${v.season}:${v.episode}" to about else null
+            }.toMap(),
         )
         // A failed add-on look-up (no full title) is tried again next time; what was found is kept.
         if (full != null || id == null) detailCache[downloadId] = found

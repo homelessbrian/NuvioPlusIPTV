@@ -29,6 +29,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Modern Downloads: a selected downloaded episode now shows its description (when your add-ons have one), like Recordings do.
 - Modern Recordings and Downloads: bigger posters in the left list with no channel logo on them, and every movie and show now has the same size details card (full description and cast) with the episodes underneath. A selected recorded episode grows to show its whole description.
 - Modern Recordings: Watched, minutes left and the NEW tag now line up at the right edge of every episode row.
 

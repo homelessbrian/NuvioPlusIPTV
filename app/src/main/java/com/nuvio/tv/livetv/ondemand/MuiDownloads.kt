@@ -385,6 +385,7 @@ internal fun MuiDownloadsTab(
                     }
                     MuiDownloadRow(
                         entry = e,
+                        about = e.shown().let { sh -> if (sh.season != null && sh.episode != null) info?.episodes?.get("${sh.season}:${sh.episode}") else null },
                         single = shown is DlMovie,
                         offline = e.id in offline,
                         requester = req,
@@ -403,6 +404,7 @@ internal fun MuiDownloadsTab(
 @Composable
 private fun MuiDownloadRow(
     entry: VodDownload,
+    about: String?,
     single: Boolean,
     offline: Boolean,
     requester: FocusRequester,
@@ -446,6 +448,7 @@ private fun MuiDownloadRow(
             }
             if (entry.status == VodDownloadStatus.DOWNLOADING) MuiProgress(entry.fraction(), Modifier.fillMaxWidth().padding(top = 6.dp), height = 3.dp)
             if (focused) {
+                if (!failed && about != null) MuiText(about, size = 13, color = Mui.Text.copy(alpha = 0.75f), maxLines = Int.MAX_VALUE, modifier = Modifier.padding(top = 4.dp))
                 MuiText(
                     listOfNotNull(
                         entry.folderLabel.takeIf { it.isNotBlank() },
