@@ -224,7 +224,7 @@ internal fun MuiTidyBody(
                         val req = reqFor(key)
                         val focus = { MuiTidyFocus.key = key }
                         val long = onFolderLong?.let { l -> { l(col.id, f.id) } }
-                        if (directors && f.coverImageUrl != null) MuiDirector(f, req, focus, { onFolder(col.id, f.id) }, long)
+                        if (directors && f.id.startsWith("dir")) MuiDirector(f, req, focus, { onFolder(col.id, f.id) }, long)
                         else MuiFolderTile(f, folderCount(f.id), req, focus, { onFolder(col.id, f.id) }, long)
                     }
                 }
@@ -297,7 +297,7 @@ private fun MuiFolderTile(
     }
 }
 
-/** A director: their photo in a circle with the name under it. */
+/** A director: their photo in a circle with the name under it (their initials in the circle when TMDB has no photo). */
 @Composable
 private fun MuiDirector(
     f: CollectionFolder,
@@ -308,8 +308,12 @@ private fun MuiDirector(
 ) {
     Column(Modifier.width(110.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         MuiFocusBox(shape = CircleShape, requester = requester, onFocusChange = { if (it) onFocus() }, onLong = onLong, onClick = onClick) { _ ->
-            Box(Modifier.size(72.dp).clip(CircleShape).background(Mui.LogoBg)) {
+            if (f.coverImageUrl != null) Box(Modifier.size(72.dp).clip(CircleShape).background(Mui.LogoBg)) {
                 AsyncImage(model = f.coverImageUrl, contentDescription = f.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else Box(Modifier.size(72.dp).clip(CircleShape).background(Mui.accent.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
+                val words = f.title.split(' ', '.').filter { it.isNotBlank() }
+                val initials = (if (words.size > 1) "${words.first().first()}${words.last().first()}" else words.firstOrNull()?.take(2).orEmpty()).uppercase()
+                MuiText(initials, size = 22, strong = true, align = TextAlign.Center)
             }
         }
         MuiText(f.title, size = 13, color = Mui.Text.copy(alpha = 0.85f), maxLines = 2, align = TextAlign.Center)

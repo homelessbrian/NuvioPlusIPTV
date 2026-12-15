@@ -83,7 +83,8 @@ object TidyIds {
     fun isAdult(c: VodCategory) = isTidy(c) && c.id == ADULT
     /** One of [TidyGenres.ALL] ([TidyGenres.Genre.key]); [shown] is the row's name ("Trending Comedy Movies"). */
     fun genre(kind: VodKind, key: String, shown: String) = VodCategory(PLAYLIST, kind, GENRE + key, shown, 0)
-    fun director(d: TidyViewSource.Director) = VodCategory(PLAYLIST, VodKind.MOVIE, DIRECTOR + d.id, d.name, d.films.size)
+    /** [owned] is how many of the director's films you have (not how many they made). */
+    fun director(d: TidyViewSource.Director, owned: Int) = VodCategory(PLAYLIST, VodKind.MOVIE, DIRECTOR + d.id, d.name, owned)
 
     fun isTidy(c: VodCategory) = c.playlistId == PLAYLIST
     fun isTrend(c: VodCategory) = isTidy(c) && c.id == TREND
@@ -469,17 +470,19 @@ class TidyViewSource @Inject constructor(
     fun directorsPending(): Boolean = !directorsTried && directors.isEmpty() && directorsAt == 0L
     @Volatile private var directorsTried = false
 
-    private var visibleDirectors: Pair<String, List<Director>>? = null
+    private var visibleDirectors: Pair<String, List<Pair<Director, Int>>>? = null
 
     /**
-     * The directors to show: only those with at least two films in what you can see (the picked
-     * playlist, minus hidden groups), so a director's folder is never empty when opened.
+     * The directors to show, each with how many of their films you have: only those with at least two
+     * films in what you can see (the picked playlist, minus hidden groups), so a director's folder is
+     * never empty when opened.
      */
-    suspend fun directorsIn(exclude: Set<String>, playlist: String?): List<Director> {
+    suspend fun directorsIn(exclude: Set<String>, playlist: String?): List<Pair<Director, Int>> {
         val all = directors()
         val key = "${System.identityHashCode(all)}|${exclude.hashCode()}|$playlist|${repository.version.value}"
         visibleDirectors?.takeIf { it.first == key }?.let { return it.second }
-        val list = all.filter { d -> repository.inOrder(VodKind.MOVIE, d.films, exclude, playlist, 2).size >= 2 }
+        // (The database reads every film in one go whatever the limit, so counting them all costs nothing extra.)
+        val list = all.map { d -> d to repository.inOrder(VodKind.MOVIE, d.films, exclude, playlist, d.films.size).size }.filter { it.second >= 2 }
         visibleDirectors = key to list
         return list
     }
@@ -591,7 +594,8 @@ class TidyViewSource @Inject constructor(
                 // The page's picture: the best-known of their films you have (any of theirs if none has one).
                 val wide = (have.map { films[it] }.filter { it.backdrop != null }.maxByOrNull { it.votes }
                     ?: films.filter { it.backdrop != null }.maxByOrNull { it.votes })?.backdrop
-                Director(id, person.name, person.photo, filmPicks, wide) to have.size
+                // Ranked by how well known the films you have are (their TMDB vote counts), not by how many.
+                Director(id, person.name, person.photo, filmPicks, wide) to have.sumOf { films[it].votes.toLong() }
             }
             val lang = com.nuvio.tv.LocaleCache.localeTag.takeIf { it != com.nuvio.tv.LocaleCache.UNSET && it.isNotBlank() }
                 ?: java.util.Locale.getDefault().toLanguageTag()

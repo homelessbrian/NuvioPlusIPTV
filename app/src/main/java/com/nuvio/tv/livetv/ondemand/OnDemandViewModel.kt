@@ -1101,7 +1101,7 @@ class OnDemandViewModel @Inject constructor(
         // Directors: movies only (worked out in the background, a few hundred TMDB requests).
         val directorsOn = TidyParts.DIRECTORS !in tidyHidden
         val directors = (if (VodKind.MOVIE in kinds && directorsOn) tidyTry { tidy.directorsIn(tidyExclude, tidyPlaylist) } ?: emptyList() else emptyList())
-            .filter { "dir${it.id}" !in tidyHidden }
+            .filter { "dir${it.first.id}" !in tidyHidden }
         // Names for the settings' hidden list (genres in the app's language, directors by name).
         tidyAllNames = buildMap {
             TidyGenres.ALL.forEach { put(TidyIds.genreFolder(it), shown(it) to false) }
@@ -1116,12 +1116,12 @@ class OnDemandViewModel @Inject constructor(
             id = TidyIds.FINDING_FOLDER, title = str(R.string.iptv_od_finding_directors),
             tileShape = com.nuvio.tv.domain.model.PosterShape.LANDSCAPE, textCardTint = TidyGenres.tint(null),
             heroDescription = str(R.string.iptv_od_finding_directors_info)
-        )) else directors.map { d ->
-            val c = TidyIds.director(d)
+        )) else directors.map { (d, owned) ->
+            val c = TidyIds.director(d, owned)
             groups += c
-            extra[c.uid] = d.films.size.toString()
+            extra[c.uid] = owned.toString()
             folderNames["dir${d.id}"] = d.name
-            folderCounts["dir${d.id}"] = d.films.size
+            folderCounts["dir${d.id}"] = owned
             // The headshot is the card; the page's top shows a wide picture from one of their films
             // (a tall headshot there only showed the top of their head).
             com.nuvio.tv.domain.model.CollectionFolder(
