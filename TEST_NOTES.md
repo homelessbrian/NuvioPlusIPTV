@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern Live TV: channels with no guide now show the channel's name instead of "No information" or a blank row: across the row in the Guide (dimmed), as the big title at the top of the Guide, and on the Channels tab when channel names are turned off. Short gaps between real shows still say "No information".
 - Modern guide: the info panel at the top always has the open look now (no dark block around it). The Darkness tile is gone from Live TV display, and Guide Darkness only shows in Settings with the classic look.
 - Modern play bar: the show poster now lines up with the bottom of the description line (it was sitting too high).
 - Modern guide: Quality badges (4K / FHD / HD / SD) now show at the end of each channel's name in the Guide, like the classic guide and the Channels tab: the quality the channel last played at, or what its name says if it hasn't played yet. Only with Quality badges turned on.

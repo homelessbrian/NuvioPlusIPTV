@@ -1381,7 +1381,8 @@ private fun ChannelRow(
                     if (marks.live) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
                     if (marks.isNew) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
                 }
-                else if (!settings.showChannelNames && !settings.showChannelLogos) MuiText(ch.name, size = 17, weight = FontWeight.SemiBold)
+                // Nothing listed and names off: the channel's name, so the row is never blank.
+                else if (!settings.showChannelNames) MuiText(ch.name, size = 17, weight = FontWeight.SemiBold, color = if (settings.showChannelLogos) Mui.Dim else Mui.Text)
             }
             if (favorite) Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.padding(start = 8.dp).size(20.dp))
             if (playing) MuiPlayingBars(Modifier.padding(start = 10.dp), color = accent, size = 22.dp)

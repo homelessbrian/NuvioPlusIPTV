@@ -742,8 +742,11 @@ internal fun MuiGuide(
                             Box(Modifier.width(totalW).fillMaxHeight()) {
                                 val inWindow = list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
                                 if (inWindow.isEmpty()) {
+                                    // Nothing listed: the channel's name, so you can see what the row is (as in the classic guide);
+                                    // dimmed like a past show, except 24/7 channels, whose names say what's on.
                                     GuideCell(
-                                        x = 0.dp, w = totalW, title = if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch)) ch.name else stringResource(R.string.mui_no_information), live = false, past = false, progress = 0f,
+                                        x = 0.dp, w = totalW, title = ch.name, live = false,
+                                        past = !com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch), progress = 0f,
                                         requester = reqFor(cellKey(ch, null)), scrollPx = { hScroll.value },
                                         onFocus = { onName = false; onChannelFocus(ch.key); selected = ch to null; nav.focused(now, null, 0L) },
                                         onOk = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
@@ -1265,7 +1268,7 @@ private fun GuideInfoPanel(
                 }
                 // The tags sit beside the title (not on a line of their own), leaving the description another line.
                 if (GuideInfoPart.TITLE !in hid) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MuiText(p?.let { com.nuvio.tv.livetv.ui.titleMarks(if (ch.key in vm.guidePresentation.value.eventLabels || com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in vm.guidePresentation.value.eventLabels) it.preferredEnglishEventTitle() ?: it.title else it.title).title } ?: if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch)) ch.name else stringResource(R.string.mui_no_guide_for_this_channel), size = if (small) 21 else 26, weight = FontWeight.Bold, strong = true, modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp))
+                    MuiText(p?.let { com.nuvio.tv.livetv.ui.titleMarks(if (ch.key in vm.guidePresentation.value.eventLabels || com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in vm.guidePresentation.value.eventLabels) it.preferredEnglishEventTitle() ?: it.title else it.title).title } ?: ch.name, size = if (small) 21 else 26, weight = FontWeight.Bold, strong = true, modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp))
                     TagChips()
                 } else if (tags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { TagChips() }
                 if (p != null) {
