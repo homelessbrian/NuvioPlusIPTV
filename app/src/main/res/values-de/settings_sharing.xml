@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Sender der Liganetzwerke</string>
     <string name="sharing_f_live_sports_networkchannels">Auswahl der Netzwerksender</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Nur Spiele auf meinen Sendern</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Ausgeblendete Gruppen einbeziehen</string>
     <string name="sharing_f_live_sports_pinnedscores">Angeheftete Spielstände</string>
     <string name="sharing_f_live_sports_preferredgroups">Bevorzugte Sendergruppen</string>
     <string name="sharing_f_live_sports_leaguechannels">Bevorzugte Ligasender</string>

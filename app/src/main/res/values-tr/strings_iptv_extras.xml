@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Gezinirken maçlar Spor sayfasında bir pencerede oynar. Kapalıysa: maçlar tam ekran açılır ve sayfa tüm genişliği kullanır</string>
     <string name="iptv_sports_only_my_channels">Yalnızca Kanallarımda Olan Maçlar</string>
     <string name="iptv_sports_only_my_channels_hint">Kanallarından hiçbirinin göstermediği maçları çıkarır. Takip ettiğin takımların maçları her zaman görünür</string>
+    <string name="iptv_sports_include_hidden_groups">Gizli grupları dahil et</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Canlı TV içinde gizlediğiniz gruplardaki kanallar da maçlar için kullanılır. Gizli kanallar ve oynatma listeleri dışarıda kalır</string>
     <string name="iptv_sports_best_channel_first">Önce En İyi Kanal</string>
     <string name="iptv_sports_best_channel_first_hint">Önce çözünürlüğe, sonra FPS\'ye göre sıralar. Denetimler açıkken çalışan yayınlar önce gelir.</string>
     <string name="iptv_sports_reminders">Hatırlatıcılar</string>

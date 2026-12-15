@@ -154,7 +154,7 @@ class SportsProbeHost @Inject constructor(
         var automatic = repository.settings.value.autoCheckChannels
         watch(repository.settings.distinctUntilChanged { a, b ->
             a.autoCheckChannels == b.autoCheckChannels && a.checkChannelsDuringPlayback == b.checkChannelsDuringPlayback &&
-                a.showInSidebar == b.showInSidebar && a.hiddenLeagues == b.hiddenLeagues && a.blocked == b.blocked &&
+                a.showInSidebar == b.showInSidebar && a.hiddenLeagues == b.hiddenLeagues && a.blocked == b.blocked && a.includeHiddenGroups == b.includeHiddenGroups &&
                 a.eventChannels == b.eventChannels && a.networkChannels == b.networkChannels &&
                 a.teamChannels == b.teamChannels && a.leagueChannels == b.leagueChannels
         }) {
@@ -409,7 +409,8 @@ class SportsProbeHost @Inject constructor(
             val source = sources.value?.firstOrNull { it.id == candidate.sourceId } ?: return false
             return settings.groupDuplicateChannels && candidate.key in sourceKeys && source.enabled && source.liveEnabled &&
                 resolve(candidate.key)?.let { sameTransport(it, candidate) } == true && candidate.key !in profile.hiddenChannels &&
-                !profile.hidesPlaylistOf(candidate) && candidate.groupId !in profile.hiddenGroups &&
+                !profile.hidesPlaylistOf(candidate) &&
+                (candidate.groupId !in profile.hiddenGroups || repository.settings.value.includeHiddenGroups) &&
                 !ParentalControls.isLocked(candidate.groupId, candidate.group, settings, profile.lockedGroups)
         }
         val event = event(id) ?: return false

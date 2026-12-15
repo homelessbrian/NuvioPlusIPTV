@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Οι αγώνες παίζουν σε παράθυρο στη σελίδα Αθλημάτων ενώ περιηγείστε. Απενεργοποιημένο: οι αγώνες ανοίγουν σε πλήρη οθόνη και η σελίδα χρησιμοποιεί όλο το πλάτος</string>
     <string name="iptv_sports_only_my_channels">Μόνο αγώνες στα κανάλια μου</string>
     <string name="iptv_sports_only_my_channels_hint">Αφήνει έξω αγώνες που δεν δείχνει κανένα από τα κανάλια σας. Οι αγώνες των ομάδων που ακολουθείτε εμφανίζονται πάντα</string>
+    <string name="iptv_sports_include_hidden_groups">Συμπερίληψη κρυφών ομάδων</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Τα κανάλια από ομάδες που έχετε κρύψει από τη Ζωντανή τηλεόραση χρησιμοποιούνται και για τους αγώνες. Τα κρυφά κανάλια και οι λίστες παραμένουν εκτός</string>
     <string name="iptv_sports_best_channel_first">Πρώτα το καλύτερο κανάλι</string>
     <string name="iptv_sports_best_channel_first_hint">Ταξινομεί κατά ανάλυση και μετά κατά FPS. Με τους ελέγχους ενεργούς, οι ροές που δουλεύουν έρχονται πρώτες.</string>
     <string name="iptv_sports_reminders">Υπενθυμίσεις</string>

@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">ब्राउज़ करते हुए गेम स्पोर्ट्स पेज पर विंडो में चलते हैं। बंद: गेम पूरे स्क्रीन पर खुलते हैं, और पेज पूरी चौड़ाई इस्तेमाल करता है</string>
     <string name="iptv_sports_only_my_channels">सिर्फ़ मेरे चैनलों वाले गेम</string>
     <string name="iptv_sports_only_my_channels_hint">उन गेम्स को छोड़ देता है जिन्हें आपका कोई चैनल नहीं दिखाता। आपकी फ़ॉलो की गई टीमों के गेम हमेशा दिखते हैं</string>
+    <string name="iptv_sports_include_hidden_groups">छिपे हुए समूह शामिल करें</string>
+    <string name="iptv_sports_include_hidden_groups_hint">लाइव टीवी से आपके छिपाए गए समूहों के चैनल भी मैचों के लिए इस्तेमाल होंगे। छिपे हुए चैनल और प्लेलिस्ट बाहर रहेंगे</string>
     <string name="iptv_sports_best_channel_first">सबसे अच्छा चैनल पहले</string>
     <string name="iptv_sports_best_channel_first_hint">रिज़ॉल्यूशन से, फिर FPS से छाँटता है। जाँच चालू होने पर काम करने वाले फ़ीड पहले आते हैं।</string>
     <string name="iptv_sports_reminders">रिमाइंडर</string>

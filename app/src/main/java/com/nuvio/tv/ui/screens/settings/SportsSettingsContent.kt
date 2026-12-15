@@ -245,6 +245,12 @@ fun SportsSettingsContent(
                         { update { it.copy(onlyOnMyChannels = !it.onlyOnMyChannels) } }
                     )
                     SettingsToggleRow(
+                        stringResource(R.string.iptv_sports_include_hidden_groups),
+                        stringResource(R.string.iptv_sports_include_hidden_groups_hint),
+                        s.includeHiddenGroups,
+                        { update { it.copy(includeHiddenGroups = !it.includeHiddenGroups) } }
+                    )
+                    SettingsToggleRow(
                         stringResource(R.string.iptv_sports_best_channel_first),
                         stringResource(R.string.iptv_sports_best_channel_first_hint),
                         s.bestChannelFirst,

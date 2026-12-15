@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Canale de rețea pentru ligi</string>
     <string name="sharing_f_live_sports_networkchannels">Alegeri canale de rețea</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Doar meciuri pe canalele mele</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Include grupurile ascunse</string>
     <string name="sharing_f_live_sports_pinnedscores">Scoruri fixate</string>
     <string name="sharing_f_live_sports_preferredgroups">Grupuri de canale preferate</string>
     <string name="sharing_f_live_sports_leaguechannels">Canale preferate pentru ligi</string>

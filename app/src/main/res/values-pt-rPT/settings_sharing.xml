@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Canais da rede da liga</string>
     <string name="sharing_f_live_sports_networkchannels">Escolhas de canais da rede</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Apenas jogos nos meus canais</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Incluir grupos ocultos</string>
     <string name="sharing_f_live_sports_pinnedscores">Resultados afixados</string>
     <string name="sharing_f_live_sports_preferredgroups">Grupos de canais preferidos</string>
     <string name="sharing_f_live_sports_leaguechannels">Canais preferidos da liga</string>

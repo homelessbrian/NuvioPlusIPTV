@@ -26,6 +26,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Sports
+- New Sports setting "Include Hidden Groups" (off by default): turn it on and channels in groups you hid from Live TV can also be found for games. Hidden channels and hidden playlists still stay out. It takes effect at the next channel search.
 
 ## Other
 - Modern guide: less empty space between the info panel and the times, to make room for another channel row and less empty space under the last row (rows keep their size).

@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">瀏覽體育頁面時，比賽會在視窗中播放。關閉後：比賽全屏開啟，頁面使用整個寬度</string>
     <string name="iptv_sports_only_my_channels">僅我頻道上的比賽</string>
     <string name="iptv_sports_only_my_channels_hint">排除你的頻道都不播出的比賽。你關注的球隊的比賽始終顯示</string>
+    <string name="iptv_sports_include_hidden_groups">包含隱藏的群組</string>
+    <string name="iptv_sports_include_hidden_groups_hint">在直播電視中隱藏的群組裡的頻道也會用於比賽。隱藏的頻道和播放清單仍會被排除</string>
     <string name="iptv_sports_best_channel_first">最佳頻道優先</string>
     <string name="iptv_sports_best_channel_first_hint">按解析度排序，再按幀率排序。開啟檢查後，能正常播放的訊號源排在前面。</string>
     <string name="iptv_sports_reminders">提醒</string>

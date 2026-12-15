@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Kanalet e rrjetit të ligës</string>
     <string name="sharing_f_live_sports_networkchannels">Zgjedhjet e kanaleve të rrjetit</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Vetëm ndeshjet në kanalet e mia</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Përfshi grupet e fshehura</string>
     <string name="sharing_f_live_sports_pinnedscores">Rezultatet e fiksuara</string>
     <string name="sharing_f_live_sports_preferredgroups">Grupet e preferuara të kanaleve</string>
     <string name="sharing_f_live_sports_leaguechannels">Kanalet e preferuara të ligave</string>

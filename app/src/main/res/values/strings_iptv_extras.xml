@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Games play in a window on the Sports page while you browse. Off: games open full screen, and the page uses the whole width</string>
     <string name="iptv_sports_only_my_channels">Only Games on My Channels</string>
     <string name="iptv_sports_only_my_channels_hint">Leaves out games none of your channels show. Games of teams you follow always show</string>
+    <string name="iptv_sports_include_hidden_groups">Include Hidden Groups</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Channels in groups you hid from Live TV also count for games. Hidden channels and playlists stay out</string>
     <string name="iptv_sports_best_channel_first">Best Channel First</string>
     <string name="iptv_sports_best_channel_first_hint">Sorts by resolution, then FPS. With checks on, working feeds come first.</string>
     <string name="iptv_sports_reminders">Reminders</string>

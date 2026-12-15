@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">قنوات شبكات الدوريات</string>
     <string name="sharing_f_live_sports_networkchannels">اختيارات قنوات الشبكة</string>
     <string name="sharing_f_live_sports_onlyonmychannels">المباريات على قنواتي فقط</string>
+    <string name="sharing_f_live_sports_includehiddengroups">تضمين المجموعات المخفية</string>
     <string name="sharing_f_live_sports_pinnedscores">النتائج المثبّتة</string>
     <string name="sharing_f_live_sports_preferredgroups">مجموعات القنوات المفضلة</string>
     <string name="sharing_f_live_sports_leaguechannels">قنوات الدوريات المفضلة</string>

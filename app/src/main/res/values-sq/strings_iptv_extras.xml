@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Ndeshjet luhen në një dritare në faqen e Sporteve ndërsa shfletoni. Fikur: ndeshjet hapen në ekran të plotë, dhe faqja përdor gjithë gjerësinë</string>
     <string name="iptv_sports_only_my_channels">Vetëm ndeshjet në kanalet e mia</string>
     <string name="iptv_sports_only_my_channels_hint">Lë jashtë ndeshjet që nuk i tregon asnjë nga kanalet tuaja. Ndeshjet e skuadrave që ndiqni shfaqen gjithmonë</string>
+    <string name="iptv_sports_include_hidden_groups">Përfshi grupet e fshehura</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kanalet nga grupet që keni fshehur nga TV Live përdoren edhe për ndeshjet. Kanalet dhe listat e fshehura mbeten jashtë</string>
     <string name="iptv_sports_best_channel_first">Kanali më i mirë i pari</string>
     <string name="iptv_sports_best_channel_first_hint">Rendit sipas rezolucionit, pastaj FPS-së. Me kontrollet ndezur, transmetimet që funksionojnë vijnë të parat.</string>
     <string name="iptv_sports_reminders">Kujtesat</string>

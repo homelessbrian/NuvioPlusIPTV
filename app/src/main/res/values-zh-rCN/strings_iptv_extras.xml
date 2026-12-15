@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">浏览体育页面时，比赛会在窗口中播放。关闭后：比赛全屏打开，页面使用整个宽度</string>
     <string name="iptv_sports_only_my_channels">仅我频道上的比赛</string>
     <string name="iptv_sports_only_my_channels_hint">排除你的频道都不播出的比赛。你关注的球队的比赛始终显示</string>
+    <string name="iptv_sports_include_hidden_groups">包含隐藏的分组</string>
+    <string name="iptv_sports_include_hidden_groups_hint">在直播电视中隐藏的分组里的频道也会用于比赛。隐藏的频道和播放列表仍会被排除</string>
     <string name="iptv_sports_best_channel_first">最佳频道优先</string>
     <string name="iptv_sports_best_channel_first_hint">按分辨率排序，再按帧率排序。开启检查后，能正常播放的信号源排在前面。</string>
     <string name="iptv_sports_reminders">提醒</string>

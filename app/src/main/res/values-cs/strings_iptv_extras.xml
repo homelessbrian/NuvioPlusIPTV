@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Zápasy se na stránce Sport přehrávají v okně, zatímco procházíte. Vypnuto: zápasy se otevírají na celou obrazovku a stránka využije celou šířku</string>
     <string name="iptv_sports_only_my_channels">Jen zápasy na mých kanálech</string>
     <string name="iptv_sports_only_my_channels_hint">Vynechá zápasy, které nevysílá žádný z vašich kanálů. Zápasy týmů, které sledujete, se zobrazují vždy</string>
+    <string name="iptv_sports_include_hidden_groups">Zahrnout skryté skupiny</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kanály ze skupin, které jste skryli v Živé TV, se počítají i pro zápasy. Skryté kanály a playlisty zůstávají vynechány</string>
     <string name="iptv_sports_best_channel_first">Nejlepší kanál jako první</string>
     <string name="iptv_sports_best_channel_first_hint">Řadí podle rozlišení, pak podle FPS. Se zapnutými kontrolami jsou funkční zdroje první.</string>
     <string name="iptv_sports_reminders">Připomenutí</string>

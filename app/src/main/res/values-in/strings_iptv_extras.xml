@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Pertandingan diputar di jendela pada halaman Olahraga saat kamu menjelajah. Mati: pertandingan terbuka layar penuh, dan halaman memakai lebar penuh</string>
     <string name="iptv_sports_only_my_channels">Hanya Pertandingan di Channel-ku</string>
     <string name="iptv_sports_only_my_channels_hint">Menghilangkan pertandingan yang tidak ditayangkan channel-mu. Pertandingan tim yang kamu ikuti selalu tampil</string>
+    <string name="iptv_sports_include_hidden_groups">Sertakan grup tersembunyi</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Saluran dalam grup yang Anda sembunyikan dari TV Langsung juga dipakai untuk pertandingan. Saluran dan playlist tersembunyi tetap dikecualikan</string>
     <string name="iptv_sports_best_channel_first">Saluran Terbaik Dulu</string>
     <string name="iptv_sports_best_channel_first_hint">Mengurutkan berdasarkan resolusi, lalu FPS. Dengan pemeriksaan aktif, feed yang berfungsi didahulukan.</string>
     <string name="iptv_sports_reminders">Pengingat</string>

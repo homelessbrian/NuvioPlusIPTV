@@ -74,7 +74,7 @@ class SportsWatchViewModel @Inject constructor(
             a.parentalPin == b.parentalPin && a.lockAdultContent == b.lockAdultContent
         },
         settings.distinctUntilChanged { a, b ->
-            a.showInSidebar == b.showInSidebar && a.hiddenLeagues == b.hiddenLeagues &&
+            a.showInSidebar == b.showInSidebar && a.hiddenLeagues == b.hiddenLeagues && a.includeHiddenGroups == b.includeHiddenGroups &&
                 a.eventChannels == b.eventChannels && a.networkChannels == b.networkChannels &&
                 a.teamChannels == b.teamChannels && a.leagueChannels == b.leagueChannels
         },

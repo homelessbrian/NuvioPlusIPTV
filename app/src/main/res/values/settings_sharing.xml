@@ -677,6 +677,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">League network channels</string>
     <string name="sharing_f_live_sports_networkchannels">Network channel choices</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Only games on my channels</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Include Hidden Groups</string>
     <string name="sharing_f_live_sports_pinnedscores">Pinned scores</string>
     <string name="sharing_f_live_sports_preferredgroups">Preferred channel groups</string>
     <string name="sharing_f_live_sports_leaguechannels">Preferred league channels</string>

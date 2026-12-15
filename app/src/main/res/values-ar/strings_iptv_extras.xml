@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">تُشغَّل المباريات في نافذة على صفحة الرياضة أثناء التصفح. عند الإيقاف: تُفتح المباريات بملء الشاشة، وتستخدم الصفحة العرض الكامل</string>
     <string name="iptv_sports_only_my_channels">المباريات على قنواتي فقط</string>
     <string name="iptv_sports_only_my_channels_hint">يستبعد المباريات التي لا تعرضها أي من قنواتك. مباريات الفرق التي تتابعها تظهر دائمًا</string>
+    <string name="iptv_sports_include_hidden_groups">تضمين المجموعات المخفية</string>
+    <string name="iptv_sports_include_hidden_groups_hint">القنوات الموجودة في المجموعات التي أخفيتها من البث المباشر تُحتسب أيضًا للمباريات. تبقى القنوات وقوائم التشغيل المخفية خارجها</string>
     <string name="iptv_sports_best_channel_first">أفضل قناة أولًا</string>
     <string name="iptv_sports_best_channel_first_hint">يرتّب حسب الدقة، ثم معدل الإطارات. مع تفعيل الفحوصات، تأتي البثوث العاملة أولًا.</string>
     <string name="iptv_sports_reminders">التذكيرات</string>

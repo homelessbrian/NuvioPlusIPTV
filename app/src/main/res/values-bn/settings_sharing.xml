@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">লিগ নেটওয়ার্ক চ্যানেল</string>
     <string name="sharing_f_live_sports_networkchannels">নেটওয়ার্ক চ্যানেল পছন্দ</string>
     <string name="sharing_f_live_sports_onlyonmychannels">শুধু আমার চ্যানেলের খেলা</string>
+    <string name="sharing_f_live_sports_includehiddengroups">লুকানো গ্রুপ অন্তর্ভুক্ত করুন</string>
     <string name="sharing_f_live_sports_pinnedscores">পিন করা স্কোর</string>
     <string name="sharing_f_live_sports_preferredgroups">পছন্দের চ্যানেল গ্রুপ</string>
     <string name="sharing_f_live_sports_leaguechannels">পছন্দের লিগ চ্যানেল</string>

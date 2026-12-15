@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Os jogos passam numa janela na página de Desporto enquanto navega. Desligado: os jogos abrem em ecrã inteiro e a página usa toda a largura</string>
     <string name="iptv_sports_only_my_channels">Só jogos nos meus canais</string>
     <string name="iptv_sports_only_my_channels_hint">Exclui os jogos que nenhum dos seus canais mostra. Os jogos das equipas que segue aparecem sempre</string>
+    <string name="iptv_sports_include_hidden_groups">Incluir grupos ocultos</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Os canais de grupos que ocultou da TV em direto também contam para os jogos. Os canais e listas ocultos continuam de fora</string>
     <string name="iptv_sports_best_channel_first">Melhor canal primeiro</string>
     <string name="iptv_sports_best_channel_first_hint">Ordena por resolução e depois por FPS. Com as verificações ligadas, as transmissões que funcionam aparecem primeiro.</string>
     <string name="iptv_sports_reminders">Lembretes</string>

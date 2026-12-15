@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Tekme se predvajajo v oknu na strani Šport, medtem ko brskate. Izklopljeno: tekme se odprejo na celotnem zaslonu, stran pa uporabi celotno širino</string>
     <string name="iptv_sports_only_my_channels">Samo tekme na mojih kanalih</string>
     <string name="iptv_sports_only_my_channels_hint">Izpusti tekme, ki jih ne prikazuje nobeden od vaših kanalov. Tekme ekip, ki jim sledite, so vedno prikazane</string>
+    <string name="iptv_sports_include_hidden_groups">Vključi skrite skupine</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kanali iz skupin, ki ste jih skrili v TV v živo, se uporabljajo tudi za tekme. Skriti kanali in seznami predvajanja ostanejo izključeni</string>
     <string name="iptv_sports_best_channel_first">Najprej najboljši kanal</string>
     <string name="iptv_sports_best_channel_first_hint">Razvršča po ločljivosti, nato po FPS. Z vklopljenimi preverjanji so delujoči viri najprej.</string>
     <string name="iptv_sports_reminders">Opomniki</string>

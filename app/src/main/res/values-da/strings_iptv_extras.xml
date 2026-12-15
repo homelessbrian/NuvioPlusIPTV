@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Kampe afspilles i et vindue på sportsiden, mens du browser. Fra: kampe åbnes i fuld skærm, og siden bruger hele bredden</string>
     <string name="iptv_sports_only_my_channels">Kun kampe på mine kanaler</string>
     <string name="iptv_sports_only_my_channels_hint">Udelader kampe, som ingen af dine kanaler viser. Kampe med hold, du følger, vises altid</string>
+    <string name="iptv_sports_include_hidden_groups">Medtag skjulte grupper</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kanaler i grupper, du har skjult fra Live TV, bruges også til kampe. Skjulte kanaler og playlister holdes uden for</string>
     <string name="iptv_sports_best_channel_first">Bedste kanal først</string>
     <string name="iptv_sports_best_channel_first_hint">Sorterer efter opløsning, derefter FPS. Med tjek til kommer virkende feeds først.</string>
     <string name="iptv_sports_reminders">Påmindelser</string>

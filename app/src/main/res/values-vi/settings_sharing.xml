@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Kênh mạng của giải</string>
     <string name="sharing_f_live_sports_networkchannels">Lựa chọn kênh mạng</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Chỉ trận trên kênh của tôi</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Bao gồm nhóm đã ẩn</string>
     <string name="sharing_f_live_sports_pinnedscores">Tỷ số đã ghim</string>
     <string name="sharing_f_live_sports_preferredgroups">Nhóm kênh ưu tiên</string>
     <string name="sharing_f_live_sports_leaguechannels">Kênh giải đấu ưu tiên</string>

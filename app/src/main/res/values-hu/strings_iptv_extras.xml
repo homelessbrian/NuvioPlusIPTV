@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">A meccsek egy ablakban játszanak a Sport oldalon, miközben böngészel. Ki: a meccsek teljes képernyőn nyílnak meg, és az oldal a teljes szélességet használja</string>
     <string name="iptv_sports_only_my_channels">Csak meccsek a saját csatornáimon</string>
     <string name="iptv_sports_only_my_channels_hint">Kihagyja azokat a meccseket, amelyeket egyik csatornád sem mutat. A követett csapataid meccsei mindig látszanak</string>
+    <string name="iptv_sports_include_hidden_groups">Rejtett csoportok bevonása</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Az élő TV-ben elrejtett csoportok csatornái is használhatók a meccsekhez. Az elrejtett csatornák és lejátszási listák kimaradnak</string>
     <string name="iptv_sports_best_channel_first">Legjobb csatorna elöl</string>
     <string name="iptv_sports_best_channel_first_hint">Felbontás, majd FPS szerint rendez. Bekapcsolt ellenőrzéssel a működő adások kerülnek előre.</string>
     <string name="iptv_sports_reminders">Emlékeztetők</string>

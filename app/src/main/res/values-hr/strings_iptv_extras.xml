@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Utakmice se reproduciraju u prozoru na stranici Sport dok pregledavaš. Isključeno: utakmice se otvaraju na cijelom zaslonu, a stranica koristi cijelu širinu</string>
     <string name="iptv_sports_only_my_channels">Samo utakmice na mojim kanalima</string>
     <string name="iptv_sports_only_my_channels_hint">Izostavlja utakmice koje ne prikazuje nijedan tvoj kanal. Utakmice momčadi koje pratiš uvijek se prikazuju</string>
+    <string name="iptv_sports_include_hidden_groups">Uključi skrivene grupe</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kanali iz grupa koje ste sakrili iz TV-a uživo također se koriste za utakmice. Skriveni kanali i popisi ostaju isključeni</string>
     <string name="iptv_sports_best_channel_first">Najbolji kanal prvi</string>
     <string name="iptv_sports_best_channel_first_hint">Sortira po rezoluciji, zatim po FPS-u. S uključenim provjerama, ispravni prijenosi dolaze prvi.</string>
     <string name="iptv_sports_reminders">Podsjetnici</string>

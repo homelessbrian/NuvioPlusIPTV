@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Canali rete lega</string>
     <string name="sharing_f_live_sports_networkchannels">Scelte canali rete</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Solo partite sui miei canali</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Includi gruppi nascosti</string>
     <string name="sharing_f_live_sports_pinnedscores">Risultati fissati</string>
     <string name="sharing_f_live_sports_preferredgroups">Gruppi canali preferiti</string>
     <string name="sharing_f_live_sports_leaguechannels">Canali lega preferiti</string>

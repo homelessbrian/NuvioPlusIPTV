@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Liga hálózati csatornái</string>
     <string name="sharing_f_live_sports_networkchannels">Hálózati csatornák választásai</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Csak a csatornáimon lévő meccsek</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Rejtett csoportok bevonása</string>
     <string name="sharing_f_live_sports_pinnedscores">Kitűzött eredmények</string>
     <string name="sharing_f_live_sports_preferredgroups">Preferált csatornacsoportok</string>
     <string name="sharing_f_live_sports_leaguechannels">Preferált ligacsatornák</string>

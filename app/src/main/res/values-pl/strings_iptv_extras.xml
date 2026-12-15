@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Mecze odtwarzają się w oknie na stronie Sport podczas przeglądania. Wyłączone: mecze otwierają się na pełnym ekranie, a strona używa całej szerokości</string>
     <string name="iptv_sports_only_my_channels">Tylko mecze na moich kanałach</string>
     <string name="iptv_sports_only_my_channels_hint">Pomija mecze, których nie pokazuje żaden z Twoich kanałów. Mecze obserwowanych drużyn zawsze się pokazują</string>
+    <string name="iptv_sports_include_hidden_groups">Uwzględnij ukryte grupy</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kanały z grup ukrytych w Telewizji na żywo są też używane do meczów. Ukryte kanały i playlisty nadal są pomijane</string>
     <string name="iptv_sports_best_channel_first">Najlepszy kanał najpierw</string>
     <string name="iptv_sports_best_channel_first_hint">Sortuje według rozdzielczości, potem FPS. Przy włączonym sprawdzaniu działające źródła są pierwsze.</string>
     <string name="iptv_sports_reminders">Przypomnienia</string>

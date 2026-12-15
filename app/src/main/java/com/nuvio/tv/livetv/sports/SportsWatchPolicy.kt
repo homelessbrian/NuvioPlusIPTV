@@ -36,7 +36,8 @@ internal data class SportsWatchRules(
         if (!sports.showInSidebar) return false
         if (user.hidesPlaylistOf(channel)) return false
         if (!picked(channel) &&
-            (channel.key in user.hiddenChannels || channel.groupId in user.hiddenGroups)) return false
+            (channel.key in user.hiddenChannels ||
+                (channel.groupId in user.hiddenGroups && !sports.includeHiddenGroups))) return false
         if (ParentalControls.enabled(live)) {
             if (channel.groupId !in unlockedGroups &&
                 (channel.groupId in user.lockedGroups ||

@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Các trận phát trong một cửa sổ trên trang Thể thao trong lúc bạn duyệt. Tắt: trận đấu mở toàn màn hình, và trang dùng toàn bộ chiều rộng</string>
     <string name="iptv_sports_only_my_channels">Chỉ trận trên kênh của tôi</string>
     <string name="iptv_sports_only_my_channels_hint">Bỏ qua các trận không kênh nào của bạn chiếu. Trận của các đội bạn theo dõi luôn hiển thị</string>
+    <string name="iptv_sports_include_hidden_groups">Bao gồm nhóm đã ẩn</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kênh trong các nhóm bạn đã ẩn khỏi TV trực tiếp cũng được dùng cho các trận đấu. Kênh và danh sách phát đã ẩn vẫn bị loại</string>
     <string name="iptv_sports_best_channel_first">Kênh tốt nhất trước</string>
     <string name="iptv_sports_best_channel_first_hint">Sắp xếp theo độ phân giải, rồi tới FPS. Khi bật kiểm tra, các nguồn đang hoạt động sẽ lên trước.</string>
     <string name="iptv_sports_reminders">Lời nhắc</string>

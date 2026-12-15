@@ -133,11 +133,12 @@ class SportsRepository @Inject constructor(
             .map { LeagueNetworks.find(it) }
             .flowOn(Dispatchers.Default),
         prefs.userState,
-        prefs.settings
-    ) { found, user, live ->
+        prefs.settings,
+        prefs.sportsSettingsJson.map { SportsSettings.fromJson(it).includeHiddenGroups }.distinctUntilChanged()
+    ) { found, user, live, includeHidden ->
         found.mapValues { (_, list) ->
             list.filter { ch ->
-                ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups && !user.hidesPlaylistOf(ch) &&
+                ch.key !in user.hiddenChannels && (includeHidden || ch.groupId !in user.hiddenGroups) && !user.hidesPlaylistOf(ch) &&
                     !ParentalControls.isLocked(ch.groupId, ch.group, live, user.lockedGroups) &&
                     !(ParentalControls.enabled(live) && live.lockAdultContent && ParentalControls.isAdult(ch.name))
             }
@@ -2969,7 +2970,7 @@ class SportsRepository @Inject constructor(
         // Nothing hidden or locked: the channel list itself, not another copy of it.
         return all.filterOrSame { ch ->
             !user.hidesPlaylistOf(ch) &&
-            (ch.key in picked || (ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups)) &&
+            (ch.key in picked || (ch.key !in user.hiddenChannels && (sp.includeHiddenGroups || ch.groupId !in user.hiddenGroups))) &&
                 !ParentalControls.isLocked(ch.groupId, ch.group, live, user.lockedGroups) &&
                 !(ParentalControls.enabled(live) && live.lockAdultContent && ParentalControls.isAdult(ch.name))
         }

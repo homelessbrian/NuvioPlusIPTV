@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Kamper spilles i et vindu på Sports-siden mens du blar. Av: kamper åpnes i fullskjerm, og siden bruker hele bredden</string>
     <string name="iptv_sports_only_my_channels">Bare kamper på mine kanaler</string>
     <string name="iptv_sports_only_my_channels_hint">Utdater kamper ingen av kanalene dine viser. Kamper med lag du følger, vises alltid</string>
+    <string name="iptv_sports_include_hidden_groups">Ta med skjulte grupper</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kanaler i grupper du har skjult fra Direkte-TV brukes også til kamper. Skjulte kanaler og spillelister holdes utenfor</string>
     <string name="iptv_sports_best_channel_first">Beste kanal først</string>
     <string name="iptv_sports_best_channel_first_hint">Sorterer etter oppløsning, deretter FPS. Med sjekker på kommer fungerende sendinger først.</string>
     <string name="iptv_sports_reminders">Påminnelser</string>

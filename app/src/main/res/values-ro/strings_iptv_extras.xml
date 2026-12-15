@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Meciurile se redau într-o fereastră pe pagina Sport în timp ce navighezi. Dezactivat: meciurile se deschid pe tot ecranul, iar pagina folosește toată lățimea</string>
     <string name="iptv_sports_only_my_channels">Doar meciuri pe canalele mele</string>
     <string name="iptv_sports_only_my_channels_hint">Exclude meciurile pe care niciunul dintre canalele tale nu le difuzează. Meciurile echipelor pe care le urmărești se afișează mereu</string>
+    <string name="iptv_sports_include_hidden_groups">Include grupurile ascunse</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Canalele din grupurile ascunse din TV live sunt folosite și pentru meciuri. Canalele și listele ascunse rămân excluse</string>
     <string name="iptv_sports_best_channel_first">Cel mai bun canal primul</string>
     <string name="iptv_sports_best_channel_first_hint">Sortează după rezoluție, apoi după FPS. Cu verificările active, fluxurile funcționale apar primele.</string>
     <string name="iptv_sports_reminders">Mementouri</string>

@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Matcher spelas i ett fönster på sportsidan medan du bläddrar. Av: matcher öppnas i fullskärm och sidan använder hela bredden</string>
     <string name="iptv_sports_only_my_channels">Endast matcher på mina kanaler</string>
     <string name="iptv_sports_only_my_channels_hint">Tar bort matcher som ingen av dina kanaler visar. Matcher med lag du följer visas alltid</string>
+    <string name="iptv_sports_include_hidden_groups">Ta med dolda grupper</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kanaler i grupper du har dolt från Live-TV används också för matcher. Dolda kanaler och spellistor hålls utanför</string>
     <string name="iptv_sports_best_channel_first">Bästa kanalen först</string>
     <string name="iptv_sports_best_channel_first_hint">Sorterar efter upplösning, sedan FPS. Med kontroller på kommer fungerande sändningar först.</string>
     <string name="iptv_sports_reminders">Påminnelser</string>

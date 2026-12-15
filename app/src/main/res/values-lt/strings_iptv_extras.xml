@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Rungtynės rodomos lange Sporto puslapyje, kol naršote. Išjungta: rungtynės atsidaro pilname ekrane, o puslapis naudoja visą plotį</string>
     <string name="iptv_sports_only_my_channels">Tik rungtynės mano kanaluose</string>
     <string name="iptv_sports_only_my_channels_hint">Nerodo rungtynių, kurių nerodo nė vienas jūsų kanalas. Stebimų komandų rungtynės visada rodomos</string>
+    <string name="iptv_sports_include_hidden_groups">Įtraukti paslėptas grupes</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Kanalai iš grupių, kurias paslėpėte iš tiesioginės TV, taip pat naudojami rungtynėms. Paslėpti kanalai ir grojaraščiai lieka neįtraukti</string>
     <string name="iptv_sports_best_channel_first">Geriausias kanalas pirmas</string>
     <string name="iptv_sports_best_channel_first_hint">Rikiuoja pagal raišką, paskui FPS. Įjungus patikrinimus, veikiantys srautai rodomi pirmi.</string>
     <string name="iptv_sports_reminders">Priminimai</string>

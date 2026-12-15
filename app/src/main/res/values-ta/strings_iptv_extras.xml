@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">நீங்கள் உலாவும்போது விளையாட்டுகள் விளையாட்டுப் பக்கத்தில் ஒரு சாளரத்தில் இயங்கும். முடக்கம்: விளையாட்டுகள் முழுத்திரையில் திறக்கும், பக்கம் முழு அகலத்தையும் பயன்படுத்தும்</string>
     <string name="iptv_sports_only_my_channels">என் சேனல்களில் உள்ள விளையாட்டுகள் மட்டும்</string>
     <string name="iptv_sports_only_my_channels_hint">உங்கள் சேனல்கள் எதுவும் காட்டாத விளையாட்டுகளை விட்டுவிடும். நீங்கள் பின்தொடரும் அணிகளின் விளையாட்டுகள் எப்போதும் காட்டப்படும்</string>
+    <string name="iptv_sports_include_hidden_groups">மறைத்த குழுக்களைச் சேர்க்கவும்</string>
+    <string name="iptv_sports_include_hidden_groups_hint">நேரடி டிவியில் நீங்கள் மறைத்த குழுக்களின் சேனல்களும் போட்டிகளுக்குப் பயன்படுத்தப்படும். மறைத்த சேனல்களும் பிளேலிஸ்ட்களும் சேர்க்கப்படாது</string>
     <string name="iptv_sports_best_channel_first">சிறந்த சேனல் முதலில்</string>
     <string name="iptv_sports_best_channel_first_hint">தெளிவுத்திறனால், பிறகு FPS-ஆல் வரிசைப்படுத்தும். சரிபார்ப்புகள் இயக்கத்தில் இருந்தால், வேலை செய்யும் ஃபீடுகள் முதலில் வரும்.</string>
     <string name="iptv_sports_reminders">நினைவூட்டல்கள்</string>

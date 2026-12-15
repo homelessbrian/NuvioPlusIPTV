@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">リーグ公式チャンネル</string>
     <string name="sharing_f_live_sports_networkchannels">公式チャンネルの選択</string>
     <string name="sharing_f_live_sports_onlyonmychannels">自分のチャンネルにある試合のみ</string>
+    <string name="sharing_f_live_sports_includehiddengroups">非表示のグループを含める</string>
     <string name="sharing_f_live_sports_pinnedscores">固定したスコア</string>
     <string name="sharing_f_live_sports_preferredgroups">優先チャンネルグループ</string>
     <string name="sharing_f_live_sports_leaguechannels">優先リーグチャンネル</string>

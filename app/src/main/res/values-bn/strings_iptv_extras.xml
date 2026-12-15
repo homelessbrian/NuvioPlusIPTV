@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">ব্রাউজ করার সময় স্পোর্টস পাতায় খেলা একটি উইন্ডোতে চলে। বন্ধ থাকলে: খেলা ফুল স্ক্রিনে খোলে, আর পাতাটি পুরো চওড়া হয়</string>
     <string name="iptv_sports_only_my_channels">শুধু আমার চ্যানেলের খেলা</string>
     <string name="iptv_sports_only_my_channels_hint">আপনার কোনো চ্যানেল দেখায় না এমন খেলা বাদ দেয়। আপনি যেসব টিম ফলো করেন তাদের খেলা সবসময় দেখা যায়</string>
+    <string name="iptv_sports_include_hidden_groups">লুকানো গ্রুপ অন্তর্ভুক্ত করুন</string>
+    <string name="iptv_sports_include_hidden_groups_hint">লাইভ টিভি থেকে আপনি যে গ্রুপগুলি লুকিয়েছেন সেগুলির চ্যানেলও খেলার জন্য ব্যবহৃত হবে। লুকানো চ্যানেল ও প্লেলিস্ট বাদ থাকবে</string>
     <string name="iptv_sports_best_channel_first">সেরা চ্যানেল আগে</string>
     <string name="iptv_sports_best_channel_first_hint">রেজোলিউশন, তারপর FPS অনুযায়ী সাজায়। চেক চালু থাকলে চলমান ফিড আগে আসে।</string>
     <string name="iptv_sports_reminders">রিমাইন্ডার</string>

@@ -627,6 +627,7 @@ internal object SharingStrings {
         "live/sports#hideScores" to R.string.sharing_f_live_sports_hidescores,
         "live/sports#leagueNetworkChannels" to R.string.sharing_f_live_sports_leaguenetworkchannels,
         "live/sports#networkChannels" to R.string.sharing_f_live_sports_networkchannels,
+        "live/sports#includeHiddenGroups" to R.string.sharing_f_live_sports_includehiddengroups,
         "live/sports#onlyOnMyChannels" to R.string.sharing_f_live_sports_onlyonmychannels,
         "live/sports#pinnedScores" to R.string.sharing_f_live_sports_pinnedscores,
         "live/sports#preferredGroups" to R.string.sharing_f_live_sports_preferredgroups,

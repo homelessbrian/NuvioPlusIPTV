@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Chaînes de réseaux de ligues</string>
     <string name="sharing_f_live_sports_networkchannels">Choix de chaînes de réseau</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Seulement les matchs sur mes chaînes</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Inclure les groupes masqués</string>
     <string name="sharing_f_live_sports_pinnedscores">Scores épinglés</string>
     <string name="sharing_f_live_sports_preferredgroups">Groupes de chaînes préférés</string>
     <string name="sharing_f_live_sports_leaguechannels">Chaînes de ligues préférées</string>

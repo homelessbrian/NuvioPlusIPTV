@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Lygos tinklo kanalai</string>
     <string name="sharing_f_live_sports_networkchannels">Tinklo kanalų pasirinkimai</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Tik rungtynės mano kanaluose</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Įtraukti paslėptas grupes</string>
     <string name="sharing_f_live_sports_pinnedscores">Prisegti rezultatai</string>
     <string name="sharing_f_live_sports_preferredgroups">Pageidaujamos kanalų grupės</string>
     <string name="sharing_f_live_sports_leaguechannels">Pageidaujami lygos kanalai</string>

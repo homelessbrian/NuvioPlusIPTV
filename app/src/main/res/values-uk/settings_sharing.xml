@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Мережеві канали ліги</string>
     <string name="sharing_f_live_sports_networkchannels">Вибір мережевих каналів</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Лише ігри на моїх каналах</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Включати приховані групи</string>
     <string name="sharing_f_live_sports_pinnedscores">Закріплені рахунки</string>
     <string name="sharing_f_live_sports_preferredgroups">Бажані групи каналів</string>
     <string name="sharing_f_live_sports_leaguechannels">Бажані канали ліг</string>

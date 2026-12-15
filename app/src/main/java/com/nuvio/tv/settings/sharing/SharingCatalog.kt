@@ -552,6 +552,7 @@ internal object SharingCatalog {
         SharingField("live","sports","Goal pop-ups",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("goalPopups"),true,null,null,false),
         SharingField("live","sports","Hidden leagues",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("hiddenLeagues"),true,null,null,false),
         SharingField("live","sports","Hide Scores",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("hideScores"),true,null,null,false),
+        SharingField("live","sports","Include hidden groups",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("includeHiddenGroups"),true,null,null,false),
         SharingField("live","sports","League network channels",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("leagueNetworkChannels"),true,null,null,false),
         SharingField("live","sports","Network channel choices",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("networkChannels"),true,null,null,false),
         SharingField("live","sports","Only games on my channels",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("onlyOnMyChannels"),true,null,null,false),

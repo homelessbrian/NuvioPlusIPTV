@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Los partidos se ven en una ventana en la página de Deportes mientras navegas. Desactivado: los partidos se abren a pantalla completa y la página usa todo el ancho</string>
     <string name="iptv_sports_only_my_channels">Solo partidos en mis canales</string>
     <string name="iptv_sports_only_my_channels_hint">Deja fuera los partidos que no muestra ninguno de tus canales. Los partidos de equipos que sigues siempre se muestran</string>
+    <string name="iptv_sports_include_hidden_groups">Incluir grupos ocultos</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Los canales de los grupos que ocultaste de TV en vivo también cuentan para los partidos. Los canales y listas ocultos siguen fuera</string>
     <string name="iptv_sports_best_channel_first">Mejor canal primero</string>
     <string name="iptv_sports_best_channel_first_hint">Ordena por resolución y luego por FPS. Con las comprobaciones activadas, las señales que funcionan van primero.</string>
     <string name="iptv_sports_reminders">Recordatorios</string>

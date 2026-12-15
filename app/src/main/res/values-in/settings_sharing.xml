@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Saluran jaringan liga</string>
     <string name="sharing_f_live_sports_networkchannels">Pilihan saluran jaringan</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Hanya pertandingan di saluran saya</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Sertakan grup tersembunyi</string>
     <string name="sharing_f_live_sports_pinnedscores">Skor yang disematkan</string>
     <string name="sharing_f_live_sports_preferredgroups">Grup saluran pilihan</string>
     <string name="sharing_f_live_sports_leaguechannels">Saluran liga pilihan</string>

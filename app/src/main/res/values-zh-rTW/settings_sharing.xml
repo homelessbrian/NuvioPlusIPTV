@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">聯賽電視臺頻道</string>
     <string name="sharing_f_live_sports_networkchannels">電視臺頻道選擇</string>
     <string name="sharing_f_live_sports_onlyonmychannels">僅我的頻道上的比賽</string>
+    <string name="sharing_f_live_sports_includehiddengroups">包含隱藏的群組</string>
     <string name="sharing_f_live_sports_pinnedscores">置頂比分</string>
     <string name="sharing_f_live_sports_preferredgroups">首選頻道分組</string>
     <string name="sharing_f_live_sports_leaguechannels">首選聯賽頻道</string>

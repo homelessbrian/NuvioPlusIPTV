@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Spiele laufen in einem Fenster auf der Sports-Seite, während du stöberst. Aus: Spiele öffnen im Vollbild und die Seite nutzt die ganze Breite</string>
     <string name="iptv_sports_only_my_channels">Nur Spiele auf meinen Sendern</string>
     <string name="iptv_sports_only_my_channels_hint">Lässt Spiele weg, die keiner deiner Sender zeigt. Spiele von Teams, denen du folgst, werden immer angezeigt</string>
+    <string name="iptv_sports_include_hidden_groups">Ausgeblendete Gruppen einbeziehen</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Sender in Gruppen, die du im Live-TV ausgeblendet hast, werden auch für Spiele verwendet. Ausgeblendete Sender und Playlists bleiben außen vor</string>
     <string name="iptv_sports_best_channel_first">Bester Sender zuerst</string>
     <string name="iptv_sports_best_channel_first_hint">Sortiert nach Auflösung, dann FPS. Mit eingeschalteten Prüfungen kommen funktionierende Feeds zuerst.</string>
     <string name="iptv_sports_reminders">Erinnerungen</string>

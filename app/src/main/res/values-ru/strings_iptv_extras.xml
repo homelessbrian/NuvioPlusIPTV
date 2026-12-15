@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Игры идут в окне на странице «Спорт», пока вы листаете. Выкл.: игры открываются на весь экран, а страница занимает всю ширину</string>
     <string name="iptv_sports_only_my_channels">Только игры на моих каналах</string>
     <string name="iptv_sports_only_my_channels_hint">Исключает игры, которые не показывает ни один из ваших каналов. Игры команд, которые вы отслеживаете, показываются всегда</string>
+    <string name="iptv_sports_include_hidden_groups">Включать скрытые группы</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Каналы из групп, скрытых в прямом эфире, тоже используются для матчей. Скрытые каналы и плейлисты остаются исключёнными</string>
     <string name="iptv_sports_best_channel_first">Сначала лучший канал</string>
     <string name="iptv_sports_best_channel_first_hint">Сортирует по разрешению, затем по FPS. При включённых проверках работающие потоки идут первыми.</string>
     <string name="iptv_sports_reminders">Напоминания</string>

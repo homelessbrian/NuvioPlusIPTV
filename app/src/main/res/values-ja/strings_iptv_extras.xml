@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">スポーツページで、見ながら試合がウィンドウで再生されます。オフ：試合はフルスクリーンで開き、ページは幅いっぱいに使われます</string>
     <string name="iptv_sports_only_my_channels">自分のチャンネルの試合のみ</string>
     <string name="iptv_sports_only_my_channels_hint">どのチャンネルでも放送していない試合を除きます。フォロー中のチームの試合は常に表示されます</string>
+    <string name="iptv_sports_include_hidden_groups">非表示のグループを含める</string>
+    <string name="iptv_sports_include_hidden_groups_hint">ライブTVで非表示にしたグループのチャンネルも試合に使われます。非表示のチャンネルとプレイリストは対象外のままです</string>
     <string name="iptv_sports_best_channel_first">最良チャンネルを優先</string>
     <string name="iptv_sports_best_channel_first_hint">解像度、次にFPSの順で並べ替えます。チェックがオンの場合、再生できる配信が先に表示されます。</string>
     <string name="iptv_sports_reminders">リマインダー</string>

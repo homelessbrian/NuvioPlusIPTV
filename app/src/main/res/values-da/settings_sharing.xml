@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Ligaens netværkskanaler</string>
     <string name="sharing_f_live_sports_networkchannels">Valg af netværkskanaler</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Kun kampe på mine kanaler</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Medtag skjulte grupper</string>
     <string name="sharing_f_live_sports_pinnedscores">Fastgjorte resultater</string>
     <string name="sharing_f_live_sports_preferredgroups">Foretrukne kanalgrupper</string>
     <string name="sharing_f_live_sports_leaguechannels">Foretrukne ligakanaler</string>

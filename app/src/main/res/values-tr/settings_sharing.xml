@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">Lig ağı kanalları</string>
     <string name="sharing_f_live_sports_networkchannels">Ağ kanalı seçimleri</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Yalnızca kanallarımdaki maçlar</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Gizli grupları dahil et</string>
     <string name="sharing_f_live_sports_pinnedscores">Sabitlenmiş skorlar</string>
     <string name="sharing_f_live_sports_preferredgroups">Tercih edilen kanal grupları</string>
     <string name="sharing_f_live_sports_leaguechannels">Tercih edilen lig kanalları</string>

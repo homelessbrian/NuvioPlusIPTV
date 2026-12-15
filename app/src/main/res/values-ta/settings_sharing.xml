@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">லீக் நெட்வொர்க் சேனல்கள்</string>
     <string name="sharing_f_live_sports_networkchannels">நெட்வொர்க் சேனல் தேர்வுகள்</string>
     <string name="sharing_f_live_sports_onlyonmychannels">எனது சேனல்களில் உள்ள விளையாட்டுகள் மட்டும்</string>
+    <string name="sharing_f_live_sports_includehiddengroups">மறைத்த குழுக்களைச் சேர்க்கவும்</string>
     <string name="sharing_f_live_sports_pinnedscores">பின் செய்யப்பட்ட மதிப்பெண்கள்</string>
     <string name="sharing_f_live_sports_preferredgroups">விருப்பமான சேனல் குழுக்கள்</string>
     <string name="sharing_f_live_sports_leaguechannels">விருப்பமான லீக் சேனல்கள்</string>

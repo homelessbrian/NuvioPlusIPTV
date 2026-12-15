@@ -657,6 +657,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">联赛电视台频道</string>
     <string name="sharing_f_live_sports_networkchannels">电视台频道选择</string>
     <string name="sharing_f_live_sports_onlyonmychannels">仅我的频道上的比赛</string>
+    <string name="sharing_f_live_sports_includehiddengroups">包含隐藏的分组</string>
     <string name="sharing_f_live_sports_pinnedscores">置顶比分</string>
     <string name="sharing_f_live_sports_preferredgroups">首选频道分组</string>
     <string name="sharing_f_live_sports_leaguechannels">首选联赛频道</string>

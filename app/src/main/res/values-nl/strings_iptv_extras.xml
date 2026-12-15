@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Wedstrijden spelen in een venster op de Sportpagina terwijl je bladert. Uit: wedstrijden openen op volledig scherm en de pagina gebruikt de hele breedte</string>
     <string name="iptv_sports_only_my_channels">Alleen wedstrijden op mijn zenders</string>
     <string name="iptv_sports_only_my_channels_hint">Laat wedstrijden weg die geen van je zenders toont. Wedstrijden van teams die je volgt, worden altijd getoond</string>
+    <string name="iptv_sports_include_hidden_groups">Verborgen groepen meenemen</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Zenders in groepen die je in Live TV hebt verborgen, tellen ook mee voor wedstrijden. Verborgen zenders en afspeellijsten blijven erbuiten</string>
     <string name="iptv_sports_best_channel_first">Beste zender eerst</string>
     <string name="iptv_sports_best_channel_first_hint">Sorteert op resolutie en dan op FPS. Met controles aan komen werkende feeds eerst.</string>
     <string name="iptv_sports_reminders">Herinneringen</string>

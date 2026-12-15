@@ -522,6 +522,8 @@
     <string name="iptv_sports_video_window_hint">Мачовете се възпроизвеждат в прозорец на страницата Спорт, докато разглеждате. Изключено: мачовете се отварят на цял екран, а страницата използва цялата ширина</string>
     <string name="iptv_sports_only_my_channels">Само мачове по моите канали</string>
     <string name="iptv_sports_only_my_channels_hint">Изключва мачове, които никой от каналите ви не показва. Мачовете на отборите, които следвате, винаги се показват</string>
+    <string name="iptv_sports_include_hidden_groups">Включване на скритите групи</string>
+    <string name="iptv_sports_include_hidden_groups_hint">Каналите от групи, които сте скрили от ТВ на живо, също се използват за мачовете. Скритите канали и плейлисти остават извън</string>
     <string name="iptv_sports_best_channel_first">Най-добрият канал първи</string>
     <string name="iptv_sports_best_channel_first_hint">Подрежда по резолюция, после по кадри в секунда. При включени проверки работещите източници са първи.</string>
     <string name="iptv_sports_reminders">Напомняния</string>
