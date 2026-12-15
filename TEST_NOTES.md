@@ -8,6 +8,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Low-memory TVs: the remote now comes first while the guide refreshes in the background, and the guide keeps smaller working sets so it uses less memory.
+- TV Guide: channels stay visible while provider listings are checked, the guide starts faster from the saved channel list, and updating changes only what actually changed.
 - Modern play bar: the TV Guide button now comes before Channels.
 - Modern play bar: the poster no longer stands so high above the bar; its bottom now lines up with the bottom of the description line.
 - Modern guide: moving Up and Down no longer slides the times around; the times stay put (what's on now stays at the left) and a show that started earlier is just cut off at the left edge.
@@ -23,7 +25,10 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Sports
+- Sports: scrolling the game list stays responsive, and replay lookups only start for the game you rest on.
 
 ## Other
+- Low-memory TVs: Home shows your saved rows while slow catalogs load, and posters, artwork and add-on lookups use less memory.
+- Movies no longer freeze for a moment at start while stream badges load.
 - Going back to On Demand (or the guide) from the side menu after a search now shows the page itself, not the old search.
 - Modern search: the tabs decide what's searched, wherever search is opened. Everything now always includes your add-ons' movies & series (the "Include movies & series" switch is gone), and the old "Search from the guide / On Demand shows" switches are hidden in Settings with the Modern look.
