@@ -1090,12 +1090,11 @@ private fun LiveTvGuideScreenBody(
             return@produceState
         }
         val p = headerBlock?.program ?: return@produceState
-        // The guide's own image for the show (if it has one) straight away; your addon's
-        // poster replaces it when found.
+        // Your poster service's poster; the guide's own image for the show only if it has none.
+        // (The channel logo shows meanwhile, so one picture doesn't flash into another.)
         if (LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState // channel logo
-        value = p.icon
         delay(if (legacyGuide) 800L else 250L) // don't look up every show while scrolling quickly (slower on Android 8.0)
-        viewModel.posterFor(p.title, p, headerChannel)?.let { value = it }
+        value = viewModel.posterFor(p.title, p, headerChannel) ?: p.icon?.takeIf { it.isNotBlank() }
     }
 
     fun ensureRowVisible(target: Int) {

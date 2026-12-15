@@ -1201,9 +1201,9 @@ private fun GuideInfoPanel(
                     delay(250); value = vm.channelPoster(ch, p); return@produceState
                 }
                 if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
-                value = p.icon?.takeIf { it.isNotBlank() }
                 delay(250) // no lookup for every show while moving quickly
-                vm.posterFor(p.title, p, ch)?.let { value = it }
+                // Your poster service's poster; the guide's own image only if it has none.
+                value = vm.posterFor(p.title, p, ch) ?: p.icon?.takeIf { it.isNotBlank() }
             }
             // ---- poster (2:3), or the channel's logo
             Box(

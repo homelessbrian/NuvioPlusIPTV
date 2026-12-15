@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Guide: the poster no longer flashes the guide's own picture before your poster service's one; the channel logo shows until the poster arrives.
 - Catch-up: fast-forwarding a replay that you started with Watch from start up to where it was started no longer freezes and restarts the show from the beginning. It carries on from that point, or goes to live if you've caught up with it.
 - Modern guide: event channels that take their schedule from the channel name now show their blocks (marked "From channel name"), English event titles are used when the English guide filter is on, empty stretches in a channel's listings show a dimmed "No information" block, and those event blocks no longer offer Reminder, Record or Replay.
 - Modern guide: 24/7 channels with no listings show the channel name in the guide row, and the top panel shows the show's description (as in the old guide).
