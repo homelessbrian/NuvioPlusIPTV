@@ -1184,16 +1184,9 @@ private fun GuideInfoPanel(
     if (!details && !preview) { Spacer(Modifier.height(4.dp)); return }
     val small = settings.smallHeader
     val hid = remember(settings.guideInfoHidden) { BarPart.parse(settings.guideInfoHidden) }
-    // Guide darkness: the board's open look, a soft card, or a solid one.
-    val panelBg = when (settings.guideInfoBackground) {
-        "darker" -> Mui.Card.copy(alpha = 0.7f)
-        "solid" -> Mui.Card
-        else -> Color.Transparent
-    }
-    val padded = panelBg != Color.Transparent
+    // The board's open look: no card behind the info panel (the classic look's Guide darkness doesn't apply here).
     Row(
-        Modifier.fillMaxWidth().height(if (small) 104.dp else 156.dp)
-            .then(if (padded) Modifier.clip(RoundedCornerShape(22.dp)).background(panelBg).padding(10.dp) else Modifier),
+        Modifier.fillMaxWidth().height(if (small) 104.dp else 156.dp),
         horizontalArrangement = Arrangement.spacedBy(if (small) 14.dp else 20.dp),
     ) {
         val ch = selected?.first

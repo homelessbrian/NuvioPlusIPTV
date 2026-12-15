@@ -932,7 +932,8 @@ internal fun LiveTvSettingsContent(
                         s.smallHeader,
                         { update { it.copy(smallHeader = !it.smallHeader) } }
                     )
-                    SettingsActionRow(
+                    // Guide darkness is a classic-look setting (the Modern guide always uses its open look).
+                    if (!com.nuvio.tv.livetv.ui.ModernLook.on) SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_guide_darkness),
                         subtitle = context.getString(R.string.iptv_settings_how_dark_the_info_panel_at_the_top),
                         value = when (s.guideInfoBackground) { "darker" -> context.getString(R.string.iptv_settings_standard); "solid" -> context.getString(R.string.iptv_settings_darkest); else -> context.getString(R.string.iptv_settings_lightest) },

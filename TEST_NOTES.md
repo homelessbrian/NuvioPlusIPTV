@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern guide: the info panel at the top always has the open look now (no dark block around it). The Darkness tile is gone from Live TV display, and Guide Darkness only shows in Settings with the classic look.
 - Modern Interface: a Bar darkness picked earlier in the classic look (Lightest or Darkest) no longer puts a big dark block around the guide's top part or changes the play bar; the new look always uses the standard darkness. The classic look still follows the setting.
 - Modern play bar: the show poster now lines up with the bottom of the description line (it was sitting too high).
 - Modern Interface: the play bar's ⚙ panel no longer has a Bar darkness row.

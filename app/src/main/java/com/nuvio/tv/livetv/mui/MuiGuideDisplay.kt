@@ -217,15 +217,8 @@ internal fun MuiGuideDisplayPanel(
             }
             MuiDisplayTab.LOOK -> {
                 Heading(stringResource(R.string.mui_disp_look), stringResource(R.string.mui_disp_both_tabs))
-                val dark = when (settings.guideInfoBackground) {
-                    "darker" -> stringResource(R.string.mui_disp_dark_darker)
-                    "solid" -> stringResource(R.string.mui_disp_dark_solid)
-                    else -> stringResource(R.string.mui_disp_dark_standard)
-                }
-                Two({ m -> ValueTile(stringResource(R.string.mui_disp_darkness), dark, m) {
-                        vm.updateSettings { it.copy(guideInfoBackground = when (it.guideInfoBackground) { "standard" -> "darker"; "darker" -> "solid"; else -> "standard" }) }
-                    } },
-                    { m -> ValueTile(stringResource(R.string.mui_disp_background), stringResource(GuideBackdrops.label(settings.guideBackdrop)), m) {
+                // No Darkness tile: the Modern guide always uses the open look.
+                Two({ m -> ValueTile(stringResource(R.string.mui_disp_background), stringResource(GuideBackdrops.label(settings.guideBackdrop)), m) {
                         vm.updateSettings { it.copy(guideBackdrop = GuideBackdrops.next(it.guideBackdrop)) }
                     } })
                 // Channel filters: the same choices and saved settings as the classic ⚙ menu.
