@@ -147,6 +147,22 @@ class GuideRefreshRepositoryTest {
         assertEquals(40, database.nowNext(System.currentTimeMillis()).size)
     }
 
+    @Test fun updateNowDownloadsButReusesCurrentListingsUntilContentChanges() = runBlocking {
+        val updateNow = GuideRefreshRequest(forcePlaylists = true, forceEpg = true, forceGuideRead = false)
+        update(updateNow)
+        val before = guideDownloads
+        LiveTvLoadReport.lines.value = emptyList()
+        update(updateNow)
+        assertEquals(before + 1, guideDownloads)
+        assertTrue(LiveTvLoadReport.lines.value.any { "1 of 1 guide files used as stored, 0 read" in it })
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        title = "Updated programme"
+        update(updateNow)
+        val shows = database.nowNext(fixtureNow).values.flatten()
+        assertEquals(40, shows.size)
+        assertTrue(shows.all { it.title == title })
+    }
+
     @Test fun explicitRepairStillParsesUnchangedGuideAndCachedRebuildDoesNotDownload() = runBlocking {
         update(GuideRefreshRequest(forceEpg = true))
         val before = guideDownloads

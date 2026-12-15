@@ -1619,7 +1619,7 @@ class LiveTvViewModel @Inject constructor(
 
     // ------------------------------------------------------------ show details on demand
 
-    private val detailCache = com.nuvio.tv.livetv.data.boundedCache<String, EpgProgram>(800)
+    private val detailCache = GuideDetailsCache(repository::programDetails)
 
     /**
      * A show with its full details (description, cast, category, year). The guide keeps only
@@ -1628,20 +1628,8 @@ class LiveTvViewModel @Inject constructor(
      */
     suspend fun details(channelKey: String, program: EpgProgram): EpgProgram {
         if (!repository.lightPrograms || program.description != null || program.people.isNotEmpty()) return program
-        val key = "$channelKey|${program.startMs}"
-        detailCache[key]?.let { return it }
-        val shift = settings.value.epgOffsetMinutes * 60_000L
-        val full = repository.programDetails(channelKey, program.startMs - shift) ?: return program
-        val merged = program.copy(
-            description = full.description,
-            category = full.category,
-            year = full.year,
-            people = full.people,
-            episode = program.episode ?: full.episode,
-            icon = program.icon ?: full.icon
-        )
-        detailCache[key] = merged
-        return merged
+        val version = GuideDetailsVersion(guideGeneration.value, settings.value.epgOffsetMinutes)
+        return detailCache.get(channelKey, program, version)
     }
 
     // ------------------------------------------------------------ 24/7 channels

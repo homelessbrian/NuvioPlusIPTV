@@ -226,7 +226,7 @@ class LiveTvRepository @Inject constructor(
     }
 
     fun refreshAll(force: Boolean = true) {
-        scope.launch { refreshInternal(forcePlaylists = force, forceEpg = force) }
+        scope.launch { refreshInternal(forcePlaylists = force, forceEpg = force, forceGuideRead = false) }
     }
 
     /** After a restore from Google Drive: rebuild from the new sources, downloading what's missing. */
@@ -728,6 +728,7 @@ class LiveTvRepository @Inject constructor(
     private val refreshQueue = GuideRefreshQueue(scope) { initial, drain ->
         mutex.withLock {
             var request = drain()?.let(initial::merge) ?: initial
+            var forceMatch = false
             var forceRead = false
             var automatic = request.automatic
             var quiet = request.quiet || automatic
@@ -740,7 +741,8 @@ class LiveTvRepository @Inject constructor(
                     quiet = quiet && (request.quiet || request.automatic)
                     if (!automatic) manualQueued.value = false
                     routineRun = quiet
-                    forceRead = forceRead || request.forceEpg
+                    forceMatch = forceMatch || request.forceEpg
+                    forceRead = forceRead || request.forceGuideRead
                     // The queue owns its coroutine; explicitly retain automatic work's low
                     // priority marker instead of inheriting the submitting caller's context.
                     withContext(if (automatic) BackgroundWork.quietUpdate else Dispatchers.IO) {
@@ -753,7 +755,7 @@ class LiveTvRepository @Inject constructor(
                     request = next
                 } while (true)
                 withContext(if (automatic) BackgroundWork.quietUpdate else Dispatchers.IO) {
-                    finishGuideRefresh(forceRead, automatic)
+                    finishGuideRefresh(forceMatch, forceRead, automatic)
                 }
             } finally {
                 routineRun = false
@@ -770,12 +772,14 @@ class LiveTvRepository @Inject constructor(
         forceIds: Set<String> = emptySet(),
         quiet: Boolean = false,
         rebuildChannels: Boolean = false,
+        forceGuideRead: Boolean = forceEpg,
     ) {
         val automatic = !rebuildChannels && !forcePlaylists && !forceEpg && forceIds.isEmpty()
         if (!automatic) manualQueued.value = true
         refreshQueue.submit(GuideRefreshRequest(
             rebuildChannels = rebuildChannels, forcePlaylists = forcePlaylists,
             forceEpg = forceEpg, forceIds = forceIds, automatic = automatic,
+            forceGuideRead = forceGuideRead,
             quiet = quiet || (rebuildChannels && _channels.value.isNotEmpty()),
         ))
     }
@@ -1005,22 +1009,26 @@ class LiveTvRepository @Inject constructor(
         LIVE_REPORT.add("Guide update: guide downloads took ${System.currentTimeMillis() - guidesT0} ms")
     }
 
-    private suspend fun finishGuideRefresh(forceRead: Boolean, automatic: Boolean) {
+    private suspend fun finishGuideRefresh(forceMatch: Boolean, forceRead: Boolean, automatic: Boolean) {
         val settings = prefs.currentSettings()
         val targets = collectEpgTargets()
         // Source/account timestamps and playback URLs are not matching inputs. Explicit guide
         // repair still reads every file, even if the downloaded XML was unchanged.
         val stored = runCatching { guideDb.fingerprint() }.getOrNull()
-        if (forceRead || guideHoles || stored != guideFingerprint(settings, targets) ||
+        if (forceMatch || guideHoles || stored != guideFingerprint(settings, targets) ||
             (_programs.value.isEmpty() && (!guideInDb || storedGuideEmpty))) {
+            // Always rematch manual updates, so a new channel, override or time window can
+            // invalidate a stored source. Preserve recovery from missing or rejected data.
+            val reread = forceRead || (forceMatch &&
+                (guideHoles || storedGuideEmpty || stored == null || readGuideCollapse() != null))
             storedGuideEmpty = false
             guideHoles = false
             waitForUpdateWindow(automatic)
             setStatus(loading = true, message = statusText(R.string.iptv_repository_status_matching_data))
             val t0 = System.currentTimeMillis()
-            if (!forceRead && dropRemovedPlaylistsFromGuide(settings, targets)) {
+            if (!forceMatch && dropRemovedPlaylistsFromGuide(settings, targets)) {
                 LIVE_REPORT.add("Guide update: kept unaffected playlists' listings")
-            } else buildPrograms(settings, targets, forceRead = forceRead)
+            } else buildPrograms(settings, targets, forceRead = reread)
             LIVE_REPORT.add("Guide update: final matching/storage took ${System.currentTimeMillis() - t0} ms")
         } else LIVE_REPORT.add("Guide update: matching inputs unchanged; kept the stored guide")
         _status.value = LiveTvStatus(loading = false, loadedOnce = true)
@@ -2992,7 +3000,7 @@ class LiveTvRepository @Inject constructor(
      * takes moments), and nothing is copied: before, every update read every guide file from
      * start to finish, stored it, copied it out per playlist channel and deleted the first copy,
      * even when only one playlist or one guide had changed.
-     * [forceRead]: read every guide file again anyway ("Update now", Full EPG Scan).
+     * [forceRead]: read every guide file again for Full EPG Scan or recovery.
      */
     private suspend fun buildProgramsInner(settings: LiveTvSettings, targets: List<EpgTarget>, forceRead: Boolean = false) = withContext(BackgroundWork.cpu()) {
         val automatic = BackgroundWork.isAutomaticUpdate()

@@ -6,6 +6,14 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GuideRefreshQueueTest {
+    @Test fun fullScanWinsWhenMergedWithAnOrdinaryManualUpdate() {
+        val manual = GuideRefreshRequest(forcePlaylists = true, forceEpg = true, forceGuideRead = false)
+        val scan = GuideRefreshRequest(forceEpg = true)
+        assertTrue(manual.merge(scan).forceGuideRead)
+        assertTrue(scan.merge(manual).forceGuideRead)
+        assertFalse(manual.merge(GuideRefreshRequest(automatic = true)).forceGuideRead)
+    }
+
     @Test fun burstMergesAllForcedSourcesAndManualPriority() = runTest {
         val received = mutableListOf<GuideRefreshRequest>()
         val queue = GuideRefreshQueue(backgroundScope) { request, _ -> received += request }
