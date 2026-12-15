@@ -98,7 +98,7 @@ import kotlinx.coroutines.delay
 private const val HALF_HOUR = 30 * 60_000L
 private val PPM = 5.5.dp        // width of one minute (design: 165 px per half hour)
 private val NAME_W = 313.dp
-private val ROW_H = 56.dp
+private val ROW_H = 64.dp
 
 /**
  * The Guide tab: a detail card for the show you are on, a time ruler, and one row per channel with
@@ -510,7 +510,7 @@ internal fun MuiGuide(
         animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "guideGroupsW",
     )
-    val rulerH = if (settings.smallHeader) 50.dp else 61.dp
+    val rulerH = if (settings.smallHeader) 42.dp else 46.dp
 
     Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
         GuideInfoPanel(vm, settings, selection, now, use24h, playing, onPreviewRect)
@@ -549,13 +549,13 @@ internal fun MuiGuide(
                         if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
                             MuiText(
                                 formatClock(t, use24h), size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
-                                modifier = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).padding(bottom = 14.dp),
+                                modifier = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).padding(bottom = 8.dp),
                             )
                         }
                         t += HALF_HOUR
                     }
                     if (now in windowStart until windowEnd) Box(
-                        Modifier.align(Alignment.BottomStart).offset(x = nowX - 28.dp).padding(bottom = 10.dp).clip(RoundedCornerShape(8.dp))
+                        Modifier.align(Alignment.BottomStart).offset(x = nowX - 28.dp).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
                             .background(Mui.Live).padding(horizontal = 10.dp, vertical = 2.dp)
                     ) { MuiText(formatClock(now, use24h), size = 15, weight = FontWeight.Bold, color = Color.White) }
                 }
