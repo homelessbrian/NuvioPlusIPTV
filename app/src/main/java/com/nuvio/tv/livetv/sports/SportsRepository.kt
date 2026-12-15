@@ -14,6 +14,7 @@ import com.nuvio.tv.livetv.parental.ParentalControls
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.sports.probe.SportsProbeHistory
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -84,7 +85,7 @@ class SportsRepository @Inject constructor(
     // Keep the optional guide index and parity checks on the existing test-channel gate.
     private val matcher = SportsMatcher(guideDb, sportsDir, sportsTable = com.nuvio.tv.BuildConfig.NUVIO_CHANNEL == "test",
         validateSportsTable = com.nuvio.tv.BuildConfig.NUVIO_CHANNEL == "test",
-        checkpoint = ::matchingCheckpoint)
+        lowRam = MemoryBudget.isLowRamTier, checkpoint = ::matchingCheckpoint)
 
     private fun matchingCheckpoint() {
         if (com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value) throw SportsMatchDeferred()
@@ -3033,7 +3034,7 @@ class SportsRepository @Inject constructor(
             val context = SportsMatchingEvents.select(events.value, known.value, rules, now)
             val guideVersion = guideDb.changes
             // A dedicated reader has no slot cache or optional index to reuse or evict.
-            val fresh = SportsMatcher(guideDb, checkpoint = { job.ensureActive() }).match(SportsMatcher.Input(
+            val fresh = SportsMatcher(guideDb, lowRam = MemoryBudget.isLowRamTier, checkpoint = { job.ensureActive() }).match(SportsMatcher.Input(
                 events = listOf(selected) + context.filterNot { it.id == selected.id }, channels = channels,
                 quality = user.channelQuality, shiftMs = live.epgOffsetMinutes * MINUTE,
                 settings = rules, now = now, requestedGames = setOf(event.id), onlyGame = event.id,

@@ -1460,7 +1460,7 @@ class LiveTvRepository @Inject constructor(
     // This is optional browsing prefetch; the full guide always remains in SQLite.
     private val guidePrefetchLimit = if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) 128 else MAX_FULL_RANGE_CHANNELS
     private val guideRangeCache = if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) {
-        GuideRangeCache(maxChannels = 128, maxPrograms = 24_000)
+        GuideRangeCache(maxChannels = 64, maxPrograms = 6_000)
     } else {
         GuideRangeCache(maxChannels = MAX_FULL_RANGE_CHANNELS, maxPrograms = 80_000)
     }

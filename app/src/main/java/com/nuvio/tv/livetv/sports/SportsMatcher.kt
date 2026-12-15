@@ -28,6 +28,7 @@ internal class SportsMatcher(
     /** Diagnostic builds can compare indexed reads against the full guide once per rebuild. */
     private val validateSportsTable: Boolean = false,
     private val indexLimits: SportsChannelIndex.Limits = SportsChannelIndex.Limits(),
+    private val lowRam: Boolean = false,
     /** Periodic cooperative checks, outside the innermost text/term comparisons. */
     private val checkpoint: () -> Unit = {}
 ) {
@@ -399,6 +400,8 @@ internal class SportsMatcher(
         // its title, description and category, so the memo holds the results, not the original text.
         val textNone = ShowText("", "", false)
         val showTexts = HashMap<Long, ShowText>()
+        val showTextLimit = if (lowRam) 4_096 else 150_000
+        var cachedTextBytes = 0L
         fun showText(p: EpgProgram): ShowText? {
             val desc = p.description.orEmpty()
             val key = (((p.title.hashCode().toLong() shl 32) or (desc.hashCode().toLong() and 0xFFFFFFFFL)) * 1_000_003L) +
@@ -417,7 +420,13 @@ internal class SportsMatcher(
                     out = ShowText(nt, nd, hasWord(nt, "disc golf") || hasWord(nd, "disc golf"))
                 }
             }
-            if (showTexts.size < 150_000) showTexts[key] = out ?: textNone
+            if (showTexts.size < showTextLimit) {
+                val bytes = if (lowRam && out != null) 2L * (out.nt.length + out.nd.length) else 0L
+                if (cachedTextBytes + bytes <= 2L * 1024 * 1024) {
+                    showTexts[key] = out ?: textNone
+                    cachedTextBytes += bytes
+                }
+            }
             return out
         }
         // Live games' half-hours first (a narrow read around now), then the rest of the day.
