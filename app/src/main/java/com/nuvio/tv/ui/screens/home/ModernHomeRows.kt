@@ -146,8 +146,11 @@ import com.nuvio.tv.ui.util.StableRef
 import com.nuvio.tv.ui.util.asStable
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
-import kotlinx.coroutines.flow.distinctUntilChanged
+import com.nuvio.tv.livetv.data.BackgroundWork
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 private const val MODERN_HORIZONTAL_FOCUS_DEBOUNCE_MS = 140L
 private const val POSTER_PREFETCH_DISTANCE = 1
@@ -738,7 +741,8 @@ internal fun ModernRowSection(
                     }
                 }
             }
-            fun enqueueIfNeeded(item: ModernCarouselItem, widthPx: Int, heightPx: Int) {
+            val constrained = MemoryBudget.isLowRamTier
+            suspend fun prefetchIfNeeded(item: ModernCarouselItem, widthPx: Int, heightPx: Int) {
                 if (widthPx <= 0 || heightPx <= 0) return
                 val (url, cacheKey) = imageUrlAndKey(item) ?: return
                 if (imageLoader.memoryCache?.get(cacheKey) != null) return
@@ -748,8 +752,7 @@ internal fun ModernRowSection(
                         payload.item, blurUnwatchedEpisodes, continueWatchingUsesEpisodeThumbnails(continueWatchingCardStyle, useEpisodeThumbnails),
                             continueWatchingCardStyle != ContinueWatchingCardStyle.CARD
                     )
-                imageLoader.enqueue(
-                    ImageRequest.Builder(context)
+                val request = ImageRequest.Builder(context)
                         .data(url)
                         .memoryCacheKey(cacheKey)
                         .size(width = widthPx, height = heightPx)
@@ -758,11 +761,16 @@ internal fun ModernRowSection(
                             if (payload is ModernPayload.CollectionFolder) collectionCover()
                         }
                         .build()
-                )
+                if (constrained) {
+                    BackgroundWork.prefetchArtworkWhenIdle { imageLoader.execute(request) }
+                } else {
+                    imageLoader.enqueue(request)
+                }
             }
             // Prefetch initial visible + ahead items immediately when row appears
             val items = currentRowState.value.items.list
-            withContext(Dispatchers.IO) {
+            val ahead = if (constrained) minOf(POSTER_PREFETCH_DISTANCE, 2) else POSTER_PREFETCH_DISTANCE
+            if (!constrained) withContext(Dispatchers.IO) {
                 for (i in 0 until minOf(POSTER_PREFETCH_DISTANCE, items.size)) {
                     val item = items.getOrNull(i) ?: continue
                     val (wPx, hPx) = when (item.payload) {
@@ -788,7 +796,7 @@ internal fun ModernRowSection(
                         }
                         is ModernPayload.ContinueWatching -> cwWidthPx to cwHeightPx
                     }
-                    enqueueIfNeeded(item, wPx, hPx)
+                    prefetchIfNeeded(item, wPx, hPx)
                 }
             }
 
@@ -796,10 +804,10 @@ internal fun ModernRowSection(
                 rowListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             }
                 .distinctUntilChanged()
-                .collect { lastVisibleIndex ->
+                .collectLatest { lastVisibleIndex ->
                     val currentItems = currentRowState.value.items.list
                     withContext(Dispatchers.IO) {
-                        for (i in (lastVisibleIndex + 1)..(lastVisibleIndex + POSTER_PREFETCH_DISTANCE)) {
+                        for (i in (lastVisibleIndex + 1)..(lastVisibleIndex + ahead)) {
                             val item = currentItems.getOrNull(i) ?: continue
                             val (wPx, hPx) = when (item.payload) {
                                 is ModernPayload.Catalog -> {
@@ -824,7 +832,7 @@ internal fun ModernRowSection(
                                 }
                                 is ModernPayload.ContinueWatching -> cwWidthPx to cwHeightPx
                             }
-                            enqueueIfNeeded(item, wPx, hPx)
+                            prefetchIfNeeded(item, wPx, hPx)
                         }
                     }
                 }

@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -64,6 +63,9 @@ import com.nuvio.tv.ui.components.rememberPlaceholderShimmerOffsetState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.collectLatest
+import com.nuvio.tv.livetv.data.BackgroundWork
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 
@@ -186,7 +188,8 @@ internal fun ModernHomeRowsList(
         }
             .distinctUntilChanged()
             .debounce(240L) // VERTICAL_PREFETCH_DEBOUNCE_MS
-            .collect { lastVisibleRowIndex ->
+            .collectLatest { lastVisibleRowIndex ->
+                val constrained = MemoryBudget.isLowRamTier
                 withContext(Dispatchers.IO) {
                     for (rowOffset in 1..prefetchAheadRows) {
                         val row = latestCarouselRowsForImagePrefetch.value.list
@@ -208,13 +211,16 @@ internal fun ModernHomeRowsList(
                                 !item.metaPreview?.landscapePoster.isNullOrBlank()
                             val cacheKey = cardImageMemoryCacheKey(url, wPx, hPx, item.cardImageFallbackUrl(landscapeCustomPoster))
                             if (verticalPrefetchImageLoader.memoryCache?.get(cacheKey) != null) continue
-                            verticalPrefetchImageLoader.enqueue(
-                                ImageRequest.Builder(context)
+                            val request = ImageRequest.Builder(context)
                                     .data(url)
                                     .memoryCacheKey(cacheKey)
                                     .size(width = wPx, height = hPx)
                                     .build()
-                            )
+                            if (constrained) {
+                                BackgroundWork.prefetchArtworkWhenIdle { verticalPrefetchImageLoader.execute(request) }
+                            } else {
+                                verticalPrefetchImageLoader.enqueue(request)
+                            }
                         }
                     }
                 }
