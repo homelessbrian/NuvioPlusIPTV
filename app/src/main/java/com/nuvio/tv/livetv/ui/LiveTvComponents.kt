@@ -902,11 +902,15 @@ internal fun rememberDelayedTrue(value: Boolean, delayMs: Long): Boolean {
 /** Fetches a show's full details (description, cast…) when the guide only has its short form. */
 internal val LocalShowDetails = androidx.compose.runtime.staticCompositionLocalOf<suspend (String, EpgProgram) -> EpgProgram> { { _, p -> p } }
 
+// A refresh can change just the description, leaving the short listing equal.
+internal val LocalGuideDetailsVersion = androidx.compose.runtime.compositionLocalOf { GuideDetailsVersion(0, 0) }
+
 /** [program] with its details filled in (shown straight away, details a moment later if needed). */
 @Composable
 internal fun rememberShowDetails(channelKey: String?, program: EpgProgram?): EpgProgram? {
     val loader = LocalShowDetails.current
-    val state = androidx.compose.runtime.produceState(initialValue = program, channelKey, program) {
+    val version = LocalGuideDetailsVersion.current
+    val state = androidx.compose.runtime.produceState(initialValue = program, channelKey, program, version) {
         value = program
         if (channelKey != null && program != null) value = loader(channelKey, program)
     }

@@ -1353,6 +1353,7 @@ private fun LiveTvGuideScreenBody(
     FrameMeter("Guide")
     androidx.compose.runtime.CompositionLocalProvider(
         LocalShowDetails provides { key, p -> viewModel.details(key, p) },
+        LocalGuideDetailsVersion provides GuideDetailsVersion(guideGeneration, settings.epgOffsetMinutes),
         LocalChannelAbout provides { ch, title -> viewModel.channelAbout(ch, title) },
         LocalRepeatLiveTextMarquee provides false
     ) {

@@ -388,6 +388,9 @@ internal fun MuiLiveTvScreen(
     // gives these too; without them the play bar had no description).
     androidx.compose.runtime.CompositionLocalProvider(
         com.nuvio.tv.livetv.ui.LocalShowDetails provides { key, p -> vm.details(key, p) },
+        com.nuvio.tv.livetv.ui.LocalGuideDetailsVersion provides com.nuvio.tv.livetv.ui.GuideDetailsVersion(
+            vm.guideGeneration.collectAsStateWithLifecycle().value, settings.epgOffsetMinutes
+        ),
         com.nuvio.tv.livetv.ui.LocalChannelAbout provides { ch, title -> vm.channelAbout(ch, title) },
     ) {
     MuiTheme {
