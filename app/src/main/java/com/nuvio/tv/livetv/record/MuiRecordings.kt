@@ -318,7 +318,7 @@ internal fun MuiRecordedTab(
                 titleArt?.rating?.let { "★ $it" },
                 sizeLabel(single.sizeBytes).takeIf { single.sizeBytes > 0 },
             )
-            val people = if (series) emptyList() else listOfNotNull(
+            val people = listOfNotNull(
                 titleArt?.director?.take(2)?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.hero_director, it.joinToString(", ")) },
                 titleArt?.cast?.take(4)?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.pause_cast_label) + ": " + it.joinToString(", ") },
             )
@@ -328,9 +328,9 @@ internal fun MuiRecordedTab(
                 title = showTitle,
                 facts = facts,
                 description = titleArt?.about ?: if (!series) recordingAbout(single, about) else null,
-                height = if (series) 210.dp else 300.dp,
+                height = 300.dp,
                 people = people,
-                descriptionLines = if (series) 2 else 3,
+                descriptionLines = 3,
             )
             // ---- The buttons. Hold OK (or Menu) on one: the recording's options.
             val failed = single.status == RecordingStatus.FAILED
@@ -487,7 +487,7 @@ private fun MuiEpisodeRow(
                 }
             }
             if (focused) {
-                if (!failed && about != null) MuiText(about, size = 13, color = Mui.Text.copy(alpha = 0.75f), maxLines = 2, modifier = Modifier.padding(top = 4.dp))
+                if (!failed && about != null) MuiText(about, size = 13, color = Mui.Text.copy(alpha = 0.75f), maxLines = Int.MAX_VALUE, modifier = Modifier.padding(top = 4.dp))
                 MuiText(
                     if (failed) rec.problem ?: stringResource(R.string.iptv_rec_couldnt_record)
                     else listOfNotNull(
@@ -534,23 +534,20 @@ internal fun MuiTitleRow(
         onClick = onClick,
     ) { focused ->
         Row(
-            Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(14.dp))
                 .background(if (focused || selected) Mui.Raised else Mui.Card)
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.width(44.dp).height(60.dp).clip(RoundedCornerShape(6.dp)).background(Mui.LogoBg), contentAlignment = Alignment.Center) {
+            Box(Modifier.width(78.dp).height(112.dp).clip(RoundedCornerShape(8.dp)).background(Mui.LogoBg), contentAlignment = Alignment.Center) {
                 if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else MuiLogo(logo, height = 32.dp, name = logoName)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                MuiText(title, size = 16, strong = true)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    // With a poster, the channel's logo sits small beside the line (boards 47–49).
-                    if (poster != null && !logo.isNullOrBlank()) MuiLogo(logo, height = 18.dp, name = logoName)
-                    MuiText(sub, size = 12, color = Mui.Dim, maxLines = 2)
-                }
+                MuiText(title, size = 16, strong = true, maxLines = 2)
+                // The poster stands alone: no channel logo beside the line (it only shows when there is no poster).
+                MuiText(sub, size = 12, color = Mui.Dim, maxLines = 2)
             }
         }
     }
