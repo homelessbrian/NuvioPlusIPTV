@@ -221,7 +221,8 @@ fun MultiviewScreen(
     val paneFocus = remember { List(4) { FocusRequester() } }
     val editFocus = remember { FocusRequester() }
     val focusScope = rememberCoroutineScope()
-    val panelBackground by viewModel.panelBackground.collectAsStateWithLifecycle()
+    val savedPanelBackground by viewModel.panelBackground.collectAsStateWithLifecycle()
+    val panelBackground = com.nuvio.tv.livetv.ui.ModernLook.barBackground(savedPanelBackground)
     val backdrop by viewModel.backdrop.collectAsStateWithLifecycle()
     val use24h by viewModel.use24HourClock.collectAsStateWithLifecycle()
     // A minute clock for the panes' "on now" and progress (read from the stored guide, four channels at most).
