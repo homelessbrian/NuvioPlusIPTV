@@ -399,12 +399,13 @@ class LiveTvViewModel @Inject constructor(
             if (repository.channels.value.isNotEmpty()) { softRetired = true; return@launch }
             val file = repository.softLaunchFile() ?: return@launch
             val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled }.map { it.id })
-            val snap = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.read(file, key) ?: return@launch
+            val snap = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.read(file, key, repository::indexedSavedGroup) ?: return@launch
             if (softRetired || repository.channels.value.isNotEmpty()) return@launch
             softLaunch.value = LiveTvUiState(
                 groups = snap.groups, selectedGroupId = snap.selectedGroupId, channels = snap.channels,
                 hasSources = true, orderableGroupIds = snap.orderableGroupIds, defaultGroupId = snap.defaultGroupId,
             )
+            if (snap.usedIndex) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Guide opening group read from the saved channel index")
         }
         // Retired: the snapshot is let go once the real list is on screen.
         viewModelScope.launch { uiState.first { softRetired }; softLaunch.value = null }
@@ -431,9 +432,12 @@ class LiveTvViewModel @Inject constructor(
                 withContext(Dispatchers.IO) {
                     val file = repository.softLaunchFile() ?: return@withContext
                     val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled }.map { it.id })
+                    // All Channels and Favorites can also use the index for rows from their main playlist group.
+                    val group = shown.groupingBy { it.groupId }.eachCount().maxByOrNull { it.value }?.key
                     com.nuvio.tv.livetv.data.LiveTvSoftLaunch.write(
                         file, key,
                         com.nuvio.tv.livetv.data.LiveTvSoftLaunch.Snapshot(ui.groups, ui.selectedGroupId, ui.defaultGroupId, ui.orderableGroupIds, shown),
+                        group?.let { repository.indexedSavedGroup(it) },
                     )
                 }
             }

@@ -14,12 +14,13 @@ import java.io.File
  * playlist is read and built in the background as before; the real list replaces it the moment it is ready.
  *
  * Small by design: at most [MAX_GROUPS] groups and [MAX_CHANNELS] channels, read on a background thread (a few tens of
- * milliseconds), written only when what is shown changed. Each channel is kept whole (address, headers, catch-up, DRM),
- * so picking one before the full list is in plays it exactly as it would after. It is only used for the playlists it was
- * made from, and the first launch ever has none (nothing has been shown yet).
+ * milliseconds), written only when what is shown changed. Unedited channels in an indexed playlist group can point
+ * to their complete records in that exact saved lineup. Other channels keep their complete display and playback data
+ * here. A first launch has no snapshot yet, so it reads the normal lineup.
  */
 internal object LiveTvSoftLaunch {
-    private const val VERSION = 1
+    private const val INLINE_VERSION = 1
+    private const val INDEXED_VERSION = 2
     const val MAX_CHANNELS = 300
     private const val MAX_GROUPS = 800
 
@@ -29,40 +30,80 @@ internal object LiveTvSoftLaunch {
         val defaultGroupId: String,
         val orderableGroupIds: List<String>,
         val channels: List<LiveChannel>,
+        val usedIndex: Boolean = false,
     )
 
     /** [playlists]: the live playlists the list is for (see [playlistsKey]); a snapshot of other playlists is ignored. */
-    fun read(file: File, playlists: String): Snapshot? = runCatching {
+    fun read(
+        file: File,
+        playlists: String,
+        readGroup: (String, String) -> SavedChannelIndex.Group? = { _, _ -> null },
+    ): Snapshot? = runCatching {
         if (!file.exists()) return null
         val o = JSONObject(file.readText())
-        if (o.optInt("v") != VERSION || o.optString("pl") != playlists) return null
+        val version = o.optInt("v")
+        if (version !in INLINE_VERSION..INDEXED_VERSION || o.optString("pl") != playlists) return null
         val groups = o.optJSONArray("g") ?: return null
         val chans = o.optJSONArray("c") ?: return null
+        val selectedGroup = o.getString("sel")
+        val indexed = if (version == INDEXED_VERSION) {
+            val generation = o.getString("lineup")
+            val indexGroup = o.getString("indexedGroup")
+            val cached = readGroup(indexGroup, generation) ?: return null
+            if (cached.id != indexGroup || cached.generation != generation) return null
+            uniqueRows(cached.rows)
+        } else emptyMap()
         Snapshot(
             groups = List(minOf(groups.length(), MAX_GROUPS)) { i -> group(groups.getJSONObject(i)) },
-            selectedGroupId = o.getString("sel"),
+            selectedGroupId = selectedGroup,
             defaultGroupId = o.optString("def", ChannelGroup.ALL),
             orderableGroupIds = o.optJSONArray("ord")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty(),
-            channels = List(minOf(chans.length(), MAX_CHANNELS)) { i -> channel(chans.getJSONObject(i)) },
+            channels = List(minOf(chans.length(), MAX_CHANNELS)) { i ->
+                val entry = chans.getJSONObject(i)
+                if (entry.has("ref")) indexed[entry.getString("ref")] ?: return null else channel(entry)
+            },
+            usedIndex = version == INDEXED_VERSION,
         ).takeIf { it.groups.isNotEmpty() && it.channels.isNotEmpty() }
     }.getOrNull()
 
-    fun write(file: File, playlists: String, s: Snapshot) {
+    fun write(file: File, playlists: String, s: Snapshot, cached: SavedChannelIndex.Group? = null) {
         runCatching {
+            val raw = cached?.let { uniqueRows(it.rows) }.orEmpty()
+            val channels = JSONArray()
+            var usesIndex = false
+            for (row in s.channels.take(MAX_CHANNELS)) {
+                if (raw[row.key] == row) {
+                    channels.put(JSONObject().put("ref", row.key))
+                    usesIndex = true
+                } else channels.put(channel(row))
+            }
             val o = JSONObject()
-                .put("v", VERSION)
+                .put("v", if (usesIndex) INDEXED_VERSION else INLINE_VERSION)
                 .put("pl", playlists)
                 .put("at", System.currentTimeMillis())
                 .put("sel", s.selectedGroupId)
                 .put("def", s.defaultGroupId)
                 .put("ord", JSONArray(s.orderableGroupIds))
                 .put("g", JSONArray().also { a -> s.groups.take(MAX_GROUPS).forEach { a.put(group(it)) } })
-                .put("c", JSONArray().also { a -> s.channels.take(MAX_CHANNELS).forEach { a.put(channel(it)) } })
+                .put("c", channels)
+            if (usesIndex) {
+                checkNotNull(cached)
+                o.put("lineup", cached.generation).put("indexedGroup", cached.id)
+            }
             file.parentFile?.mkdirs()
             val tmp = File(file.parentFile, file.name + ".tmp")
             tmp.writeText(o.toString())
             if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
         }
+    }
+
+    /** A duplicated playlist key may refer to two different streams. Keep such rows inline. */
+    private fun uniqueRows(channels: List<LiveChannel>): Map<String, LiveChannel> {
+        val indexed = HashMap<String, LiveChannel>()
+        val duplicates = HashSet<String>()
+        for (channel in channels) if (indexed.put(channel.key, channel) != null) duplicates.add(channel.key)
+        indexed.keys.removeAll(duplicates)
+        return indexed
     }
 
     /** The live playlists, in a stable order: what a snapshot belongs to. */
