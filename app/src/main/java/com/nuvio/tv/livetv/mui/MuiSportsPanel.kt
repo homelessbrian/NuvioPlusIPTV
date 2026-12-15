@@ -83,6 +83,8 @@ internal fun MuiSportsSidePanel(
                 MuiSportsVideo(vm, Modifier.fillMaxSize())
                 if (channelName != null) PlayingChip(channelName, Modifier.align(Alignment.TopStart).padding(10.dp))
             }
+            // Highlighting another game while one plays: its score shows here too, so it is never hidden by the video.
+            if (highlighted != null && highlighted.id != ev?.id) PanelScoreBand(highlighted, now, use24h, hideScores)
             if (ev != null) {
                 PanelScoreBand(ev, now, use24h, hideScores)
                 val plays = rememberScoringPlays(ev, hideScores, vm)

@@ -136,8 +136,10 @@ internal fun MuiMenu(
         initialFirstVisibleItemIndex = (startAt - 3).coerceAtLeast(0)
     )
     LaunchedEffect(Unit) {
+        // On a slow TV the list is not on screen after 40 ms: keep trying until the highlight is really in the menu.
         delay(40)
-        runCatching { first.requestFocus() }
+        var tries = 0
+        while (tries < 40 && runCatching { first.requestFocus() }.isFailure) { delay(50); tries++ }
     }
     val slide = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { if (slide.value > 0f) slide.animateTo(0f, androidx.compose.animation.core.tween(170)) }
