@@ -3115,6 +3115,7 @@ class LiveTvRepository @Inject constructor(
             }
         }
 
+        val nameMatchers = GuideNameMatchers()
         val byTvgId = HashMap<String, List<LiveChannel>>()
         val byName = HashMap<String, List<LiveChannel>>()
         fun addToIndex(index: MutableMap<String, List<LiveChannel>>, key: String, channel: LiveChannel) {
@@ -3140,21 +3141,21 @@ class LiveTvRepository @Inject constructor(
                 addToIndex(byTvgId, addonId.lowercase(), c)
                 // Guide matching off: only the add-on's own guide (by id), no matching by name.
                 if (c.sourceId in noNameMatch) return@forEach
-                val tvgKey = normalize(c.tvgName ?: "")
+                val tvgKey = normalize(c.tvgName ?: "", nameMatchers)
                 if (tvgKey.isNotEmpty()) addToIndex(byName, tvgKey, c)
-                if (c.name != c.tvgName) normalize(c.name).takeIf { it.isNotEmpty() && it != tvgKey }
+                if (c.name != c.tvgName) normalize(c.name, nameMatchers).takeIf { it.isNotEmpty() && it != tvgKey }
                     ?.let { addToIndex(byName, it, c) }
                 return@forEach
             }
             if (c.sourceId in noNameMatch) return@forEach
             c.tvgId?.lowercase()?.let { addToIndex(byTvgId, it, c) }
             // Each channel goes into a name's list once, even when its names read the same.
-            val tvgKey = normalize(c.tvgName ?: "")
+            val tvgKey = normalize(c.tvgName ?: "", nameMatchers)
             if (tvgKey.isNotEmpty()) addToIndex(byName, tvgKey, c)
-            val nameKey = if (c.name == c.tvgName) tvgKey else normalize(c.name)
+            val nameKey = if (c.name == c.tvgName) tvgKey else normalize(c.name, nameMatchers)
             if (nameKey.isNotEmpty() && nameKey != tvgKey) addToIndex(byName, nameKey, c)
             // The tvg-id read as a name ("GloboSP.br" ~ a guide channel called "Globo SP").
-            c.tvgId?.let { idName(it) }?.takeIf { it.length >= 3 && it != tvgKey && it != nameKey }?.let { k ->
+            c.tvgId?.let { idName(it, nameMatchers) }?.takeIf { it.length >= 3 && it != tvgKey && it != nameKey }?.let { k ->
                 addToIndex(byName, k, c)
             }
         }
@@ -3222,7 +3223,7 @@ class LiveTvRepository @Inject constructor(
             fun matchEntry(id: String, names: List<String>) {
                 byTvgId[id.lowercase()]?.let { addHit(idHits, id, it) }
                 // Names match only within the same country: "AT| TV1" isn't Bulgaria's "TV1.bg".
-                val theirs = guideCountry(id)
+                val theirs = guideCountry(id, nameMatchers)
                 matchedNames.clear()
                 fun matchName(key: String) {
                     val candidates = byName[key] ?: return
@@ -3230,21 +3231,21 @@ class LiveTvRepository @Inject constructor(
                     val ok = sameCountry(candidates, theirs)
                     if (ok.isNotEmpty()) addHit(nameHits, id, ok)
                 }
-                names.forEach { matchName(normalize(it)) }
-                matchName(normalize(id))
-                matchName(idName(id))
+                names.forEach { matchName(normalize(it, nameMatchers)) }
+                matchName(normalize(id, nameMatchers))
+                matchName(idName(id, nameMatchers))
             }
             // A guide with no channel list: a guide channel is wanted when a playlist channel could
             // use it (the same id / name test the matching uses) or it's picked by hand.
             fun wantedUnlisted(id: String): Boolean =
-                byTvgId.containsKey(id.lowercase()) || byName.containsKey(normalize(id)) || byName.containsKey(idName(id)) || id in pinnedIds
+                byTvgId.containsKey(id.lowercase()) || byName.containsKey(normalize(id, nameMatchers)) || byName.containsKey(idName(id, nameMatchers)) || id in pinnedIds
             fun done(entries: List<EpgChannelEntry>, meta: Map<String, EpgDatabase.StagedMeta>, reused: Boolean): GuideRead {
                 if (idHits.isEmpty() && nameHits.isEmpty()) {
                     // Guide had no <channel> list before programs: match program channel ids directly.
                     meta.keys.forEach { id ->
                         byTvgId[id.lowercase()]?.let { addHit(idHits, id, it) }
-                        (byName[normalize(id)] ?: byName[idName(id)])?.let { l ->
-                            val ok = sameCountry(l, guideCountry(id))
+                        (byName[normalize(id, nameMatchers)] ?: byName[idName(id, nameMatchers)])?.let { l ->
+                            val ok = sameCountry(l, guideCountry(id, nameMatchers))
                             if (ok.isNotEmpty()) addHit(nameHits, id, ok)
                         }
                     }
@@ -3660,6 +3661,15 @@ class LiveTvRepository @Inject constructor(
             // Not stored: what was on screen before stays until the next update.
             LIVE_REPORT.add("Guide couldn't be stored: the guide stays as it was until the next update")
         }
+    }
+
+    /** One matching pass owns these mutable matchers. Android allocates native ICU state for
+     * each new Matcher, so allocating one per name can fill the native heap on large guides. */
+    internal class GuideNameMatchers {
+        private val matchers = HashMap<Regex, java.util.regex.Matcher>()
+
+        fun match(pattern: Regex, input: String): java.util.regex.Matcher =
+            matchers.getOrPut(pattern) { pattern.toPattern().matcher("") }.reset(input)
     }
 
     /** The last guide read that was kept back for losing most of its channels: its fingerprint and how many downloads in a row did. */
@@ -5138,7 +5148,8 @@ class LiveTvRepository @Inject constructor(
         private val countryEnd = Regex("""(\.(com|co|net|tv))?\.[a-z]{2}$""", RegexOption.IGNORE_CASE)
 
         /** A guide or tvg-id as a name: "GloboSP.br" -> "globosp". */
-        internal fun idName(id: String): String = normalize(id.trim().replace(countryEnd, ""))
+        internal fun idName(id: String, matchers: GuideNameMatchers? = null): String =
+            normalize(countryEnd.matcher(id.trim(), matchers).replaceAll(""), matchers)
 
         /**
          * Country codes a guide id or a channel's tag can name, as the area they belong to. Places
@@ -5160,8 +5171,10 @@ class LiveTvRepository @Inject constructor(
         private val tagCountryRx = Regex("""^\s*[\[(]?([A-Za-z]{2})[\])]?\s*[|:\-]""")
 
         /** "TV1.bg" -> Bulgaria's area; null when the id names no country (or a language-like code). */
-        internal fun guideCountry(id: String): String? =
-            guideCountryRx.find(id.trim())?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+        internal fun guideCountry(id: String, matchers: GuideNameMatchers? = null): String? {
+            val match = guideCountryRx.matcher(id.trim(), matchers)
+            return if (match.find()) match.group(1)?.lowercase()?.let { COUNTRY_AREA[it] } else null
+        }
 
         /** "AT| TV1 HD" (or a group "AT | Sport") -> Austria's area; null when it doesn't say. */
         internal fun channelCountry(c: LiveChannel): String? =
@@ -5192,20 +5205,23 @@ class LiveTvRepository @Inject constructor(
         internal fun sameCountry(list: Collection<LiveChannel>, area: String?): Collection<LiveChannel> =
             if (area == null) list else list.filter { c -> channelCountry(c).let { it == null || it == area } }
 
-        internal fun normalize(name: String): String {
+        private fun Regex.matcher(input: String, matchers: GuideNameMatchers?): java.util.regex.Matcher =
+            matchers?.match(this, input) ?: toPattern().matcher(input)
+
+        internal fun normalize(name: String, matchers: GuideNameMatchers? = null): String {
             if (name.isEmpty()) return name
             // Common guide names have no prefix punctuation, brackets or stylized characters.
             if (name.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == ' ' }) {
-                return name.lowercase().replace(qualityTokens, "").replace(" ", "")
+                return qualityTokens.matcher(name.lowercase(), matchers).replaceAll("").replace(" ", "")
             }
             // Fancy letters read as plain ones ("ᴿᴬᵂ ⁶⁰ᶠᵖˢ" is "RAW 60fps", so it's dropped like the
             // plain words are), and emoji or symbols in front ("📺 TV: A&E") don't hide the tag.
             val plain = if (name.all { it.code < 0x80 }) name else com.nuvio.tv.livetv.ui.ChannelNameSort.foldFancy(name)
             var n = plain.lowercase().trim()
-            n = n.replace(leadingSymbols, "")
-            n = n.replace(prefixToken, "")
-            n = n.replace(bracketed, " ")
-            n = n.replace(qualityTokens, " ")
+            n = leadingSymbols.matcher(n, matchers).replaceAll("")
+            n = prefixToken.matcher(n, matchers).replaceAll("")
+            n = bracketed.matcher(n, matchers).replaceAll(" ")
+            n = qualityTokens.matcher(n, matchers).replaceAll(" ")
             return n.filter { it.isLetterOrDigit() }
         }
     }
