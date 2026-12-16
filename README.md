@@ -621,6 +621,7 @@ Nuvio + IPTV is free. If it's made your TV better and you'd like to say thanks, 
 - **[CoreyHayward](https://github.com/CoreyHayward)** (Corey) brought the phone app to **[iPhone and iPad](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS)** and keeps it up to date.
 - **[Nuvio](https://github.com/NuvioMedia/NuvioTV)** by the NuvioMedia team: Nuvio + IPTV is built on their work and follows their releases.
 - Guide and overlay design inspired by **TiviMate**.
+- Thanks to **[hackerslash and the NuvioTV-Lite contributors](https://github.com/hackerslash/NuvioTV-Lite)** for their work on low-memory Android TV devices, especially limiting playback buffers and simultaneous add-on requests.
 - **[Nuvio Arc](https://github.com/Ysosrs123)** by Ysosrs123: thanks for the ideas behind best-quality source sorting and auto-play, "Set up for this TV" and fast seek thumbnails.
 - Channel logo libraries from **[iptv-org](https://github.com/iptv-org)** and **[tv-logos](https://github.com/tv-logo/tv-logos)**.
 - Sports data from **ESPN**'s public feed, **[TheSportsDB](https://www.thesportsdb.com)**, **HockeyTech**, **MLB**'s stats service and **sporting-events.org**. Show schedules from **[TVmaze](https://www.tvmaze.com)**, and pictures and logos from **[TMDB](https://www.themoviedb.org)**. Nuvio + IPTV isn't affiliated with any of them, and team and league names and logos belong to their owners.
