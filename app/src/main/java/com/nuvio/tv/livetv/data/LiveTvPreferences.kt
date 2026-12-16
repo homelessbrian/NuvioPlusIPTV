@@ -18,6 +18,8 @@ import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.matchFrameRate
 import com.nuvio.tv.livetv.model.CustomGroup
 import com.nuvio.tv.livetv.model.EpgSource
+import com.nuvio.tv.livetv.model.GuideChannelFilters
+import com.nuvio.tv.livetv.model.GuideListings
 import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -1192,10 +1194,28 @@ class LiveTvPreferences @Inject internal constructor(
 
     // ---------- settings ----------
 
+    internal val guideChannelFilters = store.data.map { readGuideChannelFilters(it) }.distinctUntilChanged()
+
+    internal suspend fun editGuideChannelFilters(transform: (GuideChannelFilters) -> GuideChannelFilters) {
+        store.edit { values ->
+            val before = readGuideChannelFilters(values)
+            val after = transform(before)
+            if (after.language != before.language) values[Keys.guideFilterLanguage] = after.language
+            if (after.includeUnknown != before.includeUnknown) values[Keys.guideFilterIncludeUnknown] = after.includeUnknown
+            if (after.listings != before.listings) values[Keys.guideFilterListings] = after.listings.name
+        }
+    }
+
+    private fun readGuideChannelFilters(values: Preferences) = GuideChannelFilters(
+        language = values[Keys.guideFilterLanguage].orEmpty(),
+        includeUnknown = values[Keys.guideFilterIncludeUnknown] ?: true,
+        listings = GuideListings.entries.firstOrNull { it.name == values[Keys.guideFilterListings] } ?: GuideListings.ALL,
+    )
+
     suspend fun updateSettings(transform: (LiveTvSettings) -> LiveTvSettings) {
-        val previous = currentSettings()
-        val next = transform(previous)
         store.edit { p ->
+            val previous = buildSettings(withMyMenu(p, currentProfile))
+            val next = transform(previous)
             // A first compression edit must not materialize portable defaults and trigger sync.
             if (previous.recordingOptimization != next.recordingOptimization &&
                 previous.copy(recordingOptimization = next.recordingOptimization) == next) {

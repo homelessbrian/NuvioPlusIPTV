@@ -67,14 +67,14 @@ internal fun GuideFiltersPanel(
                 if (filters.language.isNotEmpty() && filters.language != GuideChannelLanguages.UNKNOWN) {
                     filterRow(label = stringResource(R.string.livetv_guide_filter_include_unknown), value = stringResource(
                         if (filters.includeUnknown) R.string.livetv_guide_filter_on else R.string.livetv_guide_filter_off
-                    )) { state.update(filters.copy(includeUnknown = !filters.includeUnknown)) }
+                    )) { state.update { it.copy(includeUnknown = !it.includeUnknown) } }
                 }
                 filterRow(label = stringResource(R.string.livetv_guide_filter_listings), value = listingsName) {
                     page = FilterPage.LISTINGS
                 }
                 guideListingFilterStatus(filters, coverage)?.let { LiveText(it, size = 12.sp) }
                 if (filters.active) filterRow(label = stringResource(R.string.livetv_guide_filter_clear)) {
-                    state.update(GuideChannelFilters())
+                    state.update { GuideChannelFilters() }
                     runCatching { selectedFocus.requestFocus() }
                 }
             }
@@ -88,7 +88,7 @@ internal fun GuideFiltersPanel(
                         key(code) {
                             val selected = code == filters.language
                             filterRow(if (selected) Modifier.focusRequester(selectedFocus) else Modifier, name, if (selected) "✓" else "") {
-                                state.update(filters.copy(language = code))
+                                state.update { it.copy(language = code) }
                                 page = FilterPage.FILTERS
                             }
                         }
@@ -100,7 +100,7 @@ internal fun GuideFiltersPanel(
                 GuideListings.entries.forEach { choice ->
                     val selected = choice == filters.listings
                     filterRow(if (selected) Modifier.focusRequester(selectedFocus) else Modifier, guideListingsLabel(choice), if (selected) "✓" else "") {
-                        state.update(filters.copy(listings = choice))
+                        state.update { it.copy(listings = choice) }
                         page = FilterPage.FILTERS
                     }
                 }
@@ -137,7 +137,7 @@ internal fun guideLanguageLabel(code: String): String = when (code) {
 }
 
 @Composable
-private fun guideListingsLabel(value: GuideListings): String = stringResource(when (value) {
+internal fun guideListingsLabel(value: GuideListings): String = stringResource(when (value) {
     GuideListings.ALL -> R.string.livetv_guide_filter_all
     GuideListings.AVAILABLE -> R.string.livetv_guide_filter_has_listings
     GuideListings.MISSING -> R.string.livetv_guide_filter_no_listings
