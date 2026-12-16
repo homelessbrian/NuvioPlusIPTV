@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Paskutinis kanalas</string>
+    <string name="mpb_all_live_settings">Visi tiesioginės TV nustatymai</string>
+    <string name="mpb_hide_confirm_title">Slėpti %1$s?</string>
+    <string name="mpb_hide_confirm_body">Jis dings iš gido ir kanalų sąrašų, o pradės groti kitas kanalas. Norėdami grąžinti, palaikykite OK ant bet kurio kanalo ir pasirinkite Tvarkyti matomumą.</string>
+    <string name="mpb_keep_it">Palikti</string>
+</resources>

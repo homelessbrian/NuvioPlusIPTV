@@ -182,6 +182,8 @@ fun LiveTvPlayerScreen(
     var backupMenuFor by remember { mutableStateOf<LiveChannel?>(null) }
     // The Modern Backups list's Edit order pill: Channel Order, over the list.
     var backupOrderOpen by remember { mutableStateOf(false) }
+    // The Modern bar's Backups button opens the same compact list as overlay mode (board 56).
+    var backupsFromBar by remember { mutableStateOf(false) }
     var backupMenuLastKey by remember { mutableStateOf<String?>(null) }
     var backupsTick by remember { mutableIntStateOf(0) }
     // Where the backup button sits, so the backup list can open as a flyout right above it.
@@ -696,7 +698,10 @@ fun LiveTvPlayerScreen(
     // "Keep list open when changing channel": a backups list stays on the channel it was opened
     // for while you switch between its copies, so the list doesn't reshuffle under the cursor.
     var backupListBase by remember { mutableStateOf<LiveChannel?>(null) }
-    LaunchedEffect(dialog) { if (dialog != PlayerDialog.BACKUPS && dialog != PlayerDialog.BACKUP_FLYOUT) backupListBase = null }
+    LaunchedEffect(dialog) {
+        if (dialog != PlayerDialog.BACKUPS && dialog != PlayerDialog.BACKUP_FLYOUT) backupListBase = null
+        if (dialog != PlayerDialog.BACKUP_FLYOUT) backupsFromBar = false
+    }
     val backupBase = backupListBase ?: current
     // Other copies of this channel for the bar's backup button (live only; hidden channels included).
     val backups = remember(backupBase?.key, panelFull, playback.catchupTitle, backupsTick) {
@@ -1173,7 +1178,7 @@ fun LiveTvPlayerScreen(
                                     val pinned = com.nuvio.tv.livetv.sports.SportsLive.togglePin(g.id)
                                     com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(if (pinned) R.string.iptv_player_score_pinned else R.string.iptv_sports_score_unpinned))
                                 }
-                                PanelControl.BACKUPS -> dialog = PlayerDialog.BACKUPS
+                                PanelControl.BACKUPS -> if (ModernLook.on) { backupsFromBar = true; dialog = PlayerDialog.BACKUP_FLYOUT } else dialog = PlayerDialog.BACKUPS
                                 PanelControl.SPORTS -> openMultiview()
                                 PanelControl.MORE -> openGear()
                                 PanelControl.QUALITY -> openGear("quality")
@@ -1741,8 +1746,10 @@ fun LiveTvPlayerScreen(
                 onEditOrder = { backupOrderOpen = true },
                 onPick = { ch ->
                     if (keepBackupsOpen(ch)) return@LiveTvBackupFlyout
+                    val fromBar = backupsFromBar
                     dialog = PlayerDialog.NONE
                     if (ch.key != playback.channelKey) {
+                        if (fromBar) closeFull()
                         playBackup(ch)
                         showBanner()
                     }
@@ -2060,7 +2067,8 @@ fun LiveTvPlayerScreen(
                     dialog = PlayerDialog.NONE
                     viewModel.previousChannel()?.let { viewModel.preview(it) }
                 },
-                bell = liveBell?.let { b -> Triple(if (b.isMovie) stringResource(R.string.calendar_title) else stringResource(R.string.iptv_settings_bar_bell), if (b.isMovie) (if (b.on) stringResource(R.string.iptv_player_bell_on_it) else stringResource(R.string.cd_add)) else b.value, b.toggle) },
+                bellOnBar = bellInBar,
+                bell = liveBell?.let { b -> Triple(stringResource(R.string.mpb_remind), if (b.isMovie) (if (b.on) stringResource(R.string.iptv_player_bell_on_it) else stringResource(R.string.cd_add)) else b.value, b.toggle) },
                 onSearch = viewModel.currentProgram(ch.key)
                     ?.let { p ->
                         {
@@ -2179,7 +2187,7 @@ fun LiveTvPlayerScreen(
             viewModel = viewModel,
             playing = ch.key == playback.channelKey,
             onSwitch = {
-                val fromBar = dialog == PlayerDialog.BACKUPS
+                val fromBar = dialog == PlayerDialog.BACKUPS || backupsFromBar
                 closeAll()
                 if (ch.key != playback.channelKey) {
                     if (fromBar) closeFull()

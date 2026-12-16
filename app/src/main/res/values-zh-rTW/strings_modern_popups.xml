@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">上一個頻道</string>
+    <string name="mpb_all_live_settings">所有直播電視設定</string>
+    <string name="mpb_hide_confirm_title">隱藏 %1$s？</string>
+    <string name="mpb_hide_confirm_body">它會從節目表和頻道清單中消失，並開始播放下一個頻道。要恢復，請在任一頻道上長按 OK，然後選擇「管理可見性」。</string>
+    <string name="mpb_keep_it">保留</string>
+</resources>

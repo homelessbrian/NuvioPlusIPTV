@@ -685,7 +685,7 @@ internal fun LiveDialog(
     anchor: androidx.compose.ui.geometry.Rect? = null,
     minWidth: Dp = 320.dp,
     corner: Dp = 20.dp,
-    pad: Dp = 20.dp,
+    pad: Dp = 24.dp,
     content: @Composable () -> Unit
 ) {
     // A dialog opened by a long press appears while OK is still held. Swallow the rest of that
@@ -726,15 +726,18 @@ internal fun LiveDialog(
             content()
         }
     }
+    // Settings › Live TV › Look › Interface size: every pop-up grows and shrinks with it, like the Modern pages
+    // (one opened from a Modern page already has that page's size).
+    val scaled: @Composable () -> Unit = { LiveInterfaceSize(body) }
     if (anchor == null) {
-        Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) { body() }
+        Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) { scaled() }
     } else {
         val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
         androidx.compose.ui.window.Popup(
             popupPositionProvider = remember(anchor, gap) { AboveAnchor(anchor, gap) },
             onDismissRequest = onDismiss,
             properties = androidx.compose.ui.window.PopupProperties(focusable = true)
-        ) { body() }
+        ) { scaled() }
     }
 }
 
@@ -1216,3 +1219,17 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.paintOutline(
     }
 }
 
+/**
+ * Settings › Live TV › Look › Interface size for the pop-ups and panels over the player: they grow and shrink
+ * with it like the Modern pages. Inside a Modern page (already sized by it) nothing changes.
+ */
+@Composable
+internal fun LiveInterfaceSize(content: @Composable () -> Unit) {
+    if (com.nuvio.tv.livetv.mui.LocalMuiScaled.current) { content(); return }
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val k = com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor
+    if (k == 1f) { content(); return }
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density * k, d.fontScale)
+    ) { content() }
+}

@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -79,6 +81,8 @@ internal fun ModernGearMain(
     sleepLabel: String,
     timeAction: String?,
     bell: Triple<String, String, () -> Unit>?,
+    /** The bar shows Remind me (Play bar layout): then it's not repeated here. */
+    bellOnBar: Boolean,
     hasQuality: Boolean,
     quickSettings: LiveTvSettings,
     background: String,
@@ -100,16 +104,17 @@ internal fun ModernGearMain(
 ) {
     val context = LocalContext.current
     class Tile(val icon: ImageVector, val label: String, val value: String?, val tint: Color? = null, val onLong: (() -> Unit)? = null, val run: () -> Unit)
+    // Board 53: only what the play bar doesn't already have (Audio, Favorite, Go live and Remind me are on it).
     val tiles = buildList {
         timeAction?.let { add(Tile(Icons.Default.Replay, it, null, run = onTimeAction)) }
         add(Tile(Icons.Default.ClosedCaption, stringResource(R.string.mpb_subtitles), stringResource(if (captionsOn) R.string.mpb_on else R.string.mpb_off)) { onPage("subs") })
-        add(Tile(Icons.Default.VolumeUp, stringResource(R.string.mpb_audio_sync), audioLabel.ifBlank { null }) { onPage("audio") })
-        if (hasQuality) add(Tile(Icons.Default.HighQuality, stringResource(R.string.mpb_quality), null) { onPage("quality") })
+        add(Tile(Icons.Default.AspectRatio, stringResource(R.string.mpb_screen_size), sizeLabel, run = onSizing))
         add(Tile(Icons.Default.Bedtime, stringResource(R.string.mpb_sleep_timer), sleepLabel) { onPage("sleep") })
+        if (hasQuality) add(Tile(Icons.Default.HighQuality, stringResource(R.string.mpb_quality), null) { onPage("quality") })
         if (onRecord != null) add(
             Tile(
                 Icons.Default.FiberManualRecord,
-                stringResource(if (recording) R.string.mpb_stop_recording else R.string.mpb_record_until),
+                if (recording) stringResource(R.string.mpb_stop_recording) else stringResource(R.string.mpb_record) + "…",
                 if (recording) stringResource(R.string.mpb_recording) else null,
                 tint = LIVE_RED,
                 // Held: record until it's stopped by hand (as on the classic panel).
@@ -118,11 +123,12 @@ internal fun ModernGearMain(
             )
         )
         add(Tile(Icons.Default.Info, stringResource(R.string.mpb_stream_info), null) { onPage("info") })
-        add(Tile(Icons.Default.Refresh, stringResource(R.string.mpb_reload), null, run = onReload))
-        onMultiview?.let { add(Tile(Icons.Default.GridView, stringResource(R.string.mpb_multiview), null, run = it)) }
-        add(Tile(Icons.Default.History, stringResource(R.string.mpb_previous), null, run = onPrevious))
+        add(Tile(Icons.Default.Refresh, stringResource(R.string.iptv_gear_reload_stream), null, run = onReload))
+        add(Tile(Icons.Default.History, stringResource(R.string.mpb_last_channel), null, run = onPrevious))
+        onMultiview?.let { add(Tile(Icons.Default.GridView, stringResource(R.string.iptv_gear_add_to_multiview), null, run = it)) }
         onSearch?.let { add(Tile(Icons.Default.Search, stringResource(R.string.mpb_find_in_nuvio), null, run = it)) }
-        bell?.let { (label, value, action) -> add(Tile(Icons.Default.NotificationsNone, label, value, run = action)) }
+        // Remind me lives on the bar; here only when it's switched off in Play bar layout.
+        if (!bellOnBar) bell?.let { (label, value, action) -> add(Tile(Icons.Default.NotificationsNone, label, value, run = action)) }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         tiles.chunked(4).forEachIndexed { r, row ->
@@ -141,6 +147,7 @@ internal fun ModernGearMain(
 
     GearSection(stringResource(R.string.mpb_play_bar))
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        SheetRow(stringResource(R.string.mpb_play_bar_layout), null, arrow = true, onClick = onCustomize)
         SheetRow(stringResource(R.string.mpb_quick_channels), quickChannelsLabel(quickSettings), arrow = true) { onPage("quick") }
         SheetRow(
             stringResource(R.string.mpb_bar_darkness),
@@ -151,8 +158,6 @@ internal fun ModernGearMain(
             },
             onClick = onBackground
         )
-        SheetRow(stringResource(R.string.mpb_play_bar_layout), null, arrow = true, onClick = onCustomize)
-        SheetRow(stringResource(R.string.mpb_screen_size), sizeLabel, arrow = true, onClick = onSizing)
         val secs = quickSettings.infoBannerSeconds
         SheetRow(
             stringResource(R.string.mpb_info_bar_stays),
@@ -163,17 +168,12 @@ internal fun ModernGearMain(
             val next = INFO_BAR_SECONDS[(if (i < 0) 0 else i + 1) % INFO_BAR_SECONDS.size]
             onQuickUpdate { it.copy(infoBannerSeconds = next) }
         }
-        SheetRow(
-            stringResource(R.string.iptv_backup_order_title),
-            com.nuvio.tv.ui.screens.settings.backupGroupByLabel(quickSettings), arrow = true
-        ) { onPage("backups") }
     }
-
-    GearSection(stringResource(R.string.mpb_this_channel))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SheetPill(stringResource(if (isFavorite) R.string.mpb_favorite_saved else R.string.mpb_favorite), on = isFavorite, onClick = onFavorite)
-        SheetPill(stringResource(R.string.mpb_hide_channel), onClick = onHide)
-        SheetPill(stringResource(R.string.mpb_settings), onClick = onSettings)
+    Box(Modifier.padding(horizontal = 6.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.08f)))
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // Asks first (board 57): it hides the channel and moves on to the next one.
+        SheetRow(stringResource(R.string.mpb_hide_channel) + "…", null, color = Color(0xFFFFB4B4), onClick = onHide)
+        SheetRow(stringResource(R.string.mpb_all_live_settings), null, arrow = true, onClick = onSettings)
     }
 }
 
@@ -205,28 +205,10 @@ private fun ModernTile(
 }
 
 @Composable
-private fun SheetRow(label: String, value: String?, arrow: Boolean = false, onClick: () -> Unit) {
-    GearRow(Modifier.fillMaxWidth().height(40.dp), onClick = onClick) { focused ->
-        LiveText(label, size = 14.sp, weight = if (focused) FontWeight.SemiBold else FontWeight.Medium, color = NuvioTheme.colors.TextPrimary, modifier = Modifier.weight(1f))
+private fun SheetRow(label: String, value: String?, arrow: Boolean = false, color: Color? = null, onClick: () -> Unit) {
+    GearRow(Modifier.fillMaxWidth().height(42.dp), onClick = onClick) { focused ->
+        LiveText(label, size = 15.sp, weight = if (focused) FontWeight.SemiBold else FontWeight.Medium, color = color ?: NuvioTheme.colors.TextPrimary, modifier = Modifier.weight(1f))
         value?.let { LiveText(it, size = 13.sp, color = NuvioTheme.colors.TextSecondary) }
         if (arrow) LiveText("›", size = 15.sp, color = NuvioTheme.colors.TextSecondary)
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun SheetPill(label: String, on: Boolean = false, onClick: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    val colors = NuvioTheme.colors
-    val shape = RoundedCornerShape(17.dp)
-    Row(
-        Modifier.height(34.dp)
-            .muiRowFocus(focused, shape, com.nuvio.tv.livetv.mui.Mui.Raised.copy(alpha = 0.7f))
-            .onFocusChanged { focused = it.isFocused }
-            .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        LiveText(label, size = 13.sp, weight = FontWeight.SemiBold, color = if (on) colors.Secondary else colors.TextPrimary)
     }
 }

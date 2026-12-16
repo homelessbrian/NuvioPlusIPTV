@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Sidste kanal</string>
+    <string name="mpb_all_live_settings">Alle indstillinger for live-tv</string>
+    <string name="mpb_hide_confirm_title">Skjul %1$s?</string>
+    <string name="mpb_hide_confirm_body">Den forsvinder fra guiden og dine kanallister, og næste kanal begynder at spille. Hold OK på en kanal, og vælg Administrer synlighed for at få den tilbage.</string>
+    <string name="mpb_keep_it">Behold den</string>
+</resources>

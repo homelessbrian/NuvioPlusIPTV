@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">القناة السابقة</string>
+    <string name="mpb_all_live_settings">كل إعدادات البث المباشر</string>
+    <string name="mpb_hide_confirm_title">إخفاء %1$s؟</string>
+    <string name="mpb_hide_confirm_body">ستختفي من الدليل وقوائم القنوات، وتبدأ القناة التالية بالتشغيل. لإعادتها، اضغط مطولاً على OK فوق أي قناة واختر إدارة الظهور.</string>
+    <string name="mpb_keep_it">إبقاؤها</string>
+</resources>

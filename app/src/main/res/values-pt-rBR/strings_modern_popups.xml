@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Último canal</string>
+    <string name="mpb_all_live_settings">Todas as configurações de TV ao vivo</string>
+    <string name="mpb_hide_confirm_title">Ocultar %1$s?</string>
+    <string name="mpb_hide_confirm_body">Ele some do guia e das suas listas de canais, e o próximo canal começa. Para trazê-lo de volta, segure OK em qualquer canal e escolha Gerenciar visibilidade.</string>
+    <string name="mpb_keep_it">Manter</string>
+</resources>

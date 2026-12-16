@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Poslední kanál</string>
+    <string name="mpb_all_live_settings">Všechna nastavení živé TV</string>
+    <string name="mpb_hide_confirm_title">Skrýt %1$s?</string>
+    <string name="mpb_hide_confirm_body">Zmizí z průvodce a ze seznamů kanálů a začne hrát další kanál. Pro vrácení podržte OK na libovolném kanálu a vyberte Spravovat viditelnost.</string>
+    <string name="mpb_keep_it">Ponechat</string>
+</resources>

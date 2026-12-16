@@ -176,7 +176,7 @@ The same as overlay mode, with the channels and the show's details as cards over
 | **▼** on the buttons | The channel's full schedule (**▶** there for the date picker; **◀** or **Back** goes back to the buttons) |
 | **▲** or **Back** on the buttons | Back to the channels |
 
-With the **Modern Interface**, the Backups list (**▶** twice in full screen) is a card on the right edge: **▲ / ▼** move through the copies (**▲** from the first copy reaches the **Edit order** pill, which opens Channel Order; **OK** on it opens it, **Back** returns to the list), **OK** switches to the highlighted copy, hold **OK** for its options, **◀** or **Back** closes it.
+With the **Modern Interface**, the Backups list (**▶** twice in full screen, or the play bar's **Backups** button) is a card above the play bar on the right: **▲ / ▼** move through the copies (**▲** from the first copy reaches the **Edit order** pill, which opens Channel Order; **OK** on it opens it, **Back** returns to the list), **OK** switches to the highlighted copy, hold **OK** for its options, **◀** or **Back** closes it.
 
 ### On Demand
 | Button | Action |
