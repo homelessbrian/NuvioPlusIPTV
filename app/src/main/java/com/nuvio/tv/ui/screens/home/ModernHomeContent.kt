@@ -1181,27 +1181,27 @@ fun ModernHomeContent(
                 }
             }
             IsolatedReadScope {
-                liveHeroShownState.value?.let { com.nuvio.tv.livetv.home.LiveHeroTitle(it, heroMetadataModifier) }
+                // Only one title block owns this space. The movie block keeps its last
+                // title during rapid navigation and must leave composition on a live row.
+                val liveHero = liveHeroShownState.value
+                if (liveHero != null) {
+                    com.nuvio.tv.livetv.home.LiveHeroTitle(liveHero, heroMetadataModifier)
+                } else {
+                    HeroTitleBlock(
+                        previewProvider = {
+                            val state = heroSceneStateLambda()
+                            if (isRapidHorizontalNav.value || state.enrichmentActive) null else state.preview
+                        },
+                        enrichmentActive = { !isRapidHorizontalNav.value && heroSceneStateLambda().enrichmentActive },
+                        portraitMode = !useLandscapePosters,
+                        showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
+                        mdbListShowOnHero = uiState.mdbListShowOnHero,
+                        mdbListRatingOrder = uiState.mdbListRatingOrder,
+                        descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
+                        modifier = heroMetadataModifier
+                    )
+                }
             }
-            HeroTitleBlock(
-                previewProvider = {
-                    val state = heroSceneStateLambda()
-                    if (isRapidHorizontalNav.value || state.enrichmentActive || liveHeroShownState.value != null) null
-                    else state.preview
-                },
-                enrichmentActive = {
-                    // A Live TV or Sports card's block is showing: drop the movie text kept underneath.
-                    if (liveHeroShownState.value != null) true
-                    else if (isRapidHorizontalNav.value) false
-                    else heroSceneStateLambda().enrichmentActive
-                },
-                portraitMode = !useLandscapePosters,
-                showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
-                mdbListShowOnHero = uiState.mdbListShowOnHero,
-                mdbListRatingOrder = uiState.mdbListRatingOrder,
-                descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                modifier = heroMetadataModifier
-            )
 
             val latestOnFocusedRowKeyChanged by rememberUpdatedState(onFocusedRowKeyChanged)
             val onActiveRowKeyChangeLambda = remember {
