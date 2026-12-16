@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Channel menu (hold OK on a channel): Assign EPG, Change logo and the other pages it opens now take the highlight (it used to stay on the guide behind them). Assign EPG has everything the old panel had again: one list of every guide's channels opening on the one in use, Search, Show channels from, Unassigned, Full scan and Unassign / Automatic, with what the channel uses now at the top. Change logo has Search, From phone, Its own, Sources, headings, and shows your playlists' and guides' logos right away while the libraries load.
 - The Modern look is now the only look, in every build: the Modern Interface switch is gone from Settings › Live TV › Guide. Interface size, Full screen info bar, Country flags, Group icons and Open Live TV on tab now always show.
 - Settings cleanup: Guide Size is gone (Interface size does that job; a TV that had picked a guide size and never an Interface size keeps that size). Guide Darkness and the "Search from the Guide / On Demand shows" switches are gone too (the Modern guide and search tabs replace them). Overlay mode now follows Interface size only.
 - Profiles & Sync no longer lists old settings that did nothing (Developer tools, Compact rows, TV home screen rows, Solid highlight, Start on Live TV, Show Live TV in search, Everything includes movies & shows, Live TV row above Continue Watching) or the removed ones above. Saved values stay, so old backups still restore.

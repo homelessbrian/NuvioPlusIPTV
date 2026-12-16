@@ -383,22 +383,37 @@ internal fun Modifier.muiSideKeysInside(): Modifier {
 /** The last item that had the highlight (any MuiFocusBox). */
 internal object MuiFocusMemory {
     var last: FocusRequester? = null
+    /**
+     * Set for a moment when a panel closes: the item it gives the highlight back to. A panel that opens in the
+     * same moment (one menu replacing another, e.g. the channel menu opening Assign EPG) takes it over, so the
+     * highlight stays in the new panel and goes back to the original opener only when that one closes.
+     */
+    var handoff: FocusRequester? = null
 }
 
 /**
  * Put inside a side panel or menu: remembers the item that opened it, and gives the highlight back to that
  * item when the panel closes (so Back lands on the ⚙ or the row you opened it from, not somewhere else).
+ * A panel that replaces this one straight away keeps the highlight instead (see [MuiFocusMemory.handoff]).
  */
 @Composable
 internal fun MuiReturnFocusOnClose() {
-    val opener = remember { MuiFocusMemory.last }
+    val opener = remember { arrayOf(MuiFocusMemory.last) }
     androidx.compose.runtime.DisposableEffect(Unit) {
+        // Opened in place of a panel that just closed: its opener becomes ours, and it won't take the highlight back.
+        MuiFocusMemory.handoff?.let { opener[0] = it; MuiFocusMemory.handoff = null }
         onDispose {
-            val r = opener ?: return@onDispose
+            val r = opener[0] ?: return@onDispose
+            MuiFocusMemory.handoff = r
             val h = android.os.Handler(android.os.Looper.getMainLooper())
-            // Twice: the screen underneath may still be laying out the first time.
-            h.post { runCatching { r.requestFocus() } }
-            h.postDelayed({ if (MuiFocusMemory.last !== r) runCatching { r.requestFocus() } }, 90L)
+            h.post {
+                // Another panel took it over: the highlight stays there.
+                if (MuiFocusMemory.handoff !== r) return@post
+                MuiFocusMemory.handoff = null
+                runCatching { r.requestFocus() }
+                // Twice: the screen underneath may still be laying out the first time.
+                h.postDelayed({ if (MuiFocusMemory.last !== r) runCatching { r.requestFocus() } }, 90L)
+            }
         }
     }
 }

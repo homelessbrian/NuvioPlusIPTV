@@ -5117,7 +5117,7 @@ internal fun epgClosestRow(entries: List<com.nuvio.tv.livetv.model.EpgChannelEnt
     return best.takeIf { it >= 0 }
 }
 
-private fun epgSearchSeed(name: String): String = com.nuvio.tv.livetv.data.ChannelNameCleaner.clean(name)
+internal fun epgSearchSeed(name: String): String = com.nuvio.tv.livetv.data.ChannelNameCleaner.clean(name)
 
 /** Every word of the query must appear in one of the channel's names or its id. */
 private fun filterEpgChannels(
@@ -5852,7 +5852,7 @@ private fun LogoSidePanel(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 /** Where Change Logo looks: each source on or off (saved, and synced like other settings). */
 @Composable
-private fun LogoSourcesDialog(off: Set<String>, onToggle: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun LogoSourcesDialog(off: Set<String>, onToggle: (String) -> Unit, onDismiss: () -> Unit) {
     val sources = listOf(
         "tv-logos" to androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_tv_logos_library),
         "iptv-org" to androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_iptv_org_library),
@@ -5928,7 +5928,7 @@ private fun LogoChoiceRow(choice: com.nuvio.tv.livetv.data.LogoChoice, inUse: Bo
 
 /** A logo's address typed on a phone: a QR code opens a small page on the home network. */
 @Composable
-private fun LogoFromPhoneDialog(channelName: String, onDismiss: () -> Unit, onUrl: (String) -> Unit) {
+internal fun LogoFromPhoneDialog(channelName: String, onDismiss: () -> Unit, onUrl: (String) -> Unit) {
     var received by remember { mutableStateOf<String?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     var handle by remember { mutableStateOf<com.nuvio.tv.livetv.crash.PhoneInputServer.Handle?>(null) }
