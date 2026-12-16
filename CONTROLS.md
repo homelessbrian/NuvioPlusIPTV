@@ -89,7 +89,7 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **OK** | On now: plays it (in the preview first, then full screen; straight to full screen when **Show preview** is off or **open full screen on select** is on). A past show with ↺: plays it from the archive. Anything else: its menu |
 | Hold **OK** | The show's menu: watch from the start, Programme info (the full description), Fix match, Record / Cancel recording, Remind me / Cancel reminder, channel options. Closing it puts the highlight back on the show |
 | **▲** on the first channel / **▼** on the last | A tap goes round to the other end of the list (once the button is let go); holding stops at the end |
-| Hold **▲** on the first channel | Up to the tabs, the round Search and ⚙ buttons (onto the tab you are on); the same on the Channels tab |
+| Hold **▲** on the first channel | Up to the tabs and the ⚙ button (onto the tab you are on); the same on the Channels tab |
 | **Hold Back** or **Play/Pause** (guide and Channels tab) | Back to full screen on what's playing |
 | **Stop** | Stops the preview |
 | **0–9** | Type a channel number; a moment after the last digit the highlight goes to that channel (its group shows if it is in another) |
@@ -114,7 +114,7 @@ With more than one playlist (and Group by playlist on), the group lists of both 
 
 With **Show preview** off, **OK** on a channel opens it full screen, and leaving full screen stops it (nothing plays behind the list).
 
-The **Channels** tab works the same way at the ends of the channel list. The round **Search** button next to ⚙ (and **Search** at the top of the group lists) filters the guide to the channels whose name or number matches, plus channels showing a show by that name now or in the next day. **Search** in the ⚙ menu opens the full search, as a search from the guide.
+The **Channels** tab works the same way at the ends of the channel list. **Search** at the top of the group lists filters the guide to the channels whose name or number matches, plus channels showing a show by that name now or in the next day. **Search** in the ⚙ menu opens the full search, as a search from the guide.
 
 **Everywhere in the new look:** coming back into a list, row or grid lands on the item you were last on (the first time: the playing channel, the tab you are on or the option picked). Coming into a row of tabs from above or below lands on the tab you are on; only **◀ / ▶** inside the row switch tabs. While a side panel or menu is open it keeps every button to itself: **◀** never opens the main menu, and **Back** closes it and puts the highlight back on the button that opened it.
 

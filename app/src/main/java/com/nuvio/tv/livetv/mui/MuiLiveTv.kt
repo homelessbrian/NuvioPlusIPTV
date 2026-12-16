@@ -783,7 +783,7 @@ private fun MuiBrowse(
     focusTick: Int,
     onChannelFocus: (String) -> Unit,
     onTab: (Int) -> Unit,
-    /** Search (round top-bar button and the Search row in the group lists): filters the guide to matching channels. */
+    /** Search (the Search row at the top of the group lists): filters the guide to matching channels and shows. */
     onSearch: () -> Unit,
     /** A show's menu in the guide (the screen draws it, over everything). */
     /** Opens the Past shows panel of a channel with catch-up (board 43). */
@@ -1025,8 +1025,6 @@ private fun MuiBrowse(
                 )
             }
             Spacer(Modifier.weight(1f))
-            MuiRoundButton(Icons.Filled.Search, stringResource(R.string.nav_search), size = MuiTopBarHeight, onClick = onSearch)
-            Spacer(Modifier.width(10.dp))
             MuiTopRound(Icons.Filled.Tune, stringResource(R.string.mui_guide_tools), requester = toolsFocus, onClick = onTools)
             Spacer(Modifier.width(18.dp))
             MuiBarClock(clock)
