@@ -358,7 +358,7 @@ internal fun MuiSportsScreen(
                     state = barState, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
                     contentPadding = PaddingValues(start = 8.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
                 ) {
-                    // My Sports and All Events always show their names; a short line then sets them apart from the sports,
+                    // My Sports, All Events and League Networks always show their names; a short line then sets them apart from the sports,
                     // which are round icons (the picked one shows its name, the others theirs while highlighted).
                     // Hold OK on My Sports: which buttons the top bar shows.
                     item { MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star, height = MuiTopBarHeight,
@@ -367,6 +367,9 @@ internal fun MuiSportsScreen(
                     if (showAll) item { MuiPill(stringResource(R.string.mui_all_events), view == "home" && chip == CHIP_ALL && sportPick == null, vector = Icons.Filled.Schedule, height = MuiTopBarHeight,
                         onLong = { pillMenu = ALL_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = null; leaguePick = null }) }
+                    // Each league's own channel (board 5): sits with My Sports and All Events, always showing its name.
+                    item { MuiPill(stringResource(R.string.iptv_sports_league_networks), view == "networks", vector = Icons.Outlined.SettingsInputAntenna, height = MuiTopBarHeight,
+                        onClick = { view = "networks"; sportPick = null; leaguePick = null }) }
                     item(key = "bar-divider") { MuiBarDivider() }
                     items(sportsInBar, key = { it.name }) { sp ->
                         MuiTopRound(sportVector(sp), stringResource(sp.labelRes), selected = (view == "home" && chip == CHIP_ALL && sportPick == sp.name), showName = (view == "home" && chip == CHIP_ALL && sportPick == sp.name),
@@ -377,9 +380,6 @@ internal fun MuiSportsScreen(
                     if (showUfc) item { MuiTopRound(Icons.Filled.SportsMma, "UFC", selected = (view == "ufc"), showName = (view == "ufc"),
                         onLong = { pillMenu = UFC_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "ufc"; ufcEvent = null; sportPick = null; leaguePick = null }) }
-                    // Each league's own channel (board 5).
-                    item { MuiTopRound(Icons.Outlined.SettingsInputAntenna, stringResource(R.string.iptv_sports_league_networks), selected = (view == "networks"), showName = (view == "networks"),
-                        onClick = { view = "networks"; sportPick = null; leaguePick = null }) }
                 }
                 // When the sports run under the round buttons, a short line keeps the two apart.
                 if (barAfter) MuiBarDivider(Modifier.padding(horizontal = 4.dp))
