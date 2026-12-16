@@ -61,7 +61,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 internal fun GearSection(text: String, top: Boolean = true) {
     LiveText(
         text.uppercase(),
-        size = 11.sp, weight = FontWeight.Bold, color = NuvioTheme.colors.TextTertiary,
+        size = 11.sp, weight = FontWeight.Bold, color = com.nuvio.tv.livetv.mui.Mui.Dim,
         modifier = Modifier.padding(start = 6.dp, top = if (top) 10.dp else 0.dp, bottom = 6.dp)
     )
 }
@@ -190,8 +190,7 @@ private fun ModernTile(
     Column(
         modifier
             .height(76.dp)
-            .background(if (focused) colors.FocusBackground else Color.White.copy(alpha = 0.06f), shape)
-            .border(2.dp, if (focused) colors.FocusRing else Color.Transparent, shape)
+            .muiRowFocus(focused, shape, com.nuvio.tv.livetv.mui.Mui.Raised.copy(alpha = 0.7f))
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onLongClick = onLongClick, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
@@ -222,8 +221,7 @@ private fun SheetPill(label: String, on: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(17.dp)
     Row(
         Modifier.height(34.dp)
-            .background(if (focused) colors.FocusBackground else Color.White.copy(alpha = 0.08f), shape)
-            .border(2.dp, if (focused) colors.FocusRing else Color.Transparent, shape)
+            .muiRowFocus(focused, shape, com.nuvio.tv.livetv.mui.Mui.Raised.copy(alpha = 0.7f))
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 12.dp),

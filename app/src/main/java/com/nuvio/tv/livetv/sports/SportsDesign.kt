@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.ui.muiRowFocus
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -987,9 +988,7 @@ private fun SportsMenuLine(label: String, modifier: Modifier, detail: String?, o
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier
-            .clip(SportsLook.SmallShape)
-            .background(if (focused) NuvioTheme.colors.FocusBackground.copy(alpha = 0.25f) else Color.Transparent)
-            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(0.dp, Color.Transparent), SportsLook.SmallShape)
+            .muiRowFocus(focused, SportsLook.SmallShape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -1025,9 +1024,9 @@ internal fun SportsDialog(
                 }
                 .widthIn(min = 320.dp, max = width)
                 .heightIn(max = 620.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(SportsLook.Card)
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                // The Modern Interface's dialog card.
+                .clip(RoundedCornerShape(22.dp))
+                .background(com.nuvio.tv.livetv.ui.muiSheetColor("solid"))
         ) {
             header?.invoke()
             Column(Modifier.padding(18.dp)) { content() }

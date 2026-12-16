@@ -172,9 +172,8 @@ internal fun ManageVodGroupsPanel(
                     .padding(24.dp)
                     .width(500.dp)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(colors.BackgroundElevated)
-                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(com.nuvio.tv.livetv.ui.muiSheetColor("solid"))
                     .padding(20.dp)
                     .focusRequester(keys)
                     .focusable()
@@ -428,8 +427,8 @@ private fun IconSquare(icon: androidx.compose.ui.graphics.vector.ImageVector, fo
             .size(34.dp)
             .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .background(if (focused) colors.FocusBackground else Color.White.copy(alpha = 0.08f))
-            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(8.dp)),
+            .background(if (focused) com.nuvio.tv.livetv.mui.Mui.Focus else com.nuvio.tv.livetv.mui.Mui.Raised.copy(alpha = 0.7f))
+            .border(if (focused) androidx.compose.foundation.BorderStroke(2.dp, com.nuvio.tv.livetv.mui.Mui.accent) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -452,11 +451,11 @@ private fun PanelButton(label: String, primary: Boolean, focused: Boolean, onCli
             .background(
                 when {
                     primary -> colors.Secondary
-                    focused -> colors.FocusBackground
+                    focused -> com.nuvio.tv.livetv.mui.Mui.Focus
                     else -> Color.White.copy(alpha = 0.06f)
                 }
             )
-            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(if (primary) 0.dp else 1.dp, Color.White.copy(alpha = 0.15f)), shape),
+            .border(if (focused) androidx.compose.foundation.BorderStroke(2.dp, com.nuvio.tv.livetv.mui.Mui.accent) else androidx.compose.foundation.BorderStroke(if (primary) 0.dp else 1.dp, Color.White.copy(alpha = 0.15f)), shape),
         contentAlignment = Alignment.Center
     ) {
         LiveText(label, size = 15.sp, weight = FontWeight.SemiBold, color = if (primary) colors.OnSecondary else colors.TextPrimary)
@@ -475,11 +474,11 @@ private fun SortChip(label: String, custom: Boolean, focused: Boolean, onClick: 
             .background(
                 when {
                     custom -> colors.Secondary
-                    focused -> colors.FocusBackground
+                    focused -> com.nuvio.tv.livetv.mui.Mui.Focus
                     else -> Color.White.copy(alpha = 0.08f)
                 }
             )
-            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(8.dp))
+            .border(if (focused) androidx.compose.foundation.BorderStroke(2.dp, com.nuvio.tv.livetv.mui.Mui.accent) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center
     ) {

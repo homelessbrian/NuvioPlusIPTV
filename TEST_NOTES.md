@@ -29,5 +29,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern look: the short dividing lines in the Sports top bar are gone (they jumped around as buttons opened and closed).
 - Modern look: playing a regular show from the guide and then opening Sports, the Now playing box was empty. It now shows the channel, the show on now and its times (or the catch-up show), on My Sports and in the side panel.
 - Modern look: on a game page, the buttons at the top (Record, Score alerts, Pin score, Follow…) are now small round icons that show their name only when highlighted, and the tabs below (Channels, Overview, Table, Info, Top Players, Win Chance…) each have an icon.
+- Modern look: the pop-ups that still had the old look now match the Modern side panels and dialogs — the player's More panel and its Audio, Subtitles, Sleep timer, Screen size, Stream info and Record pages (live channels, recordings and catch-up), plus the menus and dialogs built the same way (guide/channel menus, recording, reminder, Sports and On Demand pop-ups): Modern dark card, lighter highlight with the accent outline, accent switches. Menus over the video still follow Bar darkness.
 
 ## Other

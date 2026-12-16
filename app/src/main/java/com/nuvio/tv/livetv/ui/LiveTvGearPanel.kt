@@ -179,15 +179,14 @@ internal fun GearPanel(
     ) {
         Column(
             if (modern) {
-                // Modern Interface (board 16): a full-height sheet on the right, over the picture.
+                // Modern Interface: the same drawer on the right as its other side panels, over the picture
+                // (no dimming, so Screen size can be judged; as dark as the play bar).
                 Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(24.dp)
                     .fillMaxHeight()
                     .width(470.dp)
-                    .background(glassColor(if (background == "standard") "darker" else background), RoundedCornerShape(20.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(20.dp))
-                    .padding(16.dp)
+                    .background(muiSheetColor(background))
+                    .padding(horizontal = 20.dp, vertical = 26.dp)
                     .verticalScroll(rememberScrollState())
             } else Modifier
                 .align(Alignment.BottomEnd)
@@ -196,8 +195,12 @@ internal fun GearPanel(
                 .glass(glassColor(background), RoundedCornerShape(20.dp))
                 .padding(12.dp)
         ) {
-            if (modern && channelName.isNotBlank()) {
-                GearSection(channelName + " · " + stringResource(R.string.mpb_more), top = false)
+            if (modern) {
+                // The side panels' heading: a title, and the channel under it.
+                Column(Modifier.padding(start = 6.dp, end = 6.dp, bottom = 14.dp)) {
+                    LiveText(stringResource(R.string.mpb_more), size = 20.sp, weight = FontWeight.SemiBold)
+                    if (channelName.isNotBlank()) LiveText(channelName, size = 14.sp, color = com.nuvio.tv.livetv.mui.Mui.Dim, maxLines = 1)
+                }
             }
             if (page == "quick" || page == "quickAdd") {
                 QuickChannelsPages(
@@ -227,7 +230,7 @@ internal fun GearPanel(
                     "record" -> stringResource(R.string.iptv_gear_record_hint); "recordTime" -> stringResource(R.string.iptv_gear_record_time_hint); else -> null
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) {
-                    LiveText(stringResource(R.string.iptv_gear_page_title, title), size = 14.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    LiveText(stringResource(R.string.iptv_gear_page_title, title), size = if (modern) 16.sp else 14.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     hint?.let { LiveText(it, size = 11.sp, color = Color.White.copy(alpha = 0.55f)) }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -556,9 +559,7 @@ internal fun GearRow(modifier: Modifier, onClick: (() -> Unit)?, content: @Compo
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (focused) NuvioTheme.colors.FocusBackground else Color.Transparent)
-            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(10.dp))
+            .muiRowFocus(focused, RoundedCornerShape(12.dp))
             .onFocusChanged { focused = it.isFocused }
             .then(
                 if (onClick == null) Modifier.focusable()
@@ -656,9 +657,7 @@ private fun GearTile(
     var focused by remember { mutableStateOf(false) }
     Column(
         modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (focused) NuvioTheme.colors.FocusBackground else Color.White.copy(alpha = 0.08f))
-            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(2.dp, Color.Transparent), RoundedCornerShape(14.dp))
+            .muiRowFocus(focused, RoundedCornerShape(14.dp), com.nuvio.tv.livetv.mui.Mui.Raised.copy(alpha = 0.7f))
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onLongClick = onLongClick, onClick = onClick)
             .padding(vertical = 9.dp, horizontal = 4.dp),
@@ -675,14 +674,14 @@ private fun GearTile(
 @Composable
 internal fun Switch(on: Boolean, focused: Boolean) {
     val track = when {
-        on -> Color(0xFF22C55E)
+        on -> com.nuvio.tv.livetv.mui.Mui.accent
         focused -> Color(0xFF9CA3AF)
         else -> Color.White.copy(alpha = 0.22f)
     }
     Box(Modifier.width(34.dp).height(20.dp).clip(RoundedCornerShape(10.dp)).background(track)) {
         Box(
             Modifier.align(if (on) Alignment.CenterEnd else Alignment.CenterStart).padding(2.dp)
-                .size(16.dp).clip(CircleShape).background(Color.White)
+                .size(16.dp).clip(CircleShape).background(if (on) com.nuvio.tv.livetv.mui.Mui.onAccent else Color.White)
         )
     }
 }
