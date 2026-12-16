@@ -161,7 +161,7 @@ internal fun YouTubeSettingsContent(
         SettingsGroupCard(title = stringResource(R.string.onetube_settings_playback)) {
             SettingsToggleRow(
                 title = "Thumbnail previews with sound",
-                subtitle = "Play a preview when you pause on a Videos video",
+                subtitle = "Play a preview when you pause on a thumbnail",
                 checked = videoPreviews,
                 onToggle = {
                     videoPreviews = !videoPreviews
@@ -170,7 +170,7 @@ internal fun YouTubeSettingsContent(
             )
             SettingsToggleRow(
                 title = "Automatically select subtitles",
-                subtitle = "Start Videos videos with your preferred subtitles when available",
+                subtitle = "Use your preferred subtitles when available",
                 checked = autoSubtitles,
                 onToggle = {
                     autoSubtitles = !autoSubtitles

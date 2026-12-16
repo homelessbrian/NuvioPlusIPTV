@@ -345,14 +345,14 @@ fun YouTubeScreen(
             Column {
                 Box(Modifier.fillMaxWidth().height(64.dp)) {
                     // Clock on the far left, when it's on in Settings.
-                    if (YouTubeSettings.showClock(appContext)) {
+                    if (!searchExpanded && YouTubeSettings.showClock(appContext)) {
                         HeaderClock(Modifier.align(Alignment.CenterStart))
                     }
-                    // The OneTube tile and page name sit dead centre, whatever is either side.
+                    // The expanded search field needs the center of the header on narrow TVs.
                     Row(
                         Modifier
-                            .align(Alignment.Center)
-                            .widthIn(max = if (searchExpanded) 220.dp else 320.dp),
+                            .align(if (searchExpanded) Alignment.CenterStart else Alignment.Center)
+                            .widthIn(max = 320.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -361,7 +361,7 @@ fun YouTubeScreen(
                             contentDescription = "YouTube",
                             modifier = Modifier.size(103.dp, 35.dp)
                         )
-                        Text(
+                        if (!searchExpanded) Text(
                             state.subTitle ?: stringResource(R.string.media_videos_enabled),
                             color = Color.White,
                             fontSize = 26.sp,
@@ -825,7 +825,7 @@ private fun Content(
 
         state.loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = YtRed) }
 
-        !account.checked && !state.signedIn && state.subTitle == null && (state.tab.needsSignIn || state.tab == YtTab.HOME) ->
+        state.error == null && !account.checked && !state.signedIn && state.subTitle == null && (state.tab.needsSignIn || state.tab == YtTab.HOME) ->
             Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = YtRed) }
 
         state.tab.needsSignIn && !state.signedIn && state.subTitle == null -> Message(

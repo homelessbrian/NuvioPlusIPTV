@@ -23,6 +23,10 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData
 import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -199,6 +203,23 @@ class YouTubeViewModel(
     private val backStack = ArrayDeque<Page>()
     private var currentGroup: MediaGroup? = null
     private var loadJob: Job? = null
+
+    // If the provider is unreachable, keep Back and retry usable. A slow second
+    // batch must never discard the first one or replace another tab's results.
+    private fun loadPage(block: suspend CoroutineScope.() -> Unit) {
+        loadJob?.cancel()
+        currentGroup = null
+        val request = viewModelScope.launch(block = block)
+        loadJob = request
+        val deadline = viewModelScope.launch {
+            delay(12_000L)
+            if (loadJob === request && request.isActive && _state.value.loading && _state.value.isEmpty) {
+                request.cancel()
+                _state.update { it.copy(loading = false, error = text(R.string.onetube_load_failed)) }
+            }
+        }
+        request.invokeOnCompletion { deadline.cancel() }
+    }
     /** When the feed last finished loading, used to refresh after the app has been away. */
     private var lastFeedLoadedAt = 0L
 
@@ -539,10 +560,8 @@ class YouTubeViewModel(
      */
     private fun loadRows(label: String, source: () -> io.reactivex.Observable<List<MediaGroup>>) {
         refreshHidden()
-        loadJob?.cancel()
-        currentGroup = null
-        loadJob = viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
+        loadPage {
+            val result = runInterruptible(Dispatchers.IO) {
                 runCatching {
                     val signed = runCatching { service.signInService.isSigned }.getOrDefault(false)
                     _state.update { it.copy(signedIn = signed) }
@@ -552,8 +571,11 @@ class YouTubeViewModel(
                     var lastError: Throwable? = null
                     for (attempt in 0 until 3) {
                         try {
+                            ensureActive()
                             source().blockingForEach { groups ->
+                                ensureActive()
                                 val incoming = toRows(groups)
+                                ensureActive()
                                 if (incoming.isEmpty()) return@blockingForEach
                                 val batch = if (label == YtTab.HOME.title) orderedHomeRows(incoming) else incoming
                                 val firstEver = !got
@@ -575,6 +597,7 @@ class YouTubeViewModel(
                             lastError = null
                             break
                         } catch (e: Throwable) {
+                            ensureActive()
                             lastError = e
                             if (got) break // what's already shown stays
                             if (attempt == 0) runCatching { service.refreshCacheIfNeeded() }
@@ -603,6 +626,7 @@ class YouTubeViewModel(
             try {
                 return block()
             } catch (e: Throwable) {
+                if (e is InterruptedException || Thread.currentThread().isInterrupted) throw e
                 last = e
                 if (attempt == 0) runCatching { service.refreshCacheIfNeeded() }
                 if (attempt < 2) Thread.sleep(1500L * (attempt + 1))
@@ -624,10 +648,8 @@ class YouTubeViewModel(
 
     private fun load(label: String, fetch: () -> Feed) {
         refreshHidden()
-        loadJob?.cancel()
-        currentGroup = null
-        loadJob = viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { fetch() } }
+        loadPage {
+            val result = runInterruptible(Dispatchers.IO) { runCatching { fetch() } }
             result.fold(
                 onSuccess = { feed ->
                     lastFeedLoadedAt = android.os.SystemClock.elapsedRealtime()
