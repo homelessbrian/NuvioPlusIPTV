@@ -335,6 +335,8 @@ class LiveTvViewModel @Inject constructor(
         if (english) guidePresentation.map { it.hiddenEventKeys }.distinctUntilChanged() else flowOf(emptySet())
     }
 
+    // Custom group listing filters contributed by ghbarker (2026) for Nuvio + IPTV.
+    // https://github.com/homelessbrian/NuvioPlusIPTV/pull/382
     private class FilteredGuideChannels(
         val shown: List<LiveChannel>,
         val all: List<LiveChannel> = shown,
