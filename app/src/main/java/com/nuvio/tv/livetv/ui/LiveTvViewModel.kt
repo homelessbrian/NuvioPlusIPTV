@@ -101,6 +101,8 @@ data class LiveTvUiState(
     val ungroupedChannels: List<LiveChannel> = channels,
     val hasSources: Boolean = true,
     val searchQuery: String = "",
+    /** The guide search is still looking through the stored guide for matching shows (no "no matches" yet). */
+    val searchingShows: Boolean = false,
     /** Non-special groups in the order shown, used when the user moves a group. */
     val orderableGroupIds: List<String> = emptyList(),
     val customGroups: List<ChannelGroup> = emptyList(),
@@ -211,6 +213,7 @@ class LiveTvViewModel @Inject constructor(
     /** Channels with a show matching the guide search (on now or in the next day), found in the stored guide. */
     private val searchShowKeys = MutableStateFlow<Set<String>>(emptySet())
     private var searchShowsJob: kotlinx.coroutines.Job? = null
+    private val searchShowsPending = MutableStateFlow(false)
 
     /**
      * Guide Time Offset: each channel's listings as last moved, by the original list. Declared
@@ -372,10 +375,11 @@ class LiveTvViewModel @Inject constructor(
     private val builtUiState = combine(
         guideLists,
         session.currentGroupId,
-        combine(searchQuery, searchShowKeys) { q, keys -> q to keys },
+        combine(searchQuery, searchShowKeys, searchShowsPending) { q, keys, pending -> Triple(q, keys, pending) },
         hasSources,
     ) { lists, groupIdRaw, search, hasSrc ->
-        lists.select(groupIdRaw, search.first, hasSrc, exactGroup = false, showKeys = search.second)
+        val built = lists.select(groupIdRaw, search.first, hasSrc, exactGroup = false, showKeys = search.second)
+        if (search.third) built.copy(searchingShows = true) else built
     }.flowOn(Dispatchers.Default)
 
     /**
@@ -594,14 +598,20 @@ class LiveTvViewModel @Inject constructor(
         if (previous != null && previous != ChannelGroup.SEARCH) searchReturnGroup = previous
         searchShowsJob?.cancel()
         searchShowKeys.value = emptySet()
-        searchQuery.value = q
-        session.currentGroupId.value = ChannelGroup.SEARCH
         // Also the channels showing a show by that name (now or in the next day), like the full search.
         val words = q.trim()
+        searchShowsPending.value = words.length >= 2
+        searchQuery.value = q
+        session.currentGroupId.value = ChannelGroup.SEARCH
         if (words.length >= 2) searchShowsJob = viewModelScope.launch(Dispatchers.Default) {
-            val keys = uiState.value.allVisibleChannels.map { it.key }
-            val found = searchUpcomingGuide(words, keys, System.currentTimeMillis(), GUIDE_SEARCH_SHOWS_AHEAD_MS)
-            if (searchQuery.value.trim() == words) searchShowKeys.value = found.keys
+            try {
+                val keys = uiState.value.allVisibleChannels.map { it.key }
+                val found = searchUpcomingGuide(words, keys, System.currentTimeMillis(), GUIDE_SEARCH_SHOWS_AHEAD_MS)
+                if (searchQuery.value.trim() == words) searchShowKeys.value = found.keys
+            } finally {
+                // Results first, then "done", so "no matches" never shows before the shows are in.
+                if (searchQuery.value.trim() == words) searchShowsPending.value = false
+            }
         }
     }
 
@@ -609,6 +619,7 @@ class LiveTvViewModel @Inject constructor(
     fun leaveSearch() {
         searchShowsJob?.cancel()
         searchShowKeys.value = emptySet()
+        searchShowsPending.value = false
         searchQuery.value = ""
         val back = searchReturnGroup?.takeIf { id -> uiState.value.groups.any { it.id == id } }
         session.currentGroupId.value = back ?: uiState.value.defaultGroupId

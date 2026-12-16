@@ -148,6 +148,8 @@ internal fun MuiGuide(
     onSearch: () -> Unit = {},
     /** The words searched for while search results are showing (for the "no channels match" message). */
     searchQuery: String = "",
+    /** Still looking for matching shows: no "no matches" message yet. */
+    searchingShows: Boolean = false,
     /** Up held on the first channel: up to the tabs (the tab you are on). */
     onUpToTabs: () -> Unit = {},
     /** Opens a show's menu (drawn by the screen, over everything). */
@@ -714,7 +716,7 @@ internal fun MuiGuide(
             },
         ) {
             // A search with no matches (or an empty group): say so instead of a blank guide.
-            if (channels.isEmpty()) {
+            if (channels.isEmpty() && !(groupId == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH && searchingShows)) {
                 MuiText(
                     if (groupId == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH && searchQuery.isNotBlank()) stringResource(R.string.iptv_guide_no_channels_match, searchQuery)
                     else stringResource(R.string.mui_no_channels_here),

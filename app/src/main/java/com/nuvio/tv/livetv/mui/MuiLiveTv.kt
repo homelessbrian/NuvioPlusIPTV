@@ -1047,6 +1047,7 @@ private fun MuiBrowse(
                 onGroupMenu = onGroupMenu,
                 onSearch = onSearch,
                 searchQuery = ui.searchQuery,
+                searchingShows = ui.searchingShows,
                 onShowMenu = onShowMenu,
                 onBackToToday = { onGuideDay(today.toEpochDay()) },
                 onUpToTabs = { runCatching { tabReq1.requestFocus() } },
@@ -1167,7 +1168,7 @@ private fun MuiBrowse(
                         } else false
                     },
             ) {
-                if (ui.channels.isEmpty()) {
+                if (ui.channels.isEmpty() && !(ui.selectedGroupId == ChannelGroup.SEARCH && ui.searchingShows)) {
                     MuiText(
                         when {
                             !ui.hasSources -> stringResource(R.string.mui_add_playlist_hint)

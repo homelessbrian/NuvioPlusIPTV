@@ -2004,6 +2004,8 @@ private fun LiveTvGuideScreenBody(
                                 ),
                                 action = null
                             )
+                            // Still looking for matching shows: no "no matches" message yet.
+                            channels.isEmpty() && ui.selectedGroupId == ChannelGroup.SEARCH && ui.searchingShows -> {}
                             channels.isEmpty() && ui.selectedGroupId == ChannelGroup.SEARCH -> EmptyGuideMessage(
                                 title = if (ui.searchQuery.isBlank()) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_search_channels)
                                     else androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_channels_match, ui.searchQuery),
