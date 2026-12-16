@@ -8,7 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
-- Search in the guide (the round Search button and Search at the top of the group list, classic and modern look) now filters the guide down to the channels that match, like the phone app. With no matches it says No channels match "…" (with what you typed). Search in the ⚙ menu and the remote's Search button still open the full search.
+- Search in the guide (the round Search button and Search at the top of the group list, classic and modern look) now filters the guide down to the channels that match, like the phone app. Typing a show's name also finds the channels showing it now or in the next day (they come after channels whose name matches, a moment later). With no matches it says No channels match "…" (with what you typed). Search in the ⚙ menu and the remote's Search button still open the full search.
 
 ## Rewind Anytime
 

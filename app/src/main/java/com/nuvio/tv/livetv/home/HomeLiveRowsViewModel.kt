@@ -245,7 +245,7 @@ class HomeLiveRowsViewModel @Inject constructor(
             if (input.rows.isEmpty() || input.channels.isEmpty()) return@map emptyMap()
             val guideLists = prepareGuideLists(input.channels, input.user, input.settings)
             input.rows.associate { row ->
-                val list = guideLists.select(row.source, "", hasSources = true, exactGroup = true).channels
+                val list = guideLists.select(row.source, "", hasSources = true, exactGroup = true, showKeys = emptySet()).channels
                 // Room for channels left out for having no listing.
                 row.id to (if (row.limit == HomeLiveRow.ALL) list else list.take(row.limit * 3))
             }
