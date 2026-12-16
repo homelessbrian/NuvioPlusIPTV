@@ -10,14 +10,13 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.Allocator
+import com.nuvio.tv.livetv.data.isSmallLiveTvHeap
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 
 /**
- * On TVs that give the app 300 MB or less: while the app's memory is nearly full, the channel
- * stops downloading further ahead once it has [HOLD_US] buffered, and carries on as it plays
- * down. The download-ahead lives in the app's memory, and starting a channel with memory
- * already high (a big playlist and guide still being set up) ran a 224 MB TV out of memory.
- * Boxes with more memory are left exactly as before.
+ * When a small Java heap is nearly full, pause loading ahead once the channel has [HOLD_US]
+ * buffered. Resume as playback consumes the buffer or memory pressure eases.
+ * This leaves room for large playlists and guides that are still loading at startup.
  */
 @OptIn(UnstableApi::class)
 internal class LowMemoryLoadControl(
@@ -94,7 +93,7 @@ internal class LowMemoryLoadControl(
     private companion object {
         const val HOLD_US = 12_000_000L
         val MAX_MEMORY: Long = Runtime.getRuntime().maxMemory()
-        val SMALL_MEMORY: Boolean = MAX_MEMORY in 1 until Long.MAX_VALUE && MAX_MEMORY <= 300L * 1024 * 1024
+        val SMALL_MEMORY: Boolean = isSmallLiveTvHeap(MAX_MEMORY)
         @Volatile var notedAt = 0L
 
         fun noteOnce(used: Long) {
