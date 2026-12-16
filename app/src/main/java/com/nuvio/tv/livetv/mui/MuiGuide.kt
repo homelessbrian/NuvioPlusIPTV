@@ -146,6 +146,8 @@ internal fun MuiGuide(
     onGroupMenu: (com.nuvio.tv.livetv.model.ChannelGroup) -> Unit = {},
     /** The Search button at the top of the group list. */
     onSearch: () -> Unit = {},
+    /** The words searched for while search results are showing (for the "no channels match" message). */
+    searchQuery: String = "",
     /** Up held on the first channel: up to the tabs (the tab you are on). */
     onUpToTabs: () -> Unit = {},
     /** Opens a show's menu (drawn by the screen, over everything). */
@@ -713,7 +715,10 @@ internal fun MuiGuide(
         ) {
             // A search with no matches (or an empty group): say so instead of a blank guide.
             if (channels.isEmpty()) {
-                MuiText(stringResource(R.string.mui_no_channels_here), size = 17, color = Mui.Dim, modifier = Modifier.padding(24.dp))
+                MuiText(
+                    if (groupId == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH && searchQuery.isNotBlank()) stringResource(R.string.iptv_guide_no_channels_match, searchQuery)
+                    else stringResource(R.string.mui_no_channels_here),
+                    size = 17, color = Mui.Dim, modifier = Modifier.padding(24.dp))
             }
             MuiCenterScroll(snapRow = ROW_H) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {

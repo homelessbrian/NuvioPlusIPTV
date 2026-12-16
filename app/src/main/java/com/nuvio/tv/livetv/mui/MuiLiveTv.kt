@@ -1046,6 +1046,7 @@ private fun MuiBrowse(
                 onPickLocked = onPickGroup,
                 onGroupMenu = onGroupMenu,
                 onSearch = onSearch,
+                searchQuery = ui.searchQuery,
                 onShowMenu = onShowMenu,
                 onBackToToday = { onGuideDay(today.toEpochDay()) },
                 onUpToTabs = { runCatching { tabReq1.requestFocus() } },
@@ -1168,7 +1169,11 @@ private fun MuiBrowse(
             ) {
                 if (ui.channels.isEmpty()) {
                     MuiText(
-                        if (!ui.hasSources) stringResource(R.string.mui_add_playlist_hint) else stringResource(R.string.mui_no_channels_here),
+                        when {
+                            !ui.hasSources -> stringResource(R.string.mui_add_playlist_hint)
+                            ui.selectedGroupId == ChannelGroup.SEARCH && ui.searchQuery.isNotBlank() -> stringResource(R.string.iptv_guide_no_channels_match, ui.searchQuery)
+                            else -> stringResource(R.string.mui_no_channels_here)
+                        },
                         size = 17, color = Mui.Dim, modifier = Modifier.padding(24.dp),
                     )
                 }
