@@ -40,7 +40,7 @@
     <string name="mui_disp_show_info">Show info panel</string>
     <string name="mui_disp_show_info_note">Off: more channels fit</string>
     <string name="mui_disp_artwork">Info panel artwork</string>
-    <string name="mui_disp_artwork_note">Hide the poster or logo for a larger preview</string>
+    <string name="mui_disp_artwork_note">Turn off for a larger preview</string>
     <string name="mui_disp_poster">Poster</string>
     <string name="mui_disp_poster_note">Off: channel logo</string>
     <string name="mui_disp_smaller_top">Smaller top</string>
