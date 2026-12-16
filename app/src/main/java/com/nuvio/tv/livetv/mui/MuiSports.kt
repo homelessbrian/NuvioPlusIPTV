@@ -55,6 +55,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.SettingsInputAntenna
@@ -934,6 +935,51 @@ private fun GameRowScroll(content: @Composable (PaddingValues) -> Unit) {
     }
 }
 
+/**
+ * A card that slides past the first spot fades out, so the games already played sit off the left edge (the row is
+ * widened by GLOW_ROOM for the glow, which used to leave a slice of the previous card showing there).
+ */
+private fun Modifier.fadeOffLeft(state: androidx.compose.foundation.lazy.LazyListState, index: Int): Modifier = graphicsLayer {
+    val info = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+    val span = (CARD_W + CARD_GAP).toPx()
+    alpha = if (info == null || info.offset >= 0) 1f else (1f + info.offset / span).coerceIn(0f, 1f)
+}
+
+/** Fading arrows in the space left of a row, one to three, for the games off to the left (Left goes back to them). */
+@Composable
+private fun EarlierGamesArrows(state: androidx.compose.foundation.lazy.LazyListState) {
+    val halfCard = with(androidx.compose.ui.platform.LocalDensity.current) { (CARD_W / 2).roundToPx() }
+    val earlier by remember(state) {
+        androidx.compose.runtime.derivedStateOf {
+            state.layoutInfo.visibleItemsInfo.firstOrNull { it.offset > -halfCard }?.index ?: state.firstVisibleItemIndex
+        }
+    }
+    val n = earlier.coerceAtMost(3)
+    if (n <= 0) return
+    Box(Modifier.offset(x = -GLOW_ROOM).padding(top = 8.dp).width(GLOW_ROOM).height(CARD_H)) {
+        listOf(0.3f, 0.6f, 1f).takeLast(n).forEachIndexed { k, a ->
+            Icon(Icons.Filled.ChevronLeft, null, tint = Mui.Text.copy(alpha = a),
+                modifier = Modifier.align(Alignment.CenterStart).offset(x = (2 + 6 * k).dp).size(16.dp))
+        }
+    }
+}
+
+/** The row's last result beside its name ("PIT 24 – 17 CLE"; with scores hidden, only the teams). Not focusable. */
+@Composable
+private fun LastResultPill(ev: SportsEvent, hideScores: Boolean) {
+    val a = ev.away ?: return
+    val h = ev.home ?: return
+    val text = if (hideScores || a.score == null || h.score == null) "${a.team.abbr} – ${h.team.abbr}"
+        else "${a.team.abbr} ${a.score} – ${h.score} ${h.team.abbr}"
+    Row(
+        Modifier.padding(start = 14.dp).clip(RoundedCornerShape(50)).background(Mui.Raised).padding(start = 6.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.ChevronLeft, null, tint = Mui.Dim, modifier = Modifier.size(16.dp))
+        MuiText(text, size = 15, color = Mui.Dim, modifier = Modifier.padding(start = 2.dp))
+    }
+}
+
 /** Makes the list start [room] further left (it is padded back by the same amount), so a glow is not cut at the margin. */
 private fun Modifier.glowRoom(room: androidx.compose.ui.unit.Dp = GLOW_ROOM): Modifier = layout { measurable, constraints ->
     val r = room.roundToPx()
@@ -1184,14 +1230,21 @@ private fun MyRows(
         }
         if (page != null) items(page.rows, key = { it.key }) { row ->
             Column {
-                SectionTitle(row.title, sports = sportsOf(row.events).let { if (row.kind == com.nuvio.tv.livetv.sports.SportsRow.Kind.UPCOMING) it else it.take(1) })
+                val start = remember(row.events, now / 60_000L) { row.startAt(now) }
+                // The last result sits beside the row's name: the played games themselves stay off to the left.
+                val lastResult = remember(row.events, start) {
+                    row.events.take(start).lastOrNull { it.state == GameState.POST && it.away != null && it.home != null }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SectionTitle(row.title, sports = sportsOf(row.events).let { if (row.kind == com.nuvio.tv.livetv.sports.SportsRow.Kind.UPCOMING) it else it.take(1) })
+                    if (lastResult != null) LastResultPill(lastResult, hideScores)
+                }
                 Spacer(Modifier.height(10.dp))
                 // The row keeps its finished games: it opens on the game that is on or next, and Left scrolls back
                 // into the ones already played. Coming into the row lands on the card you were last on (the first
                 // time, that current / next game).
                 // The start is worked out from the games' state now (a saved row's own start can point at a game that has
                 // since finished). Played games sit off to the left; the on-now / next game is the first card.
-                val start = remember(row.events, now / 60_000L) { row.startAt(now) }
                 val rowState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = start)
                 val startReq = remember(row.key) { androidx.compose.ui.focus.FocusRequester() }
                 var rowFocused by remember { mutableStateOf(false) }
@@ -1200,15 +1253,18 @@ private fun MyRows(
                 // A game finishing (or the row's games updating) while you're not in the row moves it on to the current game,
                 // until you've moved along the row yourself.
                 LaunchedEffect(start) { if (!rowFocused && !browsed && rowState.firstVisibleItemIndex != start) rowState.scrollToItem(start) }
+                Box(Modifier.fillMaxWidth()) {
                 GameRowScroll { pad ->
                 LazyRow(Modifier.glowRoom().muiRememberFocus(startReq).onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) browsed = true }, state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
+                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev).fadeOffLeft(rowState, i), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
+                }
+                EarlierGamesArrows(rowState)
                 }
             }
         }
