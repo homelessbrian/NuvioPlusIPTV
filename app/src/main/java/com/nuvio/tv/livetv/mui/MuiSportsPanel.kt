@@ -79,7 +79,10 @@ internal fun MuiSportsSidePanel(
             val ev = events.firstOrNull { it.id == evId }
             val all = ev?.let { matches[it.id] }.orEmpty()
             val match = all.firstOrNull { it.channel.key == playingKey }
+            // Not one of today's games (a regular show started from the guide, a catch-up): the channel and its show.
+            val other = rememberWindowShow(vm, now)
             val channelName = match?.channel?.name ?: matches.values.asSequence().flatten().firstOrNull { it.channel.key == playingKey }?.channel?.name
+                ?: other?.channel?.name
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 MuiSportsVideo(vm, Modifier.fillMaxSize())
                 if (channelName != null) PlayingChip(channelName, Modifier.align(Alignment.TopStart).padding(10.dp))
@@ -110,6 +113,14 @@ internal fun MuiSportsSidePanel(
                 }
                 all.firstOrNull { it.channel.key != playingKey }?.let {
                     MuiText(stringResource(R.string.msp_also_on, it.channel.name), size = 13, color = Mui.Dim, modifier = Modifier.padding(top = 2.dp))
+                }
+                if (ev == null && other != null) {
+                    val label = if (other.catchup) stringResource(R.string.iptv_guide_catch_up) else null
+                    other.title?.let { MuiText(listOfNotNull(label, it).joinToString(" · "), size = 14, maxLines = 2, modifier = Modifier.padding(top = 4.dp)) }
+                    if (other.startMs != null && other.stopMs != null) {
+                        MuiText(com.nuvio.tv.livetv.ui.formatClock(other.startMs, use24h) + " – " + com.nuvio.tv.livetv.ui.formatClock(other.stopMs, use24h),
+                            size = 13, color = Mui.Dim, modifier = Modifier.padding(top = 2.dp))
+                    }
                 }
             }
             return@Column

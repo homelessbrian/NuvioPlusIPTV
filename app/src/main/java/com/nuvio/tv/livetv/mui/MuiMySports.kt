@@ -47,6 +47,9 @@ import com.nuvio.tv.livetv.sports.cornerStatus
 import com.nuvio.tv.livetv.sports.rememberScoringPlays
 import com.nuvio.tv.livetv.sports.startLabel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
 
 /*
@@ -187,7 +190,10 @@ internal fun MuiMyNowPlaying(
     val evId = remember(playingKey, events, matches, now / 60_000L) { com.nuvio.tv.livetv.sports.playingEventId(playingKey, events, matches, now) }
     val ev = events.firstOrNull { it.id == evId }
     val match = ev?.let { e -> matches[e.id]?.firstOrNull { it.channel.key == playingKey } }
+    // Not one of today's games (a regular show started from the guide, a catch-up): the channel and its show instead.
+    val other = rememberWindowShow(vm, now)
     val channelName = match?.channel?.name ?: matches.values.asSequence().flatten().firstOrNull { it.channel.key == playingKey }?.channel?.name
+        ?: other?.channel?.name
     val league = ev?.let { SportsCatalog.league(it.leagueId) }
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev?.ordered(sport).orEmpty()
@@ -228,11 +234,24 @@ internal fun MuiMyNowPlaying(
                 }
                 val title = if (sides.size == 2) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
                 MuiText(title, size = 22, strong = true, maxLines = 2)
+            } else if (other != null) {
+                // A channel that isn't one of today's games (from the guide, a league network, picked by hand):
+                // the channel and the show on it, like the guide's info.
+                if (other.catchup) SpotlightChip(stringResource(R.string.iptv_guide_catch_up).uppercase(Locale.getDefault()))
+                else MuiLiveTag(text = stringResource(R.string.mpb_live).uppercase(Locale.getDefault()))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MuiLogo(other.channel.logo ?: other.channel.logoBackup, 40.dp, name = other.channel.name)
+                    MuiText(other.channel.name, size = 22, strong = true, maxLines = 1, modifier = Modifier.weight(1f))
+                }
+                other.title?.let { MuiText(it, size = 20, weight = FontWeight.SemiBold, maxLines = 2) }
+                if (other.startMs != null && other.stopMs != null) {
+                    MuiText(com.nuvio.tv.livetv.ui.formatClock(other.startMs, use24h) + " – " + com.nuvio.tv.livetv.ui.formatClock(other.stopMs, use24h),
+                        size = 14, color = Color(0xFFCFD5DF))
+                }
             } else {
-                // A channel that isn't one of today's games (a league network, a channel picked by hand).
                 MuiText(channelName ?: "", size = 22, strong = true, maxLines = 2)
             }
-            if (channelName != null) {
+            if (ev != null && channelName != null) {
                 val q = match?.quality
                 MuiText(stringResource(R.string.msp_on_channel, channelName) + (q?.let { " · $it" } ?: ""), size = 14, color = Color(0xFFCFD5DF))
             }
@@ -248,4 +267,30 @@ internal fun MuiMyNowPlaying(
             }
         }
     }
+}
+
+/** What plays in the Sports video window when it isn't one of Sports' games: the channel and its show on now, or the catch-up. */
+internal class WindowShow(
+    val channel: com.nuvio.tv.livetv.model.LiveChannel,
+    val title: String?,
+    val startMs: Long?,
+    val stopMs: Long?,
+    val catchup: Boolean,
+)
+
+/** The channel in the window and what's on it (null: nothing plays). Read from the guide's now/next listings. */
+@Composable
+internal fun rememberWindowShow(vm: SportsViewModel, now: Long): WindowShow? {
+    val state by vm.windowChannelState.collectAsStateWithLifecycle()
+    val programs by vm.guidePrograms.collectAsStateWithLifecycle()
+    val offset by remember(vm) { vm.liveSettings.map { it.epgOffsetMinutes }.distinctUntilChanged() }
+        .collectAsStateWithLifecycle(initialValue = 0)
+    val channel = vm.windowChannel(state.first)
+    val catchupTitle = state.second
+    val show = remember(programs, channel?.key, now / 60_000L, offset, catchupTitle) {
+        if (channel == null || catchupTitle != null) null else vm.showOnNow(programs, channel.key, now, offset)
+    }
+    if (channel == null) return null
+    return if (catchupTitle != null) WindowShow(channel, catchupTitle, null, null, catchup = true)
+    else WindowShow(channel, show?.title, show?.startMs, show?.stopMs, catchup = false)
 }

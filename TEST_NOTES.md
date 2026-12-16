@@ -23,5 +23,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern look: My Sports team and league rows keep played games out of sight on the left. Small fading arrows at the left edge show there are earlier games (press Left to go back to them), and the last result shows as a small pill next to the row's name.
 - Modern look: League Networks moved out of the sports icons in the Sports top bar; it now sits next to All Events and always shows its name.
 - Modern look: the short dividing lines in the Sports top bar are gone (they jumped around as buttons opened and closed).
+- Modern look: playing a regular show from the guide and then opening Sports, the Now playing box was empty. It now shows the channel, the show on now and its times (or the catch-up show), on My Sports and in the side panel.
 
 ## Other

@@ -34,7 +34,7 @@ class SportsViewModel @Inject constructor(
     val repo: SportsRepository,
     private val playback: LiveTvPlaybackController,
     private val livePrefs: LiveTvPreferences,
-    liveRepo: LiveTvRepository,
+    private val liveRepo: LiveTvRepository,
     private val recordings: com.nuvio.tv.livetv.record.LiveTvRecordingScheduler,
     private val recorder: com.nuvio.tv.livetv.record.LiveTvRecorder,
     private val watchSelection: SportsWatchSelection,
@@ -294,6 +294,37 @@ class SportsViewModel @Inject constructor(
         .map { it.channelKey != null }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * The channel in the window and, for a catch-up, the show being replayed: lets Now playing describe a channel
+     * that isn't one of Sports' games (a regular show started from the guide).
+     */
+    internal val windowChannelState: StateFlow<Pair<String?, String?>> = playback.state
+        .map { it.channelKey to it.catchupTitle }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null to null)
+
+    /** The guide's now/next listings, for the show on now on a channel that isn't a game. */
+    internal val guidePrograms: StateFlow<Map<String, List<com.nuvio.tv.livetv.model.EpgProgram>>> get() = liveRepo.programs
+
+    /** The channel playing in the window (null: none, or another one by now). */
+    internal fun windowChannel(key: String?): com.nuvio.tv.livetv.model.LiveChannel? =
+        key?.let { k -> playback.playingChannel?.takeIf { it.key == k } }
+
+    /** The show on now on [channelKey] at [now], with the user's guide time offset applied (null: no listing). */
+    internal fun showOnNow(
+        programs: Map<String, List<com.nuvio.tv.livetv.model.EpgProgram>>,
+        channelKey: String,
+        now: Long,
+        offsetMinutes: Int,
+    ): com.nuvio.tv.livetv.model.EpgProgram? {
+        val shift = offsetMinutes * 60_000L
+        val at = now - shift
+        val show = programs[liveRepo.guideKeyFor(channelKey)].orEmpty().firstOrNull { at >= it.startMs && at < it.stopMs }
+            ?: return null
+        if (LiveTvRepository.isPlaceholderTitle(show.title)) return null
+        return if (shift == 0L) show else show.copy(startMs = show.startMs + shift, stopMs = show.stopMs + shift)
+    }
 
     /** Something is playing (or starting) in the window, not paused: the TV stays awake. */
     val playingNow: StateFlow<Boolean> = playback.state
