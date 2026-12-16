@@ -96,7 +96,6 @@ internal fun MuiRecordingsHeader(
     onNew: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        MuiText(stringResource(R.string.home_rows_recordings_title), size = 24, strong = true, modifier = Modifier.padding(end = 10.dp))
         // Coming in from above or below lands on the tab you're on; highlighting a tab opens it.
         Row(
             Modifier.focusProperties { enter = { tabReqs[tab] } }.focusGroup(),

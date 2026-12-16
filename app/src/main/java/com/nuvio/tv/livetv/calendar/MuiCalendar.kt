@@ -99,7 +99,7 @@ internal class MuiCalRow(
 
 internal class MuiCalSection(val label: String?, val rows: List<MuiCalRow>, val day: LocalDate? = null)
 
-/** The title, the Agenda / Week / Month buttons, Calendar settings, the filters and the clock; the tabs; then [body]. */
+/** The Agenda / Week / Month buttons, Calendar settings, the filters and the clock; the tabs; then [body]. */
 @Composable
 internal fun MuiCalendarChrome(
     viewsShown: Boolean,
@@ -115,7 +115,6 @@ internal fun MuiCalendarChrome(
 ) {
     Column(Modifier.fillMaxSize().muiScreenBackground().padding(start = 40.dp, end = 40.dp, top = 26.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MuiText(stringResource(R.string.calendar_title), size = 24, strong = true, modifier = Modifier.padding(end = 10.dp))
             if (viewsShown) {
                 // The view you're on shows its name; the others are round icons until highlighted.
                 listOf(

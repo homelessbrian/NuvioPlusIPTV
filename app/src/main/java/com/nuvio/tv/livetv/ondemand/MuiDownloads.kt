@@ -98,7 +98,6 @@ internal fun MuiDownloadsHeader(
     onSettings: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        MuiText(stringResource(R.string.iptv_od_downloads), size = 24, strong = true, modifier = Modifier.padding(end = 10.dp))
         Row(
             Modifier.focusProperties { enter = { tabReqs[tab] } }.focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
