@@ -22,5 +22,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Unfollowing a league (like WWE) no longer comes back after syncing: what you follow in Sports now syncs one item at a time, so another device's older list or an unrelated Sports change can't bring back something you removed
 - Modern look: My Sports team and league rows keep played games out of sight on the left. Small fading arrows at the left edge show there are earlier games (press Left to go back to them), and the last result shows as a small pill next to the row's name.
 - Modern look: League Networks moved out of the sports icons in the Sports top bar; it now sits next to All Events and always shows its name.
+- Modern look: the short dividing lines in the Sports top bar are gone (they jumped around as buttons opened and closed).
 
 ## Other

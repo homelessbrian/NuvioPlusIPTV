@@ -358,8 +358,8 @@ internal fun MuiSportsScreen(
                     state = barState, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
                     contentPadding = PaddingValues(start = 8.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
                 ) {
-                    // My Sports, All Events and League Networks always show their names; a short line then sets them apart from the sports,
-                    // which are round icons (the picked one shows its name, the others theirs while highlighted).
+                    // My Sports, All Events and League Networks always show their names; the sports after them
+                    // are round icons (the picked one shows its name, the others theirs while highlighted).
                     // Hold OK on My Sports: which buttons the top bar shows.
                     item { MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star, height = MuiTopBarHeight,
                         onLong = { manageOpen = true },
@@ -370,7 +370,6 @@ internal fun MuiSportsScreen(
                     // Each league's own channel (board 5): sits with My Sports and All Events, always showing its name.
                     item { MuiPill(stringResource(R.string.iptv_sports_league_networks), view == "networks", vector = Icons.Outlined.SettingsInputAntenna, height = MuiTopBarHeight,
                         onClick = { view = "networks"; sportPick = null; leaguePick = null }) }
-                    item(key = "bar-divider") { MuiBarDivider() }
                     items(sportsInBar, key = { it.name }) { sp ->
                         MuiTopRound(sportVector(sp), stringResource(sp.labelRes), selected = (view == "home" && chip == CHIP_ALL && sportPick == sp.name), showName = (view == "home" && chip == CHIP_ALL && sportPick == sp.name),
                             onLong = { moveSport = sp },
@@ -381,8 +380,6 @@ internal fun MuiSportsScreen(
                         onLong = { pillMenu = UFC_PILL },
                         onClick = { chipSaved = CHIP_ALL; view = "ufc"; ufcEvent = null; sportPick = null; leaguePick = null }) }
                 }
-                // When the sports run under the round buttons, a short line keeps the two apart.
-                if (barAfter) MuiBarDivider(Modifier.padding(horizontal = 4.dp))
                 // Round buttons on the right (boards 5 and 19): each shows its name while highlighted.
                 Row(horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap), verticalAlignment = Alignment.CenterVertically) {
                     MuiTopRound(Icons.Filled.EmojiEvents, stringResource(R.string.mui_tables), selected = view == "tables") { view = "tables" }
@@ -1699,9 +1696,3 @@ private suspend fun readAheadCards(ctx: android.content.Context, events: List<Sp
     }
 }
 
-
-/** A short upright line in the top bar that sets groups of buttons apart (Sports: after All Events, and before the round buttons). */
-@Composable
-private fun MuiBarDivider(modifier: Modifier = Modifier) {
-    Box(modifier.width(2.dp).height(24.dp).clip(RoundedCornerShape(1.dp)).background(Mui.Text.copy(alpha = 0.6f)))
-}
