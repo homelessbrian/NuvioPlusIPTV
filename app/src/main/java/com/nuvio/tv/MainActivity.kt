@@ -65,6 +65,10 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Movie
+import com.nuvio.tv.mediaextras.LocalMediaAccess
+import com.nuvio.tv.mediaextras.rememberMediaAccess
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -1270,11 +1274,11 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     }
 
                     val liveTvSettingsFlow = remember { liveTvPreferences.settings }
-                    val liveTvSettingsNow = liveTvSettingsFlow
+                    val liveTvSettingsNow = key(activeProfileId) { liveTvSettingsFlow
                         // The first frame already knows the Modern Interface switch (cached on the
                         // last run), so the classic layout never flashes before the redesign.
                         .collectAsState(initial = remember { com.nuvio.tv.livetv.startup.StartPage.cachedLook(this@MainActivity, com.nuvio.tv.livetv.model.LiveTvSettings()) })
-                        .value
+                        .value }
                     // Modern Interface (Settings → Live TV → Look): read by the guide and Sports hub.
                     androidx.compose.runtime.SideEffect { com.nuvio.tv.livetv.ui.ModernLook.applySwitch(liveTvSettingsNow.modernInterface) }
                     androidx.compose.runtime.SideEffect { com.nuvio.tv.livetv.modern.ModernPrefs.apply(liveTvSettingsNow) }
@@ -1355,7 +1359,9 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     // so the menus' wiring is unchanged; nothing opens a sub-list any more.)
                     var liveTvGroupOpen by remember { mutableStateOf(false) }
                     var sidebarOpenNow by remember { mutableStateOf(false) }
-                    val rootRoutes = remember(discoverLocation, liveTvInSidebar, onDemandInSidebar, recordingsFromGuide) {
+                    val videosEnabled = com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE && liveTvSettingsNow.videosEnabled
+                    val musicEnabled = liveTvSettingsNow.musicEnabled
+                    val rootRoutes = remember(discoverLocation, liveTvInSidebar, onDemandInSidebar, recordingsFromGuide, videosEnabled, musicEnabled) {
                         buildSet {
                             add(Screen.Home.route)
                             if (!recordingsFromGuide) add(Screen.Recordings.route)
@@ -1366,6 +1372,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                             add(Screen.OnDemand.route)
                             add(Screen.Sports.route)
                             add(Screen.Calendar.route)
+                            if (videosEnabled) add(Screen.Videos.route)
+                            if (musicEnabled) add(Screen.Music.route)
                             add(Screen.DownloadsPage.route)
                             add(Screen.Search.route)
                             add(Screen.Library.route)
@@ -1382,6 +1390,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     val strNavLibrary = stringResource(R.string.nav_library)
                     val strNavCalendar = stringResource(R.string.nav_calendar)
                     val strNavSettings = stringResource(R.string.nav_settings)
+                    val videosTitle = if (videosEnabled) stringResource(R.string.media_videos_enabled) else null
+                    val musicTitle = if (musicEnabled) stringResource(R.string.media_music_enabled) else null
                     val strNavDownloads = stringResource(R.string.iptv_od_downloads)
                     // Live TV fork: Home first and Settings at the bottom; the pages between in the
                     // order set in Settings → Menu & Features, with a thin line above Live TV's own pages.
@@ -1392,6 +1402,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         strNavLibrary,
                         strNavCalendar,
                         strNavSettings,
+                        videosTitle,
+                        musicTitle,
                         strNavDownloads,
                         discoverLocation,
                         liveTvInSidebar,
@@ -1420,6 +1432,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                             pages.RECORDINGS -> if (recordingsInSidebar) DrawerItem(route = Screen.Recordings.route, label = "Recordings", icon = Icons.Default.RadioButtonChecked, badge = recordingNow) else null
                             pages.SPORTS -> if (sportsInSidebar) DrawerItem(route = Screen.Sports.route, label = "Sports", icon = Icons.Default.EmojiEvents) else null
                             pages.ON_DEMAND -> if (onDemandInSidebar) DrawerItem(route = Screen.OnDemand.route, label = "On Demand", icon = Icons.Default.VideoLibrary) else null
+                            pages.VIDEOS -> videosTitle?.let { DrawerItem(route = Screen.Videos.route, label = it, icon = Icons.Default.Movie) }
+                            pages.MUSIC -> musicTitle?.let { DrawerItem(route = Screen.Music.route, label = it, icon = Icons.Default.LibraryMusic) }
                             pages.DOWNLOADS -> if (downloadsInSidebar) DrawerItem(route = Screen.DownloadsPage.route, label = strNavDownloads, icon = Icons.Default.Download) else null
                             else -> null
                         }
@@ -1507,6 +1521,9 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         }
                         Box(modifier = Modifier.fillMaxSize()) {
                             CompositionLocalProvider(
+                                LocalMediaAccess provides if (videosEnabled || musicEnabled) {
+                                    rememberMediaAccess(activeProfileId, liveTvSettingsNow, actualRoute)
+                                } else null,
                                 LocalNavViewModelStoreOwner provides navViewModelStoreOwner,
                                 com.nuvio.tv.livetv.ui.LocalSideMenuFit provides liveTvSettingsNow.sideMenuFit
                             ) {

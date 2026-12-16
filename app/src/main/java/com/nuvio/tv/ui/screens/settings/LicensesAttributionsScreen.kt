@@ -411,6 +411,16 @@ private fun dataAttributionItems() = listOf(
 @Composable
 private fun playbackLicenseItems() = listOf(
     LicenseAttributionItem(
+        title = "Nuvio One",
+        body = stringResource(R.string.media_one_credit),
+        url = "https://github.com/zoga2o3-ops/Nuvio-One"
+    ),
+    LicenseAttributionItem(
+        title = "BitChord",
+        body = stringResource(R.string.media_bitchord_credit),
+        url = "https://github.com/kushagrasinghx/BitChord"
+    ),
+    LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_exoplayer_title),
         body = stringResource(R.string.licenses_attributions_exoplayer_body),
         url = ApacheLicenseUrl

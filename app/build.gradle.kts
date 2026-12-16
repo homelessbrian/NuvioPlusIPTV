@@ -575,7 +575,32 @@ val downloadAudioSyncRuntime by tasks.registering {
     }
 }
 
+val videosIncluded = findProject(":mediaservicecore:youtubeapi") != null
+val videoSources = rootProject.file("optional-videos")
+android {
+    sourceSets.getByName("main") {
+        if (videosIncluded) {
+            java.srcDir(videoSources.resolve("kotlin"))
+            res.srcDir(videoSources.resolve("res"))
+            assets.srcDir(videoSources.resolve("assets"))
+        } else {
+            java.srcDir("src/noVideos/kotlin")
+        }
+    }
+    if (videosIncluded) {
+        sourceSets.getByName("test").java.srcDir(videoSources.resolve("test"))
+        defaultConfig.proguardFile(videoSources.resolve("proguard-rules.pro"))
+        buildTypes.forEach { type ->
+            sourceSets.getByName(type.name).manifest.srcFile(videoSources.resolve("AndroidManifest.xml"))
+        }
+    }
+}
+
 dependencies {
+    if (videosIncluded) {
+        implementation(project(":mediaservicecore:youtubeapi"))
+        implementation(project(":mediaservicecore:sharedutils"))
+    }
     implementation(project(":vpn-android"))
     implementation(project(":vpn-core"))
     implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))

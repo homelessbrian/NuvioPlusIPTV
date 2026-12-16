@@ -75,7 +75,7 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
     val pickStartFirstNotice = stringResource(R.string.iptv_settings_pick_another_page_first)
     val menuOrderPutBackNotice = stringResource(R.string.iptv_settings_menu_order_put_back)
 
-    val order = SideMenuPages.order(s.sideMenuOrder)
+    val order = SideMenuPages.order(s.sideMenuOrder).filter { it != SideMenuPages.VIDEOS || com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE }
     val hidden = SideMenuPages.hidden(s.sideMenuHidden)
     val startRoute = com.nuvio.tv.livetv.startup.StartPage.routeFor(s, sportsSettings.showInSidebar)
     fun move(id: String, by: Int) {
@@ -151,6 +151,12 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
             else stringResource(R.string.iptv_settings_recordings_subtitle_off),
             s.recordingsInSidebar
         ) { update { it.copy(recordingsInSidebar = !it.recordingsInSidebar) } }
+        SideMenuPages.VIDEOS -> PageRow(
+            stringResource(R.string.media_videos_enabled), stringResource(R.string.media_videos_hint), s.videosEnabled
+        ) { update { it.copy(videosEnabled = !it.videosEnabled) } }
+        SideMenuPages.MUSIC -> PageRow(
+            stringResource(R.string.media_music_enabled), stringResource(R.string.media_music_hint), s.musicEnabled
+        ) { update { it.copy(musicEnabled = !it.musicEnabled) } }
         SideMenuPages.DOWNLOADS -> PageRow(
             stringResource(R.string.iptv_od_downloads),
             if (id !in hidden) stringResource(R.string.iptv_settings_downloads_subtitle)
@@ -220,6 +226,16 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
                             ArrowButton(up = false, enabled = index < order.lastIndex) { move(id, 1) }
                         }
                     }
+                }
+            }
+            if (s.musicEnabled) item(key = "music_browsing") {
+                SettingsGroupCard(title = stringResource(R.string.media_music_enabled)) {
+                    SettingsToggleRow(
+                        title = stringResource(R.string.media_music_while_browsing),
+                        subtitle = stringResource(R.string.media_browse_hint),
+                        checked = s.musicWhileBrowsing,
+                        onToggle = { update { it.copy(musicWhileBrowsing = !it.musicWhileBrowsing) } }
+                    )
                 }
             }
             item(key = "look") {
