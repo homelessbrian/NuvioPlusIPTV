@@ -29,6 +29,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 - Sports rows (My Sports): games already played sit off to the left, and each row opens with the game on now or next in the first spot. Before, a row could open on games that had finished since the row was last loaded.
 - Modern Sports top bar: My Sports and All Events keep their names; each sport (golf, racing, tennis…) is a round icon that shows its name when picked or highlighted. A short line now separates All Events from the sports, and another appears before the round buttons on the right when the sports run under them.
+- Modern Sports: the clock in the top bar no longer touches the right edge of the screen; it lines up with the other pages' clocks.
 
 ## Other
 - On Demand Tidy View (Directors): a director with no photo on TMDB now gets a round badge with their initials instead of a plain text card. The count is now how many of their films you have (it used to show all the films they ever made). Directors are now ordered by how well known the films you have are, so big names come first.
