@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Flytta högst upp</string>
+    <string name="mui_move_to_bottom">Flytta längst ned</string>
+    <string name="mui_checklist_keys">Vänster: ingen · Höger: alla · Tillbaka: spara</string>
+</resources>

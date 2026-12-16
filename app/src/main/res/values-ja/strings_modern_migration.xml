@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">一番上へ移動</string>
+    <string name="mui_move_to_bottom">一番下へ移動</string>
+    <string name="mui_checklist_keys">左: なし · 右: すべて · 戻る: 保存</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Μετακίνηση στην κορυφή</string>
+    <string name="mui_move_to_bottom">Μετακίνηση στο τέλος</string>
+    <string name="mui_checklist_keys">Αριστερά: κανένα · Δεξιά: όλα · Πίσω: αποθήκευση</string>
+</resources>

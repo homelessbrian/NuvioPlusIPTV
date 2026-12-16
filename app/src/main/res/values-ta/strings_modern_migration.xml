@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">மேலே நகர்த்து</string>
+    <string name="mui_move_to_bottom">கீழே நகர்த்து</string>
+    <string name="mui_checklist_keys">இடது: எதுவுமில்லை · வலது: அனைத்தும் · பின்: சேமி</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Премести най-горе</string>
+    <string name="mui_move_to_bottom">Премести най-долу</string>
+    <string name="mui_checklist_keys">Наляво: нищо · Надясно: всички · Назад: запази</string>
+</resources>

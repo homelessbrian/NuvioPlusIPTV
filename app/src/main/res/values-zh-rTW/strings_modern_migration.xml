@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">移到頂端</string>
+    <string name="mui_move_to_bottom">移到底部</string>
+    <string name="mui_checklist_keys">左：全不選 · 右：全選 · 返回：儲存</string>
+</resources>

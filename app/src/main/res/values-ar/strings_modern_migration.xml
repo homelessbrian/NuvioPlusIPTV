@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">نقل إلى الأعلى</string>
+    <string name="mui_move_to_bottom">نقل إلى الأسفل</string>
+    <string name="mui_checklist_keys">يسار: لا شيء · يمين: الكل · رجوع: حفظ</string>
+</resources>

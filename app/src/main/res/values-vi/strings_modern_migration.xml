@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Chuyển lên đầu</string>
+    <string name="mui_move_to_bottom">Chuyển xuống cuối</string>
+    <string name="mui_checklist_keys">Trái: không chọn · Phải: chọn hết · Quay lại: lưu</string>
+</resources>

@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.SortByAlpha
+import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
@@ -77,6 +80,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
@@ -133,6 +139,9 @@ internal fun MuiMenu(
     top: (@Composable () -> Unit)? = null,
     /** Changing it puts the highlight on [focusIndex] again (a list that has just been worked out). */
     focusKey: Any? = null,
+    /** Left / Right anywhere in the menu (tick lists: none / all). Null: Left and Right do nothing. */
+    onLeft: (() -> Unit)? = null,
+    onRight: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onClose)
     MuiReturnFocusOnClose()
@@ -158,7 +167,16 @@ internal fun MuiMenu(
     val slide = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { if (slide.value > 0f) slide.animateTo(0f, androidx.compose.animation.core.tween(170)) }
     MuiScale {
-    Box(Modifier.fillMaxSize().background(Mui.Scrim).muiOwnsRemote(onClose)) {
+    val sideKeys = if (onLeft == null && onRight == null) Modifier else Modifier.onPreviewKeyEvent { e ->
+        val left = e.key == androidx.compose.ui.input.key.Key.DirectionLeft
+        val right = e.key == androidx.compose.ui.input.key.Key.DirectionRight
+        if (!left && !right) return@onPreviewKeyEvent false
+        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) {
+            if (left) onLeft?.invoke() else onRight?.invoke()
+        }
+        true
+    }
+    Box(Modifier.fillMaxSize().background(Mui.Scrim).then(sideKeys).muiOwnsRemote(onClose)) {
         Column(
             Modifier.align(Alignment.CenterEnd).graphicsLayer { translationX = slide.value * size.width }.fillMaxHeight().width(if (wide) 610.dp else 420.dp)
                 .background(Mui.Panel).padding(horizontal = 22.dp, vertical = 30.dp)
@@ -381,6 +399,18 @@ internal fun MuiChannelOptions(
                 // The number follows the place: it takes the number of the place it moves to.
                 vm.swapChannelNumbers(current, passed)
             }
+            fun moveToEnd(top: Boolean) {
+                if (index < 0) return
+                val keys = channels.map { it.key }.toMutableList()
+                val k = keys.removeAt(index)
+                if (top) keys.add(0, k) else keys.add(k)
+                vm.saveOrder(groupId, keys)
+            }
+            // The Calendar's bell for the show this menu is about: follow the show, or put this movie on the Calendar.
+            val bellShow = (pickedShow ?: vm.currentProgram(channel.key, nowMs) ?: upcoming)
+                ?.takeIf { it.channelNameSchedule == null && !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }
+            val bell = com.nuvio.tv.livetv.calendar.rememberLiveBell(bellShow, channel)
+            val removedRecent = stringResource(R.string.iptv_guide_removed_recent)
             MuiMenu(
                 title = channel.name,
                 subtitle = stringResource(R.string.iptv_repository_unnamed_channel, current.number.toString()),
@@ -431,6 +461,9 @@ internal fun MuiChannelOptions(
                         if (vm.canFixMatch(show, channel)) add(MuiItem(stringResource(R.string.iptv_od_fix_match), hint = show.title, icon = Icons.Filled.Image) {
                             fixShow = show; sheet = ChannelSheet.FIX_MATCH
                         })
+                        bell?.let { b ->
+                            add(MuiItem(b.label, hint = b.value, selected = b.on, icon = if (b.on) Icons.Filled.NotificationsActive else Icons.Filled.Notifications) { b.toggle(); onClose() })
+                        }
                         val series = vm.isSeries(channel, show)
                         add(MuiItem(stringResource(if (series) R.string.mui7_stop_series else R.string.mui7_record_series), hint = show.title, icon = Icons.Filled.Subscriptions) {
                             LiveTvNotice.show(vm.toggleSeries(channel, show)); onClose()
@@ -445,6 +478,11 @@ internal fun MuiChannelOptions(
                         })
                     }
                     // ---- groups
+                    if (groupId == com.nuvio.tv.livetv.model.ChannelGroup.RECENT) {
+                        add(MuiItem(stringResource(R.string.iptv_guide_remove_from_recent), icon = Icons.Filled.RemoveCircleOutline) {
+                            vm.removeFromRecent(channel.key); LiveTvNotice.show(removedRecent); onClose()
+                        })
+                    }
                     if (groupId.startsWith(com.nuvio.tv.livetv.model.ChannelGroup.CUSTOM_PREFIX)) {
                         add(MuiItem(stringResource(R.string.mui7_remove_from_group), icon = Icons.Filled.RemoveCircleOutline) { vm.removeFromGroup(groupId, channel); onClose() })
                     }
@@ -461,6 +499,11 @@ internal fun MuiChannelOptions(
                     // Both stay in the list (so the cursor never jumps); at an end the move just does nothing.
                     if (canMove) add(MuiItem(stringResource(R.string.mui_move_channel_up), hint = if (index > 0) stringResource(R.string.mui7_position_of, index + 1, channels.size) else stringResource(R.string.mui7_already_first), icon = Icons.Filled.ArrowUpward) { move(-1) })
                     if (canMove) add(MuiItem(stringResource(R.string.mui_move_channel_down), hint = if (index < channels.size - 1) stringResource(R.string.mui7_position_of, index + 1, channels.size) else stringResource(R.string.mui7_already_last), icon = Icons.Filled.ArrowDownward) { move(1) })
+                    if (canMove) add(MuiItem(stringResource(R.string.mui_move_to_top), hint = if (index == 0) stringResource(R.string.mui7_already_first) else null, icon = Icons.Filled.VerticalAlignTop) { if (index > 0) moveToEnd(true) })
+                    if (canMove) add(MuiItem(stringResource(R.string.mui_move_to_bottom), hint = if (index == channels.size - 1) stringResource(R.string.mui7_already_last) else null, icon = Icons.Filled.VerticalAlignBottom) { if (index < channels.size - 1) moveToEnd(false) })
+                    if (groupId == com.nuvio.tv.livetv.model.ChannelGroup.FAVORITES || groupId.startsWith(com.nuvio.tv.livetv.model.ChannelGroup.CUSTOM_PREFIX)) {
+                        add(MuiItem(stringResource(R.string.iptv_guide_sort_a_z), icon = Icons.Filled.SortByAlpha) { vm.sortListByName(groupId); onClose() })
+                    }
                     add(MuiItem(stringResource(R.string.mui_rename), icon = Icons.Filled.Edit) { sheet = ChannelSheet.RENAME })
                     add(MuiItem(stringResource(R.string.mui_assign_epg), hint = stringResource(R.string.mui_pick_the_guide_for_this_channel), icon = Icons.Filled.DateRange) { sheet = ChannelSheet.EPG })
                     add(MuiItem(stringResource(R.string.mui_change_logo), icon = Icons.Filled.Image) { sheet = ChannelSheet.LOGO })

@@ -1684,6 +1684,12 @@ private fun PlaybackNavHost(
             val modernLive = com.nuvio.tv.livetv.ui.ModernLook.on
             if (modernLive) {
                 com.nuvio.tv.livetv.mui.MuiLiveTvScreen(
+                    leftLiveTv = {
+                        navController.currentDestination?.route !in setOf(
+                            Screen.LiveTvPlayer.route, Screen.LiveTvSettings.route, Screen.Recordings.route,
+                            Screen.LiveTvMultiview.route, Screen.SportsMultiview.route, Screen.Search.route
+                        )
+                    },
                     onOpenSettings = { navController.navigate(Screen.LiveTvSettings.route) },
                     onOpenRecordings = { navController.navigate(Screen.Recordings.route) { launchSingleTop = true } },
                     onOpenMultiview = { navController.navigate(Screen.LiveTvMultiview.route) { launchSingleTop = true } },

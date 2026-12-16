@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Переместить в начало</string>
+    <string name="mui_move_to_bottom">Переместить в конец</string>
+    <string name="mui_checklist_keys">Влево: ничего · Вправо: все · Назад: сохранить</string>
+</resources>

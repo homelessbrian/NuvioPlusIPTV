@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">सबसे ऊपर ले जाएँ</string>
+    <string name="mui_move_to_bottom">सबसे नीचे ले जाएँ</string>
+    <string name="mui_checklist_keys">बाएँ: कोई नहीं · दाएँ: सभी · पीछे: सेव करें</string>
+</resources>

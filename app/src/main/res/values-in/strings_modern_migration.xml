@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Pindahkan ke atas</string>
+    <string name="mui_move_to_bottom">Pindahkan ke bawah</string>
+    <string name="mui_checklist_keys">Kiri: tidak ada · Kanan: semua · Kembali: simpan</string>
+</resources>

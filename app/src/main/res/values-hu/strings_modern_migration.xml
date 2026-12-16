@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Áthelyezés a tetejére</string>
+    <string name="mui_move_to_bottom">Áthelyezés az aljára</string>
+    <string name="mui_checklist_keys">Balra: egyik sem · Jobbra: mind · Vissza: mentés</string>
+</resources>

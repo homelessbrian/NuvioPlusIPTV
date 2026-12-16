@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
@@ -55,6 +56,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
@@ -718,9 +720,8 @@ internal fun MuiGuide(
             // A search with no matches (or an empty group): say so instead of a blank guide.
             if (channels.isEmpty() && !(groupId == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH && searchingShows)) {
                 MuiText(
-                    if (groupId == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH && searchQuery.isNotBlank()) stringResource(R.string.iptv_guide_no_channels_match, searchQuery)
-                    else stringResource(R.string.mui_no_channels_here),
-                    size = 17, color = Mui.Dim, modifier = Modifier.padding(24.dp))
+                    muiEmptyChannelsText(vm, groupId, searchQuery, vm.uiState.collectAsStateWithLifecycle().value.hasSources),
+                    size = 17, color = Mui.Dim, maxLines = 6, modifier = Modifier.padding(24.dp))
             }
             MuiCenterScroll(snapRow = ROW_H) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
@@ -857,6 +858,10 @@ internal fun MuiGuideShowMenu(
         p.stopMs <= now && ch.catchup != null && com.nuvio.tv.livetv.data.CatchupUrlBuilder.isAvailable(ch, p, now)
     // A block made from the channel's name has no real listing behind it: no replay, recording or reminder.
     val real = p?.channelNameSchedule == null
+    // The Calendar's bell: follow this show, or put this movie's airing on the Calendar.
+    val bell = com.nuvio.tv.livetv.calendar.rememberLiveBell(
+        p?.takeIf { real && !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }, ch,
+    )
     MuiMenu(
         title = p?.let { com.nuvio.tv.livetv.ui.titleMarks(if (vm.guidePresentation.value.let { pr -> ch.key in pr.eventLabels || com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in pr.eventLabels }) it.preferredEnglishEventTitle() ?: it.title else it.title).title } ?: ch.name,
         subtitle = p?.let { "${ch.name} · ${formatClock(it.startMs, use24h)} – ${formatClock(it.stopMs, use24h)}" } ?: ch.name,
@@ -900,6 +905,9 @@ internal fun MuiGuideShowMenu(
                 if (real && p.startMs > now) add(MuiItem(stringResource(reminder), icon = Icons.Filled.Notifications) {
                     onClose(); vm.toggleReminder(ch, p)
                 })
+                bell?.let { b ->
+                    add(MuiItem(b.label, hint = b.value, selected = b.on, icon = Icons.Filled.Event) { onClose(); b.toggle() })
+                }
             }
             add(MuiItem(stringResource(R.string.mui_channel_options), icon = Icons.Filled.MoreHoriz) { onClose(); onChannelMenu(ch) })
         },

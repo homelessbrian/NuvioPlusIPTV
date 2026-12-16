@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Perkelti į viršų</string>
+    <string name="mui_move_to_bottom">Perkelti į apačią</string>
+    <string name="mui_checklist_keys">Kairėn: nė vieno · Dešinėn: visi · Atgal: išsaugoti</string>
+</resources>

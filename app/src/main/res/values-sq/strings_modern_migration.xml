@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Zhvendos në krye</string>
+    <string name="mui_move_to_bottom">Zhvendos në fund</string>
+    <string name="mui_checklist_keys">Majtas: asnjë · Djathtas: të gjitha · Prapa: ruaj</string>
+</resources>

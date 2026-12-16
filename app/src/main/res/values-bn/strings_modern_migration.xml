@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">একদম উপরে নিন</string>
+    <string name="mui_move_to_bottom">একদম নিচে নিন</string>
+    <string name="mui_checklist_keys">বাঁ: কোনোটি নয় · ডান: সব · পেছনে: সংরক্ষণ</string>
+</resources>

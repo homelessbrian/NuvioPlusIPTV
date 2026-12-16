@@ -1,6 +1,9 @@
 package com.nuvio.tv.livetv.mui
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material.icons.filled.VerticalAlignTop
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
@@ -24,6 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.ChannelGroup
@@ -171,11 +177,17 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
             val first = stringResource(R.string.mui7_already_first)
             val last = stringResource(R.string.mui7_already_last)
             val pos = if (at >= 0) String.format(stringResource(R.string.mui7_position_of), at + 1, orderable.size) else null
+            val recentCleared = stringResource(R.string.iptv_guide_recent_cleared)
             MuiMenu(
                 title = group.title,
                 subtitle = stringResource(R.string.mui_category_options),
                 onClose = onClose,
                 items = buildList {
+                    if (group.id == ChannelGroup.RECENT) {
+                        add(MuiItem(stringResource(R.string.iptv_guide_clear_recent), icon = Icons.Filled.DeleteSweep) {
+                            vm.clearRecent(); LiveTvNotice.show(recentCleared); onClose()
+                        })
+                    }
                     if (!group.special) {
                         add(MuiItem(if (fav) "Remove from favorite categories" else "Add to favorite categories", icon = Icons.Filled.Star) { vm.setGroupFavorite(group.id, !fav); onClose() })
                     }
@@ -187,6 +199,12 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                     if (canMove) {
                         add(MuiItem(stringResource(R.string.mui7_cat_move_up), hint = if (at > 0) pos else first, icon = Icons.Filled.ArrowUpward) { if (at > 0) vm.moveGroupManual(group.id, -1) })
                         add(MuiItem(stringResource(R.string.mui7_cat_move_down), hint = if (at < orderable.lastIndex) pos else last, icon = Icons.Filled.ArrowDownward) { if (at < orderable.lastIndex) vm.moveGroupManual(group.id, 1) })
+                        add(MuiItem(stringResource(R.string.mui_move_to_top), hint = if (at == 0) first else null, icon = Icons.Filled.VerticalAlignTop) {
+                            if (at > 0) vm.saveGroupOrder(listOf(group.id) + orderable.filter { it != group.id })
+                        })
+                        add(MuiItem(stringResource(R.string.mui_move_to_bottom), hint = if (at == orderable.lastIndex) last else null, icon = Icons.Filled.VerticalAlignBottom) {
+                            if (at < orderable.lastIndex) vm.saveGroupOrder(orderable.filter { it != group.id } + group.id)
+                        })
                     }
                     add(MuiItem(stringResource(R.string.mui7_cat_sort), hint = labelOfSort(settings.groupSort), icon = Icons.Filled.Sort) { sheet = GroupSheet.SORT })
                     if (group.id != ChannelGroup.SEARCH && group.id != ChannelGroup.RECENT) {
@@ -244,8 +262,13 @@ internal fun MuiChecklist(
     onBack: () -> Unit,
 ) {
     var checked by remember { mutableStateOf(checked0) }
+    // As in the classic lists: Left = none, Right = all, Back keeps what you changed.
     MuiMenu(
-        title = title, subtitle = subtitle, onClose = onBack, wide = true,
+        title = title, subtitle = subtitle, wide = true,
+        onClose = { if (checked != checked0) onSave(checked); onBack() },
+        onLeft = { checked = emptySet() },
+        onRight = { checked = rows.map { it.first }.toSet() },
+        header = { MuiText(stringResource(R.string.mui_checklist_keys), size = 14, color = Mui.Dim, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)) },
         items = buildList {
             add(MuiItem(stringResource(R.string.mui7_save), icon = Icons.Filled.Check) { onSave(checked); onClose() })
             rows.forEach { (key, label) ->

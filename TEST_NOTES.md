@@ -20,6 +20,10 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Settings cleanup: Guide Size is gone (Interface size does that job; a TV that had picked a guide size and never an Interface size keeps that size). Guide Darkness and the "Search from the Guide / On Demand shows" switches are gone too (the Modern guide and search tabs replace them). Overlay mode now follows Interface size only.
 - Profiles & Sync no longer lists old settings that did nothing (Developer tools, Compact rows, TV home screen rows, Solid highlight, Start on Live TV, Show Live TV in search, Everything includes movies & shows, Live TV row above Continue Watching) or the removed ones above. Saved values stay, so old backups still restore.
 
+- Live TV, things the old guide had that the new one was missing: the Calendar bell (follow this show / put this movie on the Calendar) is back in a show's menu and the channel menu; Recently Watched has "Clear recently watched" (hold OK on the group) and "Remove from recently watched" (channel menu), and its order refreshes after you leave Live TV again; channels and categories have Move to the top / Move to the bottom, and Favorites and your own groups have Sort by name (A–Z).
+- Live TV: Manage visibility and Pick favorites lists work like before again: Left = none, Right = all, and Back saves what you changed (it used to throw it away).
+- Live TV: left alone for 2 minutes on the guide or channel list while something plays, it goes back to full screen (as the old guide did). With Group duplicate channels on, the highlighted channel's copies are checked quietly again so OK plays one that works.
+- Live TV: an empty channel list says why again: still loading (a first import can take minutes), your Channel filters hide everything (and how to fix it), no playlists yet, or no search matches. "Open Live TV on" is also honoured right after the app starts.
 ## Rewind Anytime
 
 ## Recordings

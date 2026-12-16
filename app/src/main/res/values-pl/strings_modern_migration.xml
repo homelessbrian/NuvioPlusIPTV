@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Przenieś na górę</string>
+    <string name="mui_move_to_bottom">Przenieś na dół</string>
+    <string name="mui_checklist_keys">W lewo: żaden · W prawo: wszystkie · Wstecz: zapisz</string>
+</resources>
