@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.mui
 
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.alpha
 import kotlinx.coroutines.launch
@@ -123,6 +125,7 @@ internal fun MuiUfcPage(
     onWatch: (SportsEvent, ChannelMatch) -> Unit,
     onPlayClip: (com.nuvio.tv.livetv.sports.SportsHighlights.Clip) -> Unit = {},
 ) {
+    val noVideo = stringResource(R.string.mui_no_video_event)
     val matches by vm.matches.collectAsStateWithLifecycle()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val ufc = remember(events) { events.filter { it.leagueId == UFC_LEAGUE_ID }.distinctBy { it.id } }
@@ -142,7 +145,7 @@ internal fun MuiUfcPage(
     val base = officialLeagueColor(league)
 
     if (ufc.isEmpty()) {
-        MuiText("No UFC events in the feed yet.", size = 18, color = Mui.Dim, modifier = Modifier.padding(top = 24.dp))
+        MuiText(stringResource(R.string.mui_no_ufc_events), size = 18, color = Mui.Dim, modifier = Modifier.padding(top = 24.dp))
         return
     }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(top = 6.dp, bottom = 60.dp)) {
@@ -174,7 +177,7 @@ internal fun MuiUfcPage(
                             val sub = listOfNotNull(next.subtitle, next.note).filter { it.isNotBlank() }.joinToString(" · ")
                             if (sub.isNotEmpty()) MuiText(sub, size = 17, color = Color(0xFFE6E8EC), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                             Spacer(Modifier.height(14.dp))
-                            MuiPill("Watch", false, vector = Icons.Filled.PlayArrow, off = Color.White, offFg = Color.Black, focusBg = Mui.accent, onClick = {
+                            MuiPill(stringResource(R.string.iptv_rec_watch), false, vector = Icons.Filled.PlayArrow, off = Color.White, offFg = Color.Black, focusBg = Mui.accent, onClick = {
                                 if (watchable != null) onWatch(next, watchable) else onOpen(next)
                             })
                         }
@@ -184,7 +187,7 @@ internal fun MuiUfcPage(
         }
         item(key = "ufc-highlights") { HighlightsRow(league, onPlayClip) }
         if (trailers.isNotEmpty()) {
-            item(key = "trailers-title") { MuiText("Trailers and highlights", size = 24, strong = true) }
+            item(key = "trailers-title") { MuiText(stringResource(R.string.mui_trailers_highlights), size = 24, strong = true) }
             item(key = "trailers") {
                 LazyRow(Modifier.muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                     items(trailers, key = { it.id }) { ev ->
@@ -197,7 +200,7 @@ internal fun MuiUfcPage(
                                     val clip = if (own != null) {
                                         com.nuvio.tv.livetv.sports.SportsHighlights.Clip("tsdb:${ev.id}", shortName(ev.title), com.nuvio.tv.livetv.sports.SportsHighlights.kindOf(shortName(ev.title) + if (ev.state == GameState.POST) " highlights" else " trailer"), null, null, own, "UFC", ev.startMs)
                                     } else league?.let { runCatching { com.nuvio.tv.livetv.sports.SportsHighlights.forEvent(it, ev) }.getOrNull() }
-                                    if (clip != null) onPlayClip(clip) else LiveTvNotice.show("No video for this event yet")
+                                    if (clip != null) onPlayClip(clip) else LiveTvNotice.show(noVideo)
                                 }
                             }) { _ ->
                                 Box(Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).background(Mui.Raised)) {
@@ -219,7 +222,7 @@ internal fun MuiUfcPage(
                 }
             }
         }
-        item(key = "events-title") { MuiText("Events", size = 24, strong = true) }
+        item(key = "events-title") { MuiText(stringResource(R.string.iptv_sports_events), size = 24, strong = true) }
         item(key = "events") {
             LazyRow(Modifier.muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                 items(shown, key = { it.id }) { ev ->
@@ -296,6 +299,7 @@ internal fun MuiUfcEventPage(
     onWatch: (ChannelMatch) -> Unit,
     onWatchHighlight: (ChannelMatch) -> Unit,
 ) {
+    val noneShow = stringResource(R.string.mui_none_of_channels)
     BackHandler(onBack = onBack)
     val matches by vm.matches.collectAsStateWithLifecycle()
     val vod by vm.repo.vodMatches.collectAsStateWithLifecycle()
@@ -336,8 +340,8 @@ internal fun MuiUfcEventPage(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     val best = channels.firstOrNull()
                     if (ev.state != GameState.POST) {
-                        MuiPill("Watch", false, requester = first, vector = Icons.Filled.Tv, off = Color.White, offFg = Color.Black, focusBg = Mui.accent, onClick = {
-                            if (best != null) onWatch(best) else LiveTvNotice.show("None of your channels show this yet")
+                        MuiPill(stringResource(R.string.iptv_rec_watch), false, requester = first, vector = Icons.Filled.Tv, off = Color.White, offFg = Color.Black, focusBg = Mui.accent, onClick = {
+                            if (best != null) onWatch(best) else LiveTvNotice.show(noneShow)
                         })
                     }
                     if (ev.state == GameState.PRE) {
@@ -350,14 +354,14 @@ internal fun MuiUfcEventPage(
                 }
             }
             if (ev.state != GameState.POST) {
-                item { MuiText("Where to watch", size = 22, strong = true, modifier = Modifier.padding(top = 8.dp)) }
-                if (channels.isEmpty()) item { MuiText("None of your channels show this yet.", size = 17, color = Mui.Dim) }
+                item { MuiText(stringResource(R.string.mui_where_to_watch), size = 22, strong = true, modifier = Modifier.padding(top = 8.dp)) }
+                if (channels.isEmpty()) item { MuiText(stringResource(R.string.mui_none_of_channels), size = 17, color = Mui.Dim) }
                 items(channels.take(12)) { m ->
                     ChannelPlayRow(m, null, Mui.Dim, null) { onWatch(m) }
                 }
             } else {
-                item { MuiText("Replays and highlights", size = 22, strong = true, modifier = Modifier.padding(top = 8.dp)) }
-                if (replays.isEmpty()) item { MuiText("Looking for videos…", size = 17, color = Mui.Dim) }
+                item { MuiText(stringResource(R.string.mui_replays_and_highlights), size = 22, strong = true, modifier = Modifier.padding(top = 8.dp)) }
+                if (replays.isEmpty()) item { MuiText(stringResource(R.string.mui_looking_for_videos), size = 17, color = Mui.Dim) }
                 items(replays.take(14)) { m ->
                     ChannelPlayRow(m, null, Mui.Dim, null) { onWatchHighlight(m) }
                 }

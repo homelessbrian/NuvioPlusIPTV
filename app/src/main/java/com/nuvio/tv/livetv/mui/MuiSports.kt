@@ -553,7 +553,7 @@ internal fun MuiSportsScreen(
             },
             onClose = { moveSport = null },
             extra = listOf(
-                MuiItem("Remove sport", hint = "Take it out of the top bar. Bring it back with the Sports button.", icon = Icons.Filled.VisibilityOff) {
+                MuiItem(stringResource(R.string.mui_remove_sport), hint = stringResource(R.string.mui_remove_sport_hint), icon = Icons.Filled.VisibilityOff) {
                     sportHidden = sportHidden + sp.name
                     MuiOrder.saveHidden(ctx, sportHidden)
                     if (sportPick == sp.name) { sportPick = null; leaguePick = null }
@@ -569,7 +569,7 @@ internal fun MuiSportsScreen(
             if (key in sportHidden && sportPick == key) { sportPick = null; leaguePick = null }
         }
         MuiMenu(
-            title = "Top bar", subtitle = "OK puts a button in the bar or takes it out. Hold OK on a sport in the bar to move it.", onClose = { manageOpen = false },
+            title = stringResource(R.string.mui_top_bar), subtitle = stringResource(R.string.mui_top_bar_hint), onClose = { manageOpen = false },
             items = buildList {
                 add(MuiItem(stringResource(R.string.mui_all_events), hint = if (showAll) "In the bar" else "Not in the bar", selected = showAll, icon = Icons.Filled.Schedule) { toggle(ALL_PILL) })
                 add(MuiItem("UFC", hint = if (showUfc) "In the bar" else "Not in the bar", selected = showUfc, icon = Icons.Filled.SportsMma) { toggle(UFC_PILL) })
@@ -584,13 +584,13 @@ internal fun MuiSportsScreen(
     pillMenu?.let { key ->
         val title = when (key) { TABLES_PILL -> stringResource(R.string.mui_tables); UFC_PILL -> "UFC"; else -> stringResource(R.string.mui_all_events) }
         MuiMenu(
-            title = title, subtitle = "Take it out of the top bar. Bring it back with the Sports button.", onClose = { pillMenu = null },
+            title = title, subtitle = stringResource(R.string.mui_remove_sport_hint), onClose = { pillMenu = null },
             items = listOfNotNull(
                 // All Events: the way into Edit League List (the classic page's bar above the games).
                 if (key == ALL_PILL) MuiItem(stringResource(R.string.mfo_edit_league_list), icon = Icons.Filled.Check) {
                     pillMenu = null; followTab = MuiFollowTab.LEAGUES; followOpen = true
                 } else null,
-                MuiItem("Remove from the top bar", icon = Icons.Filled.VisibilityOff) {
+                MuiItem(stringResource(R.string.mui_remove_from_top_bar), icon = Icons.Filled.VisibilityOff) {
                     sportHidden = sportHidden + key
                     MuiOrder.saveHidden(ctx, sportHidden)
                     pillMenu = null
@@ -609,13 +609,13 @@ internal fun MuiSportsScreen(
             onClose = { moveLeague = null },
             extra = listOf(
                 // Pinning is explicit here (the same list as My Sports and Tables): say what it did.
-                if (lg.id in follows.pins) MuiItem("Unpin ${lg.short}", hint = "Takes it out of My Sports and Tables", icon = Icons.Filled.VisibilityOff) {
-                    vm.repo.togglePin(lg.id); LiveTvNotice.show("${lg.short} unpinned"); moveLeague = null
-                } else if (lg.id in follows.leagues) MuiItem("Stop following ${lg.short}", hint = "Takes it out of My Sports and Tables", icon = Icons.Filled.VisibilityOff) {
-                    vm.repo.toggleLeague(lg.id); LiveTvNotice.show("${lg.short} removed"); moveLeague = null
-                } else if (i < 0) MuiItem("Pin ${lg.short}", hint = "Shows it in My Sports and Tables", icon = Icons.Filled.Add) {
-                    vm.repo.togglePin(lg.id); LiveTvNotice.show("${lg.short} pinned"); moveLeague = null
-                } else MuiItem("${lg.short} comes from a team you follow", hint = "Unfollow the team to remove it", icon = Icons.Filled.Star) { },
+                if (lg.id in follows.pins) MuiItem(stringResource(R.string.mui_unpin_league, lg.short), hint = stringResource(R.string.mui_league_off_hint), icon = Icons.Filled.VisibilityOff) {
+                    vm.repo.togglePin(lg.id); LiveTvNotice.show(ctx.getString(R.string.mui_league_unpinned, lg.short)); moveLeague = null
+                } else if (lg.id in follows.leagues) MuiItem(stringResource(R.string.mui_stop_following_league, lg.short), hint = stringResource(R.string.mui_league_off_hint), icon = Icons.Filled.VisibilityOff) {
+                    vm.repo.toggleLeague(lg.id); LiveTvNotice.show(ctx.getString(R.string.mui_league_removed, lg.short)); moveLeague = null
+                } else if (i < 0) MuiItem(stringResource(R.string.mui_pin_league, lg.short), hint = stringResource(R.string.mui_league_on_hint), icon = Icons.Filled.Add) {
+                    vm.repo.togglePin(lg.id); LiveTvNotice.show(ctx.getString(R.string.mui_league_pinned, lg.short)); moveLeague = null
+                } else MuiItem(stringResource(R.string.mui_league_from_team, lg.short), hint = stringResource(R.string.mui_unfollow_team_hint), icon = Icons.Filled.Star) { },
             ),
         )
     }
@@ -1156,7 +1156,7 @@ private fun Sections(
             // listed under the message (a card for a later date under "No matches" reads as a contradiction).
             item(key = "no-fights") {
                 Column(Modifier.padding(top = 8.dp)) {
-                    MuiText("No ${leagueObj?.name ?: stringResource(pickedSport.labelRes)} matches", size = 22, strong = true)
+                    MuiText(stringResource(R.string.mui_no_league_matches, leagueObj?.name ?: stringResource(pickedSport.labelRes)), size = 22, strong = true)
                     MuiText(dateFmt.format(Date(dayRange.first + 12 * 3_600_000L)), size = 16, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp))
                 }
             }

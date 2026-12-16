@@ -66,7 +66,7 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
             title = stringResource(R.string.mui7_new_group),
             initial = "",
             hint = stringResource(R.string.mui7_new_group_name),
-            confirmLabel = "Create",
+            confirmLabel = stringResource(R.string.profile_create_btn),
             onDone = { name -> if (name.isNotBlank()) vm.createGroupWith(name.trim(), null); onClose() },
             onClose = back,
         )
@@ -74,7 +74,7 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
             val removed = stringResource(R.string.mui7_lock_removed)
             var wrongTries by remember { mutableStateOf(0) }
             MuiPinDialog(
-                title = "Enter your PIN to remove the lock", subtitle = group.title, confirmLabel = "Remove lock",
+                title = stringResource(R.string.iptv_guide_pin_enter_remove_lock), subtitle = group.title, confirmLabel = stringResource(R.string.iptv_guide_remove_lock),
                 wrongCount = wrongTries,
                 onDone = { pin ->
                     if (vm.checkPin(pin)) { vm.setGroupLocked(group.id, false); LiveTvNotice.show(removed); onClose() }
@@ -220,7 +220,7 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                     if (!group.special && vm.parentalEnabled()) {
                         val locked = vm.isGroupLockSet(group.id)
                         if (locked) add(MuiItem(stringResource(R.string.mui7_remove_lock), icon = Icons.Filled.LockOpen) { sheet = GroupSheet.PIN })
-                        else add(MuiItem("Lock category", icon = Icons.Filled.Lock) { vm.setGroupLocked(group.id, true); onClose() })
+                        else add(MuiItem(stringResource(R.string.iptv_guide_lock_with_pin), icon = Icons.Filled.Lock) { vm.setGroupLocked(group.id, true); onClose() })
                     }
                     add(MuiItem(stringResource(R.string.mui_hide_category), danger = true, icon = Icons.Filled.VisibilityOff) { vm.hideGroup(group.id); onClose() })
                     if (custom) add(MuiItem(stringResource(R.string.mui7_delete_group), danger = true, icon = Icons.Filled.Delete) { sheet = GroupSheet.DELETE })

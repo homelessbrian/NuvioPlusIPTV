@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.mui
 
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -146,9 +148,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.countrySection(
                 }
             }
         }
-        if (b.leagues.isNotEmpty() && b.cups.isNotEmpty()) item(key = "$prefix:${b.origin.key}:L") { MuiText("Leagues", size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(bottom = 2.dp)) }
+        if (b.leagues.isNotEmpty() && b.cups.isNotEmpty()) item(key = "$prefix:${b.origin.key}:L") { MuiText(stringResource(R.string.home_rows_leagues_heading), size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(bottom = 2.dp)) }
         leagueGrid("$prefix:${b.origin.key}:l", b.leagues, onMenu, onOpen)
-        if (b.leagues.isNotEmpty() && b.cups.isNotEmpty()) item(key = "$prefix:${b.origin.key}:C") { MuiText("Cups", size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)) }
+        if (b.leagues.isNotEmpty() && b.cups.isNotEmpty()) item(key = "$prefix:${b.origin.key}:C") { MuiText(stringResource(R.string.mui_cups), size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)) }
         leagueGrid("$prefix:${b.origin.key}:c", b.cups, onMenu, onOpen)
     }
 }
@@ -190,7 +192,7 @@ internal fun MuiLeagueList(
                 Row(Modifier.fillMaxWidth().padding(top = if (si == 0) 2.dp else 22.dp, bottom = 2.dp, end = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     MuiText(title, size = 28, strong = true, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.weight(1f))
-                    if (si == 0) MuiText("Hold OK on a league for its options", size = 16, color = Mui.Dim)
+                    if (si == 0) MuiText(stringResource(R.string.mui_league_hold_ok), size = 16, color = Mui.Dim)
                 }
             }
             val men = all.filter { !it.women }

@@ -76,7 +76,7 @@ internal fun MuiRecordGameDialog(
     var minutes by remember { mutableStateOf(defaultMinutes.coerceIn(MIN_LENGTH, MAX_LENGTH)) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(60); runCatching { first.requestFocus() } }
-    MuiDialogFrame(title = "Record this game", subtitle = ev.title, onClose = onClose, width = 560.dp) {
+    MuiDialogFrame(title = stringResource(R.string.iptv_calendar_record_this_game), subtitle = ev.title, onClose = onClose, width = 560.dp) {
         MuiText("CHANNEL", size = 13, weight = FontWeight.Bold, color = Mui.Dim, modifier = Modifier.padding(bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             list.forEachIndexed { i, m ->
@@ -116,19 +116,19 @@ internal fun MuiRecordGameDialog(
         }
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MuiText("Record for", size = 18, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            MuiText(stringResource(R.string.iptv_sports_record_for), size = 18, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             MuiRoundButton(Icons.Filled.Remove, stringResource(R.string.mui_shorter_recording), size = 44.dp, onClick = { minutes = (minutes - MIN_STEP).coerceAtLeast(MIN_LENGTH) })
             MuiText(muiLengthLabel(minutes), size = 19, weight = FontWeight.Bold, modifier = Modifier.width(120.dp), align = androidx.compose.ui.text.style.TextAlign.Center)
             MuiRoundButton(Icons.Filled.Add, stringResource(R.string.mui_longer_recording), size = 44.dp, onClick = { minutes = (minutes + MIN_STEP).coerceAtMost(MAX_LENGTH) })
         }
         Spacer(Modifier.height(22.dp))
         MuiDialogButtons {
-            MuiPill("Record", selected = true, vector = Icons.Filled.FiberManualRecord, onClick = {
+            MuiPill(stringResource(R.string.livetv_backups_record), selected = true, vector = Icons.Filled.FiberManualRecord, onClick = {
                 list.getOrNull(picked)?.let { LiveTvNotice.show(vm.record(ev, it, minutes)) }
                 onClose()
                 onRecorded()
             })
-            MuiPill("Cancel", selected = false, onClick = onClose)
+            MuiPill(stringResource(R.string.action_cancel), selected = false, onClick = onClose)
         }
     }
 }

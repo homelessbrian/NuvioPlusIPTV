@@ -177,6 +177,7 @@ internal fun MuiLiveTvScreen(
     var full by remember { mutableStateOf(false) }
     // Settings > Live TV > Opening Live TV > "Open Live TV on tab": the Guide (the default), Channels, or the tab used
     // last on this TV (kept on the TV only, not synced).
+    val appCtx = androidx.compose.ui.platform.LocalContext.current
     val tabStore = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("mui_live_tv", android.content.Context.MODE_PRIVATE)
     fun openingTab() = when (vm.settings.value.openLiveTvTab) {
         "channels" -> 0
@@ -352,7 +353,7 @@ internal fun MuiLiveTvScreen(
             LiveTvFullscreen.pending = false
             com.nuvio.tv.livetv.record.RecordingLaunch.take()?.let { r ->
                 if (!vm.playRecording(r.recordingId, r.fromStart, r.poster)) {
-                    LiveTvNotice.show("That recording can't be played")
+                    LiveTvNotice.show(appCtx.getString(R.string.iptv_guide_recording_cant_play))
                     com.nuvio.tv.livetv.record.RecordingLaunch.takeReturn()?.let { onReturnTo(it) }
                     return@LaunchedEffect
                 }
@@ -406,7 +407,7 @@ internal fun MuiLiveTvScreen(
             if (channel == null || source.currentProfile.value != h.profileId || !source.mayPlay(channel)) {
                 vm.playback.stop()
                 com.nuvio.tv.livetv.sports.SportsWatchLaunch.cancelSingleHandoff(h)
-                LiveTvNotice.show("This stream is no longer available for this profile.")
+                LiveTvNotice.show(appCtx.getString(R.string.iptv_guide_stream_unavailable))
                 return@LaunchedEffect
             }
             vm.preview(channel)
@@ -656,7 +657,7 @@ internal fun MuiLiveTvScreen(
         pinFor?.let { g ->
             var pinWrong by remember(g.id) { mutableStateOf(0) }
             MuiPinDialog(
-                title = "Enter your PIN", subtitle = g.title, confirmLabel = "Unlock",
+                title = stringResource(R.string.iptv_guide_pin_locked_title, g.title), subtitle = null, confirmLabel = stringResource(R.string.profile_pin_unlock_action),
                 wrongCount = pinWrong,
                 onDone = { pin ->
                     if (vm.unlockGroup(g, pin)) { vm.selectGroup(g.id); if (tab == 0) jumpGroup = g.id; pinFor = null }

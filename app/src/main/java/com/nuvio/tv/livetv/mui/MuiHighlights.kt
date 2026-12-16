@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.mui
 
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,7 +49,7 @@ internal fun HighlightsRow(league: League?, onPlay: (SportsHighlights.Clip) -> U
     if (clips.isEmpty()) return
     val ctx = LocalContext.current
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-        MuiText("Highlights & Recaps", size = 24, strong = true, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        MuiText(stringResource(R.string.mui_highlights_recaps), size = 24, strong = true, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
         MuiRowScroll(6.dp) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
             items(clips, key = { it.id }) { c ->
