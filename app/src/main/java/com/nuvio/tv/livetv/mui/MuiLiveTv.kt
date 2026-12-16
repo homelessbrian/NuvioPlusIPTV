@@ -972,7 +972,9 @@ private fun MuiBrowse(
         }
     }
 
-    PrefetchLogos(channelState, remember(ui.channels) { ui.channels.map { it.logo } })
+    if (tab == 0) {
+        PrefetchLogos(channelState, remember(ui.channels) { ui.channels.map { it.logo } })
+    }
     val clock = remember(now / 60_000L, use24h) {
         SimpleDateFormat(if (use24h) "EEE d MMM · HH:mm" else "EEE d MMM · h:mm a", Locale.getDefault()).format(Date(now))
     }
@@ -1032,8 +1034,14 @@ private fun MuiBrowse(
         Spacer(Modifier.height(if (tab == 1) 8.dp else 29.dp))
 
         if (tab == 1) {
+            val loadingChannels = if (ui.channels.isEmpty()) {
+                val status by vm.status.collectAsStateWithLifecycle()
+                // A prepared guide always has its Search group, even with zero channels.
+                ui.groups.isEmpty() || (ui.hasSources && !status.loadedOnce && status.error == null)
+            } else false
             MuiGuide(
                 vm = vm, channels = ui.channels, programs = programs, now = now, use24h = use24h,
+                loadingChannels = loadingChannels,
                 playingKey = playing?.key,
                 groupTitle = groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "",
                 groupId = ui.selectedGroupId,

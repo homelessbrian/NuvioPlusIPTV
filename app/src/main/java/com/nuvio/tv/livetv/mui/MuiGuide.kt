@@ -124,6 +124,7 @@ internal fun MuiGuide(
     vm: LiveTvViewModel,
     channels: List<LiveChannel>,
     programs: Map<String, List<EpgProgram>>,
+    loadingChannels: Boolean,
     now: Long,
     use24h: Boolean,
     playingKey: String?,
@@ -412,8 +413,10 @@ internal fun MuiGuide(
     val groupListState = rememberLazyListState()
     val collapsed by vm.collapsedPlaylists.collectAsState()
     val playlistNames by vm.playlistNames.collectAsState()
-    val groupRows = remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
-        muiGroupEntries(groups, settings.groupPlaylistHeadings, collapsed, playlistNames)
+    val groupRows by remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
+        lazy(LazyThreadSafetyMode.NONE) {
+            muiGroupEntries(groups, settings.groupPlaylistHeadings, collapsed, playlistNames)
+        }
     }
     fun openGroups() {
         // Already showing (the highlight was taken away by a menu or panel): just bring the highlight back into it.
@@ -501,18 +504,21 @@ internal fun MuiGuide(
         return true
     }
     androidx.activity.compose.BackHandler(enabled = rowsFocused && !groupsOpen) { if (!backToNow()) openGroups() }
-    // As wide as the longest group name needs (within limits), based on every group so it doesn't move while browsing.
+    // Size the drawer on its first open and retain its width while browsing the same groups.
     val groupTextMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val groupsFitW = remember(groups, settings.groupIcons, settings.showGroupCounts, density) {
-        val style = androidx.compose.ui.text.TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-        var longest = 0
-        for (g in groups) {
-            if (g.id == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH) continue
-            longest = maxOf(longest, groupTextMeasurer.measure(g.title, style, maxLines = 1).size.width)
-            if (longest > 2000) break
+    val groupsFitW by remember(groups, settings.groupIcons, settings.showGroupCounts, density, groupTextMeasurer) {
+        lazy(LazyThreadSafetyMode.NONE) {
+            val style = androidx.compose.ui.text.TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            val extra = 56.dp + (if (settings.groupIcons) 39.dp else 0.dp) + (if (settings.showGroupCounts) 46.dp else 0.dp)
+            var width = 210.dp
+            for (group in groups) {
+                if (group.id == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH) continue
+                val measured = groupTextMeasurer.measure(group.title, style, maxLines = 1).size.width
+                width = maxOf(width, with(density) { measured.toDp() } + extra)
+                if (width >= 330.dp) break
+            }
+            width.coerceAtMost(330.dp)
         }
-        val extra = 36.dp + (if (settings.groupIcons) 39.dp else 0.dp) + (if (settings.showGroupCounts) 46.dp else 0.dp) + 20.dp
-        (with(density) { longest.toDp() } + extra).coerceIn(210.dp, 330.dp)
     }
     val groupsW by androidx.compose.animation.core.animateDpAsState(
         targetValue = if (groupsOpen) groupsFitW else 0.dp,
@@ -522,7 +528,7 @@ internal fun MuiGuide(
     val rulerH = if (settings.smallHeader) 42.dp else 46.dp
 
     Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
-        GuideInfoPanel(vm, settings, selection, now, use24h, playing, onPreviewRect)
+        GuideInfoPanel(vm, settings, selection, now, use24h, playing, onPreviewRect, showSelectionHint = channels.isNotEmpty())
         Row(Modifier.weight(1f).fillMaxWidth()) {
         if (groupsW > 1.dp) GuideGroupColumn(
             width = groupsW, rulerHeight = rulerH, rows = groupRows, groups = groups, selectedId = groupId,
@@ -715,11 +721,14 @@ internal fun MuiGuide(
                 true
             },
         ) {
-            // A search with no matches (or an empty group): say so instead of a blank guide.
-            if (channels.isEmpty() && !(groupId == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH && searchingShows)) {
+            val searchGroup = groupId == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH
+            if (channels.isEmpty() && (loadingChannels || !(searchGroup && searchingShows))) {
                 MuiText(
-                    if (groupId == com.nuvio.tv.livetv.model.ChannelGroup.SEARCH && searchQuery.isNotBlank()) stringResource(R.string.iptv_guide_no_channels_match, searchQuery)
-                    else stringResource(R.string.mui_no_channels_here),
+                    when {
+                        loadingChannels -> stringResource(R.string.iptv_guide_loading_guide_channels)
+                        searchGroup && searchQuery.isNotBlank() -> stringResource(R.string.iptv_guide_no_channels_match, searchQuery)
+                        else -> stringResource(R.string.mui_no_channels_here)
+                    },
                     size = 17, color = Mui.Dim, modifier = Modifier.padding(24.dp))
             }
             MuiCenterScroll(snapRow = ROW_H) {
@@ -1191,6 +1200,7 @@ private fun GuideInfoPanel(
     use24h: Boolean,
     playing: LiveChannel?,
     onPreviewRect: (androidx.compose.ui.geometry.Rect?) -> Unit,
+    showSelectionHint: Boolean,
 ) {
     val details = settings.showProgramDetails
     val preview = settings.showPreview
@@ -1232,7 +1242,9 @@ private fun GuideInfoPanel(
             // ---- what's on
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(if (small) 3.dp else 5.dp)) {
                 if (ch == null) {
-                    MuiText(stringResource(R.string.mui_move_over_a_show_to_see_it_here), size = 17, color = Mui.Dim)
+                    if (showSelectionHint) {
+                        MuiText(stringResource(R.string.mui_move_over_a_show_to_see_it_here), size = 17, color = Mui.Dim)
+                    }
                     return@Column
                 }
                 val info = rememberMuiShowInfo(vm, ch, p)
