@@ -37,10 +37,10 @@ import com.nuvio.tv.livetv.ui.backupQuality
 import com.nuvio.tv.livetv.ui.titleMarks
 
 /**
- * The Backups list in the Modern look (board 23): a floating card on the right edge of the video.
- * "BACKUPS · <channel>", "Grouped the way you set in Channel Order" with an Edit order pill, then
- * the headings (a game's channels, each playlist, add-ons) and the rows. The remote is handled by
- * the caller (the same keys as the classic list); this only draws.
+ * The Backups list in the Modern look: a compact card on the right, just above the play bar and only as tall as its
+ * list (it scrolls past about two-thirds of the screen). "Backups · N" with a round Edit order button, then the
+ * headings (a game's channels, each playlist, add-ons) and one line per copy. The remote is handled by the caller
+ * (the same keys as the classic list); this only draws.
  *
  * [keys] is the caller's focus and key handling; it sits on the card.
  */
@@ -50,7 +50,7 @@ internal fun MuiBackupFlyout(
     channelName: String,
     count: Int,
     gameTitle: String,
-    /** Show the Edit order pill; [editFocused]: the remote is on it. */
+    /** Show the Edit order button; [editFocused]: the remote is on it. */
     showEdit: Boolean,
     editFocused: Boolean,
     state: LazyListState,
@@ -58,38 +58,31 @@ internal fun MuiBackupFlyout(
 ) {
     MuiTheme {
         MuiScale(designWidthDp = 1280f) {
-            Box(Modifier.fillMaxSize()) {
-                // A soft dark edge so the card reads over any picture.
-                Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.45f to Color.Transparent, 1f to Mui.Scrim)))
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                 Column(
-                    Modifier.align(Alignment.CenterEnd)
-                        .padding(24.dp)
-                        .width(470.dp)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Mui.Panel.copy(alpha = 0.95f))
+                    Modifier.align(Alignment.BottomEnd)
+                        // Clear of the play bar (and of its seek line when the bar is up).
+                        .padding(end = 28.dp, bottom = 150.dp)
+                        .width(380.dp)
+                        .heightIn(max = maxHeight * 0.66f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Mui.Panel.copy(alpha = 0.96f))
                         .then(keys)
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(horizontal = 10.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        MuiText(
-                            (stringResource(R.string.iptv_player_backups) + " · " + channelName).uppercase(),
-                            size = 13, color = Mui.Dim, strong = true, modifier = Modifier.weight(1f),
-                        )
-                        MuiText("$count", size = 13, color = Mui.Dim)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MuiText(
-                            stringResource(R.string.mbk_grouped, stringResource(R.string.iptv_settings_channel_order)), size = 14, color = Mui.Dim,
-                            maxLines = 2, modifier = Modifier.weight(1f),
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            MuiText(stringResource(R.string.iptv_player_backups) + " · $count", size = 16, strong = true)
+                            if (channelName.isNotBlank()) MuiText(channelName, size = 12, color = Mui.Dim)
+                        }
                         if (showEdit) MuiBackupEditPill(editFocused)
                     }
                     if (gameTitle.isNotBlank()) MuiText(
-                        stringResource(R.string.livetv_backups_also_showing, gameTitle), size = 13, color = Mui.accent, strong = true,
+                        stringResource(R.string.livetv_backups_also_showing, gameTitle), size = 12, color = Mui.accent, strong = true,
+                        modifier = Modifier.padding(start = 6.dp),
                     )
-                    LazyColumn(state = state, modifier = Modifier.fillMaxSize(), content = list)
+                    LazyColumn(state = state, modifier = Modifier.fillMaxWidth().weight(1f, fill = false), content = list)
                 }
             }
         }
@@ -102,20 +95,27 @@ private fun Modifier.muiCursor(on: Boolean, shape: androidx.compose.ui.graphics.
         .background(if (on) Mui.Focus else idle)
         .then(if (on) Modifier.border(2.5.dp, Mui.accent, shape) else Modifier)
 
+/** Edit order: a round icon that shows its name only while highlighted, like the other round buttons. */
 @Composable
 private fun MuiBackupEditPill(focused: Boolean) {
     val shape = RoundedCornerShape(50)
     Row(
-        Modifier.height(38.dp).muiCursor(focused, shape, Mui.Card).padding(horizontal = 16.dp),
+        Modifier.height(34.dp).muiCursor(focused, shape, Mui.Raised).padding(horizontal = if (focused) 12.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-    ) { MuiText(stringResource(R.string.mbk_edit_order), size = 14, strong = focused) }
+    ) {
+        androidx.compose.material3.Icon(
+            androidx.compose.material.icons.Icons.Filled.SwapVert, null, tint = Mui.Text,
+            modifier = Modifier.padding(end = if (focused) 6.dp else 0.dp).height(18.dp).width(18.dp),
+        )
+        if (focused) MuiText(stringResource(R.string.mbk_edit_order), size = 13, strong = true)
+    }
 }
 
 /** A heading: a game's channels, a playlist, an add-on or a quality, with how many it holds. */
 @Composable
 internal fun MuiBackupHeading(text: String, addon: Boolean, count: Int) {
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        MuiText(text.uppercase(), size = 12, color = Mui.Dim, strong = true, modifier = Modifier.weight(1f, fill = false))
+    Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        MuiText(text.uppercase(), size = 11, color = Mui.Dim, strong = true, modifier = Modifier.weight(1f, fill = false))
         if (addon) {
             Spacer(Modifier.width(8.dp))
             MuiText(
@@ -124,20 +124,21 @@ internal fun MuiBackupHeading(text: String, addon: Boolean, count: Int) {
             )
         }
         Spacer(Modifier.weight(1f))
-        MuiText("$count", size = 12, color = Mui.Dim)
+        MuiText("$count", size = 11, color = Mui.Dim)
     }
 }
 
 /**
- * One copy: logo, name and quality badge, where it comes from, what's on (with its progress), and
- * PLAYING NOW on the one you're watching. A game channel shows what its guide says about the game.
+ * One copy on one line: name, quality badge and a ▶ on the one you're watching. Only the highlighted copy opens up to
+ * show where it comes from and what's on; a game channel always shows what its guide says about the game.
+ * [showLogo] is kept for the caller: the copies are all the same channel, so the list no longer shows logos.
  */
 @Composable
 internal fun MuiBackupRow(
     ch: LiveChannel,
     focused: Boolean,
     playing: Boolean,
-    showLogo: Boolean,
+    @Suppress("UNUSED_PARAMETER") showLogo: Boolean,
     from: String,
     program: EpgProgram?,
     now: Long,
@@ -145,48 +146,43 @@ internal fun MuiBackupRow(
     check: SportsProbeResult?,
     sameChannel: Boolean,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(10.dp)
     val quality = backupQuality(ch.name)
-    val sub = listOfNotNull(
-        from.takeIf { it.isNotBlank() }, ch.group.takeIf { it.isNotBlank() },
-        if (sameChannel) stringResource(R.string.livetv_backups_same_channel) else null,
-    ).joinToString(" · ")
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 2.dp)
-            .muiCursor(focused, shape, if (playing) Mui.Raised else Color.Transparent)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 1.dp)
+            .muiCursor(focused, shape, Color.Transparent)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        if (showLogo) MuiLogo(ch.logo, 40.dp, name = ch.name)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MuiText(ch.name, size = 16, strong = playing || focused, modifier = Modifier.weight(1f, fill = false))
-                if (quality != null) {
-                    MuiText(
-                        quality, size = 11, strong = true, color = if (playing) Mui.onAccent else Mui.Text,
-                        modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(if (playing) Mui.accent else Mui.Raised).padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
-            }
-            if (sub.isNotBlank()) MuiText(sub, size = 12, color = Mui.Dim)
-            check?.let { SportsProbeStatusLine(it, now) }
-            if (guide != null) {
-                val gc = guideColor(guide.kind, Mui.accent)
-                MuiText(
-                    guide.text + (program?.title?.let { " · " + titleMarks(it).title } ?: ""),
-                    size = 13, color = gc, strong = true,
-                )
-            } else MuiText(
-                program?.title?.let { titleMarks(it).title } ?: stringResource(R.string.iptv_guide_no_program_info),
-                size = 13, color = if (program == null) Mui.Dim else Mui.Text.copy(alpha = 0.85f),
-            )
-            if (program != null) MuiProgress(program.progress(now), Modifier.padding(top = 3.dp), height = 3.dp)
-        }
-        if (playing) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MuiText(
-                stringResource(R.string.mbk_playing_now).uppercase(), size = 11, strong = true, color = Mui.accent,
+                ch.name, size = 15, strong = playing || focused, color = if (playing) Mui.accent else Mui.Text,
+                marquee = focused, modifier = Modifier.weight(1f),
             )
+            if (quality != null) {
+                MuiText(
+                    quality, size = 10, strong = true, color = if (playing) Mui.onAccent else Mui.Text,
+                    modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(if (playing) Mui.accent else Mui.Raised).padding(horizontal = 5.dp, vertical = 1.dp),
+                )
+            }
+            if (playing) MuiText("▶", size = 12, color = Mui.accent)
         }
+        if (guide != null) {
+            MuiText(guide.text, size = 12, color = guideColor(guide.kind, Mui.accent), strong = true)
+        }
+        if (focused) {
+            val sub = listOfNotNull(
+                from.takeIf { it.isNotBlank() }, ch.group.takeIf { it.isNotBlank() },
+                if (sameChannel) stringResource(R.string.livetv_backups_same_channel) else null,
+                if (playing) stringResource(R.string.mbk_playing_now) else null,
+            ).joinToString(" · ")
+            if (sub.isNotBlank()) MuiText(sub, size = 12, color = Mui.Dim)
+            MuiText(
+                program?.title?.let { titleMarks(it).title } ?: stringResource(R.string.iptv_guide_no_program_info),
+                size = 12, color = if (program == null) Mui.Dim else Mui.Text.copy(alpha = 0.85f),
+            )
+            if (program != null) MuiProgress(program.progress(now), Modifier.padding(top = 2.dp), height = 3.dp)
+        }
+        check?.let { SportsProbeStatusLine(it, now) }
     }
 }
