@@ -16,5 +16,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Sports
 - Modern look: Sports rows (games, leagues, highlights) now scroll like Nuvio's Home rows: the highlighted card stays in the first spot and the row slides under it.
+- Modern look: game rows in Sports keep the highlighted game in the first spot right to the last game; empty space shows on the right instead of earlier games sliding back in (also when My Sports opens a row on the game that's on now or next).
 
 ## Other

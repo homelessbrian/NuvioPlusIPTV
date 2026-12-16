@@ -919,6 +919,21 @@ private fun LeagueTile(l: League, onClick: () -> Unit) {
 private val GLOW_ROOM = 28.dp
 private val ROW_END = PaddingValues(start = GLOW_ROOM, end = 48.dp, top = 8.dp, bottom = 8.dp)
 
+/**
+ * A row of game cards that scrolls like Home's rows (see MuiRowScroll), with room after the last card so every
+ * game, the last one included, can sit in the first spot: near the end the empty space shows on the right
+ * instead of the row stopping and pulling earlier games back into view.
+ */
+@Composable
+private fun GameRowScroll(content: @Composable (PaddingValues) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // The row is widened by GLOW_ROOM and padded back by it, so the room after the last card is the width less one card.
+        val end = (maxWidth - CARD_W).coerceAtLeast(48.dp)
+        val pad = PaddingValues(start = GLOW_ROOM, end = end, top = 8.dp, bottom = 8.dp)
+        MuiRowScroll { content(pad) }
+    }
+}
+
 /** Makes the list start [room] further left (it is padded back by the same amount), so a glow is not cut at the margin. */
 private fun Modifier.glowRoom(room: androidx.compose.ui.unit.Dp = GLOW_ROOM): Modifier = layout { measurable, constraints ->
     val r = room.roundToPx()
@@ -1036,8 +1051,8 @@ private fun Sections(
                     Spacer(Modifier.height(10.dp))
                     val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
                     LaunchedEffect(Unit) { val i = list.indexOfFirst { it.id == ReturnCard.id }; if (i >= 0) rowState.scrollToItem(i) }
-                    MuiRowScroll {
-                    LazyRow(Modifier.glowRoom().muiRememberFocus(), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
+                    GameRowScroll { pad ->
+                    LazyRow(Modifier.glowRoom().muiRememberFocus(), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                         items(list, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
@@ -1154,8 +1169,8 @@ private fun MyRows(
                 Column {
                     SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes))
                     Spacer(Modifier.height(10.dp))
-                    MuiRowScroll {
-                    LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
+                    GameRowScroll { pad ->
+                    LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                         items(page.heroes, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
@@ -1185,8 +1200,8 @@ private fun MyRows(
                 // A game finishing (or the row's games updating) while you're not in the row moves it on to the current game,
                 // until you've moved along the row yourself.
                 LaunchedEffect(start) { if (!rowFocused && !browsed && rowState.firstVisibleItemIndex != start) rowState.scrollToItem(start) }
-                MuiRowScroll {
-                LazyRow(Modifier.glowRoom().muiRememberFocus(startReq).onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) browsed = true }, state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
+                GameRowScroll { pad ->
+                LazyRow(Modifier.glowRoom().muiRememberFocus(startReq).onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) browsed = true }, state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         ReturnFocusTo(ev.id, opener)
