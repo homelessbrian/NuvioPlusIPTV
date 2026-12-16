@@ -978,6 +978,31 @@ internal fun MuiScrollSpec(content: @Composable () -> Unit) {
 }
 
 /**
+ * Rows of cards that scroll like the rows on Nuvio's Home: the highlighted card stays in the first
+ * place, [start] from the row's left edge (the row's own start padding), and the row slides under it.
+ * Near the end of a row, where the last cards can't reach the first place, the row simply stops.
+ */
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+@Composable
+internal fun MuiRowScroll(start: Dp = 28.dp, content: @Composable () -> Unit) {
+    val startPx = with(LocalDensity.current) { start.toPx() }
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val spec = remember(startPx, rtl) {
+        object : BringIntoViewSpec {
+            override val scrollAnimationSpec: AnimationSpec<Float>
+                get() = muiScrollSpec()
+
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+                val d = if (rtl) (offset + size) - (containerSize - startPx) else offset - startPx
+                // Ignore sub-pixel differences so a card already in place never starts a glide.
+                return if (kotlin.math.abs(d) < 1f) 0f else d
+            }
+        }
+    }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
+}
+
+/**
  * The glide used whenever the cursor moves a list. A short LINEAR tween: when a key is held, every
  * repeat starts a new glide, and ease-in/ease-out curves (or the default spring) stop and start again
  * at every row, which is what made scrolling stutter. Linear glides join up into one steady motion.

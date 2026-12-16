@@ -48,6 +48,7 @@ internal fun HighlightsRow(league: League?, onPlay: (SportsHighlights.Clip) -> U
     val ctx = LocalContext.current
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
         MuiText("Highlights & Recaps", size = 24, strong = true, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        MuiRowScroll(6.dp) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
             items(clips, key = { it.id }) { c ->
                 Column(Modifier.width(218.dp)) {
@@ -80,6 +81,7 @@ internal fun HighlightsRow(league: League?, onPlay: (SportsHighlights.Clip) -> U
                     MuiText(c.from, size = 12, color = Mui.Dim, maxLines = 1, modifier = Modifier.padding(start = 2.dp))
                 }
             }
+        }
         }
     }
 }

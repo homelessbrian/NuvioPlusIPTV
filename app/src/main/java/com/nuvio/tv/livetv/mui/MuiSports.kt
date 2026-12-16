@@ -1008,9 +1008,11 @@ private fun Sections(
     LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState).let { if (panel != null) it.rightEdgeFade() else it }, state = listState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
         if (leagueObj != null) item(key = "league-head") { LeagueHeader(leagueObj, if (hasTable) onTable else null) }
         if (leagueObj == null && circles && d.sportLeagues.isNotEmpty()) item(key = "league-circles") {
+            MuiRowScroll {
             LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
                 items(d.sportLeagues.take(7), key = { it.id }) { l -> LeagueBubble(l, l.name, LEAGUE_D, Modifier.width(136.dp)) { onLeague(l) } }
                 item { LeagueBubble(null, stringResource(R.string.mui_see_all), LEAGUE_D, Modifier.width(136.dp), icon = Icons.Filled.ChevronRight, onClick = onSeeAll) }
+            }
             }
         }
         if (groups.isEmpty() && pending) {
@@ -1034,6 +1036,7 @@ private fun Sections(
                     Spacer(Modifier.height(10.dp))
                     val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
                     LaunchedEffect(Unit) { val i = list.indexOfFirst { it.id == ReturnCard.id }; if (i >= 0) rowState.scrollToItem(i) }
+                    MuiRowScroll {
                     LazyRow(Modifier.glowRoom().muiRememberFocus(), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                         items(list, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
@@ -1042,6 +1045,7 @@ private fun Sections(
                                 Modifier.width(CARD_W).onFocusChanged { if (it.hasFocus) spotId = ev.id }, reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
+                    }
                     }
                 }
             }
@@ -1058,8 +1062,10 @@ private fun Sections(
                     MuiPill(stringResource(R.string.mui_all_leagues), false, height = 40.dp, onClick = onSeeAll)
                 }
                 Spacer(Modifier.height(10.dp))
+                MuiRowScroll {
                 LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = ROW_END) {
                     items(d.sportLeagues, key = { it.id }) { l -> LeagueTile(l) { onLeague(l) } }
+                }
                 }
             }
         }
@@ -1148,6 +1154,7 @@ private fun MyRows(
                 Column {
                     SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes))
                     Spacer(Modifier.height(10.dp))
+                    MuiRowScroll {
                     LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                         items(page.heroes, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
@@ -1155,6 +1162,7 @@ private fun MyRows(
                             MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
+                    }
                     }
                 }
             }
@@ -1177,6 +1185,7 @@ private fun MyRows(
                 // A game finishing (or the row's games updating) while you're not in the row moves it on to the current game,
                 // until you've moved along the row yourself.
                 LaunchedEffect(start) { if (!rowFocused && !browsed && rowState.firstVisibleItemIndex != start) rowState.scrollToItem(start) }
+                MuiRowScroll {
                 LazyRow(Modifier.glowRoom().muiRememberFocus(startReq).onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) browsed = true }, state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
@@ -1185,13 +1194,16 @@ private fun MyRows(
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
+                }
             }
         }
         // Your leagues (hold OK to move one) and Follow more, under the games.
         item(key = "followed") {
+            MuiRowScroll {
             LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
                 items(followed, key = { it.id }) { l -> LeagueBubble(l, l.name, LEAGUE_D, Modifier.width(136.dp), onLong = { onMoveLeague(l) }) { onLeague(l) } }
                 item { LeagueBubble(null, stringResource(R.string.mui_follow_more), LEAGUE_D, Modifier.width(136.dp), icon = Icons.Filled.Add, onClick = onFollow) }
+            }
             }
         }
     }
