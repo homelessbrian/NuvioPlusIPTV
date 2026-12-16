@@ -53,6 +53,9 @@ class HomePreviewTest {
         state.value = LivePlaybackState(channelKey = "a", error = "Unavailable")
         assertFalse(preview("a").select(channel) { tunes++ })
         assertEquals(3, tunes)
+        state.value = LivePlaybackState(channelKey = "a", error = "Unavailable", reconnectAttempt = 9)
+        assertFalse(preview("a").select(channel) { tunes++ })
+        assertEquals(4, tunes)
     }
 
     @Test fun hiddenOrLockedChannelsCannotTuneOrGoFullscreen() {

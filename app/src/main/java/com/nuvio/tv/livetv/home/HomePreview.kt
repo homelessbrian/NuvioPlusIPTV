@@ -156,8 +156,11 @@ internal fun HomePreviewSurface(preview: HomePreview, modifier: Modifier) {
 @Composable
 private fun PreviewStatus(playback: LiveTvPlaybackController) {
     val state by playback.state.collectAsStateWithLifecycle()
-    val failed = state.error != null && state.reconnectAttempt == 0
-    if (!failed && state.reconnectAttempt == 0 && (!state.isBuffering || state.hasRenderedVideoFrame)) return
+    // A terminal failure retains the last attempt number. Only a fresh buffering
+    // event clears the error and indicates another retry is actually underway.
+    val failed = state.error != null
+    val loading = state.isBuffering && (!state.hasRenderedVideoFrame || state.reconnectAttempt > 0)
+    if (!failed && !loading) return
     Box(Modifier.fillMaxSize().background(Color.Black, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
         if (failed) {
             Text(stringResource(R.string.home_live_error), Modifier.padding(20.dp), color = Color.White)
