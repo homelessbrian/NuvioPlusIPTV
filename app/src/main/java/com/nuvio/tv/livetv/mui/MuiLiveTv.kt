@@ -1505,6 +1505,8 @@ private fun PreviewInfo(
 }
 
 /** One row of a group list: a group (null: the Search row), or a playlist's heading ([heading] = its id). */
+// Category focus navigation contributed by ghbarker (2026) for Nuvio + IPTV.
+// https://github.com/homelessbrian/NuvioPlusIPTV/pull/380
 /** Step to the adjacent category, including when that row is just beyond the lazy viewport. */
 internal class MuiCategoryFocus(private val list: LazyListState, private val scope: CoroutineScope) {
     private val requesters = HashMap<String, FocusRequester>()
