@@ -210,6 +210,8 @@ internal fun MuiGamePage(
     onOpenAddons: () -> Unit,
     /** Back from watching this replay or highlight (its channel key): the highlight goes back on it. */
     backReplay: String? = null,
+    /** A finished game still on air (overtime, coverage running on): a channel picked from "Watch live channel". */
+    onWatchChannel: (com.nuvio.tv.livetv.model.LiveChannel) -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -332,6 +334,7 @@ internal fun MuiGamePage(
     // ---- dialogs
     var recordOpen by remember { mutableStateOf(false) }
     var fixOpen by remember { mutableStateOf(false) }
+    var liveOpen by remember { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
     var orderOpen by remember { mutableStateOf(false) }
     var lineups by remember(ev.id) { mutableStateOf(false) }
@@ -349,7 +352,7 @@ internal fun MuiGamePage(
     LaunchedEffect(ev.id, rowsFirst) {
         // Not while one of the page's own menus or dialogs is open (Sort · Recheck, Record, Fix, Channel Order, line-ups,
         // the full table): pulling the focus back then left the menu open with no highlight in it.
-        androidx.compose.runtime.snapshotFlow { panelFocused || sortMenu || recordOpen || fixOpen || orderOpen || lineups || fullTable }.collectLatest { inside ->
+        androidx.compose.runtime.snapshotFlow { panelFocused || sortMenu || recordOpen || fixOpen || liveOpen || orderOpen || lineups || fullTable }.collectLatest { inside ->
             if (inside) return@collectLatest
             var tries = 0
             while (tries < 80) {
@@ -470,6 +473,10 @@ internal fun MuiGamePage(
                                     onClick = { vm.repo.toggleTeam(sd.team) })
                             }
                         }
+                        // As on the classic page: a game the scores call finished may still be on (overtime, the broadcast running on).
+                        if (finished) item {
+                            GameAction(stringResource(R.string.iptv_sports_watch_live_channel), false, off = Mui.Raised, height = 46.dp, vector = Icons.Filled.LiveTv, onClick = { liveOpen = true })
+                        }
                         if (!finished) item {
                             GameAction(stringResource(R.string.iptv_sports_fix_channel), false, off = Mui.Raised, height = 46.dp, vector = Icons.Filled.Build, onClick = { fixOpen = true })
                         }
@@ -544,6 +551,11 @@ internal fun MuiGamePage(
         MuiRecordGameDialog(vm, ev, ownChannels.sortedByDescending { it.score }, league?.minutes ?: 180, onClose = { recordOpen = false }, onRecorded = { recordOpen = false })
     }
     if (fixOpen) FixChannelDialog(ev, matches, hideScores, vm) { fixOpen = false }
+    if (liveOpen) com.nuvio.tv.livetv.sports.EndedGameChannelsDialog(ev, matches, vm, onDismiss = { liveOpen = false }) { channel ->
+        liveOpen = false
+        SportsLaunch.openedLiveChannelFromEndedGame(ev.id)
+        onWatchChannel(channel)
+    }
     if (sortMenu) {
         val sortOk = liveSettings != null && playlists != null
         MuiMenu(

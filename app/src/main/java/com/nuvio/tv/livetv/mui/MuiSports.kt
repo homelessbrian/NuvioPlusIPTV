@@ -374,6 +374,12 @@ internal fun MuiSportsScreen(
         // for the card rows: they run to the edge of the screen so you can see there is more to scroll to.
         Column(Modifier.fillMaxSize().muiKeySound().muiScreenBackground().muiTopBarInset(reserveNavPill, 27.dp, 50.dp).padding(start = MuiMargin).muiHoldLeftStopsAtEdge()
             .onPreviewKeyEvent { e ->
+                // Play / Pause (as on the classic page): pauses or resumes what plays in the video window.
+                if (e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause) {
+                    if (!windowOn || windowKey == null) return@onPreviewKeyEvent false
+                    if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) vm.togglePreviewPause()
+                    return@onPreviewKeyEvent true
+                }
                 if (e.key != Key.Back) return@onPreviewKeyEvent false
                 val native = e.nativeKeyEvent
                 val canGo = windowOn && windowKey != null && drawer == null && !followOpen
@@ -445,6 +451,17 @@ internal fun MuiSportsScreen(
                     MuiTopRound(Icons.Outlined.GridView, stringResource(R.string.mui_multiview)) { onOpenMultiview(vm.prepareMultiview()) }
                     MuiTopRound(Icons.Filled.StarBorder, stringResource(R.string.mui_follow)) { followTab = MuiFollowTab.TEAMS; followOpen = true }
                     MuiTopRound(Icons.Filled.Settings, stringResource(R.string.msp_sports_settings)) { onOpenSettings() }
+                    // As on the classic page: only when the scores haven't updated for a while does the bar say how old they
+                    // are; while today's games are being matched to your channels, it says so.
+                    val updatedAt by vm.updatedAt.collectAsStateWithLifecycle()
+                    val matching by vm.matching.collectAsStateWithLifecycle()
+                    val stale = !loading && updatedAt > 0L && now - updatedAt > 10 * 60_000L
+                    val note = when {
+                        stale -> stringResource(R.string.iptv_sports_scores_updated_ago, com.nuvio.tv.livetv.sports.SportsStale.ageText(ctx, now - updatedAt))
+                        matching -> stringResource(R.string.iptv_sports_finding_channels)
+                        else -> null
+                    }
+                    if (note != null) MuiText(note, size = 14, color = if (stale) Mui.Live else Mui.Dim, modifier = Modifier.padding(start = 8.dp))
                     MuiBarClock(formatClock(now, use24h), Modifier.padding(start = MuiTopBarClockGap - MuiTopBarGap, end = MuiMargin))
                 }
             }
@@ -620,7 +637,8 @@ internal fun MuiSportsScreen(
             onWatchHighlight = { m -> SportsLaunch.openedFromSports(ev.id); SportsLaunch.watchedReplay(m.channel.key); vm.playReplay(m) { onOpenLive() } },
             onPlayRecording = { id -> SportsLaunch.openedFromSports(ev.id); onPlayRecording(id) },
             onOpenAddons = onOpenAddons,
-            backReplay = returnReplay?.takeIf { ev.id == returnEvent })
+            backReplay = returnReplay?.takeIf { ev.id == returnEvent },
+            onWatchChannel = { ch -> vm.watchChannel(ch); onOpenLive() })
     }
     if (followOpen) MuiFollowPage(vm, followTab, reserveNavPill, onClose = { followOpen = false; vm.repo.markSetUp() })
     if (arrangeOpen) com.nuvio.tv.livetv.sports.ArrangeDialog(follows, vm) { arrangeOpen = false }

@@ -3098,7 +3098,7 @@ internal fun ChannelLine(
 
 /** The user can tune a broadcaster after the game clock ends, including a manual one-off selection. */
 @Composable
-private fun EndedGameChannelsDialog(
+internal fun EndedGameChannelsDialog(
     event: SportsEvent,
     matches: List<ChannelMatch>,
     viewModel: SportsViewModel,
