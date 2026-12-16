@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">إخفاء %1$s؟</string>
     <string name="mpb_hide_confirm_body">ستختفي من الدليل وقوائم القنوات، وتبدأ القناة التالية بالتشغيل. لإعادتها، اضغط مطولاً على OK فوق أي قناة واختر إدارة الظهور.</string>
     <string name="mpb_keep_it">إبقاؤها</string>
+    <string name="mui_new_group_first_channel">ستكون «%1$s» أول قناة فيها.</string>
+    <string name="mui_schedule_hint">اختر وقتاً، مرة واحدة أو بشكل متكرر</string>
+    <string name="mui_copy_several_hint">اختر المجموعة، ثم حدّد القنوات</string>
 </resources>

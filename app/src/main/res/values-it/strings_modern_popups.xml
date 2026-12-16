@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Nascondere %1$s?</string>
     <string name="mpb_hide_confirm_body">Scompare dalla guida e dai tuoi elenchi di canali, e parte il canale successivo. Per riaverlo, tieni premuto OK su un canale qualsiasi e scegli Gestisci visibilità.</string>
     <string name="mpb_keep_it">Tienilo</string>
+    <string name="mui_new_group_first_channel">“%1$s” sarà il primo canale del gruppo.</string>
+    <string name="mui_schedule_hint">Scegli un orario, una volta o a ripetizione</string>
+    <string name="mui_copy_several_hint">Scegli il gruppo, poi spunta i canali</string>
 </resources>

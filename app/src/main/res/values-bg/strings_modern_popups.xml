@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Да се скрие ли %1$s?</string>
     <string name="mpb_hide_confirm_body">Изчезва от програмата и списъците с канали и започва следващият канал. За да го върнете, задръжте OK върху който и да е канал и изберете Управление на видимостта.</string>
     <string name="mpb_keep_it">Запази</string>
+    <string name="mui_new_group_first_channel">„%1$s“ ще е първият канал в нея.</string>
+    <string name="mui_schedule_hint">Изберете час, еднократно или с повторение</string>
+    <string name="mui_copy_several_hint">Изберете групата, после отметнете каналите</string>
 </resources>

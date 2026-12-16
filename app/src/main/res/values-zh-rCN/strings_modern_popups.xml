@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">隐藏 %1$s？</string>
     <string name="mpb_hide_confirm_body">它会从节目指南和频道列表中消失，并开始播放下一个频道。要恢复，请在任意频道上长按 OK，然后选择“管理可见性”。</string>
     <string name="mpb_keep_it">保留</string>
+    <string name="mui_new_group_first_channel">“%1$s”将成为其中的第一个频道。</string>
+    <string name="mui_schedule_hint">选择时间，一次或重复</string>
+    <string name="mui_copy_several_hint">先选择分组，再勾选频道</string>
 </resources>

@@ -8,6 +8,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Assign EPG stays open after you pick (like the old panel), with Next channel / Previous channel at the top, so you can assign several channels in a row. Back closes it.
+- Schedule a recording (channel menu) has Keyword Recording again, like the old dialog, and uses the app's 12/24-hour setting.
+- The channel menu and the pages it opens (Schedule a recording, Copy to group, Show info, Past shows, PIN and confirm boxes) no longer have English-only text.
 - More (⋯ on the play bar) is tidied as on the approved board: only what the bar doesn't already have (Audio, Favorite, Go live and Remind me are on the bar; Remind me shows in More only if you switch it off in Play bar layout). Renamed: Record…, Reload stream, Last channel, Add to Multiview. Screen size is a tile; Channel Order moved out (it's the Edit order button in the Backups list and in Settings); Settings is now All Live TV settings at the bottom; Hide channel is at the bottom and asks first.
 - The pages inside More (Audio, Subtitles, Sleep timer, Record, Stream info, Screen size, Play bar layout, Quick Channels, Channel Order) have one heading with a line under it, one column and bigger text. Play bar layout no longer repeats Bar darkness, Quick Channels and Channel Order, and drops Group name (the Modern bar never showed it).
 - The play bar's Backups button opens the same compact Backups card as ▶ twice (one line per copy, Edit order button).

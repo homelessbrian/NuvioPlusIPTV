@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Skrijem %1$s?</string>
     <string name="mpb_hide_confirm_body">Izgine iz vodiča in seznamov kanalov, začne pa se naslednji kanal. Za vrnitev pridržite OK na katerem koli kanalu in izberite Upravljanje vidnosti.</string>
     <string name="mpb_keep_it">Obdrži</string>
+    <string name="mui_new_group_first_channel">»%1$s« bo prvi kanal v njej.</string>
+    <string name="mui_schedule_hint">Izberite čas, enkrat ali ponavljajoče</string>
+    <string name="mui_copy_several_hint">Izberite skupino, nato označite kanale</string>
 </resources>

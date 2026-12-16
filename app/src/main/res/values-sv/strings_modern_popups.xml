@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Dölja %1$s?</string>
     <string name="mpb_hide_confirm_body">Den försvinner från guiden och dina kanallistor, och nästa kanal börjar spelas. Håll OK på valfri kanal och välj Hantera synlighet för att få tillbaka den.</string>
     <string name="mpb_keep_it">Behåll den</string>
+    <string name="mui_new_group_first_channel">”%1$s” blir den första kanalen i den.</string>
+    <string name="mui_schedule_hint">Välj en tid, en gång eller upprepat</string>
+    <string name="mui_copy_several_hint">Välj gruppen och bocka sedan för kanalerna</string>
 </resources>

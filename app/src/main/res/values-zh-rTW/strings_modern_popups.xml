@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">隱藏 %1$s？</string>
     <string name="mpb_hide_confirm_body">它會從節目表和頻道清單中消失，並開始播放下一個頻道。要恢復，請在任一頻道上長按 OK，然後選擇「管理可見性」。</string>
     <string name="mpb_keep_it">保留</string>
+    <string name="mui_new_group_first_channel">「%1$s」將成為其中的第一個頻道。</string>
+    <string name="mui_schedule_hint">選擇時間，一次或重複</string>
+    <string name="mui_copy_several_hint">先選擇群組，再勾選頻道</string>
 </resources>

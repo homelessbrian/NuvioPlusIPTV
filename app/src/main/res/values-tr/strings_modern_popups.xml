@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">%1$s gizlensin mi?</string>
     <string name="mpb_hide_confirm_body">Rehberden ve kanal listelerinden kaybolur, sonraki kanal oynamaya başlar. Geri getirmek için herhangi bir kanalda OK tuşunu basılı tutun ve Görünürlüğü yönet\'i seçin.</string>
     <string name="mpb_keep_it">Kalsın</string>
+    <string name="mui_new_group_first_channel">“%1$s” içindeki ilk kanal olacak.</string>
+    <string name="mui_schedule_hint">Bir saat seçin, bir kez veya tekrarlı</string>
+    <string name="mui_copy_several_hint">Grubu seçin, sonra kanalları işaretleyin</string>
 </resources>

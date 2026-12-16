@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">%1$s ஐ மறைக்கவா?</string>
     <string name="mpb_hide_confirm_body">இது வழிகாட்டியிலும் சேனல் பட்டியல்களிலும் இருந்து மறையும், அடுத்த சேனல் இயங்கத் தொடங்கும். மீண்டும் கொண்டுவர, எந்த சேனலிலும் OK ஐ அழுத்திப் பிடித்து தெரிவுநிலையை நிர்வகி என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="mpb_keep_it">வைத்திரு</string>
+    <string name="mui_new_group_first_channel">“%1$s” இதில் முதல் சேனலாக இருக்கும்.</string>
+    <string name="mui_schedule_hint">ஒரு நேரத்தைத் தேர்ந்தெடுக்கவும், ஒருமுறை அல்லது மீண்டும்</string>
+    <string name="mui_copy_several_hint">குழுவைத் தேர்ந்தெடுத்து, பின் சேனல்களைத் டிக் செய்யவும்</string>
 </resources>

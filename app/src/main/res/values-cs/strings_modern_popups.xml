@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Skrýt %1$s?</string>
     <string name="mpb_hide_confirm_body">Zmizí z průvodce a ze seznamů kanálů a začne hrát další kanál. Pro vrácení podržte OK na libovolném kanálu a vyberte Spravovat viditelnost.</string>
     <string name="mpb_keep_it">Ponechat</string>
+    <string name="mui_new_group_first_channel">„%1$s“ bude jejím prvním kanálem.</string>
+    <string name="mui_schedule_hint">Vyberte čas, jednou nebo opakovaně</string>
+    <string name="mui_copy_several_hint">Vyberte skupinu a pak zaškrtněte kanály</string>
 </resources>

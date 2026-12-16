@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
 
 /**
  * The shared card of the redesign's dialogs (PIN, new group, delete group, record, fix match...): a dim
@@ -100,7 +102,7 @@ internal fun MuiConfirmDialog(
         MuiDialogButtons {
             if (danger) MuiPill(confirmLabel, selected = false, off = Color(0xFF7A1F25), onClick = onConfirm)
             else MuiPill(confirmLabel, selected = true, onClick = onConfirm)
-            MuiPill("Cancel", selected = false, requester = cancel, onClick = onClose)
+            MuiPill(stringResource(R.string.action_cancel), selected = false, requester = cancel, onClick = onClose)
         }
     }
 }
@@ -142,7 +144,7 @@ internal fun MuiNameDialog(
         Spacer(Modifier.height(20.dp))
         MuiDialogButtons {
             MuiPill(confirmLabel, selected = true, onClick = { onDone(text) })
-            MuiPill("Cancel", selected = false, onClick = onClose)
+            MuiPill(stringResource(R.string.action_cancel), selected = false, onClick = onClose)
         }
     }
 }
@@ -196,11 +198,11 @@ internal fun MuiPinDialog(
                 },
             )
         }
-        if (wrong) MuiText("Wrong PIN, try again", size = 15, color = Mui.Live, modifier = Modifier.padding(top = 10.dp))
+        if (wrong) MuiText(stringResource(R.string.servers_pin_wrong), size = 15, color = Mui.Live, modifier = Modifier.padding(top = 10.dp))
         Spacer(Modifier.height(20.dp))
         MuiDialogButtons {
             MuiPill(confirmLabel, selected = true, onClick = { onDone(pin) })
-            MuiPill("Cancel", selected = false, onClick = onClose)
+            MuiPill(stringResource(R.string.action_cancel), selected = false, onClick = onClose)
         }
     }
 }

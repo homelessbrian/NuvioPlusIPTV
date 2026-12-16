@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Masquer %1$s ?</string>
     <string name="mpb_hide_confirm_body">Elle disparaît du guide et de vos listes de chaînes, et la chaîne suivante démarre. Pour la retrouver, maintenez OK sur une chaîne et choisissez Gérer la visibilité.</string>
     <string name="mpb_keep_it">La garder</string>
+    <string name="mui_new_group_first_channel">« %1$s » sera la première chaîne du groupe.</string>
+    <string name="mui_schedule_hint">Choisissez une heure, une fois ou en répétition</string>
+    <string name="mui_copy_several_hint">Choisissez le groupe, puis cochez les chaînes</string>
 </resources>

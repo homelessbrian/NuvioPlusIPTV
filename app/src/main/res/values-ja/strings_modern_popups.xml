@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">%1$sを非表示にしますか？</string>
     <string name="mpb_hide_confirm_body">番組表とチャンネル一覧から消え、次のチャンネルが再生されます。元に戻すには、いずれかのチャンネルでOKを長押しして［表示の管理］を選びます。</string>
     <string name="mpb_keep_it">残す</string>
+    <string name="mui_new_group_first_channel">「%1$s」がこのグループの最初のチャンネルになります。</string>
+    <string name="mui_schedule_hint">時刻を選んで1回または繰り返し</string>
+    <string name="mui_copy_several_hint">グループを選んでからチャンネルにチェック</string>
 </resources>

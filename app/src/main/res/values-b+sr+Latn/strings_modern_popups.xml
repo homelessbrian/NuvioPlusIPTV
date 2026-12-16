@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Sakriti %1$s?</string>
     <string name="mpb_hide_confirm_body">Nestaje iz vodiča i tvojih lista kanala, a počinje sledeći kanal. Da ga vratiš, drži OK na bilo kom kanalu i izaberi Upravljanje vidljivošću.</string>
     <string name="mpb_keep_it">Zadrži</string>
+    <string name="mui_new_group_first_channel">„%1$s“ će biti prvi kanal u njoj.</string>
+    <string name="mui_schedule_hint">Izaberi vreme, jednom ili ponavljano</string>
+    <string name="mui_copy_several_hint">Izaberi grupu, pa označi kanale</string>
 </resources>

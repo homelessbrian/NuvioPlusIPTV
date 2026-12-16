@@ -170,7 +170,11 @@ private fun PastShowRow(p: com.nuvio.tv.livetv.model.EpgProgram, use24h: Boolean
                     if (marks.isNew) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
                 }
                 val mins = ((p.stopMs - p.startMs) / 60_000L).toInt()
-                val len = if (mins >= 60) "${mins / 60} h" + (if (mins % 60 > 0) " ${mins % 60}" else "") else "$mins min"
+                val len = when {
+                    mins < 60 -> stringResource(R.string.iptv_manual_recording_length_min, mins)
+                    mins % 60 == 0 -> stringResource(R.string.iptv_manual_recording_length_h, mins / 60)
+                    else -> stringResource(R.string.iptv_manual_recording_length_h_min, mins / 60, mins % 60)
+                }
                 MuiText(listOfNotNull(p.category?.takeIf { it.isNotBlank() }, len).joinToString(" · "), size = 12, color = Mui.Dim)
             }
             androidx.compose.material3.Icon(Icons.Filled.Replay, null, tint = if (focused) Mui.accent else Mui.Dim, modifier = Modifier.size(18.dp))
@@ -203,20 +207,23 @@ private fun CopyChips(channels: List<LiveChannel>) {
 internal fun MuiCopyOne(vm: LiveTvViewModel, channel: LiveChannel, onBack: () -> Unit, onDone: () -> Unit) {
     val targets = remember(channel.key) { vm.copyTargets(channel) }
     var creating by remember { mutableStateOf(false) }
+    val newGroupLabel = stringResource(R.string.iptv_guide_new_group_button)
+    val res = androidx.compose.ui.platform.LocalContext.current.resources
+    fun channelCount(n: Int) = res.getQuantityString(R.plurals.iptv_quick_channels_count, n, n)
     if (creating) {
         MuiNameDialog(
-            title = "New group", initial = "", confirmLabel = "Create",
-            hint = "“${channel.name}” will be the first channel in it.",
+            title = stringResource(R.string.mui7_new_group), initial = "", confirmLabel = stringResource(R.string.library_list_create),
+            hint = stringResource(R.string.mui_new_group_first_channel, channel.name),
             onDone = { name -> if (name.isNotBlank()) { vm.createGroupWith(name.trim(), channel); onDone() } else { creating = false } },
             onClose = { creating = false },
         )
         return
     }
     MuiMenu(
-        title = "Copy “${channel.name}” to…", subtitle = "Hold OK on a channel · Copy to group…", onClose = onBack,
+        title = stringResource(R.string.livetv_backups_copy_to_title, channel.name), onClose = onBack,
         items = buildList {
-            add(MuiItem("+ New group", icon = Icons.Filled.Add) { creating = true })
-            targets.forEach { g -> add(MuiItem(g.title, hint = "${g.count} channels", icon = Icons.Filled.ContentCopy) { vm.copyToGroup(g.id, channel); onDone() }) }
+            add(MuiItem(newGroupLabel, icon = Icons.Filled.Add) { creating = true })
+            targets.forEach { g -> add(MuiItem(g.title, hint = channelCount(g.count), icon = Icons.Filled.ContentCopy) { vm.copyToGroup(g.id, channel); onDone() }) }
         },
     )
 }
@@ -227,12 +234,15 @@ internal fun MuiCopySeveral(vm: LiveTvViewModel, channel: LiveChannel, channels:
     val targets = remember(channel.key) { vm.bulkCopyTargets().filter { it.id != channel.groupId } }
     val chosen = remember { mutableStateOf<ChannelGroup?>(null) }
     var creating by remember { mutableStateOf(false) }
+    val newGroupLabel = stringResource(R.string.iptv_guide_new_group_button)
+    val res = androidx.compose.ui.platform.LocalContext.current.resources
+    fun channelCount(n: Int) = res.getQuantityString(R.plurals.iptv_quick_channels_count, n, n)
     val none = stringResource(R.string.mui7_copied_none)
     val copied = stringResource(R.string.mui7_copied_n)
     val target = chosen.value
     if (creating) {
         MuiNameDialog(
-            title = "New group", initial = "", confirmLabel = "Create",
+            title = stringResource(R.string.mui7_new_group), initial = "", confirmLabel = stringResource(R.string.library_list_create),
             onDone = { name -> if (name.isNotBlank()) { vm.createGroupWithChannels(name.trim(), listOf(channel)); onDone() } else { creating = false } },
             onClose = { creating = false },
         )
@@ -240,11 +250,11 @@ internal fun MuiCopySeveral(vm: LiveTvViewModel, channel: LiveChannel, channels:
     }
     if (target == null) {
         MuiMenu(
-            title = "Copy several to…", subtitle = "Pick the group, then tick the channels", onClose = onBack,
+            title = stringResource(R.string.mui7_copy_several), subtitle = stringResource(R.string.mui_copy_several_hint), onClose = onBack,
             header = { CopyChips(listOf(channel)) },
             items = buildList {
-                add(MuiItem("+ New group", icon = Icons.Filled.Add) { creating = true })
-                targets.forEach { g -> add(MuiItem(g.title, hint = "${g.count} channels", icon = Icons.Filled.ContentCopy) { chosen.value = g }) }
+                add(MuiItem(newGroupLabel, icon = Icons.Filled.Add) { creating = true })
+                targets.forEach { g -> add(MuiItem(g.title, hint = channelCount(g.count), icon = Icons.Filled.ContentCopy) { chosen.value = g }) }
             },
         )
         return

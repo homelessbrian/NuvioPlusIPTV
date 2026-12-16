@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Ta fsheh %1$s?</string>
     <string name="mpb_hide_confirm_body">Zhduket nga udhëzuesi dhe listat e kanaleve, dhe nis kanali tjetër. Për ta rikthyer, mbaj shtypur OK në çdo kanal dhe zgjidh Menaxho dukshmërinë.</string>
     <string name="mpb_keep_it">Mbaje</string>
+    <string name="mui_new_group_first_channel">“%1$s” do të jetë kanali i parë në të.</string>
+    <string name="mui_schedule_hint">Zgjidh një orë, një herë ose me përsëritje</string>
+    <string name="mui_copy_several_hint">Zgjidh grupin, pastaj shëno kanalet</string>
 </resources>

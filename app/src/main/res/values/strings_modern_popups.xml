@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Hide %1$s?</string>
     <string name="mpb_hide_confirm_body">It disappears from the guide and your channel lists, and the next channel starts playing. To bring it back, hold OK on any channel and pick Manage visibility.</string>
     <string name="mpb_keep_it">Keep it</string>
+    <string name="mui_new_group_first_channel">“%1$s” will be the first channel in it.</string>
+    <string name="mui_schedule_hint">Pick a time, once or on repeat</string>
+    <string name="mui_copy_several_hint">Pick the group, then tick the channels</string>
 </resources>

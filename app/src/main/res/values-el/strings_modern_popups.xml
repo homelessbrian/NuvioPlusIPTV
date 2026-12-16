@@ -5,4 +5,7 @@
     <string name="mpb_hide_confirm_title">Απόκρυψη %1$s;</string>
     <string name="mpb_hide_confirm_body">Εξαφανίζεται από τον οδηγό και τις λίστες καναλιών σας και ξεκινά το επόμενο κανάλι. Για να το επαναφέρετε, κρατήστε πατημένο το OK σε οποιοδήποτε κανάλι και επιλέξτε Διαχείριση ορατότητας.</string>
     <string name="mpb_keep_it">Διατήρηση</string>
+    <string name="mui_new_group_first_channel">Το «%1$s» θα είναι το πρώτο κανάλι της.</string>
+    <string name="mui_schedule_hint">Επιλέξτε ώρα, μία φορά ή επαναλαμβανόμενα</string>
+    <string name="mui_copy_several_hint">Επιλέξτε την ομάδα και μετά τσεκάρετε τα κανάλια</string>
 </resources>
