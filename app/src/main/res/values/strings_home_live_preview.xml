@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV on Modern Home</string>
+    <string name="home_live_keep">Keep Live TV playing on Home</string>
+    <string name="home_live_keep_hint">Keep the Guide preview on the right while you browse movies and shows.</string>
+    <string name="home_live_rows">Preview channels on Home</string>
+    <string name="home_live_rows_hint">Press OK on a channel to preview it. Press OK again for full screen. Back returns to the Guide.</string>
+    <string name="home_live_mute">Mute the Home preview</string>
+    <string name="home_live_mute_hint">Restore the sound when you return to Live TV.</string>
+    <string name="home_live_timeout">Home preview timeout</string>
+    <string name="home_live_timeout_hint">Stop the live stream after this much time on Home.</string>
+    <string name="home_live_never">Never</string>
+</resources>

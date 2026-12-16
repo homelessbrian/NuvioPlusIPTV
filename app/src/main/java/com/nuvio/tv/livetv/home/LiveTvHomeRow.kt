@@ -255,6 +255,7 @@ private fun LiveTvHomeRowContent(
     val actions = LocalLiveTvHomeActions.current
     val entries by viewModel.homeRow.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
+    val preview = LocalHomePreview.current
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     // The hint by the top row's title shows only while there's a row to open.
     androidx.compose.runtime.DisposableEffect(entries.isNotEmpty()) {
@@ -378,6 +379,13 @@ private fun LiveTvHomeRowContent(
                         showNext = settings.homeRowShowNext,
                         use24h = settings.use24HourClock,
                         onClick = {
+                            if (preview != null) {
+                                if (preview.select(e.channel) { viewModel.playFromHome(e.channel) }) {
+                                    viewModel.markFullscreenOpened()
+                                    actions.openFullscreen()
+                                }
+                                return@HomeCard
+                            }
                             viewModel.playFromHome(e.channel)
                             if (settings.homeRowOpensGuide) actions.openGuide() else {
                                 viewModel.markFullscreenOpened()

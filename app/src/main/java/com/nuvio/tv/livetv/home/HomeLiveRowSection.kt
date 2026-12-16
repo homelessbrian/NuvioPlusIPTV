@@ -208,6 +208,7 @@ private fun ChannelsRow(
     val entries = all[row.id].orEmpty()
     if (entries.isEmpty()) return
     val now by viewModel.now.collectAsStateWithLifecycle()
+    val preview = LocalHomePreview.current
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     val use24h by viewModel.use24h.collectAsStateWithLifecycle()
     val actions = LocalLiveTvHomeActions.current
@@ -243,6 +244,13 @@ private fun ChannelsRow(
                     showNext = row.showNext,
                     use24h = use24h,
                     onClick = {
+                        if (preview != null) {
+                            if (preview.select(e.channel) { viewModel.play(e.channel, row.source) }) {
+                                viewModel.markFullscreenOpened()
+                                actions.openFullscreen()
+                            }
+                            return@ChannelCard
+                        }
                         viewModel.play(e.channel, row.source)
                         if (row.opensGuide) actions.openGuide() else {
                             viewModel.markFullscreenOpened()

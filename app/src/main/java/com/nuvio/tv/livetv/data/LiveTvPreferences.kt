@@ -110,6 +110,10 @@ class LiveTvPreferences @Inject internal constructor(
         val markPlaying = booleanPreferencesKey("mark_playing_channel")
         val showLogos = booleanPreferencesKey("show_channel_logos")
         val showPreview = booleanPreferencesKey("show_preview")
+        val keepLiveOnHome = booleanPreferencesKey("keep_live_on_home")
+        val previewHomeChannels = booleanPreferencesKey("preview_home_channels")
+        val muteHomePreview = booleanPreferencesKey("mute_home_preview")
+        val homePreviewMinutes = intPreferencesKey("home_preview_minutes")
         val showDetails = booleanPreferencesKey("show_program_details")
         val showFavGroup = booleanPreferencesKey("show_favorites_group")
         val showRecentGroup = booleanPreferencesKey("show_recent_group")
@@ -788,6 +792,10 @@ class LiveTvPreferences @Inject internal constructor(
             markPlayingChannel = p[Keys.markPlaying] ?: d.markPlayingChannel,
             showChannelLogos = p[Keys.showLogos] ?: d.showChannelLogos,
             showPreview = p[Keys.showPreview] ?: d.showPreview,
+            keepLiveOnHome = p[Keys.keepLiveOnHome] ?: d.keepLiveOnHome,
+            previewHomeChannels = p[Keys.previewHomeChannels] ?: d.previewHomeChannels,
+            muteHomePreview = p[Keys.muteHomePreview] ?: d.muteHomePreview,
+            homePreviewMinutes = p[Keys.homePreviewMinutes] ?: d.homePreviewMinutes,
             showProgramDetails = p[Keys.showDetails] ?: d.showProgramDetails,
             showFavoritesGroup = p[Keys.showFavGroup] ?: d.showFavoritesGroup,
             showRecentGroup = p[Keys.showRecentGroup] ?: d.showRecentGroup,
@@ -1232,6 +1240,10 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.markPlaying] = s.markPlayingChannel
         p[Keys.showLogos] = s.showChannelLogos
         p[Keys.showPreview] = s.showPreview
+        p[Keys.keepLiveOnHome] = s.keepLiveOnHome
+        p[Keys.previewHomeChannels] = s.previewHomeChannels
+        p[Keys.muteHomePreview] = s.muteHomePreview
+        p[Keys.homePreviewMinutes] = s.homePreviewMinutes
         p[Keys.showDetails] = s.showProgramDetails
         p[Keys.showFavGroup] = s.showFavoritesGroup
         p[Keys.showRecentGroup] = s.showRecentGroup
