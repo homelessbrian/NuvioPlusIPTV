@@ -509,10 +509,6 @@ internal fun MuiLiveTvScreen(
                     onChannelFocus = { lastChannel = it },
                     onTab = { tab = it },
                     onSearch = { searchOpen = true },
-                    onNuvioSearch = {
-                        com.nuvio.tv.livetv.ui.LiveTvSearchBridge.origin.value = com.nuvio.tv.livetv.ui.LiveTvSearchBridge.GUIDE
-                        onFindInNuvio("")
-                    },
                     onShowMenu = { ch, p ->
                         guideCellFocus = MuiFocusMemory.last
                         guideShowMenu = ch to p
@@ -643,7 +639,7 @@ internal fun MuiLiveTvScreen(
                 title = stringResource(R.string.mui_search_channels), initial = ui.searchQuery,
                 onDone = { q ->
                     searchOpen = false
-                    if (q.isBlank()) vm.leaveSearch() else { vm.setSearchQuery(q); jumpGroup = ChannelGroup.SEARCH }
+                    if (q.isBlank()) vm.leaveSearch() else { vm.setSearchQuery(q); if (tab == 0) jumpGroup = ChannelGroup.SEARCH }
                 },
                 onClose = { searchOpen = false },
             )
@@ -787,9 +783,8 @@ private fun MuiBrowse(
     focusTick: Int,
     onChannelFocus: (String) -> Unit,
     onTab: (Int) -> Unit,
+    /** Search (round top-bar button and the Search row in the group lists): filters the guide to matching channels. */
     onSearch: () -> Unit,
-    /** The round Search button: Nuvio's full search, opened as a search from the guide. */
-    onNuvioSearch: () -> Unit = {},
     /** A show's menu in the guide (the screen draws it, over everything). */
     /** Opens the Past shows panel of a channel with catch-up (board 43). */
     onPastShows: (LiveChannel) -> Unit = {},
@@ -1030,7 +1025,7 @@ private fun MuiBrowse(
                 )
             }
             Spacer(Modifier.weight(1f))
-            MuiRoundButton(Icons.Filled.Search, stringResource(R.string.nav_search), size = MuiTopBarHeight, onClick = onNuvioSearch)
+            MuiRoundButton(Icons.Filled.Search, stringResource(R.string.nav_search), size = MuiTopBarHeight, onClick = onSearch)
             Spacer(Modifier.width(10.dp))
             MuiTopRound(Icons.Filled.Tune, stringResource(R.string.mui_guide_tools), requester = toolsFocus, onClick = onTools)
             Spacer(Modifier.width(18.dp))
@@ -1050,7 +1045,7 @@ private fun MuiBrowse(
                 groups = groups,
                 onPickLocked = onPickGroup,
                 onGroupMenu = onGroupMenu,
-                onSearch = onNuvioSearch,
+                onSearch = onSearch,
                 onShowMenu = onShowMenu,
                 onBackToToday = { onGuideDay(today.toEpochDay()) },
                 onUpToTabs = { runCatching { tabReq1.requestFocus() } },

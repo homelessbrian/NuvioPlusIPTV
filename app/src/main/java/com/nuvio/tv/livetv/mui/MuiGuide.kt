@@ -711,6 +711,10 @@ internal fun MuiGuide(
                 true
             },
         ) {
+            // A search with no matches (or an empty group): say so instead of a blank guide.
+            if (channels.isEmpty()) {
+                MuiText(stringResource(R.string.mui_no_channels_here), size = 17, color = Mui.Dim, modifier = Modifier.padding(24.dp))
+            }
             MuiCenterScroll(snapRow = ROW_H) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                 items(channels, key = { it.key }) { ch ->

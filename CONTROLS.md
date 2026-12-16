@@ -76,6 +76,7 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **Browse by channel name** on (Settings › Live TV) | **▲ / ▼** move between channel names · **▶** goes to the show on now · **◀** (tap) or **Back** from the shows goes back to the name · **OK** on a name plays the channel · Hold **OK** on a name: channel options |
 | **◀** on the first show of a row, or **Back** on a show that's on now | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in |
 | **▲ / ▼** in the group list | One group at a time; the guide shows each group as you pass it. **▲** from the first group reaches **Search** (above the groups, level with the times) |
+| **OK** on **Search** | Type a channel name or number: the guide shows only the channels that match (**Back** returns to your group) |
 | **OK** on a group | Shows that group from its first channel and puts the list away (a locked group asks for the PIN first) |
 | **▶** in the group list | Puts the list away: back on the show you were on, or on the first channel if you moved to another group |
 | **◀** in the group list | From a group further down: up to **Search**. On **Search**: Nuvio's menu |
@@ -113,7 +114,7 @@ With more than one playlist (and Group by playlist on), the group lists of both 
 
 With **Show preview** off, **OK** on a channel opens it full screen, and leaving full screen stops it (nothing plays behind the list).
 
-The **Channels** tab works the same way at the ends of the channel list. The round **Search** button next to ⚙ (and **Search** in the ⚙ menu) opens the full search, as a search from the guide.
+The **Channels** tab works the same way at the ends of the channel list. The round **Search** button next to ⚙ (and **Search** at the top of the group lists) filters the guide to the channels whose name or number matches. **Search** in the ⚙ menu opens the full search, as a search from the guide.
 
 **Everywhere in the new look:** coming back into a list, row or grid lands on the item you were last on (the first time: the playing channel, the tab you are on or the option picked). Coming into a row of tabs from above or below lands on the tab you are on; only **◀ / ▶** inside the row switch tabs. While a side panel or menu is open it keeps every button to itself: **◀** never opens the main menu, and **Back** closes it and puts the highlight back on the button that opened it.
 

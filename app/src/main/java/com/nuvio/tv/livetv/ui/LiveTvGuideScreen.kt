@@ -1598,8 +1598,8 @@ private fun LiveTvGuideScreenBody(
                             pinGroup = g
                             pinWrong = false
                         } else if (g.id == ChannelGroup.SEARCH) {
-                            LiveTvSearchBridge.origin.value = LiveTvSearchBridge.GUIDE
-                            onOpenNuvioSearch()
+                            // Filters the guide to the channels that match (like the phone app).
+                            searchOpen = true
                         } else {
                             if (g.id != ui.selectedGroupId) {
                                 viewModel.selectGroup(g.id)
@@ -3000,6 +3000,8 @@ private fun LiveTvGuideScreenBody(
                 onSearch = { q ->
                     searchOpen = false
                     viewModel.setSearchQuery(q)
+                    groupsOpen = false
+                    column = GuideColumn.CHANNEL
                     row = 0
                     resetToNow()
                     scope.launch { delay(80); runCatching { gridFocus.requestFocus() } }
