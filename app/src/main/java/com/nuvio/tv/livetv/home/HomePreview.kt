@@ -6,6 +6,18 @@
  */
 package com.nuvio.tv.livetv.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,12 +52,16 @@ internal class HomePreview(
     val playback: LiveTvPlaybackController,
     val settings: LiveTvSettings,
     val channelKey: String?,
+    private val allowed: (LiveChannel) -> Boolean = { true },
     private val request: (String) -> Unit,
 ) {
     val active get() = channelKey != null
+    var rowHero by mutableStateOf<LiveHero?>(null)
+
 
     /** True opens fullscreen using the existing tune. Focus alone never starts a stream. */
     fun select(channel: LiveChannel, tune: () -> Unit): Boolean {
+        if (!allowed(channel)) return false
         if (channelKey == channel.key && playback.state.value.channelKey == channel.key &&
             playback.state.value.error == null) return true
         request(channel.key)
@@ -83,15 +99,17 @@ internal fun rememberHomePreview(): HomePreview? {
     }.collectAsStateWithLifecycle(initialValue = playback.state.value.channelKey)
     val key = current?.takeIf { it == requested }
     val channel = key?.let { playback.sportsProbeChannel }?.takeIf { it.key == key }
-    val visible = if (channel != null) {
-        val user by prefs.userState.collectAsStateWithLifecycle(initialValue = null)
-        val unlocked by ParentalControls.unlocked.collectAsStateWithLifecycle()
-        remember(channel, settings, user, unlocked) {
-            user?.let { liveTvChannelVisibility(listOf(channel), it, settings).visible.isNotEmpty() } == true
+    val user = prefs.userState.collectAsStateWithLifecycle(initialValue = null)
+    val unlocked by ParentalControls.unlocked.collectAsStateWithLifecycle()
+    val allowed = remember(settings, profile, user) {
+        { candidate: LiveChannel ->
+            prefs.activeProfileReady.value && prefs.activeProfileId.value == profile &&
+                user.value?.let { liveTvChannelVisibility(listOf(candidate), it, settings).visible.isNotEmpty() } == true
         }
-    } else false
-    return remember(playback, settings, profile, key, visible) {
-        HomePreview(playback, settings, key.takeIf { visible }) { requested = it }
+    }
+    val visible = remember(channel, allowed, user.value, unlocked) { channel != null && allowed(channel) }
+    return remember(playback, settings, allowed, key, visible) {
+        HomePreview(playback, settings, key.takeIf { visible }, allowed) { requested = it }
     }
 }
 
@@ -122,12 +140,29 @@ internal fun HomePreviewSurface(preview: HomePreview, modifier: Modifier) {
         }
     }
     KeepScreenAwake(true)
-    LivePlayerSurface(
-        player = player,
-        subtitleAppearance = settings.subtitleAppearance,
-        modifier = modifier,
-        useSurfaceView = true,
-        cornerRadiusPx = with(LocalDensity.current) { 12.dp.toPx() },
-        onAttached = { playback.onSurfaceAttached() },
-    )
+    Box(modifier, contentAlignment = Alignment.Center) {
+        LivePlayerSurface(
+            player = player,
+            subtitleAppearance = settings.subtitleAppearance,
+            modifier = Modifier.fillMaxSize(),
+            useSurfaceView = true,
+            cornerRadiusPx = with(LocalDensity.current) { 12.dp.toPx() },
+            onAttached = { playback.onSurfaceAttached() },
+        )
+        PreviewStatus(playback)
+    }
+}
+
+@Composable
+private fun PreviewStatus(playback: LiveTvPlaybackController) {
+    val state by playback.state.collectAsStateWithLifecycle()
+    val failed = state.error != null && state.reconnectAttempt == 0
+    if (!failed && state.reconnectAttempt == 0 && (!state.isBuffering || state.hasRenderedVideoFrame)) return
+    Box(Modifier.fillMaxSize().background(Color.Black, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+        if (failed) {
+            Text(stringResource(R.string.home_live_error), Modifier.padding(20.dp), color = Color.White)
+        } else {
+            CircularProgressIndicator(Modifier.size(32.dp), color = Color.White)
+        }
+    }
 }

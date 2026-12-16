@@ -244,7 +244,7 @@ private fun ChannelsRow(
                     showNext = row.showNext,
                     use24h = use24h,
                     onClick = {
-                        if (preview != null) {
+                        if (preview?.settings?.previewHomeChannels == true) {
                             if (preview.select(e.channel) { viewModel.play(e.channel, row.source) }) {
                                 viewModel.markFullscreenOpened()
                                 actions.openFullscreen()

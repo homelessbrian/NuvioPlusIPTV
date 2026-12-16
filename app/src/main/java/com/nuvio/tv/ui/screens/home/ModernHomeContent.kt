@@ -1174,10 +1174,10 @@ fun ModernHomeContent(
             }
 
             // Live TV fork: a highlighted Live TV or Sports card gets its own text block (LiveHeroTitle).
-            val liveHeroShownState = remember {
+            val liveHeroShownState = remember(livePreview) {
                 derivedStateOf {
                     val liveKey = activeRowKey.value?.takeIf { com.nuvio.tv.livetv.home.isLiveHomeRowKey(it) }
-                    liveRowHeroState.value?.takeIf { liveKey != null && it.rowKey == liveKey }
+                    livePreview?.rowHero ?: liveRowHeroState.value?.takeIf { liveKey != null && it.rowKey == liveKey }
                 }
             }
             IsolatedReadScope {
@@ -1254,7 +1254,7 @@ fun ModernHomeContent(
             val stableOnPreloadAdjacentItem = remember(onPreloadAdjacentItem) { { item: MetaPreview -> onPreloadAdjacentItem(item) } }
 
             ModernHomeRowsList(
-                homePreview = livePreview?.takeIf { it.settings.previewHomeChannels },
+                homePreview = livePreview,
                 carouselRows = carouselRows,
                 verticalRowListState = verticalRowListState,
                 focusedItemByRow = stableFocusedItemByRow,

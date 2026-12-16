@@ -269,6 +269,14 @@ private fun LiveTvHomeRowContent(
     // first channel, so the page doesn't lurch while the row is still growing.
     var catcherFocused by remember { mutableStateOf(false) }
     var rowHasFocus by remember { mutableStateOf(false) }
+    if (preview?.active == true && rowHasFocus) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val focused = entries.firstOrNull { it.channel.key == lastFocusedKey }
+        androidx.compose.runtime.DisposableEffect(preview, focused, now, settings.use24HourClock) {
+            preview.rowHero = focused?.let { channelHero(context, "home-channel", it, settings.use24HourClock, now) }
+            onDispose { preview.rowHero = null }
+        }
+    }
     // With an update banner above the page, Up from the Live TV row goes on to the banner: the
     // spot is skipped while the row has the highlight (it used to catch Up, so the banner could
     // never be reached while the row was there).
@@ -379,7 +387,7 @@ private fun LiveTvHomeRowContent(
                         showNext = settings.homeRowShowNext,
                         use24h = settings.use24HourClock,
                         onClick = {
-                            if (preview != null) {
+                            if (preview?.settings?.previewHomeChannels == true) {
                                 if (preview.select(e.channel) { viewModel.playFromHome(e.channel) }) {
                                     viewModel.markFullscreenOpened()
                                     actions.openFullscreen()

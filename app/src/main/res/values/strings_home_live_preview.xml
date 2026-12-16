@@ -10,4 +10,5 @@
     <string name="home_live_timeout">Home preview timeout</string>
     <string name="home_live_timeout_hint">Stop the live stream after this much time on Home.</string>
     <string name="home_live_never">Never</string>
+    <string name="home_live_error">Channel unavailable. Select the channel again to retry.</string>
 </resources>
