@@ -792,7 +792,9 @@ internal fun MuiGuide(
                                         x = x, w = w, title = marks.title, live = live, past = p.stopMs <= now,
                                         liveTag = schedule == null && marks.live && p.stopMs > now, newTag = schedule == null && marks.isNew,
                                         times = scheduleText ?: if (settings.showProgramTimes && w > 64.dp) com.nuvio.tv.livetv.ui.formatRange(p.startMs, p.stopMs, settings.use24HourClock) else null,
-                                        progress = if (live) p.progress(now) else 0f,
+                                        // The bar runs to the now line: measured across the part of the show that's on screen
+                                        // (the block is cut at the window's left edge), not the whole show.
+                                        progress = if (live) ((ppm * ((now - windowStart) / 60_000f) - x - 3.dp) / (w - 6.dp).coerceAtLeast(1.dp)).coerceIn(0f, 1f) else 0f,
                                         replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
                                         onFocus = {
