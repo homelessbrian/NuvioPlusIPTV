@@ -16,23 +16,20 @@ import com.nuvio.tv.ui.theme.NuvioTheme
  * Sports hub. Neutral grays only; the selected theme still supplies the accent (the focus ring,
  * the highlight), so this never replaces a color the user picked.
  *
- * [on] is a Compose state set from the Live TV settings in MainActivity, so screens that read it
- * (directly or through SportsLook) redraw as soon as the switch changes.
+ * [on] is always true now: the Modern Interface is the only look.
  */
 internal object ModernLook {
-    var on by mutableStateOf(false)
+    /** The Modern Interface is the app's only look now (the classic look is being retired). */
+    var on by mutableStateOf(true)
 
-    /**
-     * Whether this build offers the Modern Interface at all: test builds (and debug builds) only,
-     * until every Live TV screen has the new look. Release builds always show the classic look.
-     */
-    var available = false
+    /** Kept for the screens that still ask: the Modern Interface is offered in every build. */
+    var available = true
 
-    /** Turns the look on only where it is offered; set from MainActivity. */
-    fun applySwitch(wanted: Boolean) { on = available && wanted }
+    /** The old on/off switch no longer exists: the look stays on whatever was saved. */
+    fun applySwitch(@Suppress("UNUSED_PARAMETER") wanted: Boolean) { on = true }
 
-    fun detectAvailable(context: android.content.Context) {
-        available = context.packageName.endsWith(".test") || com.nuvio.tv.BuildConfig.DEBUG
+    fun detectAvailable(@Suppress("UNUSED_PARAMETER") context: android.content.Context) {
+        available = true
     }
 
     val Background = Color(0xFF000000)   // screen: pure OLED black

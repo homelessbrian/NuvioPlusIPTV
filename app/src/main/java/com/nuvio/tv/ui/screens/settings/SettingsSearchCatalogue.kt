@@ -85,6 +85,7 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_show_all_channels, R.string.iptv_settings_the_group_with_every_channel_in_it)
         row(R.string.iptv_settings_group_by_playlist, R.string.iptv_settings_with_more_than_one_playlist_each_playlist_s)
         row(R.string.iptv_settings_show_channel_counts, R.string.iptv_settings_the_number_of_channels_next_to_each_group)
+        row(R.string.mui_set_group_icons, R.string.mui_set_group_icons_summary)
         row(R.string.iptv_settings_group_order, R.string.iptv_settings_how_the_group_list_is_sorted_your_order)
         row(R.string.iptv_group_duplicate_channels, R.string.iptv_group_duplicate_channels_hint)
         row(R.string.iptv_settings_channel_order, R.string.iptv_settings_how_channels_are_sorted_in_every_group_favorites)
@@ -101,11 +102,10 @@ internal fun settingsSearchCatalogue(
     live(SettingsCategory.LIVE_TV, LiveTvPage.GUIDE, "layout") {
         row(R.string.iptv_settings_show_info_panel, R.string.iptv_settings_the_panel_with_the_highlighted_show_s_poster)
         row(R.string.iptv_settings_show_preview_window, R.string.iptv_settings_the_small_video_of_the_highlighted_channel_in)
-        if (com.nuvio.tv.livetv.ui.ModernLook.available) {
-            row(R.string.iptv_settings_modern_interface, R.string.iptv_settings_modern_interface_summary)
-        }
+        row(R.string.iptv_settings_modern_size, R.string.iptv_settings_modern_size_summary)
+        row(R.string.iptv_settings_modern_full_bar, R.string.iptv_settings_modern_full_bar_summary)
+        row(R.string.iptv_settings_modern_flags, R.string.iptv_settings_modern_flags_summary)
         row(R.string.iptv_settings_smaller_info_panel_preview, R.string.iptv_settings_shrinks_the_top_of_the_guide_to_about)
-        row(R.string.iptv_settings_guide_darkness, R.string.iptv_settings_how_dark_the_info_panel_at_the_top)
         row(R.string.iptv_settings_show_posters, R.string.iptv_settings_posters_for_what_s_on_from_your_addons)
         row(R.string.iptv_settings_show_playlist_name_in_info_panel, R.string.iptv_settings_which_playlist_the_highlighted_channel_comes_from)
         row(R.string.iptv_settings_show_channel_name_logo, R.string.iptv_settings_the_channel_line_at_the_top_of_the)
@@ -122,7 +122,6 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_show_channel_numbers, R.string.iptv_settings_the_number_in_front_of_each_channel)
         row(R.string.iptv_settings_show_channel_logos, R.string.iptv_settings_the_logo_in_front_of_each_channel_name)
         row(R.string.iptv_settings_outline_the_playing_channel, R.string.iptv_settings_a_red_outline_around_the_channel_you_re)
-        row(R.string.iptv_settings_guide_size, R.string.iptv_settings_how_big_the_text_and_rows_in_the)
         row(R.string.iptv_settings_show_times_in_the_guide, R.string.iptv_settings_each_show_s_start_and_end_time_under)
         row(R.string.iptv_settings_show_episode_numbers, R.string.iptv_settings_episode_numbers_like_s2_e5_after_show_titles)
         row(R.string.iptv_settings_show_the_now_line, R.string.iptv_settings_the_line_that_marks_the_current_time_across)
@@ -132,6 +131,7 @@ internal fun settingsSearchCatalogue(
     }
     live(SettingsCategory.LIVE_TV, LiveTvPage.PLAYBACK, "watching") {
         row(R.string.iptv_settings_open_live_tv_on, R.string.iptv_settings_open_live_tv_on_summary)
+        row(R.string.mui_set_open_tab, R.string.mui_set_open_tab_summary)
         row(R.string.iptv_settings_play_last_channel_in_the_preview, R.string.iptv_settings_opening_live_tv_starts_the_channel_you_watched)
         row(R.string.iptv_settings_start_in_full_screen, R.string.iptv_settings_the_first_time_you_open_live_tv_after)
         row(R.string.iptv_settings_simple_live_tv, R.string.iptv_settings_simple_live_tv_description)
@@ -171,7 +171,6 @@ internal fun settingsSearchCatalogue(
     }
     live(SettingsCategory.LIVE_TV, LiveTvPage.INTEGRATION, "search_streams") {
         row(R.string.iptv_settings_preview_channels_behind_search, R.string.iptv_settings_ok_on_a_channel_plays_it_behind_the)
-        row(R.string.iptv_settings_movies_series_2, R.string.iptv_settings_titles_from_your_nuvio_addons)
         row(R.string.iptv_settings_on_demand_in_streams, R.string.iptv_settings_your_provider_s_copy_offered_with_your_addon)
         row(R.string.iptv_settings_on_demand_tab_position, R.string.iptv_settings_where_its_tab_goes_in_the_stream_list)
         row(R.string.iptv_settings_let_auto_play_pick_on_demand, R.string.iptv_settings_only_when_its_tab_is_first_and_auto)

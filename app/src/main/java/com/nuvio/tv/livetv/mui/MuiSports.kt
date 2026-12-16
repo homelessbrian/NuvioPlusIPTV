@@ -277,6 +277,41 @@ internal fun MuiSportsScreen(
     }
 
     /**
+     * Game Autoplay (Settings › Sports › Watching), as on the classic Sports page: with it on, OK on a live game goes
+     * straight to full screen on the channel it picks; when it can't pick one, the game page opens instead.
+     */
+    var autoplayGame by remember { mutableStateOf<SportsEvent?>(null) }
+    val autoplayPickSource = stringResource(R.string.iptv_sports_autoplay_pick_source)
+    fun openGame(ev: SportsEvent) {
+        if (settings.gameAutoplay != com.nuvio.tv.livetv.sports.SportsAutoplayMode.OFF && ev.state == GameState.LIVE) autoplayGame = ev
+        else drawer = ev
+    }
+    val autoplayLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(autoplayLifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) autoplayGame = null
+        }
+        autoplayLifecycle.lifecycle.addObserver(observer)
+        onDispose { autoplayLifecycle.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(autoplayGame) {
+        val ev = autoplayGame ?: return@LaunchedEffect
+        val candidates = matches[ev.id].orEmpty().ifEmpty {
+            vm.repo.findChannelsNow(ev)
+            kotlinx.coroutines.withTimeoutOrNull(6_000L) {
+                vm.matches.first { !it[ev.id].isNullOrEmpty() }[ev.id].orEmpty()
+            }.orEmpty()
+        }
+        val picked = vm.autoplaySource(ev, candidates, settings.gameAutoplay, settings.gameAutoplayChecks)
+        val started = picked != null && vm.startAutoplay(ev, picked)
+        autoplayGame = null
+        if (started) onOpenLive() else {
+            drawer = ev
+            if (picked == null) com.nuvio.tv.livetv.record.LiveTvNotice.show(autoplayPickSource)
+        }
+    }
+
+    /**
      * Hold OK on a game card (boards 35 and 34): its best channel plays in the Sports video window (with the window
      * off in Sports settings: full screen). A game none of your channels has opens its game page instead.
      */
@@ -420,7 +455,7 @@ internal fun MuiSportsScreen(
                         d == null -> Note(if (loading) stringResource(R.string.mui_loading_scores) else (problem ?: stringResource(R.string.mui_loading)))
                         chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, onOpen = { event, opener ->
                                 gameOpener = opener
-                                drawer = event
+                                openGame(event)
                             }, onFollow = { followTab = MuiFollowTab.TEAMS; followOpen = true },
                             // One video surface at a time: while a game page is open, its own window shows the video.
                             videoOn = settings.videoWindow && drawer == null, events = remember(known, events) { (known + events).distinctBy { it.id } },
@@ -434,7 +469,7 @@ internal fun MuiSportsScreen(
                             allEvents = events, dayRange = dayRange,
                             onOpen = { event, opener ->
                                 gameOpener = opener
-                                drawer = event
+                                openGame(event)
                             },
                             onLeague = { leaguePick = it.id },
                             onSeeAll = { view = "leagues" },

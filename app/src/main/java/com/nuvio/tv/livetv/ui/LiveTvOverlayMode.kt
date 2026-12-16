@@ -91,9 +91,10 @@ internal fun LiveTvOverlayMode(
     onClose: () -> Unit,
     onFindInNuvio: (EpgProgram, LiveChannel) -> Unit
 ) {
-    // Guide Size (Settings → Live TV) sets the size of overlay mode too: text, icons and rows.
+    // Interface size (Settings → Live TV → Look) sizes overlay mode through MuiScale; the old
+    // Guide Size only applies to the classic look.
     val sizeSettings by viewModel.settings.collectAsStateWithLifecycle()
-    val (textScale, rowScale) = when (sizeSettings.effectiveGuideSize) {
+    val (textScale, rowScale) = if (ModernLook.on) 1f to 1f else when (sizeSettings.effectiveGuideSize) {
         "COMPACT" -> 0.93f to 0.85f
         "LARGE" -> 1.2f to 1.2f
         "XLARGE" -> 1.4f to 1.4f
@@ -1507,7 +1508,7 @@ internal fun LiveTvBackupFlyout(
     onEditOrder: (() -> Unit)? = null
 ) {
     val sizeSettings by viewModel.settings.collectAsStateWithLifecycle()
-    val (textScale, rowScale) = when (sizeSettings.effectiveGuideSize) {
+    val (textScale, rowScale) = if (ModernLook.on) 1f to 1f else when (sizeSettings.effectiveGuideSize) {
         "COMPACT" -> 0.93f to 0.85f
         "LARGE" -> 1.2f to 1.2f
         "XLARGE" -> 1.4f to 1.4f

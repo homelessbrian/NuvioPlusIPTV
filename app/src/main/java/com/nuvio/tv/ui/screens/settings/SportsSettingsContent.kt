@@ -193,19 +193,17 @@ fun SportsSettingsContent(
                             onClick = { dialog = "scoreDelay" }
                         )
                     }
-                    if (com.nuvio.tv.livetv.ui.ModernLook.on) {
-                        val designs = listOf(
-                            "gradient" to stringResource(R.string.mui_sports_card_gradient),
-                            "split" to stringResource(R.string.mui_sports_card_split)
-                        )
-                        SettingsActionRow(
-                            title = stringResource(R.string.mui_sports_card_design),
-                            subtitle = stringResource(R.string.mui_sports_card_design_hint),
-                            value = designs.firstOrNull { it.first == s.cardDesign }?.second ?: stringResource(R.string.mui_sports_card_gradient),
-                            leadingIcon = Icons.Default.Tune,
-                            onClick = { update { it.copy(cardDesign = designs[(designs.indexOfFirst { d -> d.first == it.cardDesign } + 1).mod(designs.size)].first) } }
-                        )
-                    }
+                    val designs = listOf(
+                        "gradient" to stringResource(R.string.mui_sports_card_gradient),
+                        "split" to stringResource(R.string.mui_sports_card_split)
+                    )
+                    SettingsActionRow(
+                        title = stringResource(R.string.mui_sports_card_design),
+                        subtitle = stringResource(R.string.mui_sports_card_design_hint),
+                        value = designs.firstOrNull { it.first == s.cardDesign }?.second ?: stringResource(R.string.mui_sports_card_gradient),
+                        leadingIcon = Icons.Default.Tune,
+                        onClick = { update { it.copy(cardDesign = designs[(designs.indexOfFirst { d -> d.first == it.cardDesign } + 1).mod(designs.size)].first) } }
+                    )
                     SettingsToggleRow(
                         stringResource(R.string.iptv_sports_score_info_bar),
                         stringResource(R.string.iptv_sports_score_info_bar_hint),

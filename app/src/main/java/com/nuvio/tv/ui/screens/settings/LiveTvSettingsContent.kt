@@ -84,7 +84,6 @@ import com.nuvio.tv.livetv.model.OpenGroup
 import com.nuvio.tv.livetv.ui.LiveTvSettingsViewModel
 import com.nuvio.tv.livetv.ui.TextInputDialog
 import com.nuvio.tv.ui.components.NuvioDialog
-import com.nuvio.tv.livetv.model.effectiveGuideSize
 import com.nuvio.tv.ui.screens.collection.NuvioTextField
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.brandWordmarkResource
@@ -739,8 +738,8 @@ internal fun LiveTvSettingsContent(
                         s.showGroupCounts,
                         { update { it.copy(showGroupCounts = !it.showGroupCounts) } }
                     )
-                    // The new look only: the flag or icon in front of each group.
-                    if (com.nuvio.tv.livetv.ui.ModernLook.available && s.modernInterface) SettingsToggleRow(
+                    // The flag or icon in front of each group.
+                    SettingsToggleRow(
                         context.getString(R.string.mui_set_group_icons),
                         context.getString(R.string.mui_set_group_icons_summary),
                         s.groupIcons,
@@ -885,34 +884,24 @@ internal fun LiveTvSettingsContent(
                     focusFirst = firstFocus(LiveTvPage.GUIDE)
                 ) {
                     SubHeading(context.getString(R.string.iptv_settings_look))
-                    // Offered in test builds only, until every Live TV screen has the new look.
-                    if (com.nuvio.tv.livetv.ui.ModernLook.available) SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_modern_interface),
-                        context.getString(R.string.iptv_settings_modern_interface_summary),
-                        s.modernInterface,
-                        { update { it.copy(modernInterface = !it.modernInterface) } }
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_settings_modern_size),
+                        subtitle = context.getString(R.string.iptv_settings_modern_size_summary),
+                        value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, s.modernSize),
+                        onClick = { update { it.copy(modernSize = com.nuvio.tv.livetv.modern.modernNext(it.modernSize, listOf("compact", "default", "large", "xlarge"))) } }
                     )
-                    // The Modern Interface's own options: shown only while it is on.
-                    if (com.nuvio.tv.livetv.ui.ModernLook.available && s.modernInterface) {
-                        SettingsActionRow(
-                            title = context.getString(R.string.iptv_settings_modern_size),
-                            subtitle = context.getString(R.string.iptv_settings_modern_size_summary),
-                            value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, s.modernSize),
-                            onClick = { update { it.copy(modernSize = com.nuvio.tv.livetv.modern.modernNext(it.modernSize, listOf("compact", "default", "large", "xlarge"))) } }
-                        )
-                        SettingsActionRow(
-                            title = context.getString(R.string.iptv_settings_modern_full_bar),
-                            subtitle = context.getString(R.string.iptv_settings_modern_full_bar_summary),
-                            value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, if (s.modernFullBar == "full") "fade" else s.modernFullBar),
-                            onClick = { update { it.copy(modernFullBar = com.nuvio.tv.livetv.modern.modernNext(if (it.modernFullBar == "full") "fade" else it.modernFullBar, listOf("fade", "panel"))) } }
-                        )
-                        SettingsToggleRow(
-                            context.getString(R.string.iptv_settings_modern_flags),
-                            context.getString(R.string.iptv_settings_modern_flags_summary),
-                            s.modernFlags,
-                            { update { it.copy(modernFlags = !it.modernFlags) } }
-                        )
-                    }
+                    SettingsActionRow(
+                        title = context.getString(R.string.iptv_settings_modern_full_bar),
+                        subtitle = context.getString(R.string.iptv_settings_modern_full_bar_summary),
+                        value = com.nuvio.tv.livetv.modern.modernOptionLabel(context, if (s.modernFullBar == "full") "fade" else s.modernFullBar),
+                        onClick = { update { it.copy(modernFullBar = com.nuvio.tv.livetv.modern.modernNext(if (it.modernFullBar == "full") "fade" else it.modernFullBar, listOf("fade", "panel"))) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.iptv_settings_modern_flags),
+                        context.getString(R.string.iptv_settings_modern_flags_summary),
+                        s.modernFlags,
+                        { update { it.copy(modernFlags = !it.modernFlags) } }
+                    )
                     SubHeading(context.getString(R.string.iptv_settings_top_of_the_guide))
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_show_info_panel),
@@ -931,17 +920,6 @@ internal fun LiveTvSettingsContent(
                         context.getString(R.string.iptv_settings_shrinks_the_top_of_the_guide_to_about),
                         s.smallHeader,
                         { update { it.copy(smallHeader = !it.smallHeader) } }
-                    )
-                    // Guide darkness is a classic-look setting (the Modern guide always uses its open look).
-                    if (!com.nuvio.tv.livetv.ui.ModernLook.on) SettingsActionRow(
-                        title = context.getString(R.string.iptv_settings_guide_darkness),
-                        subtitle = context.getString(R.string.iptv_settings_how_dark_the_info_panel_at_the_top),
-                        value = when (s.guideInfoBackground) { "darker" -> context.getString(R.string.iptv_settings_standard); "solid" -> context.getString(R.string.iptv_settings_darkest); else -> context.getString(R.string.iptv_settings_lightest) },
-                        onClick = {
-                            update {
-                                it.copy(guideInfoBackground = when (it.guideInfoBackground) { "standard" -> "darker"; "darker" -> "solid"; else -> "standard" })
-                            }
-                        }
                     )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_show_posters),
@@ -1093,30 +1071,6 @@ internal fun LiveTvSettingsContent(
                         s.markPlayingChannel,
                         { update { it.copy(markPlayingChannel = !it.markPlayingChannel) } }
                     )
-                    var pickingGuideSize by remember { mutableStateOf(false) }
-                    val guideSizes = listOf(
-                        Triple("COMPACT", context.getString(R.string.iptv_settings_compact), context.getString(R.string.iptv_settings_slimmer_rows_slightly_smaller_text_about_two_more)),
-                        Triple("STANDARD", context.getString(R.string.iptv_settings_standard), context.getString(R.string.iptv_settings_the_usual_size)),
-                        Triple("LARGE", context.getString(R.string.iptv_settings_large), context.getString(R.string.iptv_settings_bigger_text_and_rows_about_three_fewer_channels)),
-                        Triple("XLARGE", context.getString(R.string.iptv_settings_extra_large), context.getString(R.string.iptv_settings_the_biggest_text_and_rows_about_five_fewer))
-                    )
-                    val currentSize = s.effectiveGuideSize
-                    SettingsActionRow(
-                        title = context.getString(R.string.iptv_settings_guide_size),
-                        subtitle = context.getString(R.string.iptv_settings_how_big_the_text_and_rows_in_the),
-                        value = guideSizes.firstOrNull { it.first == currentSize }?.second ?: context.getString(R.string.iptv_settings_standard),
-                        onClick = { pickingGuideSize = true }
-                    )
-                    if (pickingGuideSize) ActionListDialog(
-                        title = context.getString(R.string.iptv_settings_guide_size),
-                        actions = guideSizes.map { (key, label, _) ->
-                            (if (key == currentSize) "$label  ✓" else label) to {
-                                pickingGuideSize = false
-                                update { it.copy(guideSize = key, compactRows = key == "COMPACT") }
-                            }
-                        },
-                        onDismiss = { pickingGuideSize = false }
-                    )
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_show_times_in_the_guide),
                         context.getString(R.string.iptv_settings_each_show_s_start_and_end_time_under),
@@ -1180,8 +1134,8 @@ internal fun LiveTvSettingsContent(
                         value = openGroupLabel(context, s.openGroup),
                         onClick = { dialog = LiveDialog.OpenGroupChoice }
                     )
-                    // The new look only: which tab (Guide or Channels) Live TV opens on.
-                    if (com.nuvio.tv.livetv.ui.ModernLook.available && s.modernInterface) SettingsActionRow(
+                    // Which tab (Guide or Channels) Live TV opens on.
+                    SettingsActionRow(
                         title = context.getString(R.string.mui_set_open_tab),
                         subtitle = context.getString(R.string.mui_set_open_tab_summary),
                         value = context.getString(when (s.openLiveTvTab) { "channels" -> R.string.mui_channels; "last" -> R.string.mui_set_open_tab_last; else -> R.string.mui_guide }),
@@ -1646,50 +1600,6 @@ internal fun LiveTvSettingsContent(
                         s.searchPreview,
                         { update { it.copy(searchPreview = !it.searchPreview) } }
                     )
-                    // Search from Home and the side menu always shows everything; these set what
-                    // search shows when it's opened from the guide or from On Demand. The Modern
-                    // Interface's search has tabs (Everything / Live TV / On Demand / Movies & series)
-                    // that decide this, so it leaves these out.
-                    if (!com.nuvio.tv.livetv.ui.ModernLook.on) {
-                    SubHeading(context.getString(R.string.iptv_settings_search_from_the_guide_shows))
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_live_tv),
-                        context.getString(R.string.iptv_settings_channels_and_shows_in_the_guide),
-                        s.guideSearchLive,
-                        { update { it.copy(guideSearchLive = !it.guideSearchLive) } }
-                    )
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_movies_series_2),
-                        context.getString(R.string.iptv_settings_titles_from_your_nuvio_addons),
-                        s.guideSearchCatalog,
-                        { update { it.copy(guideSearchCatalog = !it.guideSearchCatalog) } }
-                    )
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_on_demand),
-                        context.getString(R.string.iptv_settings_your_provider_s_own_movies_and_series),
-                        s.guideSearchOnDemand,
-                        { update { it.copy(guideSearchOnDemand = !it.guideSearchOnDemand) } }
-                    )
-                    SubHeading(context.getString(R.string.iptv_settings_search_from_on_demand_shows))
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_live_tv),
-                        context.getString(R.string.iptv_settings_channels_and_shows_in_the_guide),
-                        s.onDemandSearchLive,
-                        { update { it.copy(onDemandSearchLive = !it.onDemandSearchLive) } }
-                    )
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_movies_series_2),
-                        context.getString(R.string.iptv_settings_titles_from_your_nuvio_addons),
-                        s.onDemandSearchCatalog,
-                        { update { it.copy(onDemandSearchCatalog = !it.onDemandSearchCatalog) } }
-                    )
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_on_demand),
-                        context.getString(R.string.iptv_settings_your_provider_s_own_movies_and_series),
-                        s.onDemandSearchOnDemand,
-                        { update { it.copy(onDemandSearchOnDemand = !it.onDemandSearchOnDemand) } }
-                    )
-                    }
                     SubHeading(context.getString(R.string.iptv_settings_streams_list))
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_on_demand_in_streams),

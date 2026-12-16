@@ -895,7 +895,14 @@ class LiveTvPreferences @Inject internal constructor(
             modernCardGradient = p[Keys.modernCardGradient] ?: d.modernCardGradient,
             modernFullBar = p[Keys.modernFullBar] ?: d.modernFullBar,
             modernFlags = p[Keys.modernFlags] ?: d.modernFlags,
-            modernSize = p[Keys.modernSize] ?: d.modernSize,
+            // Guide Size was replaced by Interface size: a TV that never picked an Interface size
+            // keeps the size it had picked for the guide.
+            modernSize = p[Keys.modernSize] ?: when (p[Keys.guideSize]?.ifBlank { null } ?: if (p[Keys.compactRows] == true) "COMPACT" else "") {
+                "COMPACT" -> "compact"
+                "LARGE" -> "large"
+                "XLARGE" -> "xlarge"
+                else -> d.modernSize
+            },
             audioPassthrough = p[Keys.audioPassthrough] ?: d.audioPassthrough,
             showPosters = p[Keys.showPosters] ?: d.showPosters,
             vodMergeDuplicates = p[Keys.vodMergeDuplicates] ?: d.vodMergeDuplicates,
