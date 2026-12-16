@@ -10,6 +10,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -114,6 +116,7 @@ import com.nuvio.tv.livetv.ui.LiveTvFullscreen
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 import com.nuvio.tv.livetv.ui.PauseLiveTvInBackground
 import com.nuvio.tv.livetv.ui.aspectModeOf
+import com.nuvio.tv.livetv.ui.BarPart
 import com.nuvio.tv.livetv.ui.formatClock
 import com.nuvio.tv.livetv.ui.guideBackdrop
 import kotlinx.coroutines.delay
@@ -548,7 +551,7 @@ internal fun MuiLiveTvScreen(
             val videoModifier = when {
                 full -> Modifier.fillMaxSize()
                 settings.showPreview && r != null -> Modifier
-                    .offset { IntOffset((r.left - rootPos.x).roundToInt(), (r.top - rootPos.y).roundToInt()) }
+                    .absoluteOffset { IntOffset((r.left - rootPos.x).roundToInt(), (r.top - rootPos.y).roundToInt()) }
                     .size(with(sd) { r.width.toDp() }, with(sd) { r.height.toDp() })
                     .clip(RoundedCornerShape(14.dp))
                 else -> Modifier.size(1.dp)
@@ -981,6 +984,17 @@ private fun MuiBrowse(
     val firstGuideDate = Instant.ofEpochMilli(now - settings.epgPastHours.coerceAtLeast(1) * 3_600_000L).atZone(zone).toLocalDate()
     val lastGuideDate = today.plusDays(settings.epgFutureDays.coerceAtLeast(1).toLong())
     val guideDate = guideEpochDay?.let(LocalDate::ofEpochDay)?.coerceIn(firstGuideDate, lastGuideDate)
+    // The preview and the toolbar share the same end column. Without artwork the
+    // picture can use the full bar and its gap, even in the smaller header.
+    val guide = tab == 1
+    val artwork = settings.showProgramDetails && BarPart.POSTER !in remember(settings.guideInfoHidden) {
+        BarPart.parse(settings.guideInfoHidden)
+    }
+    val panelHeight = if (settings.smallHeader) 104.dp else 156.dp
+    val previewWidth = if (guide && settings.showPreview) {
+        (panelHeight + if (artwork) 36.dp else MuiTopBarRowHeight + 8.dp) * (16f / 9f)
+    } else 0.dp
+    val endInset = if (previewWidth > 0.dp) previewWidth + 20.dp else 0.dp
     // Design frame: the same margin on both sides (and the bottom), so Channels and Guide line up and
     // nothing touches or passes the screen edge; the pills sit 27 from the top.
     Column(
@@ -991,7 +1005,7 @@ private fun MuiBrowse(
         // ---- top bar: coming up from the lists always lands on the tab you are on
         Row(
             // The floating navigation pill sits in the top-left corner: the tabs start after its measured edge.
-            Modifier.fillMaxWidth().height(50.dp).muiNavPillInset(reserveNavPill, MuiMargin)
+            Modifier.fillMaxWidth().height(MuiTopBarRowHeight).padding(end = endInset).muiNavPillInset(reserveNavPill, MuiMargin)
                 .focusProperties { enter = { if (tab == 1) tabReq1 else tabReq0 } }
                 .focusGroup(),
             verticalAlignment = Alignment.CenterVertically,
@@ -1012,22 +1026,33 @@ private fun MuiBrowse(
             MuiTopRound(Icons.Filled.CalendarMonth, stringResource(R.string.iptv_settings_guide), selected = tab == 1, modifier = downToList, requester = tabReq1, showName = tab == 1, onClick = { onTab(1) })
             Spacer(Modifier.width(10.dp))
             MuiTopRound(Icons.Filled.Tv, stringResource(R.string.iptv_settings_channels), selected = tab == 0, modifier = downToList, requester = tabReq0, showName = tab == 0, onClick = { onTab(0) })
-            val guideFilters = vm.guideFilters.collectAsStateWithLifecycle().value
-            if (tab == 1 && guideFilters.active) {
-                val coverage by vm.guideFilterCoverage.collectAsStateWithLifecycle()
-                val status = com.nuvio.tv.livetv.ui.guideListingFilterStatus(guideFilters, coverage)
-                val language = if (guideFilters.listings == com.nuvio.tv.livetv.model.GuideListings.ALL)
-                    " · " + com.nuvio.tv.livetv.ui.guideLanguageLabel(guideFilters.language) else ""
-                Spacer(Modifier.width(14.dp))
-                MuiText(
-                    status ?: (stringResource(R.string.livetv_guide_filtered) + language),
-                    size = 14, weight = FontWeight.SemiBold, color = Mui.accent
-                )
-            }
-            Spacer(Modifier.weight(1f))
+            if (guide) {
+                Spacer(Modifier.width(MuiTopBarGap))
+                MuiRoundButton(Icons.Filled.Search, stringResource(R.string.nav_search), size = MuiTopBarHeight, onClick = onSearch)
+                Spacer(Modifier.width(MuiTopBarGap))
+            } else Spacer(Modifier.weight(1f))
             MuiTopRound(Icons.Filled.Tune, stringResource(R.string.mui_guide_tools), requester = toolsFocus, onClick = onTools)
             Spacer(Modifier.width(18.dp))
-            MuiBarClock(clock)
+            if (guide) {
+                BoxWithConstraints(Modifier.weight(1f)) {
+                    val guideFilters = vm.guideFilters.collectAsStateWithLifecycle().value
+                    val compact = maxWidth < if (guideFilters.active) 395.dp else 205.dp
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        MuiBarClock(if (compact) formatClock(now, use24h) else clock)
+                        if (guideFilters.active) {
+                            val coverage by vm.guideFilterCoverage.collectAsStateWithLifecycle()
+                            val status = com.nuvio.tv.livetv.ui.guideListingFilterStatus(guideFilters, coverage)
+                            val language = if (guideFilters.listings == com.nuvio.tv.livetv.model.GuideListings.ALL)
+                                " · " + com.nuvio.tv.livetv.ui.guideLanguageLabel(guideFilters.language) else ""
+                            Spacer(Modifier.width(14.dp))
+                            MuiText(
+                                status ?: (stringResource(R.string.livetv_guide_filtered) + language),
+                                size = 14, weight = FontWeight.SemiBold, color = Mui.accent
+                            )
+                        }
+                    }
+                }
+            } else MuiBarClock(clock)
         }
         Spacer(Modifier.height(if (tab == 1) 8.dp else 29.dp))
 
@@ -1039,7 +1064,7 @@ private fun MuiBrowse(
                 groupId = ui.selectedGroupId,
                 onWatch = onWatch, onWatchArchive = onWatchArchive, onChannelMenu = onChannelMenu,
                 pickedDate = guideDate,
-                onPreviewRect = onPreviewRect, playing = playing,
+                onPreviewRect = onPreviewRect, playing = playing, previewWidth = previewWidth,
                 groups = groups,
                 onPickLocked = onPickGroup,
                 onGroupMenu = onGroupMenu,
