@@ -44,17 +44,13 @@ internal class MusicRuntime(val profile: Int, val account: AccountScope) {
     val musicNavidromeSync by lazy { MusicNavidromeSyncStore(this) }
     val musicNavidromeSetup by lazy { MusicNavidromeSetupStore(this) }
     val musicPartyManager by lazy { MusicPartyManagerStore(this) }
-    val musicPhoneSetup by lazy { MusicPhoneSetupStore(this) }
+    val musicPhoneSetup by lazy { MusicPhoneSetupStore() }
     val musicPlayer by lazy { MusicPlayerStore(this) }
     val musicQueueStore by lazy { MusicQueueStorage(this) }
     val musicScrobbler by lazy { MusicScrobblerStore(this) }
     val musicSecurePreferences by lazy { MusicSecurePreferencesStore(this) }
     val musicSettings by lazy { MusicSettingsStore(this) }
     val musicShareServerManager by lazy { MusicShareServerManagerStore(this) }
-    val musicSpotifyImport by lazy { MusicSpotifyImportStore(this) }
-    val musicSpotifyLink by lazy { MusicSpotifyLinkStore(this) }
-    val musicSpotifyWebSession by lazy { MusicSpotifyWebSessionStore(this) }
-    val musicSpotifyWebSync by lazy { MusicSpotifyWebSyncStore(this) }
     val musicStreamResolver by lazy { MusicStreamResolverStore(this) }
     val musicWebDav by lazy { MusicWebDavStore(this) }
 
@@ -63,7 +59,7 @@ internal class MusicRuntime(val profile: Int, val account: AccountScope) {
     fun prepare(app: Context) {
         for (store in listOf("nuvio_music_queue", "nuvio_music_library", "nuvio_music_addons_secure",
                 "nuvio_music_lastfm_secure", "nuvio_music_webdav", "nuvio_music_navidrome",
-                "nuvio_music_drive", "music_spotify_web_secure")) {
+                "nuvio_music_drive")) {
             musicSecurePreferences.open(app, store)
         }
     }
@@ -75,7 +71,6 @@ internal class MusicRuntime(val profile: Int, val account: AccountScope) {
         musicPhoneSetup.stop()
         musicNavidromeSetup.stop()
         musicShareServerManager.stop()
-        musicSpotifyLink.stop()
         app.stopService(Intent(app, MusicPlaybackService::class.java))
         app.stopService(Intent(app, MusicDownloadService::class.java))
         musicPlayer.release()
@@ -121,9 +116,5 @@ val MusicScrobbler get() = library.musicScrobbler
 internal val MusicSecurePreferences get() = library.musicSecurePreferences
 val MusicSettings get() = library.musicSettings
 val MusicShareServerManager get() = library.musicShareServerManager
-val MusicSpotifyImport get() = library.musicSpotifyImport
-val MusicSpotifyLink get() = library.musicSpotifyLink
-val MusicSpotifyWebSession get() = library.musicSpotifyWebSession
-val MusicSpotifyWebSync get() = library.musicSpotifyWebSync
 val MusicStreamResolver get() = library.musicStreamResolver
 val MusicWebDav get() = library.musicWebDav

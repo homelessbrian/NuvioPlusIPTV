@@ -586,7 +586,7 @@ android {
         }
     }
     sourceSets.getByName("test").java.srcDirs(videoSources.resolve("test"), musicSources.resolve("test"))
-    for (key in listOf("SPOTIFY_CLIENT_ID", "SPOTIFY_LINK_BASE_URL", "LASTFM_API_KEY", "LASTFM_SECRET")) {
+    for (key in listOf("LASTFM_API_KEY", "LASTFM_SECRET")) {
         val value = providers.environmentVariable(key).orNull?.trim()?.takeIf { it.isNotEmpty() }
             ?: resolveProperty(devProperties, localProperties, key)
         defaultConfig.buildConfigField("String", key, buildConfigString(value))

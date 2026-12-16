@@ -13,22 +13,17 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.server.DeviceIpAddress
 import com.nuvio.tv.core.util.withAppLocale
 import fi.iki.elonen.NanoHTTPD
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import java.util.UUID
 
 enum class MusicPhoneTarget(val label: String, val path: String) {
     WEBDAV("WebDAV", "webdav"),
-    LASTFM("Last.fm", "lastfm"),
-    SPOTIFY("Spotify", "spotify")
+    LASTFM("Last.fm", "lastfm")
 }
 
 data class MusicPhoneSetupState(
@@ -37,24 +32,21 @@ data class MusicPhoneSetupState(
     val url: String? = null,
     val connected: Boolean = false,
     val message: String? = null,
-    val error: String? = null,
-    val progress: String? = null,
-    val result: String? = null
+    val error: String? = null
 )
 
 /**
- * The shared "link it on your phone" page used by WebDAV, Last.fm and Spotify.
+ * The shared "link it on your phone" page used by WebDAV and Last.fm.
  *
  * Navidrome keeps its own specialised page because it also has a token-auth client and a
  * different confirmation flow. This manager handles the simpler integrations with one form page.
  */
-class MusicPhoneSetupStore internal constructor(private val library: MusicRuntime) {
+class MusicPhoneSetupStore internal constructor() {
     private val _state = MutableStateFlow(MusicPhoneSetupState())
     val state: StateFlow<MusicPhoneSetupState> = _state.asStateFlow()
 
     private var server: PhoneSetupServer? = null
     private var appContext: Context? = null
-    private val scope = CoroutineScope(SupervisorJob(library.job) + Dispatchers.IO)
     private val handler = Handler(Looper.getMainLooper())
     private val timeout = Runnable {
         if (server != null) {
@@ -158,48 +150,6 @@ class MusicPhoneSetupStore internal constructor(private val library: MusicRuntim
                     app.withAppLocale().getString(R.string.music_phone_lastfm_signed_in, account)
                 }
             }
-            MusicPhoneTarget.SPOTIFY -> {
-                val playlist = fields.optString("playlist").trim()
-                if (playlist.isBlank()) {
-                    Result.failure(IllegalArgumentException("Paste a Spotify playlist link."))
-                } else {
-                    _state.update {
-                        it.copy(progress = "Reading playlist…", error = null, result = null)
-                    }
-                    scope.launch {
-                        MusicSpotifyImport.import(
-                            app,
-                            playlist,
-                            onProgress = { done, total ->
-                                _state.update {
-                                    it.copy(progress = "Matched $done of $total tracks…")
-                                }
-                            }
-                        ).fold(
-                            onSuccess = { result ->
-                                _state.update {
-                                    it.copy(
-                                        connected = true,
-                                        progress = null,
-                                        result = "Imported ${result.imported} of " +
-                                            "${result.total} tracks into “${result.playlistName}”."
-                                    )
-                                }
-                                handler.postDelayed({ closeServer() }, 15_000L)
-                            },
-                            onFailure = { error ->
-                                _state.update {
-                                    it.copy(
-                                        progress = null,
-                                        error = error.message ?: "The playlist couldn't be imported."
-                                    )
-                                }
-                            }
-                        )
-                    }
-                    Result.success("Import started")
-                }
-            }
         }
     }
 }
@@ -220,7 +170,6 @@ private class PhoneSetupServer(
         return when {
             path.isEmpty() -> page()
             path == "connect" && session.method == Method.POST -> connect(session)
-            path == "api/state" -> json(stateJson())
             else -> notFound()
         }
     }
@@ -246,7 +195,7 @@ private class PhoneSetupServer(
                 json(
                     JSONObject()
                         .put("ok", true)
-                        .put("status", if (target == MusicPhoneTarget.SPOTIFY) "started" else "connected")
+                        .put("status", "connected")
                         .put("message", message)
                 )
             },
@@ -259,18 +208,6 @@ private class PhoneSetupServer(
                 )
             }
         )
-    }
-
-    private fun stateJson(): JSONObject {
-        val state = MusicPhoneSetup.state.value
-        return JSONObject().apply {
-            put("running", state.running)
-            put("connected", state.connected)
-            put("message", state.message ?: "")
-            put("error", state.error ?: "")
-            put("progress", state.progress ?: "")
-            put("result", state.result ?: "")
-        }
     }
 
     private fun json(body: JSONObject): Response =

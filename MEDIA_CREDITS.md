@@ -91,9 +91,7 @@ affiliated with or endorsed by Google or YouTube.
   (lyrics-api.boidu.dev), Bini Lyrics (lyrics-api.binimum.org) and
   [YouTube Music](https://music.youtube.com/). Caption translation uses
   Google Translate or [MyMemory](https://mymemory.translated.net/) by Translated.
-- Music supports [Navidrome](https://www.navidrome.org/), WebDAV, Spotify,
-  Last.fm and Google Drive. The Spotify web client references
-  [ThetaDev's spotify-secrets project](https://code.thetadev.de/ThetaDev/spotify-secrets).
+- Music supports [Navidrome](https://www.navidrome.org/), WebDAV, Last.fm and Google Drive.
   These are service integrations. The respective providers and rights holders
   retain their rights to names, artwork, recordings, lyrics and metadata.
 

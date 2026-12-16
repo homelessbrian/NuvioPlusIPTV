@@ -27,12 +27,5 @@
             android:name=".music.MusicPartyService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-
-        <activity
-            android:name=".music.SpotifyLoginActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
-            android:screenOrientation="landscape"
-            android:theme="@style/Theme.MyApplication" />
     </application>
 </manifest>

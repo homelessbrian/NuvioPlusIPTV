@@ -79,11 +79,6 @@
         <input id="lf-pass" type="password" autocomplete="current-password" placeholder="Last.fm password">
       </div>
 
-      <div id="spotify" class="target hidden">
-        <label for="sp-playlist">Playlist link</label>
-        <input id="sp-playlist" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://open.spotify.com/playlist/…">
-      </div>
-
       <button id="connect" type="submit">Connect</button>
     </form>
 
@@ -103,6 +98,12 @@
 <script>
 (() => {
   const target = new URLSearchParams(location.search).get('target') || 'webdav';
+  if (target !== 'webdav' && target !== 'lastfm') {
+    document.getElementById('form').remove();
+    document.getElementById('title').textContent = 'Invalid setup link';
+    document.getElementById('lead').textContent = 'Open a new link from your TV.';
+    return;
+  }
   const form = document.getElementById('form');
   const connect = document.getElementById('connect');
   const status = document.getElementById('status');
@@ -112,26 +113,21 @@
   const successText = document.getElementById('success-text');
   const notes = {
     webdav: 'The TV tests the folder before saving. Credentials are stored on the TV for streaming.',
-    lastfm: 'Sign in with your Last.fm account. The password is sent once to Last.fm and never stored; only the session key stays on the TV.',
-    spotify: 'The TV reads the public playlist, matches tracks in the music catalogue and saves a normal local playlist. This can take a minute.'
+    lastfm: 'Sign in with your Last.fm account. The password is sent once to Last.fm and never stored; only the session key stays on the TV.'
   };
   const titles = {
     webdav: 'Link WebDAV',
-    lastfm: 'Link Last.fm',
-    spotify: 'Import a Spotify playlist'
+    lastfm: 'Link Last.fm'
   };
   const leads = {
     webdav: 'Type the collection URL and credentials here instead of the TV remote.',
-    lastfm: 'Type your Last.fm username and password here instead of the TV remote.',
-    spotify: 'Paste a public Spotify playlist link; the TV does the import.'
+    lastfm: 'Type your Last.fm username and password here instead of the TV remote.'
   };
   document.getElementById(target).classList.remove('hidden');
   document.getElementById('title').textContent = titles[target] || 'Link a service';
   document.getElementById('lead').textContent = leads[target] || '';
   document.getElementById('note').textContent = notes[target] || '';
-  if (target === 'spotify') connect.textContent = 'Start import';
 
-  let pollTimer = null;
   function showStatus(message, kind) {
     status.className = kind || '';
     status.textContent = message || '';
@@ -148,35 +144,13 @@
       username: document.getElementById('wd-user').value.trim(),
       password: document.getElementById('wd-pass').value,
       lastfmUsername: document.getElementById('lf-user').value.trim(),
-      lastfmPassword: document.getElementById('lf-pass').value,
-      playlist: document.getElementById('sp-playlist').value.trim()
+      lastfmPassword: document.getElementById('lf-pass').value
     };
-  }
-  async function pollImport() {
-    try {
-      const response = await fetch('api/state', {cache: 'no-store'});
-      const data = await response.json();
-      if (data.error) {
-        showStatus(data.error, 'error');
-        connect.disabled = false;
-        connect.textContent = 'Try import again';
-        clearInterval(pollTimer);
-        pollTimer = null;
-      } else if (data.result) {
-        showSuccess('Imported', data.result);
-        clearInterval(pollTimer);
-        pollTimer = null;
-      } else if (data.progress) {
-        showStatus(data.progress, 'ok');
-      }
-    } catch (error) {
-      showStatus('Lost the TV connection. Keep this page on the same Wi-Fi.', 'error');
-    }
   }
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     connect.disabled = true;
-    connect.textContent = target === 'spotify' ? 'Starting…' : 'Saving…';
+    connect.textContent = 'Saving…';
     showStatus('', '');
     try {
       const response = await fetch('connect', {
@@ -188,21 +162,14 @@
       if (!data.ok) {
         showStatus(data.message || 'Could not save those details.', 'error');
         connect.disabled = false;
-        connect.textContent = target === 'spotify' ? 'Start import' : 'Connect';
+        connect.textContent = 'Connect';
         return;
       }
-      if (target === 'spotify') {
-        showStatus('Import started. Matching tracks on the TV…', 'ok');
-        connect.textContent = 'Importing…';
-        pollTimer = setInterval(pollImport, 2000);
-        pollImport();
-      } else {
-        showSuccess('Connected', data.message || 'The TV saved your details.');
-      }
+      showSuccess('Connected', data.message || 'The TV saved your details.');
     } catch (error) {
       showStatus('Could not reach the TV. Keep this page on the same Wi-Fi.', 'error');
       connect.disabled = false;
-      connect.textContent = target === 'spotify' ? 'Start import' : 'Connect';
+      connect.textContent = 'Connect';
     }
   });
 })();

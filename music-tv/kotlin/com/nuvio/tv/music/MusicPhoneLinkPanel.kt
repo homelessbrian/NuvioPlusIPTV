@@ -161,19 +161,6 @@ internal fun MusicPhoneLinkPanel(
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
             )
-            state.progress?.let {
-                Spacer(Modifier.height(8.dp))
-                Text(text = it, color = MusicPalette.accentTeal, fontSize = 11.sp)
-            }
-            state.result?.let {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = it,
-                    color = MusicPalette.accentTeal,
-                    fontSize = 11.sp,
-                    textAlign = TextAlign.Center
-                )
-            }
             state.message?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(text = it, color = MusicPalette.accentTeal, fontSize = 11.sp)

@@ -47,7 +47,6 @@ integrations you operate, set the following privately. Never commit credentials.
 
 | Integration | Private build settings |
 | --- | --- |
-| Spotify authorization bridge | `SPOTIFY_CLIENT_ID`, `SPOTIFY_LINK_BASE_URL` |
 | Last.fm | `LASTFM_API_KEY`, `LASTFM_SECRET` |
 | Google Drive uploads | Existing TV `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` settings |
 
