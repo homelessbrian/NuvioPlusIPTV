@@ -88,6 +88,8 @@ private fun ValueTile(label: String, value: String, modifier: Modifier, requeste
     }
 }
 
+// Guide filter dropdown contributed by ghbarker (2026) for Nuvio + IPTV.
+// https://github.com/homelessbrian/NuvioPlusIPTV/pull/379
 @Composable
 private fun <T> FilterDropdown(
     label: String,
