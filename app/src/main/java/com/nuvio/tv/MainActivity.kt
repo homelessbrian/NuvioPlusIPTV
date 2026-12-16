@@ -1632,6 +1632,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         }
 
         val freshOpen = savedInstanceState == null
+        // First-frame startup scheduling contributed by ghbarker (2026) for Nuvio + IPTV.
+        // https://github.com/homelessbrian/NuvioPlusIPTV/pull/385
         window.decorView.doOnAttach { view ->
             val observer = view.viewTreeObserver
             observer.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
