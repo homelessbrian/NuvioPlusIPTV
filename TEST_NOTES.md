@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Guide: moving Up and Down feels like the old guide again. The list stays still and only the highlight moves; it shifts straight away by a row only at the top or bottom of the screen, and the times no longer slide sideways as you go up and down.
 - Guide: the progress lines under what's on now all end at the current-time line again, like the old guide (shows that started before the left edge had lines that were too long or too short).
 - Assign EPG stays open after you pick (like the old panel), with Next channel / Previous channel at the top, so you can assign several channels in a row. Back closes it.
 - Schedule a recording (channel menu) has Keyword Recording again, like the old dialog, and uses the app's 12/24-hour setting.

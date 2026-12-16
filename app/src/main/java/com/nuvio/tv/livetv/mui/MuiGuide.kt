@@ -244,6 +244,24 @@ internal fun MuiGuide(
     fun replayable(ch: LiveChannel, p: EpgProgram) =
         p.stopMs <= now && ch.catchup != null && com.nuvio.tv.livetv.data.CatchupUrlBuilder.isAvailable(ch, p, now)
 
+    /**
+     * Up / Down, as in the classic guide: the list stays still and only the highlight moves; at the top or
+     * bottom edge the list moves straight away by whole rows, just far enough to show the row. True if it moved.
+     */
+    suspend fun showRow(to: Int): Boolean {
+        val info = listState.layoutInfo
+        val visible = info.visibleItemsInfo
+        if (visible.isEmpty()) return false
+        val first = visible.firstOrNull { it.offset >= info.viewportStartOffset }?.index ?: visible.first().index
+        val whole = visible.count { it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset }.coerceAtLeast(1)
+        val last = first + whole - 1
+        return when {
+            to < first -> { listState.scrollToItem(to); true }
+            to > last -> { listState.scrollToItem((to - whole + 1).coerceAtLeast(0)); true }
+            else -> false
+        }
+    }
+
     /** Focuses the show on now (or the first one there is) on row [idx], scrolling it into view first. */
     suspend fun focusNow(idx: Int, centre: Boolean = true) {
         val ch = channels.getOrNull(idx) ?: return
@@ -574,7 +592,7 @@ internal fun MuiGuide(
         }
 
         // ---- rows. Up and Down land on the show at the same time in the next channel (not on whichever
-        // cell happens to be nearest), the list keeps the row you are on in the middle, and Left and Right
+        // cell happens to be nearest), the list stays still until you reach its top or bottom edge (as in the classic guide), and Left and Right
         // only scroll when the show would otherwise be off the edge.
         Box(
             // The rows run all the way to the bottom of the screen, like the group list beside them (the last row may
@@ -686,11 +704,7 @@ internal fun MuiGuide(
                 val ch = channels[to]
                 if (onName) {
                     scope.launch {
-                        if (listState.layoutInfo.visibleItemsInfo.none { it.index == to }) {
-                            listState.scrollToItem((to - 2).coerceAtLeast(0))
-                            withFrameNanos { }
-                            withFrameNanos { }
-                        }
+                        if (showRow(to)) { withFrameNanos { }; withFrameNanos { } }
                         var ok = runCatching { reqFor(nameKey(ch)).requestFocus() }.getOrDefault(false)
                         if (!ok) { withFrameNanos { }; runCatching { reqFor(nameKey(ch)).requestFocus() } }
                     }
@@ -702,11 +716,7 @@ internal fun MuiGuide(
                 nav.vertical = true
                 nav.holdLeft = true
                 scope.launch {
-                    if (listState.layoutInfo.visibleItemsInfo.none { it.index == to }) {
-                        listState.scrollToItem((to - 2).coerceAtLeast(0))
-                        withFrameNanos { }
-                        withFrameNanos { }
-                    }
+                    if (showRow(to)) { withFrameNanos { }; withFrameNanos { } }
                     var ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false)
                     if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
                     if (!ok) nav.vertical = false
@@ -723,7 +733,7 @@ internal fun MuiGuide(
                     muiEmptyChannelsText(vm, groupId, searchQuery, vm.uiState.collectAsStateWithLifecycle().value.hasSources),
                     size = 17, color = Mui.Dim, maxLines = 6, modifier = Modifier.padding(24.dp))
             }
-            MuiCenterScroll(snapRow = ROW_H) {
+            GuideRowScroll {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                 items(channels, key = { it.key }) { ch ->
                     val list = (overrideOf(ch) ?: programs[ch.key]).orEmpty()
@@ -1027,6 +1037,33 @@ private class GuideNav(var anchor: Long) {
     }
 }
 
+/**
+ * The channel list moves like the classic guide's: not at all while the row you move to is wholly on screen,
+ * otherwise straight away (no glide), just far enough to show it. No centring. (Up / Down move it by whole rows: showRow.)
+ */
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+@Composable
+private fun GuideRowScroll(content: @Composable () -> Unit) {
+    val spec = remember {
+        object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
+                get() = androidx.compose.animation.core.snap()
+
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+                val end = offset + size
+                return when {
+                    offset >= -1f && end <= containerSize + 1f -> 0f
+                    offset < 0f -> offset
+                    else -> end - containerSize
+                }
+            }
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec, content = content,
+    )
+}
+
 /** Rows scroll sideways only far enough to show the cell you moved to; no centring on this axis. */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 @Composable
@@ -1041,8 +1078,9 @@ private fun GuideEdgeScroll(keepLeft: () -> Boolean, content: @Composable () -> 
                 val end = offset + size
                 return when {
                     offset >= 0f && end <= containerSize -> 0f
-                    // Up / Down onto a show that started before the left edge: leave the times where they are.
-                    offset < 0f -> if (keep() && end > 0f) 0f else offset
+                    // Up / Down: the times stay where they are (as in the classic guide), as long as part of the show is on screen.
+                    keep() && end > 0f && offset < containerSize -> 0f
+                    offset < 0f -> offset
                     size > containerSize -> offset
                     else -> end - containerSize
                 }
