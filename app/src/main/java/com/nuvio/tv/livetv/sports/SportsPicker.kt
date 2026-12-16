@@ -701,7 +701,7 @@ private fun Modifier.focusUp(target: FocusRequester?): Modifier =
  * ▲ and ▼. The highlight stays on the button you pressed, so pressing again keeps moving the row.
  */
 @Composable
-private fun ArrangeDialog(follows: SportsFollows, viewModel: SportsViewModel, onDismiss: () -> Unit) {
+internal fun ArrangeDialog(follows: SportsFollows, viewModel: SportsViewModel, onDismiss: () -> Unit) {
     val keys = remember(follows) { SportsRows.rowKeys(follows) }
     val reqs = remember { HashMap<String, FocusRequester>() }
     fun req(k: String) = reqs.getOrPut(k) { FocusRequester() }

@@ -169,7 +169,7 @@ object SportsLaunch {
     @Volatile private var returnTo: SportsReturn? = null
     @Volatile private var focusEvent: String? = null
     @Volatile private var returnSetAt = 0L
-    fun openedFromSports(eventId: String? = null) { returnTo = SportsReturn(eventId); focusEvent = eventId; returnSetAt = System.currentTimeMillis() }
+    fun openedFromSports(eventId: String? = null) { returnTo = SportsReturn(eventId); focusEvent = eventId; lastReplay = null; returnSetAt = System.currentTimeMillis() }
     /** Back goes to the game, even when this live channel has already moved on to another show. */
     fun openedLiveChannelFromEndedGame(eventId: String) {
         openedFromSports()
@@ -180,7 +180,7 @@ object SportsLaunch {
     fun takeReturnToSports(): Boolean = (returnTo != null).also { returnTo = null }
     val isWatchingFromSports: Boolean get() = returnTo != null
     val watchingEventId: String? get() = returnTo?.eventId
-    fun clearReturn() { returnTo = null; focusEvent = null }
+    fun clearReturn() { returnTo = null; focusEvent = null; lastReplay = null }
     /** Live TV closed some other way: Back there no longer goes to Sports. */
     fun dropReturn() {
         // Not while Live TV is still opening (its screens are swapped in once on the way).

@@ -176,7 +176,10 @@ internal fun MuiSportsScreen(
     viewModel: SportsViewModel = hiltViewModel(),
 ) {
     val vm = viewModel
-    remember { SportsLaunch.takeFocusEvent()?.let { ReturnCard.id = it }; 0 }
+    // Back from Live TV: the game it was watched from (its card gets the highlight) and, after a replay or highlight
+    // played from that game's page, the replay (the page opens again with the highlight on it, as on the classic page).
+    val returnEvent = remember { SportsLaunch.takeFocusEvent()?.also { ReturnCard.id = it } }
+    val returnReplay = remember { SportsLaunch.takeLastReplay()?.takeIf { returnEvent != null } }
     val events by vm.events.collectAsStateWithLifecycle()
     val known by vm.known.collectAsStateWithLifecycle()
     val matches by vm.matches.collectAsStateWithLifecycle()
@@ -211,6 +214,15 @@ internal fun MuiSportsScreen(
     var pillMenu by remember { mutableStateOf<String?>(null) }
     var ufcEvent by remember { mutableStateOf<SportsEvent?>(null) }
     var moveLeague by remember { mutableStateOf<League?>(null) }
+    var arrangeOpen by remember { mutableStateOf(false) }
+    // From Sports settings: "Arrange My Sports" opens its list, "Teams & leagues you follow" the follow page. The
+    // first visit (nothing followed, never set up) opens the follow page by itself, as the classic page did.
+    LaunchedEffect(Unit) {
+        val arrange = SportsLaunch.takeOpenArrange()
+        val pick = SportsLaunch.takeOpenPicker()
+        if (arrange) arrangeOpen = true
+        else if (pick || vm.isFirstVisit()) { followTab = MuiFollowTab.TEAMS; followOpen = true }
+    }
 
     val chip = chipSaved ?: if (follows.isEmpty) CHIP_ALL else CHIP_MINE
     val query = SportsPageQuery(day, chip, sportPick, null, leaguePick)
@@ -255,6 +267,15 @@ internal fun MuiSportsScreen(
         SportsLaunch.takeOpenEvent()
         origin = SportsLaunch.takeOpenFrom()
         drawer = found
+    }
+    // Back from a replay or highlight: its game page again (once the game is loaded), highlight on that replay.
+    var replayReopened by remember { mutableStateOf(returnReplay == null) }
+    LaunchedEffect(known, events) {
+        if (replayReopened) return@LaunchedEffect
+        val id = returnEvent ?: return@LaunchedEffect
+        val found = known.firstOrNull { it.id == id } ?: events.firstOrNull { it.id == id } ?: return@LaunchedEffect
+        replayReopened = true
+        if (drawer == null) drawer = found
     }
     BackHandler(enabled = origin != null && drawer == null) { origin?.let { onReturnTo(it.route) } }
 
@@ -598,9 +619,11 @@ internal fun MuiSportsScreen(
             onWatch = { m -> watch(ev, m) },
             onWatchHighlight = { m -> SportsLaunch.openedFromSports(ev.id); SportsLaunch.watchedReplay(m.channel.key); vm.playReplay(m) { onOpenLive() } },
             onPlayRecording = { id -> SportsLaunch.openedFromSports(ev.id); onPlayRecording(id) },
-            onOpenAddons = onOpenAddons)
+            onOpenAddons = onOpenAddons,
+            backReplay = returnReplay?.takeIf { ev.id == returnEvent })
     }
-    if (followOpen) MuiFollowPage(vm, followTab, reserveNavPill, onClose = { followOpen = false })
+    if (followOpen) MuiFollowPage(vm, followTab, reserveNavPill, onClose = { followOpen = false; vm.repo.markSetUp() })
+    if (arrangeOpen) com.nuvio.tv.livetv.sports.ArrangeDialog(follows, vm) { arrangeOpen = false }
 }
 
 // ------------------------------------------------------------------ small pieces

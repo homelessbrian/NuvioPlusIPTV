@@ -208,6 +208,8 @@ internal fun MuiGamePage(
     onPlayRecording: (String) -> Unit,
     /** Add-ons (the Nuvio Live Sports suggestion). */
     onOpenAddons: () -> Unit,
+    /** Back from watching this replay or highlight (its channel key): the highlight goes back on it. */
+    backReplay: String? = null,
 ) {
     val ctx = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -525,6 +527,7 @@ internal fun MuiGamePage(
                     onReplay = onWatchHighlight,
                     onRecording = onPlayRecording,
                     onOpenAddons = onOpenAddons,
+                    backKey = backReplay,
                 )
                 TAB_OVERVIEW -> overviewTab(ev, x, plays, sides, sport, hideScores, use24h, lineups) { lineups = !lineups }
                 TAB_FORM -> formTab(x, sides, tableRows)
@@ -952,9 +955,12 @@ private fun LazyListScope.replaysTab(
     onReplay: (ChannelMatch) -> Unit,
     onRecording: (String) -> Unit,
     onOpenAddons: () -> Unit,
+    backKey: String? = null,
 ) {
     item(key = "rp:head") { SectionHead(stringResource(R.string.msp_watch_it_again)) }
-    var first = true
+    // Back from one of the replays: the page's first highlight goes on that one instead of the first row.
+    val backHit = backKey != null && replays.any { it.channel.key == backKey }
+    var first = !backHit
     fun req(): FocusRequester? = if (first) { first = false; entry } else null
     catchups.forEach { m ->
         val r = req()
@@ -965,7 +971,7 @@ private fun LazyListScope.replaysTab(
         }
     }
     replays.forEach { m ->
-        val r = req()
+        val r = if (backHit && m.channel.key == backKey) entry else req()
         item(key = "rp:v:${m.channel.key}") {
             val v = m.how as? MatchReason.Video
             val (title, tag) = when (v?.kind) {
