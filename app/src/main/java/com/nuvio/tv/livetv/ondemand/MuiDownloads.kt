@@ -71,6 +71,8 @@ import com.nuvio.tv.livetv.mui.MuiTitleHero
 import com.nuvio.tv.livetv.record.MuiTitleRow
 import com.nuvio.tv.livetv.record.RecordingStorage
 import java.util.Locale
+import com.nuvio.tv.livetv.mui.MuiTopBarGap
+import com.nuvio.tv.livetv.mui.muiTopBarRow
 
 /*
  * The Downloads page in the Modern look (the approved "Downloads" board): the title with All / Movies /
@@ -97,7 +99,7 @@ internal fun MuiDownloadsHeader(
     onMoveAll: () -> Unit,
     onSettings: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.muiTopBarRow(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)) {
         Row(
             Modifier.focusProperties { enter = { tabReqs[tab] } }.focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

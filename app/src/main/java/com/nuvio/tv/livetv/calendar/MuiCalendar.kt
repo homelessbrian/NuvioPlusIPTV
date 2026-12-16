@@ -69,6 +69,11 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import com.nuvio.tv.livetv.mui.MuiTopBarClockGap
+import com.nuvio.tv.livetv.mui.MuiBarClock
+import com.nuvio.tv.livetv.mui.muiPageFrame
+import com.nuvio.tv.livetv.mui.MuiTopBarGap
+import com.nuvio.tv.livetv.mui.muiTopBarRow
 
 /*
  * The Calendar in the Modern look (the approved Calendar boards: Agenda, Week and Month). This file only
@@ -113,8 +118,8 @@ internal fun MuiCalendarChrome(
     viewFocus: FocusRequester,
     body: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().muiScreenBackground().padding(start = 40.dp, end = 40.dp, top = 26.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().muiScreenBackground().muiPageFrame()) {
+        Row(Modifier.muiTopBarRow(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)) {
             if (viewsShown) {
                 // The view you're on shows its name; the others are round icons until highlighted.
                 listOf(
@@ -138,7 +143,7 @@ internal fun MuiCalendarChrome(
             Spacer(Modifier.weight(1f))
             // A plain round ⚙ beside the clock, like the other round buttons; its name shows while highlighted.
             MuiTopRound(Icons.Default.Settings, stringResource(R.string.mui_cal_settings), onClick = onSettings)
-            MuiText(clock, size = 15, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(start = 8.dp))
+            MuiBarClock(clock, Modifier.padding(start = MuiTopBarClockGap - MuiTopBarGap))
         }
         Spacer(Modifier.height(10.dp))
         // The tabs are one full-width group: Up from the list always comes here (never past it to a filter above), and

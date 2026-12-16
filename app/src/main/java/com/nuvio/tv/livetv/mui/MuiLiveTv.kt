@@ -1034,7 +1034,7 @@ private fun MuiBrowse(
             Spacer(Modifier.width(10.dp))
             MuiTopRound(Icons.Filled.Tune, stringResource(R.string.mui_guide_tools), requester = toolsFocus, onClick = onTools)
             Spacer(Modifier.width(18.dp))
-            MuiText(clock, size = 15, weight = FontWeight.SemiBold, color = Mui.Dim)
+            MuiBarClock(clock)
         }
         Spacer(Modifier.height(if (tab == 1) 8.dp else 29.dp))
 

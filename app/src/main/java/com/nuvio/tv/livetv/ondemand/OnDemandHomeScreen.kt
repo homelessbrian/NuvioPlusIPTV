@@ -76,6 +76,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import com.nuvio.tv.livetv.mui.muiPageFrame
 
 /**
  * On Demand, Nuvio-home style: your provider's groups as rows, in whichever home layout Nuvio is
@@ -463,7 +464,7 @@ fun OnDemandHomeScreen(
         when {
             modernTidy -> com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiScale(1280f) {
                 Column(
-                    Modifier.fillMaxSize().muiScreenBackground().padding(start = 40.dp, end = 40.dp, top = 26.dp),
+                    Modifier.fillMaxSize().muiScreenBackground().muiPageFrame(),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     val choices by viewModel.playlistChoices.collectAsStateWithLifecycle()

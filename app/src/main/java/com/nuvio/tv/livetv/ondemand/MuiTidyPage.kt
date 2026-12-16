@@ -65,6 +65,8 @@ import com.nuvio.tv.livetv.mui.muiRememberFocus
 import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiText
+import com.nuvio.tv.livetv.mui.MuiTopBarGap
+import com.nuvio.tv.livetv.mui.muiTopBarRow
 
 /*
  * On Demand with Tidy View on, in the Modern Interface (the approved "On Demand — Tidy View" board):
@@ -95,7 +97,7 @@ internal fun MuiTidyHeader(
     searchFocus: FocusRequester,
     onSettings: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.muiTopBarRow(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)) {
         playlist?.invoke()
         if (showKinds) {
             // The picked kind shows its name; the other is a round icon until highlighted.

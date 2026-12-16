@@ -327,6 +327,37 @@ internal fun Modifier.muiTopBarInset(enabled: Boolean, fallbackTop: Dp, rowHeigh
         }
 }
 
+/** Whether the floating navigation pill is shown (set by the nav host), so every new-look page frames its top bar the same. */
+internal object MuiChrome {
+    var reserveNavPill by mutableStateOf(false)
+}
+
+/**
+ * The frame every new-look full page uses, so the top bars of Live TV, Sports, On Demand, Downloads, Recordings and
+ * Calendar sit in exactly the same place (no shift when switching pages): the bar level with the navigation pill (or
+ * 27 from the top), the same margin on both sides. Apply on the page's full-size container, before other padding.
+ */
+@Composable
+internal fun Modifier.muiPageFrame(): Modifier =
+    this.muiTopBarInset(MuiChrome.reserveNavPill, 27.dp, MuiTopBarRowHeight).padding(start = MuiMargin, end = MuiMargin)
+
+/** The top bar row inside [muiPageFrame]: a fixed height, starting after the navigation pill when it is shown. */
+@Composable
+internal fun Modifier.muiTopBarRow(): Modifier =
+    this.fillMaxWidth().height(MuiTopBarRowHeight).muiNavPillInset(MuiChrome.reserveNavPill, MuiMargin)
+
+/** The top bar row's height (the buttons inside are [MuiTopBarHeight]). */
+internal val MuiTopBarRowHeight = 50.dp
+/** Space between the round buttons on the right of a top bar, and before the clock. */
+internal val MuiTopBarGap = 10.dp
+internal val MuiTopBarClockGap = 18.dp
+
+/** The top-bar clock, the same on every page. */
+@Composable
+internal fun MuiBarClock(text: String, modifier: Modifier = Modifier) {
+    MuiText(text, size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = modifier)
+}
+
 /**
  * A menu or dialog owns the remote while it is open: Left and Right that nothing inside used would
  * otherwise reach the app's navigation menu and open it (leaving the menu behind it unusable).

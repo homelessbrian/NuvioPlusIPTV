@@ -383,7 +383,7 @@ internal fun MuiSportsScreen(
                 // When the sports run under the round buttons, a short line keeps the two apart.
                 if (barAfter) MuiBarDivider(Modifier.padding(horizontal = 4.dp))
                 // Round buttons on the right (boards 5 and 19): each shows its name while highlighted.
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap), verticalAlignment = Alignment.CenterVertically) {
                     MuiTopRound(Icons.Filled.EmojiEvents, stringResource(R.string.mui_tables), selected = view == "tables") { view = "tables" }
                     MuiTopRound(if (settings.hideScores) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         if (settings.hideScores) stringResource(R.string.sports_hub_show_scores) else stringResource(R.string.sports_hub_hide_scores),
@@ -391,7 +391,7 @@ internal fun MuiSportsScreen(
                     MuiTopRound(Icons.Outlined.GridView, stringResource(R.string.mui_multiview)) { onOpenMultiview(vm.prepareMultiview()) }
                     MuiTopRound(Icons.Filled.StarBorder, stringResource(R.string.mui_follow)) { followTab = MuiFollowTab.TEAMS; followOpen = true }
                     MuiTopRound(Icons.Filled.Settings, stringResource(R.string.msp_sports_settings)) { onOpenSettings() }
-                    MuiText(formatClock(now, use24h), size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(start = 8.dp, end = MuiMargin))
+                    MuiBarClock(formatClock(now, use24h), Modifier.padding(start = MuiTopBarClockGap - MuiTopBarGap, end = MuiMargin))
                 }
             }
             Spacer(Modifier.height(24.dp))

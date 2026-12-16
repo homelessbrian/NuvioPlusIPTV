@@ -73,6 +73,8 @@ import com.nuvio.tv.livetv.mui.MuiTitleHero
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.nuvio.tv.livetv.mui.MuiTopBarGap
+import com.nuvio.tv.livetv.mui.muiTopBarRow
 
 /*
  * The Recordings page in the Modern look (the approved "Recordings" board): the title with its tabs
@@ -95,7 +97,7 @@ internal fun MuiRecordingsHeader(
     onSettings: () -> Unit,
     onNew: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.muiTopBarRow(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)) {
         // Coming in from above or below lands on the tab you're on; highlighting a tab opens it.
         Row(
             Modifier.focusProperties { enter = { tabReqs[tab] } }.focusGroup(),

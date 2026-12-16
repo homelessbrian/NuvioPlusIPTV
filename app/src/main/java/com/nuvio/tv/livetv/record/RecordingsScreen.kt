@@ -84,6 +84,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
+import com.nuvio.tv.livetv.mui.muiPageFrame
 
 /**
  * A recording's artwork: the show's backdrop, and its title logo to put over it; plus the
@@ -804,7 +805,7 @@ fun RecordingsScreen(
                         true
                     }
                 }
-                .padding(start = if (modern) 40.dp else 56.dp, end = if (modern) 40.dp else 48.dp, top = if (modern) 26.dp else 32.dp)
+                .then(if (modern) Modifier.muiPageFrame() else Modifier.padding(start = 56.dp, end = 48.dp, top = 32.dp))
         ) {
             if (modern) com.nuvio.tv.livetv.record.MuiRecordingsHeader(
                 tab = tab,

@@ -184,6 +184,8 @@ private fun PlaybackNavHost(
     hideBuiltInHeaders: Boolean,
     discoverIsRoot: Boolean
 ) {
+    // Live TV fork: every new-look page lines its top bar up with the floating navigation pill the same way.
+    androidx.compose.runtime.SideEffect { com.nuvio.tv.livetv.mui.MuiChrome.reserveNavPill = hideBuiltInHeaders }
     val playbackAvailability = LocalPlaybackAvailability.current
     val context = LocalContext.current
     val backgroundTrailerController = LocalBackgroundTrailerController.current

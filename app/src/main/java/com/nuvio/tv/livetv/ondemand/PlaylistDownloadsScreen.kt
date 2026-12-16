@@ -74,6 +74,7 @@ import com.nuvio.tv.ui.screens.settings.SettingsActionRow
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.launch
 import java.util.Locale
+import com.nuvio.tv.livetv.mui.muiPageFrame
 
 private const val TAB_MOVIES = 0
 private const val TAB_SERIES = 1
@@ -190,7 +191,7 @@ internal fun PlaylistDownloadsScreen(
                 // While a show's folder is open the page underneath can't take the highlight.
                 .focusProperties { enter = { if (openShow != null) FocusRequester.Cancel else FocusRequester.Default } }
                 .focusGroup()
-                .padding(start = if (modern) 40.dp else 56.dp, end = if (modern) 40.dp else 48.dp, top = if (modern) 26.dp else 32.dp)
+                .then(if (modern) Modifier.muiPageFrame() else Modifier.padding(start = 56.dp, end = 48.dp, top = 32.dp))
         ) {
             if (modern) MuiDownloadsHeader(
                 tab = modernTab,
