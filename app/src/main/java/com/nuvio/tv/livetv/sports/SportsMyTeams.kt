@@ -175,7 +175,7 @@ internal fun MyTeamsRows(
     // No big card while the window is in use: the highlight starts on the first row instead.
     val firstRowReq: () -> FocusRequester? = {
         page.rows.firstOrNull { it.events.isNotEmpty() }?.let { r ->
-            requesterFor("${r.key}|${r.events[r.startIndex.coerceIn(0, r.events.size - 1)].id}")
+            requesterFor("${r.key}|${r.events[r.startAt(now)].id}")
         }
     }
     suspend fun focusTop(back: FocusRequester?): Boolean {
@@ -327,7 +327,7 @@ internal fun MyTeamsRows(
                                 color = SportsLook.Dim, size = 12.sp, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                             )
                         } else {
-                            val state = rowState(row.key, row.startIndex)
+                            val state = rowState(row.key, row.startAt(now))
                             val keyAt: (Int) -> String = { i -> "${row.key}|${row.events[i].id}" }
                             // The card you left this row on, by game (not by position, which shifts).
                             val lastOnRow = remember(row.key) { arrayOfNulls<String>(1) }
@@ -341,7 +341,7 @@ internal fun MyTeamsRows(
                                         .focusRestorer {
                                             val visible = state.layoutInfo.visibleItemsInfo.map { it.index }
                                             val back = lastOnRow[0]?.let { id -> row.events.indexOfFirst { it.id == id } }?.takeIf { it >= 0 && it in visible }
-                                            val idx = back ?: row.startIndex.takeIf { it in visible } ?: visible.firstOrNull()
+                                            val idx = back ?: row.startAt(now).takeIf { it in visible } ?: visible.firstOrNull()
                                             idx?.let { requesterFor(keyAt(it)) } ?: FocusRequester.Default
                                         }
                                         .focusGroup(),

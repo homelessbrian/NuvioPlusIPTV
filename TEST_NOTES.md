@@ -27,6 +27,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Sports
+- Sports rows (My Sports): games already played sit off to the left, and each row opens with the game on now or next in the first spot. Before, a row could open on games that had finished since the row was last loaded.
 
 ## Other
 - On Demand Tidy View (Directors): a director with no photo on TMDB now gets a round badge with their initials instead of a plain text card. The count is now how many of their films you have (it used to show all the films they ever made). Directors are now ordered by how well known the films you have are, so big names come first.

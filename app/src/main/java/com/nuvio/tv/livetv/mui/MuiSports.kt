@@ -1112,7 +1112,7 @@ private fun MyRows(
         if (ri >= 0) listState.scrollToItem(base + ri)
     }
     // Board 19: the game the highlight is on, big, with its table beside it. Starts on the first live or next game.
-    val firstGame = remember(page) { page?.heroes?.firstOrNull() ?: page?.rows?.firstNotNullOfOrNull { r -> r.events.drop(r.startIndex.coerceIn(0, r.events.size)).firstOrNull() ?: r.events.lastOrNull() } }
+    val firstGame = remember(page) { page?.heroes?.firstOrNull() ?: page?.rows?.firstNotNullOfOrNull { r -> r.events.getOrNull(r.startAt(now)) } }
     var spotId by remember { mutableStateOf<String?>(null) }
     val all = remember(page) { (page?.heroes.orEmpty() + page?.rows.orEmpty().flatMap { it.events }) }
     val spot = spotId?.let { id -> all.firstOrNull { it.id == id } } ?: firstGame
@@ -1162,11 +1162,18 @@ private fun MyRows(
                 // The row keeps its finished games: it opens on the game that is on or next, and Left scrolls back
                 // into the ones already played. Coming into the row lands on the card you were last on (the first
                 // time, that current / next game).
-                val start = remember(row.events, row.startIndex) { row.startIndex.coerceIn(0, (row.events.size - 1).coerceAtLeast(0)) }
+                // The start is worked out from the games' state now (a saved row's own start can point at a game that has
+                // since finished). Played games sit off to the left; the on-now / next game is the first card.
+                val start = remember(row.events, now / 60_000L) { row.startAt(now) }
                 val rowState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = start)
                 val startReq = remember(row.key) { androidx.compose.ui.focus.FocusRequester() }
-                LaunchedEffect(Unit) { val i = row.events.indexOfFirst { it.id == ReturnCard.id }; if (i >= 0) rowState.scrollToItem(i) }
-                LazyRow(Modifier.glowRoom().muiRememberFocus(startReq), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
+                var rowFocused by remember { mutableStateOf(false) }
+                var browsed by remember(row.key) { mutableStateOf(false) }
+                LaunchedEffect(Unit) { val i = row.events.indexOfFirst { it.id == ReturnCard.id }; if (i >= 0) { browsed = true; rowState.scrollToItem(i) } }
+                // A game finishing (or the row's games updating) while you're not in the row moves it on to the current game,
+                // until you've moved along the row yourself.
+                LaunchedEffect(start) { if (!rowFocused && !browsed && rowState.firstVisibleItemIndex != start) rowState.scrollToItem(start) }
+                LazyRow(Modifier.glowRoom().muiRememberFocus(startReq).onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) browsed = true }, state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = ROW_END) {
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         ReturnFocusTo(ev.id, opener)
