@@ -219,7 +219,15 @@ internal class MusicSession(private val app: Context, val profile: Int) {
         }
     }
 
-    fun pause() { player?.pause() }
+    internal var online by mutableStateOf<com.nuvio.tv.music.MusicRuntime?>(null)
+    internal val signInOwner = Any()
+    internal var closed = false
+        private set
+
+    fun pause() {
+        player?.pause()
+        online?.musicPlayer?.pauseForVideo()
+    }
     fun next() { player?.seekToNextMediaItem() }
     fun previous() { player?.seekToPrevious() }
     fun seek(delta: Long) { player?.run { seekTo((currentPosition + delta).coerceAtLeast(0L)) } }
@@ -255,7 +263,13 @@ internal class MusicSession(private val app: Context, val profile: Int) {
     }
 
     fun close() {
+        closed = true
         scope.cancel()
         resetPlayer()
+        online?.let {
+            it.close(app)
+            online = null
+            com.nuvio.tv.youtube.YouTubeAccountScopes.closeMusic(signInOwner)
+        }
     }
 }

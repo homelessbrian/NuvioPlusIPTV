@@ -303,6 +303,11 @@ fun HomeScreen(
         (uiState.continueWatchingEnabled && uiState.continueWatchingItems.isNotEmpty()) ||
         uiState.heroItems.isNotEmpty() ||
         hasCollectionContent
+    // An IPTV-only setup can have video history without a movie catalogue.
+    val videosOnly = com.nuvio.tv.mediaextras.rememberHomeVideos(
+        enabled = uiState.continueWatchingEnabled && !hasAnyContent &&
+            (uiState.error == null || uiState.error == noAddonsError || uiState.error == noCatalogAddonsError)
+    )
     val showStartupLoader = when {
         !uiState.layoutPreferencesReady -> true
         uiState.isLoading && !hasAnyContent -> true
@@ -338,6 +343,12 @@ fun HomeScreen(
 
             uiState.isLoading && !hasAnyContent -> {
                 Unit
+            }
+
+            homeStableGateReleased && videosOnly.isNotEmpty() -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                    com.nuvio.tv.mediaextras.VideoHomeRow(videosOnly, 52.dp, initialFocus = true)
+                }
             }
 
             uiState.error == noAddonsError && uiState.catalogRows.isEmpty() -> {

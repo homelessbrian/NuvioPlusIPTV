@@ -1522,7 +1522,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         Box(modifier = Modifier.fillMaxSize()) {
                             CompositionLocalProvider(
                                 LocalMediaAccess provides if (videosEnabled || musicEnabled) {
-                                    rememberMediaAccess(activeProfileId, liveTvSettingsNow, actualRoute)
+                                    rememberMediaAccess(activeProfileId, liveTvSettingsNow, actualRoute, navController)
                                 } else null,
                                 LocalNavViewModelStoreOwner provides navViewModelStoreOwner,
                                 com.nuvio.tv.livetv.ui.LocalSideMenuFit provides liveTvSettingsNow.sideMenuFit

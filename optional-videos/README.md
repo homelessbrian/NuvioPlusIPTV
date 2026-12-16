@@ -1,56 +1,70 @@
-# Optional Videos for Android TV
+# TV Videos and Music
 
-The normal build excludes this directory, its resources, native libraries and
-MediaServiceCore. The app retains a disabled destination stub. Music,
-IPTV and the existing trailer player do not depend on these files.
+The standard TV APK includes both sections. Each profile starts with both switches off.
+Enable either section in **Settings → Menu & Features**. The shared account engine
+opens when someone visits an enabled section.
 
-## Building with Videos
+## Building
 
-Use a separate, trusted checkout of [Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One)
-at commit `54951ad0aca957299fea1d38f13b76e08097ff60`.
-The build runs Gradle scripts from that checkout. Use a clean copy. The settings
-script checks its commit but cannot validate local modifications.
-
-Use the same SDK and signing configuration as for the TV app and pass the
-absolute path to that checkout.
+Use the TV project's existing SDK, Go and signing configuration. The first online
+build requires Git with sparse checkout support. Gradle checks out the media
+engine from [Nuvio One at 54951ad](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/mediaservicecore)
+under the Gradle user cache. Subsequent builds can reuse it.
 
 ```sh
-./gradlew :app:assembleFullDebug -PnuvioOneDir=/path/to/Nuvio-One
+./gradlew :app:assembleFullDebug
 ```
 
-In Settings open Menu & Features and turn on Videos for the desired profile.
-Music has a separate switch. Both start off. Opening Videos loads the engine.
-The page can make direct requests to third-party services. Signing in can
-update your YouTube history. Account and watch data stay separate from
-Nuvio sync. Android app storage can retain engine data between launches.
+Alternatively, pass `-PnuvioOneDir=/absolute/path/to/Nuvio-One` for an existing,
+trusted checkout at the same revision. The build runs Gradle scripts from that
+checkout. Its revision is checked. Use a clean checkout.
 
-## Checking a build
+The TV app and the media features use the same application ID. Install a debug
+APK only on a test profile or emulator. A different signing key can prevent
+an in-place update.
 
-Run the app's `testFullDebugUnitTest` task with the same Gradle property.
-The focused suites are `com.nuvio.tv.youtube.*`, `MediaBoundaryTest` and
-`LiveTvMenuProfilePreferencesTest`.
+## Using the remote
 
-For an upgrade test use two local profiles with no sync account.
+- **Videos** offers search, subscriptions, history, channels, playlists and live
+  streams. Sign-in is optional. Use the settings control on the Videos page to
+  enable a separate Continue Watching row on Home.
+- During video playback, press Menu for playback options, Info for the video
+  panel, or Down while the controls are hidden. The panel includes chapters,
+  related videos and comments. Captions toggles chat during a live stream.
+- **Music** offers search, discovery, an account library, local playlists, an
+  audio queue, lyrics, music videos, downloads and Party Mode. Under Local,
+  choose Files to reach the original personal library and document picker.
+- **Keep playing while browsing** is on by default. Starting video pauses music.
+  Turn this off under Menu & Features to pause as soon as you leave Music.
+- Account selections for Music and Videos are separate. Signing in or liking
+  a track can change the associated remote account. Profile credentials and
+  local queues do not belong in IPTV setup backups.
 
-1. Install the optional build. Check that both pages are off, then enable
-   Videos for only the first profile and open it.
-2. Press Back, choose the second profile and check that Videos is absent.
-   Return to the first profile and check that it still appears.
-3. Install the normal build over the same data. Check that Videos is absent
-   from the sidebar and Menu & Features. Enable Music and play a local track.
-4. Browse to Settings. The track should continue until you disable
-   **Keep playing while browsing**. Disable Music and check the sidebar again.
+## Additional integrations
 
-## Removing Videos
+The standard catalogue and local music do not require project keys. For
+integrations you operate, set the following privately. Never commit credentials.
 
-Omit the `nuvioOneDir` property, including in local Gradle properties. Rebuild.
-You can also remove this entire directory and the external checkout. Rebuilding
-without the integration does not erase an existing installation's saved data.
-To disconnect an account, sign out before removing the feature.
+| Integration | Private build settings |
+| --- | --- |
+| Spotify authorization bridge | `SPOTIFY_CLIENT_ID`, `SPOTIFY_LINK_BASE_URL` |
+| Last.fm | `LASTFM_API_KEY`, `LASTFM_SECRET` |
+| Google Drive uploads | Existing TV `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` settings |
 
-## Scope
+Values embedded in distributed Android packages can be read by recipients.
+Review service credentials and provider terms before distribution. Phone setup,
+file export and Party Mode start temporary local HTTP endpoints. Use these on
+a trusted network and keep their links private.
 
-This is an experimental integration of Nuvio One's unofficial video client.
-It does not use the official embedded player. Upstream interfaces can change
-or stop working. This build does not establish authorization from Google.
-See [credits, source links and license notices](../MEDIA_CREDITS.md).
+## Module boundaries
+
+`optional-videos/kotlin` holds the Videos UI, account handoff, metadata,
+caption and playback support. `music-tv` holds the Music experience and
+BitChord sources. Music also uses the shared media engine for its online
+catalogue and playback. Removing that engine would require another provider
+for those functions. IPTV video URLs do not enter the Videos player.
+
+The Nuvio One integration uses unofficial interfaces. Playback and sign-in
+depend on third-party services and may stop working. This implementation
+does not establish permission or endorsement from Google or other providers.
+See the [source acknowledgements and licenses](../MEDIA_CREDITS.md).

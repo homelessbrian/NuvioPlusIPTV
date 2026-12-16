@@ -8,6 +8,8 @@
 package com.nuvio.tv.youtube
 
 import android.view.KeyEvent
+import android.view.LayoutInflater
+import com.nuvio.tv.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -55,7 +57,11 @@ internal fun VideoPlayer(
     var active by remember { mutableStateOf(true) }
     var waiting by remember { mutableStateOf(false) }
     val info by details.state.collectAsState()
-    val appearance = remember { loadChatAppearance(context) }
+    var appearance by remember { mutableStateOf(loadChatAppearance(context)) }
+    var controls by remember { mutableStateOf(false) }
+    var chatOptions by remember { mutableStateOf(false) }
+    var looping by remember { mutableStateOf(false) }
+    var captionLanguage by remember { mutableStateOf<String?>(null) }
     val player = remember {
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
@@ -91,6 +97,15 @@ internal fun VideoPlayer(
     }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
+            override fun onPlaybackParametersChanged(parameters: androidx.media3.common.PlaybackParameters) {
+                if (active && !video.isLive) YouTubeSettings.setPlaybackSpeed(context, parameters.speed)
+            }
+            override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                captionLanguage = tracks.groups.firstNotNullOfOrNull { group ->
+                    if (group.type != C.TRACK_TYPE_TEXT) null else
+                        (0 until group.length).firstOrNull(group::isTrackSelected)?.let { group.getTrackFormat(it).language }
+                }?.takeIf { YouTubeMpdServer.hasTranslatedTrack(video.videoId, it) }
+            }
             override fun onPlayerError(error: PlaybackException) {
                 failure = error.errorCodeName
             }
@@ -112,6 +127,7 @@ internal fun VideoPlayer(
             .build()
         player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
         if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(0.25f, 2f))
+        if (!video.isLive) YouTubeStoryboards.ensure(video.videoId)
         details.load(video.videoId)
         prepare()
         onDispose {
@@ -122,6 +138,7 @@ internal fun VideoPlayer(
             details.stopChat()
             SponsorBlockUi.clear()
             player.release()
+            YouTubeStoryboards.clear(video.videoId)
         }
     }
     LaunchedEffect(chat, info.info?.liveChatKey) {
@@ -132,7 +149,7 @@ internal fun VideoPlayer(
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         var view by remember { mutableStateOf<PlayerView?>(null) }
-        LaunchedEffect(panel, view) { if (!panel) view?.requestFocus() }
+        LaunchedEffect(panel, view, controls, chatOptions) { if (!panel && !controls && !chatOptions) view?.requestFocus() }
         Box(Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { event ->
             val keyEvent = event.nativeKeyEvent
             if (panel || keyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
@@ -145,7 +162,8 @@ internal fun VideoPlayer(
                 KeyEvent.KEYCODE_DPAD_DOWN -> if (view?.isControllerFullyVisible == false) {
                     panel = true; true
                 } else false
-                KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_INFO -> { panel = true; true }
+                KeyEvent.KEYCODE_MENU -> { controls = true; true }
+                KeyEvent.KEYCODE_INFO -> { panel = true; true }
                 KeyEvent.KEYCODE_MEDIA_NEXT -> { advance(); true }
                 KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { advance(previous = true); true }
                 KeyEvent.KEYCODE_CAPTIONS -> if (video.isLive) { chat = !chat; true } else false
@@ -155,9 +173,9 @@ internal fun VideoPlayer(
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
-                    PlayerView(ctx).apply {
+                    val surface = LayoutInflater.from(ctx).inflate(R.layout.nuvio_videos_player, null) as PlayerView
+                    surface.apply {
                         this.player = player
-                        keepScreenOn = true
                         setShowSubtitleButton(true)
                         setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                         onResume()
@@ -167,6 +185,23 @@ internal fun VideoPlayer(
                 onRelease = { it.onPause(); it.player = null }
             )
             if (chat) YouTubeChatOverlay(details, appearance)
+            TranslatedLines(player, video.videoId, captionLanguage)
+            if (!video.isLive) VideoScrubPreview(view, video.videoId, info.info?.chapters.orEmpty())
+            if (chatOptions) YouTubeChatSettingsPanel(appearance, {
+                appearance = it
+                saveChatAppearance(it, context)
+            }) { chatOptions = false }
+            if (controls) VideoControls(
+                video.isLive, player, looping, chat,
+                onLoop = {
+                    looping = !looping
+                    player.repeatMode = if (looping) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+                },
+                onChat = { chat = !chat },
+                onChatOptions = { controls = false; chatOptions = true },
+                onDetails = { controls = false; panel = true },
+                onDismiss = { controls = false }
+            )
             if (panel) {
                 YouTubePlayerPanel(video.videoId, details,
                     onClose = { panel = false },
@@ -193,7 +228,7 @@ internal fun VideoPlayer(
                         delay(if (player.isPlaying) 500 else 1000)
                     }
                 }
-                if (timeline.duration > 0L) YouTubeUpNext(video.videoId, feed, timeline)
+                if (timeline.duration > 0L) YouTubeUpNext(video.videoId, feed, timeline, looping = looping)
                 if (failure != null || waiting) Text(
                     if (failure != null) "Playback stopped ($failure). Press OK to retry or Back to return." else "Loading…",
                     color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color.Black).padding(16.dp)

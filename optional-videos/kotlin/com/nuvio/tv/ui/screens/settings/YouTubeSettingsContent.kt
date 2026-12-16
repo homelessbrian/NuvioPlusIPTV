@@ -85,6 +85,7 @@ internal fun YouTubeSettingsContent(
     var contentRegion by remember { mutableStateOf(YouTubeSettings.contentRegion(context)) }
     var showContentRegion by remember { mutableStateOf(false) }
     var posterColumns by remember { mutableStateOf(YouTubeSettings.posterColumns(context)) }
+    var homeRow by remember { mutableStateOf(YouTubeSettings.continueWatchingOnHome(context)) }
     var clockOn by remember { mutableStateOf(YouTubeSettings.showClock(context)) }
 
     Column(
@@ -147,6 +148,15 @@ internal fun YouTubeSettingsContent(
         }
 
         SettingsGroupCard(title = stringResource(R.string.onetube_settings_header)) {
+            SettingsToggleRow(
+                title = "Continue watching on Home",
+                subtitle = "Show unfinished videos in a separate row for this profile",
+                checked = homeRow,
+                onToggle = {
+                    homeRow = !homeRow
+                    YouTubeSettings.setContinueWatchingOnHome(context, homeRow)
+                }
+            )
             SettingsToggleRow(
                 title = "Clock",
                 subtitle = "Show the time in the Videos header",

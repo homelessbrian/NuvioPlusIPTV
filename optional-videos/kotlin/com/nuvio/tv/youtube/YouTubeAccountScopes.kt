@@ -33,15 +33,54 @@ object YouTubeAccountScopes {
     internal fun current() = checkNotNull(currentOrNull())
     internal fun active(scope: AccountScope) = scope.session === activeSession && owner != null
     private var saved: String? = null
-    private fun store(context: Context) =
-        ProtectedProfilePreferences(context, "video_accounts", "nuvio.video_accounts")
+    private var musicSession: Any? = null
+    private var musicProfile: Int? = null
+    private var isMusic = false
+    private fun store(context: Context): ProtectedProfilePreferences {
+        val name = if (isMusic) "music_accounts" else "video_accounts"
+        return ProtectedProfilePreferences(context, name, "nuvio.$name")
+    }
+
+    internal fun openMusic(context: Context, profile: Int, session: Any) = synchronized(lock) {
+        if (session !== activeSession) load(context, profile, session, music = true)
+        musicSession = session
+        musicProfile = profile
+        AccountScope(session)
+    }
+
+    internal fun closeMusic(session: Any) = synchronized(lock) {
+        if (musicSession === session) {
+            musicSession = null
+            musicProfile = null
+            close(session)
+        }
+    }
+
+    internal fun leaveVideos(context: Context, profile: Int, session: Any) = synchronized(lock) {
+        if (activeSession !== session) return@synchronized
+        close(session)
+        if (musicProfile == profile) musicSession?.let { load(context, profile, it, music = true) }
+    }
+
+    internal fun recover(context: Context, scope: AccountScope): Boolean = synchronized(lock) {
+        if (!active(scope) || saved.isNullOrEmpty() || !isMusic) return@synchronized false
+        signIn()?.importAccounts(saved) ?: return@synchronized false
+        YouTubeServiceManager.instance().invalidateCache()
+        accounts(context, scope).isNotEmpty()
+    }
 
     internal fun open(context: Context, profile: Int, session: Any) = synchronized(lock) {
+        load(context, profile, session, music = false)
+    }
+
+    private fun load(context: Context, profile: Int, session: Any, music: Boolean) {
         GlobalPreferences.instance(context.applicationContext)
+        isMusic = music
         val service = requireNotNull(signIn())
+        activeSession = null
         owner = null
         val blob = store(context).read(profile)
-        YouTubeMpdServer.clear()
+        if (musicProfile != profile) YouTubeMpdServer.clear()
         YouTubeProgress.clearSession()
         service.importAccounts(blob)
         selectFirstIfNoneLocked(service)
@@ -58,7 +97,7 @@ object YouTubeAccountScopes {
             saved = null
             signIn()?.importAccounts(null)
             YouTubeServiceManager.instance().invalidateCache()
-            YouTubeMpdServer.clear()
+            if (musicSession == null) YouTubeMpdServer.clear()
         }
     }
 

@@ -575,32 +575,34 @@ val downloadAudioSyncRuntime by tasks.registering {
     }
 }
 
-val videosIncluded = findProject(":mediaservicecore:youtubeapi") != null
 val videoSources = rootProject.file("optional-videos")
+val musicSources = rootProject.file("music-tv")
 android {
     sourceSets.getByName("main") {
-        if (videosIncluded) {
-            java.srcDir(videoSources.resolve("kotlin"))
-            res.srcDir(videoSources.resolve("res"))
-            assets.srcDir(videoSources.resolve("assets"))
-        } else {
-            java.srcDir("src/noVideos/kotlin")
+        for (sources in listOf(videoSources, musicSources)) {
+            java.srcDir(sources.resolve("kotlin"))
+            res.srcDir(sources.resolve("res"))
+            assets.srcDir(sources.resolve("assets"))
         }
     }
-    if (videosIncluded) {
-        sourceSets.getByName("test").java.srcDir(videoSources.resolve("test"))
-        defaultConfig.proguardFile(videoSources.resolve("proguard-rules.pro"))
-        buildTypes.forEach { type ->
-            sourceSets.getByName(type.name).manifest.srcFile(videoSources.resolve("AndroidManifest.xml"))
-        }
+    sourceSets.getByName("test").java.srcDirs(videoSources.resolve("test"), musicSources.resolve("test"))
+    for (key in listOf("SPOTIFY_CLIENT_ID", "SPOTIFY_LINK_BASE_URL", "LASTFM_API_KEY", "LASTFM_SECRET")) {
+        val value = providers.environmentVariable(key).orNull?.trim()?.takeIf { it.isNotEmpty() }
+            ?: resolveProperty(devProperties, localProperties, key)
+        defaultConfig.buildConfigField("String", key, buildConfigString(value))
+    }
+    defaultConfig.proguardFile(videoSources.resolve("proguard-rules.pro"))
+    buildTypes.forEach { type ->
+        sourceSets.getByName(type.name).manifest.srcFile(musicSources.resolve("AndroidManifest.xml"))
     }
 }
 
 dependencies {
-    if (videosIncluded) {
-        implementation(project(":mediaservicecore:youtubeapi"))
-        implementation(project(":mediaservicecore:sharedutils"))
-    }
+    implementation(project(":mediaservicecore:youtubeapi"))
+    implementation(project(":mediaservicecore:sharedutils"))
+    implementation("io.ktor:ktor-client-content-negotiation:" + libs.versions.ktor.get())
+    implementation("io.ktor:ktor-serialization-kotlinx-json:" + libs.versions.ktor.get())
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation(project(":vpn-android"))
     implementation(project(":vpn-core"))
     implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))

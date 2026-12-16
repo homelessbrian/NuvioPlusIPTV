@@ -634,6 +634,6 @@ This app is a client-side player. It does not host, store or distribute any medi
 
 Licensed under the **GNU General Public License v3.0**, like upstream Nuvio. See [LICENSE](LICENSE).
 
-### Optional TV media credits
+### TV Music and Videos
 
-Music and Videos are off by default. Videos also requires an explicit build option. The original integrated video and music experience comes from [Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One) by zoga2o3-ops and contributors. Music also draws on [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh and contributors. See the [source acknowledgements and modifications](MEDIA_CREDITS.md).
+The TV build includes Music and Videos. Both start off. Enable either in **Settings → Menu & Features**. See the [TV media setup and remote controls](optional-videos/README.md). The original integrated video and music experience comes from [Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One) by zoga2o3-ops and contributors. Music also includes code from [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh and contributors. See the [source acknowledgements and modifications](MEDIA_CREDITS.md).

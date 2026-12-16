@@ -22,10 +22,14 @@ import kotlinx.coroutines.flow.map
 
 internal val LocalMediaAccess = compositionLocalOf<MediaAccess?> { null }
 
-internal class MediaAccess(val profile: Int, val videos: Boolean, val music: MusicSession?)
+internal class MediaAccess(
+    val profile: Int, val videos: Boolean, val music: MusicSession?, val openVideos: () -> Unit
+) {
+    var resumeVideo: com.nuvio.tv.youtube.YouTubeHistoryItem? = null
+}
 
 @Composable
-internal fun rememberMediaAccess(profile: Int, settings: LiveTvSettings, route: String?): MediaAccess {
+internal fun rememberMediaAccess(profile: Int, settings: LiveTvSettings, route: String?, nav: NavHostController): MediaAccess {
     val context = LocalContext.current.applicationContext
     val music = if (settings.musicEnabled) remember(profile) { MusicSession(context, profile) } else null
     if (music != null) {
@@ -36,14 +40,16 @@ internal fun rememberMediaAccess(profile: Int, settings: LiveTvSettings, route: 
                     route == Screen.LiveTvPlayer.route || route == Screen.LiveTvMultiview.route ||
                     route == Screen.SportsMultiview.route)) music.pause()
         }
-        if (music.playing) LaunchedEffect(music) {
+        if (music.playing || music.online != null) LaunchedEffect(music) {
             context.livePlayback().state.map { it.isPlaying }.distinctUntilChanged().collect {
                 if (it) music.pause()
             }
         }
     }
-    return remember(profile, settings.videosEnabled, music) {
-        MediaAccess(profile, VIDEOS_AVAILABLE && settings.videosEnabled, music)
+    return remember(profile, settings.videosEnabled, music, nav) {
+        MediaAccess(profile, VIDEOS_AVAILABLE && settings.videosEnabled, music) {
+            nav.navigate(Screen.Videos.route) { launchSingleTop = true }
+        }
     }
 }
 
@@ -64,6 +70,6 @@ internal fun MediaDestination(video: Boolean, nav: NavHostController) {
     }
     key(access.profile) {
         if (video) VideoScreen(access.profile) { access.music?.pause() }
-        else MusicScreen(requireNotNull(access.music))
+        else FullMusicScreen(requireNotNull(access.music))
     }
 }

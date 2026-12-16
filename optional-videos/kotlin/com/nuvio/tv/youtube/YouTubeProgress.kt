@@ -153,6 +153,15 @@ object YouTubeProgress {
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(YouTubeAccountScopes.file(PREFS), Context.MODE_PRIVATE)
 
+    // Read the explicit profile on Home, without starting the account or playback engine.
+    internal fun unfinished(context: Context, profile: Int): List<YouTubeHistoryItem> =
+        context.getSharedPreferences("${PREFS}_$profile", Context.MODE_PRIVATE).all.asSequence()
+            .mapNotNull { (id, raw) -> parse(id, raw as? String) }
+            .filter { it.videoId.matches(VALID_ID) && it.durationMs > 0 && it.positionMs >= 5000L && !it.isFinished }
+            .sortedByDescending { it.lastWatched }.take(30).toList()
+
+    private val VALID_ID = Regex("[a-zA-Z0-9_-]{11}")
+
     private fun parse(videoId: String, raw: String?): YouTubeHistoryItem? {
         if (raw.isNullOrBlank()) return null
         val json = runCatching { JSONObject(raw) }.getOrNull()

@@ -62,7 +62,7 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
             ready = false
         } finally {
             owner.viewModelStore.clear()
-            withContext(Dispatchers.IO + NonCancellable) { YouTubeAccountScopes.close(owner) }
+            withContext(Dispatchers.IO + NonCancellable) { YouTubeAccountScopes.leaveVideos(app, profile, owner) }
         }
     }
     if (ready != true) {
@@ -87,6 +87,16 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
         playing = item
     }
 
+    val access = LocalMediaAccess.current
+    LaunchedEffect(feed) {
+        val entry = access?.resumeVideo ?: return@LaunchedEffect
+        access.resumeVideo = null
+        val card = YtItem(YtKind.VIDEO, entry.videoId, entry.title, entry.channel,
+            thumbnail = entry.poster, badge = null, isLive = false, channelId = null,
+            percentWatched = entry.percent,
+            source = com.liskovsoft.youtubeapi.service.data.YouTubeMediaItem.fromIds(entry.videoId, null))
+        feed.activate(card, listOf(card), ::play)
+    }
     val video = playing
     when {
         video != null -> {

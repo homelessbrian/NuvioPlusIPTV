@@ -30,6 +30,5 @@ include(":ffmpeg-decoder-downmix")
 include(":vpn-core")
 include(":vpn-android")
 
-if (providers.gradleProperty("nuvioOneDir").isPresent) {
-    apply(from = "optional-videos/select.settings.gradle.kts")
-}
+// Full TV build. Keep the external media engine behind a single inclusion point.
+apply(from = "optional-videos/select.settings.gradle.kts")

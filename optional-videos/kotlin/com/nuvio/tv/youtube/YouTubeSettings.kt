@@ -50,6 +50,10 @@ object YouTubeSettings {
     val homeRowChanges: kotlinx.coroutines.flow.StateFlow<Int> = _homeRowChanges
 
     /** Show the videos you started on the YouTube page in their own row on Home. */
+    internal fun homeEnabled(context: Context, profile: Int) =
+        context.getSharedPreferences("${PREFS}_$profile", Context.MODE_PRIVATE)
+            .getBoolean(KEY_CONTINUE_WATCHING_HOME, false)
+
     fun continueWatchingOnHome(context: Context) =
         prefs(context).getBoolean(KEY_CONTINUE_WATCHING_HOME, false)
 

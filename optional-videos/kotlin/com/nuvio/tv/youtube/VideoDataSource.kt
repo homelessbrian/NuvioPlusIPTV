@@ -23,7 +23,7 @@ internal fun videoDataSource(headers: Map<String, String>): DataSource.Factory {
 }
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-private class VideoSource(private val http: DataSource) : DataSource {
+internal class VideoSource(private val http: DataSource, private val allowLocalMusic: Boolean = false) : DataSource {
     private val local = ByteArrayDataSource { uri ->
         if (uri.authority != "local") throw IOException("Invalid video reference")
         YouTubeMpdServer.resolve(uri.pathSegments) ?: throw IOException("Video reference expired")
@@ -34,6 +34,7 @@ private class VideoSource(private val http: DataSource) : DataSource {
         check(active == null)
         val source = when (dataSpec.uri.scheme) {
             "https" -> http
+            "http" -> if (allowLocalMusic) http else throw IOException("Unsupported video reference")
             "nuvio-video" -> local
             else -> throw IOException("Unsupported video reference")
         }

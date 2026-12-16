@@ -115,6 +115,7 @@ fun ClassicHomeContent(
     onRequestLazyCatalogLoad: (String) -> Unit = {}
 ) {
     // Live TV fork: where the Live TV row goes (null = hidden).
+    val homeVideos = com.nuvio.tv.mediaextras.rememberHomeVideos(uiState.continueWatchingEnabled)
     val liveTvRowAbove = com.nuvio.tv.livetv.home.rememberLiveTvHomeRowPosition()
     val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
     val density = LocalDensity.current
@@ -450,7 +451,7 @@ fun ClassicHomeContent(
             // Offset for hero + CW sections that precede homeRows in LazyColumn
             val heroOffset = if (uiState.heroSectionEnabled && uiState.heroItems.isNotEmpty()) 1 else 0
             val cwOffset = if (uiState.continueWatchingEnabled && uiState.continueWatchingItems.isNotEmpty()) 1 else 0
-            val rowsOffset = heroOffset + cwOffset
+            val rowsOffset = heroOffset + cwOffset + (if (homeVideos.isNotEmpty()) 1 else 0)
             for (idx in firstVisible.coerceAtLeast(0)..(lastVisible + prefetchAhead)) {
                 val rowIdx = idx - rowsOffset
                 val row = rows.getOrNull(rowIdx) ?: continue
@@ -725,6 +726,9 @@ fun ClassicHomeContent(
         // Live TV fork: the Live TV row, below Continue watching (the default).
         if (liveTvRowAbove == false) item(key = "live_tv_home_below", contentType = "live_tv_home") {
             com.nuvio.tv.livetv.home.LiveTvHomeRow(above = false, startPadding = NuvioTheme.spacing.xxxl, titleStyle = MaterialTheme.typography.headlineMedium)
+        }
+        if (homeVideos.isNotEmpty()) item(key = "media_videos") {
+            com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, NuvioTheme.spacing.xxxl)
         }
         if (uiState.continueWatchingEnabled && uiState.upcomingItems.isNotEmpty()) {
             item(key = "upcoming_section", contentType = "upcoming_section") {

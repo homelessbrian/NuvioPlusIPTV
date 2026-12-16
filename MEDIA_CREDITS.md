@@ -22,21 +22,40 @@ their rights. These adaptations are distributed under the [GNU GPL v3](LICENSE).
 also informed the Music design through Nuvio One. Its model file history includes
 Kushagra Singh, Aaditya Srinivasan, Abhi, Galaxyyss, Kaaaaii, Kabir Singh Bhatia and penetratorcwl.
 
-## Optional Videos implementation
+## Music port
+
+On 2026-12-16 ghbarker adapted the
+[Music TV sources](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/music)
+and the [BitChord sources carried by Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/music/bitchord)
+for this project. The catalogue client, matching and lyrics work, models and
+design originate in [BitChord](https://github.com/kushagrasinghx/BitChord) by
+Kushagra Singh and contributors. The integrated Android TV screens, account
+bridge, queue, Party, file services, server integration and their tests come
+from Nuvio One by zoga2o3-ops and contributors. Original path links appear in
+the Kotlin files. The adapted resources and phone pages under `music-tv`
+correspond to [Nuvio One resources and assets](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main).
+
+Nuvio + IPTV adaptations include independent enablement, profile and service
+lifecycle, encrypted stores, media handoff, download ownership and a separate
+personal file picker. The original source licenses and notices remain in effect.
+The Schibsted Grotesk fonts retain their
+[SIL Open Font License](music-tv/assets/licenses/schibsted_grotesk_OFL.txt).
+
+## Videos and shared playback engine
 
 The Videos screen, search, feeds, account controls, playback panels, caption
 tools, preview, preferences, translations and associated tests come from
 [Nuvio One at 54951ad](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/youtube).
-The ported code identifies its original paths. The separate source selection,
+The storyboard decoder is adapted from [Nuvio One’s seek preview](https://github.com/zoga2o3-ops/Nuvio-One/blob/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/ui/screens/player/seekpreview/YouTubeStoryboardFrameSource.kt). The ported code identifies its original paths. The Gradle source selection,
 Nuvio profile lifecycle, per-profile local storage, dedicated Media3 player
 and in-memory manifest transport were integrated by ghbarker on 2026-12-16.
 
-The optional build uses the [MediaServiceCore tree carried by Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/mediaservicecore)
+The TV build uses the [MediaServiceCore tree carried by Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/mediaservicecore)
 from [SmartTube](https://github.com/yuliskov/SmartTube) by Yurii Liskov and contributors.
-The optional APK includes the MediaServiceCore and SharedModules MIT licenses,
+The TV APK includes the MediaServiceCore and SharedModules MIT licenses,
 J2V8 license and Apache Commons IO license and notice under
 `assets/licenses/mediaservicecore`. They retain their own terms.
-See [the build instructions](optional-videos/README.md) for the optional dependency and limitations.
+See [the build instructions](optional-videos/README.md) for dependencies and limitations.
 
 YouTube is a trademark of Google LLC. This project is independent and is not
 affiliated with or endorsed by Google or YouTube.

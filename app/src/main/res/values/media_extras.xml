@@ -2,9 +2,11 @@
     <string name="media_videos_enabled">Videos</string>
     <string name="media_music_enabled">Music</string>
     <string name="media_videos_hint">Find and play videos from YouTube. Off until you enable it.</string>
-    <string name="media_music_hint">Listen to your music from this TV, USB or a music server.</string>
+    <string name="media_music_hint">Browse songs, albums and playlists, or play music from USB and personal servers.</string>
     <string name="media_music_while_browsing">Keep playing while browsing</string>
     <string name="media_browse_hint">Music pauses when a video starts. Turn off to pause when you leave Music.</string>
-    <string name="media_one_credit">Original OneTube and Music TV experience by zoga2o3-ops, samde and Nuvio One contributors. Music source support adapted from their GPLv3 code. Optional video playback uses SmartTube MediaServiceCore by Yurii Liskov and contributors. YouTube is a trademark of Google LLC. This app is independent and is not endorsed by Google.</string>
-    <string name="media_bitchord_credit">Music design and song model from BitChord by Kushagra Singh and contributors, adapted via Nuvio One (GPLv3).</string>
+    <string name="media_one_credit">Original OneTube and Music TV experience by zoga2o3-ops, samde and Nuvio One contributors. Music and video features adapted from their GPLv3 code. Playback uses SmartTube MediaServiceCore by Yurii Liskov and contributors. YouTube is a trademark of Google LLC. This app is independent and is not endorsed by Google.</string>
+    <string name="media_bitchord_credit">Music library, lyrics, matching and playback design from BitChord by Kushagra Singh and contributors, adapted via Nuvio One (GPLv3).</string>
+    <string name="media_personal_library">Files</string>
+    <string name="media_music_loading">Opening Music…</string>
 </resources>
