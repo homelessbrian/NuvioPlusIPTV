@@ -1,0 +1,108 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package com.nuvio.tv.mediaextras
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.tv.material3.Text
+import com.nuvio.tv.data.local.PlayerSettingsDataStore
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.nuvio.tv.LocalForkPageInset
+import com.nuvio.tv.ui.screens.settings.YouTubeSettingsContent
+import com.nuvio.tv.youtube.*
+
+internal const val VIDEOS_AVAILABLE = true
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+internal interface VideoDependencies {
+    fun playerSettings(): PlayerSettingsDataStore
+}
+
+private class VideoOwner : ViewModelStoreOwner {
+    override val viewModelStore = ViewModelStore()
+}
+
+@Composable
+internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val app = context.applicationContext
+    val owner = remember(profile) { VideoOwner() }
+    var ready by remember(owner) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(owner) {
+        try {
+            withContext(Dispatchers.IO) { YouTubeAccountScopes.open(app, profile, owner) }
+            ready = true
+            awaitCancellation()
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            ready = false
+        } finally {
+            owner.viewModelStore.clear()
+            withContext(Dispatchers.IO + NonCancellable) { YouTubeAccountScopes.close(owner) }
+        }
+    }
+    if (ready != true) {
+        Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            Text(if (ready == false) "Videos could not open. Press Back to return." else "Loading videos…", color = Color.White)
+        }
+        return
+    }
+    val feed = viewModel<YouTubeViewModel>(viewModelStoreOwner = owner) {
+        val dependencies = EntryPointAccessors.fromApplication(app, VideoDependencies::class.java)
+        YouTubeViewModel(app, dependencies.playerSettings())
+    }
+    val account = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
+    var settings by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf<YtPlayable?>(null) }
+    val currentPause by rememberUpdatedState(pauseMusic)
+
+    fun play(item: YtPlayable) {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        currentPause()
+        context.livePlayback().stop()
+        playing = item
+    }
+
+    val video = playing
+    when {
+        video != null -> {
+            val details = viewModel<YouTubePlayerViewModel>(viewModelStoreOwner = owner) { YouTubePlayerViewModel(app) }
+            VideoPlayer(video, feed, details, onPlay = ::play, onClose = { playing = null })
+        }
+        settings -> {
+            BackHandler { settings = false }
+            val first = remember { FocusRequester() }
+            Box(Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 48.dp, vertical = 24.dp)) {
+                YouTubeSettingsContent(account, initialFocusRequester = first)
+            }
+            LaunchedEffect(first) { first.requestFocus() }
+        }
+        else -> CompositionLocalProvider(LocalForkPageInset provides 0.dp) {
+            YouTubeScreen(onPlay = ::play, onOpenSettings = { settings = true }, viewModel = feed, accountViewModel = account)
+        }
+    }
+}

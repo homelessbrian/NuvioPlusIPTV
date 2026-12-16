@@ -29,3 +29,7 @@ include(":baselineprofile")
 include(":ffmpeg-decoder-downmix")
 include(":vpn-core")
 include(":vpn-android")
+
+if (providers.gradleProperty("nuvioOneDir").isPresent) {
+    apply(from = "optional-videos/select.settings.gradle.kts")
+}

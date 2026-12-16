@@ -1,0 +1,204 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package com.nuvio.tv.youtube
+
+import android.view.KeyEvent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.PlayerView
+import androidx.tv.material3.Text
+import com.nuvio.tv.ui.screens.player.PlaybackTimelineState
+import kotlinx.coroutines.delay
+import kotlin.math.pow
+
+/** Keep signed media URLs and temporary manifests out of navigation, recordings and cloud progress. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+internal fun VideoPlayer(
+    video: YtPlayable,
+    feed: YouTubeViewModel,
+    details: YouTubePlayerViewModel,
+    onPlay: (YtPlayable) -> Unit,
+    onClose: () -> Unit
+) = key(video.videoId, video.lookedUpAt) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var panel by remember { mutableStateOf(false) }
+    var chat by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    var active by remember { mutableStateOf(true) }
+    var waiting by remember { mutableStateOf(false) }
+    val info by details.state.collectAsState()
+    val appearance = remember { loadChatAppearance(context) }
+    val player = remember {
+        ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
+            .setAudioAttributes(AudioAttributes.DEFAULT, true)
+            .build()
+    }
+    val sponsor = remember { if (video.isLive) null else SponsorBlockSession(context, video.videoId) }
+    fun save() {
+        if (video.isLive || player.duration <= 0) return
+        YouTubeProgress.record(context, YouTubeProgress.ID_PREFIX + video.videoId,
+            player.currentPosition, player.duration, video.title, info.info?.author, video.poster)
+    }
+    fun switch(next: YtPlayable) {
+        if (active && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) onPlay(next)
+    }
+    fun advance(previous: Boolean = false) {
+        if (waiting) return
+        waiting = true
+        val unavailable = {
+            waiting = false
+            if (active && player.playbackState == Player.STATE_ENDED) onClose()
+        }
+        if (previous) feed.playPrevious(video.videoId, ::switch, unavailable)
+        else feed.playNext(video.videoId, ::switch, unavailable)
+    }
+    fun prepare() {
+        val item = MediaItem.Builder().setUri(video.url)
+        if (video.isLive && video.url.contains("m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8)
+        if (video.isLive) player.setMediaItem(item.build())
+        else player.setMediaItem(item.build(), YouTubeProgress.resumeMs(context, video.videoId))
+        player.prepare()
+        player.playWhenReady = true
+    }
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                failure = error.errorCodeName
+            }
+            override fun onPlaybackStateChanged(state: Int) {
+                if (state != Player.STATE_ENDED || !active) return
+                if (!video.isLive && YouTubeSettings.autoplayNext(context)) advance() else onClose()
+            }
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) { player.pause(); save() }
+        }
+        lifecycle.addObserver(observer)
+        player.addListener(listener)
+        val maxHeight = YouTubeSettings.effectivePreferredHeight(context)
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setPreferredVideoMimeTypes(*YouTubeSettings.codecMimeOrder(context).toTypedArray())
+            .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context))
+            .build()
+        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
+        if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(0.25f, 2f))
+        details.load(video.videoId)
+        prepare()
+        onDispose {
+            active = false
+            lifecycle.removeObserver(observer)
+            player.removeListener(listener)
+            save()
+            details.stopChat()
+            SponsorBlockUi.clear()
+            player.release()
+        }
+    }
+    LaunchedEffect(chat, info.info?.liveChatKey) {
+        if (chat) details.startChat() else details.stopChat()
+    }
+    Dialog(
+        onDismissRequest = { if (panel) panel = false else onClose() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
+    ) {
+        var view by remember { mutableStateOf<PlayerView?>(null) }
+        LaunchedEffect(panel, view) { if (!panel) view?.requestFocus() }
+        Box(Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { event ->
+            val keyEvent = event.nativeKeyEvent
+            if (panel || keyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
+            when (keyEvent.keyCode) {
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> when {
+                    failure != null -> { failure = null; prepare(); true }
+                    SponsorBlockUi.isShowing -> SponsorBlockUi.accept()
+                    else -> false
+                }
+                KeyEvent.KEYCODE_DPAD_DOWN -> if (view?.isControllerFullyVisible == false) {
+                    panel = true; true
+                } else false
+                KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_INFO -> { panel = true; true }
+                KeyEvent.KEYCODE_MEDIA_NEXT -> { advance(); true }
+                KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { advance(previous = true); true }
+                KeyEvent.KEYCODE_CAPTIONS -> if (video.isLive) { chat = !chat; true } else false
+                else -> false
+            }
+        }) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { ctx ->
+                    PlayerView(ctx).apply {
+                        this.player = player
+                        keepScreenOn = true
+                        setShowSubtitleButton(true)
+                        setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                        onResume()
+                        view = this
+                    }
+                },
+                onRelease = { it.onPause(); it.player = null }
+            )
+            if (chat) YouTubeChatOverlay(details, appearance)
+            if (panel) {
+                YouTubePlayerPanel(video.videoId, details,
+                    onClose = { panel = false },
+                    onOpenChannel = { id, name -> feed.openChannel(id, name); onClose() },
+                    onPlayVideo = { item -> feed.activate(item, info.related, ::switch) },
+                    onSeekTo = { position -> player.seekTo(position); panel = false })
+            } else {
+                SponsorSkipCard()
+                var timeline by remember { mutableStateOf(PlaybackTimelineState()) }
+                LaunchedEffect(player) {
+                    var lastSaved = player.currentPosition
+                    while (true) {
+                        if (player.isPlaying) {
+                            val position = player.currentPosition
+                            sponsor?.onPosition(position) { player.seekTo(it) }
+                            if (kotlin.math.abs(position - lastSaved) >= 10_000L) {
+                                save()
+                                lastSaved = position
+                            }
+                            if (!video.isLive && player.duration > 0L && player.duration - position < 90_000) {
+                                timeline = PlaybackTimelineState(position, player.duration)
+                            } else if (timeline.duration > 0L) timeline = PlaybackTimelineState()
+                        }
+                        delay(if (player.isPlaying) 500 else 1000)
+                    }
+                }
+                if (timeline.duration > 0L) YouTubeUpNext(video.videoId, feed, timeline)
+                if (failure != null || waiting) Text(
+                    if (failure != null) "Playback stopped ($failure). Press OK to retry or Back to return." else "Loading…",
+                    color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color.Black).padding(16.dp)
+                )
+            }
+        }
+    }
+}
