@@ -984,6 +984,8 @@ private fun MuiBrowse(
     val firstGuideDate = Instant.ofEpochMilli(now - settings.epgPastHours.coerceAtLeast(1) * 3_600_000L).atZone(zone).toLocalDate()
     val lastGuideDate = today.plusDays(settings.epgFutureDays.coerceAtLeast(1).toLong())
     val guideDate = guideEpochDay?.let(LocalDate::ofEpochDay)?.coerceIn(firstGuideDate, lastGuideDate)
+    // Guide preview sizing contributed by ghbarker (2026) for Nuvio + IPTV.
+    // https://github.com/homelessbrian/NuvioPlusIPTV/pull/383
     // The preview and the toolbar share the same end column. Without artwork the
     // picture can use the full bar and its gap, even in the smaller header.
     val guide = tab == 1
