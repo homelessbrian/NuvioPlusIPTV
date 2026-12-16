@@ -1,3 +1,10 @@
+/*
+ * Contributed by ghbarker (2026) for Nuvio + IPTV.
+ * https://github.com/homelessbrian/NuvioPlusIPTV/pull/375
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
 package com.nuvio.tv.livetv.sports
 
 import java.util.concurrent.ConcurrentHashMap
