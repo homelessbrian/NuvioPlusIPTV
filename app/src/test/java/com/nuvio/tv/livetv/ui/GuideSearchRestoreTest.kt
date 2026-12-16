@@ -1,3 +1,10 @@
+/*
+ * Contributed by ghbarker (2026) for Nuvio + IPTV.
+ * https://github.com/homelessbrian/NuvioPlusIPTV/pull/386
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
 package com.nuvio.tv.livetv.ui
 
 import com.nuvio.tv.livetv.model.ChannelGroup
