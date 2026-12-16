@@ -81,6 +81,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nuvio.tv.livetv.modern.ModernPrefs
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -1061,7 +1063,11 @@ private fun MuiBrowse(
             horizontalArrangement = Arrangement.spacedBy(17.dp),
         ) {
             // ---- categories
-            Box(Modifier.weight(260f).fillMaxHeight().muiCard().onFocusChanged { groupsHasFocus = it.hasFocus }) {
+            val categoryFocus = remember(groupState, scope) { MuiCategoryFocus(groupState, scope) }
+            Box(Modifier.weight(260f).fillMaxHeight().muiCard().onFocusChanged { groupsHasFocus = it.hasFocus }
+                .onPreviewKeyEvent { event ->
+                    event.key == Key.DirectionUp && event.type == KeyEventType.KeyDown && categoryFocus.up(rows) { false }
+                }) {
                 MuiCenterScroll {
                 LazyColumn(
                     Modifier.fillMaxSize().muiRememberFocus(groupReq), state = groupState,
@@ -1069,12 +1075,17 @@ private fun MuiBrowse(
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     itemsIndexed(rows, key = { _, e -> e.key }) { i, e ->
+                        val holdsSelected = if (e.heading != null) groups.any { it.id == ui.selectedGroupId && it.section == e.heading }
+                            else e.group?.id == ui.selectedGroupId
+                        val selectedTarget = holdsSelected && (e.heading == null || e.heading in collapsed)
+                        val requester = if (selectedTarget) groupReq else remember(e.key) { FocusRequester() }
+                        val categoryModifier = categoryFocus.attach(e.key, requester).then(
+                            if (i == rows.lastIndex) Modifier.focusProperties { down = FocusRequester.Cancel } else Modifier
+                        )
                         if (e.heading != null) {
-                            val holdsSelected = groups.any { it.id == ui.selectedGroupId && it.section == e.heading }
                             MuiPlaylistHeading(
                                 e, folded = e.heading in collapsed, holdsSelected = holdsSelected,
-                                requester = if (holdsSelected && e.heading in collapsed) groupReq else null,
-                                modifier = if (i == rows.lastIndex) Modifier.focusProperties { down = FocusRequester.Cancel } else Modifier,
+                                requester = requester, modifier = categoryModifier,
                                 onOk = { vm.togglePlaylistCollapsed(e.heading) },
                                 onLong = { onPlaylistMenu(e.heading) },
                             )
@@ -1083,9 +1094,9 @@ private fun MuiBrowse(
                         val g = e.group
                         val selected = g != null && g.id == ui.selectedGroupId
                         CategoryRow(
-                            g, selected, if (selected) groupReq else null,
+                            g, selected, requester,
                             showCount = settings.showGroupCounts, showIcon = settings.groupIcons,
-                            modifier = if (i == rows.lastIndex) Modifier.focusProperties { down = FocusRequester.Cancel } else Modifier,
+                            modifier = categoryModifier,
                             onOk = { if (g == null || g.id == ChannelGroup.SEARCH) onSearch() else onPickGroup(g) },
                             onLong = { if (g != null && g.id != ChannelGroup.SEARCH) onGroupMenu(g) },
                         )
@@ -1494,6 +1505,42 @@ private fun PreviewInfo(
 }
 
 /** One row of a group list: a group (null: the Search row), or a playlist's heading ([heading] = its id). */
+/** Step to the adjacent category, including when that row is just beyond the lazy viewport. */
+internal class MuiCategoryFocus(private val list: LazyListState, private val scope: CoroutineScope) {
+    private val requesters = HashMap<String, FocusRequester>()
+    private var focused: String? = null
+    private var moving: Job? = null
+
+    @Composable
+    fun attach(key: String, requester: FocusRequester): Modifier {
+        DisposableEffect(key, requester) {
+            requesters[key] = requester
+            onDispose { if (requesters[key] === requester) requesters.remove(key) }
+        }
+        return Modifier.onFocusChanged { state ->
+            if (state.isFocused) focused = key
+            else if (focused == key) focused = null
+        }
+    }
+
+    fun up(rows: List<MuiGroupEntry>, onTop: () -> Boolean): Boolean {
+        val from = focused
+        val index = rows.indexOfFirst { it.key == from }
+        if (index < 0) return false
+        if (moving?.isActive == true) return true
+        if (index == 0) return onTop()
+        val target = rows[index - 1].key
+        moving = scope.launch {
+            if (list.layoutInfo.visibleItemsInfo.none { it.key == target }) {
+                list.scrollToItem((index - 2).coerceAtLeast(0))
+                withFrameNanos { }
+            }
+            if (focused == from) runCatching { requesters[target]?.requestFocus() }
+        }
+        return true
+    }
+}
+
 internal data class MuiGroupEntry(
     val group: ChannelGroup?,
     val heading: String? = null,

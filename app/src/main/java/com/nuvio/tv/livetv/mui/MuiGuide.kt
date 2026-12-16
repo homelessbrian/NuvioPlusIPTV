@@ -1361,6 +1361,7 @@ private fun GuideGroupColumn(
 ) {
     val scope = rememberCoroutineScope()
     var searchFocused by remember { mutableStateOf(false) }
+    val categoryFocus = remember(listState, scope) { MuiCategoryFocus(listState, scope) }
     val at = muiSelectedIndex(rows, selectedId, groups)
     val towardList = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) Key.DirectionLeft else Key.DirectionRight
     val towardEdge = if (towardList == Key.DirectionRight) Key.DirectionLeft else Key.DirectionRight
@@ -1370,6 +1371,9 @@ private fun GuideGroupColumn(
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent e.key == towardList
                 when {
                     e.key == towardList -> { onRight(); true }
+                    e.key == Key.DirectionUp && !searchFocused -> {
+                        categoryFocus.up(rows) { runCatching { searchReq.requestFocus() }.getOrDefault(false) }
+                    }
                     // From a group further down: back up to Search. On Search itself Left goes on to Nuvio's menu.
                     e.key == towardEdge && !searchFocused -> {
                         scope.launch {
@@ -1406,18 +1410,20 @@ private fun GuideGroupColumn(
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     items(rows.size, key = { rows[it].key }) { i ->
                         val e = rows[i]
+                        val requester = if (i == at) selectedReq else remember(e.key) { FocusRequester() }
+                        val trackFocus = categoryFocus.attach(e.key, requester)
                         val h = e.heading
                         if (h != null) {
                             GuidePlaylistHeading(
                                 e, folded = h in collapsed,
                                 holdsSelected = groups.any { it.id == selectedId && it.section == h },
-                                requester = if (i == at) selectedReq else null,
+                                requester = requester, modifier = trackFocus,
                                 onOk = { onToggleHeading(h) },
                                 onLong = { onPlaylistMenu(h) },
                             )
                         } else e.group?.let { g ->
                             GuideGroupTile(
-                                g, selected = g.id == selectedId, requester = if (i == at) selectedReq else null,
+                                g, selected = g.id == selectedId, requester = requester, modifier = trackFocus,
                                 showCount = settings.showGroupCounts, showIcon = settings.groupIcons,
                                 onFocus = { onFocusGroup(g) }, onOk = { onPick(g) },
                                 onLong = { if (g.id != com.nuvio.tv.livetv.model.ChannelGroup.SEARCH) onGroupMenu(g) },
@@ -1441,9 +1447,10 @@ private fun GuideGroupTile(
     onFocus: () -> Unit,
     onOk: () -> Unit,
     onLong: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     MuiFocusBox(
-        Modifier.fillMaxWidth().height(ROW_H).padding(vertical = 4.dp, horizontal = 2.dp),
+        modifier.fillMaxWidth().height(ROW_H).padding(vertical = 4.dp, horizontal = 2.dp),
         shape = RoundedCornerShape(14.dp), scale = 1f, requester = requester,
         onFocusChange = { if (it) onFocus() }, onClick = onOk, onLong = onLong,
     ) { focused ->
@@ -1504,9 +1511,10 @@ private fun GuidePlaylistHeading(
     requester: FocusRequester?,
     onOk: () -> Unit,
     onLong: () -> Unit = {},
+    modifier: Modifier = Modifier,
 ) {
     MuiFocusBox(
-        Modifier.fillMaxWidth().height(ROW_H).padding(vertical = 4.dp, horizontal = 2.dp),
+        modifier.fillMaxWidth().height(ROW_H).padding(vertical = 4.dp, horizontal = 2.dp),
         shape = RoundedCornerShape(14.dp), scale = 1f, requester = requester, onClick = onOk, onLong = onLong,
     ) { focused ->
         Row(
