@@ -17,6 +17,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern Live TV: the Guide and Channels buttons at the top now work like the round buttons. The one you're on shows its name; the other is just its icon until you highlight it.
 - Modern Interface top bars: On Demand, Downloads, Recordings, Calendar, Search and Sports now use round icon buttons like Live TV's. The page or tab you're on shows its name; the others are just icons until you highlight them. Recordings shows a small number on Scheduled and Series when they have items. Calendar filters that are on keep their name. On Demand's Downloads, Downloads' Move all and Recordings' New are round buttons too.
 - Modern Interface: Calendar, Downloads and Recordings no longer have a page title in the top bar, so every page's top bar starts with its buttons like Live TV, On Demand and Sports.
+- Modern Interface clocks: Calendar's clock now matches Live TV's (day, date and time, same size); Sports' clock is the same size as Live TV's (time only); On Demand no longer has a clock.
 
 ## Rewind Anytime
 

@@ -391,7 +391,7 @@ internal fun MuiSportsScreen(
                     MuiTopRound(Icons.Outlined.GridView, stringResource(R.string.mui_multiview)) { onOpenMultiview(vm.prepareMultiview()) }
                     MuiTopRound(Icons.Filled.StarBorder, stringResource(R.string.mui_follow)) { followTab = MuiFollowTab.TEAMS; followOpen = true }
                     MuiTopRound(Icons.Filled.Settings, stringResource(R.string.msp_sports_settings)) { onOpenSettings() }
-                    MuiText(formatClock(now, use24h), size = 17, color = Mui.Text, modifier = Modifier.padding(start = 8.dp, end = MuiMargin))
+                    MuiText(formatClock(now, use24h), size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(start = 8.dp, end = MuiMargin))
                 }
             }
             Spacer(Modifier.height(24.dp))

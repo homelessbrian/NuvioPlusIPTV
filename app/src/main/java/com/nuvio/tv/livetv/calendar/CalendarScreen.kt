@@ -399,7 +399,10 @@ fun CalendarScreen(
             val openIt: (CalendarEntry) -> Unit = ::open
             @Composable fun rowFor(e: CalendarEntry): MuiCalRow = muiRow(e, statusOf(e), use24h, onOpen = { openIt(e) }, onLong = { options = e })
             val mine = tab == CalTab.UPCOMING || tab == CalTab.RECENT
-            val clock = formatClock(now, use24h)
+            // Same as Live TV's top-bar clock: the day and date, then the time.
+            val clock = remember(now / 60_000L, use24h) {
+                java.text.SimpleDateFormat(if (use24h) "EEE d MMM · HH:mm" else "EEE d MMM · h:mm a", java.util.Locale.getDefault()).format(java.util.Date(now))
+            }
             val note = when {
                 state.loading -> state.progress?.let { (a, b) -> stringResource(R.string.iptv_calendar_looking_up_progress, a, b) } ?: stringResource(R.string.iptv_calendar_looking_up)
                 tab == CalTab.FOLLOWING -> stringResource(R.string.iptv_calendar_followed_count, following.size, following.count { it.bell })

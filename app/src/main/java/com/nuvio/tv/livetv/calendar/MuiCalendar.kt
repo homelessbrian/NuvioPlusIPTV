@@ -138,7 +138,7 @@ internal fun MuiCalendarChrome(
             Spacer(Modifier.weight(1f))
             // A plain round ⚙ beside the clock, like the other round buttons; its name shows while highlighted.
             MuiTopRound(Icons.Default.Settings, stringResource(R.string.mui_cal_settings), onClick = onSettings)
-            MuiText(clock, size = 15, color = Mui.Text.copy(alpha = 0.85f), modifier = Modifier.padding(start = 8.dp))
+            MuiText(clock, size = 15, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(start = 8.dp))
         }
         Spacer(Modifier.height(10.dp))
         // The tabs are one full-width group: Up from the list always comes here (never past it to a filter above), and

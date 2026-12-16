@@ -698,7 +698,6 @@ fun OnDemandHomeScreen(
             KindTab(stringResource(R.string.iptv_od_downloads), selected = false, modifier = Modifier.focusRequester(downloadsFocus), onClick = openDownloads)
             TopButton(Icons.Default.Search, stringResource(R.string.nav_search), Modifier.focusRequester(searchFocus), onClick = openSearch)
             TopButton(Icons.Default.Tune, stringResource(R.string.mui_od_settings), onClick = { showManage = true })
-            if (com.nuvio.tv.livetv.ui.ModernLook.on) com.nuvio.tv.livetv.mui.MuiTopClock()
         }
     }
 
