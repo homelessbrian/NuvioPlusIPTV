@@ -1,5 +1,5 @@
 /*
- * Nuvio One by zoga2o3-ops and contributors. Original source and history
+ * Nuvio One by zoga2o3-ops, samde and contributors. Original source and history
  * https://github.com/zoga2o3-ops/Nuvio-One/blob/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/music/MusicAddons.kt
  * Adapted for Nuvio + IPTV on 2026-12-16. See MEDIA_CREDITS.md.
  * SPDX-License-Identifier: GPL-3.0-only

@@ -2,8 +2,11 @@
 
 The original integrated video and music experience for TV is the work of
 [Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60)
-by zoga2o3-ops and its contributors. The [original video screen history](https://github.com/zoga2o3-ops/Nuvio-One/commits/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/youtube/YouTubeScreen.kt)
-also credits samde. Thank you for bringing both experiences to Android TV.
+by zoga2o3-ops, samde and contributors. See the [video screen history](https://github.com/zoga2o3-ops/Nuvio-One/commits/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/youtube/YouTubeScreen.kt)
+and [Music history](https://github.com/zoga2o3-ops/Nuvio-One/commits/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/music).
+Contributions from samde include Music add-on sources, stream selection, account
+storage, phone setup, Last.fm, library navigation and focus handling.
+Thank you for bringing both experiences to Android TV.
 
 This work builds on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) by NuvioMedia
 and [Nuvio + IPTV](https://github.com/homelessbrian/NuvioPlusIPTV) by homelessbrian
@@ -36,7 +39,7 @@ for this project. The catalogue client, matching and lyrics work, models and
 design originate in [BitChord](https://github.com/kushagrasinghx/BitChord) by
 Kushagra Singh and contributors. The integrated Android TV screens, account
 bridge, queue, Party, file services, server integration and their tests come
-from Nuvio One by zoga2o3-ops and contributors. Original path links appear in
+from Nuvio One by zoga2o3-ops, samde and contributors. Original path links appear in
 the Kotlin files. The adapted resources and phone pages under `music-tv`
 correspond to [Nuvio One resources and assets](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main).
 
