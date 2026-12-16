@@ -42,6 +42,14 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material.icons.filled.Leaderboard
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -62,6 +70,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -149,6 +158,38 @@ private const val TAB_TABLE = "table"
 private const val TAB_INFO = "info"
 private const val TAB_PLAYERS = "players"
 private const val TAB_CHANCE = "chance"
+
+/** The icon beside each tab's name on the game page. */
+private fun gameTabIcon(key: String): ImageVector = when (key) {
+    TAB_CHANNELS -> Icons.Filled.LiveTv
+    TAB_REPLAYS -> Icons.Filled.History
+    TAB_OVERVIEW -> Icons.Filled.Dashboard
+    TAB_FORM -> Icons.Filled.Timeline
+    TAB_TABLE -> Icons.Filled.Leaderboard
+    TAB_INFO -> Icons.Filled.Info
+    TAB_PLAYERS -> Icons.Filled.EmojiEvents
+    TAB_CHANCE -> Icons.Filled.Percent
+    else -> Icons.Filled.Info
+}
+
+/**
+ * The game's buttons (Record, Score alerts, Pin score, Follow…): round icons that only show their name while the
+ * remote is on them, like overlay mode's buttons, so the row stays small. On ones are filled with the theme colour.
+ */
+@Composable
+@Suppress("UNUSED_PARAMETER")
+private fun GameAction(
+    text: String,
+    selected: Boolean,
+    off: Color = Mui.Raised,
+    height: Dp = 46.dp,
+    vector: ImageVector,
+    tint: Color? = null,
+    requester: FocusRequester? = null,
+    onClick: () -> Unit,
+) {
+    MuiActionRound(vector, text, requester = requester, tint = tint, size = height, selected = selected, onClick = onClick)
+}
 
 /** Board 1: the sheet takes 780 of 1280 px. */
 private val SHEET_W = 730.dp
@@ -375,14 +416,14 @@ internal fun MuiGamePage(
                     LazyRow(Modifier.muiGlowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = muiGlowPadding(top = 4.dp, bottom = 4.dp)) {
                         if (ev.state == GameState.PRE && ev.hasTime) {
                             item {
-                                MuiPill(if (reminded) stringResource(R.string.mui7_reminder_on) else stringResource(R.string.mui7_reminder_set), reminded, off = Mui.Raised, height = 46.dp,
+                                GameAction(if (reminded) stringResource(R.string.mui7_reminder_on) else stringResource(R.string.mui7_reminder_set), reminded, off = Mui.Raised, height = 46.dp,
                                     vector = if (reminded) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsNone,
                                     requester = if (!rowsFirst) entry else null,
                                     onClick = { vm.repo.toggleReminder(ev) })
                             }
                             if (reminded) item {
                                 val auto = follows.reminders.firstOrNull { it.eventId == ev.id }?.autoSwitch ?: settings.autoSwitch
-                                MuiPill(if (auto) stringResource(R.string.msp_auto_switch_on) else stringResource(R.string.msp_auto_switch), auto, off = Mui.Raised, height = 46.dp,
+                                GameAction(if (auto) stringResource(R.string.msp_auto_switch_on) else stringResource(R.string.msp_auto_switch), auto, off = Mui.Raised, height = 46.dp,
                                     vector = Icons.Filled.FastForward, onClick = {
                                         vm.repo.setAutoSwitch(ev, !auto)
                                         LiveTvNotice.show(ctx.getString(if (auto) R.string.iptv_sports_will_ask_before_switching else R.string.iptv_sports_will_switch_before_start))
@@ -390,8 +431,8 @@ internal fun MuiGamePage(
                             }
                         }
                         if (ev.hasTime && !finished && ownChannels.isNotEmpty()) item {
-                            MuiPill(if (rec) stringResource(R.string.msp_recording_set) else stringResource(R.string.mui_record), rec, off = Mui.Raised, height = 46.dp,
-                                vector = Icons.Filled.FiberManualRecord,
+                            GameAction(if (rec) stringResource(R.string.msp_recording_set) else stringResource(R.string.mui_record), rec, off = Mui.Raised, height = 46.dp,
+                                vector = Icons.Filled.FiberManualRecord, tint = Mui.Live,
                                 requester = if (!rowsFirst && ev.state != GameState.PRE) entry else null,
                                 onClick = {
                                     if (rec) { vm.cancelRecording(ev); LiveTvNotice.show(ctx.getString(R.string.iptv_sports_recording_cancelled)) } else recordOpen = true
@@ -399,12 +440,12 @@ internal fun MuiGamePage(
                         }
                         val fromStart = matches.firstOrNull { it.catchup }
                         if (fromStart != null && ev.state == GameState.LIVE) item {
-                            MuiPill(stringResource(R.string.mui_from_the_start), false, off = Mui.Raised, height = 46.dp, vector = Icons.Filled.Replay, onClick = {
+                            GameAction(stringResource(R.string.mui_from_the_start), false, off = Mui.Raised, height = 46.dp, vector = Icons.Filled.Replay, onClick = {
                                 if (vm.watchFromStart(ev, fromStart)) { SportsLaunch.openedFromSports(ev.id); onWatch(fromStart) }
                             })
                         }
                         if (!finished && two && !hideScores && !vm.repo.alertsFromFollows(ev, follows)) item {
-                            MuiPill(if (alertsOn) stringResource(R.string.msp_score_alerts_on) else stringResource(R.string.msp_score_alerts), alertsOn, off = Mui.Raised, height = 46.dp,
+                            GameAction(if (alertsOn) stringResource(R.string.msp_score_alerts_on) else stringResource(R.string.msp_score_alerts), alertsOn, off = Mui.Raised, height = 46.dp,
                                 vector = Icons.Filled.Campaign, onClick = {
                                     vm.repo.toggleGameAlerts(ev)
                                     LiveTvNotice.show(ctx.getString(if (alertsOn) R.string.iptv_sports_score_alerts_off else R.string.iptv_sports_score_alerts_notice))
@@ -412,7 +453,7 @@ internal fun MuiGamePage(
                         }
                         if (ev.state == GameState.LIVE && two && showScore && settings.pinnedScores) item {
                             val pinned = ev.id in pins
-                            MuiPill(if (pinned) stringResource(R.string.msp_pinned) else stringResource(R.string.mpb_pin), pinned, off = Mui.Raised, height = 46.dp,
+                            GameAction(if (pinned) stringResource(R.string.msp_pinned) else stringResource(R.string.mpb_pin), pinned, off = Mui.Raised, height = 46.dp,
                                 vector = Icons.Filled.PushPin, onClick = {
                                     val on = SportsLive.togglePin(ev.id)
                                     LiveTvNotice.show(ctx.getString(if (on) R.string.iptv_sports_score_pinned_notice else R.string.iptv_sports_score_unpinned))
@@ -421,14 +462,14 @@ internal fun MuiGamePage(
                         if (two) sides.forEach { sd ->
                             item(key = "follow:${sd.team.id}") {
                                 val on = follows.followedTeam(sd.team) != null
-                                MuiPill(if (on) stringResource(R.string.msp_following_team, sd.team.name) else stringResource(R.string.msp_follow_team, sd.team.name), on,
+                                GameAction(if (on) stringResource(R.string.msp_following_team, sd.team.name) else stringResource(R.string.msp_follow_team, sd.team.name), on,
                                     off = Mui.Raised, height = 46.dp, vector = if (on) Icons.Filled.Star else Icons.Filled.StarBorder,
                                     requester = if (!rowsFirst && finished && sd == sides[0]) entry else null,
                                     onClick = { vm.repo.toggleTeam(sd.team) })
                             }
                         }
                         if (!finished) item {
-                            MuiPill(stringResource(R.string.iptv_sports_fix_channel), false, off = Mui.Raised, height = 46.dp, vector = Icons.Filled.Build, onClick = { fixOpen = true })
+                            GameAction(stringResource(R.string.iptv_sports_fix_channel), false, off = Mui.Raised, height = 46.dp, vector = Icons.Filled.Build, onClick = { fixOpen = true })
                         }
                     }
                     if (reminded && ev.state == GameState.PRE) ReminderLine(ev, settings.remindMinutes, use24h)
@@ -445,7 +486,7 @@ internal fun MuiGamePage(
                     ) {
                         tabs.forEachIndexed { _, (key, label) ->
                             item(key = key) {
-                                MuiPill(label, tabKey == key, height = 42.dp, off = Color.Transparent,
+                                MuiPill(label, tabKey == key, height = 42.dp, off = Color.Transparent, vector = gameTabIcon(key),
                                     requester = if (key == tabKey) firstTab else null,
                                     onFocusChange = { if (it) tab = key },
                                     onClick = { tab = key })

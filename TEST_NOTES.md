@@ -24,5 +24,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern look: League Networks moved out of the sports icons in the Sports top bar; it now sits next to All Events and always shows its name.
 - Modern look: the short dividing lines in the Sports top bar are gone (they jumped around as buttons opened and closed).
 - Modern look: playing a regular show from the guide and then opening Sports, the Now playing box was empty. It now shows the channel, the show on now and its times (or the catch-up show), on My Sports and in the side panel.
+- Modern look: on a game page, the buttons at the top (Record, Score alerts, Pin score, Follow…) are now small round icons that show their name only when highlighted, and the tabs below (Channels, Overview, Table, Info, Top Players, Win Chance…) each have an icon.
 
 ## Other

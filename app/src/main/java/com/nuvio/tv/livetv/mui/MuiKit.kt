@@ -1127,17 +1127,24 @@ internal fun MuiActionRound(
     requester: FocusRequester? = null,
     tint: Color? = null,
     size: Dp = 40.dp,
+    /** On (Recording set, Following…): filled with the theme colour, like a selected pill. */
+    selected: Boolean = false,
     onLong: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    MuiFocusBox(modifier, shape = RoundedCornerShape(50), scale = 1f, requester = requester, onLong = onLong, onClick = onClick) { focused ->
+    MuiFocusBox(
+        modifier, shape = RoundedCornerShape(50), scale = 1f, requester = requester, onLong = onLong, onClick = onClick,
+        ringGap = if (selected) 2.dp else 0.dp,
+    ) { focused ->
+        val fg = if (selected) Mui.onAccent else Mui.Text
         Row(
-            Modifier.height(size).widthIn(min = size).clip(RoundedCornerShape(50)).background(if (focused) Mui.Raised else Mui.Card)
+            Modifier.height(size).widthIn(min = size).clip(RoundedCornerShape(50))
+                .background(if (selected) Mui.accent else if (focused) Mui.Raised else Mui.Card)
                 .padding(horizontal = if (focused) 16.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(vector, label.takeUnless { focused }, tint = tint ?: Mui.Text, modifier = Modifier.size(18.dp))
-            if (focused) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 15, strong = true) }
+            Icon(vector, label.takeUnless { focused }, tint = if (selected) fg else tint ?: fg, modifier = Modifier.size(18.dp))
+            if (focused) { Spacer(Modifier.width(8.dp)); MuiText(label, size = 15, strong = true, color = fg) }
         }
     }
 }
