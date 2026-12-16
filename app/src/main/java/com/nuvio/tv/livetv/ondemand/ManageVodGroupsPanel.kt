@@ -338,7 +338,7 @@ internal fun ManageVodGroupsPanel(
             kotlinx.coroutines.delay(80)
             runCatching { saveFocus.requestFocus() }
         }
-        com.nuvio.tv.ui.components.NuvioDialog(
+        com.nuvio.tv.livetv.ui.ModernGuideTheme { com.nuvio.tv.ui.components.NuvioDialog(
             onDismiss = { confirmLeave = false; runCatching { keys.requestFocus() } },
             title = stringResource(R.string.iptv_od_save_changes),
             subtitle = stringResource(R.string.iptv_od_save_changes_hint),
@@ -357,7 +357,7 @@ internal fun ManageVodGroupsPanel(
                     )
                 }
             }
-        }
+        } }
     }
 
     sorting?.let { i ->

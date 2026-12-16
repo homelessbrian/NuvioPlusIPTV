@@ -243,10 +243,10 @@ private fun VodDownloadConfirmation(
         }
     }
     val cancelFocus = remember { FocusRequester() }
-    NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.iptv_od_download_q), subtitle = title) {
+    com.nuvio.tv.livetv.ui.ModernGuideTheme { NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.iptv_od_download_q), subtitle = title) {
         LiveText(sizeText)
         SettingsActionRow(stringResource(R.string.iptv_od_download), subtitle = null, enabled = !checking, onClick = onConfirm)
         SettingsActionRow(stringResource(R.string.iptv_od_cancel), subtitle = null, modifier = Modifier.focusRequester(cancelFocus), onClick = onDismiss)
         LaunchedEffect(Unit) { cancelFocus.requestFocus() }
-    }
+    } }
 }

@@ -116,7 +116,7 @@ internal fun PlaylistDownloadFolderPicker(
             }
         })
     } else {
-        NuvioDialog(onDismiss = onDismiss, title = stringResource(if (onPicked != null) R.string.iptv_od_move_title else R.string.iptv_od_dl_folder),
+        com.nuvio.tv.livetv.ui.ModernGuideTheme { NuvioDialog(onDismiss = onDismiss, title = stringResource(if (onPicked != null) R.string.iptv_od_move_title else R.string.iptv_od_dl_folder),
             subtitle = problem ?: stringResource(R.string.iptv_od_dl_folder_hint)) {
             SettingsActionRow(stringResource(R.string.iptv_od_choose_folder), subtitle = null, enabled = !saving, onClick = {
                 try {
@@ -151,6 +151,6 @@ internal fun PlaylistDownloadFolderPicker(
                     onClick = { save(VodDownloadFiles.appId(choice), choice.label) }
                 )
             }
-        }
+        } }
     }
 }

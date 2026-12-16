@@ -577,12 +577,14 @@ internal fun MuiGamePage(
     }
     if (orderOpen && liveSettings != null && playlists != null) {
         val addonNames = remember(matches) { matches.map { it.channel }.filter(com.nuvio.tv.livetv.model.BackupOrder::isAddon).map { it.sourceName }.distinct() }
+com.nuvio.tv.livetv.ui.ModernGuideTheme {
         BackupOrderDialog(
             settings = checkNotNull(liveSettings), playlists = playlists.orEmpty(),
             addonNames = { (vm.repo.liveStreamAddonNames() + addonNames).distinct() },
             groupNames = vm::groupNames,
             onUpdate = vm::updateLiveSettings, onDismiss = { orderOpen = false },
         )
+        }
     }
 }
 

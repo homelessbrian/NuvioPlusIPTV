@@ -71,7 +71,7 @@ internal fun VodSortPicker(
     val choices: List<VodSort?> = (if (useDefaultLabel != null) listOf<VodSort?>(null) else emptyList()) + VodSort.entries
     // The current choice gets the focus, so OK alone keeps it.
     val focusIndex = choices.indexOf(current).coerceAtLeast(0)
-    NuvioDialog(onDismiss = onDismiss, title = title, width = 480.dp) {
+    com.nuvio.tv.livetv.ui.ModernGuideTheme { NuvioDialog(onDismiss = onDismiss, title = title, width = 480.dp) {
         LazyColumn(
             modifier = Modifier.heightIn(max = 420.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)
@@ -87,5 +87,5 @@ internal fun VodSortPicker(
                 )
             }
         }
-    }
+    } }
 }
