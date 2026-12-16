@@ -5,8 +5,12 @@
     <string name="media_music_hint">Browse songs, albums and playlists, or play music from USB and personal servers.</string>
     <string name="media_music_while_browsing">Keep playing while browsing</string>
     <string name="media_browse_hint">Music pauses when a video starts. Turn off to pause when you leave Music.</string>
-    <string name="media_one_credit">NuTube and Music are adapted from the original TV video and music features by zoga2o3-ops, samde and Nuvio One contributors. Their original code is licensed under GPLv3. Playback uses SmartTube MediaServiceCore by Yurii Liskov and contributors. YouTube is a trademark of Google LLC. This app is independent and is not endorsed by Google.</string>
-    <string name="media_bitchord_credit">Music library, lyrics, matching and playback design from BitChord by Kushagra Singh and contributors, adapted via Nuvio One (GPLv3).</string>
+    <string name="media_one_credit">NuTube and Music are adapted from the original TV video and music features by zoga2o3-ops, samde and Nuvio One contributors. Their original code is licensed under GPLv3. YouTube is a trademark of Google LLC. This app is independent and is not endorsed by Google.</string>
+    <string name="media_bitchord_credit">Music library, lyrics, matching and playback design from BitChord by Kushagra Singh and contributors, adapted via Nuvio One (GPLv3). Lyrics sources include LRCLIB, Better Lyrics, Bini Lyrics and YouTube Music.</string>
+    <string name="media_smarttube_credit">The shared media engine comes from SmartTube by Yurii Liskov and contributors, via Nuvio One. MediaServiceCore and SharedModules use the MIT license. The engine includes Apache Commons IO, EclipseSource J2V8 and the V8 JavaScript engine.</string>
+    <string name="media_sponsorblock_credit">Segment data from SponsorBlock by Ajay Ramachandran and community contributors (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Alternative titles and thumbnails from DeArrow by Ajay Ramachandran and community contributors (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Music uses Schibsted Grotesk by the Schibsted-Grotesk Project Authors under the SIL Open Font License 1.1.</string>
     <string name="media_personal_library">Files</string>
     <string name="media_music_loading">Opening Music…</string>
 </resources>

@@ -5,6 +5,11 @@ The original integrated video and music experience for TV is the work of
 by zoga2o3-ops and its contributors. The [original video screen history](https://github.com/zoga2o3-ops/Nuvio-One/commits/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/youtube/YouTubeScreen.kt)
 also credits samde. Thank you for bringing both experiences to Android TV.
 
+This work builds on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) by NuvioMedia
+and [Nuvio + IPTV](https://github.com/homelessbrian/NuvioPlusIPTV) by homelessbrian
+and contributors. See the [Nuvio One acknowledgements](https://github.com/zoga2o3-ops/Nuvio-One/blob/54951ad0aca957299fea1d38f13b76e08097ff60/README.md#credits)
+for the upstream projects behind these features.
+
 ## Source and modifications
 
 On 2026-12-16 ghbarker adapted the following sources for Nuvio + IPTV.
@@ -38,7 +43,9 @@ correspond to [Nuvio One resources and assets](https://github.com/zoga2o3-ops/Nu
 Nuvio + IPTV adaptations include independent enablement, profile and service
 lifecycle, encrypted stores, media handoff, download ownership and a separate
 personal file picker. The original source licenses and notices remain in effect.
-The Schibsted Grotesk fonts retain their
+The Music notification icon, translated strings, phone setup and Party pages
+come from the same Nuvio One revision. The four [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk)
+font files by the Schibsted-Grotesk Project Authors retain their
 [SIL Open Font License](music-tv/assets/licenses/schibsted_grotesk_OFL.txt).
 
 ## NuTube and shared playback engine
@@ -59,6 +66,33 @@ See [the build instructions](optional-videos/README.md) for dependencies and lim
 
 YouTube is a trademark of Google LLC. This project is independent and is not
 affiliated with or endorsed by Google or YouTube.
+
+## Software and assets distributed with the TV build
+
+| Component | Origin and notice |
+| --- | --- |
+| Media engine, shared resources and utilities | [MediaServiceCore](https://github.com/yuliskov/MediaServiceCore) and SharedModules by Yurii Liskov and contributors, via the pinned Nuvio One checkout. [MediaServiceCore MIT](optional-videos/assets/licenses/mediaservicecore/LICENSE-MediaServiceCore) and [SharedModules MIT](optional-videos/assets/licenses/mediaservicecore/LICENSE-SharedModules) |
+| JavaScript bindings | [J2V8](https://github.com/eclipsesource/J2V8) by EclipseSource and contributors. [EPL 1.0](optional-videos/assets/licenses/mediaservicecore/j2v8/LICENSE.txt) |
+| JavaScript engine inside J2V8 | [V8 9.3.345.11](https://github.com/v8/v8/tree/9.3.345.11) by the V8 project authors. [Bundled notices](optional-videos/assets/licenses/mediaservicecore/j2v8/v8) include V8, fdlibm, Strongtalk, the Valgrind client header and the Wasm API |
+| I/O utilities | Apache Commons IO 2.8.0 by The Apache Software Foundation. [Apache 2.0](optional-videos/assets/licenses/mediaservicecore/commons-io-2.8.0/LICENSE.txt) and [NOTICE](optional-videos/assets/licenses/mediaservicecore/commons-io-2.8.0/NOTICE.txt) |
+| Playback, storage and network integration | [AndroidX Media3](https://github.com/androidx/media) and [AndroidX Security Crypto](https://developer.android.com/jetpack/androidx/releases/security) by the Android Open Source Project and contributors, [Ktor](https://github.com/ktorio/ktor) by JetBrains and contributors. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+
+## Online services and contributed data
+
+- [SponsorBlock](https://sponsor.ajay.app/) segment data and [DeArrow](https://dearrow.ajay.app/)
+  titles and thumbnails come from Ajay Ramachandran and their contributing communities.
+  The [shared database and API](https://sponsor.ajay.app/database/) use
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  The app requests this data at runtime. These terms apply to the data.
+- Music lyrics can come from [LRCLIB](https://lrclib.net/), Better Lyrics
+  (lyrics-api.boidu.dev), Bini Lyrics (lyrics-api.binimum.org) and
+  [YouTube Music](https://music.youtube.com/). Caption translation uses
+  Google Translate or [MyMemory](https://mymemory.translated.net/) by Translated.
+- Music supports [Navidrome](https://www.navidrome.org/), WebDAV, Spotify,
+  Last.fm and Google Drive. The Spotify web client references
+  [ThetaDev's spotify-secrets project](https://code.thetadev.de/ThetaDev/spotify-secrets).
+  These are service integrations. The respective providers and rights holders
+  retain their rights to names, artwork, recordings, lyrics and metadata.
 
 ## Source identification
 
