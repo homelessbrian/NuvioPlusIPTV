@@ -218,7 +218,7 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
         runCatching { service().invalidateCache() }
     }
 
-    /** The YouTube engine acting as the profile Music has chosen (OneTube keeps its own). */
+    /** The YouTube engine acting as the profile Music has chosen (NuTube keeps its own). */
     private fun service(): com.liskovsoft.mediaserviceinterfaces.ServiceManager {
         val context = checkNotNull(appContext) { "MusicAccountRepository.init() has not been called" }
         return YouTubeAccountScopes.engine(context, library.account)

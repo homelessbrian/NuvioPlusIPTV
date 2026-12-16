@@ -191,7 +191,7 @@ object YouTubeSettings {
     fun playbackSpeed(context: Context) = prefs(context).getFloat(KEY_SPEED, 1f)
     fun setPlaybackSpeed(context: Context, speed: Float) = prefs(context).edit().putFloat(KEY_SPEED, speed).apply()
 
-    /** How much louder or quieter OneTube sounds than the rest of the app, in dB. */
+    /** How much louder or quieter NuTube sounds than the rest of the app, in dB. */
     val volumeOffsetChoices = listOf(0, -3, -6, -9, -12, 3, 6)
 
     fun volumeOffsetDb(context: Context): Int =

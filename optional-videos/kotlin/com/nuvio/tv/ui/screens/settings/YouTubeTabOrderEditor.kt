@@ -114,7 +114,7 @@ internal fun TabOrderEditor(
                 Text("${index + 1}", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
                 Text(
                     if (tab.name in hidden) {
-                        stringResource(R.string.onetube_tab_hidden, stringResource(tab.titleRes))
+                        stringResource(R.string.nutube_tab_hidden, stringResource(tab.titleRes))
                     } else {
                         stringResource(tab.titleRes)
                     },

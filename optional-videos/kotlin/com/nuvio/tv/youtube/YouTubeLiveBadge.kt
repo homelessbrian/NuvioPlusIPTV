@@ -29,6 +29,6 @@ fun YouTubeLiveBadge(modifier: Modifier = Modifier) {
             .background(Color(0xFFE50914), RoundedCornerShape(4.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
-        Text(stringResource(R.string.onetube_live_badge), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.nutube_live_badge), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }

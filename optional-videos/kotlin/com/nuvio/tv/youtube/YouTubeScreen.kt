@@ -165,11 +165,11 @@ fun YouTubeScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    // Coming back to OneTube from another tab should refresh it too, if it has gone stale.
+    // Coming back to NuTube from another tab should refresh it too, if it has gone stale.
     LaunchedEffect(Unit) { viewModel.refreshIfStale() }
 
     var query by remember { mutableStateOf("") }
-    // OneTube sits slightly smaller than the rest of the app, so a 1080p TV shows more cards
+    // NuTube sits slightly smaller than the rest of the app, so a 1080p TV shows more cards
     // and the header/tabs stop feeling oversized. Everything inside the page scales together.
     val baseDensity = LocalDensity.current
     val contentDensity = remember(baseDensity) {
@@ -344,32 +344,39 @@ fun YouTubeScreen(
         ) {
             Column {
                 Box(Modifier.fillMaxWidth().height(64.dp)) {
-                    // Clock on the far left, when it's on in Settings.
-                    if (!searchExpanded && YouTubeSettings.showClock(appContext)) {
-                        HeaderClock(Modifier.align(Alignment.CenterStart))
-                    }
-                    // The expanded search field needs the center of the header on narrow TVs.
+                    // Keep the provider link separate from the name of the section.
                     Row(
-                        Modifier
-                            .align(if (searchExpanded) Alignment.CenterStart else Alignment.Center)
-                            .widthIn(max = 320.dp),
+                        Modifier.align(Alignment.CenterStart),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
+                        if (!searchExpanded && YouTubeSettings.showClock(appContext)) HeaderClock()
+                        var sourceFocused by remember { mutableStateOf(false) }
                         Image(
                             painter = painterResource(R.drawable.media_video_source),
                             contentDescription = "YouTube",
-                            modifier = Modifier.size(103.dp, 35.dp)
-                        )
-                        if (!searchExpanded) Text(
-                            state.subTitle ?: stringResource(R.string.media_videos_enabled),
-                            color = Color.White,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            modifier = Modifier
+                                .border(2.dp, if (sourceFocused) Color.White else Color.Transparent, RoundedCornerShape(10.dp))
+                                .focusProperties { if (headerDownFocus != null) down = headerDownFocus }
+                                .onFocusChanged { sourceFocused = it.isFocused }
+                                .clickable {
+                                    collapseSearch()
+                                    viewModel.selectTab(tabs.firstOrNull { it == YtTab.HOME } ?: tabs.first())
+                                    focusHeaderAfterBack = true
+                                }
+                                .padding(6.dp)
+                                .size(103.dp, 35.dp)
                         )
                     }
+                    if (!searchExpanded) Text(
+                        state.subTitle ?: stringResource(R.string.media_videos_enabled),
+                        modifier = Modifier.align(Alignment.Center).widthIn(max = 320.dp),
+                        color = Color.White,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     // Search, settings and the account, together at the end.
                     Row(
                         Modifier.align(Alignment.CenterEnd),
@@ -379,7 +386,7 @@ fun YouTubeScreen(
                         if (!searchExpanded) {
                             IconChip(
                                 Icons.Default.Search,
-                                stringResource(R.string.onetube_search),
+                                stringResource(R.string.nutube_search),
                                 searchIconFocus,
                                 downFocusRequester = headerDownFocus
                             ) {
@@ -508,7 +515,7 @@ fun YouTubeScreen(
                                                 }
                                             },
                                         decorationBox = { inner ->
-                                            if (query.isEmpty()) Text(stringResource(R.string.onetube_search_hint), color = Color.Gray, fontSize = 18.sp)
+                                            if (query.isEmpty()) Text(stringResource(R.string.nutube_search_hint), color = Color.Gray, fontSize = 18.sp)
                                             inner()
                                         }
                                     )
@@ -537,7 +544,7 @@ fun YouTubeScreen(
                                         ) {
                                             Icon(
                                                 Icons.Default.Close,
-                                                contentDescription = stringResource(R.string.onetube_clear_search),
+                                                contentDescription = stringResource(R.string.nutube_clear_search),
                                                 tint = if (clearFocused) Color.White else Color.Gray,
                                                 modifier = Modifier.size(16.dp)
                                             )
@@ -548,7 +555,7 @@ fun YouTubeScreen(
                         }
                         IconChip(
                             Icons.Default.Settings,
-                            stringResource(R.string.onetube_settings_title),
+                            stringResource(R.string.nutube_settings_title),
                             downFocusRequester = headerDownFocus
                         ) {
                             collapseSearch()
@@ -556,7 +563,7 @@ fun YouTubeScreen(
                         }
                         IconChip(
                             Icons.Default.BugReport,
-                            stringResource(R.string.onetube_send_debug_report),
+                            stringResource(R.string.nutube_send_debug_report),
                             downFocusRequester = headerDownFocus
                         ) {
                             collapseSearch()
@@ -567,9 +574,9 @@ fun YouTubeScreen(
                         if (!searchExpanded) {
                             AccountChip(
                                 label = when {
-                                    account.signedIn -> account.accountName ?: stringResource(R.string.onetube_account)
-                                    !account.checked -> stringResource(R.string.onetube_account)
-                                    else -> stringResource(R.string.onetube_sign_in)
+                                    account.signedIn -> account.accountName ?: stringResource(R.string.nutube_account)
+                                    !account.checked -> stringResource(R.string.nutube_account)
+                                    else -> stringResource(R.string.nutube_sign_in)
                                 },
                                 signedIn = account.signedIn,
                                 downFocusRequester = headerDownFocus
@@ -635,7 +642,7 @@ fun YouTubeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 item {
-                    Text(stringResource(R.string.onetube_pinned), color = Color.Gray, fontSize = 14.sp)
+                    Text(stringResource(R.string.nutube_pinned), color = Color.Gray, fontSize = 14.sp)
                 }
                 items(pinnedPlaylists) { (id, title) ->
                     TabChip(
@@ -829,17 +836,17 @@ private fun Content(
             Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = YtRed) }
 
         state.tab.needsSignIn && !state.signedIn && state.subTitle == null -> Message(
-            stringResource(R.string.onetube_sign_in_to_see, stringResource(state.tab.titleRes)),
-            account.error ?: stringResource(R.string.onetube_code_hint, account.url),
-            stringResource(R.string.onetube_sign_in),
+            stringResource(R.string.nutube_sign_in_to_see, stringResource(state.tab.titleRes)),
+            account.error ?: stringResource(R.string.nutube_code_hint, account.url),
+            stringResource(R.string.nutube_sign_in),
             upFocusRequester = tabsFocus,
             onAction = onSignIn
         )
 
         state.error != null && state.isEmpty -> Message(
             state.error,
-            stringResource(R.string.onetube_check_connection),
-            stringResource(R.string.onetube_try_again),
+            stringResource(R.string.nutube_check_connection),
+            stringResource(R.string.nutube_try_again),
             upFocusRequester = tabsFocus
         ) {
             // Take the remote back to the content once it loads, rather than leaving it on the
@@ -849,17 +856,17 @@ private fun Content(
         }
 
         state.isEmpty && !state.signedIn && state.tab == YtTab.HOME && state.subTitle == null -> Message(
-            stringResource(R.string.onetube_home_picked),
-            stringResource(R.string.onetube_home_picked_sub),
-            stringResource(R.string.onetube_sign_in),
+            stringResource(R.string.nutube_home_picked),
+            stringResource(R.string.nutube_home_picked_sub),
+            stringResource(R.string.nutube_sign_in),
             upFocusRequester = tabsFocus,
             onAction = onSignIn
         )
 
         state.isEmpty -> Message(
-            stringResource(R.string.onetube_nothing_here),
-            stringResource(R.string.onetube_nothing_here_sub),
-            stringResource(R.string.onetube_try_again),
+            stringResource(R.string.nutube_nothing_here),
+            stringResource(R.string.nutube_nothing_here_sub),
+            stringResource(R.string.nutube_try_again),
             upFocusRequester = tabsFocus
         ) {
             needsInitialFocus = true
@@ -1101,7 +1108,7 @@ private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay:
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.onetube_channels_back), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.nutube_channels_back), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -1135,7 +1142,7 @@ private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay:
             }
             if (!preview.loading && preview.items.isEmpty()) {
                 Text(
-                    stringResource(R.string.onetube_choose_channel),
+                    stringResource(R.string.nutube_choose_channel),
                     color = Color.Gray,
                     fontSize = 16.sp,
                     modifier = Modifier.align(Alignment.Center)
@@ -1156,18 +1163,18 @@ private fun SignInPanel(account: YouTubeAccountState, onCancel: () -> Unit) {
     Box(Modifier.fillMaxSize(), Alignment.Center) {
         Row(horizontalArrangement = Arrangement.spacedBy(48.dp), verticalAlignment = Alignment.CenterVertically) {
             qr?.let {
-                Image(it, contentDescription = stringResource(R.string.onetube_qr_sign_in), modifier = Modifier.size(260.dp).clip(RoundedCornerShape(12.dp)))
+                Image(it, contentDescription = stringResource(R.string.nutube_qr_sign_in), modifier = Modifier.size(260.dp).clip(RoundedCornerShape(12.dp)))
             }
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(stringResource(R.string.onetube_sign_in_title), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.nutube_sign_in_title), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    if (qr != null) stringResource(R.string.onetube_scan_code_hint, account.url)
-                    else stringResource(R.string.onetube_phone_code_hint, account.url),
+                    if (qr != null) stringResource(R.string.nutube_scan_code_hint, account.url)
+                    else stringResource(R.string.nutube_phone_code_hint, account.url),
                     color = Color.Gray,
                     fontSize = 16.sp
                 )
                 Text(account.code.orEmpty(), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.onetube_waiting_approval), color = Color.Gray, fontSize = 14.sp)
+                Text(stringResource(R.string.nutube_waiting_approval), color = Color.Gray, fontSize = 14.sp)
                 TabChip(stringResource(R.string.action_cancel), selected = false, onClick = onCancel)
             }
         }
@@ -1185,7 +1192,7 @@ private fun SuggestionList(
 ) {
     // A long history (or a long list of suggestions) scrolls instead of running off the bottom of the screen.
     Column(modifier.width(520.dp).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(if (recent) stringResource(R.string.onetube_recent_searches) else stringResource(R.string.onetube_suggestions), color = Color.Gray, fontSize = 14.sp)
+        Text(if (recent) stringResource(R.string.nutube_recent_searches) else stringResource(R.string.nutube_suggestions), color = Color.Gray, fontSize = 14.sp)
         androidx.compose.foundation.lazy.LazyColumn(
             Modifier.weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1194,7 +1201,7 @@ private fun SuggestionList(
                 AccountRow(text, null, null, if (i == 0) Modifier.focusRequester(first) else Modifier) { onPick(text) }
             }
             if (recent) item {
-                AccountRow(stringResource(R.string.onetube_clear_search_history), null, null, Modifier) { onClearHistory() }
+                AccountRow(stringResource(R.string.nutube_clear_search_history), null, null, Modifier) { onClearHistory() }
             }
         }
     }
@@ -1211,7 +1218,7 @@ private fun AccountsPanel(
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
         Column(Modifier.width(520.dp).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.onetube_whos_watching), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.nutube_whos_watching), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             account.accounts.forEachIndexed { i, a ->
                 AccountRow(
                     title = if (a.selected) "${a.name}   \u2713" else a.name,
@@ -1220,11 +1227,11 @@ private fun AccountsPanel(
                     modifier = if (i == 0) Modifier.focusRequester(first) else Modifier
                 ) { onSelect(a.id) }
             }
-            AccountRow(stringResource(R.string.onetube_add_account), null, null, Modifier) { onAdd() }
+            AccountRow(stringResource(R.string.nutube_add_account), null, null, Modifier) { onAdd() }
             AccountRow(
                 stringResource(
-                    R.string.onetube_sign_out_of,
-                    account.accountName ?: stringResource(R.string.onetube_this_account)
+                    R.string.nutube_sign_out_of,
+                    account.accountName ?: stringResource(R.string.nutube_this_account)
                 ),
                 null, null, Modifier
             ) { onSignOut() }
@@ -1367,7 +1374,7 @@ private fun HeaderClock(modifier: Modifier = Modifier) {
     )
 }
 
-/** The account pill at the end of the header: avatar, then the name or stringResource(R.string.onetube_sign_in). */
+/** The account pill at the end of the header: avatar, then the name or stringResource(R.string.nutube_sign_in). */
 @Composable
 private fun AccountChip(
     label: String,
@@ -1470,9 +1477,9 @@ private fun YouTubeItemMenuDialog(
 
     NuvioDialog(
         onDismiss = onClose,
-        title = if (creatingPlaylist) stringResource(R.string.onetube_new_playlist) else menu.item.title,
+        title = if (creatingPlaylist) stringResource(R.string.nutube_new_playlist) else menu.item.title,
         subtitle = when {
-            creatingPlaylist -> stringResource(R.string.onetube_video_added)
+            creatingPlaylist -> stringResource(R.string.nutube_video_added)
             // A channel card's own title is its channel name; videos carry the author.
             menu.item.kind == YtKind.CHANNEL ->
                 menu.item.author?.takeIf { it.isNotBlank() } ?: menu.item.title
@@ -1485,7 +1492,7 @@ private fun YouTubeItemMenuDialog(
                 value = newPlaylistName,
                 onValueChange = { newPlaylistName = it },
                 singleLine = true,
-                label = { Text(stringResource(R.string.onetube_playlist_name)) },
+                label = { Text(stringResource(R.string.nutube_playlist_name)) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { create() }),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -1499,7 +1506,7 @@ private fun YouTubeItemMenuDialog(
                 ),
                 modifier = Modifier.fillMaxWidth().focusRequester(nameFocus)
             )
-            MenuRow(stringResource(R.string.onetube_save_to_new_playlist), enabled = newPlaylistName.isNotBlank() && !menu.busy) { create() }
+            MenuRow(stringResource(R.string.nutube_save_to_new_playlist), enabled = newPlaylistName.isNotBlank() && !menu.busy) { create() }
             MenuRow(stringResource(R.string.action_cancel)) {
                 creatingPlaylist = false
                 newPlaylistName = ""
@@ -1511,11 +1518,11 @@ private fun YouTubeItemMenuDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    stringResource(R.string.onetube_delete_video_confirm, menu.item.title),
+                    stringResource(R.string.nutube_delete_video_confirm, menu.item.title),
                     color = Color.White,
                     fontSize = 14.sp
                 )
-                MenuRow(stringResource(R.string.onetube_delete_playlist), firstRow, enabled = !menu.busy, onClick = onDeletePlaylist)
+                MenuRow(stringResource(R.string.nutube_delete_playlist), firstRow, enabled = !menu.busy, onClick = onDeletePlaylist)
                 MenuRow(stringResource(R.string.action_cancel)) { confirmingDelete = false }
             }
         } else {
@@ -1524,36 +1531,36 @@ private fun YouTubeItemMenuDialog(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 if (isVideo && !hasChannel && menu.loadingChannel) {
-                    Text(stringResource(R.string.onetube_looking_up_channel), color = Color.Gray, fontSize = 14.sp)
+                    Text(stringResource(R.string.nutube_looking_up_channel), color = Color.Gray, fontSize = 14.sp)
                 }
                 if (isVideo && hasChannel) {
-                    MenuRow(stringResource(R.string.onetube_open_channel), firstRow, onClick = onOpenChannel)
+                    MenuRow(stringResource(R.string.nutube_open_channel), firstRow, onClick = onOpenChannel)
                 }
                 if (menu.item.kind == YtKind.CHANNEL) {
-                    MenuRow(stringResource(R.string.onetube_open_channel), firstRow, onClick = onOpenItem)
+                    MenuRow(stringResource(R.string.nutube_open_channel), firstRow, onClick = onOpenItem)
                 }
                 if (menu.item.kind == YtKind.PLAYLIST) {
-                    MenuRow(stringResource(R.string.onetube_open_playlist), firstRow, onClick = onOpenItem)
+                    MenuRow(stringResource(R.string.nutube_open_playlist), firstRow, onClick = onOpenItem)
                     MenuRow(
-                        if (menu.pinned) stringResource(R.string.onetube_unpin) else stringResource(R.string.onetube_pin),
+                        if (menu.pinned) stringResource(R.string.nutube_unpin) else stringResource(R.string.nutube_pin),
                         enabled = !menu.busy,
                         onClick = onTogglePinned
                     )
-                    MenuRow(stringResource(R.string.onetube_delete_playlist), enabled = !menu.busy) { confirmingDelete = true }
+                    MenuRow(stringResource(R.string.nutube_delete_playlist), enabled = !menu.busy) { confirmingDelete = true }
                 }
                 if ((isVideo || isChannel) && hasChannel && menu.subscribed != null) {
                     MenuRow(
-                        if (menu.subscribed == true) stringResource(R.string.onetube_unsubscribe) else stringResource(R.string.onetube_subscribe),
+                        if (menu.subscribed == true) stringResource(R.string.nutube_unsubscribe) else stringResource(R.string.nutube_subscribe),
                         enabled = !menu.busy,
                         onClick = onToggleSubscribe
                     )
                 }
                 if (isVideo) {
                     when {
-                        menu.loadingPlaylists -> Text(stringResource(R.string.onetube_loading_playlists), color = Color.Gray, fontSize = 14.sp)
+                        menu.loadingPlaylists -> Text(stringResource(R.string.nutube_loading_playlists), color = Color.Gray, fontSize = 14.sp)
                         menu.playlists != null -> {
                             MenuRow(
-                                if (showPlaylists) stringResource(R.string.onetube_hide_playlists) else stringResource(R.string.onetube_add_to_playlist),
+                                if (showPlaylists) stringResource(R.string.nutube_hide_playlists) else stringResource(R.string.nutube_add_to_playlist),
                                 enabled = !menu.busy
                             ) { showPlaylists = !showPlaylists }
                             if (showPlaylists) {
@@ -1564,17 +1571,17 @@ private fun YouTubeItemMenuDialog(
                                     ) { onTogglePlaylist(row) }
                                 }
                             }
-                            MenuRow(stringResource(R.string.onetube_new_playlist), enabled = !menu.busy) {
+                            MenuRow(stringResource(R.string.nutube_new_playlist), enabled = !menu.busy) {
                                 creatingPlaylist = true
                             }
                         }
                     }
                 }
                 if ((isVideo || isChannel) && hasChannel) {
-                    MenuRow(stringResource(R.string.onetube_block_channel), enabled = !menu.busy, onClick = onBlockChannel)
+                    MenuRow(stringResource(R.string.nutube_block_channel), enabled = !menu.busy, onClick = onBlockChannel)
                 }
                 if (isVideo) {
-                    MenuRow(stringResource(R.string.onetube_not_interested), enabled = !menu.busy, onClick = onNotInterested)
+                    MenuRow(stringResource(R.string.nutube_not_interested), enabled = !menu.busy, onClick = onNotInterested)
                 }
             }
         }
@@ -1663,7 +1670,7 @@ private fun looksLikeYouTubeTime(value: String): Boolean =
         value.contains("today", ignoreCase = true) ||
         Regex("\\b(19|20)\\d{2}\\b").containsMatchIn(value)
 
-/** Small edge chevrons, so a row with more cards off-screen says so without a stringResource(R.string.onetube_see_all) button. */
+/** Small edge chevrons, so a row with more cards off-screen says so without a stringResource(R.string.nutube_see_all) button. */
 @Composable
 private fun BoxScope.RowScrollCues(state: LazyListState) {
     if (state.canScrollBackward) RowScrollCue(Alignment.CenterStart, Icons.AutoMirrored.Filled.KeyboardArrowLeft)
@@ -1808,7 +1815,7 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
             }
             if (watched in 5..94 && item.kind == YtKind.VIDEO && !item.isLive) {
                 Text(
-                    stringResource(R.string.onetube_resume),
+                    stringResource(R.string.nutube_resume),
                     color = Color.White,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1832,8 +1839,8 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
             }
             val badge = when {
                 item.isLive -> "LIVE"
-                item.kind == YtKind.CHANNEL -> stringResource(R.string.onetube_channel_tag)
-                item.kind == YtKind.PLAYLIST -> stringResource(R.string.onetube_playlist_tag)
+                item.kind == YtKind.CHANNEL -> stringResource(R.string.nutube_channel_tag)
+                item.kind == YtKind.PLAYLIST -> stringResource(R.string.nutube_playlist_tag)
                 else -> item.badge
             }
             if (!badge.isNullOrBlank()) {

@@ -95,7 +95,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         if (MusicAddonRegistry.isAddonTrack(videoId)) return resolveAddon(videoId)
         val context = appContext ?: error("MusicStreamResolver.init() has not been called")
         // Music has its own YouTube sign-in. Make the engine hold Music's profiles before asking
-        // for the stream; otherwise it resolves with whichever profile OneTube used last.
+        // for the stream; otherwise it resolves with whichever profile NuTube used last.
         val manager = YouTubeAccountScopes.engine(context, library.account)
 
         runCatching { manager.resetPlaybackClient() }

@@ -74,7 +74,7 @@ fun BoxScope.YouTubeChatOverlay(viewModel: YouTubePlayerViewModel, appearance: C
             .padding(10.dp)
     ) {
         if (lines.isEmpty()) {
-            Text(stringResource(R.string.onetube_waiting_chat), color = textColor.copy(alpha = 0.6f), fontSize = fontSize)
+            Text(stringResource(R.string.nutube_waiting_chat), color = textColor.copy(alpha = 0.6f), fontSize = fontSize)
         }
         lines.takeLast(visibleLines).forEach { line ->
             Text(

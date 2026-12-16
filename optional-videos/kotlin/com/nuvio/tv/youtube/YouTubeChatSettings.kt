@@ -64,32 +64,32 @@ fun saveChatAppearance(appearance: ChatAppearance, context: Context) {
 
 @Composable
 fun chatPositionLabel(value: String): String = when (value) {
-    "top_start" -> stringResource(R.string.onetube_pos_top_left)
-    "top_center" -> stringResource(R.string.onetube_pos_top_center)
-    "top_end" -> stringResource(R.string.onetube_pos_top_right)
-    "center_start" -> stringResource(R.string.onetube_pos_middle_left)
-    "center" -> stringResource(R.string.onetube_pos_center)
-    "center_end" -> stringResource(R.string.onetube_pos_middle_right)
-    "bottom_start" -> stringResource(R.string.onetube_pos_bottom_left)
-    "bottom_center" -> stringResource(R.string.onetube_pos_bottom_center)
-    else -> stringResource(R.string.onetube_pos_bottom_right)
+    "top_start" -> stringResource(R.string.nutube_pos_top_left)
+    "top_center" -> stringResource(R.string.nutube_pos_top_center)
+    "top_end" -> stringResource(R.string.nutube_pos_top_right)
+    "center_start" -> stringResource(R.string.nutube_pos_middle_left)
+    "center" -> stringResource(R.string.nutube_pos_center)
+    "center_end" -> stringResource(R.string.nutube_pos_middle_right)
+    "bottom_start" -> stringResource(R.string.nutube_pos_bottom_left)
+    "bottom_center" -> stringResource(R.string.nutube_pos_bottom_center)
+    else -> stringResource(R.string.nutube_pos_bottom_right)
 }
 
 @Composable
 fun chatSizeLabel(value: String): String = when (value) {
-    "small" -> stringResource(R.string.onetube_size_small)
-    "large" -> stringResource(R.string.onetube_size_large)
-    else -> stringResource(R.string.onetube_size_medium)
+    "small" -> stringResource(R.string.nutube_size_small)
+    "large" -> stringResource(R.string.nutube_size_large)
+    else -> stringResource(R.string.nutube_size_medium)
 }
 
 @Composable
 fun chatColorLabel(value: Int): String = when (value) {
-    COLORS[0] -> stringResource(R.string.onetube_colour_white)
-    COLORS[1] -> stringResource(R.string.onetube_colour_light_grey)
-    COLORS[2] -> stringResource(R.string.onetube_colour_yellow)
-    COLORS[3] -> stringResource(R.string.onetube_colour_cyan)
-    COLORS[4] -> stringResource(R.string.onetube_colour_green)
-    else -> stringResource(R.string.onetube_colour_red)
+    COLORS[0] -> stringResource(R.string.nutube_colour_white)
+    COLORS[1] -> stringResource(R.string.nutube_colour_light_grey)
+    COLORS[2] -> stringResource(R.string.nutube_colour_yellow)
+    COLORS[3] -> stringResource(R.string.nutube_colour_cyan)
+    COLORS[4] -> stringResource(R.string.nutube_colour_green)
+    else -> stringResource(R.string.nutube_colour_red)
 }
 
 private fun nextPosition(value: String) = POSITIONS[(POSITIONS.indexOf(value).coerceAtLeast(0) + 1) % POSITIONS.size]
@@ -110,30 +110,30 @@ fun YouTubeChatSettingsPanel(
 ) {
     NuvioDialog(
         onDismiss = onClose,
-        title = stringResource(R.string.onetube_live_chat),
-        subtitle = stringResource(R.string.onetube_changes_now),
+        title = stringResource(R.string.nutube_live_chat),
+        subtitle = stringResource(R.string.nutube_changes_now),
         containerBrush = androidx.compose.ui.graphics.SolidColor(
             androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.70f)
         ),
         containerBorderColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CycleRow(stringResource(R.string.onetube_position), chatPositionLabel(appearance.position)) {
+            CycleRow(stringResource(R.string.nutube_position), chatPositionLabel(appearance.position)) {
                 onChange(appearance.copy(position = nextPosition(appearance.position)))
             }
-            CycleRow(stringResource(R.string.onetube_size), chatSizeLabel(appearance.size)) {
+            CycleRow(stringResource(R.string.nutube_size), chatSizeLabel(appearance.size)) {
                 onChange(appearance.copy(size = nextSize(appearance.size)))
             }
-            CycleRow(stringResource(R.string.onetube_text_colour), chatColorLabel(appearance.textColor)) {
+            CycleRow(stringResource(R.string.nutube_text_colour), chatColorLabel(appearance.textColor)) {
                 onChange(appearance.copy(textColor = nextColor(appearance.textColor)))
             }
-            CycleRow(stringResource(R.string.onetube_name_colour), chatColorLabel(appearance.nameColor)) {
+            CycleRow(stringResource(R.string.nutube_name_colour), chatColorLabel(appearance.nameColor)) {
                 onChange(appearance.copy(nameColor = nextColor(appearance.nameColor)))
             }
-            CycleRow(stringResource(R.string.onetube_background), "${appearance.backgroundOpacity}%") {
+            CycleRow(stringResource(R.string.nutube_background), "${appearance.backgroundOpacity}%") {
                 onChange(appearance.copy(backgroundOpacity = nextOpacity(appearance.backgroundOpacity)))
             }
-            Button(onClick = onClose, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text(stringResource(R.string.onetube_done)) }
+            Button(onClick = onClose, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text(stringResource(R.string.nutube_done)) }
         }
     }
 }

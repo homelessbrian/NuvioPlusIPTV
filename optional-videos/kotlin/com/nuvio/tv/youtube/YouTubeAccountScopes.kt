@@ -121,7 +121,7 @@ object YouTubeAccountScopes {
     }
 
     private fun ensure(context: Context, scope: AccountScope) {
-        check(active(scope)) { "Videos is closed" }
+        check(active(scope)) { "NuTube is closed" }
     }
 
     /** The accounts and profiles of [scope], with the one in use marked as selected. */
@@ -145,7 +145,7 @@ object YouTubeAccountScopes {
     /** [scope] signed in (or its accounts changed in the engine): keep the saved copy up to date. */
     fun save(context: Context, scope: AccountScope) {
         synchronized(lock) {
-            // A sign-in finishes on its own thread and OneTube may have used the engine in the
+            // A sign-in finishes on its own thread and NuTube may have used the engine in the
             // meantime. Make sure the engine really holds this scope before reading its export,
             // otherwise the new sign-in was silently dropped from the saved copy.
             ensure(context, scope)

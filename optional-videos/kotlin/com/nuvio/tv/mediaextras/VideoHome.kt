@@ -16,6 +16,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -50,7 +52,7 @@ internal fun VideoHomeRow(entries: List<YouTubeHistoryItem>, inset: Dp, initialF
     if (!access.videos || entries.isEmpty()) return
     var requestFirst by remember(initialFocus) { mutableStateOf(initialFocus) }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text("Continue watching • Videos", Modifier.padding(start = inset), style = MaterialTheme.typography.titleMedium)
+        Text("Continue watching • ${stringResource(R.string.media_videos_enabled)}", Modifier.padding(start = inset), style = MaterialTheme.typography.titleMedium)
         LazyRow(contentPadding = PaddingValues(horizontal = inset, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             items(entries, key = { it.videoId }) { entry ->

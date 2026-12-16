@@ -67,7 +67,7 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
     }
     if (ready != true) {
         Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-            Text(if (ready == false) "Videos could not open. Press Back to return." else "Loading videos…", color = Color.White)
+            Text(if (ready == false) "NuTube could not open. Press Back to return." else "Loading NuTube…", color = Color.White)
         }
         return
     }

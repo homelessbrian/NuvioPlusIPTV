@@ -1,4 +1,4 @@
-# TV Videos and Music
+# TV NuTube and Music
 
 The standard TV APK includes both sections. Each profile starts with both switches off.
 Enable either section in **Settings → Menu & Features**. The shared account engine
@@ -25,8 +25,8 @@ an in-place update.
 
 ## Using the remote
 
-- **Videos** offers search, subscriptions, history, channels, playlists and live
-  streams. Sign-in is optional. Use the settings control on the Videos page to
+- **NuTube** offers search, subscriptions, history, channels, playlists and live
+  streams. Sign-in is optional. Use the settings control on the NuTube page to
   enable a separate Continue Watching row on Home.
 - During video playback, press Menu for playback options, Info for the video
   panel, or Down while the controls are hidden. The panel includes chapters,
@@ -36,7 +36,7 @@ an in-place update.
   choose Files to reach the original personal library and document picker.
 - **Keep playing while browsing** is on by default. Starting video pauses music.
   Turn this off under Menu & Features to pause as soon as you leave Music.
-- Account selections for Music and Videos are separate. Signing in or liking
+- Account selections for Music and NuTube are separate. Signing in or liking
   a track can change the associated remote account. Profile credentials and
   local queues do not belong in IPTV setup backups.
 
@@ -58,11 +58,11 @@ a trusted network and keep their links private.
 
 ## Module boundaries
 
-`optional-videos/kotlin` holds the Videos UI, account handoff, metadata,
+`optional-videos/kotlin` holds the NuTube UI, account handoff, metadata,
 caption and playback support. `music-tv` holds the Music experience and
 BitChord sources. Music also uses the shared media engine for its online
 catalogue and playback. Removing that engine would require another provider
-for those functions. IPTV video URLs do not enter the Videos player.
+for those functions. IPTV video URLs do not enter the NuTube player.
 
 The Nuvio One integration uses unofficial interfaces. Playback and sign-in
 depend on third-party services and may stop working. This implementation

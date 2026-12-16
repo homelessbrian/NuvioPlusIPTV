@@ -82,17 +82,17 @@ enum class YtTab(
     val grid: Boolean = false
 ) {
     // No Trending: YouTube retired that page, and its requests are now refused.
-    HOME("Home", R.string.onetube_tab_home),
-    SUBSCRIPTIONS("Subscriptions", R.string.onetube_tab_subscriptions, needsSignIn = true, grid = true),
-    HISTORY("History", R.string.onetube_tab_history, needsSignIn = true, grid = true),
-    PLAYLISTS("Playlists", R.string.onetube_tab_playlists, needsSignIn = true, grid = true),
-    LIVE("Live", R.string.onetube_tab_live),
-    MUSIC("Music", R.string.onetube_tab_music),
-    GAMING("Gaming", R.string.onetube_tab_gaming),
-    NEWS("News", R.string.onetube_tab_news),
-    SPORTS("Sports", R.string.onetube_tab_sports),
-    SHORTS("Shorts", R.string.onetube_tab_shorts, grid = true),
-    CHANNELS("Channels", R.string.onetube_tab_channels, needsSignIn = true, grid = true)
+    HOME("Home", R.string.nutube_tab_home),
+    SUBSCRIPTIONS("Subscriptions", R.string.nutube_tab_subscriptions, needsSignIn = true, grid = true),
+    HISTORY("History", R.string.nutube_tab_history, needsSignIn = true, grid = true),
+    PLAYLISTS("Playlists", R.string.nutube_tab_playlists, needsSignIn = true, grid = true),
+    LIVE("Live", R.string.nutube_tab_live),
+    MUSIC("Music", R.string.nutube_tab_music),
+    GAMING("Gaming", R.string.nutube_tab_gaming),
+    NEWS("News", R.string.nutube_tab_news),
+    SPORTS("Sports", R.string.nutube_tab_sports),
+    SHORTS("Shorts", R.string.nutube_tab_shorts, grid = true),
+    CHANNELS("Channels", R.string.nutube_tab_channels, needsSignIn = true, grid = true)
 }
 
 data class YtUiState(
@@ -162,7 +162,7 @@ class YouTubeViewModel(
         const val MAX_HISTORY = 50
         /** How much of a video counts as watched for hiding it. */
         const val WATCHED_PERCENT = 90
-        /** A feed older than this is reloaded when the app comes back to OneTube. */
+        /** A feed older than this is reloaded when the app comes back to NuTube. */
         const val FEED_MAX_AGE_MS = 5 * 60 * 1000L
 
         /**
@@ -215,7 +215,7 @@ class YouTubeViewModel(
             delay(12_000L)
             if (loadJob === request && request.isActive && _state.value.loading && _state.value.isEmpty) {
                 request.cancel()
-                _state.update { it.copy(loading = false, error = text(R.string.onetube_load_failed)) }
+                _state.update { it.copy(loading = false, error = text(R.string.nutube_load_failed)) }
             }
         }
         request.invokeOnCompletion { deadline.cancel() }
@@ -303,7 +303,7 @@ class YouTubeViewModel(
 
     /**
      * Reloads the current feed when it is older than [maxAgeMs]. Used when the app comes back to
-     * OneTube: YouTube's recommendations change over time, but a long-lived process would otherwise
+     * NuTube: YouTube's recommendations change over time, but a long-lived process would otherwise
      * keep the rows it loaded days ago. Channel, playlist and search pages are left alone.
      */
     fun refreshIfStale(maxAgeMs: Long = FEED_MAX_AGE_MS) {
@@ -321,7 +321,7 @@ class YouTubeViewModel(
         pushPage()
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
-                subTitle = text(R.string.onetube_results_for, query.trim()))
+                subTitle = text(R.string.nutube_results_for, query.trim()))
         }
         loadRows(query) {
             io.reactivex.Observable.fromCallable {
@@ -344,7 +344,7 @@ class YouTubeViewModel(
         // A channel card with nothing behind it would make the engine return null ("fromNullable
         // result is null"), so say it plainly instead of trying to open it.
         if (item.kind == YtKind.CHANNEL && item.source.reloadPageKey == null && item.channelId == null) {
-            _error.value = text(R.string.onetube_error_channel)
+            _error.value = text(R.string.nutube_error_channel)
             return
         }
         // Cards from the feeds often carry only a playlist id, with no continuation key.
@@ -352,7 +352,7 @@ class YouTubeViewModel(
         if (item.kind == YtKind.PLAYLIST && item.source.reloadPageKey == null) {
             val playlistId = item.source.playlistId
             if (playlistId.isNullOrBlank()) {
-                _error.value = text(R.string.onetube_error_playlist)
+                _error.value = text(R.string.nutube_error_playlist)
                 return
             }
             filtersOn = true
@@ -612,7 +612,7 @@ class YouTubeViewModel(
                 Log.e(TAG, "couldn't load $label", e)
                 _state.update {
                     if (e is NoSuchElementException) it.copy(loading = false)
-                    else it.copy(loading = false, error = e.message ?: text(R.string.onetube_load_failed))
+                    else it.copy(loading = false, error = e.message ?: text(R.string.nutube_load_failed))
                 }
             }
             _state.update { it.copy(loading = false) }
@@ -632,7 +632,7 @@ class YouTubeViewModel(
                 if (attempt < 2) Thread.sleep(1500L * (attempt + 1))
             }
         }
-        throw last ?: IllegalStateException("No answer from OneTube")
+        throw last ?: IllegalStateException("No answer from NuTube")
     }
 
     private sealed interface Feed {
@@ -680,7 +680,7 @@ class YouTubeViewModel(
                     _state.update {
                         // "Nothing came back" is an empty page, not a broken connection.
                         if (e is NoSuchElementException) it.copy(loading = false)
-                        else it.copy(loading = false, error = e.message ?: text(R.string.onetube_load_failed))
+                        else it.copy(loading = false, error = e.message ?: text(R.string.nutube_load_failed))
                     }
                 }
             )
@@ -807,7 +807,7 @@ class YouTubeViewModel(
                             .map {
                                 YtPlaylistRow(it.playlistId.orEmpty(), it.title.orEmpty(), it.isSelected)
                             },
-                        message = if (result.isFailure) text(R.string.onetube_playlists_failed) else null
+                        message = if (result.isFailure) text(R.string.nutube_playlists_failed) else null
                     )
                 }
             }
@@ -848,11 +848,11 @@ class YouTubeViewModel(
         if (menu.item.kind != YtKind.PLAYLIST) return
         val playlistId = menu.item.source.playlistId
         if (playlistId.isNullOrBlank()) {
-            _menu.update { it?.copy(message = text(R.string.onetube_playlist_no_delete)) }
+            _menu.update { it?.copy(message = text(R.string.nutube_playlist_no_delete)) }
             return
         }
         if (!_state.value.signedIn) {
-            _menu.update { it?.copy(message = text(R.string.onetube_sign_in_first)) }
+            _menu.update { it?.copy(message = text(R.string.nutube_sign_in_first)) }
             return
         }
         _menu.update { it?.copy(busy = true, message = null) }
@@ -869,7 +869,7 @@ class YouTubeViewModel(
                 // Reload the feed so the deleted card disappears.
                 selectTab(_state.value.tab)
             } else {
-                _menu.update { it?.copy(busy = false, message = text(R.string.onetube_playlist_delete_failed)) }
+                _menu.update { it?.copy(busy = false, message = text(R.string.nutube_playlist_delete_failed)) }
             }
         }
     }
@@ -903,9 +903,9 @@ class YouTubeViewModel(
                         busy = false,
                         subscribed = if (ok) !wasSubscribed else current.subscribed,
                         message = if (ok) {
-                            if (wasSubscribed) text(R.string.onetube_unsubscribed) else text(R.string.onetube_subscribed)
+                            if (wasSubscribed) text(R.string.nutube_unsubscribed) else text(R.string.nutube_subscribed)
                         } else {
-                            text(R.string.onetube_try_again)
+                            text(R.string.nutube_try_again)
                         }
                     )
                 }
@@ -943,9 +943,9 @@ class YouTubeViewModel(
                             current.playlists
                         },
                         message = if (ok) {
-                            if (row.contains) text(R.string.onetube_removed_from, row.title) else text(R.string.onetube_saved_to, row.title)
+                            if (row.contains) text(R.string.nutube_removed_from, row.title) else text(R.string.nutube_saved_to, row.title)
                         } else {
-                            text(R.string.onetube_try_again)
+                            text(R.string.nutube_try_again)
                         }
                     )
                 }
@@ -966,7 +966,7 @@ class YouTubeViewModel(
         _menu.update { current ->
             current?.copy(
                 pinned = !menu.pinned,
-                message = if (menu.pinned) text(R.string.onetube_unpinned) else text(R.string.onetube_pinned)
+                message = if (menu.pinned) text(R.string.nutube_unpinned) else text(R.string.nutube_pinned)
             )
         }
     }
@@ -995,7 +995,7 @@ class YouTubeViewModel(
         val menu = _menu.value ?: return
         val token = menu.item.source.feedbackToken?.takeIf { it.isNotBlank() }
         if (token == null) {
-            _menu.update { it?.copy(message = text(R.string.onetube_card_no_remove)) }
+            _menu.update { it?.copy(message = text(R.string.nutube_card_no_remove)) }
             return
         }
         _menu.update { it?.copy(busy = true) }
@@ -1018,7 +1018,7 @@ class YouTubeViewModel(
                     )
                 }
             } else {
-                _menu.update { it?.copy(busy = false, message = text(R.string.onetube_card_remove_failed)) }
+                _menu.update { it?.copy(busy = false, message = text(R.string.nutube_card_remove_failed)) }
             }
         }
     }
@@ -1104,7 +1104,7 @@ class YouTubeViewModel(
         // spinner up for minutes; give each lookup a limit and keep the whole switch loop bounded.
         fun nextInfo(): MediaItemFormatInfo {
             val remaining = remainingMs()
-            if (remaining <= 0L) error(text(R.string.onetube_lookup_timeout))
+            if (remaining <= 0L) error(text(R.string.nutube_lookup_timeout))
             return service.mediaItemService.getFormatInfoObserve(videoId)
                 .timeout(minOf(LOOKUP_TIMEOUT_MS, remaining), TimeUnit.MILLISECONDS)
                 .blockingFirst()
@@ -1114,14 +1114,14 @@ class YouTubeViewModel(
         } catch (e: Throwable) {
             if (!e.isLookupTimeout()) throw e
             Log.w(TAG, "first lookup $videoId timed out after ${since()}ms; switching client", e)
-            if (remainingMs() <= 0L) error(text(R.string.onetube_lookup_timeout))
+            if (remainingMs() <= 0L) error(text(R.string.nutube_lookup_timeout))
             service.switchNextClientNow()
             try {
                 nextInfo()
             } catch (e2: Throwable) {
                 if (e2.isLookupTimeout()) {
                     Log.w(TAG, "lookup $videoId still timed out after ${since()}ms", e2)
-                    error(text(R.string.onetube_lookup_timeout))
+                    error(text(R.string.nutube_lookup_timeout))
                 }
                 throw e2
             }
@@ -1139,7 +1139,7 @@ class YouTubeViewModel(
             } catch (e: Throwable) {
                 if (e.isLookupTimeout()) {
                     Log.w(TAG, "lookup $videoId timed out after ${since()}ms", e)
-                    error(text(R.string.onetube_lookup_timeout))
+                    error(text(R.string.nutube_lookup_timeout))
                 }
                 throw e
             }
@@ -1167,7 +1167,7 @@ class YouTubeViewModel(
                 ?: info.hlsManifestUrl
                 ?: info.dashManifestUrl
                 ?: info.urlFormats?.firstOrNull()?.url
-        } ?: error(text(R.string.onetube_no_stream))
+        } ?: error(text(R.string.nutube_no_stream))
         Log.i(TAG, "ready $videoId after ${since()}ms")
         // Stream URLs are tied to the client that asked for them, so the player has to present
         // the same user-agent.
@@ -1400,7 +1400,7 @@ class YouTubeViewModel(
                         rememberPlayed(item)
                         onReady(it)
                     },
-                    onFailure = { _error.value = it.message ?: text(R.string.onetube_play_failed) }
+                    onFailure = { _error.value = it.message ?: text(R.string.nutube_play_failed) }
                 )
             } finally {
                 if (_resolving.value == id) _resolving.value = null
@@ -1414,17 +1414,17 @@ class YouTubeViewModel(
         val signedIn = runCatching { service.signInService.isSigned }.getOrDefault(false)
         return when {
             "age" in r || "confirm your age" in r || "inappropriate" in r ->
-                if (signedIn) text(R.string.onetube_age_account)
-                else text(R.string.onetube_age_signin)
-            "country" in r || "region" in r || "location" in r -> text(R.string.onetube_country)
-            "private" in r -> text(R.string.onetube_private)
-            "member" in r || "join this channel" in r -> text(R.string.onetube_members)
-            "premiere" in r || "will begin" in r || "live event" in r -> text(R.string.onetube_not_started)
-            "copyright" in r -> text(R.string.onetube_copyright)
+                if (signedIn) text(R.string.nutube_age_account)
+                else text(R.string.nutube_age_signin)
+            "country" in r || "region" in r || "location" in r -> text(R.string.nutube_country)
+            "private" in r -> text(R.string.nutube_private)
+            "member" in r || "join this channel" in r -> text(R.string.nutube_members)
+            "premiere" in r || "will begin" in r || "live event" in r -> text(R.string.nutube_not_started)
+            "copyright" in r -> text(R.string.nutube_copyright)
             "removed" in r || "terminated" in r || "no longer available" in r || "unavailable" in r ->
-                text(R.string.onetube_unavailable)
-            "sign in" in r -> text(R.string.onetube_sign_in_watch)
-            reason.isNullOrBlank() -> text(R.string.onetube_cant_play)
+                text(R.string.nutube_unavailable)
+            "sign in" in r -> text(R.string.nutube_sign_in_watch)
+            reason.isNullOrBlank() -> text(R.string.nutube_cant_play)
             else -> reason
         }
     }

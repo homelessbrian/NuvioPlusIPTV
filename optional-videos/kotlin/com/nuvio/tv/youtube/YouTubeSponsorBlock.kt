@@ -154,7 +154,7 @@ fun BoxScope.SponsorSkipCard() {
             .background(Color(0xE6111114))
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        Text(stringResource(R.string.onetube_skip_prompt, text), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        Text(stringResource(R.string.onetube_press_ok), color = Color(0xFFBBBBBB), fontSize = 12.sp)
+        Text(stringResource(R.string.nutube_skip_prompt, text), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.nutube_press_ok), color = Color(0xFFBBBBBB), fontSize = 12.sp)
     }
 }

@@ -58,6 +58,7 @@ internal fun YouTubeSettingsContent(
     LaunchedEffect(Unit) { viewModel.refresh() }
 
     val context = LocalContext.current
+    val section = stringResource(R.string.media_videos_enabled)
     var sponsorOn by remember { mutableStateOf(YouTubeSettings.sponsorBlockEnabled(context)) }
     var categories by remember { mutableStateOf(YouTubeSettings.sponsorCategoriesOn(context)) }
     var quality by remember { mutableStateOf(YouTubeSettings.preferredHeight(context)) }
@@ -93,11 +94,11 @@ internal fun YouTubeSettingsContent(
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
     ) {
         SettingsDetailHeader(
-            title = "Videos",
-            subtitle = "Sign in to see your subscriptions and watch history in the Videos section"
+            title = section,
+            subtitle = "Sign in to see your subscriptions and watch history in the $section section"
         )
 
-        SettingsGroupCard(title = stringResource(R.string.onetube_settings_account)) {
+        SettingsGroupCard(title = stringResource(R.string.nutube_settings_account)) {
             val first = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
             when {
                 state.code != null -> {
@@ -123,7 +124,7 @@ internal fun YouTubeSettingsContent(
                 state.signedIn -> {
                     SettingsActionRow(
                         title = "Signed in",
-                        subtitle = state.accountName ?: "Your Videos account is connected",
+                        subtitle = state.accountName ?: "Your YouTube account is connected",
                         onClick = {},
                         enabled = false
                     )
@@ -147,7 +148,7 @@ internal fun YouTubeSettingsContent(
             }
         }
 
-        SettingsGroupCard(title = stringResource(R.string.onetube_settings_header)) {
+        SettingsGroupCard(title = stringResource(R.string.nutube_settings_header)) {
             SettingsToggleRow(
                 title = "Continue watching on Home",
                 subtitle = "Show unfinished videos in a separate row for this profile",
@@ -159,7 +160,7 @@ internal fun YouTubeSettingsContent(
             )
             SettingsToggleRow(
                 title = "Clock",
-                subtitle = "Show the time in the Videos header",
+                subtitle = "Show the time in the $section header",
                 checked = clockOn,
                 onToggle = {
                     clockOn = !clockOn
@@ -168,7 +169,7 @@ internal fun YouTubeSettingsContent(
             )
         }
 
-        SettingsGroupCard(title = stringResource(R.string.onetube_settings_playback)) {
+        SettingsGroupCard(title = stringResource(R.string.nutube_settings_playback)) {
             SettingsToggleRow(
                 title = "Thumbnail previews with sound",
                 subtitle = "Play a preview when you pause on a thumbnail",
@@ -195,7 +196,7 @@ internal fun YouTubeSettingsContent(
             )
             SettingsActionRow(
                 title = "Posters per row",
-                subtitle = "How many videos fit across Videos rows and grids",
+                subtitle = "How many videos fit across $section rows and grids",
                 value = "$posterColumns",
                 onClick = {
                     posterColumns = if (posterColumns >= 5) 3 else posterColumns + 1
@@ -278,7 +279,7 @@ internal fun YouTubeSettingsContent(
             )
             SettingsActionRow(
                 title = "Volume offset",
-                subtitle = "Makes Videos quieter or louder than the other sections. Negative is quieter.",
+                subtitle = "Makes $section quieter or louder than the other sections. Negative is quieter.",
                 value = YouTubeSettings.volumeOffsetLabel(volumeOffset),
                 onClick = {
                     val choices = YouTubeSettings.volumeOffsetChoices
@@ -313,8 +314,8 @@ internal fun YouTubeSettingsContent(
         }
 
         SettingsGroupCard(
-            title = stringResource(R.string.onetube_settings_feeds),
-            subtitle = "Leave things out of the Videos page. History always shows everything you've watched."
+            title = stringResource(R.string.nutube_settings_feeds),
+            subtitle = "Leave things out of the $section page. History always shows everything you've watched."
         ) {
             SettingsToggleRow(
                 title = "Hide Shorts",
@@ -347,7 +348,7 @@ internal fun YouTubeSettingsContent(
 
         SettingsGroupCard(
             title = "Hidden words and channels",
-            subtitle = "Videos with these words in the title or channel name, and these channels, stay off the Videos page"
+            subtitle = "Videos with these words in the title or channel name, and these channels, stay off the $section page"
         ) {
             // The keyboard only opens once you choose to type, not when you scroll past the field.
             if (!addingWord) {
@@ -415,7 +416,7 @@ internal fun YouTubeSettingsContent(
             }
             if (hiddenWords.isEmpty() && hiddenChannels.isEmpty()) {
                 Text(
-                    text = "Nothing hidden yet. Hide a channel from the Videos panel in the player.",
+                    text = "Nothing hidden yet. Hide a channel from the $section panel in the player.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = NuvioTheme.colors.TextSecondary,
                     modifier = Modifier.padding(vertical = NuvioTheme.spacing.sm)
@@ -424,8 +425,8 @@ internal fun YouTubeSettingsContent(
         }
 
         SettingsGroupCard(
-            title = stringResource(R.string.onetube_settings_tabs),
-            subtitle = "Choose which tabs show along the top of the Videos page"
+            title = stringResource(R.string.nutube_settings_tabs),
+            subtitle = "Choose which tabs show along the top of the $section page"
         ) {
             SettingsToggleRow(
                 title = "Open on the last tab used",
@@ -474,7 +475,7 @@ internal fun YouTubeSettingsContent(
         }
 
         SettingsGroupCard(
-            title = stringResource(R.string.onetube_settings_sponsorblock),
+            title = stringResource(R.string.nutube_settings_sponsorblock),
             subtitle = "Skips parts of videos that viewers have marked, such as sponsor reads"
         ) {
             SettingsToggleRow(

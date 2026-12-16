@@ -256,7 +256,7 @@ internal object SharingCatalog {
         SharingField("live","show_in_sidebar","Live TV in the menu",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_fit","Fit side menu to screen",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_hidden","Hidden menu items",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"str",false),
-        SharingField("live","videos_enabled","Videos",SharingCategory.HOME,"Home, menu & Calendar",true,true,null,emptyList(),false,null,"b",false),
+        SharingField("live","videos_enabled","NuTube",SharingCategory.HOME,"Home, menu & Calendar",true,true,null,emptyList(),false,null,"b",false),
         SharingField("live","music_enabled","Music",SharingCategory.HOME,"Home, menu & Calendar",true,true,null,emptyList(),false,null,"b",false),
         SharingField("live","music_while_browsing","Keep playing while browsing",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_line","Line in side menu",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),

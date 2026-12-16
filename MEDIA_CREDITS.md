@@ -1,8 +1,8 @@
 # Optional TV media features
 
-The original integrated OneTube and Music TV experience is the work of
+The original integrated video and music experience for TV is the work of
 [Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60)
-by zoga2o3-ops and its contributors. The [OneTube screen history](https://github.com/zoga2o3-ops/Nuvio-One/commits/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/youtube/YouTubeScreen.kt)
+by zoga2o3-ops and its contributors. The [original video screen history](https://github.com/zoga2o3-ops/Nuvio-One/commits/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/youtube/YouTubeScreen.kt)
 also credits samde. Thank you for bringing both experiences to Android TV.
 
 ## Source and modifications
@@ -41,9 +41,9 @@ personal file picker. The original source licenses and notices remain in effect.
 The Schibsted Grotesk fonts retain their
 [SIL Open Font License](music-tv/assets/licenses/schibsted_grotesk_OFL.txt).
 
-## Videos and shared playback engine
+## NuTube and shared playback engine
 
-The Videos screen, search, feeds, account controls, playback panels, caption
+The NuTube screen, search, feeds, account controls, playback panels, caption
 tools, preview, preferences, translations and associated tests come from
 [Nuvio One at 54951ad](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/youtube).
 The storyboard decoder is adapted from [Nuvio One’s seek preview](https://github.com/zoga2o3-ops/Nuvio-One/blob/54951ad0aca957299fea1d38f13b76e08097ff60/app/src/main/java/com/nuvio/tv/ui/screens/player/seekpreview/YouTubeStoryboardFrameSource.kt). The ported code identifies its original paths. The Gradle source selection,
@@ -62,7 +62,7 @@ affiliated with or endorsed by Google or YouTube.
 
 ## Source identification
 
-The source label in Videos uses Google LLC’s unmodified
+The source label in NuTube uses Google LLC’s unmodified
 [YouTube digital logo](https://brand.youtube/youtube-logo) from the
 [official archive](https://www.gstatic.com/marketing-cms/52/7d/637fef5a4788a97747e6feabc4aa/youtube-logo.zip),
 file `yt_logo_fullcolor_white_digital.png`. Its use is governed by the

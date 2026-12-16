@@ -48,7 +48,7 @@ fun BoxScope.YouTubeUpNext(
     videoId: String,
     viewModel: YouTubeViewModel,
     timeline: PlaybackTimelineState,
-    /** The video playing right now is a live stream: nothing is stringResource(R.string.onetube_up_next_lower). */
+    /** The video playing right now is a live stream: nothing is stringResource(R.string.nutube_up_next_lower). */
     isLiveStream: Boolean = false,
     /** While the video is repeating, nothing is coming up next. */
     looping: Boolean = false
@@ -85,7 +85,7 @@ fun BoxScope.YouTubeUpNext(
             )
         }
         Column(Modifier.padding(horizontal = 7.dp, vertical = 5.dp)) {
-            Text(stringResource(R.string.onetube_up_next_seconds, seconds), color = Color(0xFFBBBBBB), fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.nutube_up_next_seconds, seconds), color = Color(0xFFBBBBBB), fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
             Text(
                 item.title,
                 color = Color.White,

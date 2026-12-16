@@ -27,7 +27,7 @@ private const val MEMORY_SHEETS = 8
 private const val USER_AGENT =
     "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
 
-/** Storyboard previews for OneTube: no second player, no video decoder, just a sprite-sheet tile. */
+/** Storyboard previews for NuTube: no second player, no video decoder, just a sprite-sheet tile. */
 internal fun openYouTubeStoryboardFrameSource(
     context: Context,
     storyboard: MediaItemStoryboard,
