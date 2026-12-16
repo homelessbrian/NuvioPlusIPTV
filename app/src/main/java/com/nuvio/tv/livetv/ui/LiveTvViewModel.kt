@@ -16,6 +16,7 @@ import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.record.withRecordingGuideDetails
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.GuideListings
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.model.ZapMode
@@ -334,18 +335,34 @@ class LiveTvViewModel @Inject constructor(
         if (english) guidePresentation.map { it.hiddenEventKeys }.distinctUntilChanged() else flowOf(emptySet())
     }
 
+    private class FilteredGuideChannels(
+        val shown: List<LiveChannel>,
+        val all: List<LiveChannel> = shown,
+        val placements: Map<String, Boolean> = emptyMap(),
+    )
+
     private val guideFilteredChannels = combine(
-        displayChannels, repository.channels, guideFilters,
+        displayChannels, repository.channels,
+        combine(guideFilters, userState.map { it.epgOverrides.keys }.distinctUntilChanged()) { filters, overrides ->
+            filters to overrides
+        },
         guideFilterCoverage.map { it.result }.distinctUntilChanged(), hiddenEventKeys
-    ) { shown, original, filter, coverage, hiddenEvents ->
-        if (!filter.active) shown else {
+    ) { shown, original, (filter, overrides), coverage, hiddenEvents ->
+        if (!filter.active) FilteredGuideChannels(shown) else {
             val listings = coverage?.forChannels(original)
+            val assignedSpots = if (listings != null && filter.listings != GuideListings.ALL) {
+                overrides.filter(ChannelPlacement::isPlacement).groupBy(ChannelPlacement::baseKeyOf)
+            } else emptyMap()
+            val placements = HashMap<String, Boolean>()
             val allowed = original.asSequence().filter { channel ->
-                (filter.language != "en" || channel.key !in hiddenEvents) &&
-                    filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage) &&
-                    listings.allowsChannel(channel.key, filter.listings)
+                val languageMatches = (filter.language != "en" || channel.key !in hiddenEvents) &&
+                    filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage)
+                assignedSpots[channel.key]?.forEach { spot ->
+                    placements[spot] = languageMatches && listings.allowsChannel(spot, filter.listings)
+                }
+                languageMatches && listings.allowsChannel(channel.key, filter.listings)
             }.mapTo(HashSet()) { it.key }
-            shown.filter { it.key in allowed }
+            FilteredGuideChannels(shown.filter { it.key in allowed }, shown, placements)
         }
     }.flowOn(Dispatchers.Default)
 
@@ -369,7 +386,10 @@ class LiveTvViewModel @Inject constructor(
         com.nuvio.tv.livetv.parental.ParentalControls.unlocked,
         stationIndex,
     ) { channels, user, s, _, stations ->
-        prepareGuideLists(channels, user, s, stations.takeIf { s.groupDuplicateChannels }, context = recorder.appContext)
+        prepareGuideLists(
+            channels.shown, user, s, stations.takeIf { s.groupDuplicateChannels }, context = recorder.appContext,
+            placementSources = channels.all, placementCoverage = channels.placements,
+        )
     }
 
     private val builtUiState = combine(
@@ -2455,6 +2475,8 @@ internal fun prepareGuideLists(
     stations: GuideStations? = null,
     /** For the special groups' names in the app's language; null keeps the English names. */
     context: Context? = null,
+    placementSources: List<LiveChannel> = channels,
+    placementCoverage: Map<String, Boolean> = emptyMap(),
 ): GuideLists {
     val visibility = liveTvChannelVisibility(channels, user, s)
     val notHidden = visibility.notHidden
@@ -2481,12 +2503,29 @@ internal fun prepareGuideLists(
         }
         found
     }
+    // A copy with its own guide can pass the filter even when its base feed has no listings.
+    val placementPool by lazy(LazyThreadSafetyMode.NONE) {
+        val eligible = placementCoverage.asSequence().filter { it.value }.map { ChannelPlacement.baseKeyOf(it.key) }.toHashSet()
+        if (eligible.isEmpty()) emptyMap()
+        else placementSources.asSequence().filter { channel ->
+            channel.key in eligible && !user.hidesPlaylistOf(channel) &&
+                !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(channel.groupId, channel.group, s, user.lockedGroups)
+        }.associateBy { it.key }
+    }
+    fun placementBase(key: String): LiveChannel? {
+        val base = ChannelPlacement.baseKeyOf(key)
+        return when (placementCoverage[key]) {
+            true -> pool[base] ?: placementPool[base]
+            false -> null
+            null -> pool[base]
+        }
+    }
     // A favorite stays in Favorites when its group is hidden (hiding a group only hides the
     // group, like your own groups). Hidden channels and parental-locked groups still keep it out.
     val favorites = user.favorites.mapNotNull { k ->
         if (k in user.hiddenChannels) return@mapNotNull null
         if (ChannelPlacement.isPlacement(k)) {
-            val base = pool[ChannelPlacement.baseKeyOf(k)] ?: return@mapNotNull null
+            val base = placementBase(k) ?: return@mapNotNull null
             val g = ChannelPlacement.groupOf(k)
             if (g in lockedIds || base.groupId in lockedIds || base.key in user.hiddenChannels) null
             else com.nuvio.tv.livetv.model.placedChannel(base, k, user)
@@ -2533,7 +2572,7 @@ internal fun prepareGuideLists(
         val ownKeys = own.mapTo(HashSet()) { it.key }
         val copies = user.channelCopies[groupId].orEmpty().mapNotNull { spot ->
             if (spot in user.hiddenChannels) return@mapNotNull null
-            val base = pool[ChannelPlacement.baseKeyOf(spot)] ?: return@mapNotNull null
+            val base = placementBase(spot) ?: return@mapNotNull null
             // A locked (parental) or hidden home group still keeps its channels out, copy spots
             // included, as before: hiding a group hides that group's channels everywhere.
             if (base.key in ownKeys || base.groupId in lockedIds || base.groupId in user.hiddenGroups) null else com.nuvio.tv.livetv.model.placedChannel(base, spot, user)
@@ -2556,7 +2595,7 @@ internal fun prepareGuideLists(
     val regular = mutableListOf<ChannelGroup>()
     val custom = user.customGroups
         .filter { it.id !in user.hiddenGroups }
-        .map { g -> ChannelGroup(g.id, g.name, if (stations == null) g.channelKeys.count { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.let { it.groupId !in lockedIds } == true && spot !in user.hiddenChannels } else countRows(g.channelKeys.mapNotNull { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }.filter { it.key !in user.hiddenChannels }), locked = g.id in lockedIds) }
+        .map { g -> ChannelGroup(g.id, g.name, if (stations == null) g.channelKeys.count { spot -> placementBase(spot)?.let { it.groupId !in lockedIds } == true && spot !in user.hiddenChannels } else countRows(g.channelKeys.mapNotNull { spot -> placementBase(spot)?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }.filter { it.key !in user.hiddenChannels }), locked = g.id in lockedIds) }
     regular += custom
     val playlistGroups = LinkedHashMap<String, Pair<String, Int>>()
     val groupStations = if (stations != null) HashMap<String, MutableSet<String>>() else null
@@ -2577,7 +2616,7 @@ internal fun prepareGuideLists(
     )
     playlistGroupList.forEach { (id, v) ->
         val copied = user.channelCopies[id].orEmpty().count { spot ->
-            val base = pool[ChannelPlacement.baseKeyOf(spot)]
+            val base = placementBase(spot)
             base != null && base.groupId != id && base.groupId !in lockedIds && base.groupId !in user.hiddenGroups && spot !in user.hiddenChannels &&
                 (stations == null || groupStations!!.getValue(id).add(stations.station(base.key)))
         }
@@ -2652,7 +2691,7 @@ internal fun prepareGuideLists(
             groupId.startsWith(ChannelGroup.CUSTOM_PREFIX) ->
                 // Your own groups work like Favorites: sorted, or your order once you've moved one.
                 (user.customGroups.firstOrNull { it.id == groupId }?.channelKeys
-                    ?.mapNotNull { spot -> pool[ChannelPlacement.baseKeyOf(spot)]?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }
+                    ?.mapNotNull { spot -> placementBase(spot)?.takeIf { it.groupId !in lockedIds }?.let { com.nuvio.tv.livetv.model.placedChannel(it, spot, user) } }
                     ?.filter { it.key !in user.hiddenChannels }.orEmpty())
                     .let { if (groupId in user.ownOrderLists) it else sorted(it) }
             else -> ordered(groupId, groupChannels(groupId)).distinctBy { it.key }
