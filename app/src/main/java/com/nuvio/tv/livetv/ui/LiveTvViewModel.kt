@@ -490,6 +490,11 @@ class LiveTvViewModel @Inject constructor(
                 // Nothing to keep up to date while a movie or episode plays in Nuvio's player.
                 com.nuvio.tv.livetv.data.BackgroundWork.awaitOnDemandIdle()
                 _now.value = System.currentTimeMillis()
+                if (guideIsPartial.value && com.nuvio.tv.livetv.data.PlaybackMemory.destination.value !=
+                    com.nuvio.tv.livetv.data.PlaybackMemory.Destination.GUIDE) {
+                    delay(30_000)
+                    continue
+                }
                 // Keep the hours around now loaded from the guide database as time passes.
                 if (com.nuvio.tv.livetv.data.BackgroundWork.liveHold.value || com.nuvio.tv.livetv.data.BackgroundWork.nuvioPlaying.value) {
                     // A long full-screen session still needs the playing channel's now/next,
@@ -1443,6 +1448,9 @@ class LiveTvViewModel @Inject constructor(
     }
 
     /** Guide scrolled ahead or back: load those hours from the guide database if needed. */
+    internal val guideIsPartial get() = repository.guideIsPartial
+    internal suspend fun menuPrograms(key: String, offset: Int) = repository.menuPrograms(key, offset)
+
     internal fun useGuideWindow() = repository.useGuideWindow()
 
     internal fun requestSearchChannels(keys: List<String>) = repository.loadChannelsNow(keys)

@@ -1113,7 +1113,7 @@ class SportsRepository @Inject constructor(
         scope.launch {
             com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.collect { playing ->
                 kick.value++
-                if (!playing && matchMissed) matchKick.value++
+                if (!playing && matchMissed) matchRetry.value++
             }
         }
         scope.launch {
@@ -2737,7 +2737,7 @@ class SportsRepository @Inject constructor(
         var lastFullKick = -1
         var lastFullAt = 0L
         var lastQuickAt = 0L
-        combine(trigger, matchKick) { t, k -> t to k }.debounce { if (_matches.value.isEmpty()) 0L else 1_500L }.collect { (key, kick) ->
+        combine(trigger, matchKick, matchRetry) { t, k, _ -> t to k }.debounce { if (_matches.value.isEmpty()) 0L else 1_500L }.collect { (key, kick) ->
             // Put off (not lost): it runs when the app is back in front / the update is done.
             if (!foreground.value && viewers.value == 0) { matchMissed = true; return@collect }
             if (!settings.value.showInSidebar && viewers.value == 0) { matchMissed = true; return@collect }
@@ -2800,8 +2800,8 @@ class SportsRepository @Inject constructor(
                 key.drop(1) == lastFullKey?.drop(1) && games?.count == lastGames?.count && games?.games == lastGames?.games
             if (!firstSearch && !picked && sameAsLastFull) {
                 if (System.currentTimeMillis() - lastQuickAt >= QUICK_MATCH_GAP) {
-                    lastQuickAt = System.currentTimeMillis()
                     if (!matchOrDefer(quickOnly = true)) return@collect
+                    lastQuickAt = System.currentTimeMillis()
                 }
                 return@collect
             }
@@ -2821,8 +2821,8 @@ class SportsRepository @Inject constructor(
             val wait = MIN_FULL_MATCH_GAP - (System.currentTimeMillis() - lastFullAt)
             if (!firstSearch && !picked && lastFullAt > 0L && wait > 0L) {
                 if (System.currentTimeMillis() - lastQuickAt >= QUICK_MATCH_GAP) {
-                    lastQuickAt = System.currentTimeMillis()
                     if (!matchOrDefer(quickOnly = true)) return@collect
+                    lastQuickAt = System.currentTimeMillis()
                 }
                 val until = System.currentTimeMillis() + wait
                 while (System.currentTimeMillis() < until && !pickPending) delay(1_000)
@@ -2854,6 +2854,8 @@ class SportsRepository @Inject constructor(
     /** The games, for telling a new or removed game from details moving (see [matchLoop]). */
     private data class GamesKey(val count: Int, val games: Long, val details: Long)
     private val matchKick = MutableStateFlow(0)
+    // A playback interruption is not a change to the full search inputs.
+    private val matchRetry = MutableStateFlow(0)
     /** What asked for the next search (shown in the start-up report). */
     @Volatile private var kickReason: String? = null
     private fun kickMatch(reason: String) { kickReason = reason; matchKick.value++ }
@@ -2872,9 +2874,9 @@ class SportsRepository @Inject constructor(
         true
     } catch (deferred: SportsMatchDeferred) {
         // The matcher has already closed its cursor and released the heavy lock. Keep the
-        // last complete result; closing the movie kicks a fresh search over every channel.
+        // last complete result and retry the interrupted work against the latest inputs.
         matchMissed = true
-        if (!com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value) matchKick.value++
+        if (!BackgroundWork.onDemandPlaying.value) matchRetry.value++
         false
     } catch (cancelled: kotlinx.coroutines.CancellationException) {
         throw cancelled

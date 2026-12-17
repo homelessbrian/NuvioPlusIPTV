@@ -604,13 +604,16 @@ private fun LiveTvGuideScreenBody(
 
     // "Unassigned channels" (from the Assign EPG panel): only channels with no guide data.
     var epgUnassignedOnly by remember { mutableStateOf(false) }
+    val partialGuide by viewModel.guideIsPartial.collectAsStateWithLifecycle()
     val channels = when {
         visibilityMode -> visibilityChannels
         favoritesMode -> favoritesChannels
         copyPickMode -> copyPickChannels
         reorderActive -> reorderList
         savedOrder != null -> savedOrder!!
-        epgUnassignedOnly -> remember(ui.channels, programs) {
+        // Missing from a window does not mean unassigned. Release the window
+        // below and keep the original list stable while the complete read runs.
+        epgUnassignedOnly && !partialGuide -> remember(ui.channels, programs) {
             ui.channels.filter { programs[it.key].isNullOrEmpty() }
         }
         else -> ui.channels

@@ -1404,6 +1404,7 @@ class LiveTvRepository @Inject constructor(
     // An intentionally partial display projection is independent of the guide's
     // persisted fingerprint, matching state and public content generation.
     private val partialGuide = MutableStateFlow(false)
+    internal val guideIsPartial = partialGuide.asStateFlow()
     private val windowOwners = MutableStateFlow(0)
 
     /** A guide grid can render from bounded ranges. Channel lists, Quick Channels
@@ -1561,6 +1562,23 @@ class LiveTvRepository @Inject constructor(
             publishGuideBase(guideNowNext.programs())
         }
     }
+
+    /** A grid on another day is not authoritative for Remind me or Schedule next. */
+    internal suspend fun menuPrograms(channelKey: String, offsetMinutes: Int): List<EpgProgram> =
+        withContext(Dispatchers.IO) {
+            val profile = prefs.activeProfileId.value
+            val token = guideShowing.get()
+            val key = guideKeyFor(channelKey)
+            loadBaseChannels(listOf(key), token)
+            val rows = rangeMutex.withLock {
+                if (profile != prefs.activeProfileId.value || token != guideShowing.get()) return@withContext emptyList()
+                guideNowNext.programsFor(key).orEmpty()
+            }
+            if (offsetMinutes == 0) rows else {
+                val shift = offsetMinutes * 60_000L
+                rows.map { it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) }
+            }
+        }
 
     /** Prioritize the first cards. Ending order and hidden placeholders also
      * need the remainder of the selected row. Never run that pass behind Details. */
@@ -1852,7 +1870,7 @@ class LiveTvRepository @Inject constructor(
             }
             if (keys.isEmpty()) {
                 rangeMutex.withLock {
-                    if (partialGuide.value && token == guideShowing.get() && live.isNotEmpty()) {
+                    if (partialGuide.value && token == guideShowing.get() && needsAllPairs()) {
                         publishGuideBase(guideNowNext.programs())
                         partialGuide.value = false
                     }

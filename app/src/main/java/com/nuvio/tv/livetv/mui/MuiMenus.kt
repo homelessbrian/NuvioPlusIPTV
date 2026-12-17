@@ -374,10 +374,24 @@ internal fun MuiChannelOptions(
     /** The show Fix match is open for. */
     var fixShow by remember { mutableStateOf<com.nuvio.tv.livetv.model.EpgProgram?>(null) }
     val cantReplay = stringResource(R.string.mui_guide_replay_unavailable)
+    val nowMs by vm.now.collectAsState()
+    val partial by vm.guideIsPartial.collectAsState()
+    val menuPrograms = if (partial) {
+        val generation by vm.guideGeneration.collectAsState()
+        val profile by vm.activeProfileId.collectAsState()
+        val settings by vm.settings.collectAsState()
+        val offset = settings.epgOffsetMinutes
+        var loaded by remember(profile, channel.key, generation, offset) {
+            mutableStateOf(emptyList<com.nuvio.tv.livetv.model.EpgProgram>())
+        }
+        LaunchedEffect(profile, channel.key, generation, offset, nowMs) {
+            loaded = vm.menuPrograms(channel.key, offset)
+        }
+        loaded
+    } else vm.programs.collectAsState().value[channel.key].orEmpty()
+    val upcoming = menuPrograms.firstOrNull { it.startMs > nowMs }
     when (sheet) {
         ChannelSheet.MENU -> {
-            val nowMs = vm.now.value
-            val upcoming = vm.programs.value[channel.key]?.firstOrNull { it.startMs > nowMs }
             val reminded = upcoming != null && vm.userState.value.reminders.any { it.channelKey == channel.key && it.startMs == upcoming.startMs }
             val index = channels.indexOfFirst { it.key == channel.key }
             // After a move the list has the new order: show the channel as it is now (its number), not as it was.
@@ -537,7 +551,7 @@ internal fun MuiChannelOptions(
             vm, channel,
             pickedShow?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }
                 ?: vm.currentProgram(channel.key, vm.now.value)?.takeIf { !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }
-                ?: vm.programs.value[channel.key]?.firstOrNull { it.startMs > vm.now.value },
+                ?: upcoming,
             onWatch = { onWatch(channel) }, onWatchFull = onWatchFull,
             onFindInNuvio = { p -> vm.findInNuvio(p, channel, onTitle = onOpenNuvioTitle, onSearch = onFindInNuvio) },
             onBack = { sheet = ChannelSheet.MENU }, onCloseAll = onClose,
