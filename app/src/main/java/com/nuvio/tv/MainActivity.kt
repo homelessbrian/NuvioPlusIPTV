@@ -582,6 +582,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
             LaunchedEffect(intro) {
                 if (intro == null) launchAnimation?.playing = false
             }
+            // Live TV fork: keeps the splash up while the intro hands over to our wordmark.
+            var introBrandHold by remember { mutableStateOf(intro != null) }
             val startupLoadingState = remember(activeProfileId, startupSession) { StartupLoadingState() }
             var postStartupReady by remember { mutableStateOf(false) }
             LaunchedEffect(startupLoadingState.complete) {
@@ -1660,8 +1662,9 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         destination = startupDestination
                     )
                     StartupSplashOverlay(
-                        showSplash = showSplash || intro?.playing == true,
+                        showSplash = showSplash || intro?.playing == true || (intro != null && introBrandHold),
                         intro = intro,
+                        onIntroBrandShown = { introBrandHold = false },
                         startupDestination = startupDestination,
                         splashBackground = splashBackground,
                         onSplashHidden = {
@@ -3273,6 +3276,8 @@ internal fun StartupSplashOverlay(
     startupDestination: StartupDestination,
     splashBackground: SplashBackground,
     intro: LaunchAnimationState? = null,
+    /** Live TV fork: our splash has shown long enough after the intro (see INTRO_BRAND_HOLD_MS). */
+    onIntroBrandShown: () -> Unit = {},
     onSplashHidden: () -> Unit
 ) {
     val animatedSplashAlpha = animateFloatAsState(
@@ -3294,7 +3299,40 @@ internal fun StartupSplashOverlay(
         }
         val initialLaunch = remember { intro?.playing == true }
         if (initialLaunch && intro != null) {
-            LaunchAnimation(intro, fadingOut = !showSplash, modifier = modifier)
+            // Live TV fork: Nuvio's intro ends by fading into our "Nuvio + IPTV" splash (as on the
+            // phone), which then fades into the app. Our splash sits underneath; the intro fades
+            // itself out on top (its surface draws its own fade, the in-window one uses alpha).
+            val introDone = !intro.playing
+            LaunchedEffect(introDone) {
+                if (introDone) {
+                    kotlinx.coroutines.delay(INTRO_BRAND_HOLD_MS)
+                    onIntroBrandShown()
+                }
+            }
+            val introAlpha by animateFloatAsState(
+                targetValue = if (introDone) 0f else 1f,
+                animationSpec = tween(INTRO_BRAND_FADE_MS),
+                label = "introToBrand"
+            )
+            Box(modifier = modifier.fillMaxSize()) {
+                if (introDone) {
+                    com.nuvio.tv.ui.components.StartupSplashScreen(
+                        profileColorHex = splashBackground.profileColorHex,
+                        profileBackgroundUrl = splashBackground.backgroundUrl,
+                        backgroundCacheKey = splashBackground.backgroundCacheKey,
+                        skipGradient = splashBackground.skipGradient,
+                        brandWordmarkRes = splashBackground.brandWordmarkRes,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                if (!introDone || introAlpha > 0f) {
+                    LaunchAnimation(
+                        intro,
+                        fadingOut = introDone || !showSplash,
+                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = introAlpha }
+                    )
+                }
+            }
             return
         }
         com.nuvio.tv.ui.components.StartupSplashScreen(
@@ -3307,6 +3345,10 @@ internal fun StartupSplashOverlay(
         )
     }
 }
+
+/** Live TV fork: how long the intro takes to fade into our splash, and how long that splash stays at least. */
+private const val INTRO_BRAND_FADE_MS = 450
+private const val INTRO_BRAND_HOLD_MS = 1_100L
 
 object LocaleCache {
     const val UNSET = "__UNSET__"
