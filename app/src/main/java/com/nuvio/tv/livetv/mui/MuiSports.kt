@@ -6,7 +6,11 @@ import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.filled.PlayArrow
@@ -45,12 +49,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -112,6 +120,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -369,6 +378,10 @@ internal fun MuiSportsScreen(
         if (!showAll && chipSaved == CHIP_ALL && sportPick == null) { chipSaved = CHIP_MINE; leaguePick = null }
     }
 
+    // Capture the same app-level animation Home uses before Sports installs its
+    // short glide for chip bars, horizontal rows and other controls.
+    @Suppress("DEPRECATION")
+    val homeAnimation = LocalBringIntoViewSpec.current.scrollAnimationSpec
     MuiTheme {
     MuiScrollSpec {
         MuiScale {
@@ -497,7 +510,7 @@ internal fun MuiSportsScreen(
                     val d = data
                     when {
                         d == null -> Note(if (loading) stringResource(R.string.mui_loading_scores) else (problem ?: stringResource(R.string.mui_loading)))
-                        chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, onOpen = { event, opener ->
+                        chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, homeAnimation, onOpen = { event, opener ->
                                 gameOpener = opener
                                 openGame(event)
                             }, onFollow = { followTab = MuiFollowTab.TEAMS; followOpen = true },
@@ -507,7 +520,7 @@ internal fun MuiSportsScreen(
                             onHold = { ev -> holdPlay(ev) },
                             onLeague = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id },
                             onMoveLeague = { moveLeague = it })
-                        else -> Sections(d, matches, now, use24h, settings.hideScores, problem,
+                        else -> Sections(d, matches, now, use24h, settings.hideScores, problem, homeAnimation,
                             highlights = { l -> HighlightsRow(l) { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo())) { onOpenLive() } } },
                             reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } },
                             allEvents = events, dayRange = dayRange,
@@ -1098,6 +1111,7 @@ private fun Sections(
     use24h: Boolean,
     hideScores: Boolean,
     problem: String?,
+    homeAnimation: AnimationSpec<Float>,
     reminders: Set<String>,
     allEvents: List<SportsEvent>,
     dayRange: Pair<Long, Long>,
@@ -1168,7 +1182,14 @@ private fun Sections(
     Column(Modifier.fillMaxSize()) {
     Row(Modifier.weight(1f).fillMaxWidth()) {
     Box(Modifier.weight(1f).fillMaxHeight()) {
-    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState).let { if (panel != null) it.rightEdgeFade() else it }, state = listState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
+    SportsColumn(
+        Modifier.fillMaxSize().glowRoom().moreBelowFade(listState).let { if (panel != null) it.rightEdgeFade() else it },
+        state = listState,
+        homeAnimation = homeAnimation,
+        gamesOnly = true,
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp),
+    ) {
         if (leagueObj != null) item(key = "league-head") { LeagueHeader(leagueObj, if (hasTable) onTable else null) }
         if (leagueObj == null && circles && d.sportLeagues.isNotEmpty()) item(key = "league-circles") {
             MuiRowScroll {
@@ -1193,7 +1214,7 @@ private fun Sections(
             Note(problem ?: if (leagueObj != null) "No ${leagueObj.name} matches" else stringResource(R.string.mui_nothing_on_this_day))
         }
         groups.forEach { (title, list) ->
-            item(key = "h:$title") {
+            item(key = "h:$title", contentType = SportsGameRow) {
                 Column {
                     SectionTitle(title, sports = if (d.allSport == null) sportsOf(list) else listOf(Sport.values().first { it.name == d.allSport }))
                     Spacer(Modifier.height(10.dp))
@@ -1248,6 +1269,49 @@ private fun isMidnight(ms: Long): Boolean {
     return c.get(java.util.Calendar.HOUR_OF_DAY) == 0 && c.get(java.util.Calendar.MINUTE) == 0
 }
 
+private object SportsGameRow
+
+/** Home's focus-driven vertical glide, with the measured heading as the anchor.
+ * Card positions vary with the title, result pill and font size. A second scroll
+ * from onFocusChanged would race this one and leave the previous row peeking in.
+ */
+@Composable
+internal fun SportsColumn(
+    modifier: Modifier,
+    state: LazyListState,
+    contentPadding: PaddingValues,
+    homeAnimation: AnimationSpec<Float>,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    gamesOnly: Boolean = false,
+    content: LazyListScope.() -> Unit,
+) {
+    val fallback = LocalBringIntoViewSpec.current
+    val animated = ModernPrefs.animationsOn
+    val spec = remember(state, fallback, homeAnimation, gamesOnly, animated) {
+        @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+        object : BringIntoViewSpec {
+            override val scrollAnimationSpec: AnimationSpec<Float> =
+                if (animated) homeAnimation else snap()
+
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+                val center = offset + size / 2f
+                val row = state.layoutInfo.visibleItemsInfo.firstOrNull {
+                    center >= it.offset && center < it.offset + it.size
+                }
+                if (row == null || (gamesOnly && row.contentType !== SportsGameRow) || row.size > containerSize) {
+                    return fallback.calculateScrollDistance(offset, size, containerSize)
+                }
+                if (row.offset < 0 && !state.canScrollBackward) return 0f
+                if (row.offset > 0 && !state.canScrollForward) return 0f
+                return row.offset.toFloat()
+            }
+        }
+    }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides spec) {
+        LazyColumn(modifier, state, contentPadding, verticalArrangement = verticalArrangement, content = content)
+    }
+}
+
 @Composable
 private fun MyRows(
     vm: SportsViewModel,
@@ -1257,6 +1321,7 @@ private fun MyRows(
     now: Long,
     use24h: Boolean,
     hideScores: Boolean,
+    homeAnimation: AnimationSpec<Float>,
     onOpen: (SportsEvent, FocusRequester) -> Unit,
     onFollow: () -> Unit,
     onLeague: (League) -> Unit,
@@ -1276,13 +1341,7 @@ private fun MyRows(
     }
     val reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val heroRows = if (page?.heroes?.isNotEmpty() == true) 1 else 0
-    val gameRows = heroRows + (page?.rows?.size ?: 0)
-    fun Modifier.alignSportsRow(index: Int): Modifier = onFocusChanged { focus ->
-        if (focus.hasFocus && (listState.firstVisibleItemIndex != index || listState.firstVisibleItemScrollOffset != 0)) {
-            listState.requestScrollToItem(index)
-        }
-    }.focusGroup()
+    val hasGames = page != null && (page.heroes.isNotEmpty() || page.rows.isNotEmpty())
     LaunchedEffect(page) {
         val id = ReturnCard.id ?: return@LaunchedEffect
         if (page == null) return@LaunchedEffect
@@ -1313,8 +1372,21 @@ private fun MyRows(
         MuiMySpotlight(vm, spot, follows, matches, now, use24h, hideScores, Modifier.padding(end = 48.dp))
         Spacer(Modifier.height(12.dp))
     }
-    Box(Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState).rightEdgeFade(), state = listState, contentPadding = PaddingValues(start = GLOW_ROOM)) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Budget 80dp of artwork, 56dp of spacing/badges, and the scaled heading
+    // and caption. Use natural heights when two rows would squeeze the artwork.
+    val minRowHeight = 80.dp + 56.dp + 46.dp * LocalDensity.current.fontScale
+    val fitPair = maxHeight >= minRowHeight * 2
+    fun LazyItemScope.rowPlacement(): Modifier {
+        val height = if (fitPair) Modifier.fillParentMaxHeight(0.5f) else Modifier
+        return height.padding(bottom = 4.dp).focusGroup()
+    }
+    SportsColumn(
+        Modifier.fillMaxSize().glowRoom().rightEdgeFade(),
+        state = listState,
+        homeAnimation = homeAnimation,
+        contentPadding = PaddingValues(start = GLOW_ROOM),
+    ) {
         if (page == null || (page.heroes.isEmpty() && page.rows.isEmpty())) {
             item(key = "empty") {
                 Column(Modifier.padding(top = 10.dp)) {
@@ -1325,7 +1397,7 @@ private fun MyRows(
         }
         if (page != null && page.heroes.isNotEmpty()) {
             item(key = "hero") {
-                Column(Modifier.padding(bottom = 4.dp).alignSportsRow(0)) {
+                Column(rowPlacement()) {
                     SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes), size = 20)
                     Spacer(Modifier.height(4.dp))
                     GameRowScroll { pad ->
@@ -1333,7 +1405,7 @@ private fun MyRows(
                         items(page.heroes, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
-                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, modifier = Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
+                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, modifier = Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
                     }
@@ -1341,9 +1413,9 @@ private fun MyRows(
                 }
             }
         }
-        if (page != null) itemsIndexed(page.rows, key = { _, row -> row.key }) { index, row ->
+        if (page != null) items(page.rows, key = { it.key }) { row ->
             // Two rows show under the top section; the highlighted row scrolls to the top with the next one below it.
-            Column(Modifier.padding(bottom = 4.dp).alignSportsRow(heroRows + index)) {
+            Column(rowPlacement()) {
                 val start = remember(row.events, now / 60_000L) { row.startAt(now) }
                 // The last result sits beside the row's name: the played games themselves stay off to the left.
                 val lastResult = remember(row.events, start) {
@@ -1373,7 +1445,7 @@ private fun MyRows(
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, modifier = Modifier.width(CARD_W).spotOn(ev).fadeOffLeft(rowState, i), reminded = ev.id in reminders,
+                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, modifier = Modifier.width(CARD_W).spotOn(ev).fadeOffLeft(rowState, i), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
@@ -1385,7 +1457,7 @@ private fun MyRows(
         // Your leagues (hold OK to move one) and Follow more, under the games.
         item(key = "followed") {
             MuiRowScroll {
-            val placement = if (gameRows > 0) Modifier.fillParentMaxHeight().alignSportsRow(gameRows) else Modifier
+            val placement = if (hasGames) Modifier.fillParentMaxHeight().focusGroup() else Modifier
             LazyRow(placement.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
                 items(followed, key = { it.id }) { l -> LeagueBubble(l, l.name, LEAGUE_D, Modifier.width(136.dp), onLong = { onMoveLeague(l) }) { onLeague(l) } }
                 item { LeagueBubble(null, stringResource(R.string.mui_follow_more), LEAGUE_D, Modifier.width(136.dp), icon = Icons.Filled.Add, onClick = onFollow) }
@@ -1416,6 +1488,7 @@ internal fun MuiMatchCard(
     playing: Boolean = false,
     reminded: Boolean = false,
     dateLabel: String? = null,
+    fitPair: Boolean = false,
     requester: FocusRequester? = null,
     onLong: (() -> Unit)? = null,
     onClick: () -> Unit,
@@ -1454,7 +1527,9 @@ internal fun MuiMatchCard(
     val style = CardStyles.current
     val look = CardLook.cfg(style)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        MuiFocusBox(Modifier.fillMaxWidth().height(CARD_H), shape = RoundedCornerShape(CARD_R), scale = 1f, glow = true, requester = requester, onLong = onLong, onClick = onClick) { focused ->
+        // Measure the caption and badges first. Only the artwork gives up space.
+        val artwork = if (fitPair) Modifier.weight(1f, fill = false) else Modifier
+        MuiFocusBox(artwork.fillMaxWidth().height(CARD_H), shape = RoundedCornerShape(CARD_R), scale = 1f, glow = true, requester = requester, onLong = onLong, onClick = onClick) { focused ->
             BoxWithConstraints(
                 Modifier.fillMaxSize().clip(RoundedCornerShape(CARD_R)).background(Mui.Raised)
                     .let { if (!crests) it.sportsGradient(c1, c2) else it }
