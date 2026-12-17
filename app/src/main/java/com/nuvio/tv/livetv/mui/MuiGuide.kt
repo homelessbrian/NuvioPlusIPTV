@@ -300,6 +300,18 @@ internal fun MuiGuide(
         }
     }
 
+    /**
+     * Nothing on at the time you are on (a gap in the listings): the nearest show that is at least partly on
+     * screen, so Up / Down never slide the times sideways to reach one; only if none is, the nearest at all.
+     */
+    fun nearestShown(list: List<EpgProgram>): EpgProgram? {
+        val px = with(density) { ppm.toPx() }.coerceAtLeast(0.1f)
+        val from = windowStart + (hScroll.value / px * 60_000f).toLong()
+        val to = from + (hScroll.viewportSize / px * 60_000f).toLong()
+        val onScreen = list.filter { it.stopMs > from && it.startMs < to }
+        return (onScreen.ifEmpty { list }).minByOrNull { kotlin.math.abs(it.startMs.coerceAtLeast(from) - nav.anchor) }
+    }
+
     /** Moves the highlight to row [to], keeping the time you are on (Page Up / Down and CH+ / CH-). */
     suspend fun jumpRow(to: Int) {
         val ch = channels.getOrNull(to) ?: return
@@ -313,15 +325,12 @@ internal fun MuiGuide(
             return
         }
         val inWin = inWindow(ch)
-        val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs }
-            ?: inWin.minByOrNull { kotlin.math.abs(it.startMs - nav.anchor) }
+        val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs } ?: nearestShown(inWin)
         nav.vertical = true
-        nav.holdLeft = true
+        nav.holdLeft()
         var ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false)
         if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
         if (!ok) nav.vertical = false
-        delay(600)
-        nav.holdLeft = false
     }
     // A channel number typed on the remote: the highlight goes to that channel (its group is already showing).
     LaunchedEffect(jumpKey, channels) {
@@ -735,18 +744,14 @@ internal fun MuiGuide(
                     return@onPreviewKeyEvent true
                 }
                 val inWin = inWindow(ch)
-                val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs }
-                    ?: inWin.minByOrNull { kotlin.math.abs(it.startMs - nav.anchor) }
+                val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs } ?: nearestShown(inWin)
                 nav.vertical = true
-                nav.holdLeft = true
+                nav.holdLeft()
                 scope.launch {
                     if (showRow(to)) { withFrameNanos { }; withFrameNanos { } }
                     var ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false)
                     if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
                     if (!ok) nav.vertical = false
-                    // The sideways scroll for the new row is settled by now.
-                    delay(600)
-                    nav.holdLeft = false
                 }
                 true
             },
@@ -784,7 +789,7 @@ internal fun MuiGuide(
                                 onClick = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
                             ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges)) }
                         } else GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges))
-                        GuideEdgeScroll(keepLeft = { nav.holdLeft }) {
+                        GuideEdgeScroll(keepLeft = { nav.holdingLeft() }) {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
                                 val inWindow = list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
@@ -1066,7 +1071,15 @@ private class GuideNav(var anchor: Long) {
     /** True while a vertical move we started is landing, so it does not reset [anchor]. */
     var vertical = false
     /** True while a vertical move is landing: a show that started before the left edge stays cut there (the times don't slide back). */
-    @Volatile var holdLeft = false
+    @Volatile private var holdLeftUntil = 0L
+
+    /**
+     * A vertical move is starting: for the next moment the times stay where they are. Each press starts its own
+     * moment, so holding Up / Down never lets an earlier press's moment run out under a later one (that slid the
+     * times sideways back and forth while scrolling).
+     */
+    fun holdLeft() { holdLeftUntil = android.os.SystemClock.uptimeMillis() + 700L }
+    fun holdingLeft() = android.os.SystemClock.uptimeMillis() < holdLeftUntil
 
     /**
      * A cell took the focus. If it came from Left/Right (or an opening), remember the time at its
