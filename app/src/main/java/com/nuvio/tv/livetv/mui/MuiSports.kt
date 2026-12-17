@@ -417,23 +417,26 @@ internal fun MuiSportsScreen(
                 // The pills fade out where they run past either edge, on the side that has more (no hard cut).
                 val barBefore by remember(barState) { androidx.compose.runtime.derivedStateOf { barState.canScrollBackward } }
                 val barAfter by remember(barState) { androidx.compose.runtime.derivedStateOf { barState.canScrollForward } }
+                // My Sports, All Events and League Networks always show their names and stay put: only the sport
+                // icons after them scroll, so these three are never pushed off the screen.
+                // Hold OK on My Sports: which buttons the top bar shows.
+                Row(Modifier.padding(start = 8.dp, top = 6.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star, height = MuiTopBarHeight,
+                        onLong = { manageOpen = true },
+                        onClick = { chipSaved = CHIP_MINE; view = "home"; sportPick = null; leaguePick = null })
+                    if (showAll) MuiPill(stringResource(R.string.mui_all_events), view == "home" && chip == CHIP_ALL && sportPick == null, vector = Icons.Filled.Schedule, height = MuiTopBarHeight,
+                        onLong = { pillMenu = ALL_PILL },
+                        onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = null; leaguePick = null })
+                    // Each league's own channel (board 5): sits with My Sports and All Events, always showing its name.
+                    MuiPill(stringResource(R.string.iptv_sports_league_networks), view == "networks", vector = Icons.Outlined.SettingsInputAntenna, height = MuiTopBarHeight,
+                        onClick = { view = "networks"; sportPick = null; leaguePick = null })
+                }
                 LazyRow(
                     Modifier.weight(1f).muiEdgeFade(start = if (barBefore) 40.dp else 0.dp, end = if (barAfter) 56.dp else 0.dp),
                     state = barState, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
-                    contentPadding = PaddingValues(start = 8.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
+                    contentPadding = PaddingValues(start = 9.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
                 ) {
-                    // My Sports, All Events and League Networks always show their names; the sports after them
-                    // are round icons (the picked one shows its name, the others theirs while highlighted).
-                    // Hold OK on My Sports: which buttons the top bar shows.
-                    item { MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star, height = MuiTopBarHeight,
-                        onLong = { manageOpen = true },
-                        onClick = { chipSaved = CHIP_MINE; view = "home"; sportPick = null; leaguePick = null }) }
-                    if (showAll) item { MuiPill(stringResource(R.string.mui_all_events), view == "home" && chip == CHIP_ALL && sportPick == null, vector = Icons.Filled.Schedule, height = MuiTopBarHeight,
-                        onLong = { pillMenu = ALL_PILL },
-                        onClick = { chipSaved = CHIP_ALL; view = "home"; sportPick = null; leaguePick = null }) }
-                    // Each league's own channel (board 5): sits with My Sports and All Events, always showing its name.
-                    item { MuiPill(stringResource(R.string.iptv_sports_league_networks), view == "networks", vector = Icons.Outlined.SettingsInputAntenna, height = MuiTopBarHeight,
-                        onClick = { view = "networks"; sportPick = null; leaguePick = null }) }
+                    // The sports are round icons (the picked one shows its name, the others theirs while highlighted).
                     items(sportsInBar, key = { it.name }) { sp ->
                         MuiTopRound(sportVector(sp), stringResource(sp.labelRes), selected = (view == "home" && chip == CHIP_ALL && sportPick == sp.name), showName = (view == "home" && chip == CHIP_ALL && sportPick == sp.name),
                             onLong = { moveSport = sp },

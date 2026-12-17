@@ -256,7 +256,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 ### Sports with the Modern Interface
 | Button | Action |
 |---|---|
-| **▲** from the games | The top bar: My Sports, All Events, your sports, UFC, **League Networks**, then the round buttons on the right (**Tables**, **Hide / Show Scores**, **Multiview**, **Follow**, **Sports settings**), which show their name while highlighted |
+| **▲** from the games | The top bar: **My Sports**, **All Events** and **League Networks** stay in place on the left; your sports and UFC after them slide along when there are more than fit; then the round buttons on the right (**Tables**, **Hide / Show Scores**, **Multiview**, **Follow**, **Sports settings**), which show their name while highlighted |
 | **Hold OK** on **My Sports** | Choose which buttons the top bar shows |
 | **Hold OK** on a sport | Move it left or right, or take it out of the bar |
 | **OK** on a league network | Play it in the video window · again for full screen (with the video window off in Sports settings: full screen straight away) · a network not found in your playlists: pick its channel |

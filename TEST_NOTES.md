@@ -62,3 +62,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Guide: channel logos are bigger (much bigger when channel names are off), and the quality badges (HD/FHD/4K) are no longer cut off at the end of the channel column.
 - Seek thumbnails now work for downloaded movies and episodes (saved on the TV or a USB drive). Test: play a download, move through it and check the pictures appear over the seek bar; also try one in a network folder.
 - Sports › League Networks: holding OK on a network opens its menu again (Watch full screen, other copies, pick a different channel, back to automatic). It used to clear the highlight and do nothing until Back.
+- Sports top bar: My Sports, All Events and League Networks now stay put on the left; only the sport icons after them slide along, so those three buttons are never pushed off screen. Test: move right through all the sport icons and check the three stay visible.
