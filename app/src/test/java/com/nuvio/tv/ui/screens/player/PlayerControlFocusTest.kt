@@ -8,6 +8,8 @@ class PlayerControlFocusTest {
         val pending = PlayerControlFocus()
         pending.beginMenuBack(4)
         assertFalse(pending.finishMenuBack(111))
+        // A platform Back callback closes More before the remote's release.
+        pending.reset(preserveMenuBack = true)
         assertTrue(pending.finishMenuBack(4))
         assertFalse(pending.finishMenuBack(4))
         pending.beginMenuBack(4)

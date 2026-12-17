@@ -370,7 +370,9 @@ fun PlayerScreen(
     }
 
     fun closeMoreFromBack() {
-        controlFocus.reset()
+        // Android can dispatch its Back callback between the remote down and up.
+        // The outstanding release still belongs to More, not the player underneath.
+        controlFocus.reset(preserveMenuBack = true)
         // Both buttons are still attached. Move before the closing animation
         // so a rapid Right starts at Play and cannot reach the seek bar.
         if (runCatching { playPauseFocusRequester.requestFocus() }.getOrDefault(false)) {

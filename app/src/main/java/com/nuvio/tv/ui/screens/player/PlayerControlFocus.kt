@@ -44,9 +44,9 @@ internal class PlayerControlFocus {
         // A consumed down still owns its key-up.
     }
 
-    fun reset() {
+    fun reset(preserveMenuBack: Boolean = false) {
         awaitingFocus = true
-        menuBack = null
+        if (!preserveMenuBack) menuBack = null
         arrow = null
         right = null
         keepToggle = false
