@@ -31,6 +31,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - bArKEr's fixes: long show titles in the guide slide once to show the end, pause, then go back (no endless loop); the Language and Provider filters in Live TV display are pick-from-a-list, and pressing quickly no longer brings back an older choice.
 - bArKEr's fixes: Live TV no longer reopens on an empty Search group after a restart; Previous Channel stays in your custom group; "Has listings" keeps custom-group copies that have their own guide.
 - bArKEr's fix: Stalker playlists whose portal sends an empty guide now try again with a shorter guide, keep the last good guide, and fill in missing listings for the rows on screen (slowly, one channel at a time).
+- bArKEr's additions: Modern guide preview is bigger, with a new "Info panel artwork" switch (Guide tools › Live TV display › Guide) to hide the poster for an even bigger picture. New "Sports Hub Only" switch for a playlist (when adding it, or in Settings › Live TV › Playlists & Guides): its channels leave the guide, search and channel rows but Sports can still find and play them.
+- bArKEr's low-memory work: on small TVs the guide now reads only the rows near the highlight, and browsing data is let go while a movie or episode plays. Also fixes Right straight after Pause, or Back from More, seeking by mistake.
 
 ## Rewind Anytime
 
@@ -49,6 +51,11 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Modern look: the last English-only text on the Sports top bar and league menus, the UFC pages, Record this game, the category PIN boxes, Highlights & Recaps and the league list is now translated into every language.
 - Modern look: the remaining old-style pop-ups on On Demand and Downloads (sort, download question and quality, remove/cancel, Move To and the folder picker, reconnect drive, Manage groups' Save changes) and Channel Order opened from a game page now use the Modern dark card colours.
 - bArKEr's fix: when ESPN refuses one league, only that league stops updating; the others (AHL, PWHL and so on) keep their scores, and the Sports-wide error no longer shows for one bad league.
+- bArKEr's fix: My Sports shows one whole row under the spotlight (no slice of the row above).
 
 ## Other
 - bArKEr's fixes: the loading screen shows straight away when the app opens and start-up work begins after it; TVs with up to 384 MB for the app now get the low-memory safeguards too; one Up press in a Home collection no longer skips rows; episodes with only a date stay "upcoming" until midnight where you are (no "New Episode" the night before).
+- New (bArKEr): NuTube and Music sections, both off until turned on in Settings › Menu & Features. NuTube: video search, subscriptions, channels, playlists, live streams. Music: library, lyrics, playlists, queue, USB/WebDAV/Navidrome. Not translated yet.
+- New (bArKEr): Modern Home can keep Live TV playing on the right while you browse, and OK on a Home channel can preview it (both off by default, with mute and timeout options).
+- New (bArKEr): Settings › Integrations › Playback webhooks, to tell Home Assistant when a movie starts, pauses or hits the credits. Off by default, this TV only.
+- Sync change (bArKEr): the "sync this" switches in Profiles & Sync now apply to your whole account, not just this TV, and a replaced OpenVPN profile now reaches your other devices. Test with two devices.
