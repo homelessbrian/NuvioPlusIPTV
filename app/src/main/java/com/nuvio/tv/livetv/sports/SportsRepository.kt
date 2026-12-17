@@ -8,6 +8,7 @@ import com.nuvio.tv.livetv.data.EpgDatabase
 import com.nuvio.tv.livetv.data.LiveTvChannelStore
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
+import com.nuvio.tv.livetv.data.isSmallLiveTvHeap
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.parental.ParentalControls
@@ -1727,13 +1728,11 @@ class SportsRepository @Inject constructor(
     }
 
     /**
-     * Boxes that give the app 256 MB or less (Android 7 boxes such as the Formuler Z8): one
-     * league at a time, and leagues you don't follow or look at less often. Fetching and reading
-     * several leagues at once filled their memory and the app froze.
+     * On small heaps, fetch one league at a time and defer background schedules during playback.
+     * Loading several leagues at once can exhaust the app's memory.
      */
     private val smallMemory: Boolean by lazy {
-        val max = Runtime.getRuntime().maxMemory()
-        max in 1 until Long.MAX_VALUE && max <= 300L * 1024 * 1024
+        isSmallLiveTvHeap(Runtime.getRuntime().maxMemory())
     }
 
     /** Memory more than 70% used: leave leagues nobody is looking at for a later round. */
