@@ -88,7 +88,7 @@ class SportsWatchViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val permissions: StateFlow<PermissionSnapshot?> = combine(
-        channels.displayChannels, repo.matches, rules, currentProfile, profiles.activeProfileReady,
+        channels.allDisplayChannels, repo.matches, rules, currentProfile, profiles.activeProfileReady,
     ) { playlist, matched, currentRules, profile, profileReady ->
         if (!profileReady || currentRules == null || !SportsWatchPolicy.sameProfile(openingProfile, profile)) null
         else PermissionSnapshot(playlist, matched, currentRules,
@@ -225,8 +225,8 @@ class SportsWatchViewModel @Inject constructor(
                 .firstOrNull { it.channel.key == candidate.key }?.channel ?: return null
             return published.takeIf { currentRules.permitsAddon(it) }
         }
-        val current = if (snapshot.playlist === channels.displayChannels.value) snapshot.allowed[candidate.key]
-        else channels.displayChannels.value.firstOrNull { it.key == candidate.key }
+        val current = if (snapshot.playlist === channels.allDisplayChannels.value) snapshot.allowed[candidate.key]
+        else channels.allDisplayChannels.value.firstOrNull { it.key == candidate.key }
         return current?.takeIf { currentRules.permits(it) }
     }
 

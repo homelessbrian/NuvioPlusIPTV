@@ -120,7 +120,9 @@ data class PlaylistSource(
      */
     val guideNameMatch: Boolean = true,
     /** Ordered alternate addresses for this same Xtream login. */
-    val xtreamBackupHosts: List<String> = emptyList()
+    val xtreamBackupHosts: List<String> = emptyList(),
+    /** Import live channels and listings for Sports Hub, but omit them from normal Live TV. */
+    val sportsOnly: Boolean = false
 ) {
     /** The user agent requests for this playlist go out with ("" = the app default). */
     val effectiveUserAgent: String get() = userAgent.ifBlank { fallbackUserAgent }
@@ -1256,6 +1258,7 @@ object LiveTvLoadReport {
         val playlistLine = if (playlists.isEmpty()) "Playlists: none" else "Playlists: " + playlists.joinToString(" | ") { p ->
             val parts = buildList {
                 add(if (p.enabled) "on" else "off")
+                if (p.liveEnabled && p.sportsOnly) add("Sports Hub only")
                 if (p.id in user.hiddenPlaylists) add("HIDDEN on this profile")
                 add(if (p.importLive) "live on" else "live off")
                 add(if (p.importVod) "movies & series on" else "movies & series off")

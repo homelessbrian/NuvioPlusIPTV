@@ -141,7 +141,7 @@ class SportsProbeHost @Inject constructor(
             accountChecks.reset()
             invalidate()
         }
-        watch(channels.displayChannels) { if (guideSource == null) rebuildSourceIndex(); invalidate() }
+        watch(channels.allDisplayChannels) { if (guideSource == null) rebuildSourceIndex(); invalidate() }
         watch(user.distinctUntilChanged { a, b ->
             a?.hiddenChannels == b?.hiddenChannels && a?.hiddenGroups == b?.hiddenGroups &&
                 a?.hiddenPlaylists == b?.hiddenPlaylists && a?.lockedGroups == b?.lockedGroups
@@ -214,7 +214,7 @@ class SportsProbeHost @Inject constructor(
         gameId = id
         if (guideSource == null) lastMatches = matchesByKey(id)
         val keys = candidates.filter { it.sourceId != SportsAddonSource.SOURCE_ID }.mapTo(HashSet()) { it.key }
-        if (keys != sourceKeys || sourceIndex?.input !== channels.displayChannels.value || keys.any { it !in sourceIndex?.values.orEmpty() }) {
+        if (keys != sourceKeys || sourceIndex?.input !== channels.allDisplayChannels.value || keys.any { it !in sourceIndex?.values.orEmpty() }) {
             sourceKeys = keys
             if (guideSource == null) rebuildSourceIndex()
         }
@@ -308,7 +308,7 @@ class SportsProbeHost @Inject constructor(
     /** Keep only this game's sources, and never scan the full playlist on each badge update. */
     private fun rebuildSourceIndex() {
         indexJob?.cancel()
-        val input = channels.displayChannels.value
+        val input = channels.allDisplayChannels.value
         val previous = sourceIndex?.takeIf { it.input === input }?.values.orEmpty()
         if (sourceIndex?.input !== input) sourceIndex = null
         if (gameId == null) return
@@ -324,7 +324,7 @@ class SportsProbeHost @Inject constructor(
                 while (out.size > maxOf(128, wanted.size) && old.hasNext()) out.remove(old.next())
                 out
             }
-            if (channels.displayChannels.value === input && sourceKeys == wanted && gameId != null) {
+            if (channels.allDisplayChannels.value === input && sourceKeys == wanted && gameId != null) {
                 sourceIndex = SourceIndex(input, found)
                 // Index readiness is not an authorization or network change; retain fresh health.
                 queue.refresh()
@@ -422,7 +422,7 @@ class SportsProbeHost @Inject constructor(
                 ?.takeIf { rules.permitsAddon(it) }
         } else {
             val source = sources.value?.firstOrNull { it.id == candidate.sourceId && it.enabled && it.liveEnabled }
-            if (source == null) null else sourceIndex?.takeIf { it.input === channels.displayChannels.value }?.values?.get(candidate.key)
+            if (source == null) null else sourceIndex?.takeIf { it.input === channels.allDisplayChannels.value }?.values?.get(candidate.key)
                 ?.takeIf { rules.permits(it) }
         }
         return fresh != null && sameTransport(fresh, candidate) && profiles.activeProfileReady.value &&
@@ -439,7 +439,7 @@ class SportsProbeHost @Inject constructor(
             }
         } else {
             val source = sources.value?.firstOrNull { it.id == candidate.sourceId && it.enabled && it.liveEnabled }
-            if (source == null) null else channels.displayChannels.value.firstOrNull { it.key == candidate.key }
+            if (source == null) null else channels.allDisplayChannels.value.firstOrNull { it.key == candidate.key }
                 ?.takeIf { rules.permits(it) }
         }
         return fresh != null && sameTransport(fresh, candidate)

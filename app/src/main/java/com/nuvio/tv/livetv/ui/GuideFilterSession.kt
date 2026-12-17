@@ -72,7 +72,7 @@ internal class GuideFilterSession(
         }
     }
 
-    val languages = repository.channels.map { channels ->
+    val languages = repository.guideChannels.map { channels ->
         channels.asSequence().flatMap { channel ->
             GuideChannelLanguages.forFeed(channel.name, channel.group, channel.guideLanguage).asSequence()
         }.toSet() + GuideChannelLanguages.codes
@@ -95,7 +95,7 @@ internal class GuideFilterSession(
 
     private val coverageRequests = combine(
         selection.map { it.listings != GuideListings.ALL }.distinctUntilChanged(),
-        repository.channels,
+        repository.guideChannels,
         repository.guideGeneration,
         repository.status.map { it.loadedOnce && !it.loading }.distinctUntilChanged(),
         combine(halfHours, prefs.settings.map { it.epgOffsetMinutes }.distinctUntilChanged()) { _, offset -> offset }

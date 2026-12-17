@@ -707,7 +707,7 @@ class LiveTvRecordingScheduler @Inject constructor(
      * out), in your Channel Order. Only copies with catch-up can be used.
      */
     suspend fun backupCopies(rule: SeriesRule): List<SeriesBackupCopy> = withContext(Dispatchers.Default) {
-        val channels = repository.channels.value
+        val channels = repository.guideChannels.value
         val main = channels.firstOrNull { it.key == rule.channel.key } ?: rule.channel.toChannel()
         val name = com.nuvio.tv.livetv.ui.backupName(main.name)
         if (name.length < 2) return@withContext emptyList()

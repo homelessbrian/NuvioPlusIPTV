@@ -56,7 +56,7 @@ class LiveTvPlayerHooks @Inject constructor(
     @Volatile private var backupIndex: BackupIndex? = null
 
     internal fun backupCandidates(channelName: String): List<LiveChannel> {
-        val index = backupIndex?.takeIf { it.source === repository.channels.value } ?: return emptyList()
+        val index = backupIndex?.takeIf { it.source === repository.guideChannels.value } ?: return emptyList()
         val name = backupName(channelName)
         if (name.length < 2) return emptyList()
         // Match the last entry for duplicate keys, as the old display map did.
@@ -174,7 +174,7 @@ class LiveTvPlayerHooks @Inject constructor(
         // Index provider names once per playlist snapshot. A rename, number or logo change
         // only changes how the handful of matching channels are shown.
         scope.launch(Dispatchers.Default) {
-            repository.channels.collectLatest { channels ->
+            repository.guideChannels.collectLatest { channels ->
                 val context = currentCoroutineContext()
                 val normalize = backupNameNormalizer()
                 val byName = HashMap<String, MutableList<LiveChannel>>()

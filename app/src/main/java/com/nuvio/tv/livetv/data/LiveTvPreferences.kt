@@ -2319,6 +2319,9 @@ class LiveTvPreferences @Inject internal constructor(
     suspend fun recordWatched(key: String, addToRecent: Boolean = true) {
         // Last/previous/recent are kept on the original channel, whichever spot was watched.
         val base = ChannelPlacement.baseKeyOf(key)
+        // A game must not replace the last/previous Live TV channel, even for auto-resume.
+        val sourceId = base.substringBefore('|')
+        if (currentPlaylists().any { it.id == sourceId && it.sportsOnly }) return
         store.edit { p ->
             val last = p[my(Keys.lastChannel)]
             if (last != null && last != base) p[my(Keys.previousChannel)] = last
@@ -2778,6 +2781,7 @@ class LiveTvPreferences @Inject internal constructor(
                     // Logins from before On Demand existed stay off until you switch them on.
                     importVod = o.optBoolean("importVod", false),
                     importLive = o.optBoolean("importLive", true),
+                    sportsOnly = o.optBoolean("sportsOnly", false),
                     streamFormat = o.optString("streamFormat").ifBlank { "auto" },
                     serverTimezone = o.optString("serverTimezone"),
                     catchupTimezone = o.optString("catchupTimezone"),
@@ -2824,6 +2828,7 @@ class LiveTvPreferences @Inject internal constructor(
                     .put("channelCount", s.channelCount)
                     .put("importVod", s.importVod)
                     .put("importLive", s.importLive)
+                    .apply { if (s.sportsOnly) put("sportsOnly", true) }
                     .put("streamFormat", s.streamFormat)
                     .put("serverTimezone", s.serverTimezone)
                     .put("catchupTimezone", s.catchupTimezone)

@@ -359,14 +359,14 @@ internal fun MuiLiveTvScreen(
                 }
             }
             com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.let { c ->
-                vm.channelByKey(c.channelKey)?.let { ch -> vm.playCatchup(ch, c.program) }
+                vm.sportsChannelByKey(c.channelKey)?.let { ch -> vm.playCatchup(ch, c.program) }
             }
             listWasShown = false // straight into full screen: no earlier list position to keep
             full = true
             return@LaunchedEffect
         }
         com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.let { c ->
-            val ch = vm.channelByKey(c.channelKey)
+            val ch = vm.sportsChannelByKey(c.channelKey)
             if (ch != null && vm.playCatchup(ch, c.program)) { full = true; return@LaunchedEffect }
         }
         if (vm.playbackState.value.channelKey == null) {

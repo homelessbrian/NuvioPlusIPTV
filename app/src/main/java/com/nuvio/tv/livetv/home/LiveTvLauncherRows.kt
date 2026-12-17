@@ -403,7 +403,9 @@ object LiveTvLauncherRows {
         withTimeoutOrNull(15_000) { repo.channels.first { it.isNotEmpty() } }
         when (kind) {
             "channel" -> {
-                val ch = repo.channels.value.firstOrNull { it.key == arg }
+                val ch = repo.channels.value.firstOrNull { it.key == arg }?.takeIf { channel ->
+                    entry.liveTvPreferences().currentPlaylists().any { it.id == channel.sourceId && it.liveEnabled && !it.sportsOnly }
+                }
                 if (ch == null) {
                     navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
                 } else {
