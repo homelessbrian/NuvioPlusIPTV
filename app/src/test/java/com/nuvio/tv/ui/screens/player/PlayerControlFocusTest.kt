@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PlayerControlFocusTest {
+    @Test fun menuBackOwnsOneReleaseAndDoesNotLeakToTheNextPanel() {
+        val pending = PlayerControlFocus()
+        pending.beginMenuBack(4)
+        assertFalse(pending.finishMenuBack(111))
+        assertTrue(pending.finishMenuBack(4))
+        assertFalse(pending.finishMenuBack(4))
+        pending.beginMenuBack(4)
+        pending.reset()
+        assertFalse(pending.finishMenuBack(4))
+    }
+
     @Test fun failedRequestCannotTrapTheNextPress() {
         val pending = PlayerControlFocus()
         pending.queue(true, 22)

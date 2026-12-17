@@ -369,6 +369,17 @@ fun PlayerScreen(
         }
     }
 
+    fun closeMoreFromBack() {
+        controlFocus.reset()
+        // Both buttons are still attached. Move before the closing animation
+        // so a rapid Right starts at Play and cannot reach the seek bar.
+        if (runCatching { playPauseFocusRequester.requestFocus() }.getOrDefault(false)) {
+            controlFocus.awaitingFocus = false
+            controlFocus.keepToggle = true
+        }
+        viewModel.onEvent(PlayerEvent.OnDismissMoreDialog)
+    }
+
     val handleBackPress = handleBackPress@{
         if (externalHandoffInProgress) return@handleBackPress
         if (postPlayRecommendationState.canReturnToPlayer && !uiState.playbackEnded) {
@@ -394,8 +405,7 @@ fun PlayerScreen(
         } else if (uiState.showPauseOverlay) {
             viewModel.onEvent(PlayerEvent.OnDismissPauseOverlay)
         } else if (uiState.showMoreDialog) {
-            controlFocus.reset()
-            viewModel.onEvent(PlayerEvent.OnDismissMoreDialog)
+            closeMoreFromBack()
         } else if (uiState.showSubtitleTimingDialog) {
             viewModel.onEvent(PlayerEvent.OnDismissSubtitleTimingDialog)
         } else if (uiState.showSubtitleDelayOverlay) {
@@ -740,9 +750,20 @@ fun PlayerScreen(
                     (keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BACK && !postPlayHandlesBack)
                 ) {
                     return@onPreviewKeyEvent when (keyEvent.nativeKeyEvent.action) {
-                        KeyEvent.ACTION_DOWN -> true
+                        KeyEvent.ACTION_DOWN -> {
+                            val current = viewModel.uiState.value
+                            if (current.showMoreDialog && current.controlsVisible(postPlayRecommendationState.isVisible) &&
+                                !current.showSubtitleTimingDialog && !shouldConfirmNextEpisodeOnEnd) {
+                                controlFocus.beginMenuBack(keyEvent.nativeKeyEvent.keyCode)
+                            }
+                            true
+                        }
                         KeyEvent.ACTION_UP -> {
-                            handleBackPress()
+                            if (controlFocus.finishMenuBack(keyEvent.nativeKeyEvent.keyCode)) {
+                                if (viewModel.uiState.value.showMoreDialog) closeMoreFromBack()
+                            } else {
+                                handleBackPress()
+                            }
                             true
                         }
                         else -> true

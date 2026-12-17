@@ -9,6 +9,20 @@ internal class PlayerControlFocus {
 
     private var arrow: Int? = null
 
+    // A held Back belongs to the menu that received its down, even if the
+    // collapsing row changes composition before key-up.
+    private var menuBack: Int? = null
+
+    fun beginMenuBack(key: Int) {
+        menuBack = key
+    }
+
+    fun finishMenuBack(key: Int): Boolean {
+        if (menuBack != key) return false
+        menuBack = null
+        return true
+    }
+
     fun releaseArrow(key: Int): Boolean {
         if (key != arrow) return false
         arrow = null
@@ -32,6 +46,7 @@ internal class PlayerControlFocus {
 
     fun reset() {
         awaitingFocus = true
+        menuBack = null
         arrow = null
         right = null
         keepToggle = false
