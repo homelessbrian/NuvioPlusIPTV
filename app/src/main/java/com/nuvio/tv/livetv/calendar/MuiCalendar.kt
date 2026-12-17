@@ -3,6 +3,11 @@
 package com.nuvio.tv.livetv.calendar
 
 import com.nuvio.tv.livetv.mui.muiScreenBackground
+import com.nuvio.tv.livetv.mui.MuiRowScroll
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -78,8 +83,8 @@ import com.nuvio.tv.livetv.mui.muiTopBarRow
 /*
  * The Calendar in the Modern look (the approved Calendar boards: Agenda, Week and Month). This file only
  * draws; CalendarScreen keeps every bit of state, every menu and every action and passes them in, so the
- * classic look is untouched. Recently aired, Airing today, Following and Hidden (which the boards leave
- * out) keep a small row of tabs under the title and use the same rows as the Agenda.
+ * classic look is untouched. Week, Month and the Agenda (Upcoming and Recently aired) show picture cards with the
+ * show's artwork; Airing today, Following and Hidden keep the plain rows (MuiCalList).
  */
 
 /** One filter button next to the title (Shows, Movies, On my TV, Games, or Airing today's own). */
@@ -308,12 +313,260 @@ internal fun MuiCalList(
     }
 }
 
+// -------------------------------------------------------------------- artwork
+
+/** The show's title logo (Cinemeta's, by IMDb id), or null. A logo that fails to load just isn't drawn. */
+internal fun muiTitleLogo(e: CalendarEntry): String? =
+    if (e.kind == CalendarKind.GAME) null
+    else e.contentId.substringBefore(':').takeIf { it.startsWith("tt") }?.let { "https://images.metahub.space/logo/medium/$it/img" }
+
+/** A card's landscape picture: the episode's still, else the show's backdrop, else its poster. Spoilers never show the still. */
+internal fun muiCardArt(e: CalendarEntry): String? = when {
+    e.kind == CalendarKind.GAME -> null
+    e.spoiler -> e.background ?: e.poster
+    else -> e.episodeImage ?: e.background ?: e.poster
+}
+
+/** The big picture behind a banner: the show's backdrop first. */
+internal fun muiBackdrop(e: CalendarEntry): String? = when {
+    e.kind == CalendarKind.GAME -> null
+    else -> e.background ?: (if (e.spoiler) null else e.episodeImage) ?: e.poster
+}
+
+/** On now: a live game, or one of your channels showing it right now. */
+internal fun muiOnNow(e: CalendarEntry, now: Long): Boolean {
+    val g = e.guide
+    return e.live || (g != null && g.startMs <= now && now < g.stopMs)
+}
+
+/** "Today", "Tomorrow", "Yesterday", else "Sat 19". */
+internal fun muiDayShort(context: android.content.Context, day: LocalDate, today: LocalDate): String =
+    if (kotlin.math.abs(ChronoUnit.DAYS.between(today, day)) <= 1L) dayWord(context, day, today)
+    else day.format(DateTimeFormatter.ofPattern("EEE d"))
+
+/** The line under a card's title: episode number and name, the league and score, a movie's other release; plus the channel when it has no logo. */
+internal fun muiCardLine(e: CalendarEntry): String? {
+    val base = when (e.kind) {
+        CalendarKind.GAME -> listOfNotNull(e.score, e.league)
+        CalendarKind.MOVIE -> listOfNotNull(e.note)
+        else -> listOfNotNull(e.episodeCode, e.episodeTitle?.takeIf { !e.spoiler && it.isNotBlank() })
+    }
+    val channel = if (e.guide?.channelLogo != null) null else e.guide?.channelName ?: e.network
+    return (base + listOfNotNull(channel)).joinToString(" · ").ifBlank { null }
+}
+
+internal fun muiCardTitle(e: CalendarEntry): String =
+    if (!e.spoiler && e.kind == CalendarKind.GAME && e.teams.size == 2) e.teams.joinToString(" vs ") { it.abbr ?: it.name } else e.title
+
+/** The picture of an entry: its still or backdrop with the title logo on top ([logoWidth] 0: no logo); games show both teams. */
+@Composable
+internal fun MuiCalArt(e: CalendarEntry, modifier: Modifier, logoWidth: androidx.compose.ui.unit.Dp, image: String? = muiCardArt(e)) {
+    Box(modifier.background(Mui.Raised), contentAlignment = Alignment.Center) {
+        if (e.kind == CalendarKind.GAME) {
+            MuiCalGameArt(e, if (logoWidth > 0.dp) logoWidth * 0.42f else 14.dp)
+        } else {
+            if (image != null) AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            val logo = muiTitleLogo(e)
+            if (logo != null && logoWidth > 0.dp) {
+                var failed by remember(logo) { mutableStateOf(false) }
+                if (!failed) {
+                    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.5f), androidx.compose.ui.graphics.Color.Transparent))))
+                    AsyncImage(
+                        model = logo, contentDescription = null, contentScale = ContentScale.Fit,
+                        onError = { failed = true },
+                        modifier = Modifier.width(logoWidth).height(logoWidth * 0.42f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MuiCalGameArt(e: CalendarEntry, crest: androidx.compose.ui.unit.Dp) {
+    if (e.teams.isEmpty()) {
+        if (e.poster != null) AsyncImage(model = e.poster, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(crest * 1.4f))
+        return
+    }
+    Row(Modifier.fillMaxSize()) {
+        e.teams.take(2).forEach { t ->
+            Box(
+                Modifier.weight(1f).fillMaxHeight().background(t.color?.let { androidx.compose.ui.graphics.Color(it).copy(alpha = 0.6f) } ?: Mui.Raised),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (t.logo != null) AsyncImage(model = t.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(crest))
+                else MuiText(t.abbr ?: t.name.take(3), size = 13, strong = true)
+            }
+        }
+    }
+}
+
+/** A small dark label on a picture (the time, the day). [on]: in the accent colour. */
+@Composable
+private fun MuiArtPill(text: String, modifier: Modifier = Modifier, on: Boolean = false, live: Boolean = false) {
+    Box(
+        modifier.clip(RoundedCornerShape(6.dp))
+            .background(if (live) Mui.Live else if (on) Mui.accent else androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.78f))
+            .padding(horizontal = 7.dp, vertical = 2.dp)
+    ) { MuiText(text, size = 11, strong = true, color = if (on && !live) Mui.onAccent else Mui.Text) }
+}
+
+/** The marks in a picture's top-right corner: LIVE, watched, recording, reminder. */
+@Composable
+private fun MuiArtMarks(e: CalendarEntry, st: CalendarLiveStatus, now: Long, modifier: Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (muiOnNow(e, now)) MuiArtPill(stringResource(R.string.home_hero_live), live = true)
+        if (st.recording || st.series) Box(Modifier.size(18.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.78f)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(9.dp).clip(CircleShape).background(Mui.Live))
+        } else if (st.reminder) Box(Modifier.size(18.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.78f)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.NotificationsActive, null, tint = Mui.Text, modifier = Modifier.size(11.dp))
+        }
+        if (e.watched) Box(Modifier.size(18.dp).clip(CircleShape).background(Mui.accent), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.Check, null, tint = Mui.onAccent, modifier = Modifier.size(12.dp))
+        }
+    }
+}
+
+/** The channel's logo on a dark chip (nothing when the channel has no logo: the line under the title names it). */
+@Composable
+private fun MuiChannelChip(e: CalendarEntry, modifier: Modifier, height: androidx.compose.ui.unit.Dp = 13.dp) {
+    val logo = e.guide?.channelLogo ?: return
+    Box(modifier.clip(RoundedCornerShape(6.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.78f)).padding(horizontal = 6.dp, vertical = 3.dp)) {
+        AsyncImage(model = logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.height(height).width(height * 3.4f))
+    }
+}
+
+/** A picture card: the art with its pill and marks, the title and one line under it. */
+@Composable
+private fun MuiCalCard(
+    e: CalendarEntry,
+    st: CalendarLiveStatus,
+    pill: String?,
+    pillOn: Boolean,
+    now: Long,
+    modifier: Modifier,
+    logoWidth: androidx.compose.ui.unit.Dp,
+    titleSize: Int,
+    onFocused: () -> Unit,
+    onOpen: () -> Unit,
+    onLong: () -> Unit,
+) {
+    val shape = RoundedCornerShape(12.dp)
+    MuiFocusBox(
+        modifier, shape = shape, scale = 1f, glow = true,
+        onFocusChange = { if (it) onFocused() }, onClick = onOpen, onLong = onLong,
+    ) { focused ->
+        Column(
+            Modifier.fillMaxWidth().clip(shape).background(if (focused) Mui.Focus else Mui.Card).padding(5.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(9.dp))) {
+                MuiCalArt(e, Modifier.fillMaxSize(), logoWidth)
+                if (pill != null) MuiArtPill(pill, Modifier.align(Alignment.TopStart).padding(6.dp), on = pillOn)
+                MuiArtMarks(e, st, now, Modifier.align(Alignment.TopEnd).padding(6.dp))
+                MuiChannelChip(e, Modifier.align(Alignment.BottomEnd).padding(6.dp))
+            }
+            Column(Modifier.padding(horizontal = 3.dp).padding(bottom = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                MuiText(muiCardTitle(e), size = titleSize, strong = true, marquee = focused)
+                val line = if (st.recording || st.series) stringResource(R.string.iptv_gear_recording) else muiCardLine(e)
+                if (line != null) MuiText(line, size = titleSize - 2, color = if (st.recording || st.series) Mui.Live else Mui.Dim, marquee = focused)
+            }
+        }
+    }
+}
+
+/**
+ * The banner at the top of the Week and the Agenda: the highlighted entry's backdrop, title logo, when and where, and
+ * what it is about, with Details (OK on the card) and Options (holding OK on the card).
+ */
+@Composable
+private fun MuiCalBanner(
+    e: CalendarEntry,
+    st: CalendarLiveStatus,
+    label: String,
+    use24h: Boolean,
+    now: Long,
+    modifier: Modifier,
+    onOpen: () -> Unit,
+    onOptions: () -> Unit,
+) {
+    val context = LocalContext.current
+    val today = LocalDate.now()
+    val shape = RoundedCornerShape(18.dp)
+    Box(modifier.fillMaxWidth().clip(shape).background(Mui.Card)) {
+        val art = muiBackdrop(e)
+        if (e.kind == CalendarKind.GAME) {
+            MuiCalArt(e, Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.55f), 150.dp)
+        } else if (art != null) {
+            AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.72f))
+        }
+        Box(
+            Modifier.fillMaxSize().background(
+                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                    0f to Mui.Card, 0.36f to Mui.Card.copy(alpha = 0.9f), 0.62f to Mui.Card.copy(alpha = 0.35f), 1f to Mui.Card.copy(alpha = 0.05f)
+                )
+            )
+        )
+        Column(
+            Modifier.fillMaxHeight().fillMaxWidth(0.58f).padding(horizontal = 24.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            MuiText(label, size = 12, strong = true, color = Mui.accent)
+            val logo = muiTitleLogo(e)
+            var failed by remember(logo) { mutableStateOf(false) }
+            if (logo != null && !failed) {
+                AsyncImage(
+                    model = logo, contentDescription = e.title, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
+                    onError = { failed = true },
+                    modifier = Modifier.height(48.dp).width(260.dp),
+                )
+            } else {
+                MuiText(muiCardTitle(e), size = 24, strong = true)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (muiOnNow(e, now)) MuiArtPill(stringResource(R.string.home_hero_live), live = true)
+                val time = muiAirTime(e, use24h)
+                MuiText(listOfNotNull(dayWord(context, e.day, today), time).joinToString(" · "), size = 13, strong = true)
+                val code = if (e.kind == CalendarKind.EPISODE) e.episodeCode else if (e.kind == CalendarKind.GAME) e.league else e.note
+                if (code != null) MuiText("·  $code", size = 13, color = Mui.Text.copy(alpha = 0.8f))
+                val logoCh = e.guide?.channelLogo
+                if (logoCh != null) AsyncImage(model = logoCh, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.height(16.dp).width(48.dp))
+                val chName = e.guide?.channelName ?: e.network
+                if (chName != null) MuiText(chName, size = 13, color = Mui.Text.copy(alpha = 0.8f))
+            }
+            val name = when {
+                e.spoiler -> null
+                e.kind == CalendarKind.GAME -> e.teams.takeIf { it.size == 2 }?.joinToString(" vs ") { it.name } ?: e.score
+                else -> e.episodeTitle
+            }
+            if (!name.isNullOrBlank()) MuiText(name, size = 16, strong = true)
+            if (!e.spoiler && !e.description.isNullOrBlank()) MuiText(e.description, size = 12, color = Mui.Text.copy(alpha = 0.75f), maxLines = 2)
+            Spacer(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MuiPill(stringResource(R.string.tmdb_details_title), selected = false, height = 36.dp, off = Mui.Raised, onClick = onOpen)
+                MuiPill(
+                    if (st.recording || st.series) stringResource(R.string.iptv_gear_recording)
+                    else if (st.reminder) stringResource(R.string.iptv_guide_reminder_set)
+                    else stringResource(R.string.mpb_more),
+                    selected = false, height = 36.dp, off = Mui.Raised, onClick = onOptions,
+                )
+            }
+        }
+    }
+}
+
 // -------------------------------------------------------------------- agenda
 
-/** The Agenda: a strip of days, then everything by day. OK on a day jumps to it. */
+private class MuiCalRail(val label: String, val entries: List<CalendarEntry>)
+
+/**
+ * The Agenda: a banner for the highlighted show, then rows of picture cards. Upcoming: Coming up (the next 7 days),
+ * Later, and Recently aired. Recently aired: This week and Earlier.
+ */
 @Composable
 internal fun MuiAgenda(
     entries: List<CalendarEntry>,
+    recent: List<CalendarEntry>,
     newestFirst: Boolean,
     use24h: Boolean,
     firstFocus: FocusRequester,
@@ -324,64 +577,90 @@ internal fun MuiAgenda(
     onOptions: (CalendarEntry) -> Unit,
 ) {
     val context = LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val today = LocalDate.now()
-    val tonight = stringResource(R.string.mui_cal_tonight)
-    val byDay = remember(entries) { entries.distinctBy { it.key }.groupBy { it.day } }
-    val days = remember(byDay, newestFirst) { if (newestFirst) byDay.keys.sortedDescending() else byDay.keys.sorted() }
-    val sections = days.map { day ->
-        val list = byDay[day].orEmpty().sortedBy { whenOf(it) }
-        MuiCalSection(
-            label = (if (day == today && !newestFirst) tonight else dayWord(context, day, today)).uppercase(),
-            rows = list.map { e -> muiRow(e, status(e), use24h, onOpen = { onOpen(e) }, onLong = { onOptions(e) }) },
-            day = day,
-        )
+    val now = System.currentTimeMillis()
+    val comingUp = stringResource(R.string.mui_rec_coming_up)
+    val later = stringResource(R.string.mpb_later)
+    val recentlyAired = stringResource(R.string.iptv_calendar_recently_aired)
+    val thisWeek = stringResource(R.string.iptv_calendar_this_week)
+    val earlier = stringResource(R.string.mpb_earlier)
+    val rails = remember(entries, recent, newestFirst) {
+        if (newestFirst) {
+            val all = entries.distinctBy { it.key }.sortedByDescending { whenOf(it) }
+            listOf(
+                MuiCalRail(thisWeek, all.filter { !it.day.isBefore(today.minusDays(6)) }),
+                MuiCalRail(earlier, all.filter { it.day.isBefore(today.minusDays(6)) }),
+            )
+        } else {
+            val all = entries.distinctBy { it.key }.sortedBy { whenOf(it) }
+            listOf(
+                MuiCalRail(comingUp, all.filter { !it.day.isAfter(today.plusDays(6)) }),
+                MuiCalRail(later, all.filter { it.day.isAfter(today.plusDays(6)) }),
+                MuiCalRail(recentlyAired, recent.distinctBy { it.key }.sortedByDescending { whenOf(it) }),
+            )
+        }.filter { it.entries.isNotEmpty() }
     }
-    val listState = rememberLazyListState(
-        initialFirstVisibleItemIndex = remember {
-            var at = 0
-            var found = -1
-            sections.forEach { s ->
-                at++
-                s.rows.forEach { r -> if (found < 0 && r.key == restore) found = at; at++ }
-            }
-            (found - 2).coerceAtLeast(0)
+    val restoredAt = remember {
+        rails.withIndex().firstNotNullOfOrNull { (r, rail) -> rail.entries.indexOfFirst { it.key == restore }.takeIf { it >= 0 }?.let { r to it } }
+    }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = restoredAt?.first ?: 0)
+    val rowStates = remember(rails.size) { List(rails.size) { r -> LazyListState(restoredAt?.takeIf { it.first == r }?.second ?: 0) } }
+    var shownKey by rememberSaveable { mutableStateOf(restore) }
+    LaunchedEffect(reset) {
+        if (reset == 0) return@LaunchedEffect
+        runCatching { listState.scrollToItem(0) }
+        rowStates.forEach { runCatching { it.scrollToItem(0) } }
+        delay(80)
+        runCatching { firstFocus.requestFocus() }
+    }
+    val first = rails.firstOrNull()?.entries?.firstOrNull()
+    val shown = rails.firstNotNullOfOrNull { r -> r.entries.firstOrNull { it.key == shownKey } } ?: first
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (shown != null) {
+            val day = dayWord(context, shown.day, today).uppercase()
+            MuiCalBanner(
+                shown, status(shown),
+                if (shown.key == first?.key && !newestFirst) stringResource(R.string.mpb_up_next).uppercase() + " · " + day else day,
+                use24h, now, Modifier.height(178.dp),
+                onOpen = { onOpen(shown) }, onOptions = { onOptions(shown) },
+            )
         }
-    )
-    val stripDays = remember(newestFirst) { if (newestFirst) (1L..7L).map { today.minusDays(it) } else (0L..6L).map { today.plusDays(it) } }
-    var picked by rememberSaveable { mutableStateOf<String?>(null) }
-    val pickedDay = picked?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: stripDays.first()
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            stripDays.forEach { day ->
-                val on = day == pickedDay
-                MuiFocusBox(Modifier, shape = RoundedCornerShape(12.dp), scale = 1f, ringGap = if (on) 2.dp else 0.dp, onClick = {
-                    picked = day.toString()
-                    // The first day with something on it, from this one on (back for Recently aired).
-                    val target = days.firstOrNull { if (newestFirst) !it.isAfter(day) else !it.isBefore(day) }
-                    if (target != null) {
-                        var index = 0
-                        for (s in sections) { if (s.day == target) break; index += 1 + s.rows.size }
-                        scope.launch { runCatching { listState.animateScrollToItem(index) } }
-                    }
-                }) { focused ->
-                    Column(
-                        Modifier.size(width = 84.dp, height = 58.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (on) Mui.accent else if (focused) Mui.Focus else Mui.Card),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        val fg = if (on) Mui.onAccent else Mui.Text
-                        MuiText(
-                            if (day == today) stringResource(R.string.calendar_today) else day.format(DateTimeFormatter.ofPattern("EEE")),
-                            size = 12, color = if (on) fg else Mui.Dim,
-                        )
-                        MuiText(day.dayOfMonth.toString(), size = 17, strong = true, color = fg)
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth().muiGlowRoom(),
+            state = listState,
+            contentPadding = muiGlowPadding(bottom = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            rails.forEachIndexed { r, rail ->
+                item(key = "rail|" + rail.label) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MuiText(rail.label, size = 16, strong = true, modifier = Modifier.padding(start = 2.dp))
+                        MuiRowScroll(0.dp) {
+                            LazyRow(
+                                Modifier.fillMaxWidth().muiGlowRoom().keepFocusIn(right = true),
+                                state = rowStates[r],
+                                contentPadding = muiGlowPadding(end = 40.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                itemsIndexed(rail.entries, key = { _, e -> e.key }) { i, e ->
+                                    val home = r == 0 && i == 0
+                                    MuiCalCard(
+                                        e, status(e),
+                                        pill = listOfNotNull(muiDayShort(context, e.day, today), muiAirTime(e, use24h)).joinToString(" · ").uppercase(),
+                                        pillOn = !newestFirst && r == 0 && i == 0,
+                                        now = now,
+                                        modifier = (if (home) Modifier.focusRequester(firstFocus).homeMark() else Modifier).cardFocus(e.key).width(226.dp),
+                                        logoWidth = 140.dp, titleSize = 14,
+                                        onFocused = { shownKey = e.key },
+                                        onOpen = { onOpen(e) }, onLong = { onOptions(e) },
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
-        MuiCalList(sections, firstFocus, reset, restore, listState = listState)
     }
 }
 
@@ -398,7 +677,9 @@ internal fun MuiWeek(
     onOpen: (CalendarEntry) -> Unit,
     onOptions: (CalendarEntry) -> Unit,
 ) {
+    val context = LocalContext.current
     val today = LocalDate.now()
+    val now = System.currentTimeMillis()
     val locale = remember { java.util.Locale.getDefault() }
     val firstDow = remember { java.time.temporal.WeekFields.of(locale).firstDayOfWeek }
     fun weekOf(day: LocalDate) = day.with(java.time.temporal.TemporalAdjusters.previousOrSame(firstDow))
@@ -414,6 +695,7 @@ internal fun MuiWeek(
         }
     }
     val prevFocus = remember { FocusRequester() }
+    var shownKey by rememberSaveable { mutableStateOf(restore) }
     LaunchedEffect(reset) {
         if (reset == 0) return@LaunchedEffect
         start = thisWeek
@@ -424,7 +706,18 @@ internal fun MuiWeek(
     val end = start.plusDays(6)
     val range = if (start.month == end.month) "${start.dayOfMonth} – ${end.dayOfMonth} ${end.format(DateTimeFormatter.ofPattern("MMMM", locale))}"
         else start.format(DateTimeFormatter.ofPattern("d MMM", locale)) + " – " + end.format(DateTimeFormatter.ofPattern("d MMM", locale))
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    // The banner: the highlighted card, else the next thing this week (or the first), else the next thing at all.
+    val weekList = (0 until 7).flatMap { byDay[start.plusDays(it.toLong())].orEmpty() }
+    val nextUp = remember(entries, now / 60_000L) { entries.filter { whenOf(it) >= now - 3 * 3_600_000L }.minByOrNull { whenOf(it) } }
+    val shown = entries.firstOrNull { it.key == shownKey }
+        ?: weekList.firstOrNull { !it.day.isBefore(today) } ?: weekList.firstOrNull() ?: nextUp
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (shown != null) {
+            MuiCalBanner(
+                shown, status(shown), dayWord(context, shown.day, today).uppercase(), use24h, now, Modifier.height(170.dp),
+                onOpen = { onOpen(shown) }, onOptions = { onOptions(shown) },
+            )
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MuiNavButton(Icons.Default.ChevronLeft, Modifier.focusRequester(prevFocus)) { start = start.minusWeeks(1) }
             MuiText(range, size = 17, strong = true)
@@ -440,20 +733,33 @@ internal fun MuiWeek(
                 val isToday = day == today
                 val shape = RoundedCornerShape(14.dp)
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().clip(shape).background(Mui.Card)
+                    Modifier.weight(1f).fillMaxHeight().clip(shape)
+                        .background(if (isToday) Mui.accent.copy(alpha = 0.10f) else Mui.Card)
                         .then(if (isToday) Modifier.border(1.dp, Mui.accent, shape) else Modifier)
-                        .padding(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         MuiText(
                             if (isToday) stringResource(R.string.calendar_today).uppercase() else day.format(DateTimeFormatter.ofPattern("EEE", locale)).uppercase(),
                             size = 12, strong = true, color = if (isToday) Mui.accent else Mui.Dim,
                         )
-                        MuiText(day.dayOfMonth.toString(), size = 18, strong = true)
+                        MuiText(day.dayOfMonth.toString(), size = 18, strong = true, color = if (isToday) Mui.accent else Mui.Text)
                     }
                     if (list.isEmpty()) {
-                        MuiText(stringResource(R.string.calendar_day_empty), size = 12, color = Mui.Dim)
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).border(1.dp, Mui.Line, RoundedCornerShape(10.dp)).padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            MuiText(stringResource(R.string.calendar_day_empty), size = 12, color = Mui.Dim, maxLines = 2)
+                            // Today with nothing on: what's next.
+                            if (isToday && nextUp != null && nextUp.day.isAfter(today)) {
+                                MuiText(
+                                    stringResource(R.string.mpb_up_next) + ": " + muiCardTitle(nextUp) + " · " + dayWord(context, nextUp.day, today),
+                                    size = 12, color = Mui.Text.copy(alpha = 0.8f), maxLines = 4,
+                                )
+                            }
+                        }
                     } else {
                         LazyColumn(
                             Modifier.fillMaxSize().muiGlowRoom(6.dp).keepFocusIn(down = true),
@@ -462,31 +768,15 @@ internal fun MuiWeek(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             itemsIndexed(list, key = { _, e -> e.key }) { i, e ->
-                                val st = status(e)
                                 val home = i == 0 && (isToday || (start != thisWeek && d == 0))
-                                MuiFocusBox(
-                                    (if (home) Modifier.focusRequester(firstFocus).homeMark() else Modifier).cardFocus(e.key).fillMaxWidth(),
-                                    shape = RoundedCornerShape(10.dp), scale = 1f,
-                                    onClick = { onOpen(e) }, onLong = { onOptions(e) },
-                                ) { focused ->
-                                    Column(
-                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (focused) Mui.Focus else Mui.Raised).padding(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                                    ) {
-                                        MuiText(listOfNotNull(muiAirTime(e, use24h), muiTag(e)).joinToString(" · "), size = 11, color = Mui.Dim)
-                                        MuiText(
-                                            if (e.kind == CalendarKind.GAME && e.teams.size == 2) e.teams.joinToString(" vs ") { it.abbr ?: it.name } else e.title,
-                                            size = 13, strong = true, maxLines = 2,
-                                        )
-                                        val badge = when {
-                                            st.recording || st.series -> stringResource(R.string.iptv_gear_recording)
-                                            st.reminder -> stringResource(R.string.iptv_guide_reminder_set)
-                                            else -> null
-                                        }
-                                        val sub = badge ?: muiSubtitle(e)
-                                        if (sub != null) MuiText(sub, size = 11, color = if (st.recording || st.series) Mui.Live else Mui.Dim)
-                                    }
-                                }
+                                MuiCalCard(
+                                    e, status(e),
+                                    pill = muiAirTime(e, use24h), pillOn = false, now = now,
+                                    modifier = (if (home) Modifier.focusRequester(firstFocus).homeMark() else Modifier).cardFocus(e.key).fillMaxWidth(),
+                                    logoWidth = 96.dp, titleSize = 13,
+                                    onFocused = { shownKey = e.key },
+                                    onOpen = { onOpen(e) }, onLong = { onOptions(e) },
+                                )
                             }
                         }
                     }
@@ -518,7 +808,9 @@ internal fun MuiMonth(
     /** OK on a day: its entries (the page shows them in a drawer). */
     onDay: (LocalDate, List<CalendarEntry>) -> Unit,
 ) {
+    val context = LocalContext.current
     val today = LocalDate.now()
+    val now = System.currentTimeMillis()
     val locale = remember { java.util.Locale.getDefault() }
     val firstDow = remember(locale) { java.time.temporal.WeekFields.of(locale).firstDayOfWeek }
     val restoredDay = remember {
@@ -528,10 +820,13 @@ internal fun MuiMonth(
         }
     }
     var shown by rememberSaveable { mutableStateOf(restoredDay?.let { YearMonth.from(it) } ?: YearMonth.now()) }
+    var picked by rememberSaveable { mutableStateOf((restoredDay ?: today).toString()) }
+    val pickedDay = runCatching { LocalDate.parse(picked) }.getOrNull() ?: today
     val prevFocus = remember { FocusRequester() }
     LaunchedEffect(reset) {
         if (reset == 0) return@LaunchedEffect
         shown = YearMonth.now()
+        picked = today.toString()
         delay(80)
         runCatching { firstFocus.requestFocus() }
     }
@@ -541,62 +836,149 @@ internal fun MuiMonth(
     val firstDay = shown.atDay(1)
     val start = firstDay.minusDays(((firstDay.dayOfWeek.value - firstDow.value + 7) % 7).toLong())
     val weeks = ((ChronoUnit.DAYS.between(start, firstDay) + shown.lengthOfMonth() + 6) / 7).toInt().coerceIn(4, 6)
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MuiNavButton(Icons.Default.ChevronLeft, Modifier.focusRequester(prevFocus)) { shown = shown.minusMonths(1) }
-            MuiText(shown.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)), size = 17, strong = true)
-            MuiNavButton(Icons.Default.ChevronRight) { shown = shown.plusMonths(1) }
-            if (shown != YearMonth.now()) {
-                MuiPill(stringResource(R.string.calendar_today), selected = false, height = 32.dp, onClick = { runCatching { prevFocus.requestFocus() }; shown = YearMonth.now() })
+    val perCell = if (weeks >= 6) 2 else 3
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MuiNavButton(Icons.Default.ChevronLeft, Modifier.focusRequester(prevFocus)) { shown = shown.minusMonths(1) }
+                MuiText(shown.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)), size = 17, strong = true)
+                MuiNavButton(Icons.Default.ChevronRight) { shown = shown.plusMonths(1) }
+                if (shown != YearMonth.now()) {
+                    MuiPill(stringResource(R.string.calendar_today), selected = false, height = 32.dp, onClick = { runCatching { prevFocus.requestFocus() }; shown = YearMonth.now() })
+                }
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (d in 0 until 7) {
-                MuiText(
-                    firstDow.plus(d.toLong()).getDisplayName(java.time.format.TextStyle.SHORT, locale).uppercase(locale),
-                    size = 12, strong = true, color = Mui.Dim, modifier = Modifier.weight(1f).padding(start = 6.dp),
-                )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (d in 0 until 7) {
+                    MuiText(
+                        firstDow.plus(d.toLong()).getDisplayName(java.time.format.TextStyle.SHORT, locale).uppercase(locale),
+                        size = 12, strong = true, color = Mui.Dim, modifier = Modifier.weight(1f).padding(start = 6.dp),
+                    )
+                }
             }
-        }
-        Column(Modifier.weight(1f).fillMaxWidth().keepFocusIn(down = true), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (w in 0 until weeks) {
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (d in 0 until 7) {
-                        val day = start.plusDays((w * 7 + d).toLong())
-                        val inMonth = YearMonth.from(day) == shown
-                        val list = byDay[day].orEmpty()
-                        val isToday = day == today
-                        val shape = RoundedCornerShape(10.dp)
-                        MuiFocusBox(
-                            (if (isToday && inMonth) Modifier.focusRequester(firstFocus).homeMark() else Modifier).cardFocus("day|$day").weight(1f).fillMaxHeight(),
-                            shape = shape, scale = 1f,
-                            onClick = { if (list.isNotEmpty()) onDay(day, list) },
-                        ) { focused ->
-                            Column(
-                                Modifier.fillMaxSize().clip(shape)
-                                    .background(if (focused) Mui.Focus else if (inMonth) Mui.Card else Mui.Card.copy(alpha = 0.5f))
-                                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                                verticalArrangement = Arrangement.spacedBy(3.dp),
-                            ) {
-                                MuiText(
-                                    if (isToday) day.dayOfMonth.toString() + " · " + stringResource(R.string.calendar_today).uppercase() else day.dayOfMonth.toString(),
-                                    size = 13, strong = true,
-                                    color = if (isToday) Mui.accent else if (inMonth) Mui.Text else Mui.Dim,
-                                )
-                                list.take(3).forEach { e ->
-                                    val st = status(e)
-                                    val t = muiAirTime(e, use24h)?.substringBefore(' ')
+            Column(Modifier.weight(1f).fillMaxWidth().keepFocusIn(down = true), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (w in 0 until weeks) {
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (d in 0 until 7) {
+                            val day = start.plusDays((w * 7 + d).toLong())
+                            val inMonth = YearMonth.from(day) == shown
+                            val list = byDay[day].orEmpty()
+                            val isToday = day == today
+                            val shape = RoundedCornerShape(10.dp)
+                            MuiFocusBox(
+                                (if (isToday && inMonth) Modifier.focusRequester(firstFocus).homeMark() else Modifier).cardFocus("day|$day").weight(1f).fillMaxHeight(),
+                                shape = shape, scale = 1f,
+                                onFocusChange = { if (it) picked = day.toString() },
+                                onClick = { if (list.isNotEmpty()) onDay(day, list) },
+                            ) { focused ->
+                                Column(
+                                    Modifier.fillMaxSize().clip(shape)
+                                        .background(
+                                            when {
+                                                focused -> Mui.Focus
+                                                isToday -> Mui.accent.copy(alpha = 0.10f)
+                                                inMonth -> Mui.Card
+                                                else -> Mui.Card.copy(alpha = 0.5f)
+                                            }
+                                        )
+                                        .then(if (isToday) Modifier.border(1.dp, Mui.accent, shape) else Modifier)
+                                        .padding(horizontal = 7.dp, vertical = 6.dp)
+                                        // Days gone by fade back.
+                                        .alpha(if (day.isBefore(today) && !focused) 0.55f else 1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
                                     MuiText(
-                                        (if (t != null) "$t " else "") + (if (e.kind == CalendarKind.GAME && e.teams.size == 2) e.teams.joinToString(" vs ") { it.abbr ?: it.name } else e.title),
-                                        size = 11, color = if (st.recording || st.series) Mui.Live else Mui.Text.copy(alpha = 0.85f),
+                                        if (isToday) day.dayOfMonth.toString() + " · " + stringResource(R.string.calendar_today).uppercase() else day.dayOfMonth.toString(),
+                                        size = 13, strong = true,
+                                        color = if (isToday) Mui.accent else if (inMonth) Mui.Text else Mui.Dim,
                                     )
+                                    list.take(perCell).forEach { e ->
+                                        val st = status(e)
+                                        val t = muiAirTime(e, use24h)?.substringBefore(' ')
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            MuiCalArt(e, Modifier.size(width = 32.dp, height = 18.dp).clip(RoundedCornerShape(4.dp)), 0.dp)
+                                            MuiText(
+                                                (if (t != null) "$t " else "") + muiCardTitle(e),
+                                                size = 11, color = if (st.recording || st.series) Mui.Live else Mui.Text.copy(alpha = 0.9f),
+                                            )
+                                        }
+                                    }
+                                    if (list.size > perCell) MuiText("+" + (list.size - perCell), size = 11, color = Mui.Dim)
                                 }
-                                if (list.size > 3) MuiText("+" + (list.size - 3), size = 11, color = Mui.Dim)
                             }
                         }
                     }
                 }
             }
+        }
+        MuiMonthDayPanel(pickedDay, byDay[pickedDay].orEmpty(), entries, today, now, use24h, status, context, locale)
+    }
+}
+
+/** The right-hand panel of the Month: the highlighted day's shows (the first one big), then what's coming after it. */
+@Composable
+private fun MuiMonthDayPanel(
+    day: LocalDate,
+    list: List<CalendarEntry>,
+    all: List<CalendarEntry>,
+    today: LocalDate,
+    now: Long,
+    use24h: Boolean,
+    status: (CalendarEntry) -> CalendarLiveStatus,
+    context: android.content.Context,
+    locale: java.util.Locale,
+) {
+    Column(
+        Modifier.width(320.dp).fillMaxHeight().clip(RoundedCornerShape(18.dp)).background(Mui.Card).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MuiText(
+                if (day == today) stringResource(R.string.calendar_today).uppercase() else day.format(DateTimeFormatter.ofPattern("EEEE", locale)).uppercase(locale),
+                size = 12, strong = true, color = if (day == today) Mui.accent else Mui.Dim,
+            )
+            MuiText(day.format(DateTimeFormatter.ofPattern("d MMMM", locale)), size = 20, strong = true)
+        }
+        val top = list.firstOrNull()
+        if (top == null) {
+            MuiText(stringResource(R.string.calendar_day_empty), size = 13, color = Mui.Dim)
+        } else {
+            val st = status(top)
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp))) {
+                MuiCalArt(top, Modifier.fillMaxSize(), 150.dp, image = muiBackdrop(top))
+                MuiArtMarks(top, st, now, Modifier.align(Alignment.TopEnd).padding(8.dp))
+                val t = muiAirTime(top, use24h)
+                if (t != null) MuiArtPill(t, Modifier.align(Alignment.TopStart).padding(8.dp))
+                MuiChannelChip(top, Modifier.align(Alignment.BottomEnd).padding(8.dp), 14.dp)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                MuiText(muiCardTitle(top), size = 15, strong = true)
+                val line = muiCardLine(top)
+                if (line != null) MuiText(line, size = 12, color = Mui.Dim, maxLines = 2)
+            }
+            list.drop(1).take(3).forEach { e -> MuiPanelRow(e, muiAirTime(e, use24h), status(e)) }
+        }
+        // What's next after this day, so a quiet day still tells you something.
+        val next = remember(all, day) { all.distinctBy { it.key }.filter { it.day.isAfter(day) }.sortedBy { whenOf(it) }.take(if (top == null) 4 else 2) }
+        if (next.isNotEmpty()) {
+            MuiText(stringResource(R.string.mui_rec_coming_up).uppercase(), size = 11, strong = true, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp))
+            next.forEach { e -> MuiPanelRow(e, listOfNotNull(muiDayShort(context, e.day, today), muiAirTime(e, use24h)).joinToString(" · "), status(e)) }
+        }
+    }
+}
+
+@Composable
+private fun MuiPanelRow(e: CalendarEntry, time: String?, st: CalendarLiveStatus) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Mui.Raised).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(Modifier.size(width = 34.dp, height = 50.dp).clip(RoundedCornerShape(6.dp))) {
+            MuiCalArt(e, Modifier.fillMaxSize(), 0.dp, image = if (e.spoiler) e.poster ?: e.background else e.poster ?: muiCardArt(e))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            MuiText(muiCardTitle(e), size = 13, strong = true)
+            val line = listOfNotNull(time, if (st.recording || st.series) null else e.guide?.channelName ?: e.network).joinToString(" · ")
+            if (line.isNotBlank()) MuiText(line, size = 11, color = if (st.recording || st.series) Mui.Live else Mui.Dim)
         }
     }
 }

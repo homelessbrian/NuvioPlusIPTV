@@ -471,7 +471,7 @@ fun CalendarScreen(
                                     if ((state.loading && state.entries.isEmpty()) || tab == CalTab.RECENT) MuiCalEmpty(text)
                                     else MuiCalEmpty(text, null, stringResource(R.string.iptv_calendar_see_airing_today), firstItem) { tab = CalTab.AIRING; heroKey = null }
                                 }
-                                else -> MuiAgenda(pool, tab == CalTab.RECENT, use24h, firstItem, resetKey, restoreKey, statusOf, ::open) { options = it }
+                                else -> MuiAgenda(pool, recent, tab == CalTab.RECENT, use24h, firstItem, resetKey, restoreKey, statusOf, ::open) { options = it }
                             }
                             CalTab.AIRING -> when {
                                 airing.problem != null && airing.entries.isEmpty() -> MuiCalEmpty(

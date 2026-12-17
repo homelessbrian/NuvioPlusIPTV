@@ -320,6 +320,8 @@ The page opens as a sheet on the right; the page behind stays where it was.
 | **▲** from the first entry (Modern Interface) | The tab row (Upcoming, Recently aired, Airing today…), on the tab you are on |
 | **Back** | Back to the first card (or today) · again opens the menu |
 
+With the Modern Interface every show is a picture card. **Week** and **Agenda** have a banner at the top for the highlighted card (its backdrop, time, channel and what it's about) with **Details** (same as OK on the card) and **More** (same as long-press OK; it says Recording or Reminder set when one is set). **▲** from the cards goes to the week's ‹ › buttons (Week) and then the banner's buttons. The **Agenda** is rows of cards: **Coming up** (the next 7 days), **Later** and **Recently aired** (on the Recently aired tab: **This week** and **Earlier**); **◀ / ▶** move along a row, **▲ / ▼** between rows. In **Month**, the panel on the right shows the highlighted day's shows and what's coming after it; **OK** on a day still opens its list.
+
 ### Recordings
 | Button | Action |
 |---|---|
