@@ -10,6 +10,10 @@ import com.nuvio.tv.livetv.model.GuideChannelLanguages
 import com.nuvio.tv.livetv.model.GuideListings
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.livetv.model.ChannelGroup
+import com.nuvio.tv.livetv.model.ChannelPlacement
+import com.nuvio.tv.livetv.model.CustomGroup
+import com.nuvio.tv.livetv.model.LiveUserState
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -66,6 +70,37 @@ class GuideChannelFiltersTest {
             assertTrue(coverage.result.allowsChannel("fox", GuideListings.AVAILABLE))
             assertTrue(coverage.result.allowsChannel("espn", GuideListings.MISSING))
         }
+    }
+
+    @Test fun customGroupFilterUsesTheListingsAssignedToEachCopy() {
+        val base = LiveChannel(
+            "fox", "test", "test", "FOX 53", null, null, null, "locals", "Locals", 1, "https://example.com/live"
+        )
+        val other = base.copy(key = "nbc", name = "NBC")
+        val id = ChannelGroup.CUSTOM_PREFIX + "loc"
+        val spot = ChannelPlacement.keyFor(base.key, id)
+        val missingId = ChannelGroup.CUSTOM_PREFIX + "missing"
+        val emptySpot = ChannelPlacement.keyFor(other.key, missingId)
+        val lineup = listOf(base, other)
+        val scanner = GuideListingCoverage(lineup)
+        scanner.add(listOf(spot, other.key), "Evening news", hasShowDetails = true)
+        val coverage = GuideListingsSnapshot(lineup, scanner.result())
+        assertFalse(coverage.allowsChannel(base.key, GuideListings.AVAILABLE))
+        assertTrue(coverage.allowsChannel(spot, GuideListings.AVAILABLE))
+        val user = LiveUserState(customGroups = listOf(
+            CustomGroup(id, "My locals", listOf(spot)),
+            CustomGroup(missingId, "Missing listings", listOf(emptySpot)),
+        ))
+        val lists = prepareGuideLists(
+            listOf(other), user, LiveTvSettings(), placementSources = lineup,
+            placementCoverage = listOf(spot, emptySpot).associateWith { coverage.allowsChannel(it, GuideListings.AVAILABLE) },
+        )
+        val custom = lists.select(id, "", true, false, emptySet())
+        assertEquals(listOf(spot), custom.channels.map { it.key })
+        assertEquals(1, custom.groups.single { it.id == id }.count)
+        assertEquals(0, custom.groups.firstOrNull { it.id == missingId }?.count ?: 0)
+        assertTrue(lists.select(missingId, "", true, false, emptySet()).channels.isEmpty())
+        assertEquals(listOf(other.key), lists.select(ChannelGroup.ALL, "", true, false, emptySet()).channels.map { it.key })
     }
 
     @Test fun `a completed scan applies each provider listings filter`() {
