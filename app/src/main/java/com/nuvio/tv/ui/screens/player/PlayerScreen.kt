@@ -394,6 +394,7 @@ fun PlayerScreen(
         } else if (uiState.showPauseOverlay) {
             viewModel.onEvent(PlayerEvent.OnDismissPauseOverlay)
         } else if (uiState.showMoreDialog) {
+            controlFocus.reset()
             viewModel.onEvent(PlayerEvent.OnDismissMoreDialog)
         } else if (uiState.showSubtitleTimingDialog) {
             viewModel.onEvent(PlayerEvent.OnDismissSubtitleTimingDialog)
@@ -701,6 +702,23 @@ fun PlayerScreen(
             .focusRequester(containerFocusRequester)
             .focusable(enabled = uiState.error == null)
             .onPreviewKeyEvent { keyEvent ->
+                // Pause and More/Back update the controller before Compose can
+                // attach the buttons. An outgoing seek bar must not see this press.
+                val arrow = keyEvent.nativeKeyEvent
+                if (arrow.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || arrow.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    if (arrow.action == KeyEvent.ACTION_UP && controlFocus.releaseArrow(arrow.keyCode)) {
+                        return@onPreviewKeyEvent true
+                    }
+                    if (arrow.action == KeyEvent.ACTION_DOWN && controlFocus.awaitingFocus) {
+                        val current = viewModel.uiState.value
+                        if (current.controlsVisible(postPlayRecommendationState.isVisible) &&
+                            !current.showMoreDialog && !current.showSubtitleTimingDialog && !shouldConfirmNextEpisodeOnEnd &&
+                            !(skipButtonActuallyVisible && current.postPlayMode is PostPlayMode.AutoPlay)) {
+                            controlFocus.queue(arrow.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT, arrow.keyCode)
+                            return@onPreviewKeyEvent true
+                        }
+                    }
+                }
                 // Consume the confirm KEY_UP that opened the subtitle timing dialog before
                 // the newly focused "Sync" button can treat it as a second click. Preview
                 // is required: after open, focus moves into the dialog so onKeyEvent on
@@ -943,13 +961,6 @@ fun PlayerScreen(
                         KeyEvent.KEYCODE_DPAD_RIGHT -> {
                             val overlayButtonsCoexist = skipButtonActuallyVisible &&
                                 uiState.postPlayMode is PostPlayMode.AutoPlay
-                            // The pause event updates the controller synchronously. The
-                            // directional key can arrive before the controls are composed.
-                            if (controlFocus.awaitingFocus && viewModel.uiState.value.showControls &&
-                                !uiState.showLoadingOverlay && !overlayButtonsCoexist) {
-                                controlFocus.queue(keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
-                                return@onKeyEvent true
-                            }
                             if (!uiState.showControls && !overlayButtonsCoexist) {
                                 val isLeft =
                                     keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_LEFT
@@ -1127,19 +1138,7 @@ fun PlayerScreen(
             !uiState.showSubtitleDelayOverlay && !uiState.showSubtitleTimingDialog &&
             !uiState.showMoreDialog &&
             !uiState.isLive
-        val playerControlsVisible = uiState.showControls && uiState.error == null &&
-            !uiState.showLoadingOverlay && !uiState.showPauseOverlay &&
-            !uiState.showStreamInfoOverlay &&
-            !uiState.showSubtitleStylePanel &&
-            !uiState.showSubtitleDelayOverlay &&
-            !uiState.showEpisodesPanel &&
-            !uiState.showSourcesPanel && !uiState.showChaptersPanel &&
-            !uiState.showPartyPanel &&
-            !uiState.showAudioOverlay &&
-            !uiState.showSubtitleOverlay &&
-            !(uiState.showSpeedDialog || uiState.showDiscTitlesDialog) &&
-            !postPlayRecommendationState.isVisible &&
-            uiState.postPlayMode !is PostPlayMode.StillWatching
+        val playerControlsVisible = uiState.controlsVisible(postPlayRecommendationState.isVisible)
         val latestPlayerControlsVisible by rememberUpdatedState(playerControlsVisible)
         LaunchedEffect(playerControlsVisible) {
             if (!playerControlsVisible) {

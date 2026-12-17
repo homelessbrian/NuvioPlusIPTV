@@ -7,7 +7,16 @@ internal class PlayerControlFocus {
     var keepToggle = false
     private var right: Boolean? = null
 
-    fun queue(towardsRight: Boolean) {
+    private var arrow: Int? = null
+
+    fun releaseArrow(key: Int): Boolean {
+        if (key != arrow) return false
+        arrow = null
+        return true
+    }
+
+    fun queue(towardsRight: Boolean, key: Int = 0) {
+        arrow = key
         if (right == null) right = towardsRight
     }
 
@@ -16,7 +25,23 @@ internal class PlayerControlFocus {
 
     fun reset() {
         awaitingFocus = true
+        arrow = null
         right = null
         keepToggle = false
     }
 }
+
+internal fun PlayerUiState.controlsVisible(postPlayVisible: Boolean): Boolean =
+    showControls && error == null &&
+        !showLoadingOverlay && !showPauseOverlay &&
+        !showStreamInfoOverlay &&
+        !showSubtitleStylePanel &&
+        !showSubtitleDelayOverlay &&
+        !showEpisodesPanel &&
+        !showSourcesPanel && !showChaptersPanel &&
+        !showPartyPanel &&
+        !showAudioOverlay &&
+        !showSubtitleOverlay &&
+        !(showSpeedDialog || showDiscTitlesDialog) &&
+        !postPlayVisible &&
+        postPlayMode !is PostPlayMode.StillWatching
