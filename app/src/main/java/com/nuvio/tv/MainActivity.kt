@@ -8,6 +8,7 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
+import android.view.ViewTreeObserver
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -127,6 +128,7 @@ import com.nuvio.tv.ui.screens.ambient.LocalAmbientIdleController
 import com.nuvio.tv.ui.components.LocalStartupLoadingState
 import com.nuvio.tv.ui.components.LocalStartupSplashEnabled
 import com.nuvio.tv.ui.components.StartupLoadingState
+import com.nuvio.tv.ui.components.StartupSplashScreen
 import com.nuvio.tv.ui.components.StartupDestination
 import com.nuvio.tv.ui.components.shouldShowStartupSplash
 import com.nuvio.tv.ui.components.startupDestinationForRoute
@@ -137,7 +139,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.ConfigurationCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.doOnAttach
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.metrics.performance.JankStats
 import androidx.metrics.performance.PerformanceMetricsState
@@ -339,24 +343,24 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     lateinit var liveTvPreferences: com.nuvio.tv.livetv.data.LiveTvPreferences
 
     @Inject
-    lateinit var onDemandRepository: com.nuvio.tv.livetv.ondemand.OnDemandRepository
+    lateinit var onDemandRepository: dagger.Lazy<com.nuvio.tv.livetv.ondemand.OnDemandRepository>
 
     @Inject
-    lateinit var liveTvRecorder: com.nuvio.tv.livetv.record.LiveTvRecorder
+    lateinit var liveTvRecorder: dagger.Lazy<com.nuvio.tv.livetv.record.LiveTvRecorder>
 
     @Inject
-    lateinit var liveTvRecordingScheduler: com.nuvio.tv.livetv.record.LiveTvRecordingScheduler
+    lateinit var liveTvRecordingScheduler: dagger.Lazy<com.nuvio.tv.livetv.record.LiveTvRecordingScheduler>
 
     @Inject
-    lateinit var sportsRepository: com.nuvio.tv.livetv.sports.SportsRepository
+    lateinit var sportsRepository: dagger.Lazy<com.nuvio.tv.livetv.sports.SportsRepository>
 
     @Inject
-    lateinit var calendarRepository: com.nuvio.tv.livetv.calendar.CalendarRepository
+    lateinit var calendarRepository: dagger.Lazy<com.nuvio.tv.livetv.calendar.CalendarRepository>
 
     // Live TV fork: set up with the app, so the Live TV player's settings and callbacks are in
     // place whatever screen starts a channel (Home, Sports, the Calendar…).
     @Inject
-    lateinit var liveTvPlayerHooks: com.nuvio.tv.livetv.player.LiveTvPlayerHooks
+    lateinit var liveTvPlayerHooks: dagger.Lazy<com.nuvio.tv.livetv.player.LiveTvPlayerHooks>
 
     @Inject
     lateinit var layoutPreferenceDataStore: LayoutPreferenceDataStore
@@ -377,7 +381,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     lateinit var trackingProgressRefreshCoordinator: TrackingProgressRefreshCoordinator
 
     @Inject
-    lateinit var startupSyncService: StartupSyncService
+    lateinit var startupSyncService: dagger.Lazy<StartupSyncService>
 
     @Inject
     lateinit var profileSyncService: ProfileSyncService
@@ -433,6 +437,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     private val pendingLaunchIntent = MutableStateFlow<Intent?>(null)
 
     private lateinit var jankStats: JankStats
+    private var appContentReady by mutableStateOf(false)
 
     /** Activity-level launcher for external video players. Survives all navigation changes. */
     private val externalPlayerLauncher = registerForActivityResult(
@@ -467,48 +472,6 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        // Modern Interface: known before the first frame is composed, so nothing draws in the classic look first.
-        runCatching {
-            com.nuvio.tv.livetv.ui.ModernLook.detectAvailable(this)
-            com.nuvio.tv.livetv.modern.ModernPrefs.detectLowMemory(this)
-            val look = com.nuvio.tv.livetv.startup.StartPage.cachedLook(this, com.nuvio.tv.livetv.model.LiveTvSettings())
-            com.nuvio.tv.livetv.ui.ModernLook.applySwitch(look.modernInterface)
-            com.nuvio.tv.livetv.modern.ModernPrefs.apply(look)
-        }
-        // Live TV fork: a fresh open of the app (not a rebuild of the same screen), so "Start in
-        // Full Screen" runs again even if Android kept the app running in the background.
-        if (savedInstanceState == null) com.nuvio.tv.livetv.ui.LiveTvAppOpens.count++
-        // Live TV fork: start reading the saved channel list and guide as the app opens (before
-        // any screen, even the profile picker), so Live TV is ready when you get to it.
-        lifecycleScope.launch { runCatching { com.nuvio.tv.livetv.startup.LiveTvPreload.start(this@MainActivity) } }
-        // Live TV fork: Home drawn (see AppSettled): Sports' first scores round and the Calendar's
-        // first look-ups wait for it, so they don't land while Home is still loading.
-        runCatching { fullyDrawnReporter.addOnReportDrawnListener { com.nuvio.tv.livetv.startup.AppSettled.markDrawn() } }
-        // Live TV fork: "Open the App On" kept where the first screen can read it instantly.
-        lifecycleScope.launch {
-            runCatching {
-                // Kept per profile: refreshed whenever the setting or the profile in use changes,
-                // so the app always opens on that profile's own page.
-                kotlinx.coroutines.flow.combine(
-                    liveTvPreferences.settings, sportsRepository.settings, profileManager.activeProfileId
-                ) { st, sp, pid -> Triple(st, sp.showInSidebar, pid) }
-                    .collect { (st, sportsOn, pid) ->
-                        com.nuvio.tv.livetv.startup.StartPage.save(
-                            this@MainActivity,
-                            com.nuvio.tv.livetv.startup.StartPage.routeFor(st, sportsOn),
-                            pid
-                        )
-                        com.nuvio.tv.livetv.startup.StartPage.saveLook(this@MainActivity, st)
-                    }
-            }
-        }
-        // Live TV fork: scheduled recordings (sets their alarms; series look for new airings).
-        runCatching { liveTvRecordingScheduler.start() }
-        // Live TV fork: the Calendar (your shows' new episodes, for Home and the Calendar page).
-        runCatching {
-            com.nuvio.tv.livetv.calendar.CalendarHomeFeed.init(this)
-            calendarRepository.start()
-        }
         isFirstResumeAfterCreate = true
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
 
@@ -516,11 +479,6 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         externalPlaybackTracker.activityLauncher = externalPlayerLauncher
 
         PluginRuntimeHooks.onActivityCreate(this)
-
-        window?.decorView?.post {
-            val snapshot = com.nuvio.tv.core.player.DisplayCapabilities.detect(this)
-            com.nuvio.tv.core.player.DisplayCapabilities.logSummary(snapshot)
-        }
 
         // Extract extras set by the Continue Watching launcher channel preview programs.
         val isFreshLaunch = isFreshLaunchIntent(
@@ -541,6 +499,11 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         captureDeepLinkIntent(intent)
 
         setContent {
+            if (!appContentReady) {
+                // This first frame uses bundled assets and does not compose the navigation tree.
+                StartupSplashScreen(profileColorHex = null, profileBackgroundUrl = null, skipGradient = true)
+                return@setContent
+            }
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
             var startupSession by remember { mutableIntStateOf(0) }
             // Triggered immediately on profile click (before system confirms selection).
@@ -618,7 +581,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
             LaunchedEffect(shouldAutoSelectProfile) {
                 if (shouldAutoSelectProfile) {
                     if (authManager.authState.value is AuthState.FullAccount) {
-                        startupSyncService.requestSyncNow()
+                        startupSyncService.get().requestSyncNow()
                     }
                     // Preload profile background catalog so the splash can show it
                     activeProfile?.profileBackgroundId?.let {
@@ -945,7 +908,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                                     onboardingProfileSyncInProgress = false
                                 }
                                 if (authManager.authState.value is AuthState.FullAccount) {
-                                    startupSyncService.requestSyncNow()
+                                    startupSyncService.get().requestSyncNow()
                                 }
                             }
                         )
@@ -978,7 +941,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                             onProfileSelected = {
                                 hasSelectedProfileThisSession = true
                                 if (authManager.authState.value is AuthState.FullAccount) {
-                                    startupSyncService.requestSyncNow()
+                                    startupSyncService.get().requestSyncNow()
                                 }
                             }
                         )
@@ -1082,7 +1045,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                             val leftPlayer = previousRoute == Screen.Player.route
                             val returnedHome = previousRoute != null && route == Screen.Home.route
                             if (leftPlayer || returnedHome) {
-                                startupSyncService.requestNavigationSync()
+                                startupSyncService.get().requestNavigationSync()
                             }
                             previousRoute = route
                         }
@@ -1281,7 +1244,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     val liveTvInSidebar = liveTvSettingsNow.showInSidebar
                     // Live TV fork: On Demand shows in the menu only when a provider's movies or
                     // series are imported.
-                    val onDemandHasContent = remember { onDemandRepository.also { it.start() }.hasContent }
+                    val onDemandHasContent = remember { onDemandRepository.get().also { it.start() }.hasContent }
                         .collectAsState().value
                     val onDemandInSidebar = onDemandHasContent && liveTvSettingsNow.onDemandEnabled && liveTvSettingsNow.onDemandInSidebar
                     // Live TV fork: Recordings, in the menu once anything is recorded or set to record
@@ -1289,9 +1252,9 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     // still works, and it's always in Live TV by the guide's ⚙).
                     // Keep subscriptions stable. Progress, filenames and schedule edits don't
                     // change the navigation tree unless presence or the live badge changes.
-                    val allRecordings by liveTvRecorder.recordings.collectAsState()
-                    val schedules by liveTvRecordingScheduler.schedules.collectAsState()
-                    val seriesRules by liveTvRecordingScheduler.series.collectAsState()
+                    val allRecordings by liveTvRecorder.get().recordings.collectAsState()
+                    val schedules by liveTvRecordingScheduler.get().schedules.collectAsState()
+                    val seriesRules by liveTvRecordingScheduler.get().series.collectAsState()
                     val recordingNow by remember {
                         derivedStateOf {
                             allRecordings.any { it.status == com.nuvio.tv.livetv.record.RecordingStatus.RECORDING }
@@ -1314,16 +1277,16 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     val recordingsFromGuide = currentRoute == Screen.Recordings.route &&
                         navController.previousBackStackEntry?.destination?.route == Screen.LiveTv.route
                     // Live TV fork: the Sports page (on unless switched off in Settings → Menu & Features).
-                    val sportsSettings by sportsRepository.settings.collectAsState()
+                    val sportsSettings by sportsRepository.get().settings.collectAsState()
                     val sportsInSidebar by remember { derivedStateOf { sportsSettings.showInSidebar } }
                     // Live TV fork: the Calendar shows in the menu once a show's bell is rung (or
                     // when switched on in Settings → Menu & Features).
-                    val calendarFollows by calendarRepository.follows.collectAsState()
+                    val calendarFollows by calendarRepository.get().follows.collectAsState()
                     val hasCalendarFollows by remember { derivedStateOf { calendarFollows.isNotEmpty() } }
                     val calendarOff = com.nuvio.tv.livetv.calendar.SideMenuPages.CALENDAR in
                         hiddenPages
                     // ...or once your shows (watch history, Library) have episodes on it.
-                    val calendarHasShows = calendarRepository.hasShows.collectAsState().value
+                    val calendarHasShows = calendarRepository.get().hasShows.collectAsState().value
                     val calendarInSidebar = !calendarOff && (hasCalendarFollows || calendarHasShows || liveTvSettingsNow.calendarInMenu)
                     // Live TV fork: Home can be taken off the menu once the app opens on another page.
                     // Anything that would go back to Home then goes to that page instead.
@@ -1637,7 +1600,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         }
                     }
                     if (splashAlpha > 0f) {
-                        com.nuvio.tv.ui.components.StartupSplashScreen(
+                        StartupSplashScreen(
                             profileColorHex = splashBackground.profileColorHex,
                             profileBackgroundUrl = splashBackground.backgroundUrl,
                             backgroundCacheKey = splashBackground.backgroundCacheKey,
@@ -1667,16 +1630,104 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                 )
             }
         }
+
+        val freshOpen = savedInstanceState == null
+        // First-frame startup scheduling contributed by ghbarker (2026) for Nuvio + IPTV.
+        // https://github.com/homelessbrian/NuvioPlusIPTV/pull/385
+        window.decorView.doOnAttach { view ->
+            val observer = view.viewTreeObserver
+            observer.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
+                private var posted = false
+
+                override fun onDraw() {
+                    if (posted) return
+                    posted = true
+                    // Post out of the draw traversal so startup can neither block this frame nor
+                    // replace the loader before its first draw. Also works on older Android TVs.
+                    view.postOnAnimation {
+                        if (observer.isAlive) observer.removeOnDrawListener(this)
+                        if (!isDestroyed && !isFinishing) startAppContent(freshOpen)
+                    }
+                }
+            })
+        }
+    }
+
+    private fun startAppContent(freshOpen: Boolean) {
+        android.os.Trace.beginSection("Nuvio startup after loading frame")
+        try {
+            startActivityServices(freshOpen)
+            appContentReady = true
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) startForegroundServices()
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) refreshForeground()
+        } finally {
+            android.os.Trace.endSection()
+        }
+    }
+
+    private fun startActivityServices(freshOpen: Boolean) {
+        // Instantiation starts automatic account/add-on sync.
+        startupSyncService.get()
+        liveTvPlayerHooks.get()
+        // Modern Interface: known before the first frame is composed, so nothing draws in the classic look first.
+        runCatching {
+            com.nuvio.tv.livetv.ui.ModernLook.detectAvailable(this)
+            com.nuvio.tv.livetv.modern.ModernPrefs.detectLowMemory(this)
+            val look = com.nuvio.tv.livetv.startup.StartPage.cachedLook(this, com.nuvio.tv.livetv.model.LiveTvSettings())
+            com.nuvio.tv.livetv.ui.ModernLook.applySwitch(look.modernInterface)
+            com.nuvio.tv.livetv.modern.ModernPrefs.apply(look)
+        }
+        // Live TV fork: a fresh open of the app (not a rebuild of the same screen), so "Start in
+        // Full Screen" runs again even if Android kept the app running in the background.
+        if (freshOpen) com.nuvio.tv.livetv.ui.LiveTvAppOpens.count++
+        // Keep the existing guide preload schedule relative to Home readiness.
+        lifecycleScope.launch { runCatching { com.nuvio.tv.livetv.startup.LiveTvPreload.start(this@MainActivity) } }
+        // Live TV fork: Home drawn (see AppSettled): Sports' first scores round and the Calendar's
+        // first look-ups wait for it, so they don't land while Home is still loading.
+        runCatching { fullyDrawnReporter.addOnReportDrawnListener { com.nuvio.tv.livetv.startup.AppSettled.markDrawn() } }
+        // Live TV fork: "Open the App On" kept where the first screen can read it instantly.
+        lifecycleScope.launch {
+            runCatching {
+                // Kept per profile: refreshed whenever the setting or the profile in use changes,
+                // so the app always opens on that profile's own page.
+                kotlinx.coroutines.flow.combine(
+                    liveTvPreferences.settings, sportsRepository.get().settings, profileManager.activeProfileId
+                ) { st, sp, pid -> Triple(st, sp.showInSidebar, pid) }
+                    .collect { (st, sportsOn, pid) ->
+                        com.nuvio.tv.livetv.startup.StartPage.save(
+                            this@MainActivity,
+                            com.nuvio.tv.livetv.startup.StartPage.routeFor(st, sportsOn),
+                            pid
+                        )
+                        com.nuvio.tv.livetv.startup.StartPage.saveLook(this@MainActivity, st)
+                    }
+            }
+        }
+        // Live TV fork: scheduled recordings (sets their alarms; series look for new airings).
+        runCatching { liveTvRecordingScheduler.get().start() }
+        // Live TV fork: the Calendar (your shows' new episodes, for Home and the Calendar page).
+        runCatching {
+            com.nuvio.tv.livetv.calendar.CalendarHomeFeed.init(this)
+            calendarRepository.get().start()
+        }
+        window?.decorView?.post {
+            val snapshot = com.nuvio.tv.core.player.DisplayCapabilities.detect(this)
+            com.nuvio.tv.core.player.DisplayCapabilities.logSummary(snapshot)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         ambientIdleController.dismiss()
         if (::jankStats.isInitialized) jankStats.isTrackingEnabled = true
+        if (appContentReady) refreshForeground()
+    }
+
+    private fun refreshForeground() {
         memberAccessRepository.refreshIfStale()
         lifecycleScope.launch {
             deviceSessionRegistration.requestForegroundRegistration()
-            startupSyncService.requestForegroundSync()
+            startupSyncService.get().requestForegroundSync()
         }
         lifecycleScope.launch {
             val refreshIntent = if (isFirstResumeAfterCreate) {
@@ -1772,7 +1823,11 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         // tracked; onActivityResult keeps it for a completion or dismisses it otherwise.
         externalPlaybackTracker.raiseAutoNextOverlayOnReturn()
         super.onStart()
-        startupSyncService.startPeriodicSurfacePulls()
+        if (appContentReady) startForegroundServices()
+    }
+
+    private fun startForegroundServices() {
+        startupSyncService.get().startPeriodicSurfacePulls()
         // Live TV fork: make sure the launcher rows exist once the app has loaded its channels.
         runCatching { com.nuvio.tv.livetv.home.LiveTvLauncherRows.refresh(applicationContext, afterMs = 6000) }
     }
@@ -1780,9 +1835,11 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     override fun onStop() {
         externalPlaybackTracker.onExternalPlayerCoveredApp()
         super.onStop()
-        startupSyncService.stopPeriodicSurfacePulls()
-        // Live TV fork: bring the launcher's Live TV rows up to date.
-        runCatching { com.nuvio.tv.livetv.home.LiveTvLauncherRows.refresh(applicationContext) }
+        if (appContentReady) {
+            startupSyncService.get().stopPeriodicSurfacePulls()
+            // Live TV fork: bring the launcher's Live TV rows up to date.
+            runCatching { com.nuvio.tv.livetv.home.LiveTvLauncherRows.refresh(applicationContext) }
+        }
     }
 
     override fun onDestroy() {
