@@ -329,8 +329,8 @@ class LiveTvViewModel @Inject constructor(
             com.nuvio.tv.livetv.data.PlaybackMemory.destination,
             now.map { it / 60_000L }.distinctUntilChanged()
         ) { _, _, _, destination, _ -> destination }.flatMapLatest { destination ->
-            if (destination != com.nuvio.tv.livetv.data.PlaybackMemory.Destination.GUIDE) flowOf(null)
-            else kotlinx.coroutines.flow.flow {
+            if (destination != com.nuvio.tv.livetv.data.PlaybackMemory.Destination.GUIDE) flowOf<Set<String>?>(null)
+            else kotlinx.coroutines.flow.flow<Set<String>?> {
                 val candidates = names.asSequence().filter { it.value != EventName.READABLE }.map { it.key }
                 emit(repository.hiddenEventChannels(candidates) { key, rows ->
                     val name = names.getValue(key)
@@ -2125,12 +2125,17 @@ class LiveTvViewModel @Inject constructor(
             return
         }
         val profile = activeProfileId.value
-        val offset = settings.value.epgOffsetMinutes
         viewModelScope.launch {
-            val rows = repository.menuPrograms(channel.key, offset)
-            if (profile != activeProfileId.value) return@launch
-            val at = System.currentTimeMillis()
-            ready(rows.firstOrNull { it.startMs <= at && at < it.stopMs && !LiveTvRepository.isPlaceholderTitle(it.title) })
+            while (profile == activeProfileId.value) {
+                val offset = settings.value.epgOffsetMinutes
+                val generation = guideGeneration.value
+                val rows = repository.menuPrograms(channel.key, offset)
+                if (profile != activeProfileId.value) return@launch
+                if (generation != guideGeneration.value || offset != settings.value.epgOffsetMinutes) continue
+                val at = System.currentTimeMillis()
+                ready(rows.firstOrNull { it.startMs <= at && at < it.stopMs && !LiveTvRepository.isPlaceholderTitle(it.title) })
+                return@launch
+            }
         }
     }
 

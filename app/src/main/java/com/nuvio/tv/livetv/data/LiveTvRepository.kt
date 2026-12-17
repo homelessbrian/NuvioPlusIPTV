@@ -1584,13 +1584,19 @@ class LiveTvRepository @Inject constructor(
             val profile = prefs.activeProfileId.value
             val token = guideShowing.get()
             val key = guideKeyFor(channelKey)
-            loadBaseChannels(listOf(key), token)
-            val rows = rangeMutex.withLock {
-                if (profile != prefs.activeProfileId.value || token != guideShowing.get()) return@withContext emptyList()
-                guideNowNext.programsFor(key).orEmpty()
-            }
+            // Actions own this one small read. A simultaneous scroll can replace a pending
+            // display request, but cannot turn this result into an empty programme list.
+            val shift = offsetMinutes * 60_000L
+            val rows = if (guideInDb) {
+                try {
+                    guideDb.nowNext(System.currentTimeMillis() - shift, channels = listOf(key))[key].orEmpty()
+                } catch (failure: android.database.sqlite.SQLiteException) {
+                    Log.w(TAG, "Could not read current programme", failure)
+                    _programs.value[key].orEmpty()
+                }
+            } else _programs.value[key].orEmpty()
+            if (profile != prefs.activeProfileId.value || token != guideShowing.get()) return@withContext emptyList()
             if (offsetMinutes == 0) rows else {
-                val shift = offsetMinutes * 60_000L
                 rows.map { it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) }
             }
         }
