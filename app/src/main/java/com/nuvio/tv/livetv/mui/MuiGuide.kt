@@ -388,27 +388,44 @@ internal fun MuiGuide(
     var lastLeftStepAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
 
     /**
-     * Holding Left on the first show in the window, on a channel with catch-up (today or another day, so it
-     * carries on past midnight): three more hours back (no further
-     * than its catch-up goes), the earlier hours read from the stored guide, then on to the show before.
+     * Adds up to three more hours of catch-up before the window's left edge (no further than the channel's catch-up
+     * goes) and reads them from the stored guide. The times on screen stay exactly where they were: the wider row and
+     * the scroll that keeps it in place change in the same frame (one frame apart, the rows jumped three hours to the
+     * right and back). False if the window already reaches as far back as catch-up goes.
+     */
+    fun extendWindow(ch: LiveChannel): Boolean {
+        val earliest = earliestFor(ch)
+        if (windowStart <= earliest) return false
+        val newStart = maxOf(earliest, windowStart - 3 * 3_600_000L)
+        val addedPx = with(density) { (ppm * ((windowStart - newStart) / 60_000L).toInt()).toPx() }
+        val target = (hScroll.value + addedPx).toInt()
+        androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+            extendBack = baseStart - newStart
+            hScroll.dispatchRawDelta(addedPx)
+        }
+        vm.ensureGuideRange(newStart, windowEnd, listOf(ch.key))
+        // Near the right end the old row width could cap the scroll: put it right once the wider row is laid out.
+        scope.launch {
+            withFrameNanos { }
+            if (hScroll.value != target) hScroll.scrollTo(target)
+        }
+        return true
+    }
+
+    /**
+     * Left reached the first show in the window on a channel with catch-up: three more hours back, then on to the
+     * show before once its listings are read (the earlier hours come from the stored guide).
      */
     fun goBackEarlier(ch: LiveChannel, from: EpgProgram?) {
         // One step at a time: the remote repeats Left many times a second while it is held.
         if (extending.get()) return
-        val earliest = earliestFor(ch)
-        if (windowStart <= earliest) return
         extending.set(true)
-        val newStart = maxOf(earliest, windowStart - 3 * 3_600_000L)
-        val addedPx = with(density) { (ppm * ((windowStart - newStart) / 60_000L).toInt()).toPx() }
-        extendBack = baseStart - newStart
-        vm.ensureGuideRange(newStart, windowEnd, listOf(ch.key))
+        if (!extendWindow(ch)) { extending.set(false); return }
         scope.launch {
             try {
-                withFrameNanos { }
-                hScroll.scrollTo((hScroll.value + addedPx).toInt())
                 val before = from?.startMs ?: now
                 repeat(25) {
-                    val prev = inWindow(ch, newStart).filter { it.startMs < before }.maxByOrNull { it.startMs }
+                    val prev = inWindow(ch, windowStart).filter { it.startMs < before }.maxByOrNull { it.startMs }
                     if (prev != null) {
                         withFrameNanos { }
                         if (runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) return@launch
@@ -421,25 +438,19 @@ internal fun MuiGuide(
         }
     }
 
-    // Going back through earlier shows keeps going on its own (as in the classic guide): once the highlight is within
-    // two hours of the window's left edge on a catch-up channel, three more hours are added, no further than its
-    // catch-up reaches. Holding Left on the first show still does the same. Only once you are back on an aired show:
-    // opening the guide on what's on now never loads earlier hours.
+    // Going back through earlier shows loads ahead on its own, like the classic guide's window: once the highlight is
+    // on an aired show within four hours of the window's left edge on a catch-up channel, three more hours are added
+    // (no further than its catch-up reaches), so the earlier shows are already there when you get to them and Left
+    // never runs into the end of what's loaded. Opening the guide on what's on now never loads earlier hours.
     val edgeChannel = selection?.first
     val edgeShow = selection?.second
     LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, windowStart) {
         val ch = edgeChannel ?: return@LaunchedEffect
         val p = edgeShow ?: return@LaunchedEffect
         if (p.stopMs > now) return@LaunchedEffect
-        if (ch.catchup == null || p.startMs - windowStart > 2 * 3_600_000L) return@LaunchedEffect
-        val earliest = earliestFor(ch)
-        if (windowStart <= earliest) return@LaunchedEffect
-        val newStart = maxOf(earliest, windowStart - 3 * 3_600_000L)
-        val addedPx = with(density) { (ppm * ((windowStart - newStart) / 60_000L).toInt()).toPx() }
-        extendBack = baseStart - newStart
-        vm.ensureGuideRange(newStart, windowEnd, listOf(ch.key))
-        withFrameNanos { }
-        hScroll.scrollTo((hScroll.value + addedPx).toInt())
+        if (ch.catchup == null || p.startMs - windowStart > 4 * 3_600_000L) return@LaunchedEffect
+        if (extending.get()) return@LaunchedEffect
+        extendWindow(ch)
     }
 
     val ppmPx = with(density) { ppm.toPx() }
@@ -531,6 +542,30 @@ internal fun MuiGuide(
         delay(150)
         focusNow(r)
     }
+    /**
+     * Back to what's on now on row [row], like the classic guide's reset: the times put back with the left edge on the
+     * half hour before now, and the next Up / Down measured from now. The highlight moves onto the row's show on now
+     * before the earlier hours are dropped: left on a show that went away, it fell on some other show, which slid the
+     * times sideways, and Up / Down then jumped left and right. The times are put back once more after the highlight
+     * has landed, so nothing that scrolled on the way can leave them off.
+     */
+    fun resetToNow(row: Int, toName: Boolean) {
+        val ch = channels.getOrNull(row) ?: return
+        scope.launch {
+            val live = inWindow(ch).firstOrNull { it.isLive(now) }
+            if (!toName) runCatching { reqFor(cellKey(ch, live)).requestFocus() }
+            extendBack = 0L
+            hScroll.scrollTo(slotScrollPx(now, baseStart))
+            withFrameNanos { }
+            if (toName) runCatching { reqFor(nameKey(ch)).requestFocus() } else focusNow(row, centre = false)
+            withFrameNanos { }
+            withFrameNanos { }
+            hScroll.scrollTo(slotScrollPx(now, baseStart))
+            nav.vertical = false
+            nav.anchor = now
+        }
+    }
+
     fun backToNow(): Boolean {
         val (ch, p) = selected ?: return false
         val row = channels.indexOfFirst { it.key == ch.key }
@@ -539,21 +574,9 @@ internal fun MuiGuide(
         // Browse by channel name: Back on a show goes to its channel's name first (as in the classic guide).
         // Back also drops the earlier hours that holding Left loaded, so one tap of Left reaches the groups again.
         val wasExtended = extendBack != 0L
-        extendBack = 0L
-        if (settings.browseByChannelName && !onName) {
-            scope.launch {
-                hScroll.scrollTo(slotScrollPx(now, baseStart))
-                withFrameNanos { }
-                focusNow(row, centre = false)
-            }
-            return true
-        }
-        if (!wasExtended && (p == null || p.isLive(now))) return false
-        scope.launch {
-            hScroll.scrollTo(slotScrollPx(now, baseStart))
-            withFrameNanos { }
-            focusNow(row, centre = false)
-        }
+        val toName = settings.browseByChannelName && !onName
+        if (!toName && !wasExtended && (p == null || p.isLive(now))) return false
+        resetToNow(row, toName)
         return true
     }
     androidx.activity.compose.BackHandler(enabled = rowsFocused && !groupsOpen) { if (!backToNow()) openGroups() }
@@ -730,16 +753,25 @@ internal fun MuiGuide(
                         return@onPreviewKeyEvent true
                     }
                     leftTap = false
-                    val earlier = p != null && inWindow(ch).any { it.startMs < p.startMs }
-                    if (earlier) {
-                        // Held on a catch-up channel: one earlier show at a time at a steady pace, not as fast as the
-                        // remote repeats (which flew to the oldest show).
-                        if (held && ch.catchup != null) {
-                            val t = android.os.SystemClock.uptimeMillis()
-                            if (t - lastLeftStepAt < 220L) return@onPreviewKeyEvent true
-                            lastLeftStepAt = t
+                    // Held on a catch-up channel: one earlier show at a steady, readable pace (about four a second),
+                    // not every repeat the remote sends.
+                    if (held && ch.catchup != null) {
+                        val t = android.os.SystemClock.uptimeMillis()
+                        if (t - lastLeftStepAt < HELD_LEFT_STEP_MS) return@onPreviewKeyEvent true
+                        lastLeftStepAt = t
+                    }
+                    val prev = p?.let { cur -> inWindow(ch).filter { it.startMs < cur.startMs }.maxByOrNull { it.startMs } }
+                    if (prev != null) {
+                        // Straight to the show before (skipping any stretch with no listings). The key is always used
+                        // here: left to the focus search, a show whose listings had only just arrived wasn't drawn yet,
+                        // so nothing took the highlight and Left fell through to the side menu.
+                        if (!runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) scope.launch {
+                            repeat(3) {
+                                withFrameNanos { }
+                                if (runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) return@launch
+                            }
                         }
-                        return@onPreviewKeyEvent false
+                        return@onPreviewKeyEvent true
                     }
                     // Nothing earlier in the window yet: three more hours of catch-up. At the end of the channel's
                     // catch-up a tap opens the groups, as in the classic guide.
@@ -1100,6 +1132,9 @@ private fun guideQuality(ch: LiveChannel, played: Map<String, String>, on: Boole
     val guessed = remember(ch.key, ch.name, ch.group) { com.nuvio.tv.livetv.model.QualityGuess.of(ch.name, ch.group) }
     return played[ch.key] ?: played[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)] ?: guessed
 }
+
+/** Holding Left back through catch-up: the time between steps (the classic guide's pace felt right; faster flew past shows). */
+private const val HELD_LEFT_STEP_MS = 250L
 
 /** What the guide remembers between key presses: the time Up and Down should land on. */
 private class GuideNav(var anchor: Long) {

@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 
+- Guide catch-up: holding Left steps back through earlier shows at a steadier pace, and earlier hours load ahead of time, so you no longer hit the end of what's loaded and get thrown into the menu. Back to what's on now no longer makes the guide jump left and right when you then go up and down.
 
 ## Rewind Anytime
 
