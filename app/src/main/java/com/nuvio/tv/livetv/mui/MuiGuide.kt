@@ -324,7 +324,6 @@ internal fun MuiGuide(
         val inWin = inWindow(ch)
         val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs } ?: nearestShown(inWin)
         nav.vertical = true
-        nav.holdLeft()
         var ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false)
         if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
         if (!ok) nav.vertical = false
@@ -339,10 +338,17 @@ internal fun MuiGuide(
         onJumpUsed()
     }
 
+    /**
+     * Where the times sit for time [t] (as in the classic guide): the left edge on the half hour at or before it,
+     * so the guide stays hugged to the left with whole half hours across the top.
+     */
+    fun slotScrollPx(t: Long, start: Long): Int =
+        with(density) { (((t / HALF_HOUR * HALF_HOUR - start) / 60_000f) * ppm.toPx()).toInt().coerceAtLeast(0) }
+
     var guideOpened by remember { mutableStateOf(false) }
     LaunchedEffect(wPx > 0, day) {
         if (wPx == 0) return@LaunchedEffect
-        hScroll.scrollTo(with(density) { (((focusTime - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+        hScroll.scrollTo(slotScrollPx(focusTime, windowStart))
         // Selecting a date keeps the highlight on its toolbar control.
         if (guideOpened && pickedDate != null) return@LaunchedEffect
         guideOpened = true
@@ -357,7 +363,7 @@ internal fun MuiGuide(
         if (groupId == seenGroup || channels.isEmpty()) return@LaunchedEffect
         seenGroup = groupId
         listState.scrollToItem(0)
-        hScroll.scrollTo(with(density) { (((focusTime - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+        hScroll.scrollTo(slotScrollPx(focusTime, windowStart))
         // Browsing the group list: the highlight stays in the list (OK or Right goes to the channels).
         if (groupsOpen) return@LaunchedEffect
         // A typed channel number picks the row itself.
@@ -533,7 +539,7 @@ internal fun MuiGuide(
         extendBack = 0L
         if (settings.browseByChannelName && !onName) {
             scope.launch {
-                hScroll.scrollTo(with(density) { (((now - baseStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+                hScroll.scrollTo(slotScrollPx(now, baseStart))
                 withFrameNanos { }
                 focusNow(row, centre = false)
             }
@@ -541,7 +547,7 @@ internal fun MuiGuide(
         }
         if (!wasExtended && (p == null || p.isLive(now))) return false
         scope.launch {
-            hScroll.scrollTo(with(density) { (((now - baseStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+            hScroll.scrollTo(slotScrollPx(now, baseStart))
             withFrameNanos { }
             focusNow(row, centre = false)
         }
@@ -638,7 +644,7 @@ internal fun MuiGuide(
                     val on = selected?.first
                     if (settings.browseByChannelName && !onName && on != null) {
                         scope.launch {
-                            hScroll.scrollTo(with(density) { (((now - windowStart) / 60_000f - 50f) * ppm.toPx()).toInt().coerceAtLeast(0) })
+                            hScroll.scrollTo(slotScrollPx(now, windowStart))
                             runCatching { reqFor(nameKey(on)).requestFocus() }
                         }
                     } else openGroups()
@@ -743,8 +749,7 @@ internal fun MuiGuide(
                 val inWin = inWindow(ch)
                 val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs } ?: nearestShown(inWin)
                 nav.vertical = true
-                nav.holdLeft()
-                scope.launch {
+                        scope.launch {
                     if (showRow(to)) { withFrameNanos { }; withFrameNanos { } }
                     var ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false)
                     if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
@@ -786,7 +791,7 @@ internal fun MuiGuide(
                                 onClick = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
                             ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges)) }
                         } else GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges))
-                        GuideEdgeScroll(keepLeft = { nav.holdingLeft() }) {
+                        GuideEdgeScroll(slotPx = ppmPx * 30f) {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
                                 val inWindow = list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
@@ -1067,16 +1072,6 @@ private fun guideQuality(ch: LiveChannel, played: Map<String, String>, on: Boole
 private class GuideNav(var anchor: Long) {
     /** True while a vertical move we started is landing, so it does not reset [anchor]. */
     var vertical = false
-    /** True while a vertical move is landing: a show that started before the left edge stays cut there (the times don't slide back). */
-    @Volatile private var holdLeftUntil = 0L
-
-    /**
-     * A vertical move is starting: for the next moment the times stay where they are. Each press starts its own
-     * moment, so holding Up / Down never lets an earlier press's moment run out under a later one (that slid the
-     * times sideways back and forth while scrolling).
-     */
-    fun holdLeft() { holdLeftUntil = android.os.SystemClock.uptimeMillis() + 700L }
-    fun holdingLeft() = android.os.SystemClock.uptimeMillis() < holdLeftUntil
 
     /**
      * A cell took the focus. If it came from Left/Right (or an opening), remember the time at its
@@ -1118,28 +1113,31 @@ private fun GuideRowScroll(content: @Composable () -> Unit) {
     )
 }
 
-/** Rows scroll sideways only far enough to show the cell you moved to; no centring on this axis. */
+/**
+ * Rows move sideways the way the classic guide's time window did: in whole half hours, and only when the show you
+ * move to is past the edge. A show already under way stays cut at the left edge (the guide stays hugged to the
+ * left instead of sliding back to the show's start); moving Right shifts the times only once a show starts in the
+ * last quarter hour on screen; moving Left shifts them back only once the show is wholly off the left edge.
+ */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 @Composable
-private fun GuideEdgeScroll(keepLeft: () -> Boolean, content: @Composable () -> Unit) {
-    val keep by androidx.compose.runtime.rememberUpdatedState(keepLeft)
+private fun GuideEdgeScroll(slotPx: Float, content: @Composable () -> Unit) {
+    val slot by androidx.compose.runtime.rememberUpdatedState(slotPx)
     val spec = remember {
         object : androidx.compose.foundation.gestures.BringIntoViewSpec {
             override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
-                get() = muiScrollSpec()
+                get() = androidx.compose.animation.core.snap()
 
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+                val step = slot.coerceAtLeast(1f)
                 val end = offset + size
                 return when {
-                    offset >= 0f && end <= containerSize -> 0f
-                    // A show that started before the left edge and is still partly on screen stays cut there: the
-                    // guide stays hugged to the left (as in the classic guide) instead of sliding back to its start.
-                    offset < 0f && end > 0f -> 0f
-                    // Up / Down: the times stay where they are (as in the classic guide), as long as part of the show is on screen.
-                    keep() && end > 0f && offset < containerSize -> 0f
-                    offset < 0f -> offset
-                    size > containerSize -> offset
-                    else -> end - containerSize
+                    // Wholly off the left edge: back by whole half hours until its end is on screen.
+                    end <= 0f -> -step * (kotlin.math.floor(-end / step) + 1f)
+                    // Starts in the last quarter hour on screen (or past it): on by whole half hours.
+                    offset >= containerSize - step / 2f ->
+                        step * (kotlin.math.floor((offset - (containerSize - step / 2f)) / step) + 1f)
+                    else -> 0f
                 }
             }
         }
