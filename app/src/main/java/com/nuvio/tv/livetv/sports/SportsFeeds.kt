@@ -26,8 +26,7 @@ data class ScoringPlay(
  * The free data sources: ESPN's public scoreboard feed (scores, clocks, logos, team colors and
  * US networks; no key) and sporting-events.org (dates of events ESPN doesn't cover).
  */
-internal class SportsFeeds {
-
+internal class SportsFeeds(
     private val http: OkHttpClient = ForkHttp.builder()
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
@@ -38,53 +37,66 @@ internal class SportsFeeds {
         .socketFactory(com.nuvio.tv.livetv.data.OutsideVpn.socketFactory)
         // Our builds read the sports files through our own service (see ForkService).
         .addInterceptor(com.nuvio.tv.livetv.data.ForkService.dataInterceptor)
-        .build()
+        .build(),
+) {
 
-    private fun get(url: String): String {
+    private val scoreboardRefusals = SportsScoreRefusals()
+
+    private fun get(url: String, scoreLeague: League? = null): String {
         val req = Request.Builder().url(url)
             .header("Accept", "application/json")
             // No made-up browser name: ESPN's network turns away requests that claim to be Chrome
             // but don't connect like it (HTTP 403 for every league in some countries).
             .build()
+        val espnLeague = scoreLeague?.id?.takeIf { req.url.host.endsWith(".espn.com") }
+        if (espnLeague != null) {
+            scoreboardRefusals.codeFor(espnLeague, SportsScoreProvider.ESPN, System.currentTimeMillis())?.let { code ->
+                throw java.io.IOException("HTTP $code")
+            }
+        }
         http.newCall(req).execute().use { r ->
-            if (url.contains("espn.com/")) noteEspnAnswer(r.code)
+            if (espnLeague != null) scoreboardRefusals.record(espnLeague, r.code, System.currentTimeMillis())
             if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
             return r.body?.string() ?: throw java.io.IOException("empty answer")
         }
     }
 
-    /** When ESPN last turned this TV away (HTTP 401/403/429/451); 0 when it last answered. */
-    @Volatile private var espnRefusedAt = 0L
-
-    private fun noteEspnAnswer(code: Int) {
-        when (code) {
-            401, 403, 429, 451 -> espnRefusedAt = System.currentTimeMillis()
-            in 200..299 -> espnRefusedAt = 0L
-        }
-    }
-
-    /**
-     * ESPN turned this TV away within the last half hour: scores come from the shared copy instead
-     * (asking ESPN again for every league, every round, would only be turned away again).
-     */
-    fun espnRefused(now: Long): Boolean = espnRefusedAt != 0L && now - espnRefusedAt < 30 * 60_000L
+    fun scoreboardRefusal(league: League, now: Long): Int? =
+        scoreboardRefusals.codeFor(league.id, SportsScoreProvider.forPath(league.espnPath), now)
 
     // ------------------------------------------------------------------ ESPN
 
     /** Raw scoreboard for [league] over the days [fromDay]..[toDay] ("yyyyMMdd", US Eastern days). */
     fun scoreboardRaw(league: League, fromDay: String, toDay: String): String =
-        if (OtherFeeds.handles(league.espnPath)) OtherFeeds.scoreboard(league.espnPath!!, fromDay, toDay) { get(it) }
-        else get("$ESPN${league.espnPath}/scoreboard?dates=$fromDay-$toDay&limit=1000${league.espnQuery}")
+        if (OtherFeeds.handles(league.espnPath)) otherScoreboard(league) { read ->
+            OtherFeeds.scoreboard(league.espnPath!!, fromDay, toDay, read)
+        }
+        else get("$ESPN${league.espnPath}/scoreboard?dates=$fromDay-$toDay&limit=1000${league.espnQuery}", league)
 
     /** One day only (for leagues whose feed won't take a range of days). */
     fun scoreboardDayRaw(league: League, day: String): String =
-        if (OtherFeeds.handles(league.espnPath)) OtherFeeds.scoreboard(league.espnPath!!, day, day) { get(it) }
-        else get("$ESPN${league.espnPath}/scoreboard?dates=$day&limit=1000${league.espnQuery}")
+        if (OtherFeeds.handles(league.espnPath)) otherScoreboard(league) { read ->
+            OtherFeeds.scoreboard(league.espnPath!!, day, day, read)
+        }
+        else get("$ESPN${league.espnPath}/scoreboard?dates=$day&limit=1000${league.espnQuery}", league)
 
     /** The feed's own pick of days (no date asked for): the last resort. */
     fun scoreboardDefaultRaw(league: League): String =
-        if (OtherFeeds.handles(league.espnPath)) OtherFeeds.scoreboardNow(league.espnPath!!) { get(it) }
-        else get("$ESPN${league.espnPath}/scoreboard?limit=1000${league.espnQuery}")
+        if (OtherFeeds.handles(league.espnPath)) otherScoreboard(league) { read ->
+            OtherFeeds.scoreboardNow(league.espnPath!!, read)
+        }
+        else get("$ESPN${league.espnPath}/scoreboard?limit=1000${league.espnQuery}", league)
+
+    private fun otherScoreboard(league: League, read: ((String) -> String) -> String): String {
+        val raw = read { get(it, league) }
+        // Cricket combines several requests. If there was a refusal and none yielded a game,
+        // keep the saved games and try the shared copy instead of publishing an empty scoreboard.
+        val refusal = scoreboardRefusal(league, System.currentTimeMillis())
+        if (refusal != null && JSONObject(raw).optJSONArray("events")?.length() == 0) {
+            throw java.io.IOException("HTTP $refusal")
+        }
+        return raw
+    }
 
     fun teamsRaw(league: League): String =
         if (OtherFeeds.handles(league.espnPath)) OtherFeeds.teams(league.espnPath!!) { get(it) }

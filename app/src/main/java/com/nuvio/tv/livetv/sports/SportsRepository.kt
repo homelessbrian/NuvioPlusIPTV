@@ -1422,6 +1422,7 @@ class SportsRepository @Inject constructor(
         val videoHold = smallMemory && !viewing && videoBusy()
         val due = allEspnLeagues().filter { l ->
             if (com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value && l.id !in required) return@filter false
+            if (!force && lastScoreFailureAt[l.id]?.let { now - it < MINUTE } == true) return@filter false
             if (only != null) return@filter l.id == only && now - lastChecked(l.id, data[l.id]) > 15_000
             if (videoHold && l.id !in required && l.id !in playingLeagues && !isMine(l, f)) return@filter false
             val d = data[l.id]
@@ -1509,8 +1510,8 @@ class SportsRepository @Inject constructor(
                     val quietNow = held != null && held.none {
                         it.state == GameState.LIVE || it.startMs in (now - 6 * HOUR)..(now + 30 * MINUTE)
                     }
-                    // ESPN turning this TV away (e.g. behind some VPNs): the shared copy for every league.
-                    val espnRefused = feeds.espnRefused(now) && !feeds.sharedDead(now)
+                    // Keep using each league's own provider unless this scoreboard is refused.
+                    val espnRefused = feeds.scoreboardRefusal(l, now) != null && !feeds.sharedDead(now)
                     val compact = if (useDirect && !quietNow && !espnRefused) null else sportsCatching {
                         fromCompact(l, "d", days, now, leagueData.value[l.id] != null) { i -> if (i == 1) 20 * MINUTE else 90 * MINUTE }
                     }.getOrNull()
@@ -1531,7 +1532,7 @@ class SportsRepository @Inject constructor(
                                 if (feeds.sharedDead(now)) throw e
                                 direct = false
                                 askDays = days
-                                fetchViaSharedCache(l, days, now, espnProblem = describe(e))
+                                fetchViaSharedCache(l, days, now, directProblem = describe(e))
                             }
                             if (direct && askDays.size == days.size) fullAt[l.id] = now
                             // Same answer as last time (or the shared file hasn't changed): nothing to read or save.
@@ -1545,6 +1546,7 @@ class SportsRepository @Inject constructor(
                         }
                     }
                     r.onSuccess { parsed ->
+                        lastScoreFailureAt.remove(l.id)
                         if (parsed == null) {
                             checkedAt[l.id] = System.currentTimeMillis()
                             touch(File(dir, "sb_${safe(l.id)}.json"))
@@ -1567,6 +1569,7 @@ class SportsRepository @Inject constructor(
                         if (before != null && scoreDelayMs.value <= 0) noticeScoring(l, before, parsed)
                     }.onFailure { e ->
                         if (e is ScoreRefreshDeferred) return@onFailure
+                        lastScoreFailureAt[l.id] = System.currentTimeMillis()
                         synchronized(failed) { failed += l.name; reasons += describe(e) }
                         leagueData.update { m ->
                             val old = m[l.id]
@@ -1578,13 +1581,18 @@ class SportsRepository @Inject constructor(
             }
             // A league page's own request: its games are in; the round's report and live-score cards wait for the next round.
             if (only != null) return
-            val why = reasons.take(2).joinToString(", ")
-            _problem.value = if (failed.size >= due.size && due.isNotEmpty()) context.getString(R.string.iptv_sports_scores_unreachable, why) else null
+            val why = reasons.sorted().take(2).joinToString(", ")
+            val completedAt = System.currentTimeMillis()
+            if (same.get() > 0 || read.get() > 0) {
+                _updatedAt.value = completedAt
+                _problem.value = null
+            } else if (failed.isNotEmpty() && completedAt - _updatedAt.value >= 6 * MINUTE) {
+                _problem.value = context.getString(R.string.iptv_sports_scores_unreachable, why)
+            }
             if (failed.isNotEmpty()) {
-                val line = "Sports: couldn't get scores for ${failed.take(6).joinToString(", ")}${if (failed.size > 6) " and ${failed.size - 6} more" else ""} ($why)"
+                val line = "Sports: couldn't get scores for ${failed.sorted().take(6).joinToString(", ")}${if (failed.size > 6) " and ${failed.size - 6} more" else ""} ($why)"
                 if (line != lastFailLine) { lastFailLine = line; LiveTvLoadReport.add(line) }
-            } else lastFailLine = null
-            _updatedAt.value = System.currentTimeMillis()
+            } else if (lastScoreFailureAt.isEmpty()) lastFailLine = null
             saveCompactSeen()
             rebuildLiveScores()
             // How long a bigger round took and how much of it could be skipped (for the Start-Up Report).
@@ -1598,6 +1606,7 @@ class SportsRepository @Inject constructor(
     }
 
     private var lastFailLine: String? = null
+    private val lastScoreFailureAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     // ------------------------------------------------------------------ a league page
 
@@ -1805,8 +1814,8 @@ class SportsRepository @Inject constructor(
                 }
                 // One request for the whole week; a feed that won't take a range of days: a day at a time.
                 // A day at a time (ESPN turns down a range of days).
-                val askEspn = feeds.sharedDead(now) || (useDirect && !feeds.espnRefused(now))
-                val raws: List<String>? = if (askEspn) singleDays.mapNotNull { d ->
+                val askDirect = feeds.sharedDead(now) || (useDirect && feeds.scoreboardRefusal(l, now) == null)
+                val raws: List<String>? = if (askDirect) singleDays.mapNotNull { d ->
                     com.nuvio.tv.livetv.data.BackgroundWork.awaitOnDemandIdle()
                     sportsCatching { feeds.scoreboardDayRaw(l, d) }.getOrNull()
                 }
@@ -2237,7 +2246,7 @@ class SportsRepository @Inject constructor(
      * job being a few minutes behind, doesn't turn into a direct ESPN call for every one of the
      * ~150 leagues this covers, every few minutes.
      */
-    private fun fetchViaSharedCache(l: League, days: List<String>, now: Long, espnProblem: String? = null): List<String>? {
+    private fun fetchViaSharedCache(l: League, days: List<String>, now: Long, directProblem: String? = null): List<String>? {
         scoreCheckpoint(l.id)
         // days = [yesterday, today, tomorrow]; today can go a little longer between shared
         // refreshes than the app would ask for it itself, edge days much longer still.
@@ -2246,7 +2255,7 @@ class SportsRepository @Inject constructor(
         if (read?.unchanged == true) {
             if (leagueData.value[l.id] != null) return null
             feeds.forgetShared(l.id, "day")
-            return fetchViaSharedCache(l, days, now, espnProblem)
+            return fetchViaSharedCache(l, days, now, directProblem)
         }
         val found = read?.raws.orEmpty()
         val byDay = days.map { d -> d to found[d] }
@@ -2255,15 +2264,17 @@ class SportsRepository @Inject constructor(
         if (missing.isEmpty()) return have
         val longStale = now - lastChecked(l.id, leagueData.value[l.id]) > 90 * MINUTE
         // ESPN asked only when it hasn't just turned this TV away (or was asked a moment ago).
-        var espnWhy = espnProblem
-        val direct = if (espnProblem == null && !feeds.espnRefused(now) && (longStale || have.isEmpty())) missing.mapNotNull { d ->
+        var directWhy = directProblem
+        val direct = if (directProblem == null && feeds.scoreboardRefusal(l, now) == null && (longStale || have.isEmpty())) missing.mapNotNull { d ->
             scoreCheckpoint(l.id)
-            sportsCatching { feeds.scoreboardDayRaw(l, d) }.onFailure { if (espnWhy == null) espnWhy = describe(it) }.getOrNull()
+            sportsCatching { feeds.scoreboardDayRaw(l, d) }.onFailure { if (directWhy == null) directWhy = describe(it) }.getOrNull()
         } else emptyList()
         val all = have + direct
         if (all.isEmpty()) {
-            val espn = espnWhy ?: if (feeds.espnRefused(now)) "HTTP 403" else context.getString(R.string.iptv_sports_no_answer)
-            throw java.io.IOException("ESPN: $espn; ${read?.problem ?: context.getString(R.string.iptv_sports_shared_copy_not_yet)}")
+            val provider = SportsScoreProvider.forPath(l.espnPath).label
+            val reason = directWhy ?: feeds.scoreboardRefusal(l, now)?.let { "HTTP $it" }
+                ?: context.getString(R.string.iptv_sports_no_answer)
+            throw java.io.IOException("$provider: $reason; ${read?.problem ?: context.getString(R.string.iptv_sports_shared_copy_not_yet)}")
         }
         return all
     }
@@ -2288,7 +2299,7 @@ class SportsRepository @Inject constructor(
         val missing = byDay.filter { it.second == null }.map { it.first }
         if (missing.isEmpty()) return have
         val longStale = now - lastChecked("wk|" + l.id, weekData.value[l.id]) > 8 * HOUR
-        val direct = if (!feeds.espnRefused(now) && (longStale || have.isEmpty())) missing.mapNotNull { d ->
+        val direct = if (feeds.scoreboardRefusal(l, now) == null && (longStale || have.isEmpty())) missing.mapNotNull { d ->
             com.nuvio.tv.livetv.data.BackgroundWork.awaitOnDemandIdle()
             sportsCatching { feeds.scoreboardDayRaw(l, d) }.getOrNull()
         } else emptyList()
