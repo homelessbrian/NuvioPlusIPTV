@@ -6,6 +6,7 @@ import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -161,8 +162,10 @@ internal fun MuiMenu(
         if (listState.layoutInfo.visibleItemsInfo.none { it.index == startAt }) {
             runCatching { listState.scrollToItem((startAt - 3).coerceAtLeast(0)) }
         }
-        var tries = 0
-        while (tries < 40 && runCatching { first.requestFocus() }.isFailure) { delay(50); tries++ }
+        repeat(40) {
+            if (runCatching { first.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+            delay(50)
+        }
     }
     val slide = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { if (slide.value > 0f) slide.animateTo(0f, androidx.compose.animation.core.tween(170)) }
@@ -223,15 +226,18 @@ internal fun MuiMenu(
                         }
                         return@itemsIndexed
                     }
+                    val shape = RoundedCornerShape(14.dp)
                     MuiFocusBox(
                         Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp), ring = false,
+                        shape = shape, ring = false,
                         scale = 1f, fill = Mui.Raised,
                         requester = if (i == startAt) first else null,
                         onClick = it.onClick,
                     ) { focused ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                            // Keep the outline inside the row so the list cannot clip it at either end.
+                            Modifier.fillMaxWidth().clip(shape)
+                                .then(if (focused) Modifier.border(2.5.dp, Mui.accent, shape) else Modifier)
                                 .padding(horizontal = 18.dp, vertical = 13.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
