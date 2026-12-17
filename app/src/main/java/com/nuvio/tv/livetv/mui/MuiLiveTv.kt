@@ -981,6 +981,12 @@ private fun MuiBrowse(
     }
     LaunchedEffect(groupFocusTick) {
         if (groupFocusTick > 0 && playing == null) {
+            if (tab == 1) {
+                // The category list is not mounted in Guide. While its first rows load,
+                // let the remote land on Guide without taking focus back when data arrives.
+                if (ui.channels.isEmpty() && !browseHasFocus) grab(tabReq1)
+                return@LaunchedEffect
+            }
             val idx = selIdx().coerceAtLeast(0)
             groupState.centerOn(idx, groupRowPx)
             delay(60)
