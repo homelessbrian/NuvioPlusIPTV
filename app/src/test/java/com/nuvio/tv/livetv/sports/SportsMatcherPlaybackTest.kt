@@ -1,7 +1,20 @@
 package com.nuvio.tv.livetv.sports
 
 import com.nuvio.tv.livetv.data.EpgDatabase
+import com.nuvio.tv.livetv.data.LiveTvChannelStore
+import com.nuvio.tv.livetv.data.LiveTvPreferences
+import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.livetv.model.LiveUserState
+import com.nuvio.tv.livetv.model.PlaylistSource
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -109,7 +122,29 @@ class SportsMatcherPlaybackTest {
         assertTrue(game.single { it.channel.key == "network-at-end" }.how is MatchReason.ListedByEspn)
     }
 
-    private fun input() = SportsMatcher.Input(
+    @Test fun `an events playlist still matches by guide name and network after leaving Live TV`() = runBlocking {
+        val events = PlaylistSource("fixture", "Events", "https://example.invalid/events")
+        val sources = MutableStateFlow(listOf(events))
+        val raw = channels
+        val repo = mockk<LiveTvRepository> {
+            every { channels } returns MutableStateFlow(raw)
+            every { epgLogos } returns MutableStateFlow(emptyMap())
+        }
+        val prefs = mockk<LiveTvPreferences> {
+            every { playlists } returns sources
+            every { userState } returns flowOf(LiveUserState())
+            every { settings } returns flowOf(LiveTvSettings(cleanChannelNames = false))
+        }
+        val store = LiveTvChannelStore(repo, prefs, RuntimeEnvironment.getApplication())
+        withTimeout(5_000) { store.displayChannels.first { it.isNotEmpty() } }
+        sources.value = listOf(events.copy(sportsOnly = true))
+        withTimeout(5_000) { store.displayChannels.first { it.isEmpty() } }
+        assertExpectedChannels(SportsMatcher(database).match(input(store.allDisplayChannels.value)).matches)
+        sources.value = listOf(events)
+        assertEquals(raw.size, withTimeout(5_000) { store.displayChannels.first { it.isNotEmpty() } }.size)
+    }
+
+    private fun input(channels: List<LiveChannel> = this.channels) = SportsMatcher.Input(
         events = listOf(SportsEvent(
             id = "game", leagueId = "football/nfl", startMs = now, hasTime = true, state = GameState.LIVE,
             title = "Detroit Lions at Pittsburgh Steelers", subtitle = null, status = "1st",

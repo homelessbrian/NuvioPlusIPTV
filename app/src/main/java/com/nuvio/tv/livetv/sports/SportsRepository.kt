@@ -129,7 +129,7 @@ class SportsRepository @Inject constructor(
      * changes; channels you've hidden or locked are left out.
      */
     val leagueNetworks: StateFlow<Map<String, List<LiveChannel>>> = combine(
-        channelStore.displayChannels
+        channelStore.allDisplayChannels
             .distinctUntilChangedBy { list -> list.size to list.fold(0) { h, c -> h * 31 + c.name.hashCode() } }
             .map { LeagueNetworks.find(it) }
             .flowOn(Dispatchers.Default),
@@ -749,7 +749,7 @@ class SportsRepository @Inject constructor(
         _finding.update { it + 1 }
         try {
             val now = System.currentTimeMillis()
-            val picks = SportsPickedChannels.resolve(settings.value, channelStore.displayChannels.value)
+            val picks = SportsPickedChannels.resolve(settings.value, channelStore.allDisplayChannels.value)
             val current = events.value.firstOrNull { it.id == ev.id } ?: ev
             val result = sportsCatching {
                 matcher.match(SportsMatcher.Input(
@@ -2650,7 +2650,7 @@ class SportsRepository @Inject constructor(
                 GamesKey(n, games, details)
             }.distinctUntilChanged(),
             // Your channels (any added, removed or renamed in a playlist update).
-            channelStore.displayChannels.map { list ->
+            channelStore.allDisplayChannels.map { list ->
                 var h = 17L
                 for (c in list) h = h * 31 + c.key.hashCode()
                 list.size to h
@@ -2709,7 +2709,7 @@ class SportsRepository @Inject constructor(
         scope.launch {
             val saved = withContext(Dispatchers.IO) { runCatching { File(dir, "matches.json").takeIf { it.exists() }?.readText() }.getOrNull() }
             if (saved != null) {
-                val all = channelStore.displayChannels.first { it.isNotEmpty() }
+                val all = channelStore.allDisplayChannels.first { it.isNotEmpty() }
                 if (_matches.value.isEmpty() || synchronized(gameSearches) { gameSearches.isNotEmpty() }) runCatching { restoreMatches(saved, all) }
             }
             val searchedDuringRestore = synchronized(gameSearches) { initialMatchesRead = true; gameSearches.isNotEmpty() }
@@ -2975,7 +2975,7 @@ class SportsRepository @Inject constructor(
                               sp: SportsSettings = settings.value): List<LiveChannel> {
         // Channels you picked yourself (Fix Channel) count even in a hidden group (also
         // after the provider renamed them).
-        val all = channelStore.displayChannels.value
+        val all = channelStore.allDisplayChannels.value
         val picked = SportsPickedChannels.keys(SportsPickedChannels.resolve(sp, all))
         // Nothing hidden or locked: the channel list itself, not another copy of it.
         return all.filterOrSame { ch ->
@@ -2992,7 +2992,7 @@ class SportsRepository @Inject constructor(
      * the guide; the next round replaces them.
      */
     private suspend fun restoreSavedGuideEvents() = withContext(Dispatchers.Default) {
-        channelStore.displayChannels.first { it.isNotEmpty() }
+        channelStore.allDisplayChannels.first { it.isNotEmpty() }
         if (guideListings.value != null) return@withContext
         val live = prefs.settings.first()
         val user = prefs.userState.first()
@@ -3024,7 +3024,7 @@ class SportsRepository @Inject constructor(
             val live = prefs.settings.first()
             val user = prefs.userState.first()
             val saved = settings.value
-            val all = channelStore.displayChannels.value
+            val all = channelStore.allDisplayChannels.value
             val channels = matchChannels(live, user, saved)
             val rules = SportsPickedChannels.resolve(saved, all)
             val now = System.currentTimeMillis()
@@ -3047,7 +3047,7 @@ class SportsRepository @Inject constructor(
             }
             job.ensureActive()
             synchronized(gameSearches) {
-                check(all === channelStore.displayChannels.value && guideVersion == guideDb.changes &&
+                check(all === channelStore.allDisplayChannels.value && guideVersion == guideDb.changes &&
                     saved == settings.value && edits == channelEdits && profile == prefs.currentProfile) {
                     "The guide or channel settings changed during the search"
                 }
@@ -3072,7 +3072,7 @@ class SportsRepository @Inject constructor(
             val shift = live.epgOffsetMinutes * MINUTE
             val saved = settings.value
             // Your picks on channels the provider has since renamed: on the renamed channel.
-            val s = SportsPickedChannels.resolve(saved, channelStore.displayChannels.value)
+            val s = SportsPickedChannels.resolve(saved, channelStore.allDisplayChannels.value)
             // My Sports also shows saved cards that plainEvents replaced with a guide card.
             // They need the same channel search and saved choices, within the existing horizon.
             val requested = synchronized(gameSearches) {
@@ -3198,7 +3198,7 @@ class SportsRepository @Inject constructor(
     private fun keepPicksMadeMeanwhile(found: Map<String, List<ChannelMatch>>, before: SportsSettings): Map<String, List<ChannelMatch>> {
         val latest = settings.value
         if (latest.eventChannels == before.eventChannels && latest.blocked == before.blocked) return found
-        val channels = channelStore.displayChannels.value
+        val channels = channelStore.allDisplayChannels.value
         val now = SportsPickedChannels.resolve(latest, channels)
         // Only the picks that changed, not a lookup of every channel.
         val wanted = now.eventChannels.filter { (id, _) -> before.eventChannels[id] != latest.eventChannels[id] }
@@ -3821,7 +3821,7 @@ class SportsRepository @Inject constructor(
     }.also {
         // Show it on the game straight away (the next channel search keeps it there), and
         // search again now rather than waiting for the guide to finish loading.
-        channelStore.displayChannels.value.firstOrNull { it.key == channelKey }?.let { ch ->
+        channelStore.allDisplayChannels.value.firstOrNull { it.key == channelKey }?.let { ch ->
             val mine = ChannelMatch(ch, 200, MatchReason.YourPick, null, SportsMatcher.nameQuality(ch.name), false)
             synchronized(gameSearches) {
                 channelEdits++
@@ -3875,7 +3875,7 @@ class SportsRepository @Inject constructor(
      */
     fun channelLinks(): List<ChannelLink> {
         val s = settings.value
-        val channels = channelStore.displayChannels.value.associateBy({ it.key }, { it.name })
+        val channels = channelStore.allDisplayChannels.value.associateBy({ it.key }, { it.name })
         val games = known.value.associateBy { it.id }
         val teams = HashMap<String, String>()
         follows.value.teams.forEach { teams[teamChannelKey(it.leagueId, it.teamId)] = it.name }
@@ -3910,7 +3910,7 @@ class SportsRepository @Inject constructor(
             ?.firstOrNull()?.takeIf { !requireSure || it.sure }
     }
 
-    fun channelsForPicker(): List<LiveChannel> = channelStore.displayChannels.value
+    fun channelsForPicker(): List<LiveChannel> = channelStore.allDisplayChannels.value
 
     /** League Networks: use this channel for the network (saved, and synced with the other Sports settings). */
     fun pickLeagueNetwork(networkId: String, channelKey: String) =

@@ -42,8 +42,8 @@ class LiveTvChannelStore @Inject constructor(
     private val memoFile by lazy { java.io.File(java.io.File(context.filesDir, "livetv"), "name_editor_cache.txt") }
     private var saveJob: kotlinx.coroutines.Job? = null
 
-    /** Channels with the user's renames and renumbering applied. */
-    val displayChannels: StateFlow<List<LiveChannel>> = combine(
+    /** Full list with renames and logos. Sports applies its own profile and parental checks. */
+    val allDisplayChannels: StateFlow<List<LiveChannel>> = combine(
         repository.channels,
         prefs.userState.displayChannelUserChanges(),
         prefs.settings.displayChannelSettingsChanges(),
@@ -54,6 +54,9 @@ class LiveTvChannelStore @Inject constructor(
     ) { channels, user, s, epgLogos, preferEpg ->
         withPickedLogos(withLogos(named(channels, user, s), epgLogos, preferEpg), user.channelLogos)
     }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    val displayChannels = allDisplayChannels.forLiveTv(prefs.playlists)
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     private val channelKeys = ChannelKeyLookup<LiveChannel> { it.key }
 

@@ -954,4 +954,7 @@
     <string name="iptv_xtream_backup_hosts">Backup servers (optional, comma-separated)</string>
     <string name="iptv_xtream_backup_hosts_error">Enter up to five HTTP or HTTPS server addresses without logins or query parameters.</string>
     <string name="iptv_multiview_make_primary">Make primary</string>
+    <string name="iptv_settings_sports_only">Sports Hub Only</string>
+    <string name="iptv_settings_sports_only_value">Sports Hub Only: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Hide these channels from Live TV. Sports Hub can still find and play them.</string>
 </resources>

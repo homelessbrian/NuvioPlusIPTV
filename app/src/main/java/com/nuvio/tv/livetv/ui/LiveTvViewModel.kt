@@ -265,7 +265,7 @@ class LiveTvViewModel @Inject constructor(
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    private val eventChannels = repository.channels.map(::GuideEventChannels)
+    private val eventChannels = repository.guideChannels.map(::GuideEventChannels)
         .flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), replay = 1)
 
     private val channelNameSchedules = combine(
@@ -286,7 +286,7 @@ class LiveTvViewModel @Inject constructor(
         listings to EventGuidePrograms.merge(listings, inferred, assigned)
     }
 
-    private val hasSources: StateFlow<Boolean> = prefs.playlists.map { it.isNotEmpty() }
+    private val hasSources: StateFlow<Boolean> = prefs.playlists.map { sources -> sources.any { !it.sportsOnly } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     /**
@@ -344,7 +344,7 @@ class LiveTvViewModel @Inject constructor(
     )
 
     private val guideFilteredChannels = combine(
-        displayChannels, repository.channels,
+        displayChannels, repository.guideChannels,
         combine(guideFilters, userState.map { it.epgOverrides.keys }.distinctUntilChanged()) { filters, overrides ->
             filters to overrides
         },
@@ -368,7 +368,7 @@ class LiveTvViewModel @Inject constructor(
         }
     }.flowOn(Dispatchers.Default)
 
-    private val stationIndex = combine(repository.channels, prefs.playlists.map { list -> list.map { it.id } }.distinctUntilChanged(),
+    private val stationIndex = combine(repository.guideChannels, prefs.playlists.map { list -> list.filterNot { it.sportsOnly }.map { it.id } }.distinctUntilChanged(),
         settings.distinctUntilChanged { a, b -> a.groupDuplicateChannels == b.groupDuplicateChannels &&
             a.backupGroupBy == b.backupGroupBy && a.backupSourceOrder == b.backupSourceOrder &&
             a.backupQualityOrder == b.backupQualityOrder && a.backupGroupOrder == b.backupGroupOrder }
@@ -427,7 +427,7 @@ class LiveTvViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             if (repository.channels.value.isNotEmpty()) { softRetired = true; return@launch }
             val file = repository.softLaunchFile() ?: return@launch
-            val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled }.map { it.id })
+            val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled && !it.sportsOnly }.map { it.id })
             val snap = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.read(file, key, repository::indexedSavedGroup) ?: return@launch
             if (softRetired || repository.channels.value.isNotEmpty()) return@launch
             softLaunch.value = LiveTvUiState(
@@ -460,7 +460,7 @@ class LiveTvViewModel @Inject constructor(
                 lastSig = sig
                 withContext(Dispatchers.IO) {
                     val file = repository.softLaunchFile() ?: return@withContext
-                    val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled }.map { it.id })
+                    val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled && !it.sportsOnly }.map { it.id })
                     // All Channels and Favorites can also use the index for rows from their main playlist group.
                     val group = shown.groupingBy { it.groupId }.eachCount().maxByOrNull { it.value }?.key
                     com.nuvio.tv.livetv.data.LiveTvSoftLaunch.write(
@@ -1861,7 +1861,7 @@ class LiveTvViewModel @Inject constructor(
             out += com.nuvio.tv.livetv.data.LogoChoice(u, name, from, group, sc)
         }
         // Your other playlists (and other copies of this channel in the same one).
-        if ("playlists" !in off) repository.channels.value.asSequence()
+        if ("playlists" !in off) repository.guideChannels.value.asSequence()
             .filter { it.key != channel.key && !it.logo.isNullOrBlank() }
             .map { it to maxOf(score(norm(it.name)), it.tvgName?.let { n -> score(norm(n)) } ?: 0) }
             .filter { it.second > 0 }
@@ -1909,7 +1909,7 @@ class LiveTvViewModel @Inject constructor(
 
     /** Playlist id -> name, for the playlist headings in the group list. */
     val playlistNames: StateFlow<Map<String, String>> = prefs.playlists
-        .map { list -> list.associate { it.id to it.name } }
+        .map { list -> list.filterNot { it.sportsOnly }.associate { it.id to it.name } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** Add-on channel lists (id → whether guide matching by name is on), for their heading's menu. */
@@ -2004,6 +2004,10 @@ class LiveTvViewModel @Inject constructor(
         prefs.deleteCustomGroup(groupId)
         if (session.currentGroupId.value == groupId) selectGroup(uiState.value.defaultGroupId)
     }
+
+    /** Sports replays can come from a playlist omitted from all regular channel pickers. */
+    internal fun sportsChannelByKey(key: String): LiveChannel? =
+        channelStore.allDisplayChannels.value.firstOrNull { it.key == key }
 
     fun channelByKey(key: String?): LiveChannel? =
         key?.let { k ->
@@ -2287,7 +2291,7 @@ class LiveTvViewModel @Inject constructor(
         val profile = prefs.currentProfile
         val key = prefs.userState.first().lastChannelKey ?: return null
         val channels = withTimeoutOrNull(15_000) {
-            displayChannels.first { list -> list.any { it.key == key } }
+            channelStore.allDisplayChannels.first { list -> list.any { it.key == key } }
         } ?: return null
         val channel = channels.firstOrNull { it.key == key } ?: return null
         if (!lastChannelAllowed(channel, profile) || skipCrashed(key)) return null
@@ -2332,7 +2336,7 @@ class LiveTvViewModel @Inject constructor(
         val settings = prefs.currentSettings()
         val user = prefs.userState.first()
         val configured = if (fullscreen) settings.autoPlayLastChannel else settings.resumeLastInPreview && settings.showPreview
-        return configured && prefs.currentPlaylists().any { it.id == channel.sourceId && it.liveEnabled } &&
+        return configured && prefs.currentPlaylists().any { it.id == channel.sourceId && it.liveEnabled && !it.sportsOnly } &&
             prefs.currentProfile == profile && user.lastChannelKey == channel.key &&
             liveTvChannelVisibility(listOf(channel), user, settings).visible.isNotEmpty()
     }

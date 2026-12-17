@@ -28,6 +28,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.collectLatest
@@ -118,6 +120,10 @@ class LiveTvRepository @Inject constructor(
 
     private val _channels = MutableStateFlow<List<LiveChannel>>(emptyList())
     val channels: StateFlow<List<LiveChannel>> = _channels.asStateFlow()
+
+    /** Provider names for guide filters, grouping and backups. Matching and guide downloads use all channels. */
+    internal val guideChannels = channels.forLiveTv(prefs.playlists)
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** Programs keyed by [LiveChannel.key], sorted by start. Offset is not applied here. */
     private val _programs = MutableStateFlow<Map<String, List<EpgProgram>>>(emptyMap())
@@ -249,12 +255,12 @@ class LiveTvRepository @Inject constructor(
 
     // ---------------------------------------------------------------- sources CRUD
 
-    suspend fun addPlaylist(name: String, url: String, userAgent: String = "", epgUrl: String = "", importVod: Boolean = true): String {
+    suspend fun addPlaylist(name: String, url: String, userAgent: String = "", epgUrl: String = "", importVod: Boolean = true, sportsOnly: Boolean = false): String {
         val id = UUID.randomUUID().toString()
         prefs.updatePlaylists {
             it + PlaylistSource(
                 id = id, name = name.ifBlank { statusText(R.string.iptv_settings_support_playlist_fallback) }, url = url.trim(), userAgent = userAgent.trim(),
-                importVod = importVod, vodSwitchSet = !importVod
+                importVod = importVod, vodSwitchSet = !importVod, sportsOnly = sportsOnly
             )
         }
         val guideId = addGuideForNewPlaylist(id, name.ifBlank { statusText(R.string.iptv_settings_support_playlist_fallback) }, epgUrl)
@@ -349,7 +355,8 @@ class LiveTvRepository @Inject constructor(
         importVod: Boolean = true,
         importLive: Boolean = true,
         epgUrl: String = "",
-        backupHosts: List<String> = emptyList()
+        backupHosts: List<String> = emptyList(),
+        sportsOnly: Boolean = false
     ): String {
         val id = UUID.randomUUID().toString()
         // Accept a pasted full link: keep just the server, and take the login from it if needed.
@@ -362,6 +369,7 @@ class LiveTvRepository @Inject constructor(
                 xtreamServer = PlaylistSource.cleanXtreamServer(server),
                 xtreamUsername = user, xtreamPassword = pass,
                 xtreamBackupHosts = backupHosts,
+                sportsOnly = sportsOnly,
                 importVod = importVod,
                 importLive = importLive
             )
@@ -372,10 +380,10 @@ class LiveTvRepository @Inject constructor(
         return id
     }
 
-    suspend fun addStalker(name: String, config: com.nuvio.stalker.StalkerConfig, importVod: Boolean = true, importLive: Boolean = true, useEmbeddedEpg: Boolean = true, epgUrl: String = ""): String {
+    suspend fun addStalker(name: String, config: com.nuvio.stalker.StalkerConfig, importVod: Boolean = true, importLive: Boolean = true, useEmbeddedEpg: Boolean = true, epgUrl: String = "", sportsOnly: Boolean = false): String {
         val id = UUID.randomUUID().toString()
         prefs.updatePlaylists { it + PlaylistSource(id, name.ifBlank { statusText(R.string.iptv_repository_default_stalker_name) }, "",
-            sourceType = "stalker", stalkerConfig = config, importVod = importVod, importLive = importLive, useEmbeddedEpg = useEmbeddedEpg) }
+            sourceType = "stalker", stalkerConfig = config, importVod = importVod, importLive = importLive, useEmbeddedEpg = useEmbeddedEpg, sportsOnly = sportsOnly) }
         val guideId = addGuideForNewPlaylist(id, name.ifBlank { statusText(R.string.iptv_repository_default_stalker_name) }, epgUrl)
         scope.launch { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOfNotNull(id, guideId)) }
         return id
@@ -407,6 +415,12 @@ class LiveTvRepository @Inject constructor(
             )
         } else input
         val saved = prefs.currentPlaylists().firstOrNull { it.id == source.id }
+        // Visibility alone does not invalidate credentials, channel data or guide listings.
+        if (saved != null && saved.sportsOnly != source.sportsOnly &&
+            sameSetup(saved.copy(sportsOnly = source.sportsOnly), source) && saved.name == source.name) {
+            setSportsOnly(source.id, source.sportsOnly)
+            return
+        }
         // Only the name changed: nothing to download again (an add-on list was asked for again
         // and could fail with "no longer offers" while its channels were fine).
         if (saved != null && saved.name != source.name && sameSetup(saved, source)) {
@@ -683,6 +697,10 @@ class LiveTvRepository @Inject constructor(
 
     /** "Prefer HLS for Catch-Up" switched on: every playlist tries HLS again on its next replay. */
     suspend fun forgetLearnedCatchupHls() = prefs.forgetLearnedCatchupHls(null)
+
+    suspend fun setSportsOnly(id: String, enabled: Boolean) {
+        prefs.updatePlaylists { list -> list.map { if (it.id == id) it.copy(sportsOnly = enabled) else it } }
+    }
 
     /** "Prefer logos from playlist / EPG" for one playlist: only the logos change, nothing reloads. */
     suspend fun setPlaylistLogoSource(id: String, logoSource: String) {

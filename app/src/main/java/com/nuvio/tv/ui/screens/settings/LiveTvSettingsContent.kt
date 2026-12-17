@@ -517,6 +517,7 @@ internal fun LiveTvSettingsContent(
                                 pl.hasCatalog && pl.enabled && !pl.importLive && pl.importVod -> context.getString(R.string.iptv_settings_movies_series_only_tv_channels_off)
                                 pl.hasCatalog && pl.enabled && !pl.importLive && !pl.importVod -> context.getString(R.string.iptv_settings_nothing_included_turn_on_tv_channels_or_movies)
                                 else -> sourceStatus(context, pl.enabled, pl.lastUpdatedMs, pl.lastError, context.resources.getQuantityString(R.plurals.iptv_settings_channel_count, pl.channelCount, pl.channelCount)) +
+                                    (if (pl.liveEnabled && pl.sportsOnly) " · " + context.getString(R.string.iptv_settings_sports_only) else "") +
                                     (if (pl.hasVod && pl.importVod && pl.enabled) context.getString(R.string.iptv_settings_movies_series) else "")
                             } + (account?.let { expiryLabel(context, it) }?.let { context.getString(R.string.iptv_settings_expires_1_s, it) } ?: ""),
                             value = when {
@@ -2152,9 +2153,12 @@ internal fun LiveTvSettingsContent(
                 FormField(context.getString(R.string.iptv_settings_user_agent_optional), context.getString(R.string.iptv_settings_leave_empty_for_default))
             ),
             onDismiss = close,
-            onSave = { v, _ -> if (v[1].isNotBlank()) viewModel.addPlaylist(v[0], v[1], v[3], epgUrl = v[2]); close() },
+            onSave = { _, _ -> },
             toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to true,
-            onSaveBoth = { v, _, vod -> if (v[1].isNotBlank()) viewModel.addPlaylist(v[0], v[1], v[3], epgUrl = v[2], importVod = vod); close() }
+            onSaveAll = { v, _, vod, _, sports ->
+                if (v[1].isNotBlank()) viewModel.addPlaylist(v[0], v[1], v[3], epgUrl = v[2], importVod = vod, sportsOnly = sports)
+                close()
+            }
         )
         LiveDialog.AddXtream -> SourceFormDialog(
             title = context.getString(R.string.iptv_settings_add_xtream_codes_login_2),
@@ -2174,16 +2178,16 @@ internal fun LiveTvSettingsContent(
             onSave = { _, _ -> },
             toggleLive = context.getString(R.string.iptv_settings_include_tv_channels) to true,
             toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to true,
-            onSaveAll = { v, _, vod, live ->
-                if (v[1].isNotBlank()) viewModel.addXtream(v[0], v[1], v[2], v[3], importVod = vod, importLive = live, epgUrl = v[4],
+            onSaveAll = { v, _, vod, live, sports ->
+                if (v[1].isNotBlank()) viewModel.addXtream(v[0], v[1], v[2], v[3], importVod = vod, importLive = live, epgUrl = v[4], sportsOnly = sports,
                     backupHosts = checkNotNull(com.nuvio.tv.livetv.model.XtreamBackupHosts.parse(v[5], v[1])))
                 close()
             }
         )
         LiveDialog.AddStalker -> StalkerSourceDialog(
             onDismiss = close,
-            onSave = { name, config, guide, vod, live, epgUrl ->
-                viewModel.addStalker(name, config, vod, live, guide, epgUrl)
+            onSave = { name, config, guide, vod, live, epgUrl, sports ->
+                viewModel.addStalker(name, config, vod, live, guide, epgUrl, sports)
                 close()
             }
         )
@@ -2217,6 +2221,13 @@ internal fun LiveTvSettingsContent(
                     if (d.source.lineupM3uUrl.isNullOrBlank()) R.string.iptv_settings_xtream_lineup_provider else R.string.iptv_settings_xtream_lineup_m3u
                 ) to { withLogins { dialog = LiveDialog.XtreamLineup(d.source) } } else null,
                 context.getString(R.string.iptv_settings_update_now) to { viewModel.updatePlaylistNow(d.source); close() },
+                if (d.source.liveEnabled) context.getString(
+                    R.string.iptv_settings_sports_only_value,
+                    context.getString(if (d.source.sportsOnly) R.string.iptv_settings_on else R.string.iptv_settings_off)
+                ) to {
+                    viewModel.setSportsOnly(d.source.id, !d.source.sportsOnly)
+                    close()
+                } else null,
                 (if (d.source.enabled) context.getString(R.string.iptv_settings_disable) else context.getString(R.string.iptv_settings_enable)) to { viewModel.setPlaylistEnabled(d.source.id, !d.source.enabled); close() },
                 context.getString(R.string.iptv_settings_delete_playlist) to { dialog = LiveDialog.ConfirmDeletePlaylist(d.source) },
                 // Add-on lists: their channels get listings by channel name; off when the matches are wrong.
@@ -2327,9 +2338,9 @@ internal fun LiveTvSettingsContent(
                     }
                 )
             } else if (src.isStalker) {
-                StalkerSourceDialog(src, hidePassword = com.nuvio.tv.livetv.parental.ParentalControls.hideLogins(s), onDismiss = close, onSave = { name, config, guide, vod, live, _ ->
+                StalkerSourceDialog(src, hidePassword = com.nuvio.tv.livetv.parental.ParentalControls.hideLogins(s), onDismiss = close, onSave = { name, config, guide, vod, live, _, sports ->
                     viewModel.savePlaylist(src.copy(name = name, sourceType = "stalker", stalkerConfig = config,
-                        useEmbeddedEpg = guide, importVod = vod, importLive = live))
+                        useEmbeddedEpg = guide, importVod = vod, importLive = live, sportsOnly = sports))
                     close()
                 })
             } else if (src.isXtream) {
@@ -2353,11 +2364,12 @@ internal fun LiveTvSettingsContent(
                     toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to src.importVod,
                     onDismiss = close,
                     onSave = { _, _ -> },
-                    onSaveAll = { v, t, vod, live ->
+                    sportsOnly = src.sportsOnly,
+                    onSaveAll = { v, t, vod, live, sports ->
                         viewModel.savePlaylist(
                             src.copy(
                                 name = v[0], xtreamServer = v[1], xtreamUsername = v[2], xtreamPassword = v[3],
-                                userAgent = v[4], useEmbeddedEpg = t, importVod = vod, importLive = live,
+                                userAgent = v[4], useEmbeddedEpg = t, importVod = vod, importLive = live, sportsOnly = sports,
                                 xtreamBackupHosts = checkNotNull(com.nuvio.tv.livetv.model.XtreamBackupHosts.parse(v[5], v[1]))
                             )
                         )
@@ -2375,15 +2387,13 @@ internal fun LiveTvSettingsContent(
                     toggle = context.getString(R.string.iptv_settings_load_guide_linked_in_playlist) to src.useEmbeddedEpg,
                     toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to src.importVod,
                     onDismiss = close,
-                    onSave = { v, t ->
-                        viewModel.savePlaylist(src.copy(name = v[0], url = v[1], userAgent = v[2], useEmbeddedEpg = t))
-                        close()
-                    },
-                    onSaveBoth = { v, t, vod ->
+                    onSave = { _, _ -> },
+                    sportsOnly = src.sportsOnly,
+                    onSaveAll = { v, t, vod, _, sports ->
                         viewModel.savePlaylist(
                             src.copy(
                                 name = v[0], url = v[1], userAgent = v[2], useEmbeddedEpg = t, importVod = vod,
-                                vodSwitchSet = src.vodSwitchSet || vod != src.importVod
+                                sportsOnly = sports, vodSwitchSet = src.vodSwitchSet || vod != src.importVod
                             )
                         )
                         close()
@@ -3376,7 +3386,7 @@ private fun StalkerSourceDialog(
     source: PlaylistSource? = null,
     hidePassword: Boolean = false,
     onDismiss: () -> Unit,
-    onSave: (String, com.nuvio.stalker.StalkerConfig, Boolean, Boolean, Boolean, String) -> Unit
+    onSave: (String, com.nuvio.stalker.StalkerConfig, Boolean, Boolean, Boolean, String, Boolean) -> Unit
 ) {
     val context = LocalContext.current
     val config = source?.stalkerConfig
@@ -3415,10 +3425,11 @@ private fun StalkerSourceDialog(
         toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to (source?.importVod ?: true),
         onDismiss = onDismiss,
         onSave = { _, _ -> },
-        onSaveAll = { values, guide, vod, live ->
+        sportsOnly = source?.sportsOnly ?: false,
+        onSaveAll = { values, guide, vod, live, sports ->
             onSave(values[0], com.nuvio.stalker.StalkerConfig(values[1], values[2], values[3 + o], values[4 + o], values[5 + o],
                 values[6 + o], values[7 + o], values[8 + o], values[9 + o].ifBlank { "UTC" }, values[10 + o].ifBlank { "en" }), guide, vod, live,
-                if (o == 1) values[3] else "")
+                if (o == 1) values[3] else "", sports)
         }
     )
 }
@@ -3439,12 +3450,12 @@ private fun SourceFormDialog(
     onDismiss: () -> Unit,
     onSave: (List<String>, Boolean) -> Unit,
     toggle: Pair<String, Boolean>? = null,
-    /** A second switch (Xtream: import movies & series); its value goes to [onSaveBoth]. */
+    /** Import movies and series independently of the live channel switches. */
     toggle2: Pair<String, Boolean>? = null,
-    onSaveBoth: ((List<String>, Boolean, Boolean) -> Unit)? = null,
+    sportsOnly: Boolean = false,
     /** Xtream: "Include TV channels", shown first. Its value goes to [onSaveAll]. */
     toggleLive: Pair<String, Boolean>? = null,
-    onSaveAll: ((values: List<String>, guide: Boolean, vod: Boolean, live: Boolean) -> Unit)? = null,
+    onSaveAll: ((values: List<String>, guide: Boolean, vod: Boolean, live: Boolean, sports: Boolean) -> Unit)? = null,
     advancedFrom: Int? = null,
     validate: ((List<String>) -> String?)? = null,
     preserveWhitespaceAt: Set<Int> = emptySet(),
@@ -3457,6 +3468,7 @@ private fun SourceFormDialog(
     var toggleValue by remember { mutableStateOf(toggle?.second ?: true) }
     var toggle2Value by remember { mutableStateOf(toggle2?.second ?: true) }
     var toggleLiveValue by remember { mutableStateOf(toggleLive?.second ?: true) }
+    var sportsOnlyValue by remember { mutableStateOf(sportsOnly) }
     val firstField = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         delay(80)
@@ -3501,6 +3513,14 @@ private fun SourceFormDialog(
                 onToggle = { toggleLiveValue = !toggleLiveValue }
             )
         }
+        if (onSaveAll != null && toggleLiveValue) {
+            SettingsToggleRow(
+                title = context.getString(R.string.iptv_settings_sports_only),
+                subtitle = context.getString(R.string.iptv_settings_sports_only_help),
+                checked = sportsOnlyValue,
+                onToggle = { sportsOnlyValue = !sportsOnlyValue }
+            )
+        }
         // The guide switch only matters when TV channels are included.
         if (toggle != null && (toggleLive == null || toggleLiveValue)) {
             SettingsToggleRow(
@@ -3534,8 +3554,7 @@ private fun SourceFormDialog(
                     }
                     formError = validate?.invoke(v)
                     if (formError == null) when {
-                        onSaveAll != null -> onSaveAll(v, toggleValue, toggle2Value, toggleLiveValue)
-                        onSaveBoth != null -> onSaveBoth(v, toggleValue, toggle2Value)
+                        onSaveAll != null -> onSaveAll(v, toggleValue, toggle2Value, toggleLiveValue, sportsOnlyValue)
                         else -> onSave(v, toggleValue)
                     }
                 },
