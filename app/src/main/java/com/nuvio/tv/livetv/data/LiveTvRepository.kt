@@ -1526,7 +1526,6 @@ class LiveTvRepository @Inject constructor(
     private suspend fun loadBaseChannels(keys: List<String>, token: Int = guideShowing.get()) {
         if (PlaybackMemory.compact.value) return
         val profile = prefs.activeProfileId.value
-        val revision = guideDb.changes
         if (token != guideShowing.get()) return
         val at = guideClock()
         // A row request after eviction must not scan or rebuild the entire channel map.
@@ -1542,9 +1541,27 @@ class LiveTvRepository @Inject constructor(
         val got = browsingNowNext(at, request.keys, generation = token) ?: return
         rangeMutex.withLock {
             if (token != guideShowing.get()) return
-            if (PlaybackMemory.compact.value || profile != prefs.activeProfileId.value || revision != guideDb.changes) return
+            if (PlaybackMemory.compact.value || profile != prefs.activeProfileId.value) return
             guideNowNext.record(request, got)
             publishGuideBase(guideNowNext.programs())
+        }
+    }
+
+    /** Prioritize the first cards. Ending order and hidden placeholders also
+     * need the remainder of the selected row. Never run that pass behind Details. */
+    internal suspend fun loadHomeGuide(keys: List<String>) {
+        if (keys.isEmpty() || !guideInDb || BackgroundWork.onDemandPlaying.value) return
+        val profile = prefs.activeProfileId.value
+        val token = guideShowing.get()
+        fun visible() = profile == prefs.activeProfileId.value && token == guideShowing.get() &&
+            !BackgroundWork.onDemandPlaying.value &&
+            (!partialGuide.value || PlaybackMemory.destination.value == PlaybackMemory.Destination.HOME)
+        if (!visible()) return
+        withContext(Dispatchers.IO) {
+            loadBaseChannels(guideKeysFor(keys.take(200)), token)
+            if (keys.size > 200 && visible() && partialGuide.value) {
+                loadBaseChannels(guideKeysFor(keys.drop(200)), token)
+            }
         }
     }
 
@@ -1818,7 +1835,15 @@ class LiveTvRepository @Inject constructor(
                 guideNowNext.retainKeys(live)
                 guideNowNext.due(live, at)
             }
-            if (keys.isEmpty()) return@launch
+            if (keys.isEmpty()) {
+                rangeMutex.withLock {
+                    if (partialGuide.value && token == guideShowing.get() && live.isNotEmpty()) {
+                        publishGuideBase(guideNowNext.programs())
+                        partialGuide.value = false
+                    }
+                }
+                return@launch
+            }
             val priority = (guideViewport.keys + pinnedGuideWindows().keys + priorityKeys()).distinct()
             val prioritySet = priority.toHashSet()
             val due = keys.toHashSet()
@@ -3972,7 +3997,7 @@ class LiveTvRepository @Inject constructor(
             }
             guideRangeCache.removeAll(changed)
             guideNowNext.removeAll(changed)
-            if (guideInDb && !partialGuide.value) guideNowNext.record(changed.filter { it in mappedGuideKeys() }, remapped, at)
+            if (guideInDb && !PlaybackMemory.compact.value) guideNowNext.record(changed.filter { it in mappedGuideKeys() }, remapped, at)
             fullRangeChannels.removeAll(changed)
             token
         }

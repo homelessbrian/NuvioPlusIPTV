@@ -70,36 +70,36 @@ class LiveTvHomeRowViewModel @Inject constructor(
         homeRowEntries(
             list, progs, nowMs, s.epgOffsetMinutes, s.homeRowHidePlaceholders, s.homeRowSort, repository::guideKeyFor
         )
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), emptyList())
 
     init {
         viewModelScope.launch(Dispatchers.Default) {
             repository.needsHomeGuide.distinctUntilChanged().collectLatest { generation ->
                 if (generation == null) return@collectLatest
                 _now.value = System.currentTimeMillis()
-                repository.loadChannelsNow(rowChannels.replayCache.lastOrNull()?.first.orEmpty().take(200).map { it.key })
+                repository.loadHomeGuide(rowChannels.replayCache.lastOrNull()?.first.orEmpty().map { it.key })
             }
         }
         // Google Drive sync (if connected): pick up a newer setup from another TV.
         driveSync.start()
         repository.ensureLoaded(updateCheckDelayMs = 20_000)
         repository.refreshIfStale()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             while (true) {
                 // Nothing to keep up to date while a movie or episode plays in Nuvio's player.
                 com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
                 _now.value = System.currentTimeMillis()
                 // Keep the hours around now loaded from the guide database as time passes.
-                repository.loadChannelsNow(rowChannels.replayCache.lastOrNull()?.first.orEmpty().take(200).map { it.key })
+                repository.loadHomeGuide(rowChannels.replayCache.lastOrNull()?.first.orEmpty().map { it.key })
                 repository.ensureRange(_now.value - 3 * 3_600_000L, _now.value + 12 * 3_600_000L)
                 delay(30_000)
             }
         }
         // The row's channels: their listings straight away, if they aren't loaded yet.
-        viewModelScope.launch {
-            rowChannels.map { (list, s) -> list.take(200).map { it.key } }
+        viewModelScope.launch(Dispatchers.Default) {
+            rowChannels.map { (list, s) -> list.map { it.key } }
                 .distinctUntilChanged()
-                .collectLatest { keys -> if (keys.isNotEmpty()) { delay(1_500); repository.loadChannelsNow(keys) } }
+                .collectLatest { keys -> if (keys.isNotEmpty()) { delay(1_500); repository.loadHomeGuide(keys) } }
         }
     }
 

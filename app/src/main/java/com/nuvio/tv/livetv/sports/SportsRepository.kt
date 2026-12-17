@@ -1385,7 +1385,7 @@ class SportsRepository @Inject constructor(
             }
             // Week, past, and non-league requests can take minutes. Keep the live-score
             // round on its own clock even while those requests are still in progress.
-            if (active && !com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value && extrasJob?.isActive != true) extrasJob = scope.launch {
+            if (active && !com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value && extrasJob?.isCompleted != false) extrasJob = scope.launch {
                 // Cancel only speculative lanes. Their suspended continuations can
                 // hold entire weeks of raw schedules; the score/alert loop is separate.
                 val owner = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]!!
@@ -2749,7 +2749,12 @@ class SportsRepository @Inject constructor(
             if (status.loading && !status.quiet && _matches.value.isNotEmpty() && !pickPending) { matchMissed = true; return@collect }
             // Optional matching waits outside the shared heavy-work lock while a movie plays;
             // recordings and required score updates remain free to run.
-            com.nuvio.tv.livetv.data.BackgroundWork.awaitOnDemandIdle()
+            val held = BackgroundWork.onDemandPlaying.value || matchMissed
+            BackgroundWork.awaitOnDemandIdle()
+            if (held && viewers.value == 0) {
+                delay(1_200)
+                BackgroundWork.awaitOnDemandIdle()
+            }
             // Cleared when the full search starts (below), so a pick made while it waits still counts.
             val picked = pickPending
             val firstSearch = _matches.value.isEmpty()
@@ -2824,15 +2829,21 @@ class SportsRepository @Inject constructor(
                 if (!foreground.value && viewers.value == 0) { matchMissed = true; return@collect }
                 awaitNotWatching()
             }
-            lastFullKey = key
-            lastFullKick = kick
-            lastFullAt = System.currentTimeMillis()
-            lastQuickAt = lastFullAt
+            val playlistChanged = playlistOffPending
             pickPending = false
             playlistOffPending = false
-            lastRun = System.currentTimeMillis()
             val t0 = System.currentTimeMillis()
-            if (!matchOrDefer()) return@collect
+            if (!matchOrDefer()) {
+                if (picked) pickPending = true
+                if (playlistChanged) playlistOffPending = true
+                return@collect
+            }
+            // Only a completed search should throttle retries.
+            lastRun = t0
+            lastFullKey = key
+            lastFullKick = kick
+            lastFullAt = t0
+            lastQuickAt = t0
             lastMatchAt = System.currentTimeMillis()
             val took = lastMatchAt - t0
             if (took > 2_000) LiveTvLoadReport.add("Sports matching took ${took / 1000.0} s (page open: ${viewers.value > 0}; for: $why)")
@@ -2851,7 +2862,6 @@ class SportsRepository @Inject constructor(
     @Volatile private var matchMissed = false
 
     private suspend fun matchOrDefer(quickOnly: Boolean = false): Boolean = try {
-        if (viewers.value == 0 && matchMissed) delay(1_200)
         matchingCheckpoint()
         if (viewers.value == 0) {
             BackgroundWork.awaitLiveTune()
