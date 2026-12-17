@@ -10,22 +10,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,6 +41,7 @@ import com.nuvio.tv.livetv.model.GuideChannelLanguages
 import com.nuvio.tv.livetv.model.GuideListings
 import com.nuvio.tv.livetv.model.OpenGroup
 import com.nuvio.tv.livetv.ui.guideLanguageLabel
+import com.nuvio.tv.livetv.ui.guideListingsLabel
 import com.nuvio.tv.livetv.ui.BarPart
 import com.nuvio.tv.livetv.ui.GuideBackdrops
 import com.nuvio.tv.livetv.ui.GuideInfoPart
@@ -77,6 +84,71 @@ private fun ValueTile(label: String, value: String, modifier: Modifier, requeste
                 if (note != null) MuiText(note, size = 12, color = Mui.Dim)
             }
             MuiText("$value ›", size = 13, weight = FontWeight.Bold, color = Mui.Text.copy(alpha = 0.85f), modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+// Guide filter dropdown contributed by ghbarker (2026) for Nuvio + IPTV.
+// https://github.com/homelessbrian/NuvioPlusIPTV/pull/379
+@Composable
+private fun <T> FilterDropdown(
+    label: String,
+    selected: T,
+    choices: List<T>,
+    nameOf: @Composable (T) -> String,
+    modifier: Modifier,
+    onSelect: (T) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var restoreFocus by remember { mutableStateOf(false) }
+    var anchorWidth by remember { mutableIntStateOf(0) }
+    val anchor = remember { FocusRequester() }
+    val selectedItem = remember { FocusRequester() }
+    fun close() {
+        restoreFocus = true
+        expanded = false
+    }
+    LaunchedEffect(expanded) {
+        if (!expanded && restoreFocus) {
+            delay(100)
+            runCatching { anchor.requestFocus() }
+            restoreFocus = false
+        }
+    }
+    Box(modifier.onSizeChanged { anchorWidth = it.width }) {
+        ValueTile(label, nameOf(selected), Modifier.fillMaxWidth(), requester = anchor) { expanded = true }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = ::close,
+            modifier = Modifier.width(with(LocalDensity.current) { anchorWidth.toDp() }).heightIn(max = 300.dp),
+            containerColor = Mui.Card,
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            LaunchedEffect(Unit) {
+                repeat(4) {
+                    withFrameNanos { }
+                    if (runCatching { selectedItem.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+                }
+            }
+            choices.forEach { choice ->
+                val checked = choice == selected
+                MuiFocusBox(
+                    Modifier.fillMaxWidth().height(42.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    scale = 1f,
+                    requester = selectedItem.takeIf { checked },
+                    fill = Mui.Focus,
+                    onClick = { onSelect(choice); close() },
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        MuiText(nameOf(choice), size = 15, maxLines = 1, modifier = Modifier.weight(1f))
+                        if (checked) MuiText("✓", size = 15, color = Mui.accent)
+                    }
+                }
+            }
         }
     }
 }
@@ -225,26 +297,20 @@ internal fun MuiGuideDisplayPanel(
                 val session = vm.guideFilterSession
                 val filters by session.selection.collectAsState()
                 val languages by session.languages.collectAsState()
-                val choices = listOf("", GuideChannelLanguages.UNKNOWN) + languages.filter { it.isNotEmpty() && it != GuideChannelLanguages.UNKNOWN }
+                val choices = listOf("", GuideChannelLanguages.UNKNOWN) + (languages + filters.language)
+                    .filter { it.isNotEmpty() && it != GuideChannelLanguages.UNKNOWN }
                     .sortedBy { java.util.Locale.forLanguageTag(it).displayLanguage }
                 Heading(stringResource(R.string.livetv_guide_filters), stringResource(R.string.mui_disp_both_tabs))
-                Two({ m -> ValueTile(stringResource(R.string.livetv_guide_filter_language), guideLanguageLabel(filters.language), m) {
-                        val at = choices.indexOf(filters.language)
-                        session.update(filters.copy(language = choices[(at + 1) % choices.size]))
+                Two({ m -> FilterDropdown(stringResource(R.string.livetv_guide_filter_language), filters.language, choices, { guideLanguageLabel(it) }, m) { choice ->
+                        session.update { it.copy(language = choice) }
                     } },
-                    { m -> ValueTile(stringResource(R.string.livetv_guide_filter_listings), stringResource(when (filters.listings) {
-                        GuideListings.ALL -> R.string.livetv_guide_filter_all
-                        GuideListings.AVAILABLE -> R.string.livetv_guide_filter_has_listings
-                        GuideListings.MISSING -> R.string.livetv_guide_filter_no_listings
-                        GuideListings.PLACEHOLDER -> R.string.livetv_guide_filter_placeholder
-                    }), m) {
-                        val all = GuideListings.entries
-                        session.update(filters.copy(listings = all[(all.indexOf(filters.listings) + 1) % all.size]))
+                    { m -> FilterDropdown(stringResource(R.string.livetv_guide_filter_listings), filters.listings, GuideListings.entries, { guideListingsLabel(it) }, m) { choice ->
+                        session.update { it.copy(listings = choice) }
                     } })
                 Two({ m -> SwitchTile(stringResource(R.string.livetv_guide_filter_include_unknown), stringResource(R.string.mui_disp_unknown_note), filters.includeUnknown, m) {
-                        session.update(filters.copy(includeUnknown = !filters.includeUnknown))
+                        session.update { it.copy(includeUnknown = !it.includeUnknown) }
                     } },
-                    { m -> ValueTile(stringResource(R.string.livetv_guide_filter_clear), if (filters.active) on else "", m) { session.update(GuideChannelFilters()) } })
+                    { m -> ValueTile(stringResource(R.string.livetv_guide_filter_clear), if (filters.active) on else "", m) { session.update { GuideChannelFilters() } } })
                 Spacer(Modifier.height(6.dp))
                 ValueTile(stringResource(R.string.iptv_settings_guide_display_all_live_tv_settings), "", Modifier.fillMaxWidth()) { onClose(); onSettings() }
             }

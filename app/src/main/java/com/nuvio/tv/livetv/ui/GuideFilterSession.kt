@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ui
 
+import android.util.Log
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.GuideChannelFilters
@@ -10,10 +11,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 /** Coverage is valid only for the playlist snapshot that was scanned. */
 internal class GuideListingsSnapshot(
@@ -49,27 +50,24 @@ internal class GuideFilterSession(
     private val prefs: LiveTvPreferences,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
-    private val filters = MutableStateFlow(GuideChannelFilters())
-    val selection = filters.asStateFlow()
+    private val edits = Channel<(GuideChannelFilters) -> GuideChannelFilters>(Channel.UNLIMITED)
+    val selection = prefs.guideChannelFilters.stateIn(scope, SharingStarted.Eagerly, GuideChannelFilters())
 
     init {
-        // Kept until cleared (and synced like the other guide choices): follow what's saved.
+        // Apply rapid remote presses in order, with the saved filter as the source of truth.
         scope.launch {
-            prefs.settings.map { it.guideChannelFilters() }.distinctUntilChanged().collect { filters.value = it }
+            for (edit in edits) {
+                try {
+                    prefs.editGuideChannelFilters(edit)
+                } catch (failure: IOException) {
+                    Log.w("GuideFilterSession", "Couldn't save guide filters", failure)
+                }
+            }
         }
     }
 
-    fun update(value: GuideChannelFilters) {
-        filters.value = value
-        scope.launch {
-            prefs.updateSettings {
-                it.copy(
-                    guideFilterLanguage = value.language,
-                    guideFilterIncludeUnknown = value.includeUnknown,
-                    guideFilterListings = value.listings.name
-                )
-            }
-        }
+    fun update(transform: (GuideChannelFilters) -> GuideChannelFilters) {
+        edits.trySend(transform)
     }
 
     val languages = repository.channels.map { channels ->
@@ -118,9 +116,3 @@ internal class GuideFilterSession(
         })
     }.stateIn(scope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), GuideFilterCoverage())
 }
-
-internal fun com.nuvio.tv.livetv.model.LiveTvSettings.guideChannelFilters() = GuideChannelFilters(
-    language = guideFilterLanguage,
-    includeUnknown = guideFilterIncludeUnknown,
-    listings = GuideListings.entries.firstOrNull { it.name == guideFilterListings } ?: GuideListings.ALL
-)

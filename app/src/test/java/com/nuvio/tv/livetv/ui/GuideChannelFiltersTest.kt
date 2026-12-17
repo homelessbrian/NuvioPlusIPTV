@@ -116,6 +116,7 @@ class GuideChannelFiltersTest {
             }
         }
         val prefs = mockk<LiveTvPreferences> {
+            every { guideChannelFilters } returns MutableStateFlow(GuideChannelFilters(listings = GuideListings.AVAILABLE))
             every { settings } returns MutableStateFlow(LiveTvSettings(guideFilterListings = GuideListings.AVAILABLE.name))
         }
         val session = GuideFilterSession(repository, prefs, backgroundScope)
@@ -143,6 +144,36 @@ class GuideChannelFiltersTest {
         runCurrent()
         assertFalse(session.coverage.value.checking)
         assertTrue(session.coverage.value.result.allowsChannel("fox", GuideListings.AVAILABLE))
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun rapidFilterEditsKeepTheirOrderAndDoNotOverwriteOtherChoices() = runTest {
+        val saved = MutableStateFlow(GuideChannelFilters())
+        val finishFirstWrite = CompletableDeferred<Unit>()
+        var writes = 0
+        val prefs = mockk<LiveTvPreferences> {
+            every { guideChannelFilters } returns saved
+            every { settings } returns MutableStateFlow(LiveTvSettings())
+            coEvery { editGuideChannelFilters(any()) } coAnswers {
+                if (++writes == 1) finishFirstWrite.await()
+                saved.value = firstArg<(GuideChannelFilters) -> GuideChannelFilters>()(saved.value)
+            }
+        }
+        val repository = mockk<LiveTvRepository> {
+            every { channels } returns MutableStateFlow(emptyList())
+            every { guideGeneration } returns MutableStateFlow(0)
+            every { status } returns MutableStateFlow(LiveTvStatus())
+        }
+        val session = GuideFilterSession(repository, prefs, backgroundScope)
+        session.update { it.copy(language = "en") }
+        session.update { it.copy(language = "es") }
+        session.update { it.copy(listings = GuideListings.AVAILABLE) }
+        runCurrent()
+        assertEquals(1, writes)
+        finishFirstWrite.complete(Unit)
+        runCurrent()
+        assertEquals(3, writes)
+        assertEquals(GuideChannelFilters(language = "es", listings = GuideListings.AVAILABLE), session.selection.value)
     }
 
     @Test fun `placeholder windows and real provider events stay distinct`() {
