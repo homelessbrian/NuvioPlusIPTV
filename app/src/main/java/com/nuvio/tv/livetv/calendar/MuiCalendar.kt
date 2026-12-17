@@ -329,6 +329,9 @@ internal fun muiCardArt(e: CalendarEntry): String? = when {
     else -> e.episodeImage ?: e.background ?: e.poster
 }
 
+/** One height for the banner on the Week and the Agenda, so it never changes size between them. */
+private val MUI_CAL_BANNER_H = 196.dp
+
 /** The big picture behind a banner: the show's backdrop first. */
 internal fun muiBackdrop(e: CalendarEntry): String? = when {
     e.kind == CalendarKind.GAME -> null
@@ -627,7 +630,7 @@ internal fun MuiAgenda(
             MuiCalBanner(
                 shown, status(shown),
                 if (shown.key == first?.key && !newestFirst) stringResource(R.string.mpb_up_next).uppercase() + " · " + day else day,
-                use24h, now, Modifier.height(204.dp), aboutLines = 2,
+                use24h, now, Modifier.height(MUI_CAL_BANNER_H), aboutLines = 1,
                 onOpen = { onOpen(shown) }, onOptions = { onOptions(shown) },
             )
         }
@@ -720,7 +723,7 @@ internal fun MuiWeek(
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (shown != null) {
             MuiCalBanner(
-                shown, status(shown), dayWord(context, shown.day, today).uppercase(), use24h, now, Modifier.height(176.dp), aboutLines = 0,
+                shown, status(shown), dayWord(context, shown.day, today).uppercase(), use24h, now, Modifier.height(MUI_CAL_BANNER_H), aboutLines = 1,
                 onOpen = { onOpen(shown) }, onOptions = { onOptions(shown) },
             )
         }
