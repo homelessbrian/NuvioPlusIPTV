@@ -2252,7 +2252,8 @@ class LiveTvViewModel @Inject constructor(
                     ChannelPlacement.keyFor(channel.key, g.id) !in userState.value.channelCopies[g.id].orEmpty())
         }
 
-    fun previousChannel(): LiveChannel? = channelByKey(userState.value.previousChannelKey)
+    fun previousChannel(): LiveChannel? =
+        uiState.value.resolvePreviousChannel(userState.value.previousChannelKey, ::channelByKey)
 
     /** The channel to start in the preview when Live TV opens ("Resume last channel in preview"). */
     suspend fun resumeCandidate(): LiveChannel? {
@@ -2677,6 +2678,17 @@ internal fun prepareGuideLists(
             defaultGroupId = defaultGroupId
         )
     }
+}
+
+internal fun LiveTvUiState.resolvePreviousChannel(key: String?, lookup: (String) -> LiveChannel?): LiveChannel? {
+    if (key == null) return null
+    // History stores the original feed. Reuse its visible copy so the guide can
+    // find the same row again, including its custom name and group numbering.
+    if (selectedGroupId.startsWith(ChannelGroup.CUSTOM_PREFIX)) {
+        val spot = ChannelPlacement.keyFor(key, selectedGroupId)
+        channels.firstOrNull { it.key == spot || it.key == key }?.let { return it }
+    }
+    return lookup(key)
 }
 
 internal fun channelInGroup(channel: LiveChannel, groupId: String, user: LiveUserState): Boolean = when {
