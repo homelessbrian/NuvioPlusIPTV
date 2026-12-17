@@ -1247,6 +1247,13 @@ private fun MyRows(
     }
     val reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val heroRows = if (page?.heroes?.isNotEmpty() == true) 1 else 0
+    val gameRows = heroRows + (page?.rows?.size ?: 0)
+    fun Modifier.alignSportsRow(index: Int): Modifier = onFocusChanged { focus ->
+        if (focus.hasFocus && (listState.firstVisibleItemIndex != index || listState.firstVisibleItemScrollOffset != 0)) {
+            listState.requestScrollToItem(index)
+        }
+    }.focusGroup()
     LaunchedEffect(page) {
         val id = ReturnCard.id ?: return@LaunchedEffect
         if (page == null) return@LaunchedEffect
@@ -1274,7 +1281,7 @@ private fun MyRows(
         Spacer(Modifier.height(18.dp))
     }
     Box(Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState), state = listState, verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp)) {
+    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState), state = listState, contentPadding = PaddingValues(start = GLOW_ROOM)) {
         if (page == null || (page.heroes.isEmpty() && page.rows.isEmpty())) {
             item(key = "empty") {
                 Column(Modifier.padding(top = 10.dp)) {
@@ -1285,7 +1292,7 @@ private fun MyRows(
         }
         if (page != null && page.heroes.isNotEmpty()) {
             item(key = "hero") {
-                Column {
+                Column(Modifier.fillParentMaxHeight().alignSportsRow(0)) {
                     SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes))
                     Spacer(Modifier.height(10.dp))
                     GameRowScroll { pad ->
@@ -1301,8 +1308,8 @@ private fun MyRows(
                 }
             }
         }
-        if (page != null) items(page.rows, key = { it.key }) { row ->
-            Column {
+        if (page != null) itemsIndexed(page.rows, key = { _, row -> row.key }) { index, row ->
+            Column(Modifier.fillParentMaxHeight().alignSportsRow(heroRows + index)) {
                 val start = remember(row.events, now / 60_000L) { row.startAt(now) }
                 // The last result sits beside the row's name: the played games themselves stay off to the left.
                 val lastResult = remember(row.events, start) {
@@ -1344,7 +1351,8 @@ private fun MyRows(
         // Your leagues (hold OK to move one) and Follow more, under the games.
         item(key = "followed") {
             MuiRowScroll {
-            LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
+            val placement = if (gameRows > 0) Modifier.fillParentMaxHeight().alignSportsRow(gameRows) else Modifier
+            LazyRow(placement.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
                 items(followed, key = { it.id }) { l -> LeagueBubble(l, l.name, LEAGUE_D, Modifier.width(136.dp), onLong = { onMoveLeague(l) }) { onLeague(l) } }
                 item { LeagueBubble(null, stringResource(R.string.mui_follow_more), LEAGUE_D, Modifier.width(136.dp), icon = Icons.Filled.Add, onClick = onFollow) }
             }
