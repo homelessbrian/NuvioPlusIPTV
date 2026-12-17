@@ -301,7 +301,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         val at = changes
         allGroupsCache?.let { (stamp, ref) -> if (stamp == at) ref.get()?.let { return it } }
         val built = readStableLinks(emptyList()) { readAllGroups() }
-        if (changes == at) allGroupsCache = at to java.lang.ref.SoftReference(built)
+        if (changes == at && !PlaybackMemory.compact.value) allGroupsCache = at to java.lang.ref.SoftReference(built)
         return built
     }
 
@@ -350,6 +350,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     /** Check saved priority channels without scanning the guide's entire channel map. */
     fun mappedChannels(channels: List<String>): Set<String> =
         links(channels).mapTo(HashSet()) { it.ch }
+
+    internal fun releaseReadCache() { allGroupsCache = null }
 
     @Volatile private var allGroupsCache: Pair<Long, java.lang.ref.SoftReference<List<Group>>>? = null
 

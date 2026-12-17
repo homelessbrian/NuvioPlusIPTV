@@ -284,6 +284,13 @@ class HomeLiveRowsViewModel @Inject constructor(
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     init {
+        viewModelScope.launch(Dispatchers.Default) {
+            repository.needsHomeGuide.distinctUntilChanged().collectLatest { generation ->
+                if (generation == null) return@collectLatest
+                _now.value = System.currentTimeMillis()
+                repository.loadChannelsNow(selections.value.values.flatten().map { it.key }.distinct())
+            }
+        }
         // Rows with nothing to show are left off Home (no empty gap where they'd be).
         viewModelScope.launch {
             combine(rows, channelEntries, sportsFallback) { list, channels, sports ->
@@ -294,7 +301,10 @@ class HomeLiveRowsViewModel @Inject constructor(
                         else -> false
                     }
                 }.mapTo(HashSet()) { it.id } as Set<String>
-            }.distinctUntilChanged().collect { homeRows.setEmptyLiveRows(it) }
+            }.distinctUntilChanged().collect {
+                // Releasing listings behind the player is not a Home layout edit.
+                if (!com.nuvio.tv.livetv.data.PlaybackMemory.compact.value) homeRows.setEmptyLiveRows(it)
+            }
         }
         viewModelScope.launch {
             // A Sports row lists games from every league: their saved scores are wanted now.

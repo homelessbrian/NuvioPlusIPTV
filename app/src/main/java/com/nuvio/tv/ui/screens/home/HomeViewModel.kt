@@ -392,6 +392,18 @@ class HomeViewModel @Inject constructor(
         get() = trailerPreviewAudioUrlsState
 
     init {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            com.nuvio.tv.livetv.data.PlaybackMemory.compact.collect { compact ->
+                if (compact) {
+                    synchronized(catalogStateLock) { truncatedRowCache.clear() }
+                    modernCarouselRowBuildCache.apply {
+                        catalogItemCache.clear()
+                        catalogRows.clear()
+                        collectionRows.clear()
+                    }
+                }
+            }
+        }
         viewModelScope.launch {
             layoutPreferenceDataStore.focusedPosterTrailerContinueInDetails.collect { enabled ->
                 continueTrailerInDetails = enabled

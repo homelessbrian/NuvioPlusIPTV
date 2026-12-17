@@ -73,6 +73,13 @@ class LiveTvHomeRowViewModel @Inject constructor(
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
+        viewModelScope.launch(Dispatchers.Default) {
+            repository.needsHomeGuide.distinctUntilChanged().collectLatest { generation ->
+                if (generation == null) return@collectLatest
+                _now.value = System.currentTimeMillis()
+                repository.loadChannelsNow(rowChannels.replayCache.lastOrNull()?.first.orEmpty().take(200).map { it.key })
+            }
+        }
         // Google Drive sync (if connected): pick up a newer setup from another TV.
         driveSync.start()
         repository.ensureLoaded(updateCheckDelayMs = 20_000)

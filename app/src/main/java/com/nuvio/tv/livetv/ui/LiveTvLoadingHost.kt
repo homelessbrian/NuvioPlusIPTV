@@ -33,6 +33,8 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.data.LiveTvRepository
+import com.nuvio.tv.livetv.data.PlaybackMemory
+import com.nuvio.tv.livetv.data.PlaybackMemory.Destination
 import com.nuvio.tv.livetv.ondemand.OnDemandRepository
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -85,12 +87,23 @@ fun LiveTvLoadingHost(navController: NavController) {
     val multiview = route == Screen.LiveTvMultiview.route || route == Screen.SportsMultiview.route
     val playing = route == Screen.LiveTvPlayer.route || route.startsWith("player/") || liveFullscreen || multiview
     val lifecycleOwner = LocalLifecycleOwner.current
+    val destination = when {
+        route.startsWith("player/") -> Destination.PLAYER
+        route == Screen.Home.route -> Destination.HOME
+        route == Screen.LiveTv.route || route == Screen.LiveTvPlayer.route || multiview ||
+            route == Screen.LiveTvSettings.route -> Destination.GUIDE
+        else -> Destination.OTHER
+    }
+    androidx.compose.runtime.LaunchedEffect(destination) {
+        if (destination == Destination.PLAYER) PlaybackMemory.watch(context.applicationContext)
+    }
     DisposableEffect(lifecycleOwner, route) {
         fun updateWorkHold() {
             com.nuvio.tv.livetv.data.BackgroundWork.appResumed.value = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             // Multiview releases its streams on pause, so automatic imports may proceed then.
             val activeMultiview = multiview && lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             com.nuvio.tv.livetv.data.BackgroundWork.updatePlaybackRoute(route, activeMultiview)
+            PlaybackMemory.navigate(destination)
             com.nuvio.tv.core.image.PlaybackImageCache.setOnDemandPlaying(route.startsWith("player/"))
         }
         val observer = LifecycleEventObserver { _, _ -> updateWorkHold() }
@@ -103,6 +116,7 @@ fun LiveTvLoadingHost(navController: NavController) {
     DisposableEffect(Unit) {
         onDispose {
             com.nuvio.tv.livetv.data.BackgroundWork.appResumed.value = false
+            PlaybackMemory.navigate(Destination.OTHER)
             com.nuvio.tv.livetv.data.BackgroundWork.updatePlaybackRoute("")
             com.nuvio.tv.core.image.PlaybackImageCache.setOnDemandPlaying(false)
         }

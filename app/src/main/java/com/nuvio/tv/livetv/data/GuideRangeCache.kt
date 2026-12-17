@@ -30,6 +30,22 @@ internal class GuideRangeCache(
         windows[channel] = known ?: Window(Long.MAX_VALUE, Long.MIN_VALUE)
     }
 
+    /** A schedule or catch-up window may still have an owner behind the player. */
+    fun releaseForPlayback(
+        current: Map<String, List<EpgProgram>>,
+        pinned: Map<String, List<Window>>
+    ): Map<String, List<EpgProgram>> {
+        windows.clear()
+        return buildMap {
+            pinned.forEach { (key, ranges) ->
+                val kept = current[key].orEmpty().filter { p -> ranges.any { it.includes(p) } }
+                if (kept.isNotEmpty()) put(key, kept)
+                // Track cost, without claiming coverage outside the actual pinned intervals.
+                track(key)
+            }
+        }
+    }
+
     fun clear() = windows.clear()
     fun removeAll(channels: Collection<String>) = channels.forEach { windows.remove(it) }
     fun channels(): Set<String> = windows.keys.toSet()

@@ -287,6 +287,9 @@ internal fun rememberWindowShow(vm: SportsViewModel, now: Long): WindowShow? {
         .collectAsStateWithLifecycle(initialValue = 0)
     val channel = vm.windowChannel(state.first)
     val catchupTitle = state.second
+    androidx.compose.runtime.LaunchedEffect(channel?.key, catchupTitle, offset, now / 60_000L) {
+        if (catchupTitle == null) channel?.key?.let(vm::requestWindowChannel)
+    }
     val show = remember(programs, channel?.key, now / 60_000L, offset, catchupTitle) {
         if (channel == null || catchupTitle != null) null else vm.showOnNow(programs, channel.key, now, offset)
     }

@@ -5,12 +5,14 @@ import com.nuvio.tv.livetv.model.EpgProgram
 /** Complete now/next reads, independent of optional browsed hours. Accessed under rangeMutex. */
 internal class GuideNowNext {
     private data class Read(val at: Long, val programs: List<EpgProgram>)
-    private val reads = HashMap<String, Read>()
-    private val pending = HashMap<String, Long>()
+    private var reads = HashMap<String, Read>()
+    private var pending = HashMap<String, Long>()
     private var sequence = 0L
     data class Request internal constructor(val id: Long, val keys: List<String>, val at: Long)
 
-    fun clear() { reads.clear(); pending.clear() }
+    // Drop the backing arrays too. Sequence numbers must survive a clear, or an old
+    // request could satisfy a new request for the same key after a profile switch.
+    fun clear() { reads = HashMap(); pending = HashMap() }
     fun removeAll(keys: Collection<String>) = keys.forEach { reads.remove(it); pending.remove(it) }
     fun retainKeys(keys: Set<String>) { reads.keys.retainAll(keys); pending.keys.retainAll(keys) }
 

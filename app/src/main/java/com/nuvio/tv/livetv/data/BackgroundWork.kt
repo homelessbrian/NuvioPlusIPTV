@@ -105,10 +105,18 @@ object BackgroundWork {
      * checkpoint unwinds the cursor before waiting, so no database lock or partial guide is
      * retained. The read starts again after playback; mandatory recording reads don't use it.
      */
-    suspend fun <T> browsingRead(block: (checkpoint: () -> Unit) -> T): T {
+    suspend fun <T> browsingRead(
+        discardOnTrim: Boolean = false,
+        block: (checkpoint: () -> Unit) -> T
+    ): T {
         val jobContext = currentCoroutineContext()
         while (true) {
-            awaitOnDemandIdle()
+            if (discardOnTrim && onDemandPlaying.value) {
+                val trimmed = kotlinx.coroutines.flow.combine(onDemandPlaying, PlaybackMemory.compact) { playing, compact ->
+                    playing to compact
+                }.first { (playing, compact) -> !playing || compact }.second
+                if (trimmed) throw kotlinx.coroutines.CancellationException("Guide projection released")
+            } else awaitOnDemandIdle()
             jobContext.ensureActive()
             try {
                 return block {

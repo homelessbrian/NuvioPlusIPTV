@@ -33,8 +33,8 @@ class LiveTvChannelStore @Inject constructor(
     // Set up before [displayChannels]: that list starts being worked out on another thread as
     // soon as it is created, and used these while they were still unset (the app closed on
     // opening, now and then: "Null reference used for synchronization").
-    @Volatile private var cleanedFor: Pair<List<LiveChannel>, String>? = null
-    @Volatile private var cleanedCache: Map<String, String> = emptyMap()
+    private class Cleaned(val channels: List<LiveChannel>, val raw: String, val names: Map<String, String>)
+    @Volatile private var cleaned: Cleaned? = null
     // Channel name editor results by original name, for the current list of terms.
     private val memoLock = Any()
     @Volatile private var memoFor: String? = null
@@ -58,6 +58,15 @@ class LiveTvChannelStore @Inject constructor(
     private val channelKeys = ChannelKeyLookup<LiveChannel> { it.key }
 
     init {
+        scope.launch {
+            PlaybackMemory.compact.collect { compact ->
+                if (compact) synchronized(memoLock) {
+                    cleaned = null
+                    memoFor = null
+                    memo = java.util.concurrent.ConcurrentHashMap()
+                }
+            }
+        }
         scope.launch { displayChannels.collectLatest { channelKeys.update(it) } }
     }
 
@@ -142,8 +151,7 @@ class LiveTvChannelStore @Inject constructor(
 
     private fun cleanedNames(channels: List<LiveChannel>, raw: String, terms: List<String>): Map<String, String> {
         if (terms.isEmpty()) return emptyMap()
-        val key = cleanedFor
-        if (key != null && key.first === channels && key.second == raw) return cleanedCache
+        cleaned?.let { if (it.channels === channels && it.raw == raw) return it.names }
         // Each name is only worked out once: the results are kept by name (in memory and on
         // disk), so starting the app or a playlist update only cleans names it hasn't seen.
         // Prefixes the playlist puts on with only a space ("USA ESPN"): worked out per playlist.
@@ -163,9 +171,15 @@ class LiveTvChannelStore @Inject constructor(
             }
             if (n != c.name) out[c.key] = n
         }
-        cleanedCache = out
-        cleanedFor = channels to raw
-        if (added) saveMemo(memoKey, channels)
+        synchronized(memoLock) {
+            if (!PlaybackMemory.compact.value) {
+                cleaned = Cleaned(channels, raw, out)
+                if (added) saveMemo(memoKey, channels)
+            } else if (this.memo === memo) {
+                memoFor = null
+                this.memo = java.util.concurrent.ConcurrentHashMap()
+            }
+        }
         return out
     }
 
@@ -188,8 +202,10 @@ class LiveTvChannelStore @Inject constructor(
                 }
             }
         }
-        memo = fresh
-        memoFor = raw
+        if (!PlaybackMemory.compact.value) {
+            memo = fresh
+            memoFor = raw
+        }
         fresh
     }
 

@@ -1443,6 +1443,8 @@ class LiveTvViewModel @Inject constructor(
     }
 
     /** Guide scrolled ahead or back: load those hours from the guide database if needed. */
+    internal fun requestSearchChannels(keys: List<String>) = repository.loadChannelsNow(keys)
+
     fun ensureGuideRange(fromMs: Long, toMs: Long, channelKeys: List<String>) {
         val shift = settings.value.epgOffsetMinutes * 60_000L
         repository.ensureRange(fromMs - shift, toMs - shift, channelKeys)

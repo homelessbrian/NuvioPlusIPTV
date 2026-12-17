@@ -140,6 +140,15 @@ internal class SportsMatcher(
     )
     @Volatile private var nameData: NameData? = null
 
+    // Name tokens and staged inputs are disposable. Keep the ordered slot/day
+    // results: their disk write may not have completed, and exclusions reuse them.
+    @Synchronized
+    internal fun releaseIndexes() {
+        nameData = null
+        tableRequest = null
+        sportyWords.clear()
+    }
+
     private fun nameData(channels: List<LiveChannel>): NameData {
         checkpoint()
         // The channel list is rebuilt for every search, so it's recognised by its contents.
@@ -167,7 +176,12 @@ internal class SportsMatcher(
             }
         }
         val discNames = names.filter { (_, nn) -> hasWord(nn, "disc golf") }.mapTo(HashSet()) { it.first.key }
-        return NameData(fp, names, tokenIndex, discNames).also { nameData = it }
+        return NameData(fp, names, tokenIndex, discNames).also {
+            synchronized(this) {
+                checkpoint()
+                nameData = it
+            }
+        }
     }
 
     /**
@@ -764,8 +778,19 @@ internal class SportsMatcher(
         for (w in titleWords.sorted()) key = key * 31 + w.hashCode()
         key = key * 17
         for (w in followed.sorted()) key = key * 31 + w.hashCode()
-        fun listings(hits: Map<Long, List<Pair<String, EpgProgram>>>) = GuideListings { exclusions ->
-            days.associate { (ds, _) -> ds to guideEventsFrom(hits[ds].orEmpty(), leagueWords, followedWords, channels, shiftMs, now, exclusions) }
+        fun listings(hits: Map<Long, List<Pair<String, EpgProgram>>>): GuideListings {
+            // The exclusions collector outlives this match. Capture only channels
+            // with hits, using the same resolved channel as the original lookup.
+            val selected = HashMap<String, LiveChannel>()
+            for (bucket in hits.values) bucket.forEachIndexed { index, (id, _) ->
+                if (index % 256 == 0) checkpoint()
+                channels[id]?.let { selected[id] = it }
+            }
+            return GuideListings { exclusions ->
+                days.associate { (ds, _) ->
+                    ds to guideEventsFrom(hits[ds].orEmpty(), leagueWords, followedWords, selected, shiftMs, now, exclusions)
+                }
+            }
         }
         if (savedOnly) {
             // Doesn't use up the one disk read at start: the words may not all be known yet.
@@ -1237,7 +1262,9 @@ internal class SportsMatcher(
     @Volatile private var tableRequest: TableRequest? = null
 
     /** Stage inputs only. Cached day/slot results never pay for optional index preparation. */
+    @Synchronized
     fun configureTable(events: List<SportsEvent>, leagues: List<League>, followedWords: List<String>, now: Long, gentle: Boolean) {
+        checkpoint()
         tableRequest = TableRequest(events, leagues, followedWords, now, gentle)
     }
     private val tableNotes = ArrayList<String>()
