@@ -74,7 +74,7 @@ internal class SharingViewModel @Inject constructor(
     suspend fun setSync(field: SharingField,on: Boolean) {
         val id=profileManager.activeProfileId.value
         val before=SharingPolicy.current
-        SharingPolicy.save(before.withSync(field,id,on).manage(field,id),before.revision)
+        SharingPolicy.save(AccountSwitches.choose(before, field, id, on),before.revision)
     }
     /** "All settings in this group": one save for the whole group; settings that can't change are skipped. */
     suspend fun setScopeAll(fields: List<SharingField>, scope: SharingScope) {
@@ -100,7 +100,7 @@ internal class SharingViewModel @Inject constructor(
         val before=SharingPolicy.current
         val todo=fields.filter { !it.ownerManaged && it.deviceOnly==null }
         if(todo.isEmpty()) return
-        SharingPolicy.save(todo.fold(before) { r,f -> r.withSync(f,id,on).manage(f,id) },before.revision)
+        SharingPolicy.save(todo.fold(before) { r,f -> AccountSwitches.choose(r, f, id, on) },before.revision)
     }
     suspend fun apply(preview: SharingCopyPreview) {
         check(profileManager.isPrimaryProfileActive) {"Open the main profile to copy settings."}

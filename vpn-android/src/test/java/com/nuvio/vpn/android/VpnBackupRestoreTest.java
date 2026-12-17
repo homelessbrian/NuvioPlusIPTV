@@ -83,6 +83,28 @@ public final class VpnBackupRestoreTest {
         assertEquals(new VpnPreferences(ProtectionMode.OFF, FIRST), new AndroidVpnSettings(context).snapshot().forUser(2));
     }
 
+    // Use Android 9 AtomicFile on Windows hosts so existing files can be replaced.
+    @Config(sdk = 28)
+    @Test public void openVpnReplacementCarriesLoginSelectionAndScope() throws Exception {
+        String config = "client\nproto udp\nremote second.example 1194\n"
+                + "<auth-user-pass>\nfixture-user\nfixture-secret\n</auth-user-pass>\n";
+        JSONObject sender = setup(new JSONArray().put(profile(SECOND, "Second", config))).put("selected", SECOND);
+        VpnBackup.restoreSetup(context, sender.toString());
+        String snapshot = VpnBackup.exportSetup(context);
+
+        VpnBackup.restoreSetup(context, setup(new JSONArray().put(profile(FIRST, "First", CONFIG))).toString());
+        VpnBackup.restoreSetup(context, snapshot);
+        JSONObject received = new JSONObject(VpnBackup.exportSetup(context));
+        assertEquals(SECOND, received.getString("selected"));
+        assertEquals("HTTP_ONLY", received.getString("scope"));
+        assertEquals(1, received.getJSONArray("profiles").length());
+        JSONObject only = received.getJSONArray("profiles").getJSONObject(0);
+        assertEquals(SECOND, only.getString("id"));
+        assertEquals("OPENVPN", only.getString("protocol"));
+        assertEquals(config, only.getString("configuration"));
+        assertEquals(OpenVpnCredentials.Login.SAVED, OpenVpnCredentials.inspect(config.toCharArray()));
+    }
+
     private static JSONObject profile(String id, String label, String configuration) throws Exception {
         return new JSONObject().put("configuration", configuration).put("protocol", "OPENVPN")
                 .put("name", label).put("id", id);
