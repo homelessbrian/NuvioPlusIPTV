@@ -214,6 +214,8 @@ internal fun MuiSportsScreen(
     var pillMenu by remember { mutableStateOf<String?>(null) }
     var ufcEvent by remember { mutableStateOf<SportsEvent?>(null) }
     var moveLeague by remember { mutableStateOf<League?>(null) }
+    var networkMenu by remember { mutableStateOf<com.nuvio.tv.livetv.sports.NetworkTile?>(null) }
+    var networkPick by remember { mutableStateOf<com.nuvio.tv.livetv.sports.LeagueNetwork?>(null) }
     var arrangeOpen by remember { mutableStateOf(false) }
     // From Sports settings: "Arrange My Sports" opens its list, "Teams & leagues you follow" the follow page. The
     // first visit (nothing followed, never set up) opens the follow page by itself, as the classic page did.
@@ -471,7 +473,8 @@ internal fun MuiSportsScreen(
             val effView = if (view == "home" && chip != CHIP_MINE && leaguePick == UFC_LEAGUE_ID) "ufc" else view
             when (effView) {
                 "tables" -> MuiTables(vm, tableLeague, follows, onMenu = { moveLeague = it }, onTeam = { lid, row, table -> tableTeam = Triple(lid, row, table) }) { tableLeague = it }
-                "networks" -> MuiLeagueNetworks(vm, settings, now, use24h, onWatchFull = { ch -> SportsLaunch.openedFromSports(null); vm.watchChannel(ch); onOpenLive() })
+                "networks" -> MuiLeagueNetworks(vm, settings, now, use24h, onWatchFull = { ch -> SportsLaunch.openedFromSports(null); vm.watchChannel(ch); onOpenLive() },
+                    onMenu = { networkMenu = it }, onPick = { networkPick = it })
                 "ufc" -> {
                     val ufcEvents = remember(events, known) { (known + events).distinctBy { it.id } }
                     val open = ufcEvent
@@ -599,6 +602,13 @@ internal fun MuiSportsScreen(
             ),
         )
     }
+    networkMenu?.let { t ->
+        MuiNetworkMenu(t, vm,
+            onWatchFull = { ch -> SportsLaunch.openedFromSports(null); vm.watchChannel(ch); onOpenLive() },
+            onPick = { networkMenu = null; networkPick = t.network },
+            onClose = { networkMenu = null })
+    }
+    networkPick?.let { net -> MuiNetworkPicker(net, vm, onClose = { networkPick = null }) }
     moveLeague?.let { lg ->
         val ids = SportsRows.rowKeys(follows).filter { it.startsWith("l:") }.map { it.drop(2) }
         val i = ids.indexOf(lg.id)

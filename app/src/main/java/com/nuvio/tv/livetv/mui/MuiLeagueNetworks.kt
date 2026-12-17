@@ -74,8 +74,9 @@ internal fun MuiLeagueNetworks(
     now: Long,
     use24h: Boolean,
     onWatchFull: (LiveChannel) -> Unit,
+    onMenu: (NetworkTile) -> Unit,
+    onPick: (LeagueNetwork) -> Unit,
 ) {
-    val ctx = LocalContext.current
     val found by vm.repo.leagueNetworks.collectAsStateWithLifecycle()
     val hasChannels by vm.hasChannels.collectAsStateWithLifecycle()
     val playingKey by vm.playingKey.collectAsStateWithLifecycle()
@@ -89,15 +90,13 @@ internal fun MuiLeagueNetworks(
     LaunchedEffect(leadKeys, now / 300_000L) { guide = runCatching { vm.repo.nowAndNext(leadKeys) }.getOrDefault(guide) }
 
     val videoOn = settings.videoWindow && hasChannels
-    var menuFor by remember { mutableStateOf<NetworkTile?>(null) }
-    var pickFor by remember { mutableStateOf<LeagueNetwork?>(null) }
     var focusedId by remember { mutableStateOf<String?>(null) }
     val playingTile = tiles.firstOrNull { t -> playingKey != null && (t.lead?.key == playingKey || t.others.any { it.key == playingKey }) }
 
     fun play(t: NetworkTile) {
         val lead = t.lead
         when {
-            lead == null -> pickFor = t.network
+            lead == null -> onPick(t.network)
             !videoOn || playingKey == lead.key -> onWatchFull(lead)
             else -> vm.playChannelHere(lead)
         }
@@ -114,7 +113,7 @@ internal fun MuiLeagueNetworks(
             items(ordered, key = { it.network.id }) { t ->
                 NetworkRow(t, guide[t.lead?.key], now, use24h, playing = videoOn && playingTile === t,
                     onFocus = { focusedId = t.network.id },
-                    onLong = { if (t.lead == null) pickFor = t.network else menuFor = t },
+                    onLong = { if (t.lead == null) onPick(t.network) else onMenu(t) },
                     onClick = { play(t) })
             }
         }
@@ -141,20 +140,26 @@ internal fun MuiLeagueNetworks(
         }
     }
 
-    menuFor?.let { t -> NetworkMenu(t, vm, onWatchFull = onWatchFull, onPick = { menuFor = null; pickFor = t.network }, onClose = { menuFor = null }) }
-    pickFor?.let { net ->
-        ChannelPickerDialog(
-            title = stringResource(R.string.iptv_sports_pick_channel_for_game, net.name),
-            initial = net.name,
-            viewModel = vm,
-            onPick = { ch ->
-                vm.repo.pickLeagueNetwork(net.id, ch.key)
-                LiveTvNotice.show(ctx.getString(R.string.iptv_sports_network_saved_uses, net.name, ch.name))
-                pickFor = null
-            },
-            onDismiss = { pickFor = null },
-        )
-    }
+}
+
+/**
+ * Pick a channel for a league network (OK on a network that isn't in your playlists, or "Pick a different channel").
+ * Drawn by the Sports screen itself, like its other pop-ups.
+ */
+@Composable
+internal fun MuiNetworkPicker(net: LeagueNetwork, vm: SportsViewModel, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    ChannelPickerDialog(
+        title = stringResource(R.string.iptv_sports_pick_channel_for_game, net.name),
+        initial = net.name,
+        viewModel = vm,
+        onPick = { ch ->
+            vm.repo.pickLeagueNetwork(net.id, ch.key)
+            LiveTvNotice.show(ctx.getString(R.string.iptv_sports_network_saved_uses, net.name, ch.name))
+            onClose()
+        },
+        onDismiss = onClose,
+    )
 }
 
 @Composable
@@ -206,9 +211,12 @@ private fun NetworkRow(
     }
 }
 
-/** Hold OK on a network: watch it full screen, use one of its other copies, pick a channel, or back to automatic. */
+/**
+ * Hold OK on a network: watch it full screen, use one of its other copies, pick a channel, or back to automatic.
+ * Drawn by the Sports screen itself (inside the page it got no room and still took the remote).
+ */
 @Composable
-private fun NetworkMenu(t: NetworkTile, vm: SportsViewModel, onWatchFull: (LiveChannel) -> Unit, onPick: () -> Unit, onClose: () -> Unit) {
+internal fun MuiNetworkMenu(t: NetworkTile, vm: SportsViewModel, onWatchFull: (LiveChannel) -> Unit, onPick: () -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val lead = t.lead ?: return
     val net = t.network

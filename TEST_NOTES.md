@@ -61,3 +61,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sync change (bArKEr): the "sync this" switches in Profiles & Sync now apply to your whole account, not just this TV, and a replaced OpenVPN profile now reaches your other devices. Test with two devices.
 - Guide: channel logos are bigger (much bigger when channel names are off), and the quality badges (HD/FHD/4K) are no longer cut off at the end of the channel column.
 - Seek thumbnails now work for downloaded movies and episodes (saved on the TV or a USB drive). Test: play a download, move through it and check the pictures appear over the seek bar; also try one in a network folder.
+- Sports › League Networks: holding OK on a network opens its menu again (Watch full screen, other copies, pick a different channel, back to automatic). It used to clear the highlight and do nothing until Back.
