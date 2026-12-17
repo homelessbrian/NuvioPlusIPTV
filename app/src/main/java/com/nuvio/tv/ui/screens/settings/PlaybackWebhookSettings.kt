@@ -15,6 +15,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -123,12 +128,21 @@ internal fun PlaybackWebhookSettings(focus: FocusRequester) {
         LiveDialog(onDismiss = { editing = false }) {
             LiveText(stringResource(R.string.webhook_url))
             Spacer(Modifier.height(12.dp))
-            LiveTextField(input, { input = it }, stringResource(R.string.webhook_prompt),
-                focusRequester = field, password = true, onDone = ::submit)
+            val save = remember { FocusRequester() }
+            // The text editor consumes Down for cursor movement, even on a single line.
+            Box(Modifier.onPreviewKeyEvent { event ->
+                if (event.key != Key.DirectionDown) false else {
+                    if (event.type == KeyEventType.KeyDown) save.requestFocus()
+                    true
+                }
+            }) {
+                LiveTextField(input, { input = it }, stringResource(R.string.webhook_prompt),
+                    focusRequester = field, password = true, onDone = ::submit)
+            }
             if (invalid) LiveText(stringResource(R.string.webhook_invalid), maxLines = 3)
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LiveFocusRow(onClick = ::submit) { LiveText(stringResource(R.string.action_save)) }
+                LiveFocusRow(modifier = Modifier.focusRequester(save), onClick = ::submit) { LiveText(stringResource(R.string.action_save)) }
                 if (configured) {
                     LiveFocusRow(onClick = {
                         change(options.copy(enabled = false), "")
