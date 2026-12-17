@@ -183,8 +183,13 @@ internal fun MuiGuide(
     val detailed = settings.showChannelNames && settings.detailedGuideRows
     val nameW = when {
         wDp <= 0.dp -> NAME_W
-        // Numbers and logos only: just room for them.
-        !settings.showChannelNames -> ((if (settings.showChannelNumbers) 64.dp else 0.dp) + (if (settings.showChannelLogos) 62.dp else 0.dp) + 24.dp).coerceAtLeast(90.dp)
+        // Numbers and logos only: room for them plus the favourite star, catch-up mark and quality badge,
+        // so nothing at the end of the row gets cut off.
+        !settings.showChannelNames -> (30.dp +
+            (if (settings.showChannelNumbers) 56.dp else 0.dp) +
+            (if (settings.showChannelLogos) LOGO_ONLY_H * LOGO_ONLY_WIDE else 0.dp) +
+            44.dp + // star + catch-up mark
+            (if (settings.showQualityBadges) 50.dp else 0.dp)).coerceAtLeast(90.dp)
         detailed -> (wDp * 0.34f).coerceIn(230.dp, 420.dp)
         else -> (wDp * 0.26f).coerceIn(190.dp, 330.dp)
     }
@@ -995,7 +1000,9 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
             MuiText("${ch.number}", size = if (s.showChannelNames) 15 else 17, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.width(if (s.showChannelNames) 46.dp else 56.dp))
         }
         if (s.showChannelLogos) {
-            MuiLogo(ch.logo, 42.dp, name = ch.name)
+            // Wider slots so wide logos read at a glance; bigger still when names are off.
+            if (s.showChannelNames) MuiLogo(ch.logo, 44.dp, wide = 1.5f, name = ch.name)
+            else MuiLogo(ch.logo, LOGO_ONLY_H, wide = LOGO_ONLY_WIDE, name = ch.name)
             if (s.showChannelNames) Spacer(Modifier.width(13.dp))
         }
         if (s.showChannelNames) Column(Modifier.weight(1f)) {
@@ -1025,6 +1032,10 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
         if (quality != null) MuiQualityBadge(quality, rowSel, Modifier.padding(start = 6.dp))
     }
 }
+
+/** Logo size in the guide's channel column when channel names are off (height, and width as a multiple of it). */
+private val LOGO_ONLY_H = 50.dp
+private const val LOGO_ONLY_WIDE = 2f
 
 /** A channel's quality badge in the guide: the quality it last played at, else what its name or group announces. */
 @Composable

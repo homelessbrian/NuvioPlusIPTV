@@ -800,24 +800,26 @@ internal fun MuiRoundButton(
  * will not load, the tile shows the channel's initials (or a TV when there is no name either).
  */
 @Composable
-@Suppress("UNUSED_PARAMETER")
 internal fun MuiLogo(url: String?, height: Dp, modifier: Modifier = Modifier, wide: Float = 1f, name: String? = null) {
     var failed by remember(url) { mutableStateOf(false) }
     val ok = !url.isNullOrBlank() && !failed && !com.nuvio.tv.livetv.ui.DeadLogos.isDead(url)
+    val isWide = wide > 1f
     Box(
-        modifier.size(height), // no box behind it: logos of every colour read straight on the dark panel
+        // wide > 1: a wider slot, so wide logos (most channel logos) fill it instead of shrinking into a square.
+        modifier.size(width = height * wide.coerceAtLeast(1f), height = height), // no box behind it: logos of every colour read straight on the dark panel
         contentAlignment = Alignment.Center,
     ) {
         if (ok) {
             val ctx = LocalContext.current
             // One fixed small size, so the same decoded bitmap is shared by the list, the guide, the bars
             // and the prefetch below (cheap on memory, and a cache hit instead of a second download).
-            val request = remember(url) { logoRequest(ctx, url!!) }
+            // Wide slots load a wider copy so a wide logo stays sharp at its bigger size.
+            val request = remember(url, isWide) { logoRequest(ctx, url!!, isWide) }
             AsyncImage(
                 model = request,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().padding(height * 0.1f),
+                modifier = Modifier.fillMaxSize().padding(height * (if (isWide) 0.06f else 0.1f)),
                 onError = {
                     failed = true
                     com.nuvio.tv.livetv.ui.DeadLogos.failed(url!!, it.result.throwable)
@@ -834,8 +836,8 @@ internal fun MuiLogo(url: String?, height: Dp, modifier: Modifier = Modifier, wi
     }
 }
 
-private fun logoRequest(ctx: android.content.Context, url: String) =
-    coil3.request.ImageRequest.Builder(ctx).data(url).size(width = 128, height = 128).build()
+private fun logoRequest(ctx: android.content.Context, url: String, wide: Boolean = false) =
+    coil3.request.ImageRequest.Builder(ctx).data(url).size(width = if (wide) 256 else 128, height = 128).build()
 
 /**
  * Loads the logos just below the visible rows ahead of time: a few at a time, only after the list
