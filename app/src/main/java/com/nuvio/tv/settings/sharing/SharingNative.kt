@@ -49,7 +49,7 @@ internal class SharingNative @Inject constructor(
             val wire=SharingTransfer.legacyWire(field)
             if(wire==null) null else {
                 val part=com.nuvio.tv.livetv.sync.SyncParts.partOf(wire)
-                if(part==null) null else listOf("livetv_cloud_sync","livetv_drive_sync").firstNotNullOfOrNull {file ->
+                if(part==null) null else AccountSwitches.part(SharingPolicy.current, part.name) ?: listOf("livetv_cloud_sync","livetv_drive_sync").firstNotNullOfOrNull {file ->
                     val old=context.getSharedPreferences(file,Context.MODE_PRIVATE)
                     val key="sync_part_${part.name}"
                     if(old.contains(key)) old.getBoolean(key,part.defaultOn) else null

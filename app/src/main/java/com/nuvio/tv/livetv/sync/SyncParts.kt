@@ -1,10 +1,12 @@
 package com.nuvio.tv.livetv.sync
 
+import com.nuvio.tv.settings.sharing.AccountSwitches
+import com.nuvio.tv.settings.sharing.SharingPolicy
 import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** The parts of the Live TV setup that Setup Sync can leave out on one device. */
+/** Groups of eligible settings controlled by Setup Sync. */
 enum class SyncPart(val label: String, val description: String, val defaultOn: Boolean) {
     LOGINS("Playlists and logins", "Your IPTV links, usernames and passwords. Stored encrypted.", true),
     VPN("VPN profiles and protection", "VPN configurations, selected profile and automatic protection scope.", true),
@@ -16,12 +18,8 @@ enum class SyncPart(val label: String, val description: String, val defaultOn: B
     LOOK("Look and layout", "Themes, menu, card styles and other visual options, kept the same on your TVs. Turn off to keep each TV its own.", true)
 }
 
-/**
- * Which parts of the setup this device syncs. The choice is kept on this device only (it is not part
- * of the synced setup). A part that is off is left out when this device saves, and keeps this
- * device's own values when a saved setup is restored; the saved copy keeps what other devices put
- * in it. With every part on, nothing here changes how sync works.
- */
+/** Account switches take precedence over old device-local preferences.
+ * The Setup Sync master switch remains local. Disabled values stay on each device. */
 internal class SyncParts(private val store: SharedPreferences) {
 
     init {
@@ -39,7 +37,19 @@ internal class SyncParts(private val store: SharedPreferences) {
         }
     }
 
-    fun isOn(part: SyncPart): Boolean = store.getBoolean(KEY + part.name, part.defaultOn)
+    fun isOn(part: SyncPart): Boolean {
+        AccountSwitches.part(SharingPolicy.current, part.name)?.let { return it }
+        if (part == SyncPart.VPN && SharingPolicy.initialized) {
+            val field = SharingPolicy.field("live", "vpn_profiles_v1") ?: return false
+            return SharingPolicy.current.canSync(field, 1)
+        }
+        return store.getBoolean(KEY + part.name, part.defaultOn)
+    }
+
+    fun choose(part: SyncPart, on: Boolean) {
+        val before = SharingPolicy.current
+        SharingPolicy.saveNow(AccountSwitches.choosePart(before, part.name, on), before.revision)
+    }
 
     fun isOff(part: SyncPart): Boolean = !isOn(part)
 
@@ -173,6 +183,7 @@ internal class SyncParts(private val store: SharedPreferences) {
             val base = key.replace(PROFILE_SUFFIX, "")
             return when {
                 DeviceSettingsBackup.isRecordingOptimization(key) -> null
+                base == AccountSwitches.KEY -> null
                 base == "vpn_profiles_v1" -> SyncPart.VPN
                 base in ALWAYS_KEYS -> null
                 base in LOGIN_KEYS -> SyncPart.LOGINS

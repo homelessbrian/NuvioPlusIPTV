@@ -43,6 +43,7 @@ internal data class SharingRules(
     val individual: Set<String> = emptySet(),
     val revision: Long = 0,
     val managed: Set<String> = emptySet(),
+    val switches: Map<String, String> = emptyMap(),
 ) {
     private fun own(field: SharingField, profile: Int) = "${field.id}@${if(field.profiled) profile else 1}"
     fun scope(field: SharingField, profile: Int): SharingScope = when {
@@ -77,12 +78,14 @@ internal data class SharingRules(
         field.canCopy && scope(field,it)==SharingScope.THIS_PROFILE && !isExplicit(field,it) && own(field,it) in sync
     }
     fun withoutProfile(profile: Int): SharingRules = copy(
+        switches = switches.filterKeys { !it.endsWith("@$profile") },
         sync = sync.filterKeys { !it.endsWith("@$profile") },
         individual = individual.filterNot { it.endsWith("@$profile") }.toSet(),
         managed = managed.filterNot { it.endsWith("@$profile") }.toSet(), revision = revision + 1)
 
     fun encode(): String = buildJsonObject {
         put("version", 1)
+        if (switches.isNotEmpty()) put("switches", JsonObject(switches.mapValues { JsonPrimitive(it.value) }))
         put("sync", JsonObject(sync.mapValues { JsonPrimitive(it.value) }))
         put("all", JsonArray(allProfiles.sorted().map(::JsonPrimitive)))
         put("individual", JsonArray(individual.sorted().map(::JsonPrimitive)))
@@ -101,7 +104,8 @@ internal data class SharingRules(
             val choices = (root["sync"] as? JsonObject).orEmpty().mapNotNull { (key, value) ->
                 (value as? JsonPrimitive)?.booleanOrNull?.let { key to it }
             }.toMap()
-            SharingRules(choices, keys("all"), keys("individual"), managed = keys("managed"))
+            SharingRules(choices, keys("all"), keys("individual"), managed = keys("managed"),
+                switches = AccountSwitches.decode(root["switches"], local = true))
         }.getOrDefault(SharingRules())
     }
 }

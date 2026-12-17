@@ -20,8 +20,8 @@
     <string name="sharing_this_profile">This profile</string>
     <string name="sharing_kept_on_device">Kept on this TV</string>
     <string name="sharing_sync_devices">Sync to other devices</string>
-    <string name="sharing_sync_performance_note">Off unless you turn it on: it can affect speed, memory, storage or what this TV can play.</string>
-    <string name="sharing_sync_note">Send this setting to the same profile on your other TVs and phones.</string>
+    <string name="sharing_sync_performance_note">Turning this on shares the current value with your other devices. It may affect playback or performance.</string>
+    <string name="sharing_sync_note">This switch syncs across devices. Turn it on to share the current value from this device.</string>
     <string name="sharing_sync_follows_part">Follows the %1$s switch until you change it here.</string>
     <string name="sharing_search">Search settings</string>
     <string name="sharing_search_summary">Find a setting by name.</string>
