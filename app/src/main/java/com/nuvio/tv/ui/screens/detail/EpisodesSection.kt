@@ -85,6 +85,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.nuvio.tv.core.util.parseEpisodeReleaseInstant
 import com.nuvio.tv.core.util.parseEpisodeReleaseLocalDate
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
@@ -879,7 +883,20 @@ private fun EpisodeCard(
     // when the running session has covered this exact episode.
     val showRewatchBadge = showCompletedBadge && isMarkedRewatched
     val showNotStartedBadge = !showCompletedBadge && !showProgress
-    val isUnavailable = remember(episode.available) { episode.available == false }
+    val releaseAt = remember(episode.released) { parseEpisodeReleaseInstant(episode.released)?.toEpochMilli() }
+    var beforeRelease by remember(releaseAt) {
+        mutableStateOf(releaseAt != null && System.currentTimeMillis() < releaseAt)
+    }
+    val isUnavailable = episode.available == false || beforeRelease
+    if (episode.available != false && beforeRelease && releaseAt != null) {
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(lifecycle, releaseAt) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                delay(releaseAt - System.currentTimeMillis())
+                beforeRelease = false
+            }
+        }
+    }
     val cardBgColor = NuvioTheme.colors.BackgroundCard
     val isFocusedState = remember { mutableStateOf(false) }
     val cardCornerRadius = remember(cardMetrics.cornerRadius, density) {

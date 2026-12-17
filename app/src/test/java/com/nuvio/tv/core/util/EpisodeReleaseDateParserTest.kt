@@ -88,12 +88,24 @@ class EpisodeReleaseDateParserTest {
     }
 
     @Test
-    fun `date only release starts at utc midnight`() {
-        val beforeMidnight = Clock.fixed(Instant.parse("2026-07-14T23:59:59Z"), eastern)
-        val utcMidnight = Clock.fixed(Instant.parse("2026-07-15T00:00:00Z"), eastern)
+    fun `date only releases start at local midnight, including embedded dates`() {
+        for ((zone, at) in listOf(
+            eastern to "2026-07-15T04:00:00Z",
+            ZoneId.of("Asia/Kolkata") to "2026-07-14T18:30:00Z"
+        )) {
+            val midnight = Instant.parse(at)
+            for (raw in listOf("2026-07-15", "Airs 2026-07-15")) {
+                assertFalse(isEpisodeReleaseAired(raw, Clock.fixed(midnight.minusMillis(1), zone))!!)
+                assertTrue(isEpisodeReleaseAired(raw, Clock.fixed(midnight, zone))!!)
+            }
+        }
+    }
 
-        assertFalse(isEpisodeReleaseAired("2026-07-15", beforeMidnight)!!)
-        assertTrue(isEpisodeReleaseAired("2026-07-15", utcMidnight)!!)
+    @Test
+    fun `use the offset on the release day and keep explicit UTC times exact`() {
+        assertEquals(Instant.parse("2026-12-17T05:00:00Z"), parseEpisodeReleaseInstant("2026-12-17", eastern))
+        val utc = "2026-12-17T00:00:00Z"
+        assertEquals(Instant.parse(utc), parseEpisodeReleaseInstant(utc, eastern))
     }
 
     @Test

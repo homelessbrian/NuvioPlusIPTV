@@ -9,6 +9,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 class HomeLibraryPremieresTest {
 
@@ -111,14 +113,15 @@ class HomeLibraryPremieresTest {
 
     @Test
     fun `the next change is the nearest lead start, release or window end`() {
+        fun midnight(day: String) = LocalDate.parse(day).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
         val lead = 7 * 24 * 3_600_000L
         val window = 7 * 24 * 3_600_000L
-        val soon = Instant.parse("2026-12-06T00:00:00Z").toEpochMilli()
-        val far = Instant.parse("2026-12-20T00:00:00Z").toEpochMilli()
+        val soon = midnight("2026-12-06")
+        val far = midnight("2026-12-20")
 
         assertEquals(soon, nextLibraryPremiereChangeMs(listOf(series("tt-soon", "2026-12-06")), now))
         assertEquals(far - lead, nextLibraryPremiereChangeMs(listOf(series("tt-far", "2026-12-20")), now))
-        val aired = Instant.parse("2026-11-28T00:00:00Z").toEpochMilli()
+        val aired = midnight("2026-11-28")
         assertEquals(aired + window, nextLibraryPremiereChangeMs(listOf(series("tt-aired", "2026-11-28")), now))
         assertEquals(null, nextLibraryPremiereChangeMs(listOf(series("tt-old", "2026-11-20")), now))
     }

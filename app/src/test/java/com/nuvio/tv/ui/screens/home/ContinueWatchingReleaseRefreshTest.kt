@@ -5,11 +5,44 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.nuvio.tv.data.local.CachedNextUpItem
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 
 class ContinueWatchingReleaseRefreshTest {
     private val now = Instant.parse("2026-11-12T12:00:00Z").toEpochMilli()
     private val hour = 60L * 60 * 1000
+
+    @Test
+    fun `cached UTC alert becomes upcoming until local midnight then moves to new season`() {
+        val zone = ZoneId.of("America/New_York")
+        val midnight = Instant.parse("2026-12-17T05:00:00Z")
+        val utcMs = Instant.parse("2026-12-17T00:00:00Z").toEpochMilli()
+        val cached = CachedNextUpItem(
+            contentId = "tt1", contentType = "series", name = "Show", poster = null, backdrop = null,
+            logo = null, videoId = "tt1:2:1", season = 2, episode = 1, episodeTitle = null, thumbnail = null,
+            released = "2026-12-17", lastWatched = utcMs - hour, seedSeason = 1,
+            hasAired = true, isReleaseAlert = true, isNewSeasonRelease = true,
+            releaseTimestamp = utcMs, sortTimestamp = utcMs
+        )
+
+        val upcoming = cached.withCurrentRelease(Clock.fixed(midnight.minusMillis(1), zone))
+        assertFalse(upcoming.hasAired)
+        assertFalse(upcoming.isReleaseAlert)
+        assertFalse(upcoming.isNewSeasonRelease)
+        assertEquals(cached.lastWatched, upcoming.sortTimestamp)
+        assertEquals(midnight.toEpochMilli(), upcoming.releaseTimestamp)
+
+        val aired = upcoming.withCurrentRelease(Clock.fixed(midnight, zone))
+        assertTrue(aired.hasAired)
+        assertTrue(aired.isReleaseAlert)
+        assertTrue(aired.isNewSeasonRelease)
+        assertEquals(midnight.toEpochMilli(), aired.sortTimestamp)
+
+        val legacy = cached.copy(released = null)
+        assertTrue(legacy.withCurrentRelease(Clock.fixed(midnight.minusMillis(1), zone)).hasAired)
+    }
 
     private fun nextUp(released: String?, hasAired: Boolean, id: String = "tt1") = ContinueWatchingItem.NextUp(
         NextUpInfo(
