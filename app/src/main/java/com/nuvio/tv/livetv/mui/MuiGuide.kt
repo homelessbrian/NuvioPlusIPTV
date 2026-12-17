@@ -445,11 +445,14 @@ internal fun MuiGuide(
         }
         scope.launch {
             repeat(2) { withFrameNanos { } }
-            val at = muiSelectedIndex(groupRows, groupId, groups).coerceAtLeast(0)
+            // Search sits above the group list. While filtering, no list row owns groupReq.
+            val selectedIndex = muiSelectedIndex(groupRows, groupId, groups)
+            val target = if (selectedIndex < 0) groupSearchReq else groupReq
+            val at = selectedIndex.coerceAtLeast(0)
             if (groupListState.layoutInfo.visibleItemsInfo.none { it.index == at }) runCatching { groupListState.scrollToItem((at - 3).coerceAtLeast(0)) }
             repeat(8) {
                 withFrameNanos { }
-                if (runCatching { groupReq.requestFocus() }.getOrDefault(false)) return@launch
+                if (runCatching { target.requestFocus() }.getOrDefault(false)) return@launch
                 delay(30)
             }
             // The list never got the highlight: put it away rather than leave it showing with no way into it.
