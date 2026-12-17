@@ -1515,6 +1515,9 @@ class LiveTvViewModel @Inject constructor(
     /** Listings from the Xtream API for channels the guide file has nothing for. */
     fun loadMissingListings(channels: List<LiveChannel>) = repository.loadXtreamArchive(channels, missingOnly = true)
 
+    internal suspend fun fillStalkerGuide(channels: List<LiveChannel>, at: Long) =
+        repository.fillStalkerGuide(channels, at)
+
     /** Assign EPG: make sure the full guide-channel lists are loaded (the saved guide skips them). */
     fun ensureEpgDetails() = repository.ensureEpgDetails()
     val epgAutoMatches: StateFlow<Map<String, com.nuvio.tv.livetv.model.EpgAssignment>> = repository.autoMatches

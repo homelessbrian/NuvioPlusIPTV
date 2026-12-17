@@ -687,6 +687,8 @@ private fun LiveTvGuideScreenBody(
         channels.subList(from, minOf(from + 40, channels.size)).map { it.key }
     }
     val windowDuration = guideWindowMs(settings)
+    if (!fullscreen) StalkerGuideRows(viewModel, listState, channels,
+        if (now in windowStart until windowStart + windowDuration) floorSlot(now) else windowStart)
     LaunchedEffect(windowStart, windowDuration, rangeKeys, guideGeneration, settings.epgOffsetMinutes) {
         viewModel.ensureGuideRange(windowStart - 2 * 3_600_000L,
             windowStart + windowDuration + 6 * 3_600_000L, rangeKeys)

@@ -347,6 +347,7 @@ internal fun MuiGuide(
         delay(60)
         focusNow(0)
     }
+    com.nuvio.tv.livetv.ui.StalkerGuideRows(vm, listState, channels, focusTime / HALF_HOUR * HALF_HOUR)
     LaunchedEffect(listState, channels, windowStart, windowEnd) {
         snapshotFlow { listState.firstVisibleItemIndex }.collect { i ->
             val first = i.coerceAtMost(channels.size)
