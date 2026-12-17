@@ -189,7 +189,7 @@ internal fun MuiGuide(
             (if (settings.showChannelNumbers) 56.dp else 0.dp) +
             (if (settings.showChannelLogos) LOGO_ONLY_H * LOGO_ONLY_WIDE else 0.dp) +
             44.dp + // star + catch-up mark
-            (if (settings.showQualityBadges) 50.dp else 0.dp)).coerceAtLeast(90.dp)
+            (if (settings.showQualityBadges) QUALITY_SLOT + 6.dp else 0.dp)).coerceAtLeast(90.dp)
         detailed -> (wDp * 0.34f).coerceIn(230.dp, 420.dp)
         else -> (wDp * 0.26f).coerceIn(190.dp, 330.dp)
     }
@@ -261,14 +261,17 @@ internal fun MuiGuide(
         val info = listState.layoutInfo
         val visible = info.visibleItemsInfo
         if (visible.isEmpty()) return false
+        val target = visible.firstOrNull { it.index == to }
+        // Already wholly on screen: the list stays still, only the highlight moves.
+        if (target != null && target.offset >= info.viewportStartOffset && target.offset + target.size <= info.viewportEndOffset) return false
+        // How many whole rows the list holds, worked out from its height (not from where the rows happen to sit
+        // right now), so a list left part-way between rows never makes the next step jump by an extra row.
+        val rowPx = visible.first().size.coerceAtLeast(1)
+        val whole = ((info.viewportEndOffset - info.viewportStartOffset) / rowPx).coerceAtLeast(1)
         val first = visible.firstOrNull { it.offset >= info.viewportStartOffset }?.index ?: visible.first().index
-        val whole = visible.count { it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset }.coerceAtLeast(1)
-        val last = first + whole - 1
-        return when {
-            to < first -> { listState.scrollToItem(to); true }
-            to > last -> { listState.scrollToItem((to - whole + 1).coerceAtLeast(0)); true }
-            else -> false
-        }
+        if (to < first || (target != null && target.offset < info.viewportStartOffset)) listState.scrollToItem(to)
+        else listState.scrollToItem((to - whole + 1).coerceAtLeast(0))
+        return true
     }
 
     /** Focuses the show on now (or the first one there is) on row [idx], scrolling it into view first. */
@@ -1020,22 +1023,35 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                 }
             }
         }
-        if (favorite) androidx.compose.material3.Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.padding(start = 6.dp).size(16.dp))
+        // Names off: the marks sit at the right end of the column.
+        if (!s.showChannelNames) Spacer(Modifier.weight(1f))
+        // The star, catch-up mark and quality badge each keep a fixed spot, so they line up from row to row
+        // whether or not a channel has the others.
+        Box(Modifier.padding(start = 6.dp).size(16.dp)) {
+            if (favorite) androidx.compose.material3.Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.fillMaxSize())
+        }
         // Catch-up on this channel: the same mark as the classic guide and the Channels tab.
-        if (ch.catchup != null) androidx.compose.material3.Icon(
-            Icons.Filled.History,
-            stringResource(R.string.iptv_guide_catch_up),
-            tint = if (rowSel) Mui.Text else Mui.Dim,
-            modifier = Modifier.padding(start = 6.dp).size(16.dp),
-        )
+        Box(Modifier.padding(start = 6.dp).size(16.dp)) {
+            if (ch.catchup != null) androidx.compose.material3.Icon(
+                Icons.Filled.History,
+                stringResource(R.string.iptv_guide_catch_up),
+                tint = if (rowSel) Mui.Text else Mui.Dim,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         // Quality badge, last so they line up (as in the classic guide and the Channels tab).
-        if (quality != null) MuiQualityBadge(quality, rowSel, Modifier.padding(start = 6.dp))
+        if (s.showQualityBadges) Box(Modifier.padding(start = 6.dp).width(QUALITY_SLOT), contentAlignment = Alignment.CenterStart) {
+            if (quality != null) MuiQualityBadge(quality, rowSel)
+        }
     }
 }
 
 /** Logo size in the guide's channel column when channel names are off (height, and width as a multiple of it). */
-private val LOGO_ONLY_H = 50.dp
+private val LOGO_ONLY_H = 46.dp
 private const val LOGO_ONLY_WIDE = 2f
+
+/** The quality badge's fixed spot at the end of a channel's name cell (fits FHD / UHD), so badges line up. */
+private val QUALITY_SLOT = 46.dp
 
 /** A channel's quality badge in the guide: the quality it last played at, else what its name or group announces. */
 @Composable
@@ -1066,8 +1082,8 @@ private class GuideNav(var anchor: Long) {
 }
 
 /**
- * The channel list moves like the classic guide's: not at all while the row you move to is wholly on screen,
- * otherwise straight away (no glide), just far enough to show it. No centring. (Up / Down move it by whole rows: showRow.)
+ * The channel list moves like the classic guide's: not at all while any of the row you move to is on screen
+ * (showRow lines it up by whole rows), otherwise straight away (no glide), just far enough to show it. No centring. (Up / Down move it by whole rows: showRow.)
  */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 @Composable
@@ -1080,7 +1096,9 @@ private fun GuideRowScroll(content: @Composable () -> Unit) {
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
                 val end = offset + size
                 return when {
-                    offset >= -1f && end <= containerSize + 1f -> 0f
+                    // Any part on screen: leave it to showRow, which moves the list by whole rows. Small nudges here
+                    // left the list part-way between rows, and the next Up / Down then jumped too far.
+                    end > 0f && offset < containerSize -> 0f
                     offset < 0f -> offset
                     else -> end - containerSize
                 }
