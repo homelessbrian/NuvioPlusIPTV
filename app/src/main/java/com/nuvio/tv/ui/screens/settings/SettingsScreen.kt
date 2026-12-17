@@ -123,7 +123,8 @@ private enum class IntegrationSettingsSection {
     Usenet,
     Tmdb,
     MdbList,
-    AnimeSkip
+    AnimeSkip,
+    Webhooks
 }
 
 internal enum class SettingsSectionDestination {
@@ -1293,6 +1294,7 @@ private fun IntegrationSettingsContent(
     BackHandler(enabled = selectedSection != IntegrationSettingsSection.Hub) {
         onSelectSection(IntegrationSettingsSection.Hub)
     }
+    val webhookFocus = remember { FocusRequester() }
     val hubEntryFocusRequester = when (hubReturnSection) {
         IntegrationSettingsSection.Hub ->
             initialFocusRequester ?: hubFocusRequester
@@ -1301,6 +1303,7 @@ private fun IntegrationSettingsContent(
         IntegrationSettingsSection.Tmdb -> tmdbFocusRequester
         IntegrationSettingsSection.MdbList -> mdbListFocusRequester
         IntegrationSettingsSection.AnimeSkip -> animeSkipFocusRequester
+        IntegrationSettingsSection.Webhooks -> webhookFocus
     }
     val hubEntryTargetSection = hubReturnSection.takeIf {
         it != IntegrationSettingsSection.Hub
@@ -1315,6 +1318,7 @@ private fun IntegrationSettingsContent(
             IntegrationSettingsSection.Tmdb -> tmdbFocusRequester
             IntegrationSettingsSection.MdbList -> mdbListFocusRequester
             IntegrationSettingsSection.AnimeSkip -> animeSkipFocusRequester
+            IntegrationSettingsSection.Webhooks -> webhookFocus
         }
         runCatching { requester.requestFocus() }
     }
@@ -1335,7 +1339,9 @@ private fun IntegrationSettingsContent(
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
-                    val integrationHubState = rememberLazyListState()
+                    val integrationHubState = rememberLazyListState(
+                        initialFirstVisibleItemIndex = if (hubEntryTargetSection == IntegrationSettingsSection.Webhooks) 5 else 0
+                    )
                     Box(modifier = Modifier.fillMaxSize()) {
                         LazyColumn(
                             state = integrationHubState,
@@ -1406,6 +1412,16 @@ private fun IntegrationSettingsContent(
                                     }
                                 )
                             }
+                            item(key = "integration_hub_webhook") {
+                                SettingsActionRow(
+                                    title = stringResource(R.string.webhook_title),
+                                    subtitle = stringResource(R.string.webhook_summary),
+                                    leadingIcon = Icons.Default.Link,
+                                    onClick = { onSelectSection(IntegrationSettingsSection.Webhooks) },
+                                    modifier = if (hubEntryTargetSection == IntegrationSettingsSection.Webhooks)
+                                        Modifier.focusRequester(hubEntryFocusRequester) else Modifier
+                                )
+                            }
                         }
                         SettingsVerticalScrollIndicators(state = integrationHubState)
                     }
@@ -1434,6 +1450,8 @@ private fun IntegrationSettingsContent(
                 initialFocusRequester = mdbListFocusRequester
             )
         }
+
+        IntegrationSettingsSection.Webhooks -> PlaybackWebhookSettings(webhookFocus)
 
         IntegrationSettingsSection.AnimeSkip -> {
             AnimeSkipSettingsContent(

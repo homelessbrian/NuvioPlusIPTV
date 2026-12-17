@@ -128,6 +128,7 @@ class PlayerRuntimeController(
 
     /** Resolved once so every `context.getString(...)` here follows the app language. */
     internal val context: Context = context.withAppLocale()
+    internal val webhookSession = PlayerWebhookSession(scope)
     internal val watchStatsSession = WatchStatsSession(watchStatsRepository, scope)
     internal var watchStatsActivity: WatchActivity? = null
     // MPV keeps reporting the previous file while a replacement is being resolved.
@@ -304,6 +305,7 @@ class PlayerRuntimeController(
     fun getCurrentHeaders(): Map<String, String> = currentHeaders
 
     fun stopAndRelease() {
+        webhookSession.stop()
         movieStartupAttempt?.mark(MovieStartupStep.STOP)
         releaseProcessWideReferences()
         leavePartyPlayback()
@@ -937,6 +939,7 @@ class PlayerRuntimeController(
     }
 
     fun onCleared() {
+        webhookSession.stop()
         releaseProcessWideReferences()
         playerSession.close()
         stopServerPlayback()
