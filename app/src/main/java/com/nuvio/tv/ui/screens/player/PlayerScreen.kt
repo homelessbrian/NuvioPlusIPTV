@@ -1706,6 +1706,7 @@ fun PlayerScreen(
                     }
                     if (attempt < 3) androidx.compose.runtime.withFrameNanos { }
                 }
+                controlFocus.stopWaiting()
             }
             val context = LocalContext.current
             PlayerControlsOverlay(

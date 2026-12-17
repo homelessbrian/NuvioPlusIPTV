@@ -4,6 +4,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PlayerControlFocusTest {
+    @Test fun failedRequestCannotTrapTheNextPress() {
+        val pending = PlayerControlFocus()
+        pending.queue(true, 22)
+        pending.stopWaiting()
+        assertFalse(pending.awaitingFocus)
+        assertNull(pending.takeDirection())
+        assertTrue(pending.releaseArrow(22))
+        assertFalse(pending.releaseArrow(22))
+    }
+
     @Test fun onlyAttachedControlsCanTakeDirectionalInput() {
         val shown = PlayerUiState(showControls = true, showLoadingOverlay = false)
         assertTrue(shown.controlsVisible(false))

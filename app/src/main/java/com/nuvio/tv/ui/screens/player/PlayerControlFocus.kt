@@ -23,6 +23,13 @@ internal class PlayerControlFocus {
     fun takeDirection(): Boolean? = right.also { right = null }
     fun consumeToggle(): Boolean = keepToggle.also { keepToggle = false }
 
+    /** Leave subsequent keys to normal dispatch even if no button could attach. */
+    fun stopWaiting() {
+        awaitingFocus = false
+        right = null
+        // A consumed down still owns its key-up.
+    }
+
     fun reset() {
         awaitingFocus = true
         arrow = null
