@@ -83,11 +83,13 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusDirection
@@ -116,6 +118,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -129,6 +132,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.nuvio.tv.ui.screens.ambient.AmbientIdleController
 import com.nuvio.tv.ui.screens.ambient.AmbientModeHost
 import com.nuvio.tv.ui.screens.ambient.LocalAmbientIdleController
+import com.nuvio.tv.ui.components.LaunchAnimation
+import com.nuvio.tv.ui.components.LaunchAnimationState
 import com.nuvio.tv.ui.components.LocalStartupLoadingState
 import com.nuvio.tv.ui.components.LocalStartupSplashEnabled
 import com.nuvio.tv.ui.components.StartupLoadingState
@@ -141,7 +146,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.res.use
 import androidx.core.os.ConfigurationCompat
+import androidx.core.splashscreen.R as SplashR
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.doOnAttach
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -453,6 +460,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
 
     /** True until the first onResume after onCreate completes. */
     private var isFirstResumeAfterCreate = false
+    private var launchAnimation: LaunchAnimationState? = null
 
     @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
     override fun attachBaseContext(newBase: Context) {
@@ -474,7 +482,12 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
 
     @OptIn(ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val (animationRes, iconRes) = theme.obtainStyledAttributes(
+            intArrayOf(R.attr.launchAnimation, SplashR.attr.windowSplashScreenAnimatedIcon)
+        ).use {
+            it.getResourceId(0, 0) to it.getResourceId(1, R.drawable.ic_splash_logo)
+        }
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         isFirstResumeAfterCreate = true
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
@@ -490,6 +503,12 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
             intentFlags = intent?.flags ?: 0
         )
         val launchContentId = intent?.getStringExtra("contentId")?.takeIf { isFreshLaunch }
+        if (isFreshLaunch && launchContentId == null && animationRes != 0 &&
+            intent?.action != Intent.ACTION_VIEW && intent?.data == null
+        ) {
+            launchAnimation = LaunchAnimationState(animationRes, iconRes)
+            splashScreen.setOnExitAnimationListener { it.remove() }
+        }
         val launchContentType = intent?.getStringExtra("contentType")
         val launchMode = intent?.getStringExtra("launchMode")
         val launchVideoId = intent?.getStringExtra("videoId")
@@ -505,7 +524,23 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         setContent {
             if (!appContentReady) {
                 // This first frame uses bundled assets and does not compose the navigation tree.
-                StartupSplashScreen(profileColorHex = null, profileBackgroundUrl = null, skipGradient = true)
+                // On a cold open it matches the launch animation's first look (its icon on the
+                // splash colour), so the animation then starts without a different screen between.
+                val firstIntro = launchAnimation
+                if (firstIntro != null) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().background(colorResource(R.color.splash_background)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(firstIntro.icon),
+                            contentDescription = null,
+                            modifier = Modifier.size(288.dp)
+                        )
+                    }
+                } else {
+                    StartupSplashScreen(profileColorHex = null, profileBackgroundUrl = null, skipGradient = true)
+                }
                 return@setContent
             }
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
@@ -540,7 +575,28 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                 }
             }
 
-            PartyEffects(partyRepository)
+            val activeProfileId by profileManager.activeProfileId.collectAsState()
+            val startupSplashEnabled by profileManager.startupSplashEnabled.collectAsState()
+            val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]
+            val intro = launchAnimation?.takeIf { startupSplashEnabled && motionScale?.scaleFactor != 0f }
+            LaunchedEffect(intro) {
+                if (intro == null) launchAnimation?.playing = false
+            }
+            val startupLoadingState = remember(activeProfileId, startupSession) { StartupLoadingState() }
+            var postStartupReady by remember { mutableStateOf(false) }
+            LaunchedEffect(startupLoadingState.complete) {
+                if (startupLoadingState.complete) {
+                    postStartupReady = true
+                }
+            }
+            LaunchedEffect(Unit) {
+                kotlinx.coroutines.delay(3_000L)
+                postStartupReady = true
+            }
+
+            if (postStartupReady) {
+                PartyEffects(partyRepository)
+            }
 
             LaunchedEffect(hasSeenAuthQrOnFirstLaunch, authState) {
                 if (hasSeenAuthQrOnFirstLaunch == false && authState is AuthState.FullAccount) {
@@ -549,9 +605,6 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                 }
             }
 
-            val activeProfileId by profileManager.activeProfileId.collectAsState()
-            val startupSplashEnabled by profileManager.startupSplashEnabled.collectAsState()
-            val startupLoadingState = remember(activeProfileId, startupSession) { StartupLoadingState() }
             val profiles by profileManager.profiles.collectAsState()
             val hasEverSelectedProfile by profileManager.hasEverSelectedProfile.collectAsState()
             val rememberLastProfileEnabled by profileManager.rememberLastProfileEnabled.collectAsState()
@@ -599,11 +652,13 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
             val hasProfileAvatarAccess = avatarMemberAccess.entitlements
                 .includes(CosmeticEntitlement.PROFILE_AVATARS)
 
-            LaunchedEffect(hasProfileAvatarAccess) {
-                avatarCatalog = runCatching {
-                    avatarRepository.getAvatarCatalog(hasProfileAvatarAccess)
+            LaunchedEffect(postStartupReady, hasProfileAvatarAccess) {
+                if (!postStartupReady) return@LaunchedEffect
+                avatarCatalog = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching {
+                        avatarRepository.getAvatarCatalog(hasProfileAvatarAccess)
+                    }.getOrDefault(emptyList())
                 }
-                    .getOrDefault(emptyList())
             }
 
             val activeProfileAvatarImageUrl = remember(activeProfile, avatarCatalog) {
@@ -864,7 +919,9 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                 ) {
                     // Wrap everything in a Box. This prevents any black flash between
                     // profile selection and the home content
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.fillMaxSize().onPreviewKeyEvent {
+                        intro?.playing == true && it.key != Key.Back
+                    }) {
 
                     var startupDestination = StartupDestination.Loading
                     val surfaceContentReady = hasSeenAuthQrOnFirstLaunch != null &&
@@ -1602,30 +1659,18 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         complete = startupLoadingState.complete,
                         destination = startupDestination
                     )
-                    val animatedSplashAlpha by animateFloatAsState(
-                        targetValue = if (showSplash) 1f else 0f,
-                        animationSpec = tween(if (showSplash) 0 else 400),
-                        label = "startupSplashAlpha"
-                    )
-                    val splashAlpha = if (showSplash) 1f else animatedSplashAlpha
-                    LaunchedEffect(splashAlpha, startupDestination) {
-                        if (splashAlpha == 0f && startupDestination != StartupDestination.ProfileSelection) {
+                    StartupSplashOverlay(
+                        showSplash = showSplash || intro?.playing == true,
+                        intro = intro,
+                        startupDestination = startupDestination,
+                        splashBackground = splashBackground,
+                        onSplashHidden = {
                             focusedSplashColor = null
                             focusedSplashBgUrl = null
                             focusedSplashCacheKey = null
                             focusedSplashTheme = null
                         }
-                    }
-                    if (splashAlpha > 0f) {
-                        StartupSplashScreen(
-                            profileColorHex = splashBackground.profileColorHex,
-                            profileBackgroundUrl = splashBackground.backgroundUrl,
-                            backgroundCacheKey = splashBackground.backgroundCacheKey,
-                            skipGradient = splashBackground.skipGradient,
-                            brandWordmarkRes = splashBackground.brandWordmarkRes,
-                            modifier = Modifier.graphicsLayer { alpha = splashAlpha }
-                        )
-                    }
+                    )
                     }
                 }
                 }
@@ -1733,6 +1778,20 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         }
     }
 
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        launchAnimation?.windowEntered?.complete(Unit)
+    }
+
+    private fun runForegroundResumeSync() {
+        (application as? NuvioApplication)?.startDeferredServices()
+        memberAccessRepository.refreshIfStale()
+        startupSyncService.get().requestForegroundSync()
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            deviceSessionRegistration.requestForegroundRegistration()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         ambientIdleController.dismiss()
@@ -1741,14 +1800,25 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     }
 
     private fun refreshForeground() {
-        memberAccessRepository.refreshIfStale()
-        lifecycleScope.launch {
-            deviceSessionRegistration.requestForegroundRegistration()
-            startupSyncService.get().requestForegroundSync()
+        val firstResume = isFirstResumeAfterCreate
+        if (firstResume) {
+            isFirstResumeAfterCreate = false
+            val syncDispatched = java.util.concurrent.atomic.AtomicBoolean(false)
+            val dispatchOnce = {
+                if (syncDispatched.compareAndSet(false, true)) {
+                    runForegroundResumeSync()
+                }
+            }
+            fullyDrawnReporter.addOnReportDrawnListener { dispatchOnce() }
+            lifecycleScope.launch {
+                kotlinx.coroutines.delay(3_000L)
+                dispatchOnce()
+            }
+        } else {
+            runForegroundResumeSync()
         }
-        lifecycleScope.launch {
-            val refreshIntent = if (isFirstResumeAfterCreate) {
-                isFirstResumeAfterCreate = false
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            val refreshIntent = if (firstResume) {
                 TrackingRefreshIntent.INVALIDATED
             } else {
                 TrackingRefreshIntent.AUTOMATIC
@@ -1921,6 +1991,14 @@ private fun LegacySidebarScaffold(
     val liveTvFullscreen by com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.collectAsState()
     val showSidebar = currentRoute in rootRoutes && !liveTvFullscreen &&
         !com.nuvio.tv.livetv.ui.LiveTvFullscreen.pending
+    val legacySidebarPresence by animateFloatAsState(
+        targetValue = if (showSidebar) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = if (showSidebar) NuvioMotion.tokens.durations.medium else 520,
+            easing = FastOutSlowInEasing
+        ),
+        label = "legacySidebarPresence"
+    )
 
     LaunchedEffect(currentRoute) {
         // A held Back can navigate Sports to full screen. Only its UP releases the
@@ -2018,12 +2096,16 @@ private fun LegacySidebarScaffold(
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = { drawerValue ->
-            if (showSidebar) {
+            if (showSidebar || legacySidebarPresence > 0.01f) {
                 val drawerWidth = if (drawerValue == DrawerValue.Open) openDrawerWidth else closedDrawerWidth
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(drawerWidth)
+                        .graphicsLayer {
+                            alpha = legacySidebarPresence
+                            translationX = -(1f - legacySidebarPresence) * 80.dp.toPx()
+                        }
                         .background(NuvioTheme.colors.Background)
                         .padding(NuvioTheme.spacing.card.outer)
                         .selectableGroup()
@@ -2437,6 +2519,29 @@ private fun LegacySidebarButton(
 }
 }
 
+// Auto-collapse the floating pill back to icon-only when the user reveals
+// its label (DPAD UP from content) and then leaves it idle. The DPAD DOWN
+// path already collapses it instantly, this just covers the case where the
+// user releases UP and walks away.
+@Composable
+private fun FloatingPillAutoCollapseEffect(
+    showSidebar: Boolean,
+    isFloatingPillIconOnly: Boolean,
+    keepFloatingPillExpanded: Boolean,
+    isSidebarExpanded: Boolean,
+    pillExpandRequestCount: androidx.compose.runtime.IntState,
+    onCollapse: () -> Unit
+) {
+    val requestCount = pillExpandRequestCount.intValue
+    LaunchedEffect(isFloatingPillIconOnly, keepFloatingPillExpanded, showSidebar, isSidebarExpanded, requestCount) {
+        if (!showSidebar || isFloatingPillIconOnly || keepFloatingPillExpanded || isSidebarExpanded) {
+            return@LaunchedEffect
+        }
+        delay(SIDEBAR_AUTO_COLLAPSE_DELAY_MS)
+        onCollapse()
+    }
+}
+
 @Composable
 private fun ModernSidebarScaffold(
     longPressBackHeld: MutableState<Boolean>,
@@ -2482,7 +2587,7 @@ private fun ModernSidebarScaffold(
     var sidebarHasFocus by remember { mutableStateOf(false) }
     var focusedDrawerIndex by remember { mutableStateOf(-1) }
     var isFloatingPillIconOnly by remember { mutableStateOf(false) }
-    var pillExpandRequestCount by remember { mutableIntStateOf(0) }
+    val pillExpandRequestCountState = remember { mutableIntStateOf(0) }
     val keepFloatingPillExpanded = false
     val keepSidebarFocusDuringCollapse =
         isSidebarExpanded || sidebarCollapsePending || pendingContentFocusTransfer
@@ -2516,7 +2621,7 @@ private fun ModernSidebarScaffold(
     LaunchedEffect(selectedDrawerRoute) {
         if (showSidebar && !isSidebarExpanded) {
             isFloatingPillIconOnly = false
-            pillExpandRequestCount++
+            pillExpandRequestCountState.intValue += 1
         }
     }
 
@@ -2544,20 +2649,14 @@ private fun ModernSidebarScaffold(
         sidebarCollapsePending = false
     }
 
-    // Auto-collapse the expanded sidebar after a short period of inactivity.
-    // The timer resets every time focus moves between drawer items, so the
-
-    // Auto-collapse the floating pill back to icon-only when the user reveals
-    // its label (DPAD UP from content) and then leaves it idle. The DPAD DOWN
-    // path already collapses it instantly, this just covers the case where the
-    // user releases UP and walks away.
-    LaunchedEffect(isFloatingPillIconOnly, keepFloatingPillExpanded, showSidebar, isSidebarExpanded, pillExpandRequestCount) {
-        if (!showSidebar || isFloatingPillIconOnly || keepFloatingPillExpanded || isSidebarExpanded) {
-            return@LaunchedEffect
-        }
-        delay(SIDEBAR_AUTO_COLLAPSE_DELAY_MS)
-        isFloatingPillIconOnly = true
-    }
+    FloatingPillAutoCollapseEffect(
+        showSidebar = showSidebar,
+        isFloatingPillIconOnly = isFloatingPillIconOnly,
+        keepFloatingPillExpanded = keepFloatingPillExpanded,
+        isSidebarExpanded = isSidebarExpanded,
+        pillExpandRequestCount = pillExpandRequestCountState,
+        onCollapse = { isFloatingPillIconOnly = true }
+    )
 
     val sidebarVisible = showSidebar && (isSidebarExpanded || !sidebarCollapsed)
     val sidebarHazeState = remember { HazeState() }
@@ -2569,6 +2668,15 @@ private fun ModernSidebarScaffold(
     val animationEasing = if (sidebarVisible) FastOutSlowInEasing else FastOutLinearInEasing
 
     val sidebarSlideX = NuvioTheme.spacing.none
+    // Slides the sidebar/pill in and out when moving between root and non-root routes.
+    val sidebarPresence by animateFloatAsState(
+        targetValue = if (showSidebar) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = if (showSidebar) NuvioMotion.tokens.durations.medium else 520,
+            easing = FastOutSlowInEasing
+        ),
+        label = "sidebarPresence"
+    )
     val sidebarSurfaceAlpha by animateFloatAsState(
         targetValue = if (isSidebarExpanded) 1f else 0f,
         animationSpec = tween(durationMillis = if (isSidebarExpanded) 280 else 200, easing = animationEasing),
@@ -2734,7 +2842,7 @@ private fun ModernSidebarScaffold(
                                 Key.DirectionDown -> isFloatingPillIconOnly = true
                                 Key.DirectionUp -> {
                                     isFloatingPillIconOnly = false
-                                    pillExpandRequestCount++
+                                    pillExpandRequestCountState.intValue += 1
                                 }
                                 else -> Unit
                             }
@@ -2774,11 +2882,11 @@ private fun ModernSidebarScaffold(
             }
         }
 
-        if (showSidebar && (sidebarVisible || sidebarShowExpandedPanel)) {
+        if ((showSidebar && (sidebarVisible || sidebarShowExpandedPanel)) || sidebarPresence > 0.01f) {
             val panelShape = RoundedCornerShape(sidebarTokens.panelRadius)
             val showExpandedPanel = isSidebarExpanded || sidebarShowExpandedPanel
 
-            Box(
+            if (showSidebar && (sidebarVisible || sidebarShowExpandedPanel)) Box(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .width(openSidebarWidth)
@@ -2926,7 +3034,8 @@ private fun ModernSidebarScaffold(
                         }
                         .graphicsLayer {
                             val progress = sidebarExpandProgress
-                            alpha = 1f - progress
+                            alpha = (1f - progress) * sidebarPresence
+                            translationX = -(1f - sidebarPresence) * 80.dp.toPx()
                             val s = 0.9f + (0.1f * (1f - progress))
                             scaleX = s
                             scaleY = s
@@ -3154,6 +3263,47 @@ private fun DrawerItemIcon(
             contentDescription = null,
             tint = iconTint,
             modifier = iconModifier
+        )
+    }
+}
+
+@Composable
+internal fun StartupSplashOverlay(
+    showSplash: Boolean,
+    startupDestination: StartupDestination,
+    splashBackground: SplashBackground,
+    intro: LaunchAnimationState? = null,
+    onSplashHidden: () -> Unit
+) {
+    val animatedSplashAlpha = animateFloatAsState(
+        targetValue = if (showSplash) 1f else 0f,
+        animationSpec = tween(if (showSplash) 0 else 400),
+        label = "startupSplashAlpha"
+    )
+    val splashVisible by remember(showSplash) {
+        derivedStateOf { showSplash || animatedSplashAlpha.value > 0f }
+    }
+    LaunchedEffect(splashVisible, showSplash, startupDestination) {
+        if (!splashVisible && !showSplash && startupDestination != StartupDestination.ProfileSelection) {
+            onSplashHidden()
+        }
+    }
+    if (splashVisible) {
+        val modifier = Modifier.graphicsLayer {
+            alpha = if (showSplash) 1f else animatedSplashAlpha.value
+        }
+        val initialLaunch = remember { intro?.playing == true }
+        if (initialLaunch && intro != null) {
+            LaunchAnimation(intro, fadingOut = !showSplash, modifier = modifier)
+            return
+        }
+        com.nuvio.tv.ui.components.StartupSplashScreen(
+            profileColorHex = splashBackground.profileColorHex,
+            profileBackgroundUrl = splashBackground.backgroundUrl,
+            backgroundCacheKey = splashBackground.backgroundCacheKey,
+            skipGradient = splashBackground.skipGradient,
+            brandWordmarkRes = splashBackground.brandWordmarkRes,
+            modifier = modifier
         )
     }
 }

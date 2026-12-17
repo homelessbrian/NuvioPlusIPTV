@@ -25,6 +25,8 @@ internal object SharingOrder {
         "profile:player_settings/enable_buffer_logs",
         "global:diagnostic_preferences/sync_code_features_enabled",
         "global:diagnostic_preferences/account_tab_enabled",
+        // Nuvio removed this switch (1.2.0-beta.7); old backups still carry it.
+        "shared:nuvio_tv_autosync/automatic_subtitle_sync_aggressive_mode",
         // Old switches nothing reads any more, and classic-look settings the Modern Interface
         // replaced (kept stored so old backups still restore).
         "live/developer_tools", "live/compact_rows", "live/launcher_rows", "live/search_everything_catalog",

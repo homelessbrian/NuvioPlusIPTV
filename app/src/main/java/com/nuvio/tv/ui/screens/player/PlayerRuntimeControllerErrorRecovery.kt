@@ -170,7 +170,7 @@ internal fun PlaybackException.toUserFacingMessage(context: android.content.Cont
 
 /** HTTP statuses a retry of the same request gets again, so retrying only delays the error. */
 internal fun isPermanentHttpStatus(code: Int): Boolean =
-    code == 400 || code == 401 || code == 403 || code == 404 || code == 410
+    code == 400 || code == 401 || code == 403 || code == 404 || code == 410 || code == 426
 
 /** A temporary provider link may have expired; renew it once, keeping ordinary HTTP rules intact. */
 internal fun shouldRenewStalkerTemporaryLink(isStalker: Boolean, status: Int?, attempts: Int): Boolean =

@@ -36,7 +36,6 @@ class PlaybackSettingsBackup @Inject constructor(
     fun exportInto(data: JSONObject, includeDefaults: Boolean = false) {
         initializeSubtitleSettings()
         if (includeDefaults || autoPreferences.contains("automatic_subtitle_sync_enabled")) data.put(ENABLED, entry("b", AutoSyncPreferences.enabled.value))
-        if (includeDefaults || autoPreferences.contains("automatic_subtitle_sync_aggressive_mode")) data.put(AGGRESSIVE, entry("b", AutoSyncPreferences.aggressiveMode.value))
         if (includeDefaults || autoPreferences.contains("automatic_subtitle_sync_tolerance_ms")) data.put(TOLERANCE, entry("i", AutoSyncPreferences.syncToleranceMs.value))
         if (includeDefaults || audioPreferences.contains("audio_sync_fallback_enabled")) data.put(AUDIO_ENABLED, entry("b", AudioSyncSettings.fallbackEnabled.value))
         if (includeDefaults || audioPreferences.contains("audio_sync_sampling_mode")) data.put(AUDIO_SAMPLING, entry("str", AudioSyncSettings.samplingMode.value.name))
@@ -49,7 +48,6 @@ class PlaybackSettingsBackup @Inject constructor(
         if (restored.isEmpty()) return
         initializeSubtitleSettings()
         restored[ENABLED]?.let { AutoSyncPreferences.setEnabled(context, it as Boolean) }
-        restored[AGGRESSIVE]?.let { AutoSyncPreferences.setAggressiveMode(context, it as Boolean) }
         restored[TOLERANCE]?.let { AutoSyncPreferences.setSyncToleranceMs(context, it as Int) }
         restored[AUDIO_ENABLED]?.let { AudioSyncSettings.setFallbackEnabled(it as Boolean) }
         restored[AUDIO_SAMPLING]?.let { AudioSyncSettings.setSamplingMode(it as AudioSamplingMode) }
