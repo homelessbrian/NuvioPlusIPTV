@@ -70,6 +70,9 @@ internal fun GroupedGuideChannelPicker(
         // health group, just as Sports keeps its original order with Best Channel First off.
         sportsGameChannelRows(matches, checks, automatic, bestChannelFirst = false).map { it.first() }
     }
+    val guideSettings by viewModel.settings.collectAsStateWithLifecycle()
+    val block by remember(list) { androidx.compose.runtime.derivedStateOf { list.firstVisibleItemIndex / 8 } }
+    ChannelGuideWindow(viewModel, remember(rows) { rows.map { it.channel } }, block * 8, now, guideSettings.epgOffsetMinutes)
     val focusKey = currentFeed.takeIf { key -> rows.any { it.channel.key == key } } ?: rows.first().channel.key
     val initialIndex by rememberUpdatedState(rows.indexOfFirst { it.channel.key == focusKey })
     LiveDialog(onDismiss = onDismiss, width = 600.dp) {

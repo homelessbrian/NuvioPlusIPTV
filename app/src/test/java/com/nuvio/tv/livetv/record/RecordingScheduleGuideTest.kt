@@ -29,6 +29,8 @@ class RecordingScheduleGuideTest {
 
     private fun scheduler(context: Context): LiveTvRecordingScheduler {
         every { context.filesDir } returns files.root
+        every { context.getString(any(), *anyVararg()) } returns "Recording status"
+        every { context.getString(any()) } returns "Recording status"
         every { context.getSystemService(Context.ALARM_SERVICE) } returns null
         coEvery { prefs.currentSettings() } returns LiveTvSettings(epgOffsetMinutes = 30)
         every { repository.channels } returns MutableStateFlow(listOf(channel))

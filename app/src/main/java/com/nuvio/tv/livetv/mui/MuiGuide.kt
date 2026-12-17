@@ -352,9 +352,12 @@ internal fun MuiGuide(
         focusNow(0)
     }
     com.nuvio.tv.livetv.ui.StalkerGuideRows(vm, listState, channels, focusTime / HALF_HOUR * HALF_HOUR)
-    LaunchedEffect(listState, channels, windowStart, windowEnd) {
-        snapshotFlow { listState.firstVisibleItemIndex }.collect { i ->
-            val first = i.coerceAtMost(channels.size)
+    // Like the classic guide, read in blocks with a margin on either side. A
+    // replacement guide or time shift needs a new read even at the same cursor.
+    val guideGeneration by vm.guideGeneration.collectAsState()
+    LaunchedEffect(listState, channels, windowStart, windowEnd, guideGeneration, settings.epgOffsetMinutes) {
+        snapshotFlow { listState.firstVisibleItemIndex / 8 }.collect { block ->
+            val first = (block * 8 - 8).coerceIn(0, channels.size)
             val last = (first + 40).coerceAtMost(channels.size)
             vm.ensureGuideRange(windowStart, windowEnd, channels.subList(first, last).map { it.key })
         }

@@ -278,6 +278,12 @@ internal fun MuiLiveTvScreen(
 
     // A channel played from one of your own groups (or Favorites) is a copy of the playlist's channel with its own
     // key, which is not in the plain channel list: find it in the group on screen, else as that copy of the original.
+    if (pb.channelKey != null && com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) {
+        val version by vm.guideGeneration.collectAsStateWithLifecycle()
+        LaunchedEffect(pb.channelKey, version, now, settings.epgOffsetMinutes) {
+            vm.loadChannelWindow(listOfNotNull(pb.channelKey))
+        }
+    }
     val playing = remember(pb.channelKey, all, ui.channels) {
         pb.channelKey?.let { k ->
             ui.channels.firstOrNull { it.key == k } ?: all.firstOrNull { it.key == k }
@@ -1022,9 +1028,13 @@ private fun MuiBrowse(
         }
     }
 
-    if (tab == 0) {
-        PrefetchLogos(channelState, remember(ui.channels) { ui.channels.map { it.logo } })
+    if (tab == 0 && com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) {
+        val block by remember(channelState) {
+            androidx.compose.runtime.derivedStateOf { channelState.firstVisibleItemIndex / 8 }
+        }
+        com.nuvio.tv.livetv.ui.ChannelGuideWindow(vm, ui.channels, block * 8, now, settings.epgOffsetMinutes)
     }
+    if (tab == 0) PrefetchLogos(channelState, remember(ui.channels) { ui.channels.map { it.logo } })
     val clock = remember(now / 60_000L, use24h) {
         SimpleDateFormat(if (use24h) "EEE d MMM · HH:mm" else "EEE d MMM · h:mm a", Locale.getDefault()).format(Date(now))
     }

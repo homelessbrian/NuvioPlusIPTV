@@ -175,7 +175,8 @@ private fun rememberLiveTvSearchResultsEnabled(
         value = q
     }
     val searchLive = true
-    val hits by produceState(initialValue = emptyList<LiveSearchHit>(), settled, ui.allVisibleChannels, programs, now, searchLive, preferredRegion) {
+    val generation by viewModel.guideGeneration.collectAsStateWithLifecycle()
+    val hits by produceState(initialValue = emptyList<LiveSearchHit>(), generation, settled, ui.allVisibleChannels, programs, now, searchLive, preferredRegion) {
         val q = settled
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             if (!searchLive || q.length < 2) return@withContext emptyList()
@@ -197,6 +198,7 @@ private fun rememberLiveTvSearchResultsEnabled(
                     compareBy<LiveChannel>({ tiers[it.key] ?: 3 }, { cleanChannelName(it.name) }, { qualityRank(it.name) })
                 )
             }
+            viewModel.requestSearchChannels(ranked.take(MAX_HITS).map { it.key })
             for (c in ranked) {
                 if (out.size >= MAX_HITS) break
                 val current = programs[c.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }

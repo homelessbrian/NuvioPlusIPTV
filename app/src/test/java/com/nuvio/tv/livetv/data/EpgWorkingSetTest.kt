@@ -57,6 +57,50 @@ class EpgWorkingSetTest {
         database.close()
     }
 
+    @Test fun `unassigned checks only the selected group including its shifted stations`() {
+        val keys = (0..500).map { "unknown$it" } + listOf("a", "shifted")
+        assertEquals(setOf("a", "shifted"), database.listedKeys(599_999, keys))
+        assertEquals(setOf("shifted"), database.listedKeys(600_000, keys))
+        assertTrue(database.listedKeys(1_600_000, keys).isEmpty())
+        assertTrue(database.listedKeys(0, emptyList()).isEmpty())
+    }
+
+    @Test fun `stored guide validity ignores the display window and respects shift and stop boundaries`() {
+        val db = database.writableDatabase
+        db.execSQL("INSERT INTO auto SELECT ch, 'source', 'id' FROM chan")
+        db.execSQL("INSERT INTO auto VALUES ('unmapped', 'source', 'other')")
+        // A future-only listing also satisfies nowNext. Several aliases can share one show.
+        for (at in listOf(-1L, 0L, 599_999L, 600_000L, 1_599_999L, 1_600_000L)) {
+            val keys = database.nowNext(at).filterValues { it.isNotEmpty() }.keys
+            val full = requireNotNull(database.storedCoverage(at, true))
+            assertEquals(keys.isNotEmpty(), full.hasListings)
+            assertEquals(keys.size, full.matchedWithListings)
+            assertEquals(keys.isNotEmpty(), database.storedCoverage(at, false)?.hasListings)
+        }
+        db.execSQL("DELETE FROM auto")
+        assertEquals(EpgDatabase.StoredCoverage(true, 0), database.storedCoverage(0, true))
+        db.execSQL("DELETE FROM listings")
+        assertEquals(EpgDatabase.StoredCoverage(false, 0), database.storedCoverage(0, false))
+    }
+
+    @Test fun `coverage checks yield between pages and can be interrupted without reporting holes`() {
+        val db = database.writableDatabase
+        db.execSQL("INSERT INTO chan SELECT 'empty' || rowid, 999, 0 FROM listings")
+        db.execSQL("INSERT INTO chan SELECT 'more' || rowid, 999, 0 FROM listings")
+        db.execSQL("INSERT INTO chan VALUES ('last', 1, 0)")
+        db.execSQL("INSERT INTO auto VALUES ('last', 'source', 'id')")
+        var checkpoints = 0
+        try {
+            database.storedCoverage(0, true) {
+                if (++checkpoints == 2) throw BackgroundWork.ProjectionReleased()
+            }
+            fail("Expected cancellation")
+        } catch (_: BackgroundWork.ProjectionReleased) {
+            assertEquals(2, checkpoints)
+        }
+        assertEquals(EpgDatabase.StoredCoverage(true, 1), database.storedCoverage(0, true))
+    }
+
     @Test fun `baseline has two shared models while the complete schedule stays in SQLite`() {
         val base = database.nowNext(1_500, channels = listOf("a", "alias"))
         assertEquals(listOf("Show 1", "Show 2"), base.getValue("a").map { it.title })

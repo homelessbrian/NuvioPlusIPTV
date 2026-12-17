@@ -7,6 +7,28 @@ import org.junit.Test
 class GuideNowNextTest {
     private fun show(start: Long, stop: Long) = EpgProgram(start, stop, "Show $start")
 
+    @Test fun `moving window drops old keys including empty reads and protects the active channel`() {
+        val base = GuideNowNext(windowed = true)
+        val keys = (0..999).map { it.toString() }
+        base.record(keys, keys.filter { it != "1" }.associateWith { listOf(show(0, 100)) }, 5)
+        assertTrue(base.trim(64, setOf("0")))
+        assertEquals(64, base.programs().size)
+        assertNotNull(base.programsFor("0"))
+        assertNull(base.programsFor("2"))
+        assertEquals(listOf("1"), base.due(listOf("1", "999"), 6))
+        assertFalse(base.trim(64, emptyList()))
+    }
+
+    @Test fun `cancelling a scrolled away request preserves a newer overlapping request`() {
+        val base = GuideNowNext(windowed = true)
+        val old = base.request(listOf("x", "y"), 5)
+        val new = base.request(listOf("y"), 6)
+        base.cancel(old)
+        base.record(old, mapOf("x" to listOf(show(0, 10))))
+        base.record(new, mapOf("y" to listOf(show(2, 20))))
+        assertEquals(setOf("y"), base.programs().keys)
+    }
+
     @Test fun `clock transition refills now and next without rereading unaffected channels`() {
         val base = GuideNowNext()
         val short = listOf(show(0, 10), show(10, 20))

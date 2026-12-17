@@ -95,7 +95,9 @@ internal fun BackupChannelMenu(
             onDismiss = onDismiss
         )
         else -> {
-            val program = viewModel.currentProgram(channel.key, now)
+            ChannelGuideWindow(viewModel, listOf(channel), 0, now, settings.epgOffsetMinutes)
+            val programs by viewModel.programs.collectAsStateWithLifecycle()
+            val program = programs[channel.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }
             val isFavorite = channel.key in user.favorites
             val recordingNow = recordings.any { it.channelKey == channel.key && it.isRecording }
             val scheduled = program != null && schedules.any { it.channel.key == channel.key && it.startMs == program.startMs }

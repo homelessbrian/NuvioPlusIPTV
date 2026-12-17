@@ -213,15 +213,21 @@ class SportsKnownChannelsTest {
         val follows = SportsFollows(pins = listOf(leagueId), listingSources = source?.let { mapOf(leagueId to it) }.orEmpty())
         followsJson = MutableStateFlow(follows.toJson())
         val preferences = mockk<LiveTvPreferences>()
+        // Game history starts collecting in the constructor, before start() is called.
+        every { preferences.currentProfile } returns 1
         every { preferences.settings } returns MutableStateFlow(LiveTvSettings())
         every { preferences.userState } returns MutableStateFlow(LiveUserState())
         every { preferences.sportsSettingsJson } returns MutableStateFlow(settings.toJson())
         every { preferences.sportsMineJson } returns followsJson
+        // No profile override. Keep the sidebar choice in the saved Sports settings.
+        every { preferences.sportsShowInSidebar } returns MutableStateFlow<Boolean?>(null)
         val channels = mockk<LiveTvChannelStore>()
         every { channels.displayChannels } returns MutableStateFlow(listOf(channel))
+        val playback = mockk<LiveTvPlaybackController>(relaxed = true)
+        every { playback.state } returns MutableStateFlow(com.nuvio.tv.livetv.player.LivePlaybackState())
         repository = SportsRepository(
             RuntimeEnvironment.getApplication(), preferences, mockk<LiveTvRepository>(relaxed = true),
-            channels, database, mockk<LiveTvPlaybackController>(relaxed = true),
+            channels, database, playback,
             mockk<SportsAddonSource>(relaxed = true), mockk<InAppYouTubeExtractor>(relaxed = true),
             com.nuvio.tv.livetv.sports.probe.SportsProbeHistory(),
         )

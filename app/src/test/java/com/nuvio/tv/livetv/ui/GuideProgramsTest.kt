@@ -18,6 +18,13 @@ class GuideProgramsTest {
     private fun prepared(ch: LiveChannel, list: List<EpgProgram>, at: Long = now, past: Int = 168) =
         prepareGuidePrograms(ch, list, at, past)
 
+    @Test fun `offscreen event visibility survives a tab switch while visible titles still take priority`() {
+        val names = listOf("visible", "eligible", "hidden", "inferred").associateWith { EventName.NON_ENGLISH }
+        val result = englishEventGuide(names, mapOf("visible" to listOf(EpgProgram(1, 10, "Finals"))),
+            mapOf("inferred" to listOf(EpgProgram(2, 20, "Match"))), setOf("hidden", "visible", "inferred"))
+        assertEquals(setOf("hidden"), result.hiddenEventKeys)
+    }
+
     @Test fun `ordinary channels return their original list without preparation`() {
         val list = listOf(program(now + hour), program(now - hour))
         assertSame(list, prepared(channel(null), list))

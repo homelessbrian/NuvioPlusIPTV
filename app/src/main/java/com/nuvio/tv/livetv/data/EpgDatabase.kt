@@ -245,6 +245,68 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
     }
 
+    private val hasListingSql = """EXISTS (SELECT 1 FROM listings l WHERE l.gid = c.gid
+        AND l.start >= ? - c.sh AND l.stop > ? - c.sh)"""
+
+    /** Classify only the selected group, without decoding programme objects. */
+    internal fun listedKeys(atMs: Long, keys: List<String>, checkpoint: () -> Unit = {}): Set<String> {
+        val earliest = (atMs - MAX_SHOW_MS - 3 * HOUR_MS).toString()
+        return buildSet {
+            for (page in keys.asSequence().chunked(400)) {
+                checkpoint()
+                val marks = page.joinToString(",") { "?" }
+                val sql = "SELECT c.ch FROM chan c WHERE c.ch IN ($marks) AND $hasListingSql"
+                readableDatabase.rawQuery(sql, arrayOf(*page.toTypedArray(), earliest, atMs.toString())).use { cursor ->
+                    while (cursor.moveToNext()) add(cursor.getString(0))
+                }
+            }
+        }
+    }
+
+    internal data class StoredCoverage(val hasListings: Boolean, val matchedWithListings: Int)
+
+    /**
+     * Same indexed eligibility test as nowNext, including future-only and shifted channels.
+     * A fresh guide only needs proof of one listing. When the hole check is due, count
+     * aliases separately, in interruptible pages, without reading titles or building lists.
+     * A changed revision is inconclusive, never evidence of a missing guide.
+     */
+    internal fun storedCoverage(
+        atMs: Long, countMatches: Boolean, checkpoint: () -> Unit = {}
+    ): StoredCoverage? {
+        val revision = changes
+        val args = arrayOf((atMs - MAX_SHOW_MS - 3 * HOUR_MS).toString(), atMs.toString())
+        val eligible = hasListingSql
+        var after = 0L
+        var any = false
+        var matched = 0
+        val auto = if (countMatches) "EXISTS (SELECT 1 FROM auto a WHERE a.ch = c.ch)" else "0"
+        // Keep LIMIT inside the subquery so even a completely expired guide yields
+        // the connection between pages. The first page is small on a warm guide.
+        val page = if (countMatches) LINK_PAGE else 128
+        val query = """SELECT c.rowid, $eligible, $auto FROM
+            (SELECT rowid AS rowid, ch, gid, sh FROM chan WHERE rowid > ? ORDER BY rowid LIMIT $page) c
+            ORDER BY c.rowid"""
+        while (true) {
+            checkpoint()
+            if (revision != changes) return null
+            var rows = 0
+            readableDatabase.rawQuery(query, arrayOf(*args, after.toString())).use { cursor ->
+                while (cursor.moveToNext()) {
+                    rows++
+                    after = cursor.getLong(0)
+                    if (cursor.getInt(1) == 0) continue
+                    any = true
+                    if (!countMatches) break
+                    if (cursor.getInt(2) != 0) matched++
+                }
+            }
+            if (rows < page || (any && !countMatches)) break
+        }
+        checkpoint()
+        return StoredCoverage(any, matched).takeIf { revision == changes }
+    }
+
     private inline fun forEachLinkRow(columns: String, consume: (Cursor) -> Unit) {
         val db = readableDatabase
         var after = 0L
@@ -301,7 +363,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         val at = changes
         allGroupsCache?.let { (stamp, ref) -> if (stamp == at) ref.get()?.let { return it } }
         val built = readStableLinks(emptyList()) { readAllGroups() }
-        if (changes == at) allGroupsCache = at to java.lang.ref.SoftReference(built)
+        if (changes == at && !PlaybackMemory.compact.value) allGroupsCache = at to java.lang.ref.SoftReference(built)
         return built
     }
 
@@ -350,6 +412,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     /** Check saved priority channels without scanning the guide's entire channel map. */
     fun mappedChannels(channels: List<String>): Set<String> =
         links(channels).mapTo(HashSet()) { it.ch }
+
+    internal fun releaseReadCache() { allGroupsCache = null }
 
     @Volatile private var allGroupsCache: Pair<Long, java.lang.ref.SoftReference<List<Group>>>? = null
 

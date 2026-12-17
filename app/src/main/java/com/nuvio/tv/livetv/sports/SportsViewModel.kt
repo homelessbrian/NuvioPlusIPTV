@@ -305,6 +305,9 @@ class SportsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, null to null)
 
     /** The guide's now/next listings, for the show on now on a channel that isn't a game. */
+    internal val windowGuideGeneration get() = liveRepo.guideGeneration
+    internal fun requestWindowChannel(key: String) = liveRepo.loadChannelsNow(listOf(key))
+
     internal val guidePrograms: StateFlow<Map<String, List<com.nuvio.tv.livetv.model.EpgProgram>>> get() = liveRepo.programs
 
     /** The channel playing in the window (null: none, or another one by now). */

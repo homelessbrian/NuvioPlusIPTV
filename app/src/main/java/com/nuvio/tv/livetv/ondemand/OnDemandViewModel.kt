@@ -683,6 +683,23 @@ class OnDemandViewModel @Inject constructor(
 
     private var homeWarmJob: Job? = null
     private var homeWarmAnchor: String? = null
+
+    init {
+        viewModelScope.launch {
+            com.nuvio.tv.livetv.data.PlaybackMemory.compact.collect { compact ->
+                if (compact) {
+                    homeWarmJob?.cancel()
+                    homeWarmAnchor = null
+                    // Full provider fields reload by UID and revision in resolveHomeItem.
+                    // The cache itself protects the focused item.
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        homeFullItems.retain(emptySet())
+                    }
+                }
+            }
+        }
+    }
+
     private fun warmHomeWorkingSet() {
         homeWarmJob?.cancel()
         homeWarmJob = viewModelScope.launch {

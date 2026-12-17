@@ -79,6 +79,16 @@ class SportsMatcherPlaybackTest {
         assertTrue("The actual guide and matching batches must exercise the callback", checkpoints > 10)
     }
 
+    @Test fun `dropping playback indexes keeps channel rankings and guide hits`() {
+        val matcher = SportsMatcher(database, lowRam = true)
+        val expected = matcher.match(input()).matches
+        assertExpectedChannels(expected)
+        repeat(3) {
+            matcher.releaseIndexes()
+            assertEquals(expected, matcher.match(input()).matches)
+        }
+    }
+
     @Test fun `deferring midway through a guide scan cannot cache a truncated result and resume finds every match`() {
         val baseline = SportsMatcher(database).match(input()).matches
         assertExpectedChannels(baseline)

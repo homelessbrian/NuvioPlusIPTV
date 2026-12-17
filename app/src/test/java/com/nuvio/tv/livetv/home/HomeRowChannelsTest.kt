@@ -29,6 +29,13 @@ class HomeRowChannelsTest {
     private fun channel(key: String, group: String = "g", number: Int = 1) =
         LiveChannel(key, "p", "Playlist", key, null, null, null, group, group, number, "https://example.test/$key")
 
+    @Test fun largeCarouselCanPageUnlessMembershipOrOrderingRequiresAllPairs() {
+        val channels = List(35_000) { channel(it.toString()) }
+        org.junit.Assert.assertEquals(200, homeGuideKeys(channels, false, "number").size)
+        org.junit.Assert.assertEquals(35_000, homeGuideKeys(channels, true, "number").size)
+        org.junit.Assert.assertEquals(35_000, homeGuideKeys(channels, false, "ending").size)
+    }
+
     private class Counted(private val data: List<LiveChannel>) : AbstractList<LiveChannel>() {
         val reads = AtomicInteger()
         val thread = AtomicReference<Thread>()

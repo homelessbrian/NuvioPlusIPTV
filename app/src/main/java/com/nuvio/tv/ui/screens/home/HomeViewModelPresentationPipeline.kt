@@ -618,6 +618,7 @@ private suspend fun HomeViewModel.fetchExternalMetaOutcome(item: MetaPreview): E
     }
 
 private fun HomeViewModel.prefetchDetailMeta(item: MetaPreview) {
+    if (com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value) return
     if (!backgroundMetaPrefetchedIds.add(item.id)) return
     // Live TV fork: On Demand / saved cards ask with their matched title's id (none: no request).
     val lookupId = addonLookupId(item.id) ?: return
