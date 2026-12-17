@@ -225,7 +225,7 @@ internal fun PlaylistDownloadsScreen(
                     onMenu = { pickFolder = true }
                 )
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(if (modern) 8.dp else 20.dp))
 
             if (entries.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -265,7 +265,8 @@ internal fun PlaylistDownloadsScreen(
                 RecordingsTab(stringResource(R.string.iptv_od_series), shows.size, tab == TAB_SERIES, Modifier.focusRequester(tabReqs[TAB_SERIES])) { pickedTab = TAB_SERIES }
                 RecordingsTab(stringResource(R.string.iptv_od_queue), queue.size, tab == TAB_QUEUE, Modifier.focusRequester(tabReqs[TAB_QUEUE])) { pickedTab = TAB_QUEUE }
             }
-            Spacer(Modifier.height(18.dp))
+            // The Modern look has no tab row here (the tabs are in the top bar), so no gap for one.
+            if (!modern) Spacer(Modifier.height(18.dp))
 
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 if (modern) MuiDownloadsTab(

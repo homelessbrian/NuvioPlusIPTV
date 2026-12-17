@@ -840,7 +840,7 @@ fun RecordingsScreen(
                     onMenu = { pickingChannel = true }
                 )
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(if (modern) 8.dp else 20.dp))
             if (recordings.isEmpty() && schedules.isEmpty() && seriesRules.isEmpty() && repeatRules.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -895,7 +895,7 @@ fun RecordingsScreen(
                 RecordingsTab(androidx.compose.ui.res.stringResource(R.string.iptv_rec_tab_scheduled), schedules.size, tab == TAB_SCHEDULED, Modifier.focusRequester(tabReqs[TAB_SCHEDULED])) { pickedTab = TAB_SCHEDULED }
                 RecordingsTab(androidx.compose.ui.res.stringResource(R.string.iptv_rec_tab_series), seriesRules.size + repeatRules.size, tab == TAB_SERIES, Modifier.focusRequester(tabReqs[TAB_SERIES])) { pickedTab = TAB_SERIES }
             }
-            Spacer(Modifier.height(if (modern) 12.dp else 18.dp))
+            if (!modern) Spacer(Modifier.height(18.dp))
 
             // Up out of the list: the Recording now strip right above it (the tabs and buttons are further up and
             // nearer the list's left edge, so the highlight used to jump over the strip's Watch / Stop at the right).

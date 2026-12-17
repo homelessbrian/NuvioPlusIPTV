@@ -249,7 +249,7 @@ internal fun MuiDownloadsTab(
         onFocusRestored()
     }
 
-    Row(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+    Row(Modifier.fillMaxSize().padding(bottom = 28.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         // ---- The titles.
         LazyColumn(
             Modifier.width(360.dp).fillMaxHeight().muiGlowRoom()

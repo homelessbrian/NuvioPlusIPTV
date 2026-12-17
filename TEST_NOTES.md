@@ -14,7 +14,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
-
+- Recordings and Downloads: the lists sit closer to the buttons at the top and no longer run right down to the bottom edge of the screen.
 
 ## Sports
 

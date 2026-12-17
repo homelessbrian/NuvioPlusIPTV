@@ -239,7 +239,7 @@ internal fun MuiRecordedTab(
     val episodeReqs = remember(shown.key) { LinkedHashMap<String, FocusRequester>() }
     var lastEpisodeId by remember(shown.key) { mutableStateOf<String?>(null) }
 
-    Row(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+    Row(Modifier.fillMaxSize().padding(bottom = 28.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         // ---- The shows.
         LazyColumn(
             Modifier.width(360.dp).fillMaxHeight().muiGlowRoom()
@@ -714,7 +714,7 @@ internal fun MuiSeriesTab(
     val shown = entries.firstOrNull { it.id == focusedId } ?: entries.first()
     val rowReqs = remember { HashMap<String, FocusRequester>() }
     val time = remember(use24h) { SimpleDateFormat(if (use24h) "HH:mm" else "h:mm a", Locale.getDefault()) }
-    Row(Modifier.fillMaxSize().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+    Row(Modifier.fillMaxSize().padding(bottom = 28.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         LazyColumn(
             Modifier.width(360.dp).fillMaxHeight().muiGlowRoom()
                 .focusProperties { enter = { rowReqs[shown.id] ?: FocusRequester.Default } }
