@@ -2673,7 +2673,12 @@ internal fun prepareGuideLists(
     val allRows by lazy(LazyThreadSafetyMode.NONE) { stations?.rows(sortedVisible) }
     val orderableGroupIds = pinned.map { it.id }
     return GuideLists { groupIdRaw, query, hasSrc, exactGroup, showKeys ->
-        val groupId = if (exactGroup) groupIdRaw ?: "" else groupIdRaw?.takeIf { id -> groups.any { it.id == id } } ?: defaultGroupId
+        val groupId = when {
+            exactGroup -> groupIdRaw ?: ""
+            // The shared session can outlive the guide's search text on a trip through Home.
+            groupIdRaw == ChannelGroup.SEARCH && query.isBlank() -> defaultGroupId
+            else -> groupIdRaw?.takeIf { id -> groups.any { it.id == id } } ?: defaultGroupId
+        }
         val rawList = when {
             groupId == ChannelGroup.ALL && s.showAllChannelsGroup -> ordered(ChannelGroup.ALL, visible)
             // Favorites follow Name / Number sort, until you move a channel in them by hand:

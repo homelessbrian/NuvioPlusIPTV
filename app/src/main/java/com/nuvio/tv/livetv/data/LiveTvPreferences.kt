@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.matchFrameRate
@@ -1032,7 +1033,8 @@ class LiveTvPreferences @Inject internal constructor(
             recentGroups = decodeStringMap(p[Keys.recentGroups]),
             lastChannelKey = p[Keys.lastChannel],
             previousChannelKey = p[Keys.previousChannel],
-            lastGroupId = p[Keys.lastGroup],
+            // Older versions could remember Search without its query. Use the normal opening group instead.
+            lastGroupId = p[Keys.lastGroup]?.takeUnless { it == ChannelGroup.SEARCH },
             channelNames = decodeStringMap(p[Keys.channelNames]),
             channelLogos = decodeStringMap(p[Keys.channelLogos]),
             channelNumbers = decodeStringMap(p[Keys.channelNumbers]).mapNotNull { (k, v) -> v.toIntOrNull()?.let { k to it } }.toMap(),
@@ -2351,6 +2353,8 @@ class LiveTvPreferences @Inject internal constructor(
     }
 
     suspend fun setLastGroup(groupId: String) {
+        // A search is temporary. Keep the last real group even when playback starts in the results.
+        if (groupId == ChannelGroup.SEARCH) return
         store.edit { it[my(Keys.lastGroup)] = groupId }
     }
 
