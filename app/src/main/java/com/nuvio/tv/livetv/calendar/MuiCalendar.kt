@@ -59,6 +59,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
@@ -330,7 +331,7 @@ internal fun muiCardArt(e: CalendarEntry): String? = when {
 }
 
 /** One height for the banner on the Week and the Agenda, so it never changes size between them. */
-private val MUI_CAL_BANNER_H = 196.dp
+private val MUI_CAL_BANNER_H = 214.dp
 
 /** The big picture behind a banner: the show's backdrop first. */
 internal fun muiBackdrop(e: CalendarEntry): String? = when {
@@ -547,9 +548,16 @@ private fun MuiCalBanner(
                 if (chName != null) MuiText(chName, size = 13, color = Mui.Text.copy(alpha = 0.8f))
             }
             if (!name.isNullOrBlank()) MuiText(name, size = 15, strong = true)
-            // The description takes only the room that's left, so the buttons below are never pushed off.
-            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
-                if (aboutLines > 0 && !e.spoiler && !e.description.isNullOrBlank()) MuiText(e.description, size = 12, color = Mui.Text.copy(alpha = 0.75f), maxLines = aboutLines)
+            // The description takes only the room that's left, so the buttons below are never pushed off, and shows only
+            // whole lines (a line half hidden behind the buttons looked broken). A longer one scrolls up slowly, as in the
+            // classic look.
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+                val lineH = with(androidx.compose.ui.platform.LocalDensity.current) { (12.sp * 1.3f).toDp() }
+                val fit = (maxHeight / lineH).toInt().coerceAtMost(aboutLines)
+                val about = e.description
+                if (fit > 0 && !e.spoiler && !about.isNullOrBlank()) com.nuvio.tv.livetv.ui.ScrollingDescription(
+                    about, size = 12.sp, color = Mui.Text.copy(alpha = 0.75f), maxLines = fit,
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MuiPill(stringResource(R.string.tmdb_details_title), selected = false, height = 34.dp, off = Mui.Raised, onClick = onOpen)
@@ -630,7 +638,7 @@ internal fun MuiAgenda(
             MuiCalBanner(
                 shown, status(shown),
                 if (shown.key == first?.key && !newestFirst) stringResource(R.string.mpb_up_next).uppercase() + " · " + day else day,
-                use24h, now, Modifier.height(MUI_CAL_BANNER_H), aboutLines = 1,
+                use24h, now, Modifier.height(MUI_CAL_BANNER_H), aboutLines = 2,
                 onOpen = { onOpen(shown) }, onOptions = { onOptions(shown) },
             )
         }
@@ -723,7 +731,7 @@ internal fun MuiWeek(
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (shown != null) {
             MuiCalBanner(
-                shown, status(shown), dayWord(context, shown.day, today).uppercase(), use24h, now, Modifier.height(MUI_CAL_BANNER_H), aboutLines = 1,
+                shown, status(shown), dayWord(context, shown.day, today).uppercase(), use24h, now, Modifier.height(MUI_CAL_BANNER_H), aboutLines = 2,
                 onOpen = { onOpen(shown) }, onOptions = { onOptions(shown) },
             )
         }

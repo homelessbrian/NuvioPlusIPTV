@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -527,7 +528,7 @@ fun OnDemandHomeScreen(
                     size = 14.sp, color = NuvioTheme.colors.TextSecondary
                 )
             }
-            seeAllUid != null -> {
+            seeAllUid != null -> Box(Modifier.fillMaxSize().onDemandEdgeFade(NuvioTheme.colors.Background)) {
                 val seeAllRow = state.rows.firstOrNull { it.catalogId == seeAllUid }
                 LaunchedEffect(seeAllUid, seeAllRow?.items?.size) { seeAllUid?.let { viewModel.enrichSeeAll(it) } }
                 val trendSeeAll = seeAllUid?.let { TidyIds.isListUid(it) } == true
@@ -551,7 +552,7 @@ fun OnDemandHomeScreen(
                     onLongPress = longPress
                 )
             }
-            else -> androidx.compose.runtime.key(focusEpoch, folderId) { when (ui.homeLayout) {
+            else -> Box(Modifier.fillMaxSize().onDemandEdgeFade(NuvioTheme.colors.Background)) { androidx.compose.runtime.key(focusEpoch, folderId) { when (ui.homeLayout) {
                 HomeLayout.CLASSIC -> ClassicHomeContent(
                     uiState = ui,
                     posterCardStyle = posterCardStyle,
@@ -664,7 +665,7 @@ fun OnDemandHomeScreen(
                     scrollToTopTrigger = 0,
                     onRequestLazyCatalogLoad = {}
                 )
-            } }
+            } } }
         }
 
         // Top right: Nuvio's search and Manage VOD Groups (not over See all or a folder's page).
@@ -1055,3 +1056,26 @@ internal fun splitFixYear(text: String): Pair<String, Int?> {
 }
 
 private val FIX_YEAR = Regex("\\s*\\(?((?:19|20)\\d{2})\\)?\\s*$")
+
+/**
+ * Cards running off the left, right or bottom of the page fade into the page background instead of looking cut off.
+ * Drawn over the edges in the background colour (no extra layer). The fades are narrower than the rows' own start
+ * padding, so the card you're on is never covered.
+ */
+private fun Modifier.onDemandEdgeFade(background: Color): Modifier = drawWithContent {
+    drawContent()
+    val side = 36.dp.toPx().coerceAtMost(size.width / 4f)
+    val bottom = 56.dp.toPx().coerceAtMost(size.height / 4f)
+    drawRect(
+        androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(background, Color.Transparent), startX = 0f, endX = side),
+        size = androidx.compose.ui.geometry.Size(side, size.height),
+    )
+    drawRect(
+        androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, background), startX = size.width - side, endX = size.width),
+        topLeft = androidx.compose.ui.geometry.Offset(size.width - side, 0f), size = androidx.compose.ui.geometry.Size(side, size.height),
+    )
+    drawRect(
+        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, background), startY = size.height - bottom, endY = size.height),
+        topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - bottom), size = androidx.compose.ui.geometry.Size(size.width, bottom),
+    )
+}

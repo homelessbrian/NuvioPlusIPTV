@@ -1058,6 +1058,25 @@ internal fun MuiCenterScroll(snapRow: androidx.compose.ui.unit.Dp? = null, conte
 
 
 /**
+ * Fades the content to transparent over its last [height] at the bottom, so a list running past the bottom of the
+ * screen dissolves instead of being cut off. 0 means no fade. (One off-screen layer.)
+ */
+internal fun Modifier.muiBottomFade(height: androidx.compose.ui.unit.Dp): Modifier =
+    if (height <= 0.dp) this
+    else this
+        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val h = height.toPx().coerceAtMost(size.height / 2f)
+            if (h <= 0f) return@drawWithContent
+            drawRect(
+                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height),
+                topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h), size = androidx.compose.ui.geometry.Size(size.width, h),
+                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+            )
+        }
+
+/**
  * Fades the content to transparent over the first [start] and the last [end] of its width, so a row that
  * runs past an edge dissolves instead of being cut off. A length of 0 means no fade on that side.
  * (One small off-screen layer, used on short rows only.)

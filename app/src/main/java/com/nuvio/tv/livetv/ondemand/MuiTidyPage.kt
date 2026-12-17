@@ -61,6 +61,9 @@ import com.nuvio.tv.livetv.mui.MuiFocusBox
 import com.nuvio.tv.livetv.mui.MuiPill
 import com.nuvio.tv.livetv.mui.muiGlowPadding
 import com.nuvio.tv.livetv.mui.muiGlowRoom
+import com.nuvio.tv.livetv.mui.muiBottomFade
+import com.nuvio.tv.livetv.mui.muiEdgeFade
+import com.nuvio.tv.livetv.mui.MuiGlowRoom
 import com.nuvio.tv.livetv.mui.muiRememberFocus
 import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopRound
@@ -182,55 +185,66 @@ internal fun MuiTidyBody(
         kotlinx.coroutines.delay(120)
         reqs[k]?.let { runCatching { it.requestFocus() } }
     }
-    LazyColumn(
-        Modifier.fillMaxSize().muiGlowRoom()
-            .focusRequester(contentFocus)
-            .focusProperties { enter = { (MuiTidyFocus.key?.let { reqs[it] } ?: firstKey?.let { reqs[it] }) ?: FocusRequester.Default } }
-            .focusGroup(),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-        contentPadding = muiGlowPadding(top = 4.dp, bottom = 40.dp),
-    ) {
-        items(rows, key = { "row:" + it.catalogId }) { row ->
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MuiText(row.catalogName, size = 20, strong = true)
-                val state = rememberLazyListState()
-                LaunchedEffect(row.catalogId, row.hasMore, row.items.size) {
-                    snapshotFlow { state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }.collect { last ->
-                        if (row.hasMore && last >= row.items.size - 8) onLoadMore(row.catalogId)
+    // Rows running off the bottom of the screen fade out instead of being cut off (only while there is more below),
+    // and the highlighted row is kept clear of the fade.
+    val pageState = rememberLazyListState()
+    FadeRoom(start = 0.dp, end = BOTTOM_FADE) {
+        LazyColumn(
+            Modifier.fillMaxSize().muiGlowRoom().muiBottomFade(if (pageState.canScrollForward) BOTTOM_FADE else 0.dp)
+                .focusRequester(contentFocus)
+                .focusProperties { enter = { (MuiTidyFocus.key?.let { reqs[it] } ?: firstKey?.let { reqs[it] }) ?: FocusRequester.Default } }
+                .focusGroup(),
+            state = pageState,
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+            contentPadding = muiGlowPadding(top = 4.dp, bottom = 40.dp),
+        ) {
+            items(rows, key = { "row:" + it.catalogId }) { row ->
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MuiText(row.catalogName, size = 20, strong = true)
+                    val state = rememberLazyListState()
+                    LaunchedEffect(row.catalogId, row.hasMore, row.items.size) {
+                        snapshotFlow { state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }.collect { last ->
+                            if (row.hasMore && last >= row.items.size - 8) onLoadMore(row.catalogId)
+                        }
                     }
-                }
-                LazyRow(Modifier.muiGlowRoom().muiRememberFocus(), state = state, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
-                    items(row.items, key = { it.id }) { card ->
-                        val key = "c:" + row.catalogId + ":" + card.id
-                        MuiPosterCard(
-                            card = card, showLabel = showLabels, watched = isWatched(card), requester = reqFor(key),
-                            onFocus = { MuiTidyFocus.key = key; onCardFocus(card) },
-                            onClick = { onOpen(card.id) }, onLong = { onLong(card) },
-                        )
-                    }
-                    if (row.hasMore || row.items.size > 6) item(key = "seeall") {
-                        val key = "s:" + row.catalogId
-                        MuiFocusBox(requester = reqFor(key), shape = RoundedCornerShape(12.dp), onFocusChange = { if (it) MuiTidyFocus.key = key }, onClick = { onSeeAll(row.catalogId) }) { _ ->
-                            Box(Modifier.width(132.dp).height(198.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Card), contentAlignment = Alignment.Center) {
-                                MuiText(stringResource(R.string.iptv_od_see_all), size = 15, strong = true)
+                    FadeRoom(start = SIDE_FADE, end = SIDE_FADE) {
+                        LazyRow(Modifier.muiGlowRoom().rowEdgeFade(state).muiRememberFocus(), state = state, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
+                            items(row.items, key = { it.id }) { card ->
+                                val key = "c:" + row.catalogId + ":" + card.id
+                                MuiPosterCard(
+                                    card = card, showLabel = showLabels, watched = isWatched(card), requester = reqFor(key),
+                                    onFocus = { MuiTidyFocus.key = key; onCardFocus(card) },
+                                    onClick = { onOpen(card.id) }, onLong = { onLong(card) },
+                                )
+                            }
+                            if (row.hasMore || row.items.size > 6) item(key = "seeall") {
+                                val key = "s:" + row.catalogId
+                                MuiFocusBox(requester = reqFor(key), shape = RoundedCornerShape(12.dp), onFocusChange = { if (it) MuiTidyFocus.key = key }, onClick = { onSeeAll(row.catalogId) }) { _ ->
+                                    Box(Modifier.width(132.dp).height(198.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Card), contentAlignment = Alignment.Center) {
+                                        MuiText(stringResource(R.string.iptv_od_see_all), size = 15, strong = true)
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-        items(collections, key = { "col:" + it.id }) { col ->
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MuiText(col.title, size = 20, strong = true)
-                val directors = col.id == TidyIds.DIRECTORS
-                LazyRow(Modifier.muiGlowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(if (directors) 22.dp else 14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
-                    items(col.folders, key = { it.id }) { f ->
-                        val key = "f:" + col.id + ":" + f.id
-                        val req = reqFor(key)
-                        val focus = { MuiTidyFocus.key = key }
-                        val long = onFolderLong?.let { l -> { l(col.id, f.id) } }
-                        if (directors && f.id.startsWith("dir")) MuiDirector(f, req, focus, { onFolder(col.id, f.id) }, long)
-                        else MuiFolderTile(f, folderCount(f.id), req, focus, { onFolder(col.id, f.id) }, long)
+            items(collections, key = { "col:" + it.id }) { col ->
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MuiText(col.title, size = 20, strong = true)
+                    val directors = col.id == TidyIds.DIRECTORS
+                    val colState = rememberLazyListState()
+                    FadeRoom(start = SIDE_FADE, end = SIDE_FADE) {
+                        LazyRow(Modifier.muiGlowRoom().rowEdgeFade(colState).muiRememberFocus(), state = colState, horizontalArrangement = Arrangement.spacedBy(if (directors) 22.dp else 14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
+                            items(col.folders, key = { it.id }) { f ->
+                                val key = "f:" + col.id + ":" + f.id
+                                val req = reqFor(key)
+                                val focus = { MuiTidyFocus.key = key }
+                                val long = onFolderLong?.let { l -> { l(col.id, f.id) } }
+                                if (directors && f.id.startsWith("dir")) MuiDirector(f, req, focus, { onFolder(col.id, f.id) }, long)
+                                else MuiFolderTile(f, folderCount(f.id), req, focus, { onFolder(col.id, f.id) }, long)
+                            }
+                        }
                     }
                 }
             }
@@ -338,4 +352,49 @@ internal fun MuiTidyPlaceholder() {
             }
         }
     }
+}
+
+/** How far the cards fade out at the left and right edges of the screen, and the rows at the bottom (glow room included). */
+private val SIDE_FADE = 56.dp + MuiGlowRoom
+private val BOTTOM_FADE = 64.dp + MuiGlowRoom
+
+/**
+ * A row of cards fades out at the left and right edges of the screen instead of showing cards cut off there: the
+ * left only once the row has moved on (the first card never fades), the right only while there are more cards.
+ */
+private fun Modifier.rowEdgeFade(state: androidx.compose.foundation.lazy.LazyListState): Modifier =
+    muiEdgeFade(
+        start = if (state.canScrollBackward) SIDE_FADE else 0.dp,
+        end = if (state.canScrollForward) SIDE_FADE else 0.dp,
+    )
+
+/**
+ * Keeps the highlighted card (or row) clear of the faded edges: the list moves just far enough that it never sits in
+ * the [start] or [end] stretch that fades out, so the card you are on is never dimmed.
+ */
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+@Composable
+internal fun FadeRoom(start: androidx.compose.ui.unit.Dp, end: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val lead = with(density) { start.toPx() }
+    val trail = with(density) { end.toPx() }
+    val spec = remember(lead, trail) {
+        object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
+                get() = com.nuvio.tv.livetv.mui.muiScrollSpec()
+
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+                val stop = offset + size
+                return when {
+                    size > containerSize - lead - trail -> offset - lead
+                    offset < lead -> offset - lead
+                    stop > containerSize - trail -> stop - (containerSize - trail)
+                    else -> 0f
+                }
+            }
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec, content = content,
+    )
 }

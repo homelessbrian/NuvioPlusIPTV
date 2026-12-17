@@ -20,3 +20,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- On Demand: cards running off the left, right or bottom of the screen now fade out instead of looking cut off (Tidy View, its folders, See all and the normal layouts). The card you're on stays clear of the fade.
+- Calendar: the description at the top no longer shows half a line behind the buttons; it shows whole lines and a long one slowly scrolls.
