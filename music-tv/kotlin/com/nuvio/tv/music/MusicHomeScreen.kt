@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -289,15 +291,13 @@ internal fun MusicCuratedSongsRow(
     Column(Modifier.fillMaxWidth()) {
         MusicSectionHeader(title = title, subtitle = subtitle)
         Spacer(Modifier.height(10.dp))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 27.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+        MusicCardRow { first ->
             itemsIndexed(
                 items = songs,
                 key = { index, song -> "${song.videoId}#$index" }
             ) { index, song ->
                 MusicCard(
+                    modifier = if (index == 0) first else Modifier,
                     item = song.toCuratedShelfItem(),
                     onClick = { onPlay(songs, index) }
                 )
@@ -318,13 +318,11 @@ private fun MusicCuratedMixesRow(
             subtitle = stringResource(R.string.music_home_daily_mixes_sub)
         )
         Spacer(Modifier.height(10.dp))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 27.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            itemsIndexed(mixes, key = { _, mix -> mix.id }) { _, mix ->
+        MusicCardRow { first ->
+            itemsIndexed(mixes, key = { _, mix -> mix.id }) { cardIndex, mix ->
                 val cover = mix.tracks.firstOrNull()
                 MusicCard(
+                    modifier = if (cardIndex == 0) first else Modifier,
                     item = ShelfItem(
                         title = mix.name,
                         subtitle = mix.artists.joinToString(" · "),
@@ -349,12 +347,10 @@ private fun MusicCuratedPlaylistsRow(
     Column(Modifier.fillMaxWidth()) {
         MusicSectionHeader(title = stringResource(R.string.music_home_your_playlists))
         Spacer(Modifier.height(10.dp))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 27.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            itemsIndexed(playlists, key = { _, playlist -> playlist.id }) { _, playlist ->
+        MusicCardRow { first ->
+            itemsIndexed(playlists, key = { _, playlist -> playlist.id }) { cardIndex, playlist ->
                 MusicCard(
+                    modifier = if (cardIndex == 0) first else Modifier,
                     item = ShelfItem(
                         title = playlist.name,
                         subtitle = if (playlist.songs.size == 1) "1 song" else "${playlist.songs.size} songs",
@@ -379,12 +375,10 @@ private fun MusicCuratedAccountPlaylistsRow(
     Column(Modifier.fillMaxWidth()) {
         MusicSectionHeader(title = stringResource(R.string.music_home_from_account))
         Spacer(Modifier.height(10.dp))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 27.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            itemsIndexed(playlists, key = { _, playlist -> playlist.id }) { _, playlist ->
+        MusicCardRow { first ->
+            itemsIndexed(playlists, key = { _, playlist -> playlist.id }) { cardIndex, playlist ->
                 MusicCard(
+                    modifier = if (cardIndex == 0) first else Modifier,
                     item = ShelfItem(
                         title = playlist.title,
                         subtitle = playlist.count?.let { count ->
@@ -555,7 +549,7 @@ private fun HeroAction(
             .background(background)
             .border(
                 1.dp,
-                if (focused) Color.White else Color.White.copy(alpha = 0.18f),
+                if (focused) Mui.accent else Color.White.copy(alpha = 0.18f),
                 shape
             )
             .onFocusChanged { focused = it.isFocused }

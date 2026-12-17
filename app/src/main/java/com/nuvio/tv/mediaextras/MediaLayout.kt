@@ -20,7 +20,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.LocalSidebarExpanded
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
-import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
@@ -62,7 +61,8 @@ internal fun MediaPage(
 
 @Composable
 internal fun MediaButton(text: String, modifier: Modifier = Modifier, action: () -> Unit) =
-    SettingsDialogActionButton(text, action, modifier = modifier)
+    // The Modern pill: the highlight is a ring in the Appearance accent colour (it was a white fill).
+    com.nuvio.tv.livetv.mui.MuiPill(text, selected = false, modifier = modifier, height = 40.dp, off = com.nuvio.tv.livetv.mui.Mui.Raised, onClick = action)
 
 internal fun LazyListScope.choice(label: String, detail: String? = null, action: () -> Unit) {
     item { SettingsActionRow(label, detail, onClick = action) }

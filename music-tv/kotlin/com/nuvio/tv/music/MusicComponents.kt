@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -55,6 +57,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.nuvio.tv.livetv.mui.muiRememberFocus
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.Brush
@@ -95,19 +99,37 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /** Nuvio One's Music palette: an ink canvas with album-derived violet/cyan light. */
+/**
+ * A row of cards that scrolls like the rows on Home: the highlighted card stays at the left edge and the row slides
+ * under it, and coming into the row from above or below lands on the card you were last on (the first time: the first
+ * card), never on whichever card happens to be under the highlight. Give the first card [first] as its modifier.
+ */
+@Composable
+internal fun MusicCardRow(content: androidx.compose.foundation.lazy.LazyListScope.(first: Modifier) -> Unit) {
+    val first = remember { FocusRequester() }
+    com.nuvio.tv.livetv.mui.MuiRowScroll(27.dp) {
+        LazyRow(
+            modifier = Modifier.muiRememberFocus(first),
+            contentPadding = PaddingValues(horizontal = 27.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) { content(Modifier.focusRequester(first)) }
+    }
+}
+
 internal object MusicPalette {
     val background = Color(0xFF08070B)
     val backgroundTop = Color(0xFF0E0C14)
     val surface = Color(0xFF14111C)
     val surfaceRaised = Color(0xFF1C1826)
-    val surfaceFocused = Color(0xFF271F35)
+    /** The highlighted surface and the accent follow Settings > Appearance, like the rest of the app. */
+    val surfaceFocused: Color get() = com.nuvio.tv.livetv.mui.Mui.Focus
     val border = Color(0xFF2A2436)
     val text = Color(0xFFF8F6FF)
     val textSecondary = Color(0xFFA9A4B8)
     val textMuted = Color(0xFF6D677E)
-    val accent = Color(0xFFA78BFA)
-    val accentPurple = Color(0xFF7C3AED)
-    val accentSoft = Color(0xFF231A33)
+    val accent: Color get() = com.nuvio.tv.livetv.mui.Mui.accent
+    val accentPurple: Color get() = com.nuvio.tv.livetv.mui.Mui.accent
+    val accentSoft: Color get() = com.nuvio.tv.livetv.mui.Mui.accent.copy(alpha = 0.18f)
     val accentTeal = Color(0xFF5EEAD4)
     val accentCoral = Color(0xFFFB7185)
     val error = Color(0xFFFF6B6B)
@@ -316,7 +338,7 @@ internal fun MusicCard(
             .background(if (focused) MusicPalette.surfaceRaised else Color.Transparent)
             .border(
                 width = 2.dp,
-                color = if (focused) Color.White else Color.Transparent,
+                color = if (focused) Mui.accent else Color.Transparent,
                 shape = cardShape
             )
             .clickable(onClick = onClick)
@@ -414,17 +436,14 @@ internal fun MusicShelfRow(
             }
         }
         Spacer(Modifier.height(10.dp))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 27.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+        MusicCardRow { first ->
             itemsIndexed(
                 items = shelf.items,
                 key = { index, item ->
                     "${item.videoId ?: item.browseId ?: item.title}#$index"
                 }
             ) { index, item ->
-                MusicCard(item = item, onClick = { onItemClick(item, index) })
+                MusicCard(item = item, modifier = if (index == 0) first else Modifier, onClick = { onItemClick(item, index) })
             }
         }
     }
@@ -460,7 +479,7 @@ internal fun MusicTrackRow(
             .background(background)
             .border(
                 width = 2.dp,
-                color = if (focused) Color.White else Color.Transparent,
+                color = if (focused) Mui.accent else Color.Transparent,
                 shape = RoundedCornerShape(10.dp)
             )
             .padding(horizontal = 14.dp),
@@ -545,7 +564,7 @@ internal fun MusicBrowseRow(
             .background(if (focused) MusicPalette.surfaceFocused else Color.Transparent)
             .border(
                 width = 2.dp,
-                color = if (focused) Color.White else Color.Transparent,
+                color = if (focused) Mui.accent else Color.Transparent,
                 shape = RoundedCornerShape(10.dp)
             )
             .padding(horizontal = 14.dp),
@@ -733,12 +752,12 @@ internal fun MusicErrorState(
             Icon(
                 Icons.Default.Refresh,
                 contentDescription = null,
-                tint = if (focused) MusicPalette.background else MusicPalette.text,
+                tint = if (focused) Mui.Text else MusicPalette.text,
                 modifier = Modifier.size(18.dp)
             )
             Text(
                 text = stringResource(R.string.music_error_try_again),
-                color = if (focused) MusicPalette.background else MusicPalette.text,
+                color = if (focused) Mui.Text else MusicPalette.text,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold
             )

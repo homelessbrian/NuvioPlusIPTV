@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import android.os.Environment
 import android.os.StatFs
 import androidx.activity.compose.BackHandler
@@ -315,7 +317,7 @@ private fun DownloadRow(
             )
             .border(
                 2.dp,
-                if (focused) Color.White else Color.Transparent,
+                if (focused) Mui.accent else Color.Transparent,
                 rowShape
             )
             .clickable(onClick = {
@@ -525,12 +527,12 @@ private fun DownloadsPillButton(
         Icon(
             icon,
             contentDescription = null,
-            tint = if (focused) MusicPalette.background else MusicPalette.text,
+            tint = if (focused) Mui.Text else MusicPalette.text,
             modifier = Modifier.size(16.dp)
         )
         Text(
             text = label,
-            color = if (focused) MusicPalette.background else MusicPalette.text,
+            color = if (focused) Mui.Text else MusicPalette.text,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -549,11 +551,11 @@ private fun DownloadsRowAction(
             .size(34.dp)
             .clip(CircleShape)
             .background(
-                if (focused) Color.White else MusicPalette.surfaceRaised
+                if (focused) Mui.Focus else MusicPalette.surfaceRaised
             )
             .border(
                 1.dp,
-                if (focused) Color.White else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 CircleShape
             )
             .onFocusChanged { focused = it.isFocused }
@@ -563,7 +565,7 @@ private fun DownloadsRowAction(
         Icon(
             icon,
             contentDescription = label,
-            tint = if (focused) MusicPalette.background else MusicPalette.textSecondary,
+            tint = if (focused) Mui.Text else MusicPalette.textSecondary,
             modifier = Modifier.size(16.dp)
         )
     }
@@ -582,10 +584,10 @@ private fun DownloadsCircleButton(
         modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(if (focused) Color.White else MusicPalette.surfaceRaised)
+            .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
             .border(
                 2.dp,
-                if (focused) Color.White else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 CircleShape
             )
             .onFocusChanged { focused = it.isFocused }
@@ -603,7 +605,7 @@ private fun DownloadsCircleButton(
         Icon(
             icon,
             contentDescription = label,
-            tint = if (focused) MusicPalette.background else MusicPalette.text,
+            tint = if (focused) Mui.Text else MusicPalette.text,
             modifier = Modifier.size(18.dp)
         )
     }

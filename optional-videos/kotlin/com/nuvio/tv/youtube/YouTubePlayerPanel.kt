@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.youtube
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -528,7 +530,7 @@ private fun RecommendationCard(
             .width(220.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(RowBg)
-            .border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(10.dp))
+            .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
             .focusable()
             .onFocusChanged { focused = it.isFocused }
@@ -581,7 +583,7 @@ private fun ChannelRecommendationCard(
             .width(220.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(RowBg)
-            .border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(10.dp))
+            .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
             .focusable()
             .onFocusChanged { focused = it.isFocused }
@@ -639,7 +641,7 @@ private fun SortBar(sort: Int, focused: Boolean) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(10.dp))
+            .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
             .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -770,7 +772,7 @@ private fun NavigableList(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(if (isSelected) Color(0xFF2A2A2E) else RowBg)
-                        .border(2.dp, if (isSelected) Color.White else Color.Transparent, RoundedCornerShape(10.dp))
+                        .border(2.dp, if (isSelected) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
                         .padding(horizontal = 14.dp, vertical = 11.dp)
                 ) {
                     Text(entry.title, color = Color.White, fontSize = 15.sp, maxLines = entry.titleLines, overflow = TextOverflow.Ellipsis)

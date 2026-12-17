@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -259,8 +261,8 @@ private fun PhoneLinkCloseButton(modifier: Modifier = Modifier, onClick: () -> U
         modifier
             .size(34.dp)
             .clip(CircleShape)
-            .background(if (focused) Color.White else MusicPalette.surfaceRaised)
-            .border(1.dp, if (focused) Color.White else MusicPalette.border, CircleShape)
+            .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
+            .border(1.dp, if (focused) Mui.accent else MusicPalette.border, CircleShape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -268,7 +270,7 @@ private fun PhoneLinkCloseButton(modifier: Modifier = Modifier, onClick: () -> U
         Icon(
             Icons.Default.Close,
             contentDescription = stringResource(R.string.action_close),
-            tint = if (focused) MusicPalette.background else MusicPalette.textSecondary,
+            tint = if (focused) Mui.Text else MusicPalette.textSecondary,
             modifier = Modifier.size(17.dp)
         )
     }

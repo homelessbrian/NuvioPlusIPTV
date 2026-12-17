@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -629,7 +631,7 @@ internal fun MusicNowPlayingScreen(
                                     .background(if (playFocused) MusicPalette.accent else Color.White)
                                     .border(
                                         2.dp,
-                                        if (playFocused) Color.White else Color.Transparent,
+                                        if (playFocused) Mui.accent else Color.Transparent,
                                         CircleShape
                                     )
                                     .focusRequester(playFocus)
@@ -642,7 +644,7 @@ internal fun MusicNowPlayingScreen(
                                 Icon(
                                     if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                     contentDescription = if (state.isPlaying) stringResource(R.string.music_p2_pause) else stringResource(R.string.music_action_play),
-                                    tint = if (playFocused) Color.White else MusicPalette.background,
+                                    tint = if (playFocused) Mui.onAccent else MusicPalette.background,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -747,7 +749,7 @@ private fun NowHeaderButton(
             )
             .border(
                 1.dp,
-                if (focused) Color.White else Color.White.copy(alpha = 0.14f),
+                if (focused) Mui.accent else Color.White.copy(alpha = 0.14f),
                 CircleShape
             )
             .drawBehind {
@@ -1314,7 +1316,7 @@ private fun PickerRow(
             .background(if (focused) MusicPalette.surfaceFocused else Color.Transparent)
             .border(
                 2.dp,
-                if (focused) Color.White else Color.Transparent,
+                if (focused) Mui.accent else Color.Transparent,
                 RoundedCornerShape(10.dp)
             )
             .onFocusChanged { focused = it.isFocused }
@@ -1354,10 +1356,10 @@ private fun UpNextRow(
             .height(58.dp)
             .onFocusChanged { focused = it.isFocused }
             .clip(RoundedCornerShape(9.dp))
-            .background(if (focused) MusicPalette.accent else Color.Transparent)
+            .background(if (focused) Mui.Focus else Color.Transparent)
             .border(
                 width = 2.dp,
-                color = if (focused) Color.White else Color.Transparent,
+                color = if (focused) Mui.accent else Color.Transparent,
                 shape = RoundedCornerShape(9.dp)
             )
             .onPreviewKeyEvent { event ->
@@ -1422,7 +1424,7 @@ private fun TransportButton(
             .background(if (focused) Color(0x44FFFFFF) else Color.Transparent)
             .border(
                 2.dp,
-                if (focused) Color.White else Color.Transparent,
+                if (focused) Mui.accent else Color.Transparent,
                 CircleShape
             )
             .onFocusChanged { focused = it.isFocused }

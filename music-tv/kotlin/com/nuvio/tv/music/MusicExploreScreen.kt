@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -274,7 +276,7 @@ private fun MoodTile(
             .background(background)
             .border(
                 width = if (focused) 3.dp else 1.dp,
-                color = if (focused) Color.White else Color.White.copy(alpha = 0.12f),
+                color = if (focused) Mui.accent else Color.White.copy(alpha = 0.12f),
                 shape = shape
             )
             .onFocusChanged { focused = it.isFocused }
@@ -363,10 +365,10 @@ private fun MoodDetail(
                     Modifier
                         .size(38.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(if (focused) Color.White else MusicPalette.surfaceRaised)
+                        .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
                         .border(
                             2.dp,
-                            if (focused) Color.White else MusicPalette.border,
+                            if (focused) Mui.accent else MusicPalette.border,
                             RoundedCornerShape(50)
                         )
                         .focusRequester(backFocus)
@@ -377,7 +379,7 @@ private fun MoodDetail(
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.music_p2_back),
-                        tint = if (focused) MusicPalette.background else MusicPalette.text,
+                        tint = if (focused) Mui.Text else MusicPalette.text,
                         modifier = Modifier.size(18.dp)
                     )
                 }

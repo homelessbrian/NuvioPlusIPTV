@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -363,17 +365,17 @@ private fun SettingsSelector(
             Box(
                 Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(if (focused) Color.White else MusicPalette.surfaceRaised)
+                    .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
                     .border(
                         1.dp,
-                        if (focused) Color.White else MusicPalette.border,
+                        if (focused) Mui.accent else MusicPalette.border,
                         RoundedCornerShape(50)
                     )
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = value,
-                    color = if (focused) MusicPalette.background else MusicPalette.accent,
+                    color = if (focused) Mui.Text else MusicPalette.accent,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -485,10 +487,10 @@ private fun SettingsCloseButton(onClick: () -> Unit, onDown: () -> Unit) {
         Modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(if (focused) Color.White else Color(0x33FFFFFF))
+            .background(if (focused) Mui.Focus else Color(0x33FFFFFF))
             .border(
                 2.dp,
-                if (focused) Color.White else Color.Transparent,
+                if (focused) Mui.accent else Color.Transparent,
                 CircleShape
             )
             .onFocusChanged { focused = it.isFocused }
@@ -506,7 +508,7 @@ private fun SettingsCloseButton(onClick: () -> Unit, onDown: () -> Unit) {
         Icon(
             Icons.Default.KeyboardArrowDown,
             contentDescription = stringResource(R.string.action_close),
-            tint = if (focused) MusicPalette.background else Color.White,
+            tint = if (focused) Mui.Text else Color.White,
             modifier = Modifier.size(22.dp)
         )
     }

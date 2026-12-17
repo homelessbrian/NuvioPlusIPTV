@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import android.Manifest
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -602,7 +604,7 @@ private fun LocalActionButton(
             )
             .border(
                 2.dp,
-                if (focused && enabled) Color.White else MusicPalette.border,
+                if (focused && enabled) Mui.accent else MusicPalette.border,
                 RoundedCornerShape(50)
             )
             .onFocusChanged { focused = it.isFocused }
@@ -614,12 +616,12 @@ private fun LocalActionButton(
         Icon(
             icon,
             contentDescription = null,
-            tint = if (focused && enabled) MusicPalette.background else MusicPalette.text,
+            tint = if (focused && enabled) Mui.Text else MusicPalette.text,
             modifier = Modifier.size(18.dp)
         )
         Text(
             text = label,
-            color = if (focused && enabled) MusicPalette.background else MusicPalette.text,
+            color = if (focused && enabled) Mui.Text else MusicPalette.text,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -669,10 +671,10 @@ private fun LocalNotice(
         Row(
             Modifier
                 .clip(RoundedCornerShape(50))
-                .background(if (focused) Color.White else MusicPalette.accent)
+                .background(if (focused) Mui.Focus else MusicPalette.accent)
                 .border(
                     2.dp,
-                    if (focused) Color.White else Color.Transparent,
+                    if (focused) Mui.accent else Color.Transparent,
                     RoundedCornerShape(50)
                 )
                 .onFocusChanged { focused = it.isFocused }
@@ -681,7 +683,7 @@ private fun LocalNotice(
         ) {
             Text(
                 text = actionLabel,
-                color = if (focused) MusicPalette.background else Color.White,
+                color = if (focused) Mui.Text else Mui.onAccent,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             )

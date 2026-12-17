@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.youtube
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -356,7 +358,7 @@ fun YouTubeScreen(
                             painter = painterResource(R.drawable.media_video_source),
                             contentDescription = "YouTube",
                             modifier = Modifier
-                                .border(2.dp, if (sourceFocused) Color.White else Color.Transparent, RoundedCornerShape(10.dp))
+                                .border(2.dp, if (sourceFocused) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
                                 .focusProperties { if (headerDownFocus != null) down = headerDownFocus }
                                 .onFocusChanged { sourceFocused = it.isFocused }
                                 .clickable {
@@ -437,7 +439,7 @@ fun YouTubeScreen(
                                     .focusRequester(searchIconFocus)
                                     .clip(RoundedCornerShape(24.dp))
                                     .background(CardBg)
-                                    .border(2.dp, if (boxFocused || searchEditing) Color.White else Color.Transparent, RoundedCornerShape(24.dp))
+                                    .border(2.dp, if (boxFocused || searchEditing) Mui.accent else Color.Transparent, RoundedCornerShape(24.dp))
                                     // Down from the box goes into the suggestions when they're showing.
                                     .focusProperties {
                                         if (query.isNotEmpty()) right = clearFocus
@@ -1038,7 +1040,7 @@ private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay:
                         .fillMaxWidth()
                         .then(if (i == 0 && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier)
                         .clip(RoundedCornerShape(10.dp))
-                        .border(3.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(10.dp))
+                        .border(3.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
                         .onFocusChanged {
                             focused = it.isFocused
                             if (!it.isFocused) {
@@ -1247,7 +1249,7 @@ private fun AccountRow(title: String, detail: String?, avatar: String?, modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(CardBg)
-            .border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(12.dp))
+            .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(12.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1305,7 +1307,7 @@ private fun TabChip(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
             .background(if (selected) YtRed else CardBg)
-            .border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(20.dp))
+            .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(20.dp))
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .focusProperties {
                 if (upFocusRequester != null) up = upFocusRequester
@@ -1340,7 +1342,7 @@ private fun IconChip(
             .size(46.dp)
             .clip(CircleShape)
             .background(CardBg)
-            .border(2.dp, if (focused) Color.White else Color.Transparent, CircleShape)
+            .border(2.dp, if (focused) Mui.accent else Color.Transparent, CircleShape)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .focusProperties { if (downFocusRequester != null) down = downFocusRequester }
             .onFocusChanged { focused = it.isFocused }
@@ -1388,7 +1390,7 @@ private fun AccountChip(
         Modifier
             .clip(RoundedCornerShape(24.dp))
             .background(if (focused) Color(0xFF303036) else CardBg)
-            .border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(24.dp))
+            .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(24.dp))
             .focusProperties { if (downFocusRequester != null) down = downFocusRequester }
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
@@ -1499,9 +1501,9 @@ private fun YouTubeItemMenuDialog(
                     focusedTextColor = Color.White,
                     unfocusedTextColor = Color.White,
                     cursorColor = Color.White,
-                    focusedBorderColor = Color.White,
+                    focusedBorderColor = Mui.accent,
                     unfocusedBorderColor = Color.Gray,
-                    focusedLabelColor = Color.White,
+                    focusedLabelColor = Mui.accent,
                     unfocusedLabelColor = Color.Gray
                 ),
                 modifier = Modifier.fillMaxWidth().focusRequester(nameFocus)
@@ -1611,7 +1613,7 @@ private fun MenuRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(if (focused) Color(0xFF34343A) else Color.Transparent)
-            .border(2.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(8.dp))
+            .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(8.dp))
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged {
                 focused = it.isFocused
@@ -1739,7 +1741,7 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
             .focusRequester(focusRequester)
             .focusProperties { if (upFocusRequester != null) up = upFocusRequester }
             .clip(RoundedCornerShape(14.dp))
-            .border(3.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(14.dp))
+            .border(3.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(14.dp))
             .onFocusChanged {
                 focused = it.isFocused
                 if (!it.isFocused) {

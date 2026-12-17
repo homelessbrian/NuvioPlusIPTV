@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -552,7 +554,7 @@ private fun LibraryRailAccount(
             .height(88.dp)
             .clip(shape)
             .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
-            .border(2.dp, if (focused) Color.White else MusicPalette.border, shape)
+            .border(2.dp, if (focused) Mui.accent else MusicPalette.border, shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable { if (accountName == null) onSignIn() else onManage() }
             .padding(horizontal = 14.dp),
@@ -679,10 +681,10 @@ private fun RailNewPlaylistButton(onClick: () -> Unit) {
             .fillMaxWidth()
             .height(46.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (focused) Color.White else MusicPalette.surfaceRaised)
+            .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
             .border(
                 2.dp,
-                if (focused) Color.White else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 RoundedCornerShape(50)
             )
             .onFocusChanged { focused = it.isFocused }
@@ -693,13 +695,13 @@ private fun RailNewPlaylistButton(onClick: () -> Unit) {
         Icon(
             Icons.Default.Add,
             contentDescription = null,
-            tint = if (focused) MusicPalette.background else MusicPalette.text,
+            tint = if (focused) Mui.Text else MusicPalette.text,
             modifier = Modifier.size(18.dp)
         )
         Spacer(Modifier.width(7.dp))
         Text(
             text = stringResource(R.string.music_action_new_playlist),
-            color = if (focused) MusicPalette.background else MusicPalette.text,
+            color = if (focused) Mui.Text else MusicPalette.text,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -848,7 +850,7 @@ private fun LibraryTileCard(
             }
             .clip(shape)
             .background(if (focused) MusicPalette.surfaceFocused else Color.Transparent)
-            .border(2.dp, if (focused) Color.White else Color.Transparent, shape)
+            .border(2.dp, if (focused) Mui.accent else Color.Transparent, shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = item.onClick)
             .padding(6.dp)
@@ -1103,7 +1105,7 @@ private fun AccountPlaylistTile(
             .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
             .border(
                 2.dp,
-                if (focused) Color.White else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 shape
             )
             .onFocusChanged { focused = it.isFocused }
@@ -1158,7 +1160,7 @@ private fun DownloadsLibraryRow(
             )
             .border(
                 2.dp,
-                if (focused) Color.White else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 RoundedCornerShape(12.dp)
             )
             .onFocusChanged { focused = it.isFocused }
@@ -1222,10 +1224,10 @@ internal fun LibraryActionButton(
     Row(
         modifier
             .clip(RoundedCornerShape(50))
-            .background(if (focused) Color.White else MusicPalette.surfaceRaised)
+            .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
             .border(
                 2.dp,
-                if (focused) Color.White else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 RoundedCornerShape(50)
             )
             .onFocusChanged { focused = it.isFocused }
@@ -1237,12 +1239,12 @@ internal fun LibraryActionButton(
         Icon(
             icon,
             contentDescription = null,
-            tint = if (focused) MusicPalette.background else MusicPalette.text,
+            tint = if (focused) Mui.Text else MusicPalette.text,
             modifier = Modifier.size(18.dp)
         )
         Text(
             text = label,
-            color = if (focused) MusicPalette.background else MusicPalette.text,
+            color = if (focused) Mui.Text else MusicPalette.text,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -1303,7 +1305,7 @@ private fun LocalPlaylistTile(
             .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
             .border(
                 2.dp,
-                if (focused) Color.White else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 shape
             )
             .onFocusChanged { focused = it.isFocused }
@@ -1370,10 +1372,10 @@ internal fun MusicLocalPlaylistScreen(
                         Modifier
                             .size(36.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(if (backFocused) Color.White else MusicPalette.surfaceRaised)
+                            .background(if (backFocused) Mui.Focus else MusicPalette.surfaceRaised)
                             .border(
                                 2.dp,
-                                if (backFocused) Color.White else MusicPalette.border,
+                                if (backFocused) Mui.accent else MusicPalette.border,
                                 RoundedCornerShape(50)
                             )
                             .onFocusChanged { backFocused = it.isFocused }
@@ -1383,7 +1385,7 @@ internal fun MusicLocalPlaylistScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.music_p2_back),
-                            tint = if (backFocused) MusicPalette.background else MusicPalette.text,
+                            tint = if (backFocused) Mui.Text else MusicPalette.text,
                             modifier = Modifier.size(20.dp)
                         )
                     }

@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -260,7 +262,7 @@ private fun MusicSidebarItem(
             )
             .border(
                 2.dp,
-                if (focused) Color.White else Color.Transparent,
+                if (focused) Mui.accent else Color.Transparent,
                 shape
             )
             .onFocusChanged { focused = it.isFocused }

@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -274,10 +276,10 @@ private fun MusicDetailHeader(
                 Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(if (backFocused) Color.White else MusicPalette.surfaceRaised)
+                    .background(if (backFocused) Mui.Focus else MusicPalette.surfaceRaised)
                     .border(
                         2.dp,
-                        if (backFocused) Color.White else MusicPalette.border,
+                        if (backFocused) Mui.accent else MusicPalette.border,
                         RoundedCornerShape(50)
                     )
                     .onFocusChanged { backFocused = it.isFocused }
@@ -287,7 +289,7 @@ private fun MusicDetailHeader(
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.music_p2_back),
-                    tint = if (backFocused) MusicPalette.background else MusicPalette.text,
+                    tint = if (backFocused) Mui.Text else MusicPalette.text,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -365,11 +367,11 @@ private fun MusicDetailHeader(
                         Modifier
                             .clip(RoundedCornerShape(50))
                             .background(
-                                if (playFocused) MusicPalette.text else MusicPalette.accent
+                                if (playFocused) Mui.Focus else Mui.accent
                             )
                             .border(
                                 2.dp,
-                                if (playFocused) MusicPalette.text else Color.Transparent,
+                                if (playFocused) Mui.accent else Color.Transparent,
                                 RoundedCornerShape(50)
                             )
                             .focusRequester(playFocus)
@@ -389,12 +391,12 @@ private fun MusicDetailHeader(
                         Icon(
                             Icons.Default.PlayArrow,
                             contentDescription = null,
-                            tint = if (playFocused) MusicPalette.background else Color.White,
+                            tint = if (playFocused) Mui.Text else Mui.onAccent,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
                             text = stringResource(R.string.music_action_play),
-                            color = if (playFocused) MusicPalette.background else Color.White,
+                            color = if (playFocused) Mui.Text else Mui.onAccent,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )

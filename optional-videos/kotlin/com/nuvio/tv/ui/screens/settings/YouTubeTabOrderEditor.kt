@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,7 +108,7 @@ internal fun TabOrderEditor(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(if (isGrabbed) Color(0xFF3A2A33) else Color(0xFF1C1C1E))
-                    .border(2.dp, if (isSelected) Color.White else Color.Transparent, RoundedCornerShape(10.dp))
+                    .border(2.dp, if (isSelected) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically

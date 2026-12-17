@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -824,7 +826,7 @@ private fun NavidromeBrowseRow(
             .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
             .border(
                 2.dp,
-                if (focused) Color.White else Color.Transparent,
+                if (focused) Mui.accent else Color.Transparent,
                 RoundedCornerShape(11.dp)
             )
             .onFocusChanged { focused = it.isFocused }
@@ -894,12 +896,12 @@ private fun NavidromeSectionPill(
         Icon(
             icon,
             contentDescription = null,
-            tint = if (focused) MusicPalette.background else MusicPalette.accent,
+            tint = if (focused) Mui.Text else MusicPalette.accent,
             modifier = Modifier.size(16.dp)
         )
         Text(
             text = label,
-            color = if (focused) MusicPalette.background else MusicPalette.text,
+            color = if (focused) Mui.Text else MusicPalette.text,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -993,8 +995,8 @@ private fun NavidromeBackButton(onClick: () -> Unit) {
         Modifier
             .size(38.dp)
             .clip(CircleShape)
-            .background(if (focused) Color.White else MusicPalette.surfaceRaised)
-            .border(2.dp, if (focused) Color.White else MusicPalette.border, CircleShape)
+            .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
+            .border(2.dp, if (focused) Mui.accent else MusicPalette.border, CircleShape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -1002,7 +1004,7 @@ private fun NavidromeBackButton(onClick: () -> Unit) {
         Icon(
             Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = stringResource(R.string.music_back),
-            tint = if (focused) MusicPalette.background else MusicPalette.text,
+            tint = if (focused) Mui.Text else MusicPalette.text,
             modifier = Modifier.size(19.dp)
         )
     }
@@ -1015,8 +1017,8 @@ private fun NavidromeCloseButton(modifier: Modifier = Modifier, onClick: () -> U
         modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(if (focused) Color.White else MusicPalette.surfaceRaised)
-            .border(2.dp, if (focused) Color.White else MusicPalette.border, CircleShape)
+            .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
+            .border(2.dp, if (focused) Mui.accent else MusicPalette.border, CircleShape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -1024,7 +1026,7 @@ private fun NavidromeCloseButton(modifier: Modifier = Modifier, onClick: () -> U
         Icon(
             Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = stringResource(R.string.action_close),
-            tint = if (focused) MusicPalette.background else MusicPalette.text,
+            tint = if (focused) Mui.Text else MusicPalette.text,
             modifier = Modifier.size(20.dp)
         )
     }

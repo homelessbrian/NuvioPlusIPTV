@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -454,7 +456,7 @@ private fun WebDavRow(entry: WebDavEntry, onClick: () -> Unit) {
             .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
             .border(
                 2.dp,
-                if (focused) Color.White else Color.Transparent,
+                if (focused) Mui.accent else Color.Transparent,
                 RoundedCornerShape(11.dp)
             )
             .onFocusChanged { focused = it.isFocused }
@@ -553,10 +555,10 @@ private fun WebDavCloseButton(modifier: Modifier = Modifier, onClick: () -> Unit
         modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(if (focused) Color.White else MusicPalette.surfaceRaised)
+            .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
             .border(
                 2.dp,
-                if (focused) Color.White else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 CircleShape
             )
             .onFocusChanged { focused = it.isFocused }
@@ -566,7 +568,7 @@ private fun WebDavCloseButton(modifier: Modifier = Modifier, onClick: () -> Unit
         Icon(
             Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = stringResource(R.string.action_close),
-            tint = if (focused) MusicPalette.background else MusicPalette.text,
+            tint = if (focused) Mui.Text else MusicPalette.text,
             modifier = Modifier.size(20.dp)
         )
     }

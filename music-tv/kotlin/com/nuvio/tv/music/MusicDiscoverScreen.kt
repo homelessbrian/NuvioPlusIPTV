@@ -91,16 +91,14 @@ internal fun MusicDiscoverScreen(
                             subtitle = stringResource(R.string.music_discover_radar_sub)
                         )
                         Spacer(Modifier.height(10.dp))
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 27.dp),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
+                        MusicCardRow { first ->
                             itemsIndexed(
                                 items = curation.releaseRadar,
                                 key = { index, release -> "${release.browseId}#$index" }
-                            ) { _, release ->
+                            ) { cardIndex, release ->
                                 val year = release.year?.toString()
                                 MusicCard(
+                                    modifier = if (cardIndex == 0) first else Modifier,
                                     item = ShelfItem(
                                         title = release.title,
                                         subtitle = listOfNotNull(release.artist, year).joinToString(" · "),
@@ -125,15 +123,13 @@ internal fun MusicDiscoverScreen(
                             subtitle = stringResource(R.string.music_discover_fans_sub)
                         )
                         Spacer(Modifier.height(10.dp))
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 27.dp),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
+                        MusicCardRow { first ->
                             itemsIndexed(
                                 items = curation.fansAlsoLike,
                                 key = { _, artist -> artist.browseId }
-                            ) { _, artist ->
+                            ) { cardIndex, artist ->
                                 MusicCard(
+                                    modifier = if (cardIndex == 0) first else Modifier,
                                     item = ShelfItem(
                                         title = artist.name,
                                         subtitle = stringResource(R.string.music_p2_artist),

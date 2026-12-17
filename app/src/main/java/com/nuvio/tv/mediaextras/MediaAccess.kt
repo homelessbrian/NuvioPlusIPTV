@@ -68,6 +68,8 @@ internal fun MediaDestination(video: Boolean, nav: NavHostController) {
         }
         return
     }
+    // Music and NuTube highlight in the Appearance accent colour, like the Modern pages.
+    com.nuvio.tv.livetv.mui.MuiSyncColors()
     key(access.profile) {
         if (video) VideoScreen(access.profile) { access.music?.pause() }
         else FullMusicScreen(requireNotNull(access.music))

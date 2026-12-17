@@ -55,13 +55,9 @@ import okhttp3.Request
  * focus-move sound, the animated "playing" bars, league colours and logo colours.
  */
 
-/**
- * Wraps a Modern screen so its colours follow the app's Appearance settings: AMOLED turns the
- * background pure black, Super AMOLED also darkens the cards, and the accent colour drives the
- * focus ring, selected pills, progress and icons. Reads the real app theme (not the legacy guide's).
- */
+/** Only the colours of [MuiTheme] (accent, AMOLED): for screens with a look of their own (Music, NuTube) whose highlights follow the accent. */
 @Composable
-internal fun MuiTheme(content: @Composable () -> Unit) {
+internal fun MuiSyncColors() {
     val c = NuvioTheme.colors
     val black = Color.Black
     val amoled = c.Background == black
@@ -69,6 +65,17 @@ internal fun MuiTheme(content: @Composable () -> Unit) {
     val accent = c.Secondary
     val onAccent = c.OnSecondary
     remember(amoled, deep, accent, onAccent) { Mui.sync(amoled, deep, accent, onAccent) }
+}
+
+/**
+ * Wraps a Modern screen so its colours follow the app's Appearance settings: AMOLED turns the
+ * background pure black, Super AMOLED also darkens the cards, and the accent colour drives the
+ * focus ring, selected pills, progress and icons. Reads the real app theme (not the legacy guide's).
+ */
+@Composable
+internal fun MuiTheme(content: @Composable () -> Unit) {
+    MuiSyncColors()
+    val c = NuvioTheme.colors
     // Match theme: the Modern background that goes with the app's theme.
     val appTheme = com.nuvio.tv.ui.theme.LocalAppTheme.current
     remember(appTheme, c) {
