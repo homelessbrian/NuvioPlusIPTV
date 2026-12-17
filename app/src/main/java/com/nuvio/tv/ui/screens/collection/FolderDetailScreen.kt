@@ -660,6 +660,8 @@ private fun RowsContent(
     val rowFocusedItemIndex = remember { mutableMapOf<String, Int>() }
     val focusedItemByRow = remember { mutableStateMapOf<String, Int>() }
     val currentFocusedRowKey = remember { mutableStateOf(focusState.focusedRowKey) }
+    // A lazy row can be recreated while scrolling. Only restore focus on entry to the collection.
+    var entryFocusPending by remember { mutableStateOf(true) }
     val folderScope = rememberCoroutineScope()
 
     // Improved Back: scroll to first item in row before exiting collection
@@ -751,6 +753,16 @@ private fun RowsContent(
         modifier = Modifier
             .fillMaxSize()
             .focusRestorer()
+            .onPreviewKeyEvent { event ->
+                // A slow source may still be loading when the user starts browsing.
+                if (entryFocusPending && event.type == KeyEventType.KeyDown) {
+                    when (event.key) {
+                        Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight ->
+                            entryFocusPending = false
+                    }
+                }
+                false
+            }
             .dpadVerticalFastScroll(
                 scrollableState = columnListState,
                 resolveVerticalLanding = { sign ->
@@ -873,6 +885,13 @@ private fun RowsContent(
                             )
                         }
                         val rowFocusRequester = rowFocusRequesters.getOrPut(rowKey) { FocusRequester() }
+                        val entryIndex = when {
+                            !entryFocusPending -> -1
+                            focusState.hasSavedFocus && focusState.focusedRowKey == rowKey ->
+                                focusState.focusedItemIndex
+                            !focusState.hasSavedFocus && index == 0 -> 0
+                            else -> -1
+                        }
                         CatalogRowSection(
                             catalogRow = catalogRow,
                             onItemClick = onNavigateToDetail,
@@ -902,15 +921,12 @@ private fun RowsContent(
                             rowFocusRequester = rowFocusRequester,
                             entryFocusRequester = rowEntryFocusRequesters.getOrPut(rowKey) { FocusRequester() },
                             enableRowFocusRestorer = true,
-                            focusedItemIndex = when {
-                                focusState.hasSavedFocus && focusState.focusedRowKey == rowKey ->
-                                    focusState.focusedItemIndex
-                                !focusState.hasSavedFocus && index == 0 -> 0
-                                else -> -1
-                            },
+                            focusedItemIndex = entryIndex,
                             restorerFocusedIndex = rowFocusedItemIndex[rowKey]
                                 ?: if (focusState.hasSavedFocus && focusState.focusedRowKey == rowKey) focusState.focusedItemIndex else -1,
                             onItemFocused = { itemIndex ->
+                                // Android can briefly focus the first poster before the saved one.
+                                if (itemIndex == entryIndex) entryFocusPending = false
                                 currentFocusedRowKey.value = rowKey
                                 rowFocusedItemIndex[rowKey] = itemIndex
                             }
