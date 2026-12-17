@@ -666,6 +666,12 @@ fun PlayerScreen(
         }
     }
 
+    // Keep native remote and Escape events routed while loading has no buttons.
+    LaunchedEffect(Unit) {
+        if (uiState.error == null && uiState.showLoadingOverlay && uiState.showControls) {
+            runCatching { containerFocusRequester.requestFocus() }
+        }
+    }
     LaunchedEffect(uiState.showSubtitleDelayOverlay) {
         subtitleDelayFocusTarget = SubtitleDelayFocusTarget.SLIDER
     }
@@ -939,7 +945,8 @@ fun PlayerScreen(
                                 uiState.postPlayMode is PostPlayMode.AutoPlay
                             // The pause event updates the controller synchronously. The
                             // directional key can arrive before the controls are composed.
-                            if (!uiState.showControls && viewModel.uiState.value.showControls && !overlayButtonsCoexist) {
+                            if (controlFocus.awaitingFocus && viewModel.uiState.value.showControls &&
+                                !uiState.showLoadingOverlay && !overlayButtonsCoexist) {
                                 controlFocus.queue(keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
                                 return@onKeyEvent true
                             }
@@ -1676,19 +1683,25 @@ fun PlayerScreen(
                 if (!ready) return@LaunchedEffect
                 val target = when {
                     uiState.showMoreDialog && restoreStreamInfoFocus -> streamInfoFocusRequester
-                    uiState.showMoreDialog -> return@LaunchedEffect
+                    uiState.showMoreDialog && !controlFocus.awaitingFocus -> return@LaunchedEffect
                     controlFocus.consumeToggle() -> return@LaunchedEffect
                     else -> playPauseFocusRequester
                 }
                 restoreStreamInfoFocus = false
-                val pending = controlFocus.takeDirection()
                 val before = controlFocus.moves
                 repeat(4) { attempt ->
                     if (controlFocus.moves != before) return@LaunchedEffect
                     if (runCatching { target.requestFocus() }.getOrDefault(false)) {
+                        controlFocus.awaitingFocus = false
+                        val pending = controlFocus.takeDirection()
                         if (pending != null && target === playPauseFocusRequester) {
-                            focusManager.moveFocus(if (pending) androidx.compose.ui.focus.FocusDirection.Right
-                                else androidx.compose.ui.focus.FocusDirection.Left)
+                            val direction = if (pending) androidx.compose.ui.focus.FocusDirection.Right
+                                else androidx.compose.ui.focus.FocusDirection.Left
+                            val atPlay = controlFocus.moves
+                            if (!focusManager.moveFocus(direction)) {
+                                androidx.compose.runtime.withFrameNanos { }
+                                if (atPlay == controlFocus.moves) focusManager.moveFocus(direction)
+                            }
                         }
                         return@LaunchedEffect
                     }
@@ -1780,6 +1793,7 @@ fun PlayerScreen(
                     viewModel.onEvent(PlayerEvent.OnShowStreamInfo)
                 },
                 onResetHideTimer = {
+                    controlFocus.awaitingFocus = false
                     controlFocus.moves++
                     viewModel.scheduleHideControls()
                     viewModel.onUserInteraction()
