@@ -266,6 +266,12 @@ internal fun MuiLiveTvScreen(
 
     // A channel played from one of your own groups (or Favorites) is a copy of the playlist's channel with its own
     // key, which is not in the plain channel list: find it in the group on screen, else as that copy of the original.
+    if (pb.channelKey != null && com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) {
+        val version by vm.guideGeneration.collectAsStateWithLifecycle()
+        LaunchedEffect(pb.channelKey, version, now, settings.epgOffsetMinutes) {
+            vm.loadChannelWindow(listOfNotNull(pb.channelKey))
+        }
+    }
     val playing = remember(pb.channelKey, all, ui.channels) {
         pb.channelKey?.let { k ->
             ui.channels.firstOrNull { it.key == k } ?: all.firstOrNull { it.key == k }

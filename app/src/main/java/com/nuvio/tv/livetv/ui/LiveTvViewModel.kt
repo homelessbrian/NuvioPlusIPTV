@@ -318,11 +318,38 @@ class LiveTvViewModel @Inject constructor(
 
     private val englishGuideSelected = guideFilters.map { it.language == "en" }.distinctUntilChanged()
 
+    // The shared channel list also drives the Channels tab and the full-screen overlay.
+    // Keep only a set of hidden event keys, independent of which tab is composed.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun eventVisibility(names: Map<String, EventName>): kotlinx.coroutines.flow.Flow<Set<String>?> {
+        if (!com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) return flowOf(null)
+        return combine(
+            repository.guideGeneration, prefs.activeProfileId,
+            settings.map { it.epgOffsetMinutes }.distinctUntilChanged(),
+            com.nuvio.tv.livetv.data.PlaybackMemory.destination,
+            now.map { it / 60_000L }.distinctUntilChanged()
+        ) { _, _, _, destination, _ -> destination }.flatMapLatest { destination ->
+            if (destination != com.nuvio.tv.livetv.data.PlaybackMemory.Destination.GUIDE) flowOf(null)
+            else kotlinx.coroutines.flow.flow {
+                val candidates = names.asSequence().filter { it.value != EventName.READABLE }.map { it.key }
+                emit(repository.hiddenEventChannels(candidates) { key, rows ->
+                    val name = names.getValue(key)
+                    val requiresTitle = name == EventName.NON_ENGLISH || rows.any { it.preferredEnglishEventTitle() == null }
+                    requiresTitle && rows.none { row ->
+                        row.preferredEnglishEventTitle()?.let { !com.nuvio.tv.livetv.data.isExplicitGuidePlaceholder(it) } == true
+                    }
+                })
+            }
+        }.distinctUntilChanged()
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     internal val guidePresentation = englishGuideSelected.flatMapLatest { english ->
         if (english) {
-            combine(guideListings, eventChannels.map { it.eventNames() }.distinctUntilChanged()) { (listings, inferred), names ->
-                englishEventGuide(names, listings, inferred)
+            eventChannels.map { it.eventNames() }.distinctUntilChanged().flatMapLatest { names ->
+                combine(guideListings, eventVisibility(names).onStart { emit(null) }) { (listings, inferred), hidden ->
+                    englishEventGuide(names, listings, inferred, hidden)
+                }
             }
         } else {
             guideListings.map { (_, inferred) -> GuidePresentation(programOverrides = inferred) }
@@ -1451,7 +1478,7 @@ class LiveTvViewModel @Inject constructor(
     internal val guideIsPartial get() = repository.guideIsPartial
     internal suspend fun menuPrograms(key: String, offset: Int) = repository.menuPrograms(key, offset)
 
-    internal fun useCompleteGuide() = repository.useCompleteGuide()
+    internal suspend fun unassignedChannels(channels: List<LiveChannel>) = repository.unassignedChannels(channels)
 
     internal suspend fun loadChannelWindow(keys: List<String>) {
         val playing = playback.playingChannel?.key
@@ -2065,7 +2092,11 @@ class LiveTvViewModel @Inject constructor(
             onResult(string(R.string.iptv_guide_recording_stopped))
             return
         }
-        startRecording(channel, showEndStopMs(channel) ?: (System.currentTimeMillis() + 60 * 60_000L), onResult)
+        resolveRecordingProgram(channel) { show ->
+            val stop = show?.let { it.stopMs + settings.value.recordPostMinutes.coerceAtLeast(0) * 60_000L }
+                ?: (System.currentTimeMillis() + 60 * 60_000L)
+            startRecording(channel, stop, show, onResult)
+        }
     }
 
     /** When "until the show ends" stops: the show on now's end plus Keep Recording After. Null with no listing. */
@@ -2084,8 +2115,23 @@ class LiveTvViewModel @Inject constructor(
     private val startingRecordings = HashSet<String>()
 
     fun startRecording(channel: LiveChannel, stopAtMs: Long?, onResult: (String) -> Unit) {
-        val show = currentProgram(channel.key, System.currentTimeMillis())?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) }
-        startRecording(channel, stopAtMs, show, onResult)
+        resolveRecordingProgram(channel) { show -> startRecording(channel, stopAtMs, show, onResult) }
+    }
+
+    private fun resolveRecordingProgram(channel: LiveChannel, ready: (EpgProgram?) -> Unit) {
+        val cached = currentProgram(channel.key, System.currentTimeMillis())
+        if (cached != null || !guideIsPartial.value) {
+            ready(cached?.takeUnless { LiveTvRepository.isPlaceholderTitle(it.title) })
+            return
+        }
+        val profile = activeProfileId.value
+        val offset = settings.value.epgOffsetMinutes
+        viewModelScope.launch {
+            val rows = repository.menuPrograms(channel.key, offset)
+            if (profile != activeProfileId.value) return@launch
+            val at = System.currentTimeMillis()
+            ready(rows.firstOrNull { it.startMs <= at && at < it.stopMs && !LiveTvRepository.isPlaceholderTitle(it.title) })
+        }
     }
 
     private fun startRecording(channel: LiveChannel, stopAtMs: Long?, show: EpgProgram?, onResult: (String) -> Unit) {

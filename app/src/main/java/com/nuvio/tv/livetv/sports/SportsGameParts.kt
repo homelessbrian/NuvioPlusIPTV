@@ -259,7 +259,8 @@ internal fun GameChannelsDialog(
     onDismiss: () -> Unit,
     /** Headings and their order (Channel Order); null: one list as before. */
     settings: com.nuvio.tv.livetv.model.LiveTvSettings? = null,
-    playlistNames: Map<String, String> = emptyMap()
+    playlistNames: Map<String, String> = emptyMap(),
+    visibleChannels: @Composable (List<com.nuvio.tv.livetv.model.LiveChannel>, Int) -> Unit = { _, _ -> }
 ) {
     val ev = game.event
     val league = SportsCatalog.league(ev.leagueId)
@@ -299,8 +300,12 @@ internal fun GameChannelsDialog(
             LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_no_channels_show_game), color = SportsLook.Dim, size = 13.sp)
             return@SportsDialog
         }
+        val guideList = androidx.compose.foundation.lazy.rememberLazyListState()
+        val guideBlock = remember(guideList) { androidx.compose.runtime.derivedStateOf { guideList.firstVisibleItemIndex / 8 } }
+        visibleChannels(remember(rows) { rows.map { it.first().channel } }, guideBlock.value * 8)
         androidx.compose.foundation.lazy.LazyColumn(
             Modifier.heightIn(max = 360.dp).keepFocusWhileHeld(horizontal = false),
+            state = guideList,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             itemsIndexed(rows, key = { _, g -> g[0].channel.key }) { i, g ->

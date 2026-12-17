@@ -350,13 +350,6 @@ internal fun MuiGuide(
     // Like the classic guide, read in blocks with a margin on either side. A
     // replacement guide or time shift needs a new read even at the same cursor.
     val guideGeneration by vm.guideGeneration.collectAsState()
-    val filters by vm.guideFilters.collectAsState()
-    if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier && filters.language == "en") {
-        androidx.compose.runtime.DisposableEffect(vm) {
-            val release = vm.useCompleteGuide()
-            onDispose { release() }
-        }
-    }
     LaunchedEffect(listState, channels, windowStart, windowEnd, guideGeneration, settings.epgOffsetMinutes) {
         snapshotFlow { listState.firstVisibleItemIndex / 8 }.collect { block ->
             val first = (block * 8 - 8).coerceIn(0, channels.size)

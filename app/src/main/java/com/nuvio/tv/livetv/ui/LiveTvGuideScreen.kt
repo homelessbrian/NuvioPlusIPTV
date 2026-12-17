@@ -605,14 +605,30 @@ private fun LiveTvGuideScreenBody(
     // "Unassigned channels" (from the Assign EPG panel): only channels with no guide data.
     var epgUnassignedOnly by remember { mutableStateOf(false) }
     val partialGuide by viewModel.guideIsPartial.collectAsStateWithLifecycle()
+    val guideGeneration by viewModel.guideGeneration.collectAsStateWithLifecycle()
+    if (playback.channelKey != null && com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) {
+        LaunchedEffect(playback.channelKey, guideGeneration, now, settings.epgOffsetMinutes) {
+            viewModel.loadChannelWindow(listOfNotNull(playback.channelKey))
+        }
+    }
+    val unassigned = if (epgUnassignedOnly && partialGuide) {
+        val profile by viewModel.activeProfileId.collectAsStateWithLifecycle()
+        var found by remember(ui.channels, profile, guideGeneration, settings.epgOffsetMinutes) {
+            mutableStateOf<List<LiveChannel>?>(null)
+        }
+        LaunchedEffect(ui.channels, profile, guideGeneration, settings.epgOffsetMinutes, now / 60_000L) {
+            viewModel.unassignedChannels(ui.channels)?.let { found = it }
+        }
+        found
+    } else null
     val channels = when {
         visibilityMode -> visibilityChannels
         favoritesMode -> favoritesChannels
         copyPickMode -> copyPickChannels
         reorderActive -> reorderList
         savedOrder != null -> savedOrder!!
-        // Missing from a window does not mean unassigned. Request a complete snapshot
-        // below and keep the original list stable while the complete read runs.
+        // Keep the original list stable while checking the selected group in SQLite.
+        unassigned != null -> unassigned
         epgUnassignedOnly && !partialGuide -> remember(ui.channels, programs) {
             ui.channels.filter { programs[it.key].isNullOrEmpty() }
         }
@@ -681,16 +697,7 @@ private fun LiveTvGuideScreenBody(
     // The group on screen gets its listings for every day ahead (Guide Days Ahead), in the
     // background, so scrolling ahead in it doesn't run out after half a day.
     // Also after a guide update, which keeps only the hours around now in memory.
-    val guideGeneration by viewModel.guideGeneration.collectAsStateWithLifecycle()
-    // Share the same bounded window for immediate listings and optional days-ahead reads.
     // A new block starts every eight rows, so moving one row rarely schedules more I/O.
-    if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier &&
-        (epgUnassignedOnly || channelFilters.language == "en")) {
-        androidx.compose.runtime.DisposableEffect(viewModel) {
-            val release = viewModel.useCompleteGuide()
-            onDispose { release() }
-        }
-    }
     val rangeStep = row / 8
     val rangeKeys = remember(channels, rangeStep) {
         val from = (rangeStep * 8 - 8).coerceIn(0, channels.size)
@@ -839,8 +846,8 @@ private fun LiveTvGuideScreenBody(
         viewModel.loadCatchupArchive(channels.subList(from, to))
     }
     // Channels on screen with nothing from the guide file: ask the provider's API for them.
-    LaunchedEffect(row / 6, channels.size) {
-        if (channels.isEmpty()) return@LaunchedEffect
+    LaunchedEffect(row / 6, channels, guideGeneration, status.loadedOnce) {
+        if (channels.isEmpty() || (!status.loadedOnce && guideGeneration == 0)) return@LaunchedEffect
         delay(600)
         val from = (row - 6).coerceAtLeast(0)
         val to = (row + 14).coerceAtMost(channels.size)

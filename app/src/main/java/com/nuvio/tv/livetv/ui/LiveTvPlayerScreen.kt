@@ -1867,7 +1867,10 @@ fun LiveTvPlayerScreen(
                 use24h = settings.use24HourClock,
                 settings = settings,
                 playlistNames = playlistNamesForBackups,
-                onNow = { key -> viewModel.currentProgram(key) },
+                onNow = { key -> programs[key]?.firstOrNull { now >= it.startMs && now < it.stopMs } },
+                visibleChannels = { channels, index ->
+                    ChannelGuideWindow(viewModel, channels, index, now, settings.epgOffsetMinutes)
+                },
                 onWatch = { m ->
                     gamePick = null
                     closeFull()
@@ -2146,13 +2149,14 @@ fun LiveTvPlayerScreen(
             channels = backups,
             gameTitle = gameBackups?.title.orEmpty(),
             gameChannels = gameBackups?.channels.orEmpty(),
-            gameGuide = { ch -> gameBackups?.guideFor(context, ch, viewModel.currentProgram(ch.key), System.currentTimeMillis(), settings.use24HourClock) },
+            gameGuide = { ch -> gameBackups?.guideFor(context, ch,
+                programs[ch.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }, now, settings.use24HourClock) },
             playingKey = playback.channelKey,
             startKey = backupMenuLastKey,
             onLongPress = { ch -> if (ch.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID) { backupMenuFor = ch; backupMenuLastKey = ch.key } },
             settings = settings,
             playlistNames = playlistNamesForBackups,
-            nowTitle = { key -> viewModel.currentProgram(key)?.title },
+            nowTitle = { key -> programs[key]?.firstOrNull { now >= it.startMs && now < it.stopMs }?.title },
             onPick = { ch ->
                 if (keepBackupsOpen(ch)) return@BackupChannelsDialog
                 dialog = PlayerDialog.NONE
@@ -2329,6 +2333,10 @@ private fun BackupChannelsDialog(
     val copies = channels
     val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames)
     val all = remember(sections) { sections.flatMap { it.channels } }
+    val guideList = androidx.compose.foundation.lazy.rememberLazyListState()
+    val guideBlock by remember(guideList) { androidx.compose.runtime.derivedStateOf { guideList.firstVisibleItemIndex / 8 } }
+    val time by viewModel.now.collectAsStateWithLifecycle()
+    ChannelGuideWindow(viewModel, all, guideBlock * 8, time, settings.epgOffsetMinutes)
     val headed = sections.any { it.title.isNotBlank() }
     val gameKeys = remember(gameChannels) { gameChannels.mapTo(HashSet()) { it.key } }
     val sameKeys = remember(copies, gameChannels, playingKey) { sameChannelKeys(copies, gameChannels, playingKey) }
@@ -2348,6 +2356,7 @@ private fun BackupChannelsDialog(
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.lazy.LazyColumn(
             Modifier.fillMaxWidth().heightIn(max = 190.dp),
+            state = guideList,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             items(all.size, key = { all[it].key }) { i ->

@@ -43,11 +43,16 @@ internal fun englishEventGuide(
     eventNames: Map<String, EventName>,
     provider: Map<String, List<EpgProgram>>,
     inferredOverrides: Map<String, List<EpgProgram>>,
+    offscreenHidden: Set<String>? = null,
 ): GuidePresentation {
     val overrides = inferredOverrides.toMutableMap()
     val hidden = mutableSetOf<String>()
     val labels = mutableMapOf<String, EnglishEventLabel>()
     for ((key, name) in eventNames) {
+        if (offscreenHidden != null && key !in inferredOverrides && key !in provider) {
+            if (key in offscreenHidden) hidden += key
+            continue
+        }
         val programs = inferredOverrides[key] ?: provider[key].orEmpty()
         val visible = programs.filter { it.preferredEnglishEventTitle() != null }
         val removed = visible.size != programs.size

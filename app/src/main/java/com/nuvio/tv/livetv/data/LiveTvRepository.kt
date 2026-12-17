@@ -1406,18 +1406,8 @@ class LiveTvRepository @Inject constructor(
     // persisted fingerprint, matching state and public content generation.
     private val partialGuide = MutableStateFlow(false)
     internal val guideIsPartial = partialGuide.asStateFlow()
-    private val completeGuideOwners = MutableStateFlow(0)
-    private var expandingGuide = false // guarded by rangeMutex
-
-    // Absence of a grid during startup is not a request for all channels. Only
-    // filters whose answer depends on programme text/absence need a complete view.
-    internal fun useCompleteGuide(): () -> Unit {
-        completeGuideOwners.update { it + 1 }
-        return { completeGuideOwners.update { it - 1 } }
-    }
-
-    private fun needsAllPairs() = PlaybackMemory.destination.value == PlaybackMemory.Destination.GUIDE &&
-        (!windowedGuide || completeGuideOwners.value > 0)
+    private fun needsAllPairs() = !windowedGuide &&
+        PlaybackMemory.destination.value == PlaybackMemory.Destination.GUIDE
 
     /**
      * Goes up each time the guide baseline is replaced (a guide
@@ -1574,7 +1564,7 @@ class LiveTvRepository @Inject constructor(
                 if (PlaybackMemory.compact.value || profile != prefs.activeProfileId.value) return
                 guideNowNext.record(request, got)
                 finished = true
-                if (windowedGuide && !needsAllPairs() && PlaybackMemory.destination.value != PlaybackMemory.Destination.HOME) {
+                if (windowedGuide && PlaybackMemory.destination.value != PlaybackMemory.Destination.HOME) {
                     // Quick Channels, search results (up to 200), and the playing station can
                     // coexist. A long series of channel changes must not grow this indefinitely.
                     guideNowNext.trim(256, keys)
@@ -1724,7 +1714,6 @@ class LiveTvRepository @Inject constructor(
             fullRangeJob.getAndSet(null)?.cancel()
             guideRangeCache.clear()
             guideNowNext.clear()
-            expandingGuide = false
             if (pre != null) guideNowNext.record(pre.keys, first, at)
             fullRangeChannels.clear()
             next
@@ -1831,13 +1820,13 @@ class LiveTvRepository @Inject constructor(
     private fun checkStoredGaps(
         targets: List<EpgTarget>, empty: Boolean, matched: Int, missing: Int, checkedRecently: Boolean
     ) {
-        // And once per run of the app: a provider whose guide simply lacks many channels would
+        // Once per run of the app: a provider whose guide simply lacks many channels would
         // otherwise have the whole guide downloaded and read again every few hours, which
         // makes the app crawl while it works.
         if (!holeRefreshTried && !checkedRecently && !empty && matched >= 20 && missing * 100 > matched * 15 && targets.isNotEmpty()) {
             holeRefreshTried = true
             guideHoles = true
-            LIVE_REPORT.add("Stored guide has no listings now for $missing of ${matched} matched channels: updating the guides")
+            LIVE_REPORT.add("Stored guide has no listings now for $missing of $matched matched channels: updating the guides")
             scope.launch { runCatching { refreshStale() } }
         }
         if (empty && _channels.value.isNotEmpty() && targets.isNotEmpty()) {
@@ -1933,7 +1922,7 @@ class LiveTvRepository @Inject constructor(
         // expiry for the rest of the playlist without a full scan every eight rows.
         if (BackgroundWork.onDemandPlaying.value) return
         if (channelKeys != null) return ensureBrowseRange(fromMs, toMs, channelKeys)
-        if ((windowedGuide || partialGuide.value) && !needsAllPairs()) return
+        if (windowedGuide || (partialGuide.value && !needsAllPairs())) return
         val token = guideShowing.get()
         if (!rangeBusy.compareAndSet(0, token)) {
             pendingRange = fromMs to toMs
@@ -1944,8 +1933,7 @@ class LiveTvRepository @Inject constructor(
             val at = guideClock()
             val live = liveGuideKeys()
             val keys = rangeMutex.withLock {
-                if (token != guideShowing.get() || (windowedGuide && !needsAllPairs())) return@launch
-                expandingGuide = windowedGuide
+                if (token != guideShowing.get()) return@launch
                 guideNowNext.retainKeys(live)
                 guideNowNext.due(live, at)
             }
@@ -1967,12 +1955,12 @@ class LiveTvRepository @Inject constructor(
             for (batch in ordered.chunked(60)) {
                 if (pace && processed >= priority.size && BackgroundWork.remoteInputActive()) delay(8)
                 val request = rangeMutex.withLock {
-                    if (token != guideShowing.get() || ((windowedGuide || partialGuide.value) && !needsAllPairs())) return@launch
+                    if (token != guideShowing.get() || (partialGuide.value && !needsAllPairs())) return@launch
                     guideNowNext.request(batch, at)
                 }
                 val got = browsingNowNext(at, batch, generation = token) ?: return@launch
                 rangeMutex.withLock {
-                    if (token != guideShowing.get() || (windowedGuide && !needsAllPairs())) return@launch
+                    if (token != guideShowing.get()) return@launch
                     guideNowNext.record(request, got)
                     processed += batch.size
                     if (processed == batch.size || processed == ordered.size) publishGuideBase(guideNowNext.programs())
@@ -1997,7 +1985,7 @@ class LiveTvRepository @Inject constructor(
         browseRangeJob = scope.launch(BackgroundWork.reads) {
             val todo = rangeMutex.withLock {
                 if (token != guideShowing.get()) return@launch
-                if (windowedGuide && !needsAllPairs() &&
+                if (windowedGuide &&
                     PlaybackMemory.destination.value == PlaybackMemory.Destination.GUIDE &&
                     guideNowNext.trim(64, keys + pinnedGuideWindows().keys)) {
                     publishGuideBase(guideNowNext.programs())
@@ -2037,30 +2025,11 @@ class LiveTvRepository @Inject constructor(
         // Drop extra hours off screen, preserving any active schedule and catch-up windows.
         scope.launch { MemoryPressure.events.collect { releaseOffScreenGuide() } }
         scope.launch { PlaybackMemory.compact.collect { if (it) releasePlaybackGuide() } }
-        scope.launch {
-            kotlinx.coroutines.flow.combine(
-                partialGuide, PlaybackMemory.destination, completeGuideOwners, guideGeneration
-            ) { partial, destination, owners, generation ->
-                // A new revision restarts an active filter even if the previous read was unfinished.
-                Triple(partial, destination == PlaybackMemory.Destination.GUIDE &&
-                    (!windowedGuide || owners > 0), generation)
-            }.collectLatest { (partial, complete, _) ->
-                if (windowedGuide && !complete && guideInDb) {
-                    rangeMutex.withLock {
-                        if (needsAllPairs() || PlaybackMemory.compact.value) return@withLock
-                        // A closing filter may have a bulk read in flight. Keep the actual
-                        // viewport, and release both the private and published baselines.
-                        if (!partialGuide.value || expandingGuide) {
-                            expandingGuide = false
-                            guideNowNext.clear()
-                            liveGuideKeysCache = null
-                            mappedGuideCache = null
-                            partialGuide.value = true
-                            publishGuideBase(emptyMap())
-                        }
-                    }
-                }
-                if (!partial || !complete) return@collectLatest
+        if (!windowedGuide) scope.launch {
+            kotlinx.coroutines.flow.combine(partialGuide, PlaybackMemory.destination, guideGeneration) { partial, destination, generation ->
+                generation.takeIf { partial && destination == PlaybackMemory.Destination.GUIDE }
+            }.collectLatest { generation ->
+                if (generation == null) return@collectLatest
                 // Let the actual screen submit its fresh selection and time window first.
                 delay(750)
                 val at = guideClock()
@@ -2082,7 +2051,6 @@ class LiveTvRepository @Inject constructor(
             fullRangeChannels.clear()
             guideViewport = GuideViewport(emptySet(), null)
             guideNowNext.clear()
-            expandingGuide = false
             liveGuideKeysCache = null
             mappedGuideCache = null
             guideDb.releaseReadCache()
@@ -2108,6 +2076,53 @@ class LiveTvRepository @Inject constructor(
         partialGuide, PlaybackMemory.destination, guideGeneration
     ) { partial, destination, generation ->
         generation.takeIf { partial && destination == PlaybackMemory.Destination.HOME }
+    }
+
+    /** A cold window cannot distinguish an unloaded row from an unassigned channel. */
+    internal suspend fun unassignedChannels(channels: List<LiveChannel>): List<LiveChannel>? =
+        withContext(BackgroundWork.reads) {
+            val token = guideShowing.get()
+            val revision = guideDb.changes
+            val profile = prefs.activeProfileId.value
+            if (!guideInDb) return@withContext null
+            val at = guideClock()
+            try {
+                BackgroundWork.browsingRead(discardOnTrim = true) { checkpoint ->
+                    val known = guideDb.listedKeys(at, channels.map { guideKeyFor(it.key) }, checkpoint)
+                    channels.filterNot { guideKeyFor(it.key) in known }.takeIf {
+                        token == guideShowing.get() && revision == guideDb.changes && profile == prefs.activeProfileId.value
+                    }
+                }
+            } catch (_: BackgroundWork.ProjectionReleased) {
+                null
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Log.w(TAG, "Could not check selected group", failure)
+                null
+            }
+        }
+
+    /**
+     * The English filter needs to decide visibility even for dedicated event stations
+     * outside the viewport. Read only those candidates and discard each batch immediately.
+     */
+    internal suspend fun hiddenEventChannels(
+        candidates: Sequence<String>, hidden: (String, List<EpgProgram>) -> Boolean
+    ): Set<String>? = withContext(BackgroundWork.reads) {
+        if (!guideInDb || BackgroundWork.onDemandPlaying.value) return@withContext null
+        val token = guideShowing.get()
+        val profile = prefs.activeProfileId.value
+        val revision = guideDb.changes
+        val at = guideClock()
+        val result = HashSet<String>()
+        for (batch in candidates.chunked(128)) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (token != guideShowing.get() || revision != guideDb.changes) return@withContext null
+            val rows = browsingNowNext(at, guideKeysFor(batch), generation = token) ?: return@withContext null
+            for (key in batch) if (hidden(key, rows[guideKeyFor(key)].orEmpty())) result.add(key)
+        }
+        result.takeIf { profile == prefs.activeProfileId.value && token == guideShowing.get() && revision == guideDb.changes }
     }
 
     /** Only the guide's coverage filter asks for this; leave the default guide startup alone. */
@@ -3841,7 +3856,6 @@ class LiveTvRepository @Inject constructor(
                 rangeBusy.set(0)
                 guideRangeCache.clear()
                 guideNowNext.clear()
-                expandingGuide = false
                 val defer = window == null || PlaybackMemory.compact.value
                 partialGuide.value = defer
                 if (!defer) guideNowNext.record(mappedGuideKeys(), window.orEmpty(), at)

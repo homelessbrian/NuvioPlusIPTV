@@ -57,6 +57,14 @@ class EpgWorkingSetTest {
         database.close()
     }
 
+    @Test fun `unassigned checks only the selected group including its shifted stations`() {
+        val keys = (0..500).map { "unknown$it" } + listOf("a", "shifted")
+        assertEquals(setOf("a", "shifted"), database.listedKeys(599_999, keys))
+        assertEquals(setOf("shifted"), database.listedKeys(600_000, keys))
+        assertTrue(database.listedKeys(1_600_000, keys).isEmpty())
+        assertTrue(database.listedKeys(0, emptyList()).isEmpty())
+    }
+
     @Test fun `stored guide validity ignores the display window and respects shift and stop boundaries`() {
         val db = database.writableDatabase
         db.execSQL("INSERT INTO auto SELECT ch, 'source', 'id' FROM chan")

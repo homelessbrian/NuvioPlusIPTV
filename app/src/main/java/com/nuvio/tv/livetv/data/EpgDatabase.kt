@@ -245,6 +245,24 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
     }
 
+    private val hasListingSql = """EXISTS (SELECT 1 FROM listings l WHERE l.gid = c.gid
+        AND l.start >= ? - c.sh AND l.stop > ? - c.sh)"""
+
+    /** Classify only the selected group, without decoding programme objects. */
+    internal fun listedKeys(atMs: Long, keys: List<String>, checkpoint: () -> Unit = {}): Set<String> {
+        val earliest = (atMs - MAX_SHOW_MS - 3 * HOUR_MS).toString()
+        return buildSet {
+            for (page in keys.asSequence().chunked(400)) {
+                checkpoint()
+                val marks = page.joinToString(",") { "?" }
+                val sql = "SELECT c.ch FROM chan c WHERE c.ch IN ($marks) AND $hasListingSql"
+                readableDatabase.rawQuery(sql, arrayOf(*page.toTypedArray(), earliest, atMs.toString())).use { cursor ->
+                    while (cursor.moveToNext()) add(cursor.getString(0))
+                }
+            }
+        }
+    }
+
     internal data class StoredCoverage(val hasListings: Boolean, val matchedWithListings: Int)
 
     /**
@@ -258,8 +276,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     ): StoredCoverage? {
         val revision = changes
         val args = arrayOf((atMs - MAX_SHOW_MS - 3 * HOUR_MS).toString(), atMs.toString())
-        val eligible = """EXISTS (SELECT 1 FROM listings l WHERE l.gid = c.gid
-            AND l.start >= ? - c.sh AND l.stop > ? - c.sh)"""
+        val eligible = hasListingSql
         var after = 0L
         var any = false
         var matched = 0
