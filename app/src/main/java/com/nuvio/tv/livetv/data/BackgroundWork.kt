@@ -98,6 +98,8 @@ object BackgroundWork {
         onDemandPlaying.first { !it }
     }
 
+    internal class ProjectionReleased : kotlinx.coroutines.CancellationException("Guide projection released")
+
     private class BrowsingReadDeferred : RuntimeException(null, null, false, false)
 
     /**
@@ -115,7 +117,7 @@ object BackgroundWork {
                 val trimmed = kotlinx.coroutines.flow.combine(onDemandPlaying, PlaybackMemory.compact) { playing, compact ->
                     playing to compact
                 }.first { (playing, compact) -> !playing || compact }.second
-                if (trimmed) throw kotlinx.coroutines.CancellationException("Guide projection released")
+                if (trimmed) throw ProjectionReleased()
             } else awaitOnDemandIdle()
             jobContext.ensureActive()
             try {

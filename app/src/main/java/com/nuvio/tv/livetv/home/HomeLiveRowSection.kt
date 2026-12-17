@@ -215,6 +215,7 @@ private fun ChannelsRow(
     Column(modifier = modifier.focusRestorer().focusGroup().fillMaxWidth()) {
         RowTitle(title, style)
         val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        HomeGuideWindow(listState, entries, now, viewModel::requestCards)
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         HomeRowScroll(style.startPadding) {
         LazyRow(

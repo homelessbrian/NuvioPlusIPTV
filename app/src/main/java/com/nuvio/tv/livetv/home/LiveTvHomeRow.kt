@@ -255,6 +255,7 @@ private fun LiveTvHomeRowContent(
     val actions = LocalLiveTvHomeActions.current
     val entries by viewModel.homeRow.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
+    HomeGuideWindow(listState, entries, now, viewModel::requestCards)
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     // The hint by the top row's title shows only while there's a row to open.
     androidx.compose.runtime.DisposableEffect(entries.isNotEmpty()) {

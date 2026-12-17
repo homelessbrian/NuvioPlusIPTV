@@ -283,6 +283,11 @@ class HomeLiveRowsViewModel @Inject constructor(
         list.associate { row -> row.id to homeRowFallbackEvents(events, sportsSettings, row, nowMs) }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    internal fun requestCards(keys: List<String>) = repository.loadChannelsNow(keys)
+
+    private fun selectedKeys(selection: Map<String, List<LiveChannel>>, rows: List<HomeLiveRow>) =
+        rows.flatMap { row -> homeGuideKeys(selection[row.id].orEmpty(), row.hidePlaceholders, row.sort) }.distinct()
+
     private val restoringGuide = MutableStateFlow(false)
 
     init {
@@ -295,7 +300,7 @@ class HomeLiveRowsViewModel @Inject constructor(
                 restoringGuide.value = true
                 _now.value = System.currentTimeMillis()
                 try {
-                    repository.loadHomeGuide(selections.value.values.flatten().map { it.key }.distinct())
+                    repository.loadHomeGuide(selectedKeys(selections.value, rows.value))
                 } finally {
                     restoringGuide.value = false
                 }
@@ -330,14 +335,14 @@ class HomeLiveRowsViewModel @Inject constructor(
             while (true) {
                 com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
                 _now.value = System.currentTimeMillis()
-                repository.loadHomeGuide(selections.value.values.flatten().map { it.key }.distinct())
+                repository.loadHomeGuide(selectedKeys(selections.value, rows.value))
                 repository.ensureRange(_now.value - 3 * 3_600_000L, _now.value + 12 * 3_600_000L)
                 delay(30_000)
             }
         }
         // The rows' channels: their listings straight away, if they aren't loaded yet.
         viewModelScope.launch(Dispatchers.Default) {
-            selections.map { m -> m.values.flatten().map { it.key }.distinct() }
+            combine(selections, rows) { selection, list -> selectedKeys(selection, list) }
                 .distinctUntilChanged()
                 .collectLatest { keys -> if (keys.isNotEmpty()) { delay(1_500); repository.loadHomeGuide(keys) } }
         }

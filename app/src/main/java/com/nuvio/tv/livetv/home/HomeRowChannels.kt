@@ -111,3 +111,25 @@ private fun sameRowSettings(a: LiveTvSettings, b: LiveTvSettings): Boolean =
         a.lockAdultContent == b.lockAdultContent && a.epgOffsetMinutes == b.epgOffsetMinutes &&
         a.homeRowHidePlaceholders == b.homeRowHidePlaceholders && a.homeRowSort == b.homeRowSort &&
         a.homeRowLimit == b.homeRowLimit
+
+/** Membership and ending order require all pairs. Ordinary carousels can page. */
+internal fun homeGuideKeys(channels: List<LiveChannel>, hidePlaceholders: Boolean, sort: String): List<String> =
+    (if (hidePlaceholders || sort == "ending") channels else channels.take(200)).map { it.key }
+
+@androidx.compose.runtime.Composable
+internal fun HomeGuideWindow(
+    state: androidx.compose.foundation.lazy.LazyListState,
+    entries: List<HomeRowEntry>,
+    now: Long,
+    load: (List<String>) -> Unit
+) {
+    if (entries.size <= 200) return
+    // Reading only an eight-card block and margins keeps the effect key small, even
+    // when the user's row is the entire playlist. Also refresh at programme boundaries.
+    val block = androidx.compose.runtime.remember(state) {
+        androidx.compose.runtime.derivedStateOf { state.firstVisibleItemIndex / 8 }
+    }
+    val from = (block.value * 8 - 8).coerceIn(0, entries.size)
+    val keys = entries.subList(from, minOf(from + 32, entries.size)).map { it.channel.key }
+    androidx.compose.runtime.LaunchedEffect(keys, now) { load(keys) }
+}

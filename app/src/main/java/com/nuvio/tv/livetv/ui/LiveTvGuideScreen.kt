@@ -681,6 +681,13 @@ private fun LiveTvGuideScreenBody(
     val guideGeneration by viewModel.guideGeneration.collectAsStateWithLifecycle()
     // Share the same bounded window for immediate listings and optional days-ahead reads.
     // A new block starts every eight rows, so moving one row rarely schedules more I/O.
+    if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier &&
+        !fullscreen && !epgUnassignedOnly && channelFilters.language != "en") {
+        androidx.compose.runtime.DisposableEffect(viewModel) {
+            val release = viewModel.useGuideWindow()
+            onDispose { release() }
+        }
+    }
     val rangeStep = row / 8
     val rangeKeys = remember(channels, rangeStep) {
         val from = (rangeStep * 8 - 8).coerceIn(0, channels.size)

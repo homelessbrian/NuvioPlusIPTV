@@ -62,6 +62,8 @@ class LiveTvHomeRowViewModel @Inject constructor(
         channelStore.displayChannels, userState, settings, viewModelScope
     )
 
+    internal fun requestCards(keys: List<String>) = repository.loadChannelsNow(keys)
+
     val homeRow: StateFlow<List<LiveTvViewModel.HomeRowEntry>> = combine(
         rowChannels,
         repository.programs,
@@ -77,7 +79,9 @@ class LiveTvHomeRowViewModel @Inject constructor(
             repository.needsHomeGuide.distinctUntilChanged().collectLatest { generation ->
                 if (generation == null) return@collectLatest
                 _now.value = System.currentTimeMillis()
-                repository.loadHomeGuide(rowChannels.replayCache.lastOrNull()?.first.orEmpty().map { it.key })
+                repository.loadHomeGuide(rowChannels.replayCache.lastOrNull()?.let { (list, s) ->
+                    homeGuideKeys(list, s.homeRowHidePlaceholders, s.homeRowSort)
+                }.orEmpty())
             }
         }
         // Google Drive sync (if connected): pick up a newer setup from another TV.
@@ -90,14 +94,16 @@ class LiveTvHomeRowViewModel @Inject constructor(
                 com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
                 _now.value = System.currentTimeMillis()
                 // Keep the hours around now loaded from the guide database as time passes.
-                repository.loadHomeGuide(rowChannels.replayCache.lastOrNull()?.first.orEmpty().map { it.key })
+                repository.loadHomeGuide(rowChannels.replayCache.lastOrNull()?.let { (list, s) ->
+                    homeGuideKeys(list, s.homeRowHidePlaceholders, s.homeRowSort)
+                }.orEmpty())
                 repository.ensureRange(_now.value - 3 * 3_600_000L, _now.value + 12 * 3_600_000L)
                 delay(30_000)
             }
         }
         // The row's channels: their listings straight away, if they aren't loaded yet.
         viewModelScope.launch(Dispatchers.Default) {
-            rowChannels.map { (list, s) -> list.map { it.key } }
+            rowChannels.map { (list, s) -> homeGuideKeys(list, s.homeRowHidePlaceholders, s.homeRowSort) }
                 .distinctUntilChanged()
                 .collectLatest { keys -> if (keys.isNotEmpty()) { delay(1_500); repository.loadHomeGuide(keys) } }
         }

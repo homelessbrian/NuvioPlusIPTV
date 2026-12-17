@@ -1443,6 +1443,8 @@ class LiveTvViewModel @Inject constructor(
     }
 
     /** Guide scrolled ahead or back: load those hours from the guide database if needed. */
+    internal fun useGuideWindow() = repository.useGuideWindow()
+
     internal fun requestSearchChannels(keys: List<String>) = repository.loadChannelsNow(keys)
 
     fun ensureGuideRange(fromMs: Long, toMs: Long, channelKeys: List<String>) {

@@ -27,6 +27,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.collectLatest
@@ -1403,6 +1404,17 @@ class LiveTvRepository @Inject constructor(
     // An intentionally partial display projection is independent of the guide's
     // persisted fingerprint, matching state and public content generation.
     private val partialGuide = MutableStateFlow(false)
+    private val windowOwners = MutableStateFlow(0)
+
+    /** A guide grid can render from bounded ranges. Channel lists, Quick Channels
+     * and filters needing programme text still request the full current snapshot. */
+    internal fun useGuideWindow(): () -> Unit {
+        windowOwners.update { it + 1 }
+        return { windowOwners.update { it - 1 } }
+    }
+
+    private fun needsAllPairs() = PlaybackMemory.destination.value == PlaybackMemory.Destination.GUIDE &&
+        windowOwners.value == 0
     @Volatile private var mappedGuideCache: Pair<Long, Set<String>>? = null
 
     /** The shown channels' keys that have a guide; kept until the channels or the guide change. */
@@ -1511,11 +1523,14 @@ class LiveTvRepository @Inject constructor(
             guideDb.nowNext(at, channels = keys, reusableChannels = reusable,
                 reuse = pre?.window.orEmpty(), reuseRevision = pre?.revision ?: -1) {
                 if (generation != null && generation != guideShowing.get()) {
-                    throw kotlinx.coroutines.CancellationException("Guide was replaced")
+                    throw BackgroundWork.ProjectionReleased()
                 }
                 checkpoint()
             }
         }
+    } catch (_: BackgroundWork.ProjectionReleased) {
+        // Discard just this read. Home's clock and selection collectors still own their jobs.
+        null
     } catch (cancelled: kotlinx.coroutines.CancellationException) {
         throw cancelled
     } catch (failure: Exception) {
@@ -1820,7 +1835,7 @@ class LiveTvRepository @Inject constructor(
         // expiry for the rest of the playlist without a full scan every eight rows.
         if (BackgroundWork.onDemandPlaying.value) return
         if (channelKeys != null) return ensureBrowseRange(fromMs, toMs, channelKeys)
-        if (partialGuide.value && PlaybackMemory.destination.value != PlaybackMemory.Destination.GUIDE) return
+        if (partialGuide.value && !needsAllPairs()) return
         val token = guideShowing.get()
         if (!rangeBusy.compareAndSet(0, token)) {
             pendingRange = fromMs to toMs
@@ -1853,8 +1868,7 @@ class LiveTvRepository @Inject constructor(
             for (batch in ordered.chunked(60)) {
                 if (pace && processed >= priority.size && BackgroundWork.remoteInputActive()) delay(8)
                 val request = rangeMutex.withLock {
-                    if (token != guideShowing.get() || (partialGuide.value &&
-                            PlaybackMemory.destination.value != PlaybackMemory.Destination.GUIDE)) return@launch
+                    if (token != guideShowing.get() || (partialGuide.value && !needsAllPairs())) return@launch
                     guideNowNext.request(batch, at)
                 }
                 val got = browsingNowNext(at, batch, generation = token) ?: return@launch
@@ -1921,8 +1935,8 @@ class LiveTvRepository @Inject constructor(
         scope.launch { MemoryPressure.events.collect { releaseOffScreenGuide() } }
         scope.launch { PlaybackMemory.compact.collect { if (it) releasePlaybackGuide() } }
         scope.launch {
-            kotlinx.coroutines.flow.combine(partialGuide, PlaybackMemory.destination) { partial, destination ->
-                partial && destination == PlaybackMemory.Destination.GUIDE
+            kotlinx.coroutines.flow.combine(partialGuide, PlaybackMemory.destination, windowOwners) { partial, destination, owners ->
+                partial && owners == 0 && destination == PlaybackMemory.Destination.GUIDE
             }.collectLatest { needed ->
                 if (!needed) return@collectLatest
                 // Let the actual screen submit its fresh selection and time window first.
