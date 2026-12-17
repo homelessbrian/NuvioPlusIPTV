@@ -4,8 +4,10 @@ package com.nuvio.tv.livetv.calendar
 
 import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.mui.MuiRowScroll
+import com.nuvio.tv.livetv.mui.rightEdgeFade
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.background
@@ -487,6 +489,8 @@ private fun MuiCalBanner(
     use24h: Boolean,
     now: Long,
     modifier: Modifier,
+    /** Lines of the description (0: none). */
+    aboutLines: Int,
     onOpen: () -> Unit,
     onOptions: () -> Unit,
 ) {
@@ -508,8 +512,8 @@ private fun MuiCalBanner(
             )
         )
         Column(
-            Modifier.fillMaxHeight().fillMaxWidth(0.58f).padding(horizontal = 24.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp),
+            Modifier.fillMaxHeight().fillMaxWidth(0.58f).padding(horizontal = 24.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             MuiText(label, size = 12, strong = true, color = Mui.accent)
             val logo = muiTitleLogo(e)
@@ -518,10 +522,15 @@ private fun MuiCalBanner(
                 AsyncImage(
                     model = logo, contentDescription = e.title, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
                     onError = { failed = true },
-                    modifier = Modifier.height(48.dp).width(260.dp),
+                    modifier = Modifier.height(38.dp).width(220.dp),
                 )
             } else {
-                MuiText(muiCardTitle(e), size = 24, strong = true)
+                MuiText(muiCardTitle(e), size = 22, strong = true)
+            }
+            val name = when {
+                e.spoiler -> null
+                e.kind == CalendarKind.GAME -> e.teams.takeIf { it.size == 2 }?.joinToString(" vs ") { it.name } ?: e.score
+                else -> e.episodeTitle
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (muiOnNow(e, now)) MuiArtPill(stringResource(R.string.home_hero_live), live = true)
@@ -534,21 +543,18 @@ private fun MuiCalBanner(
                 val chName = e.guide?.channelName ?: e.network
                 if (chName != null) MuiText(chName, size = 13, color = Mui.Text.copy(alpha = 0.8f))
             }
-            val name = when {
-                e.spoiler -> null
-                e.kind == CalendarKind.GAME -> e.teams.takeIf { it.size == 2 }?.joinToString(" vs ") { it.name } ?: e.score
-                else -> e.episodeTitle
+            if (!name.isNullOrBlank()) MuiText(name, size = 15, strong = true)
+            // The description takes only the room that's left, so the buttons below are never pushed off.
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+                if (aboutLines > 0 && !e.spoiler && !e.description.isNullOrBlank()) MuiText(e.description, size = 12, color = Mui.Text.copy(alpha = 0.75f), maxLines = aboutLines)
             }
-            if (!name.isNullOrBlank()) MuiText(name, size = 16, strong = true)
-            if (!e.spoiler && !e.description.isNullOrBlank()) MuiText(e.description, size = 12, color = Mui.Text.copy(alpha = 0.75f), maxLines = 2)
-            Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MuiPill(stringResource(R.string.tmdb_details_title), selected = false, height = 36.dp, off = Mui.Raised, onClick = onOpen)
+                MuiPill(stringResource(R.string.tmdb_details_title), selected = false, height = 34.dp, off = Mui.Raised, onClick = onOpen)
                 MuiPill(
                     if (st.recording || st.series) stringResource(R.string.iptv_gear_recording)
                     else if (st.reminder) stringResource(R.string.iptv_guide_reminder_set)
                     else stringResource(R.string.mpb_more),
-                    selected = false, height = 36.dp, off = Mui.Raised, onClick = onOptions,
+                    selected = false, height = 34.dp, off = Mui.Raised, onClick = onOptions,
                 )
             }
         }
@@ -621,12 +627,12 @@ internal fun MuiAgenda(
             MuiCalBanner(
                 shown, status(shown),
                 if (shown.key == first?.key && !newestFirst) stringResource(R.string.mpb_up_next).uppercase() + " · " + day else day,
-                use24h, now, Modifier.height(178.dp),
+                use24h, now, Modifier.height(204.dp), aboutLines = 2,
                 onOpen = { onOpen(shown) }, onOptions = { onOptions(shown) },
             )
         }
         LazyColumn(
-            Modifier.weight(1f).fillMaxWidth().muiGlowRoom(),
+            Modifier.weight(1f).fillMaxWidth().muiGlowRoom().rightEdgeFade(),
             state = listState,
             contentPadding = muiGlowPadding(bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -714,7 +720,7 @@ internal fun MuiWeek(
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (shown != null) {
             MuiCalBanner(
-                shown, status(shown), dayWord(context, shown.day, today).uppercase(), use24h, now, Modifier.height(170.dp),
+                shown, status(shown), dayWord(context, shown.day, today).uppercase(), use24h, now, Modifier.height(176.dp), aboutLines = 0,
                 onOpen = { onOpen(shown) }, onOptions = { onOptions(shown) },
             )
         }

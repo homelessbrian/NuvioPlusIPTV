@@ -721,7 +721,7 @@ private fun Modifier.moreBelowFade(state: androidx.compose.foundation.lazy.LazyL
 }
 
 /** Cards running into the panel on the right fade out over the last stretch instead of being cut off. */
-private fun Modifier.rightEdgeFade(): Modifier = this
+internal fun Modifier.rightEdgeFade(): Modifier = this
     .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
     .drawWithContent {
         drawContent()
