@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -137,6 +139,7 @@ internal fun MuiGuide(
     onWatchArchive: () -> Unit,
     onChannelMenu: (LiveChannel) -> Unit,
     pickedDate: LocalDate?,
+    previewWidth: Dp,
     /** Where the info panel's video box is (the screen draws the picture there); null while there is none. */
     onPreviewRect: (androidx.compose.ui.geometry.Rect?) -> Unit = {},
     /** The channel playing (for the "playing" tag on the video box). */
@@ -552,7 +555,7 @@ internal fun MuiGuide(
     val rulerH = if (settings.smallHeader) 42.dp else 46.dp
 
     Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
-        GuideInfoPanel(vm, settings, selection, now, use24h, playing, onPreviewRect, showSelectionHint = channels.isNotEmpty())
+        GuideInfoPanel(vm, settings, selection, now, use24h, playing, previewWidth, onPreviewRect, showSelectionHint = channels.isNotEmpty())
         Row(Modifier.weight(1f).fillMaxWidth()) {
         if (groupsW > 1.dp) GuideGroupColumn(
             width = groupsW, rulerHeight = rulerH, rows = groupRows, groups = groups, selectedId = groupId,
@@ -1249,6 +1252,7 @@ private fun GuideInfoPanel(
     now: Long,
     use24h: Boolean,
     playing: LiveChannel?,
+    previewWidth: Dp,
     onPreviewRect: (androidx.compose.ui.geometry.Rect?) -> Unit,
     showSelectionHint: Boolean,
 ) {
@@ -1266,28 +1270,30 @@ private fun GuideInfoPanel(
         val ch = selected?.first
         val p = selected?.second
         if (details) {
-            val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs, settings.showPosters, vm.matchFixes.collectAsState().value) {
-                value = null
-                if (ch == null || !settings.showPosters) return@produceState
-                if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {
-                    delay(250); value = vm.channelPoster(ch, p); return@produceState
-                }
-                if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
-                delay(250) // no lookup for every show while moving quickly
-                // Your poster service's poster; the guide's own image only if it has none.
-                value = vm.posterFor(p.title, p, ch) ?: p.icon?.takeIf { it.isNotBlank() }
-            }
-            // ---- poster (2:3), or the channel's logo
-            Box(
-                Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(Mui.Raised),
-                contentAlignment = Alignment.Center,
-            ) {
-                val shown = poster
-                if (!shown.isNullOrBlank()) {
-                    com.nuvio.tv.livetv.ui.LivePosterImage(shown, Modifier.fillMaxSize()) {
-                        if (ch != null) MuiLogo(ch.logo, if (small) 40.dp else 54.dp, name = ch.name)
+            if (BarPart.POSTER !in hid) {
+                val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs, settings.showPosters, vm.matchFixes.collectAsState().value) {
+                    value = null
+                    if (ch == null || !settings.showPosters) return@produceState
+                    if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {
+                        delay(250); value = vm.channelPoster(ch, p); return@produceState
                     }
-                } else if (ch != null) MuiLogo(ch.logo, if (small) 40.dp else 54.dp, name = ch.name)
+                    if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
+                    delay(250) // no lookup for every show while moving quickly
+                    // Your poster service's poster; the guide's own image only if it has none.
+                    value = vm.posterFor(p.title, p, ch) ?: p.icon?.takeIf { it.isNotBlank() }
+                }
+                // ---- poster (2:3), or the channel's logo
+                Box(
+                    Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(Mui.Raised),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val shown = poster
+                    if (!shown.isNullOrBlank()) {
+                        com.nuvio.tv.livetv.ui.LivePosterImage(shown, Modifier.fillMaxSize()) {
+                            if (ch != null) MuiLogo(ch.logo, if (small) 40.dp else 54.dp, name = ch.name)
+                        }
+                    } else if (ch != null) MuiLogo(ch.logo, if (small) 40.dp else 54.dp, name = ch.name)
+                }
             }
             // ---- what's on
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(if (small) 3.dp else 5.dp)) {
@@ -1377,7 +1383,10 @@ private fun GuideInfoPanel(
         } else Spacer(Modifier.weight(1f))
         // ---- the video box (16:9): the screen draws the playing channel's picture here
         if (preview) Box(
-            Modifier.fillMaxHeight().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
+            // Use the space reserved at the end of the toolbar above. Keep the bottom
+            // on the info panel baseline so the timeline never loses a channel row.
+            Modifier.width(previewWidth).fillMaxHeight().wrapContentHeight(Alignment.Bottom, unbounded = true)
+                .aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
                 .onGloballyPositioned { onPreviewRect(it.boundsInWindow()) }
         ) {
             if (playing != null && !small) {

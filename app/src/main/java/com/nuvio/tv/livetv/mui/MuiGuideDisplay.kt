@@ -275,6 +275,8 @@ internal fun MuiGuideDisplayPanel(
             MuiDisplayTab.GUIDE -> {
                 Heading(stringResource(R.string.mui_disp_info_panel))
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_show_info), stringResource(R.string.mui_disp_show_info_note), settings.showProgramDetails, m) { vm.updateSettings { it.copy(showProgramDetails = !it.showProgramDetails) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_artwork), stringResource(R.string.mui_disp_artwork_note), BarPart.POSTER !in hidden, m) { flip(BarPart.POSTER) } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_24h), null, settings.use24HourClock, m) { vm.updateSettings { it.copy(use24HourClock = !it.use24HourClock) } } },
                     { m -> SwitchTile(stringResource(R.string.mui_disp_poster), stringResource(R.string.mui_disp_poster_note), settings.showPosters, m) { vm.updateSettings { it.copy(showPosters = !it.showPosters) } } })
                 val shownParts = listOf(GuideInfoPart.CHANNEL, GuideInfoPart.TAGS, GuideInfoPart.TITLE, GuideInfoPart.TIME, GuideInfoPart.LEFT,
                     GuideInfoPart.CATEGORY, GuideInfoPart.PROGRESS, GuideInfoPart.DESCRIPTION).count { it !in hidden }
@@ -285,7 +287,6 @@ internal fun MuiGuideDisplayPanel(
                     { m -> SwitchTile(stringResource(R.string.mui_disp_detailed), stringResource(R.string.mui_disp_detailed_note), settings.detailedGuideRows, m) { vm.updateSettings { it.copy(detailedGuideRows = !it.detailedGuideRows) } } })
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_episodes), "S2 E5", settings.showEpisodeNumbers, m) { vm.updateSettings { it.copy(showEpisodeNumbers = !it.showEpisodeNumbers) } } },
                     { m -> SwitchTile(stringResource(R.string.mui_disp_playlist_name), null, settings.showPlaylistInInfo, m) { vm.updateSettings { it.copy(showPlaylistInInfo = !it.showPlaylistInInfo) } } })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_24h), null, settings.use24HourClock, m) { vm.updateSettings { it.copy(use24HourClock = !it.use24HourClock) } } })
             }
             MuiDisplayTab.LOOK -> {
                 Heading(stringResource(R.string.mui_disp_look), stringResource(R.string.mui_disp_both_tabs))
