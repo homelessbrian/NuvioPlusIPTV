@@ -76,7 +76,7 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 |---|---|
 | **Back** on a show that isn't on now (later, earlier or another day) | Back to what's on now on the same channel and the guide returns to its normal start, dropping the earlier hours that holding ◀ loaded (another day: back to today first) |
 | **Browse by channel name** on (Settings › Live TV) | **▲ / ▼** move between channel names · **▶** goes to the show on now · **◀** (tap) or **Back** from the shows goes back to the name · **OK** on a name plays the channel · Hold **OK** on a name: channel options |
-| **◀** on the first show of a row, or **Back** on a show that's on now | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in |
+| **◀** (tap) on the show that's on now (on any channel), on the first show of a row, or **Back** on a show that's on now | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in. A tap never goes back into earlier shows |
 | **▲ / ▼** in the group list | One group at a time; the guide shows each group as you pass it. **▲** from the first group reaches **Search** (above the groups, level with the times) |
 | **OK** on **Search** | Type a channel name or number: the guide shows only the channels that match, then the channels showing a show by that name now or in the next day (**Back** returns to your group) |
 | **OK** on a group | Shows that group from its first channel and puts the list away (a locked group asks for the PIN first) |
@@ -86,7 +86,7 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **OK** on a playlist heading in the group list | Folds or unfolds that playlist's groups |
 | **Back** in the group list | Nuvio's menu |
 | **OK** on the group name above the times | The group list |
-| Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark); today only |
+| Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark). Once you are on an earlier show, each tap of **◀** steps back one more. On a channel without catch-up, holding **◀** stays on what's on now |
 | **◀ / ▶** buttons and the date in the top bar (next to Guide) | Move the guide a day back or forward (as far as the guide reaches); **OK** on the date goes back to today. Today shows from just before now to midnight, and at least six hours ahead |
 | **OK** | On now: plays it (in the preview first, then full screen; straight to full screen when **Show preview** is off or **open full screen on select** is on). A past show with ↺: plays it from the archive. Anything else: its menu |
 | Hold **OK** | The show's menu: watch from the start, Programme info (the full description), Fix match, Record / Cancel recording, Remind me / Cancel reminder, channel options. Closing it puts the highlight back on the show |

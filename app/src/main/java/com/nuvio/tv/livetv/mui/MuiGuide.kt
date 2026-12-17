@@ -6,6 +6,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.nuvio.tv.R
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -422,12 +423,14 @@ internal fun MuiGuide(
 
     // Going back through earlier shows keeps going on its own (as in the classic guide): once the highlight is within
     // two hours of the window's left edge on a catch-up channel, three more hours are added, no further than its
-    // catch-up reaches. Holding Left on the first show still does the same.
+    // catch-up reaches. Holding Left on the first show still does the same. Only once you are back on an aired show:
+    // opening the guide on what's on now never loads earlier hours.
     val edgeChannel = selection?.first
     val edgeShow = selection?.second
     LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, windowStart) {
         val ch = edgeChannel ?: return@LaunchedEffect
         val p = edgeShow ?: return@LaunchedEffect
+        if (p.stopMs > now) return@LaunchedEffect
         if (ch.catchup == null || p.startMs - windowStart > 2 * 3_600_000L) return@LaunchedEffect
         val earliest = earliestFor(ch)
         if (windowStart <= earliest) return@LaunchedEffect
@@ -603,15 +606,32 @@ internal fun MuiGuide(
         Column(Modifier.weight(1f).fillMaxHeight()) {
         // ---- ruler (the red chip is now); the line below it runs down through every row
         val nowX = ppm * (((now - windowStart) / 60_000f)).toInt()
+        val dayLabels = com.nuvio.tv.livetv.ui.rememberGuideDayLabels()
         Row(Modifier.fillMaxWidth().height(rulerH)) {
-            // No group name over the channel list (it was cut short on narrow lists); Left opens the groups.
-            Spacer(Modifier.width(nameW).fillMaxHeight())
+            // Over the channel list, as in the classic guide: the day at the left edge of the shows in view ("Today",
+            // "Yesterday", or the date), so going back past midnight says so. No group name here (it was cut short on
+            // narrow lists); Left opens the groups.
+            val edgePxPerMin = with(density) { ppm.toPx() }
+            val edgeDayStart by remember(windowStart, edgePxPerMin) {
+                androidx.compose.runtime.derivedStateOf {
+                    val edge = windowStart + (hScroll.value / edgePxPerMin.coerceAtLeast(0.01f) * 60_000f).toLong()
+                    Instant.ofEpochMilli(edge).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+                }
+            }
+            GuideDayHeading(dayLabels, edgeDayStart, now, Modifier.width(nameW).fillMaxHeight().padding(start = 14.dp, end = 6.dp, bottom = 6.dp))
             Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                 Box(Modifier.width(totalW).fillMaxHeight()) {
                     var t = windowStart
                     while (t < windowEnd) {
                         val x = ppm * ((t - windowStart) / 60_000L).toInt()
-                        if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
+                        // Midnight gets a tag with the new day ("TOMORROW · FRI", "TODAY"…) in place of its time, as in the classic guide.
+                        val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
+                        if (midnight) {
+                            Box(
+                                Modifier.align(Alignment.BottomStart).offset(x = x + 4.dp).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
+                                    .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
+                            ) { MuiText(dayLabels.midnightTag(t, now), size = 13, weight = FontWeight.Bold, color = Mui.Text) }
+                        } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
                             MuiText(
                                 formatClock(t, use24h), size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
                                 modifier = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).padding(bottom = 8.dp),
@@ -697,11 +717,21 @@ internal fun MuiGuide(
                     // channel with catch-up, earlier shows).
                     if (sel == null || onName) { leftTap = !held; return@onPreviewKeyEvent true }
                     val (ch, p) = sel
-                    // Browse by channel name: a tap on the show on now goes to the name (holding still goes back in time).
-                    if (settings.browseByChannelName && p != null && p.isLive(now) && !held) { leftTap = true; return@onPreviewKeyEvent true }
+                    // As in the classic guide: a tap on the show on now (or on an aired show of a channel without
+                    // catch-up) opens the groups (or the channel's name with Browse by channel name). Only holding Left
+                    // on a catch-up channel goes back into earlier shows; once you are on an aired show, each tap steps
+                    // back one more. Shows after now step back as usual.
+                    val future = p != null && p.startMs > now
+                    val aired = p != null && p.stopMs <= now
+                    val canGoBack = future || (ch.catchup != null && (held || aired))
+                    if (!canGoBack) {
+                        // A tap opens the groups once the key comes back up; holding just stays put.
+                        leftTap = !held
+                        return@onPreviewKeyEvent true
+                    }
+                    leftTap = false
                     val earlier = p != null && inWindow(ch).any { it.startMs < p.startMs }
                     if (earlier) {
-                        leftTap = false
                         // Held on a catch-up channel: one earlier show at a time at a steady pace, not as fast as the
                         // remote repeats (which flew to the oldest show).
                         if (held && ch.catchup != null) {
@@ -711,9 +741,10 @@ internal fun MuiGuide(
                         }
                         return@onPreviewKeyEvent false
                     }
-                    // First press: wait for the key to come up (a tap). Repeating: held, so earlier shows.
-                    leftTap = !held
-                    if (held) goBackEarlier(ch, p)
+                    // Nothing earlier in the window yet: three more hours of catch-up. At the end of the channel's
+                    // catch-up a tap opens the groups, as in the classic guide.
+                    if (ch.catchup != null && windowStart > earliestFor(ch)) goBackEarlier(ch, p)
+                    else leftTap = !held
                     return@onPreviewKeyEvent true
                 }
                 if (sel == null) return@onPreviewKeyEvent false
@@ -906,9 +937,11 @@ internal fun MuiGuideShowMenu(
     val bell = com.nuvio.tv.livetv.calendar.rememberLiveBell(
         p?.takeIf { real && !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(it.title) }, ch,
     )
+    val dayLabels = com.nuvio.tv.livetv.ui.rememberGuideDayLabels()
     MuiMenu(
         title = p?.let { com.nuvio.tv.livetv.ui.titleMarks(if (vm.guidePresentation.value.let { pr -> ch.key in pr.eventLabels || com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in pr.eventLabels }) it.preferredEnglishEventTitle() ?: it.title else it.title).title } ?: ch.name,
-        subtitle = p?.let { "${ch.name} · ${formatClock(it.startMs, use24h)} – ${formatClock(it.stopMs, use24h)}" } ?: ch.name,
+        // The day in front of the time for a show on another day ("Tue 8:00 PM – 9:00 PM"), as in the classic guide.
+        subtitle = p?.let { "${ch.name} · ${dayLabels.dayClock(it.startMs, now, use24h)} – ${formatClock(it.stopMs, use24h)}" } ?: ch.name,
         onClose = onClose,
         items = buildList {
             if (p == null || p.isLive(now)) add(MuiItem(stringResource(R.string.mui_watch_now), icon = Icons.Filled.Tv) { onClose(); onWatch(ch) })
@@ -1344,6 +1377,7 @@ private fun GuideInfoPanel(
                     }
                     return@Column
                 }
+                val infoDays = com.nuvio.tv.livetv.ui.rememberGuideDayLabels()
                 val info = rememberMuiShowInfo(vm, ch, p)
                 val full = info.program ?: p
                 val fromName = p?.channelNameSchedule != null
@@ -1395,7 +1429,8 @@ private fun GuideInfoPanel(
                     val left = if (live && GuideInfoPart.LEFT !in hid) stringResource(R.string.mpb_min_left, ((p.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()) else null
                     val meta = listOfNotNull(
                         full?.episode?.takeIf { it.isNotBlank() && settings.showEpisodeNumbers },
-                        "${formatClock(p.startMs, use24h)} – ${formatClock(p.stopMs, use24h)}".takeIf { GuideInfoPart.TIME !in hid },
+                        // Another day's show says which day ("Tue 8:00 PM – 9:00 PM"), as in the classic guide.
+                        "${infoDays.dayClock(p.startMs, now, use24h)} – ${formatClock(p.stopMs, use24h)}".takeIf { GuideInfoPart.TIME !in hid },
                         left,
                         full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid },
                         // The small top has no channel line: the channel (and playlist) go here.
@@ -1642,6 +1677,40 @@ private fun GuidePlaylistHeading(
             // Folded with the group you are in inside it: a dot instead of the count, so you can tell where it went.
             MuiText(if (folded && holdsSelected) "•" else "${e.headingCount}", size = 14, weight = FontWeight.SemiBold, color = Mui.Dim)
         }
+    }
+}
+
+/**
+ * The day over the channel list. Never cut short with "…": the longest wording that fits is used — the full
+ * wording ("Today", "Yesterday", "Tomorrow", or "Wed, Dec 16"), then the date without its day name ("Dec 16"), then
+ * the day name over the date on two lines, and only then slightly smaller text (very narrow lists).
+ */
+@Composable
+private fun GuideDayHeading(labels: com.nuvio.tv.livetv.ui.GuideDayLabels, dayStartMs: Long, now: Long, modifier: Modifier) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.BottomStart) {
+        val roomPx = constraints.maxWidth
+        val roomHPx = constraints.maxHeight
+        fun style(size: Int) = androidx.compose.ui.text.TextStyle(
+            fontSize = size.sp, fontWeight = FontWeight.Bold, fontFamily = com.nuvio.tv.ui.theme.MuiStrongFamily,
+        )
+        fun fits(text: String, size: Int): Boolean {
+            val r = measurer.measure(text, style(size), softWrap = false)
+            return r.size.width <= roomPx && r.size.height <= roomHPx
+        }
+        val word = labels.isNearDay(dayStartMs, now)
+        val full = labels.label(dayStartMs, now)
+        val short = if (word) full else labels.monthDayOnly(dayStartMs)
+        val twoLines = if (word) null else labels.twoLineDate(dayStartMs)
+        val (text, size) = remember(full, roomPx, roomHPx) {
+            when {
+                fits(full, 15) -> full to 15
+                fits(short, 15) -> short to 15
+                twoLines != null && fits(twoLines, 12) -> twoLines to 12
+                else -> (twoLines ?: short).let { t -> t to (listOf(13, 12, 11, 10, 9).firstOrNull { fits(t, it) } ?: 9) }
+            }
+        }
+        MuiText(text, size = size, weight = FontWeight.Bold, strong = true, color = Mui.Text, maxLines = if ('\n' in text) 2 else 1)
     }
 }
 

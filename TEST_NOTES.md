@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 
+- Guide (Modern): Left works like the old guide again. A tap of Left on what's on now opens the groups (on every channel) and never goes back into earlier shows; only holding Left on a catch-up channel goes back, and once you're on an earlier show each tap steps back one more. Channels without catch-up can't be moved into past shows at all. Shows from another day now say which day in the info panel and the show menu ("Tue 8:00 PM – 9:00 PM"), the time bar has a tag at midnight ("TOMORROW · FRI", "TODAY"), and the day is back above the channel names ("Today", "Yesterday", the date). When the channel column is narrow (logos only) it uses a shorter date, then the day over the date on two lines, never cut off. Test: tap Left on a few channels with and without catch-up, hold Left back past midnight on a catch-up channel and watch the day above the channels change, and try names off / logos only.
 
 ## Rewind Anytime
 
