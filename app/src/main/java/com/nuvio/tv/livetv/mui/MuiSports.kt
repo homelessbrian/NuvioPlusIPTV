@@ -144,12 +144,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// The spec's card, measured at 1920 px wide and laid out in design dp (the 1200 dp design width: x 0.625), so the screen
-// scale (MuiScale) carries it to any TV or monitor with the same proportions: 397 x 219 px, radius 28, gap 36.
-internal val CARD_W = 248.dp
-internal val CARD_H = 137.dp
-private val CARD_R = 17.5.dp
-private val CARD_GAP = 22.5.dp
+// The card in design dp (the 1200 dp design width), so the screen scale (MuiScale) carries it to any TV or monitor with the
+// same proportions. Sized so five cards sit across and two rows of games fit under My Sports' top section (was 248 x 137).
+internal val CARD_W = 200.dp
+internal val CARD_H = 110.dp
+private val CARD_R = 15.dp
+private val CARD_GAP = 18.dp
 /** League circle: 158 px at 1920 px wide. */
 private val LEAGUE_D = 99.dp
 
@@ -959,12 +959,28 @@ internal fun Modifier.sportsGradient(c1: Color, c2: Color): Modifier = matchGrad
 private fun channelNameOf(matches: Map<String, List<ChannelMatch>>, ev: SportsEvent): String? =
     matches[ev.id]?.firstOrNull()?.channel?.name
 
+/** How many more of your channels show the game besides the one named on its card. */
+private fun moreChannelsOf(matches: Map<String, List<ChannelMatch>>, ev: SportsEvent): Int =
+    ((matches[ev.id]?.size ?: 0) - 1).coerceAtLeast(0)
+
+/**
+ * A playlist channel's name as a short tag under a card: "US (ESPN+ 066) | NHL" -> "ESPN+ 066", "CA: TSN 3" -> "TSN 3",
+ * "VIP: PREMIER SPORT 2 SD" -> "PREMIER SPORT 2". Falls back to the full name if trimming would leave nothing.
+ */
+internal fun shortChannelName(name: String): String {
+    var n = name.substringBefore(" | ").trim()
+    Regex("^[A-Z]{2,3}\\s*\\((.+)\\)\\s*$").find(n)?.let { n = it.groupValues[1].trim() }
+    n = n.replace(Regex("^(?:[A-Z]{2,3}|VIP)\\s*[:|]\\s*"), "")
+    n = n.replace(Regex("\\s+(?:SD|HD|FHD|UHD|4K|HEVC|H265|50FPS|60FPS)$", RegexOption.IGNORE_CASE), "").trim()
+    return n.ifBlank { name.trim() }
+}
+
 /** A row's title; its sport(s) shown as vector glyphs in the accent colour (never emoji). */
 @Composable
-private fun SectionTitle(text: String, modifier: Modifier = Modifier, sports: List<Sport> = emptyList()) {
+private fun SectionTitle(text: String, modifier: Modifier = Modifier, sports: List<Sport> = emptyList(), size: Int = 24) {
     // A plain bold heading: no pill, no icons (the design's section titles). [sports] is kept for the callers, unused.
     Row(modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        MuiText(text, size = 24, strong = true, modifier = Modifier.weight(1f, fill = false))
+        MuiText(text, size = size, strong = true, modifier = Modifier.weight(1f, fill = false))
     }
 }
 
@@ -1188,8 +1204,8 @@ private fun Sections(
                         items(list, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
-                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev),
-                                Modifier.width(CARD_W).onFocusChanged { if (it.hasFocus) spotId = ev.id }, reminded = ev.id in reminders,
+                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev),
+                                modifier = Modifier.width(CARD_W).onFocusChanged { if (it.hasFocus) spotId = ev.id }, reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
                     }
@@ -1281,20 +1297,24 @@ private fun MyRows(
     val all = remember(page) { (page?.heroes.orEmpty() + page?.rows.orEmpty().flatMap { it.events }) }
     val spot = spotId?.let { id -> all.firstOrNull { it.id == id } } ?: firstGame
     fun Modifier.spotOn(ev: SportsEvent): Modifier = this.onFocusChanged { if (it.hasFocus) spotId = ev.id }
+    // The game playing in the video window says so on its card.
+    val playingId = remember(windowInUse, videoOn, playingKey, all, matches, now / 60_000L) {
+        if (videoOn && windowInUse) com.nuvio.tv.livetv.sports.playingEventId(playingKey, all, matches, now) else null
+    }
     Column(Modifier.fillMaxSize()) {
     if (videoOn && windowInUse) {
         // Board 34: the video and what's playing, with Full screen, Game page and Stop.
         MuiMyNowPlaying(vm, events, matches, playingKey, now, use24h, hideScores, onFullScreen = onFullScreen, onGamePage = onOpen, onStop = { vm.stopWindow() },
             modifier = Modifier.padding(end = 48.dp))
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
     } else if (spot != null) {
         // Lined up with the cards under it: the lists are shifted left by their glow room and padded back by the same
         // amount, so the cards start at the page's own edge, and so does this.
         MuiMySpotlight(vm, spot, follows, matches, now, use24h, hideScores, Modifier.padding(end = 48.dp))
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
     }
     Box(Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState), state = listState, contentPadding = PaddingValues(start = GLOW_ROOM)) {
+    LazyColumn(Modifier.fillMaxSize().glowRoom().moreBelowFade(listState).rightEdgeFade(), state = listState, contentPadding = PaddingValues(start = GLOW_ROOM)) {
         if (page == null || (page.heroes.isEmpty() && page.rows.isEmpty())) {
             item(key = "empty") {
                 Column(Modifier.padding(top = 10.dp)) {
@@ -1305,15 +1325,15 @@ private fun MyRows(
         }
         if (page != null && page.heroes.isNotEmpty()) {
             item(key = "hero") {
-                Column(Modifier.fillParentMaxHeight().alignSportsRow(0)) {
-                    SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes))
-                    Spacer(Modifier.height(10.dp))
+                Column(Modifier.padding(bottom = 4.dp).alignSportsRow(0)) {
+                    SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes), size = 20)
+                    Spacer(Modifier.height(4.dp))
                     GameRowScroll { pad ->
                     LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                         items(page.heroes, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
-                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
+                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, modifier = Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
                     }
@@ -1322,17 +1342,18 @@ private fun MyRows(
             }
         }
         if (page != null) itemsIndexed(page.rows, key = { _, row -> row.key }) { index, row ->
-            Column(Modifier.fillParentMaxHeight().alignSportsRow(heroRows + index)) {
+            // Two rows show under the top section; the highlighted row scrolls to the top with the next one below it.
+            Column(Modifier.padding(bottom = 4.dp).alignSportsRow(heroRows + index)) {
                 val start = remember(row.events, now / 60_000L) { row.startAt(now) }
                 // The last result sits beside the row's name: the played games themselves stay off to the left.
                 val lastResult = remember(row.events, start) {
                     row.events.take(start).lastOrNull { it.state == GameState.POST && it.away != null && it.home != null }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle(row.title, sports = sportsOf(row.events).let { if (row.kind == com.nuvio.tv.livetv.sports.SportsRow.Kind.UPCOMING) it else it.take(1) })
+                    SectionTitle(row.title, sports = sportsOf(row.events).let { if (row.kind == com.nuvio.tv.livetv.sports.SportsRow.Kind.UPCOMING) it else it.take(1) }, size = 20)
                     if (lastResult != null) LastResultPill(lastResult, hideScores)
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(4.dp))
                 // The row keeps its finished games: it opens on the game that is on or next, and Left scrolls back
                 // into the ones already played. Coming into the row lands on the card you were last on (the first
                 // time, that current / next game).
@@ -1352,7 +1373,7 @@ private fun MyRows(
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), Modifier.width(CARD_W).spotOn(ev).fadeOffLeft(rowState, i), reminded = ev.id in reminders,
+                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, modifier = Modifier.width(CARD_W).spotOn(ev).fadeOffLeft(rowState, i), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
@@ -1389,6 +1410,10 @@ internal fun MuiMatchCard(
     hideScores: Boolean,
     channelName: String?,
     modifier: Modifier = Modifier,
+    /** Other channels of yours showing the game ("+2" beside the channel tag). */
+    moreChannels: Int = 0,
+    /** This game plays in the Sports video window: the card says PLAYING (theme colour) where the time or LIVE goes. */
+    playing: Boolean = false,
     reminded: Boolean = false,
     dateLabel: String? = null,
     requester: FocusRequester? = null,
@@ -1413,13 +1438,12 @@ internal fun MuiMatchCard(
         val c = java.util.Calendar.getInstance().apply { timeInMillis = now; set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }
         ev.startMs >= c.timeInMillis && ev.startMs < c.timeInMillis + 24 * 3_600_000L
     }
-    val time = dateLabel ?: when {
-        ev.state == GameState.LIVE -> startLabel(LocalContext.current, ev, use24h)
-        ev.hasTime && isMidnight(ev.startMs) && sport == Sport.FIGHTING -> dayFmt.format(Date(ev.startMs))
-        !sameDay -> dayFmt.format(Date(ev.startMs)) + (if (ev.hasTime) " · " + startLabel(LocalContext.current, ev, use24h) else "")
-        else -> startLabel(LocalContext.current, ev, use24h)
-    }
-    val sub = listOfNotNull(time, channelName).joinToString(" · ")
+    // The start time sits on the card (top left, where LIVE goes while the game is on); under the card only the day
+    // (games on another day) and a short channel tag with how many more of your channels show it.
+    val midnightFight = ev.hasTime && isMidnight(ev.startMs) && sport == Sport.FIGHTING
+    val badge = if (ev.state != GameState.LIVE && !midnightFight) startLabel(LocalContext.current, ev, use24h) else null
+    val day = dateLabel ?: if (midnightFight || !sameDay) dayFmt.format(Date(ev.startMs)) else null
+    val tag = channelName?.let { shortChannelName(it) }
     // A real poster or fanart from TheSportsDB for events that have no crests to draw; until it is known (or when there is none) the drawn card stays.
     val art = rememberEventArt(ev, league)
     val cardImage = art?.cardImage
@@ -1451,9 +1475,13 @@ internal fun MuiMatchCard(
                         onError = { imageOk = false },
                     )
                     // A soft shade at the top keeps the LIVE tag and the league mark readable on any picture.
-                    Box(Modifier.fillMaxWidth().height(58.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(Color(0xB3000000), Color.Transparent))))
+                    Box(Modifier.fillMaxWidth().height(46.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(Color(0xB3000000), Color.Transparent))))
                 }
-                if (ev.state == GameState.LIVE) MuiLiveTag(Modifier.align(Alignment.TopStart).padding(ch * 0.07f), pill = true)
+                if (playing) MuiText(stringResource(R.string.iptv_sports_playing_badge), size = 12, weight = FontWeight.Black, color = Mui.onAccent, maxLines = 1,
+                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp))
+                else if (ev.state == GameState.LIVE) MuiLiveTag(Modifier.align(Alignment.TopStart).padding(ch * 0.07f), pill = true)
+                else if (badge != null) MuiText(badge, size = 12, weight = FontWeight.Bold, color = Color.White, maxLines = 1,
+                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 8.dp, vertical = 2.dp))
                 if (reminded) Icon(Icons.Filled.NotificationsActive, null, tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(ch * 0.07f).size(ch * 0.14f))
                 // The league mark: symbol-only match-card PNG, centred 17% down, 19% of the card's height.
                 val markSize = ch * 0.19f
@@ -1474,21 +1502,26 @@ internal fun MuiMatchCard(
                     Box(Modifier.align(Alignment.TopStart).offset(x = cw * (0.5f - spread) - crest / 2f, y = ch * 0.555f - crest / 2f)) { MuiTeamLogo(sides[0].team, crest, halo = true, haloAlpha = shade) }
                     Box(Modifier.align(Alignment.TopStart).offset(x = cw * (0.5f + spread) - crest / 2f, y = ch * 0.555f - crest / 2f)) { MuiTeamLogo(sides[1].team, crest, halo = true, haloAlpha = shade) }
                 } else {
-                    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 34.dp), verticalArrangement = Arrangement.Center) {
+                    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = 28.dp), verticalArrangement = Arrangement.Center) {
                         if (two) {
-                            MuiText(sides[0].team.name, size = 20, weight = FontWeight.Bold, maxLines = 1)
-                            MuiText("vs", size = 14, color = Color(0xFFE6E8EC))
-                            MuiText(sides[1].team.name, size = 20, weight = FontWeight.Bold, maxLines = 1)
+                            MuiText(sides[0].team.name, size = 16, weight = FontWeight.Bold, maxLines = 1)
+                            MuiText("vs", size = 12, color = Color(0xFFE6E8EC))
+                            MuiText(sides[1].team.name, size = 16, weight = FontWeight.Bold, maxLines = 1)
                         } else {
-                            MuiText(ev.title, size = 22, weight = FontWeight.Bold, maxLines = 2)
-                            if (!ev.subtitle.isNullOrBlank()) MuiText(ev.subtitle, size = 15, color = Color(0xFFE6E8EC))
+                            MuiText(ev.title, size = 17, weight = FontWeight.Bold, maxLines = 2)
+                            if (!ev.subtitle.isNullOrBlank()) MuiText(ev.subtitle, size = 13, color = Color(0xFFE6E8EC), maxLines = 1)
                         }
                     }
                 }
             }
         }
-        MuiText(caption, size = 19, strong = true, modifier = Modifier.padding(top = 10.dp), maxLines = 1)
-        MuiText(sub, size = 15, color = Mui.Dim, modifier = Modifier.padding(top = 2.dp), maxLines = 1)
+        MuiText(caption, size = 16, strong = true, modifier = Modifier.padding(top = 8.dp), maxLines = 1)
+        Row(Modifier.padding(top = 4.dp).height(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (day != null) MuiText(day, size = 13, color = Mui.Dim, maxLines = 1)
+            if (tag != null) MuiText(tag, size = 12, weight = FontWeight.SemiBold, color = Mui.Text, maxLines = 1,
+                modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(5.dp)).background(Mui.Raised).padding(horizontal = 6.dp, vertical = 1.dp))
+            if (tag != null && moreChannels > 0) MuiText("+$moreChannels", size = 13, color = Mui.Dim, maxLines = 1)
+        }
     }
 }
 
