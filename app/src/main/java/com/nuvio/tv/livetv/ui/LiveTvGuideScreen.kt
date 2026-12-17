@@ -611,7 +611,7 @@ private fun LiveTvGuideScreenBody(
         copyPickMode -> copyPickChannels
         reorderActive -> reorderList
         savedOrder != null -> savedOrder!!
-        // Missing from a window does not mean unassigned. Release the window
+        // Missing from a window does not mean unassigned. Request a complete snapshot
         // below and keep the original list stable while the complete read runs.
         epgUnassignedOnly && !partialGuide -> remember(ui.channels, programs) {
             ui.channels.filter { programs[it.key].isNullOrEmpty() }
@@ -685,9 +685,9 @@ private fun LiveTvGuideScreenBody(
     // Share the same bounded window for immediate listings and optional days-ahead reads.
     // A new block starts every eight rows, so moving one row rarely schedules more I/O.
     if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier &&
-        !fullscreen && !epgUnassignedOnly && channelFilters.language != "en") {
+        (epgUnassignedOnly || channelFilters.language == "en")) {
         androidx.compose.runtime.DisposableEffect(viewModel) {
-            val release = viewModel.useGuideWindow()
+            val release = viewModel.useCompleteGuide()
             onDispose { release() }
         }
     }

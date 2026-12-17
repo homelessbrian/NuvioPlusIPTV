@@ -505,11 +505,11 @@ class LiveTvViewModel @Inject constructor(
                     // settled (not while the first channel starts), refill the pairs that ran out.
                     // Only channels whose show has ended are read, a few at a time.
                     if (android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime() > 60_000L) {
-                        repository.loadChannelsNow(uiState.value.channels.take(32).map { it.key })
+                        if (!guideIsPartial.value) repository.loadChannelsNow(uiState.value.channels.take(32).map { it.key })
                         repository.ensureRange(_now.value - 3 * 3_600_000L, _now.value + 12 * 3_600_000L)
                     }
                 } else {
-                    repository.loadChannelsNow(uiState.value.channels.take(32).map { it.key })
+                    if (!guideIsPartial.value) repository.loadChannelsNow(uiState.value.channels.take(32).map { it.key })
                     repository.ensureRange(_now.value - 3 * 3_600_000L, _now.value + 12 * 3_600_000L)
                 }
                 delay(30_000)
@@ -1402,7 +1402,7 @@ class LiveTvViewModel @Inject constructor(
         viewModelScope.launch {
             uiState.map { it.channels.take(40).map { c -> c.key } }.distinctUntilChanged()
                 .flowOn(Dispatchers.Default).collect { keys ->
-                repository.loadChannelsNow(keys)
+                if (!guideIsPartial.value) repository.loadChannelsNow(keys)
             }
         }
     }
@@ -1451,7 +1451,12 @@ class LiveTvViewModel @Inject constructor(
     internal val guideIsPartial get() = repository.guideIsPartial
     internal suspend fun menuPrograms(key: String, offset: Int) = repository.menuPrograms(key, offset)
 
-    internal fun useGuideWindow() = repository.useGuideWindow()
+    internal fun useCompleteGuide() = repository.useCompleteGuide()
+
+    internal suspend fun loadChannelWindow(keys: List<String>) {
+        val playing = playback.playingChannel?.key
+        repository.loadChannelWindow(if (playing == null || playing in keys) keys else keys + playing)
+    }
 
     internal fun requestSearchChannels(keys: List<String>) = repository.loadChannelsNow(keys)
 

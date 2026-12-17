@@ -351,9 +351,9 @@ internal fun MuiGuide(
     // replacement guide or time shift needs a new read even at the same cursor.
     val guideGeneration by vm.guideGeneration.collectAsState()
     val filters by vm.guideFilters.collectAsState()
-    if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier && filters.language != "en") {
+    if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier && filters.language == "en") {
         androidx.compose.runtime.DisposableEffect(vm) {
-            val release = vm.useGuideWindow()
+            val release = vm.useCompleteGuide()
             onDispose { release() }
         }
     }

@@ -224,6 +224,7 @@ private fun OverlayModeContent(
         if (futurePrompt == null && recordMenu == null && infoMenu == null) onClose()
     }
 
+    ChannelGuideWindow(viewModel, channels, chIndex, now, settings.epgOffsetMinutes)
     val focusedChannel = channels.getOrNull(chIndex)
     if (level == OverlayLevel.CHANNELS && recordMenu == null && futurePrompt == null && stationPicker == null) {
         focusedChannel?.let { stationChecks(viewModel, it.key, ui.alternatives(it.key)) }
@@ -1572,6 +1573,7 @@ private fun BackupFlyoutContent(
     var activity by remember { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (rowAt(index) - 3).coerceAtLeast(0))
+    ChannelGuideWindow(viewModel, channels, index, now, settings.epgOffsetMinutes)
     keepVisible(state, rowAt(index))
     // On opening, and again when the long-press menu closes.
     LaunchedEffect(menuOpen) { if (!menuOpen) { delay(60); runCatching { focus.requestFocus() } } }

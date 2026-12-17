@@ -1004,6 +1004,12 @@ private fun MuiBrowse(
         }
     }
 
+    if (tab == 0 && com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) {
+        val block by remember(channelState) {
+            androidx.compose.runtime.derivedStateOf { channelState.firstVisibleItemIndex / 8 }
+        }
+        com.nuvio.tv.livetv.ui.ChannelGuideWindow(vm, ui.channels, block * 8, now, settings.epgOffsetMinutes)
+    }
     PrefetchLogos(channelState, remember(ui.channels) { ui.channels.map { it.logo } })
     val clock = remember(now / 60_000L, use24h) {
         SimpleDateFormat(if (use24h) "EEE d MMM · HH:mm" else "EEE d MMM · h:mm a", Locale.getDefault()).format(Date(now))

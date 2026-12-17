@@ -3,18 +3,36 @@ package com.nuvio.tv.livetv.data
 import com.nuvio.tv.livetv.model.EpgProgram
 
 /** Complete now/next reads, independent of optional browsed hours. Accessed under rangeMutex. */
-internal class GuideNowNext {
+internal class GuideNowNext(private val windowed: Boolean = false) {
     private data class Read(val at: Long, val programs: List<EpgProgram>)
-    private var reads = HashMap<String, Read>()
+    private fun newReads() = if (windowed) LinkedHashMap<String, Read>() else HashMap<String, Read>()
+    private var reads = newReads()
     private var pending = HashMap<String, Long>()
     private var sequence = 0L
     data class Request internal constructor(val id: Long, val keys: List<String>, val at: Long)
 
     // Drop the backing arrays too. Sequence numbers must survive a clear, or an old
     // request could satisfy a new request for the same key after a profile switch.
-    fun clear() { reads = HashMap(); pending = HashMap() }
+    fun clear() { reads = newReads(); pending = HashMap() }
     fun removeAll(keys: Collection<String>) = keys.forEach { reads.remove(it); pending.remove(it) }
     fun retainKeys(keys: Set<String>) { reads.keys.retainAll(keys); pending.keys.retainAll(keys) }
+
+    fun cancel(request: Request) {
+        request.keys.forEach { if (pending[it] == request.id) pending.remove(it) }
+    }
+
+    /** Keep recent station reads, including negative results. Don't evict the active list. */
+    fun trim(limit: Int, keep: Collection<String>): Boolean {
+        if (reads.size <= limit) return false
+        val protected = keep.toHashSet()
+        val before = reads.size
+        val iterator = reads.keys.iterator()
+        while (reads.size > limit && iterator.hasNext()) {
+            if (iterator.next() !in protected) iterator.remove()
+        }
+        if (before > limit * 4) reads = newReads().apply { putAll(reads) }
+        return reads.size != before
+    }
 
     /** Request order, rather than wall-clock order, also permits intentional backward offsets. */
     fun request(keys: Collection<String>, at: Long): Request {

@@ -341,6 +341,14 @@ fun LiveTvPlayerScreen(
     // Tie background listings to this player, not the lifetime of the app. Any new
     // channel, buffering, browsing, leaving the app or Back cancels even an in-flight read.
     val guideVersion by viewModel.guideGeneration.collectAsStateWithLifecycle()
+    if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier && !playingRecording) {
+        LaunchedEffect(playback.channelKey, browseKey, guideVersion, now, settings.epgOffsetMinutes) {
+            viewModel.loadChannelWindow(listOfNotNull(playback.channelKey, browseKey))
+        }
+        if (rowShowing && rowChannels.isNotEmpty()) {
+            ChannelGuideWindow(viewModel, rowChannels, (recentFocus ?: 1) - 1, now, settings.epgOffsetMinutes)
+        }
+    }
     val idleChannel = playback.channelKey?.takeIf {
         playback.isPlaying && !playback.isBuffering && !playback.userPaused && playback.error == null &&
             playback.catchupTitle == null && !playingRecording && !panelFull && !overlayOpen &&
@@ -1763,6 +1771,7 @@ fun LiveTvPlayerScreen(
             val channels = remember(user, settings, displayList, playback.channelKey) {
                 viewModel.recentForPanel(playback.channelKey)
             }
+            ChannelGuideWindow(viewModel, channels, 0, now, settings.epgOffsetMinutes)
             val programmeTitles = remember(channels, programs, now) {
                 buildMap {
                     channels.forEach { channel ->
