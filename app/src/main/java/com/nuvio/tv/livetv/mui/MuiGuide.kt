@@ -261,17 +261,14 @@ internal fun MuiGuide(
         val info = listState.layoutInfo
         val visible = info.visibleItemsInfo
         if (visible.isEmpty()) return false
-        val target = visible.firstOrNull { it.index == to }
-        // Already wholly on screen: the list stays still, only the highlight moves.
-        if (target != null && target.offset >= info.viewportStartOffset && target.offset + target.size <= info.viewportEndOffset) return false
-        // How many whole rows the list holds, worked out from its height (not from where the rows happen to sit
-        // right now), so a list left part-way between rows never makes the next step jump by an extra row.
-        val rowPx = visible.first().size.coerceAtLeast(1)
-        val whole = ((info.viewportEndOffset - info.viewportStartOffset) / rowPx).coerceAtLeast(1)
         val first = visible.firstOrNull { it.offset >= info.viewportStartOffset }?.index ?: visible.first().index
-        if (to < first || (target != null && target.offset < info.viewportStartOffset)) listState.scrollToItem(to)
-        else listState.scrollToItem((to - whole + 1).coerceAtLeast(0))
-        return true
+        val whole = visible.count { it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset }.coerceAtLeast(1)
+        val last = first + whole - 1
+        return when {
+            to < first -> { listState.scrollToItem(to); true }
+            to > last -> { listState.scrollToItem((to - whole + 1).coerceAtLeast(0)); true }
+            else -> false
+        }
     }
 
     /** Focuses the show on now (or the first one there is) on row [idx], scrolling it into view first. */
@@ -1095,8 +1092,8 @@ private class GuideNav(var anchor: Long) {
 }
 
 /**
- * The channel list moves like the classic guide's: not at all while any of the row you move to is on screen
- * (showRow lines it up by whole rows), otherwise straight away (no glide), just far enough to show it. No centring. (Up / Down move it by whole rows: showRow.)
+ * The channel list moves like the classic guide's: not at all while the row you move to is wholly on screen,
+ * otherwise straight away (no glide), just far enough to show it. No centring. (Up / Down move it by whole rows: showRow.)
  */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 @Composable
@@ -1109,9 +1106,7 @@ private fun GuideRowScroll(content: @Composable () -> Unit) {
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
                 val end = offset + size
                 return when {
-                    // Any part on screen: leave it to showRow, which moves the list by whole rows. Small nudges here
-                    // left the list part-way between rows, and the next Up / Down then jumped too far.
-                    end > 0f && offset < containerSize -> 0f
+                    offset >= -1f && end <= containerSize + 1f -> 0f
                     offset < 0f -> offset
                     else -> end - containerSize
                 }
@@ -1137,6 +1132,9 @@ private fun GuideEdgeScroll(keepLeft: () -> Boolean, content: @Composable () -> 
                 val end = offset + size
                 return when {
                     offset >= 0f && end <= containerSize -> 0f
+                    // A show that started before the left edge and is still partly on screen stays cut there: the
+                    // guide stays hugged to the left (as in the classic guide) instead of sliding back to its start.
+                    offset < 0f && end > 0f -> 0f
                     // Up / Down: the times stay where they are (as in the classic guide), as long as part of the show is on screen.
                     keep() && end > 0f && offset < containerSize -> 0f
                     offset < 0f -> offset
