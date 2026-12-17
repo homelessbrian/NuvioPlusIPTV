@@ -256,6 +256,9 @@ internal object SharingCatalog {
         SharingField("live","show_in_sidebar","Live TV in the menu",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_fit","Fit side menu to screen",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_hidden","Hidden menu items",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"str",false),
+        SharingField("live","videos_enabled","NuTube",SharingCategory.HOME,"Home, menu & Calendar",true,true,null,emptyList(),false,null,"b",false),
+        SharingField("live","music_enabled","Music",SharingCategory.HOME,"Home, menu & Calendar",true,true,null,emptyList(),false,null,"b",false),
+        SharingField("live","music_while_browsing","Keep playing while browsing",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_line","Line in side menu",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_order","Menu order",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"str",false),
         SharingField("global:torrent","cache_size","Torrent cache size",SharingCategory.NETWORK,"Peer-to-peer streaming",false,true,null,emptyList(),false,null,"str",false),
@@ -574,7 +577,7 @@ internal object SharingCatalog {
         SharingField("profile:layout_settings","modern_poster_labels_enabled","Poster titles (Modern layout)",SharingCategory.APPEARANCE,"Cards & presentation",true,false,null,emptyList(),false,"layout_settings","b",false),
         SharingField("profile:debrid_settings","debrid_format_server_results","Format media server results",SharingCategory.SERVICES,"Sources & integrations",true,false,null,emptyList(),false,"debrid_settings","b",false),
         SharingField("global:device_player","zero_dovi_level5","Ignore Dolby Vision Level 5",SharingCategory.PLAYBACK,"Buffering & device performance",false,true,null,emptyList(),false,null,"b",false),
-    )
+    ).let { if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) it else it.filterNot { field -> field.id == "live/videos_enabled" } }
     val byId=fields.associateBy { it.id }
     val byOwner=fields.groupBy { it.owner }
 }

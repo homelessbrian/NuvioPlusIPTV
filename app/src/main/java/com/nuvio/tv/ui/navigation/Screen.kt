@@ -171,6 +171,8 @@ sealed class Screen(val route: String) {
     /** Live TV fork: Recordings settings on their own, from the gear on Recordings. */
     data object RecordingSettings : Screen("recording_settings")
     /** Live TV fork: release dates of your shows and movies. */
+    data object Videos : Screen("videos")
+    data object Music : Screen("music")
     data object Calendar : Screen("calendar")
     /** Live TV fork: scores, schedules and where to watch. */
     data object Sports : Screen("sports")

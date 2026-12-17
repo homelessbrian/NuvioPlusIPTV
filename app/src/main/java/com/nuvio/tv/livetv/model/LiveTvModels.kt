@@ -665,6 +665,9 @@ data class LiveTvSettings(
     /** Calendar in the side menu even before any show's bell is rung. */
     val calendarInMenu: Boolean = false,
     /** Side menu: the thin line above the first Live TV page. */
+    val videosEnabled: Boolean = false,
+    val musicEnabled: Boolean = false,
+    val musicWhileBrowsing: Boolean = true,
     val sideMenuLine: Boolean = true,
     /** Side menu: draw everything a little smaller when the pages don't fit, instead of scrolling. */
     val sideMenuFit: Boolean = true,

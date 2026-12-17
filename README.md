@@ -634,3 +634,7 @@ Nuvio + IPTV is an unofficial fork and is **not affiliated with or endorsed by N
 This app is a client-side player. It does not host, store or distribute any media, and it ships with no channels, playlists or content sources. Only use sources you own or are authorized to access. See Nuvio's [legal and DMCA information](https://github.com/NuvioMedia/NuvioTV#legal--dmca), which applies here as well.
 
 Licensed under the **GNU General Public License v3.0**, like upstream Nuvio. See [LICENSE](LICENSE).
+
+### TV Music and NuTube
+
+The TV build includes Music and NuTube. Both start off. Enable either in **Settings → Menu & Features**. See the [TV media setup and remote controls](optional-videos/README.md). The original integrated video and music experience comes from [Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One) by zoga2o3-ops, samde and contributors. Music also includes code from [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh and contributors. The shared player uses SmartTube MediaServiceCore by Yurii Liskov and contributors. [SponsorBlock](https://sponsor.ajay.app/) and [DeArrow](https://dearrow.ajay.app/) data come from Ajay Ramachandran and community contributors. See the [source acknowledgements, data credits and notices](MEDIA_CREDITS.md).

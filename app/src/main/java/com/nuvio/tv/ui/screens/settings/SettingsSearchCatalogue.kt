@@ -237,6 +237,8 @@ internal fun settingsSearchCatalogue(
     }
     group(SettingsCategory.SIDE_MENU) {
         row("Open the App On", "The app opens straight on this page; Back opens the menu as usual. Takes effect the next time the app starts.")
+        if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) row(R.string.media_videos_enabled, R.string.media_videos_hint)
+        row(R.string.media_music_enabled, R.string.media_music_hint)
         row("Line Above Live TV", "The thin line between Nuvio's pages and the Live TV pages. Off: the pages sit a little closer together.")
         row("Shrink the Menu to Fit", "When there are more pages than fit on screen, the menu gets a little smaller so everything shows without scrolling. Off: the menu scrolls.")
     }

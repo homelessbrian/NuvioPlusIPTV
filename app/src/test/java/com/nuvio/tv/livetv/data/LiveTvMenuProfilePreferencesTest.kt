@@ -61,6 +61,29 @@ class LiveTvMenuProfilePreferencesTest {
     }
 
     @Test
+    fun `new profiles do not inherit opt in media pages but deliberate copies carry them`() = runTest {
+        val defaults = preferences.currentSettings()
+        assertFalse(defaults.musicEnabled)
+        assertFalse(defaults.videosEnabled)
+        assertTrue(defaults.musicWhileBrowsing)
+        preferences.updateSettings { it.copy(musicEnabled = true, videosEnabled = true, musicWhileBrowsing = false) }
+        activeProfile.value = 2
+        assertFalse(preferences.currentSettings().videosEnabled)
+        assertFalse(preferences.currentSettings().musicEnabled)
+        preferences.updateSettings { it.copy(musicEnabled = true) }
+        assertTrue(preferences.currentSettings().musicEnabled)
+        assertFalse(preferences.currentSettings().videosEnabled)
+        preferences.copyProfileChoices(sourceId = 1, targetId = 2)
+        val copied = preferences.currentSettings()
+        assertTrue(copied.videosEnabled)
+        assertTrue(copied.musicEnabled)
+        assertFalse(copied.musicWhileBrowsing)
+        activeProfile.value = 3
+        assertFalse(preferences.currentSettings().musicEnabled)
+        assertFalse(preferences.currentSettings().videosEnabled)
+    }
+
+    @Test
     fun `menu choices made on one profile do not change another profile`() = runTest {
         preferences.updateSettings {
             it.copy(showInSidebar = false, sideMenuOrder = "HOME,SPORTS", openOn = "SPORTS", onDemandEnabled = false)

@@ -1811,6 +1811,12 @@ private fun PlaybackNavHost(
             com.nuvio.tv.ui.screens.settings.RecordingSettingsScreen()
         }
 
+        if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) forkPageComposable(Screen.Videos.route) {
+            com.nuvio.tv.mediaextras.MediaDestination(video = true, navController)
+        }
+        forkPageComposable(Screen.Music.route) {
+            com.nuvio.tv.mediaextras.MediaDestination(video = false, navController)
+        }
         forkPageComposable(Screen.Calendar.route) {
             // Live TV fork: when your shows' new episodes and your movies come out.
             com.nuvio.tv.livetv.calendar.CalendarScreen(

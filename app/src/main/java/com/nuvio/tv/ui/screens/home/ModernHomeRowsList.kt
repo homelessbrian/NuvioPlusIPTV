@@ -153,6 +153,7 @@ internal fun ModernHomeRowsList(
     modifier: Modifier = Modifier
 ) {
     // Live TV fork: where the Live TV row goes (null = hidden).
+    val homeVideos = com.nuvio.tv.mediaextras.rememberHomeVideos()
     val liveTvRowAbove = com.nuvio.tv.livetv.home.rememberLiveTvHomeRowPosition()
     // Unwrap StableRef wrappers for internal use (not passed to child composables)
     val focusedItemByRowMap = focusedItemByRow.value
@@ -536,6 +537,9 @@ internal fun ModernHomeRowsList(
                         StableRef(mutableMapOf())
                     }
                 )
+                }
+                if (homeVideos.isNotEmpty() && (if (hasContinueWatching) row.key == MODERN_CONTINUE_WATCHING_ROW_KEY else rowIndex == 0)) {
+                    com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, 52.dp)
                 }
                 if (liveTvHere && liveTvRowAbove == false && hasContinueWatching) {
                     com.nuvio.tv.livetv.home.LiveTvHomeRow(hideUnlessFocused = true, above = false, startPadding = 52.dp, titleStyle = androidx.tv.material3.MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))

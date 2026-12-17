@@ -129,6 +129,7 @@ fun GridHomeContent(
     stickyTitle: String? = null
 ) {
     // Live TV fork: where the Live TV row goes (null = hidden).
+    val homeVideos = com.nuvio.tv.mediaextras.rememberHomeVideos(uiState.continueWatchingEnabled)
     val liveTvRowAbove = com.nuvio.tv.livetv.home.rememberLiveTvHomeRowPosition()
     val gridState = rememberLazyGridState(
         initialFirstVisibleItemIndex = gridFocusState.verticalScrollIndex,
@@ -216,7 +217,7 @@ fun GridHomeContent(
             emptyList()
         }
     }
-    val continueWatchingOffset = if (continueWatchingItems.isNotEmpty()) 1 else 0
+    val continueWatchingOffset = (if (continueWatchingItems.isNotEmpty()) 1 else 0) + (if (homeVideos.isNotEmpty()) 1 else 0)
 
     LaunchedEffect(gridItems, gridFocusState.hasSavedFocus, gridFocusState.focusedItemKey) {
         // Restore once per screen entry, not again when background catalog loads finish.
@@ -618,6 +619,9 @@ fun GridHomeContent(
             // Live TV fork: the Live TV row, below Continue watching (the default).
             if (liveTvRowAbove == false) item(key = "live_tv_home_below", span = { GridItemSpan(maxLineSpan) }, contentType = "live_tv_home") {
                 com.nuvio.tv.livetv.home.LiveTvHomeRow(above = false, startPadding = 0.dp, titleStyle = MaterialTheme.typography.headlineMedium)
+            }
+            if (homeVideos.isNotEmpty()) item(key = "media_videos", span = { GridItemSpan(maxLineSpan) }) {
+                com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, 0.dp)
             }
             if (uiState.continueWatchingEnabled && uiState.upcomingItems.isNotEmpty()) {
                 item(

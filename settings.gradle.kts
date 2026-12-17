@@ -29,3 +29,6 @@ include(":baselineprofile")
 include(":ffmpeg-decoder-downmix")
 include(":vpn-core")
 include(":vpn-android")
+
+// Full TV build. Keep the external media engine behind a single inclusion point.
+apply(from = "optional-videos/select.settings.gradle.kts")
