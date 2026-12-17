@@ -26,6 +26,12 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Live TV: Manage visibility and Pick favorites lists work like before again: Left = none, Right = all, and Back saves what you changed (it used to throw it away).
 - Live TV: left alone for 2 minutes on the guide or channel list while something plays, it goes back to full screen (as the old guide did). With Group duplicate channels on, the highlighted channel's copies are checked quietly again so OK plays one that works.
 - Live TV: an empty channel list says why again: still loading (a first import can take minutes), your Channel filters hide everything (and how to fix it), no playlists yet, or no search matches. "Open Live TV on" is also honoured right after the app starts.
+- bArKEr's fixes: the Modern guide says "Loading guide channels…" instead of sitting blank while it opens, and the remote highlight lands on the Guide tab on a cold start (one Down press gets into the listings).
+- bArKEr's fixes: holding Up in the Modern group list moves through every group instead of jumping to the top; Back from show search results keeps the groups list open on Search; the highlighted line in Modern menus now has a clear outline.
+- bArKEr's fixes: long show titles in the guide slide once to show the end, pause, then go back (no endless loop); the Language and Provider filters in Live TV display are pick-from-a-list, and pressing quickly no longer brings back an older choice.
+- bArKEr's fixes: Live TV no longer reopens on an empty Search group after a restart; Previous Channel stays in your custom group; "Has listings" keeps custom-group copies that have their own guide.
+- bArKEr's fix: Stalker playlists whose portal sends an empty guide now try again with a shorter guide, keep the last good guide, and fill in missing listings for the rows on screen (slowly, one channel at a time).
+
 ## Rewind Anytime
 
 ## Recordings
@@ -42,4 +48,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sports (Modern look): a finished game's page has "Watch live channel" again, for when the scores say it's over but it's still on (overtime, coverage running on): pick or search a channel and it plays full screen. The top bar says "Scores updated … ago" when scores stop updating, and "Finding channels…" while games are matched to your channels. Play/Pause on the remote pauses and resumes the little video window.
 - Modern look: the last English-only text on the Sports top bar and league menus, the UFC pages, Record this game, the category PIN boxes, Highlights & Recaps and the league list is now translated into every language.
 - Modern look: the remaining old-style pop-ups on On Demand and Downloads (sort, download question and quality, remove/cancel, Move To and the folder picker, reconnect drive, Manage groups' Save changes) and Channel Order opened from a game page now use the Modern dark card colours.
+- bArKEr's fix: when ESPN refuses one league, only that league stops updating; the others (AHL, PWHL and so on) keep their scores, and the Sports-wide error no longer shows for one bad league.
+
 ## Other
+- bArKEr's fixes: the loading screen shows straight away when the app opens and start-up work begins after it; TVs with up to 384 MB for the app now get the low-memory safeguards too; one Up press in a Home collection no longer skips rows; episodes with only a date stay "upcoming" until midnight where you are (no "New Episode" the night before).
