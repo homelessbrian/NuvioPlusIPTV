@@ -4,6 +4,7 @@ import io.ktor.http.encodeURLParameter
 
 import android.content.Context
 import com.nuvio.tv.R
+import com.nuvio.stalker.streamUsableGuide
 import com.nuvio.tv.core.util.withAppLocale
 import android.util.Log
 import com.nuvio.tv.livetv.model.ChannelPlacement
@@ -2143,6 +2144,61 @@ class LiveTvRepository @Inject constructor(
         }
     }
 
+    private val stalkerGuideRequests = StalkerGuideRequests()
+
+    /** Called by the visible guide, never by the playlist importer or the sports scan. */
+    internal suspend fun fillStalkerGuide(rows: List<LiveChannel>, at: Long) = withContext(Dispatchers.IO) {
+        val settings = prefs.currentSettings()
+        val target = at - settings.epgOffsetMinutes * 60_000L
+        val now = System.currentTimeMillis()
+        val from = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
+        val to = now + settings.epgFutureDays.coerceAtLeast(1) * 24L * HOUR
+        if (target !in from until to) return@withContext
+        val sources = prefs.currentPlaylists().filter { it.isStalker && it.liveEnabled && it.useEmbeddedEpg }.associateBy { it.id }
+        val generation = guideGeneration.value
+        val overrides = prefs.userState.first().epgOverrides
+        for (row in rows) {
+            coroutineContext.ensureActive()
+            val ref = row.stalkerRef ?: continue
+            val pl = sources[row.sourceId] ?: continue
+            val key = ChannelPlacement.baseKeyOf(row.key)
+            val identity = ref.sourceIdentity ?: continue
+            if (key in overrides || row.key in overrides || identity != com.nuvio.tv.livetv.stalker.StalkerGateway.identity(pl)) continue
+            // putChannelRange writes through shared guide links. Never write portal data
+            // into an external guide or a different channel matched by name.
+            val auto = _autoMatches.value[key]
+            if (auto != null && (auto.sourceId != "auto_stalker_${pl.id}_$identity" || auto.xmltvId != ref.providerId)) continue
+            val ch = if (key == row.key) row else row.copy(key = key)
+            val shift = guideShiftMs(ch, overrides)
+            try {
+                if (_programs.value[key].orEmpty().any { it.stopMs > target && it.startMs < target + HOUR }) continue
+                if (guideInDb && guideDb.channelRange(key, target, target + HOUR).isNotEmpty()) continue
+                val zone = java.time.ZoneId.of(pl.stalkerConfig?.timezone ?: "UTC")
+                val date = java.time.Instant.ofEpochMilli(target - shift).atZone(zone).toLocalDate().toString()
+                stalkerGuideRequests.request(identity, ref.providerId, date) {
+                    val day = stalker.client(pl).channelDay(ref.providerId, date)
+                    val imported = day.mapNotNull { p ->
+                        if (p.stopMillis + shift <= from || p.startMillis + shift >= to || p.title.isBlank() ||
+                            (p.description.isNullOrBlank() && isPlaceholderTitle(p.title))) null
+                        else EpgProgram(p.startMillis + shift, p.stopMillis + shift, p.title,
+                            description = p.description, category = p.category, providerProgramId = p.archiveProgramId,
+                            providerSourceIdentity = ref.sourceIdentity.takeIf { p.archiveProgramId != null })
+                    }
+                    coroutineContext.ensureActive()
+                    if (imported.isNotEmpty() && guideGeneration.value == generation) {
+                        val latest = prefs.userState.first().epgOverrides
+                        if (key !in latest && row.key !in latest) storeStalkerListings(pl, ch, imported, missingOnly = true)
+                    }
+                    LIVE_REPORT.add("Stalker visible guide: ${day.size} decoded, ${imported.size} usable")
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                LIVE_REPORT.add("Stalker visible guide: " + com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateError(failure))
+            }
+        }
+    }
+
     private suspend fun loadStalkerArchive(pl: PlaylistSource, ch: LiveChannel, overrides: Map<String, EpgAssignment>) {
         val ref = ch.stalkerRef ?: return
         if (ref.sourceIdentity != com.nuvio.tv.livetv.stalker.StalkerGateway.identity(pl))
@@ -2169,15 +2225,22 @@ class LiveTvRepository @Inject constructor(
         val keptFrom = System.currentTimeMillis() - prefs.currentSettings().epgPastHours.coerceAtLeast(1) * HOUR
         imported.removeAll { it.stopMs <= keptFrom }
         if (imported.isEmpty()) return
+        storeStalkerListings(pl, ch, imported, missingOnly = false)
+    }
+
+    private suspend fun storeStalkerListings(pl: PlaylistSource, ch: LiveChannel, imported: List<EpgProgram>, missingOnly: Boolean) {
         stalker.assertCurrent(pl)
         val from = imported.minOf { it.startMs }
         val to = imported.maxOf { it.stopMs }
-        // Preserve any guide rows the archive omits, and let an archive row add its replay id.
-        val existing = if (guideInDb) guideDb.channelRange(ch.key, from, to) else _programs.value[ch.key].orEmpty()
-        val merged = (existing + imported).associateBy { it.startMs }.values.sortedBy { it.startMs }
-        stalker.assertCurrent(pl)
         val displayAt = guideClock()
         rangeMutex.withLock {
+            // Browsing fills gaps only. An explicit catch-up read can still add replay IDs.
+            val existing = if (guideInDb) guideDb.channelRange(ch.key, from, to) else _programs.value[ch.key].orEmpty()
+            val additions = if (!missingOnly) imported else imported.filter { p ->
+                existing.none { it.stopMs > p.startMs && it.startMs < p.stopMs }
+            }
+            if (additions.isEmpty()) return
+            val merged = (existing + additions).associateBy { it.startMs }.values.sortedBy { it.startMs }
             prefs.withCurrentPlaylist(pl) {
                 if (guideInDb) guideDb.putChannelRange(ch.key, from, to, merged)
                 val current = _programs.value[ch.key].orEmpty()
@@ -4318,10 +4381,14 @@ class LiveTvRepository @Inject constructor(
 
     /** Feed portal guide data through the same storage, assignment and time-shift pipeline as XMLTV. */
     private suspend fun downloadStalkerGuide(pl: PlaylistSource, file: File, settings: LiveTvSettings): Boolean {
-        val hours = maxOf(168, settings.epgFutureDays.coerceAtLeast(1) * 24 + settings.epgPastHours.coerceAtLeast(1))
         val client = stalker.client(pl)
         val identity = com.nuvio.tv.livetv.stalker.StalkerGateway.identity(pl)
         val channels = _channels.value.filter { it.sourceId == pl.id && it.stalkerRef != null }
+        if (channels.isEmpty()) return false
+        val ids = channels.mapTo(HashSet()) { it.stalkerRef!!.providerId }
+        val now = System.currentTimeMillis()
+        val from = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
+        val to = now + settings.epgFutureDays.coerceAtLeast(1) * 24L * HOUR
         // A portal added as the first source: no guide has made the folder yet.
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, file.name + ".tmp")
@@ -4337,7 +4404,11 @@ class LiveTvRepository @Inject constructor(
                     xml.startTag(null, "channel"); xml.attribute(null, "id", channel.stalkerRef!!.providerId)
                     text("display-name", channel.name); xml.endTag(null, "channel")
                 }
-                client.forEachProgramme(hours) { p ->
+                val populated = client.streamUsableGuide(settings.epgPastHours, settings.epgFutureDays,
+                    accept = { p -> p.channelId in ids && p.stopMillis > from && p.startMillis < to &&
+                        p.title.isNotBlank() && !(p.description.isNullOrBlank() && isPlaceholderTitle(p.title)) },
+                    report = { LIVE_REPORT.add(it) }
+                ) { p ->
                     xml.startTag(null, "programme"); xml.attribute(null, "channel", p.channelId)
                     xml.attribute(null, "start", timestamp(p.startMillis))
                     xml.attribute(null, "stop", timestamp(p.stopMillis))
@@ -4347,6 +4418,11 @@ class LiveTvRepository @Inject constructor(
                     }
                     text("title", p.title); text("desc", p.description); text("category", p.category)
                     xml.endTag(null, "programme")
+                }
+                if (!populated) {
+                    LIVE_REPORT.add("Stalker guide: no usable listings. " +
+                        if (file.exists()) "Kept the saved guide." else "No saved guide yet.")
+                    return false
                 }
                 xml.endTag(null, "tv"); xml.endDocument(); xml.flush()
             }
