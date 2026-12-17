@@ -255,6 +255,7 @@ private fun LiveTvHomeRowContent(
     val actions = LocalLiveTvHomeActions.current
     val entries by viewModel.homeRow.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
+    val preview = LocalHomePreview.current
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     // The hint by the top row's title shows only while there's a row to open.
     androidx.compose.runtime.DisposableEffect(entries.isNotEmpty()) {
@@ -268,6 +269,14 @@ private fun LiveTvHomeRowContent(
     // first channel, so the page doesn't lurch while the row is still growing.
     var catcherFocused by remember { mutableStateOf(false) }
     var rowHasFocus by remember { mutableStateOf(false) }
+    if (preview?.active == true && rowHasFocus) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val focused = entries.firstOrNull { it.channel.key == lastFocusedKey }
+        androidx.compose.runtime.DisposableEffect(preview, focused, now, settings.use24HourClock) {
+            preview.rowHero = focused?.let { channelHero(context, "home-channel", it, settings.use24HourClock, now) }
+            onDispose { preview.rowHero = null }
+        }
+    }
     // With an update banner above the page, Up from the Live TV row goes on to the banner: the
     // spot is skipped while the row has the highlight (it used to catch Up, so the banner could
     // never be reached while the row was there).
@@ -378,6 +387,13 @@ private fun LiveTvHomeRowContent(
                         showNext = settings.homeRowShowNext,
                         use24h = settings.use24HourClock,
                         onClick = {
+                            if (preview?.settings?.previewHomeChannels == true) {
+                                if (preview.select(e.channel) { viewModel.playFromHome(e.channel) }) {
+                                    viewModel.markFullscreenOpened()
+                                    actions.openFullscreen()
+                                }
+                                return@HomeCard
+                            }
                             viewModel.playFromHome(e.channel)
                             if (settings.homeRowOpensGuide) actions.openGuide() else {
                                 viewModel.markFullscreenOpened()

@@ -1029,6 +1029,8 @@ class LiveTvPlaybackController @Inject constructor(
     private var currentUrl: String? = null
     /** The link playing now (a backup or catch-up link when one is in use), or null. */
     val playingUrl: String? get() = currentUrl
+    /** Profile and channel offered by the Guide for the next trip to Modern Home. */
+    internal var guidePreview: Pair<Int, String>? = null
     private var attachCount = 0
     private var releaseJob: Job? = null
     private var reconnectJob: Job? = null
@@ -1626,6 +1628,7 @@ class LiveTvPlaybackController @Inject constructor(
         if (_recordingPlayback.value != null) { _recordingPlayback.value = null; shiftJob?.cancel() }
         _player?.stop()
         _player?.clearMediaItems()
+        guidePreview = null
         currentChannel = null
         LiveWatching.sourceId = null
         currentUrl = null
@@ -3274,6 +3277,7 @@ class LiveTvPlaybackController @Inject constructor(
         releaseMediaSession()
         _player?.release()
         _player = null
+        guidePreview = null
         currentChannel = null
         hlsFallback = null
         LiveWatching.sourceId = null

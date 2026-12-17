@@ -71,26 +71,8 @@ class HomeLiveRowsViewModel @Inject constructor(
         heroJob = viewModelScope.launch {
             val clock24 = use24h.value
             val now = System.currentTimeMillis()
-            val status = if (p != null) listOfNotNull(
-                com.nuvio.tv.livetv.ui.formatClock(p.startMs, clock24) + " – " + com.nuvio.tv.livetv.ui.formatClock(p.stopMs, clock24),
-                ((p.stopMs - now) / 60_000L).toInt().takeIf { it > 0 }?.let { appContext.getString(com.nuvio.tv.R.string.home_hero_min_left, it) }
-            ) else emptyList()
-            val progress = p?.let { ((now - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f) }
-            val next = entry.next?.takeIf { it.title.isNotBlank() }
-            fun hero(backdrop: String, description: String?) = LiveHero(
-                rowKey = rowKey, cardKey = cardKey,
-                title = p?.title?.takeIf { it.isNotBlank() } ?: ch.name,
-                channelLogo = ch.logo?.takeIf { it.isNotBlank() },
-                channelNumber = ch.number.takeIf { it > 0 }?.toString(),
-                channelName = ch.name,
-                live = p != null,
-                status = status,
-                progress = progress,
-                description = (description ?: p?.description)?.takeIf { it.isNotBlank() },
-                nextTime = next?.let { com.nuvio.tv.livetv.ui.formatClock(it.startMs, clock24) },
-                nextTitle = next?.title,
-                backdrop = backdrop
-            )
+            fun hero(backdrop: String, description: String?) =
+                channelHero(appContext, rowKey, entry, clock24, now, backdrop, description)
             // Straight away: the channel's own picture (drawn once, then kept).
             val drawn = LiveHeroArt.channel(appContext, ch.logo, ch.name, null)
             drawn?.let { LiveHomeHero.show(hero(it, null)) }
@@ -359,4 +341,38 @@ class HomeLiveRowsViewModel @Inject constructor(
             a.showAllChannelsGroup == b.showAllChannelsGroup && a.groupSort == b.groupSort &&
             a.groupPlaylistHeadings == b.groupPlaylistHeadings && a.parentalPin == b.parentalPin &&
             a.lockAdultContent == b.lockAdultContent
+}
+
+internal fun channelHero(
+    appContext: android.content.Context,
+    rowKey: String,
+    entry: LiveTvViewModel.HomeRowEntry,
+    clock24: Boolean,
+    now: Long,
+    backdrop: String = "",
+    description: String? = null,
+): LiveHero {
+    val ch = entry.channel
+    val p = entry.now
+    val cardKey = rowKey + "|" + ch.key
+    val status = if (p != null) listOfNotNull(
+        com.nuvio.tv.livetv.ui.formatClock(p.startMs, clock24) + " – " + com.nuvio.tv.livetv.ui.formatClock(p.stopMs, clock24),
+        ((p.stopMs - now) / 60_000L).toInt().takeIf { it > 0 }?.let { appContext.getString(com.nuvio.tv.R.string.home_hero_min_left, it) }
+    ) else emptyList()
+    val progress = p?.let { ((now - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f) }
+    val next = entry.next?.takeIf { it.title.isNotBlank() }
+    return LiveHero(
+        rowKey = rowKey, cardKey = cardKey,
+        title = p?.title?.takeIf { it.isNotBlank() } ?: ch.name,
+        channelLogo = ch.logo?.takeIf { it.isNotBlank() },
+        channelNumber = ch.number.takeIf { it > 0 }?.toString(),
+        channelName = ch.name,
+        live = p != null,
+        status = status,
+        progress = progress,
+        description = (description ?: p?.description)?.takeIf { it.isNotBlank() },
+        nextTime = next?.let { com.nuvio.tv.livetv.ui.formatClock(it.startMs, clock24) },
+        nextTitle = next?.title,
+        backdrop = backdrop
+    )
 }

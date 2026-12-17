@@ -1153,6 +1153,38 @@ internal fun LiveTvSettingsContent(
                         s.autoPlayLastChannel,
                         { update { it.copy(autoPlayLastChannel = !it.autoPlayLastChannel) } }
                     )
+                    SubHeading(context.getString(R.string.home_live_heading))
+                    SettingsToggleRow(
+                        context.getString(R.string.home_live_keep),
+                        context.getString(R.string.home_live_keep_hint),
+                        s.keepLiveOnHome,
+                        { update { it.copy(keepLiveOnHome = !it.keepLiveOnHome) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.home_live_rows),
+                        context.getString(R.string.home_live_rows_hint),
+                        s.previewHomeChannels,
+                        { update { it.copy(previewHomeChannels = !it.previewHomeChannels) } }
+                    )
+                    SettingsToggleRow(
+                        context.getString(R.string.home_live_mute),
+                        context.getString(R.string.home_live_mute_hint),
+                        s.muteHomePreview,
+                        { update { it.copy(muteHomePreview = !it.muteHomePreview) } }
+                    )
+                    SettingsActionRow(
+                        title = context.getString(R.string.home_live_timeout),
+                        subtitle = context.getString(R.string.home_live_timeout_hint),
+                        value = if (s.homePreviewMinutes > 0) context.getString(R.string.iptv_gear_sleep_minutes, s.homePreviewMinutes)
+                            else context.getString(R.string.home_live_never),
+                        onClick = { update { it.copy(homePreviewMinutes = when (it.homePreviewMinutes) {
+                            0 -> 5
+                            5 -> 15
+                            15 -> 30
+                            30 -> 60
+                            else -> 0
+                        }) } }
+                    )
                     SubHeading(context.getString(R.string.iptv_settings_moving_around))
                     SettingsToggleRow(
                         context.getString(R.string.iptv_settings_simple_live_tv),

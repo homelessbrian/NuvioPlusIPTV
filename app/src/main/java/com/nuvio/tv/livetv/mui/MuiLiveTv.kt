@@ -239,6 +239,13 @@ internal fun MuiLiveTvScreen(
         if (ui.channels.none { it.key == target.key }) vm.selectGroup(ui.groupFor(target))
         if (tab == 1) guideJumpKey = target.key else { focusKey = target.key; focusTick++ }
     }
+    val guideProfile = remember(vm) { vm.activeProfileId.value }
+    LaunchedEffect(pb.channelKey, pb.catchupTitle, settings.keepLiveOnHome, settings.showPreview, full) {
+        vm.playback.guidePreview = pb.channelKey?.takeIf {
+            settings.keepLiveOnHome && settings.showPreview && !full && pb.catchupTitle == null &&
+                vm.activeProfileId.value == guideProfile && vm.playback.sportsProbeChannel?.key == it
+        }?.let { guideProfile to it }
+    }
     var lastChannel by remember { mutableStateOf<String?>(null) }
     // Kept here (not inside the browse page) so coming back from full screen or from a menu keeps the
     // position instead of starting again from the top.

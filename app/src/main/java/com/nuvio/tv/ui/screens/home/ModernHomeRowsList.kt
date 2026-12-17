@@ -77,6 +77,7 @@ import kotlinx.coroutines.withContext
 )
 @Composable
 internal fun ModernHomeRowsList(
+    homePreview: com.nuvio.tv.livetv.home.HomePreview?,
     isVerticalRowsScrollingState: State<Boolean>,
     carouselRows: StableList<HeroCarouselRow>,
     verticalRowListState: LazyListState,
@@ -286,6 +287,7 @@ internal fun ModernHomeRowsList(
     }
 
     CompositionLocalProvider(
+        com.nuvio.tv.livetv.home.LocalHomePreview provides homePreview,
         LocalBringIntoViewSpec provides verticalRowBringIntoViewSpec,
         LocalFastScrollActive provides isFastScrolling,
         LocalVerticalRowsScrolling provides isVerticalRowsScrollingState
