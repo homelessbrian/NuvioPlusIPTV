@@ -1616,6 +1616,12 @@ internal fun PlayerRuntimeController.initializePlayer(
                         refreshStableProgressResetGate()
                     }
 
+                    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                        if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST &&
+                            playbackState != Player.STATE_ENDED && playbackState != Player.STATE_IDLE
+                        ) webhookSession.events.pause()
+                    }
+
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
                         logScrobbleDiagnostic(
                             "exo_is_playing_changed",

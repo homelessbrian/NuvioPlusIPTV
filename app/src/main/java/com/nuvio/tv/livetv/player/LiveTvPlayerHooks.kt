@@ -1,6 +1,10 @@
 package com.nuvio.tv.livetv.player
 
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.webhook.MediaKind
+import com.nuvio.tv.core.webhook.PlaybackEvents
+import com.nuvio.tv.core.webhook.PlaybackHooks
+import com.nuvio.tv.core.webhook.PlayingItem
 import com.nuvio.tv.data.watchstats.WatchStatsRepository
 import com.nuvio.tv.data.watchstats.WatchStatsSession
 import com.nuvio.tv.livetv.data.LiveTvPreferences
@@ -111,7 +115,32 @@ class LiveTvPlayerHooks @Inject constructor(
         }
     }
 
+    // Never send guide previews, catch-up, restricted channels or Multiview panes.
+    private fun watchLiveWebhooks() {
+        scope.launch {
+            PlaybackHooks.liveEnabled.collectLatest { enabled ->
+                if (!enabled) return@collectLatest
+                val events = PlaybackEvents(PlaybackHooks::enqueue)
+                combine(playback.state, LiveTvFullscreen.active, profileManager.activeProfileId) { state, full, profile ->
+                    val channel = playback.playingChannel?.takeIf {
+                        full && it.key == state.channelKey && state.catchupTitle == null &&
+                            it.watchStatsActivity(profile) != null
+                    }
+                    if (channel == null || state.error != null) {
+                        events.stop()
+                    } else {
+                        events.update(
+                            PlaybackHooks.options, PlayingItem(MediaKind.LIVE, channel.key, channel.name),
+                            state.isPlaying && !state.isBuffering, state.userPaused && !state.isBuffering
+                        )
+                    }
+                }.collect {}
+            }
+        }
+    }
+
     init {
+        watchLiveWebhooks()
         watchFullscreenActivity()
         playback.onLiveFailure = { key, canTry -> newestOwner()?.onLiveFailure(key, canTry) ?: false }
         playback.dispatcharrSources = { dispatcharrIds.value }

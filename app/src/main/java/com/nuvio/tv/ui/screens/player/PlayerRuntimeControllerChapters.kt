@@ -108,7 +108,7 @@ internal fun PlayerRuntimeController.loadExoChapters() {
     val headers = currentHeaders
     exoChapterLoadJob = scope.launch {
         val settings = playerSettingsDataStore.playerSettings.first()
-        if (!settings.exoChaptersEnabled && !skipIntroEnabled) return@launch
+        if (!settings.exoChaptersEnabled && !skipIntroEnabled && !needsWebhookChapters()) return@launch
         // Only probe for chapters if the container is Matroska/WebM.
         // This avoids the extra HTTP request for MP4, HLS, and other formats.
         val containerMime = _exoPlayer?.videoFormat?.containerMimeType
