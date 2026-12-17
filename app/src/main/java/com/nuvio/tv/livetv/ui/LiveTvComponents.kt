@@ -117,9 +117,11 @@ internal fun LiveText(
         Text(
             style = if (shadow) androidx.compose.material3.LocalTextStyle.current.copy(shadow = TEXT_OVER_PICTURE) else androidx.compose.material3.LocalTextStyle.current,
             text = text,
-            modifier = if (scroll) {
+            modifier = if (scroll && !repeat) {
+                modifier.revealGuideTitle()
+            } else if (scroll) {
                 modifier.basicMarquee(
-                    iterations = if (repeat) Int.MAX_VALUE else 1,
+                    iterations = Int.MAX_VALUE,
                     initialDelayMillis = 1_200,
                     repeatDelayMillis = 1_500
                 )
