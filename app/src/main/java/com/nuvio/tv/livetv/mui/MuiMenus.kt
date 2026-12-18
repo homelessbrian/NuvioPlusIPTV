@@ -307,10 +307,7 @@ internal fun MuiTextPrompt(
     MuiReturnFocusOnClose()
     var text by remember { mutableStateOf(initial) }
     val field = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        delay(60)
-        runCatching { field.requestFocus() }
-    }
+    LaunchedEffect(Unit) { muiTakeFocus(field) }
     MuiScale {
     Box(Modifier.fillMaxSize().background(Mui.Scrim).muiOwnsRemote(onClose), contentAlignment = Alignment.Center) {
         Column(

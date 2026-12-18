@@ -66,7 +66,7 @@ internal fun MuiProgramInfoDialog(
     val now = vm.now.value
     val fmt = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(60); runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { muiTakeFocus(first) }
     MuiDialogFrame(title = program?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title).title } ?: channel.name, subtitle = if (program == null) null else channel.name, onClose = onBack, width = 680.dp) {
         if (program == null) {
             MuiText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mui_no_information), size = 16, color = Mui.Dim, maxLines = 3)

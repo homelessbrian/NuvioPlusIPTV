@@ -195,7 +195,7 @@ internal fun MuiScheduleRecording(vm: LiveTvViewModel, channel: LiveChannel, onC
     }
 
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(60); runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { muiTakeFocus(first) }
     MuiDialogFrame(title = stringResource(R.string.iptv_manual_recording_title), subtitle = stringResource(R.string.iptv_manual_recording_hint), onClose = onClose, width = 620.dp) {
         Column3(Modifier) {
             StepRow(stringResource(R.string.iptv_manual_recording_channel), channel.name, requester = first) { }

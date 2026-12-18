@@ -711,6 +711,7 @@ internal fun MuiLiveTvScreen(
                 onProgramInfo = { guideProgramInfo = ch to it },
                 onFixMatch = { guideFixMatch = ch to it },
                 onClose = { guideShowMenu = null; restoreFocus(guideCellFocus) },
+                onHandOff = { guideShowMenu = null },
             )
         }
         guideProgramInfo?.let { (ch, p) ->

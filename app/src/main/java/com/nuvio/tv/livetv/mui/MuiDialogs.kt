@@ -97,7 +97,7 @@ internal fun MuiConfirmDialog(
     danger: Boolean = true,
 ) {
     val cancel = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(60); runCatching { cancel.requestFocus() } }
+    LaunchedEffect(Unit) { muiTakeFocus(cancel) }
     MuiDialogFrame(title = title, onClose = onClose, subtitle = message) {
         MuiDialogButtons {
             if (danger) MuiPill(confirmLabel, selected = false, off = Color(0xFF7A1F25), onClick = onConfirm)
@@ -123,7 +123,7 @@ internal fun MuiNameDialog(
 ) {
     var text by remember { mutableStateOf(initial) }
     val field = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(60); runCatching { field.requestFocus() } }
+    LaunchedEffect(Unit) { muiTakeFocus(field) }
     MuiDialogFrame(title = title, onClose = onClose, subtitle = hint) {
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Mui.Card)
@@ -165,7 +165,7 @@ internal fun MuiPinDialog(
     var pin by remember { mutableStateOf("") }
     var clearedAt by remember { mutableStateOf(0) }
     val field = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(60); runCatching { field.requestFocus() } }
+    LaunchedEffect(Unit) { muiTakeFocus(field) }
     val wrong = wrongCount > 0 && clearedAt < wrongCount
     MuiDialogFrame(title = title, onClose = onClose, subtitle = subtitle) {
         Box(

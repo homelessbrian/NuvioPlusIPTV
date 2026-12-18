@@ -75,7 +75,7 @@ internal fun MuiRecordGameDialog(
     var picked by remember { mutableStateOf(0) }
     var minutes by remember { mutableStateOf(defaultMinutes.coerceIn(MIN_LENGTH, MAX_LENGTH)) }
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(60); runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { muiTakeFocus(first) }
     MuiDialogFrame(title = stringResource(R.string.iptv_calendar_record_this_game), subtitle = ev.title, onClose = onClose, width = 560.dp) {
         MuiText("CHANNEL", size = 13, weight = FontWeight.Bold, color = Mui.Dim, modifier = Modifier.padding(bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

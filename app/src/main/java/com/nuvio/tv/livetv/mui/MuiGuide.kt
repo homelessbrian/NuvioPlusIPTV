@@ -988,6 +988,8 @@ internal fun MuiGuideShowMenu(
     onProgramInfo: (EpgProgram) -> Unit,
     onFixMatch: (EpgProgram) -> Unit,
     onClose: () -> Unit,
+    /** Closes this menu because another pop-up is opening in its place: that pop-up takes the highlight, not the guide behind. */
+    onHandOff: () -> Unit = onClose,
 ) {
     val replayUnavailable = stringResource(R.string.mui_guide_replay_unavailable)
     fun replayable(ch: LiveChannel, p: EpgProgram) =
@@ -1019,9 +1021,9 @@ internal fun MuiGuideShowMenu(
                 })
             }
             if (p != null) {
-                add(MuiItem(stringResource(R.string.iptv_guide_program_info)) { onClose(); onProgramInfo(p) })
+                add(MuiItem(stringResource(R.string.iptv_guide_program_info)) { onHandOff(); onProgramInfo(p) })
                 if (real && vm.canFixMatch(p, ch)) {
-                    add(MuiItem(stringResource(R.string.iptv_od_fix_match)) { onClose(); onFixMatch(p) })
+                    add(MuiItem(stringResource(R.string.iptv_od_fix_match)) { onHandOff(); onFixMatch(p) })
                 }
                 val record = if (vm.scheduler.isScheduled(ch.key, p)) R.string.livetv_backups_cancel_recording else R.string.mui_record
                 if (real && p.stopMs > now) add(MuiItem(stringResource(record), icon = Icons.Filled.FiberManualRecord) {
@@ -1047,7 +1049,7 @@ internal fun MuiGuideShowMenu(
                     add(MuiItem(b.label, hint = b.value, selected = b.on, icon = Icons.Filled.Event) { onClose(); b.toggle() })
                 }
             }
-            add(MuiItem(stringResource(R.string.mui_channel_options), icon = Icons.Filled.MoreHoriz) { onClose(); onChannelMenu(ch) })
+            add(MuiItem(stringResource(R.string.mui_channel_options), icon = Icons.Filled.MoreHoriz) { onHandOff(); onChannelMenu(ch) })
         },
     )
 }
@@ -1067,7 +1069,7 @@ internal fun GuideProgramDescription(vm: LiveTvViewModel, channel: LiveChannel, 
             Spacer(Modifier.height(12.dp))
             MenuItem(stringResource(R.string.action_close), Modifier.focusRequester(close), onClick = onClose)
         }
-        LaunchedEffect(Unit) { close.requestFocus() }
+        LaunchedEffect(Unit) { muiTakeFocus(close) }
     }
 }
 

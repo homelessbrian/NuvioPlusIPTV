@@ -70,6 +70,8 @@ internal fun MuiFixMatchPanel(
     var searched by remember { mutableStateOf(false) }
     val fieldFocus = remember { FocusRequester() }
     val firstResult = remember { FocusRequester() }
+    // Where the highlight waits while the first search is still running (or finds nothing), so it is never left behind the panel.
+    val searchButton = remember { FocusRequester() }
     val listState = rememberLazyListState()
 
     LaunchedEffect(tick, series) {
@@ -81,11 +83,11 @@ internal fun MuiFixMatchPanel(
         searching = false
         searched = true
         listState.scrollToItem(0)
-        if (found.isNotEmpty()) { delay(60); runCatching { firstResult.requestFocus() } }
+        if (found.isNotEmpty()) { delay(60); muiTakeFocus(firstResult, firstDelayMs = 0L) }
     }
+    // The panel takes the highlight from the menu that opened it straight away.
     LaunchedEffect(Unit) {
-        delay(80)
-        if (query.isBlank()) runCatching { fieldFocus.requestFocus() }
+        if (query.isBlank()) muiTakeFocus(fieldFocus, firstDelayMs = 80L) else muiTakeFocus(searchButton)
     }
 
     MuiSidePanel(
@@ -105,7 +107,7 @@ internal fun MuiFixMatchPanel(
                 stringResource(R.string.iptv_fix_match_filter_shows) to true,
                 stringResource(R.string.iptv_fix_match_filter_movies) to false,
             ).forEach { (label, value) -> MuiPill(label, series == value, height = 38.dp, onClick = { series = value }) }
-            MuiPill(stringResource(R.string.remote_action_search), false, height = 38.dp, onClick = { tick++ })
+            MuiPill(stringResource(R.string.remote_action_search), false, height = 38.dp, requester = searchButton, onClick = { tick++ })
         }
         Spacer(Modifier.height(14.dp))
         when {

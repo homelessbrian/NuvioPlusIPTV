@@ -380,6 +380,19 @@ internal fun Modifier.muiSideKeysInside(): Modifier {
     }
 }
 
+/**
+ * Puts the highlight on [target] and keeps trying until it really lands. A pop-up may not be laid out yet on a slow
+ * TV, and the menu it replaced may be handing the highlight back in the same moment, so one try is not enough.
+ */
+internal suspend fun muiTakeFocus(target: FocusRequester?, firstDelayMs: Long = 40L) {
+    if (target == null) return
+    delay(firstDelayMs)
+    repeat(40) {
+        if (runCatching { target.requestFocus() }.getOrDefault(false)) return
+        delay(50)
+    }
+}
+
 /** The last item that had the highlight (any MuiFocusBox). */
 internal object MuiFocusMemory {
     var last: FocusRequester? = null

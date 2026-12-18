@@ -84,7 +84,7 @@ internal fun MuiArchiveSheet(
     var menuFor by remember { mutableStateOf<com.nuvio.tv.livetv.model.EpgProgram?>(null) }
     val firstReq = remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.runtime.LaunchedEffect(list.isNotEmpty()) {
-        if (list.isNotEmpty()) repeat(6) { kotlinx.coroutines.delay(50); if (runCatching { firstReq.requestFocus() }.getOrDefault(false)) return@LaunchedEffect }
+        if (list.isNotEmpty()) muiTakeFocus(firstReq, firstDelayMs = 50L)
     }
     val days0 = channel.catchup?.days?.coerceIn(1, 14) ?: 0
     MuiSidePanel(

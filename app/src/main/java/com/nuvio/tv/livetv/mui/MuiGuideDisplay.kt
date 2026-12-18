@@ -192,8 +192,8 @@ internal fun MuiGuideDisplayPanel(
     var sub by remember { mutableStateOf<String?>(null) }
     val first = remember { FocusRequester() }
     val tabReqs = remember { MuiDisplayTab.entries.associateWith { FocusRequester() } }
-    LaunchedEffect(Unit) { delay(60); runCatching { tabReqs[tab]?.requestFocus() } }
-    LaunchedEffect(sub) { if (sub != null) { delay(60); runCatching { first.requestFocus() } } }
+    LaunchedEffect(Unit) { muiTakeFocus(tabReqs[tab]) }
+    LaunchedEffect(sub) { if (sub != null) muiTakeFocus(first) }
     fun flip(key: String) = vm.updateSettings {
         val cur = BarPart.parse(it.guideInfoHidden)
         it.copy(guideInfoHidden = BarPart.join(if (key in cur) cur - key else cur + key))

@@ -35,3 +35,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Music and NuTube: their settings now open as a drawer from the right, in the same look as the other pages (Music settings: Left/Right change a value; NuTube settings: same options, switches and rows as before). Nothing was removed.
 
 - Settings: new Music and NuTube sections right below Sports. Each one starts with its on/off switch (the same switch as in Menu & Features) followed by all of its options. Music also has Keep playing while browsing and Background play there. The settings button on the Music and NuTube pages still opens the same options as a drawer.
+
+- Guide pop-ups: Fix match (and the other pop-ups opened from a show's menu or the channel options menu: Program info, Schedule a recording, Rename, Channel number, Past shows, Live TV display and the confirm/PIN boxes) now take the highlight the moment they open, even while Fix match is still searching or finds nothing. Before, the highlight could stay on the guide behind them.
