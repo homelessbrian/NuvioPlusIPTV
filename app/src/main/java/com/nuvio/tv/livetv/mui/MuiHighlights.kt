@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.mui
 
+import com.nuvio.tv.livetv.calendar.keepFocusIn
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.compose.foundation.background
@@ -51,7 +52,7 @@ internal fun HighlightsRow(league: League?, onPlay: (SportsHighlights.Clip) -> U
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
         MuiText(stringResource(R.string.mui_highlights_recaps), size = 24, strong = true, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
         MuiRowScroll(6.dp) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
+        LazyRow(Modifier.keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
             items(clips, key = { it.id }) { c ->
                 Column(Modifier.width(218.dp)) {
                     MuiFocusBox(Modifier.fillMaxWidth().aspectRatio(16f / 9f), shape = RoundedCornerShape(16.dp), scale = 1f, glow = true, onClick = { onPlay(c) }) { _ ->

@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.home
 
+import com.nuvio.tv.livetv.calendar.keepFocusIn
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -220,6 +221,7 @@ private fun ChannelsRow(
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         HomeRowScroll(style.startPadding) {
         LazyRow(
+            modifier = Modifier.keepFocusIn(right = true),
             state = listState,
             contentPadding = PaddingValues(start = style.startPadding, end = maxOf(style.startPadding, 24.dp), top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(style.cardSpacing)
@@ -481,6 +483,7 @@ private fun SportsRow(
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         HomeRowScroll(style.startPadding) {
         LazyRow(
+            modifier = Modifier.keepFocusIn(right = true),
             state = listState,
             contentPadding = PaddingValues(start = style.startPadding, end = maxOf(style.startPadding, 24.dp), top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(style.cardSpacing)

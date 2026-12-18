@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.mui
 
+import com.nuvio.tv.livetv.calendar.keepFocusIn
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.compose.foundation.border
@@ -189,7 +190,7 @@ internal fun MuiUfcPage(
         if (trailers.isNotEmpty()) {
             item(key = "trailers-title") { MuiText(stringResource(R.string.mui_trailers_highlights), size = 24, strong = true) }
             item(key = "trailers") {
-                LazyRow(Modifier.muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
+                LazyRow(Modifier.muiRememberFocus().keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                     items(trailers, key = { it.id }) { ev ->
                         val art = arts[ev.id]
                         val image = art?.thumb ?: art?.fanart ?: art?.banner ?: art?.poster
@@ -224,7 +225,7 @@ internal fun MuiUfcPage(
         }
         item(key = "events-title") { MuiText(stringResource(R.string.iptv_sports_events), size = 24, strong = true) }
         item(key = "events") {
-            LazyRow(Modifier.muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
+            LazyRow(Modifier.muiRememberFocus().keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                 items(shown, key = { it.id }) { ev ->
                     // Today's event, or else the next one within a week, stands out (accent frame and a TODAY / NEXT tag);
                     // events that are over say Replay, so they are never mistaken for what is coming.

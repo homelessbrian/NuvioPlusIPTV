@@ -118,7 +118,7 @@ With **Show preview** off, **OK** on a channel opens it full screen, and leaving
 
 The **Channels** tab works the same way at the ends of the channel list. **Search** at the top of the group lists filters the guide to the channels whose name or number matches, plus channels showing a show by that name now or in the next day. **Search** in the ⚙ menu opens the full search, as a search from the guide.
 
-**Everywhere in the new look:** coming back into a list, row or grid lands on the item you were last on (the first time: the playing channel, the tab you are on or the option picked). Coming into a row of tabs from above or below lands on the tab you are on; only **◀ / ▶** inside the row switch tabs. While a side panel or menu is open it keeps every button to itself: **◀** never opens the main menu, and **Back** closes it and puts the highlight back on the button that opened it.
+**Everywhere in the new look:** coming back into a list, row or grid lands on the item you were last on (the first time: the playing channel, the tab you are on or the option picked). Coming into a row of tabs from above or below lands on the tab you are on; only **◀ / ▶** inside the row switch tabs. **▶** on the last card of a row of cards (My Sports, All Events, Calendar, On Demand Tidy View, Home Live TV rows and the like) just stops there; it never jumps up to the top bar. While a side panel or menu is open it keeps every button to itself: **◀** never opens the main menu, and **Back** closes it and puts the highlight back on the button that opened it.
 
 ### Update failed card with the Modern Interface
 

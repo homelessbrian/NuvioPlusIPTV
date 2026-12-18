@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.mui
 
+import com.nuvio.tv.livetv.calendar.keepFocusIn
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.activity.compose.BackHandler
@@ -1202,7 +1203,7 @@ private fun Sections(
         if (leagueObj != null) item(key = "league-head") { LeagueHeader(leagueObj, if (hasTable) onTable else null) }
         if (leagueObj == null && circles && d.sportLeagues.isNotEmpty()) item(key = "league-circles") {
             MuiRowScroll {
-            LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
+            LazyRow(Modifier.glowRoom().muiRememberFocus().keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
                 items(d.sportLeagues.take(7), key = { it.id }) { l -> LeagueBubble(l, l.name, LEAGUE_D, Modifier.width(136.dp)) { onLeague(l) } }
                 item { LeagueBubble(null, stringResource(R.string.mui_see_all), LEAGUE_D, Modifier.width(136.dp), icon = Icons.Filled.ChevronRight, onClick = onSeeAll) }
             }
@@ -1230,7 +1231,7 @@ private fun Sections(
                     val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
                     LaunchedEffect(Unit) { val i = list.indexOfFirst { it.id == ReturnCard.id }; if (i >= 0) rowState.scrollToItem(i) }
                     GameRowScroll { pad ->
-                    LazyRow(Modifier.glowRoom().muiRememberFocus(), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
+                    LazyRow(Modifier.glowRoom().muiRememberFocus().keepFocusIn(right = true), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                         items(list, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
@@ -1256,7 +1257,7 @@ private fun Sections(
                 }
                 Spacer(Modifier.height(10.dp))
                 MuiRowScroll {
-                LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = ROW_END) {
+                LazyRow(Modifier.glowRoom().muiRememberFocus().keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = ROW_END) {
                     items(d.sportLeagues, key = { it.id }) { l -> LeagueTile(l) { onLeague(l) } }
                 }
                 }
@@ -1410,7 +1411,7 @@ private fun MyRows(
                     SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes), size = 20)
                     Spacer(Modifier.height(4.dp))
                     GameRowScroll { pad ->
-                    LazyRow(Modifier.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
+                    LazyRow(Modifier.glowRoom().muiRememberFocus().keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                         items(page.heroes, key = { it.id }) { ev ->
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
@@ -1450,7 +1451,7 @@ private fun MyRows(
                 LaunchedEffect(start) { if (!rowFocused && !browsed && rowState.firstVisibleItemIndex != start) rowState.scrollToItem(start) }
                 Box(Modifier.fillMaxWidth()) {
                 GameRowScroll { pad ->
-                LazyRow(Modifier.glowRoom().muiRememberFocus(startReq).onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) browsed = true }, state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
+                LazyRow(Modifier.glowRoom().muiRememberFocus(startReq).keepFocusIn(right = true).onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) browsed = true }, state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         ReturnFocusTo(ev.id, opener)
@@ -1467,7 +1468,7 @@ private fun MyRows(
         item(key = "followed") {
             MuiRowScroll {
             val placement = if (hasGames) Modifier.fillParentMaxHeight().focusGroup() else Modifier
-            LazyRow(placement.glowRoom().muiRememberFocus(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
+            LazyRow(placement.glowRoom().muiRememberFocus().keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
                 items(followed, key = { it.id }) { l -> LeagueBubble(l, l.name, LEAGUE_D, Modifier.width(136.dp), onLong = { onMoveLeague(l) }) { onLeague(l) } }
                 item { LeagueBubble(null, stringResource(R.string.mui_follow_more), LEAGUE_D, Modifier.width(136.dp), icon = Icons.Filled.Add, onClick = onFollow) }
             }
