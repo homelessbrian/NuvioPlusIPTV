@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -321,12 +322,13 @@ internal fun MusicNowPlayingScreen(
             } else {
                 Row(
                     Modifier.weight(1f).fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(36.dp),
+                    // Artwork and details sit together as one group, centred on the screen.
+                    horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        Modifier.weight(0.92f).fillMaxHeight(),
-                        contentAlignment = Alignment.Center
+                        Modifier.width(320.dp).fillMaxHeight(),
+                        contentAlignment = Alignment.CenterStart
                     ) {
                         Box(
                             Modifier.size(300.dp),
@@ -350,7 +352,7 @@ internal fun MusicNowPlayingScreen(
                     }
 
                     Column(
-                        Modifier.weight(1.08f).fillMaxHeight(),
+                        Modifier.widthIn(max = 560.dp).weight(1f, fill = false).fillMaxHeight(),
                         verticalArrangement = Arrangement.Center
                     ) {
                         val source = song?.let {

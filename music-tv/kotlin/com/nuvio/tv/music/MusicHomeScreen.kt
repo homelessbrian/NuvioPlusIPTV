@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -435,14 +436,15 @@ private fun MusicHero(
             .padding(horizontal = 18.dp, vertical = 18.dp)
     ) {
         Row(
+            Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(21.dp)
+            horizontalArrangement = Arrangement.spacedBy(40.dp, Alignment.CenterHorizontally)
         ) {
-            // The mockup splits the hero 1.02fr / 0.98fr, with the record centred in the
-            // artwork column instead of hugging the left edge.
+            // Artwork (with the record peeking out) and the text sit together as one group,
+            // centred in the hero, instead of being split into two halves.
             Box(
-                Modifier.weight(1.02f),
-                contentAlignment = Alignment.Center
+                Modifier.width(254.dp),
+                contentAlignment = Alignment.CenterStart
             ) {
                 Box(
                     Modifier.size(212.dp),
@@ -464,7 +466,7 @@ private fun MusicHero(
                     )
                 }
             }
-            Column(Modifier.weight(0.98f)) {
+            Column(Modifier.widthIn(max = 520.dp).weight(1f, fill = false)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

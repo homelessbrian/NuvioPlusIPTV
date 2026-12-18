@@ -27,3 +27,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Music: pressing Down (or Up) on a card now always goes to the next row, instead of sometimes jumping along the row to a taller square card (like "The Dress" in Quick picks).
 
 - Card rows: pressing Right on the last card of a row now just stops there instead of jumping up to the top bar or menu (My Sports, All Events, league rows, Highlights, UFC, On Demand Tidy View, episode rows and the Live TV rows on Home). The Calendar already worked this way.
+
+- Music: the Home hero and the Now Playing screen now sit centred as one group (artwork and details together) instead of leaning to one side. The account and settings buttons at the top right are round icons that show their name when you highlight them.

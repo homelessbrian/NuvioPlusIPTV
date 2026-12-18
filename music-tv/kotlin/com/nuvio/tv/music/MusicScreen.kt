@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -1067,24 +1068,11 @@ private fun NowPlayingChip(
 
 @Composable
 private fun MusicSettingsButton(onClick: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    Box(
-        Modifier
-            .size(30.dp)
-            .clip(CircleShape)
-            .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
-            .border(
-                2.dp,
-                if (focused) MusicPalette.text else MusicPalette.border,
-                CircleShape
-            )
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
+    val label = stringResource(R.string.music_settings_content_description)
+    MusicRoundTopButton(label = label, onClick = onClick) { focused ->
         Icon(
             Icons.Default.Settings,
-            contentDescription = stringResource(R.string.music_settings_content_description),
+            contentDescription = label.takeUnless { focused },
             tint = if (focused) MusicPalette.text else MusicPalette.textSecondary,
             modifier = Modifier.size(17.dp)
         )
@@ -1093,34 +1081,62 @@ private fun MusicSettingsButton(onClick: () -> Unit) {
 
 @Composable
 private fun MusicAccountButton(name: String?, avatar: String?, onClick: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    Box(
-        Modifier
-            .size(30.dp)
-            .clip(CircleShape)
-            .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
-            .border(
-                2.dp,
-                if (focused) MusicPalette.text else MusicPalette.border,
-                CircleShape
-            )
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
+    val label = name ?: stringResource(R.string.music_p2_sign_in_to_youtube_music)
+    MusicRoundTopButton(label = label, onClick = onClick) { focused ->
         if (avatar != null) {
             AsyncImage(
                 model = avatar,
-                contentDescription = name ?: stringResource(R.string.music_p2_youtube_music_account),
+                contentDescription = if (focused) null else name ?: stringResource(R.string.music_p2_youtube_music_account),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().clip(CircleShape)
+                modifier = Modifier.size(26.dp).clip(CircleShape)
             )
         } else {
             Icon(
                 Icons.Default.AccountCircle,
-                contentDescription = if (name == null) stringResource(R.string.music_p2_sign_in_to_youtube_music) else name,
+                contentDescription = label.takeUnless { focused },
                 tint = if (focused) MusicPalette.text else MusicPalette.textSecondary,
                 modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+/**
+ * A round top-right button: just its icon until the remote lands on it, then it widens to show its name
+ * too (same idea as the round buttons on the other new-look pages). It grows leftwards, so the right edge stays put.
+ */
+@Composable
+private fun MusicRoundTopButton(
+    label: String,
+    onClick: () -> Unit,
+    icon: @Composable (focused: Boolean) -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(50)
+    Row(
+        Modifier
+            .height(30.dp)
+            .widthIn(min = 30.dp)
+            .clip(shape)
+            .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
+            .border(2.dp, if (focused) MusicPalette.text else MusicPalette.border, shape)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick)
+            .padding(end = if (focused) 12.dp else 0.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { icon(focused) }
+        if (focused) {
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = label,
+                color = MusicPalette.text,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 180.dp)
             )
         }
     }
