@@ -41,6 +41,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Dns
@@ -190,6 +192,8 @@ private fun settingsSectionSpec(category: SettingsCategory): SettingsSectionSpec
     SettingsCategory.LIVE_TV -> SettingsSectionSpec(category, stringResource(R.string.iptv_settings_live_tv), Icons.Default.LiveTv, destination = SettingsSectionDestination.Inline)
     SettingsCategory.ON_DEMAND -> SettingsSectionSpec(category, stringResource(R.string.iptv_settings_on_demand), Icons.Default.Movie, destination = SettingsSectionDestination.Inline)
     SettingsCategory.SPORTS -> SettingsSectionSpec(category, "Sports", Icons.Default.EmojiEvents, destination = SettingsSectionDestination.Inline)
+    SettingsCategory.MUSIC -> SettingsSectionSpec(category, stringResource(R.string.media_music_enabled), Icons.Default.MusicNote, destination = SettingsSectionDestination.Inline)
+    SettingsCategory.NUTUBE -> SettingsSectionSpec(category, stringResource(R.string.media_videos_enabled), Icons.Default.OndemandVideo, destination = SettingsSectionDestination.Inline)
     SettingsCategory.SIDE_MENU -> SettingsSectionSpec(category, "Menu & Features", Icons.Default.Menu, destination = SettingsSectionDestination.Inline)
     SettingsCategory.CALENDAR -> SettingsSectionSpec(category, "Calendar", Icons.Default.DateRange, destination = SettingsSectionDestination.Inline)
     SettingsCategory.REMOTE_BUTTONS -> SettingsSectionSpec(category, stringResource(R.string.remote_buttons_title), Icons.Default.SettingsRemote, destination = SettingsSectionDestination.Inline)
@@ -271,6 +275,8 @@ fun SettingsScreen(
             SettingsCategory.LIVE_TV to FocusRequester(),
             SettingsCategory.ON_DEMAND to FocusRequester(),
             SettingsCategory.SPORTS to FocusRequester(),
+            SettingsCategory.MUSIC to FocusRequester(),
+            SettingsCategory.NUTUBE to FocusRequester(),
             SettingsCategory.VPN to FocusRequester(),
             SettingsCategory.SIDE_MENU to FocusRequester(),
             SettingsCategory.CALENDAR to FocusRequester(),
@@ -1190,6 +1196,20 @@ private fun SettingsDetailPane(
         SettingsCategory.CALENDAR -> CalendarSettingsContent(
             initialFocusRequester = if (allowDetailAutofocus) {
                 contentFocusRequesters[SettingsCategory.CALENDAR]
+            } else {
+                null
+            }
+        )
+        SettingsCategory.MUSIC -> com.nuvio.tv.mediaextras.MusicSettingsCategoryContent(
+            initialFocusRequester = if (allowDetailAutofocus) {
+                contentFocusRequesters[SettingsCategory.MUSIC]
+            } else {
+                null
+            }
+        )
+        SettingsCategory.NUTUBE -> com.nuvio.tv.mediaextras.NuTubeSettingsCategoryContent(
+            initialFocusRequester = if (allowDetailAutofocus) {
+                contentFocusRequesters[SettingsCategory.NUTUBE]
             } else {
                 null
             }

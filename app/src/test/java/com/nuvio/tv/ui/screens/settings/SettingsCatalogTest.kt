@@ -29,6 +29,8 @@ class SettingsCatalogTest {
                 SettingsCategory.LIVE_TV,
                 SettingsCategory.ON_DEMAND,
                 SettingsCategory.SPORTS,
+                SettingsCategory.MUSIC,
+                SettingsCategory.NUTUBE,
                 SettingsCategory.CALENDAR,
                 SettingsCategory.VPN,
                 SettingsCategory.INTEGRATION,

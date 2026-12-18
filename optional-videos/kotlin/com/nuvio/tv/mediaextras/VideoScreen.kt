@@ -12,6 +12,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -112,12 +115,68 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
                 subtitle = "Account, playback and what you see",
                 onClose = { settings = false },
             ) {
-                YouTubeSettingsContent(account, initialFocusRequester = first)
+                YouTubeSettingsContent(account, initialFocusRequester = first, drawer = true)
             }
             LaunchedEffect(first) { kotlinx.coroutines.delay(120); runCatching { first.requestFocus() } }
         }
         else -> CompositionLocalProvider(LocalForkPageInset provides 0.dp) {
             YouTubeScreen(onPlay = ::play, onOpenSettings = { settings = true }, viewModel = feed, accountViewModel = account)
+        }
+    }
+}
+
+
+/**
+ * Settings › NuTube: the on/off switch and every NuTube option inline, in Nuvio's own settings look. Opens the same
+ * account scope as the NuTube page while it is shown (and gives it back when you leave), so signing in works here too.
+ */
+@Composable
+internal fun NuTubeSettingsInline(
+    enabled: Boolean,
+    onEnabledChange: () -> Unit,
+    initialFocusRequester: FocusRequester?,
+) {
+    val context = LocalContext.current
+    val app = context.applicationContext
+    val profile = LocalMediaAccess.current?.profile
+    val owner = remember(profile) { VideoOwner() }
+    var ready by remember(owner, enabled) { mutableStateOf(false) }
+    if (enabled && profile != null) {
+        LaunchedEffect(owner) {
+            try {
+                withContext(Dispatchers.IO) { YouTubeAccountScopes.open(app, profile, owner) }
+                ready = true
+                awaitCancellation()
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                ready = false
+            } finally {
+                owner.viewModelStore.clear()
+                withContext(Dispatchers.IO + NonCancellable) { YouTubeAccountScopes.leaveVideos(app, profile, owner) }
+            }
+        }
+    }
+    androidx.compose.foundation.layout.Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.nuvio.tv.ui.theme.NuvioTheme.spacing.md)
+    ) {
+        com.nuvio.tv.ui.screens.settings.SettingsDetailHeader(
+            title = stringResource(R.string.media_videos_enabled),
+            subtitle = stringResource(R.string.media_videos_hint)
+        )
+        com.nuvio.tv.ui.screens.settings.SettingsGroupCard {
+            com.nuvio.tv.ui.screens.settings.SettingsToggleRow(
+                title = stringResource(R.string.media_videos_enabled),
+                subtitle = stringResource(R.string.media_videos_hint),
+                checked = enabled,
+                onToggle = onEnabledChange,
+                modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+            )
+        }
+        if (enabled && ready) {
+            val account = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
+            YouTubeSettingsContent(account)
         }
     }
 }

@@ -25,6 +25,8 @@ internal enum class SettingsCategory(val group: SettingsRailGroup) {
     LIVE_TV(SettingsRailGroup.EXTRAS), // Live TV fork
     ON_DEMAND(SettingsRailGroup.EXTRAS), // Live TV fork
     SPORTS(SettingsRailGroup.EXTRAS), // Live TV fork
+    MUSIC(SettingsRailGroup.EXTRAS),
+    NUTUBE(SettingsRailGroup.EXTRAS),
     CALENDAR(SettingsRailGroup.EXTRAS), // Live TV fork
     VPN(SettingsRailGroup.EXTRAS),
     INTEGRATION(SettingsRailGroup.SERVICES),
@@ -48,6 +50,7 @@ internal fun visibleSettingsCategories(
         SettingsCategory.WATCH_PARTY -> isWatchPartyAvailable
         SettingsCategory.DEBUG -> isDebugBuild && !isEssentialMode
         SettingsCategory.EXPERIENCE -> false
+        SettingsCategory.NUTUBE -> com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE
         else -> true
     }
 }

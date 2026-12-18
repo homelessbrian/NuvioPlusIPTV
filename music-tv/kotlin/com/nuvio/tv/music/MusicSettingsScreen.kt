@@ -8,6 +8,7 @@
 package com.nuvio.tv.music
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,6 +29,36 @@ import com.nuvio.tv.livetv.mui.MuiSidePanel
  */
 @Composable
 internal fun MusicSettingsScreen(onClose: () -> Unit) {
+    val firstFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(120)
+        runCatching { firstFocus.requestFocus() }
+    }
+    MuiSidePanel(
+        title = stringResource(R.string.music_settings_screen_title),
+        subtitle = stringResource(R.string.music_settings_subtitle),
+        onClose = onClose,
+    ) {
+        MusicSettingsBody(
+            first = firstFocus,
+            choice = { title, detail, options, selected, onSelect, requester ->
+                MuiChoiceRow(title, detail, options, selected, onSelect, requester = requester)
+            },
+            group = { title, content -> MuiSettingsGroup(title = title, content = content) },
+        )
+    }
+}
+
+/**
+ * Every Music option, drawn by [choice] and [group] so the drawer on the Music page (Modern rows) and the Music
+ * category in Settings (Nuvio rows) show the same list and write the same saved values.
+ */
+@Composable
+internal fun MusicSettingsBody(
+    first: FocusRequester?,
+    choice: @Composable (String, String?, List<String>, Int, (Int) -> Unit, FocusRequester?) -> Unit,
+    group: @Composable (String, @Composable ColumnScope.() -> Unit) -> Unit,
+) {
     val context = LocalContext.current
     val audioQuality by MusicSettings.audioQuality.collectAsState()
     val autoplay by MusicSettings.autoplay.collectAsState()
@@ -39,116 +70,83 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
     val downloadQuality by MusicSettings.downloadQuality.collectAsState()
     val wifiOnlyDownloads by MusicSettings.wifiOnlyDownloads.collectAsState()
     val playback by MusicPlayer.state.collectAsState()
-    val firstFocus = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
         MusicSettings.init(context)
     }
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(120)
-        runCatching { firstFocus.requestFocus() }
-    }
 
-    MuiSidePanel(
-        title = stringResource(R.string.music_settings_screen_title),
-        subtitle = stringResource(R.string.music_settings_subtitle),
-        onClose = onClose,
-    ) {
-        Column {
-            MuiSettingsGroup(title = "Playback") {
-                MuiChoiceRow(
-                    title = stringResource(R.string.music_settings_audio_quality),
-                    detail = audioQuality.detail,
-                    options = MusicAudioQuality.entries.map { it.label },
-                    selectedIndex = MusicAudioQuality.entries.indexOf(audioQuality),
-                    onSelect = { MusicPlayer.setAudioQuality(MusicAudioQuality.entries[it]) },
-                    requester = firstFocus,
-                )
-                MuiChoiceRow(
-                    title = stringResource(R.string.music_settings_autoplay),
-                    detail = stringResource(R.string.music_settings_detail_radio),
-                    options = listOf("Off", "On"),
-                    selectedIndex = if (autoplay) 1 else 0,
-                    onSelect = { MusicPlayer.setAutoplay(it == 1) },
-                )
-                MuiChoiceRow(
-                    title = stringResource(R.string.music_settings_track_transition),
-                    detail = stringResource(R.string.music_settings_detail_gapless),
-                    options = listOf("Gapless", "Fade 2s", "Fade 4s"),
-                    selectedIndex = when (fadeSeconds) {
-                        2 -> 1
-                        4 -> 2
-                        else -> 0
-                    },
-                    onSelect = { MusicPlayer.setFadeSeconds(if (it == 0) 0 else it * 2) },
-                )
-                MuiChoiceRow(
-                    title = stringResource(R.string.music_settings_skip_silence),
-                    detail = stringResource(R.string.music_settings_detail_skip_silence),
-                    options = listOf("Off", "On"),
-                    selectedIndex = if (skipSilence) 1 else 0,
-                    onSelect = { MusicPlayer.setSkipSilence(it == 1) },
-                )
-            }
+    Column {
+        group("Playback") {
+            choice(
+                stringResource(R.string.music_settings_audio_quality), audioQuality.detail,
+                MusicAudioQuality.entries.map { it.label }, MusicAudioQuality.entries.indexOf(audioQuality),
+                { MusicPlayer.setAudioQuality(MusicAudioQuality.entries[it]) }, first
+            )
+            choice(
+                stringResource(R.string.music_settings_autoplay), stringResource(R.string.music_settings_detail_radio),
+                listOf("Off", "On"), if (autoplay) 1 else 0,
+                { MusicPlayer.setAutoplay(it == 1) }, null
+            )
+            choice(
+                stringResource(R.string.music_settings_track_transition), stringResource(R.string.music_settings_detail_gapless),
+                listOf("Gapless", "Fade 2s", "Fade 4s"),
+                when (fadeSeconds) {
+                    2 -> 1
+                    4 -> 2
+                    else -> 0
+                },
+                { MusicPlayer.setFadeSeconds(if (it == 0) 0 else it * 2) }, null
+            )
+            choice(
+                stringResource(R.string.music_settings_skip_silence), stringResource(R.string.music_settings_detail_skip_silence),
+                listOf("Off", "On"), if (skipSilence) 1 else 0,
+                { MusicPlayer.setSkipSilence(it == 1) }, null
+            )
+        }
 
-            val speeds = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
-            MuiSettingsGroup(title = "Sound") {
-                MuiChoiceRow(
-                    title = stringResource(R.string.music_settings_playback_speed),
-                    detail = stringResource(R.string.music_settings_detail_lyrics_speed),
-                    options = speeds.map(::speedLabel),
-                    selectedIndex = speeds.indexOf(playbackSpeed).coerceAtLeast(0),
-                    onSelect = { MusicPlayer.setPlaybackSpeed(speeds[it]) },
-                )
-                MuiChoiceRow(
-                    title = stringResource(R.string.music_settings_equalizer),
-                    detail = if (equalizerAvailable) {
-                        stringResource(R.string.music_settings_applied)
-                    } else {
-                        stringResource(R.string.music_settings_unsupported)
-                    },
-                    options = MusicEqualizerPreset.entries.map { it.label },
-                    selectedIndex = MusicEqualizerPreset.entries.indexOf(equalizerPreset),
-                    onSelect = { MusicPlayer.setEqualizerPreset(MusicEqualizerPreset.entries[it]) },
-                )
-            }
+        val speeds = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
+        group("Sound") {
+            choice(
+                stringResource(R.string.music_settings_playback_speed), stringResource(R.string.music_settings_detail_lyrics_speed),
+                speeds.map(::speedLabel), speeds.indexOf(playbackSpeed).coerceAtLeast(0),
+                { MusicPlayer.setPlaybackSpeed(speeds[it]) }, null
+            )
+            choice(
+                stringResource(R.string.music_settings_equalizer),
+                if (equalizerAvailable) stringResource(R.string.music_settings_applied) else stringResource(R.string.music_settings_unsupported),
+                MusicEqualizerPreset.entries.map { it.label }, MusicEqualizerPreset.entries.indexOf(equalizerPreset),
+                { MusicPlayer.setEqualizerPreset(MusicEqualizerPreset.entries[it]) }, null
+            )
+        }
 
-            MuiSettingsGroup(title = "Downloads") {
-                MuiChoiceRow(
-                    title = stringResource(R.string.music_settings_download_quality),
-                    detail = "${downloadQuality.detail} · applies to new downloads.",
-                    options = MusicAudioQuality.entries.map { it.label },
-                    selectedIndex = MusicAudioQuality.entries.indexOf(downloadQuality),
-                    onSelect = { MusicSettings.setDownloadQuality(MusicAudioQuality.entries[it]) },
-                )
-                MuiChoiceRow(
-                    title = stringResource(R.string.music_settings_wifi_only),
-                    detail = if (wifiOnlyDownloads) {
-                        stringResource(R.string.music_settings_downloads_wait)
-                    } else {
-                        stringResource(R.string.music_settings_downloads_mobile)
-                    },
-                    options = listOf("Off", "On"),
-                    selectedIndex = if (wifiOnlyDownloads) 1 else 0,
-                    onSelect = { MusicSettings.setWifiOnlyDownloads(it == 1) },
-                )
-            }
+        group("Downloads") {
+            choice(
+                stringResource(R.string.music_settings_download_quality), "${downloadQuality.detail} · applies to new downloads.",
+                MusicAudioQuality.entries.map { it.label }, MusicAudioQuality.entries.indexOf(downloadQuality),
+                { MusicSettings.setDownloadQuality(MusicAudioQuality.entries[it]) }, null
+            )
+            choice(
+                stringResource(R.string.music_settings_wifi_only),
+                if (wifiOnlyDownloads) stringResource(R.string.music_settings_downloads_wait) else stringResource(R.string.music_settings_downloads_mobile),
+                listOf("Off", "On"), if (wifiOnlyDownloads) 1 else 0,
+                { MusicSettings.setWifiOnlyDownloads(it == 1) }, null
+            )
+        }
 
-            val timerOptions = listOf<Int?>(null, 15, 30, 45, 60, 90)
-            val remaining = playback.sleepTimerRemainingMs
-            MuiSettingsGroup(title = "Timer") {
-                MuiChoiceRow(
-                    title = stringResource(R.string.music_settings_sleep_timer),
-                    detail = if (playback.sleepTimerMinutes != null && remaining != null) {
-                        stringResource(R.string.music_settings_pauses_in, formatMusicTime(remaining))
-                    } else {
-                        stringResource(R.string.music_settings_pauses_after)
-                    },
-                    options = timerOptions.map { if (it == null) "Off" else "${it}m" },
-                    selectedIndex = timerOptions.indexOf(playback.sleepTimerMinutes).coerceAtLeast(0),
-                    onSelect = { MusicPlayer.setSleepTimer(timerOptions[it]) },
-                )
-            }
+        val timerOptions = listOf<Int?>(null, 15, 30, 45, 60, 90)
+        val remaining = playback.sleepTimerRemainingMs
+        group("Timer") {
+            choice(
+                stringResource(R.string.music_settings_sleep_timer),
+                if (playback.sleepTimerMinutes != null && remaining != null) {
+                    stringResource(R.string.music_settings_pauses_in, formatMusicTime(remaining))
+                } else {
+                    stringResource(R.string.music_settings_pauses_after)
+                },
+                timerOptions.map { if (it == null) "Off" else "${it}m" },
+                timerOptions.indexOf(playback.sleepTimerMinutes).coerceAtLeast(0),
+                { MusicPlayer.setSleepTimer(timerOptions[it]) }, null
+            )
         }
     }
 }

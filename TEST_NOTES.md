@@ -33,3 +33,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Music: new "Background play" switch (Settings › Menu & Features, next to "Keep playing while browsing"). When it is on, music keeps playing after you press Home and leave Nuvio. It is off by default, so music still pauses when you leave unless you turn it on.
 
 - Music and NuTube: their settings now open as a drawer from the right, in the same look as the other pages (Music settings: Left/Right change a value; NuTube settings: same options, switches and rows as before). Nothing was removed.
+
+- Settings: new Music and NuTube sections right below Sports. Each one starts with its on/off switch (the same switch as in Menu & Features) followed by all of its options. Music also has Keep playing while browsing and Background play there. The settings button on the Music and NuTube pages still opens the same options as a drawer.
