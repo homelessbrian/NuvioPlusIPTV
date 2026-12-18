@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.input.key.Key
@@ -74,6 +75,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -384,6 +386,18 @@ internal fun MuiGuide(
         }
     }
 
+    /**
+     * Left onto an aired show (catch-up): the times go back far enough to show where it starts (on the half hour),
+     * so the whole highlight is on screen. Without this a long show was only shown half an hour at a time and its
+     * highlight hung off the left edge. Done before the highlight moves, so the edge rule then has nothing to do.
+     * The show on now and later shows keep the guide as it is.
+     */
+    fun revealStart(p: EpgProgram) {
+        if (p.stopMs > now) return
+        val target = slotScrollPx(p.startMs, baseStart - extendBack)
+        if (hScroll.value > target) hScroll.dispatchRawDelta((target - hScroll.value).toFloat())
+    }
+
     val extending = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     var lastLeftStepAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
 
@@ -428,6 +442,7 @@ internal fun MuiGuide(
                     val prev = inWindow(ch, windowStart).filter { it.startMs < before }.maxByOrNull { it.startMs }
                     if (prev != null) {
                         withFrameNanos { }
+                        revealStart(prev)
                         if (runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) return@launch
                     }
                     delay(80)
@@ -641,9 +656,22 @@ internal fun MuiGuide(
                     Instant.ofEpochMilli(edge).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
                 }
             }
-            GuideDayHeading(dayLabels, edgeDayStart, now, Modifier.width(nameW).fillMaxHeight().padding(start = 14.dp, end = 6.dp, bottom = 6.dp))
-            Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
-                Box(Modifier.width(totalW).fillMaxHeight()) {
+            // The day keeps clear of the last RULER_SPILL of the column, where the first time can reach into.
+            GuideDayHeading(dayLabels, edgeDayStart, now, Modifier.width(nameW).fillMaxHeight().padding(start = 14.dp, end = RULER_SPILL, bottom = 6.dp))
+            // The times move with the shows (same scroll), but the first one on screen is drawn whole: centred on its
+            // mark, it reaches into the empty space at the right of the channel column instead of being cut at the
+            // edge. Times whose mark has gone past the edge are hidden, so nothing piles up over the channel column.
+            Box(
+                Modifier.weight(1f).fillMaxHeight().drawWithContent {
+                    clipRect(left = -RULER_SPILL.toPx()) { this@drawWithContent.drawContent() }
+                }
+            ) {
+                Box(
+                    Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(totalW).fillMaxHeight()
+                        .graphicsLayer { translationX = -hScroll.value.toFloat(); clip = false }
+                ) {
+                    fun Modifier.hiddenPastEdge(mark: androidx.compose.ui.unit.Dp) =
+                        graphicsLayer { alpha = if (mark.toPx() < hScroll.value - 1f) 0f else 1f }
                     var t = windowStart
                     while (t < windowEnd) {
                         val x = ppm * ((t - windowStart) / 60_000L).toInt()
@@ -651,19 +679,19 @@ internal fun MuiGuide(
                         val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
                         if (midnight) {
                             Box(
-                                Modifier.align(Alignment.BottomStart).offset(x = x + 4.dp).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
+                                Modifier.align(Alignment.BottomStart).offset(x = x + 4.dp).hiddenPastEdge(x).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
                                     .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
                             ) { MuiText(dayLabels.midnightTag(t, now), size = 13, weight = FontWeight.Bold, color = Mui.Text) }
                         } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
                             MuiText(
                                 formatClock(t, use24h), size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
-                                modifier = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).padding(bottom = 8.dp),
+                                modifier = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).hiddenPastEdge(x).padding(bottom = 8.dp),
                             )
                         }
                         t += HALF_HOUR
                     }
                     if (now in windowStart until windowEnd) Box(
-                        Modifier.align(Alignment.BottomStart).offset(x = nowX - 28.dp).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
+                        Modifier.align(Alignment.BottomStart).offset(x = nowX - 28.dp).hiddenPastEdge(nowX).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
                             .background(Mui.Live).padding(horizontal = 10.dp, vertical = 2.dp)
                     ) { MuiText(formatClock(now, use24h), size = 15, weight = FontWeight.Bold, color = Color.White) }
                 }
@@ -765,6 +793,7 @@ internal fun MuiGuide(
                         // Straight to the show before (skipping any stretch with no listings). The key is always used
                         // here: left to the focus search, a show whose listings had only just arrived wasn't drawn yet,
                         // so nothing took the highlight and Left fell through to the side menu.
+                        revealStart(prev)
                         if (!runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) scope.launch {
                             repeat(3) {
                                 withFrameNanos { }
@@ -1135,6 +1164,9 @@ private fun guideQuality(ch: LiveChannel, played: Map<String, String>, on: Boole
 
 /** Holding Left back through catch-up: the time between steps (the classic guide's pace felt right; faster flew past shows). */
 private const val HELD_LEFT_STEP_MS = 250L
+
+/** How far the first time on the ruler may reach left into the channel column (about half a time's width). */
+private val RULER_SPILL = 40.dp
 
 /** What the guide remembers between key presses: the time Up and Down should land on. */
 private class GuideNav(var anchor: Long) {

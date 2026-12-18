@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Guide: holding Left on a catch-up channel now brings each earlier show's start into view, so the highlight never hangs off the left edge (long shows used to scroll back half an hour at a time). The first time on the time bar shows in full instead of being cut off.
 
 
 ## Rewind Anytime
