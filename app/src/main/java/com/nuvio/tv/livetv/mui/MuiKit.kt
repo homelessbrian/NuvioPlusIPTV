@@ -628,8 +628,12 @@ internal fun MuiFocusBox(
     val fillAlpha = if (focused) 1f else 0f
     // The focus ring, stroke and glow follow the accent colour of Settings > Appearance (read through Mui, like the pills).
     val ringColor = Mui.accent
-    val grow = ModernPrefs.scaleOn && scale != 1f
-    val s by animateFloatAsState(if (focused && grow) scale else 1f, tween(80, easing = androidx.compose.animation.core.LinearOutSlowInEasing), label = "muiFocus")
+    // Guide cells opt out of scaling. They don't need an animation or a graphics layer per cell.
+    val zoom = if (scale == 1f) Modifier else {
+        val s by animateFloatAsState(if (focused && ModernPrefs.scaleOn) scale else 1f,
+            tween(80, easing = androidx.compose.animation.core.LinearOutSlowInEasing), label = "muiFocus")
+        Modifier.graphicsLayer { scaleX = s; scaleY = s }
+    }
     val scope = rememberCoroutineScope()
     val press = remember { PressState() }
     val rep = remember { MuiKeyRepeat() }
@@ -643,7 +647,7 @@ internal fun MuiFocusBox(
         modifier = modifier
             // The focused item is raised above its neighbours, so a neighbour never paints over its ring.
             .zIndex(if (focused) 1f else 0f)
-            .graphicsLayer { scaleX = s; scaleY = s }
+            .then(zoom)
             .focusRequester(own)
             .onFocusChanged {
                 if (focused != it.isFocused) {
