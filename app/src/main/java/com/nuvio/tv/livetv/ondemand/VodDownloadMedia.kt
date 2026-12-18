@@ -39,13 +39,13 @@ internal fun copyVodVideo(
     var count = 0L
     while (true) {
         check(count)
-        val n = input.read(buffer)
+        val n = vodRead { input.read(buffer) }
         if (n < 0) break
         if (n == 0) continue
         count += n
         if (expected >= 0 && count > expected) throw IOException("Longer than expected")
         output.write(buffer, 0, n)
     }
-    if (count == 0L || expected >= 0 && count != expected) throw IOException("Incomplete download")
+    if (count == 0L || expected >= 0 && count != expected) throw VodReadFailure(java.io.EOFException("Incomplete download"))
     return count
 }
