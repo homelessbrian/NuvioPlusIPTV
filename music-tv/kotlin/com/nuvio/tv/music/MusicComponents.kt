@@ -55,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -64,7 +65,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -319,7 +322,7 @@ internal fun MusicCard(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(
+    val cardScale by animateFloatAsState(
         targetValue = if (focused) 1.035f else 1f,
         animationSpec = tween(140),
         label = "musicCardScale"
@@ -329,9 +332,12 @@ internal fun MusicCard(
     Column(
         modifier
             .width(MusicCardWidth)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+            // Drawn bigger, not resized: a resized focused card made the taller square cards in a mixed row
+            // count as "below" it, so Down jumped along the row instead of to the next row.
+            .drawWithContent {
+                scale(cardScale, cardScale, Offset(size.width / 2f, size.height / 2f)) {
+                    this@drawWithContent.drawContent()
+                }
             }
             .onFocusChanged { focused = it.isFocused }
             .clip(cardShape)

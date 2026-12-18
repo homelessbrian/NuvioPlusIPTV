@@ -24,3 +24,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Other
 - Music: Back on the Now Playing screen is handled in one place, which should stop Music from closing by itself when a track starts on the Google TV Streamer (bArKEr's fix; not confirmed it's the cause, so please re-check).
 
+- Music: pressing Down (or Up) on a card now always goes to the next row, instead of sometimes jumping along the row to a taller square card (like "The Dress" in Quick picks).
