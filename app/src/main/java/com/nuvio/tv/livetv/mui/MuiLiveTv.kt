@@ -78,6 +78,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -122,6 +123,7 @@ import com.nuvio.tv.livetv.ui.BarPart
 import com.nuvio.tv.livetv.ui.formatClock
 import com.nuvio.tv.livetv.ui.guideBackdrop
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 
 private val SIDE = 40.dp
@@ -458,22 +460,27 @@ internal fun MuiLiveTvScreen(
     val overlayOpen = channelMenu != null || groupMenu != null || pinFor != null || toolsOpen || displayOpen || searchOpen ||
         pastShowsFor != null || guideShowMenu != null || guideProgramInfo != null || guideFixMatch != null ||
         playlistMenu != null || stationPicker != null
-    // Group duplicate channels: the highlighted station's copies are checked quietly in the background (as in the classic
-    // guide), so OK plays a copy that works.
+    // Observe the highlighted channel only inside the feed checks. A focus move should not
+    // recompose the entire browse screen, even when duplicate grouping is enabled.
     if (!full && !overlayOpen && settings.groupDuplicateChannels) {
-        lastChannel?.let { k -> com.nuvio.tv.livetv.ui.stationChecks(vm, k, ui.alternatives(k)) }
+        val checks: @Composable () -> Unit = {
+            lastChannel?.let { k -> com.nuvio.tv.livetv.ui.stationChecks(vm, k, ui.alternatives(k)) }
+        }
+        checks()
     }
-    // As in the classic guide: left alone for 2 minutes on the guide or the channel list while something plays (no menu
-    // open, the app in front), Live TV goes back to full screen on it.
-    var lastKeyAt by remember { mutableStateOf(System.currentTimeMillis()) }
+    // Observe key activity only while a preview can return to full screen. Updating the
+    // idle timer on key down/up should never invalidate the whole browse screen.
+    var lastKeyAt by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
     val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
-    LaunchedEffect(lastKeyAt, full, overlayOpen, pb.channelKey, windowFocused) {
+    LaunchedEffect(full, overlayOpen, pb.channelKey, windowFocused) {
         if (full || overlayOpen || !windowFocused || pb.channelKey == null) return@LaunchedEffect
-        val wait = GUIDE_IDLE_FULL_SCREEN_MS - (System.currentTimeMillis() - lastKeyAt)
-        delay(wait.coerceAtLeast(5_000L))
-        if (vm.playbackState.value.channelKey == null || vm.playbackState.value.error != null) return@LaunchedEffect
-        com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Guide left alone for 2 min: full screen")
-        goFull()
+        snapshotFlow { lastKeyAt }.collectLatest { last ->
+            val wait = GUIDE_IDLE_FULL_SCREEN_MS - (System.currentTimeMillis() - last)
+            delay(wait.coerceAtLeast(5_000L))
+            if (last != lastKeyAt || vm.playbackState.value.channelKey == null || vm.playbackState.value.error != null) return@collectLatest
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Guide left alone for 2 min: full screen")
+            goFull()
+        }
     }
     LaunchedEffect(full, windowFocused) { lastKeyAt = System.currentTimeMillis() }
     Box(
