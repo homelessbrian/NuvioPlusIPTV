@@ -8,7 +8,6 @@ package com.nuvio.tv.music
 
 import com.nuvio.tv.livetv.mui.Mui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -128,6 +127,7 @@ private enum class NowPlayingTab(@androidx.annotation.StringRes val labelRes: In
 
 @Composable
 internal fun MusicNowPlayingScreen(
+    panels: NowPlayingPanels,
     onClose: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenMusicVideo: (Song, Long) -> Unit,
@@ -191,8 +191,6 @@ internal fun MusicNowPlayingScreen(
     val colors = musicAuroraColors(song?.thumbnailUrl ?: song?.title)
     val playInteraction = remember { MutableInteractionSource() }
     val playFocused by playInteraction.collectIsFocusedAsState()
-    var showPlaylistPicker by remember { mutableStateOf(false) }
-    var lyricsExpanded by remember { mutableStateOf(false) }
     var nowTab by remember { mutableStateOf(NowPlayingTab.LYRICS) }
 
     DisposableEffect(Unit) {
@@ -201,29 +199,17 @@ internal fun MusicNowPlayingScreen(
     }
 
     LaunchedEffect(song?.videoId) {
-        lyricsExpanded = false
+        panels.lyricsExpanded = false
         nowTab = NowPlayingTab.LYRICS
         lyricsViewModel.load(song)
         MusicPlayer.prepareVideoForCurrentTrack()
     }
 
-    LaunchedEffect(showPlaylistPicker) {
-        if (showPlaylistPicker) {
+    LaunchedEffect(panels.showPlaylistPicker) {
+        if (panels.showPlaylistPicker) {
             withFrameNanos { }
             runCatching { firstPickerFocus.requestFocus() }
         }
-    }
-
-    BackHandler(enabled = !showPlaylistPicker && !lyricsExpanded) {
-        onClose()
-    }
-
-    BackHandler(enabled = showPlaylistPicker) {
-        showPlaylistPicker = false
-    }
-
-    BackHandler(enabled = lyricsExpanded && !showPlaylistPicker) {
-        lyricsExpanded = false
     }
 
     LaunchedEffect(windowInfo) {
@@ -307,12 +293,12 @@ internal fun MusicNowPlayingScreen(
                     Spacer(Modifier.width(8.dp))
                 }
                 NowHeaderButton(
-                    icon = if (lyricsExpanded) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                    label = if (lyricsExpanded) stringResource(R.string.music_p2_exit_canvas) else stringResource(R.string.music_p2_canvas_lyrics),
-                    active = lyricsExpanded,
+                    icon = if (panels.lyricsExpanded) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
+                    label = if (panels.lyricsExpanded) stringResource(R.string.music_p2_exit_canvas) else stringResource(R.string.music_p2_canvas_lyrics),
+                    active = panels.lyricsExpanded,
                     onClick = {
-                        lyricsExpanded = !lyricsExpanded
-                        if (lyricsExpanded) nowTab = NowPlayingTab.LYRICS
+                        panels.lyricsExpanded = !panels.lyricsExpanded
+                        if (panels.lyricsExpanded) nowTab = NowPlayingTab.LYRICS
                     }
                 )
                 Spacer(Modifier.width(8.dp))
@@ -325,7 +311,7 @@ internal fun MusicNowPlayingScreen(
 
             Spacer(Modifier.height(10.dp))
 
-            if (lyricsExpanded) {
+            if (panels.lyricsExpanded) {
                 LyricsPanel(
                     state = lyricsState,
                     positionMs = state.positionMs,
@@ -545,7 +531,7 @@ internal fun MusicNowPlayingScreen(
                             MusicActionChip(
                                 icon = Icons.Default.PlaylistAdd,
                                 label = stringResource(R.string.music_screen_playlist),
-                                onClick = { if (song != null) showPlaylistPicker = true }
+                                onClick = { if (song != null) panels.showPlaylistPicker = true }
                             )
                             if (song?.localUri == null) {
                                 MusicActionChip(
@@ -707,19 +693,19 @@ internal fun MusicNowPlayingScreen(
             }
         }
 
-        if (showPlaylistPicker) {
+        if (panels.showPlaylistPicker) {
             PlaylistPickerOverlay(
                 playlists = playlists,
                 firstFocus = firstPickerFocus,
-                onDismiss = { showPlaylistPicker = false },
+                onDismiss = { panels.showPlaylistPicker = false },
                 onPick = { playlist ->
                     song?.let { MusicLibrary.addToPlaylist(playlist.id, it) }
-                    showPlaylistPicker = false
+                    panels.showPlaylistPicker = false
                 },
                 onCreate = {
                     val created = MusicLibrary.createPlaylist()
                     song?.let { MusicLibrary.addToPlaylist(created.id, it) }
-                    showPlaylistPicker = false
+                    panels.showPlaylistPicker = false
                 }
             )
         }
