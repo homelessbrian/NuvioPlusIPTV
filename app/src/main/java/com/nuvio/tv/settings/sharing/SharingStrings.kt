@@ -332,6 +332,7 @@ internal object SharingStrings {
         "live/videos_enabled" to R.string.media_videos_enabled,
         "live/music_enabled" to R.string.media_music_enabled,
         "live/music_while_browsing" to R.string.media_music_while_browsing,
+        "live/music_background_play" to R.string.media_music_background_play,
         "live/side_menu_line" to R.string.sharing_f_live_side_menu_line,
         "live/side_menu_order" to R.string.sharing_f_live_side_menu_order,
         "global:torrent/cache_size" to R.string.sharing_f_global_torrent_cache_size,

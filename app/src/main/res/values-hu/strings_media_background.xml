@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_music_background_play">Lejátszás a háttérben</string>
+    <string name="media_music_background_play_hint">A zene tovább szól, amikor visszatér a kezdőképernyőre.</string>
+</resources>

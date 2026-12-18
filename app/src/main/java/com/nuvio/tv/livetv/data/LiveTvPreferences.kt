@@ -190,6 +190,7 @@ class LiveTvPreferences @Inject internal constructor(
         val videosEnabled = booleanPreferencesKey("videos_enabled")
         val musicEnabled = booleanPreferencesKey("music_enabled")
         val musicWhileBrowsing = booleanPreferencesKey("music_while_browsing")
+        val musicBackgroundPlay = booleanPreferencesKey("music_background_play")
         val sideMenuLine = booleanPreferencesKey("side_menu_line")
         val sideMenuFit = booleanPreferencesKey("side_menu_fit")
         val calendarUpcomingRow = booleanPreferencesKey("calendar_upcoming_row")
@@ -388,7 +389,7 @@ class LiveTvPreferences @Inject internal constructor(
     private val menuBoolKeys: List<Preferences.Key<Boolean>> = listOf(
         Keys.showInSidebar, Keys.onDemandEnabled, Keys.onDemandInSidebar, Keys.recordingsInSidebar,
         Keys.calendarInMenu, Keys.sideMenuLine, Keys.sideMenuFit,
-        Keys.videosEnabled, Keys.musicEnabled, Keys.musicWhileBrowsing
+        Keys.videosEnabled, Keys.musicEnabled, Keys.musicWhileBrowsing, Keys.musicBackgroundPlay
     )
     // A newly created profile must opt in, even if the first profile uses these pages.
     private val optInPages = setOf(Keys.videosEnabled, Keys.musicEnabled)
@@ -563,6 +564,7 @@ class LiveTvPreferences @Inject internal constructor(
         p[own(Keys.videosEnabled, to)] = menuSrc.videosEnabled
         p[own(Keys.musicEnabled, to)] = menuSrc.musicEnabled
         p[own(Keys.musicWhileBrowsing, to)] = menuSrc.musicWhileBrowsing
+        p[own(Keys.musicBackgroundPlay, to)] = menuSrc.musicBackgroundPlay
         p[own(Keys.sideMenuLine, to)] = menuSrc.sideMenuLine
         p[own(Keys.sideMenuFit, to)] = menuSrc.sideMenuFit
         p[own(Keys.sideMenuOrder, to)] = menuSrc.sideMenuOrder
@@ -886,6 +888,7 @@ class LiveTvPreferences @Inject internal constructor(
             videosEnabled = p[Keys.videosEnabled] ?: d.videosEnabled,
             musicEnabled = p[Keys.musicEnabled] ?: d.musicEnabled,
             musicWhileBrowsing = p[Keys.musicWhileBrowsing] ?: d.musicWhileBrowsing,
+            musicBackgroundPlay = p[Keys.musicBackgroundPlay] ?: d.musicBackgroundPlay,
             sideMenuLine = p[Keys.sideMenuLine] ?: d.sideMenuLine,
             sideMenuFit = p[Keys.sideMenuFit] ?: d.sideMenuFit,
             calendarUpcomingRow = p[Keys.calendarUpcomingRow] ?: d.calendarUpcomingRow,
@@ -1353,6 +1356,7 @@ class LiveTvPreferences @Inject internal constructor(
         putMenuBool(Keys.videosEnabled, s.videosEnabled, seenMenu.videosEnabled)
         putMenuBool(Keys.musicEnabled, s.musicEnabled, seenMenu.musicEnabled)
         putMenuBool(Keys.musicWhileBrowsing, s.musicWhileBrowsing, seenMenu.musicWhileBrowsing)
+        putMenuBool(Keys.musicBackgroundPlay, s.musicBackgroundPlay, seenMenu.musicBackgroundPlay)
         putMenuBool(Keys.sideMenuLine, s.sideMenuLine, seenMenu.sideMenuLine)
         putMenuBool(Keys.sideMenuFit, s.sideMenuFit, seenMenu.sideMenuFit)
         p[Keys.calendarUpcomingRow] = s.calendarUpcomingRow

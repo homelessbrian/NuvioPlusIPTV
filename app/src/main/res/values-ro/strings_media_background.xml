@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_music_background_play">Redare în fundal</string>
+    <string name="media_music_background_play_hint">Muzica continuă să cânte când revii la ecranul principal.</string>
+</resources>

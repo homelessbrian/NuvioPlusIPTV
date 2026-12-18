@@ -670,6 +670,8 @@ data class LiveTvSettings(
     val videosEnabled: Boolean = false,
     val musicEnabled: Boolean = false,
     val musicWhileBrowsing: Boolean = true,
+    /** Music keeps playing after you leave the app for the TV home screen. */
+    val musicBackgroundPlay: Boolean = false,
     val sideMenuLine: Boolean = true,
     /** Side menu: draw everything a little smaller when the pages don't fit, instead of scrolling. */
     val sideMenuFit: Boolean = true,
@@ -1204,7 +1206,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-18 01:20"
+    const val KIT_STAMP = "2026-12-18 01:25"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

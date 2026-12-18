@@ -34,7 +34,8 @@ internal fun rememberMediaAccess(profile: Int, settings: LiveTvSettings, route: 
     val music = if (settings.musicEnabled) remember(profile) { MusicSession(context, profile) } else null
     if (music != null) {
         DisposableEffect(music) { onDispose { music.close() } }
-        LifecycleEventEffect(Lifecycle.Event.ON_STOP) { music.pause() }
+        // Leaving for the TV home screen pauses music unless Background play is on.
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (!settings.musicBackgroundPlay) music.pause() }
         LaunchedEffect(route, settings.musicWhileBrowsing, music) {
             if (route != Screen.Music.route && (!settings.musicWhileBrowsing || route == Screen.Player.route ||
                     route == Screen.LiveTvPlayer.route || route == Screen.LiveTvMultiview.route ||

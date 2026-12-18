@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_music_background_play">ব্যাকগ্রাউন্ডে প্লে</string>
+    <string name="media_music_background_play_hint">হোম স্ক্রিনে ফিরে গেলেও গান চলতে থাকবে।</string>
+</resources>

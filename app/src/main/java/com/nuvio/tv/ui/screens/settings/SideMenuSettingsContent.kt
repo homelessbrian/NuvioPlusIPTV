@@ -236,6 +236,12 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
                         checked = s.musicWhileBrowsing,
                         onToggle = { update { it.copy(musicWhileBrowsing = !it.musicWhileBrowsing) } }
                     )
+                    SettingsToggleRow(
+                        title = stringResource(R.string.media_music_background_play),
+                        subtitle = stringResource(R.string.media_music_background_play_hint),
+                        checked = s.musicBackgroundPlay,
+                        onToggle = { update { it.copy(musicBackgroundPlay = !it.musicBackgroundPlay) } }
+                    )
                 }
             }
             item(key = "look") {
