@@ -16,6 +16,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Sports
 - Modern Sports: Back opens the side menu instead of going to Home. On a game's page, playing a channel in the preview window now moves the highlight up to the window so you can see it (OK on it goes full screen), and the preview keeps playing when you scroll down to the channels.
+- My Sports: moving up or down between rows no longer jumps and then slides back (it left a strip of the row above showing and cut off the captions at the bottom); two full rows with their captions fit on screen again (bArKEr's fix).
 
 
 ## Other
+- Music: Back on the Now Playing screen is handled in one place, which should stop Music from closing by itself when a track starts on the Google TV Streamer (bArKEr's fix; not confirmed it's the cause, so please re-check).
+
