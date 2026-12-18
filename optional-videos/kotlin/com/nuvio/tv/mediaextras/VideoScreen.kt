@@ -16,6 +16,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -104,12 +106,15 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
             VideoPlayer(video, feed, details, onPlay = ::play, onClose = { playing = null })
         }
         settings -> {
-            BackHandler { settings = false }
             val first = remember { FocusRequester() }
-            Box(Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 48.dp, vertical = 24.dp)) {
+            com.nuvio.tv.livetv.mui.MuiSidePanel(
+                title = stringResource(R.string.media_videos_enabled),
+                subtitle = "Account, playback and what you see",
+                onClose = { settings = false },
+            ) {
                 YouTubeSettingsContent(account, initialFocusRequester = first)
             }
-            LaunchedEffect(first) { first.requestFocus() }
+            LaunchedEffect(first) { kotlinx.coroutines.delay(120); runCatching { first.requestFocus() } }
         }
         else -> CompositionLocalProvider(LocalForkPageInset provides 0.dp) {
             YouTubeScreen(onPlay = ::play, onOpenSettings = { settings = true }, viewModel = feed, accountViewModel = account)

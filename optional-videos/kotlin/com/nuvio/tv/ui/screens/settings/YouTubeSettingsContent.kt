@@ -28,6 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.MuiActionRow
+import com.nuvio.tv.livetv.mui.MuiSettingsGroup
+import com.nuvio.tv.livetv.mui.MuiSwitchRow
+import com.nuvio.tv.livetv.mui.MuiText
+import androidx.compose.ui.unit.dp
 import com.nuvio.tv.youtube.YouTubeContentRegion
 import com.nuvio.tv.youtube.YouTubeSettings
 import com.nuvio.tv.youtube.YtTab
@@ -90,31 +96,24 @@ internal fun YouTubeSettingsContent(
     var clockOn by remember { mutableStateOf(YouTubeSettings.showClock(context)) }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        SettingsDetailHeader(
-            title = section,
-            subtitle = "Sign in to see your subscriptions and watch history in the $section section"
-        )
-
-        SettingsGroupCard(title = stringResource(R.string.nutube_settings_account)) {
+        MuiSettingsGroup(title = stringResource(R.string.nutube_settings_account)) {
             val first = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
             when {
                 state.code != null -> {
-                    Text(
-                        text = "On your phone or computer, go to ${state.url} and enter:",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = NuvioTheme.colors.TextSecondary,
-                        modifier = Modifier.padding(vertical = NuvioTheme.spacing.sm)
+                    MuiText(
+                        "On your phone or computer, go to ${state.url} and enter:",
+                        size = 14, color = Mui.Dim, maxLines = 3,
+                        modifier = Modifier.padding(vertical = 8.dp)
                     )
-                    Text(
-                        text = state.code.orEmpty(),
-                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-                        color = NuvioTheme.colors.TextPrimary,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = NuvioTheme.spacing.sm)
+                    MuiText(
+                        state.code.orEmpty(),
+                        size = 34, weight = FontWeight.Bold, strong = true,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                     )
-                    SettingsActionRow(
+                    MuiActionRow(
                         title = "Cancel",
                         subtitle = "Waiting for you to approve on your other device",
                         onClick = viewModel::cancelSignIn,
@@ -122,13 +121,13 @@ internal fun YouTubeSettingsContent(
                     )
                 }
                 state.signedIn -> {
-                    SettingsActionRow(
+                    MuiActionRow(
                         title = "Signed in",
                         subtitle = state.accountName ?: "Your YouTube account is connected",
                         onClick = {},
                         enabled = false
                     )
-                    SettingsActionRow(
+                    MuiActionRow(
                         title = "Sign out",
                         subtitle = "Removes the account from this device",
                         onClick = viewModel::signOut,
@@ -137,7 +136,7 @@ internal fun YouTubeSettingsContent(
                     )
                 }
                 else -> {
-                    SettingsActionRow(
+                    MuiActionRow(
                         title = "Sign in",
                         subtitle = state.error ?: "Get a code to enter at youtube.com/activate",
                         onClick = viewModel::startSignIn,
@@ -148,8 +147,8 @@ internal fun YouTubeSettingsContent(
             }
         }
 
-        SettingsGroupCard(title = stringResource(R.string.nutube_settings_header)) {
-            SettingsToggleRow(
+        MuiSettingsGroup(title = stringResource(R.string.nutube_settings_header)) {
+            MuiSwitchRow(
                 title = "Continue watching on Home",
                 subtitle = "Show unfinished videos in a separate row for this profile",
                 checked = homeRow,
@@ -158,7 +157,7 @@ internal fun YouTubeSettingsContent(
                     YouTubeSettings.setContinueWatchingOnHome(context, homeRow)
                 }
             )
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Clock",
                 subtitle = "Show the time in the $section header",
                 checked = clockOn,
@@ -169,8 +168,8 @@ internal fun YouTubeSettingsContent(
             )
         }
 
-        SettingsGroupCard(title = stringResource(R.string.nutube_settings_playback)) {
-            SettingsToggleRow(
+        MuiSettingsGroup(title = stringResource(R.string.nutube_settings_playback)) {
+            MuiSwitchRow(
                 title = "Thumbnail previews with sound",
                 subtitle = "Play a preview when you pause on a thumbnail",
                 checked = videoPreviews,
@@ -179,7 +178,7 @@ internal fun YouTubeSettingsContent(
                     YouTubeSettings.setVideoPreviews(context, videoPreviews)
                 }
             )
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Automatically select subtitles",
                 subtitle = "Use your preferred subtitles when available",
                 checked = autoSubtitles,
@@ -188,13 +187,13 @@ internal fun YouTubeSettingsContent(
                     YouTubeSettings.setAutoSubtitles(context, autoSubtitles)
                 }
             )
-            SettingsActionRow(
+            MuiActionRow(
                 title = "Content region",
                 subtitle = "The country whose videos show in News and Live. Automatic follows this device.",
                 value = contentRegionLabel(contentRegion),
                 onClick = { showContentRegion = true }
             )
-            SettingsActionRow(
+            MuiActionRow(
                 title = "Posters per row",
                 subtitle = "How many videos fit across $section rows and grids",
                 value = "$posterColumns",
@@ -203,7 +202,7 @@ internal fun YouTubeSettingsContent(
                     YouTubeSettings.setPosterColumns(context, posterColumns)
                 }
             )
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Autoplay next video",
                 subtitle = "When a video ends, play a related video, or the next one in the list",
                 checked = autoplay,
@@ -212,7 +211,7 @@ internal fun YouTubeSettingsContent(
                     YouTubeSettings.setAutoplayNext(context, autoplay)
                 }
             )
-            SettingsActionRow(
+            MuiActionRow(
                 title = "Device compatibility",
                 subtitle = YouTubeSettings.compatibilityDescription(context, compatibility),
                 value = YouTubeSettings.compatibilityLabel(context, compatibility),
@@ -226,7 +225,7 @@ internal fun YouTubeSettingsContent(
                     compatibility = next
                 }
             )
-            SettingsActionRow(
+            MuiActionRow(
                 title = "Video format",
                 subtitle = if (YouTubeSettings.compatibilityActive(context))
                     "Auto uses H.264 on this device for smoother playback. Pick H.264 if video stutters."
@@ -248,7 +247,7 @@ internal fun YouTubeSettingsContent(
                     }
                 }
             )
-            SettingsActionRow(
+            MuiActionRow(
                 title = "Default quality",
                 subtitle = if (quality <= 0 && YouTubeSettings.compatibilityActive(context))
                     "Auto currently starts at ${YouTubeSettings.compatibilityMaxHeight(context)}p on this device. You can still change it in the player."
@@ -277,7 +276,7 @@ internal fun YouTubeSettingsContent(
                     }
                 }
             )
-            SettingsActionRow(
+            MuiActionRow(
                 title = "Volume offset",
                 subtitle = "Makes $section quieter or louder than the other sections. Negative is quieter.",
                 value = YouTubeSettings.volumeOffsetLabel(volumeOffset),
@@ -289,11 +288,11 @@ internal fun YouTubeSettingsContent(
             )
         }
 
-        SettingsGroupCard(
+        MuiSettingsGroup(
             title = "DeArrow",
             subtitle = "Community-written titles and thumbnails in place of clickbait. Takes effect the next time a page loads."
         ) {
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Better titles",
                 subtitle = "Plain titles where the community has written one",
                 checked = deTitles,
@@ -302,7 +301,7 @@ internal fun YouTubeSettingsContent(
                     YouTubeSettings.setDeArrowTitles(context, deTitles)
                 }
             )
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Better thumbnails",
                 subtitle = "Thumbnails picked from the video itself",
                 checked = deThumbs,
@@ -313,11 +312,11 @@ internal fun YouTubeSettingsContent(
             )
         }
 
-        SettingsGroupCard(
+        MuiSettingsGroup(
             title = stringResource(R.string.nutube_settings_feeds),
             subtitle = "Leave things out of the $section page. History always shows everything you've watched."
         ) {
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Hide Shorts",
                 subtitle = "Short vertical videos",
                 checked = hideShorts,
@@ -326,7 +325,7 @@ internal fun YouTubeSettingsContent(
                     YouTubeSettings.setHideShorts(context, hideShorts)
                 }
             )
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Hide watched videos",
                 subtitle = "Videos you've mostly watched, on this device or on your account",
                 checked = hideWatched,
@@ -335,7 +334,7 @@ internal fun YouTubeSettingsContent(
                     YouTubeSettings.setHideWatched(context, hideWatched)
                 }
             )
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Hide upcoming videos",
                 subtitle = "Premieres and streams that haven't started, which can't be played yet",
                 checked = hideUpcoming,
@@ -346,13 +345,13 @@ internal fun YouTubeSettingsContent(
             )
         }
 
-        SettingsGroupCard(
+        MuiSettingsGroup(
             title = "Hidden words and channels",
             subtitle = "Videos with these words in the title or channel name, and these channels, stay off the $section page"
         ) {
             // The keyboard only opens once you choose to type, not when you scroll past the field.
             if (!addingWord) {
-                SettingsActionRow(
+                MuiActionRow(
                     title = "Add a word or phrase",
                     subtitle = "Press OK to type one",
                     onClick = { addingWord = true }
@@ -395,7 +394,7 @@ internal fun YouTubeSettingsContent(
                 )
             }
             hiddenWords.forEach { word ->
-                SettingsActionRow(
+                MuiActionRow(
                     title = word,
                     subtitle = "Press OK to stop hiding this word",
                     onClick = {
@@ -405,7 +404,7 @@ internal fun YouTubeSettingsContent(
                 )
             }
             hiddenChannels.forEach { (id, name) ->
-                SettingsActionRow(
+                MuiActionRow(
                     title = name,
                     subtitle = "Hidden channel. Press OK to show it again",
                     onClick = {
@@ -415,20 +414,19 @@ internal fun YouTubeSettingsContent(
                 )
             }
             if (hiddenWords.isEmpty() && hiddenChannels.isEmpty()) {
-                Text(
-                    text = "Nothing hidden yet. Hide a channel from the $section panel in the player.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = NuvioTheme.colors.TextSecondary,
-                    modifier = Modifier.padding(vertical = NuvioTheme.spacing.sm)
+                MuiText(
+                    "Nothing hidden yet. Hide a channel from the $section panel in the player.",
+                    size = 13, color = Mui.Dim, maxLines = 3,
+                    modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
         }
 
-        SettingsGroupCard(
+        MuiSettingsGroup(
             title = stringResource(R.string.nutube_settings_tabs),
             subtitle = "Choose which tabs show along the top of the $section page"
         ) {
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Open on the last tab used",
                 subtitle = "Off: the page always opens on the first tab",
                 checked = rememberTab,
@@ -437,7 +435,7 @@ internal fun YouTubeSettingsContent(
                     YouTubeSettings.setRememberLastTab(context, rememberTab)
                 }
             )
-            SettingsActionRow(
+            MuiActionRow(
                 title = "Change the order",
                 subtitle = "Pick a tab, then move it up or down",
                 onClick = { reordering = true }
@@ -457,7 +455,7 @@ internal fun YouTubeSettingsContent(
             tabOrder.filter { !reordering }.forEach { tab ->
                 val shown = tab.name !in hiddenTabs
                 val onlyOneLeft = shown && YtTab.entries.count { it.name !in hiddenTabs } <= 1
-                SettingsToggleRow(
+                MuiSwitchRow(
                     title = stringResource(tab.titleRes),
                     subtitle = when {
                         onlyOneLeft -> "At least one tab has to stay on"
@@ -474,11 +472,11 @@ internal fun YouTubeSettingsContent(
             }
         }
 
-        SettingsGroupCard(
+        MuiSettingsGroup(
             title = stringResource(R.string.nutube_settings_sponsorblock),
             subtitle = "Skips parts of videos that viewers have marked, such as sponsor reads"
         ) {
-            SettingsToggleRow(
+            MuiSwitchRow(
                 title = "Skip marked segments",
                 subtitle = "Jumps past them and shows what was skipped",
                 checked = sponsorOn,
@@ -488,7 +486,7 @@ internal fun YouTubeSettingsContent(
                 }
             )
             if (sponsorOn) {
-                SettingsToggleRow(
+                MuiSwitchRow(
                     title = "Ask before skipping",
                     subtitle = "Shows a card when a marked part starts; press OK to skip it",
                     checked = sponsorAsk,
@@ -497,7 +495,7 @@ internal fun YouTubeSettingsContent(
                         YouTubeSettings.setSponsorAsk(context, sponsorAsk)
                     }
                 )
-                SettingsToggleRow(
+                MuiSwitchRow(
                     title = "Show a notice when skipping",
                     subtitle = "A short message such as \"Skipped: Sponsor\"",
                     checked = sponsorNotice,
@@ -509,7 +507,7 @@ internal fun YouTubeSettingsContent(
             }
             if (sponsorOn) {
                 YouTubeSettings.sponsorCategories.forEach { (key, label) ->
-                    SettingsToggleRow(
+                    MuiSwitchRow(
                         title = label,
                         subtitle = null,
                         checked = key in categories,
