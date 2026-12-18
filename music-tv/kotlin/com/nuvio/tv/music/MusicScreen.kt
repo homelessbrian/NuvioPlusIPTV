@@ -597,8 +597,9 @@ fun MusicScreen(
     }
 
     if (showNowPlaying) {
-        MusicOverlayDialog(onDismiss = { showNowPlaying = false }) {
+        MusicNowPlayingDialog(onClose = { showNowPlaying = false }) { panels ->
             MusicNowPlayingScreen(
+                panels = panels,
                 onClose = { showNowPlaying = false },
                 onOpenSettings = { showSettings = true },
                 onOpenMusicVideo = { video, startPositionMs ->
@@ -694,9 +695,37 @@ private fun MusicTextTheme(content: @Composable () -> Unit) {
     }
 }
 
+internal class NowPlayingPanels {
+    var showPlaylistPicker by mutableStateOf(false)
+    var lyricsExpanded by mutableStateOf(false)
+}
+
+// Keep Back registration in the dialog window, outside the rapidly recomposing
+// player. Read the current panel at dispatch time, including during track changes.
+@Composable
+internal fun MusicNowPlayingDialog(
+    onClose: () -> Unit,
+    content: @Composable (NowPlayingPanels) -> Unit
+) {
+    val panels = remember { NowPlayingPanels() }
+    MusicOverlayDialog(
+        dismissOnBackPress = true,
+        onDismiss = {
+            when {
+                panels.showPlaylistPicker -> panels.showPlaylistPicker = false
+                panels.lyricsExpanded -> panels.lyricsExpanded = false
+                else -> onClose()
+            }
+        }
+    ) {
+        content(panels)
+    }
+}
+
 @Composable
 private fun MusicOverlayDialog(
     onDismiss: () -> Unit,
+    dismissOnBackPress: Boolean = false,
     content: @Composable () -> Unit
 ) {
     Dialog(
@@ -704,7 +733,7 @@ private fun MusicOverlayDialog(
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false,
-            dismissOnBackPress = false,
+            dismissOnBackPress = dismissOnBackPress,
             dismissOnClickOutside = false
         )
     ) {
