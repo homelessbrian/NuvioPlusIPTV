@@ -225,7 +225,7 @@ internal fun PlaylistDownloadsScreen(
                     onMenu = { pickFolder = true }
                 )
             }
-            Spacer(Modifier.height(if (modern) 8.dp else 20.dp))
+            Spacer(Modifier.height(if (modern) 18.dp else 20.dp))
 
             if (entries.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

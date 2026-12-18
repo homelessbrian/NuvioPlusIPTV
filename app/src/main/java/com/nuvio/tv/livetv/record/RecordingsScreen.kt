@@ -840,7 +840,7 @@ fun RecordingsScreen(
                     onMenu = { pickingChannel = true }
                 )
             }
-            Spacer(Modifier.height(if (modern) 8.dp else 20.dp))
+            Spacer(Modifier.height(if (modern) 18.dp else 20.dp))
             if (recordings.isEmpty() && schedules.isEmpty() && seriesRules.isEmpty() && repeatRules.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
