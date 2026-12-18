@@ -143,7 +143,7 @@ class GuideChannelFiltersTest {
         val refreshRead = CompletableDeferred<Map<String, GuideListings>?>()
         var reads = 0
         val repository = mockk<LiveTvRepository> {
-            every { channels } returns sourceChannels
+            every { guideChannels } returns sourceChannels
             every { status } returns sourceStatus
             every { guideGeneration } returns generation
             coEvery { providerGuideCoverage(any(), any(), any()) } coAnswers {
@@ -195,7 +195,7 @@ class GuideChannelFiltersTest {
             }
         }
         val repository = mockk<LiveTvRepository> {
-            every { channels } returns MutableStateFlow(emptyList())
+            every { guideChannels } returns MutableStateFlow(emptyList())
             every { guideGeneration } returns MutableStateFlow(0)
             every { status } returns MutableStateFlow(LiveTvStatus())
         }
