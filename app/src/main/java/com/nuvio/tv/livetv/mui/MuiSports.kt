@@ -317,6 +317,15 @@ internal fun MuiSportsScreen(
         autoplayLifecycle.lifecycle.addObserver(observer)
         onDispose { autoplayLifecycle.lifecycle.removeObserver(observer) }
     }
+    // Back on the Sports page opens the side menu (like the other menu pages), not Home. Pages and menus drawn over it
+    // take Back themselves first; a game opened from another page (the Calendar) still goes back there.
+    val openSidebar = com.nuvio.tv.LocalOpenSidebar.current
+    val sidebarOpen = com.nuvio.tv.LocalSidebarExpanded.current
+    BackHandler(enabled = !sidebarOpen && origin == null && drawer == null && !followOpen && !manageOpen && !arrangeOpen && tableTeam == null &&
+        moveSport == null && moveLeague == null && pillMenu == null && networkMenu == null && networkPick == null && ufcEvent == null && autoplayGame == null) {
+        openSidebar()
+    }
+
     LaunchedEffect(autoplayGame) {
         val ev = autoplayGame ?: return@LaunchedEffect
         val candidates = matches[ev.id].orEmpty().ifEmpty {

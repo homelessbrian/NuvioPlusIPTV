@@ -363,6 +363,29 @@ internal fun MuiGamePage(
             }
         }
     }
+    // The video window sits at the top of the sheet. Scrolling down to the channels takes it off screen, and a player
+    // with no screen attached is let go after a moment: so the page itself keeps the player attached while a channel
+    // plays in the window (the sound and the stream carry on, the picture is back when you scroll up).
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val previewReq = remember { FocusRequester() }
+    val keepWindow = settings.videoWindow && hasChannels && !finished && windowInUse
+    DisposableEffect(keepWindow) {
+        if (keepWindow) vm.attachPlayer()
+        onDispose { if (keepWindow) vm.detachPlayer() }
+    }
+    // OK on a channel: it plays in the window, and the highlight goes up to the window so the picture is in view
+    // (OK on the window then goes full screen; Down goes back to the channels).
+    var zipUp by remember { mutableStateOf(false) }
+    LaunchedEffect(zipUp, windowInUse) {
+        if (!zipUp || !windowInUse) return@LaunchedEffect
+        listState.scrollToItem(0)
+        repeat(20) {
+            androidx.compose.runtime.withFrameNanos { }
+            if (runCatching { previewReq.requestFocus() }.getOrDefault(false)) { zipUp = false; return@LaunchedEffect }
+        }
+        zipUp = false
+    }
+    LaunchedEffect(zipUp) { if (zipUp) { delay(8_000); zipUp = false } }
     MuiScale {
     Box(Modifier.fillMaxSize().background(Mui.Veil).muiOwnsRemote(onClose)) {
         LazyColumn(
@@ -372,6 +395,7 @@ internal fun MuiGamePage(
                 .focusRequester(panelReq)
                 .focusProperties { exit = { FocusRequester.Cancel } }
                 .focusGroup(),
+            state = listState,
             contentPadding = PaddingValues(horizontal = 28.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -380,7 +404,8 @@ internal fun MuiGamePage(
                 val videoOn = settings.videoWindow && hasChannels && !finished
                 androidx.compose.runtime.SideEffect { MuiGameWindow.shown = videoOn && windowInUse }
                 if (videoOn && windowInUse) Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().height(186.dp)) {
-                    Box(Modifier.width(330.dp).fillMaxHeight()) {
+                    MuiFocusBox(Modifier.width(330.dp).fillMaxHeight(), shape = RoundedCornerShape(18.dp), scale = 1f, requester = previewReq,
+                        onClick = { matches.firstOrNull { it.channel.key == playingKey }?.let(onWatch) }) { _ ->
                         MuiSportsVideo(vm, Modifier.fillMaxSize())
                         val name = ownChannels.firstOrNull { it.channel.key == playingKey }?.channel?.name
                         if (name != null) Row(
@@ -523,6 +548,7 @@ internal fun MuiGamePage(
                             SportsLaunch.openedFromSports(ev.id)
                             SportsLaunch.pickGame(ev.id, m.channel.key)
                             vm.playHere(m)
+                            zipUp = true
                         } else onWatch(m)
                     },
                 )

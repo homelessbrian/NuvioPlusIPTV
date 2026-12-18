@@ -15,6 +15,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Recordings
 
 ## Sports
+- Modern Sports: Back opens the side menu instead of going to Home. On a game's page, playing a channel in the preview window now moves the highlight up to the window so you can see it (OK on it goes full screen), and the preview keeps playing when you scroll down to the channels.
 
 
 ## Other
