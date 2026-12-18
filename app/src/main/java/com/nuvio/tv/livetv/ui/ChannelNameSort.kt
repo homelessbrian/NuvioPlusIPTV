@@ -14,15 +14,22 @@ internal object ChannelNameSort {
 
     fun sort(channels: List<LiveChannel>): List<LiveChannel> {
         if (channels.size < 2) return channels
-        val keyed = channels.map { it to key(it.name) }
-        return keyed.sortedWith { a, b -> compareNatural(a.second, b.second) }.map { it.first }
+        val matchers = ChannelNameMatchers()
+        val keyed = channels.mapTo(ArrayList(channels.size)) { it to key(it.name, matchers) }
+        keyed.sortWith { a, b -> compareNatural(a.second, b.second) }
+        return keyed.map { it.first }
     }
 
     /** The part of [name] that's sorted on: plain lower-case letters and digits, tags in front left out. */
-    fun key(name: String): String {
+    fun key(name: String): String = key(name, null)
+
+    private fun key(name: String, matchers: ChannelNameMatchers?): String {
         KEYS[name]?.let { return it }
         val folded = if (name.all { it.code < 0x80 }) name
-        else Normalizer.normalize(foldFancy(name), Normalizer.Form.NFD).replace(MARKS, "")
+        else {
+            val decomposed = Normalizer.normalize(foldFancy(name), Normalizer.Form.NFD)
+            matchers?.forText(MARKS, decomposed)?.replaceAll("") ?: decomposed.replace(MARKS, "")
+        }
         val plain = folded.lowercase()
         val key = stripLeadingTags(plain).ifEmpty { plain.trim() }
         // Guide rebuilds sort the same names again and again; big playlists stay well under the cap.
