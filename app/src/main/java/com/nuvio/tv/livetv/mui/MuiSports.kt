@@ -1322,6 +1322,35 @@ internal fun SportsColumn(
     }
 }
 
+/** Full screen is above the second card. Enter on the first card until the row has a saved focus. */
+@Composable
+internal fun LiveTodayRow(
+    events: List<SportsEvent>,
+    state: LazyListState = rememberLazyListState(),
+    card: @Composable (SportsEvent, FocusRequester) -> Unit,
+) {
+    // Restore on the LazyRow itself, inside the side-key group. Restoring the
+    // outer group would always choose its one child and lose the saved card.
+    val first = remember { FocusRequester() }
+    GameRowScroll { pad ->
+        LazyRow(
+            Modifier.glowRoom().keepFocusIn(right = true).muiRememberFocus(first),
+            state = state,
+            horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
+            contentPadding = pad,
+        ) {
+            itemsIndexed(events, key = { _, event -> event.id }) { index, event ->
+                // If a live update removes the saved game, re-enter on the leading visible card.
+                val leading by remember(state, index) {
+                    androidx.compose.runtime.derivedStateOf { state.firstVisibleItemIndex == index }
+                }
+                val opener = if (leading) first else remember { FocusRequester() }
+                card(event, opener)
+            }
+        }
+    }
+}
+
 @Composable
 private fun MyRows(
     vm: SportsViewModel,
@@ -1410,15 +1439,10 @@ private fun MyRows(
                 Column(rowPlacement()) {
                     SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes), size = 20)
                     Spacer(Modifier.height(4.dp))
-                    GameRowScroll { pad ->
-                    LazyRow(Modifier.glowRoom().muiRememberFocus().keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
-                        items(page.heroes, key = { it.id }) { ev ->
-                            val opener = remember { FocusRequester() }
-                            ReturnFocusTo(ev.id, opener)
-                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, modifier = Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
-                                requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
-                        }
-                    }
+                    LiveTodayRow(page.heroes) { ev, opener ->
+                        ReturnFocusTo(ev.id, opener)
+                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, modifier = Modifier.width(CARD_W).spotOn(ev), reminded = ev.id in reminders,
+                            requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
             }
