@@ -8,7 +8,7 @@
     <string name="iptv_settings_show_on_profiles_description">Profiles switched off here get no channels, On Demand or Sports from %1$s. The playlist itself stays for everyone</string>
     <string name="iptv_backup_file">Backup File</string>
     <string name="iptv_backup_file_summary">Save your setup as a file, or restore one</string>
-    <string name="iptv_backup_file_description">A copy of your Live TV setup in one .nptv file: playlists and their logins, guides, favorites, groups, Sports and settings. Handy without Setup Sync, or to keep a copy of your own.</string>
+    <string name="iptv_backup_file_description">Your .nptv file includes playlists and their logins, guides, favorites, groups, Sports, and settings for Music and NuTube. Music and NuTube sign-ins, history and downloads stay on this TV.</string>
     <string name="iptv_backup_with_phone">Back Up or Restore with Your Phone</string>
     <string name="iptv_backup_with_phone_description">Scan a code to save the file on your phone, or send one back</string>
     <string name="iptv_backup_save_on_tv">Save a Backup on This TV</string>

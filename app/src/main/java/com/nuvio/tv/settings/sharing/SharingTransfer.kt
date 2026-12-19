@@ -167,6 +167,10 @@ internal object SharingTransfer {
         val value=obj["value"].takeUnless { it==JsonNull }
         require(value==null || SharingSnapshot.valid(value))
         if(value!=null && field.valueType!=null && field.path.isEmpty()) require(value.jsonObject["t"]?.jsonPrimitive?.content==field.valueType) { "Invalid settings value type." }
+        if (MediaSharing.owns(field.owner)) {
+            require(isShared(key) == (scope == SharingScope.ALL_PROFILES))
+            if (value != null) MediaSharing.validate(field, value)
+        }
         require(!isShared(key) || field.profiled && scope==SharingScope.ALL_PROFILES)
         return Incoming(field,profile,scope,value,obj["profileIdentity"]?.jsonPrimitive?.content,isShared(key))
     }

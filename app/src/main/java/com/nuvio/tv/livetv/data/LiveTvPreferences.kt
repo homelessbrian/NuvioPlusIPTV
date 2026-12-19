@@ -2515,7 +2515,12 @@ class LiveTvPreferences @Inject internal constructor(
     private suspend fun sharingExport(out: JSONObject,backup:Boolean=false) {
         val rules=com.nuvio.tv.settings.sharing.SharingPolicy.current
         for(profile in sharingNative.profileList().map { it.id }.ifEmpty { listOf(1) }) {
-            val fields=com.nuvio.tv.settings.sharing.SharingCatalog.fields.filter { (it.profiled || profile==1) && (if(backup) !it.ownerManaged && (it.owner!="live" || it.profiled) else it.canBridge) && (backup || rules.canSync(it,profile)) && (backup || rules.isManaged(it,profile) || it.owner in setOf("profile:library_preferences","profile:discover_selection")) }
+            val fields = com.nuvio.tv.settings.sharing.SharingCatalog.fields.filter {
+                (it.profiled || profile == 1) &&
+                    (if (backup) !it.ownerManaged && (it.owner != "live" || it.profiled) else it.canBridge) &&
+                    (backup || rules.canSync(it, profile)) &&
+                    (backup || rules.isManaged(it, profile) || it.directBridge)
+            }
             val values=sharingNative.read(profile,fields.filter { it.owner!="live" })+sharingRead(profile,fields.filter { it.owner=="live" })
             for(field in fields) {
                 val value=if(field.owner=="live" && field.key==RemoteControlCodec.KEY) {

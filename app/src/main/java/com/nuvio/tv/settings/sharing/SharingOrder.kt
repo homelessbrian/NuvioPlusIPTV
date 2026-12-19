@@ -11,7 +11,8 @@ internal object SharingOrder {
     val categories: List<SharingCategory> = listOf(
         SharingCategory.PROFILES, SharingCategory.APPEARANCE, SharingCategory.HOME, SharingCategory.PLAYBACK,
         SharingCategory.REMOTE, SharingCategory.CHANNELS, SharingCategory.GUIDE, SharingCategory.RECORDINGS,
-        SharingCategory.ON_DEMAND, SharingCategory.SPORTS, SharingCategory.NETWORK, SharingCategory.SERVICES,
+        SharingCategory.ON_DEMAND, SharingCategory.SPORTS, SharingCategory.MUSIC, SharingCategory.NUTUBE,
+        SharingCategory.NETWORK, SharingCategory.SERVICES,
         SharingCategory.ADVANCED,
     )
 

@@ -68,15 +68,28 @@ internal class SharingNative @Inject constructor(
         // Observe only owners with bridge-managed keys, not every store on every profile.
         scope.launch {
             combine(SharingPolicy.state,profiles.activeProfileId) { rules,id ->
-                SharingCatalog.fields.filter { rules.isManaged(it,id) || it.owner in setOf("profile:library_preferences","profile:discover_selection") }.map { "${it.id}@$id" }.toSet()
-            }.distinctUntilChanged().collectLatest { managed ->
-                val selected = managed.mapNotNull { token ->
-                    val id = token.substringAfterLast('@').toIntOrNull() ?: return@mapNotNull null
-                    val field = SharingCatalog.byId[token.substringBeforeLast('@')] ?: return@mapNotNull null
-                    if (field.owner == "live" || field.owner.startsWith("shared:")) null else Triple(if(field.profiled && SharingPolicy.current.scope(field,id)==SharingScope.ALL_PROFILES) 0 else id,field.owner,field.key)
-                }.groupBy { it.first to it.second }
+                SharingCatalog.fields.asSequence()
+                    .filter { rules.isManaged(it, id) || it.directBridge }
+                    .filterNot { it.owner == "live" || it.owner.startsWith("shared:") }
+                    .map { field ->
+                        val shared = field.profiled && rules.scope(field, id) == SharingScope.ALL_PROFILES
+                        Triple(if (shared) 0 else id, field.owner, field.key)
+                    }.groupBy { it.first to it.second }
+            }.distinctUntilChanged().collectLatest { selected ->
                 kotlinx.coroutines.coroutineScope {
                     for ((entry, keys) in selected) launch {
+                        if (MediaSharing.owns(entry.second)) {
+                            val store = MediaSharing.store(context, entry.second, entry.first)
+                            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                                if (key == null || keys.any { it.third == key }) revision.update { it + 1 }
+                            }
+                            store.registerOnSharedPreferenceChangeListener(listener)
+                            try {
+                                kotlinx.coroutines.awaitCancellation()
+                            } finally {
+                                store.unregisterOnSharedPreferenceChangeListener(listener)
+                            }
+                        }
                         dataStore(entry.second,if(entry.first==0) 1 else entry.first,entry.first==0).data.map { p -> p.asMap().filterKeys { k -> keys.any { it.third == k.name } } }
                             .distinctUntilChanged().drop(1).collect { revision.update { it+1 } }
                     }
@@ -97,8 +110,11 @@ internal class SharingNative @Inject constructor(
     }
     suspend fun raw(owner: String, profile: Int,shared:Boolean=false): Map<String, JsonElement> {
         val keys = SharingCatalog.byOwner.getValue(owner).mapTo(HashSet()) { it.key }
-        val values = if (owner.startsWith("shared:")) sharedSettings.sharingValues(owner.removePrefix("shared:"))
-            else dataStore(owner, profile,shared).data.first().asMap().entries.associate { it.key.name to it.value }
+        val values = when {
+            MediaSharing.owns(owner) -> MediaSharing.store(context, owner, if (shared) 0 else profile).all
+            owner.startsWith("shared:") -> sharedSettings.sharingValues(owner.removePrefix("shared:"))
+            else -> dataStore(owner, profile, shared).data.first().asMap().entries.associate { it.key.name to it.value }
+        }
         return values.filterKeys { it in keys }.mapNotNull { (key, value) ->
             value?.let { runCatching { key to SharingValue.encode(it) }.getOrNull() }
         }.toMap()
@@ -128,7 +144,16 @@ internal class SharingNative @Inject constructor(
             val changes = group.groupBy { it.key }.mapValues { (key, leaves) -> SharingSnapshot.patch(before[key], leaves, values) }
             check(alive(profile)) { "This profile was removed." }
             if(changes.all {(key,value)->before[key]==value}) continue
-            if (owner.startsWith("shared:")) {
+            if (MediaSharing.owns(owner)) {
+                val editor = MediaSharing.store(context, owner, if (shared) 0 else profile).edit()
+                changes.forEach { (key, value) -> put(editor, key, value) }
+                guard()
+                check(alive(profile)) { "This profile was removed." }
+                check(editor.commit()) { "Settings could not be saved." }
+                if (owner == MediaSharing.NUTUBE && "continue_watching_home" in changes) {
+                    com.nuvio.tv.youtube.YouTubeSettings.notifyHomeRowChanged()
+                }
+            } else if (owner.startsWith("shared:")) {
                 val refresh=sharedSettings.sharingEntries(owner.removePrefix("shared:"),changes)
                 sharedSettings.validate(refresh)
                 val subtitle=org.json.JSONObject()
