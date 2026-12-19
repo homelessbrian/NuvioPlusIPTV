@@ -437,6 +437,7 @@ internal fun MuiGuide(
     }
 
     val leftRepeats = remember(day, groupId) { GuideLeftRepeats() }
+    val titlePace = remember(day, groupId) { GuideTitlePace() }
     var holdingLeft by remember(day, groupId) { mutableStateOf(false) }
     var pendingEarlier by remember(day, groupId) { mutableStateOf<Pair<String, Long>?>(null) }
 
@@ -472,10 +473,22 @@ internal fun MuiGuide(
     // rows without invalidating the ruler, group controls or programme grid.
     val header: @Composable () -> Unit = {
         val selection = selected?.takeIf { (_, p) -> p == null || (p.stopMs > windowStart && p.startMs < windowEnd) }
-        // The usual 250 ms lookup delay races the next step of a held Left.
-        // Keep titles and times immediate, but give a moving selection time to settle.
+        // Only the info panel waits. Paging, preview playback and remote actions
+        // always use the actual focus, even while the header is showing the last stop.
+        var settled by remember(day, groupId) { mutableStateOf(selection) }
+        val waitMs = titlePace.waitMs
+        val panel = if (waitMs > 0 && selection != null && !groupsOpen) {
+            LaunchedEffect(selection, waitMs) {
+                delay(waitMs)
+                titlePace.reset()
+            }
+            settled
+        } else {
+            androidx.compose.runtime.SideEffect { settled = selection }
+            selection
+        }
         val lookupDelay = if (holdingLeft) 2 * HELD_LEFT_STEP_MS else 250L
-        GuideInfoPanel(vm, settings, selection, now, use24h, playing, previewWidth, onPreviewRect,
+        GuideInfoPanel(vm, settings, panel, now, use24h, playing, previewWidth, onPreviewRect,
             showSelectionHint = channels.isNotEmpty(), lookupDelay = lookupDelay)
 
         val edgeChannel = selection?.first
@@ -587,7 +600,10 @@ internal fun MuiGuide(
     // The list showing while the highlight is on the shows (after a menu or panel, or a settings change moved it):
     // put the list away, so it never stays stuck open beside the guide.
     LaunchedEffect(groupsOpen, rowsFocused) {
-        if (!rowsFocused || groupsOpen) steps.cancel()
+        if (!rowsFocused || groupsOpen) {
+            steps.cancel()
+            titlePace.reset()
+        }
         if (!groupsOpen || !rowsFocused) return@LaunchedEffect
         delay(400)
         groupsOpen = false
@@ -787,6 +803,14 @@ internal fun MuiGuide(
                 val down = e.key == Key.DirectionDown
                 if (!up && !down && e.type == KeyEventType.KeyDown) steps.cancel()
                 val left = e.key == Key.DirectionLeft
+                if (left || up || down || e.key == Key.DirectionRight) {
+                    val event = e.nativeKeyEvent
+                    if (e.type == KeyEventType.KeyDown) {
+                        titlePace.press(event.keyCode, event.eventTime, event.repeatCount > 0)
+                    } else if (e.type == KeyEventType.KeyUp) {
+                        titlePace.release(event.keyCode)
+                    }
+                } else if (e.type == KeyEventType.KeyDown) titlePace.reset()
                 holdingLeft = left && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0
                 if (e.type == KeyEventType.KeyDown && !left && e.key != Key.MediaRewind) pendingEarlier = null
                 if (left && e.type == KeyEventType.KeyUp) {
@@ -1303,6 +1327,43 @@ internal fun guideRenderWindow(start: Long, offset: Int, width: Int, pixelsPerMi
 
 /** Holding Left back through catch-up: the time between steps (the classic guide's pace felt right; faster flew past shows). */
 private const val HELD_LEFT_STEP_MS = 250L
+
+// Modern Guide title pacing contributed by ghbarker (2026) for Nuvio + IPTV.
+/** A single press or reversal updates the panel in the same frame as the cursor. */
+internal class GuideTitlePace {
+    private companion object {
+        const val RAPID_TAP_MS = 170L
+    }
+
+    private var direction = -1
+    private var lastDown = 0L
+    private var holding = false
+    var waitMs by androidx.compose.runtime.mutableLongStateOf(0L)
+        private set
+
+    fun press(code: Int, at: Long, repeat: Boolean) {
+        // A real hold ends on key-up. Allow for the paced catch-up steps, but
+        // also settle if focus stops at the edge or the remote loses key-up.
+        waitMs = when {
+            repeat -> HELD_LEFT_STEP_MS + 125L
+            code == direction && !holding && at - lastDown in 0L..RAPID_TAP_MS -> RAPID_TAP_MS
+            else -> 0L
+        }
+        direction = code
+        lastDown = at
+        holding = repeat
+    }
+
+    fun release(code: Int) {
+        if (holding && code == direction) reset()
+    }
+
+    fun reset() {
+        direction = -1
+        holding = false
+        waitMs = 0L
+    }
+}
 
 /** A slow frame can deliver two well-spaced repeats together. Pace the input, not its dispatch. */
 internal class GuideLeftRepeats {
