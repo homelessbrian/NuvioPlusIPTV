@@ -7,6 +7,7 @@
  */
 package com.nuvio.tv.livetv.home
 
+import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.player.LivePlaybackState
@@ -29,6 +30,15 @@ class HomePreviewTest {
     private val channel = LiveChannel("a", "p", "Playlist", "News", null, null, null, "g", "Local", 1, "https://example.test/a")
     private val requests = mutableListOf<String>()
     private fun preview(key: String?) = HomePreview(playback, settings, key) { requests.add(it) }
+
+    @Test fun previewScopeEndsWhenLeavingHomeAndCollections() {
+        assertTrue(isHomePreviewRoute(Screen.Home.route))
+        assertTrue(isHomePreviewRoute(Screen.FolderDetail.route))
+        assertFalse(isHomePreviewRoute(Screen.Detail.route))
+        assertFalse(isHomePreviewRoute(Screen.Player.route))
+        assertFalse(isHomePreviewRoute(Screen.LiveTv.route))
+        assertFalse(isHomePreviewRoute(null))
+    }
 
     @Test fun offByDefault() {
         assertFalse(settings.keepLiveOnHome)
