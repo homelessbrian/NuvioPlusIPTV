@@ -83,4 +83,24 @@ class GuideTimelineTest {
         val page = GuideTimeline.open(0, 24 * hour, now, today = true, daysAhead = 3)
         assertEquals(page, page.around(0, 24 * hour))
     }
+
+    @Test fun catchupSlidesWithoutLosingTheSelectionAndCanReturnThroughNow() {
+        val origin = 7 * 24 * hour
+        val page = GuideTimeline.open(origin, origin + 24 * hour, origin + hour, today = true, daysAhead = 3)
+        val earliest = origin - 72 * hour
+        var window = page.earlier(earliest)
+        fun focus(at: Long) {
+            assertTrue(at in window.start until window.end)
+            val stop = at + hour
+            window = window.around(at, stop, if (at < origin) earliest else origin)
+            assertTrue(at in window.start until window.end)
+            assertTrue(window.end - window.start <= 24 * hour)
+            assertTrue(window.start >= earliest)
+        }
+        for (i in 1..72) focus(origin - i * hour)
+        assertEquals(earliest, window.start)
+        assertEquals(window, window.earlier(earliest))
+        for (i in -72..60) focus(origin + i * hour)
+        assertTrue(window.start > origin)
+    }
 }

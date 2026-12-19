@@ -13,30 +13,36 @@ private const val SLOT = HOUR / 2
 
 /**
  * The first page keeps the usual date-picker window. Read six more hours near
- * either edge, retaining at most a day of forward listings around the cursor.
+ * either edge, retaining about a day of listings around the cursor.
  * Times are elapsed hours. Local midnight can be 23 or 25 hours from the last.
  */
 internal data class GuideTimeline(
     val origin: Long,
     val firstEnd: Long,
     val limit: Long,
+    val start: Long = origin,
     val end: Long = firstEnd,
 ) {
-    val start = maxOf(origin, end / SLOT * SLOT - maxOf(24 * HOUR, firstEnd - origin))
+    fun earlier(earliest: Long): GuideTimeline {
+        if (start <= earliest) return this
+        val from = maxOf(earliest, start - 6 * HOUR)
+        // While in catch-up keep enough overlap to reverse direction without
+        // retaining every show from the archive back to tonight.
+        val span = if (from < origin) 18 * HOUR else maxOf(24 * HOUR, firstEnd - origin)
+        return copy(start = from, end = minOf(end, from + span))
+    }
 
-    fun around(showStart: Long, showEnd: Long): GuideTimeline {
-        val nextEnd = when {
-            start > origin && showStart <= start + 4 * HOUR ->
-                maxOf(firstEnd, end - 6 * HOUR)
-            end < limit && showEnd >= end - 4 * HOUR ->
-                minOf(limit, end + 6 * HOUR)
-            else -> end
+    fun around(showStart: Long, showEnd: Long, earliest: Long = origin): GuideTimeline {
+        if (start > earliest && showStart <= start + 4 * HOUR) {
+            val next = earlier(earliest)
+            return if (next.end == end || showEnd < next.end - 4 * HOUR) next else this
         }
-        if (nextEnd == end) return this
-        val next = copy(end = nextEnd)
+        if (end >= limit || showEnd < end - 4 * HOUR) return this
+        val nextEnd = minOf(limit, end + 6 * HOUR)
+        val nextStart = maxOf(start, nextEnd / SLOT * SLOT - maxOf(24 * HOUR, firstEnd - origin))
         // An unusually long broadcast must not cause alternate reads of both edges.
-        if (nextEnd > end && next.start > start && showStart <= next.start + 4 * HOUR) return this
-        return next
+        if (nextStart > start && showStart <= nextStart + 4 * HOUR) return this
+        return copy(start = nextStart, end = nextEnd)
     }
 
     companion object {
