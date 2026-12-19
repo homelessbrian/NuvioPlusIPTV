@@ -440,6 +440,7 @@ internal fun MuiGuide(
     }
 
     var lastLeftStepAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    var holdingLeft by remember(day, groupId) { mutableStateOf(false) }
     var pendingEarlier by remember(day, groupId) { mutableStateOf<Pair<String, Long>?>(null) }
 
     // Both directions share one viewport read. Move the ruler with the cells and
@@ -474,7 +475,11 @@ internal fun MuiGuide(
     // rows without invalidating the ruler, group controls or programme grid.
     val header: @Composable () -> Unit = {
         val selection = selected?.takeIf { (_, p) -> p == null || (p.stopMs > windowStart && p.startMs < windowEnd) }
-        GuideInfoPanel(vm, settings, selection, now, use24h, playing, previewWidth, onPreviewRect, showSelectionHint = channels.isNotEmpty())
+        // The usual 250 ms lookup delay races the next step of a held Left.
+        // Keep titles and times immediate, but give a moving selection time to settle.
+        val lookupDelay = if (holdingLeft) 2 * HELD_LEFT_STEP_MS else 250L
+        GuideInfoPanel(vm, settings, selection, now, use24h, playing, previewWidth, onPreviewRect,
+            showSelectionHint = channels.isNotEmpty(), lookupDelay = lookupDelay)
 
         val edgeChannel = selection?.first
         val edgeShow = selection?.second
@@ -776,6 +781,7 @@ internal fun MuiGuide(
                 val down = e.key == Key.DirectionDown
                 if (!up && !down && e.type == KeyEventType.KeyDown) steps.cancel()
                 val left = e.key == Key.DirectionLeft
+                holdingLeft = left && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0
                 if (e.type == KeyEventType.KeyDown && !left && e.key != Key.MediaRewind) pendingEarlier = null
                 if (left && e.type == KeyEventType.KeyUp) {
                     if (!leftTap) return@onPreviewKeyEvent false
@@ -1560,6 +1566,7 @@ private fun GuideInfoPanel(
     previewWidth: Dp,
     onPreviewRect: (androidx.compose.ui.geometry.Rect?) -> Unit,
     showSelectionHint: Boolean,
+    lookupDelay: Long,
 ) {
     val details = settings.showProgramDetails
     val preview = settings.showPreview
@@ -1580,10 +1587,10 @@ private fun GuideInfoPanel(
                     value = null
                     if (ch == null || !settings.showPosters) return@produceState
                     if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {
-                        delay(250); value = vm.channelPoster(ch, p); return@produceState
+                        delay(lookupDelay); value = vm.channelPoster(ch, p); return@produceState
                     }
                     if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
-                    delay(250) // no lookup for every show while moving quickly
+                    delay(lookupDelay)
                     // Your poster service's poster; the guide's own image only if it has none.
                     value = vm.posterFor(p.title, p, ch) ?: p.icon?.takeIf { it.isNotBlank() }
                 }
@@ -1609,7 +1616,7 @@ private fun GuideInfoPanel(
                     return@Column
                 }
                 val infoDays = com.nuvio.tv.livetv.ui.rememberGuideDayLabels()
-                val info = rememberMuiShowInfo(vm, ch, p)
+                val info = rememberMuiShowInfo(vm, ch, p, pauseMs = lookupDelay)
                 val full = info.program ?: p
                 val fromName = p?.channelNameSchedule != null
                 val live = p != null && !fromName && p.isLive(now)
