@@ -428,14 +428,12 @@ internal fun MuiGuide(
     }
 
     /**
-     * Left onto an aired show (catch-up): the times go back far enough to show where it starts (on the half hour),
-     * so the whole highlight is on screen. Without this a long show was only shown half an hour at a time and its
-     * highlight hung off the left edge. Done before the highlight moves, so the edge rule then has nothing to do.
-     * The show on now and later shows keep the guide as it is.
+     * Reveal the selected slot before moving Left. At the end of a partial day even
+     * a sliver of the previous cell counts as visible to the normal edge rule.
+     * For a long live show keep the current half-hour on screen.
      */
     fun revealStart(p: EpgProgram) {
-        if (p.stopMs > now) return
-        val target = slotScrollPx(p.startMs, timeline.start)
+        val target = slotScrollPx(if (p.isLive(now)) now else p.startMs, timeline.start)
         if (hScroll.value > target) hScroll.dispatchRawDelta((target - hScroll.value).toFloat())
     }
 
