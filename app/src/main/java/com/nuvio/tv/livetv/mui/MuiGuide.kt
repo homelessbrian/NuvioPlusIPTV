@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.sp
 import com.nuvio.tv.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,8 +32,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
@@ -56,6 +59,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -108,6 +112,7 @@ private const val HALF_HOUR = 30 * 60_000L
 private val PPM = 5.5.dp        // width of one minute (design: 165 px per half hour)
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
+private const val GUIDE_STEP_ROWS = 3
 
 /**
  * The Guide tab: a detail card for the show you are on, a time ruler, and one row per channel with
@@ -214,7 +219,11 @@ internal fun MuiGuide(
     val windowEnd = if (day == today) maxOf(dayEnd, now / HALF_HOUR * HALF_HOUR + 6 * 60 * 60_000L) else dayEnd
     val totalW = ppm * ((windowEnd - windowStart) / 60_000L).toInt()
     val hScroll = rememberScrollState()
-    val listState = rememberLazyListState()
+    // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
+    // reversal. The cache is bounded in rows regardless of the size of the playlist.
+    val listState = rememberLazyListState(
+        cacheWindow = remember { LazyLayoutCacheWindow(ahead = ROW_H * GUIDE_STEP_ROWS, behind = ROW_H) },
+    )
     var selected by remember { mutableStateOf<Pair<LiveChannel, EpgProgram?>?>(null) }
     // The group list on the left is showing (see openGroups below).
     var groupsOpen by remember { mutableStateOf(false) }
@@ -238,6 +247,9 @@ internal fun MuiGuide(
     // Browse by channel name: true while the highlight is on a channel's name (Up / Down move between names).
     var onName by remember { mutableStateOf(false) }
     val nav = remember(day) { GuideNav(focusTime) }
+    // Guide row input coalescing contributed by ghbarker (2026) for Nuvio + IPTV.
+    val steps = remember(day, groupId, channels) { GuideRowSteps() }
+    DisposableEffect(steps) { onDispose { steps.cancel() } }
     // Event channels that take their schedule from the channel name, and the English event titles (the language filter),
     // come from the guide presentation, as in the classic guide.
     val presentation by vm.guidePresentation.collectAsState()
@@ -258,19 +270,27 @@ internal fun MuiGuide(
 
     /**
      * Up / Down, as in the classic guide: the list stays still and only the highlight moves; at the top or
-     * bottom edge the list moves straight away by whole rows, just far enough to show the row. True if it moved.
+     * bottom edge the list moves straight away by whole rows, just far enough to show the row.
      */
-    suspend fun showRow(to: Int): Boolean {
+    suspend fun showRow(to: Int) {
         val info = listState.layoutInfo
         val visible = info.visibleItemsInfo
-        if (visible.isEmpty()) return false
+        if (visible.isEmpty()) return
         val first = visible.firstOrNull { it.offset >= info.viewportStartOffset }?.index ?: visible.first().index
         val whole = visible.count { it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset }.coerceAtLeast(1)
         val last = first + whole - 1
-        return when {
-            to < first -> { listState.scrollToItem(to); true }
-            to > last -> { listState.scrollToItem((to - whole + 1).coerceAtLeast(0)); true }
-            else -> false
+        val target = when {
+            to < first -> to
+            to > last -> (to - whole + 1).coerceAtLeast(0)
+            else -> return
+        }
+        // Whole-row scrolling lets LazyColumn prefetch the next row in the direction of
+        // travel. Keep indexed jumps for long moves and partially scrolled layouts.
+        val delta = target - listState.firstVisibleItemIndex
+        if (kotlin.math.abs(delta) in 1..GUIDE_STEP_ROWS && listState.firstVisibleItemScrollOffset == 0) {
+            listState.scrollBy(delta * visible.first().size.toFloat())
+        } else {
+            listState.scrollToItem(target)
         }
     }
 
@@ -521,6 +541,7 @@ internal fun MuiGuide(
     // The list showing while the highlight is on the shows (after a menu or panel, or a settings change moved it):
     // put the list away, so it never stays stuck open beside the guide.
     LaunchedEffect(groupsOpen, rowsFocused) {
+        if (!rowsFocused || groupsOpen) steps.cancel()
         if (!groupsOpen || !rowsFocused) return@LaunchedEffect
         delay(400)
         groupsOpen = false
@@ -707,6 +728,7 @@ internal fun MuiGuide(
             Modifier.weight(1f).fillMaxWidth().guideEdgeFade(listState, right = true).onFocusChanged { rowsFocused = it.hasFocus }.onPreviewKeyEvent { e ->
                 val up = e.key == Key.DirectionUp
                 val down = e.key == Key.DirectionDown
+                if (!up && !down && e.type == KeyEventType.KeyDown) steps.cancel()
                 val left = e.key == Key.DirectionLeft
                 if (left && e.type == KeyEventType.KeyUp) {
                     if (!leftTap) return@onPreviewKeyEvent false
@@ -725,6 +747,7 @@ internal fun MuiGuide(
                     heldAtTopSince = 0L
                     val to = endTap ?: return@onPreviewKeyEvent false
                     endTap = null
+                    steps.cancel()
                     // A tap at the end goes round to the other end.
                     scope.launch {
                         if (onName) {
@@ -809,7 +832,10 @@ internal fun MuiGuide(
                     return@onPreviewKeyEvent true
                 }
                 if (sel == null) return@onPreviewKeyEvent false
-                val from = channels.indexOfFirst { it.key == sel.first.key }
+                val from = steps.pending ?: listState.layoutInfo.visibleItemsInfo
+                    .firstOrNull { it.key == sel.first.key }?.index
+                    ?.takeIf { channels.getOrNull(it)?.key == sel.first.key }
+                    ?: channels.indexOfFirst { it.key == sel.first.key }
                 if (from < 0) return@onPreviewKeyEvent false
                 val to = from + if (up) -1 else 1
                 if (to !in channels.indices) {
@@ -829,23 +855,30 @@ internal fun MuiGuide(
                 }
                 heldAtTopSince = 0L
                 endTap = null
-                val ch = channels[to]
-                if (onName) {
-                    scope.launch {
-                        if (showRow(to)) { withFrameNanos { }; withFrameNanos { } }
-                        var ok = runCatching { reqFor(nameKey(ch)).requestFocus() }.getOrDefault(false)
-                        if (!ok) { withFrameNanos { }; runCatching { reqFor(nameKey(ch)).requestFocus() } }
+                // Remote repeats can arrive faster than frames. Count each step, but only lay out
+                // the destination once per frame at most. Scrolling normally attaches it immediately.
+                steps.move(from, to, scope) { row ->
+                    val ch = channels[row]
+                    showRow(row)
+                    val name = onName
+                    val key = if (name) nameKey(ch) else {
+                        val shows = inWindow(ch)
+                        cellKey(ch, shows.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs }
+                            ?: nearestShown(shows))
                     }
-                    return@onPreviewKeyEvent true
-                }
-                val inWin = inWindow(ch)
-                val target = inWin.firstOrNull { nav.anchor >= it.startMs && nav.anchor < it.stopMs } ?: nearestShown(inWin)
-                nav.vertical = true
-                        scope.launch {
-                    if (showRow(to)) { withFrameNanos { }; withFrameNanos { } }
-                    var ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false)
-                    if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
-                    if (!ok) nav.vertical = false
+                    fun focus(): Boolean {
+                        if (name == onName && selected?.let { (c, p) ->
+                                (if (name) nameKey(c) else cellKey(c, p)) == key
+                            } == true) return true
+                        nav.vertical = !name
+                        val ok = runCatching { reqs[key]?.requestFocus() == true }.getOrDefault(false)
+                        if (!ok) nav.vertical = false
+                        return ok
+                    }
+                    if (!focus()) {
+                        withFrameNanos { }
+                        if (steps.pending == row) focus()
+                    }
                 }
                 true
             },
@@ -1169,6 +1202,35 @@ private const val HELD_LEFT_STEP_MS = 250L
 
 /** How far the first time on the ruler may reach left into the channel column (about half a time's width). */
 private val RULER_SPILL = 40.dp
+
+/** Main-thread only. Use the requested row until focus has caught up with the remote. */
+internal class GuideRowSteps {
+    private var targetRow = 0
+    val pending: Int? get() = targetRow.takeIf { job?.isActive == true }
+    private var job: Job? = null
+
+    fun move(from: Int, to: Int, scope: kotlinx.coroutines.CoroutineScope, focus: suspend (Int) -> Unit) {
+        targetRow = to
+        if (job?.isActive == true) return
+        job = scope.launch {
+            var shown = from
+            do {
+                // Use the latest destination, including reversals. Never replace a whole screen
+                // of cells in one frame just because the remote sent a burst of keys.
+                val step = withFrameNanos {
+                    (targetRow - shown).coerceIn(-GUIDE_STEP_ROWS, GUIDE_STEP_ROWS)
+                }
+                shown += step
+                focus(shown)
+            } while (targetRow != shown)
+        }
+    }
+
+    fun cancel() {
+        job?.cancel()
+        job = null
+    }
+}
 
 /** What the guide remembers between key presses: the time Up and Down should land on. */
 private class GuideNav(var anchor: Long) {
