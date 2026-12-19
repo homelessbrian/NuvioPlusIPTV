@@ -117,7 +117,7 @@ class ProfileManagerRemovedProfileDataTest {
     @Test
     fun `a sync listing an id whose local delete has not finished lets that profile's writes through`() = runTest {
         val realFactory = ProfileDataStoreFactory(context)
-        val manager = ProfileManager(profileDataStore, realFactory, setOf(credentialStore), context)
+        val manager = ProfileManager(profileDataStore, realFactory, setOf(credentialStore), context, watchStats)
         realFactory.clearProfile(3)
 
         manager.replaceAllProfiles(listOf(profile(1), profile(2), profile(3)))
@@ -128,7 +128,7 @@ class ProfileManagerRemovedProfileDataTest {
     @Test
     fun `a profile reusing a deleted id has its writes stored from the moment a sync lists it`() = runTest {
         val realFactory = ProfileDataStoreFactory(context)
-        val manager = ProfileManager(profileDataStore, realFactory, setOf(credentialStore), context)
+        val manager = ProfileManager(profileDataStore, realFactory, setOf(credentialStore), context, watchStats)
         val cache = ContinueWatchingEnrichmentCache(context, manager)
         manager.profiles.first { profiles -> profiles.any { it.id == 3 } }
         manager.deleteProfile(3)
@@ -152,7 +152,7 @@ class ProfileManagerRemovedProfileDataTest {
             coEvery { clearProfile(2) } coAnswers { markedDeleted += 2; clearing.complete(Unit); releaseClear.await() }
             every { isProfileDeleted(any()) } answers { firstArg<Int>() in markedDeleted }
         }
-        val manager = ProfileManager(profileDataStore, gatedFactory, setOf(credentialStore), context)
+        val manager = ProfileManager(profileDataStore, gatedFactory, setOf(credentialStore), context, watchStats)
         manager.profiles.first { profiles -> profiles.any { it.id == 2 } }
 
         val deletion = launch(Dispatchers.Default) { manager.deleteProfile(2) }
