@@ -302,12 +302,11 @@ internal fun MuiSportsScreen(
 
     // Hold Back: full screen on what plays in the video window, like the guide. Nothing playing: Back works as usual.
     val hostActivity = ctx as? com.nuvio.tv.MainActivity
-    val windowKey by vm.playingKey.collectAsStateWithLifecycle()
-    val windowOn by vm.windowInUse.collectAsStateWithLifecycle()
+    val window by vm.sportsWindow.collectAsStateWithLifecycle()
     var backStartedHere by remember { mutableStateOf(false) }
     fun backToFullscreen() {
-        val key = windowKey ?: return
-        SportsLaunch.openedFromSports(com.nuvio.tv.livetv.sports.playingEventId(key, events, matches, System.currentTimeMillis()))
+        val current = window ?: return
+        SportsLaunch.openedFromSports(current.eventId)
         com.nuvio.tv.livetv.ui.LiveTvFullscreen.request()
         onOpenLive()
     }
@@ -404,13 +403,13 @@ internal fun MuiSportsScreen(
             .onPreviewKeyEvent { e ->
                 // Play / Pause (as on the classic page): pauses or resumes what plays in the video window.
                 if (e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause) {
-                    if (!windowOn || windowKey == null) return@onPreviewKeyEvent false
+                    if (!settings.videoWindow || window == null) return@onPreviewKeyEvent false
                     if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) vm.togglePreviewPause()
                     return@onPreviewKeyEvent true
                 }
                 if (e.key != Key.Back) return@onPreviewKeyEvent false
                 val native = e.nativeKeyEvent
-                val canGo = windowOn && windowKey != null && drawer == null && !followOpen
+                val canGo = settings.videoWindow && window != null && drawer == null && !followOpen
                 when {
                     e.type == KeyEventType.KeyDown && native.repeatCount == 0 && !native.isLongPress -> { backStartedHere = true; false }
                     // Remotes that repeat a held button: go while it is still held; letting go is not also a Back.
@@ -1386,8 +1385,7 @@ private fun MyRows(
     onHold: ((SportsEvent) -> Unit)? = null,
 ) {
     val page = d.rows
-    val windowInUse by vm.windowInUse.collectAsStateWithLifecycle()
-    val playingKey by vm.playingKey.collectAsStateWithLifecycle()
+    val window by vm.sportsWindow.collectAsStateWithLifecycle()
     // Followed leagues in the order of My Sports (move one with a long OK).
     val followed = remember(follows) {
         SportsRows.rowKeys(follows).filter { it.startsWith("l:") }.mapNotNull { SportsCatalog.league(it.drop(2)) }
@@ -1409,13 +1407,12 @@ private fun MyRows(
     val all = remember(page) { (page?.heroes.orEmpty() + page?.rows.orEmpty().flatMap { it.events }) }
     fun Modifier.spotOn(ev: SportsEvent): Modifier = this.onFocusChanged { if (it.hasFocus) spotId.value = ev.id }
     // The game playing in the video window says so on its card.
-    val playingId = remember(windowInUse, videoOn, playingKey, all, matches, now / 60_000L) {
-        if (videoOn && windowInUse) com.nuvio.tv.livetv.sports.playingEventId(playingKey, all, matches, now) else null
-    }
+    val current = window.takeIf { videoOn }
+    val playingId = current?.eventId
     Column(Modifier.fillMaxSize()) {
-    if (videoOn && windowInUse) {
+    if (current != null) {
         // Board 34: the video and what's playing, with Full screen, Game page and Stop.
-        MuiMyNowPlaying(vm, events, matches, playingKey, now, use24h, hideScores, onFullScreen = onFullScreen, onGamePage = onOpen, onStop = { vm.stopWindow() },
+        MuiMyNowPlaying(vm, events.firstOrNull { it.id == playingId }, matches, current.key, now, use24h, hideScores, onFullScreen = onFullScreen, onGamePage = onOpen, onStop = { vm.stopWindow() },
             modifier = Modifier.padding(end = 48.dp))
         Spacer(Modifier.height(12.dp))
     } else {

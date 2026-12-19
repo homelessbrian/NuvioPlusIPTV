@@ -70,16 +70,14 @@ internal fun MuiSportsSidePanel(
     videoOn: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val windowInUse by vm.windowInUse.collectAsState()
-    val playingKey by vm.playingKey.collectAsState()
+    val current = vm.sportsWindow.collectAsState().value
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (videoOn && windowInUse) {
-            // ---- board 37: the window and what plays in it
-            val evId = remember(playingKey, events, matches, now / 60_000L) { com.nuvio.tv.livetv.sports.playingEventId(playingKey, events, matches, now) }
-            val ev = events.firstOrNull { it.id == evId }
+        if (videoOn && current != null) {
+            val playingKey = current.key
+            val ev = events.firstOrNull { it.id == current.eventId }
             val all = ev?.let { matches[it.id] }.orEmpty()
             val match = all.firstOrNull { it.channel.key == playingKey }
-            // Not one of today's games (a regular show started from the guide, a catch-up): the channel and its show.
+            // A network selected in Sports can have no identified game.
             val other = rememberWindowShow(vm, now)
             val channelName = match?.channel?.name ?: matches.values.asSequence().flatten().firstOrNull { it.channel.key == playingKey }?.channel?.name
                 ?: other?.channel?.name
