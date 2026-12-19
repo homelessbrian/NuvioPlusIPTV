@@ -251,7 +251,7 @@ class GuideStationsTest {
         // All three normalized names map to the same bucket with a three-feed index.
         val rows = listOf(feed(1, "AA"), feed(2, "AD"), feed(3, "AA HD"))
         val index = BackupIndex(rows)
-        for (i in rows.indices.reversed()) index.add(backupName(rows[i].name), i)
+        for (i in rows.indices.reversed()) index.add(i, ::backupName)
         assertEquals(listOf(rows[0], rows[2]), index.find("aa"))
         assertEquals(listOf(rows[1]), index.find("ad"))
         assertTrue(index.find("ag").isEmpty())
@@ -288,5 +288,18 @@ class GuideStationsTest {
         assertEquals(2, state.groups.single { it.id == ChannelGroup.ALL }.count)
         assertEquals(1, state.groups.single { it.id == east.groupId }.count)
         assertEquals(1, state.groups.single { it.id == west.groupId }.count)
+    }
+
+    @Test fun compactBackupIndexNormalizesProviderTagsAndPlainMixedCaseIdentically() {
+        val names = listOf("Metro Channel 1", "METRO channel 1", "Metro Channel 1 FHD", "News 60 FPS",
+            "France 24", "Japan 1080P", "HBO East", "HBO WEST", "Ciné", "4K", "A", "MiXeD123")
+        val feeds = names.mapIndexed { i, name -> feed(i + 1, name) }
+        val index = BackupIndex(feeds)
+        val normalize = backupNameNormalizer()
+        for (i in feeds.indices.reversed()) index.add(i, normalize)
+        for (name in names) {
+            val key = backupName(name)
+            assertEquals(name, feeds.filter { key.length >= 2 && backupName(it.name) == key }, index.find(key))
+        }
     }
 }

@@ -13,6 +13,7 @@ import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.ui.LiveTvFullscreen
 import com.nuvio.tv.livetv.ui.backupName
 import com.nuvio.tv.livetv.ui.backupNameNormalizer
+import com.nuvio.tv.livetv.ui.plainStationLabel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -208,8 +209,7 @@ class LiveTvPlayerHooks @Inject constructor(
                 // Prepending in reverse keeps the original playlist order within each bucket.
                 for (position in channels.indices.reversed()) {
                     if (position % 64 == 0) context.ensureActive()
-                    val name = normalize(channels[position].name)
-                    if (name.length >= 2) index.add(name, position)
+                    index.add(position, normalize)
                 }
                 context.ensureActive()
                 backupIndex = index
@@ -243,16 +243,29 @@ internal class BackupIndex(val source: List<LiveChannel>) {
     private val heads = IntArray(source.size.coerceAtLeast(1))
     private val next = IntArray(source.size)
 
-    private fun bucket(name: String) = (name.hashCode() and Int.MAX_VALUE) % heads.size
+    private fun bucket(hash: Int) = (hash and Int.MAX_VALUE) % heads.size
 
-    fun add(name: String, position: Int) {
-        val slot = bucket(name)
+    fun add(position: Int, normalize: (String) -> String) {
+        val name = source[position].name
+        // For plain ASCII labels the normalized key is lowercase with spaces removed.
+        // Compute its String hash directly, without creating two strings per channel.
+        val hash = if (plainStationLabel(name)) {
+            if (name.length < 2) return
+            var value = 0
+            for (c in name) if (c != ' ') value = 31 * value + c.lowercaseChar().code
+            value
+        } else {
+            val key = normalize(name)
+            if (key.length < 2) return
+            key.hashCode()
+        }
+        val slot = bucket(hash)
         next[position] = heads[slot]
         heads[slot] = position + 1
     }
 
     fun find(name: String): List<LiveChannel> = buildList {
-        var link = heads[bucket(name)]
+        var link = heads[bucket(name.hashCode())]
         while (link != 0) {
             val position = link - 1
             val channel = source[position]
