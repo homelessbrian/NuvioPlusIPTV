@@ -42,6 +42,7 @@ import androidx.compose.foundation.background
 import com.nuvio.tv.livetv.data.ForkHttp
 import com.nuvio.tv.livetv.sports.League
 import com.nuvio.tv.livetv.sports.SportsImages
+import com.nuvio.tv.livetv.sports.TeamColors
 import com.nuvio.tv.livetv.sports.TeamInfo
 import com.nuvio.tv.livetv.sports.leagueColor
 import com.nuvio.tv.livetv.sports.teamColor
@@ -769,12 +770,27 @@ internal object MuiLogoColors {
     }
 }
 
-/** A team's card colour: the main colour of its logo, else the one the feed gave. */
+/** A bright crest accent can outweigh an entire dark kit. Prefer the supplied
+ * team colour, or its alternate for monochrome primaries such as Pittsburgh's. */
+internal fun teamCardColor(team: TeamInfo): Long? {
+    if (!TeamColors.isReal(team)) return null
+    fun chromatic(rgb: Long): Boolean {
+        val r = (rgb shr 16).toInt() and 255
+        val g = (rgb shr 8).toInt() and 255
+        val b = rgb.toInt() and 255
+        return maxOf(r, g, b) - minOf(r, g, b) >= 24
+    }
+    return team.color?.takeIf(::chromatic) ?: team.altColor?.takeIf(::chromatic)
+}
+
 @Composable
 internal fun rememberTeamPaint(team: TeamInfo): Color {
-    val url = team.logo
-    val logo by produceState<Color?>(if (url.isNullOrBlank()) null else MuiLogoColors.peek(url), url) {
-        value = if (url.isNullOrBlank()) null else MuiLogoColors.dominant(url)
+    measuredTeamColor(team.name)?.let { return it }
+    val known = TeamColors.paint(team)
+    teamCardColor(known)?.let { return Color(it) }
+    val url = team.logo?.takeIf { it.isNotBlank() } ?: return teamColor(known)
+    return androidx.compose.runtime.key(url) {
+        val logo by produceState(MuiLogoColors.peek(url)) { value = MuiLogoColors.dominant(url) }
+        logo ?: teamColor(known)
     }
-    return measuredTeamColor(team.name) ?: logo ?: teamColor(team)
 }
