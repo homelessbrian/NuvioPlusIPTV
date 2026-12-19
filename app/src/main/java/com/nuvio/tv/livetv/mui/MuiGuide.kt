@@ -62,6 +62,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -225,7 +226,9 @@ internal fun MuiGuide(
     val windowStart = timeline.start
     val windowEnd = timeline.end
     val totalW = ppm * ((windowEnd - windowStart) / 60_000L).toInt()
-    val hScroll = rememberScrollState()
+    var hScroll by androidx.compose.runtime.saveable.rememberSaveable(stateSaver = ScrollState.Saver) {
+        mutableStateOf(ScrollState(0))
+    }
     // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
     // reversal. The cache is bounded in rows regardless of the size of the playlist.
     val listState = rememberLazyListState(
@@ -434,10 +437,12 @@ internal fun MuiGuide(
     val leftRepeats = remember(day, groupId) { GuideLeftRepeats() }
     val titlePace = remember(day, groupId) { GuideTitlePace() }
     var holdingLeft by remember(day, groupId) { mutableStateOf(false) }
+    // Only act on a tap at key-up. A repeat turns it into a catch-up step.
+    var leftTap by remember(day, groupId) { mutableStateOf(false) }
     var pendingEarlier by remember(day, groupId) { mutableStateOf<Pair<String, Long>?>(null) }
 
-    // Both directions share one viewport read. Move the ruler with the cells and
-    // never let a correction for an old selection undo the next remote step.
+    // The current row can be too short for the new offset. In that case start
+    // at the right slot on the new page instead of displaying a clamped frame.
     fun moveWindow(next: GuideTimeline) {
         if (next == timeline) return
         val delta = with(density) { (ppm * ((timeline.start - next.start) / 60_000L).toInt()).toPx() }
@@ -446,14 +451,7 @@ internal fun MuiGuide(
         androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
             preparing = null
             timeline = next
-            hScroll.dispatchRawDelta(delta)
-        }
-        if (capped) {
-            val at = selected
-            scope.launch {
-                withFrameNanos { }
-                if (timeline == next && selected == at) hScroll.scrollTo(target)
-            }
+            if (capped) hScroll = ScrollState(target) else hScroll.dispatchRawDelta(delta)
         }
     }
 
@@ -504,6 +502,26 @@ internal fun MuiGuide(
         val edgeChannel = selection?.first
         val edgeShow = selection?.second
         val pending = pendingEarlier
+        // Catch-up preparation contributed by ghbarker (2026) for Nuvio + IPTV.
+        // A tap opens groups. While the remote is waiting to send its first repeat,
+        // prepare the older shows without moving focus or waiting on input.
+        if (leftTap && !onName && !groupsOpen && day == today && edgeShow?.isLive(now) == true && edgeChannel?.catchup != null) {
+            LaunchedEffect(opening, selection) {
+                if (timeline != opening) return@LaunchedEffect
+                delay(HELD_LEFT_STEP_MS)
+                if (!leftTap || timeline != opening || selected != selection || preparing != null) return@LaunchedEffect
+                val prior = opening.earlier(earliestFor(edgeChannel))
+                if (prior == opening) return@LaunchedEffect
+                preparing = prior
+                try {
+                    kotlinx.coroutines.awaitCancellation()
+                } finally {
+                    if (preparing == prior) preparing = null
+                    // Release before the first repeat is still a tap.
+                    if (!holdingLeft && pendingEarlier == null && selected == selection && timeline == prior) moveWindow(opening)
+                }
+            }
+        }
         // The first held Left can arrive before the archive has been read. Wait
         // for the actual row to arrive. A new selection cancels this request.
         LaunchedEffect(pending, edgeChannel?.key, edgeShow?.startMs, onName, groupsOpen) {
@@ -559,12 +577,13 @@ internal fun MuiGuide(
     val accessibility = androidx.compose.ui.platform.LocalContext.current
         .getSystemService(android.view.accessibility.AccessibilityManager::class.java)
     val exposeAll = accessibility?.isEnabled == true
-    val renderWindow by remember(hScroll, ppmPx, windowStart, baseStart, exposeAll) {
+    val renderWindow by remember(hScroll, ppmPx, windowStart, baseStart, exposeAll, wPx, nameWPx) {
+        val scroll = hScroll
         androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
             when {
                 exposeAll -> null
-                windowStart < baseStart -> archiveRenderWindow(windowStart, hScroll.value, hScroll.viewportSize, ppmPx)
-                else -> guideRenderWindow(windowStart, hScroll.value, hScroll.viewportSize, ppmPx)
+                windowStart < baseStart -> archiveRenderWindow(windowStart, scroll.value, scroll.viewportSize, ppmPx, wPx - nameWPx.toInt())
+                else -> guideRenderWindow(windowStart, scroll.value, scroll.viewportSize, ppmPx)
             }
         }
     }
@@ -574,9 +593,6 @@ internal fun MuiGuide(
     // a tap goes round, a hold (the key repeating) stays and, for Up, goes up to the tabs. Going round on the first key
     // event made a hold impossible: the list had already jumped to the other end.
     var endTap by remember { mutableStateOf<Int?>(null) }
-    // The same for Left on the first show of a row: a tap opens the groups once the key comes back up, a hold goes
-    // back into earlier shows. Opening the groups on the first key event made holding Left impossible.
-    var leftTap by remember { mutableStateOf(false) }
 
     // ---- the group list, as in the classic guide: hidden off the left edge, it slides in and pushes the guide over.
     var rowsFocused by remember { mutableStateOf(false) }
@@ -1358,15 +1374,21 @@ internal fun guideRenderWindow(start: Long, offset: Int, width: Int, pixelsPerMi
 }
 
 /** Keep a small band of titles ready while moving back. Focus still moves one show at a time. */
-internal fun archiveRenderWindow(start: Long, offset: Int, width: Int, pixelsPerMinute: Float): LongRange? {
-    if (width <= 0 || pixelsPerMinute <= 0f) return null
+internal fun archiveRenderWindow(
+    start: Long, offset: Int, width: Int, pixelsPerMinute: Float,
+    initialWidth: Int = 0,
+): LongRange? {
+    // A replacement ScrollState has no viewport until layout. Use the measured
+    // grid width for that frame so we don't build every title and immediately drop it.
+    val viewport = if (width > 0) width else initialWidth
+    if (viewport <= 0 || pixelsPerMinute <= 0f) return null
     val slot = 30.0 * pixelsPerMinute
     // A half-hour start is rounded down to whole pixels by slotScrollPx.
     // Snap back to the nearest slot before grouping, so moving the page
     // under the same selection cannot put it in a different band.
     val nearest = kotlin.math.round(offset / slot).toLong()
     val band = nearest / 4 * 4
-    val visible = kotlin.math.ceil(width / slot).toLong()
+    val visible = kotlin.math.ceil(viewport / slot).toLong()
     return (start + (band - 1) * HALF_HOUR)..(start + (band + 4 + visible) * HALF_HOUR)
 }
 

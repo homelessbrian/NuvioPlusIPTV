@@ -14,6 +14,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GuideRenderWindowTest {
+    @Test fun replacementScrollUsesGridWidthUntilTheFirstLayout() {
+        val slot = 1_800_000L
+        val start = 12 * slot
+        val expected = requireNotNull(archiveRenderWindow(start, 1800, 900, 5f))
+        assertEquals(expected, archiveRenderWindow(start, 1800, 0, 5f, initialWidth = 900))
+        assertEquals(expected, archiveRenderWindow(start, 1800, 900, 5f, initialWidth = 1500))
+        assertNull(archiveRenderWindow(start, 1800, 0, 5f, initialWidth = -1))
+    }
+
     @Test fun archiveKeepsTheSameTitlesReadyAcrossShortSteps() {
         val slot = 1_800_000L
         val start = 12 * slot
