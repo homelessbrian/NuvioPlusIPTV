@@ -20,16 +20,80 @@ class GuideStationsTest {
     )
     private val espn = listOf("US: ESPN HD", "ESPN (Backup)", "ESPN 4K", "ESPN FHD", "ESPN").mapIndexed { i, name -> feed(i + 1, name, "ESPN.us") }
 
+    @org.junit.Rule @JvmField val temp = org.junit.rules.TemporaryFolder()
+
+    @Test fun firstEligibleRowStaysTheSameWhenLaterProvidersArrive() {
+        val user = LiveUserState(hiddenChannels = setOf(espn.first().key))
+        val ordered = listOf(espn[0], espn[3], espn[1], espn[2], espn[4])
+        val loading = buildUi(ordered, user, options, ChannelGroup.ALL, "", true)
+            .openingStations(ChannelGroup.ALL, options.groupSort, ordered)
+        assertEquals(listOf(espn[3]), loading.channels)
+        val complete = buildUi(ordered, user, options, ChannelGroup.ALL, "", true,
+            stations = GuideStations.build(ordered, options, sources))
+        assertEquals(loading.channels.first(), complete.channels.first())
+        assertEquals(espn[3], complete.alternatives(espn[3].key).first())
+        assertEquals(ordered.drop(1).toSet(), complete.alternatives(espn[3].key).toSet())
+        assertTrue(loading.copy(selectedGroupId = "provider").openingStations(null, "size", ordered).channels.isEmpty())
+    }
+
+    @Test fun openingWindowIsNavigableAndStopsBeforeAnUnconfirmedDuplicate() {
+        val raw = listOf(feed(1, "BBC One"), feed(1, "BBC Two"), espn[0], espn[2], feed(1, "CNN"))
+        val display = raw.mapIndexed { i, channel -> channel.copy(name = "Custom name $i") }
+        val opening = GuideStations.openingRows(display, raw)
+        val complete = GuideStations.build(raw, options, sources).rows(display).channels
+        assertEquals(display.take(3), opening)
+        assertTrue(GuideStations.openingRows(display.take(1), raw.drop(1)).isEmpty())
+        assertEquals(complete.take(opening.size), opening)
+        val distinct = (1..20).map { feed(1, "Sport $it") }
+        assertEquals(12, GuideStations.openingRows(distinct, distinct).size)
+    }
+
+    @Test fun cachedMembershipUsesCurrentFeedsAndRanking() {
+        val file = temp.newFile()
+        val catalog = espn + (1..1000).map { feed(1, "Local station $it") }
+        val original = GuideStations.build(catalog, options, sources, file)
+        assertTrue(file.length() in 48..(6L * catalog.size + 48L))
+        val newFeeds = catalog.map { it.copy(url = it.url + "?new") }
+        val ranked = options.copy(backupSourceOrder = sources.joinToString("\n"))
+        val fresh = GuideStations.build(newFeeds, ranked, sources)
+        val cached = GuideStations.build(newFeeds, ranked, sources, file)
+        assertEquals(fresh.rows(newFeeds).channels, cached.rows(newFeeds).channels)
+        assertEquals(fresh.backups(espn.first().key), cached.backups(espn.first().key))
+        assertNotEquals(original.backups(espn.first().key), cached.backups(espn.first().key))
+    }
+
+    @Test fun onlyTheExactOrderedIdentityInputsCanReuseMembership() {
+        val file = temp.newFile()
+        val list = espn.take(2)
+        fun fill(rows: List<LiveChannel>) = GuideStationCache.groups(file, rows) { listOf(it) }
+        fill(list)
+        val changedStreams = list.map { it.copy(url = "new stream") }
+        assertSame(changedStreams.first(), GuideStationCache.groups(file, changedStreams) { error("cache miss") }.single().first())
+        for (changed in listOf(list.reversed(), listOf(list[0].copy(name = "Other"), list[1]),
+            listOf(list[0].copy(group = "Other"), list[1]), listOf(list[0].copy(tvgId = "Other"), list[1]),
+            listOf(list[0].copy(key = "Other"), list[1]))) {
+            fill(list)
+            var rebuilt = false
+            GuideStationCache.groups(file, changed) { rebuilt = true; emptyList() }
+            assertTrue(rebuilt)
+        }
+        fill(list)
+        val bytes = file.readBytes()
+        bytes[bytes.lastIndex] = (bytes.last().toInt() xor 1).toByte()
+        file.writeBytes(bytes)
+        assertTrue(GuideStationCache.groups(file, list) { emptyList() }.isEmpty())
+    }
+
     @Test fun fiveProvidersShareOneRowAndKeepOriginalFeeds() {
         val list = espn + feed(2, "ESPN2")
         val index = GuideStations.build(list, options, sources)
         val state = buildUi(list, LiveUserState(), options.copy(sequentialNumbers = true), ChannelGroup.ALL, "", true, stations = index)
-        assertEquals(listOf(espn.last().key, list.last().key), state.channels.map { it.key })
+        assertEquals(listOf(espn.first().key, list.last().key), state.channels.map { it.key })
         assertEquals(listOf(1, 2), state.channels.map { it.number })
         assertEquals(2, state.groups.single { it.id == ChannelGroup.ALL }.count)
         assertEquals(list, state.ungroupedChannels)
         for (ch in espn) {
-            assertEquals(espn.last().key, state.rowKey(ch.key))
+            assertEquals(espn.first().key, state.rowKey(ch.key))
             assertEquals(espn.reversed(), index.backups(ch.key))
         }
         assertTrue(state.alternatives(list.last().key).isEmpty())
@@ -55,7 +119,7 @@ class GuideStationsTest {
             feed(5, "US: ESPN ᴴᴰ", "ESPN.us"),
         )
         val station = GuideStations.build(channels, options, sources)
-        assertEquals(channels.last(), station.rows(channels).channels.single())
+        assertEquals(channels.first(), station.rows(channels).channels.single())
         for (channel in channels) assertEquals(channels.toSet(), station.backups(channel.key)?.toSet())
     }
 
@@ -123,9 +187,9 @@ class GuideStationsTest {
             favorites = listOf(espn[0].key, espn[2].key))
         fun rows(group: String) = buildUi(espn, user, options.copy(parentalPin = "1234"), group, "", true, stations = index)
         val all = rows(ChannelGroup.ALL)
-        assertEquals(espn[2], all.channels.single())
-        assertEquals(espn.take(3).reversed(), all.alternatives(espn[2].key))
-        assertEquals(listOf(espn[2], espn[0]), rows(ChannelGroup.FAVORITES).alternatives(espn[0].key))
+        assertEquals(espn[0], all.channels.single())
+        assertEquals(listOf(espn[0], espn[2], espn[1]), all.alternatives(espn[2].key))
+        assertEquals(listOf(espn[0], espn[2]), rows(ChannelGroup.FAVORITES).alternatives(espn[0].key))
         assertEquals(espn[0], rows(espn[0].groupId).channels.single())
         assertTrue(rows(espn[0].groupId).alternatives(espn[0].key).isEmpty())
         assertTrue(rows(espn[3].groupId).channels.isEmpty())
@@ -148,7 +212,8 @@ class GuideStationsTest {
         val channels = listOf(m3u, xtream, stalker)
         for (candidate in channels) {
             val index = GuideStations.build(channels, options.copy(backupSourceOrder = candidate.sourceId), sources)
-            assertSame(candidate, index.rows(channels).channels.single())
+            assertSame(m3u, index.rows(channels).channels.single())
+            assertSame(candidate, index.rows(listOf(candidate) + channels.filterNot { it === candidate }).channels.single())
             assertEquals(channels.toSet(), index.backups(candidate.key)?.toSet())
         }
     }
@@ -176,7 +241,7 @@ class GuideStationsTest {
         val index = GuideStations.build(channels, options, sources)
         val rows = index.rows(channels)
         assertEquals(3200, rows.channels.size)
-        assertTrue(rows.channels.all { it.sourceId == sources.last() })
+        assertTrue(rows.channels.all { it.sourceId == sources.first() })
         assertEquals(5, index.backups(rows.channels.last().key)?.size)
     }
 

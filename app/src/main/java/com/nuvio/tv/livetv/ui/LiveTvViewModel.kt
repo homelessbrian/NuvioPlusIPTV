@@ -108,7 +108,8 @@ data class LiveTvUiState(
     val orderableGroupIds: List<String> = emptyList(),
     val customGroups: List<ChannelGroup> = emptyList(),
     /** Where "back" and fallbacks go: All channels, or the first group when that's hidden. */
-    val defaultGroupId: String = ChannelGroup.ALL
+    val defaultGroupId: String = ChannelGroup.ALL,
+    internal val preparingStations: Boolean = false,
 ) {
     fun rowKey(key: String?, rows: GuideStationRows? = selectedRows): String? =
         if (key == null || stations == null) key else rows?.representative?.get(stations.station(key)) ?: key
@@ -119,6 +120,17 @@ data class LiveTvUiState(
     /** The group to switch to so [channel] is in the list. */
     fun groupFor(channel: LiveChannel): String =
         if (groups.any { it.id == ChannelGroup.ALL }) ChannelGroup.ALL else channel.groupId
+}
+
+/** Show a stable, navigable slice while the full backup index is being matched. */
+internal fun LiveTvUiState.openingStations(
+    requestedGroup: String?, groupSort: String, source: List<LiveChannel>,
+): LiveTvUiState {
+    // A size-sorted fallback group can change when several feeds become one station.
+    val stableGroup = requestedGroup == selectedGroupId || selectedGroupId == ChannelGroup.ALL ||
+        (groupSort != "size" && groupSort != "size_asc")
+    val opening = if (stableGroup) GuideStations.openingRows(channels, source) else emptyList()
+    return copy(channels = opening, ungroupedChannels = opening, allVisibleChannels = emptyList(), preparingStations = true)
 }
 
 /** "Until I stop it" recordings still end after this long, so a forgotten one can't fill the drive. */
@@ -317,7 +329,7 @@ class LiveTvViewModel @Inject constructor(
     internal val guideFilters = guideFilterSession.selection
     internal val guideFilterCoverage = guideFilterSession.coverage
 
-    private val englishGuideSelected = guideFilters.map { it.language == "en" }.distinctUntilChanged()
+    private val englishGuideSelected = prefs.guideChannelFilters.map { it.language == "en" }.distinctUntilChanged()
 
     // The shared channel list also drives the Channels tab and the full-screen overlay.
     // Keep only a set of hidden event keys, independent of which tab is composed.
@@ -365,6 +377,7 @@ class LiveTvViewModel @Inject constructor(
     // Custom group listing filters contributed by ghbarker (2026) for Nuvio + IPTV.
     // https://github.com/homelessbrian/NuvioPlusIPTV/pull/382
     private class FilteredGuideChannels(
+        val source: List<LiveChannel>,
         val shown: List<LiveChannel>,
         val all: List<LiveChannel> = shown,
         val placements: Map<String, Boolean> = emptyMap(),
@@ -372,12 +385,12 @@ class LiveTvViewModel @Inject constructor(
 
     private val guideFilteredChannels = combine(
         displayChannels, repository.guideChannels,
-        combine(guideFilters, userState.map { it.epgOverrides.keys }.distinctUntilChanged()) { filters, overrides ->
+        combine(prefs.guideChannelFilters, prefs.userState.map { it.epgOverrides.keys }.distinctUntilChanged()) { filters, overrides ->
             filters to overrides
         },
         guideFilterCoverage.map { it.result }.distinctUntilChanged(), hiddenEventKeys
     ) { shown, original, (filter, overrides), coverage, hiddenEvents ->
-        if (!filter.active) FilteredGuideChannels(shown) else {
+        if (!filter.active) FilteredGuideChannels(original, shown) else {
             val listings = coverage?.forChannels(original)
             val assignedSpots = if (listings != null && filter.listings != GuideListings.ALL) {
                 overrides.filter(ChannelPlacement::isPlacement).groupBy(ChannelPlacement::baseKeyOf)
@@ -391,35 +404,61 @@ class LiveTvViewModel @Inject constructor(
                 }
                 languageMatches && listings.allowsChannel(channel.key, filter.listings)
             }.mapTo(HashSet()) { it.key }
-            FilteredGuideChannels(shown.filter { it.key in allowed }, shown, placements)
+            FilteredGuideChannels(original, shown.filter { it.key in allowed }, shown, placements)
         }
     }.flowOn(Dispatchers.Default)
 
-    private val stationIndex = combine(repository.guideChannels, prefs.playlists.map { list -> list.filterNot { it.sportsOnly }.map { it.id } }.distinctUntilChanged(),
-        settings.distinctUntilChanged { a, b -> a.groupDuplicateChannels == b.groupDuplicateChannels &&
+    private class MatchedStations(val source: List<LiveChannel>, val stations: GuideStations)
+
+    // Give the visible rows the first turn on slower CPUs. Identity avoids comparing a whole lineup.
+    private class StationSource(val channels: List<LiveChannel>)
+    private val stationSource = MutableStateFlow<StationSource?>(null)
+
+    private val stationIndex = combine(stationSource, prefs.playlists.map { list -> list.filterNot { it.sportsOnly }.map { it.id } }.distinctUntilChanged(),
+        prefs.settings.distinctUntilChanged { a, b -> a.groupDuplicateChannels == b.groupDuplicateChannels &&
             a.backupGroupBy == b.backupGroupBy && a.backupSourceOrder == b.backupSourceOrder &&
             a.backupQualityOrder == b.backupQualityOrder && a.backupGroupOrder == b.backupGroupOrder }
-    ) { channels, sources, options ->
-        if (options.groupDuplicateChannels) GuideStations.build(channels, options, sources) else null
-    }.flowOn(Dispatchers.Default)
+    ) { source, sources, options ->
+        val channels = source?.channels
+        if (options.groupDuplicateChannels && !channels.isNullOrEmpty()) {
+            val cache = java.io.File(recorder.appContext.cacheDir, "guide-station-groups")
+            MatchedStations(channels, GuideStations.build(channels, options, sources, cache))
+        } else null
+    }.flowOn(Dispatchers.Default).onStart { emit(null) }.distinctUntilChanged()
 
     private val guideLists = combine(
         guideFilteredChannels,
         // Only what the lists use: saving the last channel, its picture quality or audio track
         // (on every channel change) used to rebuild every list over every channel, right when a
         // slower box needed its processor to start the new channel.
-        combine(userState.distinctUntilChanged { a, b -> sameForLists(a, b) }, session.heldRecent) { user, held ->
+        combine(prefs.userState.distinctUntilChanged { a, b -> sameForLists(a, b) }, session.heldRecent) { user, held ->
             if (held != null) user.copy(recent = held) else user
         },
-        combine(settings, com.nuvio.tv.livetv.model.PlaylistGroupOrder.changes) { settings, _ -> settings },
+        combine(prefs.settings, com.nuvio.tv.livetv.model.PlaylistGroupOrder.changes) { settings, _ -> settings },
         com.nuvio.tv.livetv.parental.ParentalControls.unlocked,
-        stationIndex,
-    ) { channels, user, s, _, stations ->
-        prepareGuideLists(
-            channels.shown, user, s, stations.takeIf { s.groupDuplicateChannels }, context = recorder.appContext,
-            placementSources = channels.all, placementCoverage = channels.placements,
-        )
-    }
+    ) { channels, user, s, _ ->
+        val ordering = GuideChannelOrdering(channels.shown, user, s)
+        val prepare: (MatchedStations?) -> GuideLists = { match ->
+            val stations = match?.takeIf { it.source === channels.source && s.groupDuplicateChannels }?.stations
+            val lists = prepareGuideLists(
+                channels.shown, user, s, stations, context = recorder.appContext,
+                placementSources = channels.all, placementCoverage = channels.placements, ordering = ordering,
+            )
+            when {
+                !s.groupDuplicateChannels || channels.source.isEmpty() -> {
+                    stationSource.value = null
+                    lists
+                }
+                stations != null -> lists
+                else -> GuideLists { group, query, hasSources, exact, keys ->
+                    val opening = lists.select(group, query, hasSources, exact, keys).openingStations(group, s.groupSort, channels.source)
+                    if (stationSource.value?.channels !== channels.source) stationSource.value = StationSource(channels.source)
+                    opening
+                }
+            }
+        }
+        prepare
+    }.combine(stationIndex) { prepare, match -> prepare(match) }
 
     private val builtUiState = combine(
         guideLists,
@@ -443,25 +482,28 @@ class LiveTvViewModel @Inject constructor(
         softLaunch,
         repository.status.map { it.loadedOnce }.distinctUntilChanged(),
     ) { built, soft, loadedOnce ->
-        val realReady = built != null && (built.allVisibleChannels.isNotEmpty() || loadedOnce || !built.hasSources)
-        if (realReady || loadedOnce) softRetired = true
-        if (soft != null && !softRetired) soft else built ?: LiveTvUiState()
+        val realReady = built != null && !built.preparingStations && (built.allVisibleChannels.isNotEmpty() || loadedOnce || !built.hasSources)
+        if (realReady) softRetired = true
+        val sameOpening = built == null || built.channels.isEmpty() || built.selectedGroupId == soft?.selectedGroupId
+        if (soft != null && !softRetired && sameOpening) soft else built ?: LiveTvUiState()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, LiveTvUiState())
 
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     private fun startSoftLaunch() {
         // Read: only on a cold start (the channels aren't in memory yet) and only for the same live playlists.
         viewModelScope.launch(Dispatchers.IO) {
-            if (repository.channels.value.isNotEmpty()) { softRetired = true; return@launch }
+            if (repository.channels.value.isNotEmpty()) return@launch
             val file = repository.softLaunchFile() ?: return@launch
             val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled && !it.sportsOnly }.map { it.id })
             val snap = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.read(file, key, repository::indexedSavedGroup) ?: return@launch
-            if (softRetired || repository.channels.value.isNotEmpty()) return@launch
-            softLaunch.value = LiveTvUiState(
-                groups = snap.groups, selectedGroupId = snap.selectedGroupId, channels = snap.channels,
-                hasSources = true, orderableGroupIds = snap.orderableGroupIds, defaultGroupId = snap.defaultGroupId,
-            )
-            if (snap.usedIndex) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Guide opening group read from the saved channel index")
+            withContext(Dispatchers.Main.immediate) {
+                if (softRetired || repository.softLaunchFile() != file) return@withContext
+                softLaunch.value = LiveTvUiState(
+                    groups = snap.groups, selectedGroupId = snap.selectedGroupId, channels = snap.channels,
+                    hasSources = true, orderableGroupIds = snap.orderableGroupIds, defaultGroupId = snap.defaultGroupId,
+                )
+                if (snap.usedIndex) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Guide opening group read from the saved channel index")
+            }
         }
         // Retired: the snapshot is let go once the real list is on screen.
         viewModelScope.launch { uiState.first { softRetired }; softLaunch.value = null }
@@ -471,7 +513,7 @@ class LiveTvViewModel @Inject constructor(
         viewModelScope.launch {
             var lastSig = 0
             uiState.debounce(SOFT_LAUNCH_SAVE_DELAY_MS).collect { ui ->
-                if (!softRetired || !ui.hasSources || ui.groups.isEmpty() || ui.channels.isEmpty()) return@collect
+                if (!softRetired || ui.preparingStations || !ui.hasSources || ui.groups.isEmpty() || ui.channels.isEmpty()) return@collect
                 if (ui.searchQuery.isNotBlank() || ui.selectedGroupId == ChannelGroup.SEARCH) return@collect
                 if (com.nuvio.tv.livetv.parental.ParentalControls.unlocked.value.isNotEmpty()) return@collect
                 if (ui.groups.any { it.id == ui.selectedGroupId && it.locked }) return@collect
@@ -2545,6 +2587,12 @@ internal fun interface GuideLists {
     fun select(groupId: String?, query: String, hasSources: Boolean, exactGroup: Boolean, showKeys: Set<String>): LiveTvUiState
 }
 
+/** Visibility and sort order are independent of duplicate matching. */
+internal class GuideChannelOrdering(channels: List<LiveChannel>, user: LiveUserState, settings: LiveTvSettings) {
+    val visibility = liveTvChannelVisibility(channels, user, settings)
+    val sortedVisible = sortLiveTvChannels(visibility.visible, settings.channelSort)
+}
+
 /** Prepare the lineup once while the user's group or search selection moves over it. */
 internal fun prepareGuideLists(
     channels: List<LiveChannel>,
@@ -2555,8 +2603,9 @@ internal fun prepareGuideLists(
     context: Context? = null,
     placementSources: List<LiveChannel> = channels,
     placementCoverage: Map<String, Boolean> = emptyMap(),
+    ordering: GuideChannelOrdering = GuideChannelOrdering(channels, user, s),
 ): GuideLists {
-    val visibility = liveTvChannelVisibility(channels, user, s)
+    val visibility = ordering.visibility
     val notHidden = visibility.notHidden
     val shown = visibility.shown
     val lockedIds = visibility.lockedIds
@@ -2614,7 +2663,7 @@ internal fun prepareGuideLists(
     fun sorted(list: List<LiveChannel>): List<LiveChannel> = sortLiveTvChannels(list, s.channelSort)
     // Needed for search/zapping in every result. All channels can share it; favorites/custom
     // lists keep their own stable tie ordering. PLAYLIST still returns visible directly.
-    val sortedVisible = sorted(visible)
+    val sortedVisible = ordering.sortedVisible
 
     /**
      * With Playlist order, your order from "Reorder channels" wins. A channel you haven't placed

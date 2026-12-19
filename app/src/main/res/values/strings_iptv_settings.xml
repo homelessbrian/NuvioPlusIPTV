@@ -764,7 +764,7 @@
         <item quantity="other">%d streams</item>
     </plurals>
     <string name="iptv_group_duplicate_channels">Group duplicate channels</string>
-    <string name="iptv_group_duplicate_channels_hint">Show one row per station. Check alternate feeds for the highlighted station and keep them in Backups.</string>
+    <string name="iptv_group_duplicate_channels_hint">Show the first channel for each station in Guide order. Find and check its other feeds in Backups.</string>
     <string name="iptv_choose_stream">Choose stream</string>
     <string name="iptv_dvr_status_title">Commercials</string>
     <string name="iptv_dvr_status_waiting">Waiting to check for commercials</string>

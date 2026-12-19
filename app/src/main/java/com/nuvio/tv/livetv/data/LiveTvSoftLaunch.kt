@@ -107,7 +107,7 @@ internal object LiveTvSoftLaunch {
     }
 
     /** The live playlists, in a stable order: what a snapshot belongs to. */
-    fun playlistsKey(ids: Collection<String>): String = ids.sorted().joinToString(",")
+    fun playlistsKey(ids: Collection<String>): String = "first-feed|" + ids.sorted().joinToString(",")
 
     // ---- groups
 
