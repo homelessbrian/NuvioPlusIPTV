@@ -218,8 +218,9 @@ internal fun MuiGuide(
     var selected by remember { mutableStateOf<Pair<LiveChannel, EpgProgram?>?>(null) }
     // The group list on the left is showing (see openGroups below).
     var groupsOpen by remember { mutableStateOf(false) }
-    val selection = selected?.takeIf { (_, p) -> p == null || (p.stopMs > windowStart && p.startMs < windowEnd) }
-    val startKey = playingKey?.takeIf { k -> channels.any { it.key == k } } ?: channels.firstOrNull()?.key
+    val startKey = remember(playingKey, channels) {
+        playingKey?.takeIf { k -> channels.any { it.key == k } } ?: channels.firstOrNull()?.key
+    }
     val scope = rememberCoroutineScope()
     // One focus requester per cell, so Up and Down can land on a chosen cell (the one at the same time).
     val reqs = remember(day) { HashMap<String, FocusRequester>() }
@@ -453,23 +454,40 @@ internal fun MuiGuide(
         }
     }
 
-    // Going back through earlier shows loads ahead on its own, like the classic guide's window: once the highlight is
-    // on an aired show within four hours of the window's left edge on a catch-up channel, three more hours are added
-    // (no further than its catch-up reaches), so the earlier shows are already there when you get to them and Left
-    // never runs into the end of what's loaded. Opening the guide on what's on now never loads earlier hours.
-    val edgeChannel = selection?.first
-    val edgeShow = selection?.second
-    LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, windowStart) {
-        val ch = edgeChannel ?: return@LaunchedEffect
-        val p = edgeShow ?: return@LaunchedEffect
-        if (p.stopMs > now) return@LaunchedEffect
-        if (ch.catchup == null || p.startMs - windowStart > 4 * 3_600_000L) return@LaunchedEffect
-        if (extending.get()) return@LaunchedEffect
-        extendWindow(ch)
+    // Read focus in its own composition scope. A D-pad step updates the header and selected
+    // rows without invalidating the ruler, group controls or programme grid.
+    val header: @Composable () -> Unit = {
+        val selection = selected?.takeIf { (_, p) -> p == null || (p.stopMs > windowStart && p.startMs < windowEnd) }
+        GuideInfoPanel(vm, settings, selection, now, use24h, playing, previewWidth, onPreviewRect, showSelectionHint = channels.isNotEmpty())
+
+        // Going back through earlier shows loads ahead on its own, like the classic guide's window: once the highlight is
+        // on an aired show within four hours of the window's left edge on a catch-up channel, three more hours are added
+        // (no further than its catch-up reaches), so the earlier shows are already there when you get to them and Left
+        // never runs into the end of what's loaded. Opening the guide on what's on now never loads earlier hours.
+        val edgeChannel = selection?.first
+        val edgeShow = selection?.second
+        LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, windowStart) {
+            val ch = edgeChannel ?: return@LaunchedEffect
+            val p = edgeShow ?: return@LaunchedEffect
+            if (p.stopMs > now) return@LaunchedEffect
+            if (ch.catchup == null || p.startMs - windowStart > 4 * 3_600_000L) return@LaunchedEffect
+            if (extending.get()) return@LaunchedEffect
+            extendWindow(ch)
+        }
     }
 
     val ppmPx = with(density) { ppm.toPx() }
     val nameWPx = with(density) { nameW.toPx() }
+    // Keep the full focus path for long jumps, but avoid measuring titles for hours beyond the
+    // visible guide. Accessibility services still get the full text of every programme.
+    val accessibility = androidx.compose.ui.platform.LocalContext.current
+        .getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+    val exposeAll = accessibility?.isEnabled == true
+    val renderWindow by remember(hScroll, ppmPx, windowStart, exposeAll) {
+        androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+            if (exposeAll) null else guideRenderWindow(windowStart, hScroll.value, hScroll.viewportSize, ppmPx)
+        }
+    }
     // Up and Down at the ends of the list: a tap goes round, a hold stops; held on at the top, up to the tabs.
     var heldAtTopSince by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     // A press of Up on the first channel (or Down on the last) waits for the key to come back up before going round:
@@ -619,7 +637,7 @@ internal fun MuiGuide(
     val rulerH = if (settings.smallHeader) 42.dp else 46.dp
 
     Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
-        GuideInfoPanel(vm, settings, selection, now, use24h, playing, previewWidth, onPreviewRect, showSelectionHint = channels.isNotEmpty())
+        header()
         Row(Modifier.weight(1f).fillMaxWidth()) {
         if (groupsW > 1.dp) GuideGroupColumn(
             width = groupsW, rulerHeight = rulerH, rows = groupRows, groups = groups, selectedId = groupId,
@@ -861,7 +879,11 @@ internal fun MuiGuide(
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                 items(channels, key = { it.key }) { ch ->
                     val list = (overrideOf(ch) ?: programs[ch.key]).orEmpty()
-                    val rowSel by remember(ch.key) { androidx.compose.runtime.derivedStateOf { selected?.first?.key == ch.key } }
+                    val rowSel by remember(ch.key) {
+                        androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+                            selected?.first?.key == ch.key
+                        }
+                    }
                     Row(Modifier.fillMaxWidth().height(ROW_H)) {
                         if (settings.browseByChannelName) {
                             // Browse by channel name: the name takes the highlight; OK plays the channel, Right goes to its shows.
@@ -882,7 +904,13 @@ internal fun MuiGuide(
                                 },
                                 onClick = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
                             ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges)) }
-                        } else GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges))
+                        } else {
+                            // Only the channel label observes row highlighting, not its programme list.
+                            val label: @Composable () -> Unit = {
+                                GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges))
+                            }
+                            label()
+                        }
                         GuideEdgeScroll(slotPx = ppmPx * 30f) {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
@@ -898,15 +926,16 @@ internal fun MuiGuide(
                                         onOk = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
                                     )
                                 } else {
+                                val drawRange = renderWindow
                                 // Stretches with nothing listed: a dimmed "No information" block (as in the classic guide).
                                 run {
                                     var cursor = windowStart
                                     val gapText = stringResource(R.string.mui_no_information)
                                     for (g in inWindow.sortedBy { it.startMs }) {
-                                        if (g.startMs - cursor > 60_000L) GuideGap(ppm * ((cursor - windowStart) / 60_000L).toInt(), ppm * ((g.startMs - cursor) / 60_000L).toInt(), gapText)
+                                        if (g.startMs - cursor > 60_000L && (drawRange == null || (cursor <= drawRange.last && g.startMs >= drawRange.first))) GuideGap(ppm * ((cursor - windowStart) / 60_000L).toInt(), ppm * ((g.startMs - cursor) / 60_000L).toInt(), gapText)
                                         cursor = maxOf(cursor, g.stopMs)
                                     }
-                                    if (windowEnd - cursor > 60_000L) GuideGap(ppm * ((cursor - windowStart) / 60_000L).toInt(), ppm * ((windowEnd - cursor) / 60_000L).toInt(), gapText)
+                                    if (windowEnd - cursor > 60_000L && (drawRange == null || cursor <= drawRange.last)) GuideGap(ppm * ((cursor - windowStart) / 60_000L).toInt(), ppm * ((windowEnd - cursor) / 60_000L).toInt(), gapText)
                                 }
                                 inWindow.forEach { p ->
                                     val s = maxOf(p.startMs, windowStart)
@@ -924,6 +953,7 @@ internal fun MuiGuide(
                                     }
                                     GuideCell(
                                         x = x, w = w, title = marks.title, live = live, past = p.stopMs <= now,
+                                        render = drawRange == null || (s <= drawRange.last && e >= drawRange.first),
                                         liveTag = schedule == null && marks.live && p.stopMs > now, newTag = schedule == null && marks.isNew,
                                         times = scheduleText ?: if (settings.showProgramTimes && w > 64.dp) com.nuvio.tv.livetv.ui.formatRange(p.startMs, p.stopMs, settings.use24HourClock) else null,
                                         // The bar runs to the now line: measured across the part of the show that's on screen
@@ -1164,6 +1194,16 @@ private fun guideQuality(ch: LiveChannel, played: Map<String, String>, on: Boole
     return played[ch.key] ?: played[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)] ?: guessed
 }
 
+// Modern Guide rendering window contributed by ghbarker (2026) for Nuvio + IPTV.
+/** Round out to slots and prepare one extra slot each side before the next horizontal step. */
+internal fun guideRenderWindow(start: Long, offset: Int, width: Int, pixelsPerMinute: Float): LongRange? {
+    if (width <= 0 || pixelsPerMinute <= 0f) return null
+    val slot = 30.0 * pixelsPerMinute
+    val left = kotlin.math.floor(offset / slot).toLong() - 1
+    val right = kotlin.math.ceil((offset.toDouble() + width) / slot).toLong() + 1
+    return (start + left * HALF_HOUR)..(start + right * HALF_HOUR)
+}
+
 /** Holding Left back through catch-up: the time between steps (the classic guide's pace felt right; faster flew past shows). */
 private const val HELD_LEFT_STEP_MS = 250L
 
@@ -1288,6 +1328,7 @@ private fun GuideCell(
     newTag: Boolean = false,
     /** The show's start and end under its title (Settings › Live TV › Show program times). */
     times: String? = null,
+    render: Boolean = true,
     requester: FocusRequester?,
     scrollPx: () -> Int,
     onFocus: () -> Unit,
@@ -1303,11 +1344,20 @@ private fun GuideCell(
         onClick = onOk,
         onLong = onLong,
     ) { focused ->
+        // The outer focusable box keeps its exact width and position, including during fast-forward.
+        if (!render && !focused) return@MuiFocusBox
         val accent = Mui.accent
+        val fill = if (focused) Mui.Focus else if (live) accent.copy(alpha = 0.14f) else Mui.Sheer
+        // Only the highlight and progress bars touch the edge. A rounded background
+        // avoids a clipping layer for every other cell. Text is inset by 16 dp.
+        val shape = RoundedCornerShape(14.dp)
+        val surface = if (focused || (live && progress > 0f)) {
+            Modifier.clip(shape).background(fill)
+        } else {
+            Modifier.background(fill, shape)
+        }
         Box(
-            Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
-                // Now: tinted with the accent; the show under the cursor: the lighter highlight and an accent bar.
-                .background(if (focused) Mui.Focus else if (live) accent.copy(alpha = 0.14f) else Mui.Sheer)
+            Modifier.fillMaxSize().then(surface)
                 .drawBehind {
                     if (focused) {
                         drawRoundRect(
