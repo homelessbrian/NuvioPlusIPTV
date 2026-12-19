@@ -1328,8 +1328,10 @@ internal fun Modifier.steadyRowKeys(
             androidx.compose.ui.input.key.Key.DirectionRight -> index + 1
             else -> return@onPreviewKeyEvent false
         }
-        // At the end: a held button stops there (a single press still moves on, as usual).
-        if (target !in 0 until count) return@onPreviewKeyEvent e.nativeKeyEvent.repeatCount > 0
+        // Never let Right search diagonally for a control above a short row.
+        // A fresh Left press at the first item may still open the side menu.
+        if (target >= count) return@onPreviewKeyEvent true
+        if (target < 0) return@onPreviewKeyEvent e.nativeKeyEvent.repeatCount > 0
         if (state.layoutInfo.visibleItemsInfo.any { it.index == target }) {
             runCatching { requesterAt(target).requestFocus() }.isSuccess
         } else {

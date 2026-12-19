@@ -18,12 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,12 +38,10 @@ import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.livetv.sports.SportsFollows
 import com.nuvio.tv.livetv.sports.SportsViewModel
-import com.nuvio.tv.livetv.sports.Standings
 import com.nuvio.tv.livetv.sports.cornerStatus
 import com.nuvio.tv.livetv.sports.rememberScoringPlays
 import com.nuvio.tv.livetv.sports.startLabel
 import com.nuvio.tv.livetv.ui.formatClock
-import kotlinx.coroutines.delay
 import java.util.Locale
 
 /**
@@ -141,23 +136,16 @@ private fun ColumnScope.PanelHighlight(
             MuiText(stringResource(R.string.msp_panel_empty), size = 15, color = Mui.Dim, maxLines = 3)
             return
         }
-        // The highlight moves quickly along a row: the table and the channels follow once it settles.
-        var settled by remember { mutableStateOf(ev) }
-        LaunchedEffect(ev.id) { delay(350); settled = ev }
         PanelScoreBand(ev, now, use24h, hideScores)
         val mine = remember(matches, ev.id) { matches[ev.id].orEmpty().sortedByDescending { it.score } }
         if (mine.isNotEmpty() && ev.state != GameState.POST) {
             MuiText(stringResource(R.string.msp_on_n_channels_hold, mine.size), size = 14, color = Color(0xFFCFD5DF))
         } else if (ev.broadcasts.isNotEmpty()) MuiText(ev.broadcasts.joinToString(" · "), size = 14, color = Color(0xFFCFD5DF))
-        val league = SportsCatalog.league(settled.leagueId)
-        val table by produceState<Pair<String, Standings?>>(settled.leagueId to null, settled.leagueId) {
-            value = settled.leagueId to null
-            value = settled.leagueId to league?.takeIf { vm.repo.mayHaveTable(it) }?.let { runCatching { vm.repo.standings(it.id) }.getOrNull() }
-        }
-        val st = table.second.takeIf { table.first == settled.leagueId && settled.id == ev.id }
-        if (!hideScores && st != null) {
-            SpotlightTable(settled, st, follows, Modifier.fillMaxWidth().weight(1f, fill = false))
-        } else if (settled.id == ev.id) {
+        val league = SportsCatalog.league(ev.leagueId)
+        val st = rememberSpotlightTable(vm, league, hideScores)
+        if (st != null) {
+            SpotlightTable(ev, st, follows, Modifier.fillMaxWidth().weight(1f, fill = false))
+        } else {
             ChannelsCard(vm, ev, mine, now, use24h, Modifier.fillMaxWidth())
         }
 }
