@@ -49,7 +49,7 @@ internal class MusicRuntime(val profile: Int, val account: AccountScope) {
     val musicQueueStore by lazy { MusicQueueStorage(this) }
     val musicScrobbler by lazy { MusicScrobblerStore(this) }
     val musicSecurePreferences by lazy { MusicSecurePreferencesStore(this) }
-    val musicSettings by lazy { MusicSettingsStore(this) }
+    val musicSettings by lazy { MusicSettingsStore(profile) }
     val musicShareServerManager by lazy { MusicShareServerManagerStore(this) }
     val musicStreamResolver by lazy { MusicStreamResolverStore(this) }
     val musicWebDav by lazy { MusicWebDavStore(this) }

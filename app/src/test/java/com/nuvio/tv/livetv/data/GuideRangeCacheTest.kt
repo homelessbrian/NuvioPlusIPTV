@@ -11,6 +11,22 @@ class GuideRangeCacheTest {
     private val base = GuideRangeCache.Window(10, 20)
     private fun shows(vararg starts: Long) = starts.map { EpgProgram(it, it + 1, "Show $it") }
 
+    @Test fun `a refresh can publish the visible rows with either an empty or a full baseline`() {
+        val window = GuideRangeCache.Window(40, 43)
+        val visible = setOf("shown", "no-listings")
+        val fresh = mapOf("shown" to shows(40, 41, 42))
+        for (pairs in listOf(emptyMap(), mapOf("shown" to shows(10, 11), "other" to shows(12)))) {
+            val cache = GuideRangeCache()
+            cache.record(visible, window.from, window.to)
+            val result = cache.mergeBase(pairs, fresh, base, visible, window, basePrograms = pairs)
+            assertEquals(pairs["shown"].orEmpty() + fresh.getValue("shown"), result.programs["shown"])
+            assertEquals(pairs["other"], result.programs["other"])
+            assertFalse(result.programs.containsKey("no-listings"))
+            assertTrue(cache.covers("no-listings", 40, 43))
+            assertFalse(cache.covers("other", 40, 43))
+        }
+    }
+
     @Test fun `visiting many groups evicts extra hours and makes a revisit reload`() {
         val cache = GuideRangeCache(maxChannels = 2, maxPrograms = 100)
         val near = shows(10, 11)

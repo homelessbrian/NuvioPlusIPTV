@@ -870,14 +870,17 @@ private fun LiveTvGuideScreenBody(
             val u = viewModel.userState.value
             val watchedIn = u.lastGroupId
             val playingCh = viewModel.channelByKey(playing)
-            if (watchedIn != null && watchedIn != ui.selectedGroupId && playingCh != null &&
+            val origin = viewModel.backupReturn(playing, ui)
+            if (origin != null) {
+                if (origin.group != ui.selectedGroupId) viewModel.selectGroup(origin.group)
+            } else if (watchedIn != null && watchedIn != ui.selectedGroupId && playingCh != null &&
                 ui.groups.any { it.id == watchedIn } && channelInGroup(playingCh, watchedIn, u)
             ) {
                 viewModel.selectGroup(watchedIn)
             } else if (channels.none { it.key == ui.rowKey(playing) }) {
                 viewModel.displayChannels.value.firstOrNull { it.key == playing }?.groupId?.let { viewModel.selectGroup(it) }
             }
-            highlightKey = playing
+            highlightKey = origin?.row ?: playing
             windowStart = floorSlot(System.currentTimeMillis())
         } else if (spot != null) {
             viewModel.selectGroup(spot.first)
@@ -974,7 +977,7 @@ private fun LiveTvGuideScreenBody(
             if (!mayChangeGroup) return@LaunchedEffect
             viewModel.selectGroup(group)
         }
-        highlightKey = target.key
+        highlightKey = viewModel.backupReturn(target.key)?.row ?: target.key
     }
     LaunchedEffect(highlightKey, channels) {
         val key = highlightKey ?: return@LaunchedEffect
@@ -1088,7 +1091,10 @@ private fun LiveTvGuideScreenBody(
     // it only follows the highlight when you're moving through the channels themselves.
     val browsingGroups = groupsOpen && !gridFocused
     val playingChannel = if (browsingGroups) viewModel.shownChannel(playback.channelKey) else null
-    val playingRowKey = ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null)
+    val playingRowKey = remember(playback.channelKey, ui, viewModel.activeProfileId.value) {
+        viewModel.backupReturn(playback.channelKey, ui)?.takeIf { it.group == ui.selectedGroupId }?.row
+    }
+        ?: ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null)
     val headerChannel = if (browsingGroups && playingChannel != null) playingChannel else focusedChannel
     val headerBlock = if (browsingGroups && playingChannel != null) {
         val headerPrograms = if (playingChannel.key == focusedChannel?.key) focusedPrograms
@@ -1149,12 +1155,12 @@ private fun LiveTvGuideScreenBody(
         }
     }
 
-    fun playChannel(ch: LiveChannel, exactFeed: Boolean = false) {
-        val selectedRow = if (exactFeed) ui.rowKey(ch.key) else ch.key
-        val alreadyPreviewing = ui.rowKey(playback.channelKey) == selectedRow && playback.catchupTitle == null
+    fun playChannel(ch: LiveChannel, station: LiveChannel? = null) {
+        val selectedRow = station?.key ?: ch.key
+        val alreadyPreviewing = playback.channelKey != null && playingRowKey == selectedRow && playback.catchupTitle == null
         val startFullscreen = !settings.showPreview || settings.openFullscreenOnSelect || alreadyPreviewing
-        if (exactFeed) {
-            if (playback.channelKey != ch.key || playback.catchupTitle != null) viewModel.preview(ch, startFullscreen = startFullscreen)
+        if (station != null) {
+            if (playback.channelKey != ch.key || playback.catchupTitle != null) viewModel.previewBackup(ch, station, startFullscreen)
         } else if (!alreadyPreviewing || playback.channelKey == ch.key) {
             viewModel.previewGuideChannel(ch, startFullscreen = startFullscreen)
         }
@@ -2495,7 +2501,7 @@ private fun LiveTvGuideScreenBody(
                 viewModel, station, ui.alternatives(station.key), programs, playback.channelKey, now,
                 use24h = settings.use24HourClock,
                 onDismiss = { stationPicker = null; lastKeyAt = System.currentTimeMillis() },
-                onPick = { stationPicker = null; playChannel(it, exactFeed = true) },
+                onPick = { stationPicker = null; playChannel(it, station) },
             )
         }
         menuTarget?.let { target ->

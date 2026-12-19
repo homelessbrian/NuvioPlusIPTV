@@ -102,7 +102,9 @@ internal fun GuideRow(
     onFocused: () -> Unit = {},
     style: GuideRowStyle = GuideRowStyle.SECONDARY,
     leadingIcon: ImageVector? = null,
-    trailingIcon: ImageVector? = null
+    trailingIcon: ImageVector? = null,
+    boxColor: Color = NuvioTheme.colors.BackgroundCard,
+    focusColor: Color = NuvioTheme.colors.FocusBackground
 ) {
     val shape = settingsRowShape()
     var focused by remember { mutableStateOf(false) }
@@ -114,7 +116,7 @@ internal fun GuideRow(
         chosen -> NuvioTheme.colors.FocusBackground
         style == GuideRowStyle.QUIET -> Color.Transparent
         style == GuideRowStyle.CHOICE -> NuvioTheme.colors.SurfaceVariant.copy(alpha = 0.6f)
-        else -> NuvioTheme.colors.BackgroundCard
+        else -> boxColor
     }
     Card(
         onClick = { if (enabled) onClick() },
@@ -125,7 +127,7 @@ internal fun GuideRow(
             .semantics { selected?.let { this.selected = it }; if (!enabled) disabled() },
         colors = CardDefaults.colors(
             containerColor = container,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            focusedContainerColor = focusColor
         ),
         shape = CardDefaults.shape(shape),
         border = CardDefaults.border(

@@ -459,7 +459,11 @@ internal fun MuiPlayer(
                 open = { sheet = it; if (it == null) barTick++ },
                 onAudio = { sheet = null; panel = MuiPanel.AUDIO },
                 onOptions = { sheet = null; onOptions(channel) },
-                onPickChannel = { c -> vm.preview(c); sheet = null; barTick++ },
+                onPickChannel = { c ->
+                    if (sh == PlayerSheet.BACKUPS) vm.previewBackup(c, channel) else vm.preview(c)
+                    sheet = null
+                    barTick++
+                },
                 isVideo = isVideo,
             )
         }

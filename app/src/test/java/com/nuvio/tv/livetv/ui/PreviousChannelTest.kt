@@ -78,4 +78,34 @@ class PreviousChannelTest {
             assertSame(a, ui.resolvePreviousChannel(a.key) { a })
         }
     }
+
+    @Test fun backupFromAnotherProviderKeepsTheOriginalCustomRowAcrossSwitches() {
+        val ui = guide()
+        val first = requireNotNull(ui.backupReturnFor(1, spotA, "other-provider", null))
+        assertEquals(spotA, first.row)
+        assertEquals(group, first.group)
+        val next = requireNotNull(ui.backupReturnFor(1, "other-provider", "third", first))
+        assertEquals(first.copy(feed = "third"), next)
+        assertNull(next.validFor(2, "third", ui))
+        assertNull(next.validFor(1, "other-provider", ui))
+        assertEquals(next, next.validFor(1, "third", ui))
+        assertEquals(spotA, ui.backupReturnFor(1, a.key, "third", null)?.row)
+    }
+
+    @Test fun aMissingLockedOrFilteredRowCannotRestoreAStaleBackup() {
+        val ui = guide()
+        val origin = requireNotNull(ui.backupReturnFor(1, spotA, "backup", null))
+        assertNull(origin.validFor(1, "backup", ui.copy(channels = listOf(ui.channels.first()))))
+        assertNull(origin.validFor(1, "backup", ui.copy(groups = emptyList())))
+        assertNull(origin.validFor(1, "backup", ui.copy(groups = ui.groups.map { it.copy(locked = true) })))
+        assertNull(ui.copy(selectedGroupId = ChannelGroup.SEARCH).backupReturnFor(1, spotA, "backup", null))
+        assertNull(ui.backupReturnFor(1, "missing", "backup", null))
+    }
+
+    @Test fun providerGroupsAndFavoritesKeepTheirOwnPosition() {
+        for (id in listOf(a.groupId, ChannelGroup.FAVORITES)) {
+            val ui = LiveTvUiState(groups = listOf(ChannelGroup(id, "Live", 2)), selectedGroupId = id, channels = listOf(a, b))
+            assertEquals(BackupGuideReturn(1, "backup", id, b.key), ui.backupReturnFor(1, b.key, "backup", null))
+        }
+    }
 }

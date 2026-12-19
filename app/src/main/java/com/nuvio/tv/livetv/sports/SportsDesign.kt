@@ -294,27 +294,6 @@ internal fun PlayingBadge(color: Color = NuvioTheme.colors.Secondary, text: Stri
     )
 }
 
-/**
- * The game the playing channel is for, out of [events]: the one picked to watch, or (started some
- * other way) the one on that channel that's live, else the nearest in time. One channel often
- * carries several games, and only one of them should say PLAYING.
- */
-internal fun playingEventId(
-    playingKey: String?,
-    events: List<SportsEvent>,
-    matches: Map<String, List<ChannelMatch>>,
-    now: Long
-): String? {
-    if (playingKey == null) return null
-    SportsLaunch.pickedGame(playingKey)?.let { return it }
-    return events.asSequence()
-        .filter { e -> matches[e.id]?.any { it.channel.key == playingKey } == true }
-        .minWithOrNull(compareBy<SportsEvent>(
-            { if (it.state == GameState.LIVE) 0 else if (it.state == GameState.PRE) 1 else 2 },
-            { kotlin.math.abs(it.startMs - now) }
-        ))?.id
-}
-
 /** A score that flashes briefly when the same game or team's score changes. */
 @Composable
 internal fun ScoreLabel(eventId: String, score: String, dim: Boolean, size: TextUnit, teamId: String? = null) {

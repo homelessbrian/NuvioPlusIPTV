@@ -258,12 +258,18 @@ class GuideStationsTest {
     }
 
     @Test fun aFinishedFileReadMustNotRemoveTheOpeningRowsWhileTheCatalogIsBeingSorted() {
-        assertFalse(retireGuideSnapshot(fromCatalog = false, hasSources = true, loadedOnce = true, hasCatalog = true))
-        assertFalse(retireGuideSnapshot(false, true, false, false))
+        assertFalse(retireGuideSnapshot(fromCatalog = false, hasSources = true, loadedOnce = true, hasCatalog = true, currentGroup = true))
+        assertFalse(retireGuideSnapshot(false, true, false, false, true))
         // Filtered to nothing, a real empty lineup, and removed sources must all replace the snapshot.
-        assertTrue(retireGuideSnapshot(true, true, false, true))
-        assertTrue(retireGuideSnapshot(false, true, true, false))
-        assertTrue(retireGuideSnapshot(false, false, false, false))
+        assertTrue(retireGuideSnapshot(true, true, false, true, true))
+        assertTrue(retireGuideSnapshot(false, true, true, false, false))
+        assertTrue(retireGuideSnapshot(false, false, false, false, false))
+    }
+
+    @Test
+    fun restoringThePlayingGroupDoesNotRetireRowsBuiltForAnEarlierSelection() {
+        assertFalse(retireGuideSnapshot(true, true, false, true, currentGroup = false))
+        assertTrue(retireGuideSnapshot(true, true, false, true, currentGroup = true))
     }
 
     @Test fun lateSiblingsKeepTheirRegionAndTimeFeedAndOriginalRowPosition() {

@@ -36,8 +36,8 @@ enum class MusicEqualizerPreset(val label: String) {
  * The Music section's playback preferences. These are deliberately separate from Nuvio's
  * video-player settings: the music player has its own queue, speed and audio effects.
  */
-class MusicSettingsStore internal constructor(private val library: MusicRuntime) {
-    private val PREFS_NAME = "nuvio_music_settings"
+class MusicSettingsStore internal constructor(profile: Int) {
+    private val prefsName = "nuvio_music_settings_p$profile"
     private val KEY_QUALITY = "audio_quality"
     private val KEY_AUTOPLAY = "autoplay"
     private val KEY_SKIP_SILENCE = "skip_silence"
@@ -82,7 +82,7 @@ class MusicSettingsStore internal constructor(private val library: MusicRuntime)
     fun init(context: Context) {
         if (prefs != null) return
         val store = context.applicationContext
-            .getSharedPreferences(library.name(PREFS_NAME), Context.MODE_PRIVATE)
+            .getSharedPreferences(prefsName, Context.MODE_PRIVATE)
         prefs = store
         _audioQuality.value = runCatching {
             MusicAudioQuality.valueOf(store.getString(KEY_QUALITY, null).orEmpty())

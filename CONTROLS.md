@@ -265,7 +265,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **◀** in a My Sports row | Back into the games already played (the row opens on the game on now or next) |
 | **OK** on a team in **Tables** | Its card, as in the classic Tables (its games open their game page) |
 | **Hold OK** on a game card | Plays it (its best channel) in the video window: on All Events, a sport's or a league's page the window is at the top of the panel on the right; on My Sports at the top of the page, with **Full screen**, **Game page** and **Stop** (with the video window off in Sports settings: full screen) |
-| **Play/Pause** (Sports) | Pauses or resumes what plays in the video window |
+| **Play/Pause** (Sports) | Pauses or resumes what plays in the video window (only while the window is showing: a game, or something you started from Sports) |
 | **OK** on a game card | Its game page · with **Game Autoplay** on (Settings › Sports › Watching), a live game plays full screen on the channel it picks instead (no channel it can pick: the game page) |
 | **OK** on a channel on a game's page | Plays it in the window beside the score and the highlight goes up to the window · **OK** on the window (or **OK** again on the same channel): full screen · **▼** goes back down to the channels; the picture keeps playing while you scroll down |
 | **◀** on the day row | Back into the past 7 days (the row opens on Today, and the day you are on stays in the middle) |
@@ -356,3 +356,10 @@ The right side is now a details card: a big backdrop with the title, year, ratin
 With the Modern Interface the picker and the top bar have the new look (the Live TV and Sports tabs, tinted rows for what's already playing in a pane, and "Playing in pane N" under it); the buttons above work exactly the same.
 
 With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game puts it in the pane and the picker stays open; **OK** on what's already in the pane or **Back** closes it.
+
+### NuTube videos
+| Button | Action |
+|---|---|
+| **Back** on a paused video with its controls showing | Hides the controls first |
+| **Back** on a paused video | Closes the video and goes back to NuTube Home |
+| **Back** while playing | Closes the video, back to where you opened it |

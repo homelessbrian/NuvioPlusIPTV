@@ -29,6 +29,7 @@ import com.nuvio.tv.livetv.mui.MuiSidePanel
  */
 @Composable
 internal fun MusicSettingsScreen(onClose: () -> Unit) {
+    val runtime = MusicRuntime.current ?: return
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(120)
@@ -40,6 +41,8 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
         onClose = onClose,
     ) {
         MusicSettingsBody(
+            profile = runtime.profile,
+            runtime = runtime,
             first = firstFocus,
             choice = { title, detail, options, selected, onSelect, requester ->
                 MuiChoiceRow(title, detail, options, selected, onSelect, requester = requester)
@@ -55,37 +58,46 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
  */
 @Composable
 internal fun MusicSettingsBody(
+    profile: Int,
+    runtime: MusicRuntime?,
     first: FocusRequester?,
     choice: @Composable (String, String?, List<String>, Int, (Int) -> Unit, FocusRequester?) -> Unit,
     group: @Composable (String, @Composable ColumnScope.() -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
-    val audioQuality by MusicSettings.audioQuality.collectAsState()
-    val autoplay by MusicSettings.autoplay.collectAsState()
-    val skipSilence by MusicSettings.skipSilence.collectAsState()
-    val playbackSpeed by MusicSettings.playbackSpeed.collectAsState()
-    val fadeSeconds by MusicSettings.fadeSeconds.collectAsState()
-    val equalizerPreset by MusicSettings.equalizerPreset.collectAsState()
-    val equalizerAvailable by MusicEqualizer.available.collectAsState()
-    val downloadQuality by MusicSettings.downloadQuality.collectAsState()
-    val wifiOnlyDownloads by MusicSettings.wifiOnlyDownloads.collectAsState()
-    val playback by MusicPlayer.state.collectAsState()
 
-    LaunchedEffect(Unit) {
-        MusicSettings.init(context)
+    // Music is attached lazily on the first visit to the Music tab. Until then
+    // edit the same per-profile preferences without accessing the global player.
+    val settings = remember(profile, runtime) {
+        runtime?.musicSettings ?: MusicSettingsStore(profile)
     }
+    LaunchedEffect(settings) { settings.init(context) }
+    fun player() = runtime?.takeIf { it === MusicRuntime.current }?.musicPlayer
+
+    val audioQuality by settings.audioQuality.collectAsState()
+    val autoplay by settings.autoplay.collectAsState()
+    val skipSilence by settings.skipSilence.collectAsState()
+    val playbackSpeed by settings.playbackSpeed.collectAsState()
+    val fadeSeconds by settings.fadeSeconds.collectAsState()
+    val equalizerPreset by settings.equalizerPreset.collectAsState()
+    val equalizerAvailable = runtime?.musicEqualizer?.available?.collectAsState()?.value == true
+    val downloadQuality by settings.downloadQuality.collectAsState()
+    val wifiOnlyDownloads by settings.wifiOnlyDownloads.collectAsState()
 
     Column {
         group("Playback") {
             choice(
                 stringResource(R.string.music_settings_audio_quality), audioQuality.detail,
                 MusicAudioQuality.entries.map { it.label }, MusicAudioQuality.entries.indexOf(audioQuality),
-                { MusicPlayer.setAudioQuality(MusicAudioQuality.entries[it]) }, first
+                {
+                    val value = MusicAudioQuality.entries[it]
+                    player()?.setAudioQuality(value) ?: settings.setAudioQuality(value)
+                }, first
             )
             choice(
                 stringResource(R.string.music_settings_autoplay), stringResource(R.string.music_settings_detail_radio),
                 listOf("Off", "On"), if (autoplay) 1 else 0,
-                { MusicPlayer.setAutoplay(it == 1) }, null
+                { player()?.setAutoplay(it == 1) ?: settings.setAutoplay(it == 1) }, null
             )
             choice(
                 stringResource(R.string.music_settings_track_transition), stringResource(R.string.music_settings_detail_gapless),
@@ -95,12 +107,15 @@ internal fun MusicSettingsBody(
                     4 -> 2
                     else -> 0
                 },
-                { MusicPlayer.setFadeSeconds(if (it == 0) 0 else it * 2) }, null
+                {
+                    val value = if (it == 0) 0 else it * 2
+                    player()?.setFadeSeconds(value) ?: settings.setFadeSeconds(value)
+                }, null
             )
             choice(
                 stringResource(R.string.music_settings_skip_silence), stringResource(R.string.music_settings_detail_skip_silence),
                 listOf("Off", "On"), if (skipSilence) 1 else 0,
-                { MusicPlayer.setSkipSilence(it == 1) }, null
+                { player()?.setSkipSilence(it == 1) ?: settings.setSkipSilence(it == 1) }, null
             )
         }
 
@@ -109,13 +124,16 @@ internal fun MusicSettingsBody(
             choice(
                 stringResource(R.string.music_settings_playback_speed), stringResource(R.string.music_settings_detail_lyrics_speed),
                 speeds.map(::speedLabel), speeds.indexOf(playbackSpeed).coerceAtLeast(0),
-                { MusicPlayer.setPlaybackSpeed(speeds[it]) }, null
+                { player()?.setPlaybackSpeed(speeds[it]) ?: settings.setPlaybackSpeed(speeds[it]) }, null
             )
             choice(
                 stringResource(R.string.music_settings_equalizer),
                 if (equalizerAvailable) stringResource(R.string.music_settings_applied) else stringResource(R.string.music_settings_unsupported),
                 MusicEqualizerPreset.entries.map { it.label }, MusicEqualizerPreset.entries.indexOf(equalizerPreset),
-                { MusicPlayer.setEqualizerPreset(MusicEqualizerPreset.entries[it]) }, null
+                {
+                    val value = MusicEqualizerPreset.entries[it]
+                    player()?.setEqualizerPreset(value) ?: settings.setEqualizerPreset(value)
+                }, null
             )
         }
 
@@ -123,16 +141,18 @@ internal fun MusicSettingsBody(
             choice(
                 stringResource(R.string.music_settings_download_quality), "${downloadQuality.detail} · applies to new downloads.",
                 MusicAudioQuality.entries.map { it.label }, MusicAudioQuality.entries.indexOf(downloadQuality),
-                { MusicSettings.setDownloadQuality(MusicAudioQuality.entries[it]) }, null
+                { settings.setDownloadQuality(MusicAudioQuality.entries[it]) }, null
             )
             choice(
                 stringResource(R.string.music_settings_wifi_only),
                 if (wifiOnlyDownloads) stringResource(R.string.music_settings_downloads_wait) else stringResource(R.string.music_settings_downloads_mobile),
                 listOf("Off", "On"), if (wifiOnlyDownloads) 1 else 0,
-                { MusicSettings.setWifiOnlyDownloads(it == 1) }, null
+                { settings.setWifiOnlyDownloads(it == 1) }, null
             )
         }
 
+        // The sleep timer belongs to a live player and is never saved.
+        val playback = runtime?.musicPlayer?.state?.collectAsState()?.value ?: return@Column
         val timerOptions = listOf<Int?>(null, 15, 30, 45, 60, 90)
         val remaining = playback.sleepTimerRemainingMs
         group("Timer") {
@@ -145,7 +165,7 @@ internal fun MusicSettingsBody(
                 },
                 timerOptions.map { if (it == null) "Off" else "${it}m" },
                 timerOptions.indexOf(playback.sleepTimerMinutes).coerceAtLeast(0),
-                { MusicPlayer.setSleepTimer(timerOptions[it]) }, null
+                { player()?.setSleepTimer(timerOptions[it]) }, null
             )
         }
     }

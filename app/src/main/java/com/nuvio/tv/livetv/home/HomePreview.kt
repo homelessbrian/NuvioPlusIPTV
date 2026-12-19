@@ -20,7 +20,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -34,6 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.withResumed
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.Player
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.parental.ParentalControls
@@ -75,9 +81,46 @@ internal class HomePreview(
     }
 }
 
+// Keep a single lease, mute state and deadline across Home → folder → Home.
+// Only Modern Home can start the session. A folder never imports a Guide tune.
+internal fun isHomePreviewRoute(route: String?): Boolean =
+    route == Screen.Home.route || route == Screen.FolderDetail.route
+
+private class PreviewSession {
+    var started by mutableStateOf(false)
+}
+
+private val LocalSession = compositionLocalOf<PreviewSession?> { null }
+private val LocalPreviewOwner = compositionLocalOf<androidx.lifecycle.LifecycleOwner?> { null }
+private val LocalPreviewPlayer = compositionLocalOf<Player?> { null }
+
+@Composable
+internal fun HomePreviewHost(navController: NavHostController, content: @Composable () -> Unit) {
+    val entry by navController.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    val session = if (isHomePreviewRoute(route)) remember(navController) { PreviewSession() } else null
+    val preview = if (session?.started == true) previewForProfile(route == Screen.Home.route) else null
+    val player = if (preview?.active == true) retainPreview(preview) else null
+    CompositionLocalProvider(
+        LocalSession provides session,
+        LocalPreviewOwner provides entry,
+        LocalPreviewPlayer provides player,
+        LocalHomePreview provides preview,
+        content = content,
+    )
+}
+
 @Composable
 internal fun rememberHomePreview(): HomePreview? {
-    if (!LocalLiveTvHomeActions.current.onHome) return null
+    // During a navigation fade, both destinations can be composed. Only one owns the surface.
+    val session = LocalSession.current ?: return null
+    if (LocalLifecycleOwner.current !== LocalPreviewOwner.current) return null
+    if (!session.started && LocalLiveTvHomeActions.current.onHome) SideEffect { session.started = true }
+    return LocalHomePreview.current
+}
+
+@Composable
+private fun previewForProfile(onHome: Boolean): HomePreview? {
     val context = LocalContext.current
     val entry = remember(context) {
         EntryPointAccessors.fromApplication(context.applicationContext, LoadingEntryPoint::class.java)
@@ -91,7 +134,7 @@ internal fun rememberHomePreview(): HomePreview? {
     val playback = entry.liveTvPlayback()
     var requested by remember(playback, profile) {
         val fromGuide = playback.guidePreview?.takeIf { (owner, key) ->
-            settings.keepLiveOnHome && owner == profile && playback.sportsProbeChannel?.key == key
+            onHome && settings.keepLiveOnHome && owner == profile && playback.sportsProbeChannel?.key == key
         }?.second
         mutableStateOf(fromGuide)
     }
@@ -115,7 +158,7 @@ internal fun rememberHomePreview(): HomePreview? {
 }
 
 @Composable
-internal fun HomePreviewSurface(preview: HomePreview, modifier: Modifier) {
+private fun retainPreview(preview: HomePreview): Player? {
     val playback = preview.playback
     val settings = preview.settings
     val owner = LocalLifecycleOwner.current
@@ -141,6 +184,14 @@ internal fun HomePreviewSurface(preview: HomePreview, modifier: Modifier) {
         }
     }
     KeepScreenAwake(true)
+    return player
+}
+
+@Composable
+internal fun HomePreviewSurface(preview: HomePreview, modifier: Modifier) {
+    val playback = preview.playback
+    val settings = preview.settings
+    val player = LocalPreviewPlayer.current
     Box(modifier, contentAlignment = Alignment.Center) {
         LivePlayerSurface(
             player = player,

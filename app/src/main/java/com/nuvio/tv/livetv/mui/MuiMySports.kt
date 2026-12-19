@@ -181,9 +181,9 @@ internal fun SpotlightTable(ev: SportsEvent, st: Standings, follows: SportsFollo
 @Composable
 internal fun MuiMyNowPlaying(
     vm: SportsViewModel,
-    events: List<SportsEvent>,
+    ev: SportsEvent?,
     matches: Map<String, List<ChannelMatch>>,
-    playingKey: String?,
+    playingKey: String,
     now: Long,
     use24h: Boolean,
     hideScores: Boolean,
@@ -193,10 +193,8 @@ internal fun MuiMyNowPlaying(
     modifier: Modifier = Modifier,
 ) {
     val ctx = LocalContext.current
-    val evId = remember(playingKey, events, matches, now / 60_000L) { com.nuvio.tv.livetv.sports.playingEventId(playingKey, events, matches, now) }
-    val ev = events.firstOrNull { it.id == evId }
     val match = ev?.let { e -> matches[e.id]?.firstOrNull { it.channel.key == playingKey } }
-    // Not one of today's games (a regular show started from the guide, a catch-up): the channel and its show instead.
+    // A network selected in Sports can have no identified game.
     val other = rememberWindowShow(vm, now)
     val channelName = match?.channel?.name ?: matches.values.asSequence().flatten().firstOrNull { it.channel.key == playingKey }?.channel?.name
         ?: other?.channel?.name
