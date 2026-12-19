@@ -1470,6 +1470,44 @@ class LiveTvRepository @Inject constructor(
     private var browseRangeJob: kotlinx.coroutines.Job? = null
     private data class GuideViewport(val keys: Set<String>, val window: GuideRangeCache.Window?)
     @Volatile private var guideViewport = GuideViewport(emptySet(), null)
+
+    // Read only the rows on screen from the replacement database before retiring the
+    // old generation. No old programme or coverage can leak into the new generation.
+    private class VisibleGuide(
+        val viewport: GuideViewport, val profile: Int, val revision: Long,
+        val rows: Map<String, List<EpgProgram>>,
+    )
+
+    private fun showingGuide() = PlaybackMemory.destination.value == PlaybackMemory.Destination.GUIDE &&
+        !PlaybackMemory.compact.value && !BackgroundWork.onDemandPlaying.value
+
+    private fun readVisibleGuide(): VisibleGuide? {
+        val viewport = guideViewport
+        val window = viewport.window ?: return null
+        if (viewport.keys.isEmpty() || !showingGuide()) return null
+        val profile = prefs.activeProfileId.value
+        val revision = guideDb.changes
+        return try {
+            val rows = guideDb.range(window.from, window.to, light = true, channels = viewport.keys)
+            VisibleGuide(viewport, profile, revision, rows)
+        } catch (failure: Exception) {
+            Log.w(TAG, "Couldn't read visible guide rows", failure)
+            null // Leave coverage unknown so the screen retries on the generation change.
+        }
+    }
+
+    /** Called under rangeMutex. The user may have moved, left the Guide or changed profiles during the read. */
+    private fun replaceGuideBase(base: Map<String, List<EpgProgram>>, visible: VisibleGuide?) {
+        val current = visible?.takeIf { showingGuide() && it.profile == prefs.activeProfileId.value &&
+            it.revision == guideDb.changes && it.viewport == guideViewport }
+        if (current == null) {
+            _programs.value = base
+            return
+        }
+        val window = checkNotNull(current.viewport.window)
+        guideRangeCache.record(current.viewport.keys, window.from, window.to)
+        publishGuideBase(base, current.rows)
+    }
     private val scheduleWindow = GuideWindowLease()
     private var scheduleReadJob: kotlinx.coroutines.Job? = null
     private val catchupWindow = GuideWindowLease()
@@ -1729,6 +1767,7 @@ class LiveTvRepository @Inject constructor(
         // read, rather than dropping to just the first channels for a moment.
         val replacing = _programs.value.isNotEmpty()
         val first = pre?.window.orEmpty()
+        val visibleGuide = if (!replacing || windowedGuide) readVisibleGuide() else null
         val token = rangeMutex.withLock {
             val next = guideShowing.incrementAndGet()
             rangeBusy.set(if (windowedGuide) 0 else next)
@@ -1736,13 +1775,13 @@ class LiveTvRepository @Inject constructor(
                 pendingRange = null
                 partialGuide.value = true
             }
-            if (!replacing || windowedGuide) _programs.value = first
             browseRangeJob?.cancel()
             fullRangeJob.getAndSet(null)?.cancel()
             guideRangeCache.clear()
             guideNowNext.clear()
             if (pre != null) guideNowNext.record(pre.keys, first, at)
             fullRangeChannels.clear()
+            if (!replacing || windowedGuide) replaceGuideBase(first, visibleGuide)
             next
         }
         _autoMatches.value = runCatching { guideDb.autoMatches() }.getOrDefault(_autoMatches.value)
@@ -1944,7 +1983,9 @@ class LiveTvRepository @Inject constructor(
     @Volatile private var pendingRange: Pair<Long, Long>? = null
 
     fun ensureRange(fromMs: Long, toMs: Long, channelKeys: List<String>? = null) {
-        if (!guideInDb) return
+        // Saved opening rows can appear while the full playlist is still being read.
+        // Let those rows request their own listings without starting a catalogue-wide read.
+        if (!guideInDb && (channelKeys == null || !showingGuide())) return
         // Moving the cursor only needs these rows. The regular now/next clock handles
         // expiry for the rest of the playlist without a full scan every eight rows.
         if (BackgroundWork.onDemandPlaying.value) return
@@ -2020,7 +2061,7 @@ class LiveTvRepository @Inject constructor(
                 keys.filter { !guideRangeCache.covers(it, fromMs, toMs) }
             }
             if (todo.isEmpty()) return@launch
-            val got = browsingRange(fromMs, toMs, lightPrograms, todo) ?: return@launch
+            val got = browsingRange(fromMs, toMs, lightPrograms || !guideInDb, todo) ?: return@launch
             rangeMutex.withLock {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 if (token != guideShowing.get()) return@withLock
@@ -3939,6 +3980,7 @@ class LiveTvRepository @Inject constructor(
             val at = guideClock()
             val window = if (windowedGuide || PlaybackMemory.compact.value) null else runCatching { guideDb.nowNext(at) }
                 .onFailure { Log.w(TAG, "Couldn't read the guide back", it) }.getOrDefault(emptyMap())
+            val visibleGuide = readVisibleGuide()
             rangeMutex.withLock {
                 // A stored guide still being put on screen from before this update is dropped.
                 guideShowing.incrementAndGet()
@@ -3949,7 +3991,7 @@ class LiveTvRepository @Inject constructor(
                 partialGuide.value = defer
                 if (!defer) guideNowNext.record(mappedGuideKeys(), window.orEmpty(), at)
                 fullRangeChannels.clear()
-                _programs.value = if (defer) emptyMap() else window.orEmpty()
+                replaceGuideBase(if (defer) emptyMap() else window.orEmpty(), visibleGuide)
             }
             lightPrograms = true
             browseRangeJob?.cancel()
