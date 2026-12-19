@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -69,19 +70,26 @@ fun MusicSettingsCategoryContent(initialFocusRequester: FocusRequester? = null) 
                 )
             }
         }
-        if (s.musicEnabled) {
-            com.nuvio.tv.music.MusicSettingsBody(
-                first = null,
-                choice = { title, detail, options, selected, onSelect, _ ->
-                    SettingsActionRow(
-                        title = title,
-                        subtitle = detail,
-                        value = options.getOrElse(selected) { "" },
-                        onClick = { if (options.isNotEmpty()) onSelect((selected + 1) % options.size) }
-                    )
-                },
-                group = { title, content -> SettingsGroupCard(title = title, content = content) },
-            )
+        // The switch can update before the profile session arrives. Opening Settings
+        // must not start the Music account, player or library.
+        val session = LocalMediaAccess.current?.music
+        if (s.musicEnabled && session != null) {
+            key(session) {
+                com.nuvio.tv.music.MusicSettingsBody(
+                    profile = session.profile,
+                    runtime = session.online,
+                    first = null,
+                    choice = { title, detail, options, selected, onSelect, _ ->
+                        SettingsActionRow(
+                            title = title,
+                            subtitle = detail,
+                            value = options.getOrElse(selected) { "" },
+                            onClick = { if (options.isNotEmpty()) onSelect((selected + 1) % options.size) }
+                        )
+                    },
+                    group = { title, content -> SettingsGroupCard(title = title, content = content) },
+                )
+            }
         }
     }
 }
