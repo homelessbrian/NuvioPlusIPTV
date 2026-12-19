@@ -56,9 +56,10 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
 
     fun from(channel: LiveChannel): GuideStationIdentity? {
         var label = fold(channel.name)
-        val tag = matchers.forText(countryTag, label)
-        val labelCountry = if (tag.find()) country(tag) else null
-        if (labelCountry != null) label = label.substring(tag.end())
+        val labelCountry = if (':' in label || '|' in label || '[' in label || '-' in label) {
+            val tag = matchers.forText(countryTag, label)
+            if (tag.find()) country(tag)?.also { label = label.substring(tag.end()) } else null
+        } else null
 
         val group = groups[channel.group] ?: groupFor(channel.group).also {
             if (groups.size < MAX_CACHED_GROUPS) groups[channel.group] = it
@@ -82,17 +83,21 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
         if (group.sling) label = matchers.forText(slingSuffix, label).replaceAll("")
 
         val guideId = channel.tvgId.orEmpty().trim().lowercase(Locale.ROOT)
-        val idMatch = matchers.forText(guideCountry, guideId)
-        val idCountry = if (idMatch.find()) idMatch.group(1)?.let { if (it == "uk") "gb" else it } else null
+        val idCountry = if ('.' in guideId) {
+            val idMatch = matchers.forText(guideCountry, guideId)
+            if (idMatch.find()) idMatch.group(1)?.let { if (it == "uk") "gb" else it } else null
+        } else null
         val groupRegion = if (group.nhlPackage) "us" else group.country?.takeIf { group.affiliate }
         val regionHint = labelCountry ?: idCountry ?: wrappedCountry ?: groupRegion
         if (regionHint == "us") label = normalizeUsStationLabel(label)
         if (group.nhlPackage && regionHint == "us") label = normalizeNhlTeam(label)
-        var cleaned = matchers.forText(brackets, label).replaceAll(" ").replace("+", " plus ")
-        if ('.' in cleaned) cleaned = matchers.forText(audio, cleaned).replaceAll(" ")
-        cleaned = matchers.forText(quality, cleaned).replaceAll(" ")
-            .filter { it.isLetterOrDigit() || it.isWhitespace() }.trim()
-        cleaned = matchers.forText(spaces, cleaned).replaceAll(" ")
+        val cleaned = if (plainStationLabel(label)) label else {
+            var text = matchers.forText(brackets, label).replaceAll(" ").replace("+", " plus ")
+            if ('.' in text) text = matchers.forText(audio, text).replaceAll(" ")
+            text = matchers.forText(quality, text).replaceAll(" ")
+                .filter { it.isLetterOrDigit() || it.isWhitespace() }.trim()
+            matchers.forText(spaces, text).replaceAll(" ")
+        }
         val suffixCountry = when (cleaned) {
             "espn usa", "fox sports 1 us", "fox sports 1 usa", "fox sports 2 us", "fox sports 2 usa" -> "us"
             else -> null
@@ -102,8 +107,10 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
             idCountry != null && idCountry != region || wrappedCountry != null && wrappedCountry != region ||
             suffixCountry != null && suffixCountry != region
         ) return null
-        val timeMatch = matchers.forText(timeRegion, guideId)
-        val timeFeed = if (timeMatch.find()) timeMatch.group() else null
+        val timeFeed = if ("east" in guideId || "west" in guideId) {
+            val timeMatch = matchers.forText(timeRegion, guideId)
+            if (timeMatch.find()) timeMatch.group() else null
+        } else null
         val affiliate = if (region == "us") usAffiliateIdentity(label, guideId, group.affiliate) else null
         val name = affiliate ?: when (cleaned) {
             "espn 2" -> "espn2"
@@ -149,4 +156,31 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
         "na" -> null
         else -> value?.takeIf { it in countryCodes }
     }
+}
+
+/**
+ * Ordinary folded labels already have the spacing and alphabet the station matcher needs.
+ * Any possible quality or backup token goes through the original regexes, including split
+ * frame rates ("60 fps"). Keep this conservative for both names and backup lookup.
+ */
+internal fun plainStationLabel(text: String): Boolean {
+    var start = 0
+    for (i in 0..text.length) {
+        if (i < text.length) {
+            val c = text[i]
+            if (c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9') continue
+            if (c != ' ') return false
+        }
+        val length = i - start
+        if (length == 0) return false
+        when (text[start].lowercaseChar()) {
+            'a' -> if (length == 3 || length == 9) return false
+            'h', 'b', 'r', 's', 'f', 'u' -> if (length in 2..6) return false
+            in '0'..'9' -> if (length in 2..6 && (text[i - 1] !in '0'..'9' ||
+                text.startsWith("720", start) || text.startsWith("1080", start) ||
+                text.startsWith("2160", start))) return false
+        }
+        start = i + 1
+    }
+    return true
 }

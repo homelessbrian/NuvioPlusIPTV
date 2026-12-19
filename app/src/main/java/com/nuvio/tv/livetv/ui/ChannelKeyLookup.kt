@@ -65,7 +65,10 @@ internal class ChannelKeyLookup<T>(
     @Volatile private var indexingDisabled = false
 
     /** Never build an index on the remote-input thread. A replaced list cancels this work. */
-    suspend fun update(channels: List<T>) = withContext(Dispatchers.Default) {
+    suspend fun update(
+        channels: List<T>,
+        dispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
+    ) = withContext(dispatcher) {
         if (snapshot?.channels === channels) return@withContext
         // Bound this optional optimization, not the playlist. The scan below still sees
         // every channel, including those in a playlist too large to index safely.

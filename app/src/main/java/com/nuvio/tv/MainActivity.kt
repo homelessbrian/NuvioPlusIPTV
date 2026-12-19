@@ -923,7 +923,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     // Wrap everything in a Box. This prevents any black flash between
                     // profile selection and the home content
                     Box(modifier = Modifier.fillMaxSize().onPreviewKeyEvent {
-                        intro?.playing == true && it.key != Key.Back
+                        intro?.playing == true && !startupLoadingState.guideReady && it.key != Key.Back
                     }) {
 
                     var startupDestination = StartupDestination.Loading
@@ -1662,8 +1662,14 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         complete = startupLoadingState.complete,
                         destination = startupDestination
                     )
+                    // The Guide can accept the remote as soon as a channel has focus. Fade
+                    // into that row instead of swallowing presses during the remaining intro.
+                    val guideReady = startupLoadingState.guideReady
+                    if (guideReady && intro?.playing == true) {
+                        androidx.compose.runtime.SideEffect { intro.playing = false }
+                    }
                     StartupSplashOverlay(
-                        showSplash = showSplash || intro?.playing == true || (intro != null && introBrandHold),
+                        showSplash = showSplash || (!guideReady && (intro?.playing == true || (intro != null && introBrandHold))),
                         intro = intro,
                         onIntroBrandShown = { introBrandHold = false },
                         startupDestination = startupDestination,

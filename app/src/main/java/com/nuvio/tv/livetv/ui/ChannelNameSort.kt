@@ -56,6 +56,8 @@ internal object ChannelNameSort {
                 continue
             }
             // Short code followed by ":" or "|" ("us:", "uk |", "4k|", "vip:").
+            // No recognized leading tag has more than four letters or digits.
+            if (s.length >= 5 && (0..4).all { s[it].isLetterOrDigit() }) return s
             val word = s.takeWhile { it.isLetterOrDigit() }
             val rest = s.substring(word.length).trimStart(' ')
             if ((word.length in 1..3 || word in QUALITY) && rest.isNotEmpty() && rest[0] in SEPARATORS) {
@@ -83,6 +85,11 @@ internal object ChannelNameSort {
         while (i < a.length && j < b.length) {
             val ca = a[i]
             val cb = b[j]
+            if (ca == cb && !ca.isDigit()) {
+                i++
+                j++
+                continue
+            }
             if (ca.isDigit() && cb.isDigit()) {
                 var si = i
                 var sj = j

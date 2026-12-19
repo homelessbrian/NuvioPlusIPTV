@@ -48,24 +48,38 @@ class GuideStations private constructor(
         internal fun build(channels: List<LiveChannel>, settings: LiveTvSettings, playlists: List<String>): GuideStations {
             val matchers = ChannelNameMatchers()
             val identities = GuideStationIdentities(matchers)
-            val byName = LinkedHashMap<String, MutableList<Pair<LiveChannel, GuideStationIdentity>>>()
+            // A unique name needs only a pointer to its first feed. Parse that feed's region
+            // again on collision instead of keeping thousands of singleton buckets alive.
+            val first = LinkedHashMap<String, LiveChannel>()
+            val duplicates = HashMap<String, MutableList<Pair<LiveChannel, GuideStationIdentity>>>()
             for (ch in channels) {
                 val identity = identities.from(ch) ?: continue
-                if (!matchers.forText(eventSlot, identity.name).matches()) {
-                    byName.getOrPut(identity.name) { ArrayList(1) }.add(ch to identity)
-                }
+                val name = identity.name
+                val original = first.putIfAbsent(name, ch) ?: continue
+                if (matchers.forText(eventSlot, name).matches()) continue
+                duplicates.getOrPut(name) { arrayListOf(original to checkNotNull(identities.from(original))) }
+                    .add(ch to identity)
             }
             val index = HashMap<String, Feed>()
             val siblings = HashMap<String, MutableList<LiveChannel>>()
-            // Drop parsed names as we go, before building the ordered backup list.
-            val entries = byName.entries.iterator()
-            while (entries.hasNext()) {
-                val (name, candidates) = entries.next()
-                entries.remove()
-                if (candidates.size < 2) continue
+            for (name in first.keys) {
+                val candidates = duplicates.remove(name) ?: continue
+                val needsGuideId = matchers.forText(ambiguousName, name).matches()
+                // Most duplicates are pairs. Check the same three discriminators directly,
+                // without allocating a grouping map and distinct sets for every station.
+                if (candidates.size == 2) {
+                    val (a, left) = candidates[0]
+                    val (b, right) = candidates[1]
+                    if (a.key == b.key || left.timeFeed != right.timeFeed) continue
+                    if (left.region != null && right.region != null && left.region != right.region) continue
+                    if (needsGuideId && left.guideId.ifBlank { a.key } != right.guideId.ifBlank { b.key }) continue
+                    siblings[a.key] = arrayListOf(a, b)
+                    index[a.key] = Feed(a.key)
+                    index[b.key] = Feed(a.key)
+                    continue
+                }
                 val country = candidates.firstNotNullOfOrNull { it.second.region }
                 val splitCountry = candidates.any { it.second.region != null && it.second.region != country }
-                val needsGuideId = matchers.forText(ambiguousName, name).matches()
                 val sets = candidates.groupBy(
                     keySelector = { (ch, identity) ->
                         val localId = if (needsGuideId) identity.guideId.ifBlank { ch.key } else ""

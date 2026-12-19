@@ -5,6 +5,7 @@ import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
+import com.nuvio.tv.livetv.player.BackupIndex
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
 import com.nuvio.tv.livetv.sports.probe.SportsProbeStatus
 import com.nuvio.tv.livetv.sports.probe.selectCheckedFeed
@@ -244,5 +245,61 @@ class GuideStationsTest {
         assertEquals(main.toSet(), index.backups(main.first().key)?.toSet())
         assertEquals(setOf(prime, regular), index.backups(prime.key)?.toSet())
         separate.forEach { assertNull(it.name, index.backups(it.key)) }
+    }
+
+    @Test fun collidingBucketsPreserveBackupOrderWithoutUnrelatedFeeds() {
+        // All three normalized names map to the same bucket with a three-feed index.
+        val rows = listOf(feed(1, "AA"), feed(2, "AD"), feed(3, "AA HD"))
+        val index = BackupIndex(rows)
+        for (i in rows.indices.reversed()) index.add(i, ::backupName)
+        assertEquals(listOf(rows[0], rows[2]), index.find("aa"))
+        assertEquals(listOf(rows[1]), index.find("ad"))
+        assertTrue(index.find("ag").isEmpty())
+    }
+
+    @Test fun aFinishedFileReadMustNotRemoveTheOpeningRowsWhileTheCatalogIsBeingSorted() {
+        assertFalse(retireGuideSnapshot(fromCatalog = false, hasSources = true, loadedOnce = true, hasCatalog = true))
+        assertFalse(retireGuideSnapshot(false, true, false, false))
+        // Filtered to nothing, a real empty lineup, and removed sources must all replace the snapshot.
+        assertTrue(retireGuideSnapshot(true, true, false, true))
+        assertTrue(retireGuideSnapshot(false, true, true, false))
+        assertTrue(retireGuideSnapshot(false, false, false, false))
+    }
+
+    @Test fun lateSiblingsKeepTheirRegionAndTimeFeedAndOriginalRowPosition() {
+        val first = feed(1, "Metro Channel", "metro.east.ca")
+        val other = feed(2, "Metro Channel", "metro.west.ca")
+        val abroad = feed(3, "Metro Channel", "metro.east.gb")
+        val backup = feed(4, "Metro Channel 60 fps", "metro.east.ca")
+        val singles = (1..200).map { feed(5, "Metro Channel $it") }
+        val list = listOf(first, other, abroad) + singles + backup
+        val index = GuideStations.build(list, options, sources)
+        assertEquals(listOf(backup, other, abroad) + singles, index.rows(list).channels)
+        assertEquals(listOf(backup, first), index.backups(first.key))
+        assertNull(index.backups(other.key))
+    }
+
+    @Test fun groupCountsRespectRepeatedKeysAndDifferentAirings() {
+        val east = feed(1, "Metro", "metro.east.us")
+        val west = feed(2, "Metro HD", "metro.west.us")
+        val repeated = listOf(east, east, west)
+        val index = GuideStations.build(repeated, options, sources)
+        val state = buildUi(repeated, LiveUserState(), options, ChannelGroup.ALL, "", true, stations = index)
+        assertEquals(2, state.groups.single { it.id == ChannelGroup.ALL }.count)
+        assertEquals(1, state.groups.single { it.id == east.groupId }.count)
+        assertEquals(1, state.groups.single { it.id == west.groupId }.count)
+    }
+
+    @Test fun compactBackupIndexNormalizesProviderTagsAndPlainMixedCaseIdentically() {
+        val names = listOf("Metro Channel 1", "METRO channel 1", "Metro Channel 1 FHD", "News 60 FPS",
+            "France 24", "Japan 1080P", "HBO East", "HBO WEST", "Ciné", "4K", "A", "MiXeD123")
+        val feeds = names.mapIndexed { i, name -> feed(i + 1, name) }
+        val index = BackupIndex(feeds)
+        val normalize = backupNameNormalizer()
+        for (i in feeds.indices.reversed()) index.add(i, normalize)
+        for (name in names) {
+            val key = backupName(name)
+            assertEquals(name, feeds.filter { key.length >= 2 && backupName(it.name) == key }, index.find(key))
+        }
     }
 }

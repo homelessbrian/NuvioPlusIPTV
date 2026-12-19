@@ -51,6 +51,15 @@ object LiveTvPreload {
         // Home needed, and Home stuttered. Opening Live TV, Sports or a Home Live TV row loads them
         // straight away (those screens ask for them themselves), so nothing waits on this. When
         // the app opens on another page, Home is never drawn and this gives up after 30 s.
+        // When Live TV itself is the launch destination, overlap the on-disk read
+        // with navigation, after the loading frame and profile selection. Keep the
+        // usual delayed path for Home and the other destinations.
+        if (prefs.activeProfileReady.value && StartPage.routeFor(prefs.settings.first()) == Screen.LiveTv.route &&
+            prefs.playlists.first().any { it.liveEnabled && !it.sportsOnly }
+        ) {
+            entry.liveTvRepository().ensureLoaded(updateCheckDelayMs = 20_000)
+            return
+        }
         AppSettled.awaitDrawn(maxWaitMs = 30_000)
         kotlinx.coroutines.delay(10_000)
         val settings = prefs.settings.first()

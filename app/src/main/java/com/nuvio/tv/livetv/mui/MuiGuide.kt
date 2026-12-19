@@ -66,6 +66,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import com.nuvio.tv.livetv.ui.preferredEnglishEventTitle
@@ -185,7 +186,9 @@ internal fun MuiGuide(
     val replayUnavailable = stringResource(R.string.mui_guide_replay_unavailable)
     // The guide fits whatever room it gets: the channel column is about a quarter of the width and the
     // timeline shows roughly three hours, on a 32" TV, a 4K screen or a monitor alike, with nothing cut off.
-    var wPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // Use the last measured width on return from Home so the first frame does not have
+    // to lay out every cell at the fallback width. onSizeChanged still handles resizing.
+    var wPx by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     val density = LocalDensity.current
     val wDp = with(density) { wPx.toDp() }
     val detailed = settings.showChannelNames && settings.detailedGuideRows
@@ -312,10 +315,12 @@ internal fun MuiGuide(
             }
             return
         }
-        val inWin = inWindow(ch)
-        val cell = inWin.firstOrNull { it.isLive(focusTime) } ?: inWin.firstOrNull()
         nav.anchor = focusTime
         repeat(3) {
+            // A listing can arrive between layout and focus. Resolve its current cell
+            // again on a retry rather than repeatedly targeting the old placeholder.
+            val inWin = inWindow(ch)
+            val cell = inWin.firstOrNull { it.isLive(focusTime) } ?: inWin.firstOrNull()
             if (runCatching { reqFor(cellKey(ch, cell)).requestFocus() }.getOrDefault(false)) return
             withFrameNanos { }
         }
@@ -370,19 +375,23 @@ internal fun MuiGuide(
         with(density) { (((t / HALF_HOUR * HALF_HOUR - start) / 60_000f) * ppm.toPx()).toInt().coerceAtLeast(0) }
 
     var guideOpened by remember { mutableStateOf(false) }
-    LaunchedEffect(wPx > 0, day) {
-        if (wPx == 0) return@LaunchedEffect
+    var seenGroup by remember { mutableStateOf(groupId) }
+    // The first layout can be empty. Wait for a real, placed row, not a timer that
+    // can expire before the saved channels arrive or after the first remote press.
+    LaunchedEffect(wPx > 0, day, channels.isNotEmpty()) {
+        if (wPx == 0 || channels.isEmpty()) return@LaunchedEffect
         hScroll.scrollTo(slotScrollPx(focusTime, windowStart))
         // Selecting a date keeps the highlight on its toolbar control.
         if (guideOpened && pickedDate != null) return@LaunchedEffect
         guideOpened = true
+        seenGroup = groupId
+        if (groupsOpen || jumpKey != null) return@LaunchedEffect
         val idx = channels.indexOfFirst { it.key == startKey }.coerceAtLeast(0)
         listState.scrollToItem((idx - 2).coerceAtLeast(0))
-        delay(120)
-        focusNow(idx)
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.any { it.index == idx } }.first { it }
+        if (!groupsOpen) focusNow(idx)
     }
     // Another group picked: back to its first channel, at now.
-    var seenGroup by remember { mutableStateOf(groupId) }
     LaunchedEffect(groupId, channels.firstOrNull()?.key) {
         if (groupId == seenGroup || channels.isEmpty()) return@LaunchedEffect
         seenGroup = groupId
@@ -520,6 +529,10 @@ internal fun MuiGuide(
 
     // ---- the group list, as in the classic guide: hidden off the left edge, it slides in and pushes the guide over.
     var rowsFocused by remember { mutableStateOf(false) }
+    val startup = com.nuvio.tv.ui.components.LocalStartupLoadingState.current
+    if (startup != null && !startup.guideReady && rowsFocused && selected != null) {
+        androidx.compose.runtime.SideEffect { startup.guideReady = true }
+    }
     // The group the list was opened on: closing on the same group puts the highlight back on the show you were on.
     var openedOn by remember { mutableStateOf(groupId) }
     val groupReq = remember { FocusRequester() }
@@ -948,6 +961,20 @@ internal fun MuiGuide(
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
                                 val inWindow = list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
+                                // Remember focus on the temporary cell itself. A new listing
+                                // removes its focus node, so transfer to the same row in this
+                                // composition, before Android picks a toolbar button instead.
+                                var emptyCellFocused by remember(ch.key) { mutableStateOf(false) }
+                                if (inWindow.isNotEmpty() && emptyCellFocused && rowSel && !groupsOpen && !onName) {
+                                    val target = inWindow.firstOrNull { it.isLive(nav.anchor) } ?: nearestShown(inWindow)
+                                    val requester = reqFor(cellKey(ch, target))
+                                    androidx.compose.runtime.SideEffect {
+                                        emptyCellFocused = false
+                                        if (!groupsOpen && selected?.first?.key == ch.key) {
+                                            runCatching { requester.requestFocus() }
+                                        }
+                                    }
+                                }
                                 if (inWindow.isEmpty()) {
                                     // Nothing listed: the channel's name, so you can see what the row is (as in the classic guide);
                                     // dimmed like a past show, except 24/7 channels, whose names say what's on.
@@ -955,6 +982,7 @@ internal fun MuiGuide(
                                         x = 0.dp, w = totalW, title = ch.name, live = false,
                                         past = !com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch), progress = 0f,
                                         requester = reqFor(cellKey(ch, null)), scrollPx = { hScroll.value },
+                                        onFocusChange = { emptyCellFocused = it },
                                         onFocus = { onName = false; onChannelFocus(ch.key); selected = ch to null; nav.focused(now, null, 0L) },
                                         onOk = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
                                     )
@@ -1396,13 +1424,17 @@ private fun GuideCell(
     onFocus: () -> Unit,
     onOk: () -> Unit,
     onLong: () -> Unit,
+    onFocusChange: ((Boolean) -> Unit)? = null,
 ) {
     MuiFocusBox(
         Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = 4.dp, horizontal = 3.dp),
         shape = RoundedCornerShape(14.dp),
         scale = 1f,
         requester = requester,
-        onFocusChange = { if (it) onFocus() },
+        onFocusChange = { focused ->
+            onFocusChange?.invoke(focused)
+            if (focused) onFocus()
+        },
         onClick = onOk,
         onLong = onLong,
     ) { focused ->
