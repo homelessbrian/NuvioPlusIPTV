@@ -7,7 +7,7 @@ internal object ReleaseSelector {
     private const val RETURN_PREFIX = "stable-return-"
     private val publicBeta = Regex("""(\d+)\.(\d+)\.(\d+)-beta\.([1-9]\d{0,2})""")
 
-    // A return is a separately signed rebuild of the previous Stable tag. Only
+    // A return is a re-signed copy of the published Stable APK. Only
     // look it up for a public Beta of the immediately following patch.
     fun returnTag(installed: String, stable: String): String? {
         val match = publicBeta.matchEntire(installed) ?: return null

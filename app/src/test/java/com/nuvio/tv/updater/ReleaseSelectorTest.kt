@@ -29,11 +29,15 @@ class ReleaseSelectorTest {
 
     @Test
     fun `return waits for a newer Beta or the next Stable`() {
-        val returned = "1.2.0+from.1.2.1-beta.2"
-        assertEquals(false, VersionUtils.isRemoteNewer("1.2.0", returned))
-        assertEquals(false, VersionUtils.isRemoteNewer("1.2.1-beta.2", returned))
-        assertEquals(true, VersionUtils.isRemoteNewer("1.2.1-beta.3", returned))
-        assertEquals(true, VersionUtils.isRemoteNewer("1.2.1", returned))
+        val stable = "1.2.0"
+        val returnedCode = 102_001_004
+        assertEquals(true, VersionUtils.isRemoteNewer("1.2.1-beta.1", stable, 102_000_999))
+        assertEquals(false, VersionUtils.isRemoteNewer(stable, stable, returnedCode))
+        assertEquals(false, VersionUtils.isRemoteNewer("1.2.1-beta.1", stable, returnedCode))
+        assertEquals(false, VersionUtils.isRemoteNewer("1.2.1-beta.2", stable, returnedCode))
+        assertEquals(true, VersionUtils.isRemoteNewer("1.2.1-beta.3", stable, returnedCode))
+        assertEquals(true, VersionUtils.isRemoteNewer("1.2.1", stable, returnedCode))
+        assertEquals(true, VersionUtils.isRemoteNewer("1.2.1", stable, 102_001_998))
     }
 
     @Test

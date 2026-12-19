@@ -193,49 +193,22 @@ jobs:
           done
           ls -la out
 
-      # Keep the published Stable release immutable. Its exact source is rebuilt
-      # with the code immediately above this Beta, for an explicit switch back.
-      - name: Build compatible return to Stable
+      # Reuse the published binaries, keeping Stable and Downloader untouched.
+      - name: Prepare compatible return to Stable
         if: inputs.beta && steps.version.outputs.return_tag != ''
         env:
           STABLE: ${{ steps.version.outputs.return_tag }}
           CODE: ${{ steps.version.outputs.return_code }}
           BETA: ${{ steps.version.outputs.version }}
-          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          folder="$RUNNER_TEMP/stable"
-          git worktree add --detach "$folder" "refs/tags/$STABLE"
-          cp local.properties local.dev.properties "$folder/"
-          out="$PWD/out"
-          cd "$folder"
-          chmod +x gradlew
-          ./gradlew :app:assembleFullRelease --stacktrace \
-            -PlivetvVersionCode="$CODE" -PlivetvVersionName="$STABLE+from.$BETA"
-          python3 vpn-android/ci/package-openvpn2-sources.py --output "$out/stable-openvpn2-corresponding-source.tar.gz"
-          # A mismatched signing key, package or version cannot update the installed Beta.
           signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
-          test -x "$signer"
-          verify_apk() {
-            set -o pipefail
-            local info
-            info=$("${signer%/*}/aapt" dump badging "$1") || return 1
-            [[ "$info" == *"package: name='com.nuvio.livetv' versionCode='$2' versionName='$3'"* ]] || return 1
-            "$signer" verify --print-certs "$1" | sed -n '/^Signer #[0-9]* certificate SHA-256 digest:/p'
-          }
-          found=false
-          while IFS= read -r -d '' apk; do
-            name=$(basename "$apk")
-            suffix=${name#app-full-}
-            beta_cert=$(verify_apk "$out/NuvioPlusIPTV-$BETA-$suffix" "$((CODE - 1))" "$BETA")
-            return_cert=$(verify_apk "$apk" "$CODE" "$STABLE+from.$BETA")
-            if [ -z "$beta_cert" ] || [ "$beta_cert" != "$return_cert" ]; then
-              echo "::error::Stable return signing certificate differs from Beta"
-              exit 1
-            fi
-            cp "$apk" "$out/stable-return-$STABLE-for-$BETA-$suffix"
-            found=true
-          done < <(find app/build/outputs/apk/full/release -name '*.apk' -print0)
-          if [ "$found" != true ]; then echo "::error::No Stable APK built"; exit 1; fi
+          export BUILD_TOOLS="${signer%/*}"
+          if python3 .github/scripts/stable_return.py; then
+            mv out/returns/* out/
+          else
+            echo "::warning::No verified Stable return available. Users leaving Beta will wait for the next Stable."
+          fi
 
       - name: Publish release
         uses: softprops/action-gh-release@v2

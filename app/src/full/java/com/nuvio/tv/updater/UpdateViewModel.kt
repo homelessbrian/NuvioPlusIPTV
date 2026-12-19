@@ -116,7 +116,7 @@ class UpdateViewModel @Inject constructor(
 
             result
                 .onSuccess { update ->
-                    val remoteNewer = VersionUtils.isRemoteNewer(update.tag, BuildConfig.VERSION_NAME) ||
+                    val remoteNewer = downloadStore.isNewer(update.tag) ||
                         (force && channel == UpdateChannel.STABLE && update.returnsToStable)
                     val downloadedFile = if (remoteNewer) downloadStore.downloadedFileFor(update) else null
                     // The release just installed carries the notes the "updated" banner can show.

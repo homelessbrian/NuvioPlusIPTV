@@ -28,7 +28,7 @@ def next_release(base, tags, channel):
     if not (0 <= major <= 20 and 0 <= minor < 100 and 0 <= patch < 1000):
         raise ValueError("Version is outside Android release numbering")
     version = f"{major}.{minor}.{patch}"
-    # Each test gets an odd code and its optional Stable rebuild gets the
+    # Each test gets an odd code and its optional Stable return gets the
     # following even code. The next test and the final release both sort above it.
     build = 999
     tag = version
@@ -78,8 +78,8 @@ def return_source(version, tags):
     if stable not in tags or os.path.exists(".github/no-stable-return"):
         return ""
     ref = "refs/tags/" + stable
-    # Never run dev build instructions on an old tree without this migration.
-    if subprocess.run(["git", "cat-file", "-e", ref + ":.github/scripts/update_version.py"]).returncode:
+    # Only return to a Stable that checks Android's installed version code on re-entry.
+    if subprocess.run(["git", "cat-file", "-e", ref + ":.github/scripts/stable_return.py"]).returncode:
         return ""
     candidates = ["HEAD"] + ["refs/tags/" + t for t in tags
                              if re.fullmatch("test-" + re.escape(patch) + r"-beta\.\d+", t)]
