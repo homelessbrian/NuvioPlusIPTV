@@ -120,6 +120,9 @@
     <string name="iptv_od_err_switch_profile">Switch back to the original profile.</string>
     <string name="iptv_od_err_restart">Could not restart the download.</string>
     <string name="iptv_od_err_canceled">Download canceled.</string>
+    <string name="iptv_od_err_link">The source returned HTTP %1$d. Choose the source again to get a new link.</string>
+    <string name="iptv_od_err_transfer">The connection was interrupted. Retry the download or choose another source.</string>
+    <string name="iptv_od_err_write">Could not save the download. Check free space and reconnect the drive or network folder.</string>
     <string name="iptv_od_err_interrupted">Transfer interrupted. Check the connection, free space, and drive, then retry.</string>
     <string name="iptv_od_err_changed">The profile or download changed. Retry from the original profile.</string>
     <string name="iptv_od_err_file_changed">The saved file has changed on the drive.</string>

@@ -127,6 +127,44 @@ internal class VodDownloadFiles(private val context: Context, private val folder
         return created
     }
 
+    fun partial(item: SavedVod): Uri? = find(part(item))
+
+    fun resumeOffset(uri: Uri): Long {
+        if (tree == null) return size(uri)
+        // Pipes and read/write providers without random access can only take a fresh copy.
+        return try {
+            val fd = resolver.openFileDescriptor(uri, "rw") ?: return 0
+            android.os.ParcelFileDescriptor.AutoCloseOutputStream(fd).use {
+                val size = it.channel.size()
+                if (size > 0 && it.channel.position(size).position() == size) size else 0
+            }
+        } catch (_: IOException) {
+            0
+        }
+    }
+
+    /** Refuse to append if the file changed while opening the HTTP connection. */
+    fun append(uri: Uri, offset: Long): OutputStream {
+        if (offset <= 0 || size(uri) != offset) throw VodDownloadError(R.string.iptv_od_err_file_changed)
+        network?.let { return it.output(uri, offset) }
+        if (directory != null) {
+            val file = native(File(checkNotNull(uri.path)).name)
+            if (Uri.fromFile(file) != uri) unavailable()
+            return java.io.FileOutputStream(file, true)
+        }
+        // "wa" can truncate or ignore append on some document providers. Require a seekable fd.
+        val fd = resolver.openFileDescriptor(uri, "rw") ?: unavailable()
+        val stream = android.os.ParcelFileDescriptor.AutoCloseOutputStream(fd)
+        try {
+            if (stream.channel.size() != offset || stream.channel.position(offset).position() != offset)
+                throw VodDownloadError(R.string.iptv_od_err_file_changed)
+            return stream
+        } catch (e: Exception) {
+            stream.close()
+            throw e
+        }
+    }
+
     fun output(uri: Uri): OutputStream {
         network?.let { return it.output(uri) }
         if (directory != null) {
@@ -189,7 +227,9 @@ internal class VodDownloadFiles(private val context: Context, private val folder
 
     fun saved(item: SavedVod): Uri? = if (item.extension.isEmpty()) null else find(finalName(item))
 
-    fun size(uri: Uri): Long = network?.size(uri) ?: resolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1
+    fun size(uri: Uri): Long = network?.size(uri)
+        ?: directory?.let { native(File(checkNotNull(uri.path)).name).length() }
+        ?: resolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1
 
     fun input(uri: Uri): java.io.InputStream = network?.input(uri) ?: resolver.openInputStream(uri) ?: unavailable()
 

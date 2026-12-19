@@ -55,10 +55,10 @@ internal class VodNetworkStorage(context: Context, private val id: String) {
         share.delete(test)
     }
 
-    fun output(uri: Uri): OutputStream {
+    fun output(uri: Uri, start: Long = 0): OutputStream {
         val file = folder().openForWrite(path(uri), create = false)
         return BufferedOutputStream(object : OutputStream() {
-            private var position = 0L
+            private var position = start
 
             override fun write(value: Int) = write(byteArrayOf(value.toByte()), 0, 1)
 

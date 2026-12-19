@@ -32,13 +32,33 @@ class VodDownloadAppFolderTest {
 
         val uri = checkNotNull(files.saved(movie))
         assertArrayEquals(bytes, File(checkNotNull(uri.path)).readBytes())
-        assertTrue(uri.path!!.contains("/downloads/"))
+        assertEquals("downloads", File(checkNotNull(uri.path)).parentFile?.name)
 
         // A fresh instance (as after an app restart) finds the same file.
         val reopened = VodDownloadFiles(context, target.id)
         assertNotNull(reopened.saved(movie))
         reopened.clean(movie, includeSaved = true)
         assertNull(reopened.saved(movie))
+    }
+
+    @Test fun partialSurvivesReopeningAndCannotAppendAtTheWrongOffset() {
+        val context = RuntimeEnvironment.getApplication()
+        val target = VodDownloadFolder(VodDownloadFiles.APP_PREFIX + "primary", "This Device")
+        val movie = SavedVod(VodDownload(UUID.randomUUID().toString(), "Movie"), "fixture", null, null, null, target, "mp4")
+        val files = VodDownloadFiles(context, target.id)
+        val part = files.createPart(movie)
+        try {
+            files.output(part).use { it.write(byteArrayOf(1, 2, 3)) }
+            val reopened = VodDownloadFiles(context, target.id)
+            assertEquals(part, reopened.partial(movie))
+            assertThrows(VodDownloadError::class.java) { reopened.append(part, 2).close() }
+            reopened.append(part, 3).use { it.write(byteArrayOf(4, 5)) }
+            assertArrayEquals(byteArrayOf(1, 2, 3, 4, 5), File(checkNotNull(part.path)).readBytes())
+            assertNull(reopened.saved(movie))
+        } finally {
+            files.clean(movie, includeSaved = false)
+        }
+        assertNull(files.partial(movie))
     }
 
     @Test fun unknownAppDriveRefuses() {

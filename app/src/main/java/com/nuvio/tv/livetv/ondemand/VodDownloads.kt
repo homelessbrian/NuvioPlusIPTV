@@ -15,6 +15,7 @@ import com.nuvio.tv.livetv.data.ForkDns
 import com.nuvio.tv.livetv.data.ForkHttp
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
+import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.model.PlaylistSource
 import com.nuvio.tv.livetv.parental.ParentalControls
@@ -460,6 +461,7 @@ class VodDownloads @Inject constructor(
         private val portal: StalkerPlayback? = null,
         val headers: Map<String, String> = emptyMap(),
     ) : Closeable {
+        val refreshable: Boolean get() = portal != null
         val httpCalls: Call.Factory get() = portal?.policy?.mediaCalls() ?: calls
         override fun close() { portal?.policy?.retire() }
     }
@@ -803,21 +805,38 @@ class VodDownloads @Inject constructor(
                 val row = store.read().items.firstOrNull { it.view.status in pending } ?: break
                 try {
                     fileLocks.getOrPut(row.view.id) { Mutex() }.withLock {
-                        if (store.read().items.any { it.view.id == row.view.id && it.view.status in pending })
-                            transfer(profile, row)
+                        val job = currentCoroutineContext()
+                        fun pendingRow(): SavedVod {
+                            job.ensureActive()
+                            return store.read().items.firstOrNull { it.view.id == row.view.id && it.view.status in pending }
+                                ?: throw VodDownloadError(R.string.iptv_od_err_canceled)
+                        }
+                        retryVodTransfer(check = { pendingRow() }, report = ::reportDownload) {
+                            transfer(pendingRow())
+                        }
                     }
                 } catch (e: CancellationException) { throw e }
                 catch (e: Exception) {
+                    reportDownload("failed: " + ((e as? IOException)?.vodReason() ?: "source or storage unavailable"))
+                    val message = when (e) {
+                        is VodDownloadError -> e.displayMessage(context)
+                        is VodHttpFailure -> text(if (e.rejectedLink) R.string.iptv_od_err_link else R.string.iptv_od_err_http, e.code)
+                        is VodReadFailure -> text(R.string.iptv_od_err_transfer)
+                        is VodWriteFailure -> text(R.string.iptv_od_err_write)
+                        else -> text(R.string.iptv_od_err_interrupted)
+                    }
                     store.edit { lib -> lib.replace(row.view.id) {
-                        if (it.view.status in pending) it.failed((e as? VodDownloadError)?.displayMessage(context)
-                            ?: text(R.string.iptv_od_err_interrupted)) else it
+                        if (it.view.status in pending) it.failed(message) else it
                     } }
                 }
             }
         }
     }
 
-    private suspend fun transfer(profile: Int, row: SavedVod) {
+    // Only fixed labels and counts. Never include titles, paths, URLs, validators or exception messages.
+    private fun reportDownload(detail: String) = LiveTvLoadReport.add("Video download: $detail")
+
+    private suspend fun transfer(row: SavedVod) {
         val id = row.view.id
         fun checkRunning() {
             if (store.read().items.none { it.view.id == id && it.view.status in pending })
@@ -831,7 +850,12 @@ class VodDownloads @Inject constructor(
             store.edit { lib -> lib.replace(id) { if (it.view.status in pending) it.complete(row.publishingBytes) else it } }
             return
         }
-        if (row.extension.isNotEmpty()) files.clean(row, includeSaved = false)
+        val existing = row.validator?.let { files.partial(row) }
+        val resume = existing?.let { uri ->
+            val size = files.resumeOffset(uri)
+            val validator = checkNotNull(row.validator)
+            if (size in 1 until validator.total) VodResume(validator, size) else null
+        }
         store.edit { it.replace(id) { r -> if (r.view.status in pending)
             r.copy(publishingBytes = 0, view = r.view.copy(status = VodDownloadStatus.DOWNLOADING)) else r } }
         checkRunning()
@@ -841,39 +865,60 @@ class VodDownloads @Inject constructor(
         } else null
         val target = if (catalog != null) catalogTarget(catalog, row.season, row.number) else playlistTarget(row, checkNotNull(item))
         try {
-            openVodFile(target.httpCalls, target.url, target.userAgent, LiveTvRepository.DEFAULT_UA, target.headers) { call ->
+            openVodFile(target.httpCalls, target.url, target.userAgent, LiveTvRepository.DEFAULT_UA, target.headers, resume) { call ->
                 activeCalls[id] = call
                 checkRunning()
             }.use { response ->
-                if (response.code != 200) throw VodDownloadError(R.string.iptv_od_err_http, response.code)
+                if (response.code != 200 && response.code != 206) throw VodHttpFailure(
+                    response.code, catalog is CatalogDownloadSource.Resolved || target.refreshable,
+                    response.header("Retry-After") != null,
+                )
+                val offset = if (response.code == 206) checkNotNull(resume).offset else 0L
                 val body = response.body
-                val total = body.contentLength()
+                val total = if (offset > 0) checkNotNull(resume).validator.total else body.contentLength()
                 val mime = response.header("Content-Type").orEmpty()
                 if (vodIsManifest(response.request.url.encodedPath, mime)) throw VodDownloadError(R.string.iptv_od_err_direct_only)
-                val sourceBytes = body.source()
-                val prefix = sourceBytes.peek().use { peek -> peek.request(512); peek.readByteArray(minOf(512L, peek.buffer.size)) }
-                val ext = vodFileExtension(prefix) ?: throw VodDownloadError(R.string.iptv_od_err_direct_only)
+                val ext = if (offset > 0) row.extension else {
+                    val prefix = vodRead {
+                        body.source().peek().use { peek ->
+                            peek.request(512)
+                            peek.readByteArray(minOf(512L, peek.buffer.size))
+                        }
+                    }
+                    vodFileExtension(prefix) ?: throw VodDownloadError(R.string.iptv_od_err_direct_only)
+                }
                 if (total < 0 && (ext == "ts" || response.protocol == okhttp3.Protocol.HTTP_1_1 &&
                         !response.header("Transfer-Encoding").equals("chunked", true)))
                     throw VodDownloadError(R.string.iptv_od_err_no_end)
-                val staged = row.copy(extension = ext)
+                val validator = response.vodValidator(total)
+                val staged = row.copy(extension = ext, validator = validator)
                 checkRunning()
-                store.edit { lib -> lib.replace(id) { it.copy(extension = ext) } }
+                // Keep the old partial until a replacement actually supplies a valid video header.
+                if (offset == 0L && row.extension.isNotEmpty()) files.clean(row, includeSaved = false)
+                store.edit { lib -> lib.replace(id) { it.copy(extension = ext, validator = validator,
+                    view = it.view.copy(bytes = offset, total = total)) } }
+                reportDownload("HTTP ${response.code}, start $offset of $total bytes, resumable=${validator != null}")
                 var published = false
                 try {
-                    val part = files.createPart(staged)
+                    val part = if (offset > 0) checkNotNull(existing) else files.createPart(staged)
                     var lastUpdate = 0L
-                    val bytes = files.output(part).use { output ->
-                        copyVodVideo(body.byteStream(), output, total) { written ->
-                            if (SystemClock.elapsedRealtime() - lastUpdate >= 500) {
-                                checkRunning()
-                                store.progress(id, written, total)
-                                lastUpdate = SystemClock.elapsedRealtime()
+                    val bytes = try {
+                        val stream = if (offset > 0) files.append(part, offset) else files.output(part)
+                        stream.use { output ->
+                            offset + copyVodVideo(body.byteStream(), output, total - offset) { written ->
+                                if (SystemClock.elapsedRealtime() - lastUpdate >= 500) {
+                                    checkRunning()
+                                    store.progress(id, offset + written, total)
+                                    lastUpdate = SystemClock.elapsedRealtime()
+                                }
                             }
                         }
+                    } catch (e: IOException) {
+                        if (e is VodReadFailure || e is VodDownloadError) throw e
+                        throw VodWriteFailure(e)
                     }
                     checkRunning()
-                    if (VodNetworkStorage.isNetwork(row.destination.id) && files.size(part) != bytes)
+                    if ((offset > 0 || VodNetworkStorage.isNetwork(row.destination.id)) && files.size(part) != bytes)
                         throw VodDownloadError(R.string.iptv_od_err_file_changed)
                     files.verifyVideo(part)
                     checkRunning()
@@ -889,7 +934,18 @@ class VodDownloads @Inject constructor(
                     if (lib.items.none { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE })
                         throw IOException("Download canceled before publication")
                 } catch (e: Exception) {
-                    runCatching { files.clean(staged, includeSaved = published) }
+                    val interrupted = !published &&
+                        (e is VodReadFailure || e is VodWriteFailure || e is CancellationException)
+                    if (interrupted) {
+                        val saved = runCatching { files.partial(staged)?.let(files::size) }.getOrNull()
+                        reportDownload("interrupted after ${saved ?: -1} of $total bytes")
+                        if (validator != null && saved != null && saved in 1 until total) {
+                            store.edit { lib -> lib.replace(id) { it.copy(view = it.view.copy(bytes = saved)) } }
+                        }
+                    }
+                    if (!interrupted || validator == null) {
+                        runCatching { files.clean(staged, includeSaved = published) }
+                    }
                     throw e
                 }
             }
@@ -912,8 +968,8 @@ class VodDownloads @Inject constructor(
 
     internal fun interruptTransfers() { activeCalls.values.forEach { it.cancel() } }
 
-    private fun SavedVod.queued() = copy(view = view.copy(status = VodDownloadStatus.QUEUED, bytes = 0, total = -1, error = null))
-    private fun SavedVod.complete(bytes: Long) = copy(publishingBytes = 0,
+    private fun SavedVod.queued() = copy(view = view.copy(status = VodDownloadStatus.QUEUED, error = null))
+    private fun SavedVod.complete(bytes: Long) = copy(publishingBytes = 0, validator = null,
         view = view.copy(status = VodDownloadStatus.COMPLETE, bytes = bytes, total = bytes, error = null))
     private fun SavedVod.failed(message: String) = copy(view = view.copy(status = VodDownloadStatus.FAILED, error = message))
     private fun DownloadLibrary.replace(id: String, change: (SavedVod) -> SavedVod) =
