@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -117,10 +119,17 @@ private fun <T> FilterDropdown(
     }
     Box(modifier.onSizeChanged { anchorWidth = it.width }) {
         ValueTile(label, nameOf(selected), Modifier.fillMaxWidth(), requester = anchor) { expanded = true }
+        val guideDensity = LocalDensity.current
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = ::close,
-            modifier = Modifier.width(with(LocalDensity.current) { anchorWidth.toDp() }).heightIn(max = 300.dp),
+            // Popup content can have a different density from the scaled TV guide.
+            // Keep the anchor width in pixels and use the guide scale for each option.
+            modifier = Modifier.layout { measurable, constraints ->
+                val width = anchorWidth.coerceIn(constraints.minWidth, constraints.maxWidth)
+                val child = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                layout(width, child.height) { child.placeRelative(0, 0) }
+            }.heightIn(max = 300.dp),
             containerColor = Mui.Card,
             shape = RoundedCornerShape(14.dp),
         ) {
@@ -130,22 +139,24 @@ private fun <T> FilterDropdown(
                     if (runCatching { selectedItem.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
                 }
             }
-            choices.forEach { choice ->
-                val checked = choice == selected
-                MuiFocusBox(
-                    Modifier.fillMaxWidth().height(42.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    scale = 1f,
-                    requester = selectedItem.takeIf { checked },
-                    fill = Mui.Focus,
-                    onClick = { onSelect(choice); close() },
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+            androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides guideDensity) {
+                choices.forEach { choice ->
+                    val checked = choice == selected
+                    MuiFocusBox(
+                        Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 3.dp).height(42.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        scale = 1f,
+                        requester = selectedItem.takeIf { checked },
+                        fill = Mui.Focus,
+                        onClick = { onSelect(choice); close() },
                     ) {
-                        MuiText(nameOf(choice), size = 15, maxLines = 1, modifier = Modifier.weight(1f))
-                        if (checked) MuiText("✓", size = 15, color = Mui.accent)
+                        Row(
+                            Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            MuiText(nameOf(choice), size = 15, maxLines = 1, modifier = Modifier.weight(1f))
+                            if (checked) MuiText("✓", size = 15, color = Mui.accent)
+                        }
                     }
                 }
             }
