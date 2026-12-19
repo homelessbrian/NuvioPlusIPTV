@@ -114,7 +114,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.runtime.State
+import com.nuvio.tv.livetv.data.BackgroundWork
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -722,40 +725,31 @@ private fun moveLeagueRow(vm: SportsViewModel, id: String, delta: Int) {
     }
 }
 
-/**
- * A thin fade at the bottom edge while the list can still scroll: rows run off the screen, not into a wall. The rows
- * themselves fade out (no colour band is painted over them), so whatever background colour is picked shows through.
- */
-@Composable
-private fun Modifier.moreBelowFade(state: androidx.compose.foundation.lazy.LazyListState): Modifier {
-    val more by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollForward } }
-    return if (!more) this else this
-        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
-            val h = 44.dp.toPx().coerceAtMost(size.height)
-            if (h <= 0f) return@drawWithContent
-            drawRect(
-                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height),
-                topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h), size = androidx.compose.ui.geometry.Size(size.width, h),
-                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-            )
+/** Both masks need isolation from the background, but can share the same list-sized layer. */
+private fun Modifier.sportsFades(right: Boolean, bottom: Boolean): Modifier {
+    if (!right && !bottom) return this
+    return this.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+        .drawWithCache {
+            val h = if (bottom) 44.dp.toPx().coerceAtMost(size.height) else 0f
+            val w = if (right) 56.dp.toPx().coerceAtMost(size.width) else 0f
+            val colors = listOf(Color.Black, Color.Transparent)
+            val below = if (h > 0f) Brush.verticalGradient(colors, startY = size.height - h, endY = size.height) else null
+            val end = if (w > 0f) Brush.horizontalGradient(colors, startX = size.width - w, endX = size.width) else null
+            onDrawWithContent {
+                drawContent()
+                if (end != null) drawRect(
+                    end, topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f),
+                    size = androidx.compose.ui.geometry.Size(w, size.height), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+                if (below != null) drawRect(
+                    below, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h),
+                    size = androidx.compose.ui.geometry.Size(size.width, h), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                )
+            }
         }
 }
 
-/** Cards running into the panel on the right fade out over the last stretch instead of being cut off. */
-internal fun Modifier.rightEdgeFade(): Modifier = this
-    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-        val w = 56.dp.toPx().coerceAtMost(size.width)
-        if (w <= 0f) return@drawWithContent
-        drawRect(
-            Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - w, endX = size.width),
-            topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height),
-            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-        )
-    }
+internal fun Modifier.rightEdgeFade(): Modifier = sportsFades(right = true, bottom = false)
 
 @Composable
 private fun Note(text: String) {
@@ -986,29 +980,28 @@ private fun channelNameOf(matches: Map<String, List<ChannelMatch>>, ev: SportsEv
 private fun moreChannelsOf(matches: Map<String, List<ChannelMatch>>, ev: SportsEvent): Int =
     ((matches[ev.id]?.size ?: 0) - 1).coerceAtLeast(0)
 
+private val channelRegionWrapper = Regex("^[A-Z]{2,3}\\s*\\((.+)\\)\\s*$")
+private val channelRegionPrefix = Regex("^(?:[A-Z]{2,3}|VIP)\\s*[:|]\\s*")
+private val channelQualitySuffix = Regex("\\s+(?:SD|HD|FHD|UHD|4K|HEVC|H265|50FPS|60FPS)$", RegexOption.IGNORE_CASE)
+
 /**
  * A playlist channel's name as a short tag under a card: "US (ESPN+ 066) | NHL" -> "ESPN+ 066", "CA: TSN 3" -> "TSN 3",
  * "VIP: PREMIER SPORT 2 SD" -> "PREMIER SPORT 2". Falls back to the full name if trimming would leave nothing.
  */
 internal fun shortChannelName(name: String): String {
     var n = name.substringBefore(" | ").trim()
-    Regex("^[A-Z]{2,3}\\s*\\((.+)\\)\\s*$").find(n)?.let { n = it.groupValues[1].trim() }
-    n = n.replace(Regex("^(?:[A-Z]{2,3}|VIP)\\s*[:|]\\s*"), "")
-    n = n.replace(Regex("\\s+(?:SD|HD|FHD|UHD|4K|HEVC|H265|50FPS|60FPS)$", RegexOption.IGNORE_CASE), "").trim()
+    channelRegionWrapper.find(n)?.let { n = it.groupValues[1].trim() }
+    n = n.replace(channelRegionPrefix, "")
+    n = n.replace(channelQualitySuffix, "").trim()
     return n.ifBlank { name.trim() }
 }
 
-/** A row's title; its sport(s) shown as vector glyphs in the accent colour (never emoji). */
 @Composable
-private fun SectionTitle(text: String, modifier: Modifier = Modifier, sports: List<Sport> = emptyList(), size: Int = 24) {
-    // A plain bold heading: no pill, no icons (the design's section titles). [sports] is kept for the callers, unused.
+private fun SectionTitle(text: String, modifier: Modifier = Modifier, size: Int = 24) {
     Row(modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         MuiText(text, size = size, strong = true, modifier = Modifier.weight(1f, fill = false))
     }
 }
-
-private fun sportsOf(events: List<SportsEvent>): List<Sport> =
-    events.mapNotNull { SportsCatalog.league(it.leagueId)?.sport }.distinct()
 
 @Composable
 private fun LeagueHeader(league: League, onTable: ((String) -> Unit)?) {
@@ -1141,7 +1134,7 @@ private fun Sections(
     onHold: ((SportsEvent) -> Unit)? = null,
 ) {
     val leagueObj = d.league?.let { SportsCatalog.league(it) }
-    var spotId by remember { mutableStateOf<String?>(null) }
+    val spotId = remember { mutableStateOf<String?>(null) }
     val pickedSport = leagueObj?.sport ?: Sport.values().firstOrNull { it.name == d.allSport }
     val fighting = pickedSport == Sport.FIGHTING
     val s = d.sections
@@ -1171,11 +1164,23 @@ private fun Sections(
     // device into memory, so the cards you scroll to are ready instead of loading in (see readAheadCards).
     val readCtx = androidx.compose.ui.platform.LocalContext.current
     val readDensity = androidx.compose.ui.platform.LocalDensity.current
-    val readAhead = remember(groups) { groups.flatMap { (_, l) -> l.take(READ_AHEAD_PER_ROW) }.distinctBy { it.id }.take(READ_AHEAD_CARDS) }
+    val constrained = MemoryBudget.isLowRamTier
+    val readAhead = remember(groups, constrained) {
+        val perRow = if (constrained) 2 else READ_AHEAD_PER_ROW
+        groups.asSequence().flatMap { it.second.asSequence().take(perRow) }
+            .distinctBy { it.id }.take(READ_AHEAD_CARDS).toList()
+    }
     LaunchedEffect(readAhead.map { it.id }) {
         val style = CardStyles.current
         val crestPx = with(readDensity) { (CARD_H * CardLook.cfg(style).crest.toFloat()).roundToPx() }
-        readAheadCards(readCtx, readAhead, crestPx, CardStyles.hasGhost(style))
+        delay(400)
+        if (constrained) {
+            BackgroundWork.prefetchArtworkWhenIdle {
+                readAheadCards(readCtx, readAhead, crestPx, CardStyles.hasGhost(style))
+            }
+        } else {
+            readAheadCards(readCtx, readAhead, crestPx, CardStyles.hasGhost(style))
+        }
     }
     val circles = d.allSport == Sport.FOOTBALL.name
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -1188,12 +1193,11 @@ private fun Sections(
     val dateFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
     val cardDate = remember { SimpleDateFormat("EEE d MMM", Locale.getDefault()) }
     // Board 35: the games on the left, the panel for the highlighted game on the right, and the hint line under both.
-    val highlighted = remember(spotId, groups) { groups.flatMap { it.second }.let { all -> all.firstOrNull { it.id == spotId } ?: all.firstOrNull() } }
     Column(Modifier.fillMaxSize()) {
     Row(Modifier.weight(1f).fillMaxWidth()) {
     Box(Modifier.weight(1f).fillMaxHeight()) {
     SportsColumn(
-        Modifier.fillMaxSize().glowRoom().moreBelowFade(listState).let { if (panel != null) it.rightEdgeFade() else it },
+        Modifier.fillMaxSize().glowRoom().sportsFades(right = panel != null, bottom = listState.canScrollForward),
         state = listState,
         homeAnimation = homeAnimation,
         gamesOnly = true,
@@ -1226,7 +1230,7 @@ private fun Sections(
         groups.forEach { (title, list) ->
             item(key = "h:$title", contentType = SportsGameRow) {
                 Column {
-                    SectionTitle(title, sports = if (d.allSport == null) sportsOf(list) else listOf(Sport.values().first { it.name == d.allSport }))
+                    SectionTitle(title)
                     Spacer(Modifier.height(10.dp))
                     val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
                     LaunchedEffect(Unit) { val i = list.indexOfFirst { it.id == ReturnCard.id }; if (i >= 0) rowState.scrollToItem(i) }
@@ -1236,7 +1240,7 @@ private fun Sections(
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
                             MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev),
-                                modifier = Modifier.width(CARD_W).onFocusChanged { if (it.hasFocus) spotId = ev.id }, reminded = ev.id in reminders,
+                                modifier = Modifier.width(CARD_W).onFocusChanged { if (it.hasFocus) spotId.value = ev.id }, reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
                     }
@@ -1267,7 +1271,11 @@ private fun Sections(
     }
     if (panel != null) {
         Spacer(Modifier.width(20.dp))
-        panel(highlighted, Modifier.width(SIDE_PANEL_W).fillMaxHeight().padding(end = 40.dp, top = 4.dp))
+        SportsHighlight(spotId) { id ->
+            val highlighted = id?.let { groups.firstNotNullOfOrNull { group -> group.second.firstOrNull { it.id == id } } }
+                ?: groups.firstOrNull()?.second?.firstOrNull()
+            panel(highlighted, Modifier.width(SIDE_PANEL_W).fillMaxHeight().padding(end = 40.dp, top = 4.dp))
+        }
     }
     }
     if (panel != null) MuiText(stringResource(R.string.msp_sections_hint), size = 13, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
@@ -1280,6 +1288,12 @@ private fun isMidnight(ms: Long): Boolean {
 }
 
 private object SportsGameRow
+
+/** Read the focus only in the banner or side panel. No row rebuild or event lookup during video. */
+@Composable
+internal fun SportsHighlight(selection: State<String?>, content: @Composable (String?) -> Unit) {
+    content(selection.value)
+}
 
 /** Home's focus-driven vertical glide, with the measured heading as the anchor.
  * Card positions vary with the title, result pill and font size. A second scroll
@@ -1362,10 +1376,9 @@ private fun MyRows(
     }
     // Board 19: the game the highlight is on, big, with its table beside it. Starts on the first live or next game.
     val firstGame = remember(page) { page?.heroes?.firstOrNull() ?: page?.rows?.firstNotNullOfOrNull { r -> r.events.getOrNull(r.startAt(now)) } }
-    var spotId by remember { mutableStateOf<String?>(null) }
+    val spotId = remember { mutableStateOf<String?>(null) }
     val all = remember(page) { (page?.heroes.orEmpty() + page?.rows.orEmpty().flatMap { it.events }) }
-    val spot = spotId?.let { id -> all.firstOrNull { it.id == id } } ?: firstGame
-    fun Modifier.spotOn(ev: SportsEvent): Modifier = this.onFocusChanged { if (it.hasFocus) spotId = ev.id }
+    fun Modifier.spotOn(ev: SportsEvent): Modifier = this.onFocusChanged { if (it.hasFocus) spotId.value = ev.id }
     // The game playing in the video window says so on its card.
     val playingId = remember(windowInUse, videoOn, playingKey, all, matches, now / 60_000L) {
         if (videoOn && windowInUse) com.nuvio.tv.livetv.sports.playingEventId(playingKey, all, matches, now) else null
@@ -1376,11 +1389,14 @@ private fun MyRows(
         MuiMyNowPlaying(vm, events, matches, playingKey, now, use24h, hideScores, onFullScreen = onFullScreen, onGamePage = onOpen, onStop = { vm.stopWindow() },
             modifier = Modifier.padding(end = 48.dp))
         Spacer(Modifier.height(12.dp))
-    } else if (spot != null) {
-        // Lined up with the cards under it: the lists are shifted left by their glow room and padded back by the same
-        // amount, so the cards start at the page's own edge, and so does this.
-        MuiMySpotlight(vm, spot, follows, matches, now, use24h, hideScores, Modifier.padding(end = 48.dp))
-        Spacer(Modifier.height(12.dp))
+    } else {
+        SportsHighlight(spotId) { id ->
+            val spot = id?.let { all.firstOrNull { it.id == id } } ?: firstGame
+            if (spot != null) {
+                MuiMySpotlight(vm, spot, follows, matches, now, use24h, hideScores, Modifier.padding(end = 48.dp))
+                Spacer(Modifier.height(12.dp))
+            }
+        }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     // Budget 80dp of artwork, 56dp of spacing/badges, and the scaled heading
@@ -1408,7 +1424,7 @@ private fun MyRows(
         if (page != null && page.heroes.isNotEmpty()) {
             item(key = "hero") {
                 Column(rowPlacement()) {
-                    SectionTitle(stringResource(R.string.msp_your_teams_live_today), sports = sportsOf(page.heroes), size = 20)
+                    SectionTitle(stringResource(R.string.msp_your_teams_live_today), size = 20)
                     Spacer(Modifier.height(4.dp))
                     GameRowScroll { pad ->
                     LazyRow(Modifier.glowRoom().muiRememberFocus().keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
@@ -1432,7 +1448,7 @@ private fun MyRows(
                     row.events.take(start).lastOrNull { it.state == GameState.POST && it.away != null && it.home != null }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle(row.title, sports = sportsOf(row.events).let { if (row.kind == com.nuvio.tv.livetv.sports.SportsRow.Kind.UPCOMING) it else it.take(1) }, size = 20)
+                    SectionTitle(row.title, size = 20)
                     if (lastResult != null) LastResultPill(lastResult, hideScores)
                 }
                 Spacer(Modifier.height(4.dp))
@@ -1523,10 +1539,10 @@ internal fun MuiMatchCard(
     }
     // The start time sits on the card (top left, where LIVE goes while the game is on); under the card only the day
     // (games on another day) and a short channel tag with how many more of your channels show it.
-    val midnightFight = ev.hasTime && isMidnight(ev.startMs) && sport == Sport.FIGHTING
+    val midnightFight = ev.hasTime && sport == Sport.FIGHTING && isMidnight(ev.startMs)
     val badge = if (ev.state != GameState.LIVE && !midnightFight) startLabel(LocalContext.current, ev, use24h) else null
     val day = dateLabel ?: if (midnightFight || !sameDay) dayFmt.format(Date(ev.startMs)) else null
-    val tag = channelName?.let { shortChannelName(it) }
+    val tag = remember(channelName) { channelName?.let { shortChannelName(it) } }
     // A real poster or fanart from TheSportsDB for events that have no crests to draw; until it is known (or when there is none) the drawn card stays.
     val art = rememberEventArt(ev, league)
     val cardImage = art?.cardImage
@@ -1889,8 +1905,7 @@ private const val READ_AHEAD_CARDS = 24
  * yet is still fetched by its card when it is drawn, as before. Stops while a video plays. Cancelled when the list changes.
  */
 private suspend fun readAheadCards(ctx: android.content.Context, events: List<SportsEvent>, crestPx: Int, ghosts: Boolean) {
-    if (events.isEmpty() || crestPx <= 0) return
-    delay(400)
+    if (events.isEmpty() || crestPx <= 0 || com.nuvio.tv.core.image.PlaybackDecodeGate.playing) return
     runCatching { SportsLogoResolver.warm(ctx) }
     val teams = events.flatMap { ev ->
         val sport = SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER
