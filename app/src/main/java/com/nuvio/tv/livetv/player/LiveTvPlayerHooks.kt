@@ -55,8 +55,6 @@ class LiveTvPlayerHooks @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val owners = ArrayList<Owner>()
 
-    private class BackupIndex(val source: List<LiveChannel>, val byName: Map<String, List<LiveChannel>>)
-
     @Volatile private var backupIndex: BackupIndex? = null
 
     internal fun backupCandidates(channelName: String): List<LiveChannel> {
@@ -64,7 +62,7 @@ class LiveTvPlayerHooks @Inject constructor(
         val name = backupName(channelName)
         if (name.length < 2) return emptyList()
         // Match the last entry for duplicate keys, as the old display map did.
-        return index.byName[name].orEmpty().map { channelStore.displayedChannel(it.key, last = true) ?: it }
+        return index.find(name).map { channelStore.displayedChannel(it.key, last = true) ?: it }
     }
 
     /** Playlist id -> the kind of catch-up link that last worked there (this session only). */
@@ -206,14 +204,15 @@ class LiveTvPlayerHooks @Inject constructor(
             repository.guideChannels.collectLatest { channels ->
                 val context = currentCoroutineContext()
                 val normalize = backupNameNormalizer()
-                val byName = HashMap<String, MutableList<LiveChannel>>()
-                for ((position, channel) in channels.withIndex()) {
+                val index = BackupIndex(channels)
+                // Prepending in reverse keeps the original playlist order within each bucket.
+                for (position in channels.indices.reversed()) {
                     if (position % 64 == 0) context.ensureActive()
-                    val name = normalize(channel.name)
-                    if (name.length >= 2) byName.getOrPut(name) { ArrayList(1) }.add(channel)
+                    val name = normalize(channels[position].name)
+                    if (name.length >= 2) index.add(name, position)
                 }
                 context.ensureActive()
-                backupIndex = BackupIndex(channels, byName)
+                backupIndex = index
             }
         }
         scope.launch { prefs.userState.collect { playback.channelAudio = it.channelAudio; playback.channelCaptions = it.channelCaptions } }
@@ -230,6 +229,35 @@ class LiveTvPlayerHooks @Inject constructor(
                 playback.setBufferStorage(it.recordingStorage)
                 playback.captionsByDefault = it.captionsByDefault
             }
+        }
+    }
+}
+
+// Backup lookup contributed by ghbarker (2026) for Nuvio + IPTV.
+// https://github.com/homelessbrian/NuvioPlusIPTV
+/**
+ * Keep two integers per feed instead of retaining every normalized name and singleton list.
+ * Zero means no link. A bucket narrows the lookup, but only a full name match is a backup.
+ */
+internal class BackupIndex(val source: List<LiveChannel>) {
+    private val heads = IntArray(source.size.coerceAtLeast(1))
+    private val next = IntArray(source.size)
+
+    private fun bucket(name: String) = (name.hashCode() and Int.MAX_VALUE) % heads.size
+
+    fun add(name: String, position: Int) {
+        val slot = bucket(name)
+        next[position] = heads[slot]
+        heads[slot] = position + 1
+    }
+
+    fun find(name: String): List<LiveChannel> = buildList {
+        var link = heads[bucket(name)]
+        while (link != 0) {
+            val position = link - 1
+            val channel = source[position]
+            if (backupName(channel.name) == name) add(channel)
+            link = next[position]
         }
     }
 }

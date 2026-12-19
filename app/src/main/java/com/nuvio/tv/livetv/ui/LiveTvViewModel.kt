@@ -25,6 +25,7 @@ import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import androidx.collection.MutableScatterSet
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -2492,6 +2493,7 @@ internal fun backupNameNormalizer(): (String) -> String {
 
 private inline fun normalizeBackupName(name: String, replace: (Regex, String, String) -> String): String {
     var s = name.lowercase()
+    if (plainStationLabel(s)) return s.replace(" ", "")
     if (':' in s || '|' in s) s = replace(BACKUP_PREFIX, s, "")
     if ('-' in s) s = replace(BACKUP_PREFIX_DASH, s, "")
     if ('[' in s || '(' in s) s = replace(BACKUP_BRACKETS, s, " ")
@@ -2659,8 +2661,12 @@ internal fun prepareGuideLists(
         return own + copies
     }
 
-    fun countRows(list: List<LiveChannel>): Int =
-        stations?.let { index -> list.mapTo(HashSet()) { index.station(it.key) }.size } ?: list.size
+    fun countRows(list: List<LiveChannel>): Int {
+        if (stations == null || list.size < 2) return list.size
+        val keys = MutableScatterSet<String>(list.size)
+        for (channel in list) keys.add(stations.station(channel.key))
+        return keys.size
+    }
     // The special groups' names, in the app's language when a context was given.
     val localized = context?.withAppLocale()
     fun groupTitle(resId: Int, fallback: String): String = localized?.getString(resId) ?: fallback
@@ -2680,10 +2686,10 @@ internal fun prepareGuideLists(
 
     val playlistGroups = LinkedHashMap<String, PlaylistGroup>()
     val playlistIndex = HashMap<String, Int>()
-    val groupStations = if (stations != null) HashMap<String, MutableSet<String>>() else null
+    val groupStations = if (stations != null) HashMap<String, MutableScatterSet<String>>() else null
     shown.forEach { c ->
         playlistIndex.getOrPut(c.sourceId) { playlistIndex.size }
-        if (stations != null && !groupStations!!.getOrPut(c.groupId) { HashSet() }.add(stations.station(c.key))) return@forEach
+        if (stations != null && !groupStations!!.getOrPut(c.groupId) { MutableScatterSet() }.add(stations.station(c.key))) return@forEach
         playlistGroups.getOrPut(c.groupId) { PlaylistGroup(c.group, c.sourceId) }.count++
     }
     // Each playlist's groups in the provider's own order where it gave one (Xtream logins),

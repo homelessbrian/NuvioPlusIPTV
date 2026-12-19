@@ -32,4 +32,16 @@ class BackupChannelNameTest {
             }
         }
     }
+
+    @Test fun plainNamesAndDecoratedNamesAgreeAcrossBothLookupPaths() {
+        val normalize = backupNameNormalizer()
+        assertEquals("documentary12345", normalize("Documentary 12345"))
+        for (suffix in listOf("hd", "fhd", "uhd", "sd", "4k", "8k", "hevc", "h264", "h.265",
+            "1080", "1080i", "720", "720p", "2160", "2160p", "60 fps", "25fps", "backup",
+            "bk", "bkp", "alt", "alternate", "raw")) {
+            assertEquals(suffix, "metro", normalize("Metro $suffix"))
+            assertEquals(suffix, "metro", backupName("Metro $suffix"))
+        }
+        assertEquals("metro7200", normalize("Metro 7200"))
+    }
 }
