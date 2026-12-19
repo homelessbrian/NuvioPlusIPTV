@@ -67,6 +67,7 @@ internal fun VideoPlayer(
     onClose: () -> Unit
 ) = key(video.videoId, video.lookedUpAt) {
     val context = LocalContext.current
+    val display = LocalView.current.display
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var panel by remember { mutableStateOf(false) }
     var chat by remember { mutableStateOf(false) }
@@ -137,8 +138,12 @@ internal fun VideoPlayer(
         lifecycle.addObserver(observer)
         player.addListener(listener)
         val maxHeight = YouTubeSettings.effectivePreferredHeight(context)
+        val mimeOrder = YouTubeSettings.codecMimeOrder(context)
+        val report = VideoPlaybackReport(YouTubeSettings.codecPreference(context), mimeOrder.first(), display)
+        player.addAnalyticsListener(report)
+        player.setVideoFrameMetadataListener(report)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-            .setPreferredVideoMimeTypes(*YouTubeSettings.codecMimeOrder(context).toTypedArray())
+            .setPreferredVideoMimeTypes(*mimeOrder.toTypedArray())
             .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context))
             .build()
@@ -151,6 +156,9 @@ internal fun VideoPlayer(
             active = false
             lifecycle.removeObserver(observer)
             player.removeListener(listener)
+            player.clearVideoFrameMetadataListener(report)
+            player.removeAnalyticsListener(report)
+            report.finish()
             save()
             details.stopChat()
             SponsorBlockUi.clear()
