@@ -1308,6 +1308,7 @@ object ReportShortener {
     fun shorten(header: String, lines: List<String>, limit: Int): String {
         // Parse, and keep each repeated line once (its last time), with how often it came.
         val byKey = LinkedHashMap<String, Line>()
+        val lastVideo = lines.indexOfLast { "NuTube: " in it }
         lines.forEachIndexed { i, raw ->
             val m = TIME.find(raw)
             val secs = m?.groupValues?.get(1)?.toDoubleOrNull()
@@ -1318,11 +1319,17 @@ object ReportShortener {
             }
             var text = if (m != null) raw.substring(m.value.length) else raw
             val vpnWait = text.startsWith("VPN: vpn_verification_wait:")
-            val cap = if (text.startsWith("Multiview sample:") || text.startsWith("VPN: vpn_traffic:") || vpnWait) 700 else 220
+            val video = text.startsWith("NuTube: ")
+            val cap = when {
+                video -> 400
+                text.startsWith("Multiview sample:") || text.startsWith("VPN: vpn_traffic:") || vpnWait -> 700
+                else -> 220
+            }
             if (text.length > cap) text = text.take(cap - 3) + "..."
             val sourceLookup = text.startsWith("Source lookup (")
             val prio = when {
                 sourceLookup && text.contains("On Demand only:") -> 0
+                video && i == lastVideo -> 0
                 vpnWait || PROBLEM.containsMatchIn(text) -> 0
                 NOISE.any { text.contains(it) } -> 3
                 TIMING.containsMatchIn(text) -> 1
@@ -1330,7 +1337,11 @@ object ReportShortener {
             }
             val readerIds = if (text.startsWith("Multiview sample:")) SAMPLE_READERS.findAll(text).joinToString(",") { it.value } else ""
             // Compare consecutive episodes without collapsing their numbers or different HTTP errors.
-            val key = if (sourceLookup) LOOKUP_TIMINGS.replace(text, "#") else readerIds + NUMBERS.replace(text, "#")
+            val key = when {
+                video -> text // Resolutions, decoder names and HDR types can differ only by digits.
+                sourceLookup -> LOOKUP_TIMINGS.replace(text, "#")
+                else -> readerIds + NUMBERS.replace(text, "#")
+            }
             val prev = byKey.remove(key)
             byKey[key] = Line(i, time, text, prio, (prev?.count ?: 0) + 1)
         }

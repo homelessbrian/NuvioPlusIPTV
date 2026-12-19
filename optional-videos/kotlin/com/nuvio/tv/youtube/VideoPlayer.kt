@@ -7,8 +7,11 @@
  */
 package com.nuvio.tv.youtube
 
+import android.content.Context
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.View
+import android.view.WindowManager
 import com.nuvio.tv.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -18,10 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -39,6 +44,18 @@ import com.nuvio.tv.ui.screens.player.PlaybackTimelineState
 import kotlinx.coroutines.delay
 import kotlin.math.pow
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+internal fun createVideoPlayerView(context: Context): PlayerView {
+    val view = LayoutInflater.from(context).inflate(R.layout.nuvio_videos_player, null) as PlayerView
+    // Keep Media3's controller and its visibility animations. Only the controls need contrast.
+    view.findViewById<View>(androidx.media3.ui.R.id.exo_controls_background)?.background = null
+    view.findViewById<View>(androidx.media3.ui.R.id.exo_progress)
+        ?.setBackgroundResource(R.drawable.nuvio_video_control)
+    view.setShowSubtitleButton(true)
+    view.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+    return view
+}
+
 /** Keep signed media URLs and temporary manifests out of navigation, recordings and cloud progress. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
@@ -50,6 +67,7 @@ internal fun VideoPlayer(
     onClose: () -> Unit
 ) = key(video.videoId, video.lookedUpAt) {
     val context = LocalContext.current
+    val display = LocalView.current.display
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var panel by remember { mutableStateOf(false) }
     var chat by remember { mutableStateOf(false) }
@@ -120,8 +138,12 @@ internal fun VideoPlayer(
         lifecycle.addObserver(observer)
         player.addListener(listener)
         val maxHeight = YouTubeSettings.effectivePreferredHeight(context)
+        val mimeOrder = YouTubeSettings.codecMimeOrder(context)
+        val report = VideoPlaybackReport(YouTubeSettings.codecPreference(context), mimeOrder.first(), display)
+        player.addAnalyticsListener(report)
+        player.setVideoFrameMetadataListener(report)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-            .setPreferredVideoMimeTypes(*YouTubeSettings.codecMimeOrder(context).toTypedArray())
+            .setPreferredVideoMimeTypes(*mimeOrder.toTypedArray())
             .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context))
             .build()
@@ -134,6 +156,9 @@ internal fun VideoPlayer(
             active = false
             lifecycle.removeObserver(observer)
             player.removeListener(listener)
+            player.clearVideoFrameMetadataListener(report)
+            player.removeAnalyticsListener(report)
+            report.finish()
             save()
             details.stopChat()
             SponsorBlockUi.clear()
@@ -148,6 +173,12 @@ internal fun VideoPlayer(
         onDismissRequest = { if (panel) panel = false else onClose() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
+        // The player already fills the screen. Avoid a separate system dim layer for the
+        // lifetime of the video, even when Media3 has hidden its controls.
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        LaunchedEffect(window) {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        }
         var view by remember { mutableStateOf<PlayerView?>(null) }
         LaunchedEffect(panel, view, controls, chatOptions) { if (!panel && !controls && !chatOptions) view?.requestFocus() }
         Box(Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { event ->
@@ -173,11 +204,8 @@ internal fun VideoPlayer(
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
-                    val surface = LayoutInflater.from(ctx).inflate(R.layout.nuvio_videos_player, null) as PlayerView
-                    surface.apply {
+                    createVideoPlayerView(ctx).apply {
                         this.player = player
-                        setShowSubtitleButton(true)
-                        setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                         onResume()
                         view = this
                     }
