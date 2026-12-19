@@ -19,6 +19,14 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GuideRowStepsTest {
+    @Test fun delayedCatchupRepeatsKeepTheirOriginalSpacing() {
+        val repeats = GuideLeftRepeats()
+        // Drain a batch without advancing the UI clock. Intermediate repeats must
+        // neither move the cursor nor push back the next eligible step.
+        val events = listOf(0L, 50L, 100L, 249L, 250L, 250L, 499L, 500L, 808L, 1116L)
+        assertEquals(listOf(0L, 250L, 500L, 808L, 1116L), events.filter(repeats::accept))
+    }
+
     @Test fun rapidStepsUseThePendingRowAndReverseBeforeTheNextFrame() {
         val clock = BroadcastFrameClock()
         runTest(clock) {
