@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.unit.Dp
@@ -215,11 +216,14 @@ internal fun MuiGuide(
     }
     val focusTime = if (day == today) now else dayStart
     var extendBack by remember(day) { androidx.compose.runtime.mutableLongStateOf(0L) }
-    val windowStart = baseStart - extendBack
-    // Today runs to midnight and at least six hours past now (late in the evening the night's shows stay in view);
-    // other days end at their own midnight.
-    val dayEnd = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-    val windowEnd = if (day == today) maxOf(dayEnd, now / HALF_HOUR * HALF_HOUR + 6 * 60 * 60_000L) else dayEnd
+    // Forward paging and local weekday labels contributed by ghbarker (2026) for Nuvio + IPTV.
+    val opening = remember(day, today, settings.epgFutureDays) {
+        val midnight = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        GuideTimeline.open(baseStart, midnight, now, day == today, settings.epgFutureDays)
+    }
+    var timeline by remember(opening, groupId) { mutableStateOf(opening) }
+    val windowStart = timeline.start - extendBack
+    val windowEnd = timeline.end
     val totalW = ppm * ((windowEnd - windowStart) / 60_000L).toInt()
     val hScroll = rememberScrollState()
     // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
@@ -495,9 +499,20 @@ internal fun MuiGuide(
         // never runs into the end of what's loaded. Opening the guide on what's on now never loads earlier hours.
         val edgeChannel = selection?.first
         val edgeShow = selection?.second
-        LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, windowStart) {
+        LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, edgeShow?.stopMs, windowStart, windowEnd) {
             val ch = edgeChannel ?: return@LaunchedEffect
             val p = edgeShow ?: return@LaunchedEffect
+            val next = timeline.around(p.startMs, p.stopMs)
+            if (next != timeline) {
+                // Keep the same show at the same pixel when the oldest hours slide out.
+                val delta = with(density) { (ppm * ((windowStart - next.start) / 60_000L).toInt()).toPx() }
+                androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+                    timeline = next
+                    extendBack = 0L
+                    hScroll.dispatchRawDelta(delta)
+                }
+                return@LaunchedEffect
+            }
             if (p.stopMs > now) return@LaunchedEffect
             if (ch.catchup == null || p.startMs - windowStart > 4 * 3_600_000L) return@LaunchedEffect
             if (extending.get()) return@LaunchedEffect
@@ -605,9 +620,10 @@ internal fun MuiGuide(
     LaunchedEffect(pendingNowRow, day) {
         val r = pendingNowRow ?: return@LaunchedEffect
         if (day != today) return@LaunchedEffect
+        withFrameNanos { }
+        hScroll.scrollTo(slotScrollPx(now, windowStart))
+        focusNow(r, centre = false)
         pendingNowRow = null
-        delay(150)
-        focusNow(r)
     }
     /**
      * Back to what's on now on row [row], like the classic guide's reset: the times put back with the left edge on the
@@ -637,7 +653,13 @@ internal fun MuiGuide(
         val (ch, p) = selected ?: return false
         val row = channels.indexOfFirst { it.key == ch.key }
         if (row < 0) return false
-        if (day != today) { pendingNowRow = row; onBackToToday(); return true }
+        if (day != today || timeline.start > baseStart) {
+            pendingNowRow = row
+            timeline = opening
+            extendBack = 0L
+            if (day != today) onBackToToday()
+            return true
+        }
         // Browse by channel name: Back on a show goes to its channel's name first (as in the classic guide).
         // Back also drops the earlier hours that holding Left loaded, so one tap of Left reaches the groups again.
         val wasExtended = extendBack != 0L
@@ -727,17 +749,21 @@ internal fun MuiGuide(
                     var t = windowStart
                     while (t < windowEnd) {
                         val x = ppm * ((t - windowStart) / 60_000L).toInt()
-                        // Midnight gets a tag with the new day ("TOMORROW · FRI", "TODAY"…) in place of its time, as in the classic guide.
+                        val label = remember(dayLabels, t, today, use24h) { dayLabels.dayClock(t, now, use24h) }
+                        val slotWidth = ppm * 30 - 4.dp
+                        val mark = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).hiddenPastEdge(x)
+                            .widthIn(max = slotWidth)
+                        // Keep the midnight highlight, with the weekday and time in the same slot.
                         val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
                         if (midnight) {
                             Box(
-                                Modifier.align(Alignment.BottomStart).offset(x = x + 4.dp).hiddenPastEdge(x).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
-                                    .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
-                            ) { MuiText(dayLabels.midnightTag(t, now), size = 13, weight = FontWeight.Bold, color = Mui.Text) }
+                                mark.padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
+                                    .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 2.dp)
+                            ) { MuiText(label, size = 13, weight = FontWeight.Bold, color = Mui.Text) }
                         } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
                             MuiText(
-                                formatClock(t, use24h), size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
-                                modifier = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).hiddenPastEdge(x).padding(bottom = 8.dp),
+                                label, size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
+                                modifier = mark.padding(bottom = 8.dp),
                             )
                         }
                         t += HALF_HOUR
@@ -998,7 +1024,8 @@ internal fun MuiGuide(
                                     }
                                     if (windowEnd - cursor > 60_000L && (drawRange == null || cursor <= drawRange.last)) GuideGap(ppm * ((cursor - windowStart) / 60_000L).toInt(), ppm * ((windowEnd - cursor) / 60_000L).toInt(), gapText)
                                 }
-                                inWindow.forEach { p ->
+                                // Rows can lose leading cells while the selected programme remains on screen.
+                                for (p in inWindow) androidx.compose.runtime.key(p.startMs) {
                                     val s = maxOf(p.startMs, windowStart)
                                     val e = minOf(p.stopMs, windowEnd)
                                     val x = ppm * ((s - windowStart) / 60_000L).toInt()
