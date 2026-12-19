@@ -8,6 +8,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:focusable="true"
+    android:theme="@style/NuvioVideoControls"
     android:keepScreenOn="true"
+    app:bar_gravity="center"
     app:player_layout_id="@layout/nuvio_videos_surface"
     app:use_controller="true" />
