@@ -1135,7 +1135,11 @@ object ChannelNameEditor {
         val counts = HashMap<String, Int>()
         for (n in names) {
             val l = n.trimStart { !it.isLetterOrDigit() }.lowercase()
-            for (w in words) if (l.startsWith("$w ") && l.length > w.length + 1) counts[w] = (counts[w] ?: 0) + 1
+            for (w in words) {
+                if (l.length > w.length + 1 && l[w.length] == ' ' && l.startsWith(w)) {
+                    counts[w] = (counts[w] ?: 0) + 1
+                }
+            }
         }
         return counts.filterValues { it >= 5 }.keys
     }

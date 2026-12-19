@@ -25,6 +25,8 @@ import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import androidx.collection.MutableScatterSet
+import com.nuvio.tv.livetv.data.BackgroundWork
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,6 +41,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -266,7 +269,7 @@ class LiveTvViewModel @Inject constructor(
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     private val eventChannels = repository.guideChannels.map(::GuideEventChannels)
-        .flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), replay = 1)
+        .flowOn(BackgroundWork.channelIndexing).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), replay = 1)
 
     private val channelNameSchedules = combine(
         eventChannels.map { it.slots }.distinctUntilChanged(),
@@ -396,71 +399,93 @@ class LiveTvViewModel @Inject constructor(
     }.flowOn(Dispatchers.Default)
 
     private val stationIndex = combine(repository.guideChannels, prefs.playlists.map { list -> list.filterNot { it.sportsOnly }.map { it.id } }.distinctUntilChanged(),
-        settings.distinctUntilChanged { a, b -> a.groupDuplicateChannels == b.groupDuplicateChannels &&
+        prefs.settings.distinctUntilChanged { a, b -> a.groupDuplicateChannels == b.groupDuplicateChannels &&
             a.backupGroupBy == b.backupGroupBy && a.backupSourceOrder == b.backupSourceOrder &&
             a.backupQualityOrder == b.backupQualityOrder && a.backupGroupOrder == b.backupGroupOrder }
     ) { channels, sources, options ->
-        if (options.groupDuplicateChannels) GuideStations.build(channels, options, sources) else null
-    }.flowOn(Dispatchers.Default)
+        channels.size to if (options.groupDuplicateChannels) GuideStations.build(channels, options, sources) else null
+    }.flowOn(BackgroundWork.channelIndexing)
 
     private val guideLists = combine(
         guideFilteredChannels,
         // Only what the lists use: saving the last channel, its picture quality or audio track
         // (on every channel change) used to rebuild every list over every channel, right when a
         // slower box needed its processor to start the new channel.
-        combine(userState.distinctUntilChanged { a, b -> sameForLists(a, b) }, session.heldRecent) { user, held ->
+        combine(prefs.userState.distinctUntilChanged { a, b -> sameForLists(a, b) }, session.heldRecent) { user, held ->
             if (held != null) user.copy(recent = held) else user
         },
-        combine(settings, com.nuvio.tv.livetv.model.PlaylistGroupOrder.changes) { settings, _ -> settings },
+        combine(prefs.settings, com.nuvio.tv.livetv.model.PlaylistGroupOrder.changes) { settings, _ -> settings },
         com.nuvio.tv.livetv.parental.ParentalControls.unlocked,
         stationIndex,
-    ) { channels, user, s, _, stations ->
-        prepareGuideLists(
-            channels.shown, user, s, stations.takeIf { s.groupDuplicateChannels }, context = recorder.appContext,
-            placementSources = channels.all, placementCoverage = channels.placements,
-        )
-    }
+    ) { channels, user, s, _, index ->
+        val (indexedSize, stations) = index
+        // The display and station flows observe the same catalog independently. Do not sort
+        // all channels against the previous empty index while the real grouping is in flight.
+        if (s.groupDuplicateChannels && channels.all.isNotEmpty() &&
+            (stations == null || indexedSize != channels.all.size)) return@combine null
+        withContext(BackgroundWork.channelIndexing) {
+            prepareGuideLists(
+                channels.shown, user, s, stations.takeIf { s.groupDuplicateChannels }, context = recorder.appContext,
+                placementSources = channels.all, placementCoverage = channels.placements,
+            ) to channels.all.isNotEmpty()
+        }
+    }.filterNotNull()
 
     private val builtUiState = combine(
         guideLists,
         session.currentGroupId,
         combine(searchQuery, searchShowKeys, searchShowsPending) { q, keys, pending -> Triple(q, keys, pending) },
         hasSources,
-    ) { lists, groupIdRaw, search, hasSrc ->
+    ) { (lists, fromCatalog), groupIdRaw, search, hasSrc ->
         val built = lists.select(groupIdRaw, search.first, hasSrc, exactGroup = false, showKeys = search.second)
-        if (search.third) built.copy(searchingShows = true) else built
+        BuiltGuide(if (search.third) built.copy(searchingShows = true) else built, fromCatalog)
     }.flowOn(Dispatchers.Default)
 
     /**
      * Soft launch (see [com.nuvio.tv.livetv.data.LiveTvSoftLaunch]): the list as it was last shown, read from the device on a
      * cold start, shown until the real list is built from the playlist (which then replaces it, never to come back).
      */
-    private val softLaunch = MutableStateFlow<LiveTvUiState?>(null)
+    private class BuiltGuide(val ui: LiveTvUiState, val fromCatalog: Boolean)
+    private class OpeningRows(val profile: Int, val ui: LiveTvUiState)
+    private val softLaunch = MutableStateFlow<OpeningRows?>(null)
     @Volatile private var softRetired = false
 
     val uiState: StateFlow<LiveTvUiState> = combine(
-        builtUiState.map<LiveTvUiState, LiveTvUiState?> { it }.onStart { emit(null) },
-        softLaunch,
+        builtUiState.map<BuiltGuide, BuiltGuide?> { it }.onStart { emit(null) },
+        combine(softLaunch, activeProfileId, prefs.activeProfileReady, session.currentGroupId) { rows, profile, ready, group ->
+            rows?.ui?.takeIf { ready && rows.profile == profile && (group == null || group == it.selectedGroupId) }
+        },
         repository.status.map { it.loadedOnce }.distinctUntilChanged(),
     ) { built, soft, loadedOnce ->
-        val realReady = built != null && (built.allVisibleChannels.isNotEmpty() || loadedOnce || !built.hasSources)
-        if (realReady || loadedOnce) softRetired = true
-        if (soft != null && !softRetired) soft else built ?: LiveTvUiState()
+        // A loaded channel file is not a usable Guide yet. Keep the opening rows
+        // until the matching, filtering and sorting of that same list finishes.
+        if (built != null && retireGuideSnapshot(built.fromCatalog, built.ui.hasSources,
+                loadedOnce, repository.guideChannels.value.isNotEmpty())) softRetired = true
+        if (soft != null && !softRetired) soft else built?.ui ?: LiveTvUiState()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, LiveTvUiState())
 
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     private fun startSoftLaunch() {
-        // Read: only on a cold start (the channels aren't in memory yet) and only for the same live playlists.
+        // The local preload can finish reading the file before navigation reaches this screen.
+        // Only try the snapshot during that initial load, never on a later profile or group.
         viewModelScope.launch(Dispatchers.IO) {
-            if (repository.channels.value.isNotEmpty()) { softRetired = true; return@launch }
+            if (repository.status.value.loadedOnce || softRetired) return@launch
+            val profile = activeProfileId.value
             val file = repository.softLaunchFile() ?: return@launch
             val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled && !it.sportsOnly }.map { it.id })
             val snap = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.read(file, key, repository::indexedSavedGroup) ?: return@launch
-            if (softRetired || repository.channels.value.isNotEmpty()) return@launch
-            softLaunch.value = LiveTvUiState(
+            if (softRetired || !prefs.activeProfileReady.value || activeProfileId.value != profile ||
+                session.currentGroupId.value?.let { it != snap.selectedGroupId } == true) return@launch
+            // A different PIN/visibility policy may have been saved since this snapshot.
+            // Wait for the real filtered result in that case, never flash hidden channels.
+            val user = prefs.userState.first()
+            val options = prefs.currentSettings()
+            if (options.parentalPin.isNotEmpty() || snap.selectedGroupId in user.hiddenGroups ||
+                liveTvChannelVisibility(snap.channels, user, options).visible.size != snap.channels.size) return@launch
+            softLaunch.value = OpeningRows(profile, LiveTvUiState(
                 groups = snap.groups, selectedGroupId = snap.selectedGroupId, channels = snap.channels,
                 hasSources = true, orderableGroupIds = snap.orderableGroupIds, defaultGroupId = snap.defaultGroupId,
-            )
+            ))
             if (snap.usedIndex) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Guide opening group read from the saved channel index")
         }
         // Retired: the snapshot is let go once the real list is on screen.
@@ -531,7 +556,9 @@ class LiveTvViewModel @Inject constructor(
         // The player's settings, audio memory and catch-up notes are kept by [hooks] for the
         // whole app; this screen only answers backup switches and stalled replays while open.
         hooks.register(this)
-        repository.ensureLoaded()
+        // Opening Live TV can outrun the application preload. Give the saved rows the
+        // same head start on small boxes in either order. Empty installs refresh immediately.
+        repository.ensureLoaded(updateCheckDelayMs = if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) 20_000 else 0)
         // Coming back to Live TV after hours in the background: anything due is updated now.
         repository.refreshIfStale()
         viewModelScope.launch {
@@ -2463,13 +2490,14 @@ private val BACKUP_QUALITY_HD = Regex("""\b(hd|720p?)\b""")
 private val BACKUP_QUALITY_SD = Regex("""\bsd\b""")
 
 /** The quality written in a channel's name ("4K", "FHD", "HD", "SD"), or null. */
-internal fun backupQuality(name: String): String? {
+internal fun backupQuality(name: String, matchers: ChannelNameMatchers? = null): String? {
     val n = name.lowercase()
+    fun contains(pattern: Regex) = matchers?.forText(pattern, n)?.find() ?: pattern.containsMatchIn(n)
     return when {
-        BACKUP_QUALITY_4K.containsMatchIn(n) -> "4K"
-        BACKUP_QUALITY_FHD.containsMatchIn(n) -> "FHD"
-        BACKUP_QUALITY_HD.containsMatchIn(n) || n.contains("ᴴᴰ") -> "HD"
-        BACKUP_QUALITY_SD.containsMatchIn(n) -> "SD"
+        contains(BACKUP_QUALITY_4K) -> "4K"
+        contains(BACKUP_QUALITY_FHD) -> "FHD"
+        contains(BACKUP_QUALITY_HD) || n.contains("ᴴᴰ") -> "HD"
+        contains(BACKUP_QUALITY_SD) -> "SD"
         else -> null
     }
 }
@@ -2491,6 +2519,7 @@ internal fun backupNameNormalizer(): (String) -> String {
 
 private inline fun normalizeBackupName(name: String, replace: (Regex, String, String) -> String): String {
     var s = name.lowercase()
+    if (plainStationLabel(s)) return s.replace(" ", "")
     if (':' in s || '|' in s) s = replace(BACKUP_PREFIX, s, "")
     if ('-' in s) s = replace(BACKUP_PREFIX_DASH, s, "")
     if ('[' in s || '(' in s) s = replace(BACKUP_BRACKETS, s, " ")
@@ -2505,6 +2534,10 @@ private val STATION_NOTE = Regex("""[\[(]([^\])]*)[\])]""")
 internal fun stationNote(name: String): String? =
     STATION_NOTE.findAll(name.lowercase()).map { it.groupValues[1].trim() }
         .firstOrNull { it.isNotBlank() && backupName(it).isNotBlank() }
+
+/** A filtered catalog with zero matches is a real result. An initial empty emission is not. */
+internal fun retireGuideSnapshot(fromCatalog: Boolean, hasSources: Boolean, loadedOnce: Boolean, hasCatalog: Boolean) =
+    fromCatalog || !hasSources || (loadedOnce && !hasCatalog)
 
 /** The parts of the saved user state that [buildUi] reads; keep in step with it. */
 internal fun sameForLiveTvLists(a: LiveUserState, b: LiveUserState): Boolean =
@@ -2658,8 +2691,12 @@ internal fun prepareGuideLists(
         return own + copies
     }
 
-    fun countRows(list: List<LiveChannel>): Int =
-        stations?.let { index -> list.distinctBy { index.station(it.key) }.size } ?: list.size
+    fun countRows(list: List<LiveChannel>): Int {
+        if (stations == null || list.size < 2) return list.size
+        val keys = MutableScatterSet<String>(list.size)
+        for (channel in list) keys.add(stations.station(channel.key))
+        return keys.size
+    }
     // The special groups' names, in the app's language when a context was given.
     val localized = context?.withAppLocale()
     fun groupTitle(resId: Int, fallback: String): String = localized?.getString(resId) ?: fallback
@@ -2679,10 +2716,10 @@ internal fun prepareGuideLists(
 
     val playlistGroups = LinkedHashMap<String, PlaylistGroup>()
     val playlistIndex = HashMap<String, Int>()
-    val groupStations = if (stations != null) HashMap<String, MutableSet<String>>() else null
+    val groupStations = if (stations != null) HashMap<String, MutableScatterSet<String>>() else null
     shown.forEach { c ->
         playlistIndex.getOrPut(c.sourceId) { playlistIndex.size }
-        if (stations != null && !groupStations!!.getOrPut(c.groupId) { HashSet() }.add(stations.station(c.key))) return@forEach
+        if (stations != null && !groupStations!!.getOrPut(c.groupId) { MutableScatterSet() }.add(stations.station(c.key))) return@forEach
         playlistGroups.getOrPut(c.groupId) { PlaylistGroup(c.group, c.sourceId) }.count++
     }
     // Each playlist's groups in the provider's own order where it gave one (Xtream logins),

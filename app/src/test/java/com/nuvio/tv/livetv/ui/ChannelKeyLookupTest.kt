@@ -22,6 +22,29 @@ class ChannelKeyLookupTest {
     private data class Channel(val key: String, val name: String = key)
 
     @Test
+    fun `a queued index does not block access to updated channels`() = runBlocking {
+        val tasks = ArrayDeque<Runnable>()
+        val worker = object : kotlinx.coroutines.CoroutineDispatcher() {
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+                tasks.addLast(block)
+            }
+        }
+        val lookup = ChannelKeyLookup<Channel> { it.key }
+        val old = listOf(Channel("same", "Old"), Channel("removed"))
+        val latest = listOf(Channel("same", "Current"))
+        lookup.update(old)
+        val queued = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            lookup.update(latest, worker)
+        }
+        assertEquals(1, tasks.size)
+        assertSame(latest.single(), lookup.find(latest, "same"))
+        assertNull(lookup.find(latest, "removed"))
+        tasks.removeFirst().run()
+        queued.join()
+        assertSame(latest.single(), lookup.find(latest, "same"))
+    }
+
+    @Test
     fun `lookups work immediately before any index is built`() {
         val channels = listOf(Channel("one"), Channel("two"), Channel("one", "duplicate"))
         val lookup = ChannelKeyLookup<Channel> { it.key }

@@ -166,6 +166,7 @@ class LiveTvRepository @Inject constructor(
     @Volatile private var firstCheckDone = false
 
     /** Loads cached data immediately, then refreshes anything older than the configured interval. */
+    @Synchronized
     fun ensureLoaded(updateCheckDelayMs: Long = 0L) {
         if (initialized) return
         initialized = true
@@ -1674,7 +1675,8 @@ class LiveTvRepository @Inject constructor(
         val at = guideClock()
         val fp = guideDb.fingerprint() ?: return@runCatching null
         val revision = guideDb.changes
-        val priority = if (windowedGuide) emptyList() else priorityKeys()
+        // A small opening window can paint while the full assignment map is read.
+        val priority = if (windowedGuide) priorityKeys().take(40) else priorityKeys()
         val mapped = if (priority.isEmpty()) emptySet() else guideDb.mappedChannels(priority)
         val keys = priority.filter { it in mapped }
         val window = if (keys.isEmpty()) emptyMap() else guideDb.nowNext(at, channels = keys)

@@ -24,6 +24,14 @@ import kotlin.time.TimeSource
  * player closes. Updates you start yourself (Update now) aren't held back.
  */
 object BackgroundWork {
+    // A large channel snapshot wakes several independent builders together. Share one
+    // worker on small heaps so their temporary data doesn't all peak at the same time.
+    // Only derived indexes use this dispatcher. Guide reads and playback stay independent.
+    internal val channelIndexing by lazy {
+        val cpu = kotlinx.coroutines.Dispatchers.Default
+        if (MemoryBudget.isLowRamTier) cpu.limitedParallelism(1) else cpu
+    }
+
     @Volatile private var liveTuneUntil: TimeMark? = null
     @Volatile private var lastRemoteInputAt = -REMOTE_QUIET_MS
 
