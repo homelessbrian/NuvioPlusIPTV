@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
@@ -30,6 +32,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.dp
+import com.nuvio.tv.livetv.sports.GameState
+import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.ui.components.NuvioScrollDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -84,5 +88,35 @@ class SportsColumnTest {
             move("$i-0", Key.DirectionDown, if (i == 3) "follow" else "${i + 1}-0", i + 1)
         }
         move("follow", Key.DirectionUp, "3-0", 3)
+    }
+
+    @Test fun downFromFullScreenStartsOnFirstGameAndRemembersHorizontalMoves() {
+        val games = List(8) {
+            SportsEvent("$it", "nhl", 0L, true, GameState.LIVE, "Game $it", null, null, null, null)
+        }
+        lateinit var state: LazyListState
+        compose.setContent {
+            state = rememberLazyListState()
+            Column {
+                Box(Modifier.offset(x = 324.dp).size(110.dp, 36.dp).testTag("full").focusable())
+                LiveTodayRow(games, state) { event, requester ->
+                    Box(Modifier.size(200.dp, 110.dp).testTag(event.id).focusRequester(requester).focusable())
+                }
+            }
+        }
+        fun move(from: String, key: Key, to: String) {
+            compose.onNodeWithTag(from).performKeyInput { pressKey(key) }
+            compose.onNodeWithTag(to).assertIsFocused()
+        }
+        compose.onNodeWithTag("full").performSemanticsAction(SemanticsActions.RequestFocus)
+        move("full", Key.DirectionDown, "0")
+        compose.runOnIdle {
+            assertEquals(0, state.firstVisibleItemIndex)
+            assertEquals(0, state.firstVisibleItemScrollOffset)
+        }
+        move("0", Key.DirectionRight, "1")
+        move("1", Key.DirectionUp, "full")
+        move("full", Key.DirectionDown, "1")
+        move("1", Key.DirectionLeft, "0")
     }
 }
