@@ -1523,10 +1523,14 @@ class LiveTvRepository @Inject constructor(
     }
 
     /** Called under [rangeMutex], after changing the baseline or optional browsed hours. */
-    private fun retainGuideRanges(programs: Map<String, List<EpgProgram>>, trimBase: Boolean = false): Map<String, List<EpgProgram>> {
+    private fun retainGuideRanges(
+        programs: Map<String, List<EpgProgram>>,
+        trimBase: Boolean = false,
+        trimKeys: Collection<String>? = null,
+    ): Map<String, List<EpgProgram>> {
         val viewport = guideViewport
         val kept = guideRangeCache.retain(programs, noBaseWindow,
-            viewport.keys, viewport.window, trimBase, guideNowNext::programsFor, pinnedGuideWindows())
+            viewport.keys, viewport.window, trimBase, guideNowNext::programsFor, pinnedGuideWindows(), trimKeys = trimKeys)
         fullRangeChannels.removeAll(kept.incomplete)
         return kept.programs
     }
@@ -1983,13 +1987,11 @@ class LiveTvRepository @Inject constructor(
     @Volatile private var pendingRange: Pair<Long, Long>? = null
 
     fun ensureRange(fromMs: Long, toMs: Long, channelKeys: List<String>? = null) {
-        // Saved opening rows can appear while the full playlist is still being read.
-        // Let those rows request their own listings without starting a catalogue-wide read.
-        if (!guideInDb && (channelKeys == null || !showingGuide())) return
-        // Moving the cursor only needs these rows. The regular now/next clock handles
-        // expiry for the rest of the playlist without a full scan every eight rows.
-        if (BackgroundWork.onDemandPlaying.value) return
-        if (channelKeys != null) return ensureBrowseRange(fromMs, toMs, channelKeys)
+        if (channelKeys != null) {
+            ensureBrowseRange(fromMs, toMs, channelKeys, rolling = false)
+            return
+        }
+        if (!guideInDb || BackgroundWork.onDemandPlaying.value) return
         if (windowedGuide || (partialGuide.value && !needsAllPairs())) return
         val token = guideShowing.get()
         if (!rangeBusy.compareAndSet(0, token)) {
@@ -2043,14 +2045,21 @@ class LiveTvRepository @Inject constructor(
         }
     }
 
+    // Directional Guide reads contributed by ghbarker (2026) for Nuvio + IPTV.
     /** The visible rows, with a small margin, at the guide's current horizontal position. */
-    private fun ensureBrowseRange(fromMs: Long, toMs: Long, channelKeys: List<String>) {
+    internal fun ensureBrowseRange(fromMs: Long, toMs: Long, channelKeys: List<String>, rolling: Boolean): kotlinx.coroutines.Job? {
+        // Saved opening rows may already be visible while the playlist is still being read.
+        if ((!guideInDb && !showingGuide()) || BackgroundWork.onDemandPlaying.value) return null
+        val trimPage = rolling && windowedGuide
         val keys = guideKeysFor(channelKeys).take(60)
-        guideViewport = GuideViewport(keys.toSet(), GuideRangeCache.Window(fromMs, toMs))
+        val page = GuideRangeCache.Window(fromMs, toMs)
+        val changedHours = guideViewport.window != page
+        guideViewport = GuideViewport(keys.toSet(), page)
         browseRangeJob?.cancel()
-        if (keys.isEmpty()) return
+        if (keys.isEmpty()) return null
         val token = guideShowing.get()
-        browseRangeJob = scope.launch(BackgroundWork.reads) {
+        return scope.launch(BackgroundWork.reads) {
+            var read = page
             val todo = rangeMutex.withLock {
                 if (token != guideShowing.get()) return@launch
                 if (windowedGuide &&
@@ -2058,27 +2067,43 @@ class LiveTvRepository @Inject constructor(
                     guideNowNext.trim(64, keys + pinnedGuideWindows().keys)) {
                     publishGuideBase(guideNowNext.programs())
                 }
-                keys.filter { !guideRangeCache.covers(it, fromMs, toMs) }
+                val missing = keys.filter { !guideRangeCache.covers(it, fromMs, toMs) }
+                if (trimPage && missing.isEmpty() && changedHours) {
+                    // Back can restore a smaller page already inside the cached one.
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    guideRangeCache.record(keys, fromMs, toMs)
+                    _programs.value = retainGuideRanges(_programs.value, trimBase = true, trimKeys = keys)
+                }
+                if (trimPage && missing.isNotEmpty()) read = guideRangeCache.missingEdge(missing, page)
+                missing
             }
             if (todo.isEmpty()) return@launch
-            val got = browsingRange(fromMs, toMs, lightPrograms || !guideInDb, todo) ?: return@launch
-            rangeMutex.withLock {
-                kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                if (token != guideShowing.get()) return@withLock
-                val current = _programs.value
-                var merged: HashMap<String, List<EpgProgram>>? = null
-                got.forEach { (key, list) ->
-                    val previous = current[key]
-                    val combined = addShows(previous, list)
-                    if (combined !== previous) {
-                        val next = merged ?: HashMap(current).also { merged = it }
-                        next[key] = combined
+            while (true) {
+                val got = browsingRange(read.from, read.to, lightPrograms || !guideInDb, todo) ?: return@launch
+                rangeMutex.withLock {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (token != guideShowing.get()) return@launch
+                    // If the overlap was evicted during the read, retry once with the whole page.
+                    if (read != page && guideRangeCache.missingEdge(todo, page) != read) {
+                        read = page
+                        return@withLock
                     }
+                    val current = _programs.value
+                    var merged: HashMap<String, List<EpgProgram>>? = null
+                    got.forEach { (key, list) ->
+                        val previous = current[key]
+                        val combined = addShows(previous, list)
+                        if (combined !== previous) {
+                            val next = merged ?: HashMap(current).also { merged = it }
+                            next[key] = combined
+                        }
+                    }
+                    guideRangeCache.record(todo, fromMs, toMs)
+                    _programs.value = retainGuideRanges(merged ?: current, trimBase = trimPage, trimKeys = todo)
+                    return@launch
                 }
-                guideRangeCache.record(todo, fromMs, toMs)
-                _programs.value = retainGuideRanges(merged ?: current)
             }
-        }
+        }.also { browseRangeJob = it }
     }
 
     // ---------------------------------------------------------------- a group's full guide

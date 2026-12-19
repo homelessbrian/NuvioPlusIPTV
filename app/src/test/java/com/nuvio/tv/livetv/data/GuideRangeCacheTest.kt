@@ -11,6 +11,49 @@ class GuideRangeCacheTest {
     private val base = GuideRangeCache.Window(10, 20)
     private fun shows(vararg starts: Long) = starts.map { EpgProgram(it, it + 1, "Show $it") }
 
+    @Test fun `rolling reads reuse only common coverage and fall back if it changes`() {
+        val cache = GuideRangeCache()
+        val keys = listOf("a", "b")
+        val earlier = GuideRangeCache.Window(0, 16)
+        val later = GuideRangeCache.Window(16, 32)
+        cache.record(listOf("a"), 8, 24)
+        assertEquals(earlier, cache.missingEdge(keys, earlier))
+        cache.record(listOf("b"), 9, 22)
+        assertEquals(GuideRangeCache.Window(0, 9), cache.missingEdge(keys, earlier))
+        assertEquals(GuideRangeCache.Window(22, 32), cache.missingEdge(keys, later))
+        val bothSides = GuideRangeCache.Window(0, 30)
+        assertEquals(bothSides, cache.missingEdge(keys, bothSides))
+        cache.removeAll(listOf("b"))
+        assertEquals(later, cache.missingEdge(keys, later))
+        cache.track("b")
+        assertEquals(earlier, cache.missingEdge(keys, earlier))
+    }
+
+    @Test fun `rolling pages release the opposite edge and preserve the live pair and pinned shows`() {
+        val cache = GuideRangeCache()
+        val keys = listOf("a")
+        val live = shows(80, 81)
+        val other = shows(30, 31)
+        val crossing = EpgProgram(7, 10, "Crossing")
+        var current = mapOf("a" to (listOf(crossing) + shows(13, 21, 29, 55) + live), "b" to other)
+        fun shift(from: Long, to: Long, added: List<EpgProgram>): List<Long> {
+            cache.record(keys, from, to)
+            current = cache.retain(
+                current + ("a" to mergeGuideShows(current["a"], added)), base,
+                keys.toSet(), GuideRangeCache.Window(from, to), trimBase = true,
+                baseProgramsFor = { live }, pinnedWindows = mapOf("a" to listOf(GuideRangeCache.Window(55, 56))),
+                trimKeys = keys,
+            ).programs
+            assertSame(other, current["b"])
+            return current.getValue("a").map { it.startMs }
+        }
+        assertEquals(listOf(2L, 7L, 13L, 55L, 80L, 81L), shift(0, 16, shows(2)))
+        assertFalse(cache.covers("a", 16, 24))
+        assertEquals(listOf(7L, 13L, 21L, 55L, 80L, 81L), shift(8, 24, shows(21)))
+        assertFalse(cache.covers("a", 0, 8))
+        assertSame(crossing, current.getValue("a").first())
+    }
+
     @Test fun `a refresh can publish the visible rows with either an empty or a full baseline`() {
         val window = GuideRangeCache.Window(40, 43)
         val visible = setOf("shown", "no-listings")

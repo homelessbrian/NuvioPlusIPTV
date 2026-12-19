@@ -19,6 +19,47 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GuideRowStepsTest {
+    @Test fun onlyRapidTapsInTheSameDirectionWaitForTheTitle() {
+        val pace = GuideTitlePace()
+        fun tap(direction: Int, time: Long): Long {
+            pace.press(direction, time, repeat = false)
+            pace.release(direction)
+            return pace.waitMs
+        }
+        assertEquals(0L, tap(21, 0))
+        assertEquals(0L, tap(21, 520))
+        assertEquals(170L, tap(21, 640))
+        assertEquals(170L, tap(21, 750))
+        assertEquals(0L, tap(22, 800))
+        assertEquals(0L, tap(22, 1100))
+        pace.reset()
+        assertEquals(0L, tap(22, 1140))
+    }
+
+    @Test fun heldTitleSettlesOnItsOwnKeyUpOrWhenLeavingTheGrid() {
+        val pace = GuideTitlePace()
+        pace.press(21, 0, repeat = false)
+        pace.press(21, 480, repeat = true)
+        pace.press(21, 788, repeat = true)
+        pace.release(22)
+        assertEquals(375L, pace.waitMs)
+        pace.release(21)
+        assertEquals(0L, pace.waitMs)
+        pace.press(21, 870, repeat = false)
+        assertEquals(0L, pace.waitMs)
+        pace.press(21, 1350, repeat = true)
+        pace.reset()
+        assertEquals(0L, pace.waitMs)
+    }
+
+    @Test fun delayedCatchupRepeatsKeepTheirOriginalSpacing() {
+        val repeats = GuideLeftRepeats()
+        // Drain a batch without advancing the UI clock. Intermediate repeats must
+        // neither move the cursor nor push back the next eligible step.
+        val events = listOf(0L, 50L, 100L, 249L, 250L, 250L, 499L, 500L, 808L, 1116L)
+        assertEquals(listOf(0L, 250L, 500L, 808L, 1116L), events.filter(repeats::accept))
+    }
+
     @Test fun rapidStepsUseThePendingRowAndReverseBeforeTheNextFrame() {
         val clock = BroadcastFrameClock()
         runTest(clock) {

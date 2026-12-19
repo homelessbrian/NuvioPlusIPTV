@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.unit.Dp
@@ -61,12 +62,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import com.nuvio.tv.livetv.ui.preferredEnglishEventTitle
@@ -214,14 +217,18 @@ internal fun MuiGuide(
         if (day == today) (now - 45 * 60_000L) / HALF_HOUR * HALF_HOUR else dayStart
     }
     val focusTime = if (day == today) now else dayStart
-    var extendBack by remember(day) { androidx.compose.runtime.mutableLongStateOf(0L) }
-    val windowStart = baseStart - extendBack
-    // Today runs to midnight and at least six hours past now (late in the evening the night's shows stay in view);
-    // other days end at their own midnight.
-    val dayEnd = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-    val windowEnd = if (day == today) maxOf(dayEnd, now / HALF_HOUR * HALF_HOUR + 6 * 60 * 60_000L) else dayEnd
+    // Forward paging and local weekday labels contributed by ghbarker (2026) for Nuvio + IPTV.
+    val opening = remember(day, today, settings.epgFutureDays) {
+        val midnight = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        GuideTimeline.open(baseStart, midnight, now, day == today, settings.epgFutureDays)
+    }
+    var timeline by remember(opening, groupId) { mutableStateOf(opening) }
+    val windowStart = timeline.start
+    val windowEnd = timeline.end
     val totalW = ppm * ((windowEnd - windowStart) / 60_000L).toInt()
-    val hScroll = rememberScrollState()
+    var hScroll by androidx.compose.runtime.saveable.rememberSaveable(stateSaver = ScrollState.Saver) {
+        mutableStateOf(ScrollState(0))
+    }
     // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
     // reversal. The cache is bounded in rows regardless of the size of the playlist.
     val listState = rememberLazyListState(
@@ -260,9 +267,16 @@ internal fun MuiGuide(
     fun overrideOf(ch: LiveChannel) = presentation.programOverrides[ch.key]
     fun englishOf(ch: LiveChannel) = ch.key in presentation.eventLabels ||
         com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in presentation.eventLabels
-    fun titleOf(ch: LiveChannel, p: EpgProgram) = if (englishOf(ch)) p.preferredEnglishEventTitle() ?: p.title else p.title
-    fun inWindow(ch: LiveChannel, from: Long = windowStart) = (overrideOf(ch) ?: vm.programs.value[ch.key] ?: programs[ch.key]).orEmpty()
-        .filter { it.stopMs > from && it.startMs < windowEnd }
+    fun listings(ch: LiveChannel) = (overrideOf(ch) ?: vm.programs.value[ch.key] ?: programs[ch.key]).orEmpty()
+    fun inWindow(ch: LiveChannel) = listings(ch).filter { it.stopMs > windowStart && it.startMs < windowEnd }
+    fun previousShow(ch: LiveChannel, before: Long): EpgProgram? {
+        var last: EpgProgram? = null
+        for (p in listings(ch)) {
+            if (p.stopMs > windowStart && p.startMs < minOf(before, windowEnd) &&
+                (last == null || p.startMs > last.startMs)) last = p
+        }
+        return last
+    }
     /** The earliest time this channel's catch-up reaches (or the window's own start without catch-up). */
     fun earliestFor(ch: LiveChannel): Long {
         val c = ch.catchup ?: return baseStart
@@ -408,100 +422,151 @@ internal fun MuiGuide(
     // Like the classic guide, read in blocks with a margin on either side. A
     // replacement guide or time shift needs a new read even at the same cursor.
     val guideGeneration by vm.guideGeneration.collectAsState()
-    LaunchedEffect(listState, channels, windowStart, windowEnd, guideGeneration, settings.epgOffsetMinutes) {
-        snapshotFlow { listState.firstVisibleItemIndex / 8 }.collect { block ->
-            val first = (block * 8 - 8).coerceIn(0, channels.size)
-            val last = (first + 40).coerceAtMost(channels.size)
-            vm.ensureGuideRange(windowStart, windowEnd, channels.subList(first, last).map { it.key })
-        }
-    }
+    var preparing by remember(opening, groupId) { mutableStateOf<GuideTimeline?>(null) }
 
     /**
-     * Left onto an aired show (catch-up): the times go back far enough to show where it starts (on the half hour),
-     * so the whole highlight is on screen. Without this a long show was only shown half an hour at a time and its
-     * highlight hung off the left edge. Done before the highlight moves, so the edge rule then has nothing to do.
-     * The show on now and later shows keep the guide as it is.
+     * Reveal the selected slot before moving Left. At the end of a partial day even
+     * a sliver of the previous cell counts as visible to the normal edge rule.
+     * For a long live show keep the current half-hour on screen.
      */
     fun revealStart(p: EpgProgram) {
-        if (p.stopMs > now) return
-        val target = slotScrollPx(p.startMs, baseStart - extendBack)
+        val target = slotScrollPx(if (p.isLive(now)) now else p.startMs, timeline.start)
         if (hScroll.value > target) hScroll.dispatchRawDelta((target - hScroll.value).toFloat())
     }
 
-    val extending = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
-    var lastLeftStepAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val leftRepeats = remember(day, groupId) { GuideLeftRepeats() }
+    val titlePace = remember(day, groupId) { GuideTitlePace() }
+    var holdingLeft by remember(day, groupId) { mutableStateOf(false) }
+    // Only act on a tap at key-up. A repeat turns it into a catch-up step.
+    var leftTap by remember(day, groupId) { mutableStateOf(false) }
+    var pendingEarlier by remember(day, groupId) { mutableStateOf<Pair<String, Long>?>(null) }
 
-    /**
-     * Adds up to three more hours of catch-up before the window's left edge (no further than the channel's catch-up
-     * goes) and reads them from the stored guide. The times on screen stay exactly where they were: the wider row and
-     * the scroll that keeps it in place change in the same frame (one frame apart, the rows jumped three hours to the
-     * right and back). False if the window already reaches as far back as catch-up goes.
-     */
-    fun extendWindow(ch: LiveChannel): Boolean {
-        val earliest = earliestFor(ch)
-        if (windowStart <= earliest) return false
-        val newStart = maxOf(earliest, windowStart - 3 * 3_600_000L)
-        val addedPx = with(density) { (ppm * ((windowStart - newStart) / 60_000L).toInt()).toPx() }
-        val target = (hScroll.value + addedPx).toInt()
+    // The current row can be too short for the new offset. In that case start
+    // at the right slot on the new page instead of displaying a clamped frame.
+    fun moveWindow(next: GuideTimeline) {
+        if (next == timeline) return
+        val delta = with(density) { (ppm * ((timeline.start - next.start) / 60_000L).toInt()).toPx() }
+        val target = hScroll.value + delta.toInt()
+        val capped = target > hScroll.maxValue
         androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
-            extendBack = baseStart - newStart
-            hScroll.dispatchRawDelta(addedPx)
+            preparing = null
+            timeline = next
+            if (capped) hScroll = ScrollState(target) else hScroll.dispatchRawDelta(delta)
         }
-        vm.ensureGuideRange(newStart, windowEnd, listOf(ch.key))
-        // Near the right end the old row width could cap the scroll: put it right once the wider row is laid out.
-        scope.launch {
-            withFrameNanos { }
-            if (hScroll.value != target) hScroll.scrollTo(target)
-        }
-        return true
     }
 
-    /**
-     * Left reached the first show in the window on a channel with catch-up: three more hours back, then on to the
-     * show before once its listings are read (the earlier hours come from the stored guide).
-     */
-    fun goBackEarlier(ch: LiveChannel, from: EpgProgram?) {
-        // One step at a time: the remote repeats Left many times a second while it is held.
-        if (extending.get()) return
-        extending.set(true)
-        if (!extendWindow(ch)) { extending.set(false); return }
-        scope.launch {
-            try {
-                val before = from?.startMs ?: now
-                repeat(25) {
-                    val prev = inWindow(ch, windowStart).filter { it.startMs < before }.maxByOrNull { it.startMs }
-                    if (prev != null) {
-                        withFrameNanos { }
-                        revealStart(prev)
-                        if (runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) return@launch
-                    }
-                    delay(80)
-                }
-            } finally {
-                extending.set(false)
+    // Read the new edge before moving the grid under a held key. Moving first
+    // lays out every row twice, once without the incoming programmes.
+    LaunchedEffect(listState, channels, opening, groupId, guideGeneration, settings.epgOffsetMinutes) {
+        snapshotFlow { (preparing ?: timeline) to listState.firstVisibleItemIndex / 8 }.collectLatest { (page, block) ->
+            val first = (block * 8 - 8).coerceIn(0, channels.size)
+            val last = (first + 40).coerceAtMost(channels.size)
+            val read = vm.requestGuidePage(page.start, page.end, channels.subList(first, last).map { it.key })
+            if (preparing == page) {
+                read?.join()
+                if (preparing == page && read?.isCancelled != true) moveWindow(page)
             }
         }
+    }
+
+    fun goBackEarlier(ch: LiveChannel, from: EpgProgram?) {
+        if (pendingEarlier != null) return
+        val next = timeline.earlier(earliestFor(ch))
+        if (next == timeline) return
+        pendingEarlier = ch.key to (from?.startMs ?: now)
+        moveWindow(next)
     }
 
     // Read focus in its own composition scope. A D-pad step updates the header and selected
     // rows without invalidating the ruler, group controls or programme grid.
     val header: @Composable () -> Unit = {
         val selection = selected?.takeIf { (_, p) -> p == null || (p.stopMs > windowStart && p.startMs < windowEnd) }
-        GuideInfoPanel(vm, settings, selection, now, use24h, playing, previewWidth, onPreviewRect, showSelectionHint = channels.isNotEmpty())
+        // Only the info panel waits. Paging, preview playback and remote actions
+        // always use the actual focus, even while the header is showing the last stop.
+        var settled by remember(day, groupId) { mutableStateOf(selection) }
+        val waitMs = titlePace.waitMs
+        val panel = if (waitMs > 0 && selection != null && !groupsOpen) {
+            LaunchedEffect(selection, waitMs) {
+                delay(waitMs)
+                titlePace.reset()
+            }
+            settled
+        } else {
+            androidx.compose.runtime.SideEffect { settled = selection }
+            selection
+        }
+        val lookupDelay = if (holdingLeft) 2 * HELD_LEFT_STEP_MS else 250L
+        GuideInfoPanel(vm, settings, panel, now, use24h, playing, previewWidth, onPreviewRect,
+            showSelectionHint = channels.isNotEmpty(), lookupDelay = lookupDelay)
 
-        // Going back through earlier shows loads ahead on its own, like the classic guide's window: once the highlight is
-        // on an aired show within four hours of the window's left edge on a catch-up channel, three more hours are added
-        // (no further than its catch-up reaches), so the earlier shows are already there when you get to them and Left
-        // never runs into the end of what's loaded. Opening the guide on what's on now never loads earlier hours.
         val edgeChannel = selection?.first
         val edgeShow = selection?.second
-        LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, windowStart) {
+        val pending = pendingEarlier
+        // Catch-up preparation contributed by ghbarker (2026) for Nuvio + IPTV.
+        // A tap opens groups. While the remote is waiting to send its first repeat,
+        // prepare the older shows without moving focus or waiting on input.
+        if (leftTap && !onName && !groupsOpen && day == today && edgeShow?.isLive(now) == true && edgeChannel?.catchup != null) {
+            LaunchedEffect(opening, selection) {
+                if (timeline != opening) return@LaunchedEffect
+                delay(HELD_LEFT_STEP_MS)
+                if (!leftTap || timeline != opening || selected != selection || preparing != null) return@LaunchedEffect
+                val prior = opening.earlier(earliestFor(edgeChannel))
+                if (prior == opening) return@LaunchedEffect
+                preparing = prior
+                try {
+                    kotlinx.coroutines.awaitCancellation()
+                } finally {
+                    if (preparing == prior) preparing = null
+                    // Release before the first repeat is still a tap.
+                    if (!holdingLeft && pendingEarlier == null && selected == selection && timeline == prior) moveWindow(opening)
+                }
+            }
+        }
+        // The first held Left can arrive before the archive has been read. Wait
+        // for the actual row to arrive. A new selection cancels this request.
+        LaunchedEffect(pending, edgeChannel?.key, edgeShow?.startMs, onName, groupsOpen) {
+            if (pending == null) return@LaunchedEffect
+            val (key, before) = pending
+            val ch = edgeChannel
+            if (ch != null && ch.key == key && (edgeShow == null || edgeShow.startMs == before) && !onName && !groupsOpen) {
+                val prev = kotlinx.coroutines.withTimeoutOrNull(2_000) {
+                    vm.programs.first { previousShow(ch, before) != null }
+                    previousShow(ch, before)
+                }
+                if (prev != null) {
+                    withFrameNanos { }
+                    if (pendingEarlier == pending && selected == selection) {
+                        revealStart(prev)
+                        runCatching { reqFor(cellKey(ch, prev)).requestFocus() }
+                    }
+                }
+            }
+            pendingEarlier = null
+        }
+        LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, edgeShow?.stopMs, windowStart, windowEnd, pending) {
             val ch = edgeChannel ?: return@LaunchedEffect
             val p = edgeShow ?: return@LaunchedEffect
-            if (p.stopMs > now) return@LaunchedEffect
-            if (ch.catchup == null || p.startMs - windowStart > 4 * 3_600_000L) return@LaunchedEffect
-            if (extending.get()) return@LaunchedEffect
-            extendWindow(ch)
+            if (pending != null || onName || groupsOpen) return@LaunchedEffect
+            val earliest = if (p.stopMs <= now) earliestFor(ch) else baseStart
+            val page = timeline
+            val next = page.around(p.startMs, p.stopMs, earliest)
+            if (next == page) return@LaunchedEffect
+            // Only speculative paging can wait. Show the selection first, then shift
+            // the grid between held steps. A request for missing shows still runs
+            // immediately through goBackEarlier, even during this pause.
+            if (holdingLeft) delay(HELD_LEFT_STEP_MS / 3)
+            if (selected == selection && timeline == page && pendingEarlier == null && !onName && !groupsOpen) {
+                if (!holdingLeft) {
+                    moveWindow(next)
+                } else {
+                    preparing = next
+                    try {
+                        kotlinx.coroutines.awaitCancellation()
+                    } finally {
+                        if (preparing == next) preparing = null
+                    }
+                }
+            }
         }
     }
 
@@ -512,9 +577,14 @@ internal fun MuiGuide(
     val accessibility = androidx.compose.ui.platform.LocalContext.current
         .getSystemService(android.view.accessibility.AccessibilityManager::class.java)
     val exposeAll = accessibility?.isEnabled == true
-    val renderWindow by remember(hScroll, ppmPx, windowStart, exposeAll) {
+    val renderWindow by remember(hScroll, ppmPx, windowStart, baseStart, exposeAll, wPx, nameWPx) {
+        val scroll = hScroll
         androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
-            if (exposeAll) null else guideRenderWindow(windowStart, hScroll.value, hScroll.viewportSize, ppmPx)
+            when {
+                exposeAll -> null
+                windowStart < baseStart -> archiveRenderWindow(windowStart, scroll.value, scroll.viewportSize, ppmPx, wPx - nameWPx.toInt())
+                else -> guideRenderWindow(windowStart, scroll.value, scroll.viewportSize, ppmPx)
+            }
         }
     }
     // Up and Down at the ends of the list: a tap goes round, a hold stops; held on at the top, up to the tabs.
@@ -523,9 +593,6 @@ internal fun MuiGuide(
     // a tap goes round, a hold (the key repeating) stays and, for Up, goes up to the tabs. Going round on the first key
     // event made a hold impossible: the list had already jumped to the other end.
     var endTap by remember { mutableStateOf<Int?>(null) }
-    // The same for Left on the first show of a row: a tap opens the groups once the key comes back up, a hold goes
-    // back into earlier shows. Opening the groups on the first key event made holding Left impossible.
-    var leftTap by remember { mutableStateOf(false) }
 
     // ---- the group list, as in the classic guide: hidden off the left edge, it slides in and pushes the guide over.
     var rowsFocused by remember { mutableStateOf(false) }
@@ -572,7 +639,10 @@ internal fun MuiGuide(
     // The list showing while the highlight is on the shows (after a menu or panel, or a settings change moved it):
     // put the list away, so it never stays stuck open beside the guide.
     LaunchedEffect(groupsOpen, rowsFocused) {
-        if (!rowsFocused || groupsOpen) steps.cancel()
+        if (!rowsFocused || groupsOpen) {
+            steps.cancel()
+            titlePace.reset()
+        }
         if (!groupsOpen || !rowsFocused) return@LaunchedEffect
         delay(400)
         groupsOpen = false
@@ -605,9 +675,10 @@ internal fun MuiGuide(
     LaunchedEffect(pendingNowRow, day) {
         val r = pendingNowRow ?: return@LaunchedEffect
         if (day != today) return@LaunchedEffect
+        withFrameNanos { }
+        hScroll.scrollTo(slotScrollPx(now, windowStart))
+        focusNow(r, centre = false)
         pendingNowRow = null
-        delay(150)
-        focusNow(r)
     }
     /**
      * Back to what's on now on row [row], like the classic guide's reset: the times put back with the left edge on the
@@ -621,7 +692,7 @@ internal fun MuiGuide(
         scope.launch {
             val live = inWindow(ch).firstOrNull { it.isLive(now) }
             if (!toName) runCatching { reqFor(cellKey(ch, live)).requestFocus() }
-            extendBack = 0L
+            timeline = opening
             hScroll.scrollTo(slotScrollPx(now, baseStart))
             withFrameNanos { }
             if (toName) runCatching { reqFor(nameKey(ch)).requestFocus() } else focusNow(row, centre = false)
@@ -634,13 +705,20 @@ internal fun MuiGuide(
     }
 
     fun backToNow(): Boolean {
+        preparing = null
         val (ch, p) = selected ?: return false
         val row = channels.indexOfFirst { it.key == ch.key }
         if (row < 0) return false
-        if (day != today) { pendingNowRow = row; onBackToToday(); return true }
+        pendingEarlier = null
+        if (day != today || timeline.start > baseStart || timeline.end <= now) {
+            pendingNowRow = row
+            timeline = opening
+            if (day != today) onBackToToday()
+            return true
+        }
         // Browse by channel name: Back on a show goes to its channel's name first (as in the classic guide).
         // Back also drops the earlier hours that holding Left loaded, so one tap of Left reaches the groups again.
-        val wasExtended = extendBack != 0L
+        val wasExtended = timeline.start != baseStart
         val toName = settings.browseByChannelName && !onName
         if (!toName && !wasExtended && (p == null || p.isLive(now))) return false
         resetToNow(row, toName)
@@ -724,24 +802,36 @@ internal fun MuiGuide(
                 ) {
                     fun Modifier.hiddenPastEdge(mark: androidx.compose.ui.unit.Dp) =
                         graphicsLayer { alpha = if (mark.toPx() < hScroll.value - 1f) 0f else 1f }
-                    var t = windowStart
-                    while (t < windowEnd) {
-                        val x = ppm * ((t - windowStart) / 60_000L).toInt()
-                        // Midnight gets a tag with the new day ("TOMORROW · FRI", "TODAY"…) in place of its time, as in the classic guide.
-                        val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
-                        if (midnight) {
-                            Box(
-                                Modifier.align(Alignment.BottomStart).offset(x = x + 4.dp).hiddenPastEdge(x).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
-                                    .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
-                            ) { MuiText(dayLabels.midnightTag(t, now), size = 13, weight = FontWeight.Bold, color = Mui.Text) }
-                        } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
-                            MuiText(
-                                formatClock(t, use24h), size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
-                                modifier = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).hiddenPastEdge(x).padding(bottom = 8.dp),
-                            )
+                    // Keep the moving ruler independent of the grid. Reuse labels by time
+                    // across page shifts and only lay out the ticks near the viewport.
+                    val ticks: @Composable () -> Unit = {
+                        val range = renderWindow
+                        val first = maxOf(windowStart, range?.first ?: windowStart)
+                        val last = minOf(windowEnd - 1, range?.last ?: windowEnd)
+                        for (t in first..last step HALF_HOUR) {
+                            androidx.compose.runtime.key(t) {
+                                val x = ppm * ((t - windowStart) / 60_000L).toInt()
+                                val label = remember(dayLabels, t, today, use24h) { dayLabels.dayClock(t, now, use24h) }
+                                val slotWidth = ppm * 30 - 4.dp
+                                val mark = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).hiddenPastEdge(x)
+                                    .widthIn(max = slotWidth)
+                                // Keep the midnight highlight, with the weekday and time in the same slot.
+                                val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
+                                if (midnight) {
+                                    Box(
+                                        mark.padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
+                                            .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 2.dp)
+                                    ) { MuiText(label, size = 13, weight = FontWeight.Bold, color = Mui.Text) }
+                                } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
+                                    MuiText(
+                                        label, size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
+                                        modifier = mark.padding(bottom = 8.dp),
+                                    )
+                                }
+                            }
                         }
-                        t += HALF_HOUR
                     }
+                    ticks()
                     if (now in windowStart until windowEnd) Box(
                         Modifier.align(Alignment.BottomStart).offset(x = nowX - 28.dp).hiddenPastEdge(nowX).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
                             .background(Mui.Live).padding(horizontal = 10.dp, vertical = 2.dp)
@@ -761,6 +851,16 @@ internal fun MuiGuide(
                 val down = e.key == Key.DirectionDown
                 if (!up && !down && e.type == KeyEventType.KeyDown) steps.cancel()
                 val left = e.key == Key.DirectionLeft
+                if (left || up || down || e.key == Key.DirectionRight) {
+                    val event = e.nativeKeyEvent
+                    if (e.type == KeyEventType.KeyDown) {
+                        titlePace.press(event.keyCode, event.eventTime, event.repeatCount > 0)
+                    } else if (e.type == KeyEventType.KeyUp) {
+                        titlePace.release(event.keyCode)
+                    }
+                } else if (e.type == KeyEventType.KeyDown) titlePace.reset()
+                holdingLeft = left && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0
+                if (e.type == KeyEventType.KeyDown && !left && e.key != Key.MediaRewind) pendingEarlier = null
                 if (left && e.type == KeyEventType.KeyUp) {
                     if (!leftTap) return@onPreviewKeyEvent false
                     leftTap = false
@@ -837,12 +937,11 @@ internal fun MuiGuide(
                     leftTap = false
                     // Held on a catch-up channel: one earlier show at a steady, readable pace (about four a second),
                     // not every repeat the remote sends.
-                    if (held && ch.catchup != null) {
-                        val t = android.os.SystemClock.uptimeMillis()
-                        if (t - lastLeftStepAt < HELD_LEFT_STEP_MS) return@onPreviewKeyEvent true
-                        lastLeftStepAt = t
+                    if (pendingEarlier != null) return@onPreviewKeyEvent true
+                    if (held && ch.catchup != null && !leftRepeats.accept(e.nativeKeyEvent.eventTime)) {
+                        return@onPreviewKeyEvent true
                     }
-                    val prev = p?.let { cur -> inWindow(ch).filter { it.startMs < cur.startMs }.maxByOrNull { it.startMs } }
+                    val prev = p?.let { cur -> previousShow(ch, cur.startMs) }
                     if (prev != null) {
                         // Straight to the show before (skipping any stretch with no listings). The key is always used
                         // here: left to the focus search, a show whose listings had only just arrived wasn't drawn yet,
@@ -856,7 +955,7 @@ internal fun MuiGuide(
                         }
                         return@onPreviewKeyEvent true
                     }
-                    // Nothing earlier in the window yet: three more hours of catch-up. At the end of the channel's
+                    // Nothing earlier in the window yet: read more catch-up. At the end of the channel's
                     // catch-up a tap opens the groups, as in the classic guide.
                     if (ch.catchup != null && windowStart > earliestFor(ch)) goBackEarlier(ch, p)
                     else leftTap = !held
@@ -960,7 +1059,11 @@ internal fun MuiGuide(
                         GuideEdgeScroll(slotPx = ppmPx * 30f) {
                         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                             Box(Modifier.width(totalW).fillMaxHeight()) {
-                                val inWindow = list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
+                                // The render margin moves every half hour. Reuse the page's
+                                // listings and gap order until the data or the page changes.
+                                val inWindow = remember(list, windowStart, windowEnd) {
+                                    list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
+                                }
                                 // Remember focus on the temporary cell itself. A new listing
                                 // removes its focus node, so transfer to the same row in this
                                 // composition, before Android picks a toolbar button instead.
@@ -992,13 +1095,16 @@ internal fun MuiGuide(
                                 run {
                                     var cursor = windowStart
                                     val gapText = stringResource(R.string.mui_no_information)
-                                    for (g in inWindow.sortedBy { it.startMs }) {
+                                    val ordered = remember(inWindow) { inWindow.sortedBy { it.startMs } }
+                                    for (g in ordered) {
                                         if (g.startMs - cursor > 60_000L && (drawRange == null || (cursor <= drawRange.last && g.startMs >= drawRange.first))) GuideGap(ppm * ((cursor - windowStart) / 60_000L).toInt(), ppm * ((g.startMs - cursor) / 60_000L).toInt(), gapText)
                                         cursor = maxOf(cursor, g.stopMs)
                                     }
                                     if (windowEnd - cursor > 60_000L && (drawRange == null || cursor <= drawRange.last)) GuideGap(ppm * ((cursor - windowStart) / 60_000L).toInt(), ppm * ((windowEnd - cursor) / 60_000L).toInt(), gapText)
                                 }
-                                inWindow.forEach { p ->
+                                val english = englishOf(ch)
+                                // Rows can lose leading cells while the selected programme remains on screen.
+                                for (p in inWindow) androidx.compose.runtime.key(p.startMs) {
                                     val s = maxOf(p.startMs, windowStart)
                                     val e = minOf(p.stopMs, windowEnd)
                                     val x = ppm * ((s - windowStart) / 60_000L).toInt()
@@ -1008,7 +1114,8 @@ internal fun MuiGuide(
                                     val live = schedule == null && p.isLive(now)
                                     val replay = schedule == null && !p.isLive(now) && replayable(ch, p)
                                     // "(New)", "New:", "Live:" and small raised marks in the title become NEW / LIVE tags.
-                                    val marks = com.nuvio.tv.livetv.ui.titleMarks(titleOf(ch, p))
+                                    val title = if (english) p.preferredEnglishEventTitle() ?: p.title else p.title
+                                    val marks = com.nuvio.tv.livetv.ui.titleMarks(title)
                                     val scheduleText = schedule?.let {
                                         stringResource(if (it == com.nuvio.tv.livetv.model.ChannelNameSchedule.ESTIMATED_END) R.string.livetv_guide_channel_name_estimated else R.string.livetv_guide_channel_name_schedule)
                                     }
@@ -1022,6 +1129,7 @@ internal fun MuiGuide(
                                         progress = if (live) ((ppm * ((now - windowStart) / 60_000f) - x - 3.dp) / (w - 6.dp).coerceAtLeast(1.dp)).coerceIn(0f, 1f) else 0f,
                                         replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
+                                        moving = { holdingLeft },
                                         onFocus = {
                                             onName = false
                                             onChannelFocus(ch.key)
@@ -1265,8 +1373,75 @@ internal fun guideRenderWindow(start: Long, offset: Int, width: Int, pixelsPerMi
     return (start + left * HALF_HOUR)..(start + right * HALF_HOUR)
 }
 
+/** Keep a small band of titles ready while moving back. Focus still moves one show at a time. */
+internal fun archiveRenderWindow(
+    start: Long, offset: Int, width: Int, pixelsPerMinute: Float,
+    initialWidth: Int = 0,
+): LongRange? {
+    // A replacement ScrollState has no viewport until layout. Use the measured
+    // grid width for that frame so we don't build every title and immediately drop it.
+    val viewport = if (width > 0) width else initialWidth
+    if (viewport <= 0 || pixelsPerMinute <= 0f) return null
+    val slot = 30.0 * pixelsPerMinute
+    // A half-hour start is rounded down to whole pixels by slotScrollPx.
+    // Snap back to the nearest slot before grouping, so moving the page
+    // under the same selection cannot put it in a different band.
+    val nearest = kotlin.math.round(offset / slot).toLong()
+    val band = nearest / 4 * 4
+    val visible = kotlin.math.ceil(viewport / slot).toLong()
+    return (start + (band - 1) * HALF_HOUR)..(start + (band + 4 + visible) * HALF_HOUR)
+}
+
 /** Holding Left back through catch-up: the time between steps (the classic guide's pace felt right; faster flew past shows). */
 private const val HELD_LEFT_STEP_MS = 250L
+
+// Modern Guide title pacing contributed by ghbarker (2026) for Nuvio + IPTV.
+/** A single press or reversal updates the panel in the same frame as the cursor. */
+internal class GuideTitlePace {
+    private companion object {
+        const val RAPID_TAP_MS = 170L
+    }
+
+    private var direction = -1
+    private var lastDown = 0L
+    private var holding = false
+    var waitMs by androidx.compose.runtime.mutableLongStateOf(0L)
+        private set
+
+    fun press(code: Int, at: Long, repeat: Boolean) {
+        // A real hold ends on key-up. Allow for the paced catch-up steps, but
+        // also settle if focus stops at the edge or the remote loses key-up.
+        waitMs = when {
+            repeat -> HELD_LEFT_STEP_MS + 125L
+            code == direction && !holding && at - lastDown in 0L..RAPID_TAP_MS -> RAPID_TAP_MS
+            else -> 0L
+        }
+        direction = code
+        lastDown = at
+        holding = repeat
+    }
+
+    fun release(code: Int) {
+        if (holding && code == direction) reset()
+    }
+
+    fun reset() {
+        direction = -1
+        holding = false
+        waitMs = 0L
+    }
+}
+
+/** A slow frame can deliver two well-spaced repeats together. Pace the input, not its dispatch. */
+internal class GuideLeftRepeats {
+    private var lastAccepted = -HELD_LEFT_STEP_MS
+
+    fun accept(eventTime: Long): Boolean {
+        if (eventTime - lastAccepted < HELD_LEFT_STEP_MS) return false
+        lastAccepted = eventTime
+        return true
+    }
+}
 
 /** How far the first time on the ruler may reach left into the channel column (about half a time's width). */
 private val RULER_SPILL = 40.dp
@@ -1421,6 +1596,7 @@ private fun GuideCell(
     render: Boolean = true,
     requester: FocusRequester?,
     scrollPx: () -> Int,
+    moving: () -> Boolean = { false },
     onFocus: () -> Unit,
     onOk: () -> Unit,
     onLong: () -> Unit,
@@ -1466,6 +1642,9 @@ private fun GuideCell(
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
+            // Marquee starts after 1.2 s. Only the focused cell needs to observe
+            // the hold so we can start it once, when the user stops moving.
+            val marquee = focused && !moving()
             Column(verticalArrangement = Arrangement.Center) {
             Row(verticalAlignment = Alignment.CenterVertically) {
             if (replay) {
@@ -1475,7 +1654,7 @@ private fun GuideCell(
                 )
             }
             MuiText(
-                title, size = 17, weight = FontWeight.SemiBold, marquee = focused,
+                title, size = 17, weight = FontWeight.SemiBold, marquee = marquee,
                 color = if (past && !focused) Mui.Dim else Mui.Text,
                 // A show that began before the part you are looking at keeps its title in view: the title
                 // slides along with the left edge instead of scrolling away with the cell.
@@ -1493,7 +1672,7 @@ private fun GuideCell(
             if (liveTag) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
             if (newTag) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
             }
-            if (times != null) MuiText(times, size = 13, color = Mui.Dim, maxLines = 1, marquee = focused)
+            if (times != null) MuiText(times, size = 13, color = Mui.Dim, maxLines = 1, marquee = marquee)
             }
         }
     }
@@ -1508,22 +1687,24 @@ private fun GuideCell(
 internal data class MuiShowInfo(val program: EpgProgram?, val description: String?, val about: String?)
 
 @Composable
-internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgProgram?, pauseMs: Long = 250L): MuiShowInfo {
-    val state = androidx.compose.runtime.produceState(MuiShowInfo(p, p?.descriptionText?.takeIf { it.isNotBlank() }, null), ch?.key, p?.startMs, p?.title) {
-        value = MuiShowInfo(p, p?.descriptionText?.takeIf { it.isNotBlank() }, null)
-        if (ch == null) return@produceState
-        if (pauseMs > 0) delay(pauseMs)
-        val full = if (p != null) runCatching { vm.details(ch.key, p) }.getOrDefault(p) else null
-        val filler = com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)
-        val meta = if (filler || full?.descriptionText.isNullOrBlank()) runCatching { if (filler) vm.channelAbout(ch, p?.title) else null }.getOrNull() else null
-        value = MuiShowInfo(
-            full,
-            meta?.description?.takeIf { it.isNotBlank() } ?: full?.descriptionText?.takeIf { it.isNotBlank() },
-            meta?.let { com.nuvio.tv.livetv.ui.aboutLine(it) }?.takeIf { it.isNotBlank() },
-        )
+internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgProgram?, pauseMs: Long = 250L): MuiShowInfo =
+    androidx.compose.runtime.key(ch?.key, p?.startMs, p?.title) {
+        // Start with this show's cached details in the same frame as focus. A reused producer
+        // would first display the previous show's details and then invalidate the panel again.
+        val initial = MuiShowInfo(p, p?.descriptionText?.takeIf { it.isNotBlank() }, null)
+        androidx.compose.runtime.produceState(initial, vm) {
+            if (ch == null) return@produceState
+            if (pauseMs > 0) delay(pauseMs)
+            val full = if (p != null) runCatching { vm.details(ch.key, p) }.getOrDefault(p) else null
+            val filler = com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)
+            val meta = if (filler || full?.descriptionText.isNullOrBlank()) runCatching { if (filler) vm.channelAbout(ch, p?.title) else null }.getOrNull() else null
+            value = MuiShowInfo(
+                full,
+                meta?.description?.takeIf { it.isNotBlank() } ?: full?.descriptionText?.takeIf { it.isNotBlank() },
+                meta?.let { com.nuvio.tv.livetv.ui.aboutLine(it) }?.takeIf { it.isNotBlank() },
+            )
+        }.value
     }
-    return state.value
-}
 
 /**
  * The guide's info panel across the top (Guide board): the show's poster (Show posters on; the channel's logo
@@ -1542,6 +1723,7 @@ private fun GuideInfoPanel(
     previewWidth: Dp,
     onPreviewRect: (androidx.compose.ui.geometry.Rect?) -> Unit,
     showSelectionHint: Boolean,
+    lookupDelay: Long,
 ) {
     val details = settings.showProgramDetails
     val preview = settings.showPreview
@@ -1562,10 +1744,10 @@ private fun GuideInfoPanel(
                     value = null
                     if (ch == null || !settings.showPosters) return@produceState
                     if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {
-                        delay(250); value = vm.channelPoster(ch, p); return@produceState
+                        delay(lookupDelay); value = vm.channelPoster(ch, p); return@produceState
                     }
                     if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
-                    delay(250) // no lookup for every show while moving quickly
+                    delay(lookupDelay)
                     // Your poster service's poster; the guide's own image only if it has none.
                     value = vm.posterFor(p.title, p, ch) ?: p.icon?.takeIf { it.isNotBlank() }
                 }
@@ -1591,7 +1773,7 @@ private fun GuideInfoPanel(
                     return@Column
                 }
                 val infoDays = com.nuvio.tv.livetv.ui.rememberGuideDayLabels()
-                val info = rememberMuiShowInfo(vm, ch, p)
+                val info = rememberMuiShowInfo(vm, ch, p, pauseMs = lookupDelay)
                 val full = info.program ?: p
                 val fromName = p?.channelNameSchedule != null
                 val live = p != null && !fromName && p.isLive(now)
