@@ -257,6 +257,15 @@ class GuideStationsTest {
         assertTrue(index.find("ag").isEmpty())
     }
 
+    @Test fun aFinishedFileReadMustNotRemoveTheOpeningRowsWhileTheCatalogIsBeingSorted() {
+        assertFalse(retireGuideSnapshot(fromCatalog = false, hasSources = true, loadedOnce = true, hasCatalog = true))
+        assertFalse(retireGuideSnapshot(false, true, false, false))
+        // Filtered to nothing, a real empty lineup, and removed sources must all replace the snapshot.
+        assertTrue(retireGuideSnapshot(true, true, false, true))
+        assertTrue(retireGuideSnapshot(false, true, true, false))
+        assertTrue(retireGuideSnapshot(false, false, false, false))
+    }
+
     @Test fun lateSiblingsKeepTheirRegionAndTimeFeedAndOriginalRowPosition() {
         val first = feed(1, "Metro Channel", "metro.east.ca")
         val other = feed(2, "Metro Channel", "metro.west.ca")
