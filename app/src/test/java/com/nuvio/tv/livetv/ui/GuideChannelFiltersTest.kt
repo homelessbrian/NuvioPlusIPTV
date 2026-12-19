@@ -211,6 +211,24 @@ class GuideChannelFiltersTest {
         assertEquals(GuideChannelFilters(language = "es", listings = GuideListings.AVAILABLE), session.selection.value)
     }
 
+    @Test fun `event slot filler with a description is not a provider listing`() {
+        val channel = LiveChannel(
+            "slot", "one", "One", "(ESPN+ 511)", null, null, null, "events", "Events", 1, "https://example.invalid/event"
+        )
+        val channels = listOf(channel)
+        val coverage = GuideListingCoverage(channels)
+        val keys = listOf(channel.key)
+        for (title in listOf("No scheduled event", " NO EVENTS SCHEDULED. ", "No scheduled events", "No event scheduled")) {
+            coverage.add(keys, title, hasShowDetails = true)
+            val snapshot = GuideListingsSnapshot(channels, coverage.result())
+            assertFalse(snapshot.allowsChannel(channel.key, GuideListings.AVAILABLE))
+            assertTrue(snapshot.allowsChannel(channel.key, GuideListings.PLACEHOLDER))
+        }
+        coverage.add(keys, "Penguins at Flyers", hasShowDetails = false)
+        coverage.add(keys, "No scheduled event", hasShowDetails = true)
+        assertEquals(GuideListings.AVAILABLE, coverage.result()[channel.key])
+    }
+
     @Test fun `placeholder windows and real provider events stay distinct`() {
         fun channel(key: String, name: String, tvgName: String? = null) = LiveChannel(
             key, "test", "test", name, null, tvgName, null, "events", "Events", 1, "https://example.com/live"
