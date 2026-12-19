@@ -53,7 +53,7 @@ class LiveTvChannelStore @Inject constructor(
             .distinctUntilChanged()
     ) { channels, user, s, epgLogos, preferEpg ->
         withPickedLogos(withLogos(named(channels, user, s), epgLogos, preferEpg), user.channelLogos)
-    }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(BackgroundWork.channelIndexing).stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     val displayChannels = allDisplayChannels.forLiveTv(prefs.playlists)
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
@@ -70,7 +70,7 @@ class LiveTvChannelStore @Inject constructor(
                 }
             }
         }
-        scope.launch { displayChannels.collectLatest { channelKeys.update(it) } }
+        scope.launch { displayChannels.collectLatest { channelKeys.update(it, BackgroundWork.channelIndexing) } }
     }
 
     internal fun displayedChannel(key: String, last: Boolean = false): LiveChannel? =

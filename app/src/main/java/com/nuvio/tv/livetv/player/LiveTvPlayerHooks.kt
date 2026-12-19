@@ -201,7 +201,7 @@ class LiveTvPlayerHooks @Inject constructor(
         }
         // Index provider names once per playlist snapshot. A rename, number or logo change
         // only changes how the handful of matching channels are shown.
-        scope.launch(Dispatchers.Default) {
+        scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.channelIndexing) {
             repository.guideChannels.collectLatest { channels ->
                 val context = currentCoroutineContext()
                 val normalize = backupNameNormalizer()

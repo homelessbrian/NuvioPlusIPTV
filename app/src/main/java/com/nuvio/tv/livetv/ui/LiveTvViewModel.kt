@@ -26,6 +26,7 @@ import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import androidx.collection.MutableScatterSet
+import com.nuvio.tv.livetv.data.BackgroundWork
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -268,7 +269,7 @@ class LiveTvViewModel @Inject constructor(
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     private val eventChannels = repository.guideChannels.map(::GuideEventChannels)
-        .flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), replay = 1)
+        .flowOn(BackgroundWork.channelIndexing).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), replay = 1)
 
     private val channelNameSchedules = combine(
         eventChannels.map { it.slots }.distinctUntilChanged(),
@@ -403,7 +404,7 @@ class LiveTvViewModel @Inject constructor(
             a.backupQualityOrder == b.backupQualityOrder && a.backupGroupOrder == b.backupGroupOrder }
     ) { channels, sources, options ->
         channels.size to if (options.groupDuplicateChannels) GuideStations.build(channels, options, sources) else null
-    }.flowOn(Dispatchers.Default)
+    }.flowOn(BackgroundWork.channelIndexing)
 
     private val guideLists = combine(
         guideFilteredChannels,
@@ -422,10 +423,12 @@ class LiveTvViewModel @Inject constructor(
         // all channels against the previous empty index while the real grouping is in flight.
         if (s.groupDuplicateChannels && channels.all.isNotEmpty() &&
             (stations == null || indexedSize != channels.all.size)) return@combine null
-        prepareGuideLists(
-            channels.shown, user, s, stations.takeIf { s.groupDuplicateChannels }, context = recorder.appContext,
-            placementSources = channels.all, placementCoverage = channels.placements,
-        ) to channels.all.isNotEmpty()
+        withContext(BackgroundWork.channelIndexing) {
+            prepareGuideLists(
+                channels.shown, user, s, stations.takeIf { s.groupDuplicateChannels }, context = recorder.appContext,
+                placementSources = channels.all, placementCoverage = channels.placements,
+            ) to channels.all.isNotEmpty()
+        }
     }.filterNotNull()
 
     private val builtUiState = combine(
