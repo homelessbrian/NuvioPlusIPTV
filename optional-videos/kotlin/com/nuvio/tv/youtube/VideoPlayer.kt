@@ -56,6 +56,19 @@ internal fun createVideoPlayerView(context: Context): PlayerView {
     return view
 }
 
+/** Handle each dialog dismissal once. A buffering player that intends to play isn't paused. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+internal fun handleVideoBack(player: Player, view: PlayerView?, onHome: () -> Unit, onClose: () -> Unit) {
+    val paused = !player.playWhenReady &&
+        (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_BUFFERING)
+    if (paused && view?.isControllerFullyVisible == true) {
+        view.hideController()
+        return
+    }
+    if (paused) onHome()
+    onClose()
+}
+
 /** Keep signed media URLs and temporary manifests out of navigation, recordings and cloud progress. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
@@ -169,8 +182,22 @@ internal fun VideoPlayer(
     LaunchedEffect(chat, info.info?.liveChatKey) {
         if (chat) details.startChat() else details.stopChat()
     }
+    var view by remember { mutableStateOf<PlayerView?>(null) }
     Dialog(
-        onDismissRequest = { if (panel) panel = false else onClose() },
+        onDismissRequest = {
+            when {
+                panel -> panel = false
+                chatOptions -> chatOptions = false
+                controls -> controls = false
+                waiting || failure != null -> onClose()
+                else -> handleVideoBack(player, view, onHome = {
+                    val page = feed.state.value
+                    if (page.tab != YtTab.HOME || page.subTitle != null || feed.canGoBack) {
+                        feed.selectTab(YtTab.HOME)
+                    }
+                }, onClose = onClose)
+            }
+        },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         // The player already fills the screen. Avoid a separate system dim layer for the
@@ -179,7 +206,6 @@ internal fun VideoPlayer(
         LaunchedEffect(window) {
             window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         }
-        var view by remember { mutableStateOf<PlayerView?>(null) }
         LaunchedEffect(panel, view, controls, chatOptions) { if (!panel && !controls && !chatOptions) view?.requestFocus() }
         Box(Modifier.fillMaxSize().background(Color.Black).onPreviewKeyEvent { event ->
             val keyEvent = event.nativeKeyEvent
