@@ -101,7 +101,9 @@ fun NuvioNavHost(
                 LocalBackgroundTrailerController.current?.let { controller ->
                     BackgroundTrailerLayer(controller = controller)
                 }
-                PlaybackNavHost(navController, startDestination, hideBuiltInHeaders, discoverIsRoot)
+                com.nuvio.tv.livetv.home.HomePreviewHost(navController) {
+                    PlaybackNavHost(navController, startDestination, hideBuiltInHeaders, discoverIsRoot)
+                }
             }
         }
     }
