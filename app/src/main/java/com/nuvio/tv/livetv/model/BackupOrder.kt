@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.model
 
 import com.nuvio.tv.livetv.sports.SportsAddonSource
+import com.nuvio.tv.livetv.ui.ChannelNameMatchers
 import com.nuvio.tv.livetv.ui.backupQuality
 import java.util.Locale
 
@@ -170,15 +171,18 @@ object BackupOrder {
         val qOrder = qualities(s)
         val preferred = ranking(s)
         fun gRank(ch: LiveChannel) = preferred?.groupRank(ch) ?: 0
+        // An index build can rank every feed. Keep Android's native matchers local to this pass.
+        val matchers = ChannelNameMatchers()
+        fun qualityOf(ch: LiveChannel) = backupQuality(ch.name, matchers) ?: UNKNOWN
         val qualityRanks = HashMap<String, Int>()
         fun qRank(ch: LiveChannel) = qualityRanks.getOrPut(ch.name) {
-            qOrder.indexOf(quality(ch)).let { if (it < 0) qOrder.size else it }
+            qOrder.indexOf(qualityOf(ch)).let { if (it < 0) qOrder.size else it }
         }
         val addonNames = channels.filter { isAddon(it) }.map { it.sourceName }.distinct()
         val sOrder = sources(s, playlistNames.keys.toList(), addonNames)
         fun sRank(ch: LiveChannel) = sOrder.indexOf(sourceKey(ch)).let { if (it < 0) sOrder.size else it }
         return if (mode == QUALITY) {
-            channels.groupBy { quality(it) }.entries
+            channels.groupBy { qualityOf(it) }.entries
                 .sortedBy { qOrder.indexOf(it.key).let { i -> if (i < 0) qOrder.size else i } }
                 .map { (q, list) -> BackupSection("q:$q", qualityTitle(q), false, list.sortedWith(compareBy<LiveChannel> { sRank(it) }.thenBy { gRank(it) })) }
         } else {
