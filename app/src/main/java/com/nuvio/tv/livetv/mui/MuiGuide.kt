@@ -68,6 +68,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import com.nuvio.tv.livetv.ui.preferredEnglishEventTitle
@@ -418,13 +419,7 @@ internal fun MuiGuide(
     // Like the classic guide, read in blocks with a margin on either side. A
     // replacement guide or time shift needs a new read even at the same cursor.
     val guideGeneration by vm.guideGeneration.collectAsState()
-    LaunchedEffect(listState, channels, windowStart, windowEnd, guideGeneration, settings.epgOffsetMinutes) {
-        snapshotFlow { listState.firstVisibleItemIndex / 8 }.collect { block ->
-            val first = (block * 8 - 8).coerceIn(0, channels.size)
-            val last = (first + 40).coerceAtMost(channels.size)
-            vm.ensureGuideRange(windowStart, windowEnd, channels.subList(first, last).map { it.key })
-        }
-    }
+    var preparing by remember(opening, groupId) { mutableStateOf<GuideTimeline?>(null) }
 
     /**
      * Reveal the selected slot before moving Left. At the end of a partial day even
@@ -449,6 +444,7 @@ internal fun MuiGuide(
         val target = hScroll.value + delta.toInt()
         val capped = target > hScroll.maxValue
         androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+            preparing = null
             timeline = next
             hScroll.dispatchRawDelta(delta)
         }
@@ -457,6 +453,20 @@ internal fun MuiGuide(
             scope.launch {
                 withFrameNanos { }
                 if (timeline == next && selected == at) hScroll.scrollTo(target)
+            }
+        }
+    }
+
+    // Read the new edge before moving the grid under a held key. Moving first
+    // lays out every row twice, once without the incoming programmes.
+    LaunchedEffect(listState, channels, opening, groupId, guideGeneration, settings.epgOffsetMinutes) {
+        snapshotFlow { (preparing ?: timeline) to listState.firstVisibleItemIndex / 8 }.collectLatest { (page, block) ->
+            val first = (block * 8 - 8).coerceIn(0, channels.size)
+            val last = (first + 40).coerceAtMost(channels.size)
+            val read = vm.requestGuidePage(page.start, page.end, channels.subList(first, last).map { it.key })
+            if (preparing == page) {
+                read?.join()
+                if (preparing == page && read?.isCancelled != true) moveWindow(page)
             }
         }
     }
@@ -528,7 +538,16 @@ internal fun MuiGuide(
             // immediately through goBackEarlier, even during this pause.
             if (holdingLeft) delay(HELD_LEFT_STEP_MS / 3)
             if (selected == selection && timeline == page && pendingEarlier == null && !onName && !groupsOpen) {
-                moveWindow(next)
+                if (!holdingLeft) {
+                    moveWindow(next)
+                } else {
+                    preparing = next
+                    try {
+                        kotlinx.coroutines.awaitCancellation()
+                    } finally {
+                        if (preparing == next) preparing = null
+                    }
+                }
             }
         }
     }
@@ -670,6 +689,7 @@ internal fun MuiGuide(
     }
 
     fun backToNow(): Boolean {
+        preparing = null
         val (ch, p) = selected ?: return false
         val row = channels.indexOfFirst { it.key == ch.key }
         if (row < 0) return false
@@ -766,28 +786,36 @@ internal fun MuiGuide(
                 ) {
                     fun Modifier.hiddenPastEdge(mark: androidx.compose.ui.unit.Dp) =
                         graphicsLayer { alpha = if (mark.toPx() < hScroll.value - 1f) 0f else 1f }
-                    var t = windowStart
-                    while (t < windowEnd) {
-                        val x = ppm * ((t - windowStart) / 60_000L).toInt()
-                        val label = remember(dayLabels, t, today, use24h) { dayLabels.dayClock(t, now, use24h) }
-                        val slotWidth = ppm * 30 - 4.dp
-                        val mark = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).hiddenPastEdge(x)
-                            .widthIn(max = slotWidth)
-                        // Keep the midnight highlight, with the weekday and time in the same slot.
-                        val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
-                        if (midnight) {
-                            Box(
-                                mark.padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
-                                    .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 2.dp)
-                            ) { MuiText(label, size = 13, weight = FontWeight.Bold, color = Mui.Text) }
-                        } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
-                            MuiText(
-                                label, size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
-                                modifier = mark.padding(bottom = 8.dp),
-                            )
+                    // Keep the moving ruler independent of the grid. Reuse labels by time
+                    // across page shifts and only lay out the ticks near the viewport.
+                    val ticks: @Composable () -> Unit = {
+                        val range = renderWindow
+                        val first = maxOf(windowStart, range?.first ?: windowStart)
+                        val last = minOf(windowEnd - 1, range?.last ?: windowEnd)
+                        for (t in first..last step HALF_HOUR) {
+                            androidx.compose.runtime.key(t) {
+                                val x = ppm * ((t - windowStart) / 60_000L).toInt()
+                                val label = remember(dayLabels, t, today, use24h) { dayLabels.dayClock(t, now, use24h) }
+                                val slotWidth = ppm * 30 - 4.dp
+                                val mark = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).hiddenPastEdge(x)
+                                    .widthIn(max = slotWidth)
+                                // Keep the midnight highlight, with the weekday and time in the same slot.
+                                val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
+                                if (midnight) {
+                                    Box(
+                                        mark.padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
+                                            .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 2.dp)
+                                    ) { MuiText(label, size = 13, weight = FontWeight.Bold, color = Mui.Text) }
+                                } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
+                                    MuiText(
+                                        label, size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
+                                        modifier = mark.padding(bottom = 8.dp),
+                                    )
+                                }
+                            }
                         }
-                        t += HALF_HOUR
                     }
+                    ticks()
                     if (now in windowStart until windowEnd) Box(
                         Modifier.align(Alignment.BottomStart).offset(x = nowX - 28.dp).hiddenPastEdge(nowX).padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
                             .background(Mui.Live).padding(horizontal = 10.dp, vertical = 2.dp)

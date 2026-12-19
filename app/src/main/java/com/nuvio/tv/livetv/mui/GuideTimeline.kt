@@ -10,10 +10,15 @@ package com.nuvio.tv.livetv.mui
 
 private const val HOUR = 3_600_000L
 private const val SLOT = HOUR / 2
+private const val PAGE = 8 * HOUR
+private const val SPAN = 2 * PAGE
+private const val LEFT_MARGIN = 2 * HOUR
+private const val RIGHT_MARGIN = 4 * HOUR
 
 /**
- * The first page keeps the usual date-picker window. Retain about a day of
- * listings around the cursor, with a shorter window for catch-up.
+ * Keep the date picker's opening window. Once paging, keep half the previous
+ * page for reversals and replace the far half in the direction of travel.
+ * The time axis shows about three hours to the right of the selection.
  * Times are elapsed hours. Local midnight can be 23 or 25 hours from the last.
  */
 internal data class GuideTimeline(
@@ -25,26 +30,22 @@ internal data class GuideTimeline(
 ) {
     fun earlier(earliest: Long): GuideTimeline {
         if (start <= earliest) return this
-        // Keep the first request small. After that, reuse the 18-hour archive
-        // window for longer between shifts, with ten hours of overlap.
-        val step = if (start < origin) 8 * HOUR else 6 * HOUR
+        val step = if (start == origin) 6 * HOUR else PAGE
         val from = maxOf(earliest, start - step)
-        // While in catch-up keep enough overlap to reverse direction without
-        // retaining every show from the archive back to tonight.
-        val span = if (from < origin) 18 * HOUR else maxOf(24 * HOUR, firstEnd - origin)
-        return copy(start = from, end = minOf(end, from + span))
+        return copy(start = from, end = minOf(end, from + SPAN))
     }
 
     fun around(showStart: Long, showEnd: Long, earliest: Long = origin): GuideTimeline {
-        if (start > earliest && showStart <= start + 4 * HOUR) {
+        if (start > earliest && showStart <= start + LEFT_MARGIN) {
             val next = earlier(earliest)
-            return if (next.end == end || showEnd < next.end - 4 * HOUR) next else this
+            return if (next.end == end || showEnd <= next.end - RIGHT_MARGIN) next else this
         }
-        if (end >= limit || showEnd < end - 4 * HOUR) return this
-        val nextEnd = minOf(limit, end + 6 * HOUR)
-        val nextStart = maxOf(start, nextEnd / SLOT * SLOT - maxOf(24 * HOUR, firstEnd - origin))
+        // Leave room to step back once without immediately paging the other way.
+        if (end >= limit || showEnd <= end - RIGHT_MARGIN) return this
+        val nextEnd = minOf(limit, end + if (start == origin) 6 * HOUR else PAGE)
+        val nextStart = maxOf(start, nextEnd / SLOT * SLOT - SPAN)
         // An unusually long broadcast must not cause alternate reads of both edges.
-        if (nextStart > start && showStart <= nextStart + 4 * HOUR) return this
+        if (nextStart > start && showStart <= nextStart + LEFT_MARGIN) return this
         return copy(start = nextStart, end = nextEnd)
     }
 

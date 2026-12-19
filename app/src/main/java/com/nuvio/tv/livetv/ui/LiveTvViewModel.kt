@@ -1568,6 +1568,11 @@ class LiveTvViewModel @Inject constructor(
         repository.ensureRange(fromMs - shift, toMs - shift, channelKeys)
     }
 
+    internal fun requestGuidePage(fromMs: Long, toMs: Long, channelKeys: List<String>): kotlinx.coroutines.Job? {
+        val shift = settings.value.epgOffsetMinutes * 60_000L
+        return repository.ensureBrowseRange(fromMs - shift, toMs - shift, channelKeys, rolling = true)
+    }
+
     /**
      * Every airing of a show in the guide: from as far back as catch-up or the past kept goes, to
      * the guide's last day. (channel, show) pairs, soonest first, with the guide's time shift.

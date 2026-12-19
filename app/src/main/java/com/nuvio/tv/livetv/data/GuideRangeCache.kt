@@ -20,6 +20,23 @@ internal class GuideRangeCache(
 
     fun covers(channel: String, from: Long, to: Long): Boolean = windows[channel]?.contains(from, to) == true
 
+    /** Reuse the common overlap. Gaps, new channels and two missing sides need a complete read. */
+    fun missingEdge(channels: List<String>, page: Window): Window {
+        var from = page.from
+        var to = page.to
+        for (key in channels) {
+            val cached = windows[key] ?: return page
+            from = maxOf(from, cached.from)
+            to = minOf(to, cached.to)
+            if (from >= to) return page
+        }
+        return when {
+            from > page.from && to == page.to -> Window(page.from, from)
+            to < page.to && from == page.from -> Window(to, page.to)
+            else -> page
+        }
+    }
+
     fun record(channels: Collection<String>, from: Long, to: Long) {
         channels.forEach { windows[it] = Window(from, to) }
     }

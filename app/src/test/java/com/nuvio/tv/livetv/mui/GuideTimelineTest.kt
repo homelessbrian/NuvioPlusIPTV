@@ -90,14 +90,27 @@ class GuideTimelineTest {
         val earliest = origin - 17 * hour
         val first = page.earlier(earliest)
         assertEquals(origin - 6 * hour, first.start)
-        val next = first.around(first.start + 3 * hour, first.start + 4 * hour, earliest)
+        val next = first.around(first.start + 2 * hour, first.start + 3 * hour, earliest)
         assertEquals(first.start - 8 * hour, next.start)
-        assertEquals(18 * hour, next.end - next.start)
-        assertEquals(first.start + 10 * hour, next.end)
+        assertEquals(16 * hour, next.end - next.start)
+        assertEquals(first.start + 8 * hour, next.end)
         assertEquals(next, next.around(first.start + 3 * hour, first.start + 4 * hour, earliest))
         val last = next.earlier(earliest)
         assertEquals(earliest, last.start)
         assertEquals(last, last.earlier(earliest))
+    }
+
+    @Test fun reversingDropsTheOppositeEdgeWithoutReopeningThePreviousPage() {
+        val origin = 100 * hour
+        val page = GuideTimeline.open(origin, origin + 9 * hour, origin + hour, today = true, daysAhead = 3)
+        val limit = origin - 70 * hour
+        val middle = page.earlier(limit).earlier(limit)
+        val older = middle.around(middle.start + 2 * hour, middle.start + 3 * hour, limit)
+        assertEquals(middle.start - 8 * hour, older.start)
+        assertEquals(middle.end - 8 * hour, older.end)
+        val later = older.around(older.end - 4 * hour, older.end - 3 * hour, limit)
+        assertEquals(middle, later)
+        assertEquals(later, later.around(older.end - 5 * hour, older.end - 4 * hour, limit))
     }
 
     @Test fun catchupSlidesWithoutLosingTheSelectionAndCanReturnThroughNow() {
