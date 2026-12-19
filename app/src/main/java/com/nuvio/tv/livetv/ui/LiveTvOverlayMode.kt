@@ -142,7 +142,10 @@ private fun OverlayModeContent(
     val collapsed by viewModel.collapsedPlaylists.collectAsStateWithLifecycle()
     val use24h = settings.use24HourClock
 
-    val playingRow = ui.rowKey(playback.channelKey)
+    val playingRow = remember(playback.channelKey, ui, viewModel.activeProfileId.value) {
+        viewModel.backupReturn(playback.channelKey, ui)?.takeIf { it.group == ui.selectedGroupId }?.row
+    }
+        ?: ui.rowKey(playback.channelKey)
     val channels = ui.channels
     val groups = remember(ui.groups) { ui.groups.filter { it.id != ChannelGroup.SEARCH } }
 
@@ -637,7 +640,7 @@ private fun OverlayModeContent(
                 stationPicker = null
                 pickerFeeds = null
                 val wasPlaying = feed.key == playback.channelKey && playback.catchupTitle == null
-                if (!wasPlaying) viewModel.preview(feed)
+                if (!wasPlaying) viewModel.previewBackup(feed, station)
                 if (wasPlaying || !settings.overlayKeepOpen || level == OverlayLevel.SCHEDULE) onClose() else activity++
             },
         )

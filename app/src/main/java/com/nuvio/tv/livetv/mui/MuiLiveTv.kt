@@ -286,6 +286,8 @@ internal fun MuiLiveTvScreen(
             vm.loadChannelWindow(listOfNotNull(pb.channelKey))
         }
     }
+    val origin = remember(pb.channelKey, ui, vm.activeProfileId.value) { vm.backupReturn(pb.channelKey, ui) }
+    val previewedBackupRow = origin?.takeIf { it.group == ui.selectedGroupId && pb.catchupTitle == null }?.row
     val playing = remember(pb.channelKey, all, ui.channels) {
         pb.channelKey?.let { k ->
             ui.channels.firstOrNull { it.key == k } ?: all.firstOrNull { it.key == k }
@@ -551,7 +553,8 @@ internal fun MuiLiveTvScreen(
             if (!full) {
                 MuiBrowse(
                     vm = vm, ui = ui, programs = programs, now = now, use24h = settings.use24HourClock,
-                    favorites = user.favorites, playing = playing, videoHeight = pb.videoHeight, tab = tab,
+                    favorites = user.favorites, playing = if (origin != null) playerChannel else playing, videoHeight = pb.videoHeight, tab = tab,
+                    guidePlayingKey = origin?.row ?: playing?.key,
                     qualities = if (settings.showQualityBadges) user.channelQuality else emptyMap(),
                     guessQuality = settings.showQualityBadges,
                     followKey = channelMenu?.key,
@@ -582,20 +585,22 @@ internal fun MuiLiveTvScreen(
                     },
                     onGroupMenu = { groupMenu = it },
                     onChannelOk = { ch ->
-                        if (!settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == ch.key) goFull(ch)
+                        if (previewedBackupRow == ch.key) goFull()
+                        else if (!settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == ch.key) goFull(ch)
                         else vm.preview(ch)
                     },
                     onChannelMenu = { channelMenuShow = null; channelMenu = it },
                     onWatch = { ch -> goFull(ch) },
                     // The guide follows Show preview / open full screen on select too, as the classic guide does.
                     onGuideOk = { ch ->
-                        if (!settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == ch.key) goFull(ch)
+                        if (previewedBackupRow == ch.key) goFull()
+                        else if (!settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == ch.key) goFull(ch)
                         else vm.previewGuideChannel(ch)
                     },
                     guideJumpKey = guideJumpKey, onGuideJumpUsed = { guideJumpKey = null },
                     onPlaylistMenu = { playlistMenu = it },
                     onWatchArchive = ::enterFullscreen,
-                    onMounted = { focusKey = playing?.key; groupFocusTick++ },
+                    onMounted = { focusKey = origin?.row ?: playing?.key; groupFocusTick++ },
                     onPreviewRect = { previewRect = it },
                 )
             }
@@ -747,7 +752,9 @@ internal fun MuiLiveTvScreen(
                 onDismiss = { stationPicker = null },
                 onPick = { feed ->
                     stationPicker = null
-                    if (!settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == feed.key) goFull(feed) else vm.preview(feed)
+                    val fullscreen = !settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == feed.key
+                    if (pb.channelKey != feed.key) vm.previewBackup(feed, station, startFullscreen = fullscreen)
+                    if (fullscreen) enterFullscreen()
                 },
             )
         }
@@ -818,6 +825,7 @@ private fun MuiBrowse(
     use24h: Boolean,
     favorites: List<String>,
     playing: LiveChannel?,
+    guidePlayingKey: String?,
     videoHeight: Int,
     qualities: Map<String, String> = emptyMap(),
     /** Show the quality a channel's name announces while no played quality is known yet. */
@@ -1134,7 +1142,7 @@ private fun MuiBrowse(
             MuiGuide(
                 vm = vm, channels = ui.channels, programs = programs, now = now, use24h = use24h,
                 loadingChannels = loadingChannels,
-                playingKey = playing?.key,
+                playingKey = guidePlayingKey,
                 groupTitle = groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "",
                 groupId = ui.selectedGroupId,
                 onWatch = onWatch, onWatchArchive = onWatchArchive, onChannelMenu = onChannelMenu,
@@ -1293,7 +1301,7 @@ private fun MuiBrowse(
                         val guessedQuality = if (guessQuality) remember(ch.key, ch.name, ch.group) { com.nuvio.tv.livetv.model.QualityGuess.of(ch.name, ch.group) } else null
                         ChannelRow(
                             ch = ch, list = programs[ch.key], now = now,
-                            playing = ch.key == playing?.key && settings.markPlayingChannel, favorite = ch.key in favorites, quality = qualities[ch.key] ?: guessedQuality,
+                            playing = ch.key == guidePlayingKey && settings.markPlayingChannel, favorite = ch.key in favorites, quality = qualities[ch.key] ?: guessedQuality,
                             requester = if (ch.key == wrapKey) wrapReq else if (isFirstOrTarget) channelReq else null,
                             settings = settings,
                             // The ends of the list never jump to the tabs or to some category (the key handler above
