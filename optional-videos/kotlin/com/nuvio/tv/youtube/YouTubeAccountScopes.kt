@@ -101,6 +101,7 @@ object YouTubeAccountScopes {
         }
     }
 
+    internal val settingsProfile: Int? get() = owner
     internal fun file(name: String) = name + "_" + (owner ?: "inactive")
 
     private fun signIn(): YouTubeSignInService? =

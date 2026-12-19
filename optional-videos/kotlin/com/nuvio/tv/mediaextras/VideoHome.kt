@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
 import coil3.compose.AsyncImage
+import com.nuvio.tv.settings.sharing.SharingPolicy
 import com.nuvio.tv.youtube.YouTubeHistoryItem
 import com.nuvio.tv.youtube.YouTubeProgress
 import com.nuvio.tv.youtube.YouTubeSettings
@@ -35,8 +36,10 @@ internal fun rememberHomeVideos(enabled: Boolean = true): List<YouTubeHistoryIte
     if (!enabled || access?.videos != true) return emptyList()
     val context = LocalContext.current.applicationContext
     val revision by YouTubeSettings.homeRowChanges.collectAsState()
+    val rules by SharingPolicy.state.collectAsState()
+    val slot = YouTubeSettings.homeSettingsSlot(access.profile, rules)
     return key(access.profile) {
-        val entries by produceState(emptyList<YouTubeHistoryItem>(), revision) {
+        val entries by produceState(emptyList<YouTubeHistoryItem>(), revision, slot) {
             value = withContext(Dispatchers.IO) {
                 if (YouTubeSettings.homeEnabled(context, access.profile))
                     YouTubeProgress.unfinished(context, access.profile) else emptyList()

@@ -7,7 +7,7 @@ import kotlinx.serialization.json.*
 /** User-facing categories, shared by the copy and automatic-sharing screens. */
 internal enum class SharingCategory(val title: String) {
     PROFILES("Profiles & parental controls"), CHANNELS("Live TV & channels"), GUIDE("Guide & catch-up"),
-    SPORTS("Sports"), ON_DEMAND("On Demand"), HOME("Home, menu & Calendar"), PLAYBACK("Playback"),
+    SPORTS("Sports"), ON_DEMAND("On Demand"), MUSIC("Music"), NUTUBE("NuTube"), HOME("Home, menu & Calendar"), PLAYBACK("Playback"),
     APPEARANCE("Appearance & accessibility"), RECORDINGS("Recordings, downloads & storage"),
     SERVICES("Accounts, addons & integrations"), NETWORK("VPN & network"), REMOTE("Remote & input"),
     ADVANCED("Updates, privacy & advanced")
@@ -31,6 +31,8 @@ internal data class SharingField(
     val id: String = owner + "/" + key + if (path.isEmpty()) "" else "#" + path.joinToString(".")
     val defaultSync: Boolean get() = !performance && deviceOnly == null && !ownerManaged
     val canCopy: Boolean get() = profiled && !ownerManaged
+    // These owners have no legacy sync path. Their individual switches are authoritative.
+    val directBridge: Boolean get() = MediaSharing.owns(owner) || owner == "profile:library_preferences" || owner == "profile:discover_selection"
     val canBridge: Boolean get() = !ownerManaged && deviceOnly == null && !(owner == "live" && !profiled && key!="remote_buttons_v1")
 }
 

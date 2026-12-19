@@ -7,8 +7,10 @@
 package com.nuvio.tv.youtube
 
 import android.content.Context
+import com.nuvio.tv.settings.sharing.MediaSharing
+import com.nuvio.tv.settings.sharing.SharingRules
 
-/** Your YouTube choices, kept on this device. */
+/** NuTube preferences follow the scope chosen for each setting in Profiles & Sync. */
 object YouTubeSettings {
     private const val PREFS = "youtube_settings"
     private const val KEY_SPONSORBLOCK = "sponsorblock_enabled"
@@ -49,69 +51,76 @@ object YouTubeSettings {
     private val _homeRowChanges = kotlinx.coroutines.flow.MutableStateFlow(0)
     val homeRowChanges: kotlinx.coroutines.flow.StateFlow<Int> = _homeRowChanges
 
+    internal fun homeSettingsSlot(profile: Int, rules: SharingRules) =
+        MediaSharing.slot(MediaSharing.NUTUBE, KEY_CONTINUE_WATCHING_HOME, profile, rules)
+
     /** Show the videos you started on the YouTube page in their own row on Home. */
     internal fun homeEnabled(context: Context, profile: Int) =
-        context.getSharedPreferences("${PREFS}_$profile", Context.MODE_PRIVATE)
+        MediaSharing.preferences(context, MediaSharing.NUTUBE, KEY_CONTINUE_WATCHING_HOME, profile)
             .getBoolean(KEY_CONTINUE_WATCHING_HOME, false)
 
     fun continueWatchingOnHome(context: Context) =
-        prefs(context).getBoolean(KEY_CONTINUE_WATCHING_HOME, false)
+        prefs(context, KEY_CONTINUE_WATCHING_HOME).getBoolean(KEY_CONTINUE_WATCHING_HOME, false)
 
     fun setContinueWatchingOnHome(context: Context, on: Boolean) {
-        prefs(context).edit().putBoolean(KEY_CONTINUE_WATCHING_HOME, on).apply()
+        prefs(context, KEY_CONTINUE_WATCHING_HOME).edit().putBoolean(KEY_CONTINUE_WATCHING_HOME, on).apply()
+        notifyHomeRowChanged()
+    }
+
+    internal fun notifyHomeRowChanged() {
         _homeRowChanges.value = _homeRowChanges.value + 1
     }
 
-    fun videoPreviews(context: Context) = prefs(context).getBoolean(KEY_VIDEO_PREVIEWS, false)
-    fun setVideoPreviews(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_VIDEO_PREVIEWS, on).apply()
+    fun videoPreviews(context: Context) = prefs(context, KEY_VIDEO_PREVIEWS).getBoolean(KEY_VIDEO_PREVIEWS, false)
+    fun setVideoPreviews(context: Context, on: Boolean) = prefs(context, KEY_VIDEO_PREVIEWS).edit().putBoolean(KEY_VIDEO_PREVIEWS, on).apply()
 
-    fun autoSubtitles(context: Context) = prefs(context).getBoolean(KEY_AUTO_SUBTITLES, true)
-    fun setAutoSubtitles(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_AUTO_SUBTITLES, on).apply()
+    fun autoSubtitles(context: Context) = prefs(context, KEY_AUTO_SUBTITLES).getBoolean(KEY_AUTO_SUBTITLES, true)
+    fun setAutoSubtitles(context: Context, on: Boolean) = prefs(context, KEY_AUTO_SUBTITLES).edit().putBoolean(KEY_AUTO_SUBTITLES, on).apply()
 
     /** The country whose videos show in News and Live; blank follows the device region. */
-    fun contentRegion(context: Context): String = prefs(context).getString(KEY_CONTENT_REGION, "") ?: ""
+    fun contentRegion(context: Context): String = prefs(context, KEY_CONTENT_REGION).getString(KEY_CONTENT_REGION, "") ?: ""
     fun setContentRegion(context: Context, region: String) =
-        prefs(context).edit().putString(KEY_CONTENT_REGION, region.trim().uppercase()).apply()
+        prefs(context, KEY_CONTENT_REGION).edit().putString(KEY_CONTENT_REGION, region.trim().uppercase()).apply()
 
     /** How many posters fit across a row in the YouTube grids (3 to 5). */
     fun posterColumns(context: Context): Int =
-        prefs(context).getInt(KEY_POSTER_COLUMNS, 5).coerceIn(3, 5)
+        prefs(context, KEY_POSTER_COLUMNS).getInt(KEY_POSTER_COLUMNS, 5).coerceIn(3, 5)
     fun setPosterColumns(context: Context, columns: Int) =
-        prefs(context).edit().putInt(KEY_POSTER_COLUMNS, columns.coerceIn(3, 5)).apply()
+        prefs(context, KEY_POSTER_COLUMNS).edit().putInt(KEY_POSTER_COLUMNS, columns.coerceIn(3, 5)).apply()
 
     /** The time in the middle of the YouTube header. */
-    fun showClock(context: Context) = prefs(context).getBoolean(KEY_SHOW_CLOCK, true)
+    fun showClock(context: Context) = prefs(context, KEY_SHOW_CLOCK).getBoolean(KEY_SHOW_CLOCK, true)
     fun setShowClock(context: Context, on: Boolean) =
-        prefs(context).edit().putBoolean(KEY_SHOW_CLOCK, on).apply()
+        prefs(context, KEY_SHOW_CLOCK).edit().putBoolean(KEY_SHOW_CLOCK, on).apply()
 
     /** Where the live chat sits: top/center/bottom combined with start/center/end. */
     fun chatPosition(context: Context): String =
-        prefs(context).getString(KEY_CHAT_POSITION, "center_end") ?: "center_end"
+        prefs(context, KEY_CHAT_POSITION).getString(KEY_CHAT_POSITION, "center_end") ?: "center_end"
     fun setChatPosition(context: Context, value: String) =
-        prefs(context).edit().putString(KEY_CHAT_POSITION, value).apply()
+        prefs(context, KEY_CHAT_POSITION).edit().putString(KEY_CHAT_POSITION, value).apply()
 
     /** small, medium or large. */
     fun chatSize(context: Context): String =
-        prefs(context).getString(KEY_CHAT_SIZE, "medium") ?: "medium"
+        prefs(context, KEY_CHAT_SIZE).getString(KEY_CHAT_SIZE, "medium") ?: "medium"
     fun setChatSize(context: Context, value: String) =
-        prefs(context).edit().putString(KEY_CHAT_SIZE, value).apply()
+        prefs(context, KEY_CHAT_SIZE).edit().putString(KEY_CHAT_SIZE, value).apply()
 
     fun chatTextColor(context: Context): Int =
-        prefs(context).getInt(KEY_CHAT_TEXT_COLOR, 0xFFFFFFFF.toInt())
+        prefs(context, KEY_CHAT_TEXT_COLOR).getInt(KEY_CHAT_TEXT_COLOR, 0xFFFFFFFF.toInt())
     fun setChatTextColor(context: Context, color: Int) =
-        prefs(context).edit().putInt(KEY_CHAT_TEXT_COLOR, color).apply()
+        prefs(context, KEY_CHAT_TEXT_COLOR).edit().putInt(KEY_CHAT_TEXT_COLOR, color).apply()
 
     /** Names keep their own colour so they stay distinct from the message text. */
     fun chatNameColor(context: Context): Int =
-        prefs(context).getInt(KEY_CHAT_NAME_COLOR, 0xFF9BB8FF.toInt())
+        prefs(context, KEY_CHAT_NAME_COLOR).getInt(KEY_CHAT_NAME_COLOR, 0xFF9BB8FF.toInt())
     fun setChatNameColor(context: Context, color: Int) =
-        prefs(context).edit().putInt(KEY_CHAT_NAME_COLOR, color).apply()
+        prefs(context, KEY_CHAT_NAME_COLOR).edit().putInt(KEY_CHAT_NAME_COLOR, color).apply()
 
     /** 0 to 100: how much of the chat window's background is drawn. */
     fun chatBackgroundOpacity(context: Context): Int =
-        prefs(context).getInt(KEY_CHAT_BACKGROUND, 60)
+        prefs(context, KEY_CHAT_BACKGROUND).getInt(KEY_CHAT_BACKGROUND, 60)
     fun setChatBackgroundOpacity(context: Context, percent: Int) =
-        prefs(context).edit().putInt(KEY_CHAT_BACKGROUND, percent.coerceIn(0, 100)).apply()
+        prefs(context, KEY_CHAT_BACKGROUND).edit().putInt(KEY_CHAT_BACKGROUND, percent.coerceIn(0, 100)).apply()
 
     /** SponsorBlock's segment types, in the order they're listed. */
     val sponsorCategories: List<Pair<String, String>> = listOf(
@@ -130,35 +139,38 @@ object YouTubeSettings {
     /** The sizes you can set as a default; 0 is automatic. */
     val qualityChoices = listOf(0, 2160, 1440, 1080, 720, 480, 360)
 
-    private fun prefs(context: Context) =
-        context.applicationContext.getSharedPreferences(YouTubeAccountScopes.file(PREFS), Context.MODE_PRIVATE)
+    private fun prefs(context: Context, key: String): android.content.SharedPreferences {
+        val profile = YouTubeAccountScopes.settingsProfile
+            ?: return context.applicationContext.getSharedPreferences("${PREFS}_inactive", Context.MODE_PRIVATE)
+        return MediaSharing.preferences(context.applicationContext, MediaSharing.NUTUBE, key, profile)
+    }
 
-    fun sponsorBlockEnabled(context: Context) = prefs(context).getBoolean(KEY_SPONSORBLOCK, false)
+    fun sponsorBlockEnabled(context: Context) = prefs(context, KEY_SPONSORBLOCK).getBoolean(KEY_SPONSORBLOCK, false)
 
     fun setSponsorBlockEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_SPONSORBLOCK, enabled).apply()
+        prefs(context, KEY_SPONSORBLOCK).edit().putBoolean(KEY_SPONSORBLOCK, enabled).apply()
     }
 
     fun sponsorCategoriesOn(context: Context): Set<String> =
-        prefs(context).getStringSet(KEY_CATEGORIES, null)?.toSet() ?: defaultCategories
+        prefs(context, KEY_CATEGORIES).getStringSet(KEY_CATEGORIES, null)?.toSet() ?: defaultCategories
 
     fun setSponsorCategory(context: Context, category: String, on: Boolean) {
         val next = sponsorCategoriesOn(context).toMutableSet().apply { if (on) add(category) else remove(category) }
-        prefs(context).edit().putStringSet(KEY_CATEGORIES, next).apply()
+        prefs(context, KEY_CATEGORIES).edit().putStringSet(KEY_CATEGORIES, next).apply()
     }
 
     /** Names of the tabs you've turned off on the YouTube page. */
     fun hiddenTabs(context: Context): Set<String> =
-        prefs(context).getStringSet(KEY_HIDDEN_TABS, null)?.toSet() ?: emptySet()
+        prefs(context, KEY_HIDDEN_TABS).getStringSet(KEY_HIDDEN_TABS, null)?.toSet() ?: emptySet()
 
     fun setTabVisible(context: Context, tab: YtTab, visible: Boolean) {
         val next = hiddenTabs(context).toMutableSet().apply { if (visible) remove(tab.name) else add(tab.name) }
-        prefs(context).edit().putStringSet(KEY_HIDDEN_TABS, next).apply()
+        prefs(context, KEY_HIDDEN_TABS).edit().putStringSet(KEY_HIDDEN_TABS, next).apply()
     }
 
     /** Every tab in the order you've set. Tabs added in a later version go on the end. */
     fun tabOrder(context: Context): List<YtTab> {
-        val saved = prefs(context).getString(KEY_TAB_ORDER, null)
+        val saved = prefs(context, KEY_TAB_ORDER).getString(KEY_TAB_ORDER, null)
             ?.split(',')
             ?.mapNotNull { name -> YtTab.entries.firstOrNull { it.name == name } }
             .orEmpty()
@@ -167,7 +179,7 @@ object YouTubeSettings {
     }
 
     fun setTabOrder(context: Context, order: List<YtTab>) =
-        prefs(context).edit().putString(KEY_TAB_ORDER, order.joinToString(",") { it.name }).apply()
+        prefs(context, KEY_TAB_ORDER).edit().putString(KEY_TAB_ORDER, order.joinToString(",") { it.name }).apply()
 
     /** The tabs to show, in your order. There is always at least one. */
     fun visibleTabs(context: Context): List<YtTab> {
@@ -179,81 +191,81 @@ object YouTubeSettings {
     fun lastTab(context: Context): YtTab {
         val visible = visibleTabs(context)
         if (!rememberLastTab(context)) return visible.first()
-        val saved = prefs(context).getString(KEY_LAST_TAB, null)
+        val saved = prefs(context, KEY_LAST_TAB).getString(KEY_LAST_TAB, null)
         return visible.firstOrNull { it.name == saved } ?: visible.first()
     }
 
     /** Open on the tab you were last on; off means the first tab each time. */
-    fun rememberLastTab(context: Context) = prefs(context).getBoolean(KEY_REMEMBER_TAB, true)
-    fun setRememberLastTab(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_REMEMBER_TAB, on).apply()
+    fun rememberLastTab(context: Context) = prefs(context, KEY_REMEMBER_TAB).getBoolean(KEY_REMEMBER_TAB, true)
+    fun setRememberLastTab(context: Context, on: Boolean) = prefs(context, KEY_REMEMBER_TAB).edit().putBoolean(KEY_REMEMBER_TAB, on).apply()
 
     /** The playback speed you last picked on a YouTube video, used to start the next one. */
-    fun playbackSpeed(context: Context) = prefs(context).getFloat(KEY_SPEED, 1f)
-    fun setPlaybackSpeed(context: Context, speed: Float) = prefs(context).edit().putFloat(KEY_SPEED, speed).apply()
+    fun playbackSpeed(context: Context) = prefs(context, KEY_SPEED).getFloat(KEY_SPEED, 1f)
+    fun setPlaybackSpeed(context: Context, speed: Float) = prefs(context, KEY_SPEED).edit().putFloat(KEY_SPEED, speed).apply()
 
     /** How much louder or quieter NuTube sounds than the rest of the app, in dB. */
     val volumeOffsetChoices = listOf(0, -3, -6, -9, -12, 3, 6)
 
     fun volumeOffsetDb(context: Context): Int =
-        prefs(context).getInt(KEY_VOLUME_OFFSET_DB, 0).coerceIn(-12, 6)
+        prefs(context, KEY_VOLUME_OFFSET_DB).getInt(KEY_VOLUME_OFFSET_DB, 0).coerceIn(-12, 6)
 
     fun setVolumeOffsetDb(context: Context, db: Int) =
-        prefs(context).edit().putInt(KEY_VOLUME_OFFSET_DB, db.coerceIn(-12, 6)).apply()
+        prefs(context, KEY_VOLUME_OFFSET_DB).edit().putInt(KEY_VOLUME_OFFSET_DB, db.coerceIn(-12, 6)).apply()
 
     fun volumeOffsetLabel(db: Int): String = when {
         db > 0 -> "+$db dB"
         else -> "$db dB"
     }
 
-    fun setLastTab(context: Context, tab: YtTab) = prefs(context).edit().putString(KEY_LAST_TAB, tab.name).apply()
+    fun setLastTab(context: Context, tab: YtTab) = prefs(context, KEY_LAST_TAB).edit().putString(KEY_LAST_TAB, tab.name).apply()
 
     /** Ask before skipping a SponsorBlock segment, instead of skipping it straight away. */
-    fun sponsorAsk(context: Context) = prefs(context).getBoolean(KEY_SPONSOR_ASK, false)
-    fun setSponsorAsk(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_SPONSOR_ASK, on).apply()
+    fun sponsorAsk(context: Context) = prefs(context, KEY_SPONSOR_ASK).getBoolean(KEY_SPONSOR_ASK, false)
+    fun setSponsorAsk(context: Context, on: Boolean) = prefs(context, KEY_SPONSOR_ASK).edit().putBoolean(KEY_SPONSOR_ASK, on).apply()
 
     /** Whether skipping a SponsorBlock segment shows a short notice. */
-    fun sponsorNotice(context: Context) = prefs(context).getBoolean(KEY_SPONSOR_NOTICE, true)
-    fun setSponsorNotice(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_SPONSOR_NOTICE, on).apply()
+    fun sponsorNotice(context: Context) = prefs(context, KEY_SPONSOR_NOTICE).getBoolean(KEY_SPONSOR_NOTICE, true)
+    fun setSponsorNotice(context: Context, on: Boolean) = prefs(context, KEY_SPONSOR_NOTICE).edit().putBoolean(KEY_SPONSOR_NOTICE, on).apply()
 
     /** DeArrow: community titles and thumbnails in place of clickbait. */
-    fun deArrowTitles(context: Context) = prefs(context).getBoolean(KEY_DEARROW_TITLES, true)
-    fun deArrowThumbnails(context: Context) = prefs(context).getBoolean(KEY_DEARROW_THUMBS, true)
-    fun setDeArrowTitles(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_DEARROW_TITLES, on).apply()
-    fun setDeArrowThumbnails(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_DEARROW_THUMBS, on).apply()
+    fun deArrowTitles(context: Context) = prefs(context, KEY_DEARROW_TITLES).getBoolean(KEY_DEARROW_TITLES, true)
+    fun deArrowThumbnails(context: Context) = prefs(context, KEY_DEARROW_THUMBS).getBoolean(KEY_DEARROW_THUMBS, true)
+    fun setDeArrowTitles(context: Context, on: Boolean) = prefs(context, KEY_DEARROW_TITLES).edit().putBoolean(KEY_DEARROW_TITLES, on).apply()
+    fun setDeArrowThumbnails(context: Context, on: Boolean) = prefs(context, KEY_DEARROW_THUMBS).edit().putBoolean(KEY_DEARROW_THUMBS, on).apply()
 
     /** Words that keep a video off the page when they're in its title or channel name. Lower case. */
     fun hiddenKeywords(context: Context): List<String> =
-        (prefs(context).getStringSet(KEY_HIDDEN_WORDS, null) ?: emptySet()).sorted()
+        (prefs(context, KEY_HIDDEN_WORDS).getStringSet(KEY_HIDDEN_WORDS, null) ?: emptySet()).sorted()
 
     fun addHiddenKeyword(context: Context, word: String) {
         val clean = word.trim().lowercase()
         if (clean.isBlank()) return
-        prefs(context).edit().putStringSet(KEY_HIDDEN_WORDS, (hiddenKeywords(context) + clean).toSet()).apply()
+        prefs(context, KEY_HIDDEN_WORDS).edit().putStringSet(KEY_HIDDEN_WORDS, (hiddenKeywords(context) + clean).toSet()).apply()
     }
 
     fun removeHiddenKeyword(context: Context, word: String) {
-        prefs(context).edit().putStringSet(KEY_HIDDEN_WORDS, (hiddenKeywords(context) - word).toSet()).apply()
+        prefs(context, KEY_HIDDEN_WORDS).edit().putStringSet(KEY_HIDDEN_WORDS, (hiddenKeywords(context) - word).toSet()).apply()
     }
 
     /** Channels you've hidden, as (id, name). */
     fun hiddenChannels(context: Context): List<Pair<String, String>> =
-        (prefs(context).getStringSet(KEY_HIDDEN_CHANNELS, null) ?: emptySet())
+        (prefs(context, KEY_HIDDEN_CHANNELS).getStringSet(KEY_HIDDEN_CHANNELS, null) ?: emptySet())
             .mapNotNull { entry -> entry.split('|', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }
             .sortedBy { it.second.lowercase() }
 
     fun hideChannel(context: Context, id: String, name: String) {
         val kept = hiddenChannels(context).filter { it.first != id } + (id to name)
-        prefs(context).edit().putStringSet(KEY_HIDDEN_CHANNELS, kept.map { "${it.first}|${it.second}" }.toSet()).apply()
+        prefs(context, KEY_HIDDEN_CHANNELS).edit().putStringSet(KEY_HIDDEN_CHANNELS, kept.map { "${it.first}|${it.second}" }.toSet()).apply()
     }
 
     fun unhideChannel(context: Context, id: String) {
         val kept = hiddenChannels(context).filter { it.first != id }
-        prefs(context).edit().putStringSet(KEY_HIDDEN_CHANNELS, kept.map { "${it.first}|${it.second}" }.toSet()).apply()
+        prefs(context, KEY_HIDDEN_CHANNELS).edit().putStringSet(KEY_HIDDEN_CHANNELS, kept.map { "${it.first}|${it.second}" }.toSet()).apply()
     }
 
     /** Playlists you've pinned to the top of the YouTube page, as id to title. */
     fun pinnedPlaylists(context: Context): List<Pair<String, String>> =
-        (prefs(context).getStringSet(KEY_PINNED_PLAYLISTS, null) ?: emptySet())
+        (prefs(context, KEY_PINNED_PLAYLISTS).getStringSet(KEY_PINNED_PLAYLISTS, null) ?: emptySet())
             .mapNotNull { entry ->
                 entry.split('|', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] }
             }
@@ -261,42 +273,42 @@ object YouTubeSettings {
 
     fun pinPlaylist(context: Context, id: String, title: String) {
         val kept = pinnedPlaylists(context).filter { it.first != id } + (id to title)
-        prefs(context).edit()
+        prefs(context, KEY_PINNED_PLAYLISTS).edit()
             .putStringSet(KEY_PINNED_PLAYLISTS, kept.map { "${it.first}|${it.second}" }.toSet())
             .apply()
     }
 
     fun unpinPlaylist(context: Context, id: String) {
         val kept = pinnedPlaylists(context).filter { it.first != id }
-        prefs(context).edit()
+        prefs(context, KEY_PINNED_PLAYLISTS).edit()
             .putStringSet(KEY_PINNED_PLAYLISTS, kept.map { "${it.first}|${it.second}" }.toSet())
             .apply()
     }
 
     /** Feed filters. Upcoming premieres can't be played yet, so they're hidden unless you say otherwise. */
-    fun hideShorts(context: Context) = prefs(context).getBoolean(KEY_HIDE_SHORTS, false)
-    fun hideWatched(context: Context) = prefs(context).getBoolean(KEY_HIDE_WATCHED, false)
-    fun hideUpcoming(context: Context) = prefs(context).getBoolean(KEY_HIDE_UPCOMING, true)
+    fun hideShorts(context: Context) = prefs(context, KEY_HIDE_SHORTS).getBoolean(KEY_HIDE_SHORTS, false)
+    fun hideWatched(context: Context) = prefs(context, KEY_HIDE_WATCHED).getBoolean(KEY_HIDE_WATCHED, false)
+    fun hideUpcoming(context: Context) = prefs(context, KEY_HIDE_UPCOMING).getBoolean(KEY_HIDE_UPCOMING, true)
 
-    fun setHideShorts(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_HIDE_SHORTS, on).apply()
-    fun setHideWatched(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_HIDE_WATCHED, on).apply()
-    fun setHideUpcoming(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_HIDE_UPCOMING, on).apply()
+    fun setHideShorts(context: Context, on: Boolean) = prefs(context, KEY_HIDE_SHORTS).edit().putBoolean(KEY_HIDE_SHORTS, on).apply()
+    fun setHideWatched(context: Context, on: Boolean) = prefs(context, KEY_HIDE_WATCHED).edit().putBoolean(KEY_HIDE_WATCHED, on).apply()
+    fun setHideUpcoming(context: Context, on: Boolean) = prefs(context, KEY_HIDE_UPCOMING).edit().putBoolean(KEY_HIDE_UPCOMING, on).apply()
 
     /** Play the next video when one ends. */
-    fun autoplayNext(context: Context) = prefs(context).getBoolean(KEY_AUTOPLAY, true)
+    fun autoplayNext(context: Context) = prefs(context, KEY_AUTOPLAY).getBoolean(KEY_AUTOPLAY, true)
 
     fun setAutoplayNext(context: Context, on: Boolean) {
-        prefs(context).edit().putBoolean(KEY_AUTOPLAY, on).apply()
+        prefs(context, KEY_AUTOPLAY).edit().putBoolean(KEY_AUTOPLAY, on).apply()
     }
 
     /** Which video format to prefer when YouTube offers the same size in several. */
     val codecChoices = listOf("auto", "avc", "vp9", "av1")
 
     fun codecPreference(context: Context): String =
-        prefs(context).getString(KEY_CODEC, "auto")?.takeIf { it in codecChoices } ?: "auto"
+        prefs(context, KEY_CODEC).getString(KEY_CODEC, "auto")?.takeIf { it in codecChoices } ?: "auto"
 
     fun setCodecPreference(context: Context, codec: String) {
-        prefs(context).edit().putString(KEY_CODEC, codec).apply()
+        prefs(context, KEY_CODEC).edit().putString(KEY_CODEC, codec).apply()
     }
 
     fun codecLabel(codec: String) = when (codec) {
@@ -320,10 +332,10 @@ object YouTubeSettings {
     }
 
     /** The video height to start at; 0 lets the player choose. */
-    fun preferredHeight(context: Context) = prefs(context).getInt(KEY_QUALITY, 0)
+    fun preferredHeight(context: Context) = prefs(context, KEY_QUALITY).getInt(KEY_QUALITY, 0)
 
     fun setPreferredHeight(context: Context, height: Int) {
-        prefs(context).edit().putInt(KEY_QUALITY, height).apply()
+        prefs(context, KEY_QUALITY).edit().putInt(KEY_QUALITY, height).apply()
     }
 
     fun qualityLabel(height: Int) = if (height <= 0) "Auto" else "${height}p"
@@ -344,14 +356,14 @@ object YouTubeSettings {
 
     /** Auto lets the detected device profile decide; On and Off force it. */
     fun compatibilityMode(context: Context): String =
-        prefs(context).getString(KEY_COMPATIBILITY, COMPATIBILITY_AUTO)
+        prefs(context, KEY_COMPATIBILITY).getString(KEY_COMPATIBILITY, COMPATIBILITY_AUTO)
             ?.takeIf { it in setOf(COMPATIBILITY_AUTO, COMPATIBILITY_ON, COMPATIBILITY_OFF) }
             ?: COMPATIBILITY_AUTO
 
     fun setCompatibilityMode(context: Context, mode: String) {
         val safe = mode.takeIf { it in setOf(COMPATIBILITY_AUTO, COMPATIBILITY_ON, COMPATIBILITY_OFF) }
             ?: COMPATIBILITY_AUTO
-        prefs(context).edit().putString(KEY_COMPATIBILITY, safe).apply()
+        prefs(context, KEY_COMPATIBILITY).edit().putString(KEY_COMPATIBILITY, safe).apply()
     }
 
     fun compatibilityActive(context: Context): Boolean = when (compatibilityMode(context)) {
