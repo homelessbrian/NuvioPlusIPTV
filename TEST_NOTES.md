@@ -27,6 +27,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- On Demand Tidy View: moving back up through the rows (or coming back from a title) now stops with the row's name showing and the same gap under the top bar as when the page opens, instead of the cards sliding up right under the top buttons.
 - NuTube: the picture no longer goes dark when the play controls open, and the selected button has a clear white outline (bArKEr's fix).
 - Music: Back on the Now Playing screen is handled in one place, which should stop Music from closing by itself when a track starts on the Google TV Streamer (bArKEr's fix; not confirmed it's the cause, so please re-check).
 

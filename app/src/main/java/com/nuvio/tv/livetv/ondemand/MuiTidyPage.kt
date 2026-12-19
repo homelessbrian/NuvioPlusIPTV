@@ -187,9 +187,10 @@ internal fun MuiTidyBody(
         reqs[k]?.let { runCatching { it.requestFocus() } }
     }
     // Rows running off the bottom of the screen fade out instead of being cut off (only while there is more below),
-    // and the highlighted row is kept clear of the fade.
+    // and the highlighted row is kept clear of the fade. Going back up, a row stops where the first row sits
+    // when the page opens (its name showing, the same gap under the top bar) instead of sliding up to it.
     val pageState = rememberLazyListState()
-    FadeRoom(start = 0.dp, end = BOTTOM_FADE) {
+    FadeRoom(start = TOP_ROOM, end = BOTTOM_FADE) {
         LazyColumn(
             Modifier.fillMaxSize().muiGlowRoom().muiBottomFade(if (pageState.canScrollForward) BOTTOM_FADE else 0.dp)
                 .focusRequester(contentFocus)
@@ -358,6 +359,8 @@ internal fun MuiTidyPlaceholder() {
 /** How far the cards fade out at the left and right edges of the screen, and the rows at the bottom (glow room included). */
 private val SIDE_FADE = 56.dp + MuiGlowRoom
 private val BOTTOM_FADE = 64.dp + MuiGlowRoom
+/** Where a highlighted card stops near the top: under its row's name, as the first row is placed on opening. */
+private val TOP_ROOM = 58.dp
 
 /**
  * A row of cards fades out at the left and right edges of the screen instead of showing cards cut off there: the
