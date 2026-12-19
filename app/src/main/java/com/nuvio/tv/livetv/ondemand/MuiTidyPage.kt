@@ -84,6 +84,8 @@ import com.nuvio.tv.livetv.mui.muiTopBarRow
 /** Where the highlight was, so coming back from a title's page lands on the same card. */
 internal object MuiTidyFocus {
     @Volatile var key: String? = null
+    /** Set when a card, folder or See all leaves the page; anything else that shows the page starts on the first card. */
+    @Volatile var leftFromCard: Boolean = false
 }
 
 @Composable
@@ -167,6 +169,15 @@ internal fun MuiTidyBody(
     onFolder: (String, String) -> Unit,
     onFolderLong: ((String, String) -> Unit)?,
 ) {
+    // Coming back from a title, folder or See all: the card you were on. Opening the page any other way
+    // (from the menu, a fresh start): the first card of the first row, not a card from an earlier visit.
+    remember {
+        if (!MuiTidyFocus.leftFromCard) MuiTidyFocus.key = null
+        MuiTidyFocus.leftFromCard = false
+    }
+    val openIt: (String) -> Unit = { MuiTidyFocus.leftFromCard = true; onOpen(it) }
+    val seeAllIt: (String) -> Unit = { MuiTidyFocus.leftFromCard = true; onSeeAll(it) }
+    val folderIt: (String, String) -> Unit = { c, f -> MuiTidyFocus.leftFromCard = true; onFolder(c, f) }
     // One requester per thing on screen, by key, so the highlight can come back to where it was.
     val reqs = remember { HashMap<String, FocusRequester>() }
     @Composable
@@ -216,12 +227,12 @@ internal fun MuiTidyBody(
                                 MuiPosterCard(
                                     card = card, showLabel = showLabels, watched = isWatched(card), requester = reqFor(key),
                                     onFocus = { MuiTidyFocus.key = key; onCardFocus(card) },
-                                    onClick = { onOpen(card.id) }, onLong = { onLong(card) },
+                                    onClick = { openIt(card.id) }, onLong = { onLong(card) },
                                 )
                             }
                             if (row.hasMore || row.items.size > 6) item(key = "seeall") {
                                 val key = "s:" + row.catalogId
-                                MuiFocusBox(requester = reqFor(key), shape = RoundedCornerShape(12.dp), onFocusChange = { if (it) MuiTidyFocus.key = key }, onClick = { onSeeAll(row.catalogId) }) { _ ->
+                                MuiFocusBox(requester = reqFor(key), shape = RoundedCornerShape(12.dp), onFocusChange = { if (it) MuiTidyFocus.key = key }, onClick = { seeAllIt(row.catalogId) }) { _ ->
                                     Box(Modifier.width(132.dp).height(198.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Card), contentAlignment = Alignment.Center) {
                                         MuiText(stringResource(R.string.iptv_od_see_all), size = 15, strong = true)
                                     }
@@ -243,8 +254,8 @@ internal fun MuiTidyBody(
                                 val req = reqFor(key)
                                 val focus = { MuiTidyFocus.key = key }
                                 val long = onFolderLong?.let { l -> { l(col.id, f.id) } }
-                                if (directors && f.id.startsWith("dir")) MuiDirector(f, req, focus, { onFolder(col.id, f.id) }, long)
-                                else MuiFolderTile(f, folderCount(f.id), req, focus, { onFolder(col.id, f.id) }, long)
+                                if (directors && f.id.startsWith("dir")) MuiDirector(f, req, focus, { folderIt(col.id, f.id) }, long)
+                                else MuiFolderTile(f, folderCount(f.id), req, focus, { folderIt(col.id, f.id) }, long)
                             }
                         }
                     }
