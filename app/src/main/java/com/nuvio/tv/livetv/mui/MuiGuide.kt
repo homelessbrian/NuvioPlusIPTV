@@ -904,6 +904,16 @@ internal fun MuiGuide(
                                 // removes its focus node, so transfer to the same row in this
                                 // composition, before Android picks a toolbar button instead.
                                 var emptyCellFocused by remember(ch.key) { mutableStateOf(false) }
+                                if (inWindow.isNotEmpty() && emptyCellFocused && rowSel && !groupsOpen && !onName) {
+                                    val target = inWindow.firstOrNull { it.isLive(nav.anchor) } ?: nearestShown(inWindow)
+                                    val requester = reqFor(cellKey(ch, target))
+                                    androidx.compose.runtime.SideEffect {
+                                        emptyCellFocused = false
+                                        if (!groupsOpen && selected?.first?.key == ch.key) {
+                                            runCatching { requester.requestFocus() }
+                                        }
+                                    }
+                                }
                                 if (inWindow.isEmpty()) {
                                     // Nothing listed: the channel's name, so you can see what the row is (as in the classic guide);
                                     // dimmed like a past show, except 24/7 channels, whose names say what's on.
@@ -916,16 +926,6 @@ internal fun MuiGuide(
                                         onOk = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
                                     )
                                 } else {
-                                if (emptyCellFocused && rowSel && !groupsOpen && !onName) {
-                                    val target = inWindow.firstOrNull { it.isLive(nav.anchor) } ?: nearestShown(inWindow)
-                                    val requester = reqFor(cellKey(ch, target))
-                                    androidx.compose.runtime.SideEffect {
-                                        emptyCellFocused = false
-                                        if (!groupsOpen && selected?.first?.key == ch.key) {
-                                            runCatching { requester.requestFocus() }
-                                        }
-                                    }
-                                }
                                 // Stretches with nothing listed: a dimmed "No information" block (as in the classic guide).
                                 run {
                                     var cursor = windowStart
