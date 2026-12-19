@@ -1,0 +1,128 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+package com.nuvio.tv.livetv.mui
+
+import androidx.compose.runtime.BroadcastFrameClock
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class GuideRowStepsTest {
+    @Test fun rapidStepsUseThePendingRowAndReverseBeforeTheNextFrame() {
+        val clock = BroadcastFrameClock()
+        runTest(clock) {
+            val steps = GuideRowSteps()
+            val landed = mutableListOf<Int>()
+            for (delta in listOf(1, 1, 1, 1, -1)) {
+                val from = steps.pending ?: 20
+                steps.move(from, from + delta, this) { landed.add(it) }
+            }
+            runCurrent()
+            clock.sendFrame(1L)
+            runCurrent()
+            assertEquals(listOf(23), landed)
+            assertNull(steps.pending)
+        }
+    }
+
+    @Test fun inputDuringAttachmentIsNotLostAndLeavingCancelsOutstandingMoves() {
+        val clock = BroadcastFrameClock()
+        runTest(clock) {
+            val steps = GuideRowSteps()
+            val attached = CompletableDeferred<Unit>()
+            val landed = mutableListOf<Int>()
+            steps.move(1, 2, this) { attached.await(); landed.add(it) }
+            runCurrent()
+            clock.sendFrame(1L)
+            runCurrent()
+            steps.move(2, 3, this) { landed.add(it) }
+            attached.complete(Unit)
+            runCurrent()
+            clock.sendFrame(2L)
+            runCurrent()
+            assertEquals(listOf(2, 3), landed)
+            steps.move(3, 4, this) { landed.add(it) }
+            runCurrent()
+            steps.cancel()
+            clock.sendFrame(3L)
+            runCurrent()
+            assertNull(steps.pending)
+            assertEquals(listOf(2, 3), landed)
+        }
+    }
+
+    @Test fun aBurstAdvancesInBoundedStepsAndReversesFromTheRequestedDestination() {
+        val clock = BroadcastFrameClock()
+        runTest(clock) {
+            val steps = GuideRowSteps()
+            val landed = mutableListOf<Int>()
+            fun step(delta: Int) {
+                val from = steps.pending ?: landed.lastOrNull() ?: 0
+                steps.move(from, from + delta, this) { landed.add(it) }
+                runCurrent()
+            }
+            step(1)
+            clock.sendFrame(1L)
+            runCurrent()
+            assertEquals(listOf(1), landed)
+            repeat(8) { step(1) }
+            clock.sendFrame(2L)
+            runCurrent()
+            assertEquals(listOf(1, 4), landed)
+            assertEquals(9, steps.pending)
+            repeat(3) { step(-1) }
+            clock.sendFrame(3L)
+            runCurrent()
+            assertEquals(listOf(1, 4, 6), landed)
+            assertNull(steps.pending)
+        }
+    }
+
+    @Test fun burstAcrossFramesKeepsTheRequestedRowEvenWhenFocusIsStillAttaching() {
+        val clock = BroadcastFrameClock()
+        runTest(clock) {
+            val steps = GuideRowSteps()
+            var selected = 0
+            var expected = 0
+            var frame = 0L
+            fun renderFrame() {
+                runCurrent()
+                clock.sendFrame(++frame)
+                runCurrent()
+            }
+            // Eight taps per burst, sometimes reversing while a previous frame is still in flight.
+            // One frame to choose the target and a second to attach the focus requester.
+            repeat(19) { burst ->
+                val delta = if (burst < 14) 1 else -1
+                repeat(8) { i ->
+                    val from = steps.pending ?: selected
+                    steps.move(from, from + delta, this) { row ->
+                        androidx.compose.runtime.withFrameNanos { }
+                        selected = row
+                    }
+                    expected += delta
+                    if ((i + burst) % 3 == 0) renderFrame()
+                }
+                if (burst % 2 == 0 && burst < 18) {
+                    repeat(12) { renderFrame() }
+                    assertEquals(expected, selected)
+                    assertNull(steps.pending)
+                }
+            }
+            repeat(12) { renderFrame() }
+            assertEquals(72, selected)
+            assertNull(steps.pending)
+        }
+    }
+}
