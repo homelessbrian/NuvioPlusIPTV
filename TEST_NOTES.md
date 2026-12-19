@@ -8,12 +8,17 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern Guide: the first Down press right after the Guide opens on a big lineup now moves to row 2, instead of going to the top bar or staying on row 1 (bArKEr's fix).
+- Modern Guide: pressing Up or Down quickly no longer stops short. Eight fast presses should move eight rows, including when you change direction mid-burst (bArKEr's fix).
+- Modern Guide: lighter scrolling on big playlists and small boxes. The Guide only draws the shows in view and uses less memory while grouping channels at startup. Nothing should look different (bArKEr's changes).
 - Guide: holding Left on a catch-up channel now brings each earlier show's start into view, so the highlight never hangs off the left edge (long shows used to scroll back half an hour at a time). The first time on the time bar shows in full instead of being cut off.
 
 
 ## Rewind Anytime
 
 ## Recordings
+- Recordings: with "Full exit on close" on, leaving the app no longer stops a recording in progress or a copy to a network folder. The app still closes normally when nothing is recording (bArKEr's fix).
+- Downloads: a movie download that gets cut off now picks up where it stopped instead of starting over (it retries on its own twice, then you can press Retry). New error messages are English only for now (bArKEr's fix).
 - Recordings and Downloads: the space under the top buttons and the space above the bottom edge of the screen are now the same, so the list sits evenly between them.
 
 ## Sports
@@ -22,6 +27,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- NuTube: the picture no longer goes dark when the play controls open, and the selected button has a clear white outline (bArKEr's fix).
 - Music: Back on the Now Playing screen is handled in one place, which should stop Music from closing by itself when a track starts on the Google TV Streamer (bArKEr's fix; not confirmed it's the cause, so please re-check).
 
 - Music: pressing Down (or Up) on a card now always goes to the next row, instead of sometimes jumping along the row to a taller square card (like "The Dress" in Quick picks).
