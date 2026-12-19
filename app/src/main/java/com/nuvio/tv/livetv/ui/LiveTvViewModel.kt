@@ -439,58 +439,64 @@ class LiveTvViewModel @Inject constructor(
         hasSources,
     ) { (lists, fromCatalog), groupIdRaw, search, hasSrc ->
         val built = lists.select(groupIdRaw, search.first, hasSrc, exactGroup = false, showKeys = search.second)
-        BuiltGuide(if (search.third) built.copy(searchingShows = true) else built, fromCatalog)
+        BuiltGuide(if (search.third) built.copy(searchingShows = true) else built, fromCatalog, groupIdRaw)
     }.flowOn(Dispatchers.Default)
 
     /**
      * Soft launch (see [com.nuvio.tv.livetv.data.LiveTvSoftLaunch]): the list as it was last shown, read from the device on a
      * cold start, shown until the real list is built from the playlist (which then replaces it, never to come back).
      */
-    private class BuiltGuide(val ui: LiveTvUiState, val fromCatalog: Boolean)
+    private class BuiltGuide(val ui: LiveTvUiState, val fromCatalog: Boolean, val requestedGroup: String?)
     private class OpeningRows(val profile: Int, val ui: LiveTvUiState)
     private val softLaunch = MutableStateFlow<OpeningRows?>(null)
     @Volatile private var softRetired = false
 
     val uiState: StateFlow<LiveTvUiState> = combine(
         builtUiState.map<BuiltGuide, BuiltGuide?> { it }.onStart { emit(null) },
-        combine(softLaunch, activeProfileId, prefs.activeProfileReady, session.currentGroupId) { rows, profile, ready, group ->
-            rows?.ui?.takeIf { ready && rows.profile == profile && (group == null || group == it.selectedGroupId) }
+        combine(softLaunch, activeProfileId, prefs.activeProfileReady) { rows, profile, ready ->
+            rows?.ui?.takeIf { ready && rows.profile == profile }
         },
         repository.status.map { it.loadedOnce }.distinctUntilChanged(),
     ) { built, soft, loadedOnce ->
         // A loaded channel file is not a usable Guide yet. Keep the opening rows
         // until the matching, filtering and sorting of that same list finishes.
-        if (built != null && retireGuideSnapshot(built.fromCatalog, built.ui.hasSources,
-                loadedOnce, repository.guideChannels.value.isNotEmpty())) softRetired = true
+        // Restoring the playing group can run after the saved rows were displayed.
+        // Switch group and rows together, never via the empty pre-catalogue state.
+        if (!softRetired && built != null && retireGuideSnapshot(built.fromCatalog, built.ui.hasSources,
+                loadedOnce, repository.guideChannels.value.isNotEmpty(), built.requestedGroup == session.currentGroupId.value)) {
+            softRetired = true
+            softLaunch.value = null
+        }
         if (soft != null && !softRetired) soft else built?.ui ?: LiveTvUiState()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, LiveTvUiState())
 
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     private fun startSoftLaunch() {
         // The local preload can finish reading the file before navigation reaches this screen.
-        // Only try the snapshot during that initial load, never on a later profile or group.
-        viewModelScope.launch(Dispatchers.IO) {
-            if (repository.status.value.loadedOnce || softRetired) return@launch
+        // A refresh may also be in flight on the first visit from Home.
+        viewModelScope.launch {
+            prefs.activeProfileReady.first { it }
+            val status = repository.status.value
+            if (softRetired || (status.loadedOnce && !status.loading)) return@launch
             val profile = activeProfileId.value
             val file = repository.softLaunchFile() ?: return@launch
-            val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled && !it.sportsOnly }.map { it.id })
-            val snap = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.read(file, key, repository::indexedSavedGroup) ?: return@launch
+            val snap = withContext(Dispatchers.IO) {
+                val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled && !it.sportsOnly }.map { it.id })
+                val saved = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.read(file, key, repository::indexedSavedGroup)
+                    ?: return@withContext null
+                val user = prefs.userState.first()
+                val options = prefs.currentSettings()
+                saved.takeIf { options.parentalPin.isEmpty() && it.selectedGroupId !in user.hiddenGroups &&
+                    liveTvChannelVisibility(it.channels, user, options).visible.size == it.channels.size }
+            } ?: return@launch
             if (softRetired || !prefs.activeProfileReady.value || activeProfileId.value != profile ||
                 session.currentGroupId.value?.let { it != snap.selectedGroupId } == true) return@launch
-            // A different PIN/visibility policy may have been saved since this snapshot.
-            // Wait for the real filtered result in that case, never flash hidden channels.
-            val user = prefs.userState.first()
-            val options = prefs.currentSettings()
-            if (options.parentalPin.isNotEmpty() || snap.selectedGroupId in user.hiddenGroups ||
-                liveTvChannelVisibility(snap.channels, user, options).visible.size != snap.channels.size) return@launch
             softLaunch.value = OpeningRows(profile, LiveTvUiState(
                 groups = snap.groups, selectedGroupId = snap.selectedGroupId, channels = snap.channels,
                 hasSources = true, orderableGroupIds = snap.orderableGroupIds, defaultGroupId = snap.defaultGroupId,
             ))
             if (snap.usedIndex) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Guide opening group read from the saved channel index")
         }
-        // Retired: the snapshot is let go once the real list is on screen.
-        viewModelScope.launch { uiState.first { softRetired }; softLaunch.value = null }
         // Write: once the real list has settled (a few seconds without change), only when what is shown changed, and only
         // for the group Live TV opens on, so the next start shows what it will open on. Never while a search is shown or a
         // locked group is unlocked (the snapshot is the list as anyone would see it before the PIN).
@@ -2559,8 +2565,10 @@ internal fun stationNote(name: String): String? =
         .firstOrNull { it.isNotBlank() && backupName(it).isNotBlank() }
 
 /** A filtered catalog with zero matches is a real result. An initial empty emission is not. */
-internal fun retireGuideSnapshot(fromCatalog: Boolean, hasSources: Boolean, loadedOnce: Boolean, hasCatalog: Boolean) =
-    fromCatalog || !hasSources || (loadedOnce && !hasCatalog)
+internal fun retireGuideSnapshot(
+    fromCatalog: Boolean, hasSources: Boolean, loadedOnce: Boolean, hasCatalog: Boolean,
+    currentGroup: Boolean,
+) = !hasSources || (loadedOnce && !hasCatalog) || (fromCatalog && currentGroup)
 
 /** The parts of the saved user state that [buildUi] reads; keep in step with it. */
 internal fun sameForLiveTvLists(a: LiveUserState, b: LiveUserState): Boolean =
