@@ -21,7 +21,7 @@ class UpdateRepository @Inject constructor(
     private val okHttpClient: OkHttpClient
 ) {
 
-    suspend fun getLatestUpdate(channel: UpdateChannel): Result<AppUpdate> {
+    suspend fun getLatestUpdate(channel: UpdateChannel, manual: Boolean = false): Result<AppUpdate> {
         // Test builds are their own app: they update only from the tester-only service, never from
         // the public releases.
         if (BuildConfig.NUVIO_CHANNEL == "test") {
@@ -34,6 +34,7 @@ class UpdateRepository @Inject constructor(
             val releases = when (channel) {
                 UpdateChannel.STABLE -> {
                     val response = gitHubReleaseApi.getLatestRelease(owner = owner, repo = repo)
+                    if (response.code() == 404) throw NoEligibleUpdateException(channel)
                     if (!response.isSuccessful) {
                         error("GitHub API error: ${response.code()}")
                     }
@@ -61,15 +62,30 @@ class UpdateRepository @Inject constructor(
                 ?: dto.name?.takeIf { it.isNotBlank() }
                 ?: error("Release has no tag/name")
 
+            val installed = BuildConfig.VERSION_NAME
+            val returnTag = if (manual && channel == UpdateChannel.STABLE) {
+                ReleaseSelector.returnTag(installed, tag)
+            } else null
+            val returnApk = returnTag?.let {
+                val response = gitHubReleaseApi.getReleaseByTag(owner, repo, it)
+                if (response.code() == 404) return@let null
+                if (!response.isSuccessful) error("GitHub API error: ${response.code()}")
+                val beta = response.body() ?: return@let null
+                ReleaseSelector.returnAssets(installed, tag, beta).firstOrNull { candidate ->
+                    candidate.name.endsWith("-" + asset.name.removePrefix("NuvioPlusIPTV-$tag-"))
+                }
+            }
+            val apk = returnApk ?: asset
             AppUpdate(
                 tag = tag,
+                returnsToStable = returnApk != null,
                 title = dto.name?.takeIf { it.isNotBlank() } ?: tag,
                 notes = dto.body.orEmpty(),
                 releaseUrl = dto.htmlUrl,
-                assetName = asset.name,
-                assetUrl = asset.browserDownloadUrl,
-                assetSizeBytes = asset.size,
-                assetSha256 = Checksum.fromDigest(asset.digest)
+                assetName = apk.name,
+                assetUrl = apk.browserDownloadUrl,
+                assetSizeBytes = apk.size,
+                assetSha256 = Checksum.fromDigest(apk.digest)
             )
         }
     }

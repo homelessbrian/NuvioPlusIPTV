@@ -1,13 +1,7 @@
 name: Release to Users
 
-# Publishes an update of your fork between Nuvio releases, for example after you
-# change Live TV. Run it from the Actions tab. It picks the next version number
-# automatically so the app's built-in updater offers it:
-#   Nuvio 1.1.0-beta.2  ->  1.1.0-beta.2.1, 1.1.0-beta.2.2, ...
-#   Nuvio 1.2.0         ->  1.2.1-livetv.1, 1.2.1-livetv.2, ...
-# The next real Nuvio release always counts as newer than these.
-# Always releases the main branch (what was tested and approved), whichever branch is picked
-# in the Run workflow menu. Unfinished work on dev is never released.
+# Stable ships main to everyone. Beta is a manually published test of dev
+# with the same application ID and signing config. Private tester APKs stay separate.
 on:
   workflow_dispatch:
     inputs:
@@ -15,9 +9,21 @@ on:
         description: "What changed (leave empty to use RELEASE_NOTES.md)"
         required: false
         type: string
+  workflow_call:
+    inputs:
+      beta:
+        type: boolean
+        required: true
+      notes:
+        type: string
+        required: false
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-to-users
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -26,48 +32,39 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.beta && 'dev' || 'main' }}
           fetch-depth: 0
 
       - name: Work out the version number
         id: version
         env:
-          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.beta && 'beta' || 'stable' }}
         run: |
           BASE=$(grep -m1 -E '^\s*versionName = "' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
-          if [ -z "$BASE" ]; then echo "Couldn't read versionName from app/build.gradle.kts" >&2; exit 1; fi
-          if [[ "$BASE" == *-* ]]; then
-            PREFIX="$BASE."
-          else
-            IFS=. read -r MA MI PA <<< "$BASE"
-            PREFIX="$MA.$MI.$((PA + 1))-livetv."
-          fi
-          LAST=$(gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName -q '.[].tagName' \
-            | grep -F "$PREFIX" | sed "s/^$(printf '%s' "$PREFIX" | sed 's/[.[\*^$/]/\\&/g')//" \
-            | grep -E '^[0-9]+$' | sort -n | tail -1 || true)
-          N=$(( ${LAST:-0} + 1 ))
-          if [ "$N" -gt 99 ]; then echo "Too many fork builds on one Nuvio version (max 99)" >&2; exit 1; fi
-          VERSION="$PREFIX$N"
-          echo "Nuvio base $BASE -> fork release $VERSION (build $N)"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "number=$N" >> "$GITHUB_OUTPUT"
+          python3 .github/scripts/test_update_version.py
+          python3 .github/scripts/update_version.py "$BASE" "$CHANNEL"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      # The release text: what's typed in the "What changed" box, or else RELEASE_NOTES.md from main
-      # (its first line becomes "# Nuvio + IPTV <version>"). Stops before building if the file
-      # hasn't changed since the last release, so old notes are never published again.
+      # Typed notes win. Otherwise use the existing notes policy for each channel.
       - name: Release notes
         env:
-          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
           TYPED: ${{ inputs.notes }}
+          CHANNEL: ${{ inputs.beta && 'beta' || 'stable' }}
         run: |
           mkdir -p out
           if [ -n "$(printf '%s' "$TYPED" | tr -d '[:space:]')" ]; then
             printf 'Nuvio + IPTV update %s.\n\n%s\n' "$VERSION" "$TYPED" > out/release-notes.md
             echo "Using the notes typed in the box."
+          elif [ "$CHANNEL" = beta ]; then
+            if [ -s TEST_NOTES.md ] && python3 .github/test-notes.py build TEST_NOTES.md out/release-notes.md; then
+              touch out/used-test-notes
+            else
+              git log -1 --pretty=%s > out/release-notes.md
+            fi
           else
             if [ ! -s RELEASE_NOTES.md ]; then echo "RELEASE_NOTES.md is missing or empty, and no notes were typed." >&2; exit 1; fi
-            LAST_TAG=$(gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName -q '.[].tagName' | grep -vx downloader | head -1 || true)
+            LAST_TAG=$(git tag --sort=-v:refname | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)
             if [ -n "$LAST_TAG" ] && git rev-parse -q --verify "refs/tags/$LAST_TAG" >/dev/null \
                 && git diff --quiet "$LAST_TAG" HEAD -- RELEASE_NOTES.md; then
               echo "RELEASE_NOTES.md hasn't changed since $LAST_TAG. Update it on main, or type the notes in the box." >&2
@@ -178,7 +175,7 @@ jobs:
           if [ -z "$LIVETV_APP_KEY" ]; then echo "::error::Add the LIVETV_APP_KEY secret first (cloud sync and Sports need it)."; exit 1; fi
           chmod +x gradlew
           ./gradlew :app:assembleFullRelease --stacktrace \
-            -PlivetvBuildNumber=${{ steps.version.outputs.number }} \
+            -PlivetvVersionCode=${{ steps.version.outputs.code }} \
             -PlivetvVersionName=${{ steps.version.outputs.version }}
 
       - name: Package OpenVPN 2 corresponding source
@@ -196,17 +193,75 @@ jobs:
           done
           ls -la out
 
+      # Keep the published Stable release immutable. Its exact source is rebuilt
+      # with the code immediately above this Beta, for an explicit switch back.
+      - name: Build compatible return to Stable
+        if: inputs.beta && steps.version.outputs.return_tag != ''
+        env:
+          STABLE: ${{ steps.version.outputs.return_tag }}
+          CODE: ${{ steps.version.outputs.return_code }}
+          BETA: ${{ steps.version.outputs.version }}
+          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+        run: |
+          folder="$RUNNER_TEMP/stable"
+          git worktree add --detach "$folder" "refs/tags/$STABLE"
+          cp local.properties local.dev.properties "$folder/"
+          out="$PWD/out"
+          cd "$folder"
+          chmod +x gradlew
+          ./gradlew :app:assembleFullRelease --stacktrace \
+            -PlivetvVersionCode="$CODE" -PlivetvVersionName="$STABLE+from.$BETA"
+          python3 vpn-android/ci/package-openvpn2-sources.py --output "$out/stable-openvpn2-corresponding-source.tar.gz"
+          # A mismatched signing key, package or version cannot update the installed Beta.
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -x "$signer"
+          verify_apk() {
+            set -o pipefail
+            local info
+            info=$("${signer%/*}/aapt" dump badging "$1") || return 1
+            [[ "$info" == *"package: name='com.nuvio.livetv' versionCode='$2' versionName='$3'"* ]] || return 1
+            "$signer" verify --print-certs "$1" | sed -n '/^Signer #[0-9]* certificate SHA-256 digest:/p'
+          }
+          found=false
+          while IFS= read -r -d '' apk; do
+            name=$(basename "$apk")
+            suffix=${name#app-full-}
+            beta_cert=$(verify_apk "$out/NuvioPlusIPTV-$BETA-$suffix" "$((CODE - 1))" "$BETA")
+            return_cert=$(verify_apk "$apk" "$CODE" "$STABLE+from.$BETA")
+            if [ -z "$beta_cert" ] || [ "$beta_cert" != "$return_cert" ]; then
+              echo "::error::Stable return signing certificate differs from Beta"
+              exit 1
+            fi
+            cp "$apk" "$out/stable-return-$STABLE-for-$BETA-$suffix"
+            found=true
+          done < <(find app/build/outputs/apk/full/release -name '*.apk' -print0)
+          if [ "$found" != true ]; then echo "::error::No Stable APK built"; exit 1; fi
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.version.outputs.version }}
-          target_commitish: main
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ steps.version.outputs.commit }}
           name: Nuvio + IPTV ${{ steps.version.outputs.version }}
-          prerelease: true
+          prerelease: ${{ inputs.beta || false }}
+          make_latest: ${{ !inputs.beta }}
           files: |
             out/*.apk
-            out/openvpn2-corresponding-source.tar.gz
+            out/*openvpn2-corresponding-source.tar.gz
           body_path: out/release-notes.md
+
+      # Clear only lines that made it into this public Beta. Newer edits stay on dev.
+      - name: Clear published test notes
+        if: inputs.beta && hashFiles('out/used-test-notes') != ''
+        run: |
+          git fetch --no-tags origin dev
+          git worktree add --detach "$RUNNER_TEMP/notes" origin/dev
+          python3 .github/test-notes.py clear "$RUNNER_TEMP/notes/TEST_NOTES.md" out/release-notes.md
+          cd "$RUNNER_TEMP/notes"
+          if git diff --quiet -- TEST_NOTES.md; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Clear published Beta notes" -- TEST_NOTES.md
+          git push origin HEAD:dev || echo "::warning::Beta is published. Check TEST_NOTES.md for concurrent edits."
 
       # One link that always gives the newest APK (for a Downloader code):
       # https://github.com/<you>/<repo>/releases/download/downloader/NuvioPlusIPTV.apk
@@ -214,6 +269,7 @@ jobs:
       # has no version number, so the in-app updater ignores it, and in-app updates keep
       # working exactly as before.
       - name: Update the Downloader link (always the newest version)
+        if: ${{ !inputs.beta }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -232,6 +288,7 @@ jobs:
       # Brings the README from dev onto main, so the front page shows the newest one. Only the README
       # changes on main; the app that was just released is untouched.
       - name: Update the README on main
+        if: ${{ !inputs.beta }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

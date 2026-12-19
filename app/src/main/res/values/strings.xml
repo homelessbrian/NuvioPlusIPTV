@@ -446,6 +446,9 @@
     <string name="about_check_updates_subtitle">Download latest release</string>
     <string name="update_channel_stable">Stable</string>
     <string name="update_channel_beta">Beta</string>
+    <string name="update_channel_confirm_title">Switch to Beta?</string>
+    <string name="update_channel_confirm_message">You may receive several test builds a day. They can be unstable, crash or break features. Switching back offers the last Stable version when compatible. Otherwise, you’ll get the next Stable release.</string>
+    <string name="update_channel_confirm_action">Switch to Beta</string>
     <string name="update_channel_dialog_subtitle">Choose the type of updates you want to receive</string>
     <string name="update_channel_stable_description">Intended for everyday use.</string>
     <string name="update_channel_beta_description">Early updates that may contain bugs, break features, or behave unexpectedly.</string>
@@ -2641,6 +2644,7 @@
     <string name="cd_expand_sidebar">Expand sidebar</string>
 
     <string name="update_checking">Checking for updates…</string>
+    <string name="update_return_stable">Return to Stable %1$s</string>
     <string name="update_waiting_for_stable">You’ll receive the next stable release when it becomes available</string>
     <string name="update_download_complete">Download complete. Ready to install.</string>
     <string name="update_ready_closes">Download complete. The app closes while the update installs, which can take a minute. Open it again afterwards.</string>

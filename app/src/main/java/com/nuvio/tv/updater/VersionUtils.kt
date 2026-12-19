@@ -72,7 +72,9 @@ internal object VersionUtils {
 
     fun isRemoteNewer(remote: String?, local: String?): Boolean {
         val remoteVersion = parse(remote) ?: return false
-        val localVersion = parse(local) ?: return false
+        // The return APK runs Stable code but has a higher Android version code
+        // than the Beta it replaced. Rejoining must wait for the next Beta.
+        val localVersion = parse(local?.substringAfter("+from.")) ?: return false
         return remoteVersion > localVersion
     }
 }
