@@ -751,7 +751,7 @@ fun LiveTvPlayerScreen(
             selectedSportsSelection = com.nuvio.tv.livetv.sports.SportsWatchLaunch.SingleSelection(ch.key, eventId)
             sportsRepo?.rememberBackup(eventId, ch.key)
         }
-        viewModel.preview(ch)
+        viewModel.previewBackup(ch)
     }
     /** OK on another channel in a backups list: switch and keep the list open (the setting is on). */
     fun keepBackupsOpen(ch: LiveChannel): Boolean {

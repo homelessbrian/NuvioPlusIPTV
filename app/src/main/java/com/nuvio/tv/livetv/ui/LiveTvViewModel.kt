@@ -73,6 +73,7 @@ object LiveTvAppOpens {
 class LiveTvSession @Inject constructor(repository: LiveTvRepository, prefs: LiveTvPreferences) {
     internal val guideFilters by lazy { GuideFilterSession(repository, prefs) }
     val currentGroupId = MutableStateFlow<String?>(null)
+    internal var backupReturn: BackupGuideReturn? = null
     /**
      * The order Recently Watched shows while you stay in it. A channel played from that list is
      * saved as the most recent straight away, but the list itself doesn't jump under you: it moves
@@ -719,7 +720,7 @@ class LiveTvViewModel @Inject constructor(
         val pick = backupsFor(failed).firstOrNull { it.key != failedKey && canTry(it) } ?: return false
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${failed.name} won't play: switched to ${pick.name} (${pick.group})")
         com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_backup_switched, failed.name, pick.name, pick.group))
-        preview(pick)
+        previewBackup(pick, failed)
         return true
     }
 
@@ -797,11 +798,28 @@ class LiveTvViewModel @Inject constructor(
     fun previewGuideChannel(channel: LiveChannel, startFullscreen: Boolean = false) {
         val feeds = uiState.value.alternatives(channel.key)
         val picked = guideProbe?.checkedGuideFeed(channel, feeds) ?: channel
-        preview(if (picked.key == channel.key) channel else picked, startFullscreen = startFullscreen)
+        if (picked.key == channel.key) preview(channel, startFullscreen = startFullscreen)
+        else previewBackup(picked, channel, startFullscreen)
     }
 
     /** [watchedIn] is the group used for a selection outside the guide, such as Quick Channels. */
     fun preview(channel: LiveChannel, watchedIn: String? = null, startFullscreen: Boolean = false) {
+        startPreview(channel, watchedIn, startFullscreen, null)
+    }
+
+    /** Keep the guide position separate from the actual feed used for playback and history. */
+    internal fun previewBackup(channel: LiveChannel, station: LiveChannel? = playback.playingChannel, startFullscreen: Boolean = false) {
+        val origin = station?.let {
+            uiState.value.backupReturnFor(activeProfileId.value, it.key, channel.key, session.backupReturn)
+        }
+        startPreview(channel, null, startFullscreen, origin)
+    }
+
+    internal fun backupReturn(key: String?, ui: LiveTvUiState = uiState.value): BackupGuideReturn? =
+        session.backupReturn?.validFor(activeProfileId.value, key, ui)
+
+    private fun startPreview(channel: LiveChannel, watchedIn: String?, startFullscreen: Boolean, origin: BackupGuideReturn?) {
+        session.backupReturn = origin
         guideProbe?.stop()
         _catchup.value = null
         // Another channel from a provider that's recording: the recording holds a connection.
@@ -830,7 +848,9 @@ class LiveTvViewModel @Inject constructor(
             }
             prefs.recordWatched(channel.key, addToRecent = addToRecent)
             val user = prefs.userState.first()
-            if (shown != null) {
+            if (origin != null) {
+                if (origin.profile == activeProfileId.value) prefs.setLastGroup(origin.group)
+            } else if (shown != null) {
                 if (channelInGroup(channel, shown, user)) {
                     prefs.setLastGroup(shown)
                     // Recently Watched brings you back to this group later (not to Recently
@@ -961,6 +981,7 @@ class LiveTvViewModel @Inject constructor(
      */
     suspend fun groupToShow(channel: LiveChannel): String? {
         val ui = awaitGroups() ?: uiState.value
+        backupReturn(channel.key, ui)?.let { return it.group }
         // A channel started from a Sports match card: its own category (the playlist group it belongs to), with it
         // selected. It used to land on All channels: the last group (often All channels, which holds every channel) or
         // groupFor(), which answers All channels whenever that group is shown.
@@ -2279,7 +2300,9 @@ class LiveTvViewModel @Inject constructor(
         if (list.isEmpty()) return null
         val dir = if (settings.value.reverseZap) -direction else direction
         val ui = uiState.value
-        val key = ui.rowKey(currentKey, if (settings.value.zapMode == ZapMode.ALL || ui.channels.isEmpty()) ui.allRows else ui.selectedRows)
+        val all = settings.value.zapMode == ZapMode.ALL || ui.channels.isEmpty()
+        val anchor = if (all) null else backupReturn(currentKey, ui)?.takeIf { it.group == ui.selectedGroupId }
+        val key = anchor?.row ?: ui.rowKey(currentKey, if (all) ui.allRows else ui.selectedRows)
         val found = list.indexOfFirst { it.key == key }
         // Playing from one spot, zapping in another spot's group: start from that channel's spot here.
         val idx = if (found >= 0) found else list.indexOfFirst {
