@@ -4,6 +4,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class BackupChannelNameTest {
+    @Test fun qualityMatchDoesNotLeakBetweenFeeds() {
+        val matchers = ChannelNameMatchers()
+        val names = listOf("News 4K", "Weather", "Channel 1080i", "Music HD", "720p", "SD", "BBC", "Drama ᴴᴰ")
+        repeat(3) {
+            for (name in names) assertEquals(name, backupQuality(name), backupQuality(name, matchers))
+        }
+    }
+
     @Test
     fun `one worker can reuse matchers without changing provider name matching`() {
         val normalizer = backupNameNormalizer()

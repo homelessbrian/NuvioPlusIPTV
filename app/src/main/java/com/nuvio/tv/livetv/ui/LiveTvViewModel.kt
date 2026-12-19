@@ -2463,13 +2463,14 @@ private val BACKUP_QUALITY_HD = Regex("""\b(hd|720p?)\b""")
 private val BACKUP_QUALITY_SD = Regex("""\bsd\b""")
 
 /** The quality written in a channel's name ("4K", "FHD", "HD", "SD"), or null. */
-internal fun backupQuality(name: String): String? {
+internal fun backupQuality(name: String, matchers: ChannelNameMatchers? = null): String? {
     val n = name.lowercase()
+    fun contains(pattern: Regex) = matchers?.forText(pattern, n)?.find() ?: pattern.containsMatchIn(n)
     return when {
-        BACKUP_QUALITY_4K.containsMatchIn(n) -> "4K"
-        BACKUP_QUALITY_FHD.containsMatchIn(n) -> "FHD"
-        BACKUP_QUALITY_HD.containsMatchIn(n) || n.contains("ᴴᴰ") -> "HD"
-        BACKUP_QUALITY_SD.containsMatchIn(n) -> "SD"
+        contains(BACKUP_QUALITY_4K) -> "4K"
+        contains(BACKUP_QUALITY_FHD) -> "FHD"
+        contains(BACKUP_QUALITY_HD) || n.contains("ᴴᴰ") -> "HD"
+        contains(BACKUP_QUALITY_SD) -> "SD"
         else -> null
     }
 }
@@ -2659,7 +2660,7 @@ internal fun prepareGuideLists(
     }
 
     fun countRows(list: List<LiveChannel>): Int =
-        stations?.let { index -> list.distinctBy { index.station(it.key) }.size } ?: list.size
+        stations?.let { index -> list.mapTo(HashSet()) { index.station(it.key) }.size } ?: list.size
     // The special groups' names, in the app's language when a context was given.
     val localized = context?.withAppLocale()
     fun groupTitle(resId: Int, fallback: String): String = localized?.getString(resId) ?: fallback

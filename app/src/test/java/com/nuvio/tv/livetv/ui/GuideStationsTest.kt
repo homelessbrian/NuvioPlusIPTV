@@ -20,6 +20,19 @@ class GuideStationsTest {
     )
     private val espn = listOf("US: ESPN HD", "ESPN (Backup)", "ESPN 4K", "ESPN FHD", "ESPN").mapIndexed { i, name -> feed(i + 1, name, "ESPN.us") }
 
+    @Test fun filteredRowsAllocateAlternativesOnlyForPresentSiblingsAndKeepTheBestAtTheFirstPosition() {
+        val other = feed(2, "Other Channel")
+        val index = GuideStations.build(espn + other, options, sources)
+        val single = index.rows(listOf(espn[1], other))
+        assertEquals(espn[1].key, single.representative[index.station(espn[1].key)])
+        assertTrue(single.alternatives.isEmpty())
+
+        val group = index.rows(listOf(espn[0], other, espn[3], espn[2]))
+        assertEquals(listOf(espn[3], other), group.channels)
+        assertEquals(listOf(espn[3], espn[2], espn[0]), group.alternatives[index.station(espn[0].key)])
+        assertEquals(espn.reversed(), index.backups(espn[0].key))
+    }
+
     @Test fun fiveProvidersShareOneRowAndKeepOriginalFeeds() {
         val list = espn + feed(2, "ESPN2")
         val index = GuideStations.build(list, options, sources)
