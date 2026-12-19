@@ -1,0 +1,35 @@
+{
+  "name": "Nuvio Plus IPTV - Android + Codex",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "installGradle": false,
+      "installMaven": false
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/nordcominc/devcontainer-features/android-sdk:1.2.0": {
+      "platform": "36",
+      "build_tools": "36.0.0",
+      "extra_packages": "ndk;29.0.14206865 cmake;3.22.1"
+    }
+  },
+  "postCreateCommand": "npm install --global @openai/codex",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "fwcd.kotlin",
+        "vscjava.vscode-java-pack",
+        "redhat.java"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.autoSave": "afterDelay"
+      }
+    }
+  },
+  "forwardPorts": [8080, 8081, 3000],
+  "remoteUser": "vscode"
+}
