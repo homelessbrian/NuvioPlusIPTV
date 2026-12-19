@@ -4,10 +4,13 @@ import com.nuvio.tv.livetv.model.GuideListings
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.ChannelPlacement
 
-private val otherGuidePlaceholders = setOf("", "schedule unavailable", "no schedule", "check back later", "no event")
+private val otherGuidePlaceholders = setOf(
+    "", "schedule unavailable", "no schedule", "check back later", "no event",
+    "no scheduled event", "no scheduled events", "no event scheduled", "no events scheduled",
+)
 
 internal fun isExplicitGuidePlaceholder(title: String): Boolean =
-    LiveTvRepository.isPlaceholderTitle(title) || title.trim().lowercase() in otherGuidePlaceholders
+    LiveTvRepository.isPlaceholderTitle(title) || title.trim().removeSuffix(".").lowercase() in otherGuidePlaceholders
 
 /** A small amount of evidence per feed, never a retained copy of its programme rows. */
 internal class GuideListingCoverage(channels: List<LiveChannel>) {
