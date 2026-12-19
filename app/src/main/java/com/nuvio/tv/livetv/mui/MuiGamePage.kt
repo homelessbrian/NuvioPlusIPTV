@@ -223,10 +223,11 @@ internal fun MuiGamePage(
     val suggestNuvioSports by vm.repo.suggestNuvioSports.collectAsStateWithLifecycle()
     val follows by vm.follows.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val playingKey by vm.playingKey.collectAsStateWithLifecycle()
+    val window by vm.sportsWindow.collectAsStateWithLifecycle()
+    val playingKey = window?.key
     // Board 33: the video window beside the score (Sports settings › video window, as on the classic page). OK on a
     // channel plays it there; OK again on the channel playing goes full screen.
-    val windowInUse by vm.windowInUse.collectAsStateWithLifecycle()
+    val windowInUse = window != null
     val hasChannels by vm.hasChannels.collectAsStateWithLifecycle()
     val channelChecks by vm.channelChecks.collectAsStateWithLifecycle()
     val checksPaused by vm.probeBlockedByPlayback.collectAsStateWithLifecycle()
@@ -533,7 +534,7 @@ internal fun MuiGamePage(
             // ---- what the tab shows
             when (tabKey) {
                 TAB_CHANNELS -> channelsTab(
-                    ev = ev, rows = displayRows, bestKey = bestKey, checks = channelChecks, showChecks = showChecks, playingKey = playingKey,
+                    ev = ev, rows = displayRows, bestKey = bestKey, checks = channelChecks, showChecks = showChecks, playingKey = playingKey.takeIf { window?.eventId == ev.id },
                     guideNow = guideNow, now = now, use24h = use24h, matching = matching, sortedBest = settings.bestChannelFirst,
                     summary = { if (showChecks && displayRows.isNotEmpty()) {
                         if (manuallyChecked && checksPaused) stringResource(R.string.iptv_sports_recheck_paused) to Mui.Dim

@@ -16,6 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -197,6 +199,7 @@ class SportsViewModel @Inject constructor(
         SportsLaunch.openedFromSports(event.id)
         SportsLaunch.pickGame(event.id, match.channel.key)
         playback.play(match.channel)
+        selectWindow(match.channel.key)
         return true
     }
 
@@ -241,6 +244,7 @@ class SportsViewModel @Inject constructor(
             channelProbeHost.stopAndJoin()
             if (request != playbackRequest || !stillAllowed()) return@launch
             playback.play(m.channel)
+            selectWindow(m.channel.key)
             onStarted()
             if (rememberWatched) runCatching { livePrefs.recordWatched(m.channel.key) }
         }
@@ -274,17 +278,34 @@ class SportsViewModel @Inject constructor(
             }
             if (request != playbackRequest || !stillAllowed()) return@launch
             playback.play(ch)
+            selectWindow(ch.key)
             onReady()
         }
     }
 
     // ---- the video window (the same player as Live TV's preview and full screen)
 
+    // Do not carry an explicit selection over to another tune from Home or the Guide.
+    private val windowSelection = MutableStateFlow<SportsWindow?>(null)
+
+    private fun selectWindow(key: String) {
+        windowSelection.value = SportsWindow(key, SportsLaunch.pickedGame(key))
+    }
+
     /** The channel playing now (null: nothing), for the PLAYING tags and the window. */
     val playingKey: StateFlow<String?> = playback.state
         .map { if (it.catchupTitle == null) it.channelKey else null }
         .distinctUntilChanged()
+        .onEach { key -> if (key != windowSelection.value?.key) windowSelection.value = null }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Resolve once across all games, even if the highlighted row only contains one of them. */
+    internal val sportsWindow: StateFlow<SportsWindow?> = combine(
+        playingKey, windowSelection, events, matches, now
+    ) { key, selection, games, channels, time ->
+        resolveSportsWindow(key, selection, games, channels, time)
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), null)
 
     /**
      * Anything in the window at all (a channel, a replay, a highlight, playing or paused): the
@@ -358,6 +379,7 @@ class SportsViewModel @Inject constructor(
         if (playback.playingChannel?.key == m.channel.key && playingKey.value != null) {
             cancelPendingPlayback()
             channelProbeHost.stop()
+            selectWindow(m.channel.key)
             resumeChecks()
             return
         }
