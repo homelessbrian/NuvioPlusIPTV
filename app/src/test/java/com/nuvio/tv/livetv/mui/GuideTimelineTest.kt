@@ -84,6 +84,22 @@ class GuideTimelineTest {
         assertEquals(page, page.around(0, 24 * hour))
     }
 
+    @Test fun catchupReusesTheWindowAndClampsTheLastPartialPage() {
+        val origin = 7 * 24 * hour
+        val page = GuideTimeline.open(origin, origin + 24 * hour, origin + hour, today = true, daysAhead = 3)
+        val earliest = origin - 17 * hour
+        val first = page.earlier(earliest)
+        assertEquals(origin - 6 * hour, first.start)
+        val next = first.around(first.start + 3 * hour, first.start + 4 * hour, earliest)
+        assertEquals(first.start - 8 * hour, next.start)
+        assertEquals(18 * hour, next.end - next.start)
+        assertEquals(first.start + 10 * hour, next.end)
+        assertEquals(next, next.around(first.start + 3 * hour, first.start + 4 * hour, earliest))
+        val last = next.earlier(earliest)
+        assertEquals(earliest, last.start)
+        assertEquals(last, last.earlier(earliest))
+    }
+
     @Test fun catchupSlidesWithoutLosingTheSelectionAndCanReturnThroughNow() {
         val origin = 7 * 24 * hour
         val page = GuideTimeline.open(origin, origin + 24 * hour, origin + hour, today = true, daysAhead = 3)

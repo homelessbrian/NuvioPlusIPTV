@@ -12,8 +12,8 @@ private const val HOUR = 3_600_000L
 private const val SLOT = HOUR / 2
 
 /**
- * The first page keeps the usual date-picker window. Read six more hours near
- * either edge, retaining about a day of listings around the cursor.
+ * The first page keeps the usual date-picker window. Retain about a day of
+ * listings around the cursor, with a shorter window for catch-up.
  * Times are elapsed hours. Local midnight can be 23 or 25 hours from the last.
  */
 internal data class GuideTimeline(
@@ -25,7 +25,10 @@ internal data class GuideTimeline(
 ) {
     fun earlier(earliest: Long): GuideTimeline {
         if (start <= earliest) return this
-        val from = maxOf(earliest, start - 6 * HOUR)
+        // Keep the first request small. After that, reuse the 18-hour archive
+        // window for longer between shifts, with ten hours of overlap.
+        val step = if (start < origin) 8 * HOUR else 6 * HOUR
+        val from = maxOf(earliest, start - step)
         // While in catch-up keep enough overlap to reverse direction without
         // retaining every show from the archive back to tonight.
         val span = if (from < origin) 18 * HOUR else maxOf(24 * HOUR, firstEnd - origin)

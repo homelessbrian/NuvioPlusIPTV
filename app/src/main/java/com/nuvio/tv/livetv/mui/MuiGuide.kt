@@ -540,9 +540,13 @@ internal fun MuiGuide(
     val accessibility = androidx.compose.ui.platform.LocalContext.current
         .getSystemService(android.view.accessibility.AccessibilityManager::class.java)
     val exposeAll = accessibility?.isEnabled == true
-    val renderWindow by remember(hScroll, ppmPx, windowStart, exposeAll) {
+    val renderWindow by remember(hScroll, ppmPx, windowStart, baseStart, exposeAll) {
         androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
-            if (exposeAll) null else guideRenderWindow(windowStart, hScroll.value, hScroll.viewportSize, ppmPx)
+            when {
+                exposeAll -> null
+                windowStart < baseStart -> archiveRenderWindow(windowStart, hScroll.value, hScroll.viewportSize, ppmPx)
+                else -> guideRenderWindow(windowStart, hScroll.value, hScroll.viewportSize, ppmPx)
+            }
         }
     }
     // Up and Down at the ends of the list: a tap goes round, a hold stops; held on at the top, up to the tabs.
@@ -1323,6 +1327,19 @@ internal fun guideRenderWindow(start: Long, offset: Int, width: Int, pixelsPerMi
     val left = kotlin.math.floor(offset / slot).toLong() - 1
     val right = kotlin.math.ceil((offset.toDouble() + width) / slot).toLong() + 1
     return (start + left * HALF_HOUR)..(start + right * HALF_HOUR)
+}
+
+/** Keep a small band of titles ready while moving back. Focus still moves one show at a time. */
+internal fun archiveRenderWindow(start: Long, offset: Int, width: Int, pixelsPerMinute: Float): LongRange? {
+    if (width <= 0 || pixelsPerMinute <= 0f) return null
+    val slot = 30.0 * pixelsPerMinute
+    // A half-hour start is rounded down to whole pixels by slotScrollPx.
+    // Snap back to the nearest slot before grouping, so moving the page
+    // under the same selection cannot put it in a different band.
+    val nearest = kotlin.math.round(offset / slot).toLong()
+    val band = nearest / 4 * 4
+    val visible = kotlin.math.ceil(width / slot).toLong()
+    return (start + (band - 1) * HALF_HOUR)..(start + (band + 4 + visible) * HALF_HOUR)
 }
 
 /** Holding Left back through catch-up: the time between steps (the classic guide's pace felt right; faster flew past shows). */
