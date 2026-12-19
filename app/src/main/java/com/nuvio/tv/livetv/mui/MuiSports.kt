@@ -1340,7 +1340,11 @@ internal fun LiveTodayRow(
             contentPadding = pad,
         ) {
             itemsIndexed(events, key = { _, event -> event.id }) { index, event ->
-                val opener = if (index == 0) first else remember { FocusRequester() }
+                // If a live update removes the saved game, re-enter on the leading visible card.
+                val leading by remember(state, index) {
+                    androidx.compose.runtime.derivedStateOf { state.firstVisibleItemIndex == index }
+                }
+                val opener = if (leading) first else remember { FocusRequester() }
                 card(event, opener)
             }
         }

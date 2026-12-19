@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -91,15 +92,15 @@ class SportsColumnTest {
     }
 
     @Test fun downFromFullScreenStartsOnFirstGameAndRemembersHorizontalMoves() {
-        val games = List(8) {
+        val games = mutableStateOf(List(20) {
             SportsEvent("$it", "nhl", 0L, true, GameState.LIVE, "Game $it", null, null, null, null)
-        }
+        })
         lateinit var state: LazyListState
         compose.setContent {
             state = rememberLazyListState()
             Column {
                 Box(Modifier.offset(x = 324.dp).size(110.dp, 36.dp).testTag("full").focusable())
-                LiveTodayRow(games, state) { event, requester ->
+                LiveTodayRow(games.value, state) { event, requester ->
                     Box(Modifier.size(200.dp, 110.dp).testTag(event.id).focusRequester(requester).focusable())
                 }
             }
@@ -118,5 +119,12 @@ class SportsColumnTest {
         move("1", Key.DirectionUp, "full")
         move("full", Key.DirectionDown, "1")
         move("1", Key.DirectionLeft, "0")
+
+        // Refresh while on the controls, after scrolling beyond the first screen.
+        repeat(8) { i -> move("$i", Key.DirectionRight, (i + 1).toString()) }
+        move("8", Key.DirectionUp, "full")
+        compose.runOnIdle { games.value = games.value.filterNot { it.id == "8" } }
+        compose.waitForIdle()
+        move("full", Key.DirectionDown, "9")
     }
 }
