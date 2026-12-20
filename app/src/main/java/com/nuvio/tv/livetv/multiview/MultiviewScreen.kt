@@ -99,7 +99,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The channel picker and Sports games share one session. Leaving it hands P1 to the
+ * The channel picker and Sports games share one session. Leaving it hands the selected stream to the
  * fullscreen player through [onSingle], or uses [onBack] when there is nothing to resume.
  * Selections live only for this screen visit. Navigation and saved state contain no stream links.
  */
@@ -170,17 +170,19 @@ fun MultiviewScreen(
     // Kept current every composition: the session asks it when a pane's channel won't play.
     val backupRef = remember { arrayOfNulls<(Int, LiveChannel, Set<String>) -> LiveChannel?>(1) }
     val session = remember {
-        // The guide and Sports share one player. Multiview owns independent players and audio.
-        viewModel.playback.stop()
-        viewModel.playback.releaseNow()
         val preferredLayout = request?.let { r -> MultiviewLayout.entries.first { it.paneCount == r.panes.coerceIn(1, 4) } }
             ?: restore?.layout
             ?: MultiviewLayoutMemory.load(context.applicationContext)
             ?: MultiviewLayout.TWO
         MultiviewPlaybackSession(
-            context.applicationContext,
+            context.applicationContext, viewModel.playback,
             initialLayout = initialChannels.layout(
-                preferredLayout, minimumPanes = if (request != null || queued.isEmpty()) preferredLayout.paneCount else 2,
+                preferredLayout, minimumPanes = when {
+                    request != null || restore != null -> preferredLayout.paneCount
+                    queued.isNotEmpty() -> 2
+                    originalKey != null -> maxOf(2, preferredLayout.paneCount)
+                    else -> preferredLayout.paneCount
+                },
             ),
             mayPlayChannel = { channel ->
                 viewModel.activeProfileId.value == openingProfile &&
@@ -217,7 +219,10 @@ fun MultiviewScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var editorOpen by remember { mutableStateOf(true) }
     var layoutOpen by remember { mutableStateOf(false) }
-    var editedPane by remember { mutableIntStateOf(restore?.editedPane ?: if (request?.channelKey != null && request.panes > 1) 1 else 0) }
+    var editedPane by remember {
+        // Don't briefly offer to replace P1 while its allowed channel list loads.
+        mutableIntStateOf(restore?.editedPane ?: initialChannels.keys.size.takeIf { it < state.layout.paneCount } ?: 0)
+    }
     val paneFocus = remember { List(4) { FocusRequester() } }
     val editFocus = remember { FocusRequester() }
     val focusScope = rememberCoroutineScope()
@@ -287,15 +292,15 @@ fun MultiviewScreen(
             leaveChangedProfile()
             return
         }
-        val primaryKey = session.state.value.panes.firstOrNull()?.channelKey
-        val channelKey = primaryKey ?: originalKey
-        val eventId = (if (primaryKey != null) paneEvents[0] else originalEvent)
+        val selected = session.returnPane()
+        val channelKey = selected?.let { session.state.value.panes[it].channelKey } ?: originalKey
+        val eventId = (if (selected != null) paneEvents[selected] else originalEvent)
             ?: games.firstOrNull { game -> game.channels.any { it.channel.key == channelKey } }?.event?.id
         val sportsSource = channelKey != null &&
             viewModel.allowedChannels.value.none { it.key == channelKey } &&
             (startOnSports || eventId != null || channelKey.startsWith(ADDON_KEY))
         profileExitRequested[0] = true
-        session.release()
+        session.finish(selected)
         if (channelKey != null) {
             SportsWatchLaunch.returnToSingle(openingProfile, channelKey, eventId, sportsSource, reopenSportsStrip)
             onSingle()
@@ -310,6 +315,9 @@ fun MultiviewScreen(
         onDispose { lease?.close() }
     }
     DisposableEffect(session, lifecycleOwner) {
+        if (!profileExitRequested[0] && viewModel.activeProfileId.value == openingProfile) {
+            session.offerLivePlayer(originalKey.takeIf { restore == null })
+        }
         fun foreground() {
             if (profileExitRequested[0]) return
             // UI collectors can still contain the previous foreground snapshot at ON_RESUME.
@@ -317,8 +325,6 @@ fun MultiviewScreen(
                 leaveChangedProfile()
                 return
             }
-            viewModel.playback.stop()
-            viewModel.playback.releaseNow()
             session.validateAllowedChannels(validNow())
             session.onForeground()
         }

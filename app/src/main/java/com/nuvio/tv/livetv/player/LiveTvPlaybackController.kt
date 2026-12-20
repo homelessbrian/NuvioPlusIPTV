@@ -80,7 +80,8 @@ class LiveTvPlaybackController @Inject constructor(
     private val stalker: StalkerGateway,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val adaptiveBuffer = AdaptiveLiveBuffer(scope, ::isAdaptiveRemoteLiveSource) {
+    private var adaptiveBuffer = newLiveBuffer()
+    internal fun newLiveBuffer() = AdaptiveLiveBuffer(scope, ::isAdaptiveRemoteLiveSource) {
         currentChannel?.let { tryChannelBackup(it, "could not rebuild its live buffer") }
     }
 
@@ -90,13 +91,16 @@ class LiveTvPlaybackController @Inject constructor(
      * The playing channel's audio sync (see [ChannelAudioSync]), read as the sound is played so a
      * change applies at once. Channels with none set cost nothing.
      */
-    private fun withAudioSync(source: androidx.media3.exoplayer.source.MediaSource): androidx.media3.exoplayer.source.MediaSource =
+    internal fun withAudioSync(
+        source: androidx.media3.exoplayer.source.MediaSource,
+        paneKey: String? = null,
+    ): androidx.media3.exoplayer.source.MediaSource =
         // AudioDelayMediaSource moves the sound earlier by what it's given (it makes up for a
         // Bluetooth headset's lag in movies); our value is "sound later", so it goes in negative.
-        com.nuvio.tv.ui.screens.player.AudioDelayMediaSource(source) { -ChannelAudioSync.ms(currentChannel?.key) * 1000L }
+        com.nuvio.tv.ui.screens.player.AudioDelayMediaSource(source) { -ChannelAudioSync.ms(paneKey ?: currentChannel?.key) * 1000L }
 
     var adaptiveLiveBufferEnabled: Boolean = false
-        set(value) { field = value; adaptiveBuffer.enabled = value }
+        set(value) { field = value; adaptiveBuffer.enabled = value && adaptiveBuffer.paneBytes == 0 }
 
     private var _player: ExoPlayer? = null
     val player: ExoPlayer? get() = _player
@@ -1096,6 +1100,97 @@ class LiveTvPlaybackController @Inject constructor(
         return _player ?: buildPlayer().also { _player = it; adaptiveBuffer.attach(it); installMediaSession(it) }
     }
 
+    // Live player handoff contributed by ghbarker (2026) for Nuvio + IPTV.
+    /** Only a live, unchanged provider request can be shared with a validated pane. */
+    internal fun canShareLivePlayer(key: String, requested: LiveChannel? = null): Boolean {
+        val ch = activeAddonChannel ?: currentChannel ?: return false
+        val p = _player ?: return false
+        if (ChannelPlacement.baseKeyOf(ch.key) != key || savedRecordingId != null ||
+            _recordingPlayback.value != null || _state.value.catchupTitle != null || _state.value.error != null ||
+            pendingProviderTune?.isActive == true || currentUrl == null || p.playerError != null ||
+            (p.playbackState != Player.STATE_READY && p.playbackState != Player.STATE_BUFFERING)
+        ) return false
+        return requested == null || (ch.sourceId == requested.sourceId && ch.url == requested.url &&
+            ch.drm == requested.drm && ch.stalkerRef == requested.stalkerRef &&
+            (ch.stalkerRef != null || ch.headers == requested.headers))
+    }
+
+    /** A custom group can have its own display key. The Guide will ask for the base key. */
+    internal fun resumeSharedChannel(channel: LiveChannel): Boolean {
+        if (!canShareLivePlayer(channel.key, channel)) return false
+        if (currentChannel?.key != channel.key) {
+            currentChannel = currentChannel?.copy(key = channel.key)
+            activeAddonChannel = activeAddonChannel?.copy(key = channel.key)
+            _state.value = _state.value.copy(channelKey = channel.key)
+        }
+        setPaneBudget(0)
+        return true
+    }
+
+    internal fun setPaneBudget(bytes: Int) {
+        adaptiveBuffer.paneBytes = bytes
+        adaptiveBuffer.enabled = bytes == 0 && adaptiveLiveBufferEnabled
+    }
+
+    internal fun paneHandoff(channel: LiveChannel, mime: String?): DirectTsHandoff? =
+        if (com.nuvio.tv.BuildConfig.FAST_TS_REWIND && fastTsCandidate(channel, channel.url, mime))
+            DirectTsHandoff(scope) else null
+
+    /** A pane created in the grid is already decoding. Install the single-screen observers
+     * and the actual resolved source before the Guide receives its normal channel handoff. */
+    internal fun continueFromPane(
+        p: ExoPlayer, source: LiveChannel, resolved: LiveChannel, policy: StalkerMediaPolicy?,
+        mime: String?, fallback: LiveStreamFormats.HlsFallback?, buffer: AdaptiveLiveBuffer,
+        response: DirectTsHandoff?,
+    ) {
+        releaseNow()
+        releaseJob?.cancel()
+        _player = p
+        currentChannel = source.copy(headers = resolved.headers)
+        currentUrl = resolved.url
+        directResponse = response
+        sawLive = p.isCurrentMediaItemLive
+        LiveWatching.sourceId = source.sourceId
+        activeStalkerRef = source.stalkerRef
+        stalkerMediaPolicy = policy
+        stalkerMimeType = mime.takeIf { policy != null }
+        activeAddonChannel = source.takeIf { com.nuvio.tv.livetv.data.AddonChannels.isRef(it.url) }
+        hlsFallback = fallback
+        forcedMime = mime
+        formatGuess = 0
+        triedBackups.clear()
+        triedBackupUrls.clear()
+        recentStalls.clear()
+        fallbackUrls.clear()
+        decoderFallback.reset()
+        neverStartedCount = 0
+        audioHandled = false
+        audioPrefPending = true
+        captionsHandled = false
+        resetFrameRate()
+        LiveCaptions.reset()
+        captionWatch?.cancel()
+        _state.value = LivePlaybackState(
+            channelKey = source.key, isPlaying = p.isPlaying, isBuffering = p.playbackState == Player.STATE_BUFFERING,
+            videoWidth = p.videoSize.width, videoHeight = p.videoSize.height, pixelRatio = p.videoSize.pixelWidthHeightRatio,
+        )
+        adaptiveBuffer = buffer
+        setPaneBudget(0)
+        adaptiveBuffer.attach(p)
+        p.setAudioAttributes(p.audioAttributes, true)
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .clearVideoSizeConstraints()
+            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+            .build()
+        p.volume = 1f
+        p.bindLivePlayer()
+        installMediaSession(p)
+        startStallWatch()
+        // Reuse the ordinary cancellation-safe route grace period if navigation is interrupted.
+        attach()
+        detach()
+    }
+
     /** Releases the player shortly after the last screen detaches (lets route changes hand it over). */
     fun detach() {
         attachCount = (attachCount - 1).coerceAtLeast(0)
@@ -1306,7 +1401,13 @@ class LiveTvPlaybackController @Inject constructor(
             stopShift()
         }
         val retiring = timeshift.pendingLiveRelease()?.takeIf { it.isActive } ?: directRelease
-        if (!sourceLater && retiring?.isActive == true) {
+        // A promoted pane already has its own response. Waiting for P1 to disconnect would
+        // stop this player before the same-source check below, then reopen its stream.
+        val continuing = sameSource && catchupTitle == null && reconnectAttempt == 0 &&
+            _state.value.error == null && _player?.playbackState?.let {
+                it == Player.STATE_READY || it == Player.STATE_BUFFERING
+            } == true
+        if (!sourceLater && !continuing && retiring?.isActive == true) {
             // An HTTP disconnect can block. The player stays responsive while its previous
             // provider socket closes. The next tune, Stop or release cancels this request.
             _state.value = LivePlaybackState(channelKey = channel.key, isBuffering = true, catchupTitle = catchupTitle)
@@ -2346,8 +2447,16 @@ class LiveTvPlaybackController @Inject constructor(
 
     private val decoderFallback = LiveTvDecoderFallback()
 
-    private fun buildPlayer(): ExoPlayer {
-        val passthrough = audioPassthrough
+    /** The sink and load control are fixed when ExoPlayer is created. Give each pane
+     * its own buffer state so it can regain the full TV policy without a second tune. */
+    internal fun buildPanePlayer(buffer: AdaptiveLiveBuffer, bytes: Int): ExoPlayer {
+        buffer.paneBytes = bytes
+        return buildPlayer(buffer)
+    }
+
+    private fun buildPlayer(buffer: AdaptiveLiveBuffer = adaptiveBuffer): ExoPlayer {
+        val pane = buffer.paneBytes > 0
+        val passthrough = !pane && audioPassthrough
         val renderers = object : DefaultRenderersFactory(context) {
             override fun buildVideoRenderers(
                 context: android.content.Context,
@@ -2393,7 +2502,7 @@ class LiveTvPlaybackController @Inject constructor(
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
                     .build()
-                return sink?.let { adaptiveBuffer.wrapAudioSink(it, enableAudioTrackPlaybackParams) }
+                return sink?.let { buffer.wrapAudioSink(it, enableAudioTrackPlaybackParams) }
             }
 
             // Amlogic: H.264 channels that don't announce a frame rate get the one their video
@@ -2409,6 +2518,10 @@ class LiveTvPlaybackController @Inject constructor(
         }
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             .setEnableDecoderFallback(true)
+            .apply {
+                if (pane && com.nuvio.tv.livetv.multiview.MultiviewVideoWindows.feedFrameByFrame)
+                    forceDisableMediaCodecAsynchronousQueueing()
+            }
             // Asked each time a decoder opens: software only for a channel whose hardware
             // decoder failed (see onPlayerError), hardware as normal everywhere else.
             .setMediaCodecSelector { mime, secure, tunneling ->
@@ -2448,7 +2561,7 @@ class LiveTvPlaybackController @Inject constructor(
             // must not leave Media3's automatic Surface frame-rate hints active.
             .setVideoChangeFrameRateStrategy(androidx.media3.common.C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
             // On low-memory TVs, also stops downloading further ahead while memory is nearly full.
-            .setLoadControl(adaptiveBuffer.wrapLoadControl(loadControl, targetBufferBytes))
+            .setLoadControl(buffer.wrapLoadControl(loadControl, targetBufferBytes))
             // Take part in Android's audio focus like other media apps: when something else starts
             // playing sound (another app, a launcher's video wallpaper with sound…), Live TV pauses.
             .setAudioAttributes(
@@ -2456,59 +2569,61 @@ class LiveTvPlaybackController @Inject constructor(
                     .setUsage(androidx.media3.common.C.USAGE_MEDIA)
                     .setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MOVIE)
                     .build(),
-                /* handleAudioFocus = */ true
+                /* handleAudioFocus = */ !pane
             )
             .build()
-            .apply {
-                playWhenReady = true
-                addListener(listener)
-                // Choppy video ("slide show"): how many frames the box couldn't show in time,
-                // in the start-up report, so we can see when it starts and what was going on.
-                setVideoFrameMetadataListener(frameListener)
-                addAnalyticsListener(object : androidx.media3.exoplayer.analytics.AnalyticsListener {
-                    private var droppedTotal = 0L
-                    private var lastReportAt = 0L
-                    private fun eventId(event: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime): String? {
-                        if (tuneMediaId == null || event.windowIndex !in 0 until event.timeline.windowCount) return null
-                        return event.timeline.getWindow(event.windowIndex, androidx.media3.common.Timeline.Window()).mediaItem.mediaId
-                    }
-                    override fun onRenderedFirstFrame(
-                        eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
-                        output: Any, renderTimeMs: Long,
-                    ) {
-                        tuneReport.firstFrame(eventId(eventTime))
-                    }
-                    override fun onPlaybackStateChanged(
-                        eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
-                        state: Int,
-                    ) {
-                        if (state == Player.STATE_BUFFERING && fastPausePosition == null) tuneReport.buffering(eventId(eventTime))
-                        if (state == Player.STATE_ENDED) onFastSourceEnded(eventId(eventTime))
-                    }
-                    override fun onPlayerError(
-                        eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
-                        error: PlaybackException,
-                    ) {
-                        onFastSourceEnded(eventId(eventTime))
-                    }
-                    override fun onDroppedVideoFrames(
-                        eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
-                        droppedFrames: Int,
-                        elapsedMs: Long
-                    ) {
-                        droppedTotal += droppedFrames
-                        val now = System.currentTimeMillis()
-                        if (droppedFrames >= 10 && now - lastReportAt > 30_000) {
-                            lastReportAt = now
-                            val rt = Runtime.getRuntime()
-                            val usedMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024)
-                            com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-                                "Video dropped $droppedFrames frames in ${elapsedMs / 1000}s ($droppedTotal so far; app memory ${usedMb} of ${rt.maxMemory() / (1024 * 1024)} MB)"
-                            )
-                        }
-                    }
-                })
+            .also { if (!pane) it.bindLivePlayer() }
+    }
+
+    private fun ExoPlayer.bindLivePlayer() {
+        playWhenReady = true
+        addListener(listener)
+        // Choppy video ("slide show"): how many frames the box couldn't show in time,
+        // in the start-up report, so we can see when it starts and what was going on.
+        setVideoFrameMetadataListener(frameListener)
+        addAnalyticsListener(object : androidx.media3.exoplayer.analytics.AnalyticsListener {
+            private var droppedTotal = 0L
+            private var lastReportAt = 0L
+            private fun eventId(event: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime): String? {
+                if (tuneMediaId == null || event.windowIndex !in 0 until event.timeline.windowCount) return null
+                return event.timeline.getWindow(event.windowIndex, androidx.media3.common.Timeline.Window()).mediaItem.mediaId
             }
+            override fun onRenderedFirstFrame(
+                eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+                output: Any, renderTimeMs: Long,
+            ) {
+                tuneReport.firstFrame(eventId(eventTime))
+            }
+            override fun onPlaybackStateChanged(
+                eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+                state: Int,
+            ) {
+                if (state == Player.STATE_BUFFERING && fastPausePosition == null) tuneReport.buffering(eventId(eventTime))
+                if (state == Player.STATE_ENDED) onFastSourceEnded(eventId(eventTime))
+            }
+            override fun onPlayerError(
+                eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+                error: PlaybackException,
+            ) {
+                onFastSourceEnded(eventId(eventTime))
+            }
+            override fun onDroppedVideoFrames(
+                eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+                droppedFrames: Int,
+                elapsedMs: Long
+            ) {
+                droppedTotal += droppedFrames
+                val now = System.currentTimeMillis()
+                if (droppedFrames >= 10 && now - lastReportAt > 30_000) {
+                    lastReportAt = now
+                    val rt = Runtime.getRuntime()
+                    val usedMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024)
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                        "Video dropped $droppedFrames frames in ${elapsedMs / 1000}s ($droppedTotal so far; app memory ${usedMb} of ${rt.maxMemory() / (1024 * 1024)} MB)"
+                    )
+                }
+            }
+        })
     }
 
     // ---------------------------------------------------------------- picture watchdog
@@ -3257,6 +3372,7 @@ class LiveTvPlaybackController @Inject constructor(
         tuneReport.clear()
         tuneMediaId = null
         adaptiveBuffer.release()
+        setPaneBudget(0)
         stalkerMediaPolicy?.retire()
         stalkerMediaPolicy = null
         stalkerMimeType = null

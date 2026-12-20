@@ -118,6 +118,27 @@ class AdaptiveLiveBufferMediaTest {
         assertTrue(adaptive.shouldContinueLoading(parameters(0)))
     }
 
+    @Test fun `the same live player uses a pane budget only while in the grid`() {
+        val original = control()
+        val state = AdaptiveLiveLoadingState()
+        val adaptive = AdaptiveLiveLoadControl(original, state, LIMIT)
+        assertTrue(adaptive.shouldStartPlayback(parameters(250)))
+        assertFalse(adaptive.shouldContinueLoading(parameters(5_000)))
+        state.paneBytes = LIMIT
+        assertFalse(adaptive.shouldStartPlayback(parameters(999)))
+        assertTrue(adaptive.shouldStartPlayback(parameters(1_000)))
+        assertTrue(adaptive.shouldContinueLoading(parameters(7_999)))
+        assertFalse(adaptive.shouldContinueLoading(parameters(8_000)))
+        val block = original.allocator.allocate()
+        assertFalse(adaptive.shouldContinueLoading(parameters(1_000)))
+        assertTrue(adaptive.shouldStartPlayback(parameters(750)))
+        original.allocator.release(block)
+        state.paneBytes = 0
+        assertTrue(adaptive.shouldStartPlayback(parameters(250)))
+        assertFalse(adaptive.shouldContinueLoading(parameters(5_000)))
+        adaptive.onReleased(PlayerId.UNSET)
+    }
+
     @Test fun `enabled extension respects existing allocator byte cap and unknown timelines`() {
         val original = control(prioritizeTime = true)
         val state = AdaptiveLiveLoadingState().apply { enabled = true; liveSource = true }

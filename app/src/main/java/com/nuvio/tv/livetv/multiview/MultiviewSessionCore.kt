@@ -58,6 +58,7 @@ internal class MultiviewSessionCore(
     /** A pane that couldn't even be set up: the reason goes to the report instead of being lost. */
     private val onSetupFailed: (Int, LiveChannel, Exception) -> Unit = { _, _, _ -> },
     /** The setup-failure line shown in a pane, in the app's language when the caller has one. */
+    private val reusePlayer: (Int, LiveChannel) -> MultiviewPanePlayer? = { _, _ -> null },
     private val setupErrorText: () -> String = { "This TV couldn't start this stream. Try another channel." },
 ) {
     var layout: MultiviewLayout = initialLayout
@@ -276,6 +277,27 @@ internal class MultiviewSessionCore(
         onChanged()
     }
 
+    /** The audio follows pane focus, independently of the pane being edited in the picker. */
+    fun returnPane(): Int? {
+        val visible = 0 until layout.paneCount
+        fun available(id: Int) = channels[id] != null && playbackAt(id).error == null
+        return focusedPane.takeIf { available(it) }
+            ?: visible.firstOrNull { available(it) && playbackAt(it).isPlaying }
+            ?: visible.firstOrNull { available(it) }
+            ?: visible.firstOrNull { channels[it] != null }
+    }
+
+    /** Remove one owner before release() silences and tears down the remaining panes. */
+    fun takeForSingle(id: Int): MultiviewPanePlayer? {
+        if (released || !isForeground || !isVisible(id)) return null
+        val channel = channels[id] ?: return null
+        if (!isChannelAllowed(channel) || playbackAt(id).error != null) return null
+        val player = players[id] ?: return null
+        players[id] = null
+        channels[id] = null
+        return player
+    }
+
     fun release() {
         if (released) return
         isForeground = false
@@ -304,6 +326,12 @@ internal class MultiviewSessionCore(
         }
         if (players[paneId] != null) return
         try {
+            // An existing broadcast is already prepared. Leave its decoder and buffer alone.
+            reusePlayer(paneId, channel)?.let {
+                players[paneId] = it
+                setupErrors[paneId] = null
+                return
+            }
             val player = createPlayer(
                 paneId, MultiviewBufferBudget.bytesPerPane(totalBufferBytes), onChanged,
             )

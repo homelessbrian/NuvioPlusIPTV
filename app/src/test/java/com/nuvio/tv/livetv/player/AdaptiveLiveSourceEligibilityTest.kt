@@ -67,6 +67,25 @@ class AdaptiveLiveSourceEligibilityTest {
         if (::directory.isInitialized) directory.deleteRecursively()
     }
 
+    @Test fun `only an unchanged live request can return from a custom group without a retune`() {
+        val base = channel("provider", "first", "https://fixture.invalid/live.ts")
+        val placed = base.copy(key = com.nuvio.tv.livetv.model.ChannelPlacement.keyFor(base.key, "weekend"))
+        val player = mockk<ExoPlayer>(relaxed = true)
+        every { player.playbackState } returns androidx.media3.common.Player.STATE_READY
+        every { player.playerError } returns null
+        setField(controller, "_player", player)
+        setField(controller, "currentChannel", placed)
+        setField(controller, "currentUrl", base.url)
+        assertFalse(controller.resumeSharedChannel(base.copy(url = "https://fixture.invalid/changed.ts")))
+        assertFalse(controller.resumeSharedChannel(base.copy(headers = mapOf("X-Test" to "different"))))
+        assertFalse(controller.resumeSharedChannel(base.copy(sourceId = "other")))
+        assertTrue(controller.resumeSharedChannel(base))
+        assertEquals(base.key, controller.playingChannel?.key)
+        assertEquals(base.key, controller.state.value.channelKey)
+        every { player.playbackState } returns androidx.media3.common.Player.STATE_ENDED
+        assertFalse(controller.resumeSharedChannel(base))
+    }
+
     @Test fun `addon replay reused key is excluded while native live DVR and continuous IPTV TS remain eligible`() {
         val player = mockk<ExoPlayer>(relaxed = true)
         var item = liveItem("https://fixture.invalid/live.m3u8")

@@ -507,6 +507,65 @@ class MultiviewSessionCoreTest {
         assertEquals(0, h.focus.requests)
     }
 
+    @Test
+    fun `opening the grid and leaving from the picker never prepares or releases the borrowed player`() {
+        val h = Harness()
+        val original = FakePlayer(0, MIB, h)
+        h.players.add(original)
+        h.offer = { id, ch -> original.takeIf { id == 0 && ch.key == "first" } }
+        h.core.onForeground()
+        h.core.assignChannel(0, channel("first"))
+        assertSame(original, h.core.playerAt(0))
+        assertTrue(original.playingValue && original.audibleValue)
+        h.core.focusPane(1)
+        assertEquals(0, h.core.returnPane())
+        assertSame(original, h.core.takeForSingle(0))
+        assertNull(h.core.takeForSingle(0))
+        h.core.release()
+        assertTrue(original.playingValue)
+        assertFalse(h.events.any { it.startsWith("create:") || it.startsWith("prepare:") || it.startsWith("release:") })
+    }
+
+    @Test
+    fun `back keeps the selected pane alive and closes exactly the others`() {
+        for (id in 0..3) {
+            val h = Harness()
+            h.openFour()
+            h.core.focusPane(id)
+            val selected = h.current(id)
+            h.events.clear()
+            assertEquals(id, h.core.returnPane())
+            assertSame(selected, h.core.takeForSingle(id))
+            h.core.release()
+            h.core.onBackground()
+            h.focus.dispatch(false)
+            assertEquals(listOf(selected), h.active)
+            assertTrue(selected.playingValue)
+            assertEquals(3, h.events.count { it.startsWith("release:") })
+            assertEquals(1, h.focus.abandons)
+        }
+    }
+
+    @Test
+    fun `a revoked or background stream cannot cross the handoff`() {
+        val h = Harness()
+        h.core.onForeground()
+        h.mayPlayChannel = { false }
+        var offers = 0
+        h.offer = { _, _ -> offers++; null }
+        h.core.assignChannel(0, channel("blocked"))
+        assertEquals(0, offers)
+        assertNull(h.core.returnPane())
+        h.mayPlayChannel = { true }
+        h.core.assignChannel(1, channel("ok"))
+        h.mayPlayChannel = { false }
+        assertNull(h.core.takeForSingle(1))
+        h.core.onBackground()
+        h.mayPlayChannel = { true }
+        assertNull(h.core.takeForSingle(1))
+        assertTrue(h.active.isEmpty())
+    }
+
     private class Harness(
         grantFocus: Boolean = true,
         totalBufferBytes: Int = 48 * MIB,
@@ -517,6 +576,7 @@ class MultiviewSessionCoreTest {
         val failOnPrepare = mutableSetOf<Int>()
         var mayPlayChannel: (LiveChannel) -> Boolean = { true }
         val active get() = players.filter { !it.released }
+        var offer: (Int, LiveChannel) -> MultiviewPanePlayer? = { _, _ -> null }
         val core = MultiviewSessionCore(
             initialLayout = MultiviewLayout.FOUR,
             totalBufferBytes = totalBufferBytes,
@@ -530,6 +590,7 @@ class MultiviewSessionCoreTest {
             },
             onChanged = {},
             mayPlayChannel = { mayPlayChannel(it) },
+            reusePlayer = { id, ch -> offer(id, ch) },
         )
 
         fun openFour() {
