@@ -2602,21 +2602,46 @@ class LiveTvRepository @Inject constructor(
         val zone = runCatching { java.time.ZoneId.of(pl.stalkerConfig?.timezone ?: "UTC") }.getOrElse {
             throw com.nuvio.stalker.StalkerException(com.nuvio.stalker.StalkerError.GUIDE_TIMEZONE_UNSUPPORTED)
         }
-        val today = java.time.Instant.ofEpochMilli(System.currentTimeMillis()).atZone(zone).toLocalDate()
+        val profile = prefs.activeProfileId.value
+        val generation = guideGeneration.value
+        val settings = prefs.currentSettings()
+        val now = System.currentTimeMillis() - settings.epgOffsetMinutes * 60_000L
         val shift = guideShiftMs(ch, overrides)
+        val keptFrom = now - minOf(settings.epgPastHours.coerceAtLeast(1), days.coerceAtMost(14) * 24) * HOUR
+        // The portal takes local calendar dates, including 23- and 25-hour days.
+        fun date(at: Long) = java.time.Instant.ofEpochMilli(at - shift).atZone(zone).toLocalDate()
+        var day = date(now)
+        val first = date(keptFrom)
         val imported = ArrayList<EpgProgram>()
-        // Do not assume the bulk EPG contains past shows: portals expose their archive by date.
-        for (offset in 0..days) {
+        var failed: Exception? = null
+        while (!day.isBefore(first)) {
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            for (p in client.archiveGuide(ref.providerId, today.minusDays(offset.toLong()).toString())) {
+            val rows = try {
+                client.archiveGuide(ref.providerId, day.toString())
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (e: Exception) {
+                if (e is com.nuvio.stalker.StalkerException && e.error == com.nuvio.stalker.StalkerError.STALE_SESSION) throw e
+                failed = e
+                break
+            }
+            for (p in rows) {
                 imported += EpgProgram(p.startMillis + shift, p.stopMillis + shift, p.title,
                     description = p.description, category = p.category,
                     providerProgramId = p.archiveProgramId,
                     providerSourceIdentity = ref.sourceIdentity.takeIf { p.archiveProgramId != null })
             }
+            day = day.minusDays(1)
         }
-        // Only as far back as "Past guide kept", like the guide file's listings.
-        val keptFrom = System.currentTimeMillis() - prefs.currentSettings().epgPastHours.coerceAtLeast(1) * HOUR
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (profile != prefs.activeProfileId.value || generation != guideGeneration.value)
+            throw com.nuvio.stalker.StalkerException(com.nuvio.stalker.StalkerError.STALE_SESSION)
+        // Preserve successful dates, but let the caller retry the incomplete archive.
+        if (failed != null) {
+            val usable = imported.filter { it.stopMs > keptFrom }
+            if (usable.isNotEmpty()) storeStalkerListings(pl, ch, usable, missingOnly = false)
+            throw failed
+        }
         imported.removeAll { it.stopMs <= keptFrom }
         if (imported.isEmpty()) return false
         storeStalkerListings(pl, ch, imported, missingOnly = false)
