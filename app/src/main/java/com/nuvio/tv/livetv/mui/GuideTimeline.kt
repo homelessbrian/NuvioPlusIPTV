@@ -28,6 +28,12 @@ internal data class GuideTimeline(
     val start: Long = origin,
     val end: Long = firstEnd,
 ) {
+    fun needsJumpPage(at: Long, forward: Boolean, earliest: Long, showEnd: Long?): Boolean {
+        val target = guideJumpTime(at, forward)
+        return if (forward) target >= end && showEnd != null && later(showEnd) != this
+        else target < start && start > earliest
+    }
+
     fun earlier(earliest: Long): GuideTimeline {
         if (start <= earliest) return this
         val step = if (start == origin) 6 * HOUR else PAGE
@@ -72,3 +78,5 @@ internal data class GuideTimeline(
         }
     }
 }
+
+internal fun guideJumpTime(at: Long, forward: Boolean) = if (forward) at + 2 * HOUR else at - 2 * HOUR

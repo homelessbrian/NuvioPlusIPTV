@@ -253,4 +253,19 @@ class GuideRowStepsTest {
             assertNull(steps.pending)
         }
     }
+
+    @Test fun rewindFromLiveLoadsTheTwoHourTargetBeforeFallingBackToAnAdjacentCell() {
+        val hour = 3_600_000L
+        val live = 16 * hour
+        val page = GuideTimeline(15 * hour, 24 * hour, 48 * hour)
+        val shows = (0L..48).map { EpgProgram(it * hour / 2, (it + 1) * hour / 2, "Show $it") }
+        assertTrue(page.needsJumpPage(live, false, 0, live + hour / 2))
+        assertEquals(false, page.needsJumpPage(live, false, live, live + hour / 2))
+        val earlier = page.earlier(0)
+        fun back(jump: Boolean) = adjacentGuideShow(shows, live, false, earlier.start, earlier.end, jump)?.startMs
+        assertEquals(14 * hour, back(true))
+        assertEquals(live - hour / 2, back(false))
+        assertTrue(page.needsJumpPage(23 * hour, true, live, 24 * hour))
+        assertEquals(false, page.copy(limit = page.end).needsJumpPage(23 * hour, true, live, 24 * hour))
+    }
 }

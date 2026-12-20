@@ -447,6 +447,10 @@ internal fun MuiGuide(
         }
     }
 
+    // A media jump may span the first page even while its adjacent cell is already visible.
+    var loadedPage by remember(opening, groupId, guideGeneration, settings.epgOffsetMinutes) {
+        mutableStateOf<GuideTimeline?>(null)
+    }
     // Read the new edge before moving the grid under a held key. Moving first
     // lays out every row twice, once without the incoming programmes.
     LaunchedEffect(listState, channels, opening, groupId, guideGeneration, settings.epgOffsetMinutes) {
@@ -454,14 +458,15 @@ internal fun MuiGuide(
             val first = (block * 8 - 8).coerceIn(0, channels.size)
             val last = (first + 40).coerceAtMost(channels.size)
             val read = vm.requestGuidePage(page.start, page.end, channels.subList(first, last).map { it.key })
-            if (preparing == page) {
-                read?.join()
-                if (preparing == page && read?.isCancelled != true) moveWindow(page)
+            read?.join()
+            if (read?.isCancelled != true) {
+                loadedPage = page
+                if (preparing == page) moveWindow(page)
             }
         }
     }
 
-    fun stepAcrossPage(ch: LiveChannel, from: EpgProgram?, forward: Boolean) {
+    fun stepAcrossPage(ch: LiveChannel, from: EpgProgram?, forward: Boolean, jump: Boolean = false) {
         if (pendingStep != null) return
         val at = from?.startMs ?: now
         val earliest = earliestFor(ch)
@@ -471,7 +476,7 @@ internal fun MuiGuide(
             else timeline.earlier(earliest / HALF_HOUR * HALF_HOUR)
         if (next == timeline && (forward || ch.catchup == null)) return
         if (from != null && from.startMs >= next.end) return
-        pendingStep = GuidePageStep(ch.key, at, forward)
+        pendingStep = GuidePageStep(ch.key, at, forward, jump)
         moveWindow(next)
     }
 
@@ -527,12 +532,16 @@ internal fun MuiGuide(
             val (key, at, forward) = pending
             val ch = edgeChannel
             if (ch != null && ch.key == key && (edgeShow == null || edgeShow.startMs == at) && !onName && !groupsOpen) {
+                if (pending.jump) {
+                    val requested = timeline
+                    kotlinx.coroutines.withTimeoutOrNull(2_000) { snapshotFlow { loadedPage }.first { it == requested } }
+                }
                 if (!forward && ch.catchup != null && neighbor(ch, at, false) == null) {
                     vm.fillGuideHistory(ch, rowStart(ch), minOf(at, now))
                 }
                 val target = kotlinx.coroutines.withTimeoutOrNull(2_000) {
-                    vm.programs.first { neighbor(ch, at, forward) != null }
-                    neighbor(ch, at, forward)
+                    vm.programs.first { neighbor(ch, at, forward, pending.jump) != null }
+                    neighbor(ch, at, forward, pending.jump)
                 }
                 if (target != null) {
                     for (attempt in 1..3) {
@@ -925,8 +934,9 @@ internal fun MuiGuide(
                         val ch = on.first
                         val from = on.second?.startMs ?: now
                         val to = neighbor(ch, from, forward, jump = true)
-                        if (to != null) focusNeighbor(on, to)
-                        else stepAcrossPage(ch, on.second, forward)
+                        if (to != null && !timeline.needsJumpPage(from, forward, earliestFor(ch), on.second?.stopMs)) {
+                            focusNeighbor(on, to)
+                        } else stepAcrossPage(ch, on.second, forward, jump = true)
                     }
                     return@onPreviewKeyEvent true
                 }
@@ -1420,7 +1430,7 @@ internal fun guideHistoryStart(now: Long, catchupDays: Int?, keptHours: Int): Lo
 internal fun guideRowShows(shows: List<EpgProgram>, start: Long, end: Long) =
     if (start >= end) emptyList() else shows.filter { it.stopMs > start && it.startMs < end }
 
-private data class GuidePageStep(val channel: String, val start: Long, val forward: Boolean) {
+private data class GuidePageStep(val channel: String, val start: Long, val forward: Boolean, val jump: Boolean) {
     fun matches(key: Key): Boolean = if (forward) key == Key.DirectionRight || key == Key.MediaFastForward
         else key == Key.DirectionLeft || key == Key.MediaRewind
 }
@@ -1430,7 +1440,7 @@ internal fun adjacentGuideShow(
     shows: List<EpgProgram>, at: Long, forward: Boolean, start: Long, end: Long, jump: Boolean = false,
 ): EpgProgram? {
     if (start >= end || (!forward && at <= start)) return null
-    val seek = if (forward) at + 2 * 3_600_000L else maxOf(start, at - 2 * 3_600_000L)
+    val seek = maxOf(start, guideJumpTime(at, forward))
     var nearest: EpgProgram? = null
     for (p in shows) {
         if (p.stopMs <= start || p.startMs >= end) continue
