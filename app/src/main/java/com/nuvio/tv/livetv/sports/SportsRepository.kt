@@ -35,7 +35,6 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
@@ -132,10 +131,7 @@ class SportsRepository @Inject constructor(
      * changes; channels you've hidden or locked are left out.
      */
     val leagueNetworks: StateFlow<Map<String, List<LiveChannel>>> = combine(
-        channelStore.allDisplayChannels
-            .distinctUntilChangedBy { list -> list.size to list.fold(0) { h, c -> h * 31 + c.name.hashCode() } }
-            .map { LeagueNetworks.find(it) }
-            .flowOn(Dispatchers.Default),
+        LeagueNetworks.updates(channelStore.allDisplayChannels).flowOn(Dispatchers.Default),
         prefs.userState,
         prefs.settings,
         prefs.sportsSettingsJson.map { SportsSettings.fromJson(it).includeHiddenGroups }.distinctUntilChanged()

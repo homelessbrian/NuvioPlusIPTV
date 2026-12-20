@@ -45,6 +45,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.sports.SportsCatalog.hasWord
 import com.nuvio.tv.livetv.ui.ChannelLogo
@@ -93,6 +96,11 @@ internal object LeagueNetworks {
         LeagueNetwork("laliga", "SOCCER", "LaLiga TV", "LL", 0xFFB5372E, listOf("laliga tv", "la liga tv")),
         LeagueNetwork("ligue1", "SOCCER", "Ligue 1+", "L1", 0xFF2A3F8F, listOf("ligue 1 plus"))
     )
+
+    // A playlist refresh can replace a URL, headers or parental group without renaming
+    // the channel. Compare the actual tiles, so unrelated channel changes stay quiet.
+    fun updates(channels: Flow<List<LiveChannel>>): Flow<Map<String, List<LiveChannel>>> =
+        channels.map { find(it) }.distinctUntilChanged()
 
     /** Names that are a replay or an archive of the channel, not the channel. */
     private val NOT_THE_CHANNEL = listOf("replay", "replays", "24 7", "classic", "vault", "encore", "highlights")
