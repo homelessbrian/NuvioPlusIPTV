@@ -4,9 +4,13 @@ import static org.junit.Assert.*;
 
 import android.content.Context;
 import android.os.Looper;
+import com.nuvio.vpn.core.ProfileImport;
 import com.nuvio.vpn.core.ProtectionMode;
 import com.nuvio.vpn.core.VpnPreferences;
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -21,7 +25,22 @@ import org.robolectric.annotation.LooperMode;
 @Config(sdk = {28, 35})
 @LooperMode(LooperMode.Mode.PAUSED)
 public final class VpnSettingsControllerTest {
+    private static final String PROFILE = "156d897a-7b0f-415d-894f-8f9fa55abe4f";
     private Context context;
+    private TestAndroidKeyStore keys;
+
+    @After public void tearDown() {
+        if (keys != null) keys.close();
+    }
+
+    private void saveProfile() throws Exception {
+        keys = new TestAndroidKeyStore();
+        byte[] config = "client\nremote vpn.example 1194\n".getBytes(StandardCharsets.UTF_8);
+        try (ProfileImport.Candidate candidate = ProfileImport.read(
+                new ByteArrayInputStream(config), ProfileImport.Protocol.OPENVPN)) {
+            new AndroidProfileStore(context).save(PROFILE, "Test profile", candidate);
+        }
+    }
 
     @Before public void setUp() {
         context = RuntimeEnvironment.getApplication();
@@ -36,7 +55,20 @@ public final class VpnSettingsControllerTest {
         VpnPlaybackProtection.setActiveUserProfile(1);
     }
 
+    @Test public void modeWithoutProfileCannotReportProtection() throws Exception {
+        VpnSettingsController controller = controller();
+        try {
+            controller.setMode(VpnSettingsController.MODE_HTTP);
+            waitUntilReady(controller);
+            assertEquals(VpnSettingsController.MODE_OFF, controller.state().mode);
+            assertFalse(controller.connection().canTurnOff);
+            assertEquals(VpnPreferences.defaults(), new AndroidVpnSettings(context).read());
+        } finally { controller.close(); }
+    }
+
     @Test public void statusAndReopeningPreserveEverySharedProtectionMode() throws Exception {
+        saveProfile();
+        new AndroidVpnSettings(context).selectProfile(PROFILE);
         for (int mode : new int[] {VpnSettingsController.MODE_HTTP,
                 VpnSettingsController.MODE_HTTP_HTTPS, VpnSettingsController.MODE_APP}) {
             VpnSettingsController controller = controller();
@@ -85,7 +117,8 @@ public final class VpnSettingsControllerTest {
     }
 
     @Test public void explicitTurnOffStillPersistsOff() throws Exception {
-        new AndroidVpnSettings(context).save(new VpnPreferences(ProtectionMode.HTTP_HTTPS, null));
+        saveProfile();
+        new AndroidVpnSettings(context).save(new VpnPreferences(ProtectionMode.HTTP_HTTPS, PROFILE));
         VpnSettingsController controller = controller();
         try {
             controller.refresh();
