@@ -624,14 +624,16 @@ internal class SportsMatcher(
         // every game, network and sport word (a network like ESPN is on hundreds of channels, and each
         // was normalised again for each of them: 16 s of a 22 s search on a Shield).
         class NowText(val show: String, val title: String, val disc: Boolean)
-        networkEvents.groupBy { it.startMs / (30 * MINUTE) }.forEach { (_, slot) ->
+        // A late kickoff can still be showing the preceding programme at the first
+        // game's check time. Share the lookup only for games with the same kickoff.
+        networkEvents.groupBy { it.startMs }.forEach { (kickoff, slot) ->
             checkpoint()
             val nowTexts = HashMap<String, NowText>()
             fun nowTextOf(key: String, p: EpgProgram): NowText = nowTexts.getOrPut(key) {
                 val show = norm(p.title + " " + (p.episode ?: ""))
                 NowText(show, norm(p.title), hasWord(show, "disc golf"))
             }
-            val at = slot.minOf { it.startMs } + 20 * MINUTE
+            val at = kickoff + 20 * MINUTE
             // Your own channel for a network counts even when no channel is named like it (Sky
             // Sports F1 for "Apple TV"): nothing to look through, but the pick still applies.
             for (ev in slot) for (b in ev.broadcasts) {
