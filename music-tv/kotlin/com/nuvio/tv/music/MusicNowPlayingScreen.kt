@@ -326,24 +326,28 @@ internal fun MusicNowPlayingScreen(
                     horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
+                    androidx.compose.foundation.layout.BoxWithConstraints(
                         Modifier.width(320.dp).fillMaxHeight(),
                         contentAlignment = Alignment.CenterStart
                     ) {
+                        // With a big Interface size the artwork shrinks to fit the height instead of
+                        // being cut off; at normal sizes it stays 300.
+                        val art = (if (constraints.hasBoundedHeight) minOf(300.dp, maxHeight - 12.dp) else 300.dp).coerceAtLeast(140.dp)
+                        val f = art / 300.dp
                         Box(
-                            Modifier.size(300.dp),
+                            Modifier.size(art),
                             contentAlignment = Alignment.Center
                         ) {
                             MusicVinyl(
                                 colors = colors,
                                 modifier = Modifier
-                                    .size(246.dp)
-                                    .offset(x = 44.dp, y = 8.dp),
+                                    .size(246.dp * f)
+                                    .offset(x = 44.dp * f, y = 8.dp * f),
                                 spinning = state.isPlaying
                             )
                             MusicArtwork(
                                 url = song?.thumbnailUrl,
-                                modifier = Modifier.size(300.dp),
+                                modifier = Modifier.size(art),
                                 cornerRadius = 20.dp,
                                 iconSize = 72.dp,
                                 artworkPx = 1200

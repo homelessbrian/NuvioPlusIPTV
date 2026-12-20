@@ -714,8 +714,9 @@ private fun MusicTextTheme(content: @Composable () -> Unit) {
         LocalTextStyle provides base.copy(fontFamily = MusicSans),
         // Music is a dense, editorial section; the TV UI reads better slightly tighter than
         // the host shell. One scale here keeps every screen, row and overlay consistent.
+        // Interface size (Settings) makes the whole section bigger or smaller, like the other pages.
         LocalDensity provides Density(
-            density = density.density * MUSIC_UI_SCALE,
+            density = density.density * MUSIC_UI_SCALE * ModernPrefs.sizeFactor,
             fontScale = density.fontScale
         )
     ) {

@@ -428,6 +428,13 @@ private fun MusicHero(
     val shelfSubtitle = shelf.subtitle.withoutMusicServiceBrand()
     val heroSubtitle = item.subtitle.withoutMusicServiceBrand()
 
+    // The big picture at the top shrinks with a smaller Interface size but never grows past its
+    // normal size, so a bigger Interface size can't push the rows under it off the screen.
+    val outer = androidx.compose.ui.platform.LocalDensity.current
+    val grow = com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor.coerceAtLeast(1f)
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(outer.density / grow, outer.fontScale)
+    ) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -532,6 +539,7 @@ private fun MusicHero(
                 }
             }
         }
+    }
     }
 }
 

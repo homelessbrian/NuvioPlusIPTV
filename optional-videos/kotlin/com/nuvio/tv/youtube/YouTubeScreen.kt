@@ -203,10 +203,12 @@ fun YouTubeScreen(
 
     var query by remember { mutableStateOf("") }
     // NuTube sits slightly smaller than the rest of the app, so a 1080p TV shows more cards
-    // and the header/tabs stop feeling oversized. Everything inside the page scales together.
+    // and the header/tabs stop feeling oversized. Everything inside the page scales together,
+    // and follows Interface size like the other pages.
     val baseDensity = LocalDensity.current
-    val contentDensity = remember(baseDensity) {
-        Density(baseDensity.density * YouTubeContentScale, baseDensity.fontScale)
+    val sizeFactor = ModernPrefs.sizeFactor
+    val contentDensity = remember(baseDensity, sizeFactor) {
+        Density(baseDensity.density * YouTubeContentScale * sizeFactor, baseDensity.fontScale)
     }
 
     // Signing in happens on this page: the code shows here and the tab reloads when it's approved.
@@ -887,9 +889,12 @@ private fun Content(
               }.collect { (index, offset) -> onScrollPosition(index, offset) }
           }
           BoxWithConstraints(Modifier.fillMaxSize()) {
-          // Cards are sized so three rows fit on screen: the row name, the gap and the card's two
-          // text lines take ROW_CHROME_DP, the rest of a third of the page is the 16:9 picture.
-          val fitCardWidth = (((maxHeight.value / 3f) - ROW_CHROME_DP) * 16f / 9f).coerceAtLeast(150f).dp
+          // Cards are sized so three rows fit at the default Interface size: the row name, the gap
+          // and the card's text lines take ROW_CHROME_DP, the rest of a third of the page is the 16:9
+          // picture. A bigger Interface size makes everything bigger, so fewer rows fit (and more
+          // with a smaller size), as on the other pages.
+          val defaultSizeHeight = maxHeight.value * ModernPrefs.sizeFactor
+          val fitCardWidth = (((defaultSizeHeight / 3f) - ROW_CHROME_DP) * 16f / 9f).coerceAtLeast(150f).dp
           val cardWidth = minOf(rowCardWidth, fitCardWidth)
           LazyColumn(
               Modifier.fillMaxSize(),
