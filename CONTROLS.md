@@ -373,11 +373,11 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | Button | Action |
 |---|---|
 | **OK** (bar hidden) | Shows the play bar, highlight on Play / Pause (or skips the SponsorBlock part the card is asking about) |
-| **Left / Right** (bar hidden) | Jumps back / forward 15 seconds; presses in a row add up (+15, +30…), shown on a tag at the right. Held: one jump every quarter second |
+| **Left / Right** (bar hidden) | Jumps back 10 seconds / forward 30 seconds; presses in a row add up (+30, +60…), shown on a tag at the right. Held: one jump every quarter second |
 | **Up** (bar hidden) or **Menu** | Shows the play bar |
 | **Down** (bar hidden) or **Info** | Opens Details & comments |
 | **Left / Right** on the bar | Move between the buttons |
-| **OK** on a button | Play / Pause, back / forward 15 s, next video, live chat on/off, chat appearance, captions, audio, quality, speed, loop, details & comments |
+| **OK** on a button | Play / Pause, back 10 s / forward 30 s, next video, live chat on/off, chat appearance, captions, audio, quality, speed, loop, details & comments |
 | **Up** from the buttons | Selects the seek line (videos only) |
 | **Left / Right** on the seek line | Moves the marker 10 s a press; held, 30 s and then 1 min at a time. A picture of that spot shows above it |
 | **OK** on the seek line | Jumps to the marker |
@@ -387,7 +387,7 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Back** on a paused video | Closes the video and goes back to NuTube Home |
 | **Back** while playing | Closes the video, back to where you opened it |
 | **Play/Pause, Play, Pause** | Play / pause |
-| **Fast forward / Rewind** | Forward / back 15 seconds |
+| **Fast forward / Rewind** | Forward 30 seconds / back 10 seconds |
 | **Next / Previous** | Next / previous video |
 | **Captions** | Live: chat on/off. Videos: the captions list |
 | **Back** in a pop-up | Closes it; the remote goes back to the player |

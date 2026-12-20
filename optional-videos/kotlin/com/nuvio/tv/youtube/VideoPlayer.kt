@@ -264,7 +264,7 @@ internal fun VideoPlayer(
         refreshTime()
         if (tag) {
             val now = SystemClock.uptimeMillis()
-            // Presses in a row add up (+15, +30, +45); turning round starts again.
+            // Presses in a row add up (+30, +60 forward; -10, -20 back); turning round starts again.
             jumpTotal = if (jumpShown && now - jumpAt < 1_600L && (jumpTotal >= 0L) == (delta >= 0L)) jumpTotal + delta else delta
             jumpAt = now
             jumpShown = true
@@ -323,8 +323,8 @@ internal fun VideoPlayer(
     fun press(b: BarButton) {
         when (b) {
             BarButton.PLAY -> togglePlay()
-            BarButton.BACK -> jump(-NUTUBE_JUMP_MS, tag = false)
-            BarButton.FORWARD -> jump(NUTUBE_JUMP_MS, tag = false)
+            BarButton.BACK -> jump(-NUTUBE_BACK_MS, tag = false)
+            BarButton.FORWARD -> jump(NUTUBE_FORWARD_MS, tag = false)
             BarButton.NEXT -> advance()
             BarButton.CHAT -> chat = !chat
             BarButton.CHAT_STYLE -> sheet = PlayerSheet.CHAT_STYLE
@@ -349,8 +349,8 @@ internal fun VideoPlayer(
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> { if (fresh) togglePlay(); return true }
             KeyEvent.KEYCODE_MEDIA_PLAY -> { if (fresh) player.play(); return true }
             KeyEvent.KEYCODE_MEDIA_PAUSE -> { if (fresh) player.pause(); return true }
-            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (down) jump(NUTUBE_JUMP_MS, tag = !bar); return true }
-            KeyEvent.KEYCODE_MEDIA_REWIND -> { if (down) jump(-NUTUBE_JUMP_MS, tag = !bar); return true }
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (down) jump(NUTUBE_FORWARD_MS, tag = !bar); return true }
+            KeyEvent.KEYCODE_MEDIA_REWIND -> { if (down) jump(-NUTUBE_BACK_MS, tag = !bar); return true }
             KeyEvent.KEYCODE_MEDIA_NEXT -> { if (fresh) advance(); return true }
             KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { if (fresh) advance(previous = true); return true }
             KeyEvent.KEYCODE_CAPTIONS -> {
@@ -386,7 +386,7 @@ internal fun VideoPlayer(
                         val now = SystemClock.uptimeMillis()
                         if (k.repeatCount == 0 || now - lastStepAt >= 250L) {
                             lastStepAt = now
-                            jump(if (right) NUTUBE_JUMP_MS else -NUTUBE_JUMP_MS, tag = true)
+                            jump(if (right) NUTUBE_FORWARD_MS else -NUTUBE_BACK_MS, tag = true)
                         }
                     }
                     onSeek -> step(right, k)

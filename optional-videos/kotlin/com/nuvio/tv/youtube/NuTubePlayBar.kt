@@ -110,8 +110,11 @@ internal enum class BarButton { PLAY, BACK, FORWARD, NEXT, CHAT, CHAT_STYLE, CAP
 /** Where the video is, for the seek line. */
 internal class BarTimeline(val position: Long, val duration: Long, val buffered: Long)
 
-/** How far each Left / Right press jumps in full screen (and the ±15 buttons). */
-internal const val NUTUBE_JUMP_MS = 15_000L
+/** How far each Right press jumps forward in full screen (and the forward button and Fast forward). */
+internal const val NUTUBE_FORWARD_MS = 30_000L
+
+/** How far each Left press jumps back in full screen (and the back button and Rewind). */
+internal const val NUTUBE_BACK_MS = 10_000L
 
 /** The speeds the Speed pop-up offers. */
 internal val NUTUBE_SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
@@ -269,8 +272,8 @@ internal fun NuTubePlayBar(
                                 if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
                                 stringResource(if (paused) R.string.mpb_play else R.string.mpb_pause), f, iconOnly = !f,
                             )
-                            BarButton.BACK -> BarPill(null, stringResource(R.string.remote_action_seek_back) + " 15", f, iconOnly = !f, jump = -1)
-                            BarButton.FORWARD -> BarPill(null, stringResource(R.string.remote_action_seek_forward) + " 15", f, iconOnly = !f, jump = 1)
+                            BarButton.BACK -> BarPill(null, stringResource(R.string.remote_action_seek_back) + " " + NUTUBE_BACK_MS / 1000, f, iconOnly = !f, jump = -1)
+                            BarButton.FORWARD -> BarPill(null, stringResource(R.string.remote_action_seek_forward) + " " + NUTUBE_FORWARD_MS / 1000, f, iconOnly = !f, jump = 1)
                             BarButton.NEXT -> BarPill(Icons.Default.SkipNext, stringResource(R.string.remote_button_next), f, iconOnly = !f)
                             BarButton.CHAT -> BarPill(Icons.AutoMirrored.Filled.Chat, stringResource(R.string.nutube_live_chat), f, on = chatOn, iconOnly = io)
                             BarButton.CHAT_STYLE -> BarPill(Icons.Default.FormatColorText, stringResource(R.string.nutube_chat_appearance), f, iconOnly = io)
@@ -307,7 +310,7 @@ private fun BarChip(text: String) {
 
 /**
  * A button on the bar, as on the Live TV play bar: the theme's focus colour and ring where the remote is, the
- * accent on the icon when it is switched on. [jump] draws the back / forward 15 seconds icon.
+ * accent on the icon when it is switched on. [jump] draws the back 10 / forward 30 seconds icon.
  */
 @Composable
 private fun BarPill(icon: ImageVector?, label: String, focused: Boolean, on: Boolean = false, iconOnly: Boolean = false, jump: Int = 0) {
@@ -330,7 +333,7 @@ private fun BarPill(icon: ImageVector?, label: String, focused: Boolean, on: Boo
                     Icons.Default.Replay, contentDescription = if (iconOnly) label else null, tint = tint,
                     modifier = Modifier.fillMaxSize().graphicsLayer { if (jump > 0) scaleX = -1f }
                 )
-                LiveText("15", size = 6.sp, weight = FontWeight.Bold, color = tint, modifier = Modifier.offset(y = 1.dp))
+                LiveText(((if (jump > 0) NUTUBE_FORWARD_MS else NUTUBE_BACK_MS) / 1000).toString(), size = 6.sp, weight = FontWeight.Bold, color = tint, modifier = Modifier.offset(y = 1.dp))
             }
         } else if (icon != null) {
             Icon(icon, contentDescription = if (iconOnly) label else null, tint = tint, modifier = Modifier.size(15.dp))
