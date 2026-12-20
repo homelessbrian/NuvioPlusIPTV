@@ -8,21 +8,16 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
-- Show quality badges stays on (or off) the way you set it, even when an older phone app syncs
-- A guide row that failed to load from a dropped connection now tries again
-- Google Drive backup is no longer overwritten if Drive couldn't be read for a moment
 
 
 ## Rewind Anytime
 
 ## Recordings
-- Recordings interrupted while being compressed pick up again instead of getting stuck
 
 ## Sports
 
 
 ## Other
-- Fixed a crash editing a collection in Vietnamese, and a broken Bosnian error message
 
 
 
