@@ -257,7 +257,7 @@ public final class VpnDeviceTest {
     @Test public void nativeProxyCoexistsWithSdkAndKeepsHttpsDirect() throws Exception {
         // The full-app SDK can run in its private process while the playback proxy runs here.
         assertNotNull(AppWideWireGuardEngine.remoteVersion(context));
-        new AndroidVpnSettings(context).saveMode(ProtectionMode.HTTP_ONLY);
+        new AndroidVpnSettings(context).save(new VpnPreferences(ProtectionMode.HTTP_ONLY, ID));
         HttpStreamTunnel first = new HttpStreamTunnel(null);
         first.close();
         try (HttpStreamTunnel proxy = new HttpStreamTunnel(null);
@@ -402,7 +402,8 @@ public final class VpnDeviceTest {
 
     @Test public void restorePausesRequestsWithoutDowngradingSavedProtection() throws Exception {
         AndroidVpnSettings settings = new AndroidVpnSettings(context);
-        settings.saveMode(ProtectionMode.HTTP_ONLY);
+        settings.selectProfile(ID);
+        assertTrue(settings.saveMode(ProtectionMode.HTTP_ONLY));
         VpnPlaybackProtection.prepare(context, "https://example.invalid/video").get(3, java.util.concurrent.TimeUnit.SECONDS);
         VpnPlaybackProtection.beginProfileRestore(context);
         try {
@@ -475,8 +476,10 @@ public final class VpnDeviceTest {
     @Test public void realAtomicMigrationReplacementAndSelectionReset() throws Exception {
         write("vpn-scope-v1", "HTTP_ONLY".getBytes(StandardCharsets.US_ASCII));
         AndroidVpnSettings settings = new AndroidVpnSettings(context);
-        assertEquals(ProtectionMode.HTTP_ONLY, settings.read().getMode());
+        assertEquals(VpnPreferences.defaults(), settings.read());
         settings.selectProfile(ID);
+        assertEquals(new VpnPreferences(ProtectionMode.OFF, ID), settings.read());
+        assertTrue(settings.saveMode(ProtectionMode.HTTP_ONLY));
         AndroidVpnSettings reopened = new AndroidVpnSettings(context);
         assertEquals(new VpnPreferences(ProtectionMode.HTTP_ONLY, ID), reopened.read());
         reopened.saveMode(ProtectionMode.APP_WIDE);
