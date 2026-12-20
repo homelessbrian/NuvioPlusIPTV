@@ -109,7 +109,6 @@ import com.nuvio.tv.youtube.YouTubeAccountViewModel
 import com.nuvio.tv.LocalOpenSidebar
 import com.nuvio.tv.LocalSidebarExpanded
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** One density scale for the whole Music section. */
@@ -145,6 +144,7 @@ fun MusicScreen(
     val account by accountViewModel.state.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val videoLookup = remember(scope) { MusicVideoLookup(scope) }
     var showNowPlaying by remember { mutableStateOf(false) }
     var musicVideo by remember { mutableStateOf<MusicVideoRequest?>(null) }
     var showSettings by remember { mutableStateOf(false) }
@@ -263,15 +263,17 @@ fun MusicScreen(
     fun showVideoFor(song: Song, startMs: Long) {
         // A local track has no YouTube video; leave the video screen and let its audio play.
         if (!song.hasMusicVideo()) {
+            videoLookup.cancel()
             musicVideo = null
             showNowPlaying = true
             return
         }
-        scope.launch {
-            val video = if (song.isVideo) song else withContext(Dispatchers.IO) {
-                YtMusicRepository.resolveVideo(song) ?: song
+        videoLookup.select(song, resolve = { track ->
+            withContext(Dispatchers.IO) { YtMusicRepository.resolveVideo(track) }
+        }) { video ->
+            if (musicVideo != null && MusicPlayer.state.value.song?.videoId == song.videoId) {
+                musicVideo = MusicVideoRequest(video, startMs)
             }
-            musicVideo = MusicVideoRequest(video, startMs)
         }
     }
 
@@ -289,6 +291,7 @@ fun MusicScreen(
             // End of the queue. Let the audio player do its usual autoplay/stop, then
             // hand back to Now Playing because there is no next video to show.
             if (auto && direction > 0) {
+                videoLookup.cancel()
                 MusicPlayer.next(auto = true)
                 musicVideo = null
                 showNowPlaying = true
@@ -310,6 +313,7 @@ fun MusicScreen(
 
     fun closeVideo(videoPositionMs: Long) {
         val request = musicVideo ?: return
+        videoLookup.cancel()
         val mapped = MusicPlayer.audioPositionForVideo(request.video.videoId, videoPositionMs)
         musicVideo = null
         showNowPlaying = true
@@ -632,6 +636,7 @@ fun MusicScreen(
                 onClose = { showNowPlaying = false },
                 onOpenSettings = { showSettings = true },
                 onOpenMusicVideo = { video, startPositionMs ->
+                    videoLookup.cancel()
                     MusicPlayer.pause()
                     musicVideo = MusicVideoRequest(video, startPositionMs)
                     showNowPlaying = false
@@ -648,6 +653,7 @@ fun MusicScreen(
 
     musicVideo?.let { request ->
         MusicOverlayDialog(onDismiss = {
+            videoLookup.cancel()
             musicVideo = null
             showNowPlaying = true
             if (!MusicPlayer.state.value.isPlaying) MusicPlayer.toggle()
