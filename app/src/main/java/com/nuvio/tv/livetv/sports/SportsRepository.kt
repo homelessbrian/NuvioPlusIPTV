@@ -77,6 +77,9 @@ class SportsRepository @Inject constructor(
     private val probeHistory: SportsProbeHistory,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // The guide offset, for comparing what's on now with a game in [rebuildLiveScores].
+    private val guideShiftMs: StateFlow<Long> = prefs.settings.map { it.epgOffsetMinutes * MINUTE }
+        .distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, 0L)
     private val feeds = SportsFeeds()
     // Official highlights and condensed games (ESPN, NHL, MLB, YouTube via TheSportsDB).
     private val videos = SportsVideos({ feeds.dataRaw(it) }, youTube)
@@ -3272,15 +3275,27 @@ class SportsRepository @Inject constructor(
      *    a game shows that game wherever it's opened from. Two live games on one channel and
      *    nothing we're sure of: no game, rather than the wrong score.
      * Streams from your sports add-ons belong to their game, so they count as that game too.
+     * A channel found through its guide or its network drops the game once its guide has had
+     * something else entirely on for a while (Saturday Night Live after the game was matched).
      */
     private fun rebuildLiveScores() {
         val evs = events.value.associateBy { it.id }
         val perChannel = HashMap<String, MutableList<Pair<SportsEvent, ChannelMatch>>>()
+        val now = System.currentTimeMillis()
+        val guideNow = now - guideShiftMs.value
+        val shows = liveRepo.programs.value
+        fun somethingElseOn(ev: SportsEvent, m: ChannelMatch): Boolean {
+            if (m.how !is MatchReason.Guide && m.how !is MatchReason.ListedByEspn) return false
+            val p = shows[m.channel.key]?.firstOrNull { guideNow >= it.startMs && guideNow < it.stopMs } ?: return false
+            // A game often runs past its slot in the guide: give it a while before believing the guide.
+            if (guideNow - p.startMs < OVERRUN_GRACE_MS) return false
+            return !SportsMatcher.couldBeGame(ev, p)
+        }
         fun collect(all: Map<String, List<ChannelMatch>>) {
             for ((id, list) in all) {
                 val ev = evs[id] ?: continue
                 if (ev.state != GameState.LIVE) continue
-                list.forEach { m -> if (m.score > 0) perChannel.getOrPut(m.channel.key) { ArrayList() } += ev to m }
+                list.forEach { m -> if (m.score > 0 && !somethingElseOn(ev, m)) perChannel.getOrPut(m.channel.key) { ArrayList() } += ev to m }
             }
         }
         collect(_matches.value)
@@ -4059,6 +4074,8 @@ data class SportsAlert(val event: SportsEvent, val team: TeamInfo, val league: L
 /** Sports data the rest of the app shows: scores on Live TV's info bar, scoring alerts. */
 /** A "maybe" channel match good enough to show its game's score when nothing else could be on it. */
 private const val LIKELY_SCORE = 52
+/** How long a non-sports show must have been on before its channel stops showing a game. */
+private const val OVERRUN_GRACE_MS = 15 * 60_000L
 
 object SportsLive {
     val byChannel = MutableStateFlow<Map<String, SportsEvent>>(emptyMap())

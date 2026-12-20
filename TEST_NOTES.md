@@ -15,6 +15,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Recordings
 
 ## Sports
+- A local station (like WWLP, NBC) no longer shows a regional sports game's score while it's showing something else (the Sharks game on Saturday Night Live). A channel also drops a game's score about 15 minutes after its guide moves on to a non-sports show.
 
 
 ## Other

@@ -593,7 +593,12 @@ internal class SportsMatcher(
             // real channel name; requiring every distinctive word in it (dropping "sports",
             // "network" and the like) does, and needs no per-network brand list to keep working
             // through a rebrand.
-            val words = if (mapped == null) n.split(' ').filter { it.length >= 3 && it !in GENERIC_NETWORK_WORDS } else emptyList()
+            val kept = if (mapped == null) n.split(' ').filter { it.length >= 3 && it !in GENERIC_NETWORK_WORDS } else emptyList()
+            // A regional network that comes down to a broadcast network's name alone ("NBC Sports
+            // CA" -> "nbc") would match every local station of it (WWLP, an NBC station, showed a
+            // Sharks game). Ask for "nbc sports" instead, as the regional channels are named.
+            val words = if (kept.isNotEmpty() && kept.all { it in BROADCAST_BRANDS } && hasWord(" $n ", "sports"))
+                listOf(kept.first() + " sports") else kept
             val pats = mapped ?: (words.ifEmpty { listOf(n).filter { it.length >= 3 } })
             if (pats.isEmpty()) return@forEach
             val not = NETWORK_NOT[n].orEmpty()
@@ -1815,7 +1820,8 @@ internal class SportsMatcher(
 
         /** Words that make a show on a sports network look like a game (not news or a talk show). */
         private val SPORT_WORDS = listOf(
-            "football", "basketball", "hockey", "baseball", "soccer", "game", "live", "ncaa", "college", "sports",
+            // No "live" on its own: "Saturday Night Live" on a local NBC station looked like a game.
+            "football", "basketball", "hockey", "baseball", "soccer", "game", "ncaa", "college", "sports",
             "nfl", "nba", "nhl", "mlb", "mls", "playoff", "playoffs", "bowl", "series"
         )
 
@@ -1856,6 +1862,24 @@ internal class SportsMatcher(
 
         /** Words a network's own name is never worth searching on (too common to mean anything alone). */
         private val GENERIC_NETWORK_WORDS = setOf("sports", "network", "tv", "channel", "the", "regional", "home", "plus")
+
+        /** Broadcast networks with local stations everywhere. */
+        private val BROADCAST_BRANDS = setOf("nbc", "abc", "cbs", "fox", "cw", "pbs")
+
+        /**
+         * Whether [p] could still be [ev] (or its coverage): the league's words, a sport word, or a
+         * team's name in the show's title. False for something else entirely ("Saturday Night Live").
+         */
+        fun couldBeGame(ev: SportsEvent, p: EpgProgram): Boolean {
+            val text = norm(p.title + " " + (p.episode ?: ""))
+            val league = SportsCatalog.league(ev.leagueId)
+            val words = (league?.guideWords.orEmpty() + SPORT_WORDS).map { norm(it).trim() }
+            if (words.any { it.isNotEmpty() && hasWord(text, it) }) return true
+            return ev.sides.any { s ->
+                listOfNotNull(s.team.name, s.team.location, s.team.fullName)
+                    .map { norm(it).trim() }.any { it.length >= 3 && hasWord(text, it) }
+            }
+        }
 
         /** How each network appears in channel names. */
         private val NETWORKS: Map<String, List<String>> = mapOf(
