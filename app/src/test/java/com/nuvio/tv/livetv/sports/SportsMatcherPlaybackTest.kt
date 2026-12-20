@@ -154,6 +154,25 @@ class SportsMatcherPlaybackTest {
         assertEquals(raw.size, withTimeout(5_000) { store.displayChannels.first { it.isNotEmpty() } }.size)
     }
 
+    @Test fun `an earlier game on another network cannot hide a later kickoff`() {
+        val espn = channel("guide-1", "ESPN HD")
+        val start = now + 25 * 60_000L
+        val db = database.writableDatabase
+        db.execSQL("UPDATE listings SET title = 'Local News', stop = ? WHERE gid = 2", arrayOf<Any>(start))
+        db.execSQL("INSERT INTO listings (gid, start, stop, title) VALUES (2, ?, ?, 'Live NFL Football')",
+            arrayOf<Any>(start, start + 3_600_000L))
+        val late = input().events.single().copy(startMs = start)
+        val early = late.copy(id = "other", startMs = now, broadcasts = listOf("FOX"),
+            title = "Chicago Bears at Minnesota Vikings", away = side("chi", "Chicago Bears", "CHI", false),
+            home = side("min", "Minnesota Vikings", "MIN", true))
+        fun channelsForLateGame(events: List<SportsEvent>) = SportsMatcher(database).match(
+            SportsMatcher.Input(events, listOf(espn), emptyMap(), 0, SportsSettings(), start)
+        ).matches[late.id].orEmpty().map { it.channel.key }
+
+        assertEquals(listOf(espn.key), channelsForLateGame(listOf(late)))
+        assertEquals(listOf(espn.key), channelsForLateGame(listOf(early, late)))
+    }
+
     private fun input(channels: List<LiveChannel> = this.channels) = SportsMatcher.Input(
         events = listOf(SportsEvent(
             id = "game", leagueId = "football/nfl", startMs = now, hasTime = true, state = GameState.LIVE,
