@@ -70,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -157,6 +158,9 @@ fun MusicScreen(
     var lastAccountKey by remember { mutableStateOf<String?>(null) }
     var openPlaylistId by remember { mutableStateOf<String?>(null) }
     val topNavFocus = remember { FocusRequester() }
+    // The Search page's search bar: Down from the top bar goes straight to it while the Search page is showing.
+    val searchBoxFocus = remember { FocusRequester() }
+    var searchBoxShown by remember { mutableStateOf(false) }
     val openNuvioSidebar = LocalOpenSidebar.current
     val sidebarExpanded = LocalSidebarExpanded.current
     val openPlaylist = playlists.firstOrNull { it.id == openPlaylistId }
@@ -379,7 +383,8 @@ fun MusicScreen(
                 onOpenSettings = { showSettings = true },
                 onOpenParty = { showParty = true },
                 onOpenNuvioMenu = { openNuvioSidebar() },
-                initialFocus = topNavFocus
+                initialFocus = topNavFocus,
+                downTarget = if (searchBoxShown) searchBoxFocus else null
             )
             if (playback.error != null && playback.song == null) {
                 Row(
@@ -611,7 +616,9 @@ fun MusicScreen(
                                 type = item.type
                             )
                         },
-                        onLoadMore = viewModel::loadMoreSearch
+                        onLoadMore = viewModel::loadMoreSearch,
+                        boxFocus = searchBoxFocus,
+                        onBoxShown = { searchBoxShown = it }
                     )
                 }
             }
@@ -796,7 +803,8 @@ private fun MusicTopNavigation(
     onOpenSettings: () -> Unit,
     onOpenParty: () -> Unit,
     onOpenNuvioMenu: () -> Unit,
-    initialFocus: FocusRequester
+    initialFocus: FocusRequester,
+    downTarget: FocusRequester? = null
 ) {
     // The same top bar as the other new-look pages (Calendar, Recordings, Downloads): round tab buttons on the
     // left (the tab you're on shows its name), then Now playing, Party, the account, a plain round ⚙ and the
@@ -806,7 +814,10 @@ private fun MusicTopNavigation(
             // Same height from the top as the other new-look pages (level with the navigation pill, or 27 from
             // the top); it used to sit higher than those pages.
             Modifier.muiTopBarInset(MuiChrome.reserveNavPill, 27.dp, MuiTopBarRowHeight)
-                .padding(horizontal = MuiMargin).muiTopBarRow(),
+                .padding(horizontal = MuiMargin).muiTopBarRow()
+                // On the Search page, Down from any top-bar button lands on the search bar (it used to skip it and go
+                // to the filter buttons under it).
+                .focusProperties { if (downTarget != null) down = downTarget },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)
         ) {

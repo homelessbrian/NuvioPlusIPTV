@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -74,10 +75,15 @@ internal fun MusicSearchScreen(
     onTrackClick: (Song) -> Unit,
     onBrowseClick: (BrowseItem) -> Unit,
     onLoadMore: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    boxFocus: FocusRequester = remember { FocusRequester() },
+    onBoxShown: (Boolean) -> Unit = {}
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
-    val boxFocus = remember { FocusRequester() }
+    DisposableEffect(Unit) {
+        onBoxShown(true)
+        onDispose { onBoxShown(false) }
+    }
     val textFocus = remember { FocusRequester() }
     val firstFilterFocus = remember { FocusRequester() }
     var editing by remember { mutableStateOf(false) }
@@ -179,7 +185,8 @@ internal fun MusicSearchScreen(
         }
 
         Row(
-            Modifier.padding(start = 26.dp, end = 26.dp, top = 12.dp),
+            // Up from the filter buttons goes back to the search bar.
+            Modifier.padding(start = 26.dp, end = 26.dp, top = 12.dp).focusProperties { up = boxFocus },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
