@@ -109,6 +109,12 @@ private fun polyShape(p: Poly) = GenericShape { size, _ ->
 internal fun MatchCardArt(style: CardStyle, c1: Color, c2: Color, teamA: TeamInfo?, teamB: TeamInfo?, modifier: Modifier = Modifier) {
     val art = remember(style, c1, c2) { cardArt(style, rgbOf(c1), rgbOf(c2)) }
     val firstGhost = art.layers.indexOfFirst { it is Layer.Ghost }.let { if (it < 0) art.layers.size else it }
+    // No ghost crests means no size-dependent composables. Draw the same
+    // layers directly without an extra subcomposition for each game in the row.
+    if (firstGhost == art.layers.size) {
+        Canvas(modifier.fillMaxSize()) { art.layers.forEach { drawLayer(it) } }
+        return
+    }
     val before = art.layers.subList(0, firstGhost)
     val ghosts = art.layers.filterIsInstance<Layer.Ghost>()
     val after = art.layers.drop(firstGhost).filter { it !is Layer.Ghost }
