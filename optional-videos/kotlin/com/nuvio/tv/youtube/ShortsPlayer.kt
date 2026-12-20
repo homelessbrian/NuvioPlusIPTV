@@ -37,6 +37,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -105,10 +107,10 @@ internal object ShortsMotion {
 }
 
 /** What the remote is on. VIDEO: the Short itself (nothing highlighted). */
-private enum class ShortsSpot { VIDEO, SUBSCRIBE, LIKE, COMMENTS, MORE }
+private enum class ShortsSpot { VIDEO, SUBSCRIBE, LIKE, COMMENTS, DOWNLOAD, MORE }
 
 /** The panel open over the Short. */
-private enum class ShortsSheet { NONE, COMMENTS, MORE }
+private enum class ShortsSheet { NONE, COMMENTS, MORE, DOWNLOAD }
 
 /**
  * One player for a whole run of Shorts, plus Media3's preload manager, which starts loading the next Short (and keeps
@@ -364,6 +366,7 @@ internal fun ShortsPlayer(
             ShortsSpot.SUBSCRIBE -> details.toggleSubscribe()
             ShortsSpot.LIKE -> details.toggleLike()
             ShortsSpot.COMMENTS -> sheet = ShortsSheet.COMMENTS
+            ShortsSpot.DOWNLOAD -> sheet = ShortsSheet.DOWNLOAD
             ShortsSpot.MORE -> sheet = ShortsSheet.MORE
         }
     }
@@ -390,7 +393,7 @@ internal fun ShortsPlayer(
             }
             KeyEvent.KEYCODE_DPAD_UP -> {
                 if (fresh) when (spot) {
-                    ShortsSpot.LIKE, ShortsSpot.COMMENTS, ShortsSpot.MORE -> { spot = ShortsSpot.SUBSCRIBE }
+                    ShortsSpot.LIKE, ShortsSpot.COMMENTS, ShortsSpot.DOWNLOAD, ShortsSpot.MORE -> { spot = ShortsSpot.SUBSCRIBE }
                     else -> advance(previous = true)
                 }
                 return true
@@ -406,7 +409,8 @@ internal fun ShortsPlayer(
                 if (fresh) spot = when (spot) {
                     ShortsSpot.VIDEO -> ShortsSpot.SUBSCRIBE
                     ShortsSpot.LIKE -> ShortsSpot.COMMENTS
-                    ShortsSpot.COMMENTS -> ShortsSpot.MORE
+                    ShortsSpot.COMMENTS -> ShortsSpot.DOWNLOAD
+                    ShortsSpot.DOWNLOAD -> ShortsSpot.MORE
                     else -> spot
                 }
                 return true
@@ -415,7 +419,8 @@ internal fun ShortsPlayer(
                 if (fresh) spot = when (spot) {
                     ShortsSpot.SUBSCRIBE, ShortsSpot.LIKE -> ShortsSpot.VIDEO
                     ShortsSpot.COMMENTS -> ShortsSpot.LIKE
-                    ShortsSpot.MORE -> ShortsSpot.COMMENTS
+                    ShortsSpot.DOWNLOAD -> ShortsSpot.COMMENTS
+                    ShortsSpot.MORE -> ShortsSpot.DOWNLOAD
                     ShortsSpot.VIDEO -> ShortsSpot.VIDEO
                 }
                 return true
@@ -547,6 +552,14 @@ internal fun ShortsPlayer(
                         focused = spot == ShortsSpot.COMMENTS,
                         iconOnly = true
                     )
+                    val saved = rememberVideoDownloaded(video.videoId)
+                    ShortsButton(
+                        icon = if (saved) Icons.Default.DownloadDone else Icons.Default.Download,
+                        label = stringResource(if (saved) R.string.nutube_downloaded else R.string.nutube_download),
+                        focused = spot == ShortsSpot.DOWNLOAD,
+                        on = saved,
+                        iconOnly = true
+                    )
                     ShortsButton(
                         icon = Icons.Default.MoreVert,
                         label = stringResource(R.string.nutube_video_actions),
@@ -569,6 +582,17 @@ internal fun ShortsPlayer(
 
             when (sheet) {
                 ShortsSheet.NONE -> Unit
+                ShortsSheet.DOWNLOAD -> NuTubeDownloadSheet(
+                    YtDownloadTarget(
+                        videoId = video.videoId,
+                        title = info.info?.title?.takeIf { it.isNotBlank() } ?: video.title,
+                        channel = info.info?.author?.takeIf { it.isNotBlank() },
+                        channelId = info.info?.channelId,
+                        thumbnail = video.poster,
+                        durationSec = (player.duration.takeIf { it > 0L } ?: 0L).div(1000L).toInt(),
+                    ),
+                    feed,
+                ) { sheet = ShortsSheet.NONE }
                 ShortsSheet.COMMENTS, ShortsSheet.MORE -> YouTubePlayerPanel(
                     video.videoId, details,
                     onClose = { sheet = ShortsSheet.NONE },

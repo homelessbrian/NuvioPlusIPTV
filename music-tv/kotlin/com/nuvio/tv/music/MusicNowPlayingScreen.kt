@@ -1342,11 +1342,17 @@ private fun UpNextRow(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
+    // Hold OK: the song's menu (Play, Download…).
+    var menu by remember { mutableStateOf(false) }
+    val holdScope = androidx.compose.runtime.rememberCoroutineScope()
+    val hold = remember { MusicHold() }
+    if (menu) MusicSongMenu(song, onPlay = onClick, onClose = { menu = false })
     Row(
         modifier
             .fillMaxWidth()
             .height(58.dp)
             .onFocusChanged { focused = it.isFocused }
+            .onPreviewKeyEvent { e -> hold.onKey(e, holdScope) { menu = true } }
             .clip(RoundedCornerShape(9.dp))
             .background(if (focused) Mui.Focus else Color.Transparent)
             .border(

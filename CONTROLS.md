@@ -369,7 +369,10 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Down** from the top bar | Goes to the first row of the page |
 | **Back** in a row | Like Home: first back to the row's first card, then the side menu, then Home. The top bar stays on screen while you scroll |
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
-| Hold **OK** on a Music song (albums, playlists, search, library, Local) | Its menu: **Play**, **Download** (or Cancel / Retry / Remove download), **Save songs to** |
+| Hold **OK** on a Music song anywhere (Home and Explore cards, search, albums, playlists, Library, Local, Now playing's Up next) | Its menu: **Play**, **Download** (or Cancel / Retry / Remove download), **Save songs to** |
+| Hold **OK** on a Music album or playlist (Home, Explore, Search, Library) | Its menu: **Open**, **Download all** (Library also has **Play**). Artists have no menu |
+| Music **Library** tab | Chips **Playlists · Songs · Albums · Artists** (OK again shows everything), then sort, grid/list and **+** new playlist. **Liked songs** and **History** open one song list (Play, Shuffle, Download all, Search, Sort, and All / YouTube Music / This TV / Downloaded); **Back** returns. **Downloaded** opens the Local tab |
+| Downloads page **Music** tab | Albums on the left; **OK** moves onto its songs. **OK** on a saved song plays the album from it, **OK** on a grey song downloads it, hold **OK**: the song's menu. **Left** goes back to the albums |
 | Music **Local** tab | **Downloaded** comes first: an album's downloaded songs sit under one album line (**OK** opens or closes it), songs on their own as rows. The highlighted album or song shows on the right with **Play**, **Move To** and **Remove download**. Music found on this TV and USB drives follows below |
 | NuTube **Subscriptions** tab | Your channels down the left (**All**, YouTube's top channels, then **A–Z**). Opens on **All**: Most relevant, Shorts from your channels, then everything newest first. **OK** on a channel shows its videos on the same screen (Shorts after the first row) and moves onto them; hold **OK** on a channel: its menu |
 | In the Subscriptions videos | The channel list shrinks to pictures so the videos get the width · **Left** from the first column or **Back**: the full list comes back on the channel you picked · **Down** from the top bar also lands on that channel |
@@ -409,12 +412,12 @@ Shorts (the Shorts tab, Shorts shelves, and any card YouTube marks as a Short) o
 | **OK** on the Short | Pause / play |
 | **Down** / **Up** on the Short | Next / previous Short: the rest of the list you opened it from (its next pages too), then YouTube's Shorts feed. The next Short is loaded ahead, so it starts at once |
 | **Right** on the Short | Highlights Subscribe |
-| **Down** from Subscribe | The Like / Comments / More row |
+| **Down** from Subscribe | The Like / Comments / Download / More row |
 | **Up** from the row | Back to Subscribe |
 | **Up** from Subscribe, **Down** from the row | Previous / next Short (the highlight stays) |
-| **Left / Right** on the row | Move between Like, Comments and More |
+| **Left / Right** on the row | Move between Like, Comments, Download and More |
 | **Left** from Subscribe or Like | Back to the Short |
-| **OK** on a button | Subscribe / unsubscribe, like / unlike, open the comments, open More (dislike, save to playlist, hide channel, related) |
+| **OK** on a button | Subscribe / unsubscribe, like / unlike, open the comments, Download (the sizes, or the quality set in Settings › Downloads), open More (dislike, save to playlist, hide channel, related) |
 | **Info** or **Menu** | Opens More |
 | **Back** on a button | Back to the Short |
 | **Back** on the Short | Closes Shorts, back on the card you opened them from |

@@ -351,6 +351,8 @@ internal fun MusicCard(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
+    // Hold OK: the song's menu, or an album/playlist's (Open, Download all).
+    val holdKeys = rememberShelfItemHold(item.title, item.subtitle, item.thumbnailUrl, item.videoId, item.browseId, item.isVideo, onClick)
     val cardScale by animateFloatAsState(
         targetValue = if (focused) 1.035f else 1f,
         animationSpec = tween(140),
@@ -369,6 +371,7 @@ internal fun MusicCard(
                 }
             }
             .onFocusChanged { focused = it.isFocused }
+            .then(holdKeys)
             .clip(cardShape)
             .background(if (focused) MusicPalette.surfaceRaised else Color.Transparent)
             .border(
@@ -636,14 +639,18 @@ internal fun MusicBrowseRow(
     thumbnailUrl: String?,
     type: BrowseType,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** An album or playlist's page: hold OK opens its menu (Open, Download all). */
+    browseId: String? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val holdKeys = rememberShelfItemHold(title, subtitle, thumbnailUrl, null, browseId?.takeIf { type != BrowseType.ARTIST }, false, onClick)
     Row(
         modifier
             .fillMaxWidth()
             .height(68.dp)
             .onFocusChanged { focused = it.isFocused }
+            .then(holdKeys)
             .clickable(onClick = onClick)
             .clip(RoundedCornerShape(10.dp))
             .background(if (focused) MusicPalette.surfaceFocused else Color.Transparent)

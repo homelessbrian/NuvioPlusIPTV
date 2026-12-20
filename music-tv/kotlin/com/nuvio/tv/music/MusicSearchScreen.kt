@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.BrowseItem
 import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
@@ -365,7 +366,8 @@ internal fun MusicSearchScreen(
                                         subtitle = row.item.subtitle,
                                         thumbnailUrl = row.item.thumbnailUrl,
                                         type = row.item.type,
-                                        onClick = { onBrowseClick(row.item) }
+                                        onClick = { onBrowseClick(row.item) },
+                                        browseId = row.item.browseId
                                     )
                                 }
                             }
@@ -384,7 +386,8 @@ internal fun MusicSearchScreen(
                                         subtitle = row.item.subtitle,
                                         thumbnailUrl = row.item.thumbnailUrl,
                                         type = row.item.type,
-                                        onClick = { onBrowseClick(row.item) }
+                                        onClick = { onBrowseClick(row.item) },
+                                        browseId = row.item.browseId
                                     )
                                 }
                             }
@@ -403,7 +406,8 @@ internal fun MusicSearchScreen(
                                         subtitle = row.item.subtitle,
                                         thumbnailUrl = row.item.thumbnailUrl,
                                         type = row.item.type,
-                                        onClick = { onBrowseClick(row.item) }
+                                        onClick = { onBrowseClick(row.item) },
+                                        browseId = row.item.browseId
                                     )
                                 }
                             }
@@ -432,7 +436,8 @@ internal fun MusicSearchScreen(
                                         subtitle = row.item.subtitle,
                                         thumbnailUrl = row.item.thumbnailUrl,
                                         type = row.item.type,
-                                        onClick = { onBrowseClick(row.item) }
+                                        onClick = { onBrowseClick(row.item) },
+                                        browseId = row.item.browseId
                                     )
                                 }
                             }
@@ -495,10 +500,13 @@ private fun SearchTopResult(
             is SearchResult.Browse -> onBrowseClick(row.item)
         }
     }
+    // Hold OK: the song's menu, or an album/playlist's.
+    val holdKeys = rememberShelfItemHold(title, subtitle, artwork, song?.videoId, browse?.takeIf { it.type != BrowseType.ARTIST }?.browseId, song?.isVideo == true, action)
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 26.dp, vertical = 6.dp)
+            .then(holdKeys)
             .clip(RoundedCornerShape(16.dp))
             .background(MusicPalette.surface)
             .clickable(onClick = action)

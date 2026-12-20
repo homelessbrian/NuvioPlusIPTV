@@ -9,6 +9,8 @@ package com.nuvio.tv.music
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,3 +89,45 @@ internal suspend fun musicBrowseSongs(browseId: String): List<Song> =
     } else {
         YtMusicRepository.browseSongs(browseId).getOrNull()?.songs.orEmpty()
     }
+
+/**
+ * Hold OK on any song, album or playlist card (Home, Explore, Search, Discover): the song's menu (Play, Download…)
+ * or the album/playlist's (Open, Download all). Artists and mood pages have no menu. Returns the key handler to put on
+ * the card; [onOpen] is what OK does.
+ */
+@Composable
+internal fun rememberShelfItemHold(
+    title: String,
+    subtitle: String,
+    thumbnailUrl: String?,
+    videoId: String?,
+    browseId: String?,
+    isVideo: Boolean,
+    onOpen: () -> Unit,
+): Modifier {
+    val scope = rememberCoroutineScope()
+    val hold = remember { MusicHold() }
+    var menu by remember { mutableStateOf(false) }
+    val collection = videoId == null && browseId != null && isCollectionId(browseId)
+    if (menu) {
+        if (videoId != null) MusicSongMenu(
+            Song(videoId = videoId, title = title, artist = subtitle, thumbnailUrl = thumbnailUrl, isVideo = isVideo),
+            onPlay = onOpen,
+            onClose = { menu = false },
+        ) else if (collection) MusicCollectionMenu(
+            title = title,
+            subtitle = subtitle.takeIf { it.isNotBlank() },
+            onOpen = onOpen,
+            onPlay = null,
+            loadSongs = { musicBrowseSongs(browseId!!) },
+            onClose = { menu = false },
+        )
+    }
+    if (videoId == null && !collection) return Modifier
+    return Modifier.onPreviewKeyEvent { e -> hold.onKey(e, scope) { menu = true } }
+}
+
+/** An album, playlist or mix page (not an artist's channel or a mood). */
+internal fun isCollectionId(browseId: String): Boolean =
+    browseId.startsWith("MPRE") || browseId.startsWith("VL") || browseId.startsWith("PL") ||
+        browseId.startsWith("OLAK5uy_") || browseId.startsWith("RD") || browseId.startsWith("account:playlist:")
