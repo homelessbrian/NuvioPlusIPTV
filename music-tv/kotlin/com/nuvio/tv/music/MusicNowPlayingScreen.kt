@@ -234,8 +234,8 @@ internal fun MusicNowPlayingScreen(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color(0x5508070B),
-                            Color(0xCC08070B),
+                            MusicPalette.background.copy(alpha = 0.33f),
+                            MusicPalette.background.copy(alpha = 0.8f),
                             MusicPalette.background
                         )
                     )

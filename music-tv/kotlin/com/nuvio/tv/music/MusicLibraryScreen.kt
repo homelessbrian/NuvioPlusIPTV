@@ -620,7 +620,7 @@ private fun LibraryFilterRow(
             .clip(shape)
             .background(
                 when {
-                    selected -> Color.White
+                    selected -> com.nuvio.tv.livetv.mui.Mui.accent
                     focused -> MusicPalette.surfaceFocused
                     else -> MusicPalette.surface.copy(alpha = 0.55f)
                 }
@@ -643,12 +643,12 @@ private fun LibraryFilterRow(
         Icon(
             icon,
             contentDescription = null,
-            tint = if (selected) MusicPalette.background else MusicPalette.accent,
+            tint = if (selected) com.nuvio.tv.livetv.mui.Mui.onAccent else MusicPalette.accent,
             modifier = Modifier.size(18.dp)
         )
         Text(
             text = label,
-            color = if (selected) MusicPalette.background else MusicPalette.text,
+            color = if (selected) com.nuvio.tv.livetv.mui.Mui.onAccent else MusicPalette.text,
             fontSize = 14.5.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -658,7 +658,7 @@ private fun LibraryFilterRow(
         Text(
             text = count.toString(),
             color = if (selected) {
-                MusicPalette.background.copy(alpha = 0.55f)
+                com.nuvio.tv.livetv.mui.Mui.onAccent.copy(alpha = 0.6f)
             } else {
                 MusicPalette.textMuted
             },

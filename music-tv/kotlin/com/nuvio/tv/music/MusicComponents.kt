@@ -77,7 +77,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -98,7 +97,6 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
-import kotlin.math.abs
 import kotlin.math.max
 
 /** Nuvio One's Music palette: an ink canvas with album-derived violet/cyan light. */
@@ -119,49 +117,47 @@ internal fun MusicCardRow(content: androidx.compose.foundation.lazy.LazyListScop
     }
 }
 
+/**
+ * Music's colours are the new look's (Settings > Appearance: theme colour, AMOLED, background tint), so the section
+ * matches Calendar, Recordings and the rest of the app instead of carrying its own purple palette.
+ */
 internal object MusicPalette {
-    val background = Color(0xFF08070B)
-    val backgroundTop = Color(0xFF0E0C14)
-    val surface = Color(0xFF14111C)
-    val surfaceRaised = Color(0xFF1C1826)
-    /** The highlighted surface and the accent follow Settings > Appearance, like the rest of the app. */
-    val surfaceFocused: Color get() = com.nuvio.tv.livetv.mui.Mui.Focus
-    val border = Color(0xFF2A2436)
-    val text = Color(0xFFF8F6FF)
-    val textSecondary = Color(0xFFA9A4B8)
-    val textMuted = Color(0xFF6D677E)
-    val accent: Color get() = com.nuvio.tv.livetv.mui.Mui.accent
-    val accentPurple: Color get() = com.nuvio.tv.livetv.mui.Mui.accent
-    val accentSoft: Color get() = com.nuvio.tv.livetv.mui.Mui.accent.copy(alpha = 0.18f)
-    val accentTeal = Color(0xFF5EEAD4)
-    val accentCoral = Color(0xFFFB7185)
-    val error = Color(0xFFFF6B6B)
+    private val mui get() = com.nuvio.tv.livetv.mui.Mui
+    val background: Color get() = mui.Bg
+    val backgroundTop: Color get() = mui.Bg
+    val surface: Color get() = mui.Card
+    val surfaceRaised: Color get() = mui.Raised
+    val surfaceFocused: Color get() = mui.Focus
+    val border: Color get() = mui.Line
+    val text: Color get() = mui.Text
+    val textSecondary = Color(0xFFBDBDBD)
+    val textMuted = Color(0xFF8C8C8C)
+    val accent: Color get() = mui.accent
+    val accentPurple: Color get() = mui.accent
+    val accentSoft: Color get() = mui.accent.copy(alpha = 0.18f)
+    /** Ready / connected / playing marks: the theme colour too. */
+    val accentTeal: Color get() = mui.accent
+    /** Locked, declined, failed: the new look's red. */
+    val accentCoral: Color get() = mui.Live
+    val error: Color get() = mui.Live
 }
 
-/** Schibsted Grotesk: the Music section's single sans family, close to the streaming apps. */
-internal val MusicSans = FontFamily(
-    Font(R.font.schibsted_grotesk_regular, FontWeight.Normal),
-    Font(R.font.schibsted_grotesk_medium, FontWeight.Medium),
-    Font(R.font.schibsted_grotesk_semibold, FontWeight.SemiBold),
-    Font(R.font.schibsted_grotesk_bold, FontWeight.Bold)
-)
+/** Music's text uses the app's own font (Settings > Appearance > Fonts), like every other page. */
+internal object MusicFonts {
+    var family: FontFamily = FontFamily.Default
+}
+internal val MusicSans: FontFamily get() = MusicFonts.family
 
 /** The display face is the same family, so headings and lyrics share one voice. */
-internal val MusicDisplay = MusicSans
+internal val MusicDisplay: FontFamily get() = MusicFonts.family
 
-private val MusicAuroraPairs = listOf(
-    Color(0xFF7C3AED) to Color(0xFF22D3EE),
-    Color(0xFFFB7185) to Color(0xFFF59E0B),
-    Color(0xFF5EEAD4) to Color(0xFF3B82F6),
-    Color(0xFFA78BFA) to Color(0xFFF472B6),
-    Color(0xFFF59E0B) to Color(0xFFEF4444),
-    Color(0xFFA3E635) to Color(0xFF06B6D4)
-)
-
-/** Deterministic album colours, so a shelf always wears the same light. */
-internal fun musicAuroraColors(seed: String?): Pair<Color, Color> {
-    val index = abs((seed ?: "nuvio").hashCode()) % MusicAuroraPairs.size
-    return MusicAuroraPairs[index]
+/**
+ * Colours for the record behind the artwork and placeholder art: the card grey shading into a little of the theme
+ * colour, the same for every album (no rainbow glows, so it sits with the rest of the app).
+ */
+internal fun musicAuroraColors(@Suppress("UNUSED_PARAMETER") seed: String?): Pair<Color, Color> {
+    val m = com.nuvio.tv.livetv.mui.Mui
+    return m.Raised to androidx.compose.ui.graphics.lerp(m.Raised, m.accent, 0.35f)
 }
 
 /** The spinning record that peeks out from behind the artwork. */
@@ -377,7 +373,7 @@ internal fun MusicCard(
                         .padding(8.dp)
                         .size(29.dp)
                         .clip(CircleShape)
-                        .background(Color(0xCC08070B))
+                        .background(MusicPalette.background.copy(alpha = 0.8f))
                         .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {

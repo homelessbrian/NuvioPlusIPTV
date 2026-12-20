@@ -20,10 +20,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Other
 - Calendar: a show no longer appears twice on different days (e.g. Dexter: Resurrection on Friday and again on Sunday as "tmdb:259909") when it came in under two different ids; it also never shows a raw id like "tmdb:…" as the name.
-
-
-
-
-
-
-
+- Music (TV): now uses the app's theme colours and font, and its top bar matches Calendar and Recordings: round tab buttons on the left, then Now playing, Party, your account, ⚙ and the clock on the right. Integrations moved out of the tab row into ⚙ (Music settings › Integrations). The account page's back button is now a back arrow.

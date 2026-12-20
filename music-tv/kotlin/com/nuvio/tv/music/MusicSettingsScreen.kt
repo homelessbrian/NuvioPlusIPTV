@@ -19,6 +19,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.mui.MuiActionRow
 import com.nuvio.tv.livetv.mui.MuiChoiceRow
 import com.nuvio.tv.livetv.mui.MuiSettingsGroup
 import com.nuvio.tv.livetv.mui.MuiSidePanel
@@ -28,7 +29,7 @@ import com.nuvio.tv.livetv.mui.MuiSidePanel
  * pages' settings). Left/Right (or OK) change a value, Up/Down move between rows, Back closes.
  */
 @Composable
-internal fun MusicSettingsScreen(onClose: () -> Unit) {
+internal fun MusicSettingsScreen(onClose: () -> Unit, onOpenIntegrations: () -> Unit) {
     val runtime = MusicRuntime.current ?: return
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -49,6 +50,14 @@ internal fun MusicSettingsScreen(onClose: () -> Unit) {
             },
             group = { title, content -> MuiSettingsGroup(title = title, content = content) },
         )
+        // Last.fm, music sources and your own server (Navidrome, WebDAV): they used to sit in the tab row.
+        MuiSettingsGroup(title = stringResource(R.string.music_integrations_title)) {
+            MuiActionRow(
+                title = stringResource(R.string.music_integrations_title),
+                subtitle = stringResource(R.string.music_integrations_subtitle),
+                onClick = onOpenIntegrations,
+            )
+        }
     }
 }
 

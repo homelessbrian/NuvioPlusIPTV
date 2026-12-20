@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -410,8 +411,8 @@ private fun AccountCloseButton(onClick: () -> Unit, onDown: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            Icons.Default.KeyboardArrowDown,
-            contentDescription = stringResource(R.string.music_account_close),
+            Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.music_back),
             tint = if (focused) Mui.Text else Color.White,
             modifier = Modifier.size(26.dp)
         )

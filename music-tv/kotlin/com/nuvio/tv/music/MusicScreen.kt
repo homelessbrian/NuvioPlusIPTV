@@ -7,6 +7,27 @@
 package com.nuvio.tv.music
 
 import com.nuvio.tv.livetv.mui.Mui
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.platform.LocalConfiguration
+import com.nuvio.tv.livetv.mui.LocalMuiK
+import com.nuvio.tv.livetv.mui.LocalMuiScaled
+import com.nuvio.tv.livetv.modern.ModernPrefs
+import com.nuvio.tv.livetv.mui.MuiFocusBox
+import com.nuvio.tv.livetv.mui.MuiMargin
+import com.nuvio.tv.livetv.mui.MuiText
+import com.nuvio.tv.livetv.mui.MuiTheme
+import com.nuvio.tv.livetv.mui.MuiTopBarClockGap
+import com.nuvio.tv.livetv.mui.MuiTopBarGap
+import com.nuvio.tv.livetv.mui.MuiTopBarHeight
+import com.nuvio.tv.livetv.mui.MuiTopClock
+import com.nuvio.tv.livetv.mui.MuiTopRound
+import com.nuvio.tv.livetv.mui.muiTopBarRow
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -352,11 +373,6 @@ fun MusicScreen(
                 onOpenAccount = { showAccount = true },
                 onOpenSettings = { showSettings = true },
                 onOpenParty = { showParty = true },
-                onOpenIntegrations = {
-                    showIntegrations = true
-                    showWebDav = false
-                    showNavidrome = false
-                },
                 onOpenNuvioMenu = { openNuvioSidebar() },
                 initialFocus = topNavFocus
             )
@@ -637,7 +653,16 @@ fun MusicScreen(
 
     if (showSettings) {
         MusicOverlayDialog(onDismiss = { showSettings = false }) {
-            MusicSettingsScreen(onClose = { showSettings = false })
+            MusicSettingsScreen(
+                onClose = { showSettings = false },
+                // Integrations (Last.fm, music sources, your own server) live in ⚙ now, not in the tab row.
+                onOpenIntegrations = {
+                    showSettings = false
+                    showIntegrations = true
+                    showWebDav = false
+                    showNavidrome = false
+                }
+            )
         }
     }
 
@@ -683,6 +708,8 @@ fun MusicScreen(
 private fun MusicTextTheme(content: @Composable () -> Unit) {
     val base = LocalTextStyle.current
     val density = LocalDensity.current
+    // Music's text follows the app's font (Settings > Appearance > Fonts) like the other pages.
+    androidx.tv.material3.MaterialTheme.typography.bodyMedium.fontFamily?.let { MusicFonts.family = it }
     CompositionLocalProvider(
         LocalTextStyle provides base.copy(fontFamily = MusicSans),
         // Music is a dense, editorial section; the TV UI reads better slightly tighter than
@@ -758,386 +785,137 @@ private fun MusicTopNavigation(
     onOpenAccount: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenParty: () -> Unit,
-    onOpenIntegrations: () -> Unit,
     onOpenNuvioMenu: () -> Unit,
     initialFocus: FocusRequester
 ) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MusicPalette.backgroundTop,
-                        MusicPalette.backgroundTop.copy(alpha = 0.82f),
-                        MusicPalette.background.copy(alpha = 0f)
-                    )
-                )
-            )
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(96.dp)
-                .padding(horizontal = 24.dp)
+    // The same top bar as the other new-look pages (Calendar, Recordings, Downloads): round tab buttons on the
+    // left (the tab you're on shows its name), then Now playing, Party, the account, a plain round ⚙ and the
+    // clock on the right. Drawn at the new look's scale, so it matches those pages whatever Music's own size.
+    MusicMuiScale {
+        Row(
+            Modifier.padding(horizontal = MuiMargin).padding(top = 14.dp).muiTopBarRow(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)
         ) {
-            MusicBrand(Modifier.align(Alignment.CenterStart))
-            MusicNavigationPill(
-                selectedTab = selectedTab,
-                onTabSelected = onTabSelected,
-                partyRunning = partyRunning,
-                onOpenParty = onOpenParty,
-                onOpenIntegrations = onOpenIntegrations,
-                onOpenNuvioMenu = onOpenNuvioMenu,
-                initialFocus = initialFocus,
-                // Nudge left so the right-hand controls and Now Playing pill fit without overlap.
-                modifier = Modifier.align(Alignment.Center).offset(x = (-12).dp)
+            val tabs = listOf(
+                Triple(MusicTab.HOME, R.string.music_tab_home, Icons.Default.Home),
+                Triple(MusicTab.DISCOVER, R.string.music_tab_discover, Icons.Default.Explore),
+                Triple(MusicTab.EXPLORE, R.string.music_tab_explore, Icons.Default.GridView),
+                Triple(MusicTab.LIBRARY, R.string.music_tab_library, Icons.Default.LibraryMusic),
+                Triple(MusicTab.LOCAL, R.string.music_tab_local, Icons.Default.Folder),
+                Triple(MusicTab.SEARCH, R.string.music_tab_search, Icons.Default.Search),
             )
-            Column(
-                modifier = Modifier.align(Alignment.CenterEnd),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    MusicAccountButton(
-                        name = accountName,
-                        avatar = accountAvatar,
-                        onClick = onOpenAccount
-                    )
-                    MusicSettingsButton(onClick = onOpenSettings)
-                }
-                if (playback.song != null) {
-                    NowPlayingChip(
-                        playback = playback,
-                        onClick = onOpenNowPlaying
-                    )
-                }
+            tabs.forEachIndexed { index, (tab, label, icon) ->
+                // Left from the first tab opens Nuvio's menu, like the other pages.
+                val leftEdge = if (index == 0) Modifier.onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) {
+                        onOpenNuvioMenu(); true
+                    } else false
+                } else Modifier
+                MuiTopRound(
+                    icon, stringResource(label),
+                    selected = selectedTab == tab, showName = selectedTab == tab,
+                    modifier = leftEdge,
+                    requester = if (selectedTab == tab) initialFocus else null,
+                    onClick = { onTabSelected(tab) },
+                )
             }
+            Spacer(Modifier.weight(1f))
+            if (playback.song != null) NowPlayingChip(playback = playback, onClick = onOpenNowPlaying)
+            // Party stays filled in the theme colour while a party is running.
+            MuiTopRound(Icons.Default.Groups, stringResource(R.string.music_sidebar_party), selected = partyRunning, onClick = onOpenParty)
+            MusicAccountButton(name = accountName, avatar = accountAvatar, onClick = onOpenAccount)
+            MuiTopRound(Icons.Default.Settings, stringResource(R.string.music_settings_content_description), onClick = onOpenSettings)
+            MuiTopClock(Modifier.padding(start = MuiTopBarClockGap - MuiTopBarGap))
         }
     }
 }
 
+/**
+ * Lays [content] out at the new look's scale ([MuiScale]'s 1280-wide design, following Interface size) even though the
+ * Music page itself is drawn at its own density, so the top bar is the same size as on Calendar or Recordings.
+ */
 @Composable
-private fun MusicNavigationPill(
-    selectedTab: MusicTab,
-    onTabSelected: (MusicTab) -> Unit,
-    partyRunning: Boolean,
-    onOpenParty: () -> Unit,
-    onOpenIntegrations: () -> Unit,
-    onOpenNuvioMenu: () -> Unit,
-    initialFocus: FocusRequester,
-    modifier: Modifier = Modifier
-) {
-    val shape = RoundedCornerShape(50)
-    Row(
-        modifier
-            .height(40.dp)
-            .clip(shape)
-            .background(MusicPalette.surface.copy(alpha = 0.96f))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
-            .padding(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        MusicTopNavItem(
-            label = stringResource(R.string.music_tab_home),
-            selected = selectedTab == MusicTab.HOME,
-            modifier = if (selectedTab == MusicTab.HOME) {
-                Modifier.focusRequester(initialFocus)
-            } else {
-                Modifier
-            },
-            onLeftEdge = onOpenNuvioMenu,
-            onClick = { onTabSelected(MusicTab.HOME) }
-        )
-        MusicTopNavItem(
-            label = stringResource(R.string.music_tab_discover),
-            selected = selectedTab == MusicTab.DISCOVER,
-            modifier = if (selectedTab == MusicTab.DISCOVER) {
-                Modifier.focusRequester(initialFocus)
-            } else {
-                Modifier
-            },
-            onClick = { onTabSelected(MusicTab.DISCOVER) }
-        )
-        MusicTopNavItem(
-            label = stringResource(R.string.music_tab_explore),
-            selected = selectedTab == MusicTab.EXPLORE,
-            modifier = if (selectedTab == MusicTab.EXPLORE) {
-                Modifier.focusRequester(initialFocus)
-            } else {
-                Modifier
-            },
-            onClick = { onTabSelected(MusicTab.EXPLORE) }
-        )
-        MusicTopNavItem(
-            label = stringResource(R.string.music_tab_library),
-            selected = selectedTab == MusicTab.LIBRARY,
-            modifier = if (selectedTab == MusicTab.LIBRARY) {
-                Modifier.focusRequester(initialFocus)
-            } else {
-                Modifier
-            },
-            onClick = { onTabSelected(MusicTab.LIBRARY) }
-        )
-        MusicTopNavItem(
-            label = stringResource(R.string.music_tab_local),
-            selected = selectedTab == MusicTab.LOCAL,
-            modifier = if (selectedTab == MusicTab.LOCAL) {
-                Modifier.focusRequester(initialFocus)
-            } else {
-                Modifier
-            },
-            onClick = { onTabSelected(MusicTab.LOCAL) }
-        )
-        MusicTopNavItem(
-            label = stringResource(R.string.music_tab_search),
-            selected = selectedTab == MusicTab.SEARCH,
-            modifier = if (selectedTab == MusicTab.SEARCH) {
-                Modifier.focusRequester(initialFocus)
-            } else {
-                Modifier
-            },
-            onClick = { onTabSelected(MusicTab.SEARCH) }
-        )
-        MusicTopNavItem(
-            label = stringResource(R.string.music_sidebar_party),
-            selected = false,
-            live = partyRunning,
-            onClick = onOpenParty
-        )
-        MusicTopNavItem(
-            label = stringResource(R.string.music_sidebar_integrations),
-            selected = false,
-            onClick = onOpenIntegrations
-        )
-    }
-}
-
-@Composable
-private fun MusicBrand(modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Image(
-            painter = painterResource(R.drawable.ic_music_notification),
-            contentDescription = null,
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-        )
-        Spacer(Modifier.width(9.dp))
-        Text(
-            text = "Music",
-            color = MusicPalette.text,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.2.sp,
-            maxLines = 1
-        )
-    }
-}
-
-@Composable
-private fun MusicTopNavItem(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    live: Boolean = false,
-    onLeftEdge: (() -> Unit)? = null
-) {
-    var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(50)
-    val leftEdgeModifier = if (onLeftEdge == null) {
-        Modifier
-    } else {
-        Modifier.onPreviewKeyEvent { event ->
-            if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) {
-                onLeftEdge()
-                true
-            } else {
-                false
-            }
-        }
-    }
-    Row(
-        modifier
-            .height(32.dp)
-            .then(leftEdgeModifier)
-            .clip(shape)
-            .background(
-                when {
-                    selected -> Color.White
-                    focused -> MusicPalette.surfaceFocused
-                    else -> Color.Transparent
-                }
-            )
-            .border(
-                width = 2.dp,
-                color = when {
-                    focused && selected -> MusicPalette.accent
-                    focused -> Color.White
-                    else -> Color.Transparent
-                },
-                shape = shape
-            )
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        if (live) {
-            Box(
-                Modifier
-                    .size(5.dp)
-                    .clip(CircleShape)
-                    .background(MusicPalette.accentTeal)
-            )
-        }
-        Text(
-            text = label,
-            color = when {
-                selected -> MusicPalette.background
-                focused -> MusicPalette.text
-                else -> MusicPalette.textSecondary
-            },
-            fontSize = 12.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-            maxLines = 1
-        )
+private fun MusicMuiScale(content: @Composable () -> Unit) {
+    val configuration = LocalConfiguration.current
+    val screenDensity = LocalContext.current.resources.displayMetrics.density
+    val k = (minOf(configuration.screenWidthDp / 1280f, configuration.screenHeightDp / 720f) * ModernPrefs.sizeFactor)
+        .coerceIn(0.5f, 2.4f)
+    val fontScale = LocalDensity.current.fontScale
+    MuiTheme {
+        CompositionLocalProvider(
+            LocalDensity provides Density(screenDensity * k, fontScale),
+            LocalMuiK provides k,
+            LocalMuiScaled provides true,
+        ) { content() }
     }
 }
 
 @Composable
 private fun NowPlayingChip(
     playback: MusicPlayerStore.State,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit
 ) {
-    var focused by remember { mutableStateOf(false) }
-    Row(
-        modifier
-            .width(185.dp)
-            .height(32.dp)
-            .clip(RoundedCornerShape(50))
-            .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
-            .border(
-                2.dp,
-                if (focused) Mui.accent else MusicPalette.border,
-                RoundedCornerShape(50)
+    MuiFocusBox(Modifier, shape = RoundedCornerShape(50), scale = 1f, onClick = onClick) { _ ->
+        Row(
+            Modifier
+                .height(MuiTopBarHeight)
+                .widthIn(max = 260.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Mui.Card)
+                .padding(start = 7.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MusicArtwork(
+                url = playback.song?.thumbnailUrl,
+                modifier = Modifier.size(30.dp),
+                cornerRadius = 15.dp,
+                iconSize = 13.dp,
+                artworkPx = 180
             )
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .padding(start = 5.dp, end = 11.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        MusicArtwork(
-            url = playback.song?.thumbnailUrl,
-            modifier = Modifier.size(23.dp),
-            cornerRadius = 12.dp,
-            iconSize = 10.dp,
-            artworkPx = 180
-        )
-        Spacer(Modifier.width(6.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = playback.song?.title.orEmpty(),
-                color = MusicPalette.text,
-                fontSize = 9.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = playback.song?.artist.orEmpty(),
-                color = MusicPalette.textSecondary,
-                fontSize = 7.5.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+            Spacer(Modifier.width(9.dp))
+            Column(Modifier.weight(1f, fill = false)) {
+                MuiText(playback.song?.title.orEmpty(), size = 14, weight = FontWeight.SemiBold)
+                MuiText(playback.song?.artist.orEmpty(), size = 12, color = Mui.Dim)
+            }
+            Spacer(Modifier.width(8.dp))
+            MusicPlayingIndicator(
+                playing = playback.isPlaying,
+                modifier = Modifier.width(14.dp)
             )
         }
-        MusicPlayingIndicator(
-            playing = playback.isPlaying,
-            modifier = Modifier.width(13.dp)
-        )
-    }
-}
-
-@Composable
-private fun MusicSettingsButton(onClick: () -> Unit) {
-    val label = stringResource(R.string.music_settings_content_description)
-    MusicRoundTopButton(label = label, onClick = onClick) { focused ->
-        Icon(
-            Icons.Default.Settings,
-            contentDescription = label.takeUnless { focused },
-            tint = if (focused) MusicPalette.text else MusicPalette.textSecondary,
-            modifier = Modifier.size(17.dp)
-        )
     }
 }
 
 @Composable
 private fun MusicAccountButton(name: String?, avatar: String?, onClick: () -> Unit) {
     val label = name ?: stringResource(R.string.music_p2_sign_in_to_youtube_music)
-    MusicRoundTopButton(label = label, onClick = onClick) { focused ->
-        if (avatar != null) {
+    if (avatar == null) {
+        MuiTopRound(Icons.Default.AccountCircle, label, onClick = onClick)
+        return
+    }
+    // With a signed-in account the round button shows its picture; its name shows while highlighted.
+    MuiFocusBox(Modifier, shape = RoundedCornerShape(50), scale = 1f, onClick = onClick) { focused ->
+        Row(
+            Modifier
+                .height(MuiTopBarHeight)
+                .widthIn(min = MuiTopBarHeight)
+                .clip(RoundedCornerShape(50))
+                .background(Mui.Card)
+                .padding(horizontal = if (focused) 7.dp else 0.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
             AsyncImage(
                 model = avatar,
-                contentDescription = if (focused) null else name ?: stringResource(R.string.music_p2_youtube_music_account),
+                contentDescription = if (focused) null else label,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(26.dp).clip(CircleShape)
+                modifier = Modifier.size(30.dp).clip(CircleShape)
             )
-        } else {
-            Icon(
-                Icons.Default.AccountCircle,
-                contentDescription = label.takeUnless { focused },
-                tint = if (focused) MusicPalette.text else MusicPalette.textSecondary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    }
-}
-
-/**
- * A round top-right button: just its icon until the remote lands on it, then it widens to show its name
- * too (same idea as the round buttons on the other new-look pages). It grows leftwards, so the right edge stays put.
- */
-@Composable
-private fun MusicRoundTopButton(
-    label: String,
-    onClick: () -> Unit,
-    icon: @Composable (focused: Boolean) -> Unit
-) {
-    var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(50)
-    Row(
-        Modifier
-            .height(30.dp)
-            .widthIn(min = 30.dp)
-            .clip(shape)
-            .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surface)
-            .border(2.dp, if (focused) MusicPalette.text else MusicPalette.border, shape)
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .padding(end = if (focused) 12.dp else 0.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { icon(focused) }
-        if (focused) {
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = label,
-                color = MusicPalette.text,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 180.dp)
-            )
+            if (focused) {
+                Spacer(Modifier.width(8.dp))
+                MuiText(label, size = 16, modifier = Modifier.padding(end = 7.dp))
+            }
         }
     }
 }
