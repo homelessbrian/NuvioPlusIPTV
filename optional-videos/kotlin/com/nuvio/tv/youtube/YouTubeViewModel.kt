@@ -773,22 +773,38 @@ class YouTubeViewModel(
             .getOrNull()
         fun channel(c: SubscriptionsPage.Channel): YtItem? =
             toItem(c.item)?.copy(channelId = c.channelId, hasNew = c.item.hasNewContent())
+        // The page only lists the first handful of channels (YouTube sends the rest a batch at a time), so the full
+        // A–Z list comes from the engine's channel list, as the old Channels tab did. Channels the page has keep its
+        // version (it carries the new-video dot); the page's list is only used on its own if the engine's fails.
+        val allChannels = runCatching { content.subscribedChannelsByNameObserve.blockingFirst() }
+            .onFailure { Log.w(TAG, "subscribed channels read failed", it) }
+            .getOrNull()?.mediaItems.orEmpty()
+            .mapNotNull { i -> toItem(i)?.copy(hasNew = i.hasNewContent()) }
+        fun channelKey(item: YtItem): String = item.channelId ?: item.title.lowercase()
+        fun fullList(fromPage: List<YtItem>): List<YtItem> {
+            val pageByKey = fromPage.associateBy(::channelKey)
+            val merged = LinkedHashMap<String, YtItem>()
+            allChannels.forEach { item ->
+                val key = channelKey(item)
+                val fromPageItem = pageByKey[key]
+                merged.putIfAbsent(key, if (fromPageItem != null) fromPageItem.copy(hasNew = fromPageItem.hasNew || item.hasNew) else item)
+            }
+            fromPage.forEach { merged.putIfAbsent(channelKey(it), it) }
+            return merged.values.sortedBy { it.title.lowercase() }
+        }
         val subs = if (page != null) {
             YtSubsPage(
                 relevantTitle = page.relevantTitle?.takeIf { it.isNotBlank() },
                 relevant = itemsOf(page.relevant),
                 shorts = itemsOf(page.shorts, true),
                 topChannels = page.topChannels.mapNotNull(::channel).distinctBy { it.channelId },
-                channels = page.allChannels.mapNotNull(::channel)
+                channels = fullList(page.allChannels.mapNotNull(::channel))
             )
         } else {
-            val channels = runCatching { content.subscribedChannelsByNameObserve.blockingFirst() }.getOrNull()
             val shorts = runCatching { content.shortsObserve.blockingFirst() }.getOrNull()
             YtSubsPage(
                 shorts = shorts?.let { toItems(it, forceShorts = true) }.orEmpty().take(30),
-                channels = channels?.mediaItems.orEmpty().mapNotNull { i ->
-                    toItem(i)?.copy(hasNew = i.hasNewContent())
-                }.distinctBy { it.uniqueKey() }.sortedBy { it.title.lowercase() }
+                channels = fullList(emptyList()).distinctBy { it.uniqueKey() }
             )
         }
         if (latest == null) {
