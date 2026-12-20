@@ -164,6 +164,10 @@ private val YtRed: Color get() = Mui.Live
 private val CardBg: Color get() = Mui.Card
 /** The page is laid out at 90% density, so the same number of dp covers more of the screen. */
 private const val YouTubeContentScale = 0.90f
+/** Space between feed rows. */
+private const val ROW_GAP_DP = 14f
+/** Everything in a feed row except the picture: name 22 + gap 6 + card text 7+19+2+16+7 + row gap 14, plus a little room. */
+private const val ROW_CHROME_DP = 22f + 6f + 51f + ROW_GAP_DP + 4f
 /** Small edge margin for the page. The side menu's own room comes from LocalForkPageInset. */
 private val YouTubeEdgeInset = 28.dp
 
@@ -882,11 +886,16 @@ private fun Content(
                   rowsState.firstVisibleItemIndex to rowsState.firstVisibleItemScrollOffset
               }.collect { (index, offset) -> onScrollPosition(index, offset) }
           }
+          BoxWithConstraints(Modifier.fillMaxSize()) {
+          // Cards are sized so three rows fit on screen: the row name, the gap and the card's two
+          // text lines take ROW_CHROME_DP, the rest of a third of the page is the 16:9 picture.
+          val fitCardWidth = (((maxHeight.value / 3f) - ROW_CHROME_DP) * 16f / 9f).coerceAtLeast(150f).dp
+          val cardWidth = minOf(rowCardWidth, fitCardWidth)
           LazyColumn(
               Modifier.fillMaxSize(),
               state = rowsState,
-              contentPadding = PaddingValues(bottom = 36.dp),
-              verticalArrangement = Arrangement.spacedBy(26.dp)
+              contentPadding = PaddingValues(bottom = 24.dp),
+              verticalArrangement = Arrangement.spacedBy(ROW_GAP_DP.dp)
           ) {
             itemsIndexed(state.rows) { rowIndex, row ->
                 val rowState = rememberLazyListState()
@@ -902,11 +911,13 @@ private fun Content(
                         Text(
                             row.title,
                             color = Color.White,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 18.sp,
+                            lineHeight = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                     }
-                    Box(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                    Box(Modifier.fillMaxWidth().padding(top = 6.dp)) {
                         // Like the rows on the other pages: the highlight stays on the left and the cards slide
                         // under it, instead of the row nudging a little on each press.
                         com.nuvio.tv.livetv.mui.MuiRowScroll(0.dp) {
@@ -915,7 +926,7 @@ private fun Content(
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             itemsIndexed(row.items) { i, v ->
-                                ItemCard(v, viewModel, Modifier.width(rowCardWidth), requestInitialFocus = canRequestInitialFocus && rowIndex == targetRow && i == targetRowVideo, upFocusRequester = if (rowIndex == 0) tabsFocus else null, externalFocusRequester = if (rowIndex == firstRowIndex && i == firstRowCardIndex) firstCardFocus else null, onInitialFocus = { needsInitialFocus = false }, onFocused = {
+                                ItemCard(v, viewModel, Modifier.width(cardWidth), requestInitialFocus = canRequestInitialFocus && rowIndex == targetRow && i == targetRowVideo, upFocusRequester = if (rowIndex == 0) tabsFocus else null, externalFocusRequester = if (rowIndex == firstRowIndex && i == firstRowCardIndex) firstCardFocus else null, onInitialFocus = { needsInitialFocus = false }, onFocused = {
                                     viewModel.prefetch(v)
                                     // Bring the row the user just entered to the top once, not on
                                     // every horizontal focus change within it.
@@ -934,6 +945,7 @@ private fun Content(
                     }
                 }
             }
+          }
           }
         }
 
@@ -1854,24 +1866,22 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                 YouTubeLoadingGlow(Modifier.fillMaxSize())
             }
         }
-        Column(Modifier.padding(horizontal = 11.dp, vertical = 10.dp)) {
-            // Keep the two-line title area reserved, but scroll a long title on one line while
-            // the card has focus, like the TV YouTube app.
-            Box(Modifier.height(40.dp)) {
-                Text(
-                    item.title,
-                    color = Color.White,
-                    fontSize = 14.5.sp,
-                    lineHeight = 19.sp,
-                    fontWeight = FontWeight.Medium,
-                    minLines = if (focused) 1 else 2,
-                    maxLines = if (focused) 1 else 2,
-                    softWrap = !focused,
-                    overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis,
-                    modifier = if (focused) Modifier.basicMarquee() else Modifier
-                )
-            }
-            // Two info lines: the channel, then views and post time. Some feeds put the whole
+        Column(Modifier.padding(horizontal = 11.dp, vertical = 7.dp)) {
+            // One title line (a second line never fit on a TV and only left a gap); a long title
+            // scrolls while the card has focus, like the TV YouTube app.
+            Text(
+                item.title,
+                color = Color.White,
+                fontSize = 14.5.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+                overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis,
+                modifier = if (focused) Modifier.basicMarquee() else Modifier
+            )
+            Spacer(Modifier.height(2.dp))
+            // One info line: the channel, then views and post time. Some feeds put the whole
             // "channel . @handle . channel . views" string in one field and add invisible bidi
             // marks around the parts, so clean and split both fields together.
             val infoSegments = buildList {
@@ -1895,17 +1905,21 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
             val detailText = (details + fallback)
                 .distinctBy { youtubeInfoKey(it) }
                 .joinToString("  ·  ")
-            if (!channelText.isNullOrBlank()) {
-                Text(channelText, color = Color(0xFFA8A8A8), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            } else {
-                // Keep the two-line info block even when the feed has no channel line.
-                Spacer(Modifier.height(16.dp))
+            val infoLine = androidx.compose.ui.text.buildAnnotatedString {
+                if (!channelText.isNullOrBlank()) {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFA8A8A8)))
+                    append(channelText)
+                    pop()
+                }
+                if (detailText.isNotBlank()) {
+                    if (!channelText.isNullOrBlank()) append("   ")
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Mui.Dim))
+                    append(detailText)
+                    pop()
+                }
             }
-            if (detailText.isNotBlank()) {
-                Text(detailText, color = Mui.Dim, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            } else {
-                Spacer(Modifier.height(16.dp))
-            }
+            // Always one line tall, even when the feed has no channel or details.
+            Text(infoLine, fontSize = 12.sp, lineHeight = 16.sp, minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

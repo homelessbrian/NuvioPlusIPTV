@@ -109,7 +109,12 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
             val details = viewModel<YouTubePlayerViewModel>(viewModelStoreOwner = owner) { YouTubePlayerViewModel(app) }
             VideoPlayer(video, feed, details, onPlay = ::play, onClose = { playing = null })
         }
-        settings -> {
+        else -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+          // The NuTube page stays drawn behind its settings panel (it used to go black).
+          CompositionLocalProvider(LocalForkPageInset provides 0.dp) {
+            YouTubeScreen(onPlay = ::play, onOpenSettings = { settings = true }, viewModel = feed, accountViewModel = account)
+          }
+          if (settings) {
             val first = remember { FocusRequester() }
             com.nuvio.tv.livetv.mui.MuiSidePanel(
                 title = stringResource(R.string.media_videos_enabled),
@@ -127,9 +132,7 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
                 }
             }
             LaunchedEffect(first) { kotlinx.coroutines.delay(120); runCatching { first.requestFocus() } }
-        }
-        else -> CompositionLocalProvider(LocalForkPageInset provides 0.dp) {
-            YouTubeScreen(onPlay = ::play, onOpenSettings = { settings = true }, viewModel = feed, accountViewModel = account)
+          }
         }
     }
     if (report) com.nuvio.tv.livetv.ui.LoadReportDialog(onDismiss = { report = false })
