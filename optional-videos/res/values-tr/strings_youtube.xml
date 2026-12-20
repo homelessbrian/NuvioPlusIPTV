@@ -188,4 +188,6 @@
     <string name="nutube_subs_latest_videos">En yeni videolar</string>
     <string name="nutube_subs_az">A–Z</string>
     <string name="nutube_subs_subscribed">Abone olundu</string>
+    <string name="nutube_search_all">Tümü</string>
+    <string name="nutube_search_videos">Videolar</string>
 </resources>

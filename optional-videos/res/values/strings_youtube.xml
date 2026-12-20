@@ -191,4 +191,6 @@
     <string name="nutube_subs_latest_videos">Latest videos</string>
     <string name="nutube_subs_az">A–Z</string>
     <string name="nutube_subs_subscribed">Subscribed</string>
+    <string name="nutube_search_all">All</string>
+    <string name="nutube_search_videos">Videos</string>
 </resources>

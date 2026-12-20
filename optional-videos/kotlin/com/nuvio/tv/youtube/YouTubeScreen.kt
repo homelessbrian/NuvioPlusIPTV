@@ -676,6 +676,33 @@ fun YouTubeScreen(
             }
         }
 
+        // Search results get YouTube's filter chips (All, Videos, Shorts, Channels, Live). Picking one swaps the results in
+        // place; Down goes to the first result, Up to the top bar.
+        state.search?.let { search ->
+            NuTubeMuiScale {
+                LazyRow(
+                    Modifier.padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    items(YtSearchFilter.entries.toList()) { filter ->
+                        com.nuvio.tv.livetv.mui.MuiPill(
+                            stringResource(filter.labelRes),
+                            selected = search.filter == filter,
+                            height = 40.dp,
+                            modifier = Modifier.onPreviewKeyEvent { event ->
+                                if (hasFeed && event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                                    focusFeedFromTabs(); true
+                                } else false
+                            },
+                            onClick = { viewModel.setSearchFilter(filter) }
+                        )
+                    }
+                }
+            }
+        }
+
         error?.let {
             Text(it, color = YtRed, modifier = Modifier.padding(bottom = 8.dp).clickable { viewModel.clearError() })
         }

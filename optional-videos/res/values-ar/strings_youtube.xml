@@ -188,4 +188,6 @@
     <string name="nutube_subs_latest_videos">أحدث الفيديوهات</string>
     <string name="nutube_subs_az">أ–ي</string>
     <string name="nutube_subs_subscribed">مشترك</string>
+    <string name="nutube_search_all">الكل</string>
+    <string name="nutube_search_videos">الفيديوهات</string>
 </resources>

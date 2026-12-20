@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
@@ -114,6 +115,17 @@ enum class YtTab(
     // The old Channels tab is part of Subscriptions now (its channel list down the side, like YouTube).
 }
 
+/** The filter chips over search results, in YouTube's order. */
+enum class YtSearchFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.nutube_search_all),
+    VIDEOS(R.string.nutube_search_videos),
+    SHORTS(R.string.nutube_tab_shorts),
+    CHANNELS(R.string.nutube_tab_channels),
+    LIVE(R.string.nutube_tab_live)
+}
+
+data class YtSearch(val query: String, val filter: YtSearchFilter = YtSearchFilter.ALL)
+
 data class YtUiState(
     val tab: YtTab = YtTab.HOME,
     val signedIn: Boolean = false,
@@ -126,7 +138,9 @@ data class YtUiState(
     /** Set while looking at a channel, playlist or search opened from a feed; Back returns to the feed. */
     val subTitle: String? = null,
     /** The Subscriptions page's rows and channel list; null on every other page. */
-    val subs: YtSubsPage? = null
+    val subs: YtSubsPage? = null,
+    /** What was searched and which filter chip is picked, while the page is a search; null otherwise. */
+    val search: YtSearch? = null
 ) {
     val isEmpty get() = rows.isEmpty() && grid.isEmpty() &&
         (subs == null || (subs.relevant.isEmpty() && subs.shorts.isEmpty() && subs.channels.isEmpty()))
@@ -228,6 +242,8 @@ class YouTubeViewModel(
     private class Page(val state: YtUiState, val group: MediaGroup?, val channelBlockOn: Boolean)
     private val backStack = ArrayDeque<Page>()
     private var currentGroup: MediaGroup? = null
+    /** The grid is a Shorts search: every card it loads is a Short. */
+    private var gridShorts = false
     private var loadJob: Job? = null
 
     // If the provider is unreachable, keep Back and retry usable. A slow second
@@ -235,6 +251,7 @@ class YouTubeViewModel(
     private fun loadPage(block: suspend CoroutineScope.() -> Unit) {
         loadJob?.cancel()
         currentGroup = null
+        gridShorts = false
         val request = viewModelScope.launch(block = block)
         loadJob = request
         val deadline = viewModelScope.launch {
@@ -344,23 +361,92 @@ class YouTubeViewModel(
         filtersOn = true
         channelBlockOn = true
         pushPage()
+        val search = YtSearch(query.trim())
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
-                subTitle = text(R.string.nutube_results_for, query.trim()))
+                subTitle = text(R.string.nutube_results_for, search.query), search = search)
         }
-        loadRows(query) {
-            io.reactivex.Observable.fromCallable {
-                val mixed = content.getSearchObserve(query).blockingFirst()
-                // Always ask for the channel-filtered answer. YouTube's default search often
-                // returns video rows even when a channel card is expected, and the default
-                // answer can contain an empty channel section that would otherwise hide it.
-                val channels = runCatching {
-                    content.getSearchObserve(query, SearchOptions.TYPE_CHANNEL).blockingFirst()
-                }.getOrDefault(emptyList())
-                Log.i(TAG, "search channels groups=${channels.size} items=${channels.sumOf { it.mediaItems?.size ?: 0 }}")
-                if (channels.isEmpty()) mixed else channels + mixed
+        runSearch(search)
+    }
+
+    /** Picks a filter chip over the search results. Stays on the same page, so Back still leaves the search. */
+    fun setSearchFilter(filter: YtSearchFilter) {
+        val current = _state.value.search ?: return
+        if (current.filter == filter) return
+        val search = current.copy(filter = filter)
+        _state.update {
+            it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false, search = search)
+        }
+        runSearch(search)
+    }
+
+    private var searchChannelJob: Job? = null
+
+    /**
+     * Search laid out like YouTube's app: All is YouTube's own answer in its own order, with at most one channel card
+     * on top (only when the search is that channel's name); the other chips ask YouTube for just that kind of result.
+     */
+    private fun runSearch(search: YtSearch) {
+        searchChannelJob?.cancel()
+        val query = search.query
+        // Labels are only for the log (and must never read "Home", which would reorder the rows like the Home tab).
+        val label = "search: $query"
+        when (search.filter) {
+            YtSearchFilter.ALL -> {
+                loadRows(label) { content.getSearchObserve(query) }
+                searchChannelJob = viewModelScope.launch { addTopChannel(search) }
+            }
+            YtSearchFilter.VIDEOS -> load(label) { searchGrid(content.getSearchObserve(query, SearchOptions.TYPE_VIDEO).blockingFirst()) }
+            YtSearchFilter.CHANNELS -> load(label) { searchGrid(content.getSearchObserve(query, SearchOptions.TYPE_CHANNEL).blockingFirst()) }
+            YtSearchFilter.LIVE -> load(label) { searchGrid(content.getSearchObserve(query, SearchOptions.FEATURE_LIVE).blockingFirst()) }
+            YtSearchFilter.SHORTS -> load(label) { searchGrid(NuTubeSearch.shorts(query), shorts = true) }
+        }
+    }
+
+    /** A filtered search comes back as one long section (sometimes a few); shown as a grid that keeps loading. */
+    private fun searchGrid(groups: List<MediaGroup>?, shorts: Boolean = false): Feed {
+        val group = groups.orEmpty().firstOrNull { !it.mediaItems.isNullOrEmpty() } ?: return Feed.Nothing
+        return Feed.Grid(group, forceShorts = shorts)
+    }
+
+    /**
+     * YouTube's app shows a channel card above the results only when you searched for that channel. Ask for the top
+     * channel on the side (the results don't wait for it) and put it first only when its name or handle is what was typed.
+     */
+    private suspend fun addTopChannel(search: YtSearch) {
+        val channel = withContext(Dispatchers.IO) {
+            runCatching {
+                content.getSearchObserve(search.query, SearchOptions.TYPE_CHANNEL).blockingFirst()
+                    .asSequence().flatMap { it.mediaItems.orEmpty().asSequence() }
+                    .filterNotNull().firstOrNull { it.type == MediaItem.TYPE_CHANNEL }
+            }.getOrNull()
+        } ?: return
+        if (!channelMatches(search.query, channel)) return
+        val card = toItem(channel) ?: return
+        // Wait for the results, so the card isn't wiped by their first batch.
+        val shown = _state.first { it.search != search || !it.loading }
+        if (shown.search != search || shown.rows.isEmpty()) return
+        _state.update { s ->
+            if (s.search != search || s.rows.any { r -> r.title.isEmpty() && r.items.singleOrNull()?.kind == YtKind.CHANNEL }) s
+            else {
+                val key = card.uniqueKey()
+                val rest = s.rows.map { r -> r.copy(items = r.items.filter { it.uniqueKey() != key }) }.filter { it.items.isNotEmpty() }
+                s.copy(rows = listOf(YtRow("", listOf(card), null, false)) + rest)
             }
         }
+    }
+
+    private fun channelMatches(query: String, channel: MediaItem): Boolean {
+        fun norm(text: String?) = text.orEmpty().lowercase().filter { it.isLetterOrDigit() }
+        val q = norm(query)
+        if (q.isEmpty()) return false
+        val name = norm(channel.title)
+        if (name == q) return true
+        // A name that's mostly what was typed: "linus tech" finds Linus Tech Tips, "news" doesn't pick News Nation Now.
+        if (q.length >= 4 && name.startsWith(q) && q.length * 10 >= name.length * 6) return true
+        // The @handle, which YouTube puts in the channel's second line.
+        val handles = Regex("@([\\w.\\-]+)").findAll(channel.secondTitle?.toString().orEmpty()).map { norm(it.groupValues[1]) }
+        return handles.any { it == q }
     }
 
     /** Opens a channel or playlist on top of the current page. */
@@ -443,6 +529,8 @@ class YouTubeViewModel(
     private fun pushPage() {
         // A page that's still loading has nothing to come back to.
         if (!_state.value.loading) backStack.addLast(Page(_state.value, currentGroup, channelBlockOn))
+        // A channel or playlist opened from the results isn't a search page itself.
+        _state.update { it.copy(search = null) }
     }
 
     /** Takes the top page off. Returns false when there's nothing to go back to. */
@@ -451,6 +539,7 @@ class YouTubeViewModel(
         val page = backStack.removeLastOrNull() ?: return false
         loadJob?.cancel()
         currentGroup = page.group
+        gridShorts = page.state.search?.filter == YtSearchFilter.SHORTS
         channelBlockOn = page.channelBlockOn
         _state.value = page.state.copy(loading = false)
         return true
@@ -549,7 +638,7 @@ class YouTubeViewModel(
             val next = withContext(Dispatchers.IO) {
                 runCatching { content.continueGroupObserve(group).blockingFirst() }.getOrNull()
             }
-            val more = next?.let(::toItems).orEmpty()
+            val more = next?.let { toItems(it, gridShorts) }.orEmpty()
             currentGroup = next ?: group
             _state.update {
                 it.copy(
@@ -663,7 +752,7 @@ class YouTubeViewModel(
     private sealed interface Feed {
         data object Nothing : Feed
         class Rows(val rows: List<YtRow>) : Feed
-        class Grid(val group: MediaGroup, val subs: YtSubsPage? = null) : Feed
+        class Grid(val group: MediaGroup, val subs: YtSubsPage? = null, val forceShorts: Boolean = false) : Feed
     }
 
     private fun rows(groups: List<MediaGroup>?): Feed =
@@ -726,11 +815,12 @@ class YouTubeViewModel(
                         }
                         is Feed.Grid -> {
                             currentGroup = feed.group
+                            gridShorts = feed.forceShorts
                             _state.update {
                                 it.copy(
                                     loading = false,
                                     rows = emptyList(),
-                                    grid = toItems(feed.group),
+                                    grid = toItems(feed.group, feed.forceShorts),
                                     canLoadMore = feed.group.nextPageKey != null,
                                     subs = feed.subs
                                 )

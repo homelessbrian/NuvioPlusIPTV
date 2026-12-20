@@ -18,3 +18,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- NuTube search works like YouTube's: results come in YouTube's own order instead of a long list of channels first. A channel card only shows at the top when you searched for that channel by name. New chips under the search (All, Videos, Shorts, Channels, Live) narrow the results.

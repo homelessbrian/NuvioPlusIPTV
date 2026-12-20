@@ -368,6 +368,7 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
 | NuTube **Subscriptions** tab | Your channels down the left (**All**, YouTube's top channels, then **A–Z**). Opens on **All**: Most relevant, Shorts from your channels, then everything newest first. **OK** on a channel shows its videos on the same screen (Shorts after the first row) and moves onto them; hold **OK** on a channel: its menu |
 | In the Subscriptions videos | The channel list shrinks to pictures so the videos get the width · **Left** from the first column or **Back**: the full list comes back on the channel you picked · **Down** from the top bar also lands on that channel |
+| NuTube search results | Chips under the top bar: **All**, **Videos**, **Shorts**, **Channels**, **Live**. **OK** on a chip swaps the results in place · **Down** from the chips goes to the first result, **Up** from the first results comes back to the chips · **Back** leaves the search |
 
 ### NuTube videos
 | Button | Action |
