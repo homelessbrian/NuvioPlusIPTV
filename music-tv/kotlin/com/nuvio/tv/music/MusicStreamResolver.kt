@@ -13,6 +13,7 @@ import androidx.media3.common.MimeTypes
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData
+import com.nuvio.tv.youtube.PlaybackFormats
 import com.nuvio.tv.youtube.YouTubeAccountScopes
 import com.nuvio.tv.youtube.YouTubeMpdServer
 import java.util.concurrent.ConcurrentHashMap
@@ -25,7 +26,8 @@ data class ResolvedMusicStream(
     val mimeType: String? = null,
     /** The addon that served this stream, when it came from one; null for YouTube. */
     val sourceName: String? = null,
-    val lookedUpAt: Long = SystemClock.elapsedRealtime()
+    val lookedUpAt: Long = SystemClock.elapsedRealtime(),
+    val refreshable: Boolean = false
 ) {
     /** YouTube's stream links stop working after a few hours. */
     val isFresh: Boolean get() = SystemClock.elapsedRealtime() - lookedUpAt < 20 * 60 * 1000L
@@ -93,11 +95,22 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
     fun resolve(videoId: String): ResolvedMusicStream {
         cached(videoId)?.let { return it }
         if (MusicAddonRegistry.isAddonTrack(videoId)) return resolveAddon(videoId)
+        return resolveYouTube(videoId, refresh = false)
+    }
+
+    internal fun refreshPlayback(stream: ResolvedMusicStream): ResolvedMusicStream? {
+        if (!stream.refreshable || !library.job.isActive) return null
+        cache.remove(stream.videoId, stream)
+        return resolveYouTube(stream.videoId, refresh = true).takeIf { it.refreshable }
+    }
+
+    private fun resolveYouTube(videoId: String, refresh: Boolean): ResolvedMusicStream {
         val context = appContext ?: error("MusicStreamResolver.init() has not been called")
         // Music has its own YouTube sign-in. Make the engine hold Music's profiles before asking
         // for the stream; otherwise it resolves with whichever profile NuTube used last.
         val manager = YouTubeAccountScopes.engine(context, library.account)
 
+        if (refresh) PlaybackFormats.forgetLastFormat()
         runCatching { manager.resetPlaybackClient() }
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         var attempts = 0
@@ -135,7 +148,10 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
             "resolved $videoId client=${info.clientInfo?.clientName} " +
                 "dash=${info.containsDashFormats()} hls=${info.containsHlsUrl()}"
         )
-        val resolved = ResolvedMusicStream(videoId, url, headers, mimeType)
+        // The temporary media cache keys generated MPDs by URI, even when their signed
+        // segment URLs have changed. The in-memory server reads only the path.
+        val address = if (refresh && localDashUrl != null) "$url?refresh=${SystemClock.elapsedRealtime()}" else url
+        val resolved = ResolvedMusicStream(videoId, address, headers, mimeType, refreshable = !info.isLive)
         if (cache.size >= 64) cache.clear()
         cache[videoId] = resolved
         return resolved

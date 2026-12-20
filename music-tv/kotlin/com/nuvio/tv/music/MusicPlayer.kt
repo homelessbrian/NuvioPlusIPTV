@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.net.Uri
-import com.nuvio.tv.mediaextras.livePlayback
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.media3.common.AudioAttributes
@@ -35,7 +34,11 @@ import com.music.bitchord.data.model.durationMillis
 import com.music.bitchord.data.YtMusicRepository
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.livetv.model.LiveTvLoadReport
+import com.nuvio.tv.mediaextras.livePlayback
 import com.nuvio.tv.ui.screens.player.PlayerPlaybackNetworking
+import com.nuvio.tv.youtube.HttpStreamRecovery
+import com.nuvio.tv.youtube.mediaHttpStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -99,6 +102,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     private var trackSelector: DefaultTrackSelector? = null
     private var audioSessionId: Int = C.AUDIO_SESSION_ID_UNSET
     private var resolutionJob: Job? = null
+    private var recovery = HttpStreamRecovery("Music")
+    private var onlineTrack: ResolvedMusicStream? = null
     private var prefetchJob: Job? = null
     private var videoJob: Job? = null
     private var tickerJob: Job? = null
@@ -255,6 +260,12 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         val p = player ?: return
         when {
             p.isPlaying -> p.pause()
+            p.playerError != null && _state.value.isBuffering -> pause()
+            p.playerError != null -> {
+                resumeVideoId = _state.value.song?.videoId
+                resumePositionMs = p.currentPosition.coerceAtLeast(0L)
+                playCurrent()
+            }
             p.playbackState == Player.STATE_ENDED || p.mediaItemCount == 0 -> playCurrent()
             else -> { appContext?.livePlayback()?.stop(); p.play() }
         }
@@ -266,6 +277,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
      * the stream comes back.
      */
     fun pause() {
+        recovery.cancel()
         resolutionJob?.cancel()
         prefetchJob?.cancel()
         fadeJob?.cancel()
@@ -598,6 +610,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     }
 
     fun stop() {
+        recovery.cancel()
+        onlineTrack = null
         resolutionJob?.cancel()
         prefetchJob?.cancel()
         videoJob?.cancel()
@@ -612,6 +626,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     }
 
     fun release() {
+        recovery.cancel()
+        onlineTrack = null
         persistQueue()
         resolutionJob?.cancel()
         prefetchJob?.cancel()
@@ -633,6 +649,9 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     // ---- playback ----
 
     private fun playCurrent() {
+        recovery.cancel()
+        onlineTrack = null
+        recovery = HttpStreamRecovery("Music")
         val song = _state.value.queue.getOrNull(_state.value.index) ?: return
         val p = player ?: return
         val paused = startPaused
@@ -708,6 +727,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             val result = resolveTrackStream(song)
             result.fold(
                 onSuccess = { stream ->
+                    onlineTrack = stream.takeIf { it.refreshable }
                     currentHeaders = stream.headers
                     appContext?.let { MusicPlaybackService.start(it) }
                     p.setMediaItem(song.toMediaItem(stream.url, stream.mimeType))
@@ -905,6 +925,36 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            val p = player ?: return
+            val song = _state.value.song
+            val stream = onlineTrack
+            if (song != null && stream != null && p.currentMediaItem?.mediaId == song.videoId &&
+                stream.videoId == song.videoId && p.playWhenReady
+            ) {
+                if (recovery.attempt(
+                    scope, error, p.currentPosition, eligible = true,
+                    refresh = { library.musicStreamResolver.refreshPlayback(stream) },
+                    current = { player === p && onlineTrack === stream && _state.value.song?.videoId == song.videoId },
+                    resume = { fresh, position ->
+                        currentHeaders = fresh.headers
+                        p.setMediaItem(song.toMediaItem(fresh.url, fresh.mimeType), position)
+                        p.prepare()
+                        onlineTrack = fresh
+                    },
+                    failed = { showPlaybackError(error) }
+                )) {
+                    _state.update { it.copy(isPlaying = false, isBuffering = true, error = null) }
+                    return
+                }
+            } else {
+                error.mediaHttpStatus()?.let {
+                    LiveTvLoadReport.add("Music: HTTP $it at ${p.currentPosition}ms, no automatic refresh")
+                }
+            }
+            showPlaybackError(error)
+        }
+
+        private fun showPlaybackError(error: PlaybackException) {
             _state.update {
                 it.copy(
                     isPlaying = false,

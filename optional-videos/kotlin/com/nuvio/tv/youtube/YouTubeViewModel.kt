@@ -1110,9 +1110,19 @@ class YouTubeViewModel(
     private var prefetchLookupId: String? = null
     private val inflight = java.util.concurrent.ConcurrentHashMap<String, Deferred<Result<YtPlayable>>>()
 
-    /** Looks up the stream details for [video]; slow (several requests), so call off the main thread. */
-    private fun resolveBlocking(video: YtItem): YtPlayable {
-        val videoId = video.videoId ?: error("Not a video")
+    /** Rebuild signed playback URLs without reactivating the card or changing the queue. */
+    internal fun refreshPlayback(video: YtPlayable): YtPlayable? {
+        if (video.isLive || !YouTubeAccountScopes.active(videoScope)) return null
+        resolved.remove(video.videoId, video)
+        PlaybackFormats.forgetLastFormat()
+        val replacement = resolveBlocking(video.videoId, video.title, video.poster)
+        if (replacement.isLive || !YouTubeAccountScopes.active(videoScope)) return null
+        if (resolved.size >= MAX_CACHED) resolved.clear()
+        resolved[video.videoId] = replacement
+        return replacement
+    }
+
+    private fun resolveBlocking(videoId: String, title: String, poster: String?): YtPlayable {
         // Start from the default client every time. The TV client can spend 20+ seconds on its
         // SABR/PO-token path before we switch; VISIONOS returns plain DASH quickly.
         runCatching { service.resetPlaybackClient() }
@@ -1195,8 +1205,8 @@ class YouTubeViewModel(
             ?.let { mapOf("User-Agent" to it) }.orEmpty()
         return YtPlayable(
             url,
-            video.title,
-            video.thumbnail,
+            title,
+            poster,
             videoId,
             headers,
             isLive = info.isLive
@@ -1219,7 +1229,7 @@ class YouTubeViewModel(
         resolved[id]?.takeIf { it.isFresh }?.let { return CompletableDeferred(Result.success(it)) }
         return inflight.getOrPut(id) {
             viewModelScope.async(Dispatchers.IO) {
-                runCatching { resolveBlocking(video) }.also { r ->
+                runCatching { resolveBlocking(id, video.title, video.thumbnail) }.also { r ->
                     r.getOrNull()?.let {
                         if (resolved.size >= MAX_CACHED) resolved.clear()
                         resolved[id] = it

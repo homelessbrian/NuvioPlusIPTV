@@ -91,6 +91,9 @@ internal fun VideoPlayer(
     var failure by remember { mutableStateOf<String?>(null) }
     var active by remember { mutableStateOf(true) }
     var waiting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val recovery = remember { HttpStreamRecovery("NuTube") }
+    var refreshing by remember { mutableStateOf(false) }
     val info by details.state.collectAsState()
     var appearance by remember { mutableStateOf(loadChatAppearance(context)) }
     var looping by remember { mutableStateOf(false) }
@@ -132,6 +135,11 @@ internal fun VideoPlayer(
     }
     fun advance(previous: Boolean = false) {
         if (waiting) return
+        if (refreshing) {
+            recovery.cancel()
+            refreshing = false
+            failure = player.playerError?.errorCodeName
+        }
         waiting = true
         val unavailable = {
             waiting = false
@@ -170,7 +178,25 @@ internal fun VideoPlayer(
                 if (!playWhenReady && active) bar = true
             }
             override fun onPlayerError(error: PlaybackException) {
-                failure = error.errorCodeName
+                fun showFailure() {
+                    refreshing = false
+                    failure = error.errorCodeName
+                }
+                val started = recovery.attempt(
+                    scope, error, player.currentPosition,
+                    eligible = active && !waiting && !video.isLive && player.playWhenReady,
+                    refresh = { feed.refreshPlayback(video) },
+                    current = { active && !waiting },
+                    resume = { fresh, position ->
+                        val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
+                            .createMediaSource(MediaItem.fromUri(fresh.url))
+                        player.setMediaSource(source, position)
+                        player.prepare()
+                        refreshing = false
+                    },
+                    failed = ::showFailure
+                )
+                if (started) refreshing = true else showFailure()
             }
             override fun onPlaybackStateChanged(state: Int) {
                 if (state != Player.STATE_ENDED || !active) return
@@ -199,6 +225,7 @@ internal fun VideoPlayer(
         prepare()
         onDispose {
             active = false
+            recovery.cancel()
             lifecycle.removeObserver(observer)
             player.removeListener(listener)
             player.clearVideoFrameMetadataListener(report)
@@ -338,7 +365,7 @@ internal fun VideoPlayer(
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (!fresh) return true
                 when {
-                    failure != null -> { failure = null; prepare() }
+                    failure != null -> { failure = null; player.prepare(); player.play() }
                     !bar && SponsorBlockUi.isShowing -> SponsorBlockUi.accept()
                     !bar -> showBar()
                     onSeek -> pending?.let {
@@ -444,7 +471,7 @@ internal fun VideoPlayer(
                 sheet != PlayerSheet.NONE -> sheet = PlayerSheet.NONE
                 pending != null -> pending = null
                 bar -> hideBar()
-                waiting || failure != null -> onClose()
+                waiting || refreshing || failure != null -> onClose()
                 else -> handleVideoBack(player, onHome = {
                     val page = feed.state.value
                     if (page.tab != YtTab.HOME || page.subTitle != null || feed.canGoBack) {
@@ -514,7 +541,7 @@ internal fun VideoPlayer(
                 } else if (jumpShown) {
                     NuTubeJumpTag(jumpTotal, time)
                 }
-                if (failure != null || waiting) Text(
+                if (failure != null || waiting || refreshing) Text(
                     if (failure != null) "Playback stopped ($failure). Press OK to retry or Back to return." else "Loading…",
                     color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color.Black).padding(16.dp)
                 )
