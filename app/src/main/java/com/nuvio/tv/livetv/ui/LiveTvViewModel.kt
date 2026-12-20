@@ -73,6 +73,7 @@ object LiveTvAppOpens {
 class LiveTvSession @Inject constructor(repository: LiveTvRepository, prefs: LiveTvPreferences) {
     internal val guideFilters by lazy { GuideFilterSession(repository, prefs) }
     val currentGroupId = MutableStateFlow<String?>(null)
+    internal var browseReturn: GuideBrowseReturn? = null
     internal var backupReturn: BackupGuideReturn? = null
     /**
      * The order Recently Watched shows while you stay in it. A channel played from that list is
@@ -903,8 +904,13 @@ class LiveTvViewModel @Inject constructor(
         viewModelScope.launch { prefs.removeRecent(key) }
     }
 
-    /** Recently Watched moves to its saved order: called when Live TV is left. */
-    fun releaseRecentOrder() { session.heldRecent.value = null }
+    /** Remember the group being browsed independently of the last channel watched. */
+    internal fun leaveLiveTv(profile: Int) {
+        session.heldRecent.value = null
+        session.browseReturn = session.currentGroupId.value?.takeIf { profile == activeProfileId.value }?.let {
+            GuideBrowseReturn(profile, it, playbackState.value.channelKey)
+        }
+    }
 
     /**
      * The channels in one of the Channel Row's lists (under the full play bar): recently watched
@@ -985,8 +991,15 @@ class LiveTvViewModel @Inject constructor(
      * watched it in (a custom group, Favorites…) if it's still there, otherwise the group on
      * screen, otherwise its own playlist group.
      */
-    suspend fun groupToShow(channel: LiveChannel): String? {
+    suspend fun groupToShow(channel: LiveChannel, fromMenu: Boolean = false): String? {
+        val profile = activeProfileId.value
+        val requested = session.currentGroupId.value
         val ui = awaitGroups() ?: uiState.value
+        if (fromMenu) {
+            // Do not let a late preview lookup replace a newer choice made while the guide loaded.
+            if (profile != activeProfileId.value || requested != session.currentGroupId.value) return null
+            if (session.browseReturn?.keepsGroup(profile, requested, channel.key, settings.value.openGroup, ui.groups) == true) return null
+        }
         backupReturn(channel.key, ui)?.let { return it.group }
         // A channel started from a Sports match card: its own category (the playlist group it belongs to), with it
         // selected. It used to land on All channels: the last group (often All channels, which holds every channel) or

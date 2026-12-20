@@ -202,8 +202,9 @@ fun LiveTvGuideScreen(
 ) {
     // Left Live TV for somewhere else: Recently Watched shows its real order when you come back.
     val leftCheck = androidx.compose.runtime.rememberUpdatedState(leftLiveTv)
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        onDispose { if (leftCheck.value()) viewModel.releaseRecentOrder() }
+    androidx.compose.runtime.DisposableEffect(viewModel) {
+        val profile = viewModel.activeProfileId.value
+        onDispose { if (leftCheck.value()) viewModel.leaveLiveTv(profile) }
     }
     // Hold the first draw until the saved settings and menu look are read. Before that the guide
     // only has the built-in defaults, and it drew one frame of the old look, then redrew.
@@ -971,8 +972,9 @@ private fun LiveTvGuideScreenBody(
         // Then it's the group you watched in (a custom group stays a custom group), not the
         // channel's original playlist group. With Favorites / Default group the channel is only
         // highlighted when it's in the group Live TV opened on.
-        val mayChangeGroup = viewModel.isReturningFromFullscreen() || viewModel.settings.value.openGroup == OpenGroup.LAST
-        val group = viewModel.groupToShow(target)
+        val fromFullscreen = viewModel.isReturningFromFullscreen()
+        val mayChangeGroup = fromFullscreen || viewModel.settings.value.openGroup == OpenGroup.LAST
+        val group = viewModel.groupToShow(target, fromMenu = !fromFullscreen)
         if (group != null) {
             if (!mayChangeGroup) return@LaunchedEffect
             viewModel.selectGroup(group)

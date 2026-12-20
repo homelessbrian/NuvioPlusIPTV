@@ -163,8 +163,9 @@ internal fun MuiLiveTvScreen(
     val vm = viewModel
     // Left Live TV for somewhere else: Recently Watched shows its real order when you come back (as in the classic guide).
     val leftCheck = androidx.compose.runtime.rememberUpdatedState(leftLiveTv)
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        onDispose { if (leftCheck.value()) vm.releaseRecentOrder() }
+    val guideProfile = remember(vm) { vm.activeProfileId.value }
+    androidx.compose.runtime.DisposableEffect(vm) {
+        onDispose { if (leftCheck.value()) vm.leaveLiveTv(guideProfile) }
     }
     val ui by vm.uiState.collectAsStateWithLifecycle()
     val pb by vm.playbackState.collectAsStateWithLifecycle()
@@ -244,7 +245,6 @@ internal fun MuiLiveTvScreen(
         if (ui.channels.none { it.key == target.key }) vm.selectGroup(ui.groupFor(target))
         if (tab == 1) guideJumpKey = target.key else { focusKey = target.key; focusTick++ }
     }
-    val guideProfile = remember(vm) { vm.activeProfileId.value }
     LaunchedEffect(pb.channelKey, pb.catchupTitle, settings.keepLiveOnHome, settings.showPreview, full) {
         vm.playback.guidePreview = pb.channelKey?.takeIf {
             settings.keepLiveOnHome && settings.showPreview && !full && pb.catchupTitle == null &&
@@ -561,6 +561,7 @@ internal fun MuiLiveTvScreen(
                     followGroup = groupMenu?.id,
                     channelState = channelState, groupState = groupState, reserveNavPill = reserveNavPill,
                     keepPosition = keepListPosition,
+                    fromMenu = fullEnteredOn == null,
                     focusKey = focusKey, onFocusKeyUsed = { focusKey = null },
                     jumpGroup = jumpGroup, onJumpUsed = { jumpGroup = null },
                     groupFocusTick = groupFocusTick,
@@ -840,6 +841,7 @@ private fun MuiBrowse(
     reserveNavPill: Boolean,
     /** Coming back from full screen on the same channel: do not move the lists. */
     keepPosition: Boolean = false,
+    fromMenu: Boolean,
     focusKey: String?,
     onFocusKeyUsed: () -> Unit,
     jumpGroup: String?,
@@ -960,7 +962,7 @@ private fun MuiBrowse(
     var arrival by remember { mutableStateOf(playing != null && !keepPosition) }
     var groupCentered by remember { mutableStateOf(keepPosition) }
     LaunchedEffect(Unit) {
-        arrivalGroup = if (keepPosition) null else playing?.let { vm.groupToShow(it) }
+        arrivalGroup = if (keepPosition) null else playing?.let { vm.groupToShow(it, fromMenu) }
         arrivalKnown = true
         arrivalGroup?.let { vm.selectGroup(it) }
         onMounted()
