@@ -737,17 +737,8 @@ fun YouTubeScreen(
             tabsFocus = if (!headerHidden && state.subTitle == null) selectedTabFocus else null,
             firstCardFocus = firstCardFocus,
             feedScrollToTopTick = feedScrollToTopTick,
-            onScrollPosition = { index, offset ->
-                val now = android.os.SystemClock.elapsedRealtime()
-                if (index == 0 && offset <= 24) {
-                    if (headerHidden && now >= headerHideSuppressedUntil) {
-                        headerHidden = false
-                        headerHideSuppressedUntil = now + 700L
-                    }
-                } else if (now >= headerHideSuppressedUntil) {
-                    headerHidden = true
-                }
-            }
+            // The top bar stays put while scrolling, like the other new-look pages.
+            onScrollPosition = { _, _ -> }
         )
     }
     }
