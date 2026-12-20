@@ -183,6 +183,25 @@ internal fun MuiLiveTvScreen(
     }
 
     var full by remember { mutableStateOf(false) }
+    // A recording or replay opened straight into full screen gets a video surface of its own, made at
+    // full size, and starts only once that's on screen, as in the classic player. Reusing the
+    // hidden/mini picture's surface (resized to full screen just as a local recording's decoder opens
+    // on it) made some boxes (Amlogic) route HD video through their video composer: black picture,
+    // sound fine. Live channels keep the shared surface (their first frame comes seconds later).
+    var archiveSurface by remember { mutableStateOf(false) }
+    var archiveAttached by remember { mutableStateOf<kotlinx.coroutines.CompletableDeferred<Unit>?>(null) }
+    LaunchedEffect(full) { if (!full) { archiveSurface = false; archiveAttached = null } }
+    suspend fun openArchiveFullScreen() {
+        val attached = kotlinx.coroutines.CompletableDeferred<Unit>()
+        archiveAttached = attached
+        archiveSurface = true
+        full = true
+        kotlinx.coroutines.withTimeoutOrNull(1_500) { attached.await() }
+        // Let it take its full-screen place on the display before the decoder opens on it.
+        androidx.compose.runtime.withFrameNanos { }
+        androidx.compose.runtime.withFrameNanos { }
+        kotlinx.coroutines.delay(ARCHIVE_SURFACE_SETTLE_MS)
+    }
     // Settings > Live TV > Opening Live TV > "Open Live TV on tab": the Guide (the default), Channels, or the tab used
     // last on this TV (kept on the TV only, not synced).
     val appCtx = androidx.compose.ui.platform.LocalContext.current
@@ -381,14 +400,20 @@ internal fun MuiLiveTvScreen(
         if (LiveTvFullscreen.pending) {
             LiveTvFullscreen.pending = false
             com.nuvio.tv.livetv.record.RecordingLaunch.take()?.let { r ->
+                listWasShown = false
+                openArchiveFullScreen()
                 if (!vm.playRecording(r.recordingId, r.fromStart, r.poster)) {
+                    full = false
                     LiveTvNotice.show(appCtx.getString(R.string.iptv_guide_recording_cant_play))
                     com.nuvio.tv.livetv.record.RecordingLaunch.takeReturn()?.let { onReturnTo(it) }
                     return@LaunchedEffect
                 }
             }
             com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.let { c ->
-                vm.sportsChannelByKey(c.channelKey)?.let { ch -> vm.playCatchup(ch, c.program) }
+                vm.sportsChannelByKey(c.channelKey)?.let { ch ->
+                    openArchiveFullScreen()
+                    vm.playCatchup(ch, c.program)
+                }
             }
             listWasShown = false // straight into full screen: no earlier list position to keep
             full = true
@@ -396,7 +421,11 @@ internal fun MuiLiveTvScreen(
         }
         com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.let { c ->
             val ch = vm.sportsChannelByKey(c.channelKey)
-            if (ch != null && vm.playCatchup(ch, c.program)) { full = true; return@LaunchedEffect }
+            if (ch != null) {
+                openArchiveFullScreen()
+                if (vm.playCatchup(ch, c.program)) return@LaunchedEffect
+                full = false
+            }
         }
         if (vm.playbackState.value.channelKey == null) {
             val auto = vm.autoPlayCandidate()
@@ -623,17 +652,21 @@ internal fun MuiLiveTvScreen(
                     .clip(RoundedCornerShape(14.dp))
                 else -> Modifier.size(1.dp)
             }
-            LivePlayerSurface(
+            // A recording/replay in full screen: a fresh surface (see archiveSurface).
+            androidx.compose.runtime.key(full && archiveSurface) { LivePlayerSurface(
                 player = vm.playback.player,
                 subtitleAppearance = settings.subtitleAppearance,
                 useSurfaceView = true,
                 modifier = videoModifier,
                 // The mini player has rounded corners like the panel around it; full screen is square.
                 cornerRadiusPx = if (!full && settings.showPreview && r != null) with(sd) { 14.dp.toPx() } else 0f,
-                onAttached = { vm.playback.onSurfaceAttached() },
+                onAttached = {
+                    vm.playback.onSurfaceAttached()
+                    if (full && archiveSurface) archiveAttached?.complete(Unit)
+                },
                 aspectMode = if (full) aspectModeOf(settings.aspectMode) else null,
                 pictureShape = com.nuvio.tv.livetv.player.PictureShape.of(pb.channelKey?.let { shapes[it] }),
-            )
+            ) }
             // Full screen: channels, catch-up, recordings, highlights and trailers all get the Modern play bar
             // (with every feature of the full player), drawn at real size times Interface size rather than
             // this screen's own scale.
@@ -1743,3 +1776,6 @@ internal fun muiEmptyChannelsText(vm: LiveTvViewModel, groupId: String, searchQu
         else -> stringResource(R.string.mui_no_channels_here)
     }
 }
+
+/** After a recording/replay's own full-screen surface is up, before its decoder opens on it. */
+private const val ARCHIVE_SURFACE_SETTLE_MS = 300L
