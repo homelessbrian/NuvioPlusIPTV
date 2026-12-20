@@ -13,6 +13,51 @@ class SportsWatchLaunchTest {
     @Before @After fun clearHandoff() {
         SportsWatchLaunch.singleHandoff.value?.let(SportsWatchLaunch::cancelSingleHandoff)
         SportsWatchLaunch.singleStripOpened()
+        SportsLaunch.clearReturn()
+        SportsLaunch.pickGame(null, null)
+    }
+
+    @Test fun `Sports Hub returns once even for a plain channel without a game`() {
+        SportsWatchLaunch.returnToSingle(3, "channel-b", null,
+            sportsSource = false, reopenSportsStrip = false, returnToSports = true)
+        assertFalse(SportsLaunch.isWatchingFromSports)
+        assertTrue(SportsWatchLaunch.finishSingleHandoff(SportsWatchLaunch.singleHandoff.value!!, 3))
+        assertFalse(SportsWatchLaunch.openSingleStrip.value)
+        assertTrue(SportsLaunch.takeReturnToSports())
+        assertFalse(SportsLaunch.takeReturnToSports())
+        assertNull(SportsLaunch.takeFocusEvent())
+    }
+
+    @Test fun `Sports Hub focuses the selected game after changing panes`() {
+        SportsWatchLaunch.returnToSingle(3, "channel-b", "game-b",
+            sportsSource = true, reopenSportsStrip = false, returnToSports = true)
+        assertTrue(SportsWatchLaunch.finishSingleHandoff(SportsWatchLaunch.singleHandoff.value!!, 3))
+        assertEquals("game-b", SportsLaunch.pickedGame("channel-b"))
+        assertEquals("game-b", SportsLaunch.takeFocusEvent())
+        assertTrue(SportsLaunch.takeReturnToSports())
+    }
+
+    @Test fun `Guide and its sports strip keep their destination even with a game`() {
+        for (strip in listOf(false, true)) {
+            SportsLaunch.openedFromSports("stale")
+            SportsWatchLaunch.returnToSingle(3, "channel-b", "game-b",
+                sportsSource = true, reopenSportsStrip = strip, returnToSports = false)
+            assertTrue(SportsWatchLaunch.finishSingleHandoff(SportsWatchLaunch.singleHandoff.value!!, 3))
+            assertEquals(strip, SportsWatchLaunch.openSingleStrip.value)
+            assertEquals("game-b", SportsLaunch.pickedGame("channel-b"))
+            assertFalse(SportsLaunch.takeReturnToSports())
+            assertNull(SportsLaunch.takeFocusEvent())
+        }
+    }
+
+    @Test fun `cancelled or wrong profile returns never redirect a later Back`() {
+        SportsWatchLaunch.returnToSingle(3, "channel-a", "game-a", returnToSports = true)
+        val stale = SportsWatchLaunch.singleHandoff.value!!
+        SportsWatchLaunch.returnToSingle(3, "channel-b", "game-b", returnToSports = true)
+        assertFalse(SportsWatchLaunch.finishSingleHandoff(stale, 3))
+        assertFalse(SportsWatchLaunch.finishSingleHandoff(SportsWatchLaunch.singleHandoff.value!!, 4))
+        assertFalse(SportsLaunch.takeReturnToSports())
+        assertNull(SportsLaunch.takeFocusEvent())
     }
 
     @Test fun `queued return carries only exact channel and profile context until guide finishes`() {

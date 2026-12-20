@@ -440,9 +440,6 @@ internal fun MuiLiveTvScreen(
                 return@LaunchedEffect
             }
             vm.preview(channel)
-            // No "back to Sports" here: quitting full screen opens this list on the channel (category, selection, playing).
-            com.nuvio.tv.livetv.sports.SportsLaunch.clearReturn()
-            com.nuvio.tv.livetv.sports.SportsLaunch.pickGame(h.eventId, channel.key)
             listWasShown = false // the list may have shown while the hand-off waited: open it on the channel's own category
             full = true
             com.nuvio.tv.livetv.sports.SportsWatchLaunch.finishSingleHandoff(h, source.currentProfile.value)

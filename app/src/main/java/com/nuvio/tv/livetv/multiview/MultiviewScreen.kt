@@ -302,7 +302,12 @@ fun MultiviewScreen(
         profileExitRequested[0] = true
         session.finish(selected)
         if (channelKey != null) {
-            SportsWatchLaunch.returnToSingle(openingProfile, channelKey, eventId, sportsSource, reopenSportsStrip)
+            // Only the Sports Hub starts on Sports without a Live TV strip to reopen.
+            // Switching tabs or choosing a different pane must not change the return page.
+            SportsWatchLaunch.returnToSingle(
+                openingProfile, channelKey, eventId, sportsSource, reopenSportsStrip,
+                returnToSports = startOnSports && !reopenSportsStrip
+            )
             onSingle()
         } else onBack()
     }

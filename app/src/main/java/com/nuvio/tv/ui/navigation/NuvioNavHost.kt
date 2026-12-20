@@ -1714,6 +1714,18 @@ private fun PlaybackNavHost(
             )
         }
 
+        fun returnToSports() {
+            // Multi-view leaves Sports right below fullscreen. Saving and restoring that
+            // whole stack would restore Live TV on top of Sports again.
+            if (navController.previousBackStackEntry?.destination?.route == Screen.Sports.route &&
+                navController.popBackStack()) return
+            navController.navigate(Screen.Sports.route) {
+                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
         forkPageComposable(Screen.LiveTv.route) { entry ->
             val currentEntry by navController.currentBackStackEntryAsState()
             // Modern Interface on: the from-scratch Live TV screens (livetv/mui). "Classic" keeps the original.
@@ -1759,13 +1771,7 @@ private fun PlaybackNavHost(
                             navController.navigate(route) { launchSingleTop = true }
                         }
                     },
-                    onReturnToSports = {
-                        navController.navigate(Screen.Sports.route) {
-                            popUpTo(navController.graph.startDestinationId) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onReturnToSports = ::returnToSports,
                 )
             } else
             com.nuvio.tv.livetv.ui.LiveTvGuideScreen(
@@ -1804,13 +1810,7 @@ private fun PlaybackNavHost(
                         )
                     ) { launchSingleTop = true }
                 },
-                onReturnToSports = {
-                    navController.navigate(Screen.Sports.route) {
-                        popUpTo(navController.graph.startDestinationId) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onReturnToSports = ::returnToSports,
                 // Full screen, the Games list: the game you're watching on its Sports page (the
                 // picture carries on in the page's window); Back there goes back to full screen.
                 onOpenSportsGame = { id ->

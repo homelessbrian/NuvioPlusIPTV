@@ -14,6 +14,7 @@ internal object SportsWatchLaunch {
         val eventId: String?,
         val sportsSource: Boolean,
         val reopenSportsStrip: Boolean,
+        val returnToSports: Boolean,
     )
 
     private var pending: Request? = null
@@ -43,14 +44,22 @@ internal object SportsWatchLaunch {
         eventId: String?,
         sportsSource: Boolean = true,
         reopenSportsStrip: Boolean = true,
+        returnToSports: Boolean = false,
     ) {
         singleStripOpened()
-        _singleHandoff.value = SingleHandoff(++nextHandoffId, profileId, channelKey, eventId, sportsSource, reopenSportsStrip)
+        _singleHandoff.value = SingleHandoff(
+            ++nextHandoffId, profileId, channelKey, eventId, sportsSource, reopenSportsStrip, returnToSports
+        )
     }
     fun finishSingleHandoff(handoff: SingleHandoff, currentProfile: Int): Boolean {
         if (_singleHandoff.value != handoff) return false
         _singleHandoff.value = null
         if (handoff.profileId != currentProfile) return false
+        // Both guides host fullscreen. Publish the return only for the accepted handoff,
+        // even when the selected channel has no game or belongs to a regular playlist.
+        if (handoff.returnToSports) SportsLaunch.openedFromSports(handoff.eventId)
+        else SportsLaunch.clearReturn()
+        SportsLaunch.pickGame(handoff.eventId, handoff.channelKey)
         if (handoff.reopenSportsStrip) {
             singleSelection = SingleSelection(handoff.channelKey, handoff.eventId)
             _openSingleStrip.value = true
