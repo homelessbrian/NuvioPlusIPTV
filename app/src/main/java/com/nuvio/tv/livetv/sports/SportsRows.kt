@@ -33,6 +33,15 @@ internal class SportsRow(
         val i = events.indexOfFirst { !over(it) }
         return if (i >= 0) i else events.size - 1
     }
+
+    /** The result pill excludes the opening card. Avoid copying the entire past schedule. */
+    fun lastResultBefore(start: Int): SportsEvent? {
+        for (index in start - 1 downTo 0) {
+            val game = events[index]
+            if (game.state == GameState.POST && game.away != null && game.home != null) return game
+        }
+        return null
+    }
 }
 
 /** [heroes]: the big card's games (on now first, then the next ones); left and right go through them. */

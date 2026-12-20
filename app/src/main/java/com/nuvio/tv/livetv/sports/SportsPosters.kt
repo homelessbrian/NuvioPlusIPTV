@@ -78,7 +78,7 @@ internal object SportsPosters {
 
     /** Whether this event is one that gets a poster (not a two-crest game, unless asked for). */
     fun wants(ev: SportsEvent, league: League?): Boolean =
-        POSTERS_FOR_TEAM_GAMES || league?.kind == LeagueKind.EVENT || ev.sides.size != 2
+        POSTERS_FOR_TEAM_GAMES || league?.kind == LeagueKind.EVENT || ev.away == null || ev.home == null
 
     /** What is already known for [ev], with no waiting: lets a card that was seen before draw straight away. */
     fun peek(ev: SportsEvent): EventArt? = store?.get(keyOf(ev))?.art?.takeIf { it.hasAny }
