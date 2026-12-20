@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -110,6 +111,7 @@ import com.nuvio.tv.livetv.sports.SportsMatchMarks
 import com.nuvio.tv.livetv.sports.SportsMatcher
 import com.nuvio.tv.livetv.sports.SportsVideos
 import com.nuvio.tv.livetv.sports.SportsViewModel
+import com.nuvio.tv.livetv.sports.SportsWindow
 import com.nuvio.tv.livetv.sports.Standings
 import com.nuvio.tv.livetv.sports.StandingsRow
 import com.nuvio.tv.livetv.sports.TeamInfo
@@ -368,16 +370,9 @@ internal fun MuiGamePage(
             }
         }
     }
-    // The video window sits at the top of the sheet. Scrolling down to the channels takes it off screen, and a player
-    // with no screen attached is let go after a moment: so the page itself keeps the player attached while a channel
-    // plays in the window (the sound and the stream carry on, the picture is back when you scroll up).
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val previewReq = remember { FocusRequester() }
     val keepWindow = settings.videoWindow && hasChannels && !finished && windowInUse
-    DisposableEffect(keepWindow) {
-        if (keepWindow) vm.attachPlayer()
-        onDispose { if (keepWindow) vm.detachPlayer() }
-    }
     // OK on a channel: it plays in the window, and the highlight goes up to the window so the picture is in view
     // (OK on the window then goes full screen; Down goes back to the channels).
     var zipUp by remember { mutableStateOf(false) }
@@ -393,25 +388,21 @@ internal fun MuiGamePage(
     LaunchedEffect(zipUp) { if (zipUp) { delay(8_000); zipUp = false } }
     MuiScale {
     Box(Modifier.fillMaxSize().background(Mui.Veil).muiOwnsRemote(onClose)) {
-        LazyColumn(
+        GamePageColumn(
             Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(SHEET_W)
                 .clip(RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp)).background(Mui.Card)
                 .onFocusChanged { panelFocused = it.hasFocus }
                 .focusRequester(panelReq)
                 .gamePageFocus(childOpen),
             state = listState,
-            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            // ---- the game
-            item(key = "head") {
-                val videoOn = settings.videoWindow && hasChannels && !finished
-                androidx.compose.runtime.SideEffect { MuiGameWindow.shown = videoOn && windowInUse }
-                if (videoOn && windowInUse) Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().height(186.dp)) {
+            showPreview = keepWindow,
+            preview = {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().height(186.dp)) {
                     MuiFocusBox(Modifier.width(330.dp).fillMaxHeight(), shape = RoundedCornerShape(18.dp), scale = 1f, requester = previewReq,
                         onClick = { matches.firstOrNull { it.channel.key == playingKey }?.let(onWatch) }) { _ ->
                         MuiSportsVideo(vm, Modifier.fillMaxSize())
-                        val name = ownChannels.firstOrNull { it.channel.key == playingKey }?.channel?.name
+                        val channel = vm.windowChannel(playingKey) ?: matches.firstOrNull { it.channel.key == playingKey }?.channel
+                        val name = channel?.name?.ifBlank { channel.sourceName }?.takeIf { it.isNotBlank() }
                         if (name != null) Row(
                             Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0x9E000000))
                                 .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -419,7 +410,7 @@ internal fun MuiGamePage(
                         ) {
                             Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(Mui.Live))
                             Spacer(Modifier.width(6.dp))
-                            MuiText(name, size = 12, weight = FontWeight.Bold)
+                            MuiText(name, size = 12, strong = true, color = Color.White)
                         }
                         Box(
                             Modifier.align(Alignment.BottomStart).fillMaxWidth()
@@ -428,7 +419,11 @@ internal fun MuiGamePage(
                         ) { MuiText(stringResource(R.string.msp_ok_again_full_screen), size = 12, color = Color(0xFFE3E7EE)) }
                     }
                     Box(Modifier.weight(1f).fillMaxHeight()) { GameHeader(ev, league, sides, two, use24h, hideScores, x, st, now, compact = true) }
-                } else GameHeader(ev, league, sides, two, use24h, hideScores, x, st, now)
+                }
+            },
+        ) {
+            if (!keepWindow) item(key = "head") {
+                GameHeader(ev, league, sides, two, use24h, hideScores, x, st, now)
             }
             item(key = "title") {
                 Column {
@@ -537,7 +532,8 @@ internal fun MuiGamePage(
             // ---- what the tab shows
             when (tabKey) {
                 TAB_CHANNELS -> channelsTab(
-                    ev = ev, rows = displayRows, bestKey = bestKey, checks = channelChecks, showChecks = showChecks, playingKey = playingKey.takeIf { window?.eventId == ev.id },
+                    ev = ev, rows = displayRows, bestKey = bestKey, checks = channelChecks, showChecks = showChecks,
+                    playingKey = window?.playingKeyForPage(ev.id, SportsLaunch.pickedGame(playingKey)),
                     guideNow = guideNow, now = now, use24h = use24h, matching = matching, sortedBest = settings.bestChannelFirst && !channelSort.enabled,
                     summary = { if (showChecks && displayRows.isNotEmpty()) {
                         if (manuallyChecked && checksPaused) stringResource(R.string.iptv_sports_recheck_paused) to Mui.Dim
@@ -615,6 +611,30 @@ com.nuvio.tv.livetv.ui.ModernGuideTheme {
             onUpdate = vm::updateLiveSettings, onDismiss = { orderOpen = false },
         )
         }
+    }
+}
+
+// Keep the active player outside the scrolling list. It owns its attachment for the whole
+// preview, even when the viewer moves far down a tab or switches to another one.
+@Composable
+internal fun GamePageColumn(
+    modifier: Modifier,
+    state: LazyListState,
+    showPreview: Boolean,
+    preview: @Composable () -> Unit,
+    content: LazyListScope.() -> Unit,
+) {
+    Column(modifier) {
+        if (showPreview) {
+            Box(Modifier.fillMaxWidth().padding(start = 28.dp, top = 24.dp, end = 28.dp)) { preview() }
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            state = state,
+            contentPadding = PaddingValues(start = 28.dp, top = if (showPreview) 12.dp else 24.dp, end = 28.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
     }
 }
 
@@ -840,6 +860,19 @@ private fun PlayRow(
 
 // ------------------------------------------------------------------ Channels (board 1)
 
+// A pre-game tune can have a channel without a live event yet. Only credit the game the
+// viewer picked on that channel, never every game listed on the same network.
+internal fun SportsWindow.playingKeyForPage(pageId: String, pickedGameId: String?): String? =
+    key.takeIf { (eventId ?: pickedGameId) == pageId }
+
+@Composable
+private fun PlayingChannelBadge() {
+    MuiText(
+        stringResource(R.string.iptv_sports_playing_badge), size = 12, strong = true, color = Mui.onAccent,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}
+
 // A child menu requests focus from outside the sheet. Keep D-pad navigation inside it.
 internal fun Modifier.gamePageFocus(childOpen: Boolean): Modifier =
     focusProperties {
@@ -961,7 +994,7 @@ private fun ChannelRow(
     }
     PlayRow(name, subLine, subColor, logo = m.channel.logo, logoName = name, dim = down, requester = requester, progress = progress, badges = {
         when {
-            playing -> Tag(stringResource(if (MuiGameWindow.shown) R.string.msp_playing_above else R.string.iptv_search_tag_playing))
+            playing -> PlayingChannelBadge()
             !m.sure && ev.state == GameState.LIVE -> Tag(stringResource(R.string.iptv_sports_maybe_badge))
             else -> Unit
         }
@@ -1544,9 +1577,4 @@ private fun LazyListScope.chanceTab(ev: SportsEvent, x: GameExtras, sides: List<
             }
         }
     }
-}
-
-/** The channel playing is shown in the game page's video window (board 33): its row says "Playing above". */
-internal object MuiGameWindow {
-    var shown by androidx.compose.runtime.mutableStateOf(false)
 }
