@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Λήψεις</string>
+    <string name="dls_subtitle">Πού αποθηκεύεται κάθε λήψη και σε ποια ποιότητα</string>
+    <string name="dls_where">Πού αποθηκεύονται</string>
+    <string name="dls_movies">Ταινίες και σειρές</string>
+    <string name="dls_movies_hint">On Demand, πρόσθετα και debrid</string>
+    <string name="dls_videos">Βίντεο NuTube</string>
+    <string name="dls_videos_hint">Όπως Ταινίες και σειρές, εκτός αν διαλέξετε φάκελο</string>
+    <string name="dls_music_hint">Κάθε άλμπουμ έχει δικό του φάκελο: Καλλιτέχνης - Άλμπουμ</string>
+    <string name="dls_not_chosen">Δεν έχει επιλεγεί</string>
+    <string name="dls_quality">Ποιότητα</string>
+    <string name="dls_video_quality">Ποιότητα βίντεο NuTube</string>
+    <string name="dls_video_quality_hint">Το «Ερώτηση κάθε φορά» δείχνει τα μεγέθη πριν την αποθήκευση</string>
+    <string name="dls_ask">Ερώτηση κάθε φορά</string>
+    <string name="dls_up_to">Έως %dp</string>
+    <string name="dls_song_quality">Ποιότητα τραγουδιών</string>
+    <string name="dls_song_quality_hint">Υψηλότερη πιάνει περισσότερο χώρο · για νέες λήψεις</string>
+    <string name="dls_song_low">Χαμηλή · περίπου 96 kbps</string>
+    <string name="dls_song_medium">Μέτρια · περίπου 192 kbps</string>
+    <string name="dls_song_high">Υψηλή · η καλύτερη διαθέσιμη</string>
+    <string name="dls_backup">Αντίγραφο ασφαλείας</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Μεταφόρτωση ληφθέντων τραγουδιών από Μουσική › Τοπικά</string>
+</resources>

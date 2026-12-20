@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Transferências</string>
+    <string name="dls_subtitle">Onde cada transferência é guardada e com que qualidade</string>
+    <string name="dls_where">Onde são guardadas</string>
+    <string name="dls_movies">Filmes e séries</string>
+    <string name="dls_movies_hint">On Demand, extras e debrid</string>
+    <string name="dls_videos">Vídeos do NuTube</string>
+    <string name="dls_videos_hint">Igual a Filmes e séries, a não ser que escolha uma pasta</string>
+    <string name="dls_music_hint">Cada álbum tem a sua pasta: Artista - Álbum</string>
+    <string name="dls_not_chosen">Ainda não escolhido</string>
+    <string name="dls_quality">Qualidade</string>
+    <string name="dls_video_quality">Qualidade de vídeo do NuTube</string>
+    <string name="dls_video_quality_hint">Perguntar sempre mostra os tamanhos antes de guardar</string>
+    <string name="dls_ask">Perguntar sempre</string>
+    <string name="dls_up_to">Até %dp</string>
+    <string name="dls_song_quality">Qualidade das músicas</string>
+    <string name="dls_song_quality_hint">Mais alta ocupa mais espaço · para novas transferências</string>
+    <string name="dls_song_low">Baixa · cerca de 96 kbps</string>
+    <string name="dls_song_medium">Média · cerca de 192 kbps</string>
+    <string name="dls_song_high">Alta · a melhor disponível</string>
+    <string name="dls_backup">Cópia de segurança</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Enviar músicas transferidas de Música › Local</string>
+</resources>

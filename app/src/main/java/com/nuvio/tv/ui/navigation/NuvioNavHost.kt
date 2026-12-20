@@ -1671,13 +1671,22 @@ private fun PlaybackNavHost(
 
         composable(Screen.PlaylistDownloads.route) {
             com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen(
-                onLeave = { navController.popBackStack() }
+                onLeave = { navController.popBackStack() },
+                onOpenSettings = {
+                    com.nuvio.tv.ui.screens.settings.SettingsOpenAt.pending.value = com.nuvio.tv.ui.screens.settings.SettingsCategory.DOWNLOADS
+                    navController.navigate(Screen.Settings.route) { launchSingleTop = true }
+                },
             ) { play -> playDownload(navController, play) }
         }
 
         // The same page from the side menu: a menu page (Back opens the menu).
         forkPageComposable(Screen.DownloadsPage.route) {
-            com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen { play -> playDownload(navController, play) }
+            com.nuvio.tv.livetv.ondemand.PlaylistDownloadsScreen(
+                onOpenSettings = {
+                    com.nuvio.tv.ui.screens.settings.SettingsOpenAt.pending.value = com.nuvio.tv.ui.screens.settings.SettingsCategory.DOWNLOADS
+                    navController.navigate(Screen.Settings.route) { launchSingleTop = true }
+                },
+            ) { play -> playDownload(navController, play) }
         }
 
         rootComposable(Screen.Library.route) {

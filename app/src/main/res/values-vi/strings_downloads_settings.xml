@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Tải xuống</string>
+    <string name="dls_subtitle">Nơi lưu mỗi bản tải xuống và chất lượng của nó</string>
+    <string name="dls_where">Nơi lưu</string>
+    <string name="dls_movies">Phim &amp; TV</string>
+    <string name="dls_movies_hint">Theo yêu cầu, tiện ích và debrid</string>
+    <string name="dls_videos">Video NuTube</string>
+    <string name="dls_videos_hint">Giống Phim &amp; TV trừ khi bạn chọn thư mục</string>
+    <string name="dls_music_hint">Mỗi album có thư mục riêng: Nghệ sĩ - Album</string>
+    <string name="dls_not_chosen">Chưa chọn</string>
+    <string name="dls_quality">Chất lượng</string>
+    <string name="dls_video_quality">Chất lượng video NuTube</string>
+    <string name="dls_video_quality_hint">Luôn hỏi sẽ hiện kích thước trước khi lưu</string>
+    <string name="dls_ask">Luôn hỏi</string>
+    <string name="dls_up_to">Tối đa %dp</string>
+    <string name="dls_song_quality">Chất lượng bài hát</string>
+    <string name="dls_song_quality_hint">Cao hơn tốn nhiều dung lượng hơn · cho bản tải mới</string>
+    <string name="dls_song_low">Thấp · khoảng 96 kbps</string>
+    <string name="dls_song_medium">Vừa · khoảng 192 kbps</string>
+    <string name="dls_song_high">Cao · tốt nhất hiện có</string>
+    <string name="dls_backup">Sao lưu</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Tải lên bài hát đã tải từ Nhạc › Cục bộ</string>
+</resources>

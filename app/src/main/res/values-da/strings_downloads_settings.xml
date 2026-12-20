@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Downloads</string>
+    <string name="dls_subtitle">Hvor hver download gemmes og i hvilken kvalitet</string>
+    <string name="dls_where">Hvor de gemmes</string>
+    <string name="dls_movies">Film og serier</string>
+    <string name="dls_movies_hint">On Demand, tilføjelser og debrid</string>
+    <string name="dls_videos">NuTube-videoer</string>
+    <string name="dls_videos_hint">Samme som Film og serier, medmindre du vælger en mappe</string>
+    <string name="dls_music_hint">Album får deres egen mappe: Kunstner - Album</string>
+    <string name="dls_not_chosen">Ikke valgt endnu</string>
+    <string name="dls_quality">Kvalitet</string>
+    <string name="dls_video_quality">NuTube-videokvalitet</string>
+    <string name="dls_video_quality_hint">Spørg hver gang viser størrelserne før der gemmes</string>
+    <string name="dls_ask">Spørg hver gang</string>
+    <string name="dls_up_to">Op til %dp</string>
+    <string name="dls_song_quality">Sangkvalitet</string>
+    <string name="dls_song_quality_hint">Højere fylder mere · for nye downloads</string>
+    <string name="dls_song_low">Lav · ca. 96 kbps</string>
+    <string name="dls_song_medium">Mellem · ca. 192 kbps</string>
+    <string name="dls_song_high">Høj · bedst mulige</string>
+    <string name="dls_backup">Backup</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Upload downloadede sange fra Musik › Lokalt</string>
+</resources>

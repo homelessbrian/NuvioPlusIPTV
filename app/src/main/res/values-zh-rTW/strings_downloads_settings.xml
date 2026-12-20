@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">下載</string>
+    <string name="dls_subtitle">每項下載的儲存位置和畫質／音質</string>
+    <string name="dls_where">儲存位置</string>
+    <string name="dls_movies">電影和影集</string>
+    <string name="dls_movies_hint">隨選、外掛程式和 debrid</string>
+    <string name="dls_videos">NuTube 影片</string>
+    <string name="dls_videos_hint">除非另選資料夾，否則與電影和影集相同</string>
+    <string name="dls_music_hint">每張專輯有自己的資料夾：藝人 - 專輯</string>
+    <string name="dls_not_chosen">尚未選擇</string>
+    <string name="dls_quality">品質</string>
+    <string name="dls_video_quality">NuTube 影片畫質</string>
+    <string name="dls_video_quality_hint">「每次詢問」會在儲存前顯示大小</string>
+    <string name="dls_ask">每次詢問</string>
+    <string name="dls_up_to">最高 %dp</string>
+    <string name="dls_song_quality">歌曲音質</string>
+    <string name="dls_song_quality_hint">越高越佔空間 · 適用於新下載</string>
+    <string name="dls_song_low">低 · 約 96 kbps</string>
+    <string name="dls_song_medium">中 · 約 192 kbps</string>
+    <string name="dls_song_high">高 · 最佳可用</string>
+    <string name="dls_backup">備份</string>
+    <string name="dls_drive">Google 雲端硬碟</string>
+    <string name="dls_drive_hint">從 音樂 › 本機 上傳已下載的歌曲</string>
+</resources>

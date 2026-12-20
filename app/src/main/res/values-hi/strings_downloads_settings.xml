@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">डाउनलोड</string>
+    <string name="dls_subtitle">हर डाउनलोड कहाँ सहेजा जाता है और उसकी गुणवत्ता</string>
+    <string name="dls_where">कहाँ सहेजे जाते हैं</string>
+    <string name="dls_movies">फ़िल्में और टीवी</string>
+    <string name="dls_movies_hint">ऑन डिमांड, ऐड-ऑन और debrid</string>
+    <string name="dls_videos">NuTube वीडियो</string>
+    <string name="dls_videos_hint">फ़ोल्डर न चुनें तो फ़िल्में और टीवी जैसा ही</string>
+    <string name="dls_music_hint">हर एल्बम का अपना फ़ोल्डर: कलाकार - एल्बम</string>
+    <string name="dls_not_chosen">अभी चुना नहीं गया</string>
+    <string name="dls_quality">गुणवत्ता</string>
+    <string name="dls_video_quality">NuTube वीडियो गुणवत्ता</string>
+    <string name="dls_video_quality_hint">हर बार पूछें सहेजने से पहले साइज़ दिखाता है</string>
+    <string name="dls_ask">हर बार पूछें</string>
+    <string name="dls_up_to">%dp तक</string>
+    <string name="dls_song_quality">गाने की गुणवत्ता</string>
+    <string name="dls_song_quality_hint">ज़्यादा गुणवत्ता ज़्यादा जगह लेती है · नए डाउनलोड के लिए</string>
+    <string name="dls_song_low">कम · लगभग 96 kbps</string>
+    <string name="dls_song_medium">मध्यम · लगभग 192 kbps</string>
+    <string name="dls_song_high">उच्च · सबसे अच्छी उपलब्ध</string>
+    <string name="dls_backup">बैकअप</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">संगीत › लोकल से डाउनलोड किए गाने अपलोड करें</string>
+</resources>

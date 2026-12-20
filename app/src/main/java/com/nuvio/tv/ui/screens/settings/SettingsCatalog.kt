@@ -24,6 +24,8 @@ internal enum class SettingsCategory(val group: SettingsRailGroup) {
     REMOTE_BUTTONS(SettingsRailGroup.WATCH), // Live TV fork
     LIVE_TV(SettingsRailGroup.EXTRAS), // Live TV fork
     ON_DEMAND(SettingsRailGroup.EXTRAS), // Live TV fork
+    // Every download choice: folders and quality for movies, NuTube videos and songs.
+    DOWNLOADS(SettingsRailGroup.EXTRAS),
     SPORTS(SettingsRailGroup.EXTRAS), // Live TV fork
     MUSIC(SettingsRailGroup.EXTRAS),
     NUTUBE(SettingsRailGroup.EXTRAS),

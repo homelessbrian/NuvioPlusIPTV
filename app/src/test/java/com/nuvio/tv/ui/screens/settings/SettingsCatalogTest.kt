@@ -28,6 +28,7 @@ class SettingsCatalogTest {
                 SettingsCategory.REMOTE_BUTTONS,
                 SettingsCategory.LIVE_TV,
                 SettingsCategory.ON_DEMAND,
+                SettingsCategory.DOWNLOADS,
                 SettingsCategory.SPORTS,
                 SettingsCategory.MUSIC,
                 SettingsCategory.NUTUBE,

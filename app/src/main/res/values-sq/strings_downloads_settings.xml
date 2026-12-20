@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Shkarkimet</string>
+    <string name="dls_subtitle">Ku ruhet çdo shkarkim dhe me çfarë cilësie</string>
+    <string name="dls_where">Ku ruhen</string>
+    <string name="dls_movies">Filma dhe seriale</string>
+    <string name="dls_movies_hint">Sipas kërkesës, shtesa dhe debrid</string>
+    <string name="dls_videos">Video NuTube</string>
+    <string name="dls_videos_hint">Njësoj si Filma dhe seriale, përveç nëse zgjidhni një dosje</string>
+    <string name="dls_music_hint">Çdo album ka dosjen e vet: Artisti - Albumi</string>
+    <string name="dls_not_chosen">Ende pa zgjedhur</string>
+    <string name="dls_quality">Cilësia</string>
+    <string name="dls_video_quality">Cilësia e videove NuTube</string>
+    <string name="dls_video_quality_hint">Pyet çdo herë tregon madhësitë para ruajtjes</string>
+    <string name="dls_ask">Pyet çdo herë</string>
+    <string name="dls_up_to">Deri në %dp</string>
+    <string name="dls_song_quality">Cilësia e këngëve</string>
+    <string name="dls_song_quality_hint">Më e lartë zë më shumë hapësirë · për shkarkimet e reja</string>
+    <string name="dls_song_low">E ulët · rreth 96 kbps</string>
+    <string name="dls_song_medium">Mesatare · rreth 192 kbps</string>
+    <string name="dls_song_high">E lartë · më e mira në dispozicion</string>
+    <string name="dls_backup">Kopje rezervë</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Ngarko këngët e shkarkuara nga Muzika › Lokale</string>
+</resources>

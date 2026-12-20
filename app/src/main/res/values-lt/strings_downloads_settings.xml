@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Atsisiuntimai</string>
+    <string name="dls_subtitle">Kur saugomas kiekvienas atsisiuntimas ir kokia kokybe</string>
+    <string name="dls_where">Kur saugoma</string>
+    <string name="dls_movies">Filmai ir TV</string>
+    <string name="dls_movies_hint">Pagal pageidavimą, priedai ir debrid</string>
+    <string name="dls_videos">NuTube vaizdo įrašai</string>
+    <string name="dls_videos_hint">Kaip Filmai ir TV, nebent pasirinksite aplanką</string>
+    <string name="dls_music_hint">Kiekvienas albumas turi savo aplanką: Atlikėjas - Albumas</string>
+    <string name="dls_not_chosen">Dar nepasirinkta</string>
+    <string name="dls_quality">Kokybė</string>
+    <string name="dls_video_quality">NuTube vaizdo kokybė</string>
+    <string name="dls_video_quality_hint">„Klausti kaskart“ prieš išsaugant parodo dydžius</string>
+    <string name="dls_ask">Klausti kaskart</string>
+    <string name="dls_up_to">Iki %dp</string>
+    <string name="dls_song_quality">Dainų kokybė</string>
+    <string name="dls_song_quality_hint">Aukštesnė užima daugiau vietos · naujiems atsisiuntimams</string>
+    <string name="dls_song_low">Žema · apie 96 kbps</string>
+    <string name="dls_song_medium">Vidutinė · apie 192 kbps</string>
+    <string name="dls_song_high">Aukšta · geriausia galima</string>
+    <string name="dls_backup">Atsarginė kopija</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Įkelti atsisiųstas dainas iš Muzika › Vietiniai</string>
+</resources>

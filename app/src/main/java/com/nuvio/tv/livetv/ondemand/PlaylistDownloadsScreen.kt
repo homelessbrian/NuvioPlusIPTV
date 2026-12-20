@@ -89,6 +89,8 @@ private const val POSTER_COLUMNS = 6
 internal fun PlaylistDownloadsScreen(
     /** Leaves the page: Back from a show's folder that a Home row card opened goes back to Home. */
     onLeave: (() -> Unit)? = null,
+    /** The ⚙: Settings › Downloads (every download choice). Null: it opens the folder picker. */
+    onOpenSettings: (() -> Unit)? = null,
     onPlay: (VodDownloadPlay) -> Unit
 ) {
     val profile = activeDownloadProfile() ?: return
@@ -236,7 +238,7 @@ internal fun PlaylistDownloadsScreen(
                 folderRequester = folderButton,
                 onTab = { modernTab = it },
                 onMoveAll = { moveOrStop(entries.filter { it.status == VodDownloadStatus.COMPLETE }.map { it.id }) },
-                onSettings = { pickFolder = true },
+                onSettings = { onOpenSettings?.invoke() ?: run { pickFolder = true } },
             ) else Row(verticalAlignment = Alignment.CenterVertically) {
                 LiveText(stringResource(R.string.iptv_od_downloads), size = 30.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 folder?.let { f ->

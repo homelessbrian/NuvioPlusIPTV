@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Downloads</string>
+    <string name="dls_subtitle">Waar elke download wordt opgeslagen en in welke kwaliteit</string>
+    <string name="dls_where">Opslaglocatie</string>
+    <string name="dls_movies">Films en series</string>
+    <string name="dls_movies_hint">On Demand, add-ons en debrid</string>
+    <string name="dls_videos">NuTube-video\'s</string>
+    <string name="dls_videos_hint">Zelfde als Films en series, tenzij je een map kiest</string>
+    <string name="dls_music_hint">Albums krijgen een eigen map: Artiest - Album</string>
+    <string name="dls_not_chosen">Nog niet gekozen</string>
+    <string name="dls_quality">Kwaliteit</string>
+    <string name="dls_video_quality">NuTube-videokwaliteit</string>
+    <string name="dls_video_quality_hint">Elke keer vragen toont de groottes vóór het opslaan</string>
+    <string name="dls_ask">Elke keer vragen</string>
+    <string name="dls_up_to">Tot %dp</string>
+    <string name="dls_song_quality">Nummerkwaliteit</string>
+    <string name="dls_song_quality_hint">Hoger neemt meer ruimte in · voor nieuwe downloads</string>
+    <string name="dls_song_low">Laag · ongeveer 96 kbps</string>
+    <string name="dls_song_medium">Gemiddeld · ongeveer 192 kbps</string>
+    <string name="dls_song_high">Hoog · beste beschikbare</string>
+    <string name="dls_backup">Back-up</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Gedownloade nummers uploaden vanuit Muziek › Lokaal</string>
+</resources>

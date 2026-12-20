@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">הורדות</string>
+    <string name="dls_subtitle">איפה כל הורדה נשמרת ובאיזו איכות</string>
+    <string name="dls_where">מיקום השמירה</string>
+    <string name="dls_movies">סרטים וסדרות</string>
+    <string name="dls_movies_hint">לפי דרישה, תוספים ו-debrid</string>
+    <string name="dls_videos">סרטוני NuTube</string>
+    <string name="dls_videos_hint">כמו סרטים וסדרות אלא אם בוחרים תיקייה</string>
+    <string name="dls_music_hint">לכל אלבום תיקייה משלו: אמן - אלבום</string>
+    <string name="dls_not_chosen">עדיין לא נבחר</string>
+    <string name="dls_quality">איכות</string>
+    <string name="dls_video_quality">איכות וידאו של NuTube</string>
+    <string name="dls_video_quality_hint">״לשאול בכל פעם״ מציג את הגדלים לפני השמירה</string>
+    <string name="dls_ask">לשאול בכל פעם</string>
+    <string name="dls_up_to">עד %dp</string>
+    <string name="dls_song_quality">איכות השירים</string>
+    <string name="dls_song_quality_hint">גבוהה יותר תופסת יותר מקום · להורדות חדשות</string>
+    <string name="dls_song_low">נמוכה · כ-96 kbps</string>
+    <string name="dls_song_medium">בינונית · כ-192 kbps</string>
+    <string name="dls_song_high">גבוהה · הטובה ביותר</string>
+    <string name="dls_backup">גיבוי</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">העלאת שירים שהורדו מ-מוזיקה › מקומי</string>
+</resources>

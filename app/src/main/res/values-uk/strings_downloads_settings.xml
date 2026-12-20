@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Завантаження</string>
+    <string name="dls_subtitle">Куди зберігається кожне завантаження і в якій якості</string>
+    <string name="dls_where">Куди зберігаються</string>
+    <string name="dls_movies">Фільми та серіали</string>
+    <string name="dls_movies_hint">На замовлення, доповнення та debrid</string>
+    <string name="dls_videos">Відео NuTube</string>
+    <string name="dls_videos_hint">Як Фільми та серіали, якщо не вибрати теку</string>
+    <string name="dls_music_hint">Кожен альбом має свою теку: Виконавець - Альбом</string>
+    <string name="dls_not_chosen">Ще не вибрано</string>
+    <string name="dls_quality">Якість</string>
+    <string name="dls_video_quality">Якість відео NuTube</string>
+    <string name="dls_video_quality_hint">«Питати щоразу» показує розміри перед збереженням</string>
+    <string name="dls_ask">Питати щоразу</string>
+    <string name="dls_up_to">До %dp</string>
+    <string name="dls_song_quality">Якість пісень</string>
+    <string name="dls_song_quality_hint">Вища займає більше місця · для нових завантажень</string>
+    <string name="dls_song_low">Низька · близько 96 кбіт/с</string>
+    <string name="dls_song_medium">Середня · близько 192 кбіт/с</string>
+    <string name="dls_song_high">Висока · найкраща доступна</string>
+    <string name="dls_backup">Резервна копія</string>
+    <string name="dls_drive">Google Диск</string>
+    <string name="dls_drive_hint">Вивантажити завантажені пісні з Музика › Локальне</string>
+</resources>

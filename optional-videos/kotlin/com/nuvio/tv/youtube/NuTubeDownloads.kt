@@ -86,6 +86,23 @@ internal fun youTubeDownloadChoices(formats: List<MediaFormat>, userAgent: Strin
 private enum class DownloadPage { QUALITY, SAVE_TO }
 
 /**
+ * "NuTube video quality" in Settings › Downloads, kept on this TV: 0 asks each time (the sheet lists the sizes),
+ * otherwise the tallest picture up to that height is saved straight away.
+ */
+internal object NuTubeDownloadQuality {
+    val CHOICES = listOf(0, 2160, 1440, 1080, 720, 480, 360)
+    private fun prefs(context: android.content.Context) =
+        context.applicationContext.getSharedPreferences("nutube_downloads", android.content.Context.MODE_PRIVATE)
+    fun get(context: android.content.Context): Int = prefs(context).getInt("height", 0)
+    fun set(context: android.content.Context, height: Int) { prefs(context).edit().putInt("height", height).apply() }
+    /** The choice to save without asking, or null to show the list. */
+    fun pick(context: android.content.Context, list: List<YtDownloadChoice>): YtDownloadChoice? {
+        val max = get(context).takeIf { it > 0 } ?: return null
+        return list.filter { it.height <= max }.maxByOrNull { it.height } ?: list.minByOrNull { it.height }
+    }
+}
+
+/**
  * Download, as a side menu over NuTube (from the player's bar or a card's menu): the qualities with their sizes, and
  * where YouTube videos are saved (with every other download, unless a folder of their own is picked).
  */
@@ -135,6 +152,11 @@ internal fun NuTubeDownloadSheet(target: YtDownloadTarget, feed: YouTubeViewMode
             Toast.makeText(app, error ?: app.getString(R.string.iptv_od_dl_added), Toast.LENGTH_LONG).show()
             if (error == null) onClose()
         }
+    }
+    // A quality set in Settings › Downloads: save that one without asking.
+    LaunchedEffect(choices) {
+        val list = choices ?: return@LaunchedEffect
+        if (existing == null) NuTubeDownloadQuality.pick(app, list)?.let { start(it) }
     }
 
     val sameLabel = folder?.label?.let { stringResource(R.string.nutube_dl_same_as_downloads_in, it) }

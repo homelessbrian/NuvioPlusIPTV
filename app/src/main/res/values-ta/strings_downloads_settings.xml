@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">பதிவிறக்கங்கள்</string>
+    <string name="dls_subtitle">ஒவ்வொரு பதிவிறக்கமும் எங்கே சேமிக்கப்படுகிறது, அதன் தரம்</string>
+    <string name="dls_where">சேமிக்கும் இடம்</string>
+    <string name="dls_movies">திரைப்படங்கள் &amp; டிவி</string>
+    <string name="dls_movies_hint">ஆன் டிமாண்ட், ஆட்-ஆன்கள் மற்றும் debrid</string>
+    <string name="dls_videos">NuTube வீடியோக்கள்</string>
+    <string name="dls_videos_hint">கோப்புறை தேர்ந்தெடுக்காவிட்டால் திரைப்படங்கள் &amp; டிவி போலவே</string>
+    <string name="dls_music_hint">ஒவ்வொரு ஆல்பத்திற்கும் தனி கோப்புறை: கலைஞர் - ஆல்பம்</string>
+    <string name="dls_not_chosen">இன்னும் தேர்ந்தெடுக்கவில்லை</string>
+    <string name="dls_quality">தரம்</string>
+    <string name="dls_video_quality">NuTube வீடியோ தரம்</string>
+    <string name="dls_video_quality_hint">ஒவ்வொரு முறையும் கேள் சேமிக்கும் முன் அளவுகளைக் காட்டும்</string>
+    <string name="dls_ask">ஒவ்வொரு முறையும் கேள்</string>
+    <string name="dls_up_to">%dp வரை</string>
+    <string name="dls_song_quality">பாடல் தரம்</string>
+    <string name="dls_song_quality_hint">அதிக தரம் அதிக இடம் எடுக்கும் · புதிய பதிவிறக்கங்களுக்கு</string>
+    <string name="dls_song_low">குறைவு · சுமார் 96 kbps</string>
+    <string name="dls_song_medium">நடுத்தரம் · சுமார் 192 kbps</string>
+    <string name="dls_song_high">உயர் · கிடைக்கும் சிறந்தது</string>
+    <string name="dls_backup">காப்புப்பிரதி</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">இசை › உள்ளூர் இலிருந்து பதிவிறக்கிய பாடல்களைப் பதிவேற்று</string>
+</resources>

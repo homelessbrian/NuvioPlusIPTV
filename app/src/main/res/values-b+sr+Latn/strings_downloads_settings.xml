@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Preuzimanja</string>
+    <string name="dls_subtitle">Gde se čuva svako preuzimanje i u kom kvalitetu</string>
+    <string name="dls_where">Gde se čuvaju</string>
+    <string name="dls_movies">Filmovi i serije</string>
+    <string name="dls_movies_hint">Na zahtev, dodaci i debrid</string>
+    <string name="dls_videos">NuTube video snimci</string>
+    <string name="dls_videos_hint">Isto kao Filmovi i serije osim ako izaberete fasciklu</string>
+    <string name="dls_music_hint">Svaki album ima svoju fasciklu: Izvođač - Album</string>
+    <string name="dls_not_chosen">Još nije izabrano</string>
+    <string name="dls_quality">Kvalitet</string>
+    <string name="dls_video_quality">Kvalitet NuTube videa</string>
+    <string name="dls_video_quality_hint">Pitaj svaki put prikazuje veličine pre čuvanja</string>
+    <string name="dls_ask">Pitaj svaki put</string>
+    <string name="dls_up_to">Do %dp</string>
+    <string name="dls_song_quality">Kvalitet pesama</string>
+    <string name="dls_song_quality_hint">Viši zauzima više prostora · za nova preuzimanja</string>
+    <string name="dls_song_low">Nizak · oko 96 kbps</string>
+    <string name="dls_song_medium">Srednji · oko 192 kbps</string>
+    <string name="dls_song_high">Visok · najbolji dostupan</string>
+    <string name="dls_backup">Rezervna kopija</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Otpremi preuzete pesme iz Muzika › Lokalno</string>
+</resources>

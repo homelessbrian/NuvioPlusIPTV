@@ -54,17 +54,7 @@ internal fun MusicSettingsScreen(onClose: () -> Unit, onOpenIntegrations: () -> 
             },
             group = { title, content -> MuiSettingsGroup(title = title, content = content) },
         )
-        // Where downloaded songs are saved (with every other download unless they get a folder of their own).
-        MuiSettingsGroup(title = stringResource(R.string.nutube_dl_downloads)) {
-            com.nuvio.tv.youtube.VideoFolderSetting(songs = true) { value, open ->
-                MuiActionRow(
-                    title = stringResource(R.string.music_dl_save_songs_to),
-                    subtitle = stringResource(R.string.music_dl_save_songs_hint),
-                    onClick = open,
-                    value = value,
-                )
-            }
-        }
+        // Where downloaded songs are saved and their quality: Settings › Downloads, with every other download.
         // The same two switches Settings › Music has (synced Live TV settings), so both places match.
         MusicBrowseSwitches()
         // Last.fm, music sources and your own server (Navidrome, WebDAV): they used to sit in the tab row.
@@ -87,6 +77,10 @@ internal object MusicLaunch {
     @Volatile private var play: Pair<List<com.music.bitchord.data.model.Song>, Int>? = null
     fun playOnOpen(songs: List<com.music.bitchord.data.model.Song>, index: Int) { play = songs to index }
     fun takePlay(): Pair<List<com.music.bitchord.data.model.Song>, Int>? = play.also { play = null }
+    /** Open on the Local tab (Settings › Downloads › Google Drive: Drive lives there). */
+    @Volatile private var local = false
+    fun openLocal() { local = true }
+    fun takeLocal(): Boolean = local.also { local = false }
 }
 
 /** "Keep playing while browsing" and "Background play", the same saved values as Settings › Music. */
@@ -145,7 +139,6 @@ internal fun MusicSettingsBody(
     val fadeSeconds by settings.fadeSeconds.collectAsState()
     val equalizerPreset by settings.equalizerPreset.collectAsState()
     val equalizerAvailable = runtime?.musicEqualizer?.available?.collectAsState()?.value == true
-    val downloadQuality by settings.downloadQuality.collectAsState()
 
     Column {
         group("Playback") {
@@ -200,13 +193,7 @@ internal fun MusicSettingsBody(
             )
         }
 
-        group("Downloads") {
-            choice(
-                stringResource(R.string.music_settings_download_quality), "${downloadQuality.detail} · applies to new downloads.",
-                MusicAudioQuality.entries.map { it.label }, MusicAudioQuality.entries.indexOf(downloadQuality),
-                { settings.setDownloadQuality(MusicAudioQuality.entries[it]) }, null
-            )
-        }
+        // Download quality moved to Settings › Downloads.
 
         // The sleep timer belongs to a live player and is never saved.
         val playback = runtime?.musicPlayer?.state?.collectAsState()?.value ?: return@Column

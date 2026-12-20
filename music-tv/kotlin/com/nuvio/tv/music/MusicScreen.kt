@@ -225,14 +225,6 @@ fun MusicScreen(
         showNowPlaying = true
     }
 
-    // Sent here to play something (the Downloads page's Music tab): play it and show Now playing.
-    LaunchedEffect(Unit) {
-        MusicLaunch.takePlay()?.let { (songs, index) ->
-            MusicPlayer.init(context)
-            play(songs, index)
-        }
-    }
-
     fun openShelfItem(shelf: HomeShelf, index: Int) {
         val item = shelf.items.getOrNull(index) ?: return
         // Playlist/mix cards can carry a preview track. Open the playlist itself rather than
@@ -342,6 +334,15 @@ fun MusicScreen(
         if (state.explore.selected != null) viewModel.closeMood()
         if (state.detail.open) viewModel.closeDetail()
         viewModel.selectTab(tab)
+    }
+
+    // Sent here from elsewhere: open on Local (Settings › Downloads › Google Drive), or play something and show Now playing (the Downloads page's Music tab).
+    LaunchedEffect(Unit) {
+        if (MusicLaunch.takeLocal()) selectTab(MusicTab.LOCAL)
+        MusicLaunch.takePlay()?.let { (songs, index) ->
+            MusicPlayer.init(context)
+            play(songs, index)
+        }
     }
 
     val musicOverlayOpen = showNowPlaying || state.detail.open ||

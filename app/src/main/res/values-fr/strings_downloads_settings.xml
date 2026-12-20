@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Téléchargements</string>
+    <string name="dls_subtitle">Où chaque téléchargement est enregistré et sa qualité</string>
+    <string name="dls_where">Emplacement</string>
+    <string name="dls_movies">Films et séries</string>
+    <string name="dls_movies_hint">À la demande, extensions et debrid</string>
+    <string name="dls_videos">Vidéos NuTube</string>
+    <string name="dls_videos_hint">Comme Films et séries, sauf si vous choisissez un dossier</string>
+    <string name="dls_music_hint">Chaque album a son dossier : Artiste - Album</string>
+    <string name="dls_not_chosen">Pas encore choisi</string>
+    <string name="dls_quality">Qualité</string>
+    <string name="dls_video_quality">Qualité vidéo NuTube</string>
+    <string name="dls_video_quality_hint">Demander à chaque fois affiche les tailles avant d\'enregistrer</string>
+    <string name="dls_ask">Demander à chaque fois</string>
+    <string name="dls_up_to">Jusqu\'à %dp</string>
+    <string name="dls_song_quality">Qualité des titres</string>
+    <string name="dls_song_quality_hint">Plus élevée prend plus de place · pour les nouveaux téléchargements</string>
+    <string name="dls_song_low">Basse · environ 96 kbit/s</string>
+    <string name="dls_song_medium">Moyenne · environ 192 kbit/s</string>
+    <string name="dls_song_high">Haute · la meilleure disponible</string>
+    <string name="dls_backup">Sauvegarde</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Envoyer les titres téléchargés depuis Musique › Local</string>
+</resources>

@@ -235,6 +235,14 @@ internal fun settingsSearchCatalogue(
         row("Show Highlights", "A finished game's page lists highlights, recaps and big plays. Off: only replays of the whole game (and condensed games, if they're on)")
         row("Show Condensed Games", "A finished game's page lists condensed games: the whole game cut down to the action")
     }
+    group(SettingsCategory.DOWNLOADS) {
+        row(R.string.dls_movies, R.string.dls_movies_hint)
+        if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) row(R.string.dls_videos, R.string.dls_videos_hint)
+        row(R.string.dl_music_tab, R.string.dls_music_hint)
+        if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) row(R.string.dls_video_quality, R.string.dls_video_quality_hint)
+        row(R.string.dls_song_quality, R.string.dls_song_quality_hint)
+        row(R.string.dls_drive, R.string.dls_drive_hint)
+    }
     group(SettingsCategory.MUSIC) {
         row(R.string.media_music_enabled, R.string.media_music_hint)
         row(R.string.media_music_while_browsing, R.string.media_browse_hint)
