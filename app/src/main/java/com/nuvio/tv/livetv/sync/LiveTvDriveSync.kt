@@ -324,6 +324,8 @@ class LiveTvDriveSync @Inject constructor(
                 return@runCatching false
             }
             data = DeviceSettingsBackup.withoutRecordingOptimization(data)
+            // Automatic Drive sync carries the phone's layout alongside the shared choices.
+            if (!explicitBackup) data = GuideBadgeSync.forMobile(data, data)
             val hash = sha(data.toString())
             val now = System.currentTimeMillis()
             val body = JSONObject()

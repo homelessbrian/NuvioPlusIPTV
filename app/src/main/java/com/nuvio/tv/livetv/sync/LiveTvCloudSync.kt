@@ -384,13 +384,14 @@ class LiveTvCloudSync @Inject constructor(
                             safetyBackup("combining with the saved setup")
                             applyShared(uid, merged)
                         }
-                        if (merged.toString() == remoteView.toString()) {
+                        val upload = parts.cloudUploadIfChanged(merged, remoteView, remote.data)
+                        if (upload == null) {
                             saved(uid, remote.data, emptySet())
                             setEnabled(uid, true)
                             text(R.string.iptv_status_sync_combined)
-                        } else when (val result = put(uid, remote.revision, parts.keep(merged, remote.data))) {
+                        } else when (val result = put(uid, remote.revision, upload)) {
                             is Put.Saved -> {
-                                saved(uid, merged, removedHere)
+                                saved(uid, upload, removedHere)
                                 setEnabled(uid, true)
                                 text(R.string.iptv_status_sync_combined)
                             }
@@ -539,14 +540,14 @@ class LiveTvCloudSync @Inject constructor(
                         applyShared(uid, merged, localFull)
                     }
                     val news = if (changedHere) updatedText else null
-                    val mergedFull = parts.keep(merged, remote.data)
+                    val mergedFull = parts.cloudUploadIfChanged(merged, remoteView, remote.data)
                     if (switches != SharingPolicy.current.switches) return@repeat
-                    if (merged.toString() == remoteView.toString() || !usable(mergedFull)) {
+                    if (mergedFull == null || !usable(mergedFull)) {
                         saved(uid, remote.data, emptySet())
                         return news
                     }
                     when (val result = put(uid, remote.revision, mergedFull)) {
-                        is Put.Saved -> { saved(uid, merged, removedHere); return news }
+                        is Put.Saved -> { saved(uid, mergedFull, removedHere); return news }
                         Put.Conflict -> Unit // another TV saved first: look again
                         else -> return putText(result)
                     }
