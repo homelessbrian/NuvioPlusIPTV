@@ -3,8 +3,8 @@
      Originally developed for Nuvio + IPTV
      https://github.com/homelessbrian/NuvioPlusIPTV
      SPDX-License-Identifier: GPL-3.0-only -->
-<!-- The TV app overrides exo_player_view for its own Compose controls. Videos
-     needs Media3's time bar, subtitle selector and D-pad controller instead. -->
+<!-- The TV app overrides exo_player_view for its own Compose controls. Videos keeps the
+     picture, subtitles and buffering spinner from here; its play bar is drawn in Compose (NuTubePlayBar). -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
     <androidx.media3.ui.AspectRatioFrameLayout
         android:id="@id/exo_content_frame"

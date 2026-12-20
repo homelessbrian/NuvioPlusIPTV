@@ -178,4 +178,8 @@
     <string name="nutube_skip_prompt">"Salta %1$s?"</string>
     <string name="nutube_press_ok">"Premere OK"</string>
     <string name="nutube_live_badge">"VIVERE"</string>
+    <string name="nutube_loop">Ripeti</string>
+    <string name="nutube_details_comments">Dettagli e commenti</string>
+    <string name="nutube_chat_appearance">Aspetto della chat</string>
+    <string name="nutube_track_n">Traccia %1$d</string>
 </resources>

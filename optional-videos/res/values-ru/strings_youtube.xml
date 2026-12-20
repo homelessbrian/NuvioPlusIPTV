@@ -178,4 +178,8 @@
     <string name="nutube_skip_prompt">"Пропустить %1$s?"</string>
     <string name="nutube_press_ok">"Нажмите ОК"</string>
     <string name="nutube_live_badge">"ЖИТЬ"</string>
+    <string name="nutube_loop">Повтор</string>
+    <string name="nutube_details_comments">Подробности и комментарии</string>
+    <string name="nutube_chat_appearance">Вид чата</string>
+    <string name="nutube_track_n">Дорожка %1$d</string>
 </resources>

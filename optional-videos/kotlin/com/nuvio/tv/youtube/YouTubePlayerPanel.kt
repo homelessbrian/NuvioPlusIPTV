@@ -71,9 +71,10 @@ import com.nuvio.tv.R
 
 private enum class PanelMode { HOME, MAIN, PLAYLISTS, COMMENTS, REPLIES, RELATED }
 
-private val PanelBg = Color(0xF2111114)
-private val RowBg = Color(0xFF1C1C1E)
-private val Accent = Color(0xFFFF0033)
+// The Modern look: the theme's pop-up colour (following Bar darkness), its rows and its accent.
+private val PanelBg: Color get() = com.nuvio.tv.livetv.ui.muiSheetColor(com.nuvio.tv.livetv.modern.ModernPrefs.barGlass)
+private val RowBg: Color get() = Mui.Raised.copy(alpha = 0.6f)
+private val Accent: Color get() = Mui.accent
 
 /** One row in the panel's lists. */
 private class PanelEntry(
@@ -146,6 +147,8 @@ fun BoxScope.YouTubePlayerPanel(
     } else {
         Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(440.dp)
     }
+    // The Modern look: the app font and Live TV › Interface size.
+    com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.ui.LiveInterfaceSize {
     Box(
         panelLayout
             .then(if (mode == PanelMode.HOME) Modifier else Modifier.background(PanelBg))
@@ -171,8 +174,8 @@ fun BoxScope.YouTubePlayerPanel(
             val rootFocus = remember { FocusRequester() }
             val firstItemFocus = remember { FocusRequester() }
             LaunchedEffect(Unit) {
-                runCatching { rootFocus.requestFocus() }
                 started = true
+                com.nuvio.tv.livetv.mui.muiTakeFocus(rootFocus)
             }
             Box(
                 Modifier
@@ -184,7 +187,7 @@ fun BoxScope.YouTubePlayerPanel(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(Color(0xFF111114))
+                        .background(PanelBg)
                         .padding(horizontal = 24.dp, vertical = 20.dp)
                 ) {
                     RecommendationsContent(
@@ -212,29 +215,29 @@ fun BoxScope.YouTubePlayerPanel(
 
             // The heading for this level. The list below it is always there, so it always owns the remote.
             when (mode) {
-                PanelMode.HOME -> Text(stringResource(R.string.nutube_chapters_recommendations), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                PanelMode.HOME -> Text(stringResource(R.string.nutube_chapters_recommendations), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 PanelMode.MAIN -> {
                     Text(
                         info?.title ?: stringResource(R.string.media_videos_enabled),
-                        color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                        color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold,
                         maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     info?.let {
                         Text(
                             listOfNotNull(it.author.takeIf(String::isNotBlank), it.subscribers).joinToString("  ·  "),
-                            color = Color.Gray, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            color = Mui.Dim, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
-                PanelMode.PLAYLISTS -> Text(stringResource(R.string.nutube_save_to_playlist), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                PanelMode.COMMENTS -> Text(stringResource(R.string.nutube_comments), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                PanelMode.RELATED -> Text(stringResource(R.string.nutube_related_videos), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                PanelMode.PLAYLISTS -> Text(stringResource(R.string.nutube_save_to_playlist), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                PanelMode.COMMENTS -> Text(stringResource(R.string.nutube_comments), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                PanelMode.RELATED -> Text(stringResource(R.string.nutube_related_videos), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 PanelMode.REPLIES -> {
-                    Text(stringResource(R.string.nutube_replies), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.nutube_replies), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     replyingTo?.let {
                         Text(
                             "${it.author}: ${it.text}",
-                            color = Color.Gray, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+                            color = Mui.Dim, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -359,7 +362,7 @@ fun BoxScope.YouTubePlayerPanel(
                         PanelMode.REPLIES -> stringResource(R.string.nutube_no_replies)
                         PanelMode.RELATED -> stringResource(R.string.nutube_no_related)
                     },
-                    color = Color.Gray, fontSize = 14.sp
+                    color = Mui.Dim, fontSize = 14.sp
                 )
             }
 
@@ -394,17 +397,18 @@ fun BoxScope.YouTubePlayerPanel(
                 Text(it, color = Color(0xFFFFC107), fontSize = 13.sp)
             }
             if (mode == PanelMode.MAIN && !state.signedIn && info != null) {
-                Text(stringResource(R.string.nutube_sign_in_actions), color = Color.Gray, fontSize = 12.sp)
+                Text(stringResource(R.string.nutube_sign_in_actions), color = Mui.Dim, fontSize = 12.sp)
             }
             if (mode == PanelMode.COMMENTS && entries.isNotEmpty()) {
                 Text(
                     if (state.signedIn) stringResource(R.string.nutube_hold_ok_like) else stringResource(R.string.nutube_sign_in_like_comments),
-                    color = Color.Gray, fontSize = 12.sp
+                    color = Mui.Dim, fontSize = 12.sp
                 )
             }
             }
         }
     }
+    } }
 }
 
 @Composable
@@ -424,14 +428,14 @@ private fun RecommendationsContent(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = title.ifBlank { stringResource(R.string.nutube_up_next) },
-                color = Color.White,
+                color = Mui.Text,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            Text(stringResource(R.string.nutube_back_return), color = Color.Gray, fontSize = 12.sp)
+            Text(stringResource(R.string.nutube_back_return), color = Mui.Dim, fontSize = 12.sp)
         }
 
         LazyColumn(
@@ -440,7 +444,7 @@ private fun RecommendationsContent(
         ) {
             if (chapters.isNotEmpty()) {
                 item {
-                    Text(stringResource(R.string.nutube_chapters), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.nutube_chapters), color = Mui.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -460,12 +464,12 @@ private fun RecommendationsContent(
             }
 
             item {
-                Text(stringResource(R.string.nutube_related_suggestions), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.nutube_related_suggestions), color = Mui.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
             if (related.isEmpty() && loading) {
-                item { Text(stringResource(R.string.nutube_loading_recommendations), color = Color.Gray, fontSize = 13.sp) }
+                item { Text(stringResource(R.string.nutube_loading_recommendations), color = Mui.Dim, fontSize = 13.sp) }
             } else if (related.isEmpty()) {
-                item { Text(stringResource(R.string.nutube_no_recommendations), color = Color.Gray, fontSize = 13.sp) }
+                item { Text(stringResource(R.string.nutube_no_recommendations), color = Mui.Dim, fontSize = 13.sp) }
             } else {
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -496,16 +500,18 @@ private fun RecommendationsContent(
             }
 
             item {
+                var actionsFocused by remember { mutableStateOf(false) }
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(RowBg)
-                        .border(2.dp, Color.Transparent, RoundedCornerShape(10.dp))
+                        .background(if (actionsFocused) Mui.Focus else RowBg)
+                        .border(2.dp, if (actionsFocused) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
+                        .onFocusChanged { actionsFocused = it.isFocused }
                         .clickable(onClick = onOpenActions)
                         .focusable()
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
-                    Text(stringResource(R.string.nutube_video_actions), color = Color.White, fontSize = 14.sp)
+                    Text(stringResource(R.string.nutube_video_actions), color = Mui.Text, fontSize = 14.sp)
                 }
             }
         }
@@ -539,7 +545,7 @@ private fun RecommendationCard(
             Modifier
                 .fillMaxWidth()
                 .height(92.dp)
-                .background(Color(0xFF303034))
+                .background(Mui.Raised)
         ) {
             if (!thumbnail.isNullOrBlank()) {
                 AsyncImage(
@@ -552,16 +558,16 @@ private fun RecommendationCard(
             if (detail.matches(Regex("\\d+:\\d{2}(:\\d{2})?"))) {
                 Text(
                     detail,
-                    color = Color.White,
+                    color = Mui.Text,
                     fontSize = 12.sp,
                     modifier = Modifier.align(Alignment.BottomEnd).background(Color.Black.copy(alpha = 0.8f)).padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp)) {
-            Text(title, color = Color.White, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, color = Mui.Text, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (detail.isNotBlank() && !detail.matches(Regex("\\d+:\\d{2}(:\\d{2})?"))) {
-                Text(detail, color = Color.Gray, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, color = Mui.Dim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -592,7 +598,7 @@ private fun ChannelRecommendationCard(
             Modifier
                 .fillMaxWidth()
                 .height(92.dp)
-                .background(Color(0xFF303034))
+                .background(Mui.Raised)
         ) {
             if (!channel.thumbnail.isNullOrBlank()) {
                 AsyncImage(
@@ -604,7 +610,7 @@ private fun ChannelRecommendationCard(
             }
             Text(
                 stringResource(R.string.nutube_channel_tag),
-                color = Color.White,
+                color = Mui.Text,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -616,10 +622,10 @@ private fun ChannelRecommendationCard(
             )
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp)) {
-            Text(channel.title, color = Color.White, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(channel.title, color = Mui.Text, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val detail = channel.author ?: channel.meta
             if (!detail.isNullOrBlank()) {
-                Text(detail, color = Color.Gray, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, color = Mui.Dim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -646,11 +652,11 @@ private fun SortBar(sort: Int, focused: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(stringResource(R.string.nutube_sort_by), color = Color.Gray, fontSize = 13.sp)
+        Text(stringResource(R.string.nutube_sort_by), color = Mui.Dim, fontSize = 13.sp)
         listOf(stringResource(R.string.nutube_top), stringResource(R.string.nutube_newest)).forEachIndexed { index, label ->
             Text(
                 label,
-                color = Color.White,
+                color = if (index == sort) Mui.onAccent else Mui.Text,
                 fontSize = 14.sp,
                 fontWeight = if (index == sort) FontWeight.Bold else FontWeight.Normal,
                 modifier = Modifier
@@ -659,7 +665,7 @@ private fun SortBar(sort: Int, focused: Boolean) {
                     .padding(horizontal = 14.dp, vertical = 6.dp)
             )
         }
-        if (focused) Text(stringResource(R.string.nutube_switch_hint), color = Color.Gray, fontSize = 11.sp)
+        if (focused) Text(stringResource(R.string.nutube_switch_hint), color = Mui.Dim, fontSize = 11.sp)
     }
 }
 
@@ -690,7 +696,7 @@ private fun NavigableList(
     var longFired by remember { mutableStateOf(false) }
 
     // This list keeps the remote for as long as it's showing.
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) { com.nuvio.tv.livetv.mui.muiTakeFocus(focus) }
     // A list that gets shorter can't leave the highlight past its end.
     LaunchedEffect(entries.size) {
         if (selected > entries.lastIndex) selected = entries.lastIndex.coerceAtLeast(0)
@@ -771,13 +777,13 @@ private fun NavigableList(
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) Color(0xFF2A2A2E) else RowBg)
+                        .background(if (isSelected) Mui.Focus else RowBg)
                         .border(2.dp, if (isSelected) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
                         .padding(horizontal = 14.dp, vertical = 11.dp)
                 ) {
-                    Text(entry.title, color = Color.White, fontSize = 15.sp, maxLines = entry.titleLines, overflow = TextOverflow.Ellipsis)
+                    Text(entry.title, color = Mui.Text, fontSize = 15.sp, maxLines = entry.titleLines, overflow = TextOverflow.Ellipsis)
                     if (!entry.detail.isNullOrBlank()) {
-                        Text(entry.detail, color = Color.Gray, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(entry.detail, color = Mui.Dim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

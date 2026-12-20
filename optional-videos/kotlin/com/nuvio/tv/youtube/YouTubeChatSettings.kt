@@ -7,18 +7,8 @@
 package com.nuvio.tv.youtube
 
 import android.content.Context
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
-import androidx.tv.material3.Button
-import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.Text
-import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.R
 
 /** How the in-player live chat looks. Kept in [YouTubeSettings], applied as the viewer changes it. */
@@ -100,48 +90,34 @@ private fun nextOpacity(value: Int) = OPACITIES[(OPACITIES.indexOf(value).coerce
 /**
  * Chat appearance settings shown over the player, with the chat itself still visible so every
  * change is seen immediately. Each row cycles when pressed, which keeps it to one remote action.
+ * Drawn as a Modern pop-up on the right (NuTubeSheet), so the chat stays in view beside it.
  */
-@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun YouTubeChatSettingsPanel(
     appearance: ChatAppearance,
     onChange: (ChatAppearance) -> Unit,
     onClose: () -> Unit
 ) {
-    NuvioDialog(
-        onDismiss = onClose,
+    NuTubeSheet(
         title = stringResource(R.string.nutube_live_chat),
         subtitle = stringResource(R.string.nutube_changes_now),
-        containerBrush = androidx.compose.ui.graphics.SolidColor(
-            androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.70f)
-        ),
-        containerBorderColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CycleRow(stringResource(R.string.nutube_position), chatPositionLabel(appearance.position)) {
-                onChange(appearance.copy(position = nextPosition(appearance.position)))
-            }
-            CycleRow(stringResource(R.string.nutube_size), chatSizeLabel(appearance.size)) {
-                onChange(appearance.copy(size = nextSize(appearance.size)))
-            }
-            CycleRow(stringResource(R.string.nutube_text_colour), chatColorLabel(appearance.textColor)) {
-                onChange(appearance.copy(textColor = nextColor(appearance.textColor)))
-            }
-            CycleRow(stringResource(R.string.nutube_name_colour), chatColorLabel(appearance.nameColor)) {
-                onChange(appearance.copy(nameColor = nextColor(appearance.nameColor)))
-            }
-            CycleRow(stringResource(R.string.nutube_background), "${appearance.backgroundOpacity}%") {
-                onChange(appearance.copy(backgroundOpacity = nextOpacity(appearance.backgroundOpacity)))
-            }
-            Button(onClick = onClose, modifier = Modifier.fillMaxWidth().height(44.dp)) { Text(stringResource(R.string.nutube_done)) }
+        onClose = onClose,
+    ) { first ->
+        NuTubeSheetRow(stringResource(R.string.nutube_position), chatPositionLabel(appearance.position), requester = first) {
+            onChange(appearance.copy(position = nextPosition(appearance.position)))
         }
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-private fun CycleRow(label: String, value: String, onCycle: () -> Unit) {
-    Button(onClick = onCycle, modifier = Modifier.fillMaxWidth().height(44.dp)) {
-        Text("$label: $value", maxLines = 1)
+        NuTubeSheetRow(stringResource(R.string.nutube_size), chatSizeLabel(appearance.size)) {
+            onChange(appearance.copy(size = nextSize(appearance.size)))
+        }
+        NuTubeSheetRow(stringResource(R.string.nutube_text_colour), chatColorLabel(appearance.textColor)) {
+            onChange(appearance.copy(textColor = nextColor(appearance.textColor)))
+        }
+        NuTubeSheetRow(stringResource(R.string.nutube_name_colour), chatColorLabel(appearance.nameColor)) {
+            onChange(appearance.copy(nameColor = nextColor(appearance.nameColor)))
+        }
+        NuTubeSheetRow(stringResource(R.string.nutube_background), "${appearance.backgroundOpacity}%") {
+            onChange(appearance.copy(backgroundOpacity = nextOpacity(appearance.backgroundOpacity)))
+        }
+        NuTubeSheetRow(stringResource(R.string.nutube_done), onClick = onClose)
     }
 }

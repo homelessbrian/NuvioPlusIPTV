@@ -178,4 +178,8 @@
     <string name="nutube_skip_prompt">"%1$s atlansın mı?"</string>
     <string name="nutube_press_ok">"Tamam'a basın"</string>
     <string name="nutube_live_badge">"CANLI"</string>
+    <string name="nutube_loop">Döngü</string>
+    <string name="nutube_details_comments">Ayrıntılar ve yorumlar</string>
+    <string name="nutube_chat_appearance">Sohbet görünümü</string>
+    <string name="nutube_track_n">Parça %1$d</string>
 </resources>

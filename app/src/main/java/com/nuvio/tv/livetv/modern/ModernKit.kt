@@ -92,6 +92,8 @@ internal object ModernPrefs {
     var cardGradient by mutableStateOf(true)
     /** The full screen info bar style: "fade", "panel" or "full". */
     var fullBar by mutableStateOf("fade")
+    /** Live TV › Bar darkness, for the NuTube player's bar and pop-ups ("standard", "darker" or "solid"). */
+    var barGlass by mutableStateOf("darker")
     var flags by mutableStateOf(true)
     /** Interface size (accessibility): "compact", "default", "large" or "xlarge". */
     var size by mutableStateOf("default")
@@ -107,6 +109,9 @@ internal object ModernPrefs {
         if (fullBar != bar) fullBar = bar
         if (flags != s.modernFlags) flags = s.modernFlags
         if (size != s.modernSize) size = s.modernSize
+        // Saved settings can bring the field back empty (older copies).
+        val glass = (s.panelBackground as String?) ?: "darker"
+        if (barGlass != glass) barGlass = glass
     }
 }
 

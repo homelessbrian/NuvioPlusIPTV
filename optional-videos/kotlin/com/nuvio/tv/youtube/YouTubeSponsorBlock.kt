@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,6 +77,9 @@ class SponsorBlockSession(context: Context, private val videoId: String) {
             }
         }
     }
+
+    /** The parts this video skips (start, end), for the play bar's seek line. Empty until they have loaded. */
+    fun shownSegments(): List<Pair<Long, Long>> = segments.map { it.startMs to it.endMs }
 
     /**
      * Called as playback moves. If [positionMs] is inside a segment you've chosen to skip, [seek] jumps to its
@@ -151,10 +155,11 @@ fun BoxScope.SponsorSkipCard() {
             .align(Alignment.BottomStart)
             .padding(start = 32.dp, bottom = 110.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xE6111114))
+            .background(com.nuvio.tv.livetv.ui.muiSheetColor(com.nuvio.tv.livetv.modern.ModernPrefs.barGlass))
+            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(10.dp))
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Text(stringResource(R.string.nutube_skip_prompt, text), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        Text(stringResource(R.string.nutube_press_ok), color = Color(0xFFBBBBBB), fontSize = 12.sp)
+        Text(stringResource(R.string.nutube_press_ok), color = com.nuvio.tv.livetv.mui.Mui.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }

@@ -178,4 +178,8 @@
     <string name="nutube_skip_prompt">"Ignorer %1$s ?"</string>
     <string name="nutube_press_ok">"Appuyez sur OK"</string>
     <string name="nutube_live_badge">"EN DIRECT"</string>
+    <string name="nutube_loop">En boucle</string>
+    <string name="nutube_details_comments">Détails et commentaires</string>
+    <string name="nutube_chat_appearance">Apparence du chat</string>
+    <string name="nutube_track_n">Piste %1$d</string>
 </resources>
