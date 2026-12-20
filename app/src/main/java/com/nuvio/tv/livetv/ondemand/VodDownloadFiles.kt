@@ -80,6 +80,113 @@ internal class VodDownloadFiles(private val context: Context, private val folder
         return file
     }
 
+    /** A file already found in this folder or one of its album folders (see [albumFolder]). */
+    private fun nativeOf(uri: Uri): File {
+        val parent = checkNotNull(directory)
+        val file = File(checkNotNull(uri.path)).canonicalFile
+        if (file.parentFile != parent && file.parentFile?.parentFile != parent) unavailable()
+        return file
+    }
+
+    private fun albumDir(sub: String): File {
+        val parent = checkNotNull(directory)
+        val dir = File(parent, sub)
+        if (dir.canonicalFile.parentFile != parent || dir.canonicalFile != dir) unavailable()
+        return dir
+    }
+
+    private fun rootDocument(): Uri {
+        val uri = checkNotNull(tree)
+        return DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
+    }
+
+    /** The picked folder's child named [name] ([folder] = only folders, else only files), by its document id. */
+    private fun treeChild(parentId: String, name: String, folder: Boolean): String? {
+        val uri = checkNotNull(tree)
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(uri, parentId)
+        val projection = arrayOf(Document.COLUMN_DISPLAY_NAME, Document.COLUMN_DOCUMENT_ID, Document.COLUMN_MIME_TYPE)
+        resolver.query(children, projection, null, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                if (cursor.getString(0) == name && (cursor.getString(2) == Document.MIME_TYPE_DIR) == folder)
+                    return cursor.getString(1)
+            }
+            return null
+        }
+        unavailable()
+    }
+
+    private fun treeFolder(sub: String, create: Boolean): Uri? {
+        val uri = checkNotNull(tree)
+        treeChild(DocumentsContract.getTreeDocumentId(uri), sub, folder = true)?.let {
+            return DocumentsContract.buildDocumentUriUsingTree(uri, it)
+        }
+        if (!create) return null
+        return DocumentsContract.createDocument(resolver, rootDocument(), Document.MIME_TYPE_DIR, sub) ?: unavailable()
+    }
+
+    /** A file in the album folder [sub], or null. */
+    private fun findIn(sub: String, name: String): Uri? {
+        if (network != null) return network.findIn(sub, name)
+        directory?.let { return File(albumDir(sub), name).takeIf { it.isFile }?.let(Uri::fromFile) }
+        val folder = treeFolder(sub, create = false) ?: return null
+        val id = treeChild(DocumentsContract.getDocumentId(folder), name, folder = false) ?: return null
+        return DocumentsContract.buildDocumentUriUsingTree(checkNotNull(tree), id)
+    }
+
+    /** Puts the finished file [uri] (named [from] in this folder) into the album folder [sub] as [name]. */
+    private fun placeInAlbum(sub: String, uri: Uri, from: String, name: String) {
+        if (findIn(sub, name) != null) throw IOException("The destination file already exists")
+        network?.let { return it.renameInto(uri, sub, name) }
+        directory?.let {
+            val dir = albumDir(sub)
+            if (!dir.isDirectory && !dir.mkdirs()) unavailable()
+            if (!native(from).renameTo(File(dir, name))) unavailable()
+            return
+        }
+        val folder = treeFolder(sub, create = true) ?: unavailable()
+        val moved = runCatching { DocumentsContract.moveDocument(resolver, uri, rootDocument(), folder) }.getOrNull()
+        if (moved != null) {
+            val renamed = DocumentsContract.renameDocument(resolver, moved, name)
+                ?: throw VodDownloadError(R.string.iptv_od_err_rename)
+            if (findIn(sub, name) != renamed) {
+                DocumentsContract.deleteDocument(resolver, renamed)
+                unavailable()
+            }
+            return
+        }
+        // Some folder apps can't move files: copy it into the album folder, then remove the original.
+        val copy = DocumentsContract.createDocument(resolver, folder, "application/octet-stream", name) ?: unavailable()
+        var copied = false
+        try {
+            (resolver.openInputStream(uri) ?: unavailable()).use { input ->
+                (resolver.openOutputStream(copy, "w") ?: unavailable()).use { output -> input.copyTo(output, 256 * 1024) }
+            }
+            if (findIn(sub, name) != copy) unavailable()
+            copied = true
+        } finally {
+            if (!copied) runCatching { DocumentsContract.deleteDocument(resolver, copy) }
+        }
+        DocumentsContract.deleteDocument(resolver, uri)
+    }
+
+    private fun removeAlbumIfEmpty(sub: String) {
+        try {
+            if (network != null) {
+                network.removeFolderIfEmpty(sub)
+            } else if (directory != null) {
+                val dir = albumDir(sub)
+                if (dir.isDirectory && dir.list().isNullOrEmpty()) dir.delete()
+            } else {
+                val folder = treeFolder(sub, create = false) ?: return
+                val children = DocumentsContract.buildChildDocumentsUriUsingTree(checkNotNull(tree), DocumentsContract.getDocumentId(folder))
+                val empty = resolver.query(children, arrayOf(Document.COLUMN_DOCUMENT_ID), null, null, null)?.use { it.count == 0 } == true
+                if (empty) DocumentsContract.deleteDocument(resolver, folder)
+            }
+        } catch (_: Exception) {
+            // A leftover empty folder does no harm.
+        }
+    }
+
     private fun find(name: String): Uri? {
         if (network != null) return network.find(name)
         directory?.let { return native(name).takeIf { it.isFile }?.let(Uri::fromFile) }
@@ -108,6 +215,17 @@ internal class VodDownloadFiles(private val context: Context, private val folder
 
     private fun part(item: SavedVod) = "nuvio-" + item.view.id + ".part"
     private fun finalName(item: SavedVod) = safeVodFileTitle(item.view.title) + " - " + item.view.id + "." + item.extension
+
+    /**
+     * A Music song with an album is saved in that album's own folder ("Artist - Album"), named by
+     * its title. Everything else (and songs with no album) sits in the download folder itself.
+     */
+    private fun albumFolder(item: SavedVod): String? {
+        if (!item.view.song || item.view.album.isBlank()) return null
+        val name = listOf(item.view.artist, item.view.album).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(" - ")
+        return name.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), " ").trim(' ', '.').take(80).trimEnd().ifBlank { null }
+    }
+    private fun songName(item: SavedVod) = safeVodFileTitle(item.view.show.ifBlank { item.view.title }) + " - " + item.view.id + "." + item.extension
 
     fun createPart(item: SavedVod): Uri = createNamed(part(item))
 
@@ -262,6 +380,7 @@ internal class VodDownloadFiles(private val context: Context, private val folder
     }
 
     fun publish(item: SavedVod, uri: Uri) {
+        albumFolder(item)?.let { return placeInAlbum(it, uri, part(item), songName(item)) }
         val name = finalName(item)
         if (find(name) != null) throw IOException("The destination file already exists")
         network?.let { return it.rename(uri, name) }
@@ -279,9 +398,10 @@ internal class VodDownloadFiles(private val context: Context, private val folder
 
     /** Gives a downloaded stream part ([kind]) its finished name, like [publish] does for the main part. */
     fun publishStream(item: SavedVod, kind: String) {
+        val uri = streamPart(item, kind) ?: unavailable()
+        albumFolder(item)?.let { return placeInAlbum(it, uri, streamName(item, kind), songName(item)) }
         val name = finalName(item)
         if (find(name) != null) throw IOException("The destination file already exists")
-        val uri = streamPart(item, kind) ?: unavailable()
         network?.let { return it.rename(uri, name) }
         directory?.let {
             if (!native(streamName(item, kind)).renameTo(native(name))) unavailable()
@@ -317,10 +437,14 @@ internal class VodDownloadFiles(private val context: Context, private val folder
         }
     }
 
-    fun saved(item: SavedVod): Uri? = if (item.extension.isEmpty()) null else find(finalName(item))
+    fun saved(item: SavedVod): Uri? {
+        if (item.extension.isEmpty()) return null
+        albumFolder(item)?.let { sub -> findIn(sub, songName(item))?.let { return it } }
+        return find(finalName(item))
+    }
 
     fun size(uri: Uri): Long = network?.size(uri)
-        ?: directory?.let { native(File(checkNotNull(uri.path)).name).length() }
+        ?: directory?.let { nativeOf(uri).length() }
         ?: resolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1
 
     fun input(uri: Uri): java.io.InputStream = network?.input(uri) ?: resolver.openInputStream(uri) ?: unavailable()
@@ -376,6 +500,15 @@ internal class VodDownloadFiles(private val context: Context, private val folder
                 val removed = if (directory == null) DocumentsContract.deleteDocument(resolver, uri) else native(name).delete()
                 if (!removed) unavailable()
             }
+        }
+        val sub = albumFolder(item)
+        if (sub != null && includeSaved && item.extension.isNotEmpty()) {
+            findIn(sub, songName(item))?.let { uri ->
+                if (network != null) network.delete(uri)
+                else if (!(if (directory == null) DocumentsContract.deleteDocument(resolver, uri) else nativeOf(uri).delete())) unavailable()
+            }
+            // The album's folder goes with its last song.
+            removeAlbumIfEmpty(sub)
         }
     }
 

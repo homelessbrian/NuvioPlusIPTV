@@ -211,13 +211,6 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
                 refresh()
             }
         }
-
-        scope.launch {
-            MusicSettings.wifiOnlyDownloads.collect {
-                updateRequirements()
-                refresh()
-            }
-        }
     }
 
     fun cacheDataSourceFactory(upstream: DataSource.Factory): DataSource.Factory {
@@ -428,13 +421,9 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
 
     private fun updateRequirements() {
         val m = manager ?: return
-        m.setRequirements(
-            if (MusicSettings.wifiOnlyDownloads.value) {
-                Requirements(Requirements.NETWORK_UNMETERED)
-            } else {
-                Requirements(Requirements.NETWORK)
-            }
-        )
+        // Downloads use any connection, like movie and NuTube downloads (the Wi-Fi-only
+        // switch was removed); this only affects older songs still in Media3's queue.
+        m.setRequirements(Requirements(Requirements.NETWORK))
     }
 
     private fun refresh() {

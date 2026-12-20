@@ -142,7 +142,6 @@ internal fun MusicSettingsBody(
     val equalizerPreset by settings.equalizerPreset.collectAsState()
     val equalizerAvailable = runtime?.musicEqualizer?.available?.collectAsState()?.value == true
     val downloadQuality by settings.downloadQuality.collectAsState()
-    val wifiOnlyDownloads by settings.wifiOnlyDownloads.collectAsState()
 
     Column {
         group("Playback") {
@@ -202,12 +201,6 @@ internal fun MusicSettingsBody(
                 stringResource(R.string.music_settings_download_quality), "${downloadQuality.detail} · applies to new downloads.",
                 MusicAudioQuality.entries.map { it.label }, MusicAudioQuality.entries.indexOf(downloadQuality),
                 { settings.setDownloadQuality(MusicAudioQuality.entries[it]) }, null
-            )
-            choice(
-                stringResource(R.string.music_settings_wifi_only),
-                if (wifiOnlyDownloads) stringResource(R.string.music_settings_downloads_wait) else stringResource(R.string.music_settings_downloads_mobile),
-                listOf("Off", "On"), if (wifiOnlyDownloads) 1 else 0,
-                { settings.setWifiOnlyDownloads(it == 1) }, null
             )
         }
 

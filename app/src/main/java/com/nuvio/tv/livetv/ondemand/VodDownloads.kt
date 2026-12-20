@@ -451,7 +451,7 @@ class VodDownloads @Inject constructor(
         try {
             if (!current(profileId) || pick.videoId.isBlank()) return@withContext text(R.string.iptv_od_dl_unavailable)
             val folder = store.read().songDestination ?: return@withContext text(R.string.iptv_od_err_choose_folder)
-            // The file's name keeps an album's songs together in the folder ("Artist - Album - Title").
+            // Songs with an album are saved in that album's own folder ("Artist - Album"; see VodDownloadFiles).
             val fileTitle = listOf(pick.artist, pick.album, pick.title).filter { it.isNotBlank() }.distinct().joinToString(" - ")
             val view = VodDownload(UUID.randomUUID().toString(), fileTitle.ifBlank { pick.title }, folderLabel = folder.label,
                 show = pick.title, poster = pick.thumbnail?.takeIf { it.isNotBlank() }, addedMs = System.currentTimeMillis(),

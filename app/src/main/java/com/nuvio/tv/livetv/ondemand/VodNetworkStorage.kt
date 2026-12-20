@@ -23,17 +23,28 @@ internal class VodNetworkStorage(context: Context, private val id: String) {
         NetworkFolderStore.folder(app)?.takeIf { idOf(it.config.label) == id }
             ?: throw VodDownloadError(R.string.iptv_od_err_network_folder)
 
-    private fun path(name: String): String {
+    private fun checked(name: String): String {
         require(name.isNotBlank() && name != "." && name != ".." && name.none { it == '/' || it == '\\' || it == ':' })
-        return "$DIRECTORY/$name"
+        return name
     }
+
+    private fun path(name: String): String = "$DIRECTORY/${checked(name)}"
+
+    /** A file inside one folder of the downloads directory (a Music album's folder). */
+    private fun pathIn(sub: String, name: String): String = "$DIRECTORY/${checked(sub)}/${checked(name)}"
 
     private fun path(uri: Uri): String {
         require(uri.scheme == SCHEME)
-        return path(uri.pathSegments.single())
+        val parts = uri.pathSegments
+        return when (parts.size) {
+            1 -> path(parts[0])
+            2 -> pathIn(parts[0], parts[1])
+            else -> throw IllegalArgumentException("Bad download path")
+        }
     }
 
     private fun uri(name: String) = Uri.Builder().scheme(SCHEME).appendPath(name).build()
+    private fun uriIn(sub: String, name: String) = Uri.Builder().scheme(SCHEME).appendPath(sub).appendPath(name).build()
 
     fun isConfigured(): Boolean = NetworkFolderStore.config(app)?.let { idOf(it.label) == id } == true
 
@@ -77,6 +88,17 @@ internal class VodNetworkStorage(context: Context, private val id: String) {
     }
     fun input(uri: Uri): InputStream = open(uri).let { it.stream(0, it.size) }
     fun rename(from: Uri, name: String) = folder().rename(path(from), path(name))
+
+    fun findIn(sub: String, name: String): Uri? = if (folder().fileExists(pathIn(sub, name))) uriIn(sub, name) else null
+
+    /** Moves [from] into the folder [sub] (made if it isn't there) as [name]. */
+    fun renameInto(from: Uri, sub: String, name: String) = with(folder()) {
+        mkdirs("$DIRECTORY/${checked(sub)}")
+        rename(path(from), pathIn(sub, name))
+    }
+
+    /** Removes the folder [sub] once nothing is left in it. */
+    fun removeFolderIfEmpty(sub: String) = folder().deleteFolderIfEmpty("$DIRECTORY/${checked(sub)}")
     fun delete(uri: Uri) = folder().delete(path(uri))
     fun open(uri: Uri): Reader = Reader(folder().openForRead(path(uri)))
 
