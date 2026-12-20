@@ -63,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
@@ -345,6 +346,9 @@ internal fun MuiGamePage(
 
     // Focus always lands inside the sheet (see the note on the old drawer): the first channel or replay,
     // else the first button, else the first tab; asked again whenever focus slips out.
+    val childOpen by androidx.compose.runtime.rememberUpdatedState(
+        sortMenu || recordOpen || fixOpen || liveOpen || orderOpen || lineups || fullTable
+    )
     val entry = remember { FocusRequester() }
     val firstTab = remember { FocusRequester() }
     val panelReq = remember { FocusRequester() }
@@ -353,7 +357,7 @@ internal fun MuiGamePage(
     LaunchedEffect(ev.id, rowsFirst) {
         // Not while one of the page's own menus or dialogs is open (Sort · Recheck, Record, Fix, Channel Order, line-ups,
         // the full table): pulling the focus back then left the menu open with no highlight in it.
-        androidx.compose.runtime.snapshotFlow { panelFocused || sortMenu || recordOpen || fixOpen || liveOpen || orderOpen || lineups || fullTable }.collectLatest { inside ->
+        androidx.compose.runtime.snapshotFlow { panelFocused || childOpen }.collectLatest { inside ->
             if (inside) return@collectLatest
             var tries = 0
             while (tries < 80) {
@@ -394,8 +398,7 @@ internal fun MuiGamePage(
                 .clip(RoundedCornerShape(topStart = 26.dp, bottomStart = 26.dp)).background(Mui.Card)
                 .onFocusChanged { panelFocused = it.hasFocus }
                 .focusRequester(panelReq)
-                .focusProperties { exit = { FocusRequester.Cancel } }
-                .focusGroup(),
+                .gamePageFocus(childOpen),
             state = listState,
             contentPadding = PaddingValues(horizontal = 28.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -837,6 +840,23 @@ private fun PlayRow(
 
 // ------------------------------------------------------------------ Channels (board 1)
 
+// A child menu requests focus from outside the sheet. Keep D-pad navigation inside it.
+internal fun Modifier.gamePageFocus(childOpen: Boolean): Modifier =
+    focusProperties {
+        onExit = {
+            if (!childOpen || requestedFocusDirection != FocusDirection.Enter) cancelFocusChange()
+        }
+    }.focusGroup()
+
+@Composable
+internal fun GameChannelHeader(title: String, onSort: () -> Unit) {
+    // The button sits at the far right. Give it the whole row as a vertical focus target.
+    Row(Modifier.focusGroup(), verticalAlignment = Alignment.CenterVertically) {
+        SectionHead(title, Modifier.weight(1f))
+        MuiPill(stringResource(R.string.msp_sort_recheck), false, height = 38.dp, off = Mui.Raised, vector = Icons.Filled.SwapVert, onClick = onSort)
+    }
+}
+
 private fun LazyListScope.channelsTab(
     ev: SportsEvent,
     rows: List<List<ChannelMatch>>,
@@ -861,12 +881,9 @@ private fun LazyListScope.channelsTab(
 ) {
     item(key = "ch:head") {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val count = pluralStringResource(R.plurals.iptv_settings_channel_count, rows.size, rows.size)
-                val order = if (sortedBest) stringResource(R.string.msp_best_first) else stringResource(R.string.msp_your_order)
-                SectionHead(if (rows.isEmpty()) stringResource(R.string.mpb_channels) else "$count · $order", Modifier.weight(1f))
-                MuiPill(stringResource(R.string.msp_sort_recheck), false, height = 38.dp, off = Mui.Raised, vector = Icons.Filled.SwapVert, onClick = onSort)
-            }
+            val count = pluralStringResource(R.plurals.iptv_settings_channel_count, rows.size, rows.size)
+            val order = if (sortedBest) stringResource(R.string.msp_best_first) else stringResource(R.string.msp_your_order)
+            GameChannelHeader(if (rows.isEmpty()) stringResource(R.string.mpb_channels) else "$count · $order", onSort)
             summary()?.let { (text, color) ->
                 Row(Modifier.padding(top = 6.dp, start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(color))
