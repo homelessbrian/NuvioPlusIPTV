@@ -712,7 +712,7 @@ fun ClassicHomeContent(
             com.nuvio.tv.livetv.home.LiveTvHomeRow(above = false, startPadding = NuvioTheme.spacing.xxxl, titleStyle = MaterialTheme.typography.headlineMedium)
         }
         if (homeVideos.isNotEmpty()) item(key = "media_videos") {
-            com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, NuvioTheme.spacing.xxxl)
+            com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, NuvioTheme.spacing.xxxl, cornerRadius = posterCardStyle.cornerRadius, titleStyle = MaterialTheme.typography.headlineMedium, titleBottom = NuvioTheme.spacing.md)
         }
         if (uiState.continueWatchingEnabled && uiState.upcomingItems.isNotEmpty()) {
             item(key = "upcoming_section", contentType = "upcoming_section") {

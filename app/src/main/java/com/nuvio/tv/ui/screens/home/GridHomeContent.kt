@@ -610,7 +610,7 @@ fun GridHomeContent(
                 com.nuvio.tv.livetv.home.LiveTvHomeRow(above = false, startPadding = 0.dp, titleStyle = MaterialTheme.typography.headlineMedium)
             }
             if (homeVideos.isNotEmpty()) item(key = "media_videos", span = { GridItemSpan(maxLineSpan) }) {
-                com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, 0.dp)
+                com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, 0.dp, cornerRadius = posterCardStyle.cornerRadius, titleStyle = MaterialTheme.typography.headlineMedium, titleBottom = NuvioTheme.spacing.md)
             }
             if (uiState.continueWatchingEnabled && uiState.upcomingItems.isNotEmpty()) {
                 item(

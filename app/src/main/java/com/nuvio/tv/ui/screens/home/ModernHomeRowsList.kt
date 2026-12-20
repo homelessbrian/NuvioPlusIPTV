@@ -571,7 +571,7 @@ internal fun ModernHomeRowsList(
                 )
                 }
                 if (homeVideos.isNotEmpty() && (if (hasContinueWatching) row.key == MODERN_CONTINUE_WATCHING_ROW_KEY else rowIndex == 0)) {
-                    com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, 52.dp)
+                    com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, 52.dp, cornerRadius = continueWatchingCornerRadius, topGap = NuvioTheme.spacing.xl)
                 }
                 if (liveTvHere && liveTvRowAbove == false && hasContinueWatching) {
                     com.nuvio.tv.livetv.home.LiveTvHomeRow(hideUnlessFocused = true, above = false, startPadding = 52.dp, titleStyle = androidx.tv.material3.MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))

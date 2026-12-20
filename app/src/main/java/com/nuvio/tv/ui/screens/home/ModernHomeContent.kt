@@ -757,11 +757,24 @@ fun ModernHomeContent(
 
             // Live TV fork: a highlighted Live TV or Sports card's own hero (see LiveHomeHero).
             val liveRowHeroState = com.nuvio.tv.livetv.home.LiveHomeHero.hero.collectAsStateWithLifecycle()
+            // Live TV fork: a highlighted NuTube Continue watching card fills the hero with the video.
+            val videoHeroState = com.nuvio.tv.mediaextras.VideoHomeHero.hero.collectAsStateWithLifecycle()
+            LaunchedEffect(videoHeroState) {
+                // The last movie's trailer lets go while a video card is highlighted (read here,
+                // not in composition, so the page doesn't redraw each time).
+                androidx.compose.runtime.snapshotFlow { videoHeroState.value != null }.collect { shown ->
+                    if (shown) {
+                        focusedCatalogSelection.value = null
+                        expandedCatalogFocusKey.value = null
+                    }
+                }
+            }
             val resolvedHeroState = remember(activeCarouselItemState, enrichedPreviews, enrichingItemId, uiState.heroEnrichmentEnabled, uiState.homeImdbRatingsVisibility, failedEnrichmentIds) {
                 derivedStateOf {
                     val liveKey = activeRowKey.value?.takeIf { com.nuvio.tv.livetv.home.isLiveHomeRowKey(it) }
-                    if (liveKey != null) {
-                        val live = liveRowHeroState.value?.takeIf { it.rowKey == liveKey }
+                    val video = videoHeroState.value
+                    if (liveKey != null || video != null) {
+                        val live = video ?: liveRowHeroState.value?.takeIf { it.rowKey == liveKey }
                         if (live != null) {
                             return@derivedStateOf Triple(
                                 live.backdrop,
@@ -1116,7 +1129,7 @@ fun ModernHomeContent(
             val liveHeroShownState = remember(livePreview) {
                 derivedStateOf {
                     val liveKey = activeRowKey.value?.takeIf { com.nuvio.tv.livetv.home.isLiveHomeRowKey(it) }
-                    livePreview?.rowHero ?: liveRowHeroState.value?.takeIf { liveKey != null && it.rowKey == liveKey }
+                    videoHeroState.value ?: livePreview?.rowHero ?: liveRowHeroState.value?.takeIf { liveKey != null && it.rowKey == liveKey }
                 }
             }
             IsolatedReadScope {
