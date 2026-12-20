@@ -62,6 +62,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -98,6 +99,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -387,9 +389,15 @@ fun YouTubeScreen(
                         horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)
                     ) {
                         if (!searchExpanded) {
-                            // With every tab switched on the row can be wider than the TV, so it scrolls.
+                          // The tabs (and a channel's name) get all the room up to Search. A separate spacer
+                          // used to share that room with them, so the tabs stopped halfway and were cut off.
+                          Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            // With every tab switched on the row can be wider than the TV, so it scrolls. The
+                            // padding inside keeps the highlight ring of the first and last tab from being trimmed.
+                            CompositionLocalProvider(LocalBringIntoViewSpec provides tabBringIntoViewSpec) {
                             Row(
-                                Modifier.weight(1f, fill = false).horizontalScroll(tabScrollState),
+                                Modifier.weight(1f, fill = false).offset(x = -TabRingRoom)
+                                    .horizontalScroll(tabScrollState).padding(horizontal = TabRingRoom),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)
                             ) {
@@ -412,12 +420,13 @@ fun YouTubeScreen(
                                     }
                                 }
                             }
+                            }
                             // A channel or playlist you opened: its name, after the tabs.
                             state.subTitle?.let {
                                 MuiText(it, size = 20, weight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp).widthIn(max = 360.dp))
                             }
-                        }
-                        Spacer(Modifier.weight(1f))
+                          }
+                        } else Spacer(Modifier.weight(1f))
                         if (!searchExpanded) {
                             MuiTopRound(
                                 Icons.Default.Search, stringResource(R.string.nutube_search),
@@ -608,6 +617,8 @@ fun YouTubeScreen(
                         }
                         if (YouTubeSettings.showClock(appContext)) MuiTopClock(Modifier.padding(start = MuiTopBarClockGap - MuiTopBarGap))
                     }
+                    // Room under the bar, so the first row's title isn't pressed up against the tabs.
+                    Spacer(Modifier.height(12.dp))
                 }
             }
         }
@@ -863,8 +874,7 @@ private fun Content(
           LaunchedEffect(feedScrollToTopTick) {
               if (feedScrollToTopTick > 0) {
                   rowsState.scrollToItem(0)
-                  delay(80)
-                  firstCardFocus?.let { runCatching { it.requestFocus() } }
+                  firstCardFocus?.requestFocusSoon()
               }
           }
           LaunchedEffect(rowsState) {
@@ -883,6 +893,10 @@ private fun Content(
                 LaunchedEffect(needsInitialFocus, targetRow, targetRowVideo) {
                     if (needsInitialFocus && rowIndex == targetRow && targetRowVideo >= 0) rowState.scrollToItem(targetRowVideo)
                 }
+                // Down from the top bar: the first row goes back to the card it lands on.
+                LaunchedEffect(feedScrollToTopTick) {
+                    if (feedScrollToTopTick > 0 && rowIndex == firstRowIndex && firstRowCardIndex >= 0) rowState.scrollToItem(firstRowCardIndex)
+                }
                 Column {
                     if (row.title.isNotBlank()) {
                         Text(
@@ -893,6 +907,9 @@ private fun Content(
                         )
                     }
                     Box(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                        // Like the rows on the other pages: the highlight stays on the left and the cards slide
+                        // under it, instead of the row nudging a little on each press.
+                        com.nuvio.tv.livetv.mui.MuiRowScroll(0.dp) {
                         LazyRow(
                             state = rowState,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -911,6 +928,7 @@ private fun Content(
                                     viewModel.activate(v, row.items, onPlay)
                                 }
                             }
+                        }
                         }
                         RowScrollCues(rowState)
                     }
@@ -932,8 +950,7 @@ private fun Content(
             LaunchedEffect(feedScrollToTopTick) {
                 if (feedScrollToTopTick > 0) {
                     gridState.scrollToItem(0)
-                    delay(80)
-                    firstCardFocus?.let { runCatching { it.requestFocus() } }
+                    firstCardFocus?.requestFocusSoon()
                 }
             }
             // Keep loading as you near the end, like an endless feed.
@@ -1912,6 +1929,17 @@ private val YtTab.icon: ImageVector get() = when (this) {
  * Lays the top bar out at the new look's scale ([com.nuvio.tv.livetv.mui.MuiScale]'s 1280-wide design, following
  * Interface size), although the rest of the NuTube page is drawn at its own size.
  */
+/** Room inside the tab row for the highlight ring, which is drawn just outside a tab. */
+private val TabRingRoom = 6.dp
+
+/** Asks for the highlight over the next few frames, until the card has been placed and takes it. */
+private suspend fun FocusRequester.requestFocusSoon() {
+    repeat(10) {
+        withFrameNanos { }
+        if (runCatching { requestFocus() }.getOrDefault(false)) return
+    }
+}
+
 @Composable
 private fun NuTubeMuiScale(content: @Composable () -> Unit) {
     val configuration = LocalConfiguration.current
