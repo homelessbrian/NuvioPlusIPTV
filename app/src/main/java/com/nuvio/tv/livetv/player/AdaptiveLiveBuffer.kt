@@ -36,6 +36,9 @@ internal class AdaptiveLiveBuffer(
     private val session = AdaptiveLiveBufferSession()
     private val backupWatchdog = AdaptiveLiveBackupWatchdog()
     private val loading = AdaptiveLiveLoadingState()
+    var paneBytes: Int
+        get() = loading.paneBytes
+        set(value) { loading.paneBytes = value }
     private var player: ExoPlayer? = null
     private var sampler: Job? = null
     private var capability: AdaptiveLiveAudioCapability? = null
@@ -189,6 +192,7 @@ internal class AdaptiveLiveLoadingState {
     @Volatile var enabled = false
     @Volatile var liveSource = false
     @Volatile var heapPressure = false
+    @Volatile var paneBytes = 0
     @Volatile private var generation = 0L
     @Volatile private var cap: AdaptiveLiveByteCap? = null
 
@@ -231,9 +235,16 @@ internal class AdaptiveLiveLoadControl(
     override fun retainBackBufferFromKeyframe(playerId: PlayerId): Boolean = delegate.retainBackBufferFromKeyframe(playerId)
     override fun shouldContinuePreloading(timeline: Timeline, id: MediaSource.MediaPeriodId, bufferedUs: Long): Boolean =
         delegate.shouldContinuePreloading(timeline, id, bufferedUs)
-    override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean =
-        delegate.shouldStartPlayback(parameters) ||
+    override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean {
+        val paneBytes = state.paneBytes
+        if (paneBytes > 0) {
+            val startUs = if (parameters.rebuffering) 2_000_000L else 1_000_000L
+            return parameters.bufferedDurationUs >= startUs ||
+                (parameters.bufferedDurationUs > 0 && delegate.allocator.totalBytesAllocated >= paneBytes)
+        }
+        return delegate.shouldStartPlayback(parameters) ||
             (isAdaptiveLive(parameters) && parameters.bufferedDurationUs > 0 && delegate.allocator.totalBytesAllocated >= byteLimit)
+    }
 
     @Suppress("DEPRECATION") override fun onPrepared() = delegate.onPrepared()
     @Suppress("DEPRECATION") override fun onStopped() = delegate.onStopped()
@@ -258,6 +269,14 @@ internal class AdaptiveLiveLoadControl(
             !parameters.timeline.getWindow(0, window).isPlaceholder
 
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
+        // Multi-view refills steadily to eight seconds. Keep already buffered video on
+        // entry, but stop fetching until the player is inside its share of the grid budget.
+        val paneBytes = state.paneBytes
+        if (paneBytes > 0) {
+            refilling = false
+            return parameters.bufferedDurationUs < 8_000_000L &&
+                (parameters.bufferedDurationUs < 500_000L || delegate.allocator.totalBytesAllocated < paneBytes)
+        }
         val generation = state.generation()
         val original = delegate.shouldContinueLoading(parameters)
         if (!isAdaptiveLive(parameters)) {

@@ -127,7 +127,7 @@ fun LiveTvLoadingHost(navController: NavController) {
         // Also when the stream list opens: the provider gets a few seconds to close the Live TV
         // connection before the movie asks for one (accounts with one connection otherwise
         // refuse the movie with "too many requests" / HTTP 429).
-        if (route.startsWith("player/") || route.startsWith("stream/") || multiview) entry.liveTvPlayback().releaseNow()
+        if (route.startsWith("player/") || route.startsWith("stream/")) entry.liveTvPlayback().releaseNow()
     }
     // "Start in Full Screen" on: keep the automatic background work away while the last channel
     // starts and plays full screen (otherwise the video stutters on slower boxes).
