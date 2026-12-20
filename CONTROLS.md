@@ -84,7 +84,7 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **◀** in the group list | From a group further down: up to **Search**. On **Search**: Nuvio's menu |
 | Hold **OK** on a group | The group's menu (rename, move up/down, sort, copy, manage visibility, lock, hide…) |
 | **OK** on a playlist heading in the group list | Folds or unfolds that playlist's groups |
-| **Back** in the group list | Nuvio's menu |
+| **Back** in the group list | Nuvio's menu (Back again goes to Home). The same from the Channels tab's categories and the top bar |
 | **OK** on the group name above the times | The group list |
 | Hold **◀** on a channel with catch-up | Keeps going back into earlier shows, as far as the channel's catch-up goes (past shows that can be replayed have a ↺ mark). Once you are on an earlier show, each tap of **◀** steps back one more. On a channel without catch-up, holding **◀** stays on what's on now |
 | **◀ / ▶** buttons and the date in the top bar (next to Guide) | Move the guide a day back or forward (as far as the guide reaches); **OK** on the date goes back to today. Today shows from just before now to midnight, and at least six hours ahead |
@@ -192,6 +192,7 @@ With the **Modern Interface**, the Backups list (**▶** twice in full screen, o
 | **OK** on a genre or director (Tidy View) | Open its page: a **Movies** row and a **Series** row, trending titles first · **Back** returns to Tidy View · the first-time "Sorting into genres" / "Finding directors" cards don't open |
 | **Hold OK** on a genre or director (Tidy View) | **Hide** it (or open Manage VOD Groups); Manage VOD Groups' Tidy View part lists what's hidden, **OK** there shows it again |
 | **See all** at the end of a row | Every title in that row, with **Sort** · **Back** returns to the row |
+| **Back** in a row (Tidy View too) | Like Home: first back to the row's first title, then the side menu, then Home |
 
 With the Modern Interface and Tidy View on, the page has the new look: the playlist button, **Movies** / **Series** / **Downloads**, the Tidy View switch, search and **On Demand settings** across the top, then the Trending, Popular and Top Rated rows of the kind picked, the Genres tiles (with how many titles; **Adult** shows a lock and asks for the PIN) and the Directors (Movies only). **OK** on a title opens it, everything above works the same, and a genre or director's own page keeps the usual layout. With Tidy View off, On Demand is unchanged.
 
@@ -270,7 +271,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **OK** on a channel on a game's page | Plays it in the window beside the score and the highlight goes up to the window · **OK** on the window (or **OK** again on the same channel): full screen · **▼** goes back down to the channels; the picture keeps playing while you scroll down |
 | **◀** on the day row | Back into the past 7 days (the row opens on Today, and the day you are on stays in the middle) |
 | **Back** in full screen (a game, league channel, highlight or replay started from Sports) | Back to Sports, where you started it (Stop also stops it) |
-| **Back** on a Sports page | Opens the side menu (a game's page, the Follow page and menus close first; a game opened from the Calendar goes back there) |
+| **Back** on a Sports page | Like Home: first back to the start of the row you're in (in My Sports, the game on now or next), then the side menu, then Home (a game's page, the Follow page and menus close first; a game opened from the Calendar goes back there) |
 
 ### Pick Your Teams and Edit League List with the Modern Interface
 Opened with the round **Follow** button (Pick Your Teams) or **Hold OK** on **All Events** (Edit League List). The two pills at the top switch between them.
@@ -363,6 +364,7 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Left / Right** on the top bar | Move between the tab buttons, then Search, your account, ⚙ (and Now playing / Party on Music) |
 | **Left** on the first tab | Opens Nuvio's side menu |
 | **Down** from the top bar | Goes to the first row of the page |
+| **Back** in a row | Like Home: first back to the row's first card (NuTube brings the top bar back with it), then the side menu, then Home |
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
 
 ### NuTube videos

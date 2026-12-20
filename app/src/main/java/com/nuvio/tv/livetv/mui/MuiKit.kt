@@ -469,6 +469,71 @@ internal fun Modifier.muiOwnsRemote(onClose: () -> Unit): Modifier {
 internal fun Modifier.muiRememberFocus(fallback: FocusRequester? = null): Modifier =
     this.focusRestorer(fallback ?: FocusRequester.Default)
 
+/**
+ * Back on a menu page works like Home: the first Back takes the highlight to the first card of the row it is
+ * in, the next one opens the side menu (and Back from the menu goes to Home). Rows of cards mark themselves
+ * with [muiBackRow]; the page's Back calls [rememberMuiRowBack] first and opens the menu when it returns false.
+ */
+internal object MuiRowBack {
+    private var row: Any? = null
+    private var home: androidx.compose.runtime.State<(() -> Boolean)?>? = null
+
+    internal fun focused(token: Any, start: androidx.compose.runtime.State<(() -> Boolean)?>) { row = token; home = start }
+    internal fun left(token: Any) { if (row === token) { row = null; home = null } }
+
+    /** True when the highlight was moved (or is on its way) to the row's first card; false when it is already there. */
+    internal fun toRowStart(
+        focus: androidx.compose.ui.focus.FocusManager,
+        scope: kotlinx.coroutines.CoroutineScope,
+        rtl: Boolean,
+    ): Boolean {
+        val token = row ?: return false
+        home?.value?.let { return it() }
+        val toward = if (rtl) androidx.compose.ui.focus.FocusDirection.Right else androidx.compose.ui.focus.FocusDirection.Left
+        val away = if (rtl) androidx.compose.ui.focus.FocusDirection.Left else androidx.compose.ui.focus.FocusDirection.Right
+        // One step: false at the first card (nothing there, or the step left the row and was undone).
+        fun step(): Boolean {
+            if (!focus.moveFocus(toward)) return false
+            if (row !== token) { focus.moveFocus(away); return false }
+            return true
+        }
+        if (!step()) return false
+        scope.launch {
+            var misses = 0
+            repeat(500) {
+                if (row !== token) return@launch
+                if (step()) misses = 0
+                else {
+                    // Cards further back may not be laid out yet: give the row a frame, then try once more.
+                    if (++misses > 2) return@launch
+                    androidx.compose.runtime.withFrameNanos { }
+                }
+            }
+        }
+        return true
+    }
+}
+
+/**
+ * Marks a row of cards for [MuiRowBack]. [start], when given, takes the highlight to the row's own starting
+ * card instead of the first one (My Sports rows open on the game on now) and returns false when it's already there.
+ */
+internal fun Modifier.muiBackRow(start: (() -> Boolean)? = null): Modifier = androidx.compose.ui.composed {
+    val token = remember { Any() }
+    val startState = rememberUpdatedState(start)
+    androidx.compose.runtime.DisposableEffect(token) { onDispose { MuiRowBack.left(token) } }
+    this.onFocusChanged { if (it.hasFocus) MuiRowBack.focused(token, startState) else MuiRowBack.left(token) }
+}
+
+/** The page's first Back step: see [MuiRowBack]. */
+@Composable
+internal fun rememberMuiRowBack(): () -> Boolean {
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val scope = rememberCoroutineScope()
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    return remember(focus, scope, rtl) { { MuiRowBack.toRowStart(focus, scope, rtl) } }
+}
+
 internal fun Modifier.muiTrapSideKeys(): Modifier = this.onKeyEvent { e ->
     e.key == Key.DirectionLeft || e.key == Key.DirectionRight
 }

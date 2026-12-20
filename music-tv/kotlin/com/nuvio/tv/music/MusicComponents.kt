@@ -60,6 +60,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.nuvio.tv.livetv.mui.muiRememberFocus
+import com.nuvio.tv.livetv.mui.muiBackRow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.Brush
@@ -132,7 +133,8 @@ internal fun MusicCardRow(
                     focused = it.hasFocus
                 }
                 .onPreviewKeyEvent { used = true; false }
-                .muiRememberFocus(first),
+                .muiRememberFocus(first)
+                .muiBackRow(),
             contentPadding = PaddingValues(horizontal = 27.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) { content(Modifier.focusRequester(first)) }

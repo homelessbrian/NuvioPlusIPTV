@@ -428,7 +428,9 @@ fun OnDemandHomeScreen(
     val sidebarOpen = com.nuvio.tv.LocalSidebarExpanded.current
     val topFocusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val topContentFocus = com.nuvio.tv.LocalContentFocusRequester.current
-    androidx.activity.compose.BackHandler(enabled = !sidebarOpen) { openSidebar() }
+    // Tidy View's own rows: first back to the start of the row, like Home's rows.
+    val rowBack = com.nuvio.tv.livetv.mui.rememberMuiRowBack()
+    androidx.activity.compose.BackHandler(enabled = !sidebarOpen) { if (!rowBack()) openSidebar() }
     // In a folder's page: Back returns to Tidy View (See all over it handles its own Back).
     androidx.activity.compose.BackHandler(enabled = inFolder && seeAllUid == null) { folderId = null }
 

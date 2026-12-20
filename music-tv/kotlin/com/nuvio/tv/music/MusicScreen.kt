@@ -355,8 +355,10 @@ fun MusicScreen(
     // Music is a menu page like Live TV/Sports. At its root, Back opens Nuvio's side menu
     // instead of letting the navigation stack pop back to Home. Overlays and the open menu
     // keep their own Back handling.
+    // Like Home: the first Back takes the highlight to the first card of its row, the next one opens the menu.
+    val rowBack = com.nuvio.tv.livetv.mui.rememberMuiRowBack()
     BackHandler(enabled = !musicOverlayOpen && !sidebarExpanded) {
-        openNuvioSidebar()
+        if (!rowBack()) openNuvioSidebar()
     }
 
     MusicTextTheme {

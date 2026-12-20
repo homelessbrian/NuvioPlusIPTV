@@ -6,6 +6,7 @@
  */
 package com.nuvio.tv.youtube
 
+import com.nuvio.tv.livetv.mui.muiBackRow
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.LocalMuiK
 import com.nuvio.tv.livetv.mui.LocalMuiScaled
@@ -341,7 +342,9 @@ fun YouTubeScreen(
     }
 
     // Back goes up from a channel, playlist or search before it leaves the page.
-    BackHandler(enabled = state.subTitle == null && !showAccounts && !suggestionsOpen && !sidebarExpanded) { openNuvioSidebar() }
+    // Like Home: the first Back takes the highlight to the first card of its row, the next one opens the menu.
+    val rowBack = com.nuvio.tv.livetv.mui.rememberMuiRowBack()
+    BackHandler(enabled = state.subTitle == null && !showAccounts && !suggestionsOpen && !sidebarExpanded) { if (!rowBack()) openNuvioSidebar() }
     BackHandler(enabled = state.subTitle != null) {
         viewModel.back()
         // Put focus back on the tab strip so Down can enter the restored feed. Without this,
@@ -355,9 +358,11 @@ fun YouTubeScreen(
         enabled = headerHidden && state.subTitle == null && !showAccounts &&
             !suggestionsOpen && !sidebarExpanded
     ) {
+        // Back to the row's first card brings the top bar back with it; already there, the top bar takes the highlight.
+        val moved = rowBack()
         headerHidden = false
         headerHideSuppressedUntil = android.os.SystemClock.elapsedRealtime() + 700L
-        focusHeaderAfterBack = true
+        if (!moved) focusHeaderAfterBack = true
     }
 
     LaunchedEffect(focusHeaderAfterBack, headerHidden) {
@@ -946,6 +951,7 @@ private fun Content(
                         // under it, instead of the row nudging a little on each press.
                         com.nuvio.tv.livetv.mui.MuiRowScroll(0.dp) {
                         LazyRow(
+                            modifier = Modifier.muiBackRow(),
                             state = rowState,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {

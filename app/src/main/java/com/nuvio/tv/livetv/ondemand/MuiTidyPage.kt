@@ -66,6 +66,7 @@ import com.nuvio.tv.livetv.mui.muiBottomFade
 import com.nuvio.tv.livetv.mui.muiEdgeFade
 import com.nuvio.tv.livetv.mui.MuiGlowRoom
 import com.nuvio.tv.livetv.mui.muiRememberFocus
+import com.nuvio.tv.livetv.mui.muiBackRow
 import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.MuiText
@@ -221,7 +222,7 @@ internal fun MuiTidyBody(
                         }
                     }
                     FadeRoom(start = SIDE_FADE, end = SIDE_FADE) {
-                        LazyRow(Modifier.muiGlowRoom().rowEdgeFade(state).muiRememberFocus().keepFocusIn(right = true), state = state, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
+                        LazyRow(Modifier.muiGlowRoom().rowEdgeFade(state).muiRememberFocus().keepFocusIn(right = true).muiBackRow(), state = state, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
                             items(row.items, key = { it.id }) { card ->
                                 val key = "c:" + row.catalogId + ":" + card.id
                                 MuiPosterCard(
@@ -248,7 +249,7 @@ internal fun MuiTidyBody(
                     val directors = col.id == TidyIds.DIRECTORS
                     val colState = rememberLazyListState()
                     FadeRoom(start = SIDE_FADE, end = SIDE_FADE) {
-                        LazyRow(Modifier.muiGlowRoom().rowEdgeFade(colState).muiRememberFocus().keepFocusIn(right = true), state = colState, horizontalArrangement = Arrangement.spacedBy(if (directors) 22.dp else 14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
+                        LazyRow(Modifier.muiGlowRoom().rowEdgeFade(colState).muiRememberFocus().keepFocusIn(right = true).muiBackRow(), state = colState, horizontalArrangement = Arrangement.spacedBy(if (directors) 22.dp else 14.dp), contentPadding = muiGlowPadding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
                             items(col.folders, key = { it.id }) { f ->
                                 val key = "f:" + col.id + ":" + f.id
                                 val req = reqFor(key)

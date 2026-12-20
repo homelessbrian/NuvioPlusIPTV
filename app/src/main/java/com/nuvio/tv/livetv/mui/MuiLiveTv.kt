@@ -352,6 +352,13 @@ internal fun MuiLiveTvScreen(
         }
     }
 
+    // Back that nothing on the page takes (the guide's group list, the Channels tab's categories, the top bar)
+    // opens Nuvio's side menu, like the other menu pages; Back from the menu then goes to Home. Registered before
+    // everything else on the page, so the guide, lists and panels still take Back first.
+    val openSidebar = com.nuvio.tv.LocalOpenSidebar.current
+    val pageSidebarOpen = com.nuvio.tv.LocalSidebarExpanded.current
+    BackHandler(enabled = !full && !pageSidebarOpen && settings.showInSidebar) { openSidebar() }
+
     // Use the fullscreen exit path when Android delivers Back through the dispatcher instead of the player.
     BackHandler(enabled = full) { exitFull(true) }
 
