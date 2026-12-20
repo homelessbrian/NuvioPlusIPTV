@@ -164,6 +164,8 @@ class YouTubeViewModel(
         const val PREFETCH_DELAY_MS = 600L
         const val MAX_CACHED = 24
         const val MAX_HISTORY = 50
+        /** How many more pages a Shorts session looks through for new Shorts before giving up. */
+        const val MAX_SHORTS_PAGES = 4
         /** How much of a video counts as watched for hiding it. */
         const val WATCHED_PERCENT = 90
         /** A feed older than this is reloaded when the app comes back to NuTube. */
@@ -1047,8 +1049,8 @@ class YouTubeViewModel(
         }
     }
 
-    private fun toItems(g: MediaGroup): List<YtItem> {
-        val allShorts = isShortsGroup(g)
+    private fun toItems(g: MediaGroup, forceShorts: Boolean = false): List<YtItem> {
+        val allShorts = forceShorts || isShortsGroup(g)
         return g.mediaItems.orEmpty().filter(::allowed).mapNotNull(::toItem)
             // Everything on the Shorts tab and on a "Shorts" shelf is a Short, even when YouTube leaves the mark off.
             .map { if (allShorts && it.kind == YtKind.VIDEO && !it.isLive && !it.isShorts) it.copy(isShorts = true) else it }
@@ -1120,6 +1122,8 @@ class YouTubeViewModel(
     // ---- playback ----
 
     private val resolved = java.util.concurrent.ConcurrentHashMap<String, YtPlayable>()
+    /** Videos opened as Shorts, so what plays after one is another Short (kept apart from [resolved], which empties). */
+    private val shortIds: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private var prefetchJob: Job? = null
     private var prefetchLookup: Deferred<Result<YtPlayable>>? = null
     private var prefetchLookupId: String? = null
@@ -1213,6 +1217,10 @@ class YouTubeViewModel(
     /** One lookup per video at a time: hovering a card and then pressing OK share the same request. */
     private fun lookup(video: YtItem): Deferred<Result<YtPlayable>> {
         val id = video.videoId ?: return CompletableDeferred(Result.failure(IllegalStateException("Not a video")))
+        if (video.isShorts) {
+            if (shortIds.size >= 500) shortIds.clear()
+            shortIds += id
+        }
         resolved[id]?.takeIf { it.isFresh }?.let {
             return CompletableDeferred(Result.success(if (video.isShorts && !it.isShorts) it.copy(isShorts = true) else it))
         }
@@ -1301,18 +1309,23 @@ class YouTubeViewModel(
         viewModelScope.launch {
             val next = pickNext(currentVideoId)
             if (upNextFor == currentVideoId) _upNext.value = next
-            next?.let { lookup(it) }
+            val ready = next?.let { lookup(it).await().getOrNull() } ?: return@launch
+            if (upNextFor == currentVideoId) _nextReady.value = currentVideoId to ready
         }
     }
+
+    /** The stream of what plays next, once it's been looked up: (the video on now, the one after it). Shorts load it early. */
+    private val _nextReady = MutableStateFlow<Pair<String, YtPlayable>?>(null)
+    val nextReady: StateFlow<Pair<String, YtPlayable>?> = _nextReady.asStateFlow()
 
     /** The video after [currentVideoId]: on the feeds YouTube's related pick, else the list's next. */
     private suspend fun pickNext(currentVideoId: String): YtItem? {
         played += currentVideoId
-        // From a Short, the next Short in the list it was picked from comes first (Shorts scroll on through Shorts).
-        if (resolved[currentVideoId]?.isShorts == true) {
-            queue.dropWhile { it.videoId != currentVideoId }.drop(1)
-                .firstOrNull { it.kind == YtKind.VIDEO && it.isShorts && !it.isLive && it.videoId !in played }
-                ?.let { return it }
+        // From a Short, the next Short in the list it was picked from comes first (Shorts scroll on through Shorts):
+        // then that list's next page, then YouTube's Shorts feed. Only after that YouTube's related video.
+        if (currentVideoId in shortIds) {
+            nextShortInQueue(currentVideoId)?.let { return it }
+            moreShorts(currentVideoId)?.let { return it }
         }
         val fromList = queue.dropWhile { it.videoId != currentVideoId }.drop(1)
             .firstOrNull { it.kind == YtKind.VIDEO && !it.isLive && it.videoId !in played }
@@ -1346,6 +1359,53 @@ class YouTubeViewModel(
                 onFailure = { onNone() }
             )
         }
+    }
+
+    /** Where the list a video was opened from goes on (its row's or page's next page), for Shorts. */
+    private var queueGroup: MediaGroup? = null
+    /** That list is all Shorts (the Shorts tab, a Shorts shelf, YouTube's Shorts feed). */
+    private var queueAllShorts = false
+    /** YouTube's own Shorts feed has already been added after the list ran out. */
+    private var queueUsedShortsFeed = false
+
+    private fun nextShortInQueue(currentVideoId: String): YtItem? =
+        queue.dropWhile { it.videoId != currentVideoId }.drop(1)
+            .firstOrNull { it.kind == YtKind.VIDEO && it.isShorts && !it.isLive && it.videoId !in played }
+
+    /**
+     * The list a Short was opened from has no more Shorts: load its next page, and when it has none, YouTube's
+     * Shorts feed. The new Shorts join the list, so Down keeps going through them.
+     */
+    private suspend fun moreShorts(currentVideoId: String): YtItem? = withContext(Dispatchers.IO) {
+        repeat(MAX_SHORTS_PAGES) {
+            val group = queueGroup
+            val nextPage = if (group?.nextPageKey != null)
+                runCatching { content.continueGroupObserve(group).blockingFirst() }.getOrNull() else null
+            val page: List<YtItem> = when {
+                nextPage != null -> {
+                    queueGroup = nextPage
+                    toItems(nextPage, forceShorts = queueAllShorts)
+                }
+                !queueUsedShortsFeed -> {
+                    queueUsedShortsFeed = true
+                    val feed = runCatching { content.shortsObserve.blockingFirst() }.getOrNull()
+                        ?: return@withContext null
+                    queueGroup = feed
+                    queueAllShorts = true
+                    toItems(feed, forceShorts = true)
+                }
+                else -> return@withContext null
+            }
+            val known = queue.mapNotNullTo(HashSet()) { it.videoId }
+            val fresh = page.filter {
+                it.kind == YtKind.VIDEO && it.isShorts && !it.isLive && it.videoId !in played && it.videoId !in known
+            }
+            if (fresh.isNotEmpty()) {
+                queue = if (queue.any { it.videoId == currentVideoId }) queue + fresh else fresh
+                return@withContext fresh.first()
+            }
+        }
+        null
     }
 
     /** Videos played in this session, most recent last, so Previous can walk back. */
@@ -1426,6 +1486,12 @@ class YouTubeViewModel(
         seedResume(item)
         // What was on screen with it becomes the list that plays on from here.
         queue = from.filter { it.kind == YtKind.VIDEO }
+        // Where that list goes on, so Shorts can keep scrolling past its end.
+        val page = _state.value
+        queueGroup = page.rows.firstOrNull { r -> r.items.any { it.videoId == id } }?.group
+            ?: currentGroup.takeIf { page.grid.any { it.videoId == id } }
+        queueAllShorts = queue.isNotEmpty() && queue.all { it.isShorts }
+        queueUsedShortsFeed = false
         played.clear()
         prefetchJob?.cancel()
         _resolving.value = id

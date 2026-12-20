@@ -20,6 +20,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- NuTube Shorts: Down keeps going through the row or page you opened a Short from (loading more as needed), then carries on into YouTube's Shorts feed. The next Short loads while you watch, so Up and Down switch straight away. Back returns you to the card you started from.
 - NuTube Shorts: Shorts now open in their own screen like YouTube's: the Short in a tall frame over its own colours, with the title, channel, Subscribe, Like, Comments and More beside it. Down and Up go to the next and previous Short, OK pauses, and each Short loops. Opened from a row or the Shorts tab, the next Shorts in that list come first.
 - NuTube: the top bar no longer slides away when you scroll down to the videos; it stays put like on the other pages.
 - On Demand (Tidy View), NuTube and Music: Back works like Home too: first to the first card of the row, then the side menu, then Home.

@@ -396,7 +396,7 @@ Shorts (the Shorts tab, Shorts shelves, and any card YouTube marks as a Short) o
 | Button | Action |
 |---|---|
 | **OK** on the Short | Pause / play |
-| **Down** / **Up** on the Short | Next / previous Short (the next Short in the list you opened it from comes first) |
+| **Down** / **Up** on the Short | Next / previous Short: the rest of the list you opened it from (its next pages too), then YouTube's Shorts feed. The next Short is loaded ahead, so it starts at once |
 | **Right** on the Short | Highlights Subscribe |
 | **Down** from Subscribe | The Like / Comments / More row |
 | **Up** from the row | Back to Subscribe |
@@ -406,7 +406,7 @@ Shorts (the Shorts tab, Shorts shelves, and any card YouTube marks as a Short) o
 | **OK** on a button | Subscribe / unsubscribe, like / unlike, open the comments, open More (dislike, save to playlist, hide channel, related) |
 | **Info** or **Menu** | Opens More |
 | **Back** on a button | Back to the Short |
-| **Back** on the Short | Closes Shorts |
+| **Back** on the Short | Closes Shorts, back on the card you opened them from |
 | **Play/Pause, Play, Pause** | Play / pause |
 | **Next / Previous** | Next / previous Short |
 
