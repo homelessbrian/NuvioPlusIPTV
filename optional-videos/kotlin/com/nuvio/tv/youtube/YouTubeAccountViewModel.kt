@@ -9,6 +9,8 @@ package com.nuvio.tv.youtube
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
@@ -114,7 +116,8 @@ class YouTubeAccountViewModel(
                 { code -> _state.update { it.copy(code = code) } },
                 { e ->
                     Log.e(TAG, "sign-in failed", e)
-                    _state.update { it.copy(code = null, error = e.message ?: "Couldn't start sign-in") }
+                    val message = context.withAppLocale().getString(R.string.nutube_check_connection)
+                    _state.update { it.copy(code = null, error = message) }
                 },
                 {
                     // Approved on the other device. The new account is in this part's own set; keep a saved copy of it.

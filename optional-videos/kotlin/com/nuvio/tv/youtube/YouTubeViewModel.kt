@@ -17,6 +17,7 @@ import com.liskovsoft.mediaserviceinterfaces.ContentService
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.liskovsoft.sharedutils.rx.RxHelper
 import com.liskovsoft.mediaserviceinterfaces.data.SearchOptions
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
@@ -24,6 +25,7 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData
 import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.runInterruptible
@@ -612,7 +614,7 @@ class YouTubeViewModel(
                 Log.e(TAG, "couldn't load $label", e)
                 _state.update {
                     if (e is NoSuchElementException) it.copy(loading = false)
-                    else it.copy(loading = false, error = e.message ?: text(R.string.nutube_load_failed))
+                    else it.copy(loading = false, error = text(R.string.nutube_load_failed))
                 }
             }
             _state.update { it.copy(loading = false) }
@@ -680,7 +682,7 @@ class YouTubeViewModel(
                     _state.update {
                         // "Nothing came back" is an empty page, not a broken connection.
                         if (e is NoSuchElementException) it.copy(loading = false)
-                        else it.copy(loading = false, error = e.message ?: text(R.string.nutube_load_failed))
+                        else it.copy(loading = false, error = text(R.string.nutube_load_failed))
                     }
                 }
             )
@@ -1091,7 +1093,7 @@ class YouTubeViewModel(
     private val inflight = java.util.concurrent.ConcurrentHashMap<String, Deferred<Result<YtPlayable>>>()
 
     /** Looks up the stream details for [video]; slow (several requests), so call off the main thread. */
-    private fun resolveBlocking(video: YtItem): YtPlayable {
+    private fun CoroutineScope.resolveBlocking(video: YtItem): YtPlayable {
         val videoId = video.videoId ?: error("Not a video")
         // Start from the default client every time. The TV client can spend 20+ seconds on its
         // SABR/PO-token path before we switch; VISIONOS returns plain DASH quickly.
@@ -1099,51 +1101,28 @@ class YouTubeViewModel(
         val startedAt = android.os.SystemClock.elapsedRealtime()
         val deadline = startedAt + LOOKUP_BUDGET_MS
         fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
-        fun remainingMs() = (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L)
-        // The engine's blocking call has no timeout of its own. A stuck client used to leave the
-        // spinner up for minutes; give each lookup a limit and keep the whole switch loop bounded.
-        fun nextInfo(): MediaItemFormatInfo {
-            val remaining = remainingMs()
-            if (remaining <= 0L) error(text(R.string.nutube_lookup_timeout))
-            return service.mediaItemService.getFormatInfoObserve(videoId)
-                .timeout(minOf(LOOKUP_TIMEOUT_MS, remaining), TimeUnit.MILLISECONDS)
-                .blockingFirst()
-        }
-        var info = try {
-            nextInfo()
-        } catch (e: Throwable) {
-            if (!e.isLookupTimeout()) throw e
-            Log.w(TAG, "first lookup $videoId timed out after ${since()}ms; switching client", e)
-            if (remainingMs() <= 0L) error(text(R.string.nutube_lookup_timeout))
-            service.switchNextClientNow()
-            try {
-                nextInfo()
-            } catch (e2: Throwable) {
-                if (e2.isLookupTimeout()) {
-                    Log.w(TAG, "lookup $videoId still timed out after ${since()}ms", e2)
-                    error(text(R.string.nutube_lookup_timeout))
-                }
-                throw e2
-            }
-        }
-        Log.i(TAG, "first lookup $videoId client=${info.clientInfo?.clientName} at ${since()}ms")
-        // YouTube answers some client types with SABR only (no plain stream URLs), which the stock
-        // player can't read. Step through the engine's other clients until one returns streams we can play.
-        var attempts = 0
-        while (!playable(info) && attempts++ < MAX_CLIENT_SWITCHES) {
-            Log.i(TAG, "client ${info.clientInfo?.clientName} gave no plain streams " +
-                "(sabr=${info.containsSabrFormats()} unplayable=${info.isUnplayable}); switching")
-            service.switchNextClientNow()
-            info = try {
-                nextInfo()
-            } catch (e: Throwable) {
-                if (e.isLookupTimeout()) {
-                    Log.w(TAG, "lookup $videoId timed out after ${since()}ms", e)
-                    error(text(R.string.nutube_lookup_timeout))
-                }
-                throw e
-            }
-            Log.i(TAG, "lookup with client=${info.clientInfo?.clientName} at ${since()}ms")
+        // Keep the engine's scheduler and VPN transport. Its default Rx adapter throws an
+        // internal error for a null format. Carry the nullable payload inside a non-null reply.
+        val info = try {
+            lookupVideoFormats(
+                maxSwitches = MAX_CLIENT_SWITCHES,
+                remainingMs = { (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L) },
+                read = { remaining ->
+                    ensureActive()
+                    val media = service.mediaItemService
+                    RxHelper.fromCallable { FormatReply(media.getFormatInfo(videoId)) }
+                        .timeout(minOf(LOOKUP_TIMEOUT_MS, remaining), TimeUnit.MILLISECONDS)
+                        .blockingFirst().info
+                },
+                playable = ::playable,
+                switchClient = {
+                    ensureActive()
+                    Log.i(TAG, "Trying another playback client after ${since()}ms")
+                    service.switchNextClientNow()
+                },
+            ) ?: error(text(R.string.nutube_no_stream))
+        } catch (_: TimeoutException) {
+            error(text(R.string.nutube_lookup_timeout))
         }
         if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
         if (!info.isLive) {
@@ -1183,31 +1162,31 @@ class YouTubeViewModel(
         )
     }
 
-    /** RxJava wraps the checked TimeoutException, so walk the cause chain. */
-    private fun Throwable.isLookupTimeout(): Boolean {
-        var current: Throwable? = this
-        while (current != null) {
-            if (current is TimeoutException) return true
-            current = current.cause
-        }
-        return false
-    }
+    private class FormatReply(val info: MediaItemFormatInfo?)
 
     /** One lookup per video at a time: hovering a card and then pressing OK share the same request. */
     private fun lookup(video: YtItem): Deferred<Result<YtPlayable>> {
         val id = video.videoId ?: return CompletableDeferred(Result.failure(IllegalStateException("Not a video")))
         resolved[id]?.takeIf { it.isFresh }?.let { return CompletableDeferred(Result.success(it)) }
-        return inflight.getOrPut(id) {
-            viewModelScope.async(Dispatchers.IO) {
-                runCatching { resolveBlocking(video) }.also { r ->
-                    r.getOrNull()?.let {
-                        if (resolved.size >= MAX_CACHED) resolved.clear()
-                        resolved[id] = it
-                    }
-                    inflight.remove(id)
+        // Register before starting. A fast failed request must not stay cached, and a
+        // cancelled preview finishing late must not remove a newer request for the same card.
+        val request = viewModelScope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
+            runCatching { resolveBlocking(video) }.also { result ->
+                ensureActive()
+                result.getOrNull()?.let {
+                    if (resolved.size >= MAX_CACHED) resolved.clear()
+                    resolved[id] = it
                 }
             }
         }
+        val existing = inflight.putIfAbsent(id, request)
+        if (existing != null) {
+            request.cancel()
+            return existing
+        }
+        request.invokeOnCompletion { inflight.remove(id, request) }
+        request.start()
+        return request
     }
 
     suspend fun previewVideo(item: YtItem): YtPlayable? = lookup(item).await().getOrNull()
@@ -1237,7 +1216,10 @@ class YouTubeViewModel(
         val id = prefetchLookupId
         prefetchLookup = null
         prefetchLookupId = null
-        if (id == null || _resolving.value != id) lookup.cancel()
+        if (id == null || _resolving.value != id) {
+            if (id != null) inflight.remove(id, lookup)
+            lookup.cancel()
+        }
     }
 
     /** A preview left the screen before its stream was found: stop waiting on it. */
@@ -1381,6 +1363,7 @@ class YouTubeViewModel(
         // A second press while this video is already being looked up is the same request, not a new one.
         // Checking the marker rather than the cache also covers the gap before the lookup is launched.
         if (_resolving.value == id) return
+        _error.value = null
         // Drop a lookahead started for another card so this video isn't stuck behind it.
         if (prefetchLookupId != id) cancelPrefetchLookup()
         seedResume(item)
