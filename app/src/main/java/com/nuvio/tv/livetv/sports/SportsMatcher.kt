@@ -594,11 +594,10 @@ internal class SportsMatcher(
             // "network" and the like) does, and needs no per-network brand list to keep working
             // through a rebrand.
             val kept = if (mapped == null) n.split(' ').filter { it.length >= 3 && it !in GENERIC_NETWORK_WORDS } else emptyList()
-            // A regional network that comes down to a broadcast network's name alone ("NBC Sports
-            // CA" -> "nbc") would match every local station of it (WWLP, an NBC station, showed a
-            // Sharks game). Ask for "nbc sports" instead, as the regional channels are named.
+            // Keep short market codes attached to the brand. Dropping them would select
+            // every market, and a separate "ca" could just be a playlist country prefix.
             val words = if (kept.isNotEmpty() && kept.all { it in BROADCAST_BRANDS } && hasWord(" $n ", "sports"))
-                listOf(kept.first() + " sports") else kept
+                listOf(n) else kept
             val pats = mapped ?: (words.ifEmpty { listOf(n).filter { it.length >= 3 } })
             if (pats.isEmpty()) return@forEach
             val not = NETWORK_NOT[n].orEmpty()
@@ -1882,7 +1881,13 @@ internal class SportsMatcher(
         }
 
         /** How each network appears in channel names. */
+        private val nbcCalifornia = listOf("nbc sports ca", "nbc sports california", "nbcs ca", "nbcsca")
+        private val nbcBayArea = listOf("nbc sports ba", "nbc sports bay area", "nbcs ba", "nbcsba")
         private val NETWORKS: Map<String, List<String>> = mapOf(
+            "nbc sports ca" to nbcCalifornia,
+            "nbc sports california" to nbcCalifornia,
+            "nbc sports ba" to nbcBayArea,
+            "nbc sports bay area" to nbcBayArea,
             "fox" to listOf("fox"),
             "cbs" to listOf("cbs"),
             "nbc" to listOf("nbc"),

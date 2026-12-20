@@ -68,6 +68,22 @@ class SportsMatcherPlaybackTest {
 
     @After fun closeGuide() = database.close()
 
+    @Test fun `regional network aliases keep their market even with generic guide text`() {
+        val names = listOf("NBC Sports California", "NBC Sports CA HD", "NBC Sports Bay Area",
+            "CA | NBC Sports Boston", "NBC Sports Philadelphia", "NBC WWLP")
+        val rows = names.mapIndexed { i, name -> channel("guide-$i", name) }
+        database.writableDatabase.execSQL("UPDATE listings SET title = 'Live NFL Football'")
+        fun matched(network: String): Set<String> {
+            val game = input().events.single().copy(broadcasts = listOf(network))
+            val data = SportsMatcher.Input(listOf(game), rows, emptyMap(), 0, SportsSettings(), now)
+            return SportsMatcher(database).match(data).matches[game.id].orEmpty().map { it.channel.name }.toSet()
+        }
+
+        assertEquals(names.take(2).toSet(), matched("NBC Sports CA"))
+        assertEquals(names.take(2).toSet(), matched("NBC Sports California"))
+        assertEquals(setOf(names[2]), matched("NBC Sports BA"))
+    }
+
     @Test fun `checkpoints preserve guide name and network matches across the entire supplied list`() {
         val baseline = SportsMatcher(database).match(input()).matches
         var checkpoints = 0
