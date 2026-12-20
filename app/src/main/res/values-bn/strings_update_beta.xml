@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">বেটাতে যাবেন?</string>
+    <string name="update_channel_confirm_message">দিনে কয়েকটি টেস্ট বিল্ড আসতে পারে। এগুলো অস্থির হতে পারে, ক্র্যাশ করতে পারে বা কিছু ফিচার নষ্ট করতে পারে। ফিরে গেলে সামঞ্জস্যপূর্ণ হলে সর্বশেষ স্টেবল সংস্করণ দেওয়া হবে। না হলে পরের স্টেবল রিলিজ পাবেন।</string>
+    <string name="update_channel_confirm_action">বেটাতে যান</string>
+    <string name="update_return_stable">স্টেবলে ফিরুন %1$s</string>
+</resources>

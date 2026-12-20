@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">बीटा पर जाएँ?</string>
+    <string name="update_channel_confirm_message">आपको दिन में कई टेस्ट बिल्ड मिल सकते हैं। ये अस्थिर हो सकते हैं, क्रैश हो सकते हैं या फ़ीचर खराब कर सकते हैं। वापस जाने पर, संगत होने पर पिछला स्टेबल संस्करण दिया जाता है। अन्यथा आपको अगली स्टेबल रिलीज़ मिलेगी।</string>
+    <string name="update_channel_confirm_action">बीटा पर जाएँ</string>
+    <string name="update_return_stable">स्टेबल पर लौटें %1$s</string>
+</resources>

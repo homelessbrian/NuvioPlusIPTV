@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">Passare a Beta?</string>
+    <string name="update_channel_confirm_message">Potresti ricevere diverse versioni di prova al giorno. Possono essere instabili, bloccarsi o rompere alcune funzioni. Tornando indietro ti verrà proposta l’ultima versione Stabile, se compatibile. Altrimenti riceverai la prossima versione Stabile.</string>
+    <string name="update_channel_confirm_action">Passa a Beta</string>
+    <string name="update_return_stable">Torna a Stabile %1$s</string>
+</resources>
