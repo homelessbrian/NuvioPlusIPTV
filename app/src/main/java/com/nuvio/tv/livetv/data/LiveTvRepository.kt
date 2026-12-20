@@ -2348,12 +2348,12 @@ class LiveTvRepository @Inject constructor(
             if (base == ch.key) ch else ch.copy(key = base)
         }.distinctBy { it.key }
         val wanted = originals.filter { ch ->
-            ch.key !in archiveFetched && (!missingOnly || ch.stalkerRef == null) &&
-                (if (missingOnly) _programs.value[ch.key].isNullOrEmpty() else ch.catchup != null)
+            (!missingOnly || ch.stalkerRef == null) &&
+                (if (missingOnly) _programs.value[ch.key].isNullOrEmpty() else ch.catchup != null) &&
+                archiveFetched.add(ch.key)
         }
         if (wanted.isEmpty()) return
 
-        wanted.forEach { archiveFetched += it.key }
         if (System.currentTimeMillis() < archivePausedUntil) {
             wanted.forEach { archiveFetched -= it.key }
             return
@@ -2375,7 +2375,11 @@ class LiveTvRepository @Inject constructor(
                     archiveFetched -= ch.key
                     return@forEach
                 }
-                val pl = playlists[ch.sourceId]?.takeIf { it.hasCatalog } ?: return@forEach
+                val pl = playlists[ch.sourceId]?.takeIf { it.hasCatalog && it.liveEnabled }
+                if (pl == null) {
+                    archiveFetched -= ch.key
+                    return@forEach
+                }
                 if (pl.isStalker) {
                     // Bulk guide loading stays one streaming request. Archive dates are fetched only
                     // when the existing guide UI asks for a channel's catch-up, never during import.
@@ -2447,34 +2451,41 @@ class LiveTvRepository @Inject constructor(
                         val keep = existing.filter { e -> e.startMs >= pastEnd || past.none { it.startMs < e.stopMs && it.stopMs > e.startMs } }
                         val merged = (past + keep + later).sortedBy { it.startMs }
                             .fold(ArrayList<EpgProgram>()) { acc, p -> if (acc.isEmpty() || p.startMs >= acc.last().stopMs - 60_000) acc += p; acc }
-                        if (guideInDb) runCatching {
-                            if (past.isNotEmpty()) guideDb.putChannelRange(ch.key, from, pastEnd, past)
-                            if (later.isNotEmpty()) guideDb.putChannelRange(ch.key, later.first().startMs, later.last().stopMs, later)
-                        }
                         val displayAt = guideClock()
-                        val request = if (guideInDb) rangeMutex.withLock { guideNowNext.request(listOf(ch.key), displayAt) } else null
-                        val base = if (guideInDb) guideDb.nowNext(displayAt, channels = listOf(ch.key)) else emptyMap()
-                        rangeMutex.withLock {
-                            if (guideInDb && PlaybackMemory.compact.value) return@withLock
-                            if (guideInDb) {
-                                guideRangeCache.track(ch.key)
-                                if (request != null) guideNowNext.record(request, base)
+                        val accepted = rangeMutex.withLock {
+                            prefs.publishXtreamArchive(pl) {
+                                if (guideInDb) {
+                                    if (past.isNotEmpty()) guideDb.putChannelRange(ch.key, from, pastEnd, past)
+                                    if (later.isNotEmpty()) guideDb.putChannelRange(ch.key, later.first().startMs, later.last().stopMs, later)
+                                    // The player needs neither a new request nor an expanded range.
+                                    if (PlaybackMemory.compact.value) return@publishXtreamArchive
+                                    val keys = listOf(ch.key)
+                                    val base = guideDb.nowNext(displayAt, channels = keys)
+                                    guideRangeCache.track(ch.key)
+                                    guideNowNext.record(keys, base, displayAt)
+                                }
+                                val next = _programs.value + (ch.key to merged)
+                                _programs.value = if (guideInDb) retainGuideRanges(next) else next
                             }
-                            val next = _programs.value + (ch.key to merged)
-                            _programs.value = if (guideInDb) retainGuideRanges(next) else next
+                        }
+                        if (!accepted) {
+                            archiveFetched -= ch.key
+                            return@runCatching
                         }
                         if (missingOnly && !apiFillReported) {
                             apiFillReported = true
                             LIVE_REPORT.add("Guide: listings for channels the guide file doesn't cover are coming from the Xtream API (first: ${ch.name})")
                         }
                     }.onFailure {
+                        // Failed requests are retryable on a later visit, including after losing connectivity.
+                        archiveFetched -= ch.key
+                        if (it is kotlinx.coroutines.CancellationException) throw it
                         Log.w(TAG, "Catch-up archive for ${ch.name} unavailable", it)
-                        if (it.message?.contains("429") == true) {
+                        if (it is HttpStatusException && it.code == 429) {
                             // Slow down rather than stop: the next lookups wait longer, and the
                             // pace recovers as the provider answers again.
                             archiveSpacingMs = (archiveSpacingMs * 2).coerceIn(2_000L, 60_000L)
                             archivePausedUntil = System.currentTimeMillis() + archiveSpacingMs
-                            archiveFetched -= ch.key
                             LIVE_REPORT.add("Provider said too many requests (HTTP 429): catch-up lookups now ${archiveSpacingMs / 1000} s apart")
                         }
                     }
