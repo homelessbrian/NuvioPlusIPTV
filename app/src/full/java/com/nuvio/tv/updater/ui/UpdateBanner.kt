@@ -114,7 +114,7 @@ internal fun UpdateBanner(
         else -> stringResource(R.string.update_available)
     }
     val updateLabel = listOfNotNull(
-        update.tag,
+        if (update.returnsToStable) stringResource(R.string.update_return_stable, update.tag) else update.tag,
         update.assetSizeBytes?.takeUnless { isInstalledUpdate }?.let { Formatter.formatShortFileSize(context, it) }
     ).joinToString(separator = " • ")
 

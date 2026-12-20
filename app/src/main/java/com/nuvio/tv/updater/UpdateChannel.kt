@@ -9,7 +9,9 @@ enum class UpdateChannel(val storedValue: String) {
             it.storedValue.equals(value, ignoreCase = true)
         }
 
-        fun defaultForVersion(versionName: String): UpdateChannel =
-            if (VersionUtils.isPrerelease(versionName)) BETA else STABLE
+        // Old versions silently enrolled prerelease installs. Only a local confirmation
+        // can opt in to test builds, even when restoring a saved channel from another device.
+        fun resolve(value: String?, betaConfirmed: Boolean): UpdateChannel =
+            if (betaConfirmed && fromStoredValue(value) == BETA) BETA else STABLE
     }
 }
