@@ -72,7 +72,14 @@ internal class SyncParts(private val store: SharedPreferences) {
             !key.startsWith(TvSharedSettingsSync.OTHER_PLATFORM) && (partOf(key)?.let { isOn(it) } ?: true)
 
     /** [data] without the parts that are off. */
-    private fun json(data: JSONObject)=kotlinx.serialization.json.Json.parseToJsonElement(data.toString()) as kotlinx.serialization.json.JsonObject
+    private fun json(data: JSONObject): kotlinx.serialization.json.JsonObject {
+        // keep() normally carries disabled settings forward from the other device.
+        // Exclude legacy encoder choices on both sides before that fallback can run.
+        val portable = if (data.keys().asSequence().any(DeviceSettingsBackup::isRecordingOptimization)) {
+            DeviceSettingsBackup.withoutRecordingOptimization(data)
+        } else data
+        return kotlinx.serialization.json.Json.parseToJsonElement(portable.toString()) as kotlinx.serialization.json.JsonObject
+    }
     fun strip(data:JSONObject)=JSONObject(com.nuvio.tv.settings.sharing.SharingTransfer.live(json(data),legacy=::keyIsOn,strip=true).toString())
     fun keep(view:JSONObject,from:JSONObject)=JSONObject(com.nuvio.tv.settings.sharing.SharingTransfer.live(json(view),json(from),::keyIsOn).toString())
     fun freshen(local:JSONObject,remote:JSONObject)=keep(freshenLegacy(local,remote),local)
