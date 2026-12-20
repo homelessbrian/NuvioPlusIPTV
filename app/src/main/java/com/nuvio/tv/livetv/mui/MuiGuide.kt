@@ -434,7 +434,6 @@ internal fun MuiGuide(
         if (hScroll.value > target) hScroll.dispatchRawDelta((target - hScroll.value).toFloat())
     }
 
-    val leftRepeats = remember(day, groupId) { GuideLeftRepeats() }
     val titlePace = remember(day, groupId) { GuideTitlePace() }
     var holdingLeft by remember(day, groupId) { mutableStateOf(false) }
     // Only act on a tap at key-up. A repeat turns it into a catch-up step.
@@ -495,7 +494,7 @@ internal fun MuiGuide(
             androidx.compose.runtime.SideEffect { settled = selection }
             selection
         }
-        val lookupDelay = if (holdingLeft) 2 * HELD_LEFT_STEP_MS else 250L
+        val lookupDelay = if (holdingLeft) 500L else 250L
         GuideInfoPanel(vm, settings, panel, now, use24h, playing, previewWidth, onPreviewRect,
             showSelectionHint = channels.isNotEmpty(), lookupDelay = lookupDelay)
 
@@ -508,7 +507,7 @@ internal fun MuiGuide(
         if (leftTap && !onName && !groupsOpen && day == today && edgeShow?.isLive(now) == true && edgeChannel?.catchup != null) {
             LaunchedEffect(opening, selection) {
                 if (timeline != opening) return@LaunchedEffect
-                delay(HELD_LEFT_STEP_MS)
+                delay(ARCHIVE_PREFETCH_DELAY_MS)
                 if (!leftTap || timeline != opening || selected != selection || preparing != null) return@LaunchedEffect
                 val prior = opening.earlier(earliestFor(edgeChannel))
                 if (prior == opening) return@LaunchedEffect
@@ -551,10 +550,8 @@ internal fun MuiGuide(
             val page = timeline
             val next = page.around(p.startMs, p.stopMs, earliest)
             if (next == page) return@LaunchedEffect
-            // Only speculative paging can wait. Show the selection first, then shift
-            // the grid between held steps. A request for missing shows still runs
-            // immediately through goBackEarlier, even during this pause.
-            if (holdingLeft) delay(HELD_LEFT_STEP_MS / 3)
+            // Start the read immediately. A delay here gets cancelled on every fast
+            // repeat and leaves the cursor waiting at the end of the loaded page.
             if (selected == selection && timeline == page && pendingEarlier == null && !onName && !groupsOpen) {
                 if (!holdingLeft) {
                     moveWindow(next)
@@ -926,21 +923,14 @@ internal fun MuiGuide(
                     // catch-up) opens the groups (or the channel's name with Browse by channel name). Only holding Left
                     // on a catch-up channel goes back into earlier shows; once you are on an aired show, each tap steps
                     // back one more. Shows after now step back as usual.
-                    val future = p != null && p.startMs > now
-                    val aired = p != null && p.stopMs <= now
-                    val canGoBack = future || (ch.catchup != null && (held || aired))
-                    if (!canGoBack) {
+                    if (!canStepLeft(p, now, ch.catchup != null, held)) {
                         // A tap opens the groups once the key comes back up; holding just stays put.
                         leftTap = !held
                         return@onPreviewKeyEvent true
                     }
                     leftTap = false
-                    // Held on a catch-up channel: one earlier show at a steady, readable pace (about four a second),
-                    // not every repeat the remote sends.
+                    // Like Right, take one step for every repeat. Only wait for a missing page.
                     if (pendingEarlier != null) return@onPreviewKeyEvent true
-                    if (held && ch.catchup != null && !leftRepeats.accept(e.nativeKeyEvent.eventTime)) {
-                        return@onPreviewKeyEvent true
-                    }
                     val prev = p?.let { cur -> previousShow(ch, cur.startMs) }
                     if (prev != null) {
                         // Straight to the show before (skipping any stretch with no listings). The key is always used
@@ -1392,8 +1382,12 @@ internal fun archiveRenderWindow(
     return (start + (band - 1) * HALF_HOUR)..(start + (band + 4 + visible) * HALF_HOUR)
 }
 
-/** Holding Left back through catch-up: the time between steps (the classic guide's pace felt right; faster flew past shows). */
-private const val HELD_LEFT_STEP_MS = 250L
+// Give a tap time to open groups before preparing the archive. Never pace navigation with this delay.
+private const val ARCHIVE_PREFETCH_DELAY_MS = 250L
+
+/** A tap at live opens groups. Once in catch-up, taps and repeats both step one show. */
+internal fun canStepLeft(show: EpgProgram?, now: Long, catchup: Boolean, held: Boolean): Boolean =
+    (show != null && show.startMs > now) || (catchup && (held || (show != null && show.stopMs <= now)))
 
 // Modern Guide title pacing contributed by ghbarker (2026) for Nuvio + IPTV.
 /** A single press or reversal updates the panel in the same frame as the cursor. */
@@ -1409,10 +1403,10 @@ internal class GuideTitlePace {
         private set
 
     fun press(code: Int, at: Long, repeat: Boolean) {
-        // A real hold ends on key-up. Allow for the paced catch-up steps, but
+        // A real hold ends on key-up. Allow for slow remotes, but
         // also settle if focus stops at the edge or the remote loses key-up.
         waitMs = when {
-            repeat -> HELD_LEFT_STEP_MS + 125L
+            repeat -> 375L
             code == direction && !holding && at - lastDown in 0L..RAPID_TAP_MS -> RAPID_TAP_MS
             else -> 0L
         }
@@ -1429,17 +1423,6 @@ internal class GuideTitlePace {
         direction = -1
         holding = false
         waitMs = 0L
-    }
-}
-
-/** A slow frame can deliver two well-spaced repeats together. Pace the input, not its dispatch. */
-internal class GuideLeftRepeats {
-    private var lastAccepted = -HELD_LEFT_STEP_MS
-
-    fun accept(eventTime: Long): Boolean {
-        if (eventTime - lastAccepted < HELD_LEFT_STEP_MS) return false
-        lastAccepted = eventTime
-        return true
     }
 }
 
