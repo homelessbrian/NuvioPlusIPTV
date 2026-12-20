@@ -10,6 +10,18 @@ package com.nuvio.tv.livetv.mui
 
 private const val HOUR = 3_600_000L
 private const val SLOT = HOUR / 2
+internal const val LIVE_LOOKBACK = 2 * HOUR
+
+/** Start on the slot containing the live programme's beginning. Keep the live marker
+ * visible with a little room to its right, even on narrow grids and all-day feeds. */
+internal fun guideLiveSlot(now: Long, showStart: Long?, visibleMinutes: Int): Long {
+    val current = now / SLOT * SLOT
+    val earliest = now - (visibleMinutes - 15).coerceAtLeast(0) * 60_000L
+    val firstVisibleSlot = (earliest + SLOT - 1) / SLOT * SLOT
+    val start = (showStart ?: now) / SLOT * SLOT
+    return start.coerceIn(maxOf(current - LIVE_LOOKBACK, firstVisibleSlot).coerceAtMost(current), current)
+}
+
 private const val PAGE = 8 * HOUR
 private const val SPAN = 2 * PAGE
 private const val LEFT_MARGIN = 2 * HOUR
