@@ -703,6 +703,8 @@ class YouTubeViewModel(
     }
 
     /** Looks up DeArrow data for what's on screen, and swaps it in as each answer arrives. */
+    private val DEARROW_BATCH = 20
+
     private fun fetchDeArrow() {
         if (!YouTubeSettings.deArrowTitles(context) && !YouTubeSettings.deArrowThumbnails(context)) return
         val s = _state.value
@@ -710,15 +712,33 @@ class YouTubeViewModel(
         if (ids.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
             runCatching {
-                service.mediaItemService.getDeArrowDataObserve(ids).blockingForEach { d ->
-                    val id = d.videoId ?: return@blockingForEach
-                    deArrow[id] = d.title to d.thumbnailUrl
+                // Answers come one video at a time. Redrawing the whole page for each one made the rows
+                // stutter right after more cards loaded, so they're applied in batches.
+                val pending = mutableSetOf<String>()
+                fun flush() {
+                    if (pending.isEmpty()) return
+                    val done = pending.toSet()
+                    pending.clear()
                     _state.update { st ->
                         st.copy(
-                            rows = st.rows.map { r -> r.copy(items = r.items.map { if (it.videoId == id) deArrowCached(it) else it }) },
-                            grid = st.grid.map { if (it.videoId == id) deArrowCached(it) else it }
+                            rows = st.rows.map { r ->
+                                if (r.items.none { it.videoId in done }) r
+                                else r.copy(items = r.items.map { if (it.videoId in done) deArrowCached(it) else it })
+                            },
+                            grid = if (st.grid.none { it.videoId in done }) st.grid
+                                else st.grid.map { if (it.videoId in done) deArrowCached(it) else it }
                         )
                     }
+                }
+                try {
+                    service.mediaItemService.getDeArrowDataObserve(ids).blockingForEach { d ->
+                        val id = d.videoId ?: return@blockingForEach
+                        deArrow[id] = d.title to d.thumbnailUrl
+                        pending += id
+                        if (pending.size >= DEARROW_BATCH) flush()
+                    }
+                } finally {
+                    flush()
                 }
             }.onFailure { Log.w(TAG, "DeArrow lookup failed", it) }
         }

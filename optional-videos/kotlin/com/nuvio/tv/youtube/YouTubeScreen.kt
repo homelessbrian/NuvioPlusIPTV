@@ -16,6 +16,9 @@ import com.nuvio.tv.livetv.mui.MuiTopBarGap
 import com.nuvio.tv.livetv.mui.MuiTopClock
 import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.muiTopBarRow
+import com.nuvio.tv.livetv.mui.muiTopBarInset
+import com.nuvio.tv.livetv.mui.MuiChrome
+import com.nuvio.tv.livetv.mui.MuiTopBarRowHeight
 import com.nuvio.tv.livetv.modern.ModernPrefs
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Groups
@@ -168,6 +171,10 @@ private const val YouTubeContentScale = 0.90f
 private const val ROW_GAP_DP = 14f
 /** Everything in a feed row except the picture: name 22 + gap 6 + card text 7+19+2+16+7 + row gap 14, plus a little room. */
 private const val ROW_CHROME_DP = 22f + 6f + 51f + ROW_GAP_DP + 4f
+/** How many feed rows fit on one screen: two whole rows and half of the next, so it's clear there's more below. */
+private const val ROWS_PER_SCREEN = 2.5f
+/** A row that arrives with fewer cards than this (YouTube's Home often sends only 5) loads its next page by itself. */
+private const val ROW_FILL_ITEMS = 12
 /** Small edge margin for the page. The side menu's own room comes from LocalForkPageInset. */
 private val YouTubeEdgeInset = 28.dp
 
@@ -368,8 +375,11 @@ fun YouTubeScreen(
         }
     }
 
+    // The top bar sits where the other new-look pages put theirs (see the bar below); once it has slid away,
+    // the cards keep a small gap from the top of the screen.
+    val feedTopGap by androidx.compose.animation.core.animateDpAsState(if (headerHidden) 16.dp else 0.dp, label = "feedTopGap")
     CompositionLocalProvider(LocalDensity provides contentDensity) {
-    Column(Modifier.fillMaxSize().padding(start = pageStartInset, end = pageEndInset, top = 16.dp)) {
+    Column(Modifier.fillMaxSize().padding(start = pageStartInset, end = pageEndInset, top = feedTopGap)) {
         // The header and tab strip share one collapsing band, so the cards get the full screen
         // height while browsing and the whole header comes back on one press.
         AnimatedVisibility(
@@ -390,7 +400,10 @@ fun YouTubeScreen(
                             } else false
                         }
                     Row(
-                        Modifier.muiTopBarRow().padding(bottom = 4.dp),
+                        // Same height from the top as Live TV, On Demand, Recordings and Calendar (level with the
+                        // navigation pill, or 27 from the top); it used to sit higher than those pages.
+                        Modifier.muiTopBarInset(MuiChrome.reserveNavPill, 27.dp, MuiTopBarRowHeight)
+                            .muiTopBarRow().padding(bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)
                     ) {
@@ -889,13 +902,14 @@ private fun Content(
               }.collect { (index, offset) -> onScrollPosition(index, offset) }
           }
           BoxWithConstraints(Modifier.fillMaxSize()) {
-          // Cards are sized so three rows fit at the default Interface size: the row name, the gap
-          // and the card's text lines take ROW_CHROME_DP, the rest of a third of the page is the 16:9
-          // picture. A bigger Interface size makes everything bigger, so fewer rows fit (and more
-          // with a smaller size), as on the other pages.
+          // Cards are sized so two and a half rows fit at the default Interface size: the row name, the
+          // gap and the card's text lines take ROW_CHROME_DP, the rest of the row's share of the page is
+          // the 16:9 picture. A bigger Interface size makes everything bigger, so fewer rows fit (and more
+          // with a smaller size), as on the other pages. "Posters per row" can still make the cards
+          // bigger (3 or 4 across), but never small enough for more rows to fit.
           val defaultSizeHeight = maxHeight.value * ModernPrefs.sizeFactor
-          val fitCardWidth = (((defaultSizeHeight / 3f) - ROW_CHROME_DP) * 16f / 9f).coerceAtLeast(150f).dp
-          val cardWidth = minOf(rowCardWidth, fitCardWidth)
+          val fitCardWidth = (((defaultSizeHeight / ROWS_PER_SCREEN) - ROW_CHROME_DP) * 16f / 9f).coerceAtLeast(150f).dp
+          val cardWidth = maxOf(rowCardWidth, fitCardWidth)
           LazyColumn(
               Modifier.fillMaxSize(),
               state = rowsState,
@@ -906,6 +920,11 @@ private fun Content(
                 val rowState = rememberLazyListState()
                 LaunchedEffect(needsInitialFocus, targetRow, targetRowVideo) {
                     if (needsInitialFocus && rowIndex == targetRow && targetRowVideo >= 0) rowState.scrollToItem(targetRowVideo)
+                }
+                // YouTube's Home sends some rows with only a handful of cards, which left a gap at the end
+                // until you moved along the row. Fill a short row as soon as it's on screen.
+                LaunchedEffect(row.items.size, row.canLoadMore) {
+                    if (row.canLoadMore && row.items.size < ROW_FILL_ITEMS) viewModel.loadMoreRow(rowIndex)
                 }
                 // Down from the top bar: the first row goes back to the card it lands on.
                 LaunchedEffect(feedScrollToTopTick) {
@@ -939,7 +958,7 @@ private fun Content(
                                         lastFocusedRow = rowIndex
                                         rowsScope.launch { rowsState.animateScrollToItem(rowIndex) }
                                     }
-                                    if (row.canLoadMore && i >= row.items.size - 4) viewModel.loadMoreRow(rowIndex)
+                                    if (row.canLoadMore && i >= row.items.size - 6) viewModel.loadMoreRow(rowIndex)
                                 }, onLongClick = { viewModel.openMenu(v) }) {
                                     viewModel.activate(v, row.items, onPlay)
                                 }
@@ -1889,6 +1908,8 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
             // One info line: the channel, then views and post time. Some feeds put the whole
             // "channel . @handle . channel . views" string in one field and add invisible bidi
             // marks around the parts, so clean and split both fields together.
+            val dimColor = Mui.Dim
+            val infoLine = remember(item.author, item.meta, item.postTime, dimColor) {
             val infoSegments = buildList {
                 item.author?.let { addAll(youtubeInfoSegments(it)) }
                 item.meta?.let { addAll(youtubeInfoSegments(it)) }
@@ -1910,7 +1931,7 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
             val detailText = (details + fallback)
                 .distinctBy { youtubeInfoKey(it) }
                 .joinToString("  ·  ")
-            val infoLine = androidx.compose.ui.text.buildAnnotatedString {
+            androidx.compose.ui.text.buildAnnotatedString {
                 if (!channelText.isNullOrBlank()) {
                     pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFA8A8A8)))
                     append(channelText)
@@ -1918,10 +1939,11 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                 }
                 if (detailText.isNotBlank()) {
                     if (!channelText.isNullOrBlank()) append("   ")
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Mui.Dim))
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = dimColor))
                     append(detailText)
                     pop()
                 }
+            }
             }
             // Always one line tall, even when the feed has no channel or details.
             Text(infoLine, fontSize = 12.sp, lineHeight = 16.sp, minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis)

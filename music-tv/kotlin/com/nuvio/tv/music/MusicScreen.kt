@@ -28,6 +28,9 @@ import com.nuvio.tv.livetv.mui.MuiTopBarHeight
 import com.nuvio.tv.livetv.mui.MuiTopClock
 import com.nuvio.tv.livetv.mui.MuiTopRound
 import com.nuvio.tv.livetv.mui.muiTopBarRow
+import com.nuvio.tv.livetv.mui.muiTopBarInset
+import com.nuvio.tv.livetv.mui.MuiChrome
+import com.nuvio.tv.livetv.mui.MuiTopBarRowHeight
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -794,7 +797,10 @@ private fun MusicTopNavigation(
     // clock on the right. Drawn at the new look's scale, so it matches those pages whatever Music's own size.
     MusicMuiScale {
         Row(
-            Modifier.padding(horizontal = MuiMargin).padding(top = 14.dp).muiTopBarRow(),
+            // Same height from the top as the other new-look pages (level with the navigation pill, or 27 from
+            // the top); it used to sit higher than those pages.
+            Modifier.muiTopBarInset(MuiChrome.reserveNavPill, 27.dp, MuiTopBarRowHeight)
+                .padding(horizontal = MuiMargin).muiTopBarRow(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)
         ) {
