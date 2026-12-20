@@ -594,7 +594,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     /**
      * Every airing of a show whose title contains [query] between [fromMs] and [toMs], on
      * [channels], soonest first (at most [limit]): (channel key, show). A guide channel several
-     * playlist channels share is listed once, under the first of them in [channels].
+     * playlist channels share is listed once, under the first eligible one in [channels].
      */
     fun titleAirings(
         fromMs: Long,
@@ -602,7 +602,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         query: String,
         channels: List<String>,
         limit: Int,
-        checkpoint: (() -> Unit)? = null
+        checkpoint: (() -> Unit)? = null,
+        eligible: (String, EpgProgram) -> Boolean = { _, _ -> true },
     ): List<Pair<String, EpgProgram>> {
         val order = HashMap<String, Int>(channels.size * 2)
         channels.forEachIndexed { i, k -> order.putIfAbsent(k, i) }
@@ -622,8 +623,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     while (c.moveToNext()) {
                         if (read++ % 256 == 0) checkpoint?.invoke()
                         if (!c.getString(3).contains(query, ignoreCase = true)) continue
-                        val key = group.byGid[c.getLong(0)]?.minByOrNull { order[it] ?: Int.MAX_VALUE } ?: continue
-                        out += key to lightProgram(c, group.shiftMs, identities)
+                        // The first channel sharing this listing may have no replay, even if a sibling does.
+                        val program = lightProgram(c, group.shiftMs, identities)
+                        val key = group.byGid[c.getLong(0)]?.asSequence()?.filter { eligible(it, program) }
+                            ?.minByOrNull { order[it] ?: Int.MAX_VALUE } ?: continue
+                        out += key to program
                     }
                 }
             }
