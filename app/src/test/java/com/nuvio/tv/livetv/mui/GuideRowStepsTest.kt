@@ -9,6 +9,7 @@
 package com.nuvio.tv.livetv.mui
 
 import androidx.compose.runtime.BroadcastFrameClock
+import com.nuvio.tv.livetv.model.EpgProgram
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
@@ -52,12 +53,26 @@ class GuideRowStepsTest {
         assertEquals(0L, pace.waitMs)
     }
 
-    @Test fun delayedCatchupRepeatsKeepTheirOriginalSpacing() {
-        val repeats = GuideLeftRepeats()
-        // Drain a batch without advancing the UI clock. Intermediate repeats must
-        // neither move the cursor nor push back the next eligible step.
-        val events = listOf(0L, 50L, 100L, 249L, 250L, 250L, 499L, 500L, 808L, 1116L)
-        assertEquals(listOf(0L, 250L, 500L, 808L, 1116L), events.filter(repeats::accept))
+    @Test fun leftAtLiveNeedsAHoldButEarlierShowsAllowTapsAndRepeats() {
+        val now = 100L
+        val live = EpgProgram(now, now + 1, "Live")
+        val past = EpgProgram(now - 1, now, "Earlier")
+        val future = EpgProgram(now + 1, now + 2, "Next")
+        assertEquals(false, canStepLeft(live, now, catchup = true, held = false))
+        assertEquals(true, canStepLeft(live, now, catchup = true, held = true))
+        assertEquals(false, canStepLeft(live, now, catchup = false, held = true))
+        for (held in listOf(false, true)) {
+            assertEquals(true, canStepLeft(future, now, catchup = true, held = held))
+            assertEquals(true, canStepLeft(past, now, catchup = true, held = held))
+            assertEquals(false, canStepLeft(past, now, catchup = false, held = held))
+            assertEquals(true, canStepLeft(future, now, catchup = false, held = held))
+        }
+    }
+
+    @Test fun anEmptyCellCanOnlyRequestEarlierListingsOnACatchupHold() {
+        assertEquals(false, canStepLeft(null, 100L, catchup = true, held = false))
+        assertEquals(false, canStepLeft(null, 100L, catchup = false, held = true))
+        assertEquals(true, canStepLeft(null, 100L, catchup = true, held = true))
     }
 
     @Test fun rapidStepsUseThePendingRowAndReverseBeforeTheNextFrame() {
