@@ -5,6 +5,7 @@ package com.nuvio.tv.livetv.mui
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.model.ChannelGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.scrollBy
@@ -483,7 +484,9 @@ internal fun MuiGuide(
     // Read focus in its own composition scope. A D-pad step updates the header and selected
     // rows without invalidating the ruler, group controls or programme grid.
     val header: @Composable () -> Unit = {
-        val selection = selected?.takeIf { (_, p) -> p == null || (p.stopMs > windowStart && p.startMs < windowEnd) }
+        val selection = selected?.takeIf { (_, p) ->
+            channels.isNotEmpty() && (p == null || (p.stopMs > windowStart && p.startMs < windowEnd))
+        }
         // Only the info panel waits. Paging, preview playback and remote actions
         // always use the actual focus, even while the header is showing the last stop.
         var settled by remember(day, groupId) { mutableStateOf(selection) }
@@ -684,14 +687,6 @@ internal fun MuiGuide(
             }
         }
     }
-    // Moving through the groups shows each one straight away (after a short pause, so passing over a group
-    // doesn't load it). Locked groups wait for OK and the PIN.
-    var pendingGroup by remember { mutableStateOf<com.nuvio.tv.livetv.model.ChannelGroup?>(null) }
-    LaunchedEffect(pendingGroup) {
-        val g = pendingGroup ?: return@LaunchedEffect
-        delay(350)
-        if (groupsOpen && !g.locked && g.id != com.nuvio.tv.livetv.model.ChannelGroup.SEARCH && g.id != groupId) vm.selectGroup(g.id)
-    }
     // Back on a show that isn't on now (later today, earlier, or another day): back to what's on now on the same
     // channel, as in the classic guide. Back on the show on now: the group list (Back there goes on to Nuvio's menu).
     var pendingNowRow by remember { mutableStateOf<Int?>(null) }
@@ -764,8 +759,12 @@ internal fun MuiGuide(
             width.coerceAtMost(330.dp)
         }
     }
+    // A settled empty grid has no cell to receive Back or Left. Keep the group list
+    // reachable even after dismissing Search or settings, without moving focus.
+    val emptyGuide = channels.isEmpty() && !loadingChannels && !searchingShows &&
+        groups.any { it.id != ChannelGroup.SEARCH }
     val groupsW by androidx.compose.animation.core.animateDpAsState(
-        targetValue = if (groupsOpen) groupsFitW else 0.dp,
+        targetValue = if (groupsOpen || emptyGuide) groupsFitW else 0.dp,
         animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "guideGroupsW",
     )
@@ -778,13 +777,19 @@ internal fun MuiGuide(
             width = groupsW, rulerHeight = rulerH, rows = groupRows, groups = groups, selectedId = groupId,
             collapsed = collapsed, settings = settings, listState = groupListState,
             selectedReq = groupReq, searchReq = groupSearchReq,
-            onFocusGroup = { pendingGroup = it },
+            onPreviewGroup = {
+                if (groupsOpen || emptyGuide) {
+                    // Keep the list open when a preview supplies the first rows.
+                    groupsOpen = true
+                    vm.selectGroup(it.id)
+                }
+            },
             onPick = { g ->
                 when {
                     g.locked -> { closeGroups(); onPickLocked(g) }
                     else -> {
                         if (g.id != groupId) vm.selectGroup(g.id)
-                        closeGroups()
+                        if (g.count > 0) closeGroups()
                     }
                 }
             },
@@ -792,7 +797,7 @@ internal fun MuiGuide(
             onToggleHeading = { vm.togglePlaylistCollapsed(it) },
             onPlaylistMenu = onPlaylistMenu,
             onSearch = { groupsOpen = false; onSearch() },
-            onRight = { closeGroups() },
+            onRight = { if (channels.isNotEmpty()) closeGroups() },
         )
         Column(Modifier.weight(1f).fillMaxHeight()) {
         // ---- ruler (the red chip is now); the line below it runs down through every row
@@ -1967,7 +1972,7 @@ private fun GuideGroupColumn(
     listState: androidx.compose.foundation.lazy.LazyListState,
     selectedReq: FocusRequester,
     searchReq: FocusRequester,
-    onFocusGroup: (com.nuvio.tv.livetv.model.ChannelGroup) -> Unit,
+    onPreviewGroup: (ChannelGroup) -> Unit,
     onPick: (com.nuvio.tv.livetv.model.ChannelGroup) -> Unit,
     onGroupMenu: (com.nuvio.tv.livetv.model.ChannelGroup) -> Unit,
     onToggleHeading: (String) -> Unit,
@@ -2041,7 +2046,7 @@ private fun GuideGroupColumn(
                             GuideGroupTile(
                                 g, selected = g.id == selectedId, requester = requester, modifier = trackFocus,
                                 showCount = settings.showGroupCounts, showIcon = settings.groupIcons,
-                                onFocus = { onFocusGroup(g) }, onOk = { onPick(g) },
+                                onPreview = { onPreviewGroup(g) }, onOk = { onPick(g) },
                                 onLong = { if (g.id != com.nuvio.tv.livetv.model.ChannelGroup.SEARCH) onGroupMenu(g) },
                             )
                         }
@@ -2052,6 +2057,10 @@ private fun GuideGroupColumn(
     }
 }
 
+/** Passing an empty group on the way to Guide tools must not replace the current lineup. */
+internal fun ChannelGroup.canPreviewInGuide(selected: Boolean): Boolean =
+    !selected && count > 0 && !locked && id != ChannelGroup.SEARCH
+
 /** One group in the guide's group list: the guide row's height and its cells' rounded shape. */
 @Composable
 private fun GuideGroupTile(
@@ -2060,7 +2069,7 @@ private fun GuideGroupTile(
     requester: FocusRequester?,
     showCount: Boolean,
     showIcon: Boolean,
-    onFocus: () -> Unit,
+    onPreview: () -> Unit,
     onOk: () -> Unit,
     onLong: () -> Unit,
     modifier: Modifier = Modifier,
@@ -2068,8 +2077,15 @@ private fun GuideGroupTile(
     MuiFocusBox(
         modifier.fillMaxWidth().height(ROW_H).padding(vertical = 4.dp, horizontal = 2.dp),
         shape = RoundedCornerShape(14.dp), scale = 1f, requester = requester,
-        onFocusChange = { if (it) onFocus() }, onClick = onOk, onLong = onLong,
+        onClick = onOk, onLong = onLong,
     ) { focused ->
+        // Leaving the row for Search, the toolbar or a different group cancels the delay.
+        if (focused && g.canPreviewInGuide(selected)) {
+            LaunchedEffect(g.id) {
+                delay(350)
+                onPreview()
+            }
+        }
         val accent = Mui.accent
         val lit = focused || selected
         Row(
