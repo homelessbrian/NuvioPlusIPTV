@@ -18,6 +18,23 @@ class GuideTimelineTest {
     private val hour = 3_600_000L
     private val now = 16 * hour + 12 * 60_000L
 
+    @Test fun returningToLiveUsesTheProgrammesStartingSlot() {
+        val minute = 60_000L
+        val start = 12 * hour + 30 * minute
+        assertEquals(start, guideLiveSlot(start + 15 * minute, start, 195))
+        assertEquals(start, guideLiveSlot(start + 55 * minute, start, 195))
+        assertEquals(start, guideLiveSlot(start + 55 * minute, start + 5 * minute, 195))
+        assertEquals(13 * hour, guideLiveSlot(start + 55 * minute, null, 195))
+        assertEquals(23 * hour + 30 * minute, guideLiveSlot(24 * hour + 10 * minute, 23 * hour + 30 * minute, 195))
+    }
+
+    @Test fun longBroadcastsKeepNowInViewAndDoNotExpandTheArchive() {
+        val at = 13 * hour + 25 * 60_000L
+        assertEquals(11 * hour, guideLiveSlot(at, 2 * hour, 195))
+        assertEquals(12 * hour + hour / 2, guideLiveSlot(at, 2 * hour, 90))
+        assertEquals(13 * hour, guideLiveSlot(at, 2 * hour, 0))
+    }
+
     @Test fun todayStartsSmallThenCrossesMidnightBeforeTheLastShow() {
         val opening = GuideTimeline.open(15 * hour, 24 * hour, now, today = true, daysAhead = 3)
         assertEquals(24 * hour, opening.end)

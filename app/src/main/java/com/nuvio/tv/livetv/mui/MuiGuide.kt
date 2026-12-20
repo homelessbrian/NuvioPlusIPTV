@@ -214,7 +214,9 @@ internal fun MuiGuide(
     val day = pickedDate ?: today
     val dayStart = day.atStartOfDay(zone).toInstant().toEpochMilli()
     val baseStart = remember(day) {
-        if (day == today) (now - 45 * 60_000L) / HALF_HOUR * HALF_HOUR else dayStart
+        // Leave room to show the beginning of a live broadcast when returning to it.
+        // rowStart still excludes finished programmes on channels without catch-up.
+        if (day == today) now / HALF_HOUR * HALF_HOUR - LIVE_LOOKBACK else dayStart
     }
     val focusTime = if (day == today) now else dayStart
     // Forward paging and local weekday labels contributed by ghbarker (2026) for Nuvio + IPTV.
@@ -378,6 +380,11 @@ internal fun MuiGuide(
     fun slotScrollPx(t: Long, start: Long): Int =
         with(density) { (((t / HALF_HOUR * HALF_HOUR - start) / 60_000f) * ppm.toPx()).toInt().coerceAtLeast(0) }
 
+    fun liveScrollPx(show: EpgProgram?, start: Long): Int {
+        val width = with(density) { ((wDp - nameW) / ppm).toInt() }
+        return slotScrollPx(guideLiveSlot(now, show?.startMs, width), start)
+    }
+
     var guideOpened by remember { mutableStateOf(false) }
     var seenGroup by remember { mutableStateOf(groupId) }
     // The first layout can be empty. Wait for a real, placed row, not a timer that
@@ -417,10 +424,10 @@ internal fun MuiGuide(
     /**
      * Reveal the selected slot before moving Left. At the end of a partial day even
      * a sliver of the previous cell counts as visible to the normal edge rule.
-     * For a long live show keep the current half-hour on screen.
+     * Return to the beginning of a live show if it fits with the current time in view.
      */
     fun revealStart(p: EpgProgram) {
-        val target = slotScrollPx(if (p.isLive(now)) now else p.startMs, timeline.start)
+        val target = if (p.isLive(now)) liveScrollPx(p, timeline.start) else slotScrollPx(p.startMs, timeline.start)
         if (hScroll.value > target) hScroll.dispatchRawDelta((target - hScroll.value).toFloat())
     }
 
@@ -705,7 +712,7 @@ internal fun MuiGuide(
     }
     /**
      * Back to what's on now on row [row], like the classic guide's reset: the times put back with the left edge on the
-     * half hour before now, and the next Up / Down measured from now. The highlight moves onto the row's show on now
+     * selected live programme, and the next Up / Down measured from now. The highlight moves onto the row's show on now
      * before the earlier hours are dropped: left on a show that went away, it fell on some other show, which slid the
      * times sideways, and Up / Down then jumped left and right. The times are put back once more after the highlight
      * has landed, so nothing that scrolled on the way can leave them off.
@@ -713,15 +720,15 @@ internal fun MuiGuide(
     fun resetToNow(row: Int, toName: Boolean) {
         val ch = channels.getOrNull(row) ?: return
         scope.launch {
-            val live = inWindow(ch).firstOrNull { it.isLive(now) }
+            val live = listings(ch).firstOrNull { it.isLive(now) }
             if (!toName) runCatching { reqFor(cellKey(ch, live)).requestFocus() }
             timeline = opening
-            hScroll.scrollTo(slotScrollPx(now, baseStart))
+            hScroll.scrollTo(liveScrollPx(live, baseStart))
             withFrameNanos { }
             if (toName) runCatching { reqFor(nameKey(ch)).requestFocus() } else focusNow(row, centre = false)
             withFrameNanos { }
             withFrameNanos { }
-            hScroll.scrollTo(slotScrollPx(now, baseStart))
+            hScroll.scrollTo(liveScrollPx(live, baseStart))
             nav.vertical = false
             nav.anchor = now
         }
@@ -896,7 +903,7 @@ internal fun MuiGuide(
                     val on = selected?.first
                     if (settings.browseByChannelName && !onName && on != null) {
                         scope.launch {
-                            hScroll.scrollTo(slotScrollPx(now, windowStart))
+                            hScroll.scrollTo(liveScrollPx(listings(on).firstOrNull { it.isLive(now) }, windowStart))
                             runCatching { reqFor(nameKey(on)).requestFocus() }
                         }
                     } else openGroups()
@@ -1159,6 +1166,9 @@ internal fun MuiGuide(
                                             onName = false
                                             onChannelFocus(ch.key)
                                             selected = ch to p
+                                            // Covers direct jumps, a late listing replacing a placeholder and
+                                            // restored focus. Up/Down must keep the shared time axis steady.
+                                            if (!nav.vertical && day == today && p.isLive(now)) revealStart(p)
                                             nav.focused(now, p, windowStart + (hScroll.value / ppmPx * 60_000f).toLong())
                                         },
                                         onOk = {
