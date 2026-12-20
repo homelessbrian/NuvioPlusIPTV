@@ -222,11 +222,13 @@ class SportsKnownChannelsTest {
         // No profile override. Keep the sidebar choice in the saved Sports settings.
         every { preferences.sportsShowInSidebar } returns MutableStateFlow<Boolean?>(null)
         val channels = mockk<LiveTvChannelStore>()
-        every { channels.displayChannels } returns MutableStateFlow(listOf(channel))
+        every { channels.allDisplayChannels } returns MutableStateFlow(listOf(channel))
         val playback = mockk<LiveTvPlaybackController>(relaxed = true)
         every { playback.state } returns MutableStateFlow(com.nuvio.tv.livetv.player.LivePlaybackState())
         repository = SportsRepository(
-            RuntimeEnvironment.getApplication(), preferences, mockk<LiveTvRepository>(relaxed = true),
+            RuntimeEnvironment.getApplication(), preferences, mockk<LiveTvRepository>(relaxed = true) {
+                every { programs } returns MutableStateFlow(emptyMap())
+            },
             channels, database, playback,
             mockk<SportsAddonSource>(relaxed = true), mockk<InAppYouTubeExtractor>(relaxed = true),
             com.nuvio.tv.livetv.sports.probe.SportsProbeHistory(),
