@@ -355,6 +355,7 @@ The right side is now a details card: a big backdrop with the title, year, ratin
 | **Make primary** in a small pane's picker | Swap that pane into the big pane (P1) · it keeps playing (three-screen layouts and 1 wide on top, 3 below) |
 | **Back** | Close the picker → back to all the panes (still playing) → hide the bar → leave Multiview, with the big pane (P1) playing full screen |
 | **Exit** in the top bar | Leave Multiview, with the big pane (P1) playing full screen |
+| **Back** in that full screen | Back where Multiview was opened: Sports if you started it from Sports, otherwise the guide |
 
 With the Modern Interface the picker and the top bar have the new look (the Live TV and Sports tabs, tinted rows for what's already playing in a pane, and "Playing in pane N" under it); the buttons above work exactly the same.
 

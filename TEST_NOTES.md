@@ -13,8 +13,13 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Rewind Anytime
 
 ## Recordings
+- Amlogic boxes: HD and Full HD recordings (and Sports replays) no longer play with sound but a black picture.
 
 ## Sports
+- Back from a game page puts the highlight back on the game you opened, not the first game in the row.
+- Moving up and down the Sports rows is smoother: games can be highlighted and opened while their logos and pictures are still loading.
+- The Game panel over a live channel closes with one Back press.
+- Multiview started from Sports: Back from the full-screen channel after leaving Multiview goes back to Sports (from the guide it still goes back to the guide).
 
 
 ## Other
