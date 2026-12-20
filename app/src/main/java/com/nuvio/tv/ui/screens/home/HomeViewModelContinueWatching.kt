@@ -1368,7 +1368,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
 }
 
 private fun deduplicateInProgress(items: List<WatchProgress>): List<WatchProgress> {
-    val (series, nonSeries) = items.partition { isSeriesTypeCW(it.contentType) }
+    // Live TV fork: a title watched from your provider and from your addons shows once.
+    val (series, nonSeries) = com.nuvio.tv.livetv.ondemand.VodContinueTwins.collapse(items).partition { isSeriesTypeCW(it.contentType) }
     val latestPerShow = series
         .sortedByDescending { it.lastWatched }
         .distinctBy { it.contentId }
@@ -3545,6 +3546,8 @@ internal fun HomeViewModel.removeContinueWatchingPipeline(
         }
         return
     }
+    // Live TV fork: the same title's other copies (provider / addons) go with it.
+    val ids = listOf(contentId) + com.nuvio.tv.livetv.ondemand.VodContinueTwins.twinsOf(contentId)
     viewModelScope.launch {
         // Optimistic UI: remove the item from the CW list immediately
         // so the user sees instant feedback while the DataStore write propagates.
@@ -3552,25 +3555,27 @@ internal fun HomeViewModel.removeContinueWatchingPipeline(
             state.copy(
                 continueWatchingItems = state.continueWatchingItems.filterNot { item ->
                     when (item) {
-                        is ContinueWatchingItem.InProgress -> item.progress.contentId == contentId
-                        is ContinueWatchingItem.NextUp -> item.info.contentId == contentId
+                        is ContinueWatchingItem.InProgress -> item.progress.contentId in ids
+                        is ContinueWatchingItem.NextUp -> item.info.contentId in ids
                     }
                 },
                 upcomingItems = state.upcomingItems.filterNot { item ->
                     when (item) {
-                        is ContinueWatchingItem.InProgress -> item.progress.contentId == contentId
-                        is ContinueWatchingItem.NextUp -> item.info.contentId == contentId
+                        is ContinueWatchingItem.InProgress -> item.progress.contentId in ids
+                        is ContinueWatchingItem.NextUp -> item.info.contentId in ids
                     }
                 }
             )
         }
         val targetSeason = if (isNextUp) season else null
         val targetEpisode = if (isNextUp) episode else null
-        watchProgressRepository.removeProgress(
-            contentId = contentId,
-            season = targetSeason,
-            episode = targetEpisode
-        )
+        ids.forEach { id ->
+            watchProgressRepository.removeProgress(
+                contentId = id,
+                season = targetSeason,
+                episode = targetEpisode
+            )
+        }
     }
 }
 

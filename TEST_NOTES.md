@@ -22,3 +22,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Other
 - NuTube: the top bar no longer slides away when you scroll down to the videos; it stays put like on the other pages.
 - On Demand (Tidy View), NuTube and Music: Back works like Home too: first to the first card of the row, then the side menu, then Home.
+- Continue Watching: a movie or show you watched both from your provider (or its download) and from your addons shows once, at the spot you watched last. Removing it removes both.
