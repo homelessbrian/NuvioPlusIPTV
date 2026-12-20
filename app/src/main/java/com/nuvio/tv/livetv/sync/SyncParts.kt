@@ -77,6 +77,12 @@ internal class SyncParts(private val store: SharedPreferences) {
     fun keep(view:JSONObject,from:JSONObject)=JSONObject(com.nuvio.tv.settings.sharing.SharingTransfer.live(json(view),json(from),::keyIsOn).toString())
     fun freshen(local:JSONObject,remote:JSONObject)=keep(freshenLegacy(local,remote),local)
 
+    /** Keep unrelated phone settings intact. A stale badge copy alone can require one write. */
+    fun cloudUploadIfChanged(merged: JSONObject, remoteView: JSONObject, remote: JSONObject): JSONObject? {
+        val upload = if (merged.toString() == remoteView.toString()) remote else keep(merged, remote)
+        return GuideBadgeSync.forMobile(merged, upload).takeUnless { it === remote }
+    }
+
     private fun stripLegacy(data: JSONObject): JSONObject {
         if (allOn() && data.keys().asSequence().all(::keyIsOn)) return data
         val out = JSONObject()
