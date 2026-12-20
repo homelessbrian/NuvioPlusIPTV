@@ -527,6 +527,29 @@ class SportsProbeHostTest {
         assertEquals(0, fixture.opens)
     }
 
+    @Test fun `game highlights require that same visible game while standalone clips remain available`() = runTest {
+        val clip = SportsVideos.match(SportsVideos.Video("fixture", "Game", SportsVideos.Kind.HIGHLIGHTS,
+            "Fixture", 90, "https://fixture.invalid/clip.mp4"))
+        val f = Fixture(backgroundScope)
+        val game = f.known.value.single().copy(state = GameState.POST)
+        f.known.value = listOf(game, game.copy(id = "other", leagueId = "other-league"))
+        f.settings.value = f.settings.value.copy(showHighlights = true)
+        f.videos.value = mapOf("game" to listOf(clip), "other" to listOf(clip))
+        f.open()
+        runCurrent()
+        val allowed = f.host.playbackGuard(clip.channel, replay = true, replayGameId = "game")
+        assertTrue(allowed())
+        f.settings.value = f.settings.value.copy(hiddenLeagues = setOf(game.leagueId))
+        assertFalse(allowed())
+        f.settings.value = f.settings.value.copy(hiddenLeagues = emptySet())
+        f.videos.value = mapOf("other" to listOf(clip))
+        assertFalse(allowed())
+        val standalone = f.host.playbackGuard(clip.channel, replay = true, replayGameId = null)
+        assertTrue(standalone())
+        f.profile.value = 2
+        assertFalse(standalone())
+    }
+
     @Test fun `guide reuses channel checks only for multiple available feeds`() = runTest {
         val other = secondFeed()
         val f = Fixture(backgroundScope, guide = true, otherChannels = listOf(other))
@@ -604,7 +627,7 @@ class SportsProbeHostTest {
                 every { playlists } returns sources
             }
             val channelStore = mockk<LiveTvChannelStore> {
-                every { displayChannels } returns this@Fixture.channelList
+                every { allDisplayChannels } returns this@Fixture.channelList
             }
             val addons = mockk<AddonRepository> { every { getInstalledAddons() } returns this@Fixture.installed }
             val profiles = mockk<ProfileManager> {

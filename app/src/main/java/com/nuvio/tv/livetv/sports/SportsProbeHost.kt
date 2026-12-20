@@ -291,7 +291,11 @@ class SportsProbeHost @Inject constructor(
     }
 
     /** Capture the original selection before waiting for network cleanup. */
-    internal fun playbackGuard(candidate: LiveChannel, replay: Boolean = false): () -> Boolean {
+    internal fun playbackGuard(
+        candidate: LiveChannel,
+        replay: Boolean = false,
+        replayGameId: String? = gameId,
+    ): () -> Boolean {
         val selectedProfile = profiles.activeProfileId.value
         val selectedGame = gameId
         return {
@@ -299,7 +303,7 @@ class SportsProbeHost @Inject constructor(
                 (gameId == null || selectedGame == gameId) &&
                 (when {
                     guideSource != null -> allowed(candidate, selectedGame)
-                    replay -> replayAllowed(candidate)
+                    replay -> replayAllowed(candidate, replayGameId)
                     else -> playbackSourceAllowed(candidate)
                 })
         }
@@ -377,20 +381,23 @@ class SportsProbeHost @Inject constructor(
         }
     }
 
-    private fun replayAllowed(candidate: LiveChannel): Boolean {
+    private fun replayAllowed(candidate: LiveChannel, replayGameId: String?): Boolean {
         val sports = repository.settings.value
         if (!sports.showInSidebar) return false
-        // A Highlights & Recaps clip (and a UFC trailer) is the app's own video channel, built fresh from the league's
-        // official feeds: it is never in a game's published video list, so that list cannot be the test for it. The
-        // rules below (hidden leagues, hidden channels, parental locks) still apply.
-        val published = candidate.sourceId == SportsVideos.SOURCE_ID || (repository.vodMatches.value.keys + repository.videoMatches.value.keys).any { id ->
+        // Standalone Highlights and UFC trailers have no game. A video from a game page
+        // must still be published for that same game when the asynchronous lookup finishes.
+        if (replayGameId == null) {
+            if (candidate.sourceId != SportsVideos.SOURCE_ID) return false
+        } else {
+            val game = event(replayGameId) ?: return false
+            if (game.leagueId in sports.hiddenLeagues) return false
             val matches = SportsVideos.merge(
-                repository.vodMatches.value[id].orEmpty(), repository.videoMatches.value[id].orEmpty(),
+                repository.vodMatches.value[replayGameId].orEmpty(),
+                repository.videoMatches.value[replayGameId].orEmpty(),
                 sports.showHighlights, sports.showCondensed,
             )
-            matches.any { it.channel == candidate } && event(id)?.let { it.leagueId !in sports.hiddenLeagues } == true
+            if (matches.none { it.channel == candidate }) return false
         }
-        if (!published) return false
         val rules = currentRules() ?: return false
         return when (candidate.sourceId) {
             SportsAddonSource.SOURCE_ID -> rules.permitsAddon(candidate)
