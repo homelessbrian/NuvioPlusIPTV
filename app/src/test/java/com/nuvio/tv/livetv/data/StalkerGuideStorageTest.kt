@@ -17,7 +17,11 @@ import java.util.zip.GZIPInputStream
 import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -89,5 +93,44 @@ class StalkerGuideStorageTest {
         assertEquals("Game", repo.programs.value.getValue(row.key).single().title)
         repo.fillStalkerGuide(listOf(row), now)
         coVerify(exactly = 1) { client.channelDay(any(), any()) }
+    }
+
+    private suspend fun LiveTvRepository.readArchive() {
+        val parent = (LiveTvRepository::class.java.getDeclaredField("scope")
+            .apply { isAccessible = true }.get(this) as CoroutineScope).coroutineContext.job
+        val existing = parent.children.toSet()
+        loadXtreamArchive(listOf(row.copy(catchup = CatchupInfo("stalker", null, 7))))
+        withTimeout(10_000) { parent.children.filterNot { it in existing }.toList().joinAll() }
+    }
+
+    @Test fun shortHistoryOnlyRequestsIntersectingDates() = runBlocking {
+        every { prefs.activeProfileId } returns MutableStateFlow(1)
+        val repo = repository()
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(epgPastHours = 6)
+        val dates = mutableListOf<String>()
+        coEvery { client.archiveGuide("10", capture(dates)) } returns listOf(show)
+        repo.readArchive()
+        assertEquals("Game", repo.programs.value[row.key]?.firstOrNull()?.title)
+        org.junit.Assert.assertTrue(dates.size in 1..2)
+        assertEquals(dates.distinct(), dates)
+    }
+
+    @Test fun failureOnOlderDateKeepsTheGoodDayAndAllowsRetry() = runBlocking {
+        every { prefs.activeProfileId } returns MutableStateFlow(1)
+        val repo = repository()
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(epgPastHours = 48)
+        val past = show.copy(startMillis = now - 3_600_000, stopMillis = now - 60_000, archiveProgramId = "id")
+        var calls = 0
+        coEvery { client.archiveGuide("10", any()) } coAnswers {
+            when (++calls) {
+                1 -> listOf(past)
+                2 -> throw java.io.IOException("Unavailable date")
+                else -> emptyList()
+            }
+        }
+        repo.readArchive()
+        assertEquals("id", repo.programs.value[row.key]?.single()?.providerProgramId)
+        repo.readArchive()
+        org.junit.Assert.assertTrue(calls > 2)
     }
 }
