@@ -1583,7 +1583,10 @@ class LiveTvViewModel @Inject constructor(
         val byKey = channels.associateBy { it.key }
         val from = nowMs - s.epgPastHours.coerceAtLeast(1) * 3_600_000L - shift
         val to = nowMs + s.epgFutureDays.coerceAtLeast(1) * 24 * 3_600_000L - shift
-        return repository.searchAirings(query, channels.map { it.key }, from, to, limit = 150).mapNotNull { (key, p) ->
+        val guideNow = nowMs - shift
+        return repository.searchAirings(query, channels.map { it.key }, from, to, limit = 150) { key, p ->
+            p.stopMs > guideNow || byKey[key]?.let { CatchupUrlBuilder.isAvailable(it, p, guideNow) } == true
+        }.mapNotNull { (key, p) ->
             val ch = byKey[key] ?: return@mapNotNull null
             ch to if (shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift)
         }

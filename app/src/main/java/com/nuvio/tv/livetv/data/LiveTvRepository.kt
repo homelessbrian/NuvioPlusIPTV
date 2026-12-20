@@ -1926,16 +1926,23 @@ class LiveTvRepository @Inject constructor(
 
     /** Search reads its full requested window from SQLite, independent of the browsing cache. */
     /** Every airing of shows whose title contains [query] (see EpgDatabase.titleAirings). */
-    suspend fun searchAirings(query: String, channelKeys: List<String>, fromMs: Long, toMs: Long, limit: Int): List<Pair<String, EpgProgram>> =
+    suspend fun searchAirings(
+        query: String, channelKeys: List<String>, fromMs: Long, toMs: Long, limit: Int,
+        eligible: (String, EpgProgram) -> Boolean,
+    ): List<Pair<String, EpgProgram>> =
         withContext(Dispatchers.IO) {
             if (query.isBlank() || channelKeys.isEmpty()) return@withContext emptyList()
             // Asked by spot tag, answered by spot tag; listings are read by original tag.
             val askedByGuide = channelKeys.groupBy { guideKeyFor(it) }
             if (guideInDb) try {
                 val found = BackgroundWork.browsingRead { checkpoint ->
-                    guideDb.titleAirings(fromMs, toMs, query, askedByGuide.keys.toList(), limit, checkpoint)
+                    guideDb.titleAirings(fromMs, toMs, query, askedByGuide.keys.toList(), limit, checkpoint) { key, p ->
+                        askedByGuide[key].orEmpty().any { eligible(it, p) }
+                    }
                 }
-                return@withContext found.flatMap { (guideKey, p) -> askedByGuide[guideKey].orEmpty().map { it to p } }
+                return@withContext found.flatMap { (guideKey, p) ->
+                    askedByGuide[guideKey].orEmpty().filter { eligible(it, p) }.map { it to p }
+                }
                     .sortedBy { it.second.startMs }.take(limit)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -1946,6 +1953,7 @@ class LiveTvRepository @Inject constructor(
             channelKeys.asSequence().flatMap { key ->
                 loaded[guideKeyFor(key)].orEmpty().asSequence()
                     .filter { it.stopMs > fromMs && it.startMs < toMs && it.title.contains(query, ignoreCase = true) }
+                    .filter { eligible(key, it) }
                     .map { key to it }
             }.sortedBy { it.second.startMs }.take(limit).toList()
         }
