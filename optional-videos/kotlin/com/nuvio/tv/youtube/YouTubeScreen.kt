@@ -171,8 +171,8 @@ private const val YouTubeContentScale = 0.90f
 private const val ROW_GAP_DP = 14f
 /** Everything in a feed row except the picture: name 22 + gap 6 + card text 7+19+2+16+7 + row gap 14, plus a little room. */
 private const val ROW_CHROME_DP = 22f + 6f + 51f + ROW_GAP_DP + 4f
-/** How many feed rows fit on one screen: two whole rows and half of the next, so it's clear there's more below. */
-private const val ROWS_PER_SCREEN = 2.5f
+/** How many feed rows fit on one screen: two whole rows. */
+private const val ROWS_PER_SCREEN = 2f
 /** A row that arrives with fewer cards than this (YouTube's Home often sends only 5) loads its next page by itself. */
 private const val ROW_FILL_ITEMS = 12
 /** Small edge margin for the page. The side menu's own room comes from LocalForkPageInset. */
@@ -902,7 +902,7 @@ private fun Content(
               }.collect { (index, offset) -> onScrollPosition(index, offset) }
           }
           BoxWithConstraints(Modifier.fillMaxSize()) {
-          // Cards are sized so two and a half rows fit at the default Interface size: the row name, the
+          // Cards are sized so two rows fit at the default Interface size: the row name, the
           // gap and the card's text lines take ROW_CHROME_DP, the rest of the row's share of the page is
           // the 16:9 picture. A bigger Interface size makes everything bigger, so fewer rows fit (and more
           // with a smaller size), as on the other pages. "Posters per row" can still make the cards
