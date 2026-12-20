@@ -744,6 +744,7 @@ internal fun MusicNowPlayingDialog(
     val panels = remember { NowPlayingPanels() }
     MusicOverlayDialog(
         dismissOnBackPress = true,
+        holdScreenSaver = true,
         onDismiss = {
             when {
                 panels.showPlaylistPicker -> panels.showPlaylistPicker = false
@@ -760,6 +761,7 @@ internal fun MusicNowPlayingDialog(
 private fun MusicOverlayDialog(
     onDismiss: () -> Unit,
     dismissOnBackPress: Boolean = false,
+    holdScreenSaver: Boolean = false,
     content: @Composable () -> Unit
 ) {
     Dialog(
@@ -771,6 +773,8 @@ private fun MusicOverlayDialog(
             dismissOnClickOutside = false
         )
     ) {
+        // Remote presses here count as activity; Now playing also keeps the screen saver away while open.
+        com.nuvio.tv.ui.screens.ambient.AmbientWatchingWindow(watching = holdScreenSaver)
         MusicTextTheme {
             Box(Modifier.fillMaxSize()) {
                 content()

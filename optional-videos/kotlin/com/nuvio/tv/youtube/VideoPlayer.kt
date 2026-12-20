@@ -484,6 +484,8 @@ internal fun VideoPlayer(
     ) {
         // The player already fills the screen. Avoid a separate system dim layer for the
         // lifetime of the video, even when its bar is hidden.
+        // No screen saver while a video is open; remote presses here count as activity.
+        com.nuvio.tv.ui.screens.ambient.AmbientWatchingWindow(watching = true)
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         LaunchedEffect(window) {
             window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
