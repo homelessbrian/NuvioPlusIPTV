@@ -18,5 +18,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
-- NuTube Channels tab: opens on your first channel with its videos already showing; picking a channel shows its videos on the same screen instead of a separate page; Down from the top bar gets you back into the channel list again.
+- NuTube Subscriptions works like YouTube's now: your channels down the left (All, your top channels, then A to Z). All shows Most relevant, Shorts from your channels, then everything newest first. Pick a channel to see its videos on the same screen; the list shrinks to pictures while you browse videos and comes back with Left or Back. The separate Channels tab is gone (it's part of Subscriptions).
 - NuTube Shorts: the background behind a playing Short is now your theme's background instead of a blurry picture from the video.

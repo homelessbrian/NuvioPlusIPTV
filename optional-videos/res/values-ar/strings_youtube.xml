@@ -182,4 +182,10 @@
     <string name="nutube_details_comments">التفاصيل والتعليقات</string>
     <string name="nutube_chat_appearance">مظهر الدردشة</string>
     <string name="nutube_track_n">المسار %1$d</string>
+    <string name="nutube_subs_all">الكل</string>
+    <string name="nutube_subs_most_relevant">الأكثر صلة</string>
+    <string name="nutube_subs_latest">الأحدث</string>
+    <string name="nutube_subs_latest_videos">أحدث الفيديوهات</string>
+    <string name="nutube_subs_az">أ–ي</string>
+    <string name="nutube_subs_subscribed">مشترك</string>
 </resources>

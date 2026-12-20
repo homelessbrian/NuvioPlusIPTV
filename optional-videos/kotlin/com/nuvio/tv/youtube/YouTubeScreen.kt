@@ -22,7 +22,7 @@ import com.nuvio.tv.livetv.mui.MuiChrome
 import com.nuvio.tv.livetv.mui.MuiTopBarRowHeight
 import com.nuvio.tv.livetv.modern.ModernPrefs
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LiveTv
@@ -76,6 +76,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -242,10 +243,11 @@ fun YouTubeScreen(
     // to sit underneath that tab.
     val firstCardFocus = remember { FocusRequester() }
     var feedScrollToTopTick by remember { mutableIntStateOf(0) }
+    val hasFeed = state.rows.isNotEmpty() || state.grid.isNotEmpty() || state.subs != null
     val focusFeedFromTabs = {
-        if (state.rows.isNotEmpty() || state.grid.isNotEmpty()) feedScrollToTopTick++
+        if (hasFeed) feedScrollToTopTick++
     }
-    val tabsDownFocus = if (state.rows.isNotEmpty() || state.grid.isNotEmpty()) firstCardFocus else null
+    val tabsDownFocus = if (hasFeed) firstCardFocus else null
     // Down from the header should land on the tab you're actually on, not whichever tab
     // happens to sit underneath the search icon.
     val headerDownFocus = if (state.subTitle == null) selectedTabFocus else null
@@ -967,7 +969,8 @@ private fun Content(
           }
         }
 
-        state.tab == YtTab.CHANNELS && state.subTitle == null -> ChannelsSplit(state, viewModel, onPlay, canRequestInitialFocus, firstCardFocus, feedScrollToTopTick) { needsInitialFocus = false }
+        state.tab == YtTab.SUBSCRIPTIONS && state.subTitle == null && state.subs != null ->
+            SubscriptionsSplit(state, viewModel, onPlay, canRequestInitialFocus, firstCardFocus, feedScrollToTopTick) { needsInitialFocus = false }
 
         else -> {
             val gridState = rememberLazyGridState()
@@ -1045,181 +1048,474 @@ internal fun NuTubeCardRow(
     }
 }
 
+/** The Subscriptions channel list's "All" line (YouTube's newest-from-everyone page). */
+private const val SUBS_ALL = "all"
+
+/** One line of the Subscriptions channel list: "All" ([channel] null) or a channel. */
+private class SubsEntry(val key: String, val channel: YtItem?)
+
+private fun YtItem.channelKey(): String = channelId ?: source.reloadPageKey ?: title
+
 /**
- * Your subscribed channels as a list on the left, with the picked channel's videos beside it on the same screen. The
- * first channel is picked when the tab opens; OK on another channel loads its videos there and moves the highlight
- * onto them. Down from the top bar and Left from the videos land on the picked channel.
+ * Subscriptions, laid out like YouTube's: your channels down the left (All, the channels YouTube lists first, then
+ * A–Z), and beside them what's picked. All shows "Most relevant", the Shorts from your channels and then everything
+ * newest first; a channel shows its videos with its Shorts after the first row. The list shrinks to the channel
+ * pictures while the highlight is in the videos, so they get the width, and comes back with Left or Back.
  */
 @Composable
-private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay: (YtPlayable) -> Unit, needsInitialFocus: Boolean, firstFocus: FocusRequester? = null, scrollToTopTick: Int = 0, onInitialFocus: () -> Unit) {
+private fun SubscriptionsSplit(
+    state: YtUiState,
+    viewModel: YouTubeViewModel,
+    onPlay: (YtPlayable) -> Unit,
+    needsInitialFocus: Boolean,
+    firstFocus: FocusRequester? = null,
+    scrollToTopTick: Int = 0,
+    onInitialFocus: () -> Unit
+) {
+    val subs = state.subs ?: YtSubsPage()
     val preview by viewModel.preview.collectAsState()
-    // The channel whose videos are showing (kept when you come back from a video).
-    var selectedChannel by remember { mutableStateOf(preview.title?.takeIf { t -> state.grid.any { it.title == t } }) }
-    // Set by OK on a channel: once its videos arrive, the highlight moves onto the first one.
-    var focusVideosOnLoad by remember { mutableStateOf(false) }
-    val firstVideoFocus = remember { FocusRequester() }
-    val selectedFocus = remember { FocusRequester() }
-    val channelListState = rememberLazyListState()
-    val selectedIndex = state.grid.indexOfFirst { it.title == selectedChannel }.coerceAtLeast(0)
-    val pick = { channel: YtItem, moveToVideos: Boolean ->
-        selectedChannel = channel.title
-        focusVideosOnLoad = moveToVideos
-        viewModel.previewChannel(channel)
+    val entries = remember(subs.topChannels, subs.channels) {
+        buildList {
+            add(SubsEntry(SUBS_ALL, null))
+            subs.topChannels.forEach { add(SubsEntry("t:" + it.channelKey(), it)) }
+            subs.channels.forEach { add(SubsEntry("a:" + it.channelKey(), it)) }
+        }
     }
-    // Opening the tab: pick the first channel and show its videos, with the highlight on that channel (unless
-    // you're coming back from one of the videos, which takes the highlight itself).
-    LaunchedEffect(state.grid.isNotEmpty()) {
-        val first = state.grid.firstOrNull() ?: return@LaunchedEffect
-        if (selectedChannel == null) pick(first, false)
-        val returningToVideo = preview.title == selectedChannel &&
-            preview.items.any { it.kind == YtKind.VIDEO && it.videoId == viewModel.lastPlayedVideoId }
+    val azStart = 1 + subs.topChannels.size
+    var pickedKey by rememberSaveable { mutableStateOf(SUBS_ALL) }
+    val pickedIndex = entries.indexOfFirst { it.key == pickedKey }.takeIf { it >= 0 } ?: 0
+    val picked = entries[pickedIndex]
+    val pickedChannel = picked.channel
+    // The highlight is somewhere in the videos: the list shrinks to its pictures.
+    var inRows by remember { mutableStateOf(false) }
+    val listWidth by androidx.compose.animation.core.animateDpAsState(
+        if (inRows) 64.dp else 300.dp, tween(220), label = "subsList"
+    )
+    val pickedFocus = remember { FocusRequester() }
+    val rowsEntry = remember { FocusRequester() }
+    var focusRowsWhenReady by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    fun pick(entry: SubsEntry) {
+        pickedKey = entry.key
+        entry.channel?.let { viewModel.previewChannel(it) }
+        focusRowsWhenReady = true
+    }
+    suspend fun focusPicked() {
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == pickedIndex }) listState.scrollToItem(pickedIndex)
+        pickedFocus.requestFocusSoon()
+    }
+    // A channel picked before (this page was rebuilt): show its videos again.
+    LaunchedEffect(pickedKey) {
+        pickedChannel?.let { if (viewModel.preview.value.title != it.title) viewModel.previewChannel(it) }
+    }
+    val restoreId = viewModel.lastPlayedVideoId
+    val shown = if (pickedChannel == null) subs.relevant + subs.shorts + state.grid
+        else if (preview.title == pickedChannel.title) preview.items else emptyList()
+    val returningToVideo = needsInitialFocus && restoreId != null && shown.any { it.videoId == restoreId }
+    // Opening the page: the highlight starts on the picked line (All the first time), unless you're coming back
+    // from one of the videos, which takes it itself.
+    LaunchedEffect(entries.size > 1 || shown.isNotEmpty()) {
         if (needsInitialFocus && !returningToVideo) {
-            channelListState.scrollToItem(selectedIndex)
-            selectedFocus.requestFocusSoon()
+            focusPicked()
             onInitialFocus()
         }
     }
-    // Down from the top bar: back onto the picked channel.
+    // Down from the top bar: onto the picked line.
     var handledTick by remember { mutableIntStateOf(scrollToTopTick) }
     LaunchedEffect(scrollToTopTick) {
         if (scrollToTopTick > handledTick) {
             handledTick = scrollToTopTick
-            if (channelListState.layoutInfo.visibleItemsInfo.none { it.index == selectedIndex }) {
-                channelListState.scrollToItem(selectedIndex)
-            }
-            selectedFocus.requestFocusSoon()
+            focusPicked()
         }
     }
-    LaunchedEffect(focusVideosOnLoad, preview.title, preview.items.isNotEmpty()) {
-        if (focusVideosOnLoad && preview.title == selectedChannel && preview.items.isNotEmpty()) {
-            focusVideosOnLoad = false
-            firstVideoFocus.requestFocusSoon()
+    // OK on a line: once its videos are there, the highlight moves onto the first one.
+    val rightReady = pickedChannel == null || (preview.title == pickedChannel.title && preview.items.isNotEmpty())
+    LaunchedEffect(focusRowsWhenReady, rightReady, pickedKey) {
+        if (focusRowsWhenReady && rightReady) {
+            focusRowsWhenReady = false
+            rowsEntry.requestFocusSoon()
         }
     }
-    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    // Back from the videos brings the list back, onto the picked line.
+    BackHandler(enabled = inRows) { scope.launch { focusPicked() } }
+
+    Row(Modifier.fillMaxSize()) {
         LazyColumn(
-            state = channelListState,
-            modifier = Modifier.width(300.dp).fillMaxHeight().focusProperties {
-                // Coming into the list from the videos (Left) or the top bar lands on the picked channel.
+            state = listState,
+            modifier = Modifier.width(listWidth).fillMaxHeight().focusProperties {
+                // Coming into the list from the videos (Left) or the top bar lands on the picked line.
                 onEnter = {
-                    if (channelListState.layoutInfo.visibleItemsInfo.any { it.index == selectedIndex }) {
-                        selectedFocus.requestFocus(FocusDirection.Enter)
+                    if (listState.layoutInfo.visibleItemsInfo.any { it.index == pickedIndex }) {
+                        pickedFocus.requestFocus(FocusDirection.Enter)
                     }
                 }
             },
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            contentPadding = PaddingValues(bottom = 36.dp)
         ) {
-            itemsIndexed(state.grid) { i, channel ->
-                var focused by remember { mutableStateOf(false) }
-                var held by remember(channel.channelId) { mutableStateOf(false) }
-                var longFired by remember(channel.channelId) { mutableStateOf(false) }
-                LaunchedEffect(held, longFired) {
-                    if (held && !longFired) {
-                        delay(550)
-                        if (held && !longFired) {
-                            longFired = true
-                            viewModel.openMenu(channel)
+            itemsIndexed(entries, key = { _, e -> e.key }) { i, entry ->
+                Column {
+                    if (i == azStart && subs.channels.isNotEmpty()) SubsListHeading(collapsed = inRows)
+                    val isPicked = entry.key == pickedKey ||
+                        (entry.channel != null && pickedChannel != null && entry.channel.channelKey() == pickedChannel.channelKey())
+                    SubsChannelLine(
+                        entry = entry,
+                        picked = isPicked,
+                        collapsed = inRows,
+                        modifier = Modifier
+                            .then(if (i == pickedIndex) Modifier.focusRequester(pickedFocus) else Modifier)
+                            .then(if (i == pickedIndex && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier),
+                        onPick = { pick(entry) },
+                        onHold = { entry.channel?.let(viewModel::openMenu) }
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.width(16.dp))
+        BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().onFocusChanged { inRows = it.hasFocus }) {
+            val context = LocalContext.current
+            val gap = 14.dp
+            val cols = (YouTubeSettings.posterColumns(context) - if (inRows) 0 else 1).coerceAtLeast(2)
+            val cardWidth = (maxWidth - gap * (cols - 1)) / cols
+            if (pickedChannel == null) {
+                SubsAllFeed(state, subs, viewModel, onPlay, cols, cardWidth, gap, rowsEntry, restoreId.takeIf { returningToVideo }, onInitialFocus)
+            } else {
+                SubsChannelFeed(pickedChannel, preview, viewModel, onPlay, cols, cardWidth, gap, rowsEntry, restoreId.takeIf { returningToVideo }, onInitialFocus)
+            }
+        }
+    }
+}
+
+/** The "A–Z" heading above every channel in the list (a short line while the list is shrunk). */
+@Composable
+private fun SubsListHeading(collapsed: Boolean) {
+    if (collapsed) {
+        Box(Modifier.padding(vertical = 8.dp).width(28.dp).height(1.dp).background(Mui.Line))
+    } else {
+        Text(
+            stringResource(R.string.nutube_subs_az),
+            color = Mui.Dim,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp)
+        )
+    }
+}
+
+/** One line of the channel list: All or a channel. OK picks it; holding OK opens a channel's menu. */
+@Composable
+private fun SubsChannelLine(
+    entry: SubsEntry,
+    picked: Boolean,
+    collapsed: Boolean,
+    modifier: Modifier,
+    onPick: () -> Unit,
+    onHold: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    var held by remember(entry.key) { mutableStateOf(false) }
+    var longFired by remember(entry.key) { mutableStateOf(false) }
+    LaunchedEffect(held, longFired) {
+        if (held && !longFired && entry.channel != null) {
+            delay(550)
+            if (held && !longFired) {
+                longFired = true
+                onHold()
+            }
+        }
+    }
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        modifier
+            .then(if (collapsed) Modifier.width(52.dp) else Modifier.fillMaxWidth())
+            .height(if (entry.channel == null) 52.dp else 48.dp)
+            .clip(shape)
+            .background(if (focused) Mui.Focus else if (picked) Mui.Raised else Color.Transparent)
+            .border(3.dp, if (focused) Mui.accent else Color.Transparent, shape)
+            .onFocusChanged {
+                focused = it.isFocused
+                if (!it.isFocused) {
+                    held = false
+                    longFired = false
+                }
+            }
+            .onPreviewKeyEvent { e ->
+                val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+                if (!isOk) return@onPreviewKeyEvent false
+                when (e.type) {
+                    KeyEventType.KeyDown -> if (e.nativeKeyEvent.repeatCount == 0) {
+                        held = true
+                        longFired = false
+                    }
+                    KeyEventType.KeyUp -> {
+                        if (held && !longFired) onPick()
+                        held = false
+                        longFired = false
+                    }
+                }
+                true
+            }
+            .clickable(interactionSource = null, indication = null) { onPick() }
+            .padding(horizontal = if (collapsed) 8.dp else 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.Start
+    ) {
+        val channel = entry.channel
+        Box {
+            if (channel == null) {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(Mui.Raised), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.GridView, contentDescription = null, tint = Mui.Text, modifier = Modifier.size(20.dp))
+                }
+            } else {
+                AsyncImage(
+                    model = channel.thumbnail,
+                    contentDescription = if (collapsed) channel.title else null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(36.dp).clip(CircleShape)
+                )
+            }
+            // New videos since you last looked (YouTube's dot); on the picture while the list is shrunk.
+            if (collapsed && channel?.hasNew == true) {
+                Box(Modifier.align(Alignment.TopEnd).size(10.dp).clip(CircleShape).background(Mui.Bg).padding(2.dp).clip(CircleShape).background(Mui.accent))
+            }
+        }
+        if (!collapsed) {
+            Text(
+                channel?.title ?: stringResource(R.string.nutube_subs_all),
+                color = Mui.Text,
+                fontSize = if (channel == null) 16.sp else 15.sp,
+                fontWeight = if (channel == null) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(start = 12.dp)
+            )
+            if (channel?.hasNew == true) {
+                Box(Modifier.padding(start = 8.dp).size(8.dp).clip(CircleShape).background(Mui.accent))
+            }
+        }
+    }
+}
+
+/** A section heading in the Subscriptions videos (Most relevant, Shorts, Latest). */
+@Composable
+private fun SubsHeading(text: String, icon: ImageVector? = null) {
+    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = Mui.Text, modifier = Modifier.size(20.dp).padding(end = 6.dp))
+        Text(text, color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** A row of cards across the Subscriptions videos (Most relevant, Shorts). */
+@Composable
+private fun SubsCardRow(
+    items: List<YtItem>,
+    viewModel: YouTubeViewModel,
+    onPlay: (YtPlayable) -> Unit,
+    cardWidth: androidx.compose.ui.unit.Dp,
+    tall: Boolean,
+    entry: FocusRequester?,
+    restoreId: String?,
+    onInitialFocus: () -> Unit
+) {
+    val start = restoreId?.let { id -> items.indexOfFirst { it.videoId == id } }?.takeIf { it >= 0 } ?: 0
+    val rowState = rememberLazyListState(initialFirstVisibleItemIndex = start)
+    NuTubeCardRow(rowState, items.size) { i, modifier ->
+        val v = items[i]
+        ItemCard(
+            v, viewModel, modifier.width(cardWidth),
+            requestInitialFocus = restoreId != null && v.videoId == restoreId,
+            externalFocusRequester = if (i == 0) entry else null,
+            onInitialFocus = onInitialFocus,
+            onFocused = { viewModel.prefetch(v) },
+            onLongClick = { viewModel.openMenu(v) },
+            tall = tall
+        ) { viewModel.activate(v, items, onPlay) }
+    }
+}
+
+/** All: YouTube's "Most relevant" row, the Shorts from your channels, then everything newest first. */
+@Composable
+private fun SubsAllFeed(
+    state: YtUiState,
+    subs: YtSubsPage,
+    viewModel: YouTubeViewModel,
+    onPlay: (YtPlayable) -> Unit,
+    cols: Int,
+    cardWidth: androidx.compose.ui.unit.Dp,
+    gap: androidx.compose.ui.unit.Dp,
+    entry: FocusRequester,
+    restoreId: String?,
+    onInitialFocus: () -> Unit
+) {
+    val gridState = rememberLazyGridState()
+    LaunchedEffect(gridState, state.canLoadMore) {
+        snapshotFlow {
+            val info = gridState.layoutInfo
+            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 8
+        }.collect { nearEnd -> if (nearEnd) viewModel.loadMore() }
+    }
+    val restoredGrid = restoreId?.let { id -> state.grid.indexOfFirst { it.videoId == id } } ?: -1
+    val headerCount = (if (subs.relevant.isNotEmpty()) 2 else 0) + (if (subs.shorts.isNotEmpty()) 2 else 0) + 1
+    LaunchedEffect(restoredGrid) { if (restoredGrid >= 0) gridState.scrollToItem(headerCount + restoredGrid) }
+    val shortsWidth = cardWidth * 0.56f
+    val gridEntry = subs.relevant.isEmpty() && subs.shorts.isEmpty()
+    LazyVerticalGrid(
+        state = gridState,
+        columns = GridCells.Fixed(cols),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 36.dp),
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        val full: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
+        if (subs.relevant.isNotEmpty()) {
+            item(key = "h-relevant", span = full) {
+                SubsHeading(subs.relevantTitle ?: stringResource(R.string.nutube_subs_most_relevant))
+            }
+            item(key = "relevant", span = full) {
+                SubsCardRow(subs.relevant, viewModel, onPlay, cardWidth, tall = false, entry = entry, restoreId = restoreId, onInitialFocus = onInitialFocus)
+            }
+        }
+        if (subs.shorts.isNotEmpty()) {
+            item(key = "h-shorts", span = full) { SubsHeading(stringResource(R.string.nutube_tab_shorts), Icons.Default.Smartphone) }
+            item(key = "shorts", span = full) {
+                SubsCardRow(subs.shorts, viewModel, onPlay, shortsWidth, tall = true,
+                    entry = if (subs.relevant.isEmpty()) entry else null, restoreId = restoreId, onInitialFocus = onInitialFocus)
+            }
+        }
+        if (state.grid.isNotEmpty()) {
+            item(key = "h-latest", span = full) { SubsHeading(stringResource(R.string.nutube_subs_latest)) }
+            gridItemsIndexed(state.grid, key = { i, v -> "l:" + (v.videoId ?: i.toString()) }) { index, v ->
+                ItemCard(
+                    v, viewModel, Modifier,
+                    requestInitialFocus = restoreId != null && v.videoId == restoreId,
+                    externalFocusRequester = if (gridEntry && index == 0) entry else null,
+                    onInitialFocus = onInitialFocus,
+                    onFocused = { viewModel.prefetch(v) },
+                    onLongClick = { viewModel.openMenu(v) }
+                ) { viewModel.activate(v, state.grid, onPlay) }
+            }
+        }
+    }
+}
+
+/** A channel: its name and Subscribe, then its videos with its Shorts after the first row. */
+@Composable
+private fun SubsChannelFeed(
+    channel: YtItem,
+    preview: YouTubeViewModel.ChannelPreview,
+    viewModel: YouTubeViewModel,
+    onPlay: (YtPlayable) -> Unit,
+    cols: Int,
+    cardWidth: androidx.compose.ui.unit.Dp,
+    gap: androidx.compose.ui.unit.Dp,
+    entry: FocusRequester,
+    restoreId: String?,
+    onInitialFocus: () -> Unit
+) {
+    val items = if (preview.title == channel.title) preview.items else emptyList()
+    val videos = remember(items) { items.filterNot { it.isShorts } }
+    val shorts = remember(items) { items.filter { it.isShorts } }
+    val gridState = rememberLazyGridState()
+    LaunchedEffect(channel.channelKey()) { gridState.scrollToItem(0) }
+    LaunchedEffect(gridState, preview.canLoadMore, preview.title) {
+        snapshotFlow {
+            val info = gridState.layoutInfo
+            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 6
+        }.collect { nearEnd -> if (nearEnd) viewModel.previewMore() }
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            AsyncImage(
+                model = channel.thumbnail, contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.size(48.dp).clip(CircleShape)
+            )
+            Text(
+                channel.title, color = Mui.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 14.dp, end = 14.dp).weight(1f, fill = false)
+            )
+            channel.channelId?.let { id -> SubsSubscribeButton(id, viewModel) }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            LazyVerticalGrid(
+                state = gridState,
+                columns = GridCells.Fixed(cols),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 36.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                val full: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
+                if (videos.isNotEmpty()) item(key = "h-videos", span = full) { SubsHeading(stringResource(R.string.nutube_subs_latest_videos)) }
+                fun videoCard(scope: androidx.compose.foundation.lazy.grid.LazyGridScope, from: Int, to: Int) {
+                    for (index in from until to) {
+                        val v = videos[index]
+                        scope.item(key = "v:" + (v.videoId ?: index.toString())) {
+                            ItemCard(
+                                v, viewModel, Modifier,
+                                requestInitialFocus = restoreId != null && v.videoId == restoreId,
+                                externalFocusRequester = if (index == 0) entry else null,
+                                onInitialFocus = onInitialFocus,
+                                onFocused = { viewModel.prefetch(v) },
+                                onLongClick = { viewModel.openMenu(v) }
+                            ) { viewModel.activate(v, videos, onPlay) }
                         }
                     }
                 }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .then(if (i == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier)
-                        .then(if (i == selectedIndex && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier)
-                        .clip(RoundedCornerShape(10.dp))
-                        .border(3.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
-                        .onFocusChanged {
-                            focused = it.isFocused
-                            if (!it.isFocused) {
-                                held = false
-                                longFired = false
-                            }
-                            if (it.isFocused && i >= state.grid.size - 5) viewModel.loadMore()
-                        }
-                        // A held OK shows the channel's menu; a plain press loads its videos.
-                        .onPreviewKeyEvent { e ->
-                            val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
-                            if (!isOk) return@onPreviewKeyEvent false
-                            when (e.type) {
-                                KeyEventType.KeyDown -> {
-                                    if (e.nativeKeyEvent.repeatCount == 0) {
-                                        held = true
-                                        longFired = false
-                                    }
-                                }
-                                KeyEventType.KeyUp -> {
-                                    if (held && !longFired) pick(channel, true)
-                                    held = false
-                                    longFired = false
-                                }
-                            }
-                            true
-                        }
-                        .clickable { pick(channel, true) }
-                        .background(if (selectedChannel == channel.title) Mui.Raised else CardBg)
-                        .padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AsyncImage(
-                        model = channel.thumbnail,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                    )
-                    Text(
-                        channel.title,
-                        color = Color.White,
-                        fontSize = 15.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
+                val firstRow = minOf(cols, videos.size)
+                videoCard(this, 0, firstRow)
+                if (shorts.isNotEmpty()) {
+                    item(key = "h-shorts", span = full) { SubsHeading(stringResource(R.string.nutube_tab_shorts), Icons.Default.Smartphone) }
+                    item(key = "shorts", span = full) {
+                        SubsCardRow(shorts, viewModel, onPlay, cardWidth * 0.56f, tall = true,
+                            entry = if (videos.isEmpty()) entry else null, restoreId = restoreId, onInitialFocus = onInitialFocus)
+                    }
                 }
+                videoCard(this, firstRow, videos.size)
             }
-        }
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-            val gridState = rememberLazyGridState()
-            val restoredIndex = preview.items.indexOfFirst { it.kind == YtKind.VIDEO && it.videoId == viewModel.lastPlayedVideoId }
-            val initialIndex = if (restoredIndex >= 0) restoredIndex else preview.items.indexOfFirst { it.kind == YtKind.VIDEO }
-            LaunchedEffect(needsInitialFocus, restoredIndex) {
-                if (needsInitialFocus && restoredIndex >= 0) gridState.scrollToItem(restoredIndex)
-            }
-            // A newly picked channel starts at the top of its videos.
-            LaunchedEffect(preview.title) { if (restoredIndex < 0) gridState.scrollToItem(0) }
-            LaunchedEffect(gridState, preview.canLoadMore, preview.title) {
-                snapshotFlow {
-                    val info = gridState.layoutInfo
-                    (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 6
-                }.collect { nearEnd -> if (nearEnd) viewModel.previewMore() }
-            }
-            LazyVerticalGrid(
-                state = gridState,
-                columns = GridCells.Fixed(
-                    YouTubeSettings.posterColumns(androidx.compose.ui.platform.LocalContext.current)
-                ),
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                gridItemsIndexed(preview.items) { index, v ->
-                    ItemCard(v, viewModel, Modifier, requestInitialFocus = needsInitialFocus && restoredIndex >= 0 && index == restoredIndex, externalFocusRequester = if (index == initialIndex) firstVideoFocus else null, onInitialFocus = onInitialFocus, onFocused = { viewModel.prefetch(v) }, onLongClick = { viewModel.openMenu(v) }) { viewModel.activate(v, preview.items, onPlay) }
-                }
-            }
-            if (preview.loading && preview.items.isEmpty()) {
+            if (preview.loading && items.isEmpty()) {
                 CircularProgressIndicator(color = Mui.accent, modifier = Modifier.align(Alignment.Center))
             }
-            if (!preview.loading && preview.items.isEmpty()) {
-                Text(
-                    stringResource(R.string.nutube_choose_channel),
-                    color = Color.Gray,
-                    fontSize = 16.sp,
-                    modifier = Modifier.align(Alignment.Center)
-                )
+            if (!preview.loading && items.isEmpty() && preview.title == channel.title) {
+                Text(stringResource(R.string.nutube_nothing_here), color = Mui.Dim, fontSize = 16.sp, modifier = Modifier.align(Alignment.Center))
             }
         }
-        }
+    }
+}
+
+/** The channel heading's Subscribed / Subscribe button. Everyone in this list starts subscribed. */
+@Composable
+private fun SubsSubscribeButton(channelId: String, viewModel: YouTubeViewModel) {
+    var subscribed by remember(channelId) { mutableStateOf(true) }
+    var busy by remember(channelId) { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        Modifier
+            .height(38.dp)
+            .clip(shape)
+            .background(if (focused) Mui.Focus else if (subscribed) Mui.Raised else Mui.accent)
+            .border(3.dp, if (focused) Mui.accent else Color.Transparent, shape)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(interactionSource = null, indication = null) {
+                if (busy) return@clickable
+                busy = true
+                val next = !subscribed
+                viewModel.setSubscribed(channelId, next) { ok ->
+                    busy = false
+                    if (ok) subscribed = next
+                }
+            }
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            stringResource(if (subscribed) R.string.nutube_subs_subscribed else R.string.nutube_subscribe),
+            color = if (!subscribed && !focused) Mui.onAccent else Mui.Text,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 
@@ -1768,7 +2064,7 @@ private fun BoxScope.RowScrollCue(alignment: Alignment, icon: ImageVector) {
 }
 
 @Composable
-private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifier, requestInitialFocus: Boolean = false, upFocusRequester: FocusRequester? = null, externalFocusRequester: FocusRequester? = null, onInitialFocus: () -> Unit = {}, onFocused: () -> Unit, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifier, requestInitialFocus: Boolean = false, upFocusRequester: FocusRequester? = null, externalFocusRequester: FocusRequester? = null, onInitialFocus: () -> Unit = {}, onFocused: () -> Unit, onLongClick: (() -> Unit)? = null, tall: Boolean = false, onClick: () -> Unit) {
     var focused by remember(item.videoId) { mutableStateOf(false) }
     var opened by remember(item.videoId) { mutableStateOf(false) }
     // OK is held down on this poster (and whether that already counted as a long press).
@@ -1851,11 +2147,11 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
             .clickable(interactionSource = null, indication = null) { opened = true; onClick() }
     ) {
         // Shorts keep the regular 16:9 card shape: the vertical thumbnail is letterboxed
-        // instead of making the whole row taller.
+        // instead of making the whole row taller. A Shorts row ([tall]) uses the upright shape instead.
         // No panel behind the text: the title and channel sit on the page, and the highlight goes
         // around the picture.
         Box(
-            Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+            Modifier.fillMaxWidth().aspectRatio(if (tall) 9f / 16f else 16f / 9f)
                 .clip(RoundedCornerShape(14.dp))
                 .background(Color.Black)
                 .border(3.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(14.dp))
@@ -1863,7 +2159,7 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
             AsyncImage(
                 model = item.thumbnail,
                 contentDescription = null,
-                contentScale = if (item.isShorts) ContentScale.Fit else ContentScale.Crop,
+                contentScale = if (item.isShorts && !tall) ContentScale.Fit else ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
             if (focused && !opened && !sidebarExpanded && item.kind == YtKind.VIDEO && YouTubeSettings.videoPreviews(context)) {
@@ -2006,7 +2302,6 @@ private val YtTab.icon: ImageVector get() = when (this) {
     YtTab.NEWS -> Icons.Default.Newspaper
     YtTab.SPORTS -> Icons.Default.SportsSoccer
     YtTab.SHORTS -> Icons.Default.Smartphone
-    YtTab.CHANNELS -> Icons.Default.Groups
 }
 
 /**

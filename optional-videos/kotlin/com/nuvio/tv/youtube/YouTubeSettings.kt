@@ -160,11 +160,19 @@ object YouTubeSettings {
     }
 
     /** Names of the tabs you've turned off on the YouTube page. */
-    fun hiddenTabs(context: Context): Set<String> =
-        prefs(context, KEY_HIDDEN_TABS).getStringSet(KEY_HIDDEN_TABS, null)?.toSet() ?: emptySet()
+    fun hiddenTabs(context: Context): Set<String> {
+        val saved = prefs(context, KEY_HIDDEN_TABS).getStringSet(KEY_HIDDEN_TABS, null)?.toSet() ?: emptySet()
+        // The old Channels tab is part of Subscriptions now: if you kept Channels on, Subscriptions stays on.
+        return if (YtTab.SUBSCRIPTIONS.name in saved && OLD_CHANNELS_TAB !in saved) saved - YtTab.SUBSCRIPTIONS.name else saved
+    }
+
+    /** The name the Channels tab was saved under before it became part of Subscriptions. */
+    private const val OLD_CHANNELS_TAB = "CHANNELS"
 
     fun setTabVisible(context: Context, tab: YtTab, visible: Boolean) {
-        val next = hiddenTabs(context).toMutableSet().apply { if (visible) remove(tab.name) else add(tab.name) }
+        // Hiding Subscriptions also hides the old Channels name, so the rule in [hiddenTabs] doesn't bring it back.
+        val names = if (tab == YtTab.SUBSCRIPTIONS) listOf(tab.name, OLD_CHANNELS_TAB) else listOf(tab.name)
+        val next = hiddenTabs(context).toMutableSet().apply { if (visible) removeAll(names) else addAll(names) }
         prefs(context, KEY_HIDDEN_TABS).edit().putStringSet(KEY_HIDDEN_TABS, next).apply()
     }
 
@@ -192,6 +200,7 @@ object YouTubeSettings {
         val visible = visibleTabs(context)
         if (!rememberLastTab(context)) return visible.first()
         val saved = prefs(context, KEY_LAST_TAB).getString(KEY_LAST_TAB, null)
+            ?.let { if (it == OLD_CHANNELS_TAB) YtTab.SUBSCRIPTIONS.name else it }
         return visible.firstOrNull { it.name == saved } ?: visible.first()
     }
 

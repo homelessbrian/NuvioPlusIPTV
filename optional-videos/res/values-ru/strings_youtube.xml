@@ -182,4 +182,10 @@
     <string name="nutube_details_comments">Подробности и комментарии</string>
     <string name="nutube_chat_appearance">Вид чата</string>
     <string name="nutube_track_n">Дорожка %1$d</string>
+    <string name="nutube_subs_all">Все</string>
+    <string name="nutube_subs_most_relevant">Самые актуальные</string>
+    <string name="nutube_subs_latest">Новые</string>
+    <string name="nutube_subs_latest_videos">Новые видео</string>
+    <string name="nutube_subs_az">А–Я</string>
+    <string name="nutube_subs_subscribed">Вы подписаны</string>
 </resources>

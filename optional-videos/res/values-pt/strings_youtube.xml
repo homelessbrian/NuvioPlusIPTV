@@ -182,4 +182,10 @@
     <string name="nutube_details_comments">Detalhes e comentários</string>
     <string name="nutube_chat_appearance">Aparência do chat</string>
     <string name="nutube_track_n">Faixa %1$d</string>
+    <string name="nutube_subs_all">Tudo</string>
+    <string name="nutube_subs_most_relevant">Mais relevantes</string>
+    <string name="nutube_subs_latest">Mais recentes</string>
+    <string name="nutube_subs_latest_videos">Vídeos mais recentes</string>
+    <string name="nutube_subs_az">A–Z</string>
+    <string name="nutube_subs_subscribed">Inscrito</string>
 </resources>

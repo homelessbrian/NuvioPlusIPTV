@@ -182,4 +182,10 @@
     <string name="nutube_details_comments">Details en reacties</string>
     <string name="nutube_chat_appearance">Weergave van chat</string>
     <string name="nutube_track_n">Spoor %1$d</string>
+    <string name="nutube_subs_all">Alles</string>
+    <string name="nutube_subs_most_relevant">Meest relevant</string>
+    <string name="nutube_subs_latest">Nieuwste</string>
+    <string name="nutube_subs_latest_videos">Nieuwste video\'s</string>
+    <string name="nutube_subs_az">A–Z</string>
+    <string name="nutube_subs_subscribed">Geabonneerd</string>
 </resources>

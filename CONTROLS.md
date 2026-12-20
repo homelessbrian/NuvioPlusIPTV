@@ -366,7 +366,8 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Down** from the top bar | Goes to the first row of the page |
 | **Back** in a row | Like Home: first back to the row's first card, then the side menu, then Home. The top bar stays on screen while you scroll |
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
-| NuTube **Channels** tab | Opens on the first channel with its videos beside the list. **OK** on a channel shows its videos on the same screen and moves onto them (hold **OK**: channel menu) · **Left** from the videos and **Down** from the top bar go back to the channel you picked |
+| NuTube **Subscriptions** tab | Your channels down the left (**All**, YouTube's top channels, then **A–Z**). Opens on **All**: Most relevant, Shorts from your channels, then everything newest first. **OK** on a channel shows its videos on the same screen (Shorts after the first row) and moves onto them; hold **OK** on a channel: its menu |
+| In the Subscriptions videos | The channel list shrinks to pictures so the videos get the width · **Left** from the first column or **Back**: the full list comes back on the channel you picked · **Down** from the top bar also lands on that channel |
 
 ### NuTube videos
 | Button | Action |

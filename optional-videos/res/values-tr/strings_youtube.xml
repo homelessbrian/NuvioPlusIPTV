@@ -182,4 +182,10 @@
     <string name="nutube_details_comments">Ayrıntılar ve yorumlar</string>
     <string name="nutube_chat_appearance">Sohbet görünümü</string>
     <string name="nutube_track_n">Parça %1$d</string>
+    <string name="nutube_subs_all">Tümü</string>
+    <string name="nutube_subs_most_relevant">En alakalı</string>
+    <string name="nutube_subs_latest">En yeni</string>
+    <string name="nutube_subs_latest_videos">En yeni videolar</string>
+    <string name="nutube_subs_az">A–Z</string>
+    <string name="nutube_subs_subscribed">Abone olundu</string>
 </resources>
