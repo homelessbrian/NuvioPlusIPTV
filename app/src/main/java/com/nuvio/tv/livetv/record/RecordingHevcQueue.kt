@@ -134,7 +134,9 @@ internal class RecordingHevcQueue(
             }
             // A transition between screens/episodes must not briefly start an encoder.
             delay(settleMs)
-            if (blocked(rec)) return
+            // A reader can arrive after the first check. Re-enter the waiting path
+            // so the expiry of its grace period doesn't need another flow event.
+            if (blocked(rec)) continue
             val dir = File(rec.dir)
             val work = File(dir, WORK)
             try {
@@ -146,7 +148,7 @@ internal class RecordingHevcQueue(
                 val source = withContext(Dispatchers.IO) {
                     RecordingHevcBundle.prepare(dir, rec.id, rec.startedAtMs, work) { jobContext.ensureActive() }
                 }
-                if (blocked(rec)) return
+                if (blocked(rec)) continue
                 val output = File(work, "output.mp4")
                 val result = engine.convert(source.input, output) { progress ->
                     if (rec.id !in skipped) _state.value = State(rec.id, rec.title, context.getString(R.string.iptv_rec_hevc_converting), progress.coerceIn(0, 100), true)
@@ -155,12 +157,14 @@ internal class RecordingHevcQueue(
                 when (result) {
                     is HevcConversionResult.Skipped -> finish(rec, context.getString(R.string.iptv_rec_hevc_kept_original, HevcSkipReason.resolve(context, result.reason)))
                     is HevcConversionResult.Ready -> {
-                        if (blocked(rec)) return
-                        withContext(Dispatchers.IO) {
+                        if (blocked(rec)) continue
+                        val committed = withContext(Dispatchers.IO) {
                             currentCoroutineContext().ensureActive()
-                            if (blocked(rec)) throw CancellationException("Playback or recording started")
+                            if (blocked(rec)) return@withContext false
                             commit(rec, source, output, result.durationMs)
+                            true
                         }
+                        if (!committed) continue
                         finish(rec, context.getString(R.string.iptv_rec_hevc_saved, RecordingStorage.sizeLabel((source.bytes - result.bytes).coerceAtLeast(0))))
                     }
                 }
