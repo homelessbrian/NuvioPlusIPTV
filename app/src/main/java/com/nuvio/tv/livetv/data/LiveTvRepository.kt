@@ -2332,6 +2332,18 @@ class LiveTvRepository @Inject constructor(
     @Volatile private var archiveSpacingMs = 0L
     @Volatile private var apiFillReported = false
 
+    /** Only ask about the selected catch-up channel, and only when the stored guide runs out. */
+    internal suspend fun fillGuideHistory(channel: LiveChannel, from: Long, before: Long) {
+        if (channel.catchup == null || from >= before) return
+        val key = ChannelPlacement.baseKeyOf(channel.key)
+        if (key in archiveFetched || guideKeyFor(channel.key) != key) return
+        val generation = guideShowing.get()
+        val profile = prefs.activeProfileId.value
+        if (listingsBetween(key, from, before).isNotEmpty()) return
+        if (generation == guideShowing.get() && profile == prefs.activeProfileId.value &&
+            guideKeyFor(channel.key) == key) loadXtreamArchive(listOf(channel))
+    }
+
     /**
      * Past listings for Xtream catch-up channels, the way TiviMate gets them: many providers'
      * guide file only covers about a day back, while the Xtream API keeps the full catch-up

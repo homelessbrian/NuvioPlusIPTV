@@ -16,10 +16,38 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GuideRowStepsTest {
+    @Test fun extendedGridDoesNotExposeOlderCellsWhenMovingToALiveOnlyChannel() {
+        val hour = 3_600_000L
+        val now = 80 * hour + 20 * 60_000L
+        val shows = (0L..84).map { EpgProgram(it * hour, (it + 1) * hour, "Show $it") }
+        fun row(days: Int?, kept: Int = 72) = guideRowShows(shows, guideHistoryStart(now, days, kept), 84 * hour)
+        assertEquals(listOf("Show 80", "Show 81", "Show 82", "Show 83"), row(null).map { it.title })
+        assertEquals("Show 56", row(1).first().title)
+        assertEquals("Show 8", row(3).first().title)
+        assertEquals("Show 74", row(3, 6).first().title)
+        assertTrue(guideRowShows(shows, guideHistoryStart(now, null, 72), 50 * hour).isEmpty())
+    }
+
+    @Test fun rewindUsesTheCurrentChannelsHistoryEvenOnALongerSharedPage() {
+        val hour = 3_600_000L
+        val shows = (0L..9).map { EpgProgram(it * hour, (it + 1) * hour, "Show $it") }
+        val now = 6 * hour + 1
+        fun back(from: Int, earliest: Long, rewind: Boolean = true) =
+            previousGuideShow(shows, from * hour, earliest, 10 * hour, rewind)?.title
+        assertNull(back(6, now))
+        assertNull(back(5, now))
+        assertEquals("Show 6", back(7, now))
+        assertEquals("Show 4", back(6, 0))
+        assertEquals("Show 5", back(6, 0, rewind = false))
+        assertEquals("Show 5", back(6, 5 * hour))
+        assertNull(back(5, 5 * hour))
+    }
+
     @Test fun onlyRapidTapsInTheSameDirectionWaitForTheTitle() {
         val pace = GuideTitlePace()
         fun tap(direction: Int, time: Long): Long {

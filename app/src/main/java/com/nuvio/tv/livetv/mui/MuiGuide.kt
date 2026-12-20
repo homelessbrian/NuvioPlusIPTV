@@ -268,21 +268,11 @@ internal fun MuiGuide(
     fun englishOf(ch: LiveChannel) = ch.key in presentation.eventLabels ||
         com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in presentation.eventLabels
     fun listings(ch: LiveChannel) = (overrideOf(ch) ?: vm.programs.value[ch.key] ?: programs[ch.key]).orEmpty()
-    fun inWindow(ch: LiveChannel) = listings(ch).filter { it.stopMs > windowStart && it.startMs < windowEnd }
-    fun previousShow(ch: LiveChannel, before: Long): EpgProgram? {
-        var last: EpgProgram? = null
-        for (p in listings(ch)) {
-            if (p.stopMs > windowStart && p.startMs < minOf(before, windowEnd) &&
-                (last == null || p.startMs > last.startMs)) last = p
-        }
-        return last
-    }
-    /** The earliest time this channel's catch-up reaches (or the window's own start without catch-up). */
-    fun earliestFor(ch: LiveChannel): Long {
-        val c = ch.catchup ?: return baseStart
-        val back = minOf(c.days.coerceIn(1, 14) * 24L * 3_600_000L, settings.epgPastHours.coerceAtLeast(1) * 3_600_000L)
-        return minOf(baseStart, (now - back) / HALF_HOUR * HALF_HOUR)
-    }
+    fun earliestFor(ch: LiveChannel) = guideHistoryStart(now, ch.catchup?.days, settings.epgPastHours)
+    fun rowStart(ch: LiveChannel) = maxOf(windowStart, earliestFor(ch))
+    fun inWindow(ch: LiveChannel) = guideRowShows(listings(ch), rowStart(ch), windowEnd)
+    fun previousShow(ch: LiveChannel, before: Long, rewind: Boolean = false): EpgProgram? =
+        previousGuideShow(listings(ch), before, rowStart(ch), windowEnd, rewind)
     fun replayable(ch: LiveChannel, p: EpgProgram) =
         p.stopMs <= now && ch.catchup != null && com.nuvio.tv.livetv.data.CatchupUrlBuilder.isAvailable(ch, p, now)
 
@@ -471,10 +461,11 @@ internal fun MuiGuide(
 
     fun goBackEarlier(ch: LiveChannel, from: EpgProgram?) {
         if (pendingEarlier != null) return
-        val next = timeline.earlier(earliestFor(ch))
-        if (next == timeline) return
-        pendingEarlier = ch.key to (from?.startMs ?: now)
-        moveWindow(next)
+        val before = from?.startMs ?: now
+        val earliest = earliestFor(ch)
+        if (ch.catchup == null || before <= earliest) return
+        pendingEarlier = ch.key to before
+        moveWindow(timeline.earlier(earliest))
     }
 
     // Read focus in its own composition scope. A D-pad step updates the header and selected
@@ -529,6 +520,7 @@ internal fun MuiGuide(
             val (key, before) = pending
             val ch = edgeChannel
             if (ch != null && ch.key == key && (edgeShow == null || edgeShow.startMs == before) && !onName && !groupsOpen) {
+                if (previousShow(ch, before) == null) vm.fillGuideHistory(ch, rowStart(ch), before)
                 val prev = kotlinx.coroutines.withTimeoutOrNull(2_000) {
                     vm.programs.first { previousShow(ch, before) != null }
                     previousShow(ch, before)
@@ -903,10 +895,11 @@ internal fun MuiGuide(
                     } else if (!onName) {
                         val ch = on.first
                         val from = on.second?.startMs ?: now
-                        val target = from + if (forward) 2 * 3_600_000L else -2 * 3_600_000L
-                        val list = inWindow(ch)
-                        val to = list.firstOrNull { target >= it.startMs && target < it.stopMs }
-                            ?: if (forward) list.lastOrNull() else list.firstOrNull()
+                        val to = if (rewind) previousShow(ch, from, rewind = true) else {
+                            val target = from + 2 * 3_600_000L
+                            val list = inWindow(ch)
+                            list.firstOrNull { target in it.startMs until it.stopMs } ?: list.lastOrNull()
+                        }
                         if (to != null && to.startMs != on.second?.startMs) scope.launch { runCatching { reqFor(cellKey(ch, to)).requestFocus() } }
                         else if (rewind && ch.catchup != null) goBackEarlier(ch, on.second)
                     }
@@ -952,7 +945,7 @@ internal fun MuiGuide(
                     }
                     // Nothing earlier in the window yet: read more catch-up. At the end of the channel's
                     // catch-up a tap opens the groups, as in the classic guide.
-                    if (ch.catchup != null && windowStart > earliestFor(ch)) goBackEarlier(ch, p)
+                    if (ch.catchup != null && (p?.startMs ?: now) > earliestFor(ch)) goBackEarlier(ch, p)
                     else leftTap = !held
                     return@onPreviewKeyEvent true
                 }
@@ -1056,14 +1049,22 @@ internal fun MuiGuide(
                             Box(Modifier.width(totalW).fillMaxHeight()) {
                                 // The render margin moves every half hour. Reuse the page's
                                 // listings and gap order until the data or the page changes.
-                                val inWindow = remember(list, windowStart, windowEnd) {
-                                    list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
+                                // Up/Down, focus retries and the cells drawn here must agree on the row's history.
+                                val start = rowStart(ch)
+                                val inWindow = remember(list, start, windowEnd) {
+                                    guideRowShows(list, start, windowEnd)
                                 }
                                 // Remember focus on the temporary cell itself. A new listing
                                 // removes its focus node, so transfer to the same row in this
                                 // composition, before Android picks a toolbar button instead.
                                 var emptyCellFocused by remember(ch.key) { mutableStateOf(false) }
-                                if (inWindow.isNotEmpty() && emptyCellFocused && rowSel && !groupsOpen && !onName) {
+                                // A live-only row can lose its focused cell when the clock ticks over.
+                                val expired by remember(ch.key, start) {
+                                    androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+                                        selected?.let { (row, show) -> row.key == ch.key && show != null && show.stopMs <= start } == true
+                                    }
+                                }
+                                if ((expired || (inWindow.isNotEmpty() && emptyCellFocused)) && rowSel && !groupsOpen && !onName) {
                                     val target = inWindow.firstOrNull { it.isLive(nav.anchor) } ?: nearestShown(inWindow)
                                     val requester = reqFor(cellKey(ch, target))
                                     androidx.compose.runtime.SideEffect {
@@ -1389,6 +1390,31 @@ internal fun archiveRenderWindow(
 
 // Give a tap time to open groups before preparing the archive. Never pace navigation with this delay.
 private const val ARCHIVE_PREFETCH_DELAY_MS = 250L
+
+/** A shared page can extend much further back for a neighbouring channel than for this one. */
+internal fun guideHistoryStart(now: Long, catchupDays: Int?, keptHours: Int): Long {
+    if (catchupDays == null) return now
+    val hours = minOf(catchupDays.coerceIn(1, 14) * 24, keptHours.coerceAtLeast(1))
+    return (now - hours * 3_600_000L) / HALF_HOUR * HALF_HOUR
+}
+
+internal fun guideRowShows(shows: List<EpgProgram>, start: Long, end: Long) =
+    if (start >= end) emptyList() else shows.filter { it.stopMs > start && it.startMs < end }
+
+internal fun previousGuideShow(
+    listings: List<EpgProgram>, before: Long, earliest: Long, end: Long, rewind: Boolean,
+): EpgProgram? {
+    if (before <= earliest) return null
+    val target = maxOf(earliest, before - 2 * 3_600_000L)
+    var result: EpgProgram? = null
+    for (p in listings) {
+        if (p.stopMs <= earliest || p.startMs >= minOf(before, end)) continue
+        if (rewind && target in p.startMs until p.stopMs) return p
+        // Rewind falls back to the first available slot. Left steps back one programme.
+        if (result == null || (if (rewind) p.startMs < result.startMs else p.startMs > result.startMs)) result = p
+    }
+    return result
+}
 
 /** A tap at live opens groups. Once in catch-up, taps and repeats both step one show. */
 internal fun canStepLeft(show: EpgProgram?, now: Long, catchup: Boolean, held: Boolean): Boolean =

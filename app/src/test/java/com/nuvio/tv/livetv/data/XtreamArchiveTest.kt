@@ -51,8 +51,8 @@ class XtreamArchiveTest {
         field("http").set(repository, client)
     }
 
-    private fun answer(): Response {
-        val now = System.currentTimeMillis() / 1000
+    private fun answer(ageSeconds: Long = 0): Response {
+        val now = System.currentTimeMillis() / 1000 - ageSeconds
         val json = """{"epg_listings":[{"start_timestamp":${now - 600},"stop_timestamp":${now - 10},"title":"TmV3cw=="}]}"""
         return Response.Builder().request(Request.Builder().url(channel.url).build())
             .protocol(Protocol.HTTP_1_1).code(200).message("OK").body(json.toResponseBody()).build()
@@ -64,6 +64,40 @@ class XtreamArchiveTest {
         val existing = parent.children.toSet()
         repository.loadXtreamArchive(listOf(channel), missingOnly = true)
         withTimeout(10000) { parent.children.filterNot { it in existing }.toList().joinAll() }
+    }
+
+    private suspend fun rewind(ch: LiveChannel) {
+        val parent = (field("scope").get(repository) as CoroutineScope).coroutineContext.job
+        val existing = parent.children.toSet()
+        val now = System.currentTimeMillis()
+        repository.fillGuideHistory(ch, now - 6 * 3_600_000L, now - 1_800_000L)
+        withTimeout(10000) { parent.children.filterNot { it in existing }.toList().joinAll() }
+    }
+
+    @Test fun rewindPastShortGuideFetchesArchiveOnceAcrossCustomGroups() = runBlocking {
+        val live = channel.copy(catchup = CatchupInfo("xtream", null, 3))
+        val copy = live.copy(key = ChannelPlacement.keyFor(live.key, "custom:weekend"))
+        every { call.execute() } returns answer(3600)
+        rewind(copy)
+        rewind(live)
+        verify(exactly = 1) { call.execute() }
+        assertEquals("News", repository.programs.value[live.key]?.single()?.title)
+        assertNull(repository.programs.value[copy.key])
+    }
+
+    @Test fun rewindChecksDiskBeforeNetworkAndRespectsChannelEligibility() = runBlocking {
+        val live = channel.copy(catchup = CatchupInfo("xtream", null, 3))
+        field("guideInDb").setBoolean(repository, true)
+        every { db.channelRange(live.key, any(), any()) } answers {
+            listOf(EpgProgram(secondArg<Long>(), thirdArg<Long>(), "Saved"))
+        }
+        rewind(channel)
+        rewind(live)
+        val spot = ChannelPlacement.keyFor(live.key, "custom:local")
+        field("placementGuideKeys").set(repository, setOf(spot))
+        rewind(live.copy(key = spot))
+        verify(exactly = 1) { db.channelRange(any(), any(), any()) }
+        verify(exactly = 0) { call.execute() }
     }
 
     @Test fun revisitAfterNetworkFailureCanRecoverWithoutRestart() = runBlocking {
