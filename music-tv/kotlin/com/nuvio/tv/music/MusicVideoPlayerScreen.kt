@@ -47,6 +47,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -61,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
+import com.nuvio.tv.youtube.HttpStreamRecovery
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -120,6 +122,9 @@ internal fun MusicVideoPlayerScreen(
     val view = LocalView.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val musicState by MusicPlayer.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    val recovery = remember(video.videoId) { HttpStreamRecovery("Music video") }
+    DisposableEffect(recovery) { onDispose { recovery.cancel() } }
     var player by remember { mutableStateOf<ExoPlayer?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -179,8 +184,9 @@ internal fun MusicVideoPlayerScreen(
         val previous = player
         player = null
         previous?.release()
+        val resolver = MusicStreamResolver
         val stream = withContext(Dispatchers.IO) {
-            runCatching { MusicStreamResolver.resolve(video.videoId) }.getOrNull()
+            runCatching { resolver.resolve(video.videoId) }.getOrNull()
         }
         if (stream == null) {
             error = context.getString(R.string.music_video_load_failed)
@@ -222,8 +228,24 @@ internal fun MusicVideoPlayerScreen(
                     }
 
                     override fun onPlayerError(e: PlaybackException) {
-                        error = e.message ?: context.getString(R.string.music_video_play_failed)
-                        loading = false
+                        val owner = this@apply
+                        fun showFailure() {
+                            error = context.getString(R.string.music_video_play_failed)
+                            loading = false
+                        }
+                        if (recovery.attempt(
+                            scope, e, owner.currentPosition,
+                            eligible = player === owner && stream.refreshable && owner.playWhenReady,
+                            refresh = { resolver.refreshPlayback(stream) },
+                            current = { player === owner },
+                            resume = { fresh, position ->
+                                val source = DefaultMediaSourceFactory(com.nuvio.tv.youtube.videoDataSource(fresh.headers))
+                                    .createMediaSource(MediaItem.fromUri(fresh.url))
+                                owner.setMediaSource(source, position)
+                                owner.prepare()
+                            },
+                            failed = ::showFailure
+                        )) loading = true else showFailure()
                     }
                 })
             }

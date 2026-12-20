@@ -87,6 +87,9 @@ internal fun VideoPlayer(
     var failure by remember { mutableStateOf<String?>(null) }
     var active by remember { mutableStateOf(true) }
     var waiting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val recovery = remember { HttpStreamRecovery("NuTube") }
+    var refreshing by remember { mutableStateOf(false) }
     val info by details.state.collectAsState()
     var appearance by remember { mutableStateOf(loadChatAppearance(context)) }
     var controls by remember { mutableStateOf(false) }
@@ -110,6 +113,11 @@ internal fun VideoPlayer(
     }
     fun advance(previous: Boolean = false) {
         if (waiting) return
+        if (refreshing) {
+            recovery.cancel()
+            refreshing = false
+            failure = player.playerError?.errorCodeName
+        }
         waiting = true
         val unavailable = {
             waiting = false
@@ -138,7 +146,25 @@ internal fun VideoPlayer(
                 }?.takeIf { YouTubeMpdServer.hasTranslatedTrack(video.videoId, it) }
             }
             override fun onPlayerError(error: PlaybackException) {
-                failure = error.errorCodeName
+                fun showFailure() {
+                    refreshing = false
+                    failure = error.errorCodeName
+                }
+                val started = recovery.attempt(
+                    scope, error, player.currentPosition,
+                    eligible = active && !waiting && !video.isLive && player.playWhenReady,
+                    refresh = { feed.refreshPlayback(video) },
+                    current = { active && !waiting },
+                    resume = { fresh, position ->
+                        val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
+                            .createMediaSource(MediaItem.fromUri(fresh.url))
+                        player.setMediaSource(source, position)
+                        player.prepare()
+                        refreshing = false
+                    },
+                    failed = ::showFailure
+                )
+                if (started) refreshing = true else showFailure()
             }
             override fun onPlaybackStateChanged(state: Int) {
                 if (state != Player.STATE_ENDED || !active) return
@@ -167,6 +193,7 @@ internal fun VideoPlayer(
         prepare()
         onDispose {
             active = false
+            recovery.cancel()
             lifecycle.removeObserver(observer)
             player.removeListener(listener)
             player.clearVideoFrameMetadataListener(report)
@@ -189,7 +216,7 @@ internal fun VideoPlayer(
                 panel -> panel = false
                 chatOptions -> chatOptions = false
                 controls -> controls = false
-                waiting || failure != null -> onClose()
+                waiting || refreshing || failure != null -> onClose()
                 else -> handleVideoBack(player, view, onHome = {
                     val page = feed.state.value
                     if (page.tab != YtTab.HOME || page.subTitle != null || feed.canGoBack) {
@@ -212,7 +239,7 @@ internal fun VideoPlayer(
             if (panel || keyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
             when (keyEvent.keyCode) {
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> when {
-                    failure != null -> { failure = null; prepare(); true }
+                    failure != null -> { failure = null; player.prepare(); player.play(); true }
                     SponsorBlockUi.isShowing -> SponsorBlockUi.accept()
                     else -> false
                 }
@@ -283,7 +310,7 @@ internal fun VideoPlayer(
                     }
                 }
                 if (timeline.duration > 0L) YouTubeUpNext(video.videoId, feed, timeline, looping = looping)
-                if (failure != null || waiting) Text(
+                if (failure != null || waiting || refreshing) Text(
                     if (failure != null) "Playback stopped ($failure). Press OK to retry or Back to return." else "Loading…",
                     color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color.Black).padding(16.dp)
                 )
