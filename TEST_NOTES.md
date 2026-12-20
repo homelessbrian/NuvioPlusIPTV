@@ -19,4 +19,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- Music: Home opens at the top with the big picture, Quick picks and Your daily mixes, instead of scrolled down to Jump back in. Rows open at their first card instead of part-scrolled
 - NuTube: the top bar's tabs stretch all the way across again instead of stopping halfway, and the first tab's highlight isn't cut off. Down from the tabs goes to the first card. Rows keep the highlight on the left and slide the cards under it, like the other pages, and the first row no longer loads part-scrolled. A little more room under the top bar

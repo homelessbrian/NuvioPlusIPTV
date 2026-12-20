@@ -98,6 +98,7 @@ import com.music.bitchord.data.model.artworkAt
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import kotlin.math.max
+import kotlinx.coroutines.launch
 
 /** Nuvio One's Music palette: an ink canvas with album-derived violet/cyan light. */
 /**
@@ -106,11 +107,31 @@ import kotlin.math.max
  * card), never on whichever card happens to be under the highlight. Give the first card [first] as its modifier.
  */
 @Composable
-internal fun MusicCardRow(content: androidx.compose.foundation.lazy.LazyListScope.(first: Modifier) -> Unit) {
+internal fun MusicCardRow(
+    /** Changes when the row's cards are replaced (a refreshed list): the row goes back to its start unless you're in it. */
+    resetKey: Any? = null,
+    content: androidx.compose.foundation.lazy.LazyListScope.(first: Modifier) -> Unit,
+) {
     val first = remember { FocusRequester() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var focused by remember { mutableStateOf(false) }
+    // Set once you press a key in the row. Until then a highlight the page put here by itself while loading
+    // doesn't leave the row scrolled along when it moves on.
+    var used by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(resetKey) {
+        if (!focused && rowState.firstVisibleItemIndex + rowState.firstVisibleItemScrollOffset > 0) rowState.scrollToItem(0)
+    }
     com.nuvio.tv.livetv.mui.MuiRowScroll(27.dp) {
         LazyRow(
-            modifier = Modifier.muiRememberFocus(first),
+            state = rowState,
+            modifier = Modifier
+                .onFocusChanged {
+                    if (focused && !it.hasFocus && !used) scope.launch { rowState.scrollToItem(0) }
+                    focused = it.hasFocus
+                }
+                .onPreviewKeyEvent { used = true; false }
+                .muiRememberFocus(first),
             contentPadding = PaddingValues(horizontal = 27.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) { content(Modifier.focusRequester(first)) }

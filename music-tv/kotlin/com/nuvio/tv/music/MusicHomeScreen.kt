@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -146,9 +147,18 @@ private fun MusicHomeFeed(
     }
     val jumpBackSongs = recentSongs.filterNot { it.videoId in curatedIds }
 
+    // The feed fills in over a few moments: Jump back in can arrive before the hero, Quick picks and the daily
+    // mixes. The list keeps its place on whatever was first, so it opened scrolled down past them. Until you press
+    // a key in the feed, go back to the top whenever something new lands above.
+    var feedUsed by remember { mutableStateOf(false) }
+    val topSections = listOf(heroItem != null, state.curation.quickPicks.isNotEmpty(), state.curation.dailyMixes.isNotEmpty(), jumpBackSongs.isNotEmpty())
+    LaunchedEffect(topSections) {
+        if (!feedUsed && listState.firstVisibleItemIndex + listState.firstVisibleItemScrollOffset > 0) listState.scrollToItem(0)
+    }
+
     LazyColumn(
         state = listState,
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().onPreviewKeyEvent { feedUsed = true; false },
         contentPadding = PaddingValues(top = 22.dp, bottom = 18.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
@@ -292,7 +302,7 @@ internal fun MusicCuratedSongsRow(
     Column(Modifier.fillMaxWidth()) {
         MusicSectionHeader(title = title, subtitle = subtitle)
         Spacer(Modifier.height(10.dp))
-        MusicCardRow { first ->
+        MusicCardRow(resetKey = songs) { first ->
             itemsIndexed(
                 items = songs,
                 key = { index, song -> "${song.videoId}#$index" }
@@ -319,7 +329,7 @@ private fun MusicCuratedMixesRow(
             subtitle = stringResource(R.string.music_home_daily_mixes_sub)
         )
         Spacer(Modifier.height(10.dp))
-        MusicCardRow { first ->
+        MusicCardRow(resetKey = mixes) { first ->
             itemsIndexed(mixes, key = { _, mix -> mix.id }) { cardIndex, mix ->
                 val cover = mix.tracks.firstOrNull()
                 MusicCard(
