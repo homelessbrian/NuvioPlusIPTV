@@ -53,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -86,6 +85,7 @@ import androidx.tv.material3.Icon
 import coil3.compose.AsyncImage
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.mui.muiTakeFocus
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -441,24 +441,8 @@ internal fun ShortsPlayer(
             window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         }
         LaunchedEffect(sheet) { if (sheet == ShortsSheet.NONE) muiTakeFocus(rootFocus, 30L) }
-        BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
-            // The background: the Short's own picture at a tiny size, stretched over the screen, so it reads as a
-            // soft blur of its colours on every Android version (no blur effect needed).
-            val backdrop = remember(video.poster) {
-                coil3.request.ImageRequest.Builder(context).data(video.poster).size(16, 16).build()
-            }
-            AsyncImage(
-                model = backdrop, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.horizontalGradient(
-                        listOf(Color.Black.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.65f))
-                    )
-                )
-            )
-
+        // The background is the app theme's own (the same one the Modern pages draw), not a picture from the Short.
+        BoxWithConstraints(Modifier.fillMaxSize().muiScreenBackground()) {
             val frameHeight = maxHeight * 0.92f
             val frameWidth = frameHeight * ratio
             val frameCentre = maxWidth * 0.46f

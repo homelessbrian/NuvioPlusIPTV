@@ -18,3 +18,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- NuTube Shorts: the background behind a playing Short is now your theme's background instead of a blurry picture from the video.
