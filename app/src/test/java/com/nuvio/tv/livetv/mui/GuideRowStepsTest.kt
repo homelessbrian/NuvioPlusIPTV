@@ -38,7 +38,7 @@ class GuideRowStepsTest {
         val shows = (0L..9).map { EpgProgram(it * hour, (it + 1) * hour, "Show $it") }
         val now = 6 * hour + 1
         fun back(from: Int, earliest: Long, rewind: Boolean = true) =
-            previousGuideShow(shows, from * hour, earliest, 10 * hour, rewind)?.title
+            adjacentGuideShow(shows, from * hour, false, earliest, 10 * hour, rewind)?.title
         assertNull(back(6, now))
         assertNull(back(5, now))
         assertEquals("Show 6", back(7, now))
@@ -111,6 +111,34 @@ class GuideRowStepsTest {
             assertEquals(false, canStepLeft(past, now, catchup = false, held = held))
             assertEquals(true, canStepLeft(future, now, catchup = false, held = held))
         }
+    }
+
+    @Test fun horizontalStepsSkipGapsAndNeverJumpToPinnedShowsOffThePage() {
+        val clipped = EpgProgram(15, 35, "Long show")
+        val current = EpgProgram(40, 50, "Current")
+        val next = EpgProgram(65, 72, "After gap")
+        val row = listOf(EpgProgram(80, 90, "Later"), next, current, EpgProgram(10, 20, "Pinned"),
+            clipped, EpgProgram(40, 52, "Duplicate start"), EpgProgram(73, 78, "Last"))
+        assertEquals(clipped, adjacentGuideShow(row, 40, false, 20, 80))
+        assertEquals(next, adjacentGuideShow(row, 40, true, 20, 80))
+        assertNull(adjacentGuideShow(row, 15, false, 20, 80))
+        assertNull(adjacentGuideShow(row, 73, true, 20, 80))
+    }
+
+    @Test fun mediaKeysAlwaysLeaveTheCurrentShowEvenWhenItLastsSixHours() {
+        val hour = 3_600_000L
+        val row = listOf(
+            EpgProgram(11 * hour, 12 * hour, "Earlier"),
+            EpgProgram(12 * hour, 13 * hour, "Before"),
+            EpgProgram(13 * hour, 19 * hour + hour / 2, "Football"),
+            EpgProgram(19 * hour + hour / 2, 20 * hour, "After"),
+        )
+        fun jump(index: Int, forward: Boolean) =
+            adjacentGuideShow(row, row[index].startMs, forward, 0, 24 * hour, jump = true)
+        assertEquals(row[2], jump(0, true))
+        assertEquals(row[3], jump(2, true))
+        assertEquals(row[0], jump(2, false))
+        assertNull(jump(3, true))
     }
 
     @Test fun anEmptyCellCanOnlyRequestEarlierListingsOnACatchupHold() {

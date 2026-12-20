@@ -35,18 +35,29 @@ internal data class GuideTimeline(
         return copy(start = from, end = minOf(end, from + SPAN))
     }
 
+    /** Explicit Right at the last cell. Keep the focused cell attached during the read. */
+    fun later(showEnd: Long): GuideTimeline {
+        if (end >= limit) return this
+        val nextEnd = minOf(limit, end + if (start == origin) 6 * HOUR else PAGE)
+        val nextStart = maxOf(start, nextEnd / SLOT * SLOT - SPAN)
+        return if (showEnd <= nextStart) this else copy(start = nextStart, end = nextEnd)
+    }
+
     fun around(showStart: Long, showEnd: Long, earliest: Long = origin): GuideTimeline {
         if (start > earliest && showStart <= start + LEFT_MARGIN) {
             val next = earlier(earliest)
-            return if (next.end == end || showEnd <= next.end - RIGHT_MARGIN) next else this
+            // A long show can straddle the left edge and leave no focusable cell
+            // before it. Keep its successor in reach, but don't require the full
+            // prefetch margin. The forward guard below keeps this move stable.
+            val clippedLeft = showStart <= start && showEnd < next.end
+            return if (next.end == end || showEnd <= next.end - RIGHT_MARGIN || clippedLeft) next else this
         }
         // Leave room to step back once without immediately paging the other way.
         if (end >= limit || showEnd <= end - RIGHT_MARGIN) return this
-        val nextEnd = minOf(limit, end + if (start == origin) 6 * HOUR else PAGE)
-        val nextStart = maxOf(start, nextEnd / SLOT * SLOT - SPAN)
+        val next = later(showEnd)
         // An unusually long broadcast must not cause alternate reads of both edges.
-        if (nextStart > start && showStart <= nextStart + LEFT_MARGIN) return this
-        return copy(start = nextStart, end = nextEnd)
+        if (next.start > start && showStart <= next.start + LEFT_MARGIN) return this
+        return next
     }
 
     companion object {
