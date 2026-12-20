@@ -123,6 +123,12 @@ private fun Song.hasMusicVideo(): Boolean =
         !videoId.startsWith("webdav:") &&
         !videoId.startsWith("navidrome:")
 
+/** Queue picks and skip keys must start audio when there is no video to take over. */
+internal fun selectMusicQueueItem(queue: List<Song>, index: Int, select: (Song, Boolean) -> Unit) {
+    val song = queue.getOrNull(index) ?: return
+    select(song, !song.hasMusicVideo())
+}
+
 /**
  * The Music section: YouTube Music browsing, search and an audio-first player, in BitChord's
  * Apple-Music-inspired layout.
@@ -277,6 +283,13 @@ fun MusicScreen(
         }
     }
 
+    fun selectVideoQueue(index: Int) {
+        selectMusicQueueItem(MusicPlayer.state.value.queue, index) { song, playAudio ->
+            MusicPlayer.jumpTo(index, play = playAudio)
+            showVideoFor(song, 0L)
+        }
+    }
+
     fun skipVideo(direction: Int, auto: Boolean = false) {
         val s = MusicPlayer.state.value
         if (s.queue.isEmpty() || s.index !in s.queue.indices) return
@@ -298,17 +311,7 @@ fun MusicScreen(
             }
             return
         }
-        val next = s.queue[target]
-        // A local track has no video to open: start its audio and let showVideoFor
-        // hand the screen back to Now Playing.
-        MusicPlayer.jumpTo(target, play = !next.hasMusicVideo())
-        MusicPlayer.state.value.song?.let { showVideoFor(it, 0L) }
-    }
-
-    fun selectVideoQueue(index: Int) {
-        if (index !in MusicPlayer.state.value.queue.indices) return
-        MusicPlayer.jumpTo(index, play = false)
-        MusicPlayer.state.value.song?.let { showVideoFor(it, 0L) }
+        selectVideoQueue(target)
     }
 
     fun closeVideo(videoPositionMs: Long) {
