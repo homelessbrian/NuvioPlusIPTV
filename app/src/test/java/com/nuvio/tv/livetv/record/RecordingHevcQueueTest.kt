@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.record
 
 import android.content.Context
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.player.LiveWatching
 import com.nuvio.tv.livetv.record.optimize.AndroidHevcOptimizer
@@ -41,7 +42,11 @@ class RecordingHevcQueueTest {
 
     @Before fun setup() {
         root = Files.createTempDirectory("recording-hevc-queue").toFile()
-        context = mockk(relaxed = true) { every { applicationContext } returns this }
+        context = mockk(relaxed = true) {
+            every { applicationContext } returns this
+            every { getString(R.string.iptv_rec_hevc_waiting) } returns "waiting"
+            every { getString(R.string.iptv_rec_hevc_paused_off) } returns "disabled"
+        }
         engine = mockk { every { unavailableReason() } returns null }
         BackgroundWork.nuvioPlaying.value = false
         BackgroundWork.liveHold.value = false
@@ -120,7 +125,7 @@ class RecordingHevcQueueTest {
         withTimeout(5_000) { started.await() }
         assertTrue(BackgroundWork.recordingConversionActive.value)
         foreground.value = false
-        withTimeout(5_000) { stopped.await(); queue.state.first { it?.message == "Waiting until playback and recording stop" } }
+        withTimeout(5_000) { stopped.await(); queue.state.first { it?.message == "waiting" } }
         assertTrue(File(rec.dir, RecordingHevcQueue.PENDING).isFile)
         assertFalse(BackgroundWork.recordingConversionActive.value)
         assertFalse(File(rec.dir, ".hevc-work").exists())
@@ -141,7 +146,7 @@ class RecordingHevcQueueTest {
         foreground.value = true
         withTimeout(5_000) { started.await() }
         enabled.set(false); queue.changed()
-        withTimeout(5_000) { stopped.await(); queue.state.first { it?.message == "Paused: recording optimization is Off" } }
+        withTimeout(5_000) { stopped.await(); queue.state.first { it?.message == "disabled" } }
         assertTrue(File(rec.dir, RecordingHevcQueue.PENDING).isFile)
         queue.cancel(rec.id)
         assertFalse(File(rec.dir, RecordingHevcQueue.PENDING).exists())

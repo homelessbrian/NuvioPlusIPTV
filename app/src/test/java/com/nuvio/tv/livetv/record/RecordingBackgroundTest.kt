@@ -10,6 +10,7 @@ package com.nuvio.tv.livetv.record
 import android.content.ComponentName
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.res.Resources
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -24,6 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowPowerManager
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [28, 34])
@@ -61,7 +63,17 @@ class RecordingBackgroundTest {
     }
 
     @Test fun healthyServiceIsLeftAloneAndLostLockIsReacquired() {
-        val controller = Robolectric.buildService(LiveTvRecordingService::class.java).create()
+        val controller = Robolectric.buildService(LiveTvRecordingService::class.java)
+        // This host suite has no packaged app resources. Keep the service and its
+        // wake locks real, and supply only the notification text it needs to start.
+        val labels = object : Resources(app.assets, app.resources.displayMetrics, app.resources.configuration) {
+            override fun getText(id: Int): CharSequence = "recording-$id"
+        }
+        val service = controller.get()
+        ReflectionHelpers.setField(service, "mBase", object : ContextWrapper(service.baseContext) {
+            override fun getResources(): Resources = labels
+        })
+        controller.create()
         try {
             LiveTvRecordingService.start(context)
             controller.startCommand(0, 1)
