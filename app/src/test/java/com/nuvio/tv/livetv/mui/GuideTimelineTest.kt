@@ -84,6 +84,64 @@ class GuideTimelineTest {
         assertEquals(page, page.around(0, 24 * hour))
     }
 
+    @Test fun returningThroughAfternoonFootballCanReachTheMorningWithoutCatchup() {
+        val morning = 4 * hour + 50 * 60_000L
+        val kickoff = 13 * hour
+        val finish = 19 * hour + hour / 2
+        val opening = GuideTimeline.open(4 * hour, 24 * hour, morning, today = true, daysAhead = 3)
+        // Travel right past the game and then back to the first cell on the 2 PM page.
+        val afternoon = opening.around(20 * hour, 21 * hour)
+        assertEquals(14 * hour, afternoon.start)
+        val earlier = afternoon.around(kickoff, finish)
+        assertTrue("The preceding programme ends at 1 PM", earlier.start < kickoff)
+        assertTrue(earlier.end > finish)
+        assertEquals(earlier, earlier.around(kickoff, finish))
+        var page = earlier
+        for (i in 12 downTo 4) {
+            assertTrue(i * hour in page.start until page.end)
+            page = page.around(i * hour, (i + 1) * hour)
+        }
+        assertEquals(opening.origin, page.start)
+        assertTrue(morning in page.start until page.end)
+    }
+
+    @Test fun rightCrossesAnEdgeWhereLongShowPrefetchWouldReverse() {
+        val opening = GuideTimeline.open(4 * hour, 24 * hour, 5 * hour, today = true, daysAhead = 3)
+        val kickoff = 13 * hour
+        val finish = 25 * hour
+        // Auto-paging this cell in either direction would immediately request the other page.
+        assertEquals(opening, opening.around(kickoff, finish))
+        val next = opening.later(finish)
+        assertTrue(next.start < finish && finish < next.end)
+        assertEquals(next, next.around(kickoff, finish))
+        assertEquals(opening, opening.later(10 * hour))
+        var page = next
+        while (page.end < page.limit) {
+            val after = page.later(page.end)
+            assertTrue(after.start < page.end && after.end > page.end)
+            assertTrue(after.end - after.start < 17 * hour)
+            page = after
+        }
+        assertEquals(page, page.later(page.end))
+    }
+
+    @Test fun historyPagesReachTheConfiguredDayAndStopAtItsFirstSlot() {
+        val morning = 52 * hour + 50 * 60_000L
+        val opening = GuideTimeline.open(52 * hour, 72 * hour, morning, today = true, daysAhead = 3)
+        for (hours in listOf(1, 6, 24, 48)) {
+            val start = GuideTimeline.historyStart(morning, hours)
+            assertEquals((52 - hours) * hour + hour / 2, start)
+            var page = opening
+            repeat(8) {
+                val prior = page.earlier(start)
+                assertTrue(prior.start <= page.start && prior.end > page.start)
+                page = prior
+            }
+            assertEquals(start, page.start)
+            assertEquals(page, page.earlier(start))
+        }
+    }
+
     @Test fun catchupReusesTheWindowAndClampsTheLastPartialPage() {
         val origin = 7 * 24 * hour
         val page = GuideTimeline.open(origin, origin + 24 * hour, origin + hour, today = true, daysAhead = 3)

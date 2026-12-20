@@ -69,20 +69,48 @@ class GuideRowStepsTest {
         assertEquals(events, events.filter(repeats::accept))
     }
 
-    @Test fun leftAtLiveNeedsAHoldButEarlierShowsAllowTapsAndRepeats() {
+    @Test fun visibleShowsTakePriorityOverGroupsAndHistoryDoesNotRequireReplay() {
         val now = 100L
         val live = EpgProgram(now, now + 1, "Live")
         val past = EpgProgram(now - 1, now, "Earlier")
         val future = EpgProgram(now + 1, now + 2, "Next")
-        assertEquals(false, canStepLeft(live, now, catchup = true, held = false))
-        assertEquals(true, canStepLeft(live, now, catchup = true, held = true))
-        assertEquals(false, canStepLeft(live, now, catchup = false, held = true))
-        for (held in listOf(false, true)) {
-            assertEquals(true, canStepLeft(future, now, catchup = true, held = held))
-            assertEquals(true, canStepLeft(past, now, catchup = true, held = held))
-            assertEquals(false, canStepLeft(past, now, catchup = false, held = held))
-            assertEquals(true, canStepLeft(future, now, catchup = false, held = held))
+        for (catchup in listOf(false, true)) {
+            assertEquals(false, canStepLeft(live, now, catchup, held = false))
+            assertEquals(true, canStepLeft(live, now, catchup, held = true))
+            for (held in listOf(false, true)) {
+                assertEquals(true, canStepLeft(live, now, catchup, held, previousVisible = true))
+                assertEquals(true, canStepLeft(future, now, catchup, held))
+                assertEquals(true, canStepLeft(past, now, catchup, held))
+            }
         }
+    }
+
+    @Test fun horizontalStepsSkipGapsAndNeverJumpToPinnedShowsOffThePage() {
+        val clipped = EpgProgram(15, 35, "Long show")
+        val current = EpgProgram(40, 50, "Current")
+        val next = EpgProgram(65, 72, "After gap")
+        val row = listOf(EpgProgram(80, 90, "Later"), next, current, EpgProgram(10, 20, "Pinned"),
+            clipped, EpgProgram(40, 52, "Duplicate start"), EpgProgram(73, 78, "Last"))
+        assertEquals(clipped, adjacentGuideShow(row, 40, false, 20, 80))
+        assertEquals(next, adjacentGuideShow(row, 40, true, 20, 80))
+        assertNull(adjacentGuideShow(row, 15, false, 20, 80))
+        assertNull(adjacentGuideShow(row, 73, true, 20, 80))
+    }
+
+    @Test fun mediaKeysAlwaysLeaveTheCurrentShowEvenWhenItLastsSixHours() {
+        val hour = 3_600_000L
+        val row = listOf(
+            EpgProgram(11 * hour, 12 * hour, "Earlier"),
+            EpgProgram(12 * hour, 13 * hour, "Before"),
+            EpgProgram(13 * hour, 19 * hour + hour / 2, "Football"),
+            EpgProgram(19 * hour + hour / 2, 20 * hour, "After"),
+        )
+        fun jump(index: Int, forward: Boolean) =
+            adjacentGuideShow(row, row[index].startMs, forward, 0, 24 * hour, jump = true)
+        assertEquals(row[2], jump(0, true))
+        assertEquals(row[3], jump(2, true))
+        assertEquals(row[0], jump(2, false))
+        assertNull(jump(3, true))
     }
 
     @Test fun anEmptyCellCanOnlyRequestEarlierListingsOnACatchupHold() {
