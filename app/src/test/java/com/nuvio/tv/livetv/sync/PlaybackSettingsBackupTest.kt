@@ -27,7 +27,6 @@ class PlaybackSettingsBackupTest {
     private val usenet = mockk<UsenetSettings>()
     private val configuration = MutableStateFlow(UsenetConfiguration())
     private val enabled = MutableStateFlow(true)
-    private val aggressive = MutableStateFlow(true)
     private val tolerance = MutableStateFlow(300)
     private val audioEnabled = MutableStateFlow(false)
     private val sampling = MutableStateFlow(AudioSamplingMode.LOW)
@@ -45,10 +44,8 @@ class PlaybackSettingsBackupTest {
         every { AutoSyncPreferences.ensureLoaded(context) } just Runs
         every { AudioSyncFallback.initialize(context) } just Runs
         every { AutoSyncPreferences.enabled } returns enabled
-        every { AutoSyncPreferences.aggressiveMode } returns aggressive
         every { AutoSyncPreferences.syncToleranceMs } returns tolerance
         every { AutoSyncPreferences.setEnabled(context, any()) } answers { enabled.value = secondArg() }
-        every { AutoSyncPreferences.setAggressiveMode(context, any()) } answers { aggressive.value = secondArg() }
         every { AutoSyncPreferences.setSyncToleranceMs(context, any()) } answers { tolerance.value = secondArg() }
         every { AudioSyncSettings.fallbackEnabled } returns audioEnabled
         every { AudioSyncSettings.samplingMode } returns sampling
@@ -72,13 +69,11 @@ class PlaybackSettingsBackupTest {
         every { autoPreferences.contains(any()) } returns true
         every { audioPreferences.contains(any()) } returns true
         enabled.value = false
-        aggressive.value = false
         tolerance.value = 500
         audioEnabled.value = true
         sampling.value = AudioSamplingMode.HIGH
         val saved = JSONObject().also(backup::exportInto)
         enabled.value = true
-        aggressive.value = true
         tolerance.value = 0
         audioEnabled.value = false
         sampling.value = AudioSamplingMode.OFF
@@ -87,13 +82,27 @@ class PlaybackSettingsBackupTest {
         backup.restoreFrom(saved)
 
         assertFalse(enabled.value)
-        assertFalse(aggressive.value)
         assertEquals(500, tolerance.value)
         assertTrue(audioEnabled.value)
         assertEquals(AudioSamplingMode.HIGH, sampling.value)
         verify { AudioSyncFallback.initialize(context) }
         val roundtrip = JSONObject().also(backup::exportInto)
         assertEquals(saved.toString(), roundtrip.toString())
+    }
+
+    @Test fun `legacy aggressive mode is accepted on restore but not exported again`() {
+        val legacy = JSONObject()
+            .put(PlaybackSettingsBackup.AGGRESSIVE, entry("b", true))
+            .put(PlaybackSettingsBackup.TOLERANCE, entry("i", 500))
+
+        backup.validate(legacy)
+        backup.restoreFrom(legacy)
+
+        assertEquals(500, tolerance.value)
+        val saved = JSONObject()
+        backup.exportInto(saved, includeDefaults = true)
+        assertFalse(saved.has(PlaybackSettingsBackup.AGGRESSIVE))
+        assertEquals(500, saved.getJSONObject(PlaybackSettingsBackup.TOLERANCE).getInt("v"))
     }
 
     @Test fun `malformed subtitle family changes none of the valid preceding settings`() {
