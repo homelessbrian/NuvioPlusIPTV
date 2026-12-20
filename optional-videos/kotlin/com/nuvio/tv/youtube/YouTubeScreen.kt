@@ -773,10 +773,30 @@ fun YouTubeScreen(
     }
     }
 
+    // Download from a card's menu (hold OK): the same side menu as the player's Download button.
+    var downloadTarget by remember { mutableStateOf<YtDownloadTarget?>(null) }
+    downloadTarget?.let { target ->
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { downloadTarget = null },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            NuTubeDownloadSheet(target, viewModel) { downloadTarget = null }
+        }
+    }
     cardMenu?.let { open ->
         YouTubeItemMenuDialog(
             menu = open,
             onClose = { viewModel.closeMenu() },
+            onDownload = {
+                open.item.videoId?.let { id ->
+                    downloadTarget = YtDownloadTarget(
+                        videoId = id, title = open.item.title, channel = open.item.author,
+                        channelId = open.item.channelId, thumbnail = open.item.thumbnail,
+                        durationSec = badgeSeconds(open.item.badge),
+                    )
+                }
+                viewModel.closeMenu()
+            },
             onOpenChannel = {
                 open.item.channelId?.let { id ->
                     viewModel.openChannel(id, open.item.author?.takeIf { it.isNotBlank() } ?: open.item.title)
@@ -1818,6 +1838,7 @@ private fun AccountChip(
 private fun YouTubeItemMenuDialog(
     menu: YtItemMenu,
     onClose: () -> Unit,
+    onDownload: () -> Unit,
     onOpenChannel: () -> Unit,
     onOpenItem: () -> Unit,
     onToggleSubscribe: () -> Unit,
@@ -1928,6 +1949,9 @@ private fun YouTubeItemMenuDialog(
                 }
                 if (isVideo && hasChannel) {
                     MenuRow(stringResource(R.string.nutube_open_channel), firstRow, onClick = onOpenChannel)
+                }
+                if (isVideo && !menu.item.isLive && menu.item.videoId != null) {
+                    MenuRow(stringResource(R.string.nutube_download), if (hasChannel) null else firstRow, onClick = onDownload)
                 }
                 if (menu.item.kind == YtKind.CHANNEL) {
                     MenuRow(stringResource(R.string.nutube_open_channel), firstRow, onClick = onOpenItem)
@@ -2360,4 +2384,11 @@ private fun NuTubeMuiScale(content: @Composable () -> Unit) {
             LocalMuiScaled provides true,
         ) { content() }
     }
+}
+
+/** A card's length badge ("12:34", "1:02:03") in seconds; 0 when it isn't one. */
+internal fun badgeSeconds(badge: String?): Int {
+    val parts = badge?.trim()?.split(':')?.takeIf { it.size in 2..3 } ?: return 0
+    val numbers = parts.map { it.toIntOrNull() ?: return 0 }
+    return numbers.fold(0) { total, n -> total * 60 + n }
 }

@@ -501,6 +501,10 @@ internal fun MusicTrackRow(
     showArtwork: Boolean = true
 ) {
     var focused by remember { mutableStateOf(false) }
+    // Hold OK: the song's menu (Play, Download, Save songs to).
+    var menu by remember { mutableStateOf(false) }
+    val holdScope = androidx.compose.runtime.rememberCoroutineScope()
+    val hold = remember { MusicHold() }
     val background by animateColorAsState(
         targetValue = when {
             focused -> MusicPalette.surfaceFocused
@@ -515,6 +519,7 @@ internal fun MusicTrackRow(
             .fillMaxWidth()
             .height(64.dp)
             .onFocusChanged { focused = it.isFocused }
+            .onPreviewKeyEvent { e -> hold.onKey(e, holdScope) { menu = true } }
             .clickable(onClick = onClick)
             .clip(RoundedCornerShape(10.dp))
             .background(background)
@@ -583,6 +588,41 @@ internal fun MusicTrackRow(
             )
         }
     }
+    if (menu) MusicSongMenu(song, onPlay = onClick, onClose = { menu = false })
+}
+
+/** Tells a held OK from a press: [onKey] fires [onHold] after a moment and swallows that OK's release. */
+internal class MusicHold {
+    private var job: kotlinx.coroutines.Job? = null
+    private var fired = false
+
+    fun onKey(e: androidx.compose.ui.input.key.KeyEvent, scope: kotlinx.coroutines.CoroutineScope, onHold: () -> Unit): Boolean {
+        val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+        if (!ok) return false
+        return when (e.type) {
+            KeyEventType.KeyDown -> {
+                if (e.nativeKeyEvent.repeatCount == 0) {
+                    fired = false
+                    job?.cancel()
+                    job = scope.launch {
+                        kotlinx.coroutines.delay(HOLD_MS)
+                        fired = true
+                        onHold()
+                    }
+                }
+                fired
+            }
+            KeyEventType.KeyUp -> {
+                job?.cancel()
+                val was = fired
+                fired = false
+                was
+            }
+            else -> false
+        }
+    }
+
+    private companion object { const val HOLD_MS = 550L }
 }
 
 @Composable
@@ -669,7 +709,7 @@ internal fun MusicPill(
     )
     val background by animateColorAsState(
         targetValue = when {
-            selected -> MusicPalette.text
+            selected -> MusicPalette.accent
             focused -> MusicPalette.surfaceFocused
             else -> MusicPalette.surface
         },
@@ -688,8 +728,9 @@ internal fun MusicPill(
                 width = 2.dp,
                 color = when {
                     !focused -> Color.Transparent
-                    selected -> MusicPalette.accent
-                    else -> MusicPalette.text
+                    // On the theme colour's fill the ring is the text colour, so it still shows.
+                    selected -> Mui.Text
+                    else -> Mui.accent
                 },
                 shape = RoundedCornerShape(50)
             )
@@ -703,7 +744,7 @@ internal fun MusicPill(
     ) {
         Text(
             text = label,
-            color = if (selected) MusicPalette.background else MusicPalette.text,
+            color = if (selected) Mui.onAccent else MusicPalette.text,
             fontSize = if (compact) 12.sp else 14.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1
@@ -778,10 +819,10 @@ internal fun MusicErrorState(
         Row(
             Modifier
                 .clip(RoundedCornerShape(50))
-                .background(if (focused) MusicPalette.text else MusicPalette.surfaceRaised)
+                .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surfaceRaised)
                 .border(
                     2.dp,
-                    if (focused) MusicPalette.text else MusicPalette.border,
+                    if (focused) Mui.accent else MusicPalette.border,
                     RoundedCornerShape(50)
                 )
                 .onFocusChanged { focused = it.isFocused }

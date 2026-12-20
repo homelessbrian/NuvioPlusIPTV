@@ -459,7 +459,7 @@ private fun SourcePill(
             .clip(RoundedCornerShape(50))
             .background(
                 when {
-                    focused && enabled -> MusicPalette.text
+                    focused && enabled -> MusicPalette.surfaceFocused
                     primary -> MusicPalette.accent
                     else -> MusicPalette.surfaceRaised
                 }
@@ -480,8 +480,8 @@ private fun SourcePill(
             contentDescription = null,
             tint = when {
                 !enabled -> MusicPalette.textMuted
-                focused -> MusicPalette.background
-                primary -> MusicPalette.background
+                focused -> Mui.Text
+                primary -> Mui.onAccent
                 else -> MusicPalette.text
             },
             modifier = Modifier.size(16.dp)
@@ -490,8 +490,8 @@ private fun SourcePill(
             text = label,
             color = when {
                 !enabled -> MusicPalette.textMuted
-                focused -> MusicPalette.background
-                primary -> MusicPalette.background
+                focused -> Mui.Text
+                primary -> Mui.onAccent
                 else -> MusicPalette.text
             },
             fontSize = 12.sp,

@@ -174,7 +174,11 @@ data class YtPlayable(
     /** A vertical Short: it opens in the Shorts screen instead of the regular player. */
     val isShorts: Boolean = false,
     /** When this was looked up. YouTube's stream links stop working after a few hours. */
-    val lookedUpAt: Long = android.os.SystemClock.elapsedRealtime()
+    val lookedUpAt: Long = android.os.SystemClock.elapsedRealtime(),
+    /** The copy saved in Downloads ([url] is the file): played as it is, with nothing looked up again. */
+    val saved: Boolean = false,
+    /** Start at the beginning instead of where it was left. */
+    val fromStart: Boolean = false,
 ) {
     /** Still safe to play from, without asking YouTube again. */
     val isFresh: Boolean get() = android.os.SystemClock.elapsedRealtime() - lookedUpAt < 20 * 60 * 1000L
@@ -1338,35 +1342,9 @@ class YouTubeViewModel(
     private fun resolveBlocking(
         videoId: String, title: String, poster: String?, ensureActive: () -> Unit = {},
     ): YtPlayable {
-        // Start from the default client every time. The TV client can spend 20+ seconds on its
-        // SABR/PO-token path before we switch; VISIONOS returns plain DASH quickly.
-        runCatching { service.resetPlaybackClient() }
         val startedAt = android.os.SystemClock.elapsedRealtime()
-        val deadline = startedAt + LOOKUP_BUDGET_MS
         fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
-        // Keep the engine's scheduler and VPN transport. Its default Rx adapter throws an
-        // internal error for a null format. Carry the nullable payload inside a non-null reply.
-        val info = try {
-            lookupVideoFormats(
-                maxSwitches = MAX_CLIENT_SWITCHES,
-                remainingMs = { (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L) },
-                read = { remaining ->
-                    ensureActive()
-                    val media = service.mediaItemService
-                    RxHelper.fromCallable { FormatReply(media.getFormatInfo(videoId)) }
-                        .timeout(minOf(LOOKUP_TIMEOUT_MS, remaining), TimeUnit.MILLISECONDS)
-                        .blockingFirst().info
-                },
-                playable = ::playable,
-                switchClient = {
-                    ensureActive()
-                    Log.i(TAG, "Trying another playback client after ${since()}ms")
-                    service.switchNextClientNow()
-                },
-            ) ?: error(text(R.string.nutube_no_stream))
-        } catch (_: TimeoutException) {
-            error(text(R.string.nutube_lookup_timeout))
-        }
+        val info = formatInfo(videoId, ensureActive)
         if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
         if (!info.isLive) {
             runCatching { info.createStoryboard() }.getOrNull()?.let { YouTubeStoryboards.put(videoId, it) }
@@ -1403,6 +1381,54 @@ class YouTubeViewModel(
             headers,
             isLive = info.isLive
         )
+    }
+
+    /**
+     * YouTube's answer for [videoId] from a client whose links play (see [playable]), switching clients when one
+     * doesn't. Shared by playback and Download, so both get the same links.
+     */
+    private fun formatInfo(videoId: String, ensureActive: () -> Unit = {}): MediaItemFormatInfo {
+        // Start from the default client every time. The TV client can spend 20+ seconds on its
+        // SABR/PO-token path before we switch; VISIONOS returns plain DASH quickly.
+        runCatching { service.resetPlaybackClient() }
+        val startedAt = android.os.SystemClock.elapsedRealtime()
+        val deadline = startedAt + LOOKUP_BUDGET_MS
+        fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
+        // Keep the engine's scheduler and VPN transport. Its default Rx adapter throws an
+        // internal error for a null format. Carry the nullable payload inside a non-null reply.
+        return try {
+            lookupVideoFormats(
+                maxSwitches = MAX_CLIENT_SWITCHES,
+                remainingMs = { (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L) },
+                read = { remaining ->
+                    ensureActive()
+                    val media = service.mediaItemService
+                    RxHelper.fromCallable { FormatReply(media.getFormatInfo(videoId)) }
+                        .timeout(minOf(LOOKUP_TIMEOUT_MS, remaining), TimeUnit.MILLISECONDS)
+                        .blockingFirst().info
+                },
+                playable = ::playable,
+                switchClient = {
+                    ensureActive()
+                    Log.i(TAG, "Trying another playback client after ${since()}ms")
+                    service.switchNextClientNow()
+                },
+            ) ?: error(text(R.string.nutube_no_stream))
+        } catch (_: TimeoutException) {
+            error(text(R.string.nutube_lookup_timeout))
+        }
+    }
+
+    /**
+     * The qualities [item] can be downloaded in (best first), each with its picture and sound files' links. Only H.264
+     * pictures with AAC sound: those go into an MP4 every TV plays. Throws with a message to show when there are none.
+     */
+    suspend fun downloadChoices(item: YtDownloadTarget): List<YtDownloadChoice> = withContext(Dispatchers.IO) {
+        val info = formatInfo(item.videoId)
+        if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
+        if (info.isLive) error(text(R.string.nutube_dl_err_live))
+        youTubeDownloadChoices(info.adaptiveFormats.orEmpty(), info.clientInfo?.userAgent.orEmpty(), item.videoId)
+            .ifEmpty { error(text(R.string.nutube_dl_err_none)) }
     }
 
     private class FormatReply(val info: MediaItemFormatInfo?)

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Scarica</string>
+    <string name="nutube_downloaded">Scaricato</string>
+    <string name="nutube_dl_where_shown">Salvato in Download › Video</string>
+    <string name="nutube_dl_saved">Salvato in Download</string>
+    <string name="nutube_dl_in_progress">Download in corso…</string>
+    <string name="nutube_dl_finding">Ricerca delle qualità…</string>
+    <string name="nutube_dl_save_to">Salva in</string>
+    <string name="nutube_dl_save_videos_to">Salva i video YouTube in</string>
+    <string name="nutube_dl_save_videos_hint">Dove vanno i download di NuTube. Senza una cartella dedicata, vanno con gli altri download.</string>
+    <string name="nutube_dl_same_as_downloads">Come gli altri download</string>
+    <string name="nutube_dl_same_as_downloads_in">Come gli altri download (%1$s)</string>
+    <string name="nutube_dl_own_folder">Una cartella dedicata</string>
+    <string name="nutube_dl_downloads">Download</string>
+    <string name="nutube_dl_not_chosen">Non ancora scelta</string>
+    <string name="nutube_dl_save_downloads_to">Salva i download in</string>
+    <string name="nutube_dl_videos">Video</string>
+    <string name="nutube_dl_none_saved">Nessun video scaricato. Usa Scarica nel lettore di NuTube.</string>
+    <string name="nutube_dl_watched">Visto al %1$d%%</string>
+    <string name="nutube_dl_resume">Riprendi</string>
+    <string name="nutube_dl_play_from_start">Riproduci dall\'inizio</string>
+    <string name="nutube_dl_open_channel">Apri canale</string>
+    <string name="nutube_dl_err_expired">Il link di download di questo video è scaduto. Aprilo in NuTube e scegli di nuovo Scarica.</string>
+    <string name="nutube_dl_err_sound">Questo video non ha un file audio da salvare.</string>
+    <string name="nutube_dl_err_live">Le dirette non si possono scaricare.</string>
+    <string name="nutube_dl_err_none">Questo video non si può scaricare.</string>
+</resources>

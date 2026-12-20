@@ -392,7 +392,7 @@ fun MusicScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 26.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0x33FF6B6B))
+                        .background(MusicPalette.error.copy(alpha = 0.2f))
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
                     Text(
@@ -689,6 +689,17 @@ fun MusicScreen(
                 }
             )
         }
+    }
+
+    // A song was picked to download before any download folder was chosen: ask where downloads go, then carry on.
+    val songsWaiting by MusicDownloads.state.collectAsState()
+    val folderProfile = com.nuvio.tv.livetv.ondemand.activeDownloadProfile()
+    if (songsWaiting.needsFolder.isNotEmpty() && folderProfile != null) {
+        com.nuvio.tv.livetv.ondemand.PlaylistDownloadFolderPicker(
+            profile = folderProfile,
+            onChosen = { MusicDownloads.folderAnswered(true) },
+            onDismiss = { MusicDownloads.folderAnswered(false) },
+        )
     }
 
     if (showParty) {

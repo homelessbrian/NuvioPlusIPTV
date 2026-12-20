@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Transferir</string>
+    <string name="nutube_downloaded">Transferido</string>
+    <string name="nutube_dl_where_shown">Guardado em Transferências › Vídeos</string>
+    <string name="nutube_dl_saved">Guardado em Transferências</string>
+    <string name="nutube_dl_in_progress">A transferir…</string>
+    <string name="nutube_dl_finding">A procurar qualidades…</string>
+    <string name="nutube_dl_save_to">Guardar em</string>
+    <string name="nutube_dl_save_videos_to">Guardar vídeos do YouTube em</string>
+    <string name="nutube_dl_save_videos_hint">Para onde vão as transferências do NuTube. Sem uma pasta própria, ficam com as outras transferências.</string>
+    <string name="nutube_dl_same_as_downloads">Igual às outras transferências</string>
+    <string name="nutube_dl_same_as_downloads_in">Igual às outras transferências (%1$s)</string>
+    <string name="nutube_dl_own_folder">Uma pasta própria</string>
+    <string name="nutube_dl_downloads">Transferências</string>
+    <string name="nutube_dl_not_chosen">Ainda não escolhida</string>
+    <string name="nutube_dl_save_downloads_to">Guardar transferências em</string>
+    <string name="nutube_dl_videos">Vídeos</string>
+    <string name="nutube_dl_none_saved">Ainda não há vídeos transferidos. Use Transferir no leitor do NuTube.</string>
+    <string name="nutube_dl_watched">Visto %1$d%%</string>
+    <string name="nutube_dl_resume">Retomar</string>
+    <string name="nutube_dl_play_from_start">Reproduzir do início</string>
+    <string name="nutube_dl_open_channel">Abrir canal</string>
+    <string name="nutube_dl_err_expired">O link de transferência deste vídeo expirou. Abra-o no NuTube e escolha Transferir novamente.</string>
+    <string name="nutube_dl_err_sound">Este vídeo não tem ficheiro de som para guardar.</string>
+    <string name="nutube_dl_err_live">As emissões em direto não podem ser transferidas.</string>
+    <string name="nutube_dl_err_none">Este vídeo não pode ser transferido.</string>
+</resources>

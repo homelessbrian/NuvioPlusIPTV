@@ -614,6 +614,8 @@ internal fun MuiTitleRow(
     progress: Float? = null,
     /** Shown before [tag]: e.g. a single recording's NEW / Watched / minutes left. */
     state: (@Composable () -> Unit)? = null,
+    /** A wide (16:9) picture instead of a poster, for a NuTube video. */
+    wide: Boolean = false,
 ) {
     MuiFocusBox(
         modifier = modifier.fillMaxWidth().onPreviewKeyEvent { e ->
@@ -633,7 +635,7 @@ internal fun MuiTitleRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.width(78.dp).height(112.dp).clip(RoundedCornerShape(8.dp)).background(Mui.LogoBg), contentAlignment = Alignment.Center) {
+            Box(Modifier.width(if (wide) 150.dp else 78.dp).height(if (wide) 84.dp else 112.dp).clip(RoundedCornerShape(8.dp)).background(Mui.LogoBg), contentAlignment = Alignment.Center) {
                 if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else MuiLogo(logo, height = 32.dp, name = logoName)
                 if (progress != null && !watched) {

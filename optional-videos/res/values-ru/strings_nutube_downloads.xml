@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Скачать</string>
+    <string name="nutube_downloaded">Скачано</string>
+    <string name="nutube_dl_where_shown">Сохранено в Загрузки › Видео</string>
+    <string name="nutube_dl_saved">Сохранено в Загрузках</string>
+    <string name="nutube_dl_in_progress">Загрузка…</string>
+    <string name="nutube_dl_finding">Поиск качества…</string>
+    <string name="nutube_dl_save_to">Сохранять в</string>
+    <string name="nutube_dl_save_videos_to">Сохранять видео YouTube в</string>
+    <string name="nutube_dl_save_videos_hint">Куда попадают загрузки NuTube. Без отдельной папки они сохраняются вместе с другими загрузками.</string>
+    <string name="nutube_dl_same_as_downloads">Как другие загрузки</string>
+    <string name="nutube_dl_same_as_downloads_in">Как другие загрузки (%1$s)</string>
+    <string name="nutube_dl_own_folder">Отдельная папка</string>
+    <string name="nutube_dl_downloads">Загрузки</string>
+    <string name="nutube_dl_not_chosen">Ещё не выбрано</string>
+    <string name="nutube_dl_save_downloads_to">Сохранять загрузки в</string>
+    <string name="nutube_dl_videos">Видео</string>
+    <string name="nutube_dl_none_saved">Скачанных видео пока нет. Используйте «Скачать» в плеере NuTube.</string>
+    <string name="nutube_dl_watched">Просмотрено %1$d%%</string>
+    <string name="nutube_dl_resume">Продолжить</string>
+    <string name="nutube_dl_play_from_start">Смотреть сначала</string>
+    <string name="nutube_dl_open_channel">Открыть канал</string>
+    <string name="nutube_dl_err_expired">Ссылка для скачивания этого видео устарела. Откройте его в NuTube и снова выберите «Скачать».</string>
+    <string name="nutube_dl_err_sound">У этого видео нет звукового файла для сохранения.</string>
+    <string name="nutube_dl_err_live">Прямые трансляции нельзя скачать.</string>
+    <string name="nutube_dl_err_none">Это видео нельзя скачать.</string>
+</resources>

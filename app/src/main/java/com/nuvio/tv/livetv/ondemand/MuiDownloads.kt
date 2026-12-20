@@ -30,6 +30,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.SmartDisplay
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
@@ -89,6 +92,8 @@ import com.nuvio.tv.livetv.mui.muiTopBarRow
 internal const val MUI_DL_ALL = 0
 internal const val MUI_DL_MOVIES = 1
 internal const val MUI_DL_SERIES = 2
+/** NuTube (YouTube) videos; the tab shows once one has been downloaded. */
+internal const val MUI_DL_VIDEOS = 3
 
 /** Title, the All / Movies / Series tabs, where downloads are saved, Move All and the settings button. */
 @Composable
@@ -96,6 +101,8 @@ internal fun MuiDownloadsHeader(
     tab: Int,
     savingText: String?,
     folderChosen: Boolean,
+    /** Some NuTube videos are downloaded: the Videos tab shows. */
+    showVideos: Boolean = false,
     canMoveAll: Boolean,
     tabReqs: List<FocusRequester>,
     folderRequester: FocusRequester,
@@ -114,7 +121,8 @@ internal fun MuiDownloadsHeader(
                 Triple(stringResource(R.string.mui_dl_all), Icons.Filled.Apps, MUI_DL_ALL),
                 Triple(stringResource(R.string.iptv_od_movies), Icons.Filled.Movie, MUI_DL_MOVIES),
                 Triple(stringResource(R.string.iptv_od_series), Icons.Filled.VideoLibrary, MUI_DL_SERIES),
-            ).forEach { (text, icon, index) ->
+            ).let { if (showVideos) it + Triple(stringResource(R.string.nutube_dl_videos), Icons.Filled.SmartDisplay, MUI_DL_VIDEOS) else it }
+            .forEach { (text, icon, index) ->
                 MuiTopRound(
                     icon, text,
                     selected = tab == index,
@@ -195,17 +203,26 @@ internal fun MuiDownloadsTab(
     onMove: (List<String>) -> Unit,
     onRemoveShow: (String) -> Unit,
     onRemoveOne: (VodDownload) -> Unit,
+    /** Plays a saved NuTube video (from the beginning when asked). */
+    onPlayVideo: (VodDownload, Boolean) -> Unit = { d, _ -> onOk(d) },
+    /** Opens a saved NuTube video's channel in NuTube; null when NuTube is off. */
+    onOpenChannel: ((VodDownload) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val pairs = remember(entries) { entries.map { it to it.shown() } }
-    val titles = remember(pairs, tab) {
-        val movies = if (tab == MUI_DL_SERIES) emptyList() else pairs.filter { !it.second.series }.map { DlMovie(it.first) }
-        val shows = if (tab == MUI_DL_MOVIES) emptyList() else groupShows(pairs).map { DlShow(it) }
-        (movies + shows).sortedByDescending { it.recency }
+    val pairs = remember(entries) { entries.filter { !it.video }.map { it to it.shown() } }
+    val titles = remember(pairs, entries, tab) {
+        val movies = if (tab == MUI_DL_SERIES || tab == MUI_DL_VIDEOS) emptyList() else pairs.filter { !it.second.series }.map { DlMovie(it.first) }
+        val shows = if (tab == MUI_DL_MOVIES || tab == MUI_DL_VIDEOS) emptyList() else groupShows(pairs).map { DlShow(it) }
+        val videos = if (tab == MUI_DL_ALL || tab == MUI_DL_VIDEOS) entries.filter { it.video }.map { DlMovie(it) } else emptyList()
+        (movies + shows + videos).sortedByDescending { it.recency }
     }
     if (titles.isEmpty()) {
         MuiText(
-            stringResource(if (tab == MUI_DL_SERIES) R.string.iptv_od_no_episodes_saved else R.string.iptv_od_no_movies),
+            stringResource(when (tab) {
+                MUI_DL_SERIES -> R.string.iptv_od_no_episodes_saved
+                MUI_DL_VIDEOS -> R.string.nutube_dl_none_saved
+                else -> R.string.iptv_od_no_movies
+            }),
             size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp),
         )
         return
@@ -272,10 +289,12 @@ internal fun MuiDownloadsTab(
                 when (item) {
                     is DlMovie -> {
                         val d = item.d
-                        title = d.shown().show
+                        title = if (d.video) d.title else d.shown().show
                         poster = d.poster
                         sub = when {
                             d.id in offline -> stringResource(R.string.iptv_od_not_connected, d.folderLabel)
+                            d.video && d.status == VodDownloadStatus.COMPLETE ->
+                                listOfNotNull(d.channel.takeIf { it.isNotBlank() }, RecordingStorage.sizeLabel(context, d.bytes)).joinToString(" · ")
                             d.status == VodDownloadStatus.COMPLETE -> listOfNotNull(d.year?.toString(), RecordingStorage.sizeLabel(context, d.bytes)).joinToString(" · ")
                             else -> d.downloadStatusLabel()
                         }
@@ -298,6 +317,7 @@ internal fun MuiDownloadsTab(
                     title = title,
                     sub = sub,
                     extra = extra,
+                    wide = item is DlMovie && item.d.video,
                     onFocus = { focusedKey = item.key },
                     onLong = { if (item is DlShow) onOpenShow(item.key) else onOptions((item as DlMovie).d) },
                     onClick = {
@@ -306,6 +326,22 @@ internal fun MuiDownloadsTab(
                     },
                 )
             }
+        }
+
+        // ---- A NuTube video: its picture, channel and facts, Resume / Play from start / Open channel / Move To / Remove.
+        if (shown is DlMovie && shown.d.video) {
+            MuiDownloadVideoCard(
+                d = shown.d,
+                offline = shown.d.id in offline,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                onBackToList = { (rowReqs[shown.key] ?: rowReqs.values.firstOrNull())?.let { runCatching { it.requestFocus() } } },
+                onPlay = { fromStart -> if (shown.d.status == VodDownloadStatus.COMPLETE) onPlayVideo(shown.d, fromStart) else onOk(shown.d) },
+                onChannel = onOpenChannel?.takeIf { shown.d.channelId != null }?.let { openIt -> { openIt(shown.d) } },
+                onOptions = { onOptions(shown.d) },
+                onMove = { onMove(listOf(shown.d.id)) },
+                onRemove = { onRemoveOne(shown.d) },
+            )
+            return@Row
         }
 
         // ---- A movie: its details card (backdrop, description, Play / Move To / Remove).
@@ -573,6 +609,105 @@ private fun MuiDownloadMovieCard(
                 if (active) androidx.compose.material.icons.Icons.Filled.Close else androidx.compose.material.icons.Icons.Filled.Delete,
                 stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download),
                 requester = if (noFirst && !complete) firstReq else null, modifier = if (noFirst && !complete) toList else Modifier,
+                onLong = onOptions, onClick = onRemove,
+            )
+        }
+        MuiText(
+            listOfNotNull(d.folderLabel.takeIf { it.isNotBlank() }, stringResource(R.string.mui_dl_shared_hint)).joinToString(" · "),
+            size = 12, color = Mui.Dim, modifier = Modifier.padding(horizontal = 26.dp, vertical = 12.dp),
+        )
+    }
+}
+
+/** A saved NuTube video's card on the Downloads page: its picture, channel, length, quality and size, and how far you watched. */
+@Composable
+private fun MuiDownloadVideoCard(
+    d: VodDownload,
+    offline: Boolean,
+    modifier: Modifier,
+    onBackToList: () -> Unit,
+    onPlay: (fromStart: Boolean) -> Unit,
+    onChannel: (() -> Unit)?,
+    onOptions: () -> Unit,
+    onMove: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val context = LocalContext.current
+    val complete = d.status == VodDownloadStatus.COMPLETE
+    val failed = d.status == VodDownloadStatus.FAILED
+    val active = d.status == VodDownloadStatus.QUEUED || d.status == VodDownloadStatus.DOWNLOADING
+    // Where it was left in NuTube (the same place whether it was watched online or from this copy).
+    val watched = remember(d.videoId, d.status) { com.nuvio.tv.youtube.YouTubeProgress.localPercent(context, d.videoId) }
+    val resume = complete && !offline && watched in 1..94
+    val firstReq = remember(d.id) { FocusRequester() }
+    Column(
+        modifier.clip(RoundedCornerShape(20.dp)).background(Mui.Card)
+            .focusProperties { enter = { firstReq } }
+            .focusGroup()
+            .onPreviewKeyEvent { e ->
+                if (e.key == Key.Menu && e.type == KeyEventType.KeyDown) { onOptions(); true } else false
+            },
+    ) {
+        val minutes = d.durationSec.takeIf { it > 0 }?.let { s ->
+            if (s >= 3600) "%d:%02d:%02d".format(Locale.US, s / 3600, s % 3600 / 60, s % 60) else "%d:%02d".format(Locale.US, s / 60, s % 60)
+        }
+        MuiTitleHero(
+            backdrop = d.poster,
+            logo = null,
+            title = d.title,
+            facts = listOfNotNull(
+                d.channel.takeIf { it.isNotBlank() },
+                minutes,
+                d.height.takeIf { it > 0 }?.let { "${it}p" },
+                when {
+                    offline -> stringResource(R.string.iptv_od_not_connected, d.folderLabel)
+                    complete -> RecordingStorage.sizeLabel(context, d.bytes)
+                    else -> d.downloadStatusLabel()
+                },
+                if (complete && watched > 0) stringResource(R.string.nutube_dl_watched, watched) else null,
+            ),
+            description = if (failed) d.error else null,
+            height = 300.dp,
+            people = emptyList(),
+            descriptionLines = 3,
+            fill = true,
+            modifier = Modifier.weight(1f),
+        )
+        if (d.status == VodDownloadStatus.DOWNLOADING) MuiProgress(d.fraction(), Modifier.width(320.dp).padding(horizontal = 26.dp).padding(top = 8.dp), height = 3.dp)
+        Row(
+            Modifier.padding(horizontal = 26.dp).padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val toList = Modifier.onPreviewKeyEvent { e ->
+                if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onBackToList(); true } else false
+            }
+            val playable = complete && !offline
+            when {
+                playable -> MuiActionRound(
+                    Icons.Filled.PlayArrow, stringResource(if (resume) R.string.nutube_dl_resume else R.string.iptv_od_play),
+                    requester = firstReq, modifier = toList, onLong = onOptions, onClick = { onPlay(false) },
+                )
+                failed -> MuiActionRound(Icons.Filled.Refresh, stringResource(R.string.iptv_od_retry_download), requester = firstReq, modifier = toList, onLong = onOptions, onClick = { onPlay(false) })
+                else -> Unit
+            }
+            if (resume) MuiActionRound(Icons.Filled.Replay, stringResource(R.string.nutube_dl_play_from_start), onLong = onOptions, onClick = { onPlay(true) })
+            val noFirst = !playable && !failed
+            if (onChannel != null) MuiActionRound(
+                Icons.Filled.AccountCircle, stringResource(R.string.nutube_dl_open_channel),
+                requester = if (noFirst) firstReq else null, modifier = if (noFirst) toList else Modifier,
+                onLong = onOptions, onClick = onChannel,
+            )
+            val noneYet = noFirst && onChannel == null
+            if (complete) MuiActionRound(
+                Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.iptv_od_move_to),
+                requester = if (noneYet) firstReq else null, modifier = if (noneYet) toList else Modifier,
+                onLong = onOptions, onClick = onMove,
+            )
+            MuiActionRound(
+                if (active) Icons.Filled.Close else Icons.Filled.Delete,
+                stringResource(if (active) R.string.iptv_od_cancel_download else R.string.iptv_od_remove_download),
+                requester = if (noneYet && !complete) firstReq else null, modifier = if (noneYet && !complete) toList else Modifier,
                 onLong = onOptions, onClick = onRemove,
             )
         }

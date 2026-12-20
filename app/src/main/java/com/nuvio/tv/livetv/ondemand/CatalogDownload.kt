@@ -110,6 +110,68 @@ internal sealed class CatalogDownloadSource {
 
         override fun toString() = "Torrent(<redacted>)"
     }
+
+    /**
+     * A NuTube (YouTube) video: YouTube keeps the picture and the sound in two files, so both are
+     * downloaded and put together into one MP4. The links were looked up in NuTube when Download was
+     * picked; YouTube stops honouring them after a few hours.
+     */
+    @Serializable
+    @SerialName("youtube")
+    data class YouTube(
+        val videoId: String,
+        val height: Int,
+        val video: VideoStreamPart,
+        val audio: VideoStreamPart,
+        val userAgent: String = "",
+    ) : CatalogDownloadSource() {
+        override fun toString() = "YouTube(<redacted>)"
+    }
+
+    /** A Music song: one sound file ([extension] says what kind), saved as it is. Its link was looked up when Download was picked. */
+    @Serializable
+    @SerialName("song")
+    data class Song(
+        val videoId: String,
+        val audio: VideoStreamPart,
+        val extension: String,
+        val userAgent: String = "",
+    ) : CatalogDownloadSource() {
+        override fun toString() = "Song(<redacted>)"
+    }
+}
+
+/** One of a NuTube video's two files (the picture or the sound): its link and size (0 when YouTube didn't say). */
+@Serializable
+internal data class VideoStreamPart(val url: String, val bytes: Long = 0) {
+    override fun toString() = "VideoStreamPart(<redacted>)"
+}
+
+/** A Music song picked to download, with what Music › Local shows for it. */
+internal data class SongDownloadPick(
+    val videoId: String,
+    val title: String,
+    val artist: String,
+    val album: String,
+    val albumId: String?,
+    val thumbnail: String?,
+    val songData: String,
+    val source: CatalogDownloadSource.Song,
+) {
+    override fun toString() = "SongDownloadPick(<redacted>)"
+}
+
+/** A NuTube video picked to download, with what the Downloads page shows for it. */
+internal data class VideoDownloadPick(
+    val videoId: String,
+    val title: String,
+    val channel: String,
+    val channelId: String?,
+    val thumbnail: String?,
+    val durationSec: Int,
+    val source: CatalogDownloadSource.YouTube,
+) {
+    override fun toString() = "VideoDownloadPick(<redacted>)"
 }
 
 internal fun canDownloadCatalogStream(stream: Stream): Boolean = catalogDownloadSource(stream) != null

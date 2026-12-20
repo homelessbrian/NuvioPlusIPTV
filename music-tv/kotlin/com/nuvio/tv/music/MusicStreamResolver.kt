@@ -157,6 +157,58 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         return resolved
     }
 
+    /**
+     * The one sound file to save for [videoId] when it's downloaded: YouTube's best AAC (M4A) track at or under
+     * [maxKbps] (Opus/WebM when there's no AAC), or an add-on's own file. Blocking; call from an IO dispatcher.
+     */
+    internal fun downloadSource(videoId: String, maxKbps: Int): com.nuvio.tv.livetv.ondemand.CatalogDownloadSource.Song {
+        if (MusicAddonRegistry.isAddonTrack(videoId)) {
+            val stream = MusicAddonRegistry.resolveStream(videoId).getOrThrow()
+            val mime = stream.resolvedMimeType().orEmpty().lowercase()
+            val ext = when {
+                mime == "audio/flac" -> "flac"
+                mime == "audio/mpeg" -> "mp3"
+                mime == "audio/mp4" -> "m4a"
+                mime == "audio/ogg" -> "ogg"
+                mime == "audio/wav" -> "wav"
+                else -> null
+            } ?: error("This song can't be downloaded.")
+            return com.nuvio.tv.livetv.ondemand.CatalogDownloadSource.Song(
+                videoId, com.nuvio.tv.livetv.ondemand.VideoStreamPart(stream.url), ext,
+            )
+        }
+        val context = appContext ?: error("MusicStreamResolver.init() has not been called")
+        val manager = YouTubeAccountScopes.engine(context, library.account)
+        runCatching { manager.resetPlaybackClient() }
+        var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
+        var attempts = 0
+        while (!playable(info) && attempts++ < MAX_CLIENT_SWITCHES) {
+            runCatching { manager.switchNextClientNow() }
+            info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
+        }
+        if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
+        if (info.isLive) error("Live streams can't be downloaded.")
+        fun com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.link(): String? =
+            url?.takeIf { it.startsWith("https://") && formatType == com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.FORMAT_TYPE_DASH }
+        fun com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.kbps(): Int = (bitrate?.toLongOrNull() ?: 0L).div(1000L).toInt()
+        val sounds = info.adaptiveFormats.orEmpty().filter { it.link() != null && it.mimeType.orEmpty().lowercase().startsWith("audio/") && !it.isDrc }
+        // The song's own language track (YouTube marks it ".4"), else the one with none.
+        val own = sounds.filter { it.audioTrackId?.endsWith(".4") == true }
+            .ifEmpty { sounds.filter { it.audioTrackId.isNullOrBlank() } }
+            .ifEmpty { sounds }
+        fun best(list: List<com.liskovsoft.mediaserviceinterfaces.data.MediaFormat>) =
+            list.filter { maxKbps <= 0 || it.kbps() <= maxKbps }.maxByOrNull { it.kbps() } ?: list.minByOrNull { it.kbps() }
+        val aac = own.filter { "mp4a" in it.mimeType.orEmpty().lowercase() }
+        val pick = best(aac) ?: best(own) ?: error("This song can't be downloaded.")
+        val ext = if (pick.mimeType.orEmpty().lowercase().startsWith("audio/mp4")) "m4a" else "webm"
+        return com.nuvio.tv.livetv.ondemand.CatalogDownloadSource.Song(
+            videoId = videoId,
+            audio = com.nuvio.tv.livetv.ondemand.VideoStreamPart(checkNotNull(pick.link()), pick.clen?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L),
+            extension = ext,
+            userAgent = info.clientInfo?.userAgent.orEmpty(),
+        )
+    }
+
     /** Drops every cached stream; used when playback keeps failing. */
     fun clearCache() = cache.clear()
 

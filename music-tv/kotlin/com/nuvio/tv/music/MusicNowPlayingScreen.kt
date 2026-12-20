@@ -393,7 +393,7 @@ internal fun MusicNowPlayingScreen(
                             Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(
-                                    if (artistFocused) Color.White.copy(alpha = 0.10f)
+                                    if (artistFocused) MusicPalette.surfaceFocused
                                     else Color.Transparent
                                 )
                                 .focusRequester(artistFocus)
@@ -441,7 +441,7 @@ internal fun MusicNowPlayingScreen(
                                 Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(
-                                        if (albumFocused) Color.White.copy(alpha = 0.10f)
+                                        if (albumFocused) MusicPalette.surfaceFocused
                                         else Color.Transparent
                                     )
                                     .focusRequester(albumFocus)
@@ -620,10 +620,10 @@ internal fun MusicNowPlayingScreen(
                                 Modifier
                                     .size(50.dp)
                                     .clip(CircleShape)
-                                    .background(if (playFocused) MusicPalette.accent else Color.White)
+                                    .background(MusicPalette.accent)
                                     .border(
                                         2.dp,
-                                        if (playFocused) Mui.accent else Color.Transparent,
+                                        if (playFocused) Mui.Text else Color.Transparent,
                                         CircleShape
                                     )
                                     .focusRequester(playFocus)
@@ -636,7 +636,7 @@ internal fun MusicNowPlayingScreen(
                                 Icon(
                                     if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                     contentDescription = if (state.isPlaying) stringResource(R.string.music_p2_pause) else stringResource(R.string.music_action_play),
-                                    tint = if (playFocused) Mui.onAccent else MusicPalette.background,
+                                    tint = Mui.onAccent,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -734,7 +734,7 @@ private fun NowHeaderButton(
             .clip(CircleShape)
             .background(
                 when {
-                    focused -> Color.White
+                    focused -> MusicPalette.surfaceFocused
                     active -> MusicPalette.accent
                     else -> Color.White.copy(alpha = 0.09f)
                 }
@@ -777,8 +777,8 @@ private fun NowHeaderButton(
             icon,
             contentDescription = label,
             tint = when {
-                focused -> MusicPalette.background
-                active -> MusicPalette.background
+                focused -> Mui.Text
+                active -> Mui.onAccent
                 else -> Color.White.copy(alpha = 0.82f)
             },
             modifier = Modifier.size(18.dp)
@@ -806,7 +806,7 @@ private fun NowPlayingTabButton(
             .border(
                 1.dp,
                 when {
-                    focused -> Color.White
+                    focused -> Mui.accent
                     selected -> MusicPalette.accent.copy(alpha = 0.35f)
                     else -> Color.Transparent
                 },
@@ -1187,7 +1187,7 @@ private fun MusicActionChip(
             .clip(RoundedCornerShape(50))
             .background(
                 when {
-                    focused -> Color.White
+                    focused -> MusicPalette.surfaceFocused
                     active -> MusicPalette.accentSoft
                     else -> MusicPalette.surfaceRaised
                 }
@@ -1195,7 +1195,7 @@ private fun MusicActionChip(
             .border(
                 2.dp,
                 when {
-                    focused -> Color.White
+                    focused -> Mui.accent
                     active -> MusicPalette.accent
                     else -> MusicPalette.border
                 },
@@ -1211,7 +1211,7 @@ private fun MusicActionChip(
             icon,
             contentDescription = null,
             tint = when {
-                focused -> MusicPalette.background
+                focused -> Mui.Text
                 active -> MusicPalette.accent
                 else -> MusicPalette.textSecondary
             },
@@ -1220,7 +1220,7 @@ private fun MusicActionChip(
         Text(
             text = label,
             color = when {
-                focused -> MusicPalette.background
+                focused -> Mui.Text
                 active -> MusicPalette.accent
                 else -> MusicPalette.textSecondary
             },
@@ -1413,7 +1413,7 @@ private fun TransportButton(
         Modifier
             .size(42.dp)
             .clip(CircleShape)
-            .background(if (focused) Color(0x44FFFFFF) else Color.Transparent)
+            .background(if (focused) MusicPalette.surfaceFocused else Color.Transparent)
             .border(
                 2.dp,
                 if (focused) Mui.accent else Color.Transparent,

@@ -207,6 +207,8 @@ With the Modern Interface and Tidy View on, the page has the new look: the playl
 
 With the Modern Interface the tabs are **All**, **Movies** and **Series** (waiting and failed downloads show in their title with their status instead of on a Queue tab), with the titles on the left and the highlighted one's episodes on the right: **▶** or **OK** on a show moves across to its episodes, **◀** comes back, and **long-press OK** on a show opens its full folder page. A highlighted movie shows its details on the right (backdrop, description, director and cast): **▶** moves to its **Play** (or **Retry download**), **Move To** and **Remove download** buttons, **◀** from the first button comes back, and **long-press OK** or **Menu** there opens its options. **Move All…** and **Download settings** (where downloads are saved) are in the header; everything else works as above.
 
+Once a NuTube video has been downloaded a **Videos** tab shows after Series (videos also show under **All**). A highlighted video shows its picture, channel, length, quality, size and how much you watched on the right: **Resume** (or **Play**), **Play from start**, **Open channel**, **Move To** and **Remove download**. Videos play in NuTube's own player (from where you left them, with SponsorBlock) while NuTube is on; with NuTube off they play in Nuvio's player. **Open channel** opens the channel in NuTube. Where downloads (and NuTube videos) are saved can also be set in Settings › Live TV › Recordings › **Downloads**.
+
 Downloads is also in the side menu (once anything is downloaded), on the **Downloads** button in Library, and in On Demand's top bar.
 
 ### Downloaded and Recordings rows on Home
@@ -366,8 +368,11 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Down** from the top bar | Goes to the first row of the page |
 | **Back** in a row | Like Home: first back to the row's first card, then the side menu, then Home. The top bar stays on screen while you scroll |
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
+| Hold **OK** on a Music song (albums, playlists, search, library, Local) | Its menu: **Play**, **Download** (or Cancel / Retry / Remove download), **Save songs to** |
+| Music **Local** tab | **Downloaded** comes first: an album's downloaded songs sit under one album line (**OK** opens or closes it), songs on their own as rows. The highlighted album or song shows on the right with **Play**, **Move To** and **Remove download**. Music found on this TV and USB drives follows below |
 | NuTube **Subscriptions** tab | Your channels down the left (**All**, YouTube's top channels, then **A–Z**). Opens on **All**: Most relevant, Shorts from your channels, then everything newest first. **OK** on a channel shows its videos on the same screen (Shorts after the first row) and moves onto them; hold **OK** on a channel: its menu |
 | In the Subscriptions videos | The channel list shrinks to pictures so the videos get the width · **Left** from the first column or **Back**: the full list comes back on the channel you picked · **Down** from the top bar also lands on that channel |
+| Hold **OK** on a video card | Its menu, with **Download** (the same side menu as the player's Download button) |
 | NuTube search results | Chips under the top bar: **All**, **Videos**, **Shorts**, **Channels**, **Live**. **OK** on a chip swaps the results in place · **Down** from the chips goes to the first result, **Up** from the first results comes back to the chips · **Back** leaves the search |
 | Music **Search** tab | **Down** from the top bar lands on the search bar (**OK** to type), **Down** again goes to the filter buttons (Songs, Albums…), **Up** from them comes back to the search bar |
 
@@ -379,7 +384,8 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Up** (bar hidden) or **Menu** | Shows the play bar |
 | **Down** (bar hidden) or **Info** | Opens Details & comments |
 | **Left / Right** on the bar | Move between the buttons |
-| **OK** on a button | Play / Pause, back 10 s / forward 30 s, next video, live chat on/off, chat appearance, captions, audio, quality, speed, loop, details & comments |
+| **OK** on a button | Play / Pause, back 10 s / forward 30 s, next video, live chat on/off, chat appearance, captions, audio, download, quality, speed, loop, details & comments |
+| **OK** on **Download** | A side menu with the qualities and their sizes (OK on one adds it to Downloads) and **Save to** (with your other downloads, or a folder of their own). Shows **Downloaded** once the video is saved |
 | **Up** from the buttons | Selects the seek line (videos only) |
 | **Left / Right** on the seek line | Moves the marker 10 s a press; held, 30 s and then 1 min at a time. A picture of that spot shows above it |
 | **OK** on the seek line | Jumps to the marker |

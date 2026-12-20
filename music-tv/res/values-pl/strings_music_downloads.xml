@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music downloads saved as files (Music › Local, Save songs to). -->
+<resources>
+    <string name="music_dl_save_songs_to">Zapisuj utwory w</string>
+    <string name="music_dl_save_songs_hint">Gdzie trafiają pobrane utwory. Bez własnego folderu trafiają do innych pobranych.</string>
+    <string name="music_dl_downloaded">Pobrane</string>
+    <string name="music_dl_downloading_pct">Pobieranie %1$d%%</string>
+    <string name="music_dl_on_this_tv">Na tym telewizorze</string>
+    <string name="music_dl_remove_album">Usuwa %1$d pobranych utworów z %2$s.</string>
+    <string name="music_dl_local_subtitle">Pobrane utwory i muzyka na tym telewizorze i dyskach USB</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d utwór</item>
+        <item quantity="few">%d utwory</item>
+        <item quantity="many">%d utworów</item>
+        <item quantity="other">%d utworów</item>
+    </plurals>
+</resources>

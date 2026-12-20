@@ -100,7 +100,8 @@ internal fun PlaylistDownloadsScreen(
         // Posters from your poster provider (as on On Demand cards), filled in once they're worked out.
         val posters by remember(downloads, profile) { downloads.posters(profile) }.collectAsStateWithLifecycle(emptyMap())
         val entries = remember(saved, posters) {
-            saved.map { e -> e.withPoster(posters[e.id]) }
+            // Music songs live in Music › Local, not here.
+            saved.filterNot { it.song }.map { e -> e.withPoster(posters[e.id]) }
         }
         val folder by remember(downloads, profile) { downloads.folder(profile) }.collectAsStateWithLifecycle()
         val playlistNames by remember(downloads) { downloads.playlistNames }.collectAsStateWithLifecycle(emptyMap())
@@ -135,7 +136,7 @@ internal fun PlaylistDownloadsScreen(
         var modernTab by rememberSaveable { mutableStateOf(if (launch?.showKey != null) MUI_DL_SERIES else MUI_DL_ALL) }
         var returnDownloadId by rememberSaveable { mutableStateOf<String?>(null) }
         val folderButton = remember { FocusRequester() }
-        val tabReqs = remember { List(3) { FocusRequester() } }
+        val tabReqs = remember { List(4) { FocusRequester() } }
         fun notify(message: String) = Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 
         val free by produceState<Long?>(null, folder, entries.count { it.status == VodDownloadStatus.COMPLETE }) {
@@ -144,7 +145,7 @@ internal fun PlaylistDownloadsScreen(
 
         val shown = remember(entries) { entries.map { it to it.shown() } }
         val movies = remember(shown) {
-            shown.filter { !it.second.series && it.first.status == VodDownloadStatus.COMPLETE }.map { it.first }
+            shown.filter { !it.second.series && !it.first.video && it.first.status == VodDownloadStatus.COMPLETE }.map { it.first }
                 .sortedByDescending { it.addedMs }
         }
         val shows = remember(shown) { groupShows(shown) }
@@ -162,7 +163,29 @@ internal fun PlaylistDownloadsScreen(
             confirmRemoval = false
             selectedId = entry.id
         }
+        // A saved NuTube video plays in NuTube's own player (where it was left, its SponsorBlock skips) while NuTube is on.
+        val media = com.nuvio.tv.mediaextras.LocalMediaAccess.current
+        val hasVideos = entries.any { it.video }
+        LaunchedEffect(hasVideos) { if (!hasVideos && modernTab == MUI_DL_VIDEOS) modernTab = MUI_DL_ALL }
+        fun playVideo(entry: VodDownload, fromStart: Boolean) {
+            scope.launch {
+                val play = downloads.playback(profile, entry.id)
+                val videoId = entry.videoId
+                if (play == null) {
+                    unavailable = true
+                    selectedId = entry.id
+                } else if (media != null && media.videos && videoId != null) {
+                    if (modern && openShow == null) returnDownloadId = entry.id
+                    media.savedVideo = com.nuvio.tv.mediaextras.SavedVideoLaunch(videoId, play.uri.toString(), entry.title, entry.poster, fromStart)
+                    media.openVideos()
+                } else {
+                    if (modern && openShow == null) returnDownloadId = entry.id
+                    onPlay(play)
+                }
+            }
+        }
         fun play(entry: VodDownload) {
+            if (entry.video) { playVideo(entry, fromStart = false); return }
             scope.launch {
                 val play = downloads.playback(profile, entry.id)
                 if (play == null) {
@@ -200,6 +223,7 @@ internal fun PlaylistDownloadsScreen(
                         ?: stringResource(R.string.iptv_od_saving_to, f.label)
                 },
                 folderChosen = folder != null,
+                showVideos = hasVideos,
                 canMoveAll = entries.any { it.status == VodDownloadStatus.COMPLETE },
                 tabReqs = tabReqs,
                 folderRequester = folderButton,
@@ -282,6 +306,16 @@ internal fun PlaylistDownloadsScreen(
                     onMove = { moveOrStop(it) },
                     onRemoveShow = { confirmShow = it },
                     onRemoveOne = { unavailable = false; selectedId = it.id; confirmRemoval = true },
+                    onPlayVideo = { entry, fromStart -> playVideo(entry, fromStart) },
+                    onOpenChannel = media?.takeIf { it.videos }?.let { m ->
+                        { entry: VodDownload ->
+                            val id = entry.channelId
+                            if (id != null) {
+                                m.openChannel = id to entry.channel
+                                m.openVideos()
+                            }
+                        }
+                    },
                 ) else when (tab) {
                     TAB_MOVIES -> if (movies.isEmpty()) EmptyNote(stringResource(R.string.iptv_od_no_movies)) else LazyVerticalGrid(
                         columns = GridCells.Fixed(POSTER_COLUMNS),

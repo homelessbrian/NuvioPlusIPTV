@@ -253,12 +253,14 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
             _state.value = _state.value.copy(message = context.withAppLocale().getString(R.string.music_drive_connect_first))
             return
         }
-        val tracks = LocalMusicRepository.tracks.value
-        if (tracks.isEmpty()) {
-            _state.value = _state.value.copy(message = context.withAppLocale().getString(R.string.music_drive_no_local))
-            return
-        }
         scope.launch {
+            // The music the scan found, and the songs downloaded to this TV or a USB drive.
+            val scanned = LocalMusicRepository.tracks.value
+            val tracks = scanned + MusicDownloads.uploadableFiles().filter { d -> scanned.none { it.localUri == d.localUri } }
+            if (tracks.isEmpty()) {
+                _state.value = _state.value.copy(message = context.withAppLocale().getString(R.string.music_drive_no_local))
+                return@launch
+            }
             _state.value = _state.value.copy(
                 busy = true,
                 message = null,

@@ -90,6 +90,17 @@ fun MusicSettingsCategoryContent(initialFocusRequester: FocusRequester? = null) 
                     group = { title, content -> SettingsGroupCard(title = title, content = content) },
                 )
             }
+            // Where downloaded songs are saved, like the Music page's ⚙.
+            SettingsGroupCard(title = stringResource(R.string.nutube_dl_downloads)) {
+                com.nuvio.tv.youtube.VideoFolderSetting(songs = true) { value, open ->
+                    SettingsActionRow(
+                        title = stringResource(R.string.music_dl_save_songs_to),
+                        subtitle = stringResource(R.string.music_dl_save_songs_hint),
+                        value = value,
+                        onClick = open
+                    )
+                }
+            }
             // Last.fm, music sources and your own server, like the Music page's ⚙. They open on the Music page.
             val access = LocalMediaAccess.current
             SettingsGroupCard(title = stringResource(R.string.music_integrations_title)) {

@@ -109,8 +109,60 @@ internal class VodDownloadFiles(private val context: Context, private val folder
     private fun part(item: SavedVod) = "nuvio-" + item.view.id + ".part"
     private fun finalName(item: SavedVod) = safeVodFileTitle(item.view.title) + " - " + item.view.id + "." + item.extension
 
-    fun createPart(item: SavedVod): Uri {
-        val name = part(item)
+    fun createPart(item: SavedVod): Uri = createNamed(part(item))
+
+    /** A NuTube video's picture ([VIDEO_PART]) or sound ([AUDIO_PART]) file, while it downloads. */
+    private fun streamName(item: SavedVod, kind: String) = "nuvio-" + item.view.id + "." + kind + ".part"
+    fun streamPart(item: SavedVod, kind: String): Uri? = find(streamName(item, kind))
+    fun createStreamPart(item: SavedVod, kind: String): Uri = createNamed(streamName(item, kind))
+
+    /** Removes a NuTube video's two downloaded files (once they're joined, or the download is removed). */
+    fun cleanVideoParts(item: SavedVod) {
+        for (kind in listOf(VIDEO_PART, AUDIO_PART)) streamPart(item, kind)?.let(::deleteNamed)
+    }
+
+    /** Removes one file of this folder found by [find]. */
+    fun deleteNamed(uri: Uri) {
+        if (network != null) { network.delete(uri); return }
+        val removed = if (directory == null) DocumentsContract.deleteDocument(resolver, uri)
+            else native(File(checkNotNull(uri.path)).name).delete()
+        if (!removed) unavailable()
+    }
+
+    /** Points [extractor] at [uri]; close what this returns once the extractor is released. */
+    fun openForExtractor(uri: Uri, extractor: MediaExtractor): java.io.Closeable {
+        if (network != null) {
+            val source = network.open(uri).mediaSource()
+            try { extractor.setDataSource(source) } catch (e: Exception) { source.close(); throw e }
+            return source
+        }
+        val fd = resolver.openFileDescriptor(uri, "r") ?: unavailable()
+        try { extractor.setDataSource(fd.fileDescriptor) } catch (e: Exception) { fd.close(); throw e }
+        return fd
+    }
+
+    /**
+     * An MP4 writer straight into [uri] (a part made by [createPart]), with what to close after it; null when this
+     * folder can't be written that way (a network folder, a picker folder on Android 7), so it's made on this device first.
+     */
+    fun muxerInto(uri: Uri): Pair<android.media.MediaMuxer, java.io.Closeable?>? {
+        val mp4 = android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
+        if (directory != null) {
+            val file = native(File(checkNotNull(uri.path)).name)
+            if (Uri.fromFile(file) != uri) unavailable()
+            return android.media.MediaMuxer(file.path, mp4) to null
+        }
+        if (network != null || android.os.Build.VERSION.SDK_INT < 26) return null
+        val fd = runCatching { resolver.openFileDescriptor(uri, "rw") }.getOrNull() ?: return null
+        return try {
+            android.media.MediaMuxer(fd.fileDescriptor, mp4) to fd
+        } catch (_: Exception) {
+            fd.close()
+            null
+        }
+    }
+
+    private fun createNamed(name: String): Uri {
         network?.let { return it.create(name) }
         directory?.let {
             val file = native(name)
@@ -225,6 +277,46 @@ internal class VodDownloadFiles(private val context: Context, private val folder
         }
     }
 
+    /** Gives a downloaded stream part ([kind]) its finished name, like [publish] does for the main part. */
+    fun publishStream(item: SavedVod, kind: String) {
+        val name = finalName(item)
+        if (find(name) != null) throw IOException("The destination file already exists")
+        val uri = streamPart(item, kind) ?: unavailable()
+        network?.let { return it.rename(uri, name) }
+        directory?.let {
+            if (!native(streamName(item, kind)).renameTo(native(name))) unavailable()
+            return
+        }
+        val renamed = DocumentsContract.renameDocument(resolver, uri, name)
+            ?: throw VodDownloadError(R.string.iptv_od_err_rename)
+        if (find(name) != renamed) {
+            DocumentsContract.deleteDocument(resolver, renamed)
+            unavailable()
+        }
+    }
+
+    /** A song: it must hold a sound track and not be locked (like [verifyVideo] for films). */
+    fun verifyAudio(uri: Uri) {
+        val extractor = MediaExtractor()
+        var source: java.io.Closeable? = null
+        try {
+            source = openForExtractor(uri, extractor)
+            if (extractor.drmInitData != null || !extractor.psshInfo.isNullOrEmpty())
+                throw VodDownloadError(R.string.iptv_od_err_protected)
+            val sound = (0 until extractor.trackCount).any {
+                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
+            }
+            if (!sound) throw VodDownloadError(R.string.nutube_dl_err_sound)
+        } catch (error: VodDownloadError) {
+            throw error
+        } catch (_: Exception) {
+            throw VodDownloadError(R.string.iptv_od_err_verify)
+        } finally {
+            extractor.release()
+            runCatching { source?.close() }
+        }
+    }
+
     fun saved(item: SavedVod): Uri? = if (item.extension.isEmpty()) null else find(finalName(item))
 
     fun size(uri: Uri): Long = network?.size(uri)
@@ -270,7 +362,12 @@ internal class VodDownloadFiles(private val context: Context, private val folder
     }.getOrDefault(false)
 
     fun clean(item: SavedVod, includeSaved: Boolean) {
-        val names = if (!includeSaved || item.extension.isEmpty()) listOf(part(item)) else listOf(part(item), finalName(item))
+        val names = (if (!includeSaved || item.extension.isEmpty()) listOf(part(item)) else listOf(part(item), finalName(item))) +
+            when (item.catalog) {
+                is CatalogDownloadSource.YouTube -> listOf(streamName(item, VIDEO_PART), streamName(item, AUDIO_PART))
+                is CatalogDownloadSource.Song -> listOf(streamName(item, AUDIO_PART))
+                else -> emptyList()
+            }
         for (name in names) {
             val uri = find(name) ?: continue
             if (network != null) {
@@ -285,6 +382,9 @@ internal class VodDownloadFiles(private val context: Context, private val folder
     companion object {
         /** Start of an app-folder download id: "app:<drive>" ("primary" for this device). */
         const val APP_PREFIX = "app:"
+        /** A NuTube video's picture and sound files while they download (see [streamPart]). */
+        const val VIDEO_PART = "video"
+        const val AUDIO_PART = "audio"
 
         fun isAppId(id: String): Boolean = id.startsWith(APP_PREFIX)
 

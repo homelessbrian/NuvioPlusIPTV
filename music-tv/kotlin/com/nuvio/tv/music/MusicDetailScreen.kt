@@ -406,15 +406,15 @@ private fun MusicDetailHeader(
                             .clip(RoundedCornerShape(50))
                             .background(
                                 when {
+                                    downloadFocused -> MusicPalette.surfaceFocused
                                     allDownloaded -> MusicPalette.accentSoft
-                                    downloadFocused -> MusicPalette.text
                                     else -> MusicPalette.surfaceRaised
                                 }
                             )
                             .border(
                                 2.dp,
                                 when {
-                                    downloadFocused -> MusicPalette.text
+                                    downloadFocused -> Mui.accent
                                     allDownloaded -> MusicPalette.accent.copy(alpha = 0.55f)
                                     else -> MusicPalette.border
                                 },
@@ -459,7 +459,7 @@ private fun MusicDetailHeader(
                                 else Icons.Default.Download,
                                 contentDescription = null,
                                 tint = when {
-                                    downloadFocused -> MusicPalette.background
+                                    downloadFocused -> Mui.Text
                                     allDownloaded -> MusicPalette.accent
                                     else -> MusicPalette.text
                                 },
@@ -471,7 +471,7 @@ private fun MusicDetailHeader(
                                     downloadActive -> {
                                         val percent = (downloadProgress * 100).roundToInt()
                                         if (percent > 0) {
-                                            "Downloading $percent%"
+                                            stringResource(R.string.music_dl_downloading_pct, percent)
                                         } else {
                                             stringResource(R.string.music_p2_preparing)
                                         }
@@ -480,7 +480,7 @@ private fun MusicDetailHeader(
                                     else -> stringResource(R.string.music_p2_download_all)
                                 },
                                 color = when {
-                                    downloadFocused -> MusicPalette.background
+                                    downloadFocused -> Mui.Text
                                     allDownloaded -> MusicPalette.accent
                                     else -> MusicPalette.text
                                 },

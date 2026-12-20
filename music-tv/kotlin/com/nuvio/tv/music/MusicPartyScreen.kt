@@ -495,7 +495,7 @@ private fun PartyStatusCard(locked: Boolean, additions: Int, urlMissing: Boolean
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(if (locked) Color(0x22FB7185) else MusicPalette.accentSoft)
+            .background(if (locked) MusicPalette.error.copy(alpha = 0.13f) else MusicPalette.accentSoft)
             .padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp)
@@ -847,7 +847,7 @@ private fun PartyLivePill(locked: Boolean) {
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (locked) Color(0x22FB7185) else MusicPalette.accentSoft)
+            .background(if (locked) MusicPalette.error.copy(alpha = 0.13f) else MusicPalette.accentSoft)
             .border(
                 1.dp,
                 if (locked) MusicPalette.accentCoral.copy(alpha = 0.4f)
@@ -889,7 +889,7 @@ private fun PartyPillButton(
             .clip(RoundedCornerShape(50))
             .background(
                 when {
-                    focused && !destructive -> MusicPalette.text
+                    focused && !destructive -> MusicPalette.surfaceFocused
                     focused -> MusicPalette.accentCoral
                     primary -> MusicPalette.accent
                     else -> MusicPalette.surfaceRaised
@@ -898,7 +898,7 @@ private fun PartyPillButton(
             .border(
                 2.dp,
                 when {
-                    focused -> Color.White
+                    focused -> Mui.accent
                     destructive -> MusicPalette.accentCoral.copy(alpha = 0.5f)
                     else -> MusicPalette.border
                 },
@@ -914,9 +914,9 @@ private fun PartyPillButton(
             icon,
             contentDescription = null,
             tint = when {
-                focused && destructive -> MusicPalette.background
-                focused -> MusicPalette.background
-                primary -> MusicPalette.background
+                focused && destructive -> Mui.Text
+                focused -> Mui.Text
+                primary -> Mui.onAccent
                 destructive -> MusicPalette.accentCoral
                 else -> MusicPalette.text
             },
@@ -926,9 +926,9 @@ private fun PartyPillButton(
         Text(
             text = label,
             color = when {
-                focused && destructive -> MusicPalette.background
-                focused -> MusicPalette.background
-                primary -> MusicPalette.background
+                focused && destructive -> Mui.Text
+                focused -> Mui.Text
+                primary -> Mui.onAccent
                 destructive -> MusicPalette.accentCoral
                 else -> MusicPalette.text
             },
@@ -973,7 +973,7 @@ private fun PartyNotice(
     Row(
         Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(if (error) Color(0x33FF6B6B) else MusicPalette.accentSoft)
+            .background(if (error) MusicPalette.error.copy(alpha = 0.2f) else MusicPalette.accentSoft)
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)

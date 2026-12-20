@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Downloaden</string>
+    <string name="nutube_downloaded">Gedownload</string>
+    <string name="nutube_dl_where_shown">Opgeslagen in Downloads › Video\'s</string>
+    <string name="nutube_dl_saved">Opgeslagen in Downloads</string>
+    <string name="nutube_dl_in_progress">Bezig met downloaden…</string>
+    <string name="nutube_dl_finding">Kwaliteiten zoeken…</string>
+    <string name="nutube_dl_save_to">Opslaan in</string>
+    <string name="nutube_dl_save_videos_to">YouTube-video\'s opslaan in</string>
+    <string name="nutube_dl_save_videos_hint">Waar NuTube-downloads heen gaan. Zonder eigen map gaan ze bij je andere downloads.</string>
+    <string name="nutube_dl_same_as_downloads">Zelfde als andere downloads</string>
+    <string name="nutube_dl_same_as_downloads_in">Zelfde als andere downloads (%1$s)</string>
+    <string name="nutube_dl_own_folder">Een eigen map</string>
+    <string name="nutube_dl_downloads">Downloads</string>
+    <string name="nutube_dl_not_chosen">Nog niet gekozen</string>
+    <string name="nutube_dl_save_downloads_to">Downloads opslaan in</string>
+    <string name="nutube_dl_videos">Video\'s</string>
+    <string name="nutube_dl_none_saved">Nog geen video\'s gedownload. Gebruik Downloaden in de NuTube-speler.</string>
+    <string name="nutube_dl_watched">%1$d%% bekeken</string>
+    <string name="nutube_dl_resume">Hervatten</string>
+    <string name="nutube_dl_play_from_start">Vanaf het begin afspelen</string>
+    <string name="nutube_dl_open_channel">Kanaal openen</string>
+    <string name="nutube_dl_err_expired">De downloadlink van deze video is verlopen. Open hem in NuTube en kies opnieuw Downloaden.</string>
+    <string name="nutube_dl_err_sound">Deze video heeft geen geluidsbestand om op te slaan.</string>
+    <string name="nutube_dl_err_live">Livestreams kunnen niet worden gedownload.</string>
+    <string name="nutube_dl_err_none">Deze video kan niet worden gedownload.</string>
+</resources>

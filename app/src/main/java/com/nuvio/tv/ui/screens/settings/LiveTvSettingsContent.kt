@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Folder
@@ -2090,6 +2091,57 @@ internal fun LiveTvSettingsContent(
                             pickingNetworkSpace = false
                         },
                         onDismiss = { pickingNetworkSpace = false }
+                    )
+                }
+            }
+
+            // ------------------------------------------------------------ Downloads
+            // Where downloads go (On Demand, add-ons, NuTube): set here too, not only on the first download.
+            if (show(LiveTvPage.RECORDINGS)) item(key = "downloads") {
+                val dlContext = androidx.compose.ui.platform.LocalContext.current
+                val profile = com.nuvio.tv.livetv.ondemand.activeDownloadProfile()
+                if (profile != null) {
+                    val downloads = remember(dlContext) { com.nuvio.tv.livetv.ondemand.vodDownloads(dlContext.applicationContext) }
+                    val dlFolder by downloads.folder(profile).collectAsState()
+                    var pickingDownloads by remember { mutableStateOf(false) }
+                    LiveSection(
+                        title = context.getString(R.string.nutube_dl_downloads),
+                        summary = context.getString(R.string.iptv_settings_saved_to) + (dlFolder?.label ?: context.getString(R.string.nutube_dl_not_chosen)),
+                        icon = Icons.Default.Download,
+                        open = "downloads" in open,
+                        onToggle = { toggle("downloads") },
+                    ) {
+                        SettingsActionRow(
+                            title = context.getString(R.string.nutube_dl_save_downloads_to),
+                            subtitle = context.getString(R.string.iptv_od_dl_folder_hint),
+                            value = dlFolder?.label ?: context.getString(R.string.nutube_dl_not_chosen),
+                            onClick = { pickingDownloads = true }
+                        )
+                        if (s.musicEnabled) {
+                            com.nuvio.tv.youtube.VideoFolderSetting(songs = true) { value, openChoice ->
+                                SettingsActionRow(
+                                    title = context.getString(R.string.music_dl_save_songs_to),
+                                    subtitle = context.getString(R.string.music_dl_save_songs_hint),
+                                    value = value,
+                                    onClick = openChoice
+                                )
+                            }
+                        }
+                        if (s.videosEnabled) {
+                            com.nuvio.tv.youtube.VideoFolderSetting { value, openChoice ->
+                                SettingsActionRow(
+                                    title = context.getString(R.string.nutube_dl_save_videos_to),
+                                    subtitle = context.getString(R.string.nutube_dl_save_videos_hint),
+                                    value = value,
+                                    onClick = openChoice
+                                )
+                            }
+                        }
+                    }
+                    if (pickingDownloads) com.nuvio.tv.livetv.ondemand.PlaylistDownloadFolderPicker(
+                        profile = profile,
+                        onChosen = { pickingDownloads = false },
+                        onDismiss = { pickingDownloads = false },
                     )
                 }
             }

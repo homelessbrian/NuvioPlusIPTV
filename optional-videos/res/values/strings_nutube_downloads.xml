@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Download</string>
+    <string name="nutube_downloaded">Downloaded</string>
+    <string name="nutube_dl_where_shown">Saved in Downloads › Videos</string>
+    <string name="nutube_dl_saved">Saved in Downloads</string>
+    <string name="nutube_dl_in_progress">Downloading…</string>
+    <string name="nutube_dl_finding">Finding qualities…</string>
+    <string name="nutube_dl_save_to">Save to</string>
+    <string name="nutube_dl_save_videos_to">Save YouTube videos to</string>
+    <string name="nutube_dl_save_videos_hint">Where NuTube downloads go. Unless you pick a folder of their own, they go with your other downloads.</string>
+    <string name="nutube_dl_same_as_downloads">Same as other downloads</string>
+    <string name="nutube_dl_same_as_downloads_in">Same as other downloads (%1$s)</string>
+    <string name="nutube_dl_own_folder">A folder of their own</string>
+    <string name="nutube_dl_downloads">Downloads</string>
+    <string name="nutube_dl_not_chosen">Not chosen yet</string>
+    <string name="nutube_dl_save_downloads_to">Save downloads to</string>
+    <string name="nutube_dl_videos">Videos</string>
+    <string name="nutube_dl_none_saved">No videos downloaded yet. Use Download in the NuTube player.</string>
+    <string name="nutube_dl_watched">Watched %1$d%%</string>
+    <string name="nutube_dl_resume">Resume</string>
+    <string name="nutube_dl_play_from_start">Play from start</string>
+    <string name="nutube_dl_open_channel">Open channel</string>
+    <string name="nutube_dl_err_expired">This video\'s download link has expired. Open it in NuTube and choose Download again.</string>
+    <string name="nutube_dl_err_sound">This video has no sound file to save.</string>
+    <string name="nutube_dl_err_live">Live streams can\'t be downloaded.</string>
+    <string name="nutube_dl_err_none">This video can\'t be downloaded.</string>
+</resources>

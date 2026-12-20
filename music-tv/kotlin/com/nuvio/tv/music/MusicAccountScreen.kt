@@ -313,7 +313,7 @@ private fun AccountAction(
             .border(
                 2.dp,
                 when {
-                    focused -> MusicPalette.text
+                    focused -> Mui.accent
                     selected -> MusicPalette.accent
                     else -> Color.Transparent
                 },
@@ -386,7 +386,7 @@ private fun AccountCloseButton(onClick: () -> Unit, onDown: () -> Unit) {
         Modifier
             .size(42.dp)
             .clip(CircleShape)
-            .background(if (focused) Mui.Focus else Color(0x33FFFFFF))
+            .background(if (focused) Mui.Focus else MusicPalette.surfaceRaised)
             .border(
                 2.dp,
                 if (focused) Mui.accent else Color.Transparent,

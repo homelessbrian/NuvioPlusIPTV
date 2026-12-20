@@ -28,7 +28,14 @@ internal class MediaAccess(
     val openMusic: () -> Unit = {},
 ) {
     var resumeVideo: com.nuvio.tv.youtube.YouTubeHistoryItem? = null
+    /** A NuTube video saved in Downloads, to play in NuTube's player when the page opens. */
+    var savedVideo: SavedVideoLaunch? = null
+    /** A channel (id to name) to open when the NuTube page opens, from a saved video on the Downloads page. */
+    var openChannel: Pair<String, String>? = null
 }
+
+/** A saved NuTube video handed from the Downloads page to NuTube's player. */
+internal class SavedVideoLaunch(val videoId: String, val uri: String, val title: String, val poster: String?, val fromStart: Boolean)
 
 @Composable
 internal fun rememberMediaAccess(profile: Int, settings: LiveTvSettings, route: String?, nav: NavHostController): MediaAccess {

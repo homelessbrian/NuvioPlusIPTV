@@ -40,6 +40,8 @@ import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ClosedCaption
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
@@ -102,10 +104,10 @@ import java.util.Locale
  */
 
 /** Which pop-up is open over the NuTube player. */
-internal enum class PlayerSheet { NONE, DETAILS, CHAT_STYLE, CAPTIONS, AUDIO, QUALITY, SPEED }
+internal enum class PlayerSheet { NONE, DETAILS, CHAT_STYLE, CAPTIONS, AUDIO, QUALITY, SPEED, DOWNLOAD }
 
 /** The NuTube play bar's buttons, in the order they sit on the bar. */
-internal enum class BarButton { PLAY, BACK, FORWARD, NEXT, CHAT, CHAT_STYLE, CAPTIONS, AUDIO, QUALITY, SPEED, LOOP, DETAILS }
+internal enum class BarButton { PLAY, BACK, FORWARD, NEXT, CHAT, CHAT_STYLE, CAPTIONS, AUDIO, DOWNLOAD, QUALITY, SPEED, LOOP, DETAILS }
 
 /** Where the video is, for the seek line. */
 internal class BarTimeline(val position: Long, val duration: Long, val buffered: Long)
@@ -217,6 +219,8 @@ internal fun NuTubePlayBar(
     speed: Float,
     qualityText: String,
     modifier: Modifier = Modifier,
+    /** This video is saved in Downloads (or on its way there). */
+    downloaded: Boolean = false,
 ) {
     val colors = NuvioTheme.colors
     val fade = ModernPrefs.fullBar != "panel"
@@ -279,6 +283,10 @@ internal fun NuTubePlayBar(
                             BarButton.CHAT_STYLE -> BarPill(Icons.Default.FormatColorText, stringResource(R.string.nutube_chat_appearance), f, iconOnly = io)
                             BarButton.CAPTIONS -> BarPill(Icons.Default.ClosedCaption, stringResource(R.string.iptv_player_captions), f, on = captionsOn, iconOnly = io)
                             BarButton.AUDIO -> BarPill(Icons.Default.Audiotrack, stringResource(R.string.mpb_audio), f, iconOnly = io)
+                            BarButton.DOWNLOAD -> BarPill(
+                                if (downloaded) Icons.Default.DownloadDone else Icons.Default.Download,
+                                stringResource(if (downloaded) R.string.nutube_downloaded else R.string.nutube_download), f, on = downloaded, iconOnly = io,
+                            )
                             BarButton.QUALITY -> BarPill(Icons.Default.HighQuality, qualityText, f, iconOnly = io)
                             BarButton.SPEED -> BarPill(Icons.Default.Speed, speedText(speed), f, on = speed != 1f, iconOnly = io)
                             BarButton.LOOP -> BarPill(Icons.Default.Repeat, stringResource(R.string.nutube_loop), f, on = looping, iconOnly = io)

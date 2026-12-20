@@ -31,6 +31,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nuvio.tv.LocalForkPageInset
@@ -94,6 +95,19 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
     }
 
     val access = LocalMediaAccess.current
+    // From the Downloads page: a saved video to play (from its file), or its channel to open.
+    LaunchedEffect(feed) {
+        access?.openChannel?.let { (id, name) ->
+            access.openChannel = null
+            feed.openChannel(id, name)
+        }
+        val saved = access?.savedVideo ?: return@LaunchedEffect
+        access.savedVideo = null
+        access.resumeVideo = null
+        // The page has only just opened: play once it's in front (play() ignores a page that isn't).
+        lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+        play(YtPlayable(saved.uri, saved.title, saved.poster, saved.videoId, saved = true, fromStart = saved.fromStart))
+    }
     LaunchedEffect(feed) {
         val entry = access?.resumeVideo ?: return@LaunchedEffect
         access.resumeVideo = null

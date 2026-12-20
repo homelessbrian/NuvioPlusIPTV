@@ -284,7 +284,7 @@ private fun MusicSidebarItem(
             icon,
             contentDescription = null,
             tint = when {
-                focused -> MusicPalette.text
+                focused -> Mui.Text
                 selected -> MusicPalette.accent
                 else -> MusicPalette.textSecondary
             },

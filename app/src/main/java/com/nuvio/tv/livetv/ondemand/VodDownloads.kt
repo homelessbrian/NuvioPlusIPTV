@@ -83,6 +83,12 @@ data class VodMoveProgress(
     val stopping: Boolean = false,
 )
 
+/** The id a NuTube video's download is kept under. */
+internal fun videoUid(videoId: String) = "youtube:$videoId"
+
+/** The id a Music song's download is kept under. */
+internal fun songUid(videoId: String) = "song:$videoId"
+
 /** A saved download ready to play. [contentId] null: played without saving its place. */
 data class VodDownloadPlay(
     val uri: Uri,
@@ -318,6 +324,42 @@ class VodDownloads @Inject constructor(
     }?.takeIf { it.length > 2 && it != "tmdb:" }
 
     fun folder(profileId: Int): StateFlow<VodDownloadFolder?> = store.folder().also { load(profileId) }
+
+    /** NuTube videos' own folder; null while they go where every other download goes. */
+    fun videoFolder(profileId: Int): StateFlow<VodDownloadFolder?> = store.videoFolder().also { load(profileId) }
+
+    /** Where a new NuTube video will be saved (its own folder, else the download folder), null when neither is set. */
+    suspend fun currentVideoFolder(profileId: Int): VodDownloadFolder? = withContext(Dispatchers.IO) {
+        if (current(profileId)) store.read().videoDestination else null
+    }
+
+    /** Music songs' own folder; null while they go where every other download goes. */
+    fun songFolder(profileId: Int): StateFlow<VodDownloadFolder?> = store.songFolder().also { load(profileId) }
+
+    /** Where a new Music song will be saved (its own folder, else the download folder), null when neither is set. */
+    suspend fun currentSongFolder(profileId: Int): VodDownloadFolder? = withContext(Dispatchers.IO) {
+        if (current(profileId)) store.read().songDestination else null
+    }
+
+    /** Saves Music songs in [folder] from now on; null puts them back with every other download. */
+    suspend fun chooseSongFolder(profileId: Int, folder: VodDownloadFolder?): Boolean = withContext(Dispatchers.IO) {
+        if (!current(profileId)) return@withContext false
+        try {
+            if (folder != null) VodDownloadFiles(context, folder.id).checkWritable()
+            store.edit { it.copy(songFolder = folder) }
+            true
+        } catch (_: Exception) { false }
+    }
+
+    /** Saves NuTube videos in [folder] from now on; null puts them back with every other download. */
+    suspend fun chooseVideoFolder(profileId: Int, folder: VodDownloadFolder?): Boolean = withContext(Dispatchers.IO) {
+        if (!current(profileId)) return@withContext false
+        try {
+            if (folder != null) VodDownloadFiles(context, folder.id).checkWritable()
+            store.edit { it.copy(videoFolder = folder) }
+            true
+        } catch (_: Exception) { false }
+    }
     suspend fun currentFolder(profileId: Int): VodDownloadFolder? = withContext(Dispatchers.IO) {
         if (current(profileId)) store.read().folder else null
     }
@@ -382,6 +424,46 @@ class VodDownloads @Inject constructor(
         catch (_: Exception) { text(R.string.iptv_od_err_queue) }
     }
 
+    /** Adds a NuTube video to the downloads; null when it was added (or already is), else what went wrong. */
+    internal suspend fun enqueue(profileId: Int, pick: VideoDownloadPick): String? = withContext(Dispatchers.IO) {
+        try {
+            if (!current(profileId) || pick.videoId.isBlank()) return@withContext text(R.string.iptv_od_dl_unavailable)
+            val folder = store.read().videoDestination ?: return@withContext text(R.string.iptv_od_err_choose_folder)
+            val view = VodDownload(UUID.randomUUID().toString(), pick.title, folderLabel = folder.label,
+                show = pick.title, poster = pick.thumbnail?.takeIf { it.isNotBlank() }, addedMs = System.currentTimeMillis(),
+                video = true, videoId = pick.videoId, channel = pick.channel, channelId = pick.channelId?.takeIf { it.isNotBlank() },
+                durationSec = pick.durationSec.coerceAtLeast(0), height = pick.source.height)
+            val row = SavedVod(view, videoUid(pick.videoId), null, null, null, folder, catalog = pick.source)
+            // Trying a failed one again in another quality: what it had downloaded doesn't fit the new files.
+            store.read().items.firstOrNull { it.matches(row) && it.view.status == VodDownloadStatus.FAILED }?.let { old ->
+                if ((old.catalog as? CatalogDownloadSource.YouTube)?.height != pick.source.height)
+                    runCatching { VodDownloadFiles(context, old.destination.id).cleanVideoParts(old) }
+            }
+            queue(profileId, row)
+            null
+        } catch (e: CancellationException) { throw e }
+        catch (e: VodDownloadError) { e.displayMessage(context) }
+        catch (_: Exception) { text(R.string.iptv_od_err_queue) }
+    }
+
+    /** Adds a Music song to the downloads; null when it was added (or already is), else what went wrong. */
+    internal suspend fun enqueue(profileId: Int, pick: SongDownloadPick): String? = withContext(Dispatchers.IO) {
+        try {
+            if (!current(profileId) || pick.videoId.isBlank()) return@withContext text(R.string.iptv_od_dl_unavailable)
+            val folder = store.read().songDestination ?: return@withContext text(R.string.iptv_od_err_choose_folder)
+            // The file's name keeps an album's songs together in the folder ("Artist - Album - Title").
+            val fileTitle = listOf(pick.artist, pick.album, pick.title).filter { it.isNotBlank() }.distinct().joinToString(" - ")
+            val view = VodDownload(UUID.randomUUID().toString(), fileTitle.ifBlank { pick.title }, folderLabel = folder.label,
+                show = pick.title, poster = pick.thumbnail?.takeIf { it.isNotBlank() }, addedMs = System.currentTimeMillis(),
+                videoId = pick.videoId, song = true, artist = pick.artist, album = pick.album,
+                albumId = pick.albumId?.takeIf { it.isNotBlank() }, songData = pick.songData)
+            queue(profileId, SavedVod(view, songUid(pick.videoId), null, null, null, folder, catalog = pick.source))
+            null
+        } catch (e: CancellationException) { throw e }
+        catch (e: VodDownloadError) { e.displayMessage(context) }
+        catch (_: Exception) { text(R.string.iptv_od_err_queue) }
+    }
+
     private fun queue(profileId: Int, row: SavedVod) {
         var queued = false
         store.edit { lib ->
@@ -390,7 +472,9 @@ class VodDownloads @Inject constructor(
             if (prior != null && prior.view.status != VodDownloadStatus.FAILED) return@edit lib
             queued = true
             // A newly selected catalog source can replace an expired link for the same video.
-            if (prior != null) return@edit lib.replace(prior.view.id) { it.copy(catalog = row.catalog).queued() }
+            if (prior != null) return@edit lib.replace(prior.view.id) {
+                it.copy(catalog = row.catalog, view = if (it.view.video) it.view.copy(height = row.view.height) else it.view).queued()
+            }
             lib.copy(items = lib.items + row)
         }
         if (queued) start(profileId)
@@ -432,6 +516,7 @@ class VodDownloads @Inject constructor(
                 is CatalogDownloadSource.Debrid, is CatalogDownloadSource.Torrent ->
                     directDebrid.cachedPlayableStream(pick.stream, pick.season, pick.episode)
                     ?.url?.let { catalogDirectDownload(it, emptyMap()) }
+                is CatalogDownloadSource.YouTube, is CatalogDownloadSource.Song -> null
             }
             val exact = http?.let { exactSize(profileId) { fileTarget(it) } }
             if (!current(profileId)) return@withContext null
@@ -488,6 +573,8 @@ class VodDownloads @Inject constructor(
                 val direct = catalogDirectDownload(url, emptyMap()) ?: throw VodDownloadError(R.string.iptv_od_err_direct_only)
                 fileTarget(direct)
             }
+            // Saved by [transferVideo] / [transferSong], never opened here.
+            is CatalogDownloadSource.YouTube, is CatalogDownloadSource.Song -> throw VodDownloadError(R.string.iptv_od_err_direct_only)
         }
 
     private fun start(profile: Int) {
@@ -553,7 +640,7 @@ class VodDownloads @Inject constructor(
         val season = row.season ?: shown.season
         val episode = row.number ?: shown.episode
         val series = if (row.catalog == null) row.episodeId != null || shown.series else episode != null || shown.series
-        val contentId = if (row.catalog == null) {
+        val contentId = if (row.catalog is CatalogDownloadSource.YouTube || row.catalog is CatalogDownloadSource.Song) null else if (row.catalog == null) {
             // Adult titles are never saved (as when played from On Demand).
             val adult = runCatching { repository.itemByUid(row.uid)?.let { repository.isAdult(it) } }.getOrNull() == true
             if (adult) null else VodHomeIds.metaId(row.uid)
@@ -860,6 +947,8 @@ class VodDownloads @Inject constructor(
             r.copy(publishingBytes = 0, view = r.view.copy(status = VodDownloadStatus.DOWNLOADING)) else r } }
         checkRunning()
         val catalog = row.catalog
+        if (catalog is CatalogDownloadSource.YouTube) return transferVideo(row, catalog, files, ::checkRunning)
+        if (catalog is CatalogDownloadSource.Song) return transferSong(row, catalog, files, ::checkRunning)
         val item = if (catalog == null) {
             repository.itemByUid(row.uid) ?: throw VodDownloadError(R.string.iptv_od_err_not_in_playlist)
         } else null
@@ -966,6 +1055,154 @@ class VodDownloads @Inject constructor(
         return fileTarget(source, url, probeMimeType = true)
     }
 
+    /**
+     * A NuTube video: YouTube's picture file and sound file are each downloaded next to where the video
+     * will be saved (picking up where they stopped), then put together into one MP4 and given its name.
+     */
+    private suspend fun transferVideo(row: SavedVod, source: CatalogDownloadSource.YouTube, files: VodDownloadFiles, checkRunning: () -> Unit) {
+        val id = row.view.id
+        val staged = row.copy(extension = "mp4")
+        if (row.extension != "mp4") store.edit { lib -> lib.replace(id) { it.copy(extension = "mp4") } }
+        val known = source.video.bytes + source.audio.bytes
+        val total = if (source.video.bytes > 0 && source.audio.bytes > 0) known else -1L
+        reportDownload("video ${source.height}p, ${if (total > 0) "known" else "unknown"} size")
+        val picture = fetchVideoPart(staged, files, VodDownloadFiles.VIDEO_PART, source.video, source.userAgent, 0L, total, checkRunning)
+        val sound = fetchVideoPart(staged, files, VodDownloadFiles.AUDIO_PART, source.audio, source.userAgent, picture, total, checkRunning)
+        val bytesIn = picture + sound
+        store.progress(id, bytesIn, bytesIn)
+        checkRunning()
+        // A part left by an earlier try that stopped while joining the two files.
+        files.partial(staged)?.let { files.deleteNamed(it) }
+        val part = files.createPart(staged)
+        var published = false
+        try {
+            val video = checkNotNull(files.streamPart(staged, VodDownloadFiles.VIDEO_PART))
+            val audio = checkNotNull(files.streamPart(staged, VodDownloadFiles.AUDIO_PART))
+            try {
+                VodVideoMux.join(context, files, video, audio, part, checkRunning)
+            } catch (e: CancellationException) { throw e }
+            catch (e: VodDownloadError) { throw e }
+            catch (e: IOException) { throw VodWriteFailure(e) }
+            catch (_: Exception) { throw VodDownloadError(R.string.iptv_od_err_verify) }
+            checkRunning()
+            files.verifyVideo(part)
+            val bytes = files.size(part)
+            if (bytes <= 0) throw VodDownloadError(R.string.iptv_od_err_verify)
+            if (files.saved(staged) != null) throw VodDownloadError(R.string.iptv_od_err_exists)
+            store.edit { lib -> lib.replace(id) { it.copy(publishingBytes = bytes) } }
+            files.publish(staged, part)
+            published = true
+            runCatching { files.cleanVideoParts(staged) }
+            val lib = store.edit { it.replace(id) { r ->
+                if (r.view.status != VodDownloadStatus.DOWNLOADING) r else r.complete(bytes)
+            } }
+            if (lib.items.none { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE })
+                throw IOException("Download canceled before publication")
+        } catch (e: Exception) {
+            // The two downloaded files stay for another try; only the half-joined one goes.
+            if (!published) runCatching { files.partial(staged)?.let { files.deleteNamed(it) } }
+            else runCatching { files.clean(staged, includeSaved = true) }
+            throw e
+        }
+    }
+
+    /** A Music song: its one sound file is downloaded (picking up where it stopped), checked and given its name. */
+    private suspend fun transferSong(row: SavedVod, source: CatalogDownloadSource.Song, files: VodDownloadFiles, checkRunning: () -> Unit) {
+        val id = row.view.id
+        val ext = source.extension.ifBlank { "m4a" }
+        val staged = row.copy(extension = ext)
+        if (row.extension != ext) store.edit { lib -> lib.replace(id) { it.copy(extension = ext) } }
+        val total = source.audio.bytes.takeIf { it > 0 } ?: -1L
+        val bytes = fetchVideoPart(staged, files, VodDownloadFiles.AUDIO_PART, source.audio, source.userAgent, 0L, total, checkRunning)
+        checkRunning()
+        val part = checkNotNull(files.streamPart(staged, VodDownloadFiles.AUDIO_PART))
+        var published = false
+        try {
+            files.verifyAudio(part)
+            if (files.saved(staged) != null) throw VodDownloadError(R.string.iptv_od_err_exists)
+            store.edit { lib -> lib.replace(id) { it.copy(publishingBytes = bytes) } }
+            files.publishStream(staged, VodDownloadFiles.AUDIO_PART)
+            published = true
+            val lib = store.edit { it.replace(id) { r ->
+                if (r.view.status != VodDownloadStatus.DOWNLOADING) r else r.complete(bytes)
+            } }
+            if (lib.items.none { it.view.id == id && it.view.status == VodDownloadStatus.COMPLETE })
+                throw IOException("Download canceled before publication")
+        } catch (e: Exception) {
+            // A file that isn't a song goes; one that stopped halfway stays for another try.
+            if (published) runCatching { files.clean(staged, includeSaved = true) }
+            else if (e is VodDownloadError) runCatching { files.cleanVideoParts(staged) }
+            throw e
+        }
+    }
+
+    /**
+     * Downloads one of a NuTube video's two files into its part ([kind]), a few megabytes per request (YouTube
+     * slows down one long request), carrying on from what a part already holds. Returns the part's size.
+     */
+    private fun fetchVideoPart(
+        row: SavedVod, files: VodDownloadFiles, kind: String, part: VideoStreamPart, userAgent: String,
+        before: Long, total: Long, checkRunning: () -> Unit,
+    ): Long {
+        val id = row.view.id
+        var size = part.bytes.takeIf { it > 0 } ?: -1L
+        var uri = files.streamPart(row, kind)
+        var offset = uri?.let { files.size(it) }?.coerceAtLeast(0L) ?: 0L
+        if (uri != null && size > 0 && offset > size) { files.deleteNamed(uri); uri = null; offset = 0L }
+        if (uri != null && size > 0 && offset == size) return offset
+        var target: Uri = uri ?: files.createStreamPart(row, kind).also { offset = 0L }
+        if (offset == 0L && files.size(target) > 0L) { files.deleteNamed(target); target = files.createStreamPart(row, kind) }
+        val output = try {
+            if (offset > 0) files.append(target, offset) else files.output(target)
+        } catch (e: VodDownloadError) { throw e } catch (e: IOException) { throw VodWriteFailure(e) }
+        var lastUpdate = 0L
+        output.use { out ->
+            while (size < 0 || offset < size) {
+                checkRunning()
+                val end = (if (size > 0) minOf(offset + VIDEO_CHUNK, size) else offset + VIDEO_CHUNK) - 1
+                val request = okhttp3.Request.Builder().url(part.url)
+                    .header("Range", "bytes=$offset-$end")
+                    .apply { if (userAgent.isNotBlank()) header("User-Agent", userAgent) }
+                    .build()
+                val call = calls.newCall(request)
+                activeCalls[id] = call
+                try { vodRead { call.execute() }.use { r ->
+                    // YouTube's links stop working after a few hours: looking it up again in NuTube is the way back.
+                    if (r.code == 403 || r.code == 410) throw VodDownloadError(R.string.nutube_dl_err_expired)
+                    // Asked past the end of a file whose size wasn't given: it's all here.
+                    if (r.code == 416 && size < 0 && offset > 0) { size = offset; return@use }
+                    val whole = r.code == 200
+                    if (r.code != 206 && !(whole && offset == 0L)) throw VodHttpFailure(r.code, false, r.header("Retry-After") != null)
+                    if (size < 0) size = r.header("Content-Range")?.substringAfter('/', "")?.toLongOrNull()
+                        ?: if (whole) r.body.contentLength() else -1L
+                    val expected = if (whole) size else end - offset + 1
+                    val got = try {
+                        copyVodVideo(r.body.byteStream(), out, expected) { written ->
+                            if (SystemClock.elapsedRealtime() - lastUpdate >= 500) {
+                                checkRunning()
+                                val done = before + offset + written
+                                store.progress(id, done, if (total > 0) total else -1L)
+                                lastUpdate = SystemClock.elapsedRealtime()
+                            }
+                        }
+                    } catch (e: IOException) {
+                        if (e is VodReadFailure || e is VodDownloadError) throw e
+                        throw VodWriteFailure(e)
+                    }
+                    if (got <= 0L) throw VodReadFailure(IOException("Empty answer"))
+                    offset += got
+                    if (whole) size = offset
+                    Unit
+                } } finally { activeCalls.remove(id, call) }
+                // YouTube didn't say how big the file is: a short answer is its end.
+                if (size < 0 && (offset % VIDEO_CHUNK) != 0L) size = offset
+            }
+            out.flush()
+        }
+        if (files.size(target) != offset) throw VodDownloadError(R.string.iptv_od_err_file_changed)
+        return offset
+    }
+
     internal fun interruptTransfers() { activeCalls.values.forEach { it.cancel() } }
 
     private fun SavedVod.queued() = copy(view = view.copy(status = VodDownloadStatus.QUEUED, error = null))
@@ -982,5 +1219,7 @@ class VodDownloads @Inject constructor(
         const val FAT32_MAX_FILE = 4L * 1024 * 1024 * 1024 - 1
         const val MOVE_SPARE_BYTES = 64L * 1024 * 1024
         const val MOVE_SYNC_BYTES = 8L * 1024 * 1024
+        /** How much of a NuTube video's file each request asks for. */
+        const val VIDEO_CHUNK = 8L * 1024 * 1024
     }
 }

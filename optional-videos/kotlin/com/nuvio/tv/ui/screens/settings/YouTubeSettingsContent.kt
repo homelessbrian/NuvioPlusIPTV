@@ -568,6 +568,17 @@ private fun YouTubeSettingsBody(
                 }
             }
         }
+
+        NtGroup(title = stringResource(R.string.nutube_dl_downloads)) {
+            com.nuvio.tv.youtube.VideoFolderSetting { value, open ->
+                NtAction(
+                    title = stringResource(R.string.nutube_dl_save_videos_to),
+                    subtitle = stringResource(R.string.nutube_dl_save_videos_hint),
+                    value = value,
+                    onClick = open,
+                )
+            }
+        }
     }
 
     if (showContentRegion) {

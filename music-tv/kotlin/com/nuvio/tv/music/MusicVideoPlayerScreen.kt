@@ -6,6 +6,7 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.Mui
 import android.graphics.Color as AndroidColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -713,7 +714,7 @@ private fun VideoCircleButton(
             .clip(CircleShape)
             .background(
                 when {
-                    focused -> Color.White
+                    focused -> MusicPalette.surfaceFocused
                     active -> MusicPalette.accent.copy(alpha = 0.24f)
                     else -> Color.White.copy(alpha = 0.14f)
                 }
@@ -721,7 +722,7 @@ private fun VideoCircleButton(
             .border(
                 2.dp,
                 when {
-                    focused -> Color.White
+                    focused -> Mui.accent
                     active -> MusicPalette.accent.copy(alpha = 0.75f)
                     else -> Color.White.copy(alpha = 0.22f)
                 },
@@ -735,7 +736,7 @@ private fun VideoCircleButton(
             icon,
             contentDescription = label,
             tint = when {
-                focused -> MusicPalette.background
+                focused -> Mui.Text
                 active -> MusicPalette.accent
                 else -> Color.White
             },

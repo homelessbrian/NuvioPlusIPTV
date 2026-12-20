@@ -73,7 +73,9 @@ data class MusicDownloadItem(
     val progress: Float,
     val bytes: Long,
     val totalBytes: Long,
-    val failureReason: Int = 0
+    val failureReason: Int = 0,
+    /** Saved as a file in the download folder (new downloads); null for the older ones kept in Music's own store. */
+    val file: com.nuvio.tv.livetv.ondemand.VodDownload? = null,
 ) {
     val videoId: String get() = song.videoId
 }
@@ -83,7 +85,9 @@ data class MusicDownloadsState(
     val starting: Map<String, Song> = emptyMap(),
     val paused: Boolean = false,
     val waitingForWifi: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    /** Songs waiting for a download folder to be chosen (nothing is set yet): Music shows the folder picker. */
+    val needsFolder: List<Song> = emptyList(),
 ) {
     val completed: List<MusicDownloadItem>
         get() = items.filter { it.status == MusicDownloadStatus.COMPLETE }
@@ -132,6 +136,8 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     private var manager: DownloadManager? = null
     private var initialized = false
     private val executor = Executors.newFixedThreadPool(2)
+    /** Songs saved as files through the app's downloads (see [download]). */
+    @Volatile private var fileItems: List<MusicDownloadItem> = emptyList()
 
     fun close() {
         manager?.removeListener(listener)
@@ -182,6 +188,30 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         updateRequirements()
         refresh()
 
+        // New downloads are files in the download folder, kept by the app's downloads like films and videos.
+        scope.launch {
+            com.nuvio.tv.livetv.ondemand.vodDownloads(app).entries(library.profile).collect { list ->
+                fileItems = list.filter { it.song }.map { d ->
+                    val song = songFromDownloadData(d.songData?.toByteArray(Charsets.UTF_8))
+                        ?: Song(videoId = d.videoId.orEmpty(), title = d.show.ifBlank { d.title }, artist = d.artist, thumbnailUrl = d.poster)
+                    MusicDownloadItem(
+                        song = song,
+                        status = when (d.status) {
+                            com.nuvio.tv.livetv.ondemand.VodDownloadStatus.QUEUED -> MusicDownloadStatus.QUEUED
+                            com.nuvio.tv.livetv.ondemand.VodDownloadStatus.DOWNLOADING -> MusicDownloadStatus.DOWNLOADING
+                            com.nuvio.tv.livetv.ondemand.VodDownloadStatus.COMPLETE -> MusicDownloadStatus.COMPLETE
+                            com.nuvio.tv.livetv.ondemand.VodDownloadStatus.FAILED -> MusicDownloadStatus.FAILED
+                        },
+                        progress = if (d.total > 0) (d.bytes.toFloat() / d.total).coerceIn(0f, 1f) else 0f,
+                        bytes = d.bytes,
+                        totalBytes = d.total.coerceAtLeast(0L),
+                        file = d,
+                    )
+                }
+                refresh()
+            }
+        }
+
         scope.launch {
             MusicSettings.wifiOnlyDownloads.collect {
                 updateRequirements()
@@ -208,64 +238,44 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         return manager ?: error("MusicDownloads.init() failed")
     }
 
+    /**
+     * Downloads [song] as a file into the download folder (Settings: "Save songs to"), like films and NuTube videos.
+     * With no download folder chosen yet, the song waits in [MusicDownloadsState.needsFolder] for Music to ask for one.
+     */
     fun download(song: Song) {
-        if (appContext == null) return
+        val app = appContext ?: return
         val id = song.videoId
-        if (id.isBlank()) return
-        if (manager?.downloadIndex?.getDownload(id) != null) return
+        if (id.isBlank() || !song.localUri.isNullOrBlank()) return
         if (preparingJobs.containsKey(id)) return
+        val old = manager?.downloadIndex?.getDownload(id)
+        if (old != null && old.state != Download.STATE_FAILED) return
+        if (fileItems.any { it.videoId == id && it.status != MusicDownloadStatus.FAILED }) return
 
         val job = scope.launch(start = CoroutineStart.LAZY) {
             _state.update { it.copy(starting = it.starting + (id to song), error = null) }
             prefetchArtwork(song)
             try {
-                val request = prepareMutex.withLock {
-                    val stream = withContext(Dispatchers.IO) {
-                        MusicStreamResolver.resolve(song.videoId)
-                    }
-                    withContext(Dispatchers.Main.immediate) {
-                        val app = appContext ?: error("Downloads haven't been initialized")
-                        val item = MediaItem.Builder()
-                            .setUri(stream.url)
-                            .setMediaId(song.videoId)
-                            .setMimeType(stream.mimeType)
-                            .setMediaMetadata(
-                                MediaMetadata.Builder()
-                                    .setTitle(song.title)
-                                    .setArtist(song.artist)
-                                    .setAlbumTitle(song.albumName)
-                                    .setArtworkUri(song.thumbnailUrl?.let(Uri::parse))
-                                    .build()
-                            )
-                            .build()
-                        val params = TrackSelectionParameters.Builder()
-                            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
-                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                            .setMaxAudioBitrate(
-                                MusicSettings.downloadQuality.value.maxKbps * 1000
-                            )
-                            .build()
-                        val helper = DownloadHelper.forMediaItem(
-                            item,
-                            params,
-                            DefaultRenderersFactory(app),
-                            downloadUpstreamFactory()
-                        )
-                        try {
-                            awaitPrepared(helper)
-                            helper.getDownloadRequest(song.videoId, song.toDownloadData())
-                        } finally {
-                            helper.release()
-                        }
+                val downloads = com.nuvio.tv.livetv.ondemand.vodDownloads(app)
+                if (downloads.currentSongFolder(library.profile) == null) {
+                    _state.update { s -> s.copy(needsFolder = (s.needsFolder.filter { it.videoId != id }) + song) }
+                    return@launch
+                }
+                // An older download of it that failed in Music's own store makes way for the file.
+                if (old != null) withContext(Dispatchers.Main.immediate) { manager?.removeDownload(id) }
+                val source = prepareMutex.withLock {
+                    withContext(Dispatchers.IO) {
+                        MusicStreamResolver.downloadSource(id, MusicSettings.downloadQuality.value.maxKbps)
                     }
                 }
-                withContext(Dispatchers.Main.immediate) {
-                    val app = appContext ?: return@withContext
-                    manager?.addDownload(request)
-                    manager?.resumeDownloads()
-                    MusicDownloadService.start(app)
-                }
-                refresh()
+                val problem = downloads.enqueue(
+                    library.profile,
+                    com.nuvio.tv.livetv.ondemand.SongDownloadPick(
+                        videoId = id, title = song.title, artist = song.artist,
+                        album = song.albumName.orEmpty(), albumId = song.albumId, thumbnail = song.thumbnailUrl,
+                        songData = String(song.toDownloadData(), Charsets.UTF_8), source = source,
+                    )
+                )
+                if (problem != null) _state.update { it.copy(error = problem) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -283,11 +293,27 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         job.start()
     }
 
+    /** A download folder was chosen (or the question closed): the songs that waited for it carry on, or don't. */
+    fun folderAnswered(chosen: Boolean) {
+        val waiting = _state.value.needsFolder
+        _state.update { it.copy(needsFolder = emptyList()) }
+        if (chosen) waiting.forEach(::download)
+    }
+
     fun downloadAll(songs: List<Song>) {
         songs.filter { it.videoId.isNotBlank() }.forEach(::download)
     }
 
+    /** The file download behind [videoId], if it's one (new downloads). */
+    private fun fileOf(videoId: String) = fileItems.firstOrNull { it.videoId == videoId }?.file
+
+    private fun removeFile(file: com.nuvio.tv.livetv.ondemand.VodDownload) {
+        val app = appContext ?: return
+        scope.launch { com.nuvio.tv.livetv.ondemand.vodDownloads(app).remove(library.profile, file.id) }
+    }
+
     fun cancel(videoId: String) {
+        fileOf(videoId)?.let { removeFile(it); return }
         retries.remove(videoId)
         preparingJobs.remove(videoId)?.cancel()
         manager?.removeDownload(videoId)
@@ -296,6 +322,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     }
 
     fun remove(videoId: String) {
+        fileOf(videoId)?.let { removeFile(it); return }
         retries.remove(videoId)
         preparingJobs.remove(videoId)?.cancel()
         manager?.removeDownload(videoId)
@@ -303,6 +330,8 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     }
 
     fun retry(item: MusicDownloadItem) {
+        // A song's link is looked up again: YouTube's expire after a few hours.
+        if (item.file != null) { download(item.song); return }
         // Removal is asynchronous. Retrying before onDownloadRemoved just finds
         // the old index entry and exits without requesting the track.
         retries[item.videoId] = item.song
@@ -354,7 +383,48 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     }
 
     fun isDownloaded(videoId: String): Boolean =
-        manager?.downloadIndex?.getDownload(videoId)?.state == Download.STATE_COMPLETED
+        manager?.downloadIndex?.getDownload(videoId)?.state == Download.STATE_COMPLETED ||
+            fileItems.any { it.videoId == videoId && it.status == MusicDownloadStatus.COMPLETE }
+
+    /**
+     * Downloaded songs as files Google Drive upload can read (on this TV or a USB drive; the network folder's
+     * aren't). Each comes back with its file in localUri, and a name with its real extension in localPath.
+     */
+    suspend fun uploadableFiles(): List<Song> {
+        val app = appContext ?: return emptyList()
+        val downloads = com.nuvio.tv.livetv.ondemand.vodDownloads(app)
+        return fileItems.filter { it.status == MusicDownloadStatus.COMPLETE }.mapNotNull { item ->
+            val file = item.file ?: return@mapNotNull null
+            val uri = runCatching { downloads.playback(library.profile, file.id)?.uri }.getOrNull() ?: return@mapNotNull null
+            when (uri.scheme?.lowercase()) {
+                "file" -> item.song.copy(localUri = uri.toString(), localPath = uri.path)
+                "content" -> {
+                    val ext = uri.lastPathSegment?.substringAfterLast('.', "")?.takeIf { it.length in 1..5 } ?: "m4a"
+                    item.song.copy(localUri = uri.toString(), localPath = "${item.song.title}.$ext")
+                }
+                else -> null
+            }
+        }
+    }
+
+    /** A song saved as a file, ready for the player (works with no internet); null when it isn't one. */
+    suspend fun savedFileItem(song: Song): MediaItem? {
+        val file = fileItems.firstOrNull { it.videoId == song.videoId && it.status == MusicDownloadStatus.COMPLETE }?.file ?: return null
+        val app = appContext ?: return null
+        val play = runCatching { com.nuvio.tv.livetv.ondemand.vodDownloads(app).playback(library.profile, file.id) }.getOrNull() ?: return null
+        return MediaItem.Builder()
+            .setUri(play.uri)
+            .setMediaId(song.videoId)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(song.title)
+                    .setArtist(song.artist)
+                    .setAlbumTitle(song.albumName)
+                    .setArtworkUri(song.thumbnailUrl?.let(Uri::parse))
+                    .build()
+            )
+            .build()
+    }
 
     private fun updateRequirements() {
         val m = manager ?: return
@@ -370,7 +440,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     private fun refresh() {
         scope.launch {
             val m = manager ?: return@launch
-            val items = downloads()
+            val older = downloads()
                 .mapNotNull { download ->
                     val song = songFromDownloadData(download.request.data)
                         ?: Song(
@@ -388,6 +458,9 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
                         failureReason = download.failureReason
                     )
                 }
+            // A song in both (an older copy and a file) shows once: the file.
+            val files = fileItems
+            val items = (files + older.filter { o -> files.none { it.videoId == o.videoId } })
                 .sortedWith(
                     compareBy<MusicDownloadItem> {
                         when (it.status) {

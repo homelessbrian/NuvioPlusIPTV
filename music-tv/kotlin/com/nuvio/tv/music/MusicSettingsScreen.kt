@@ -54,6 +54,17 @@ internal fun MusicSettingsScreen(onClose: () -> Unit, onOpenIntegrations: () -> 
             },
             group = { title, content -> MuiSettingsGroup(title = title, content = content) },
         )
+        // Where downloaded songs are saved (with every other download unless they get a folder of their own).
+        MuiSettingsGroup(title = stringResource(R.string.nutube_dl_downloads)) {
+            com.nuvio.tv.youtube.VideoFolderSetting(songs = true) { value, open ->
+                MuiActionRow(
+                    title = stringResource(R.string.music_dl_save_songs_to),
+                    subtitle = stringResource(R.string.music_dl_save_songs_hint),
+                    onClick = open,
+                    value = value,
+                )
+            }
+        }
         // The same two switches Settings › Music has (synced Live TV settings), so both places match.
         MusicBrowseSwitches()
         // Last.fm, music sources and your own server (Navidrome, WebDAV): they used to sit in the tab row.

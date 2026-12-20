@@ -554,13 +554,13 @@ private fun HeroAction(
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(50)
     val background = when {
-        focused -> MusicPalette.accent
-        primary -> MusicPalette.text
+        focused -> MusicPalette.surfaceFocused
+        primary -> MusicPalette.accent
         else -> Color.Transparent
     }
     val contentColor = when {
-        focused -> MusicPalette.background
-        primary -> MusicPalette.background
+        focused -> Mui.Text
+        primary -> Mui.onAccent
         else -> MusicPalette.text
     }
     Row(

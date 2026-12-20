@@ -124,7 +124,7 @@ internal fun MusicLocalScreen(
                     )
                     Spacer(Modifier.height(5.dp))
                     Text(
-                        text = stringResource(R.string.music_p2_music_on_this_tv_usb),
+                        text = stringResource(R.string.music_dl_local_subtitle),
                         color = MusicPalette.textSecondary,
                         fontSize = 14.sp
                     )
@@ -219,6 +219,10 @@ internal fun MusicLocalScreen(
             }
         }
 
+        // Songs downloaded from Music (files in the download folder, wherever it is): first, grouped by album.
+        item(key = "local-downloaded") {
+            LocalDownloadedSection(onPlay = onPlay, modifier = Modifier.padding(horizontal = 26.dp))
+        }
         if (!hasPermission) {
             item(key = "local-permission") {
                 LocalNotice(
@@ -598,7 +602,7 @@ private fun LocalActionButton(
             .clip(RoundedCornerShape(50))
             .background(
                 when {
-                    focused && enabled -> Color.White
+                    focused && enabled -> MusicPalette.surfaceFocused
                     else -> MusicPalette.surfaceRaised
                 }
             )

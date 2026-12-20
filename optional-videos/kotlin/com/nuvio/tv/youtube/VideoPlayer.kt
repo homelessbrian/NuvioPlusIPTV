@@ -120,7 +120,10 @@ internal fun VideoPlayer(
     val canSeek = !video.isLive
     val player = remember {
         ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(
+                // A saved copy is a file here, on a drive or behind the app's own network-folder link.
+                if (video.saved) androidx.media3.datasource.DefaultDataSource.Factory(context) else videoDataSource(video.headers)
+            ))
             .setAudioAttributes(AudioAttributes.DEFAULT, true)
             .build()
     }
@@ -152,7 +155,7 @@ internal fun VideoPlayer(
         val item = MediaItem.Builder().setUri(video.url)
         if (video.isLive && video.url.contains("m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8)
         if (video.isLive) player.setMediaItem(item.build())
-        else player.setMediaItem(item.build(), YouTubeProgress.resumeMs(context, video.videoId))
+        else player.setMediaItem(item.build(), if (video.fromStart) 0L else YouTubeProgress.resumeMs(context, video.videoId))
         player.prepare()
         player.playWhenReady = true
     }
@@ -184,7 +187,7 @@ internal fun VideoPlayer(
                 }
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
-                    eligible = active && !waiting && !video.isLive && player.playWhenReady,
+                    eligible = active && !waiting && !video.isLive && !video.saved && player.playWhenReady,
                     refresh = { feed.refreshPlayback(video) },
                     current = { active && !waiting },
                     resume = { fresh, position ->
@@ -305,6 +308,7 @@ internal fun VideoPlayer(
     val captions = remember(tracksVersion, offLabel) { captionChoices(player, offLabel, unnamed) }
     val audio = remember(tracksVersion) { audioChoices(player, unnamed) }
     val captionsOn = captions.drop(1).any { it.selected }
+    val downloaded = rememberVideoDownloaded(video.videoId)
     val buttons = remember(captions.isNotEmpty(), audio.isNotEmpty(), video.isLive) {
         buildList {
             add(BarButton.PLAY)
@@ -313,6 +317,7 @@ internal fun VideoPlayer(
             if (video.isLive) { add(BarButton.CHAT); add(BarButton.CHAT_STYLE) }
             if (captions.isNotEmpty()) add(BarButton.CAPTIONS)
             if (audio.isNotEmpty()) add(BarButton.AUDIO)
+            if (!video.isLive) add(BarButton.DOWNLOAD)
             add(BarButton.QUALITY)
             if (!video.isLive) { add(BarButton.SPEED); add(BarButton.LOOP) }
             add(BarButton.DETAILS)
@@ -330,6 +335,7 @@ internal fun VideoPlayer(
             BarButton.CHAT_STYLE -> sheet = PlayerSheet.CHAT_STYLE
             BarButton.CAPTIONS -> sheet = PlayerSheet.CAPTIONS
             BarButton.AUDIO -> sheet = PlayerSheet.AUDIO
+            BarButton.DOWNLOAD -> sheet = PlayerSheet.DOWNLOAD
             BarButton.QUALITY -> sheet = PlayerSheet.QUALITY
             BarButton.SPEED -> sheet = PlayerSheet.SPEED
             BarButton.LOOP -> {
@@ -539,6 +545,7 @@ internal fun VideoPlayer(
                         speed = speed,
                         qualityText = if (quality <= 0) stringResource(R.string.mpb_auto) else "${quality}p",
                         modifier = Modifier.align(Alignment.BottomCenter),
+                        downloaded = downloaded,
                     )
                 } else if (jumpShown) {
                     NuTubeJumpTag(jumpTotal, time)
@@ -580,6 +587,20 @@ internal fun VideoPlayer(
                     NuTubeChoiceSheet(stringResource(R.string.cd_playback_speed), NUTUBE_SPEEDS.map { s ->
                         SheetChoice(if (s == 1f) normal else speedText(s), s == speed) { player.setPlaybackSpeed(s) }
                     }) { sheet = PlayerSheet.NONE }
+                }
+                PlayerSheet.DOWNLOAD -> {
+                    val about = info.info
+                    NuTubeDownloadSheet(
+                        YtDownloadTarget(
+                            videoId = video.videoId,
+                            title = about?.title?.takeIf { it.isNotBlank() } ?: video.title,
+                            channel = about?.author?.takeIf { it.isNotBlank() },
+                            channelId = about?.channelId,
+                            thumbnail = video.poster,
+                            durationSec = (time.duration.takeIf { it > 0L } ?: player.duration.takeIf { it > 0L } ?: 0L).div(1000L).toInt(),
+                        ),
+                        feed,
+                    ) { sheet = PlayerSheet.NONE }
                 }
                 PlayerSheet.NONE -> Unit
             }

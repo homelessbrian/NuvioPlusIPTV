@@ -706,7 +706,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                 return@launch
             }
             // A completed download is a cache-backed copy, so this also works with no network.
-            val downloaded = MusicDownloads.downloadedMediaItem(song)
+            val downloaded = MusicDownloads.downloadedMediaItem(song) ?: MusicDownloads.savedFileItem(song)
             if (downloaded != null) {
                 currentHeaders = emptyMap()
                 appContext?.let { MusicPlaybackService.start(it) }

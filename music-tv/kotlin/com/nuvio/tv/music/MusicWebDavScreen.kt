@@ -509,14 +509,14 @@ private fun WebDavPill(
             .clip(RoundedCornerShape(50))
             .background(
                 when {
-                    focused -> MusicPalette.text
+                    focused -> MusicPalette.surfaceFocused
                     primary -> MusicPalette.accent
                     else -> MusicPalette.surfaceRaised
                 }
             )
             .border(
                 2.dp,
-                if (focused) MusicPalette.text else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 RoundedCornerShape(50)
             )
             .onFocusChanged { focused = it.isFocused }
@@ -529,8 +529,8 @@ private fun WebDavPill(
             icon,
             contentDescription = null,
             tint = when {
-                focused -> MusicPalette.background
-                primary -> MusicPalette.background
+                focused -> Mui.Text
+                primary -> Mui.onAccent
                 else -> MusicPalette.text
             },
             modifier = Modifier.size(17.dp)
@@ -538,8 +538,8 @@ private fun WebDavPill(
         Text(
             text = label,
             color = when {
-                focused -> MusicPalette.background
-                primary -> MusicPalette.background
+                focused -> Mui.Text
+                primary -> Mui.onAccent
                 else -> MusicPalette.text
             },
             fontSize = 12.sp,

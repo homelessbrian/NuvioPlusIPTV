@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music downloads saved as files (Music › Local, Save songs to). -->
+<resources>
+    <string name="music_dl_save_songs_to">Salva i brani in</string>
+    <string name="music_dl_save_songs_hint">Dove vanno i brani scaricati. Senza una cartella dedicata, vanno con gli altri download.</string>
+    <string name="music_dl_downloaded">Scaricati</string>
+    <string name="music_dl_downloading_pct">Download %1$d%%</string>
+    <string name="music_dl_on_this_tv">Su questa TV</string>
+    <string name="music_dl_remove_album">Rimuove i %1$d brani scaricati di %2$s.</string>
+    <string name="music_dl_local_subtitle">Brani scaricati e musica su questa TV e sulle unità USB</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d brano</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+</resources>

@@ -453,7 +453,7 @@ private fun DownloadsNotice(
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(
-                if (error) Color(0x33FF6B6B) else MusicPalette.accentSoft
+                if (error) MusicPalette.error.copy(alpha = 0.2f) else MusicPalette.accentSoft
             )
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -512,10 +512,10 @@ private fun DownloadsPillButton(
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (focused) MusicPalette.text else MusicPalette.surfaceRaised)
+            .background(if (focused) MusicPalette.surfaceFocused else MusicPalette.surfaceRaised)
             .border(
                 2.dp,
-                if (focused) MusicPalette.text else MusicPalette.border,
+                if (focused) Mui.accent else MusicPalette.border,
                 RoundedCornerShape(50)
             )
             .onFocusChanged { focused = it.isFocused }

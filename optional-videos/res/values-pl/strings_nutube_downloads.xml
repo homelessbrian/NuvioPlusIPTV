@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Pobierz</string>
+    <string name="nutube_downloaded">Pobrano</string>
+    <string name="nutube_dl_where_shown">Zapisano w Pobrane › Filmy</string>
+    <string name="nutube_dl_saved">Zapisano w Pobranych</string>
+    <string name="nutube_dl_in_progress">Pobieranie…</string>
+    <string name="nutube_dl_finding">Szukanie jakości…</string>
+    <string name="nutube_dl_save_to">Zapisz w</string>
+    <string name="nutube_dl_save_videos_to">Zapisuj filmy z YouTube w</string>
+    <string name="nutube_dl_save_videos_hint">Gdzie trafiają pobrane z NuTube. Bez własnego folderu trafiają do innych pobranych.</string>
+    <string name="nutube_dl_same_as_downloads">Tak jak inne pobrane</string>
+    <string name="nutube_dl_same_as_downloads_in">Tak jak inne pobrane (%1$s)</string>
+    <string name="nutube_dl_own_folder">Własny folder</string>
+    <string name="nutube_dl_downloads">Pobrane</string>
+    <string name="nutube_dl_not_chosen">Jeszcze nie wybrano</string>
+    <string name="nutube_dl_save_downloads_to">Zapisuj pobrane w</string>
+    <string name="nutube_dl_videos">Filmy</string>
+    <string name="nutube_dl_none_saved">Brak pobranych filmów. Użyj Pobierz w odtwarzaczu NuTube.</string>
+    <string name="nutube_dl_watched">Obejrzano %1$d%%</string>
+    <string name="nutube_dl_resume">Wznów</string>
+    <string name="nutube_dl_play_from_start">Odtwórz od początku</string>
+    <string name="nutube_dl_open_channel">Otwórz kanał</string>
+    <string name="nutube_dl_err_expired">Link do pobrania tego filmu wygasł. Otwórz go w NuTube i ponownie wybierz Pobierz.</string>
+    <string name="nutube_dl_err_sound">Ten film nie ma pliku dźwięku do zapisania.</string>
+    <string name="nutube_dl_err_live">Transmisji na żywo nie można pobrać.</string>
+    <string name="nutube_dl_err_none">Tego filmu nie można pobrać.</string>
+</resources>
