@@ -2349,7 +2349,14 @@ class LiveTvRepository @Inject constructor(
 
     internal suspend fun fillPastShows(channel: LiveChannel) {
         if (channel.catchup == null || guideKeyFor(channel.key) != ChannelPlacement.baseKeyOf(channel.key)) return
-        requestArchive(listOf(channel), missingOnly = false)?.join()
+        val profile = prefs.activeProfileId.value
+        val generation = guideGeneration.value
+        // A pending import may belong to an older profile or a smaller window.
+        // Wait for it, then re-evaluate coverage against the caller's settings.
+        archiveFetched[ChannelPlacement.baseKeyOf(channel.key)]?.join()
+        if (profile == prefs.activeProfileId.value && generation == guideGeneration.value) {
+            requestArchive(listOf(channel), missingOnly = false)?.join()
+        }
     }
 
     private fun requestArchive(channels: List<LiveChannel>, missingOnly: Boolean): Job? = synchronized(archiveFetched) {
@@ -2381,9 +2388,9 @@ class LiveTvRepository @Inject constructor(
                     old.hours >= hours && old.until > android.os.SystemClock.elapsedRealtime()
             }
             if (wanted.isEmpty() || !current()) return@launch
-            fun remember(ch: LiveChannel, empty: Boolean = false) {
+            fun remember(ch: LiveChannel, incomplete: Boolean = false) {
                 if (current()) archiveCoverage[ch.key] = ArchiveCoverage(profile, generation, hours,
-                    if (empty) android.os.SystemClock.elapsedRealtime() + 30_000L else Long.MAX_VALUE)
+                    if (incomplete) android.os.SystemClock.elapsedRealtime() + 30_000L else Long.MAX_VALUE)
             }
             val playlists = prefs.currentPlaylists().associateBy { it.id }
             val overrides = runCatching { prefs.userState.first().epgOverrides }.getOrDefault(emptyMap())
@@ -2407,7 +2414,7 @@ class LiveTvRepository @Inject constructor(
                     // Bulk guide loading stays one streaming request. Archive dates are fetched only
                     // when the existing guide UI asks for a channel's catch-up, never during import.
                     if (!missingOnly && ch.stalkerRef != null && ch.catchup != null) archivePermits.withPermit {
-                        try { remember(ch, empty = !loadStalkerArchive(pl, ch, overrides)) }
+                        try { remember(ch, incomplete = !loadStalkerArchive(pl, ch, overrides)) }
                         catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                         catch (_: Exception) { Log.w(TAG, "Stalker archive is unavailable") }
                     }
@@ -2428,7 +2435,7 @@ class LiveTvRepository @Inject constructor(
                         val json = JSONObject(getText(url, pl.userAgent.ifBlank { DEFAULT_UA }))
                         // It answered: the pace comes back up.
                         if (archiveSpacingMs > 0) archiveSpacingMs = (archiveSpacingMs / 2).let { if (it < 500) 0L else it }
-                        val arr = json.optJSONArray("epg_listings") ?: return@runCatching remember(ch, empty = true)
+                        val arr = json.optJSONArray("epg_listings") ?: return@runCatching remember(ch, incomplete = true)
                         fun b64(v: String): String = runCatching {
                             String(android.util.Base64.decode(v, android.util.Base64.DEFAULT), Charsets.UTF_8)
                         }.getOrDefault(v)
@@ -2448,39 +2455,32 @@ class LiveTvRepository @Inject constructor(
                                 description = b64(o.optString("description")).trim().takeIf { it.isNotEmpty() }
                             )
                         }
-                        if (list.isEmpty()) return@runCatching remember(ch, empty = true)
+                        if (list.isEmpty()) return@runCatching remember(ch, incomplete = true)
                         list.sortBy { it.startMs }
                         // Moved like the rest of this channel's listings (its guide's time shift).
                         val shift = guideShiftMs(ch, overrides)
                         if (shift != 0L) for (i in list.indices) list[i] = list[i].let { it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) }
-                        val now = System.currentTimeMillis()
-                        // Keep what the guide file already has from about now on; the archive
-                        // fills in the past.
-                        val pastEnd = minOf(now, list.last().stopMs)
-                        // Only as far back as "Past guide kept", like the guide file's listings
-                        // (the provider's list went back its whole catch-up, whatever the setting).
-                        val keptFrom = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
-                        val past = list.filter { it.startMs < pastEnd && it.stopMs > keptFrom }
-                        val existing = _programs.value[ch.key].orEmpty()
-                        // Beyond the end of the guide file's listings, the archive's later
-                        // shows are used too (some guide files only cover a day ahead).
-                        val existingEnd = if (guideInDb) guideDb.channelEnd(ch.key) ?: now
-                            else existing.maxOfOrNull { it.stopMs } ?: now
-                        val later = list.filter { it.startMs >= maxOf(existingEnd, now) }
-                        if (past.isEmpty() && later.isEmpty()) return@runCatching remember(ch, empty = true)
-                        val from = past.firstOrNull()?.startMs ?: pastEnd
-                        // Shows already there stay wherever the archive has nothing at that time
-                        // (some providers leave hours out of it).
-                        val keep = existing.filter { e -> e.startMs >= pastEnd || past.none { it.startMs < e.stopMs && it.stopMs > e.startMs } }
-                        val merged = (past + keep + later).sortedBy { it.startMs }
-                            .fold(ArrayList<EpgProgram>()) { acc, p -> if (acc.isEmpty() || p.startMs >= acc.last().stopMs - 60_000) acc += p; acc }
-                        val displayAt = guideClock()
+                        val displayAt = System.currentTimeMillis() - settings.epgOffsetMinutes * 60_000L
+                        val keptFrom = displayAt - hours * HOUR
                         val accepted = rangeMutex.withLock {
                             if (!current()) return@withLock false
+                            // Only the on-screen window may be in memory. Check saved rows under the
+                            // same lock as the write, including when another channel shares this guide.
+                            val existing = _programs.value[ch.key].orEmpty()
+                            val end = if (guideInDb) guideDb.channelEnd(ch.key) else existing.maxOfOrNull { it.stopMs }
+                            val candidates = list.filter {
+                                it.stopMs > keptFrom && (it.startMs < displayAt || it.startMs >= (end ?: displayAt))
+                            }
+                            if (candidates.isEmpty()) return@withLock true
+                            val from = candidates.first().startMs
+                            val to = candidates.maxOf { it.stopMs }
+                            val stored = if (guideInDb) guideDb.channelRange(ch.key, from, to) else existing
+                            val additions = archiveGaps(candidates, stored)
+                            if (additions.isEmpty()) return@withLock true
                             prefs.publishXtreamArchive(pl) {
+                                if (!current()) return@publishXtreamArchive
                                 if (guideInDb) {
-                                    if (past.isNotEmpty()) guideDb.putChannelRange(ch.key, from, pastEnd, past)
-                                    if (later.isNotEmpty()) guideDb.putChannelRange(ch.key, later.first().startMs, later.last().stopMs, later)
+                                    guideDb.putChannelRange(ch.key, from, to, additions)
                                     // The player needs neither a new request nor an expanded range.
                                     if (PlaybackMemory.compact.value) return@publishXtreamArchive
                                     val keys = listOf(ch.key)
@@ -2488,12 +2488,17 @@ class LiveTvRepository @Inject constructor(
                                     guideRangeCache.track(ch.key)
                                     guideNowNext.record(keys, base, displayAt)
                                 }
-                                val next = _programs.value + (ch.key to merged)
+                                val next = _programs.value + (ch.key to addShows(existing, additions))
                                 _programs.value = if (guideInDb) retainGuideRanges(next) else next
                             }
                         }
                         if (!accepted) return@runCatching
-                        remember(ch, empty = past.isEmpty())
+                        // A live or future row alone is not proof of a working archive.
+                        val complete = if (ch.catchup == null) list.any { it.isLive(displayAt) } else {
+                            val from = maxOf(keptFrom, displayAt - ch.catchup.days.coerceIn(1, 14) * 24L * HOUR)
+                            archiveCovers(list, ch, from, displayAt)
+                        }
+                        remember(ch, incomplete = !complete)
                         if (missingOnly && !apiFillReported) {
                             apiFillReported = true
                             LIVE_REPORT.add("Guide: listings for channels the guide file doesn't cover are coming from the Xtream API (first: ${ch.name})")
@@ -2603,7 +2608,8 @@ class LiveTvRepository @Inject constructor(
         imported.removeAll { it.stopMs <= keptFrom }
         if (imported.isEmpty()) return false
         storeStalkerListings(pl, ch, imported, missingOnly = false)
-        return true
+        val at = guideClock()
+        return imported.any { it.stopMs <= at && CatchupUrlBuilder.isAvailable(ch, it, at) }
     }
 
     private suspend fun storeStalkerListings(pl: PlaylistSource, ch: LiveChannel, imported: List<EpgProgram>, missingOnly: Boolean) {

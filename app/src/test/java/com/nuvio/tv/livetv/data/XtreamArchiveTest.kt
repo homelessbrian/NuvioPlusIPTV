@@ -51,8 +51,8 @@ class XtreamArchiveTest {
         field("http").set(repository, client)
     }
 
-    private fun answer(): Response {
-        val now = System.currentTimeMillis() / 1000
+    private fun answer(ageSeconds: Long = 0): Response {
+        val now = System.currentTimeMillis() / 1000 - ageSeconds
         val json = """{"epg_listings":[{"start_timestamp":${now - 600},"stop_timestamp":${now - 10},"title":"TmV3cw=="}]}"""
         return Response.Builder().request(Request.Builder().url(channel.url).build())
             .protocol(Protocol.HTTP_1_1).code(200).message("OK").body(json.toResponseBody()).build()
@@ -147,5 +147,86 @@ class XtreamArchiveTest {
         repository.fillPastShows(ch)
         assertEquals("News", repository.programs.value[ch.key]?.single()?.title)
         verify(exactly = 2) { call.execute() }
+    }
+
+    private val catchup = channel.copy(catchup = CatchupInfo("xtream", null, 3))
+
+    @Test fun positiveDisplayShiftShouldKeepEligibleBroadcasts() = runBlocking {
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(epgPastHours = 6, epgOffsetMinutes = 120)
+        every { call.execute() } returns answer(7 * 3600)
+        repository.fillPastShows(catchup)
+        verify(exactly = 1) { call.execute() }
+        assertEquals("The shifted airing falls inside six hours", "News", repository.programs.value[channel.key]?.firstOrNull()?.title)
+    }
+
+    @Test fun currentOnlyResponseShouldNotCertifyAnArchive() = runBlocking {
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(epgPastHours = 6)
+        val now = System.currentTimeMillis() / 1000
+        val js = """{"epg_listings":[{"start_timestamp":${now - 40},"stop_timestamp":${now + 1000},"title":"TGl2ZQ=="}]}"""
+        val current = answer().newBuilder().body(js.toResponseBody()).build()
+        every { call.execute() } returns current andThen answer(3600)
+        repository.fillPastShows(catchup)
+        assertEquals("Live", repository.programs.value[channel.key]?.firstOrNull()?.title)
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(5))
+        repository.fillPastShows(catchup)
+        assertTrue("Retry after 5 min should retrieve older broadcasts", repository.programs.value[channel.key].orEmpty().any { it.title == "News" })
+    }
+
+    @Test fun switchingProfileDuringRequestShouldNotSwallowNewRead() = runBlocking {
+        val profiles = prefs.activeProfileId as MutableStateFlow<Int>
+        val began = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        every { call.execute() } answers {
+            began.countDown()
+            release.await(5, java.util.concurrent.TimeUnit.SECONDS)
+            answer(1800)
+        } andThen answer(3600)
+        val one = launch(Dispatchers.Default) { repository.fillPastShows(catchup) }
+        assertTrue("first started",began.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        profiles.value = 2
+        val two = launch(start = CoroutineStart.UNDISPATCHED) { repository.fillPastShows(catchup) }
+        release.countDown()
+        joinAll(one, two)
+        assertEquals("New profile should have its own reply","News",repository.programs.value[channel.key]?.firstOrNull()?.title)
+    }
+    @Test fun changingHistoryWhileLoadingShouldReturnExpandedArchive() = runBlocking {
+        val began = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        val age = 12 * 3600L
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(epgPastHours = 6)
+        every { call.execute() } answers {
+            began.countDown()
+            release.await(5, java.util.concurrent.TimeUnit.SECONDS)
+            answer(age)
+        } andThen answer(age)
+        val one = launch(Dispatchers.Default) { repository.fillPastShows(catchup) }
+        assertTrue(began.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(epgPastHours = 72)
+        val two = launch(start = CoroutineStart.UNDISPATCHED) { repository.fillPastShows(catchup) }
+        release.countDown()
+        joinAll(one, two)
+        assertEquals("expanded while a six-hour lookup was running", "News",repository.programs.value[channel.key]?.firstOrNull()?.title)
+    }
+
+    @Test fun completeCoverageIncludesPartialFirstAndLastShowsButNotInteriorGaps() {
+        val rows = (0L..6L).map { EpgProgram(it * 100, it * 100 + 100, "Episode $it") }
+        assertTrue(archiveCovers(rows, catchup, 20, 620))
+        assertFalse(archiveCovers(rows.drop(1), catchup, 20, 620))
+        assertFalse(archiveCovers(rows.filterIndexed { i, _ -> i != 2 }, catchup, 20, 620))
+        assertFalse(archiveCovers(rows.take(6), catchup, 20, 620))
+    }
+
+    @Test fun providerRowsOnlyFillGapsInTheStoredGuide() = runBlocking {
+        val saved = EpgProgram(100, 200, "Custom", description = "Description")
+        val rows = listOf(EpgProgram(0, 100, "First"), EpgProgram(105, 210, "Conflicting"), EpgProgram(210, 250, "Last"))
+        assertEquals(listOf("First", "Last"), archiveGaps(rows, listOf(saved)).map { it.title })
+        field("guideInDb").setBoolean(repository, true)
+        every { db.channelRange(channel.key, any(), any()) } answers {
+            listOf(saved.copy(startMs = secondArg<Long>(), stopMs = thirdArg<Long>()))
+        }
+        every { call.execute() } returns answer(1800)
+        repository.fillPastShows(catchup)
+        verify(exactly = 1) { call.execute() }
+        verify(exactly = 0) { db.putChannelRange(any(), any(), any(), any()) }
     }
 }

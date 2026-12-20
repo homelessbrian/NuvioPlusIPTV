@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.livetv.data.CatchupUrlBuilder
+import com.nuvio.tv.livetv.data.archiveCovers
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.data.LiveTvStatus
@@ -1545,17 +1546,24 @@ class LiveTvViewModel @Inject constructor(
         val shift = config.epgOffsetMinutes * 60_000L
         val hours = minOf(config.epgPastHours.coerceAtLeast(1), c.days.coerceIn(1, 14) * 24)
         val from = now - hours * 3_600_000L
+        val profile = activeProfileId.value
         suspend fun read() = repository.listingsBetween(channel.key, from - shift, now - shift)
             .map { if (shift == 0L) it else it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) }
+        fun playable(rows: List<EpgProgram>) = rows
             .filter { it.startMs >= from && it.stopMs <= now && CatchupUrlBuilder.isAvailable(channel, it, now) }
             .distinctBy { it.startMs }
             .sortedByDescending { it.startMs }
 
-        val saved = read()
+        val stored = read()
+        if (activeProfileId.value != profile) return@flow
+        val saved = playable(stored)
+        // Check coverage before trimming the shows that cross either edge of the requested hours.
+        if (archiveCovers(stored, channel, from, now)) return@flow emit(saved)
         if (saved.isNotEmpty()) emit(saved)
-        if (saved.isEmpty() || saved.last().startMs > from) {
-            repository.fillPastShows(channel)
-            emit(read())
+        repository.fillPastShows(channel)
+        if (activeProfileId.value == profile) {
+            val updated = playable(read())
+            if (activeProfileId.value == profile) emit(updated)
         }
     }.flowOn(Dispatchers.IO)
 
