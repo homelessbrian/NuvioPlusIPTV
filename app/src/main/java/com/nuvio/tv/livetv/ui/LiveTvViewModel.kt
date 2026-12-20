@@ -404,7 +404,9 @@ class LiveTvViewModel @Inject constructor(
             a.backupGroupBy == b.backupGroupBy && a.backupSourceOrder == b.backupSourceOrder &&
             a.backupQualityOrder == b.backupQualityOrder && a.backupGroupOrder == b.backupGroupOrder }
     ) { channels, sources, options ->
-        channels.size to if (options.groupDuplicateChannels) GuideStations.build(channels, options, sources) else null
+        channels.size to if (options.groupDuplicateChannels) {
+            GuideStations.build(channels, options, sources, GuideStationCache.fileIn(recorder.appContext.cacheDir))
+        } else null
     }.flowOn(BackgroundWork.channelIndexing)
 
     private val guideLists = combine(
