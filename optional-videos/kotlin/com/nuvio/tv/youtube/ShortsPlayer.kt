@@ -388,7 +388,7 @@ internal fun ShortsPlayer(
                 }
                 failure?.let {
                     LiveText(
-                        "Playback stopped ($it). Press OK to retry, Down for the next Short.",
+                        stringResource(R.string.nutube_play_failed) + " ($it)",
                         size = 13.sp, color = Color.White, maxLines = 4,
                         modifier = Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = 0.8f)).padding(14.dp)
                     )
